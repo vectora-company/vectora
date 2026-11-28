@@ -27,13 +27,19 @@ from backend.vtypes.message import (
 
 
 def _client(
-    handler: Callable[[httpx.Request], httpx.Response], **kwargs
+    handler: Callable[[httpx.Request], httpx.Response],
+    *,
+    compact_system_prompt: bool = False,
 ) -> OpenRouterChatClient:
     http_client = OpenRouterClient(
         api_key="sk-or-test",
         http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
     )
-    return OpenRouterChatClient(model="openrouter/auto", client=http_client, **kwargs)
+    return OpenRouterChatClient(
+        model="openrouter/auto",
+        client=http_client,
+        compact_system_prompt=compact_system_prompt,
+    )
 
 
 def _ok_response(text: str = "Olá", **extra) -> dict:

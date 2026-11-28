@@ -7,7 +7,7 @@ import contextlib
 from asyncio import Queue
 from pathlib import Path
 from types import TracebackType
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Self, cast
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import aiohttp
@@ -563,7 +563,7 @@ class TestGatewayClientConnectOnce:
             def __init__(self, messages) -> None:
                 self._messages = list(messages)
 
-            def __aiter__(self):
+            def __aiter__(self) -> Self:
                 return self
 
             async def __anext__(self) -> None:
@@ -614,7 +614,7 @@ class TestGatewayClientConnectOnce:
 
         sessions_seen: list[MagicMock] = []
 
-        async def fake_forward(_ws, session_arg, req) -> None:
+        async def fake_forward(_ws, session_arg: MagicMock, req: JsonObject) -> None:
             sessions_seen.append(session_arg)
 
         with patch(
@@ -975,7 +975,9 @@ class TestGatewayClientForwardWorker:
 
         processed: list[str] = []
 
-        async def fake_forward(_ws, _session, req: GatewayRequestItem) -> None:
+        async def fake_forward(
+            _ws: AsyncMock, _session: AsyncMock, req: GatewayRequestItem
+        ) -> None:
             if req["id"] == "bad":
                 raise ConnectionResetError("socket já fechando")
             processed.append(req["id"])
@@ -1019,7 +1021,9 @@ class TestGatewayClientConcurrency:
         finished: list[str] = []
         release_slow = asyncio.Event()
 
-        async def fake_forward(ws_arg, session_arg, req) -> None:
+        async def fake_forward(
+            ws_arg: AsyncMock, session_arg: AsyncMock, req: GatewayRequestItem
+        ) -> None:
             assert session_arg is session  # mesma sessão reusada nas duas
             started.append(req["id"])
             if req["id"] == "slow":

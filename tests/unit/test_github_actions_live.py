@@ -92,7 +92,7 @@ def real_gh(own_repo: str, monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
         cwd: str | None = None,
         input_data: str | None = None,
         user_id: str | None = None,
-    ):
+    ) -> dict[str, str]:
         assert tuple(args[:2]) in READ_ONLY, f"gh fora da leitura: {args}"
         assert input_data is None, "leitura não envia corpo"
         assert Path(cwd or "").resolve() == ROOT, f"fora do repositório: {cwd}"

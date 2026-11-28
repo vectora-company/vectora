@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import asyncio
 import base64
+from collections.abc import Iterator
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
@@ -113,7 +115,7 @@ def test_readiness_probe_usa_caminho_explicito(monkeypatch: pytest.MonkeyPatch) 
     assert result == readiness
 
 
-async def _async_value(value) -> None:
+async def _async_value(value: dict[str, str | bool]) -> dict[str, str | bool]:
     return value
 
 
@@ -182,9 +184,11 @@ def test_local_transcription_probe_runs_cached_model_without_network(
         def __init__(self, model_path: str, **kwargs: JsonValue) -> None:
             calls.append({"model_path": model_path, **kwargs})
 
-        def transcribe(self, audio: str, **kwargs: JsonValue):
+        def transcribe(
+            self, audio: str, **kwargs: JsonValue
+        ) -> tuple[Iterator[SimpleNamespace], None]:
             calls.append({"audio": audio, **kwargs})
-            return iter(()), object()
+            return iter(()), None
 
     monkeypatch.setitem(
         sys.modules,

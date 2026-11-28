@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 import logging
 import os
-from collections.abc import AsyncIterator, Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable, Generator
 from contextlib import AbstractContextManager, ExitStack
 from pathlib import Path
 from types import ModuleType, TracebackType
@@ -20,6 +20,7 @@ from unittest.mock import AsyncMock, MagicMock, _patch, patch
 
 import aiosqlite
 import pytest
+from aiosqlite import Connection
 from fastapi import FastAPI
 from starlette.routing import BaseRoute
 
@@ -105,7 +106,7 @@ class _CursorProxy:
     def __init__(self, cursor: FakeCursor) -> None:
         self._cursor = cursor
 
-    def __await__(self):  # type: ignore[override]
+    def __await__(self) -> Generator[None, None, FakeCursor]:  # type: ignore[override]
         async def _inner() -> FakeCursor:
             return self._cursor
 
@@ -634,7 +635,7 @@ def _make_app_with_db(
     original_db_conn = t_mod._db_conn
     t_mod._db_conn = None
 
-    async def patched_get_db():
+    async def patched_get_db() -> FakeDB | aiosqlite.Connection:
         return tmp_db
 
     t_mod._get_db = patched_get_db  # type: ignore[assignment]  # ty: ignore[invalid-assignment]
@@ -985,7 +986,7 @@ class TestRowToThreadMode:
 class TestModeColumn:
     """mode promovido de extra JSON para coluna; aiosqlite real."""
 
-    async def _fresh_db(self):
+    async def _fresh_db(self) -> Connection:
         import aiosqlite
 
         from backend.api.handlers.threads import _ensure_schema
@@ -1098,6 +1099,7 @@ class TestModeColumn:
             ) as cur:
                 row = await cur.fetchone()
         await db.close()
+        assert row is not None
         assert row[0] == "code"
 
 
@@ -1109,7 +1111,7 @@ class TestModeColumn:
 class TestPinnedColumn:
     """pinned promovido a coluna de 1ª classe; aiosqlite real."""
 
-    async def _fresh_db(self):
+    async def _fresh_db(self) -> Connection:
         import aiosqlite
 
         from backend.api.handlers.threads import _ensure_schema

@@ -454,7 +454,7 @@ async def test_sync_adapters_desliga_quem_perdeu_a_credencial(
     assert manager.running_platforms() == {"telegram"}
 
     # Credencial removida nas Settings -> adapter desligado no próximo sync.
-    def _nada_configurado():
+    def _nada_configurado() -> set[str]:
         return set()
 
     monkeypatch.setattr(manager, "configured_platforms", _nada_configurado)

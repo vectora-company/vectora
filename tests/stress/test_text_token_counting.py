@@ -125,7 +125,7 @@ def test_split_consistency_under_load() -> None:
         "vazio",
     ],
 )
-def test_count_tokens_various_samples(sample) -> None:
+def test_count_tokens_various_samples(sample: str) -> None:
     """count_tokens em amostras variadas de conteúdo — nunca lança, sempre determinístico."""
     count1 = text_service.count_tokens(sample)
     count2 = text_service.count_tokens(sample)
@@ -200,7 +200,7 @@ def test_count_tokens_rapid_batch_various_sizes(batch_size: int) -> None:
     ],
     ids=["p1", "p2_numeros", "p3_maiusculas", "p4_mixed", "p5_virgulas"],
 )
-def test_split_determinism_across_text_variations(text) -> None:
+def test_split_determinism_across_text_variations(text: str) -> None:
     """split() é determinístico em textos com formatações e cases distintos."""
     chunks_a = text_service.split(text)
     chunks_b = text_service.split(text)

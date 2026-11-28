@@ -163,7 +163,7 @@ async def test_queue_count_pending_scales_various_sizes(tmp_path: Path, n: int) 
     ["timeout", "rate limit", "erro de parsing", "x" * 500, ""],
     ids=["timeout", "rate_limit", "parsing", "long_reason", "empty_reason"],
 )
-async def test_queue_mark_failed_various_reasons(tmp_path: Path, reason) -> None:
+async def test_queue_mark_failed_various_reasons(tmp_path: Path, reason: str) -> None:
     """mark_failed aceita motivos de tamanhos/formatos variados sem corromper o registro."""
     db_path = tmp_path / "stress_reasons.db"
     queue = EmbeddingQueue(f"sqlite+aiosqlite:///{db_path}")

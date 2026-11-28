@@ -6,6 +6,7 @@ import json
 import os
 import stat
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
@@ -250,7 +251,9 @@ def test_whisper_embutido_recebe_audio_decodificado_pelo_ffmpeg(
         def __init__[**P](self, *_args: P.args, **_kwargs: P.kwargs) -> None:
             pass
 
-        def transcribe(self, audio: str, language: str | None = None):
+        def transcribe(
+            self, audio: str, language: str | None = None
+        ) -> tuple[Iterator[types.SimpleNamespace], types.SimpleNamespace]:
             received.append(audio)
             segment = types.SimpleNamespace(text=" olá ")
             info = types.SimpleNamespace(language="pt", language_probability=0.9)

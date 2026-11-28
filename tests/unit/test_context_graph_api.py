@@ -16,6 +16,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
+from backend.api.handlers.context_graph import StatusResponse
 from backend.vtypes.contracts import JsonObject
 
 # ---------------------------------------------------------------------------
@@ -809,7 +810,7 @@ class TestDeleteBuild:
 
 
 class TestRunBuildStatus:
-    async def _run(self, tmp_path: Path, side_effect):
+    async def _run(self, tmp_path: Path, side_effect) -> StatusResponse | None:
         from backend.api.handlers.context_graph import BuildRequest, _run_build
 
         registry, _ = _make_registry(tmp_path)

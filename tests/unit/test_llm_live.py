@@ -19,7 +19,7 @@ import pytest
 
 from backend.services.utils import load_native_llm
 from backend.settings import settings
-from backend.vtypes.message import MessageRole, text_message
+from backend.vtypes.message import MessageRole, VMessage, text_message
 
 pytestmark = pytest.mark.live
 
@@ -133,7 +133,7 @@ async def test_quota_exhausted_is_wrapped_without_switching_provider(
     monkeypatch.setattr(provider_fallback, "get_fallback_chain", lambda _: [])
     monkeypatch.setattr(provider_fallback, "_provider_has_key", lambda provider: False)
 
-    async def _call(model_id: str):
+    async def _call(model_id: str) -> VMessage:
         model = load_native_llm(model_id)
         return await model.agenerate(
             [text_message(MessageRole.USER, "Responda só com a palavra OK.")]

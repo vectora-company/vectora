@@ -132,7 +132,9 @@ class TestAgregador:
         monkeypatch.setattr(_s, "tavily_api_key", "tvly-test", raising=False)
         monkeypatch.setattr(_s, "openrouter_api_key", "sk-or-test", raising=False)
 
-        async def _get_json(_self: OpenRouterClient, path: str):
+        async def _get_json(
+            _self: OpenRouterClient, path: str
+        ) -> dict[str, dict[str, float]]:
             if path.endswith("/credits"):
                 return {"data": {"total_credits": 10.0, "total_usage": 1.0}}
             return {"data": {}}

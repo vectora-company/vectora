@@ -7,7 +7,7 @@ que o loop nativo chama pra invocar uma SOUL, consumindo ``run_subagent``
 from __future__ import annotations
 
 import asyncio
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from pathlib import Path
 
 import pytest
@@ -77,7 +77,7 @@ def _ctx(*, extra: dict | None = None) -> ToolContext:
     return ctx
 
 
-def _handler():
+def _handler() -> Callable[..., Awaitable[str]]:
     spec = TOOL_REGISTRY.get("delegate_to_subagent")
     assert spec is not None
     return spec.handler

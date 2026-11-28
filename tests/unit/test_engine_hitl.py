@@ -41,9 +41,12 @@ async def session_store(tmp_path: Path) -> AsyncIterator[SessionStore]:
         await pool.close()
 
 
-def _ctx(**kwargs) -> ToolContext:
+def _ctx(**kwargs: str) -> ToolContext:
     """Executa a operação ctx."""
-    return ToolContext(user_id="alice", thread_id="thread-1", **kwargs)
+    ctx = ToolContext(user_id="alice", thread_id="thread-1")
+    for campo, valor in kwargs.items():
+        setattr(ctx, campo, valor)
+    return ctx
 
 
 def test_write_terminal_requires_approval() -> None:

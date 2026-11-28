@@ -3,7 +3,7 @@ arquivo existe mas está malformado ou tem campo de tipo errado."""
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Awaitable, Callable, Iterator
 from pathlib import Path
 from typing import NoReturn
 from unittest.mock import AsyncMock, MagicMock
@@ -540,7 +540,9 @@ def _fake_wsl_proc(stdout_bytes: bytes = b"", returncode: int = 0) -> MagicMock:
     return proc
 
 
-def _mock_wsl_exec(list_output: str, usable_distros: set[str] | None = None):
+def _mock_wsl_exec(
+    list_output: str, usable_distros: set[str] | None = None
+) -> Callable[..., Awaitable[MagicMock]]:
     """Mock de `create_subprocess_exec` que distingue `wsl.exe -l -v`
     (lista de distros) de `wsl.exe -d <nome> -- test -x /bin/sh` (checagem
     de shell) e de `wsl.exe --status` (disponibilidade) pelos args reais —

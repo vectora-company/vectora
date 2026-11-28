@@ -13,6 +13,8 @@ from pathlib import Path
 import pytest
 from aiosqlite import Connection
 
+from backend.rbac.auth import User
+
 
 @pytest.fixture(autouse=True)
 def isolate_db(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
@@ -48,10 +50,14 @@ def isolate_db(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[None
     asyncio.run(_close())
 
 
-def _signup(**kw):
+def _signup(
+    *, email: str, password: str, name: str, username: str | None = None
+) -> tuple[User, str, str]:
     from backend.rbac import auth as auth_svc
 
-    return asyncio.run(auth_svc.signup(**kw))
+    return asyncio.run(
+        auth_svc.signup(email=email, password=password, name=name, username=username)
+    )
 
 
 def test_signup_deriva_username_do_nome() -> None:
@@ -126,7 +132,7 @@ def test_backfill_gera_username_para_row_legada() -> None:
     """Row inserida sem username (schema legado) ganha um no _ensure_schema."""
     from backend.rbac import auth as auth_svc
 
-    async def _scenario():
+    async def _scenario() -> User | None:
         db = await auth_svc._get_db()
         # Simula row legada: escreve direto sem username e zera a coluna.
         await db.execute(

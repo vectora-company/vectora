@@ -325,7 +325,7 @@ async def test_cliente_passa_os_destinos_do_servidor_ao_jail(
         args: list[str],
         *,
         allow_hosts: tuple[str, ...] = (),
-    ):
+    ) -> mcp_launcher.JailedLaunch:
         capturado["allow_hosts"] = allow_hosts
         return mcp_launcher.JailedLaunch(sys.executable, [], None)
 

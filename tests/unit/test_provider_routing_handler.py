@@ -1124,7 +1124,7 @@ class TestOllamaDiscovery:
                 """Executa a operação raise for status."""
                 return
 
-            def json(self):
+            def json(self) -> JsonObject | None:
                 """Executa a operação json."""
                 return self._payload
 

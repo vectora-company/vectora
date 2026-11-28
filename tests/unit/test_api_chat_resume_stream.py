@@ -9,6 +9,7 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from fastapi import HTTPException
 from starlette.requests import Request
+from starlette.responses import StreamingResponse
 
 from backend.api.handlers.chat import ResumeStreamRequest, resume_stream
 from backend.api.schemas import DoneEvent, ThreadEvent, TokenEvent, encode_event
@@ -31,11 +32,11 @@ def _finished_log(run_id: str, thread_id: str = "t1") -> RunEventLog:
     return log
 
 
-async def _body(response) -> list[dict]:
+async def _body(response: StreamingResponse) -> list[dict]:
     return [
         json.loads(chunk[len("data: ") :])
         async for chunk in response.body_iterator
-        if chunk.startswith("data: ")
+        if isinstance(chunk, str) and chunk.startswith("data: ")
     ]
 
 

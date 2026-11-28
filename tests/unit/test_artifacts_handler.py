@@ -233,7 +233,7 @@ class TestListArtifacts:
         configured = fake_home / "artifacts" / "unreadable-session"
         original_stat = Path.stat
 
-        def fail_for_configured_root(path: Path, *args, **kwargs):
+        def fail_for_configured_root(path: Path, *args, **kwargs) -> os.stat_result:
             if path == configured:
                 raise PermissionError("storage unavailable")
             return original_stat(path, *args, **kwargs)

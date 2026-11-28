@@ -615,7 +615,7 @@ class TestEscalonamentoDeBloqueio:
         assert estado["status"] == "blocked"
 
     @pytest.mark.asyncio
-    async def test_unblock_tambem_zera_o_contador(self, db) -> None:
+    async def test_unblock_tambem_zera_o_contador(self, db: Connection) -> None:
         from backend.scheduling.kanban import block_task, unblock_task
 
         await _cria(db, "t1", status="ready")
@@ -626,6 +626,7 @@ class TestEscalonamentoDeBloqueio:
             "SELECT block_count FROM vectora_background_tasks WHERE id = 't1'"
         ) as cur:
             row = await cur.fetchone()
+        assert row is not None
         assert row["block_count"] == 0
 
 
@@ -825,14 +826,18 @@ class TestDelegacaoSincronaForaDoBoard:
     """
 
     @pytest.mark.asyncio
-    async def test_task_sincrona_nao_grava_link_nem_muda_status(self, db) -> None:
+    async def test_task_sincrona_nao_grava_link_nem_muda_status(
+        self, db: Connection
+    ) -> None:
         from backend.scheduling.kanban import get_task_status
 
         await _cria(db, "t1", status="todo")
 
         # Simula o turno síncrono: o grafo roda `task()` e não toca no board.
         async with db.execute("SELECT COUNT(*) AS n FROM vectora_task_links") as cur:
-            antes = (await cur.fetchone())["n"]
+            contagem = await cur.fetchone()
+            assert contagem is not None
+            antes = contagem["n"]
 
         assert antes == 0
         assert (await get_task_status("t1"))["status"] == "todo"

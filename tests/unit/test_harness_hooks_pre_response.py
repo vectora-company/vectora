@@ -12,7 +12,7 @@ from typing import Any
 import pytest
 
 from backend.engine import hooks
-from backend.engine.conversation_loop import LoopConfig, run_conversation
+from backend.engine.conversation_loop import LoopConfig, LoopResult, run_conversation
 from backend.engine.stream_events import EngineEvent, ErrorSignal
 from backend.persistence.native.agent_run import AgentRun
 from backend.persistence.native.session_store import SessionStore
@@ -79,7 +79,9 @@ def workspace(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return root
 
 
-async def _run(session_store: SessionStore, client: ScriptedChatClient, run_id: str):
+async def _run(
+    session_store: SessionStore, client: ScriptedChatClient, run_id: str
+) -> tuple[LoopResult, list[EngineEvent]]:
     await session_store.upsert_agent_run(
         AgentRun(run_id=run_id, thread_id="thread-1", status="running")
     )

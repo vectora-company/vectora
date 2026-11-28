@@ -14,7 +14,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, NoReturn, TypedDict, Unpack
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import AsyncMock, MagicMock, Mock
 
 import aiosqlite
 import pytest
@@ -159,7 +159,9 @@ def _register(registry: ToolRegistry, nome: str) -> None:
     ],
 )
 def test_reported_cost_requires_finite_nonnegative_usd(
-    usage, expected_value: float | None, expected_reason: str | None
+    usage: dict[str, float] | None,
+    expected_value: float | None,
+    expected_reason: str | None,
 ) -> None:
     from backend.engine.conversation_loop import _reported_cost_usd
 
@@ -234,12 +236,12 @@ def test_decision_harness_uses_only_the_selected_provider(
     from backend.tools import systemone_tools
 
     calls: list[str] = []
-    sentinel = object()
+    sentinel = MagicMock()
     monkeypatch.setattr(
         preferences, "selected_decision_model_provider", lambda _ctx: "clef-local"
     )
 
-    def build(provider: str):
+    def build(provider: str) -> MagicMock:
         calls.append(provider)
         return sentinel
 
@@ -373,7 +375,7 @@ async def test_disabled_decision_surface_reaches_executor_without_model_call(
     monkeypatch: pytest.MonkeyPatch,
     tool_name: str,
     disabled: str,
-    provenance,
+    provenance: JsonObject,
 ) -> None:
     from pydantic import create_model
 

@@ -11,6 +11,7 @@ from typing import NoReturn
 import pytest
 
 from backend.services import tool_resolver
+from backend.tools.registry import ToolSpec
 from backend.vtypes.contracts import JsonObject
 
 
@@ -48,7 +49,7 @@ async def test_filters_disabled_tools(
         lambda uid, name: name != "terminal",
     )
 
-    async def _no_mcp(_uid: str):
+    async def _no_mcp(_uid: str) -> list[ToolSpec]:
         return []
 
     monkeypatch.setattr(tool_resolver, "get_user_mcp_tools", _no_mcp)

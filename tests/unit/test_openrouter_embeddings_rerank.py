@@ -120,7 +120,9 @@ class TestRerank:
         Document(page_content="mais ou menos"),
     ]
 
-    def _handler_ok(self, capturados: list | None = None):
+    def _handler_ok(
+        self, capturados: list | None = None
+    ) -> Callable[[httpx.Request], httpx.Response]:
         def handler(req: httpx.Request) -> httpx.Response:
             if capturados is not None:
                 import json as _json

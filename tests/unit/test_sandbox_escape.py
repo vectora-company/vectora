@@ -16,6 +16,8 @@ import pytest
 from backend.sandbox import dry_run, workspace_jail
 from backend.sandbox.egress_proxy import egress_registry
 from backend.sandbox.policy import SandboxPolicy
+from backend.vtypes.contracts import JsonObject
+from tests.json_values import as_str
 from tests.unit.test_sandbox_hardening import _bwrap_works, _exec
 
 real_bwrap = pytest.mark.skipif(
@@ -36,7 +38,9 @@ def _py(code: str) -> str:
     return f"{shlex.quote(sys.executable)} -c {shlex.quote(code)}"
 
 
-async def _no_jail(tmp_path: Path, *comandos: str, policy: SandboxPolicy | None = None):
+async def _no_jail(
+    tmp_path: Path, *comandos: str, policy: SandboxPolicy | None = None
+) -> list[JsonObject]:
     manager = workspace_jail.WorkspaceJailManager()
     try:
         worker = await manager.get_or_spawn(
@@ -89,7 +93,7 @@ async def test_clone_que_cria_namespace_e_morto_e_thread_comum_segue(
 
     ok, morto = await _no_jail(tmp_path, comum, clone)
 
-    assert ok["exit_code"] == 0 and ok["stdout"].strip() == "ok"
+    assert ok["exit_code"] == 0 and as_str(ok["stdout"]).strip() == "ok"
     assert morto["exit_code"] in _KILLED_BY_SIGSYS
 
 
@@ -108,7 +112,7 @@ async def test_tiocsti_e_negado_com_eperm(tmp_path: Path) -> None:
         ),
     )
 
-    assert resultado["stdout"].strip() == "True"
+    assert as_str(resultado["stdout"]).strip() == "True"
 
 
 @real_bwrap
@@ -120,8 +124,8 @@ async def test_sem_privilegios_e_sem_novas_capacidades(tmp_path: Path) -> None:
         "grep NoNewPrivs /proc/self/status",
     )
 
-    assert cap["stdout"].split()[-1] == "0" * 16
-    assert nnp["stdout"].split()[-1] == "1"
+    assert as_str(cap["stdout"]).split()[-1] == "0" * 16
+    assert as_str(nnp["stdout"]).split()[-1] == "1"
 
 
 @real_bwrap
@@ -138,7 +142,7 @@ async def test_sistema_e_somente_leitura_e_o_home_real_nao_existe(
 
     assert escrever_usr["exit_code"] != 0
     assert escrever_etc["exit_code"] != 0
-    assert "arquivo-do-agente" not in home["stdout"]
+    assert "arquivo-do-agente" not in as_str(home["stdout"])
 
 
 @real_bwrap
@@ -151,7 +155,7 @@ async def test_nao_ha_docker_sock_no_jail(tmp_path: Path) -> None:
     )
 
     assert existe["exit_code"] != 0
-    assert "docker.sock" not in run["stdout"]
+    assert "docker.sock" not in as_str(run["stdout"])
 
 
 def test_comando_do_bwrap_nunca_monta_o_docker_sock(tmp_path: Path) -> None:
@@ -175,7 +179,9 @@ def test_comando_do_bwrap_nunca_monta_o_docker_sock(tmp_path: Path) -> None:
 async def test_processo_do_jail_nao_enxerga_os_do_host(tmp_path: Path) -> None:
     (resultado,) = await _no_jail(tmp_path, "ls /proc | grep -c '^[0-9]'")
 
-    assert int(resultado["stdout"].strip()) < 20  # só os processos do próprio jail
+    assert (
+        int(as_str(resultado["stdout"]).strip()) < 20
+    )  # só os processos do próprio jail
 
 
 @real_bwrap
@@ -188,6 +194,6 @@ async def test_segredos_do_backend_e_chaves_ssh_nao_aparecem(
 
     env, sock = await _no_jail(tmp_path, "env", "test -e /tmp/ssh-agent-do-host")
 
-    assert "sk-ant-segredo" not in env["stdout"]
-    assert "SSH_AUTH_SOCK" not in env["stdout"]
+    assert "sk-ant-segredo" not in as_str(env["stdout"])
+    assert "SSH_AUTH_SOCK" not in as_str(env["stdout"])
     assert sock["exit_code"] != 0

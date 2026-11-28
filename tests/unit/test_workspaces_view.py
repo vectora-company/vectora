@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import hashlib
 from builtins import frozenset
+from collections.abc import Awaitable, Callable
 from pathlib import Path
 from unittest.mock import MagicMock
 
@@ -24,6 +25,7 @@ from starlette.requests import Request
 
 from backend.services.memory_index import MemoryIndexHit
 from backend.vtypes import Workspace
+from backend.vtypes.contracts import JsonObject
 from backend.workspace.runtime_settings import RuntimeSettings
 
 # ---------------------------------------------------------------------------
@@ -1125,7 +1127,7 @@ class TestSandboxStatus:
         assert resp.diagnostic == "no_workspace"
 
 
-def _async_return(value: str | None):
+def _async_return(value: str | None) -> Callable[..., Awaitable[str | None]]:
     async def _fn[**P](*_args: P.args, **_kwargs: P.kwargs) -> str | None:
         return value
 
@@ -1423,7 +1425,7 @@ class TestMemorySearchUnified:
 
         async def _fake_search(
             query: str, *, user_id: str, workspace_id: str, types, limit: int
-        ):
+        ) -> list[JsonObject]:
             captured["types"] = types
             return []
 
@@ -1452,7 +1454,7 @@ class TestMemorySearchUnified:
 
         async def _fake_search(
             query: str, *, user_id: str, workspace_id: str, types: frozenset, limit: int
-        ):
+        ) -> list[JsonObject]:
             captured["types"] = types
             return []
 

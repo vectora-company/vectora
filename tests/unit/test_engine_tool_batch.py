@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import socket
+from collections.abc import Sequence
 from pathlib import Path
 from types import SimpleNamespace
 from typing import NoReturn, cast
@@ -37,7 +38,7 @@ from backend.tools.registry import (
     vtool,
 )
 from backend.vtypes import VectoraContext
-from backend.vtypes.contracts import JsonObject
+from backend.vtypes.contracts import JsonObject, JsonValue
 from backend.vtypes.message import ToolCall
 
 
@@ -46,7 +47,9 @@ def public_dns(monkeypatch: pytest.MonkeyPatch) -> None:
     """Keep browser-policy unit tests independent of external DNS."""
     original = socket.getaddrinfo
 
-    def resolve(host, port, *args, **kwargs):
+    def resolve(
+        host: str, port: int, *args, **kwargs
+    ) -> Sequence[tuple[int, int, int, str, tuple[str | int | bytes, ...]]]:
         if host == "example.com":
             return [
                 (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", port))
@@ -427,7 +430,9 @@ class TestDespachoParaleloSequencial:
         }
 
         class PreferenceStore:
-            def get_frontend_prefs(self, _user_id: str, _workspace_id: str | None):
+            def get_frontend_prefs(
+                self, _user_id: str, _workspace_id: str | None
+            ) -> dict[str, JsonValue]:
                 return dict(preferences)
 
         monkeypatch.setattr(

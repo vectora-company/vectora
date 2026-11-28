@@ -35,7 +35,7 @@ class TestDevtoolsTabs:
     async def test_sem_sessao_devolve_lista_vazia(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        async def _fake_list_tabs(workspace_id: str):
+        async def _fake_list_tabs(workspace_id: str) -> list[JsonObject]:
             return []
 
         monkeypatch.setattr("backend.browser.session.list_tabs", _fake_list_tabs)

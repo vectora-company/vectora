@@ -31,7 +31,7 @@ from backend.config.registry import (
     setting_field,
 )
 from backend.settings import Settings
-from backend.vtypes.contracts import JsonValue
+from backend.vtypes.contracts import JsonObject, JsonValue
 
 # ---------------------------------------------------------------------------
 # registry.py
@@ -440,7 +440,7 @@ class TestCliCollectionCommand:
         from backend.cli.config import run_config
         from backend.config.adapters import RegisteredModelsTableAdapter
 
-        async def _fake_list(self: RegisteredModelsTableAdapter):
+        async def _fake_list(self: RegisteredModelsTableAdapter) -> list[JsonObject]:
             return []
 
         monkeypatch.setattr(RegisteredModelsTableAdapter, "list_items", _fake_list)

@@ -89,7 +89,7 @@ class TestAllowlist:
         )
         barrier = threading.Barrier(2)
 
-        def consume(runtime_settings) -> str | None:
+        def consume(runtime_settings: RuntimeSettings) -> str | None:
             worker_settings.runtime_settings = runtime_settings
             barrier.wait(timeout=5)
             return sa.consume_run_grant("ws", "run", "terminal", args)
@@ -194,7 +194,7 @@ class TestEvaluateCommand:
 
     @pytest.mark.asyncio
     async def test_nao_allowlisted_consulta_o_avaliador_auxiliar(self) -> None:
-        async def _diz_seguro(_tool_name, _args) -> bool:
+        async def _diz_seguro(_tool_name: str, _args: JsonObject) -> bool:
             return True
 
         resultado = await sa.evaluate_command(
@@ -206,7 +206,7 @@ class TestEvaluateCommand:
 
         assert resultado is True
 
-        async def _diz_revisar(_tool_name, _args) -> bool:
+        async def _diz_revisar(_tool_name: str, _args: JsonObject) -> bool:
             return False
 
         recusado = await sa.evaluate_command(
@@ -223,7 +223,7 @@ class TestEvaluateCommand:
         `evaluate_command` nunca lança, e o padrão seguro é `False`
         (continua pedindo aprovação sem o atalho visual)."""
 
-        async def _explode(_tool_name, _args) -> NoReturn:
+        async def _explode(_tool_name: str, _args: JsonObject) -> NoReturn:
             raise RuntimeError("provider fora do ar")
 
         resultado = await sa.evaluate_command(

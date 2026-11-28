@@ -13,9 +13,10 @@ consolidado para usar este helper corrigido).
 from __future__ import annotations
 
 from pathlib import Path
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
+from lancedb import AsyncTable
 from lancedb.index import IvfPq
 
 from backend.storage.lancedb.index import create_fts_index, create_ivf_index
@@ -23,11 +24,12 @@ from backend.storage.lancedb.index import create_fts_index, create_ivf_index
 from ._lancedb_fakes import fake_async_table
 
 
-def _fake_table(row_count: int = 0):
+def _fake_table(row_count: int = 0) -> MagicMock:
     """Autospec real de `AsyncTable` — chamar um método/kwarg que a API
     real não aceita levanta `AttributeError`/`TypeError` de verdade, não
     passa silenciosamente como um `AsyncMock()` genérico faria."""
     table = fake_async_table()
+    assert isinstance(table, MagicMock)
     table.count_rows = AsyncMock(return_value=row_count)
     return table
 

@@ -15,6 +15,7 @@ from typing import NoReturn
 import pytest
 
 from backend.tools import library
+from backend.vtypes.contracts import JsonObject
 
 
 @pytest.mark.asyncio
@@ -67,7 +68,7 @@ async def test_list_skills_catalog_happy_e_catalogo_vazio(
     out = json.loads(await library.list_skills_catalog())
     assert [i["id"] for i in out["items"]] == ["revisar-pr"]
 
-    async def _vazio(_kind: str):
+    async def _vazio(_kind: str) -> list[JsonObject]:
         return []
 
     monkeypatch.setattr("backend.services.registry_client.fetch_catalog", _vazio)

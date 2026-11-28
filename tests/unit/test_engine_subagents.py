@@ -100,7 +100,7 @@ def ctx() -> ToolContext:
     )
 
 
-def _spec(nome: str = "coder", tools=None) -> SubagentSpec:
+def _spec(nome: str = "coder", tools: list[ToolSpec] | None = None) -> SubagentSpec:
     return SubagentSpec(
         name=nome,
         description="agente de teste",

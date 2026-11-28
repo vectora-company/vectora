@@ -16,6 +16,7 @@ from unittest.mock import AsyncMock, MagicMock, _patch, patch
 
 import pytest
 from pydantic import ValidationError
+from starlette.responses import StreamingResponse
 
 from backend.api.schemas import (
     Attachment,
@@ -632,10 +633,10 @@ def _image_attachment() -> Attachment:
     )
 
 
-async def _collect_sse_body(response) -> str:
+async def _collect_sse_body(response: StreamingResponse) -> str:
     chunks = [chunk async for chunk in response.body_iterator]
     return "".join(
-        chunk.decode() if isinstance(chunk, bytes) else chunk for chunk in chunks
+        chunk if isinstance(chunk, str) else bytes(chunk).decode() for chunk in chunks
     )
 
 

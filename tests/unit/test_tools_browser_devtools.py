@@ -8,6 +8,8 @@ from __future__ import annotations
 import asyncio
 import json
 import socket
+from builtins import RuntimeError
+from collections.abc import Sequence
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
@@ -25,7 +27,9 @@ def public_dns(monkeypatch: pytest.MonkeyPatch) -> None:
     """Keep browser-policy unit tests independent of external DNS."""
     original = socket.getaddrinfo
 
-    def resolve(host, port, *args, **kwargs):
+    def resolve(
+        host: str, port: int, *args, **kwargs
+    ) -> Sequence[tuple[int, int, int, str, tuple[str | int | bytes, ...]]]:
         if host == "example.com":
             return [
                 (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", port))
@@ -318,9 +322,9 @@ async def test_browser_get_network_request_nao_encontrada_retorna_erro(
 
 
 def _fake_tab_with_page(
-    evaluate_result: int | None = None, evaluate_error=None
+    evaluate_result: int | None = None, evaluate_error: RuntimeError | None = None
 ) -> SimpleNamespace:
-    async def _evaluate(script) -> int | None:
+    async def _evaluate(script: str) -> int | None:
         if evaluate_error is not None:
             raise evaluate_error
         return evaluate_result

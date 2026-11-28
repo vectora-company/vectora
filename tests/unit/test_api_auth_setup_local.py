@@ -8,6 +8,7 @@ Persiste auth_required=false e nome/empresa do usuário local em app_settings
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Coroutine
 from pathlib import Path
 from unittest.mock import patch
 
@@ -30,7 +31,7 @@ def _isolated_runtime_settings(
     return fresh
 
 
-def _async_bool(value: bool):
+def _async_bool(value: bool) -> Coroutine[None, None, bool]:
     async def _inner() -> bool:
         return value
 

@@ -7,6 +7,7 @@ mapeamento status → exceção tipada em vez de repetir.
 
 from __future__ import annotations
 
+from builtins import type
 from collections.abc import AsyncIterator, Callable
 
 import httpx
@@ -99,7 +100,9 @@ class TestMapeamentoDeErro:
         ],
     )
     @pytest.mark.asyncio
-    async def test_status_vira_excecao_tipada(self, status, excecao) -> None:
+    async def test_status_vira_excecao_tipada(
+        self, status: int, excecao: type[Exception]
+    ) -> None:
         def handler(_request: httpx.Request) -> httpx.Response:
             return httpx.Response(status, json={"error": {"message": "falhou"}})
 

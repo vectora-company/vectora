@@ -23,7 +23,7 @@ from backend.api.handlers.threads import (
     remove_smart_approval_allowlist,
 )
 from backend.persistence.native.session_store import SessionStore
-from backend.vtypes.contracts import JsonObject
+from backend.vtypes.contracts import JsonObject, JsonValue
 from backend.vtypes.workspace import Workspace
 from backend.workspace.runtime_settings import RuntimeSettings
 
@@ -360,7 +360,10 @@ async def test_auditoria_de_mutacao_nao_expoe_assinatura(
         return MagicMock(spec=aiosqlite.Connection)
 
     async def fake_audit(
-        _db: aiosqlite.Connection, _user_id: str | None, action: str, **kwargs
+        _db: aiosqlite.Connection,
+        _user_id: str | None,
+        action: str,
+        **kwargs: JsonValue,
     ) -> None:
         eventos.append({"action": action, **kwargs})
 

@@ -67,7 +67,9 @@ class TestTavilyKeyPrecedence:
         assert os.environ["NINE_ROUTER_API_KEY"] == "user-nine-key"
 
     def test_nine_router_model_restored_from_runtime_settings(
-        self, _isolated_env_hierarchy, monkeypatch: pytest.MonkeyPatch
+        self,
+        _isolated_env_hierarchy: tuple[Path, Path],
+        monkeypatch: pytest.MonkeyPatch,
     ) -> None:
         import backend.settings as settings_mod
         from backend.workspace.runtime_settings import runtime_settings
