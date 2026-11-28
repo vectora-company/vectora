@@ -7,12 +7,17 @@ import ipaddress
 import os
 import re
 import socket
+import ssl
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections.abc import Mapping
+from collections.abc import (
+    Callable,
+    Mapping,
+)
+from email.message import Message
 from pathlib import Path
-from typing import IO, Any
+from typing import IO
 
 from .paths import GRAPH_OUT, GRAPH_OUT_NAME
 
@@ -108,11 +113,16 @@ def _resolve_and_validate(host: str, port: int) -> tuple[int, str]:
             raise OSError(
                 f"SSRF blocked: IP {addr} resolved from '{host}' is private/reserved"
             )
-        return family, addr
+        return family, str(addr)
     raise OSError(f"SSRF blocked: no usable address resolved from '{host}'")
 
 
 class _SSRFGuardedHTTPConnection(http.client.HTTPConnection):
+    # Atributos do ``http.client`` que os stubs não declaram.
+    source_address: tuple[str, int] | None
+    _tunnel_host: str | None
+    _tunnel: Callable[[], None]
+
     def connect(self) -> None:
         _family, ip = _resolve_and_validate(self.host, self.port)
         self.sock = socket.create_connection(
@@ -125,6 +135,11 @@ class _SSRFGuardedHTTPConnection(http.client.HTTPConnection):
 
 
 class _SSRFGuardedHTTPSConnection(http.client.HTTPSConnection):
+    source_address: tuple[str, int] | None
+    _tunnel_host: str | None
+    _tunnel: Callable[[], None]
+    _context: ssl.SSLContext
+
     def connect(self) -> None:
         _family, ip = _resolve_and_validate(self.host, self.port)
         sock = socket.create_connection(
@@ -178,7 +193,7 @@ def safe_fetch(url: str, max_bytes: int = _MAX_FETCH_BYTES, timeout: int = 30) -
     with opener.open(req, timeout=timeout) as resp:
         status = getattr(resp, "status", None) or getattr(resp, "code", None)
         if status is not None and not (200 <= status < 300):
-            raise urllib.error.HTTPError(url, status, f"HTTP {status}", {}, None)
+            raise urllib.error.HTTPError(url, status, f"HTTP {status}", Message(), None)
         chunks: list[bytes] = []
         total = 0
         while True:

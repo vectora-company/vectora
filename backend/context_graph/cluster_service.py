@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass
-from typing import Any
 
 MAX_CLUSTER_NODES = 10_000
 MAX_CLUSTER_EDGES = 40_000

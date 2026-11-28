@@ -20,7 +20,24 @@ from typing import Literal
 from pydantic import TypeAdapter
 
 from backend.vtypes.context_graph import ExtractionResult, SemanticFragment
-from backend.vtypes.contracts import JsonObject, JsonValue
+from backend.vtypes.contracts import (
+    JsonObject,
+    JsonValue,
+    objects_in,
+    text_or_empty,
+)
+
+
+def _as_document(extraction: ExtractionResult | SemanticFragment) -> JsonObject:
+    """A extração no formato JSON que a montagem do grafo consome."""
+    return {
+        "nodes": [*extraction["nodes"]],
+        "edges": [*extraction["edges"]],
+        "hyperedges": [*extraction.get("hyperedges", [])],
+        "input_tokens": extraction.get("input_tokens", 0),
+        "output_tokens": extraction.get("output_tokens", 0),
+    }
+
 
 logger = logging.getLogger(__name__)
 
@@ -282,7 +299,7 @@ async def build_workspace_graph(
         try:
             graph = await asyncio.to_thread(
                 build,
-                [ast_results, semantic_results],
+                [_as_document(ast_results), _as_document(semantic_results)],
                 root=workspace_path,
             )
         except Exception:
@@ -331,9 +348,11 @@ async def build_workspace_graph(
                 suggest_questions, graph, communities, community_labels
             )
             result.god_nodes = [
-                n.get("label", n.get("id", "")) for n in god_node_list[:5]
+                str(n.get("label", n.get("id", ""))) for n in god_node_list[:5]
             ]
-            result.suggested_questions = [q.get("question", "") for q in questions[:5]]
+            result.suggested_questions = [
+                text_or_empty(q.get("question")) for q in questions[:5]
+            ]
         except Exception:
             logger.exception(
                 "context_graph: falha na análise", extra={"workspace_id": workspace_id}
@@ -479,9 +498,9 @@ def _run_ast_extraction(
         try:
             cached = load_cached(path, workspace_path)
             if cached is not None:
-                nodes.extend(cached.get("nodes", []))
-                edges.extend(cached.get("edges", []))
-                hyperedges.extend(cached.get("hyperedges", []))
+                nodes.extend(objects_in(cached.get("nodes")))
+                edges.extend(objects_in(cached.get("edges")))
+                hyperedges.extend(objects_in(cached.get("hyperedges")))
             else:
                 extractor = _get_extractor(path)
                 if extractor is not None:

@@ -12,9 +12,12 @@ from __future__ import annotations
 
 import json
 import logging
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
-from backend.vtypes.contracts import JsonObject
+from backend.vtypes.contracts import (
+    JsonObject,
+    objects_in,
+)
 
 if TYPE_CHECKING:
     from lancedb.db import AsyncConnection
@@ -79,7 +82,7 @@ async def index_graph_nodes(
     Retorna número de nós indexados. Retorna 0 silenciosamente se LanceDB ou
     embeddings não estiverem disponíveis.
     """
-    nodes: list[JsonObject] = graph_data.get("nodes", [])
+    nodes = objects_in(graph_data.get("nodes"))
     if not nodes:
         return 0
 

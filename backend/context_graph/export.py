@@ -10,6 +10,7 @@ import os
 import re
 import shutil
 from collections import Counter
+from collections.abc import Callable
 from datetime import date
 from pathlib import Path
 
@@ -782,7 +783,7 @@ def to_html(
     max_mc = (max(member_counts.values(), default=1) or 1) if member_counts else 1
 
     # Build nodes list for vis.js
-    vis_nodes = []
+    vis_nodes: list[JsonValue] = []
     for node_id, data in G.nodes(data=True):
         cid = node_community.get(node_id, 0)
         color = COMMUNITY_COLORS[cid % len(COMMUNITY_COLORS)]
@@ -822,7 +823,7 @@ def to_html(
     # (stashed by build.py for exactly this reason): undirected NetworkX
     # canonicalizes endpoint order, which would otherwise flip the arrow
     # for `calls` and `rationale_for` in the rendered graph.
-    vis_edges = []
+    vis_edges: list[JsonValue] = []
     for u, v, data in G.edges(data=True):
         confidence = data.get("confidence", "EXTRACTED")
         relation = data.get("relation", "")
@@ -842,7 +843,7 @@ def to_html(
         )
 
     # Build community legend data
-    legend_data = []
+    legend_data: list[JsonValue] = []
     for cid in sorted((community_labels or {}).keys()):
         color = COMMUNITY_COLORS[cid % len(COMMUNITY_COLORS)]
         lbl = _html.escape(
@@ -1544,9 +1545,15 @@ def push_to_falkordb(
         from redis.connection import ConnectionPool, SSLConnection
 
         class PinnedSSLConnection(SSLConnection):
-            def __init__(self, validated_ip: str, **kwargs: str | float | bool | None):
+            source_address: tuple[str, int] | None
+            _wrap_socket: Callable[[socket.socket], socket.socket]
+
+            def __init__[**P](
+                self, validated_ip: str, *args: P.args, **kwargs: P.kwargs
+            ) -> None:
                 self._validated_ip = validated_ip
-                super().__init__(**kwargs)
+                # Repasse transparente dos argumentos que o pool entrega à base.
+                super().__init__(*args, **kwargs)  # ty: ignore[invalid-argument-type]
 
             def _connect(self) -> socket.socket:
                 sock = socket.create_connection(

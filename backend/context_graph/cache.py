@@ -10,6 +10,7 @@ import re
 import tempfile
 from pathlib import Path
 
+from backend.vtypes.context_graph import ExtractionResult
 from backend.vtypes.contracts import (
     JsonObject,
     JsonValue,
@@ -181,8 +182,9 @@ def file_hash(path: Path, root: Path = Path()) -> str:
             entry
             and entry.get("size") == st.st_size
             and entry.get("mtime_ns") == st.st_mtime_ns
+            and isinstance(cached_hash := entry.get("hash"), str)
         ):
-            return entry["hash"]
+            return cached_hash
     except OSError:
         pass
 
@@ -209,7 +211,9 @@ def file_hash(path: Path, root: Path = Path()) -> str:
     return digest
 
 
-def _relativize_source_files_in(payload: JsonObject, root: Path) -> None:
+def _relativize_source_files_in(
+    payload: JsonObject | ExtractionResult, root: Path
+) -> None:
     """Mutate ``payload`` to rewrite absolute ``source_file`` fields as
     forward-slash relative paths from ``root``.
 
@@ -229,7 +233,7 @@ def _relativize_source_files_in(payload: JsonObject, root: Path) -> None:
     for bucket in ("nodes", "edges", "hyperedges"):
         for item in objects_in(payload.get(bucket)):
             source = item.get("source_file")
-            if not source:
+            if not isinstance(source, str) or not source:
                 continue
             sp = Path(source)
             if not sp.is_absolute():
@@ -258,7 +262,7 @@ def _absolutize_source_files_in(payload: JsonObject, root: Path) -> None:
     for bucket in ("nodes", "edges", "hyperedges"):
         for item in objects_in(payload.get(bucket)):
             source = item.get("source_file")
-            if not source:
+            if not isinstance(source, str) or not source:
                 continue
             sp = Path(source)
             if sp.is_absolute():
@@ -325,7 +329,10 @@ def load_cached(
 
 
 def save_cached(
-    path: Path, result: JsonObject, root: Path = Path(), kind: str = "ast"
+    path: Path,
+    result: JsonObject | ExtractionResult,
+    root: Path = Path(),
+    kind: str = "ast",
 ) -> None:
     """Save extraction result for this file.
 
@@ -349,7 +356,7 @@ def save_cached(
     # looks up Path(source_file).resolve() in a prefix table) depend on the
     # source_file field's original absolute form. Mutating the input here would
     # silently break those remaps on the first extraction pass.
-    on_disk = result
+    on_disk: JsonObject | ExtractionResult = result
     if isinstance(result, dict) and any(
         result.get(k) for k in ("nodes", "edges", "hyperedges")
     ):
@@ -431,9 +438,9 @@ def check_semantic_cache(
             p = Path(root) / p
         result = load_cached(p, root, kind="semantic")
         if result is not None:
-            cached_nodes.extend(result.get("nodes", []))
-            cached_edges.extend(result.get("edges", []))
-            cached_hyperedges.extend(result.get("hyperedges", []))
+            cached_nodes.extend(objects_in(result.get("nodes")))
+            cached_edges.extend(objects_in(result.get("edges")))
+            cached_hyperedges.extend(objects_in(result.get("hyperedges")))
         else:
             uncached.append(fpath)
 
@@ -460,15 +467,15 @@ def save_semantic_cache(
     )
     for n in nodes:
         src = n.get("source_file", "")
-        if src:
+        if isinstance(src, str) and src:
             by_file[src]["nodes"].append(n)
     for e in edges:
         src = e.get("source_file", "")
-        if src:
+        if isinstance(src, str) and src:
             by_file[src]["edges"].append(e)
     for h in hyperedges or []:
         src = h.get("source_file", "")
-        if src:
+        if isinstance(src, str) and src:
             by_file[src]["hyperedges"].append(h)
 
     saved = 0
@@ -477,6 +484,6 @@ def save_semantic_cache(
         if not p.is_absolute():
             p = Path(root) / p
         if p.is_file():
-            save_cached(p, result, root, kind="semantic")
+            save_cached(p, {**result}, root, kind="semantic")
             saved += 1
     return saved

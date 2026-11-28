@@ -240,13 +240,13 @@ def sanitize_semantic_fragment(fragment: JsonObject) -> JsonObject:
         if len(filtered) < 2:
             continue
         if len(filtered) != len(he_nodes):
-            he = dict(he)
-            he["nodes"] = filtered
+            survivors: list[JsonValue] = [*filtered]
+            he = {**he, "nodes": survivors}
         keep_hyperedges.append(he)
 
-    fragment["nodes"] = keep_nodes
-    fragment["edges"] = keep_edges
-    fragment["hyperedges"] = keep_hyperedges
+    fragment["nodes"] = [*keep_nodes]
+    fragment["edges"] = [*keep_edges]
+    fragment["hyperedges"] = [*keep_hyperedges]
     return fragment
 
 

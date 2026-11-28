@@ -30,7 +30,7 @@ def convert_google_workspace_file(
     out_dir: Path,
     *,
     xlsx_to_markdown: Callable[[Path], str] | None = None,
-) -> str | None:
+) -> Path | None:
     return None
 
 
@@ -794,7 +794,7 @@ def xlsx_extract_structure(path: Path) -> JsonObject:
     with contextlib.suppress(Exception):
         wb.close()
 
-    return {"nodes": nodes, "edges": edges}
+    return {"nodes": [*nodes], "edges": [*edges]}
 
 
 def convert_office_file(path: Path, out_dir: Path) -> Path | None:

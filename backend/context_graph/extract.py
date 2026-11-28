@@ -11,9 +11,12 @@ import sys
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import (
+    TYPE_CHECKING,
+)
 
 from defusedxml.common import DefusedXmlException
+from pydantic import TypeAdapter, ValidationError
 from tree_sitter import Language
 
 from .cache import load_cached, save_cached
@@ -135,7 +138,7 @@ _LANGUAGE_BUILTIN_GLOBALS: frozenset[str] = frozenset(
 
 
 from backend.vtypes.context_graph import ExtractionResult
-from backend.vtypes.contracts import JsonObject, JsonValue
+from backend.vtypes.contracts import JsonObject, JsonValue, object_or_empty
 
 
 def _raise_recursion_limit() -> None:
@@ -754,7 +757,7 @@ _PYTHON_ANNOTATION_NOISE = frozenset(
 
 
 def _python_collect_type_refs(
-    node: Node, source: bytes, generic: bool, out: list[tuple[str, str]]
+    node: Node | None, source: bytes, generic: bool, out: list[tuple[str, str]]
 ) -> None:
     """Walk a Python type annotation; append (name, role) where role is 'type' or 'generic_arg'.
 
@@ -843,7 +846,7 @@ def _csharp_classify_base(name: str, interface_names: set[str]) -> str:
 
 
 def _csharp_collect_type_refs(
-    node: Node, source: bytes, generic: bool, out: list[tuple[str, str]]
+    node: Node | None, source: bytes, generic: bool, out: list[tuple[str, str]]
 ) -> None:
     """Walk a C# type expression; append (name, role) tuples (role is 'type' or 'generic_arg')."""
     if node is None:
@@ -912,7 +915,7 @@ def _csharp_attribute_names(method_node: Node, source: bytes) -> list[str]:
 
 
 def _java_collect_type_refs(
-    node: Node, source: bytes, generic: bool, out: list[tuple[str, str]]
+    node: Node | None, source: bytes, generic: bool, out: list[tuple[str, str]]
 ) -> None:
     """Walk a Java type expression; append (name, role) tuples."""
     if node is None:
@@ -1009,7 +1012,7 @@ _GO_PREDECLARED_TYPES = frozenset(
 
 
 def _go_collect_type_refs(
-    node: Node, source: bytes, generic: bool, out: list[tuple[str, str]]
+    node: Node | None, source: bytes, generic: bool, out: list[tuple[str, str]]
 ) -> None:
     """Walk a Go type expression; append (name, role) tuples."""
     if node is None:
@@ -1056,7 +1059,7 @@ def _go_collect_type_refs(
 
 
 def _rust_collect_type_refs(
-    node: Node, source: bytes, generic: bool, out: list[tuple[str, str]]
+    node: Node | None, source: bytes, generic: bool, out: list[tuple[str, str]]
 ) -> None:
     """Walk a Rust type expression; append (name, role) tuples."""
     if node is None:
@@ -1116,7 +1119,7 @@ def _php_name_text(node: Node, source: bytes) -> str | None:
 
 
 def _php_collect_type_refs(
-    node: Node, source: bytes, generic: bool, out: list[tuple[str, str]]
+    node: Node | None, source: bytes, generic: bool, out: list[tuple[str, str]]
 ) -> None:
     """Walk a PHP type expression; append (name, role) tuples."""
     if node is None:
@@ -1188,7 +1191,7 @@ def _kotlin_user_type_name(user_type_node: Node, source: bytes) -> str | None:
 
 
 def _kotlin_collect_type_refs(
-    node: Node, source: bytes, generic: bool, out: list[tuple[str, str]]
+    node: Node | None, source: bytes, generic: bool, out: list[tuple[str, str]]
 ) -> None:
     """Walk a Kotlin type expression; append (name, role) tuples."""
     if node is None:
@@ -1337,7 +1340,7 @@ def _swift_user_type_name(user_type_node: Node, source: bytes) -> str | None:
 
 
 def _swift_collect_type_refs(
-    node: Node, source: bytes, generic: bool, out: list[tuple[str, str]]
+    node: Node | None, source: bytes, generic: bool, out: list[tuple[str, str]]
 ) -> None:
     """Walk a Swift type expression; append (name, role) tuples (role 'type' or 'generic_arg')."""
     if node is None:
@@ -1417,7 +1420,7 @@ def _swift_constructor_type(call_node: Node, source: bytes) -> str | None:
     return None
 
 
-def _swift_receiver_name(recv_node: Node, source: bytes) -> str | None:
+def _swift_receiver_name(recv_node: Node | None, source: bytes) -> str | None:
     """Return the depth-1 receiver name of a Swift member call (``recv.method()``).
 
     ``vm.update()`` -> ``vm``; ``Type.staticMethod()`` -> ``Type``;
@@ -1575,7 +1578,7 @@ def _scala_collect_type_refs(
 
 
 def _python_collect_param_refs(
-    params_node: Node, source: bytes
+    params_node: Node | None, source: bytes
 ) -> list[tuple[str, str]]:
     """Collect type refs from each typed parameter under a `parameters` node."""
     out: list[tuple[str, str]] = []
@@ -2152,7 +2155,7 @@ def _get_cpp_func_name(node: Node, source: bytes) -> str | None:
 # ── JS/TS extra walk for arrow functions ──────────────────────────────────────
 
 
-def _find_require_call(value_node: Node) -> Node | None:
+def _find_require_call(value_node: Node | None) -> Node | None:
     """Return the call_expression node if `value_node` is a `require(...)` call
     or `require(...).x` member access. Otherwise None."""
     if value_node is None:
@@ -2357,7 +2360,7 @@ def _js_extra_walk(
                         add_node_fn(nid, f"{member_name}()", line)
                         add_edge_fn(file_nid, nid, "contains", line)
                         handled = True
-                    elif kind == "prototype":
+                    elif kind == "prototype" and owner_name:
                         owner_nid = _make_id(stem, owner_name)
                         nid = _make_id(owner_nid, member_name)
                         add_node_fn(nid, f".{member_name}()", line)
@@ -2893,7 +2896,7 @@ def _import_swift(
     return modules
 
 
-def _read_csharp_type_name(node: Node, source: bytes) -> str | None:
+def _read_csharp_type_name(node: Node | None, source: bytes) -> str | None:
     """Resolve a readable C# type name from a field/type node."""
     if node is None:
         return None
@@ -3042,7 +3045,7 @@ def _extract_generic(path: Path, config: LanguageConfig) -> ExtractionResult:
         weight: float = 1.0,
         context: str | None = None,
     ) -> None:
-        edge = {
+        edge: JsonObject = {
             "source": src,
             "target": tgt,
             "relation": relation,
@@ -4355,7 +4358,7 @@ def _extract_generic(path: Path, config: LanguageConfig) -> ExtractionResult:
         raw = str(n["label"])
         normalised = raw.strip("()").lstrip(".")
         label_to_nid[normalised] = str(n["id"])
-        label_to_nid_ci[normalised.lower()] = n["id"]
+        label_to_nid_ci[normalised.lower()] = str(n["id"])
 
     seen_call_pairs: set[tuple[str, str]] = set()
     seen_dyn_import_pairs: set[tuple[str, str]] = set()
@@ -4745,7 +4748,7 @@ def _extract_generic(path: Path, config: LanguageConfig) -> ExtractionResult:
 
     # ── Clean edges ───────────────────────────────────────────────────────────
     valid_ids = seen_ids
-    clean_edges = []
+    clean_edges: list[JsonObject] = []
     for edge in edges:
         src, tgt = edge["source"], edge["target"]
         if src in valid_ids and (
@@ -4754,11 +4757,16 @@ def _extract_generic(path: Path, config: LanguageConfig) -> ExtractionResult:
         ):
             clean_edges.append(edge)
 
-    result = {"nodes": nodes, "edges": clean_edges, "raw_calls": raw_calls}
+    result: ExtractionResult = {
+        "nodes": nodes,
+        "edges": clean_edges,
+        "raw_calls": raw_calls,
+    }
     if swift_extensions:
         result["swift_extensions"] = swift_extensions
     if type_table:
-        result["swift_type_table"] = {"path": str_path, "table": type_table}
+        table: JsonObject = dict(type_table.items())
+        result["swift_type_table"] = {"path": str_path, "table": table}
     return result
 
 
@@ -5309,7 +5317,7 @@ def _extract_spock_fallback(
     edges: list[JsonObject] = [
         e for e in ts_result.get("edges", []) if e.get("context") == "import"
     ]
-    seen_ids: set[str] = {n["id"] for n in nodes}
+    seen_ids: set[str] = {_text(n, "id") for n in nodes}
 
     def _add_node(nid: str, label: str, line: int) -> None:
         if nid not in seen_ids:
@@ -5699,7 +5707,7 @@ def extract_blade(path: Path) -> ExtractionResult:
         return {"nodes": [], "edges": [], "error": f"cannot read {path}"}
 
     file_nid = _make_id(str(path))
-    nodes = [
+    nodes: list[JsonObject] = [
         {
             "id": file_nid,
             "label": path.name,
@@ -5708,7 +5716,7 @@ def extract_blade(path: Path) -> ExtractionResult:
             "source_location": None,
         }
     ]
-    edges = []
+    edges: list[JsonObject] = []
 
     # @include('path.to.partial') or @include("path.to.partial")
     for m in re.finditer(r"@include\(['\"]([^'\"]+)['\"]", src):
@@ -5837,7 +5845,7 @@ def extract_dart(path: Path) -> ExtractionResult:
             except Exception:
                 pass
 
-    nodes = []
+    nodes: list[JsonObject] = []
     if not is_part:
         nodes.append(
             {
@@ -5848,7 +5856,7 @@ def extract_dart(path: Path) -> ExtractionResult:
                 "source_location": None,
             }
         )
-    edges = []
+    edges: list[JsonObject] = []
     defined: set[str] = set()
 
     def add_node(
@@ -5873,7 +5881,7 @@ def extract_dart(path: Path) -> ExtractionResult:
         weight: float = 1.0,
         context: str | None = None,
     ) -> None:
-        edge = {
+        edge: JsonObject = {
             "source": src_id,
             "target": tgt_id,
             "relation": relation,
@@ -6540,7 +6548,7 @@ def extract_dart(path: Path) -> ExtractionResult:
     return {"nodes": nodes, "edges": edges}
 
 
-def _sv_first_identifier(node: Node, source: bytes) -> str | None:
+def _sv_first_identifier(node: Node | None, source: bytes) -> str | None:
     """First `simple_identifier` under node in pre-order, or None.
 
     tree-sitter-verilog 1.0.3 nests declaration names a few levels deep instead
@@ -6710,7 +6718,7 @@ def _augment_systemverilog_semantics(
 
     def ensure_type(label: str, line: int) -> str:
         if label in label_to_nid:
-            return label_to_nid[label]
+            return str(label_to_nid[label])
         nid = _make_id(stem, label)
         add_node(nid, label, line)
         return nid
@@ -6723,7 +6731,7 @@ def _augment_systemverilog_semantics(
         context: str | None = None,
     ) -> None:
         tgt = ensure_type(target_label, line)
-        edge = {
+        edge: JsonObject = {
             "source": src,
             "target": tgt,
             "relation": relation,
@@ -7391,7 +7399,7 @@ def extract_julia(path: Path) -> ExtractionResult:
         weight: float = 1.0,
         context: str | None = None,
     ) -> None:
-        edge = {
+        edge: JsonObject = {
             "source": src,
             "target": tgt,
             "relation": relation,
@@ -7730,7 +7738,7 @@ def extract_fortran(path: Path) -> ExtractionResult:
         weight: float = 1.0,
         context: str | None = None,
     ) -> None:
-        edge = {
+        edge: JsonObject = {
             "source": src,
             "target": tgt,
             "relation": relation,
@@ -8040,7 +8048,7 @@ def extract_go(path: Path) -> ExtractionResult:
         weight: float = 1.0,
         context: str | None = None,
     ) -> None:
-        edge = {
+        edge: JsonObject = {
             "source": src,
             "target": tgt,
             "relation": relation,
@@ -8365,7 +8373,7 @@ def extract_go(path: Path) -> ExtractionResult:
         walk_calls(body_node, caller_nid)
 
     valid_ids = seen_ids
-    clean_edges = []
+    clean_edges: list[JsonObject] = []
     for edge in edges:
         src, tgt = edge["source"], edge["target"]
         if src in valid_ids and (
@@ -8473,7 +8481,7 @@ def extract_rust(path: Path) -> ExtractionResult:
         weight: float = 1.0,
         context: str | None = None,
     ) -> None:
-        edge = {
+        edge: JsonObject = {
             "source": src,
             "target": tgt,
             "relation": relation,
@@ -8755,7 +8763,7 @@ def extract_rust(path: Path) -> ExtractionResult:
         walk_calls(body_node, caller_nid)
 
     valid_ids = seen_ids
-    clean_edges = []
+    clean_edges: list[JsonObject] = []
     for edge in edges:
         src, tgt = edge["source"], edge["target"]
         if src in valid_ids and (
@@ -8815,7 +8823,7 @@ def extract_zig(path: Path) -> ExtractionResult:
         weight: float = 1.0,
         context: str | None = None,
     ) -> None:
-        edge = {
+        edge: JsonObject = {
             "source": src,
             "target": tgt,
             "relation": relation,
@@ -8944,7 +8952,7 @@ def extract_zig(path: Path) -> ExtractionResult:
                 is_member_call = "." in fn_text
                 tgt_nid = next(
                     (
-                        n["id"]
+                        str(n["id"])
                         for n in nodes
                         if n["label"] in (f"{callee}()", f".{callee}()")
                     ),
@@ -9040,7 +9048,7 @@ def extract_powershell(path: Path) -> ExtractionResult:
         weight: float = 1.0,
         context: str | None = None,
     ) -> None:
-        edge = {
+        edge: JsonObject = {
             "source": src,
             "target": tgt,
             "relation": relation,
@@ -9118,7 +9126,7 @@ def extract_powershell(path: Path) -> ExtractionResult:
             )
         return nid
 
-    def _ps_type_name(type_literal_node: Node) -> str | None:
+    def _ps_type_name(type_literal_node: Node | None) -> str | None:
         """Drill into a type_literal node and return the inner type_identifier text."""
         if type_literal_node is None:
             return None
@@ -9675,12 +9683,12 @@ def _disambiguate_colliding_node_ids(
             if isinstance(node.get("id"), str) and node["id"] != old_id
         }
         if len(candidates) == 1:
-            unambiguous_remaps[old_id] = next(iter(candidates))
+            unambiguous_remaps[old_id] = str(next(iter(candidates)))
 
     for edge in edges:
         edge_source_key = _source_key(str(edge.get("source_file", "")), root)
-        source_key = (edge.get("source", ""), edge_source_key)
-        target_key = (edge.get("target", ""), edge_source_key)
+        source_key = (_text(edge, "source"), edge_source_key)
+        target_key = (_text(edge, "target"), edge_source_key)
         if source_key in remap:
             edge["source"] = remap[source_key]
         elif edge.get("source") in unambiguous_remaps:
@@ -9692,7 +9700,7 @@ def _disambiguate_colliding_node_ids(
 
     for raw_call in raw_calls:
         call_source_key = _source_key(str(raw_call.get("source_file", "")), root)
-        caller_key = (raw_call.get("caller_nid", ""), call_source_key)
+        caller_key = (_text(raw_call, "caller_nid"), call_source_key)
         if caller_key in remap:
             raw_call["caller_nid"] = remap[caller_key]
         elif raw_call.get("caller_nid") in unambiguous_remaps:
@@ -11340,7 +11348,7 @@ def _resolve_java_type_references(
 
     # Bare shadow stubs: no source_file, type-like label.
     stub_label: dict[str, str] = {
-        node["id"]: node.get("label", "")
+        _text(node, "id"): _text(node, "label")
         for node in all_nodes
         if node.get("id")
         and not node.get("source_file")
@@ -11358,11 +11366,11 @@ def _resolve_java_type_references(
     for edge in all_edges:
         if edge.get("relation") not in REPOINT_RELATIONS:
             continue
-        tgt = edge.get("target")
+        tgt = _text(edge, "target")
         label = stub_label.get(tgt)
         if not label:
             continue
-        ref_file = edge.get("source_file", "")
+        ref_file = _text(edge, "source_file")
         resolved = None
         fqn = imports_by_file.get(ref_file, {}).get(label)
         if fqn:
@@ -11380,8 +11388,8 @@ def _resolve_java_type_references(
     # Drop shadow stubs that no edge references anymore.
     still_referenced: set[str] = set()
     for edge in all_edges:
-        still_referenced.add(edge.get("source"))
-        still_referenced.add(edge.get("target"))
+        still_referenced.add(_text(edge, "source"))
+        still_referenced.add(_text(edge, "target"))
     all_nodes[:] = [
         node
         for node in all_nodes
@@ -11411,8 +11419,11 @@ def _resolve_swift_member_calls(
     type_table_by_file: dict[str, dict[str, str]] = {}
     for result in per_file:
         tt = result.get("swift_type_table")
-        if tt and tt.get("path"):
-            type_table_by_file[tt["path"]] = tt.get("table", {})
+        if tt and (tt_path := _text(tt, "path")):
+            table = object_or_empty(tt.get("table"))
+            type_table_by_file[tt_path] = {
+                name: value for name, value in table.items() if isinstance(value, str)
+            }
     if not type_table_by_file:
         return
 
@@ -11430,23 +11441,23 @@ def _resolve_swift_member_calls(
     type_def_nids: dict[str, list[str]] = {}
     node_by_id: dict[str, JsonObject] = {}
     for n in all_nodes:
-        node_by_id[n.get("id")] = n
+        node_by_id[_text(n, "id")] = n
         if (
             n.get("source_file")
             and n.get("id") in contained
             and _is_type_like_definition(n)
         ):
-            type_def_nids.setdefault(_key(n.get("label", "")), []).append(n["id"])
+            type_def_nids.setdefault(_key(_text(n, "label")), []).append(_text(n, "id"))
 
     # (type_node_id, method_key) -> method_node_id, from `method` edges.
     method_index: dict[tuple[str, str], str] = {}
     for e in all_edges:
         if e.get("relation") != "method":
             continue
-        src, tgt = e.get("source"), e.get("target")
+        src, tgt = _text(e, "source"), _text(e, "target")
         tnode = node_by_id.get(tgt)
         if tnode is not None:
-            method_index[(src, _key(tnode.get("label", "")))] = tgt
+            method_index[(src, _key(_text(tnode, "label")))] = tgt
 
     all_raw_calls: list[JsonObject] = []
     for result in per_file:
@@ -11478,7 +11489,7 @@ def _resolve_swift_member_calls(
         caller = rc.get("caller_nid")
         if not caller:
             continue
-        method_nid = method_index.get((type_nid, _key(callee)))
+        method_nid = method_index.get((type_nid, _key(str(callee))))
         target = method_nid or type_nid
         relation = "calls" if method_nid else "references"
         if target == caller or (caller, target) in existing_pairs:
@@ -11545,7 +11556,7 @@ def extract_objc(path: Path) -> ExtractionResult:
         weight: float = 1.0,
         context: str | None = None,
     ) -> None:
-        edge = {
+        edge: JsonObject = {
             "source": src,
             "target": tgt,
             "relation": relation,
@@ -11732,7 +11743,7 @@ def extract_objc(path: Path) -> ExtractionResult:
     walk(root)
 
     # Second pass: resolve calls inside method bodies
-    all_method_nids = {n["id"] for n in nodes if n["id"] != file_nid}
+    all_method_nids = {str(n["id"]) for n in nodes if n["id"] != file_nid}
     seen_calls: set[tuple[str, str]] = set()
     for caller_nid, body_node in method_bodies:
 
@@ -11821,7 +11832,7 @@ def extract_elixir(path: Path) -> ExtractionResult:
         weight: float = 1.0,
         context: str | None = None,
     ) -> None:
-        edge = {
+        edge: JsonObject = {
             "source": src,
             "target": tgt,
             "relation": relation,
@@ -13321,7 +13332,7 @@ def extract_bash(path: Path) -> ExtractionResult:
     nodes: list[JsonObject] = []
     edges: list[JsonObject] = []
     seen_ids: set[str] = set()
-    function_bodies: list[tuple[str, Node]] = []
+    function_bodies: list[tuple[str, Node | None]] = []
     defined_functions: set[str] = set()
 
     from .security import sanitize_metadata  # module-level cached import
@@ -13351,7 +13362,7 @@ def extract_bash(path: Path) -> ExtractionResult:
     ) -> None:
         if not src or not tgt or src == tgt:
             return
-        edge = {
+        edge: JsonObject = {
             "source": src,
             "target": tgt,
             "relation": relation,
@@ -13415,7 +13426,9 @@ def extract_bash(path: Path) -> ExtractionResult:
                 return literal(child)
         return None
 
-    def walk_calls(body_node: Node, func_nid: str, seen_calls: set[str]) -> None:
+    def walk_calls(
+        body_node: Node | None, func_nid: str, seen_calls: set[tuple[str, str]]
+    ) -> None:
         if body_node is None:
             return
         for child in body_node.children:
@@ -13549,7 +13562,7 @@ def extract_bash(path: Path) -> ExtractionResult:
     walk(root, file_nid)
 
     # Second pass: cross-function calls
-    top_seen: set[str] = set()
+    top_seen: set[tuple[str, str]] = set()
     walk_calls(
         root, entry_nid, top_seen
     )  # top-level calls attributed to the entrypoint
@@ -14305,7 +14318,7 @@ def extract_json(path: Path) -> ExtractionResult:
     ) -> None:
         if not src or not tgt or src == tgt:
             return
-        edge = {
+        edge: JsonObject = {
             "source": src,
             "target": tgt,
             "relation": relation,
@@ -14520,7 +14533,7 @@ def extract_dm(path: Path) -> ExtractionResult:
                 return c
         return None
 
-    def _read_include_path(file_node: Node) -> str:
+    def _read_include_path(file_node: Node | None) -> str:
         if file_node is None:
             return ""
         if file_node.type == "string_literal":
@@ -14634,9 +14647,9 @@ def extract_dm(path: Path) -> ExtractionResult:
         label = str(n["label"]).strip("()")
         last = label.rsplit("/", 1)[-1] if "/" in label else label
         if last:
-            label_to_nids.setdefault(last.lower(), []).append(n["id"])
+            label_to_nids.setdefault(last.lower(), []).append(str(n["id"]))
         if label.startswith("/"):
-            path_to_nids.setdefault(label.lower(), []).append(n["id"])
+            path_to_nids.setdefault(label.lower(), []).append(str(n["id"]))
 
     seen_call_pairs: set[tuple[str, str]] = set()
     raw_calls: list[JsonObject] = []
@@ -15704,6 +15717,20 @@ def _get_extractor(path: Path) -> Extractor | None:
     return _DISPATCH.get(path.suffix)
 
 
+_EXTRACTION_ADAPTER = TypeAdapter(ExtractionResult)
+
+
+def _load_cached_extraction(path: Path, root: Path) -> ExtractionResult | None:
+    """Extração em cache; um conteúdo fora do formato conta como ausente."""
+    cached = load_cached(path, root)
+    if cached is None:
+        return None
+    try:
+        return _EXTRACTION_ADAPTER.validate_python(cached)
+    except ValidationError:
+        return None
+
+
 def _extract_single_file(args: tuple[int, str, str]) -> tuple[int, ExtractionResult]:
     """Worker function for parallel extraction. Runs in a subprocess.
 
@@ -15724,7 +15751,7 @@ def _extract_single_file(args: tuple[int, str, str]) -> tuple[int, ExtractionRes
 
     # Check cache first (avoid re-extraction)
     if not bypass_cache:
-        cached = load_cached(path, cache_root)
+        cached = _load_cached_extraction(path, cache_root)
         if cached is not None:
             return idx, cached
 
@@ -15932,7 +15959,7 @@ def extract(
             continue
         bypass_cache = path.suffix in _JS_CACHE_BYPASS_SUFFIXES
         if not bypass_cache:
-            cached = load_cached(path, effective_root)
+            cached = _load_cached_extraction(path, effective_root)
             if cached is not None:
                 per_file[i] = cached
                 continue
@@ -15953,10 +15980,13 @@ def extract(
         if per_file[i] is None:
             per_file[i] = {"nodes": [], "edges": []}
 
+    # Todas as posições foram preenchidas acima.
+    results: list[ExtractionResult] = [item for item in per_file if item is not None]
+
     all_nodes: list[JsonObject] = []
     all_edges: list[JsonObject] = []
     all_raw_calls: list[JsonObject] = []
-    for result in per_file:
+    for result in results:
         if result is None:
             continue
         all_nodes.extend(result.get("nodes", []))
@@ -15996,13 +16026,13 @@ def extract(
             prefix_remap[path.resolve()] = (old_pref, new_id)
     if id_remap:
         for n in all_nodes:
-            if n.get("id") in id_remap:
-                n["id"] = id_remap[n["id"]]
+            if (node_id := _text(n, "id")) in id_remap:
+                n["id"] = id_remap[node_id]
         for e in all_edges:
-            if e.get("source") in id_remap:
-                e["source"] = id_remap[e["source"]]
-            if e.get("target") in id_remap:
-                e["target"] = id_remap[e["target"]]
+            if (end_id := _text(e, "source")) in id_remap:
+                e["source"] = id_remap[end_id]
+            if (end_id := _text(e, "target")) in id_remap:
+                e["target"] = id_remap[end_id]
     if prefix_remap:
         sym_remap: dict[str, str] = {}
         for n in all_nodes:
@@ -16016,7 +16046,7 @@ def extract(
             if n.get("type") == "package":
                 continue
             try:
-                entry = prefix_remap.get(Path(sf).resolve())
+                entry = prefix_remap.get(Path(str(sf)).resolve())
             except Exception:  # nosec B112 - malformed optional metadata is skipped
                 continue
             if entry is None:
@@ -16029,22 +16059,22 @@ def extract(
                     sym_remap[nid] = new_nid
         if sym_remap:
             for n in all_nodes:
-                if n.get("id") in sym_remap:
-                    n["id"] = sym_remap[n["id"]]
+                if (node_id := _text(n, "id")) in sym_remap:
+                    n["id"] = sym_remap[node_id]
             for e in all_edges:
-                if e.get("source") in sym_remap:
-                    e["source"] = sym_remap[e["source"]]
-                if e.get("target") in sym_remap:
-                    e["target"] = sym_remap[e["target"]]
+                if (end_id := _text(e, "source")) in sym_remap:
+                    e["source"] = sym_remap[end_id]
+                if (end_id := _text(e, "target")) in sym_remap:
+                    e["target"] = sym_remap[end_id]
             # raw_calls carry caller_nid (a symbol id) consumed by the cross-file
             # call pass below, after this remap — rewrite it too or those edges
             # would dangle on their (stale) source.
             for rc in all_raw_calls:
-                cn = rc.get("caller_nid")
+                cn = _text(rc, "caller_nid")
                 if cn in sym_remap:
                     rc["caller_nid"] = sym_remap[cn]
 
-    _merge_swift_extensions(per_file, all_nodes, all_edges)
+    _merge_swift_extensions(results, all_nodes, all_edges)
     _disambiguate_colliding_node_ids(all_nodes, all_edges, all_raw_calls, root)
     _rewire_unique_stub_nodes(all_nodes, all_edges)
 
@@ -16052,7 +16082,7 @@ def extract(
     py_paths = [p for p in paths if p.suffix == ".py"]
     if py_paths:
         py_results = [
-            r for r, p in zip(per_file, paths, strict=False) if p.suffix == ".py"
+            r for r, p in zip(results, paths, strict=False) if p.suffix == ".py"
         ]
         try:
             cross_file_edges = _resolve_cross_file_imports(py_results, py_paths)
@@ -16068,7 +16098,7 @@ def extract(
     java_paths = [p for p in paths if p.suffix == ".java"]
     if java_paths:
         java_results = [
-            r for r, p in zip(per_file, paths, strict=False) if p.suffix == ".java"
+            r for r, p in zip(results, paths, strict=False) if p.suffix == ".java"
         ]
         try:
             all_edges.extend(_resolve_cross_file_java_imports(java_results, java_paths))
@@ -16108,7 +16138,7 @@ def extract(
         normalised = raw.strip("()").lstrip(".")
         if normalised:
             key = normalised.lower()
-            global_label_to_nids.setdefault(key, []).append(n["id"])
+            global_label_to_nids.setdefault(key, []).append(_text(n, "id"))
 
     # Build evidence index from import edges so cross-file calls backed by an
     # explicit import statement can be promoted from INFERRED to EXTRACTED.
@@ -16136,12 +16166,12 @@ def extract(
         sf = n.get("source_file")
         if not sf:
             continue
-        sf_path = Path(sf)
+        sf_path = Path(str(sf))
         try:
             sf_rel = sf_path.relative_to(root) if sf_path.is_absolute() else sf_path
         except ValueError:
             sf_rel = sf_path
-        nid_to_file_nid[n["id"]] = _file_node_id(sf_rel)
+        nid_to_file_nid[_text(n, "id")] = _file_node_id(sf_rel)
 
     existing_pairs = {(e["source"], e["target"]) for e in all_edges}
     for rc in all_raw_calls:
@@ -16230,7 +16260,7 @@ def extract(
     swift_paths = [p for p in paths if p.suffix == ".swift"]
     if swift_paths:
         try:
-            _resolve_swift_member_calls(per_file, all_nodes, all_edges)
+            _resolve_swift_member_calls(results, all_nodes, all_edges)
         except Exception as exc:
             import logging
 
@@ -16243,7 +16273,7 @@ def extract(
         sf = item.get("source_file")
         if not sf:
             continue
-        sf_path = Path(sf)
+        sf_path = Path(str(sf))
         if not sf_path.is_absolute():
             continue
         with contextlib.suppress(ValueError):

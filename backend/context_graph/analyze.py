@@ -455,7 +455,7 @@ def _cross_community_surprises(
     # Build node → community map
     node_community = _node_community_map(communities)
 
-    surprises = []
+    surprises: list[JsonObject] = []
     for u, v, data in G.edges(data=True):
         cid_u = node_community.get(u)
         cid_v = node_community.get(v)
@@ -486,20 +486,20 @@ def _cross_community_surprises(
                 "confidence": confidence,
                 "relation": relation,
                 "note": f"Bridges community {cid_u} → community {cid_v}",
-                "_pair": tuple(sorted([cid_u, cid_v])),
+                "_pair": [*sorted([cid_u, cid_v])],
             }
         )
 
     # Sort: AMBIGUOUS first, then INFERRED, then EXTRACTED
     order = {"AMBIGUOUS": 0, "INFERRED": 1, "EXTRACTED": 2}
-    surprises.sort(key=lambda x: order.get(x["confidence"], 3))
+    surprises.sort(key=lambda x: order.get(str(x["confidence"]), 3))
 
     # Deduplicate by community pair - one representative edge per (A→B) boundary.
     # Without this, a single high-betweenness god node dominates all results.
-    seen_pairs: set[tuple[int, ...]] = set()
-    deduped = []
+    seen_pairs: set[str] = set()
+    deduped: list[JsonObject] = []
     for s in surprises:
-        pair = s.pop("_pair")
+        pair = str(s.pop("_pair"))
         if pair not in seen_pairs:
             seen_pairs.add(pair)
             deduped.append(s)
@@ -522,7 +522,7 @@ def suggest_questions(
             int(k) if isinstance(k, str) else k: v for k, v in community_labels.items()
         }
 
-    questions = []
+    questions: list[JsonObject] = []
     node_community = _node_community_map(communities)
 
     # 1. AMBIGUOUS edges → unresolved relationship questions
@@ -677,17 +677,17 @@ def graph_diff(G_old: nx.Graph, G_new: nx.Graph) -> JsonObject:
     added_node_ids = new_nodes - old_nodes
     removed_node_ids = old_nodes - new_nodes
 
-    new_nodes_list = [
+    new_nodes_list: list[JsonObject] = [
         {"id": n, "label": G_new.nodes[n].get("label", n)} for n in added_node_ids
     ]
-    removed_nodes_list = [
+    removed_nodes_list: list[JsonObject] = [
         {"id": n, "label": G_old.nodes[n].get("label", n)} for n in removed_node_ids
     ]
 
     def edge_key(G: nx.Graph, u: str, v: str, data: JsonObject) -> tuple[str, str, str]:
         if G.is_directed():
-            return (u, v, data.get("relation", ""))
-        return (min(u, v), max(u, v), data.get("relation", ""))
+            return (u, v, str(data.get("relation", "")))
+        return (min(u, v), max(u, v), str(data.get("relation", "")))
 
     old_edge_keys = {edge_key(G_old, u, v, d) for u, v, d in G_old.edges(data=True)}
     new_edge_keys = {edge_key(G_new, u, v, d) for u, v, d in G_new.edges(data=True)}
@@ -695,7 +695,7 @@ def graph_diff(G_old: nx.Graph, G_new: nx.Graph) -> JsonObject:
     added_edge_keys = new_edge_keys - old_edge_keys
     removed_edge_keys = old_edge_keys - new_edge_keys
 
-    new_edges_list = []
+    new_edges_list: list[JsonObject] = []
     for u, v, d in G_new.edges(data=True):
         if edge_key(G_new, u, v, d) in added_edge_keys:
             new_edges_list.append(
@@ -707,7 +707,7 @@ def graph_diff(G_old: nx.Graph, G_new: nx.Graph) -> JsonObject:
                 }
             )
 
-    removed_edges_list = []
+    removed_edges_list: list[JsonObject] = []
     for u, v, d in G_old.edges(data=True):
         if edge_key(G_old, u, v, d) in removed_edge_keys:
             removed_edges_list.append(
@@ -739,10 +739,10 @@ def graph_diff(G_old: nx.Graph, G_new: nx.Graph) -> JsonObject:
     summary = ", ".join(parts) if parts else "no changes"
 
     return {
-        "new_nodes": new_nodes_list,
-        "removed_nodes": removed_nodes_list,
-        "new_edges": new_edges_list,
-        "removed_edges": removed_edges_list,
+        "new_nodes": [*new_nodes_list],
+        "removed_nodes": [*removed_nodes_list],
+        "new_edges": [*new_edges_list],
+        "removed_edges": [*removed_edges_list],
         "summary": summary,
     }
 
@@ -848,7 +848,7 @@ def find_import_cycles(
     for cycle in unique_cycles:
         result.append(
             {
-                "cycle": cycle,
+                "cycle": [*cycle],
                 "length": len(cycle),
                 "why": "circular dependency",
             }

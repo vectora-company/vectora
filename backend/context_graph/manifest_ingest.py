@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import Any
 
 from defusedxml import ElementTree
 
@@ -60,10 +59,10 @@ def extract_package_manifest(path: Path) -> ExtractionResult:
         info = _PARSERS[eco](text)
     except Exception as exc:
         return {"nodes": [], "edges": [], "error": f"manifest parse error: {exc}"}
-    if not info or not info.get("name"):
+    name = info.get("name") if info else None
+    if not info or not name:
         return {"nodes": [], "edges": []}
 
-    name = info["name"]
     str_path = str(path)
     pkg_nid = _pkg_id(name)
     node: JsonObject = {

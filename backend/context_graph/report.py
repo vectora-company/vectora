@@ -2,12 +2,15 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
 from datetime import date
 
 import networkx as nx
 
+from backend.vtypes.context_graph import CorpusDetection
 from backend.vtypes.contracts import (
     JsonObject,
+    JsonValue,
     text_list,
 )
 
@@ -30,8 +33,8 @@ def generate(
     community_labels: dict[int, str] | dict[str, str],
     god_node_list: list[JsonObject],
     surprise_list: list[JsonObject],
-    detection_result: JsonObject,
-    token_cost: JsonObject,
+    detection_result: JsonObject | CorpusDetection,
+    token_cost: Mapping[str, JsonValue],
     root: str,
     suggested_questions: list[JsonObject] | None = None,
     min_community_size: int = 3,
