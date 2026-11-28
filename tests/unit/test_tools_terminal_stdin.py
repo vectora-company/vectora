@@ -9,6 +9,7 @@ travar a chamada de tool inteira.
 from __future__ import annotations
 
 import json
+import shlex
 import sys
 from collections.abc import Iterator
 from pathlib import Path
@@ -64,7 +65,7 @@ async def test_terminal_command_idle_waiting_input_then_resumed_via_stdin(
         "import sys; print('pronto'); sys.stdout.flush(); "
         "resp = input(); print('recebido:' + resp)"
     )
-    command = f'{sys.executable} -c "{script}"'
+    command = f'{shlex.quote(sys.executable)} -c "{script}"'
 
     result = await terminal(
         command=command, ctx=ctx_from_config(_config(_workspace.id, "t1"))
@@ -149,7 +150,7 @@ async def test_terminal_accepts_output_line_larger_than_asyncio_limit(
 ) -> None:
     """Saída sem newline dentro do limite do StreamReader não quebra o tool."""
     script = "print('x' * 200000, end='')"
-    command = f'{sys.executable} -c "{script}"'
+    command = f'{shlex.quote(sys.executable)} -c "{script}"'
 
     result = await terminal(
         command=command, ctx=ctx_from_config(_config(_workspace.id, "large-line"))

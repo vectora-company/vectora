@@ -12,6 +12,7 @@ from fastapi import HTTPException
 
 from backend.api.handlers import admin
 from backend.services import speech_to_text as stt
+from tests.fake_programs import python_shebang
 
 if TYPE_CHECKING:
     from fastapi import Request
@@ -41,7 +42,7 @@ def store(monkeypatch: pytest.MonkeyPatch) -> dict[str, str]:
 
 
 def _executable(path: Path) -> Path:
-    path.write_text(f"#!{sys.executable}\n")
+    path.write_text(python_shebang())
     path.chmod(path.stat().st_mode | stat.S_IEXEC)
     return path
 

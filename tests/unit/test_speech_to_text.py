@@ -15,6 +15,7 @@ import pytest
 
 from backend.services import speech_to_text as stt
 from backend.services.ffmpeg_binary import resolve_ffmpeg
+from tests.fake_programs import python_shebang
 
 _ASSETS = Path(__file__).resolve().parents[1] / "assets"
 
@@ -45,8 +46,7 @@ def _fake_whisper_cpp(directory: Path) -> Path:
     """`whisper-cli` falso que grava o texto no arquivo pedido por -of."""
     script = directory / "whisper-cli"
     script.write_text(
-        f"#!{sys.executable}\n"
-        "import sys\n"
+        python_shebang() + "import sys\n"
         "args = sys.argv[1:]\n"
         "prefix = args[args.index('-of') + 1]\n"
         "lang = args[args.index('-l') + 1]\n"
@@ -280,8 +280,7 @@ def _fake_apple_helper(directory: Path, *, ok: bool = True) -> Path:
         else "out = {'ok': False, 'error': 'não autorizado'}"
     )
     helper.write_text(
-        f"#!{sys.executable}\n"
-        "import json, sys\n"
+        python_shebang() + "import json, sys\n"
         "args = sys.argv[1:]\n"
         "assert args[0] == 'transcribe'\n"
         "locale = args[args.index('--locale') + 1] if '--locale' in args else ''\n"
