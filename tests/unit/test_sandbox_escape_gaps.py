@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from backend.sandbox import workspace_jail
+from backend.sandbox.dry_run import build_bwrap_command, preview_bwrap_command
 from backend.sandbox.landlock import landlock_abi_version
 from backend.sandbox.linux import run_local_sandboxed
 from backend.sandbox.policy import SandboxPolicy
@@ -154,8 +155,16 @@ async def test_socket_abstrato_do_host_fica_fora_do_alcance(tmp_path: Path) -> N
     assert as_str(resultado["stdout"]).strip() == "1"
 
 
+def _git(*args: str) -> subprocess.CompletedProcess[bytes]:
+    return subprocess.run(  # noqa: S603
+        ["git", *args],  # noqa: S607
+        capture_output=True,
+        check=False,
+    )
+
+
 def _repo(path: Path) -> None:
-    subprocess.run(["git", "init", "-q", str(path)], check=True)  # noqa: S603, S607
+    assert _git("init", "-q", str(path)).returncode == 0
 
 
 @real_bwrap
@@ -252,3 +261,88 @@ async def test_isolamento_exigido_e_recusado_no_wsl2_sem_seccomp(
             str(tmp_path),
             SandboxPolicy(enabled=True, require_full_isolation=True),
         )
+
+
+@real_bwrap
+@pytest.mark.asyncio
+async def test_commondir_nao_desvia_a_configuracao_do_git(tmp_path: Path) -> None:
+    """``.git/commondir`` faz o ``git`` ler configuração e hooks de outra pasta."""
+    _repo(tmp_path)
+
+    (resultado,) = await _no_jail(tmp_path, "echo /tmp/falso > .git/commondir")
+    status = _git("-C", str(tmp_path), "status", "--short")
+
+    assert resultado["exit_code"] != 0
+    assert status.returncode == 0, status.stderr
+
+
+@real_bwrap
+@pytest.mark.parametrize(
+    "git_dir", ["libs/interno/.git", ".git/modules/sub"], ids=["aninhado", "modulo"]
+)
+@pytest.mark.asyncio
+async def test_repositorios_internos_tambem_sao_protegidos(
+    tmp_path: Path, git_dir: str
+) -> None:
+    _repo(tmp_path)
+    interno = tmp_path / git_dir
+    interno.parent.mkdir(parents=True, exist_ok=True)
+    assert _git("init", "-q", "--bare", str(interno)).returncode == 0
+
+    hook, config = await _no_jail(
+        tmp_path,
+        f"echo x > {git_dir}/hooks/pre-commit",
+        f"echo '[core]' >> {git_dir}/config",
+    )
+
+    assert hook["exit_code"] != 0
+    assert config["exit_code"] != 0
+
+
+@real_bwrap
+@pytest.mark.asyncio
+async def test_workspace_que_contem_o_home_nao_expoe_credenciais(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for nome in (".ssh", ".aws", ".gnupg"):
+        (tmp_path / nome).mkdir()
+        (tmp_path / nome / "segredo").write_text("segredo-do-host", encoding="utf-8")
+    monkeypatch.setenv("HOME", str(tmp_path))
+
+    (resultado,) = await _no_jail(
+        tmp_path, "cat .ssh/segredo .aws/segredo .gnupg/segredo"
+    )
+
+    assert "segredo-do-host" not in as_str(resultado["stdout"])
+
+
+@real_bwrap
+@pytest.mark.asyncio
+async def test_jail_nao_tem_capacidades_nem_segredos_de_etc(tmp_path: Path) -> None:
+    argv = build_bwrap_command(SandboxPolicy(enabled=True), str(tmp_path), ["true"])
+
+    (resultado,) = await _no_jail(tmp_path, "cat /etc/shadow | wc -c")
+
+    assert argv[argv.index("--cap-drop") + 1] == "ALL"
+    assert as_str(resultado["stdout"]).strip() == "0"
+
+
+@real_bwrap
+@only_x86_64
+@pytest.mark.asyncio
+async def test_tioclinux_e_negado(tmp_path: Path) -> None:
+    pytest.importorskip("pyseccomp")
+
+    (resultado,) = await _no_jail(
+        tmp_path, _errno_of("libc.syscall(16, 0, 0x541C, b'x')")
+    )
+
+    assert as_str(resultado["stdout"]).split() == ["-1", "1"]
+
+
+def test_previa_do_comando_nao_altera_o_repositorio(tmp_path: Path) -> None:
+    (tmp_path / ".git").mkdir()
+
+    preview_bwrap_command(SandboxPolicy(enabled=True), str(tmp_path))
+
+    assert list((tmp_path / ".git").iterdir()) == []

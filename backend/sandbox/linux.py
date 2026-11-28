@@ -21,6 +21,7 @@ from backend.sandbox.dry_run import (
     CLONE_NAMESPACE_FLAGS,
     DENIED_SOCKET_FAMILIES,
     DENIED_SYSCALLS,
+    TIOCLINUX,
     TIOCSTI,
     build_bwrap_command,
 )
@@ -67,11 +68,12 @@ def build_seccomp_filter() -> bytes | None:
     try:
         # O kernel lê o pedido do `ioctl` em 32 bits: comparar os 64 deixaria
         # `TIOCSTI | 1 << 32` passar.
-        f.add_rule(
-            seccomp.ERRNO(errno.EPERM),
-            "ioctl",
-            seccomp.Arg(1, seccomp.MASKED_EQ, 0xFFFFFFFF, TIOCSTI),
-        )
+        for request in (TIOCSTI, TIOCLINUX):
+            f.add_rule(
+                seccomp.ERRNO(errno.EPERM),
+                "ioctl",
+                seccomp.Arg(1, seccomp.MASKED_EQ, 0xFFFFFFFF, request),
+            )
         f.add_rule(seccomp.ERRNO(errno.ENOSYS), "clone3")
         for family in DENIED_SOCKET_FAMILIES:
             f.add_rule(

@@ -3,6 +3,7 @@ instalado (CI-friendly)."""
 
 from __future__ import annotations
 
+import itertools
 from pathlib import Path
 
 import pytest
@@ -155,6 +156,14 @@ def test_allow_tcp_ports_vazio_ainda_seta_a_env_var(tmp_path: Path) -> None:
     assert argv[idx + 1] == "[]"
 
 
+def _tmpfs_do_jail(argv: list[str]) -> int:
+    """Os ``--tmpfs`` próprios do jail, sem os que escondem segredos do host."""
+    return sum(
+        flag == "--tmpfs" and not target.startswith("/etc/")
+        for flag, target in itertools.pairwise(argv)
+    )
+
+
 def test_no_mounts_when_policy_has_none_configured() -> None:
     # Erro/borda: rw_paths/ro_paths/mask todos vazios não deve quebrar a
     # montagem — só o essencial (workspace + sistema + home dedicado do
@@ -164,7 +173,7 @@ def test_no_mounts_when_policy_has_none_configured() -> None:
     argv = build_bwrap_command(policy, "/ws", ["true"])
 
     # 2 --tmpfs: o /tmp próprio e o $HOME dedicado do worker (nenhum mask de usuário).
-    assert argv.count("--tmpfs") == 2
+    assert _tmpfs_do_jail(argv) == 2
     # Apenas o bind do próprio workspace deve existir (nenhum --bind extra).
     assert argv.count("--bind") == 1
 
@@ -296,4 +305,4 @@ def test_bwrap_antigo_sem_size_nao_impede_o_jail(
     argv = build_bwrap_command(SandboxPolicy(enabled=True), "/ws", ["true"])
 
     assert "--size" not in argv
-    assert argv.count("--tmpfs") == 2
+    assert _tmpfs_do_jail(argv) == 2
