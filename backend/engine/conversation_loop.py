@@ -408,7 +408,7 @@ async def _hydrate_plan_approvals(
             return
         turn_key = _plan_turn_fingerprint(history)
         ctx._extra["plan_approved_tool_call_ids"] = [
-            item["tool_call_id"]
+            str(item["tool_call_id"])
             for item in run.approvals
             if item.get("source") == "human"
             and item.get("decision") in {"approve", "edit", "option"}

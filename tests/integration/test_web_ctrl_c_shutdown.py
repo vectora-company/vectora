@@ -78,6 +78,7 @@ async def test_web_ctrl_c_fecha_backend_e_nats_ate_o_prompt(tmp_path: Path) -> N
         {
             "VECTORA_HOME": str(tmp_path),
             "VECTORA_SKIP_STATIC": "1",
+            "VECTORA_HEADLESS": "1",  # nunca abre a janela do desktop
             "VECTORA_UVICORN_LOG_LEVEL": "warning",
         }
     )

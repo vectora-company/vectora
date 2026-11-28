@@ -26,7 +26,7 @@ import os
 import re
 from collections.abc import AsyncGenerator, Callable, Mapping
 from pathlib import Path, PurePath
-from typing import TYPE_CHECKING, Annotated, Any, Literal, cast
+from typing import TYPE_CHECKING, Annotated, Literal, cast
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.responses import StreamingResponse
@@ -34,7 +34,12 @@ from pydantic import BaseModel, Field, TypeAdapter, ValidationError
 
 from backend.services.git_people import GitPerson
 from backend.vtypes.api import RemoteFileStat
-from backend.vtypes.contracts import JsonObject, JsonValue, as_int
+from backend.vtypes.contracts import (
+    JsonObject,
+    JsonValue,
+    as_int,
+    object_or_empty,
+)
 from backend.vtypes.embedding_queue import RagJobMeta
 from backend.vtypes.git import GitOperationSnapshot
 
@@ -282,7 +287,7 @@ class CodespaceInfo(BaseModel):
     name: str
     repository: str = ""
     state: str = ""
-    git_status: dict | None = None
+    git_status: JsonObject | None = None
 
 
 class ListCodespacesResponse(BaseModel):
@@ -970,14 +975,12 @@ async def list_codespaces_endpoint() -> ListCodespacesResponse:
             CodespaceInfo(
                 name=str(item.get("name", "")),
                 repository=str(
-                    (item.get("repository") or {}).get("nameWithOwner")
+                    object_or_empty(item.get("repository")).get("nameWithOwner")
                     if isinstance(item.get("repository"), dict)
                     else item.get("repository") or ""
                 ),
                 state=str(item.get("state", "")),
-                git_status=item.get("gitStatus")
-                if isinstance(item.get("gitStatus"), dict)
-                else None,
+                git_status=object_or_empty(item.get("gitStatus")) or None,
             )
             for item in raw
         ],
@@ -1099,8 +1102,7 @@ async def validate_workspace_godot_project(
             status_code=403,
             detail="A tool de validação Godot está desabilitada pela política atual.",
         )
-
-    import backend.tools.godot  # registra a tool de validação
+    import backend.tools.godot
 
     spec = TOOL_REGISTRY.get("validate_godot_project")
     if spec is None:
@@ -2720,7 +2722,7 @@ async def workspace_git_diff(workspace_id: str, response: Response) -> DiffSumma
         return DiffSummary(is_git_repo=False, files=[])
 
     try:
-        from git import Repo  # type: ignore[import-not-found]
+        from git import Repo
         from git.exc import (  # type: ignore[import-not-found]
             InvalidGitRepositoryError,
             NoSuchPathError,
@@ -4299,7 +4301,7 @@ async def gitignore_preview(
 
 
 @workspace_scoped_router.get("/fs/gitignore")
-async def get_gitignore(workspace_id: str) -> dict:
+async def get_gitignore(workspace_id: str) -> JsonObject:
     """Lê o conteúdo do .gitignore raiz do workspace."""
     from backend.workspace.workspace import workspace_registry
 
@@ -4540,7 +4542,7 @@ async def git_stash(workspace_id: str, body: StashRequest) -> StashResponse:
             action=body.action, message="Workspace sem repositório git."
         )
 
-    def stash() -> dict:
+    def stash() -> JsonObject:
         if body.action == "drop" and body.index is not None:
             repo.git.stash("drop", f"stash@{{{body.index}}}")
             return {"status": "ok", "action": "drop"}
@@ -5318,7 +5320,7 @@ import time as _time
 from backend.services.subprocess_logging import pipe_to_logger
 
 _browser_procs: dict[str, _asyncio.subprocess.Process] = {}
-_browser_log_tasks: dict[str, _asyncio.Task] = {}
+_browser_log_tasks: dict[str, _asyncio.Task[None]] = {}
 # Últimas linhas de stdout/stderr por dev server — sobrevive ao processo
 # encerrar/morrer (só é sobrescrito por um deque novo no próximo start),
 # pra diagnóstico continuar disponível mesmo depois de um crash. Lido tanto
@@ -5624,7 +5626,7 @@ async def browser_detect(workspace_id: str) -> DetectResponse:
             import json as _json
 
             pkg = _json.loads(pkg_json.read_text(encoding="utf-8"))
-            scripts: dict = pkg.get("scripts", {})
+            scripts: JsonObject = pkg.get("scripts", {})
             _dev_scripts = ["dev", "start", "serve", "preview"]
             for script_name in _dev_scripts:
                 if script_name in scripts:
@@ -6089,7 +6091,7 @@ async def toggle_rag_bucket(
 
 
 @workspace_scoped_router.delete("/rag/buckets/{bucket_id}")
-async def delete_rag_bucket(workspace_id: str, bucket_id: str) -> dict:
+async def delete_rag_bucket(workspace_id: str, bucket_id: str) -> JsonObject:
     """Remove o bucket do catálogo, de qualquer lista de ativos, E a tabela
     vetorial (`bucket_{bucket_id}`) — sem o purge, `/rag/workspace-summary`
     (aba Memória → Coleções) continuava listando a tabela órfã com todos os
@@ -6493,7 +6495,7 @@ async def set_active_context(
         import json
 
         key = f"workbench:context:{workspace_id}"
-        payload: dict = {"open_file": body.open_file}
+        payload: JsonObject = {"open_file": body.open_file}
         await kv.set(key, json.dumps(payload), ttl_s=1800)
     except Exception:
         logger.debug(

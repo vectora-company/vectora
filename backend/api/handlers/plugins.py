@@ -18,6 +18,7 @@ from fastapi import APIRouter, HTTPException, Request
 
 from backend.api.handlers.workspaces import require_workspace_access
 from backend.services import extension_trust, mcp_policy
+from backend.vtypes.contracts import JsonObject
 from backend.workspace.plugins import (
     McpServer,
     add_server,
@@ -69,7 +70,7 @@ async def _audit_policy_block(
 
 
 @router.get("")
-async def list_plugins(request: Request) -> dict:
+async def list_plugins(request: Request) -> JsonObject:
     """Lista os servidores MCP do usuário autenticado."""
     workspace_id = _authorized_workspace(request)
     servers = [
@@ -81,7 +82,7 @@ async def list_plugins(request: Request) -> dict:
 
 
 @router.post("")
-async def add_plugin(request: Request, body: McpServer) -> dict:
+async def add_plugin(request: Request, body: McpServer) -> JsonObject:
     """Adiciona ou atualiza (por nome) um servidor MCP do usuário."""
     if not body.name.strip():
         raise HTTPException(status_code=400, detail="Nome é obrigatório.")
@@ -118,7 +119,7 @@ async def add_plugin(request: Request, body: McpServer) -> dict:
 
 
 @router.delete("/{name}")
-async def delete_plugin(request: Request, name: str) -> dict:
+async def delete_plugin(request: Request, name: str) -> JsonObject:
     """Remove um servidor MCP do usuário."""
     removed = remove_server(_user_id(request), name)
     if not removed:
@@ -127,7 +128,7 @@ async def delete_plugin(request: Request, name: str) -> dict:
 
 
 @router.post("/{name}/verify")
-async def verify_plugin(request: Request, name: str) -> dict:
+async def verify_plugin(request: Request, name: str) -> JsonObject:
     """Health-check: conecta ao servidor e lista suas tools."""
     workspace_id = _authorized_workspace(request)
     server = None

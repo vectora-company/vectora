@@ -21,7 +21,7 @@ from __future__ import annotations
 import json
 import math
 from collections.abc import AsyncIterator
-from typing import TYPE_CHECKING, Any, TypedDict
+from typing import TYPE_CHECKING
 
 from backend.llm.media_parts import (
     AcceptedMedia,
@@ -31,7 +31,16 @@ from backend.llm.media_parts import (
 from backend.llm.openrouter.client import OpenRouterClient, OpenRouterResponseError
 from backend.llm.prompt_cache import prompt_cache_key
 from backend.llm.tool_schema import chat_completions_tool
-from backend.vtypes.contracts import JsonObject, JsonValue, UsageSnapshot, as_int
+from backend.vtypes.contracts import (
+    JsonObject,
+    JsonValue,
+    UsageSnapshot,
+    as_int,
+    int_or_zero,
+    object_or_empty,
+    objects_in,
+    text_or_empty,
+)
 from backend.vtypes.message import (
     ContentBlock,
     MessageRole,
@@ -51,14 +60,6 @@ _ROLE_POR_TIPO = {
     MessageRole.ASSISTANT: "assistant",
     MessageRole.TOOL: "tool",
 }
-
-
-class _UsagePayload(TypedDict, total=False):
-    prompt_tokens: int
-    completion_tokens: int
-    total_tokens: int
-    cost: float
-    prompt_tokens_details: JsonObject
 
 
 _AUDIO_FORMATS = {"audio/mpeg": "mp3", "audio/wav": "wav"}
@@ -116,7 +117,7 @@ def _to_openrouter_content(
 
 def _to_openrouter_message(
     msg: VMessage, accepted: AcceptedMedia | None = None
-) -> dict:
+) -> JsonObject:
     """Executa a operação  to openrouter message."""
     role = _ROLE_POR_TIPO.get(msg.role)
     if role is None:
@@ -190,34 +191,37 @@ def _to_openrouter_messages(
     return saida
 
 
-def _parse_tool_calls(bruto: list) -> list[ToolCall]:
+def _parse_tool_calls(bruto: list[JsonObject]) -> list[ToolCall]:
     """`arguments` inválido não derruba a resposta — vira `_parse_error`
     (mesmo padrão de `backend/llm/openai/chat_client.py`), preservando o
     texto já gerado no turno."""
     chamadas: list[ToolCall] = []
-    for item in bruto or []:
-        funcao = item.get("function") or {}
-        nome = funcao.get("name", "")
-        args_texto = funcao.get("arguments") or "{}"
+    for item in bruto:
+        funcao = object_or_empty(item.get("function"))
+        nome = text_or_empty(funcao.get("name"))
+        args_texto = text_or_empty(funcao.get("arguments")) or "{}"
+        args: JsonObject
         try:
             args = coerce_json_object(json.loads(args_texto), raw=args_texto)
         except (json.JSONDecodeError, TypeError):
             args = {"_parse_error": args_texto}
-        chamadas.append(ToolCall(id=item.get("id") or "", name=nome, args=args))
+        chamadas.append(
+            ToolCall(id=text_or_empty(item.get("id")), name=nome, args=args)
+        )
     return chamadas
 
 
-def _parse_tool_call_chunks(bruto: list) -> list[ToolCallChunk]:
+def _parse_tool_call_chunks(bruto: list[JsonObject]) -> list[ToolCallChunk]:
     """Executa a operação  parse tool call chunks."""
     pedacos: list[ToolCallChunk] = []
-    for item in bruto or []:
-        funcao = item.get("function") or {}
+    for item in bruto:
+        funcao = object_or_empty(item.get("function"))
         pedacos.append(
             ToolCallChunk(
-                index=item.get("index") or 0,
-                id=item.get("id"),
-                name=funcao.get("name"),
-                args_fragment=funcao.get("arguments") or "",
+                index=int_or_zero(item.get("index")),
+                id=text_or_empty(item.get("id")) or None,
+                name=text_or_empty(funcao.get("name")) or None,
+                args_fragment=text_or_empty(funcao.get("arguments")),
             )
         )
     return pedacos
@@ -253,18 +257,19 @@ def mark_cache_breakpoints(messages: list[JsonObject]) -> None:
             message["content"] = marked
 
 
-def _usage_metadata(usage: _UsagePayload | None) -> UsageSnapshot | None:
+def _usage_metadata(usage: JsonObject | None) -> UsageSnapshot | None:
     """Executa a operação  usage metadata."""
     if not usage:
         return None
-    input_tokens = int(usage.get("prompt_tokens") or 0)
-    output_tokens = int(usage.get("completion_tokens") or 0)
+    input_tokens = int_or_zero(usage.get("prompt_tokens"))
+    output_tokens = int_or_zero(usage.get("completion_tokens"))
     snapshot: UsageSnapshot = {
         "input_tokens": input_tokens,
         "output_tokens": output_tokens,
-        "total_tokens": int(usage.get("total_tokens") or input_tokens + output_tokens),
+        "total_tokens": int_or_zero(usage.get("total_tokens"))
+        or input_tokens + output_tokens,
     }
-    details = usage.get("prompt_tokens_details") or {}
+    details = object_or_empty(usage.get("prompt_tokens_details"))
     cached = as_int(details.get("cached_tokens") or 0)
     if cached:
         snapshot["cached_input_tokens"] = cached
@@ -327,7 +332,7 @@ class OpenRouterChatClient:
         temperature: float | None,
         max_tokens: int | None,
         accepted: AcceptedMedia | None = None,
-    ) -> dict:
+    ) -> JsonObject:
         """Executa a operação  payload."""
         translated = _to_openrouter_messages(messages, accepted)
         body: JsonObject = {"model": self.model}
@@ -402,7 +407,7 @@ class OpenRouterChatClient:
                 )
 
     @staticmethod
-    def _first_choice(body: dict) -> dict:
+    def _first_choice(body: JsonObject) -> JsonObject:
         """Executa a operação  primeira escolha."""
         choices = body.get("choices")
         if not isinstance(choices, list) or not choices:
@@ -411,7 +416,7 @@ class OpenRouterChatClient:
                 f"(id={body.get('id')!r})"
             )
             raise OpenRouterResponseError(msg)
-        return choices[0]
+        return object_or_empty(choices[0])
 
     async def agenerate(
         self,
@@ -433,12 +438,12 @@ class OpenRouterChatClient:
             "/chat/completions", body, headers=self._session_headers()
         )
         escolha = self._first_choice(response)
-        mensagem = escolha.get("message") or {}
+        mensagem = object_or_empty(escolha.get("message"))
 
-        chamadas = _parse_tool_calls(mensagem.get("tool_calls") or [])
-        texto = mensagem.get("content") or ""
+        chamadas = _parse_tool_calls(objects_in(mensagem.get("tool_calls")))
+        texto = text_or_empty(mensagem.get("content"))
         content: list[ContentBlock] = []
-        raciocinio = mensagem.get("reasoning")
+        raciocinio = text_or_empty(mensagem.get("reasoning"))
         if raciocinio:
             content.append(ContentBlock(kind="reasoning", reasoning_text=raciocinio))
         if texto:
@@ -474,25 +479,25 @@ class OpenRouterChatClient:
             # O OpenRouter manda `usage` no último evento SSE do stream —
             # às vezes junto de `choices` vazio, às vezes acompanhando o
             # chunk final com finish_reason. Captura nos dois casos.
-            usage = event.get("usage")
+            usage = object_or_empty(event.get("usage"))
             if usage:
                 yield VMessageChunk(usage=_usage_metadata(usage))
 
-            choices = event.get("choices") or []
+            choices = objects_in(event.get("choices"))
             if not choices:
                 continue
-            delta = choices[0].get("delta") or {}
+            delta = object_or_empty(choices[0].get("delta"))
 
-            raciocinio = delta.get("reasoning")
+            raciocinio = text_or_empty(delta.get("reasoning"))
             if raciocinio:
                 yield VMessageChunk(delta_reasoning=raciocinio)
 
-            tool_calls_bruto = delta.get("tool_calls")
+            tool_calls_bruto = objects_in(delta.get("tool_calls"))
             if tool_calls_bruto:
                 yield VMessageChunk(
                     tool_call_chunks=_parse_tool_call_chunks(tool_calls_bruto)
                 )
 
-            texto = delta.get("content")
+            texto = text_or_empty(delta.get("content"))
             if texto:
                 yield VMessageChunk(delta_text=texto)

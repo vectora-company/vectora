@@ -21,6 +21,7 @@ from starlette.requests import Request
 from backend.api.handlers import license as handler
 from backend.services import license as lic
 from backend.vtypes.contracts import JsonObject
+from tests.json_values import as_container
 
 
 @pytest.fixture(autouse=True)
@@ -167,7 +168,7 @@ def test_validate_token_invalido_vai_inline(monkeypatch: pytest.MonkeyPatch) -> 
     result = asyncio.run(handler.license_validate())
     # Falha de licença NUNCA vira HTTP 4xx aqui — o wizard lê {valid, error}.
     assert result["valid"] is False
-    assert "inválido" in result["error"]
+    assert "inválido" in as_container(result["error"])
 
 
 # ---------------------------------------------------------------------------

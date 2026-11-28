@@ -78,7 +78,7 @@ async def generate_video(
     prompt: str,
     poll_interval_s: float = _DEFAULT_POLL_INTERVAL_S,
     timeout_s: float = _DEFAULT_TIMEOUT_S,
-) -> dict:
+) -> JsonObject:
     """Dispara e acompanha até um estado terminal, respeitando o teto."""
     job = await start_video_generation(client, model=model, prompt=prompt)
     limite = time.monotonic() + timeout_s

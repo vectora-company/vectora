@@ -30,6 +30,7 @@ from backend.services.memory_buckets import (
     publish_memory_bucket,
 )
 from backend.services.memory_buckets import list_catalog as _list_catalog
+from backend.vtypes.contracts import JsonObject
 
 logger = logging.getLogger(__name__)
 
@@ -98,7 +99,7 @@ def _authorize_bucket_workspace(
 
 
 @router.get("/catalog")
-async def get_catalog(q: str | None = None) -> list[dict]:
+async def get_catalog(q: str | None = None) -> list[JsonObject]:
     try:
         return await _list_catalog(q)
     except MemoryBucketsUnavailableError as exc:
@@ -106,7 +107,7 @@ async def get_catalog(q: str | None = None) -> list[dict]:
 
 
 @router.post("/install")
-async def post_install(req: InstallRequest, request: Request) -> dict:
+async def post_install(req: InstallRequest, request: Request) -> JsonObject:
     _authorize_workspace(request, req.workspace_id)
     try:
         collection = await download_memory_bucket(
@@ -118,7 +119,7 @@ async def post_install(req: InstallRequest, request: Request) -> dict:
 
 
 @router.post("/publish")
-async def post_publish(req: PublishRequest, request: Request) -> dict:
+async def post_publish(req: PublishRequest, request: Request) -> JsonObject:
     _authorize_workspace(request, req.workspace_id, require_scope=True)
     workspace_id = req.workspace_id
     if workspace_id is None:

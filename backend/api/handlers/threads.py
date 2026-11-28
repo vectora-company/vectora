@@ -1099,7 +1099,7 @@ async def _eligible_thread_rows(
     return eligible, session_store
 
 
-def _encode_thread_cursor(row: tuple) -> str:
+def _encode_thread_cursor(row: tuple[SqlValue, ...]) -> str:
     """Cursor opaco da posição de ``row`` na lista de threads."""
     raw = json.dumps([int(row[7] or 0), row[3], row[0]], separators=(",", ":"))
     return base64.urlsafe_b64encode(raw.encode()).decode().rstrip("=")
@@ -1116,9 +1116,10 @@ def _decode_thread_cursor(cursor: str) -> tuple[int, str, str]:
         raise HTTPException(status_code=400, detail="Cursor inválido") from exc
 
 
-def _is_after_cursor(row: tuple, cursor: tuple[int, str, str]) -> bool:
+def _is_after_cursor(row: tuple[SqlValue, ...], cursor: tuple[int, str, str]) -> bool:
     """``True`` se ``row`` vem depois da posição do cursor na ordem da lista."""
-    pinned, last_activity, thread_id = int(row[7] or 0), row[3], row[0]
+    pinned = int(row[7] or 0)
+    last_activity, thread_id = str(row[3]), str(row[0])
     c_pinned, c_activity, c_id = cursor
     if pinned != c_pinned:
         return pinned < c_pinned
@@ -1615,7 +1616,7 @@ async def reconcile_vectora_sessions() -> int:
 async def delete_thread(
     request: DeleteThreadRequest,
     http_request: Request = None,  # ty: ignore[invalid-parameter-default]
-) -> dict:
+) -> JsonObject:
     """Executa a operação delete thread."""
     await _assert_owns_thread(request.thread_id, http_request)
     await _assert_can_delete_thread(request.thread_id, http_request)

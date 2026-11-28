@@ -18,7 +18,14 @@ import pytest
 from aiosqlite import Connection
 from starlette.requests import Request
 
-from backend.vtypes.contracts import JsonValue
+from backend.vtypes.contracts import JsonValue, as_int
+from tests.json_values import (
+    as_container,
+    as_list,
+    as_object,
+    as_str,
+    dig,
+)
 
 
 class TestAdminHandlerExists:
@@ -190,7 +197,7 @@ class TestApiKeysEndpoints:
         assert result["google"]["configured"] is True
         assert result["cohere"]["configured"] is False
         assert result["tavily"]["configured"] is True
-        assert "AIzaSy" in result["google"]["masked"]
+        assert "AIzaSy" in as_container(result["google"]["masked"])
 
     @pytest.mark.asyncio
     async def test_get_api_keys_returns_masked_not_raw(self) -> None:
@@ -220,7 +227,7 @@ class TestApiKeysEndpoints:
         result = await test_api_key(request, body)
 
         assert result["ok"] is False
-        assert "vazia" in result["error"].lower() or result["error"]
+        assert "vazia" in as_str(result["error"]).lower() or result["error"]
 
     @pytest.mark.asyncio
     async def test_test_api_key_unknown_provider(self) -> None:
@@ -254,7 +261,7 @@ class TestApiKeysEndpoints:
             result = await patch_api_keys(request, body)
 
         assert result["status"] == "updated"
-        assert "GOOGLE_API_KEY" in result["updated"]
+        assert "GOOGLE_API_KEY" in as_container(result["updated"])
         assert mock_upsert.called
 
     @pytest.mark.asyncio
@@ -308,7 +315,7 @@ class TestApiKeysEndpoints:
 
         assert set(captured) == {"GOOGLE_API_KEY", "COHERE_API_KEY"}
         assert result["google"]["configured"] is True
-        assert "AIzaSy" in result["google"]["masked"]
+        assert "AIzaSy" in as_container(result["google"]["masked"])
 
 
 class TestCreateInvite:
@@ -534,8 +541,8 @@ class TestToggleToolGlobal:
         from backend.api.handlers.admin import list_tools_admin
 
         result = await list_tools_admin(self._admin_request())
-        assert result["total"] > 0
-        assert all(t["enabled"] for t in result["tools"])
+        assert as_int(result["total"]) > 0
+        assert all(dig(t, "enabled") for t in as_list(dig(result, "tools")))
 
     @pytest.mark.asyncio
     async def test_toggle_off_persists_and_reflects_in_list(self) -> None:
@@ -554,8 +561,10 @@ class TestToggleToolGlobal:
         assert res == {"status": "ok", "tool": target, "enabled": False}
 
         listing = await list_tools_admin(self._admin_request())
-        entry = next(t for t in listing["tools"] if t["name"] == target)
-        assert entry["enabled"] is False
+        entry = next(
+            t for t in as_list(dig(listing, "tools")) if dig(t, "name") == target
+        )
+        assert dig(entry, "enabled") is False
 
     @pytest.mark.asyncio
     async def test_toggle_persists_via_tool_policy_global_scope(self) -> None:
@@ -686,9 +695,9 @@ class TestTimezoneEndpoint:
 
         # A lista vem do zoneinfo do próprio backend — copiá-la no frontend
         # faria a UI divergir do que o backend aceita.
-        assert "America/Sao_Paulo" in out["available"]
-        assert "UTC" in out["available"]
-        assert len(out["available"]) > 100
+        assert "America/Sao_Paulo" in as_container(out["available"])
+        assert "UTC" in as_container(out["available"])
+        assert len(as_list(out["available"])) > 100
 
 
 class TestServiceTokenEndpoints:
@@ -731,11 +740,11 @@ class TestServiceTokenEndpoints:
         criado = await admin.create_service_token_endpoint(
             self._req(), admin.CreateServiceTokenBody(name="ci-bot", scopes=["*"])
         )
-        assert criado["raw_token"].startswith("vst_")
-        token_id = criado["token"]["id"]
+        assert as_str(criado["raw_token"]).startswith("vst_")
+        token_id = as_str(dig(criado, "token", "id"))
 
         listado = await admin.list_service_tokens_endpoint(self._req())
-        assert any(t["id"] == token_id for t in listado["tokens"])
+        assert any(dig(t, "id") == token_id for t in as_list(dig(listado, "tokens")))
 
         revogado = await admin.revoke_service_token_endpoint(self._req(), token_id)
         assert revogado == {"revoked": True}
@@ -788,12 +797,12 @@ class TestResolveAgent:
         assert result["chat_mode"] is True
         assert result["workspace_id"] is None
         assert isinstance(result["tools"], list)
-        assert len(result["tools"]) > 0
+        assert len(as_list(result["tools"])) > 0
         assert all(
-            {"name", "category", "destructive", "render_hint"} <= t.keys()
+            {"name", "category", "destructive", "render_hint"} <= as_object(t).keys()
             for t in result["tools"]
         )
-        assert result["system_prompt_length"] == len(result["system_prompt"])
+        assert result["system_prompt_length"] == len(as_str(result["system_prompt"]))
         assert result["subagents"] == []
 
     @pytest.mark.asyncio
@@ -804,7 +813,7 @@ class TestResolveAgent:
 
         assert result["user_id"] == "local"
         assert result["workspace_id"] is None
-        assert len(result["tools"]) > 0
+        assert len(as_list(result["tools"])) > 0
 
     @pytest.mark.asyncio
     async def test_usuario_nao_admin_recebe_403(self) -> None:
@@ -953,7 +962,10 @@ class TestToolAccessByRole:
 
         assert result["roles"] == ["member", "viewer"]
         assert result["always_allowed"] == ["admin", "root"]
-        assert all(t["roles"] == ["member", "viewer"] for t in result["tools"])
+        assert all(
+            dig(t, "roles") == ["member", "viewer"]
+            for t in as_list(dig(result, "tools"))
+        )
 
     @pytest.mark.asyncio
     async def test_put_restringe_e_a_leitura_reflete(self) -> None:
@@ -971,10 +983,10 @@ class TestToolAccessByRole:
 
         entry = next(
             t
-            for t in (await get_tool_access(self._request()))["tools"]
-            if t["name"] == target
+            for t in as_list((await get_tool_access(self._request()))["tools"])
+            if dig(t, "name") == target
         )
-        assert entry["roles"] == ["member"]
+        assert dig(entry, "roles") == ["member"]
 
     @pytest.mark.asyncio
     async def test_apenas_admin_pode_ler_e_gravar(self) -> None:

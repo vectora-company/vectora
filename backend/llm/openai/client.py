@@ -10,6 +10,8 @@ import logging
 from collections.abc import AsyncIterator
 from typing import TYPE_CHECKING
 
+from backend.vtypes.contracts import JsonObject
+
 if TYPE_CHECKING:
     import httpx
 
@@ -108,7 +110,7 @@ class OpenAIClient:
             raise OpenAIServerError(msg)
         raise OpenAIResponseError(msg)
 
-    async def create_response(self, payload: dict) -> dict:
+    async def create_response(self, payload: JsonObject) -> JsonObject:
         """``POST /responses`` sem streaming."""
         client = await self._ensure_client()
         corpo_req = {**payload, "stream": False}
@@ -126,7 +128,7 @@ class OpenAIClient:
             raise OpenAIResponseError(msg)
         return corpo
 
-    async def create_embedding(self, payload: dict) -> dict:
+    async def create_embedding(self, payload: JsonObject) -> JsonObject:
         """``POST /embeddings`` para vetorização de texto."""
         client = await self._ensure_client()
         resp = await client.post(
@@ -144,7 +146,7 @@ class OpenAIClient:
             )
         return corpo
 
-    async def stream_response(self, payload: dict) -> AsyncIterator[dict]:
+    async def stream_response(self, payload: JsonObject) -> AsyncIterator[JsonObject]:
         """Consome o stream SSE de ``/responses``.
 
         Cada evento tem um campo `type` (``response.output_item.added``,

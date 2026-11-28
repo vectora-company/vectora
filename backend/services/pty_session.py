@@ -113,7 +113,7 @@ class PtySession:
         self._rate_lock = threading.Lock()
         self._rate_events: deque[float] = deque()
         self._closed = False
-        self._read_task: asyncio.Task | None = None
+        self._read_task: asyncio.Task[None] | None = None
 
     # ── Factory ──────────────────────────────────────────────────────────────
 

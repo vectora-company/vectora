@@ -913,7 +913,7 @@ async def audio_transcribe(ctx: ToolContext, path: str, language: str = "") -> s
             },
             ensure_ascii=False,
         )
-    except Exception as exc:
+    except Exception:
         logger.exception("audio_transcribe: falha", extra={"provider": provider})
         return json.dumps(
             {"error": "falha ao transcrever áudio; consulte os logs para detalhes"},

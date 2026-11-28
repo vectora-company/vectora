@@ -153,7 +153,7 @@ class EgressProxy:
         self._connections += 1
         try:
             await self._serve(reader, writer)
-        except Exception as exc:
+        except Exception:
             logger.debug("egress: conexão encerrada com erro", exc_info=True)
         finally:
             self._connections -= 1

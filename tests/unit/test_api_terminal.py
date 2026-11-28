@@ -18,6 +18,10 @@ from backend.services.policy_compiler import EgressPolicy
 from backend.services.pty_registry import pty_registry
 from backend.services.pty_session import PtySession
 from backend.vtypes.contracts import JsonObject, JsonValue
+from tests.json_values import (
+    as_list,
+    dig,
+)
 
 
 def _request(user_id: str) -> Request:
@@ -144,7 +148,7 @@ async def test_list_route_filters_user_and_workspace_but_shares_threads() -> Non
         _request("alice"), thread_id="thread-1", workspace_id="workspace-1"
     )
 
-    assert [item["terminal_id"] for item in result["terminals"]] == [
+    assert [dig(item, "terminal_id") for item in as_list(dig(result, "terminals"))] == [
         "other-thread",
         "owned",
     ]
@@ -227,7 +231,9 @@ async def test_list_route_thread_scope_returns_only_this_conversation() -> None:
         scope="thread",
     )
 
-    assert [item["terminal_id"] for item in result["terminals"]] == ["here"]
+    assert [dig(item, "terminal_id") for item in as_list(dig(result, "terminals"))] == [
+        "here"
+    ]
 
 
 @pytest.mark.asyncio

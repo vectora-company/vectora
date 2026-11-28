@@ -127,7 +127,7 @@ class TestProviderPayloads:
         from backend.llm.openai.chat_client import _to_openai_input
 
         [item] = _to_openai_input([_user(_pdf_block())])
-        assert item["content"][1] == {
+        assert dig(item, "content", 1) == {
             "type": "input_file",
             "filename": "r.pdf",
             "file_data": PDF_URL,

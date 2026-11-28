@@ -20,11 +20,12 @@ import posixpath
 import shlex
 
 from backend.transport.base import DirEntry, RunResult
+from backend.vtypes.contracts import JsonObject
 
 logger = logging.getLogger(__name__)
 
 
-async def list_codespaces() -> list[dict]:
+async def list_codespaces() -> list[JsonObject]:
     """Lista codespaces do user via ``gh codespace list --json``.
 
     Cada item tem: ``name``, ``repository``, ``state``, ``gitStatus``.

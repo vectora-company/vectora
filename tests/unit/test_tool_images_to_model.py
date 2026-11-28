@@ -20,7 +20,7 @@ from backend.vtypes.message import (
     VMessage,
     VMessageChunk,
 )
-from tests.json_values import as_list, dig
+from tests.json_values import as_container, as_list, dig
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 16
 PNG_URL = "data:image/png;base64," + base64.b64encode(PNG).decode()
@@ -71,7 +71,7 @@ def test_openai_function_call_output_leva_input_image() -> None:
 
     items = _to_openai_input([_assistant("c1"), _tool("c1")])
     output = next(i for i in items if i.get("type") == "function_call_output")
-    assert output["output"][1] == {"type": "input_image", "image_url": PNG_URL}
+    assert dig(output, "output", 1) == {"type": "input_image", "image_url": PNG_URL}
 
 
 def test_gemini_function_response_com_parte_inline() -> None:
@@ -79,8 +79,8 @@ def test_gemini_function_response_com_parte_inline() -> None:
 
     _system, contents = _to_google_contents([_assistant("c1"), _tool("c1")])
     parts = contents[-1]["parts"]
-    assert "functionResponse" in parts[0]
-    assert parts[1]["inlineData"]["mimeType"] == "image/png"
+    assert "functionResponse" in as_container(dig(parts, 0))
+    assert dig(parts, 1, "inlineData", "mimeType") == "image/png"
 
 
 def test_openrouter_imagem_vai_em_mensagem_de_usuario_depois_das_tools() -> None:

@@ -1677,14 +1677,12 @@
           "git_status": {
             "anyOf": [
               {
-                "additionalProperties": true,
-                "type": "object"
+                "$ref": "#/components/schemas/JsonObject-Output"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Git Status"
+            ]
           },
           "name": {
             "title": "Name",
@@ -7342,6 +7340,35 @@
         "title": "LaunchJsonModel",
         "type": "object"
       },
+      "LimitSetting": {
+        "description": "Valor efetivo de um limite de mídia e a faixa aceita.",
+        "properties": {
+          "default": {
+            "title": "Default",
+            "type": "integer"
+          },
+          "max": {
+            "title": "Max",
+            "type": "integer"
+          },
+          "min": {
+            "title": "Min",
+            "type": "integer"
+          },
+          "value": {
+            "title": "Value",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "value",
+          "default",
+          "min",
+          "max"
+        ],
+        "title": "LimitSetting",
+        "type": "object"
+      },
       "ListArtifactsResponse": {
         "properties": {
           "artifacts": {
@@ -12736,6 +12763,69 @@
         "title": "SteerRunRequest",
         "type": "object"
       },
+      "StorageHealthEntry": {
+        "description": "Linha do health check agregado: um backend ou o resumo de configuração.",
+        "properties": {
+          "collections": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Collections",
+            "type": "array"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "internal": {
+            "title": "Internal",
+            "type": "boolean"
+          },
+          "ok": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ok"
+          },
+          "postgres_configured": {
+            "title": "Postgres Configured",
+            "type": "boolean"
+          },
+          "qdrant_configured": {
+            "title": "Qdrant Configured",
+            "type": "boolean"
+          },
+          "redis_configured": {
+            "title": "Redis Configured",
+            "type": "boolean"
+          },
+          "storage_mode": {
+            "title": "Storage Mode",
+            "type": "string"
+          },
+          "tables": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tables",
+            "type": "array"
+          }
+        },
+        "title": "StorageHealthEntry",
+        "type": "object"
+      },
       "StreamChatRequest": {
         "properties": {
           "attachments": {
@@ -16087,9 +16177,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Resolve Agent Admin Agents Resolve Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -16121,7 +16209,19 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
+                  "additionalProperties": {
+                    "additionalProperties": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "boolean"
+                        }
+                      ]
+                    },
+                    "type": "object"
+                  },
                   "title": "Response Get Api Keys Admin Api Keys Get",
                   "type": "object"
                 }
@@ -16153,9 +16253,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Patch Api Keys Admin Api Keys Patch",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -16197,9 +16295,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Test Api Key Admin Api Keys Test Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -16231,9 +16327,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Server Config Admin Config Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -16263,9 +16357,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Patch Server Config Admin Config Patch",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -16587,7 +16679,9 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/LimitSetting"
+                  },
                   "title": "Response Get Media Limits Admin Media Limits Get",
                   "type": "object"
                 }
@@ -16619,7 +16713,9 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/LimitSetting"
+                  },
                   "title": "Response Patch Media Limits Admin Media Limits Patch",
                   "type": "object"
                 }
@@ -16653,9 +16749,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Media Models Admin Media Models Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -16685,9 +16779,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Patch Media Models Admin Media Models Patch",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -16719,9 +16811,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Image Fallback Model Admin Model Image Fallback Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -16751,9 +16841,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Patch Image Fallback Model Admin Model Image Fallback Patch",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -16785,9 +16873,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response List Safe Roots Admin Admin Safe Roots Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -16817,9 +16903,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Create Safe Root Admin Safe Roots Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -16862,9 +16946,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Delete Safe Root Admin Safe Roots  Root Id  Delete",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -16915,9 +16997,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Update Safe Root Admin Safe Roots  Root Id  Patch",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -16992,9 +17072,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response List Service Tokens Endpoint Admin Service Tokens Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -17024,9 +17102,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Create Service Token Endpoint Admin Service Tokens Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -17069,9 +17145,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Revoke Service Token Endpoint Admin Service Tokens  Token Id  Delete",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -17103,9 +17177,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Speech Models Admin Speech Models Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -17127,7 +17199,9 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/StorageHealthEntry"
+                  },
                   "title": "Response Get Storage Status Admin Storage Get",
                   "type": "object"
                 }
@@ -17149,9 +17223,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Update Storage Config Admin Storage Patch",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -17173,7 +17245,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
+                  "additionalProperties": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "type": "object"
+                  },
                   "title": "Response Get Storage Defaults Admin Storage Defaults Get",
                   "type": "object"
                 }
@@ -17197,9 +17274,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Test Storage Connection Admin Storage Test Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -17221,7 +17296,19 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/JsonValue-Output"
+                      },
+                      {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      }
+                    ]
+                  },
                   "title": "Response System Info Admin System Get",
                   "type": "object"
                 }
@@ -17245,9 +17332,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Timezone Admin Timezone Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -17277,9 +17362,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Patch Timezone Admin Timezone Patch",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -17311,9 +17394,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Tool Access Admin Tool Access Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -17343,9 +17424,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Put Tool Access Admin Tool Access Put",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -17377,9 +17456,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response List Tools Admin Admin Tools Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -17422,9 +17499,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Toggle Tool Admin Tools  Tool Name  Toggle Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -17649,9 +17724,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response List Users Admin Users Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -17684,9 +17757,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Delete User Admin Users  User Id  Delete",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -17727,9 +17798,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get User Detail Admin Users  User Id  Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -17782,9 +17851,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Update User Role Admin Users  User Id  Role Patch",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -17827,9 +17894,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get User Tools Admin Users  User Id  Tools Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -17880,9 +17945,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Set User Tools Admin Users  User Id  Tools Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -18063,9 +18126,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Tools Schema Api Tools Schema Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -18355,9 +18416,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Change Password Endpoint Auth Change Password Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -18388,9 +18447,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Envs Auth Envs Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -18419,9 +18476,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Set Env Auth Envs Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -18463,9 +18518,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Delete Env Auth Envs  Key  Delete",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -18497,9 +18550,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Github Oauth Disconnect Auth Github Delete",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -18591,9 +18642,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Github Oauth Status Auth Github Status Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -18615,9 +18664,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Gitlab Oauth Disconnect Auth Gitlab Delete",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -18709,9 +18756,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Gitlab Oauth Status Auth Gitlab Status Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -18733,9 +18778,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Google Oauth Disconnect Auth Google Delete",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -18827,9 +18870,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Google Oauth Status Auth Google Status Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -19056,9 +19097,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Oidc Status Auth Oidc Status Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -19089,9 +19128,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Password Reset Confirm Endpoint Auth Password Reset Confirm Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -19133,9 +19170,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Password Reset Request Endpoint Auth Password Reset Request Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -19330,9 +19365,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Signout Endpoint Auth Signout Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -19406,9 +19439,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response List User Ssh Keys Auth Ssh Keys Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -19428,9 +19459,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Upload User Ssh Key Auth Ssh Keys Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -19463,9 +19492,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Delete User Ssh Key Auth Ssh Keys  Key Id  Delete",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -19603,9 +19630,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Update Role Auth Users  User Id  Role Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -19637,9 +19662,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Ws Token Auth Ws Token Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -20302,9 +20325,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Set Platform Enabled Connect  Platform  Enabled Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -20959,9 +20980,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Gateway Revoke Gateway Revoke Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -20983,9 +21002,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Gateway Status Gateway Status Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -21538,9 +21555,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Health Health Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -21597,9 +21612,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response List Integrations Integrations Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -21632,9 +21645,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Verify Integration Integrations  Integration Id  Verify Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -21666,9 +21677,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Desktop Handshake Internal Desktop Handshake Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -21697,9 +21706,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response License Connect License Connect Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -21731,9 +21738,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response License Oauth Init License Oauth Init Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -21766,9 +21771,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response License Oauth Poll License Oauth Poll Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -21800,9 +21803,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response License Portal License Portal Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -21824,9 +21825,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response License Status License Status Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -21848,9 +21847,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response License Validate License Validate Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -21882,9 +21879,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response License Validate Token License Validate Token Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -21967,9 +21962,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Post Install Mcp Install Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -22010,9 +22003,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Delete Policy Mcp Policy Delete",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -22041,9 +22032,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Policy Mcp Policy Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -22072,9 +22061,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Put Policy Mcp Policy Put",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -22206,9 +22193,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Post Uninstall Mcp Uninstall Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -22375,8 +22360,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "additionalProperties": true,
-                    "type": "object"
+                    "$ref": "#/components/schemas/JsonObject-Output"
                   },
                   "title": "Response Get Catalog Memory Buckets Catalog Get",
                   "type": "array"
@@ -22420,9 +22404,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Post Install Memory Buckets Install Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -22463,9 +22445,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Post Publish Memory Buckets Publish Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -22654,7 +22634,9 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "items": {},
+                  "items": {
+                    "$ref": "#/components/schemas/JsonObject-Output"
+                  },
                   "title": "Response Metrics Metrics Get",
                   "type": "array"
                 }
@@ -22703,7 +22685,22 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "items": {
+                          "$ref": "#/components/schemas/ModelEntry"
+                        },
+                        "type": "array"
+                      }
+                    ]
+                  },
                   "title": "Response Get Model Catalog Models Catalog Get",
                   "type": "object"
                 }
@@ -22737,9 +22734,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Configured Providers Models Providers Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -22761,9 +22756,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response List Plugins Plugins Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -22793,9 +22786,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Add Plugin Plugins Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -22838,9 +22829,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Delete Plugin Plugins  Name  Delete",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -22883,9 +22872,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Verify Plugin Plugins  Name  Verify Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -27487,9 +27474,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Flags Settings Flags Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -27511,9 +27496,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Prefs Settings Prefs Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -27533,9 +27516,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Update Prefs Settings Prefs Patch",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -27975,9 +27956,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Verify User Skill Skills  Skill Id  Verify Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -28345,9 +28324,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Delete Share Threads Share  Token  Delete",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -29467,9 +29444,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Policy Tools Policy Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -29499,9 +29474,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Put Policy Tools Policy Put",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -29533,9 +29506,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Usage Tools Usage Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -30091,9 +30062,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Delete Thread Vectora Chat V1 Threadservice Deletethread Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -30404,9 +30373,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Close Terminal Vectora Terminal V1 Close Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -30472,9 +30439,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response List Terminals Vectora Terminal V1 List Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -33546,9 +33511,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Gitignore Workspaces  Workspace Id  Fs Gitignore Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },
@@ -36064,9 +36027,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Delete Rag Bucket Workspaces  Workspace Id  Rag Buckets  Bucket Id  Delete",
-                  "type": "object"
+                  "$ref": "#/components/schemas/JsonObject-Output"
                 }
               }
             },

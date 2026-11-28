@@ -9,6 +9,8 @@ import logging
 from collections.abc import AsyncIterator
 from typing import TYPE_CHECKING
 
+from backend.vtypes.contracts import JsonObject
+
 if TYPE_CHECKING:
     import httpx
 
@@ -108,7 +110,7 @@ class AnthropicClient:
             raise AnthropicServerError(msg)
         raise AnthropicResponseError(msg)
 
-    async def create_message(self, payload: dict) -> dict:
+    async def create_message(self, payload: JsonObject) -> JsonObject:
         """``POST /messages`` sem streaming."""
         client = await self._ensure_client()
         corpo_req = {**payload, "stream": False}
@@ -126,7 +128,7 @@ class AnthropicClient:
             raise AnthropicResponseError(msg)
         return corpo
 
-    async def stream_message(self, payload: dict) -> AsyncIterator[dict]:
+    async def stream_message(self, payload: JsonObject) -> AsyncIterator[JsonObject]:
         """Consome o stream SSE de ``/messages``.
 
         `event: error` pode aparecer no meio do stream (ex: sobrecarga) —

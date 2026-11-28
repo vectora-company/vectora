@@ -42,8 +42,13 @@ _HEALTH_TIMEOUT_S = 10
 #: caches downstream (tools MCP resolvidas, LLM bindado) sem reiniciar.
 _versions: dict[str, int] = {}
 
+#: ``(usuário, nomes pedidos, workspace, raiz do projeto, runtime)``.
+type _ToolsCacheKey = tuple[
+    str, frozenset[str] | None, str | None, str | None, str | None
+]
+
 #: Cache das tools MCP resolvidas: user_id -> (version, tools).
-_mcp_tools_cache: dict[tuple, tuple[int, int, list[ToolSpec]]] = {}
+_mcp_tools_cache: dict[_ToolsCacheKey, tuple[int, int, list[ToolSpec]]] = {}
 McpScope = Literal["user", "workspace", "project", "runtime"]
 _runtime_servers: dict[str, list[McpServer]] = {}
 
@@ -131,7 +136,7 @@ def apply_remote_version(
     if version > _versions.get(user_id, 0):
         _versions[user_id] = version
 
-    def affected(key: tuple) -> bool:
+    def affected(key: _ToolsCacheKey) -> bool:
         if scope == "user" and key[0] == user_id:
             return True
         if scope == "project" and target and len(key) > 3 and key[3] == target:
@@ -310,7 +315,7 @@ def remove_server(
 # ---------------------------------------------------------------------------
 
 
-def build_connection(server: McpServer) -> dict:
+def build_connection(server: McpServer) -> JsonObject:
     """Monta o dict de conexão no formato aceito por
     ``VectoraMCPClient.connect`` (``backend/tools/mcp.py``)."""
     if server.transport == "stdio":
@@ -330,7 +335,7 @@ def build_connection(server: McpServer) -> dict:
     return {"transport": "streamable_http", "url": server.url}
 
 
-async def health_check(server: McpServer) -> dict:
+async def health_check(server: McpServer) -> JsonObject:
     """Tenta conectar ao servidor e listar suas tools.
 
     Retorna ``{ok, tools, error}``. Nunca lança — falhas viram ``ok=False``.
@@ -348,14 +353,17 @@ async def health_check(server: McpServer) -> dict:
             connection["require_sandbox"] = True
         async with asyncio.timeout(_HEALTH_TIMEOUT_S):
             await client.connect({server.name: connection}, strict=True)
-        return {"ok": True, "tools": sorted(client.tools()), "error": ""}
+        return {"ok": True, "tools": [*sorted(client.tools())], "error": ""}
     except Exception as exc:
         return {"ok": False, "tools": [], "error": str(exc)}
     finally:
         await client.aclose()
 
 
-_JSON_SCHEMA_TYPES: dict[str, type] = {
+_JSON_SCHEMA_TYPES: dict[
+    str,
+    type[str | int | float | bool | list[JsonValue] | JsonObject],
+] = {
     "string": str,
     "integer": int,
     "number": float,

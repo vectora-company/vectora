@@ -17,13 +17,21 @@ from __future__ import annotations
 import json
 import logging
 from collections.abc import AsyncIterator
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from backend.llm.media_parts import prepare_content
 from backend.llm.openai.client import OpenAIClient, OpenAIResponseError
 from backend.llm.prompt_cache import prompt_cache_key
 from backend.llm.reasoning import openai_reasoning, reasoning_effort
-from backend.vtypes.contracts import JsonObject, JsonValue, UsageSnapshot
+from backend.vtypes.contracts import (
+    JsonObject,
+    JsonValue,
+    UsageSnapshot,
+    int_or_zero,
+    object_or_empty,
+    objects_in,
+    text_or_empty,
+)
 from backend.vtypes.message import (
     ContentBlock,
     MessageRole,
@@ -137,13 +145,13 @@ def _tool_output(msg: VMessage) -> str | list[JsonValue]:
     return [{"type": "input_text", "text": msg.text()}, *imagens]
 
 
-def _to_openai_input(messages: list[VMessage]) -> list[dict]:
+def _to_openai_input(messages: list[VMessage]) -> list[JsonObject]:
     """Traduz ``VMessage`` pro formato `input` (lista de items) da Responses
     API. Tool calls viram items `function_call` separados; results de tool
     viram `function_call_output` — não são mensagens de role `tool` como na
     Chat Completions. Blocos `image_url` no content passam por
     ``_to_openai_content`` — nunca são descartados silenciosamente."""
-    itens: list[dict] = []
+    itens: list[JsonObject] = []
     for msg in messages:
         if msg.role == MessageRole.TOOL:
             itens.append(
@@ -179,19 +187,20 @@ def _to_openai_input(messages: list[VMessage]) -> list[dict]:
     return itens
 
 
-def _parse_output_items(output: list) -> tuple[str, list[ToolCall]]:
+def _parse_output_items(output: list[JsonObject]) -> tuple[str, list[ToolCall]]:
     texto_partes: list[str] = []
     chamadas: list[ToolCall] = []
-    for item in output or []:
+    for item in output:
         tipo = item.get("type")
         if tipo == "message":
             texto_partes.extend(
-                bloco.get("text", "")
-                for bloco in item.get("content") or []
+                text_or_empty(bloco.get("text"))
+                for bloco in objects_in(item.get("content"))
                 if bloco.get("type") == "output_text"
             )
         elif tipo == "function_call":
-            args_texto = item.get("arguments") or "{}"
+            args_texto = text_or_empty(item.get("arguments")) or "{}"
+            args: JsonObject
             try:
                 args = coerce_json_object(json.loads(args_texto), raw=args_texto)
             except (json.JSONDecodeError, TypeError):
@@ -203,23 +212,26 @@ def _parse_output_items(output: list) -> tuple[str, list[ToolCall]]:
                 args = {"_parse_error": args_texto}
             chamadas.append(
                 ToolCall(
-                    id=item.get("call_id") or "", name=item.get("name", ""), args=args
+                    id=text_or_empty(item.get("call_id")),
+                    name=text_or_empty(item.get("name")),
+                    args=args,
                 )
             )
     return "".join(texto_partes), chamadas
 
 
-def _usage_metadata(usage: dict | None) -> UsageSnapshot | None:
+def _usage_metadata(usage: JsonObject | None) -> UsageSnapshot | None:
     if not usage:
         return None
-    entrada = int(usage.get("input_tokens") or 0)
-    saida = int(usage.get("output_tokens") or 0)
+    entrada = int_or_zero(usage.get("input_tokens"))
+    saida = int_or_zero(usage.get("output_tokens"))
     snapshot: UsageSnapshot = {
         "input_tokens": entrada,
         "output_tokens": saida,
-        "total_tokens": int(usage.get("total_tokens") or entrada + saida),
+        "total_tokens": int_or_zero(usage.get("total_tokens")) or entrada + saida,
     }
-    cached = int((usage.get("input_tokens_details") or {}).get("cached_tokens") or 0)
+    details = object_or_empty(usage.get("input_tokens_details"))
+    cached = int_or_zero(details.get("cached_tokens"))
     if cached:
         snapshot["cached_input_tokens"] = cached
     return snapshot
@@ -242,7 +254,7 @@ class OpenAIChatClient:
         tools: list[ToolSpec] | None,
         temperature: float | None,
         max_tokens: int | None,
-    ) -> dict:
+    ) -> JsonObject:
         body: JsonObject = {
             "model": self.model,
             "input": [*_to_openai_input(messages)],
@@ -281,7 +293,7 @@ class OpenAIChatClient:
             )
             raise OpenAIResponseError(msg)
 
-        texto, chamadas = _parse_output_items(output)
+        texto, chamadas = _parse_output_items(objects_in(output))
         return VMessage(
             role=MessageRole.ASSISTANT,
             content=[ContentBlock(kind="text", text=texto)] if texto else [],
@@ -317,16 +329,16 @@ class OpenAIChatClient:
             tipo = evento.get("type")
 
             if tipo == "response.output_item.added":
-                item = evento.get("item") or {}
+                item = object_or_empty(evento.get("item"))
                 if item.get("type") == "function_call":
-                    item_id = item.get("id") or ""
+                    item_id = text_or_empty(item.get("id"))
                     indices_por_item[item_id] = proximo_index
-                    nomes_por_item[item_id] = item.get("name", "")
-                    call_ids_por_item[item_id] = item.get("call_id", "")
+                    nomes_por_item[item_id] = text_or_empty(item.get("name"))
+                    call_ids_por_item[item_id] = text_or_empty(item.get("call_id"))
                     proximo_index += 1
 
             elif tipo == "response.function_call_arguments.delta":
-                item_id = evento.get("item_id") or ""
+                item_id = text_or_empty(evento.get("item_id"))
                 if item_id not in indices_por_item:
                     continue
                 recebeu_delta.add(item_id)
@@ -342,13 +354,13 @@ class OpenAIChatClient:
                             index=indices_por_item[item_id],
                             id=call_ids_por_item.get(item_id),
                             name=nome,
-                            args_fragment=evento.get("delta", ""),
+                            args_fragment=text_or_empty(evento.get("delta")),
                         )
                     ]
                 )
 
             elif tipo == "response.function_call_arguments.done":
-                item_id = evento.get("item_id") or ""
+                item_id = text_or_empty(evento.get("item_id"))
                 if item_id not in indices_por_item or item_id in recebeu_delta:
                     # Já veio fragmentado via delta — o `.done` só confirma
                     # o fim, o caller já acumulou o JSON completo.
@@ -361,23 +373,23 @@ class OpenAIChatClient:
                             index=indices_por_item[item_id],
                             id=call_ids_por_item.get(item_id),
                             name=nomes_por_item.get(item_id),
-                            args_fragment=evento.get("arguments", ""),
+                            args_fragment=text_or_empty(evento.get("arguments")),
                         )
                     ]
                 )
 
             elif tipo == "response.reasoning_summary_text.delta":
-                thought = evento.get("delta", "")
+                thought = text_or_empty(evento.get("delta"))
                 if thought:
                     yield VMessageChunk(delta_reasoning=thought)
 
             elif tipo == "response.output_text.delta":
-                texto = evento.get("delta", "")
+                texto = text_or_empty(evento.get("delta"))
                 if texto:
                     yield VMessageChunk(delta_text=texto)
 
             elif tipo == "response.completed":
-                resposta = evento.get("response") or {}
-                usage = resposta.get("usage")
+                resposta = object_or_empty(evento.get("response"))
+                usage = object_or_empty(resposta.get("usage"))
                 if usage:
                     yield VMessageChunk(usage=_usage_metadata(usage))

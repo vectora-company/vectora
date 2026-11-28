@@ -6,6 +6,7 @@ import asyncio
 
 from backend.llm.base import Embeddings
 from backend.llm.openai.client import OpenAIClient, OpenAIResponseError
+from backend.vtypes.contracts import float_vector, int_or_zero, object_or_empty
 
 
 class VectoraOpenAIEmbeddings(Embeddings):
@@ -17,7 +18,7 @@ class VectoraOpenAIEmbeddings(Embeddings):
         if not texts:
             return []
         response = await self.client.create_embedding(
-            {"model": self.model, "input": texts}
+            {"model": self.model, "input": [*texts]}
         )
         data = response.get("data")
         if not isinstance(data, list) or len(data) != len(texts):
@@ -26,13 +27,14 @@ class VectoraOpenAIEmbeddings(Embeddings):
             )
         indexed: dict[int, list[float]] = {}
         for item in data:
-            if not isinstance(item, dict) or not isinstance(
-                item.get("embedding"), list
-            ):
+            entry = object_or_empty(item)
+            vector = float_vector(entry.get("embedding"))
+            if vector is None:
                 raise OpenAIResponseError(
                     "OpenAI devolveu embedding em formato inválido"
                 )
-            indexed[int(item.get("index", len(indexed)))] = item["embedding"]
+            position = entry.get("index", len(indexed))
+            indexed[int_or_zero(position)] = vector
         if set(indexed) != set(range(len(texts))):
             raise OpenAIResponseError("OpenAI não devolveu todos os vetores de entrada")
         return [indexed[index] for index in range(len(texts))]

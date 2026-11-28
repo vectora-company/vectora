@@ -20,7 +20,11 @@ from typing import TypedDict
 import httpx
 
 from backend.llm.openrouter.client import OpenRouterClient, OpenRouterResponseError
-from backend.vtypes.contracts import JsonObject
+from backend.vtypes.contracts import (
+    JsonObject,
+    object_or_empty,
+    text_or_empty,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -57,7 +61,7 @@ async def generate_image_bytes(
         msg = "OpenRouter devolveu `data` vazio em /images — nenhuma imagem gerada"
         raise OpenRouterResponseError(msg)
 
-    b64 = dados[0].get("b64_json")
+    b64 = text_or_empty(object_or_empty(dados[0]).get("b64_json"))
     if not b64:
         # Filtro do provider devolve `data` sem imagem. Sem este corte grava
         # arquivo de 0 byte, que aparece como artifact quebrado na UI.

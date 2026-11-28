@@ -10,6 +10,8 @@ import logging
 from collections.abc import AsyncIterator
 from typing import TYPE_CHECKING
 
+from backend.vtypes.contracts import JsonObject
+
 if TYPE_CHECKING:
     import httpx
 
@@ -97,7 +99,7 @@ class GoogleGenAIClient:
             raise GoogleGenAIServerError(msg)
         raise GoogleGenAIResponseError(msg)
 
-    async def generate_content(self, model: str, payload: dict) -> dict:
+    async def generate_content(self, model: str, payload: JsonObject) -> JsonObject:
         """``POST /{model}:generateContent`` sem streaming."""
         client = await self._ensure_client()
         resp = await client.post(
@@ -116,7 +118,7 @@ class GoogleGenAIClient:
             raise GoogleGenAIResponseError(msg)
         return corpo
 
-    async def create_cached_content(self, payload: dict) -> dict:
+    async def create_cached_content(self, payload: JsonObject) -> JsonObject:
         """``POST /cachedContents`` — cria um contexto reaproveitável."""
         client = await self._ensure_client()
         resp = await client.post(
@@ -134,7 +136,9 @@ class GoogleGenAIClient:
             raise GoogleGenAIResponseError(msg)
         return body
 
-    async def embed_content(self, model: str, text: str, *, task_type: str) -> dict:
+    async def embed_content(
+        self, model: str, text: str, *, task_type: str
+    ) -> JsonObject:
         """``POST /{model}:embedContent`` para documentos ou consultas."""
         client = await self._ensure_client()
         resp = await client.post(
@@ -158,8 +162,8 @@ class GoogleGenAIClient:
         return corpo
 
     async def stream_generate_content(
-        self, model: str, payload: dict
-    ) -> AsyncIterator[dict]:
+        self, model: str, payload: JsonObject
+    ) -> AsyncIterator[JsonObject]:
         """``POST /{model}:streamGenerateContent?alt=sse``.
 
         Cada evento SSE é um `GenerateContentResponse` completo (não um

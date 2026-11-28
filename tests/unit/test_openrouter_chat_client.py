@@ -24,7 +24,7 @@ from backend.vtypes.message import (
     VMessage,
     text_message,
 )
-from tests.json_values import as_container, as_list, as_str, dig
+from tests.json_values import as_container, as_list, as_object, as_str, dig
 
 
 def _client(
@@ -637,18 +637,21 @@ class TestPromptCache:
         )
 
         marked = [
-            m["role"]
-            for m in body["messages"]
-            if isinstance(m["content"], list) and m["content"][-1].get("cache_control")
+            dig(m, "role")
+            for m in as_list(body["messages"])
+            if isinstance(dig(m, "content"), list)
+            and as_object(dig(m, "content", -1)).get("cache_control")
         ]
         assert marked == ["system", "assistant", "user"]
-        assert body["messages"][1]["content"] == "primeira"
+        assert dig(body, "messages", 1, "content") == "primeira"
 
     def test_model_without_explicit_cache_is_untouched(self) -> None:
         body = self._client("meta-llama/llama-4", "openrouter")._payload(
             self._messages(), tools=None, temperature=None, max_tokens=None
         )
-        assert all(isinstance(m["content"], str) for m in body["messages"])
+        assert all(
+            isinstance(dig(m, "content"), str) for m in as_list(dig(body, "messages"))
+        )
         assert "cache_prompt" not in body
 
     def test_llamacpp_asks_to_reuse_prefix(self) -> None:

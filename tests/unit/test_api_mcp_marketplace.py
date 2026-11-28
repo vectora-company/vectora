@@ -24,6 +24,7 @@ from backend.api.handlers.mcp_marketplace import (
 )
 from backend.vtypes.contracts import JsonObject
 from backend.workspace.plugins import McpServer
+from tests.json_values import as_container
 
 
 def _entry(
@@ -252,12 +253,12 @@ async def test_install_uninstall_tratam_excecao_do_store(
         InstallRequest(mcp_id="alpha", confirm_unverified=True)
     )
     assert out_install["status"] == "error"
-    assert "disco cheio" in out_install["error"]
+    assert "disco cheio" in as_container(out_install["error"])
 
     monkeypatch.setattr(_functional_store, "remove_server", boom_remove)
     out_uninstall = await uninstall_mcp(UninstallRequest(mcp_id="alpha"))
     assert out_uninstall["status"] == "error"
-    assert "arquivo corrompido" in out_uninstall["error"]
+    assert "arquivo corrompido" in as_container(out_uninstall["error"])
 
 
 @pytest.mark.asyncio

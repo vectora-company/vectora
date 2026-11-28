@@ -63,7 +63,7 @@ _PID_LIST_CAP = 10
 
 _proc: asyncio.subprocess.Process | None = None
 _url: str | None = None
-_log_task: asyncio.Task | None = None
+_log_task: asyncio.Task[None] | None = None
 # Handle da Windows Job Object (ver _assign_to_job_object_best_effort) —
 # vive pelo tempo de vida do processo Python inteiro, nunca fechado
 # explicitamente (fechar cedo demais mataria o nats-server via

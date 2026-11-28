@@ -9,6 +9,9 @@ import os
 import re
 import shutil
 import time
+from typing import Final
+
+from backend.vtypes.git import GhRateLimit, GhResult
 
 logger = logging.getLogger(__name__)
 
@@ -129,11 +132,18 @@ async def github_auth_epoch(user_id: str | None) -> str:
     return hashlib.sha256(token.encode()).hexdigest() if token else "anonymous"
 
 
+_KEPT_HEADERS: Final = (
+    "etag",
+    "retry-after",
+    "x-ratelimit-reset",
+    "x-ratelimit-remaining",
+)
+
+
 def _http_response_headers(output: str) -> tuple[int | None, dict[str, str]]:
     """Extract only cache and rate-limit headers from ``gh api --include``."""
     status: int | None = None
     headers: dict[str, str] = {}
-    allowed = {"etag", "retry-after", "x-ratelimit-reset", "x-ratelimit-remaining"}
     for line in output.splitlines():
         if line.startswith("HTTP/"):
             pieces = line.split()
@@ -141,7 +151,7 @@ def _http_response_headers(output: str) -> tuple[int | None, dict[str, str]]:
         elif ":" in line:
             name, value = line.split(":", 1)
             normalized = name.strip().casefold()
-            if normalized in allowed:
+            if normalized in _KEPT_HEADERS:
                 headers[normalized] = value.strip()
     return status, headers
 
@@ -165,7 +175,7 @@ def _is_unauthenticated(message: str) -> bool:
 def _rate_limit_details(
     message: str,
     headers: dict[str, str] | None = None,
-) -> dict[str, int | str] | None:
+) -> GhRateLimit | None:
     lowered = message.casefold()
     headers = headers or {}
     if (
@@ -195,8 +205,8 @@ def _rate_limit_details(
     return {"code": "rate_limited", "reset_at": reset_at}
 
 
-def _error(code: str, message: str, *, exit_code: int | None = None) -> dict:
-    result = {
+def _error(code: str, message: str, *, exit_code: int | None = None) -> GhResult:
+    result: GhResult = {
         "status": "error",
         "code": code,
         "message": redact_github_credentials(message),
@@ -212,7 +222,7 @@ async def run_gh_command(
     cwd: str | None = None,
     input_data: str | None = None,
     user_id: str | None = None,
-) -> dict:
+) -> GhResult:
     """Run ``gh`` asynchronously, returning a sanitized structured result.
 
     Free-form text is only accepted through stdin via ``--body-file -``. Calls
@@ -262,7 +272,7 @@ async def run_gh_command(
         if _is_write_operation(args, input_data)
         else GH_READ_TIMEOUT_S
     )
-    result: dict
+    result: GhResult
     try:
         stdout_bytes, stderr_bytes = await asyncio.wait_for(
             process.communicate(
@@ -313,7 +323,8 @@ async def run_gh_command(
                 result["http_status"] = http_status
             rate_limit = _rate_limit_details(message, response_headers)
             if rate_limit is not None:
-                result.update(rate_limit)
+                result["code"] = rate_limit["code"]
+                result["reset_at"] = rate_limit["reset_at"]
         else:
             logger.info(
                 "github_cli_command_completed",
@@ -328,6 +339,8 @@ async def run_gh_command(
             http_status, response_headers = _http_response_headers(stdout)
             if http_status is not None:
                 result["http_status"] = http_status
-            result.update(response_headers)
+            for header in _KEPT_HEADERS:
+                if header in response_headers:
+                    result[header] = response_headers[header]
 
     return result

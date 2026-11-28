@@ -579,7 +579,7 @@ StreamChatEventPayload = (
     | TodosUpdatedEvent
 )
 
-_TYPE_MAP: dict[type, str] = {
+_TYPE_MAP: dict[type[BaseModel], str] = {
     ThreadEvent: "thread",
     TokenEvent: "token",
     ReasoningEvent: "reasoning",

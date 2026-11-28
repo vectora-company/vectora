@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import ClassVar, Literal
+from typing import ClassVar, Literal, NotRequired, TypedDict
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -70,3 +70,29 @@ class GitOperationSnapshot(GitContract):
 
 
 GitStatusSnapshot.model_rebuild()
+
+
+class GhRateLimit(TypedDict):
+    """Limite da API do GitHub atingido e quando ele zera."""
+
+    code: str
+    reset_at: int
+
+
+# Sintaxe funcional por causa das chaves com hífen, que vêm dos headers HTTP.
+GhResult = TypedDict(
+    "GhResult",
+    {
+        "status": str,
+        "code": NotRequired[str],
+        "message": NotRequired[str],
+        "output": NotRequired[str],
+        "exit_code": NotRequired[int],
+        "http_status": NotRequired[int],
+        "reset_at": NotRequired[float],
+        "etag": NotRequired[str],
+        "retry-after": NotRequired[str],
+        "x-ratelimit-reset": NotRequired[str],
+        "x-ratelimit-remaining": NotRequired[str],
+    },
+)

@@ -23,6 +23,7 @@ from backend.llm.openrouter.video import (
     start_video_generation,
 )
 from backend.vtypes.contracts import JsonObject, JsonValue
+from tests.json_values import dig
 
 
 def _client(handler: Callable[[httpx.Request], httpx.Response]) -> OpenRouterClient:
@@ -114,7 +115,7 @@ class TestPolling:
             timeout_s=30,
         )
 
-        assert resultado["output"]["url"] == "https://cdn.test/v.mp4"
+        assert dig(resultado, "output", "url") == "https://cdn.test/v.mp4"
 
     @pytest.mark.asyncio
     @pytest.mark.parametrize("estado", ["failed", "cancelled", "expired"])

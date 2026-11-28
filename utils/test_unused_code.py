@@ -264,14 +264,3 @@ def test_main_repassa_argumentos_do_comando(monkeypatch: pytest.MonkeyPatch) -> 
     )
     unused_code.main(["routes"])
     assert received == [[]]
-
-
-@pytest.mark.parametrize(
-    "callback", ["connection_made", "data_received", "connection_lost"]
-)
-def test_callbacks_do_protocolo_asyncio_nao_contam_como_sem_uso(
-    callback: str,
-) -> None:
-    ignored = unused_code.VULTURE_IGNORE_NAMES.split(",")
-
-    assert callback in ignored

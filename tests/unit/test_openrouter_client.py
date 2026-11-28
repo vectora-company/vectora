@@ -21,6 +21,7 @@ from backend.llm.openrouter.client import (
     OpenRouterResponseError,
     OpenRouterServerError,
 )
+from tests.json_values import dig
 
 
 def _client(handler: Callable[[httpx.Request], httpx.Response]) -> OpenRouterClient:
@@ -154,7 +155,7 @@ class TestStreamNdjsonSse:
         async with _client(handler) as c:
             eventos = [e async for e in c.stream_sse("/chat/completions", {})]
 
-        assert [e["choices"][0]["delta"]["content"] for e in eventos] == [
+        assert [dig(e, "choices", 0, "delta", "content") for e in eventos] == [
             "Oi",
             " mundo",
         ]
@@ -178,7 +179,7 @@ class TestStreamNdjsonSse:
         async with _client(handler) as c:
             eventos = [e async for e in c.stream_sse("/chat/completions", {})]
 
-        assert [e["choices"][0]["delta"]["content"] for e in eventos] == [
+        assert [dig(e, "choices", 0, "delta", "content") for e in eventos] == [
             "antes",
             "depois",
         ]

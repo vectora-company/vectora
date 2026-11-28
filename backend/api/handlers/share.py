@@ -276,7 +276,7 @@ async def list_thread_shares(thread_id: str, request: Request) -> ListSharesResp
 
 
 @router.delete("/share/{token}")
-async def delete_share(token: str, request: Request) -> dict:
+async def delete_share(token: str, request: Request) -> JsonObject:
     # Sem usuário (modo local, sem login) vale a mesma identidade `local` com que
     # `POST /threads/share` cria o link; do contrário um link criado ali não
     # poderia ser revogado.

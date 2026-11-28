@@ -19,6 +19,7 @@ from backend.api.handlers.connect import (
 )
 from backend.services.connect import manager
 from backend.workspace.runtime_settings import RuntimeSettings
+from tests.json_values import dig
 
 
 class _FakeRequest:
@@ -76,7 +77,7 @@ class TestGetStatus:
             "enabled": True,
             "running": False,
         }
-        assert out["discord"]["configured"] is False
+        assert dig(out, "discord", "configured") is False
 
     async def test_sem_autenticacao_levanta_401(self) -> None:
         with pytest.raises(HTTPException) as exc_info:

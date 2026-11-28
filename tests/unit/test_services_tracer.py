@@ -20,6 +20,8 @@ from pathlib import Path
 import pytest
 
 from backend.persistence.tracer import VectoraTracer, tracer
+from backend.vtypes.contracts import as_int
+from tests.json_values import as_str
 
 
 @pytest.fixture
@@ -47,7 +49,7 @@ class TestSpanContextManager:
             await asyncio.sleep(0.01)
 
         spans = await tr.get_recent(n=1)
-        assert spans[0]["duration_ms"] >= 5  # pelo menos 5ms
+        assert as_int(spans[0]["duration_ms"]) >= 5  # pelo menos 5ms
 
     @pytest.mark.asyncio
     async def test_span_marks_error_on_exception(self, tr: VectoraTracer) -> None:
@@ -57,7 +59,7 @@ class TestSpanContextManager:
 
         spans = await tr.get_recent(n=1)
         assert spans[0]["status"] == "error"
-        meta = json.loads(spans[0]["metadata"])
+        meta = json.loads(as_str(spans[0]["metadata"]))
         assert meta.get("error") == "ValueError"
 
     @pytest.mark.asyncio
@@ -66,7 +68,7 @@ class TestSpanContextManager:
             s.set(routing="search", intent="search", query_len=50)
 
         spans = await tr.get_recent(n=1)
-        meta = json.loads(spans[0]["metadata"])
+        meta = json.loads(as_str(spans[0]["metadata"]))
         assert meta["routing"] == "search"
         assert meta["query_len"] == 50
 

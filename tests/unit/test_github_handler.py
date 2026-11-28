@@ -453,7 +453,9 @@ async def test_cache_expira_depois_do_ttl(monkeypatch: pytest.MonkeyPatch) -> No
 
 
 def test_failure_uses_structured_gh_unavailable_code() -> None:
-    assert github._failure({"code": "gh_unavailable", "message": "gh missing"}) == (
+    assert github._failure(
+        {"status": "error", "code": "gh_unavailable", "message": "gh missing"}
+    ) == (
         "unavailable",
         "gh missing",
     )

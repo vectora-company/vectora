@@ -350,6 +350,7 @@ async def spawned_backend(tmp_path: Path) -> AsyncIterator[tuple[str, int]]:
     env["VECTORA_HOME"] = str(tmp_path)
     env["VECTORA_UVICORN_LOG_LEVEL"] = "warning"
     env["VECTORA_SKIP_STATIC"] = "1"
+    env["VECTORA_HEADLESS"] = "1"  # nunca abre a janela do desktop
 
     proc = await asyncio.create_subprocess_exec(
         sys.executable,

@@ -14,6 +14,7 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
 from backend.rbac import tool_policy
+from backend.vtypes.contracts import JsonObject
 
 router = APIRouter(prefix="/tools", tags=["tools"])
 
@@ -36,12 +37,12 @@ def _all_tool_names() -> list[str]:
 
 
 @router.get("/policy")
-async def get_policy(request: Request) -> dict:
+async def get_policy(request: Request) -> JsonObject:
     """Política de tools do usuário atual."""
     uid = _user_id(request)
     from backend.nodes.tools import ALL_TOOL_SPECS
 
-    schemas = {
+    schemas: JsonObject = {
         spec.name: {
             "type": "function",
             "function": {
@@ -53,21 +54,23 @@ async def get_policy(request: Request) -> dict:
         for spec in ALL_TOOL_SPECS
     }
     return {
-        "disabled": tool_policy.get_disabled(uid),
-        "available": _all_tool_names(),
+        "disabled": [*tool_policy.get_disabled(uid)],
+        "available": [*_all_tool_names()],
         "schemas": schemas,
         # Bloqueadas pelo admin (kill-switch ou role): o usuário vê, mas não
         # consegue liberar de volta, só remover o que ainda tem.
-        "locked": sorted(
-            set(tool_policy.get_disabled(tool_policy.GLOBAL_SCOPE))
-            | tool_policy.role_denied(uid)
-        ),
+        "locked": [
+            *sorted(
+                set(tool_policy.get_disabled(tool_policy.GLOBAL_SCOPE))
+                | tool_policy.role_denied(uid)
+            )
+        ],
         "role": tool_policy.user_role(uid),
     }
 
 
 @router.get("/usage")
-async def get_usage(request: Request) -> dict:
+async def get_usage(request: Request) -> JsonObject:
     """Retorna somente contagens da identidade autenticada na janela de 7 dias."""
     from backend.services.tool_usage import aggregate_last_7d
 
@@ -79,7 +82,7 @@ async def get_usage(request: Request) -> dict:
 
 
 @router.put("/policy")
-async def put_policy(request: Request, body: ToolPolicyBody) -> dict:
+async def put_policy(request: Request, body: ToolPolicyBody) -> JsonObject:
     """Define as tools desabilitadas do usuário atual."""
     valid = set(_all_tool_names())
     unknown = [n for n in body.disabled if n not in valid]
@@ -88,4 +91,5 @@ async def put_policy(request: Request, body: ToolPolicyBody) -> dict:
             status_code=400, detail=f"Tools desconhecidas: {sorted(unknown)}"
         )
     await tool_policy.set_disabled(_user_id(request), body.disabled)
-    return {"status": "ok", "disabled": tool_policy.get_disabled(_user_id(request))}
+    disabled = tool_policy.get_disabled(_user_id(request))
+    return {"status": "ok", "disabled": [*disabled]}

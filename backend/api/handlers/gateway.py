@@ -16,6 +16,7 @@ from fastapi import APIRouter, HTTPException, Request
 from backend.services.availability import require_services, services_enabled
 from backend.services.gateway.token import load_token
 from backend.settings import settings
+from backend.vtypes.contracts import JsonObject
 
 logger = logging.getLogger(__name__)
 
@@ -35,7 +36,7 @@ def _gateway_token() -> str | None:
 
 
 @router.get("/status")
-async def gateway_status(request: Request) -> dict:
+async def gateway_status(request: Request) -> JsonObject:
     """Estado do gateway, distinguindo "nunca conectou" (normal, nada errado)
     de "tentou e falhou" (problema real — gateway fora do ar ou mal
     configurado). Sem essa distinção, os dois casos mostravam a mesma
@@ -86,7 +87,7 @@ async def gateway_status(request: Request) -> dict:
 
 
 @router.post("/revoke")
-async def gateway_revoke(request: Request) -> dict:
+async def gateway_revoke(request: Request) -> JsonObject:
     _require_auth(request)
     require_services()
     token = _gateway_token()

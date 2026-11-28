@@ -22,7 +22,9 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
 from backend.api.handlers.background import BoardOut as BackgroundBoardOut
+from backend.api.handlers.background import TaskOut
 from backend.scheduling.boards import Board
+from backend.vtypes.contracts import JsonValue
 
 router = APIRouter(prefix="/boards", tags=["boards"])
 
@@ -187,7 +189,7 @@ async def get_board_view(request: Request, board_id: str) -> BackgroundBoardOut:
     comments_map = await get_comment_counts_batch(ids)
     deps_map = await get_dependencies_batch(ids)
 
-    by_status: dict[str, list] = {}
+    by_status: dict[str, list[TaskOut]] = {}
     tenants: set[str] = set()
     assignees: set[str] = set()
     for t in tasks:

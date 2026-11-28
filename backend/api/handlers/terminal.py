@@ -29,6 +29,7 @@ from pydantic import BaseModel
 from backend.api.middleware.auth import _auth_enabled
 from backend.services.pty_registry import pty_registry
 from backend.services.pty_session import PtySession
+from backend.vtypes.contracts import JsonObject
 
 if TYPE_CHECKING:
     from backend.rbac.auth import User
@@ -256,7 +257,7 @@ async def list_terminals(
     thread_id: str,
     workspace_id: str,
     scope: Literal["workspace", "thread"] = "workspace",
-) -> dict:
+) -> JsonObject:
     """Lista os terminais ativos da sessão (do usuário autenticado).
 
     O padrão (``workspace``) lista todos os terminais do usuário no workspace:
@@ -293,7 +294,7 @@ async def list_terminals(
 
 
 @router.post("/close")
-async def close_terminal(body: CloseBody, request: Request) -> dict:
+async def close_terminal(body: CloseBody, request: Request) -> JsonObject:
     user_id = _request_user_id(request)
     if body.scope == "thread":
         owned = pty_registry.resolve_for_context(

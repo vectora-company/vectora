@@ -25,12 +25,20 @@ from __future__ import annotations
 import json
 import logging
 from collections.abc import AsyncIterator
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from backend.llm.cohere.client import CohereClient, CohereResponseError
 from backend.llm.media_parts import AcceptedMedia, prepare_content, resolve_native_media
 from backend.llm.tool_schema import chat_completions_tool
-from backend.vtypes.contracts import JsonObject, JsonValue, UsageSnapshot
+from backend.vtypes.contracts import (
+    JsonObject,
+    JsonValue,
+    UsageSnapshot,
+    int_or_zero,
+    object_or_empty,
+    objects_in,
+    text_or_empty,
+)
 from backend.vtypes.message import (
     ContentBlock,
     MessageRole,
@@ -139,30 +147,35 @@ def _to_cohere_messages(
     return traduzidas
 
 
-def _parse_tool_calls(bruto: list) -> list[ToolCall]:
+def _parse_tool_calls(bruto: list[JsonObject]) -> list[ToolCall]:
     """`arguments` inválido não derruba a resposta — vira `_parse_error`
     (mesmo padrão de `backend/llm/openai/chat_client.py`), preservando o
     texto já gerado no turno."""
     chamadas: list[ToolCall] = []
-    for item in bruto or []:
-        funcao = item.get("function") or {}
-        args_texto = funcao.get("arguments") or "{}"
+    for item in bruto:
+        funcao = object_or_empty(item.get("function"))
+        args_texto = text_or_empty(funcao.get("arguments")) or "{}"
+        args: JsonObject
         try:
             args = coerce_json_object(json.loads(args_texto), raw=args_texto)
         except (json.JSONDecodeError, TypeError):
             args = {"_parse_error": args_texto}
         chamadas.append(
-            ToolCall(id=item.get("id") or "", name=funcao.get("name", ""), args=args)
+            ToolCall(
+                id=text_or_empty(item.get("id")),
+                name=text_or_empty(funcao.get("name")),
+                args=args,
+            )
         )
     return chamadas
 
 
-def _usage_metadata(usage: dict | None) -> UsageSnapshot | None:
+def _usage_metadata(usage: JsonObject | None) -> UsageSnapshot | None:
     if not usage:
         return None
-    tokens = usage.get("tokens") or {}
-    entrada = int(tokens.get("input_tokens") or 0)
-    saida = int(tokens.get("output_tokens") or 0)
+    tokens = object_or_empty(usage.get("tokens"))
+    entrada = int_or_zero(tokens.get("input_tokens"))
+    saida = int_or_zero(tokens.get("output_tokens"))
     return {
         "input_tokens": entrada,
         "output_tokens": saida,
@@ -187,7 +200,7 @@ class CohereChatClient:
         temperature: float | None,
         max_tokens: int | None,
         accepted: AcceptedMedia | None = None,
-    ) -> dict:
+    ) -> JsonObject:
         corpo: JsonObject = {
             "model": self.model,
             "messages": [*_to_cohere_messages(messages, accepted)],
@@ -234,9 +247,12 @@ class CohereChatClient:
             )
             raise CohereResponseError(msg)
 
-        blocos = mensagem.get("content") or []
-        texto = "".join(b.get("text", "") for b in blocos if b.get("type") == "text")
-        chamadas = _parse_tool_calls(mensagem.get("tool_calls") or [])
+        texto = "".join(
+            text_or_empty(b.get("text"))
+            for b in objects_in(mensagem.get("content"))
+            if b.get("type") == "text"
+        )
+        chamadas = _parse_tool_calls(objects_in(mensagem.get("tool_calls")))
 
         return VMessage(
             role=MessageRole.ASSISTANT,
@@ -270,52 +286,54 @@ class CohereChatClient:
 
         async for evento in self.client.stream_chat(corpo):
             tipo = evento.get("type")
-            delta = evento.get("delta") or {}
-            msg_delta = delta.get("message") or {}
+            delta = object_or_empty(evento.get("delta"))
+            msg_delta = object_or_empty(delta.get("message"))
 
             if tipo == "content-delta":
-                texto = (msg_delta.get("content") or {}).get("text", "")
+                texto = text_or_empty(
+                    object_or_empty(msg_delta.get("content")).get("text")
+                )
                 if texto:
                     yield VMessageChunk(delta_text=texto)
 
             elif tipo == "tool-call-start":
                 indice = evento.get("index")
-                if indice is None:
+                if not isinstance(indice, int):
                     continue
-                tc = msg_delta.get("tool_calls") or {}
-                funcao = tc.get("function") or {}
-                nomes_por_indice[indice] = funcao.get("name", "")
-                ids_por_indice[indice] = tc.get("id", "")
+                tc = object_or_empty(msg_delta.get("tool_calls"))
+                funcao = object_or_empty(tc.get("function"))
+                nomes_por_indice[indice] = text_or_empty(funcao.get("name"))
+                ids_por_indice[indice] = text_or_empty(tc.get("id"))
                 yield VMessageChunk(
                     tool_call_chunks=[
                         ToolCallChunk(
                             index=indice,
                             id=ids_por_indice[indice],
                             name=nomes_por_indice[indice],
-                            args_fragment=funcao.get("arguments", ""),
+                            args_fragment=text_or_empty(funcao.get("arguments")),
                         )
                     ]
                 )
 
             elif tipo == "tool-call-delta":
                 indice = evento.get("index")
-                if indice is None:
+                if not isinstance(indice, int):
                     continue
-                tc = msg_delta.get("tool_calls") or {}
-                funcao = tc.get("function") or {}
+                tc = object_or_empty(msg_delta.get("tool_calls"))
+                funcao = object_or_empty(tc.get("function"))
                 yield VMessageChunk(
                     tool_call_chunks=[
                         ToolCallChunk(
                             index=indice,
                             id=ids_por_indice.get(indice),
                             name=None,
-                            args_fragment=funcao.get("arguments", ""),
+                            args_fragment=text_or_empty(funcao.get("arguments")),
                         )
                     ]
                 )
 
             elif tipo == "message-end":
-                usage = delta.get("usage")
+                usage = object_or_empty(delta.get("usage"))
                 if usage:
                     yield VMessageChunk(usage=_usage_metadata(usage))
                 return

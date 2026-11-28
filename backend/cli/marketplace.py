@@ -17,7 +17,12 @@ from pydantic import BaseModel
 from backend.api.handlers import mcp_marketplace
 from backend.api.handlers import skills as skills_handler
 from backend.services import registry_client
-from backend.vtypes.contracts import JsonObject, JsonValue, as_int
+from backend.vtypes.contracts import (
+    JsonObject,
+    JsonValue,
+    as_int,
+    text_or_empty,
+)
 from backend.workspace import plugins
 from backend.workspace.skills import (
     install_skill,
@@ -138,7 +143,7 @@ async def _mcp(args: MarketplaceArgs) -> JsonObject:
         return _envelope(
             "ok" if result.get("status") == "installed" else "error",
             result,
-            result.get("error"),
+            _error_text(result),
         )
     if args.action == "remove":
         result = await mcp_marketplace.uninstall_mcp(
@@ -149,9 +154,13 @@ async def _mcp(args: MarketplaceArgs) -> JsonObject:
             result,
             "MCP não instalado"
             if result.get("status") == "not_found"
-            else result.get("error"),
+            else _error_text(result),
         )
     return _envelope("error", error="Comando MCP indisponível")
+
+
+def _error_text(result: JsonObject) -> str | None:
+    return text_or_empty(result.get("error")) or None
 
 
 async def _skills(args: MarketplaceArgs) -> JsonObject:  # noqa: PLR0911
@@ -191,7 +200,7 @@ async def _skills(args: MarketplaceArgs) -> JsonObject:  # noqa: PLR0911
         return _envelope(
             "ok" if result.get("ok") is True else "error",
             result,
-            result.get("error"),
+            _error_text(result),
         )
     return _envelope("error", error="Comando de skill indisponível")
 

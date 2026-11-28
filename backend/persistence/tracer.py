@@ -31,7 +31,10 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
+
+from backend.vtypes.contracts import JsonObject
+from backend.vtypes.sql import SqlValue
 
 if TYPE_CHECKING:
     from collections.abc import AsyncGenerator
@@ -291,14 +294,14 @@ class VectoraTracer:
     # Query
     # ------------------------------------------------------------------
 
-    async def get_session(self, session_id: int, limit: int = 200) -> list[dict]:
+    async def get_session(self, session_id: int, limit: int = 200) -> list[JsonObject]:
         """Retorna todos os spans de uma session (mais recentes primeiro)."""
         return await self._query(
             "SELECT * FROM spans WHERE session_id=? ORDER BY started_at DESC LIMIT ?",
             (session_id, limit),
         )
 
-    async def get_recent(self, n: int = 50) -> list[dict]:
+    async def get_recent(self, n: int = 50) -> list[JsonObject]:
         """Retorna os N spans mais recentes (qualquer session)."""
         return await self._query(
             "SELECT * FROM spans ORDER BY started_at DESC LIMIT ?",
@@ -339,7 +342,9 @@ class VectoraTracer:
             logger.debug("tracer: falha ao limpar traces", exc_info=True)
             return 0
 
-    async def _query(self, sql: str, params: tuple = ()) -> list[dict]:
+    async def _query(
+        self, sql: str, params: tuple[SqlValue, ...] = ()
+    ) -> list[JsonObject]:
         """Executa query e retorna lista de dicts."""
         import aiosqlite
 

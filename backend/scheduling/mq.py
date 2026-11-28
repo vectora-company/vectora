@@ -24,6 +24,8 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from backend.vtypes.contracts import JsonObject
+
 if TYPE_CHECKING:
     from nats.aio.client import Client
     from nats.js import JetStreamContext
@@ -39,7 +41,7 @@ class StreamMessage:
     """Mensagem entregue ao consumidor."""
 
     id: str
-    payload: dict
+    payload: JsonObject
 
 
 class MemoryMQ:
@@ -51,7 +53,7 @@ class MemoryMQ:
     def _queue(self, stream: str) -> asyncio.Queue[StreamMessage]:
         return self._streams.setdefault(stream, asyncio.Queue())
 
-    async def enqueue(self, stream: str, payload: dict) -> str:
+    async def enqueue(self, stream: str, payload: JsonObject) -> str:
         msg = StreamMessage(id=uuid.uuid4().hex, payload=payload)
         await self._queue(stream).put(msg)
         return msg.id
@@ -161,7 +163,7 @@ class NatsMQ:
             self._js = self._nc.jetstream()
         return self._js
 
-    async def enqueue(self, stream: str, payload: dict) -> str:
+    async def enqueue(self, stream: str, payload: JsonObject) -> str:
         js = await self._connect()
         await js.add_stream(name=stream, subjects=[stream])
         ack = await js.publish(
@@ -236,7 +238,7 @@ class RedisMQ:
         self._redis = aredis.from_url(url, decode_responses=True)
         self._maxlen = maxlen
 
-    async def enqueue(self, stream: str, payload: dict) -> str:
+    async def enqueue(self, stream: str, payload: JsonObject) -> str:
         msg_id = await self._redis.xadd(
             stream,
             {"payload": json.dumps(payload, ensure_ascii=False)},

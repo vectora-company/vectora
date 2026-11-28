@@ -409,11 +409,7 @@ VULTURE_IGNORE_DECORATORS: Final = (
     "@validator,@field_validator,@model_validator,@computed_field,@tool,@hookimpl,"
     "@asynccontextmanager,@staticmethod,@classmethod,@override,@overload"
 )
-VULTURE_IGNORE_NAMES: Final = (
-    "model_config,model_post_init,lifespan,"
-    # Chamados pelo asyncio, nunca pelo código do projeto.
-    "connection_made,data_received,connection_lost"
-)
+VULTURE_IGNORE_NAMES: Final = "model_config,model_post_init,lifespan"
 
 
 def parse_vulture(output: str) -> list[str]:

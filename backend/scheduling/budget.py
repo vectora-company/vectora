@@ -17,9 +17,14 @@ Duas decisões deliberadas:
 from __future__ import annotations
 
 import logging
+from collections.abc import Mapping
 from typing import TYPE_CHECKING
 
-from backend.vtypes.contracts import JsonObject
+from backend.vtypes.contracts import (
+    JsonObject,
+    JsonValue,
+    int_or_zero,
+)
 
 if TYPE_CHECKING:
     import aiosqlite
@@ -58,7 +63,9 @@ def _preco(model_id: str) -> tuple[float, float] | None:
     return None
 
 
-def estimate_cost_cents(model_id: str, usage: dict | None) -> float | None:
+def estimate_cost_cents(
+    model_id: str, usage: Mapping[str, JsonValue] | Mapping[str, float] | None
+) -> float | None:
     """Custo estimado da run, ou `None` quando não dá pra saber.
 
     `None` é diferente de `0.0`: provider sem `usage_metadata` não gastou
@@ -80,8 +87,8 @@ def estimate_cost_cents(model_id: str, usage: dict | None) -> float | None:
         return None
 
     p_entrada, p_saida = precos
-    return (int(entrada or 0) / 1_000_000) * p_entrada + (
-        int(saida or 0) / 1_000_000
+    return (int_or_zero(entrada) / 1_000_000) * p_entrada + (
+        int_or_zero(saida) / 1_000_000
     ) * p_saida
 
 

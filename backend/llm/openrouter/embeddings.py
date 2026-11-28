@@ -16,7 +16,12 @@ import logging
 
 from backend.llm.base import Embeddings
 from backend.llm.openrouter.client import OpenRouterClient, OpenRouterResponseError
-from backend.vtypes.contracts import JsonObject
+from backend.vtypes.contracts import (
+    JsonObject,
+    float_vector,
+    int_or_zero,
+    object_or_empty,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -59,19 +64,21 @@ class OpenRouterEmbeddings(Embeddings):
         # aparece como busca ruim muito depois.
         por_indice: dict[int, list[float]] = {}
         for item in dados:
-            vetor = item.get("embedding")
-            if not isinstance(vetor, list):
+            entry = object_or_empty(item)
+            vetor = float_vector(entry.get("embedding"))
+            if vetor is None:
                 msg = "Item de /embeddings sem campo `embedding` utilizável"
                 raise OpenRouterResponseError(msg)
-            por_indice[int(item.get("index", len(por_indice)))] = vetor
+            position = entry.get("index", len(por_indice))
+            por_indice[int_or_zero(position)] = vetor
 
         faltando = [i for i in range(len(textos)) if i not in por_indice]
         if faltando:
             msg = f"OpenRouter não devolveu embedding para os índices {faltando}"
             raise OpenRouterResponseError(msg)
 
-        custo = (resposta.get("usage") or {}).get("cost")
-        if custo:
+        custo = object_or_empty(resposta.get("usage")).get("cost")
+        if isinstance(custo, int | float | str) and custo:
             self.total_cost += float(custo)
 
         return [por_indice[i] for i in range(len(textos))]

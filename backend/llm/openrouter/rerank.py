@@ -15,6 +15,7 @@ import logging
 from typing import TYPE_CHECKING
 
 from backend.llm.openrouter.client import OpenRouterClient
+from backend.vtypes.contracts import JsonObject, objects_in
 from backend.vtypes.documents import Document
 
 if TYPE_CHECKING:
@@ -43,7 +44,7 @@ class OpenRouterRerank:
             # Chamar a API com lista vazia gasta crédito e não reordena nada.
             return []
 
-        payload = {
+        payload: JsonObject = {
             "model": self.model,
             "query": query,
             "documents": [d.page_content for d in docs],
@@ -62,7 +63,7 @@ class OpenRouterRerank:
             return docs
 
         saida: list[Document] = []
-        for item in resultados:
+        for item in objects_in(resultados):
             indice = item.get("index")
             if not isinstance(indice, int) or not (0 <= indice < len(docs)):
                 # `index` fora do intervalo estouraria IndexError e derrubaria

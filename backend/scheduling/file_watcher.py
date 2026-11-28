@@ -13,6 +13,8 @@ import logging
 from collections.abc import Callable, Coroutine
 from typing import TYPE_CHECKING
 
+from backend.vtypes.contracts import JsonObject
+
 if TYPE_CHECKING:
     from watchdog.events import FileSystemEvent
     from watchdog.observers.api import BaseObserver
@@ -59,7 +61,7 @@ async def debounce_collect(
                     logger.exception("debounce_collect: callback falhou")
 
 
-async def _kv_publish(workspace_id: str, channel: str, payload: dict) -> None:
+async def _kv_publish(workspace_id: str, channel: str, payload: JsonObject) -> None:
     """Publica via KV (substituível em testes via monkeypatch)."""
     try:
         import json
@@ -150,10 +152,10 @@ class FileWatcher:
             len(paths),
             self._workspace_id,
         )
-        payload = {
+        payload: JsonObject = {
             "workspace_id": self._workspace_id,
             "tabs": ["files", "git"],
-            "changed_paths": list(paths),
+            "changed_paths": [*paths],
         }
         await _kv_publish(self._workspace_id, "vectora:files_changed", payload)
 

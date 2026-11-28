@@ -15,6 +15,7 @@ mesmo edge case de concorrência que encontrou um bug real de produção lá
 from __future__ import annotations
 
 import asyncio
+import os
 import socket
 from collections.abc import AsyncIterator
 
@@ -23,12 +24,18 @@ import pytest
 from backend.services import electron_sidecar
 from backend.services.electron_launcher import resolve_electron_launch
 
-pytestmark = pytest.mark.skipif(
-    resolve_electron_launch() is None,
-    reason="build de dev do Electron ausente — rode `scons frontend` (ou "
-    "`pnpm --dir frontend install && pnpm --dir frontend run "
-    "electron:build`)",
-)
+pytestmark = [
+    pytest.mark.skipif(
+        resolve_electron_launch() is None,
+        reason="build de dev do Electron ausente — rode `scons frontend` (ou "
+        "`pnpm --dir frontend install && pnpm --dir frontend run "
+        "electron:build`)",
+    ),
+    pytest.mark.skipif(
+        bool(os.environ.get("VECTORA_HEADLESS")),
+        reason="modo headless: a suíte abriria a janela real do Electron",
+    ),
+]
 
 
 def _free_port() -> int:

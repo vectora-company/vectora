@@ -23,6 +23,10 @@ import logging
 from typing import TYPE_CHECKING
 
 from backend.settings import settings
+from backend.vtypes.contracts import (
+    JsonObject,
+    text_or_empty,
+)
 
 if TYPE_CHECKING:
     import argparse
@@ -39,7 +43,7 @@ _KEYRING_USER = "session"
 # ---------------------------------------------------------------------------
 
 
-def _save_session(session: dict) -> None:
+def _save_session(session: JsonObject) -> None:
     """Persiste a sessão autenticada (tokens + info do usuário)."""
     try:
         import keyring
@@ -56,7 +60,7 @@ def _save_session(session: dict) -> None:
         _AUTH_FILE.chmod(0o600)
 
 
-def _load_session() -> dict | None:
+def _load_session() -> JsonObject | None:
     """Carrega a sessão autenticada, ou None se não houver."""
     try:
         import keyring
@@ -89,7 +93,7 @@ def _clear_session() -> None:
         _AUTH_FILE.unlink(missing_ok=True)
 
 
-def get_active_session() -> dict | None:
+def get_active_session() -> JsonObject | None:
     """Retorna a sessão ativa, ou None se não estiver logado."""
     return _load_session()
 
@@ -100,7 +104,8 @@ def get_bearer_token() -> str | None:
     Usado por comandos CLI que precisam autenticar requests ao servidor.
     """
     session = _load_session()
-    return session.get("access_token") if session else None
+    token = session.get("access_token") if session else None
+    return token if isinstance(token, str) else None
 
 
 # ---------------------------------------------------------------------------
@@ -111,8 +116,9 @@ def get_bearer_token() -> str | None:
 def _get_server_url() -> str:
     """Lê a URL do servidor do storage ou usa o padrão local."""
     session = _load_session()
-    if session and session.get("server_url"):
-        return session["server_url"]
+    server_url = text_or_empty(session.get("server_url")) if session else ""
+    if server_url:
+        return server_url
     # Padrão local
     return "http://localhost:8080"
 

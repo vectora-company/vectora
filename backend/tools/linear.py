@@ -9,6 +9,7 @@ import logging
 import os
 
 from backend.tools.registry import ToolExtras, vtool
+from backend.vtypes.contracts import JsonObject
 
 logger = logging.getLogger(__name__)
 
@@ -143,7 +144,7 @@ async def linear_update_issue(
                 r = await client.post(_GRAPHQL, json={"query": q}, headers=_headers())
             issue_id = r.json().get("data", {}).get("issue", {}).get("id", issue_id)
 
-        update: dict = {}
+        update: JsonObject = {}
         if state_name:
             # Busca o state ID
             sq = f'query {{ workflowStates(filter: {{ name: {{ eq: "{state_name}" }} }}) {{ nodes {{ id }} }} }}'

@@ -27,6 +27,11 @@ import logging
 from typing import Literal, cast
 
 from backend.persistence.kv import get_kv, kv_initialized
+from backend.vtypes.contracts import (
+    JsonObject,
+    int_or_zero,
+    objects_in,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -36,7 +41,7 @@ CHANNEL_WS_ACTIVE = "vectora:ws-active"
 CHANNEL_MCP_POLICY = "vectora:mcp-policy"
 
 
-def _parse(payload: str) -> dict:
+def _parse(payload: str) -> JsonObject:
     try:
         data = json.loads(payload)
         return data if isinstance(data, dict) else {}
@@ -47,7 +52,7 @@ def _parse(payload: str) -> dict:
 def _on_tools_changed(payload: str) -> None:
     data = _parse(payload)
     user_id = str(data.get("user_id", ""))
-    version = int(data.get("version", 0))
+    version = int_or_zero(data.get("version"))
     scope = cast(
         "Literal['user', 'workspace', 'project', 'runtime']",
         str(data.get("scope", "user")),
@@ -65,7 +70,7 @@ def _on_tools_changed(payload: str) -> None:
 def _on_policy_changed(payload: str) -> None:
     data = _parse(payload)
     user_id = str(data.get("user_id", ""))
-    version = int(data.get("version", 0))
+    version = int_or_zero(data.get("version"))
     if not user_id:
         return
     from backend.rbac import tool_policy
@@ -75,13 +80,13 @@ def _on_policy_changed(payload: str) -> None:
 
 def _on_mcp_policy_changed(payload: str) -> None:
     data = _parse(payload)
-    version = int(data.get("version", 0))
+    version = int_or_zero(data.get("version"))
     if version <= 0:
         return
     from backend.services import mcp_policy
 
     rules = data.get("rules")
-    snapshot = rules if isinstance(rules, list) else None
+    snapshot = objects_in(rules) if isinstance(rules, list) else None
     origin = data.get("origin")
     mcp_policy.apply_remote_version(
         version, snapshot, origin if isinstance(origin, str) else None

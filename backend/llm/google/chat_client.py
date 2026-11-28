@@ -23,13 +23,21 @@ from __future__ import annotations
 
 import json
 from collections.abc import AsyncIterator
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from backend.llm.google.client import GoogleGenAIClient, GoogleGenAIResponseError
 from backend.llm.google.prompt_cache import apply_cached_content, invalidate
 from backend.llm.media_parts import prepare_content, split_data_url
 from backend.llm.reasoning import gemini_thinking_config, reasoning_effort
-from backend.vtypes.contracts import JsonObject, JsonValue, UsageSnapshot
+from backend.vtypes.contracts import (
+    JsonObject,
+    JsonValue,
+    UsageSnapshot,
+    int_or_zero,
+    object_or_empty,
+    objects_in,
+    text_or_empty,
+)
 from backend.vtypes.message import (
     ContentBlock,
     MessageRole,
@@ -160,13 +168,15 @@ def _assistant_parts(msg: VMessage) -> list[JsonValue]:
     return partes
 
 
-def _to_google_contents(messages: list[VMessage]) -> tuple[dict | None, list[dict]]:
+def _to_google_contents(
+    messages: list[VMessage],
+) -> tuple[JsonObject | None, list[JsonObject]]:
     """Extrai `systemInstruction` (concatenado, se houver mais de uma
     mensagem system) e traduz o resto pro formato `contents[].parts[]` do
     Gemini — `functionCall`/`functionResponse` em vez de roles `tool`/
     tool_calls como Chat Completions."""
     partes_sistema: list[str] = []
-    contents: list[dict] = []
+    contents: list[JsonObject] = []
 
     for msg in messages:
         if msg.role == MessageRole.SYSTEM:
@@ -211,51 +221,51 @@ def _to_google_contents(messages: list[VMessage]) -> tuple[dict | None, list[dic
         erro = f"Mensagem de role {msg.role!r} não tem equivalente no Gemini"
         raise ValueError(erro)
 
-    system = (
+    system: JsonObject | None = (
         {"parts": [{"text": "\n\n".join(partes_sistema)}]} if partes_sistema else None
     )
     return system, contents
 
 
-def _thought_text(parts: list) -> str:
+def _thought_text(parts: list[JsonObject]) -> str:
     """Texto dos pensamentos (``thought: true``) que o Gemini devolve."""
     return "".join(
-        part.get("text", "") for part in parts or [] if part.get("thought") is True
+        text_or_empty(part.get("text")) for part in parts if part.get("thought") is True
     )
 
 
-def _parse_candidate_parts(parts: list) -> tuple[str, list[ToolCall]]:
+def _parse_candidate_parts(parts: list[JsonObject]) -> tuple[str, list[ToolCall]]:
     texto_partes: list[str] = []
     chamadas: list[ToolCall] = []
-    for parte in parts or []:
+    for parte in parts:
         if parte.get("thought") is True:
             continue
         if "text" in parte:
-            texto_partes.append(parte["text"])
+            texto_partes.append(text_or_empty(parte["text"]))
         elif "functionCall" in parte:
-            fc = parte["functionCall"]
-            nome = fc.get("name", "")
+            fc = object_or_empty(parte["functionCall"])
+            nome = text_or_empty(fc.get("name"))
             chamadas.append(
                 ToolCall(
                     id=f"{nome}_call",
                     name=nome,
-                    args=coerce_json_object(fc.get("args") or {}),
+                    args=coerce_json_object(object_or_empty(fc.get("args"))),
                 )
             )
     return "".join(texto_partes), chamadas
 
 
-def _usage_metadata(usage: dict | None) -> UsageSnapshot | None:
+def _usage_metadata(usage: JsonObject | None) -> UsageSnapshot | None:
     if not usage:
         return None
-    entrada = int(usage.get("promptTokenCount") or 0)
-    saida = int(usage.get("candidatesTokenCount") or 0)
+    entrada = int_or_zero(usage.get("promptTokenCount"))
+    saida = int_or_zero(usage.get("candidatesTokenCount"))
     snapshot: UsageSnapshot = {
         "input_tokens": entrada,
         "output_tokens": saida,
-        "total_tokens": int(usage.get("totalTokenCount") or entrada + saida),
+        "total_tokens": int_or_zero(usage.get("totalTokenCount")) or entrada + saida,
     }
-    cached = int(usage.get("cachedContentTokenCount") or 0)
+    cached = int_or_zero(usage.get("cachedContentTokenCount"))
     if cached:
         snapshot["cached_input_tokens"] = cached
     return snapshot
@@ -276,7 +286,7 @@ class GoogleChatClient:
         tools: list[ToolSpec] | None,
         temperature: float | None,
         max_tokens: int | None,
-    ) -> dict:
+    ) -> JsonObject:
         system, contents = _to_google_contents(messages)
         corpo: JsonObject = {
             "contents": [*contents],
@@ -329,7 +339,8 @@ class GoogleChatClient:
             raise GoogleGenAIResponseError(msg)
 
         candidato = candidates[0]
-        parts = (candidato.get("content") or {}).get("parts") or []
+        content = object_or_empty(object_or_empty(candidato).get("content"))
+        parts = objects_in(content.get("parts"))
         texto, chamadas = _parse_candidate_parts(parts)
 
         return VMessage(
@@ -339,7 +350,7 @@ class GoogleChatClient:
             finish_reason="tool_calls" if chamadas else "stop",
         )
 
-    async def _stream_events(self, original: dict) -> AsyncIterator[dict]:
+    async def _stream_events(self, original: JsonObject) -> AsyncIterator[JsonObject]:
         """Eventos do stream, usando o cache de contexto quando disponível.
 
         Se a API recusar o cache antes de o primeiro evento chegar, refaz a
@@ -375,7 +386,7 @@ class GoogleChatClient:
         # `usageMetadata` aparece em CADA chunk como valor mais recente (já
         # embute o total até aquele ponto) — nunca somar entre chunks. Guarda
         # só o último visto e emite UM chunk de uso ao final do stream.
-        ultimo_usage: dict | None = None
+        ultimo_usage: JsonObject | None = None
 
         async for event in self._stream_events(original):
             candidates = event.get("candidates")
@@ -387,7 +398,8 @@ class GoogleChatClient:
                 continue
 
             candidato = candidates[0]
-            parts = (candidato.get("content") or {}).get("parts") or []
+            content = object_or_empty(object_or_empty(candidato).get("content"))
+            parts = objects_in(content.get("parts"))
             texto, chamadas = _parse_candidate_parts(parts)
 
             thought = _thought_text(parts)
@@ -413,7 +425,7 @@ class GoogleChatClient:
                 )
                 proximo_index += 1
 
-            usage = event.get("usageMetadata")
+            usage = object_or_empty(event.get("usageMetadata"))
             if usage:
                 ultimo_usage = usage
 
@@ -421,5 +433,5 @@ class GoogleChatClient:
             yield VMessageChunk(usage=_usage_metadata(ultimo_usage))
 
 
-def _dump_args(args: dict) -> str:
+def _dump_args(args: JsonObject) -> str:
     return json.dumps(args, ensure_ascii=False)

@@ -10,6 +10,12 @@ import logging
 import os
 
 from backend.tools.registry import ToolExtras, vtool
+from backend.vtypes.contracts import (
+    JsonObject,
+    object_or_empty,
+    objects_in,
+    text_or_empty,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -25,8 +31,8 @@ def _token() -> str:
     return tok
 
 
-def _decode_body(part: dict) -> str:
-    data = part.get("body", {}).get("data", "")
+def _decode_body(part: JsonObject) -> str:
+    data = text_or_empty(object_or_empty(part.get("body")).get("data"))
     if not data:
         return ""
     try:
@@ -35,7 +41,7 @@ def _decode_body(part: dict) -> str:
         return ""
 
 
-def _extract_text(payload: dict) -> str:
+def _extract_text(payload: JsonObject) -> str:
     mime = payload.get("mimeType", "")
     if mime == "text/plain":
         return _decode_body(payload)
@@ -45,8 +51,7 @@ def _extract_text(payload: dict) -> str:
         import re
 
         return re.sub(r"<[^>]+>", "", raw)
-    parts = payload.get("parts", [])
-    for part in parts:
+    for part in objects_in(payload.get("parts")):
         text = _extract_text(part)
         if text:
             return text
@@ -65,7 +70,7 @@ async def gmail_list(query: str = "", max_results: int = 10) -> str:
         import httpx
 
         token = _token()
-        params: dict = {
+        params: dict[str, str | int] = {
             "maxResults": min(max_results, 50),
             "labelIds": "INBOX",
         }

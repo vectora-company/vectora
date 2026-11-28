@@ -18,6 +18,11 @@ import logging
 from datetime import UTC, datetime
 from pathlib import Path
 
+from backend.vtypes.contracts import (
+    JsonObject,
+    objects_in,
+)
+
 logger = logging.getLogger(__name__)
 
 PLANS_GLOBAL_ROOT = Path.home() / ".vectora" / "plans"
@@ -32,7 +37,7 @@ def _index_path(workspace_id: str) -> Path:
     return PLANS_GLOBAL_ROOT / workspace_id / "index.json"
 
 
-def _load_index(workspace_id: str) -> dict:
+def _load_index(workspace_id: str) -> JsonObject:
     path = _index_path(workspace_id)
     if not path.is_file():
         return {"plans": []}
@@ -64,7 +69,8 @@ def save_plan(
     (global_dir / filename).write_text(content, encoding="utf-8")
 
     index = _load_index(workspace_id)
-    index["plans"].append(
+    entries = objects_in(index.get("plans"))
+    entries.append(
         {
             "id": plan_id,
             "title": title,
@@ -73,6 +79,7 @@ def save_plan(
             "file": filename,
         }
     )
+    index["plans"] = [*entries]
     _index_path(workspace_id).write_text(
         json.dumps(index, ensure_ascii=False, indent=2), encoding="utf-8"
     )
@@ -84,6 +91,6 @@ def save_plan(
     return plan_id
 
 
-def list_plans(workspace_id: str) -> list[dict]:
+def list_plans(workspace_id: str) -> list[JsonObject]:
     """Lista os planos salvos globalmente para um workspace."""
-    return _load_index(workspace_id).get("plans", [])
+    return objects_in(_load_index(workspace_id).get("plans"))

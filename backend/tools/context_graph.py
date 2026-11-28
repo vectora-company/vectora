@@ -16,11 +16,15 @@ from pathlib import Path
 
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolExtras, vtool
+from backend.vtypes.contracts import (
+    JsonObject,
+    objects_in,
+)
 
 logger = logging.getLogger(__name__)
 
 
-def _load_graph_data(workspace_id: str) -> tuple[dict | None, str | None]:
+def _load_graph_data(workspace_id: str) -> tuple[JsonObject | None, str | None]:
     """Carrega graph.json do workspace. Retorna (data, error_msg)."""
     from backend.workspace.workspace import workspace_registry
 
@@ -281,7 +285,7 @@ async def graph_path(source: str, target: str, ctx: ToolContext) -> str:
 
         path_nodes, _ = path_between(data, source, target)
         if not path_nodes:
-            nodes = data.get("nodes", [])
+            nodes = objects_in(data.get("nodes"))
 
             def _exists(q: str) -> bool:
                 ql = q.lower()
@@ -366,8 +370,8 @@ async def graph_cluster(ctx: ToolContext) -> str:
             str(node.get("id")): str(node.get("label") or node.get("id") or "")
             .replace("\n", " ")
             .replace("\r", " ")[:120]
-            for node in data.get("nodes", [])
-            if isinstance(node, dict) and node.get("id")
+            for node in objects_in(data.get("nodes"))
+            if node.get("id")
         }
         lines = [
             f"O grafo tem {result.node_count} nós em {len(result.communities)} comunidades:"
@@ -408,7 +412,7 @@ async def graph_resolve_symbol(symbol: str, ctx: ToolContext) -> str:
             return err or "Erro: grafo de contexto não disponível."
         from backend.context_graph.symbol_resolution import resolve_graph_symbol
 
-        result = resolve_graph_symbol(data.get("nodes", []), symbol, limit=10)
+        result = resolve_graph_symbol(objects_in(data.get("nodes")), symbol, limit=10)
         if result["status"] == "not_found":
             return f"Nenhum símbolo de código corresponde exatamente a '{result['query']}'."
         lines = [

@@ -15,6 +15,12 @@ from __future__ import annotations
 import asyncio
 import logging
 import re
+from typing import TYPE_CHECKING
+
+from backend.vtypes.contracts import JsonValue
+
+if TYPE_CHECKING:
+    from backend.services.learning import SkillDraft
 
 logger = logging.getLogger(__name__)
 
@@ -131,7 +137,7 @@ async def maybe_trigger_remember(thread_id: str, user_id: str) -> None:
 
 
 async def _write_proposal_artifact(
-    thread_id: str, skills: list, facts: list[str]
+    thread_id: str, skills: list[SkillDraft], facts: list[str]
 ) -> None:
     from backend.tools.context import ToolContext
     from backend.tools.fs import create_artifact

@@ -55,7 +55,7 @@ async def test_start_cache_sync_registra_bridge_sse() -> None:
 @pytest.mark.asyncio
 async def test_tools_changed_avanca_versao_e_dropa_cache() -> None:
     await cache_sync.start_cache_sync()
-    plugins._mcp_tools_cache[("u1", None)] = (
+    plugins._mcp_tools_cache[("u1", None, None, None, None)] = (
         0,
         0,
         cast("list[ToolSpec]", ["tool_antiga"]),
@@ -65,14 +65,14 @@ async def test_tools_changed_avanca_versao_e_dropa_cache() -> None:
         cache_sync.CHANNEL_TOOLS, json.dumps({"user_id": "u1", "version": 5})
     )
     assert plugins.tools_version("u1") == 5
-    assert ("u1", None) not in plugins._mcp_tools_cache
+    assert ("u1", None, None, None, None) not in plugins._mcp_tools_cache
 
 
 @pytest.mark.asyncio
 async def test_tools_changed_versao_antiga_e_noop() -> None:
     await cache_sync.start_cache_sync()
     plugins._versions["u1"] = 10
-    plugins._mcp_tools_cache[("u1", None)] = (
+    plugins._mcp_tools_cache[("u1", None, None, None, None)] = (
         10,
         0,
         cast("list[ToolSpec]", ["tool"]),
@@ -83,7 +83,7 @@ async def test_tools_changed_versao_antiga_e_noop() -> None:
     )
     # Versão menor não regride nem dropa o cache (evita eco do próprio bump).
     assert plugins.tools_version("u1") == 10
-    assert ("u1", None) in plugins._mcp_tools_cache
+    assert ("u1", None, None, None, None) in plugins._mcp_tools_cache
 
 
 @pytest.mark.asyncio

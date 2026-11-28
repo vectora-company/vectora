@@ -10,6 +10,13 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from backend.vtypes.contracts import (
+    JsonObject,
+    float_vector,
+    int_or_zero,
+    object_or_empty,
+)
+
 if TYPE_CHECKING:
     import httpx
 
@@ -97,7 +104,7 @@ class VoyageClient:
             raise VoyageServerError(msg)
         raise VoyageResponseError(msg)
 
-    async def _post_json(self, path: str, payload: dict) -> dict:
+    async def _post_json(self, path: str, payload: JsonObject) -> JsonObject:
         client = await self._ensure_client()
         resp = await client.post(
             f"{self._base_url}{path}", json=payload, headers=self._headers()
@@ -149,11 +156,13 @@ class VoyageClient:
 
         por_indice: dict[int, list[float]] = {}
         for item in dados:
-            vetor = item.get("embedding")
-            if not isinstance(vetor, list):
+            entry = object_or_empty(item)
+            vetor = float_vector(entry.get("embedding"))
+            if vetor is None:
                 msg = "Item de /embeddings sem campo `embedding` utilizável"
                 raise VoyageResponseError(msg)
-            por_indice[int(item.get("index", len(por_indice)))] = vetor
+            position = entry.get("index", len(por_indice))
+            por_indice[int_or_zero(position)] = vetor
 
         faltando = [i for i in range(len(texts)) if i not in por_indice]
         if faltando:

@@ -797,7 +797,7 @@ class TestDespachoParaleloSequencial:
                 }
             },
         )
-        snapshot = {
+        snapshot: JsonObject = {
             "run_id": ctx.run_id,
             "preferences": {
                 "enabled": True,

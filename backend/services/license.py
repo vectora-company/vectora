@@ -38,12 +38,17 @@ import os
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Literal
+from typing import Literal, get_args
 
 import httpx
 
 from backend.runtime_profile import resolve_runtime_home
 from backend.services.availability import require_services, services_enabled
+from backend.vtypes.contracts import (
+    JsonObject,
+    int_or_zero,
+    text_or_empty,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -84,7 +89,7 @@ class LicenseStatusInfo:
     validated_at: str
     cached: bool
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> JsonObject:
         return {
             "tier": self.tier,
             "status": self.status,
@@ -100,7 +105,7 @@ class LicenseStatusInfo:
 # ---------------------------------------------------------------------------
 
 
-def _read_cache() -> dict | None:
+def _read_cache() -> JsonObject | None:
     if not CACHE_PATH.is_file():
         return None
     try:
@@ -108,6 +113,24 @@ def _read_cache() -> dict | None:
     except Exception:
         logger.warning("license: cache corrompido — ignorando")
         return None
+
+
+def _info_from_cache(cache: JsonObject) -> LicenseStatusInfo:
+    """Reconstrói o status gravado; valores fora do contrato viram o seguro."""
+    tier: LicenseTier = "pro" if cache.get("tier") == "pro" else "free"
+    raw_status = cache.get("status", "active")
+    status: LicenseStatus = next(
+        (known for known in get_args(LicenseStatus) if known == raw_status),
+        "unknown",
+    )
+    return LicenseStatusInfo(
+        tier=tier,
+        status=status,
+        days_remaining=int_or_zero(cache.get("days_remaining")),
+        expires_at=text_or_empty(cache.get("expires_at")),
+        validated_at=text_or_empty(cache.get("validated_at")),
+        cached=True,
+    )
 
 
 def _write_cache(info: LicenseStatusInfo) -> None:
@@ -122,9 +145,9 @@ def clear_license_cache() -> None:
         CACHE_PATH.unlink(missing_ok=True)
 
 
-def _cache_is_fresh(payload: dict, ttl: timedelta) -> bool:
+def _cache_is_fresh(payload: JsonObject, ttl: timedelta) -> bool:
     try:
-        validated_at = datetime.fromisoformat(payload["validated_at"])
+        validated_at = datetime.fromisoformat(str(payload["validated_at"]))
     except (KeyError, ValueError):
         return False
     return datetime.now(UTC) - validated_at < ttl
@@ -296,14 +319,7 @@ async def validate_license_async(*, force: bool = False) -> LicenseStatusInfo:
     )
 
     if cache_fresh and cache is not None:
-        return LicenseStatusInfo(
-            tier=cache.get("tier", "free"),
-            status=cache.get("status", "active"),
-            days_remaining=int(cache.get("days_remaining", 0)),
-            expires_at=cache.get("expires_at", ""),
-            validated_at=cache["validated_at"],
-            cached=True,
-        )
+        return _info_from_cache(cache)
 
     try:
         info = await _validate_remote(token)
@@ -316,14 +332,7 @@ async def validate_license_async(*, force: bool = False) -> LicenseStatusInfo:
         # Cache graceful — aceita ate CACHE_TTL_OFFLINE quando offline.
         if cache is not None and _cache_is_fresh(cache, CACHE_TTL_OFFLINE):
             logger.info("license: usando cache offline (TTL 48h).")
-            return LicenseStatusInfo(
-                tier=cache.get("tier", "free"),
-                status=cache.get("status", "active"),
-                days_remaining=int(cache.get("days_remaining", 0)),
-                expires_at=cache.get("expires_at", ""),
-                validated_at=cache["validated_at"],
-                cached=True,
-            )
+            return _info_from_cache(cache)
         raise LicenseError(
             "Falha ao validar licença e cache local expirou. Verifique sua "
             "conexão ou renove o token em https://vectora.company/dashboard."
@@ -413,14 +422,7 @@ def write_token_to_config(token: str) -> None:
 def _offline_status() -> LicenseStatusInfo:
     cache = _read_cache()
     if cache is not None and _cache_is_fresh(cache, CACHE_TTL_OFFLINE):
-        return LicenseStatusInfo(
-            tier=cache.get("tier", "free"),
-            status=cache.get("status", "active"),
-            days_remaining=int(cache.get("days_remaining", 0)),
-            expires_at=cache.get("expires_at", ""),
-            validated_at=cache.get("validated_at", ""),
-            cached=True,
-        )
+        return _info_from_cache(cache)
     return LicenseStatusInfo(
         tier="free",
         status="active",
@@ -438,14 +440,7 @@ def read_cached_status() -> LicenseStatusInfo | None:
     cache = _read_cache()
     if cache is None:
         return None
-    return LicenseStatusInfo(
-        tier=cache.get("tier", "free"),
-        status=cache.get("status", "active"),
-        days_remaining=int(cache.get("days_remaining", 0)),
-        expires_at=cache.get("expires_at", ""),
-        validated_at=cache.get("validated_at", ""),
-        cached=True,
-    )
+    return _info_from_cache(cache)
 
 
 def get_effective_storage_mode() -> str:

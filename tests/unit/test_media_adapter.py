@@ -6,6 +6,7 @@ from backend.services import media_adapter, media_billing
 from backend.services.media_quota import media_quota
 from backend.tools import media
 from backend.tools.context import ToolContext
+from backend.vtypes.context import ContextExtras
 from backend.vtypes.contracts import JsonObject
 
 
@@ -28,7 +29,7 @@ async def test_invoke_media_applies_byok_before_media_tool(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """MCP/media adapter must bypass internal quota only for a user key."""
-    observed: JsonObject = {}
+    observed: ContextExtras = {}
 
     async def get_overrides(user_id: str) -> dict[str, str]:
         assert user_id == "user-1"

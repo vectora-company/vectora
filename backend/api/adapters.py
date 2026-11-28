@@ -10,6 +10,8 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING
 
+from backend.vtypes.contracts import JsonObject
+
 if TYPE_CHECKING:
     from backend.vtypes.contracts import JsonObject
 
@@ -248,7 +250,7 @@ async def _mark_thread_has_content(thread_id: str) -> None:
         )
 
 
-async def _pre_approved(tool_name: str, args: dict, workspace_id: str) -> bool:
+async def _pre_approved(tool_name: str, args: JsonObject, workspace_id: str) -> bool:
     """Anotação da aprovação inteligente pro `HITLEvent` — nunca decide
     sozinha, só marca a sugestão como reconhecida. Falha aqui nunca derruba
     o stream: é a mesma degradação de `evaluate_command`."""

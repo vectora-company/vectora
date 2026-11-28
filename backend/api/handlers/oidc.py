@@ -20,6 +20,8 @@ from typing import TYPE_CHECKING
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import RedirectResponse
 
+from backend.vtypes.contracts import JsonObject
+
 if TYPE_CHECKING:
     from backend.rbac.oidc import OIDCConfig
 
@@ -57,7 +59,7 @@ def _redirect_uri(request: Request) -> str:
 
 
 @router.get("/status")
-async def oidc_status() -> dict:
+async def oidc_status() -> JsonObject:
     return {"enabled": _load_config() is not None}
 
 

@@ -19,6 +19,8 @@ from collections.abc import AsyncIterator
 from typing import TYPE_CHECKING, Self
 from urllib.parse import urlsplit
 
+from backend.vtypes.contracts import JsonObject
+
 if TYPE_CHECKING:
     from types import TracebackType
 
@@ -167,8 +169,8 @@ class OpenRouterClient:
         raise OpenRouterResponseError(msg)
 
     async def post_json(
-        self, path: str, payload: dict, *, headers: dict[str, str] | None = None
-    ) -> dict:
+        self, path: str, payload: JsonObject, *, headers: dict[str, str] | None = None
+    ) -> JsonObject:
         """POST com resposta JSON — chat, embeddings, rerank, imagem, vídeo."""
         client = await self._ensure_client()
         resp = await client.post(
@@ -190,7 +192,7 @@ class OpenRouterClient:
         return corpo
 
     async def post_bytes(
-        self, path: str, payload: dict, *, headers: dict[str, str] | None = None
+        self, path: str, payload: JsonObject, *, headers: dict[str, str] | None = None
     ) -> bytes:
         """POST com resposta binária — TTS (`/audio/speech`) devolve o áudio
         cru, não base64. Passar esse corpo por `post_json` corrompe o arquivo."""
@@ -212,7 +214,7 @@ class OpenRouterClient:
             raise OpenRouterResponseError(msg)
         return conteudo
 
-    async def get_json(self, path_or_url: str) -> dict:
+    async def get_json(self, path_or_url: str) -> JsonObject:
         """GET com resposta JSON — consulta de status do vídeo.
 
         Aceita path relativo **ou** URL absoluta: a resposta do `/videos`
@@ -243,7 +245,7 @@ class OpenRouterClient:
         *,
         files: dict[str, tuple[str, bytes, str]],
         data: dict[str, str] | None = None,
-    ) -> dict:
+    ) -> JsonObject:
         """POST multipart com resposta JSON — STT (`/audio/transcriptions`).
 
         Terceiro formato do conjunto: as demais capacidades mandam JSON no
@@ -270,12 +272,12 @@ class OpenRouterClient:
     async def stream_sse(
         self,
         path: str,
-        payload: dict,
+        payload: JsonObject,
         *,
         headers: dict[str, str] | None = None,
         retry_attempts: int = 3,
         retry_backoff_s: float = 0.3,
-    ) -> AsyncIterator[dict]:
+    ) -> AsyncIterator[JsonObject]:
         """Consome o stream SSE do `/chat/completions`.
 
         Uma linha malformada é descartada com aviso em vez de abortar: o que

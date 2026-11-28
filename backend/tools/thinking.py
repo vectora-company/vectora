@@ -14,6 +14,7 @@ import json
 import logging
 
 from backend.tools.registry import ToolExtras, vtool
+from backend.vtypes.contracts import JsonObject
 
 logger = logging.getLogger(__name__)
 
@@ -65,7 +66,7 @@ async def sequential_thinking(
             thought_number == total_thoughts
         )
 
-        result: dict = {
+        result: JsonObject = {
             "thought": thought,
             "thought_number": thought_number,
             "total_thoughts": total_thoughts,

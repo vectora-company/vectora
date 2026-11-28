@@ -13,6 +13,11 @@ import logging
 from collections.abc import AsyncIterator
 from typing import TYPE_CHECKING
 
+from backend.vtypes.contracts import (
+    JsonObject,
+    float_vector,
+)
+
 if TYPE_CHECKING:
     import httpx
 
@@ -105,7 +110,7 @@ class CohereClient:
             raise CohereServerError(msg)
         raise CohereResponseError(msg)
 
-    async def _post_json(self, path: str, payload: dict) -> dict:
+    async def _post_json(self, path: str, payload: JsonObject) -> JsonObject:
         client = await self._ensure_client()
         resp = await client.post(
             f"{self._base_url}{path}", json=payload, headers=self._headers()
@@ -143,8 +148,8 @@ class CohereClient:
                 {
                     "model": model,
                     "input_type": input_type,
-                    "texts": lote,
-                    "embedding_types": tipos,
+                    "texts": [*lote],
+                    "embedding_types": [*tipos],
                     "truncate": truncate,
                 },
             )
@@ -158,7 +163,12 @@ class CohereClient:
                     "vetores nulos no índice"
                 )
                 raise CohereResponseError(msg)
-            vetores.extend(floats)
+            parsed = [float_vector(item) for item in floats]
+            valid = [item for item in parsed if item is not None]
+            if len(valid) != len(floats):
+                msg = "Cohere devolveu embedding em formato inválido em /v2/embed"
+                raise CohereResponseError(msg)
+            vetores.extend(valid)
         return vetores
 
     async def rerank(
@@ -190,11 +200,11 @@ class CohereClient:
             raise CohereResponseError(msg)
         return [item for item in resultados if isinstance(item, dict)]
 
-    async def chat(self, payload: dict) -> dict:
+    async def chat(self, payload: JsonObject) -> JsonObject:
         """``POST /v2/chat`` sem streaming."""
         return await self._post_json("/v2/chat", {**payload, "stream": False})
 
-    async def stream_chat(self, payload: dict) -> AsyncIterator[dict]:
+    async def stream_chat(self, payload: JsonObject) -> AsyncIterator[JsonObject]:
         """Consome o stream SSE de ``/v2/chat``.
 
         Cada evento tem um campo `type` (``message-start``, ``content-delta``,

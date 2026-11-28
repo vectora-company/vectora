@@ -37,9 +37,10 @@ from backend.rbac.auth import User
 from backend.rbac.permissions import can_manage_users, has_min_role
 from backend.settings import settings
 from backend.vtypes.api import SystemInfo
-from backend.vtypes.contracts import JsonObject
+from backend.vtypes.contracts import JsonObject, JsonValue
 from backend.vtypes.safe_root import SafeRoot
-from backend.vtypes.services import SttSettings
+from backend.vtypes.services import LimitSetting, SttSettings
+from backend.vtypes.storage import StorageHealthEntry
 
 if TYPE_CHECKING:
     from backend.embedding.queue import EmbeddingQueue, PostgresQueueDB
@@ -164,7 +165,7 @@ class SafeRootActionResponse(BaseModel):
 
 
 @router.get("/users")
-async def list_users(request: Request) -> dict:
+async def list_users(request: Request) -> JsonObject:
     """Lista todos os usuários cadastrados com stats básicos."""
     user = _get_user(request)
     require_admin(user)
@@ -194,7 +195,7 @@ async def list_users(request: Request) -> dict:
 
 
 @router.get("/users/{user_id}")
-async def get_user_detail(request: Request, user_id: str) -> dict:
+async def get_user_detail(request: Request, user_id: str) -> JsonObject:
     """Detalhes de um usuário específico."""
     user = _get_user(request)
     require_admin(user)
@@ -208,7 +209,7 @@ async def get_user_detail(request: Request, user_id: str) -> dict:
 
         overrides = await auth_svc.get_env_overrides(user_id)
         # Nunca expõe valores — apenas as chaves
-        env_keys = list(overrides.keys())
+        env_keys: list[JsonValue] = [*overrides]
 
         return {
             "id": target.id,
@@ -230,7 +231,7 @@ async def get_user_detail(request: Request, user_id: str) -> dict:
 @router.patch("/users/{user_id}/role")
 async def update_user_role(
     request: Request, user_id: str, body: UpdateRoleBody
-) -> dict:
+) -> JsonObject:
     """Muda o role de um usuário. Apenas root pode promover a root."""
     user = _get_user(request)
     require_admin(user)
@@ -257,7 +258,7 @@ async def update_user_role(
 
 
 @router.delete("/users/{user_id}")
-async def delete_user(request: Request, user_id: str) -> dict:
+async def delete_user(request: Request, user_id: str) -> JsonObject:
     """Remove um usuário. Apenas root pode deletar usuários."""
     user = _get_user(request)
     require_root(user)
@@ -276,7 +277,7 @@ async def delete_user(request: Request, user_id: str) -> dict:
 
 
 @router.get("/users/{user_id}/tools")
-async def get_user_tools(request: Request, user_id: str) -> dict:
+async def get_user_tools(request: Request, user_id: str) -> JsonObject:
     """Política de tools de um usuário (override ABAC)."""
     user = _get_user(request)
     require_admin(user)
@@ -284,15 +285,15 @@ async def get_user_tools(request: Request, user_id: str) -> dict:
     from backend.rbac import tool_policy
 
     return {
-        "disabled": tool_policy.get_disabled(user_id),
-        "available": sorted(ALL_TOOL_NAMES),
+        "disabled": [*tool_policy.get_disabled(user_id)],
+        "available": [*sorted(ALL_TOOL_NAMES)],
     }
 
 
 @router.post("/users/{user_id}/tools")
 async def set_user_tools(
     request: Request, user_id: str, body: ToolOverrideBody
-) -> dict:
+) -> JsonObject:
     """Define as tools desabilitadas de um usuário (admin override)."""
     user = _get_user(request)
     require_admin(user)
@@ -306,7 +307,7 @@ async def set_user_tools(
             status_code=400, detail=f"Tools desconhecidas: {sorted(unknown)}"
         )
     await tool_policy.set_disabled(user_id, body.disabled)
-    return {"status": "ok", "user_id": user_id, "disabled": body.disabled}
+    return {"status": "ok", "user_id": user_id, "disabled": [*body.disabled]}
 
 
 @router.post("/invites")
@@ -390,7 +391,7 @@ async def revoke_invite(request: Request, token_hash: str) -> RevokeInviteRespon
 
 
 @router.get("/tools")
-async def list_tools_admin(request: Request) -> dict:
+async def list_tools_admin(request: Request) -> JsonObject:
     """Lista todas as tools com status de habilitação global.
 
     "enabled" reflete ``tool_policy.GLOBAL_SCOPE`` — o mesmo kill-switch
@@ -405,7 +406,7 @@ async def list_tools_admin(request: Request) -> dict:
         from backend.rbac import tool_policy
 
         disabled_global = set(tool_policy.get_disabled(tool_policy.GLOBAL_SCOPE))
-        tools = [
+        tools: list[JsonValue] = [
             {
                 "name": spec.name,
                 "description": spec.description or "",
@@ -426,8 +427,12 @@ class ToolAccessBody(BaseModel):
     access: dict[str, list[str] | None]
 
 
+def _json_roles(roles: list[str] | None) -> list[JsonValue] | None:
+    return None if roles is None else [*roles]
+
+
 @router.get("/tool-access")
-async def get_tool_access(request: Request) -> dict:
+async def get_tool_access(request: Request) -> JsonObject:
     """Acesso por role de cada tool (RBAC): quem pode usar o quê."""
     require_admin(_get_user(request))
     from backend.nodes.tools import ALL_TOOL_SPECS
@@ -436,8 +441,8 @@ async def get_tool_access(request: Request) -> dict:
     access = tool_policy.get_role_access()
     disabled_global = set(tool_policy.get_disabled(tool_policy.GLOBAL_SCOPE))
     return {
-        "roles": list(tool_policy.GRANTABLE_ROLES),
-        "always_allowed": sorted(tool_policy.ALWAYS_ALLOWED_ROLES),
+        "roles": [*tool_policy.GRANTABLE_ROLES],
+        "always_allowed": [*sorted(tool_policy.ALWAYS_ALLOWED_ROLES)],
         "tools": [
             {
                 "name": spec.name,
@@ -445,7 +450,9 @@ async def get_tool_access(request: Request) -> dict:
                 "category": spec.extras.category,
                 "destructive": bool(spec.extras.destructive),
                 "enabled": spec.name not in disabled_global,
-                "roles": access.get(spec.name, list(tool_policy.GRANTABLE_ROLES)),
+                "roles": _json_roles(
+                    access.get(spec.name, [*tool_policy.GRANTABLE_ROLES])
+                ),
             }
             for spec in sorted(ALL_TOOL_SPECS, key=lambda item: item.name)
         ],
@@ -453,7 +460,7 @@ async def get_tool_access(request: Request) -> dict:
 
 
 @router.put("/tool-access")
-async def put_tool_access(request: Request, body: ToolAccessBody) -> dict:
+async def put_tool_access(request: Request, body: ToolAccessBody) -> JsonObject:
     """Grava o acesso por role. Só admin/root; tools e roles são validados."""
     require_admin(_get_user(request))
     from backend.nodes.tools import ALL_TOOL_NAMES
@@ -485,7 +492,7 @@ async def resolve_agent(
     user_id: str = "",
     chat_mode: bool = False,
     workspace_id: str = "",
-) -> dict:
+) -> JsonObject:
     """Introspecção do ``NativeAgent`` que o motor monta hoje pra uma
     combinação ``(user_id, chat_mode, workspace_id)`` — equivalente nativo
     ao ``dsh --dump-config`` do deepseek-harness (sem expor mecanismo de
@@ -522,7 +529,7 @@ async def resolve_agent(
                 {
                     "name": name,
                     "description": spec.description,
-                    "tools": sorted(t.name for t in spec.tools),
+                    "tools": [*sorted(t.name for t in spec.tools)],
                 }
                 for name, spec in sorted(agent.subagent_catalog.items())
             ],
@@ -535,7 +542,9 @@ async def resolve_agent(
 
 
 @router.post("/tools/{tool_name}/toggle")
-async def toggle_tool(request: Request, tool_name: str, body: ToolToggleBody) -> dict:
+async def toggle_tool(
+    request: Request, tool_name: str, body: ToolToggleBody
+) -> JsonObject:
     """Habilita ou desabilita uma tool globalmente (kill-switch, todas as sessões).
 
     Persiste em ``tool_policy.GLOBAL_SCOPE`` — o próximo ``get_native_agent()``
@@ -569,7 +578,7 @@ async def toggle_tool(request: Request, tool_name: str, body: ToolToggleBody) ->
 
 
 @router.get("/system")
-async def system_info(request: Request) -> dict:
+async def system_info(request: Request) -> dict[str, JsonValue | dict[str, str]]:
     """Retorna versão, status dos serviços e métricas básicas."""
     user = _get_user(request)
     require_admin(user)
@@ -593,7 +602,7 @@ async def system_info(request: Request) -> dict:
         services["lancedb"] = "unavailable"
 
     # Métricas recentes do tracer
-    recent_spans: list = []
+    recent_spans: list[JsonObject] = []
     try:
         from backend.persistence.tracer import tracer
 
@@ -603,7 +612,7 @@ async def system_info(request: Request) -> dict:
 
     return {
         **info,
-        "services": services,
+        "services": {**services},
         "recent_spans_count": len(recent_spans),
     }
 
@@ -660,7 +669,7 @@ async def clear_traces(
 
 
 @router.get("/config")
-async def get_server_config(request: Request) -> dict:
+async def get_server_config(request: Request) -> JsonObject:
     """Retorna as configurações globais do servidor."""
     user = _get_user(request)
     require_admin(user)
@@ -690,7 +699,7 @@ async def get_server_config(request: Request) -> dict:
 
 
 @router.patch("/config")
-async def patch_server_config(request: Request, body: PatchConfigBody) -> dict:
+async def patch_server_config(request: Request, body: PatchConfigBody) -> JsonObject:
     """Atualiza configurações globais do servidor em runtime."""
     user = _get_user(request)
     require_root(user)
@@ -740,7 +749,7 @@ async def patch_server_config(request: Request, body: PatchConfigBody) -> dict:
             updated["vectora_token_configured"] = bool(token)
 
         logger.info("admin: config patched by root user_id=%s: %s", user.id, updated)
-        return {"status": "updated", "updated": updated}
+        return {"status": "updated", "updated": [*updated]}
     except Exception as exc:
         logger.exception("patch_server_config failed")
         raise HTTPException(status_code=500, detail=str(exc)) from exc
@@ -751,7 +760,7 @@ class ImageFallbackModelBody(BaseModel):
 
 
 @router.get("/model/image-fallback")
-async def get_image_fallback_model(request: Request) -> dict:
+async def get_image_fallback_model(request: Request) -> JsonObject:
     """Modelo usado automaticamente quando o ativo não processa imagem e a
     mensagem tem anexo (`backend/api/handlers/chat.py::
     _resolve_image_fallback_model`). String vazia = sem fallback
@@ -767,7 +776,7 @@ async def get_image_fallback_model(request: Request) -> dict:
 @router.patch("/model/image-fallback")
 async def patch_image_fallback_model(
     request: Request, body: ImageFallbackModelBody
-) -> dict:
+) -> JsonObject:
     """Define (ou limpa, com string vazia) o modelo de fallback de imagem."""
     require_admin(_get_user(request))
     from backend.api.handlers.chat import (
@@ -872,7 +881,7 @@ class MediaLimitsBody(BaseModel):
 
 
 @router.get("/media-limits")
-async def get_media_limits(request: Request) -> dict:
+async def get_media_limits(request: Request) -> dict[str, LimitSetting]:
     """Limites das imagens geradas de PDF e vídeo: valor efetivo, padrão e
     faixa aceita (``backend/services/media_limits.py``)."""
     require_admin(_get_user(request))
@@ -882,7 +891,9 @@ async def get_media_limits(request: Request) -> dict:
 
 
 @router.patch("/media-limits")
-async def patch_media_limits(request: Request, body: MediaLimitsBody) -> dict:
+async def patch_media_limits(
+    request: Request, body: MediaLimitsBody
+) -> dict[str, LimitSetting]:
     """Grava os limites informados e devolve o estado efetivo."""
     require_admin(_get_user(request))
     from backend.config.registry import get_field
@@ -922,7 +933,7 @@ class MediaModelsBody(BaseModel):
 
 
 @router.get("/media-models")
-async def get_media_models(request: Request) -> dict:
+async def get_media_models(request: Request) -> JsonObject:
     """Modelos de imagem/TTS escolhidos para os providers de gateway.
 
     Devolve o valor efetivo (UI vence env), para o seletor mostrar o que o
@@ -943,16 +954,21 @@ async def get_media_models(request: Request) -> dict:
 
 
 @router.get("/speech-models")
-async def get_speech_models(request: Request) -> dict:
+async def get_speech_models(request: Request) -> JsonObject:
     """Modelos de fala do OpenRouter e as vozes de cada um, para o seletor."""
     require_admin(_get_user(request))
     from backend.llm.openrouter.media import list_speech_models
 
-    return {"models": await list_speech_models()}
+    models = await list_speech_models()
+    return {
+        "models": [
+            {"id": m["id"], "name": m["name"], "voices": [*m["voices"]]} for m in models
+        ]
+    }
 
 
 @router.patch("/media-models")
-async def patch_media_models(request: Request, body: MediaModelsBody) -> dict:
+async def patch_media_models(request: Request, body: MediaModelsBody) -> JsonObject:
     """Grava a escolha de modelo por provider+capacidade."""
     require_admin(_get_user(request))
     from backend.settings import configured_gateway_model
@@ -976,7 +992,7 @@ class TimezoneBody(BaseModel):
 
 
 @router.get("/timezone")
-async def get_timezone(request: Request) -> dict:
+async def get_timezone(request: Request) -> JsonObject:
     """Timezone IANA do usuário + a lista de zonas válidas para o seletor.
 
     A lista sai de `zoneinfo.available_timezones()` (stdlib, ~600 entradas) em
@@ -990,12 +1006,12 @@ async def get_timezone(request: Request) -> dict:
 
     return {
         "timezone": runtime_settings.user_timezone,
-        "available": sorted(available_timezones()),
+        "available": [*sorted(available_timezones())],
     }
 
 
 @router.patch("/timezone")
-async def patch_timezone(request: Request, body: TimezoneBody) -> dict:
+async def patch_timezone(request: Request, body: TimezoneBody) -> JsonObject:
     """Define o timezone do usuário.
 
     Timezone inválido é rejeitado com 422 em vez de aceito e degradado: aqui o
@@ -1026,7 +1042,7 @@ async def patch_timezone(request: Request, body: TimezoneBody) -> dict:
 
 
 @router.get("/safe-roots")
-async def list_safe_roots_admin(request: Request) -> dict:
+async def list_safe_roots_admin(request: Request) -> JsonObject:
     """Lista as raízes confiáveis configuradas (admin)."""
     user = _get_user(request)
     require_admin(user)
@@ -1041,7 +1057,7 @@ async def list_safe_roots_admin(request: Request) -> dict:
 
 
 @router.post("/safe-roots")
-async def create_safe_root(request: Request, body: CreateSafeRootBody) -> dict:
+async def create_safe_root(request: Request, body: CreateSafeRootBody) -> JsonObject:
     """Adiciona uma nova raiz confiável. Idempotente por path."""
     user = _get_user(request)
     require_admin(user)
@@ -1084,7 +1100,7 @@ async def update_safe_root(
     request: Request,
     root_id: str,
     body: UpdateSafeRootBody,
-) -> dict:
+) -> JsonObject:
     """Renomeia uma raiz confiável (label). Builtin aceita rename."""
     user = _get_user(request)
     require_admin(user)
@@ -1101,7 +1117,7 @@ async def update_safe_root(
 
 
 @router.delete("/safe-roots/{root_id}")
-async def delete_safe_root(request: Request, root_id: str) -> dict:
+async def delete_safe_root(request: Request, root_id: str) -> JsonObject:
     """Remove uma raiz confiável. Recusa se for builtin."""
     user = _get_user(request)
     require_admin(user)
@@ -1194,7 +1210,7 @@ class TestApiKeyBody(BaseModel):
 
 
 @router.get("/api-keys")
-async def get_api_keys(request: Request) -> dict:
+async def get_api_keys(request: Request) -> dict[str, dict[str, str | bool]]:
     """Retorna status e valores mascarados das API keys de LLM/search.
 
     A leitura delega aos fields do schema declarativo (`EnvAdapter`) — a
@@ -1221,7 +1237,7 @@ async def get_api_keys(request: Request) -> dict:
 
 
 @router.patch("/api-keys")
-async def patch_api_keys(request: Request, body: PatchApiKeysBody) -> dict:
+async def patch_api_keys(request: Request, body: PatchApiKeysBody) -> JsonObject:
     """Salva API keys em ~/.vectora/.env e atualiza os.environ em runtime."""
     require_admin(_get_user(request))
     from backend.config.registry import set_value
@@ -1254,11 +1270,11 @@ async def patch_api_keys(request: Request, body: PatchApiKeysBody) -> dict:
     logger.info(
         "admin: api-keys atualizadas por user_id=%s: %s", _get_user(request).id, updated
     )
-    return {"status": "updated", "updated": updated}
+    return {"status": "updated", "updated": [*updated]}
 
 
 @router.post("/api-keys/test")
-async def test_api_key(request: Request, body: TestApiKeyBody) -> dict:
+async def test_api_key(request: Request, body: TestApiKeyBody) -> JsonObject:
     """Testa uma API key chamando o provider e retorna ok/error."""
     require_admin(_get_user(request))
     import time
@@ -1347,7 +1363,7 @@ def _env_file() -> Path:
 
 
 @router.get("/storage")
-async def get_storage_status(request: Request) -> dict:
+async def get_storage_status(request: Request) -> dict[str, StorageHealthEntry]:
     """Retorna o status de saúde de todos os backends de storage.
 
     Inclui checkpointer, store (protocolo ``StoreBackend``), LanceDB e Postgres (se configurado).
@@ -1365,7 +1381,7 @@ async def get_storage_status(request: Request) -> dict:
 
 
 @router.get("/storage/defaults")
-async def get_storage_defaults(request: Request) -> dict:
+async def get_storage_defaults(request: Request) -> dict[str, dict[str, str]]:
     """Config default de cada serviço self-hosted para pré-preencher o wizard.
 
     Fonte única: ``dev_stack.connection_defaults()`` — as mesmas credenciais
@@ -1385,7 +1401,7 @@ async def get_storage_defaults(request: Request) -> dict:
 
 
 @router.post("/storage/test")
-async def test_storage_connection(request: Request) -> dict:
+async def test_storage_connection(request: Request) -> JsonObject:
     """Testa a conexão ao backend de storage especificado no body.
 
     Body (JSON):
@@ -1413,7 +1429,7 @@ async def test_storage_connection(request: Request) -> dict:
     body = await request.json()
     backend = body.get("backend", "sqlite")
 
-    async def _attempt() -> dict:  # noqa: PLR0911
+    async def _attempt() -> JsonObject:  # noqa: PLR0911
         t0 = time.monotonic()
         try:
             if backend == "postgres":
@@ -1510,7 +1526,7 @@ async def test_storage_connection(request: Request) -> dict:
 
 
 @router.patch("/storage")
-async def update_storage_config(request: Request) -> dict:
+async def update_storage_config(request: Request) -> JsonObject:
     """Atualiza configurações de storage em runtime.
 
     Body (JSON) — campos opcionais:
@@ -1618,7 +1634,7 @@ class CreateServiceTokenBody(BaseModel):
 @router.post("/service-tokens")
 async def create_service_token_endpoint(
     request: Request, body: CreateServiceTokenBody
-) -> dict:
+) -> JsonObject:
     """Cria um token de serviço. Apenas root — credencial de máquina tem o
     mesmo peso de criar um usuário novo. O token cru só aparece nesta
     resposta, nunca mais é recuperável."""
@@ -1637,7 +1653,7 @@ async def create_service_token_endpoint(
 
 
 @router.get("/service-tokens")
-async def list_service_tokens_endpoint(request: Request) -> dict:
+async def list_service_tokens_endpoint(request: Request) -> JsonObject:
     """Lista tokens de serviço (revogados inclusos) — nunca o token cru."""
     user = _get_user(request)
     require_root(user)
@@ -1651,7 +1667,7 @@ async def list_service_tokens_endpoint(request: Request) -> dict:
 
 
 @router.delete("/service-tokens/{token_id}")
-async def revoke_service_token_endpoint(request: Request, token_id: str) -> dict:
+async def revoke_service_token_endpoint(request: Request, token_id: str) -> JsonObject:
     """Revoga um token de serviço. Idempotente — revogar duas vezes não é
     erro, só a segunda chamada devolve `revoked: false`."""
     user = _get_user(request)

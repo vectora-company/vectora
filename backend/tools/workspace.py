@@ -14,6 +14,10 @@ from typing import TYPE_CHECKING
 from backend.persistence.kv import get_kv
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolExtras, vtool
+from backend.vtypes.contracts import (
+    JsonObject,
+    objects_in,
+)
 
 if TYPE_CHECKING:
     from backend.vtypes import Workspace
@@ -27,7 +31,7 @@ def _workbench_ctx_key(workspace_id: str) -> str:
     return f"workbench:ctx:{workspace_id}"
 
 
-def _append_context_files_summary(workspace_cwd: str, result: dict) -> None:
+def _append_context_files_summary(workspace_cwd: str, result: JsonObject) -> None:
     """Anexa lista dos arquivos de contexto encontrados no workspace ao resultado."""
     try:
         from backend.services.context_files import collect_context_files
@@ -42,7 +46,7 @@ def _append_context_files_summary(workspace_cwd: str, result: dict) -> None:
                 "type": f.type,
                 "weight": f.weight,
                 "inject_when": f.inject_when,
-                "tags": f.tags,
+                "tags": [*f.tags],
                 "description": f.description,
             }
             for f in files
@@ -51,7 +55,7 @@ def _append_context_files_summary(workspace_cwd: str, result: dict) -> None:
         pass
 
 
-def _append_graph_summary(workspace_cwd: str, result: dict) -> None:
+def _append_graph_summary(workspace_cwd: str, result: JsonObject) -> None:
     """Injeta resumo do Context Graph no resultado de workspace_describe, se existir."""
     from pathlib import Path
 
@@ -60,8 +64,8 @@ def _append_graph_summary(workspace_cwd: str, result: dict) -> None:
         return
     try:
         data = json.loads(graph_file.read_text(encoding="utf-8"))
-        n_nodes = len(data.get("nodes", []))
-        n_edges = len(data.get("edges", []))
+        n_nodes = len(objects_in(data.get("nodes")))
+        n_edges = len(objects_in(data.get("edges")))
         report_file = Path(workspace_cwd) / ".vectora/context-graph/GRAPH_REPORT.md"
         god_nodes: list[str] = []
         if report_file.exists():
@@ -74,7 +78,7 @@ def _append_graph_summary(workspace_cwd: str, result: dict) -> None:
             "available": True,
             "node_count": n_nodes,
             "edge_count": n_edges,
-            "god_nodes": god_nodes[:3],
+            "god_nodes": [*god_nodes[:3]],
             "hint": "Use graph_query, graph_explain, graph_affected para explorar estruturalmente.",
         }
     except Exception:
@@ -141,7 +145,7 @@ async def workspace_describe(
 
     try:
         content = manifest_path.read_text(encoding="utf-8")
-        result: dict = {
+        result: JsonObject = {
             "status": "success",
             "workspace_id": ws.id,
             "name": ws.name,

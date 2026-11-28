@@ -16,6 +16,8 @@ import logging
 from collections.abc import AsyncIterator
 from typing import TYPE_CHECKING
 
+from backend.vtypes.contracts import JsonObject
+
 if TYPE_CHECKING:
     import httpx
 
@@ -105,7 +107,7 @@ class OllamaClient:
         msg = f"Ollama respondeu {status} em {path}: {detalhe or 'sem detalhe'}"
         raise OllamaResponseError(msg)
 
-    async def post_json(self, path: str, payload: dict) -> dict:
+    async def post_json(self, path: str, payload: JsonObject) -> JsonObject:
         client = await self._ensure_client()
         try:
             resp = await client.post(
@@ -126,7 +128,7 @@ class OllamaClient:
             raise OllamaResponseError(msg)
         return corpo
 
-    async def get_json(self, path: str) -> dict:
+    async def get_json(self, path: str) -> JsonObject:
         client = await self._ensure_client()
         try:
             resp = await client.get(f"{self._base_url}{path}", headers=self._headers())
@@ -144,7 +146,9 @@ class OllamaClient:
             raise OllamaResponseError(msg)
         return corpo
 
-    async def stream_ndjson(self, path: str, payload: dict) -> AsyncIterator[dict]:
+    async def stream_ndjson(
+        self, path: str, payload: JsonObject
+    ) -> AsyncIterator[JsonObject]:
         """Consome o stream NDJSON — um objeto por linha até `done: true`.
 
         Linha malformada é descartada com aviso em vez de abortar: o que já

@@ -26,6 +26,7 @@ import pytest
 from fastapi import HTTPException
 
 from backend.api.handlers import github
+from backend.vtypes.git import GhResult
 from tests.fake_requests import fake_request
 
 pytestmark = [pytest.mark.live, pytest.mark.asyncio]
@@ -92,7 +93,7 @@ def real_gh(own_repo: str, monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
         cwd: str | None = None,
         input_data: str | None = None,
         user_id: str | None = None,
-    ) -> dict[str, str]:
+    ) -> GhResult:
         assert tuple(args[:2]) in READ_ONLY, f"gh fora da leitura: {args}"
         assert input_data is None, "leitura não envia corpo"
         assert Path(cwd or "").resolve() == ROOT, f"fora do repositório: {cwd}"

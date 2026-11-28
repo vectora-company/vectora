@@ -13,7 +13,7 @@ import json
 import logging
 import time
 from dataclasses import dataclass
-from typing import Any, Protocol
+from typing import Protocol
 
 from backend.vtypes.contracts import JsonObject
 
@@ -34,7 +34,7 @@ _MAX_ENTRIES = 64
 class CacheClient(Protocol):
     """O que o cache precisa do client HTTP do Gemini."""
 
-    async def create_cached_content(self, payload: dict) -> dict: ...
+    async def create_cached_content(self, payload: JsonObject) -> JsonObject: ...
 
 
 @dataclass(slots=True)

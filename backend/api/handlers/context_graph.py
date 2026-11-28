@@ -472,7 +472,7 @@ async def get_status(request: Request, workspace_id: str) -> StatusResponse:
 
 
 @router.get("", response_model=dict)
-async def get_graph(request: Request, workspace_id: str) -> dict:
+async def get_graph(request: Request, workspace_id: str) -> JsonObject:
     _user_id(request)
     return _require_graph_json(workspace_id)
 

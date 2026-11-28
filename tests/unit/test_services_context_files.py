@@ -15,6 +15,7 @@ from backend.services.context_files import (
     collect_context_files,
     parse_frontmatter,
 )
+from tests.json_values import as_container
 
 # ─────────────────────────── parse_frontmatter ───────────────────────────────
 
@@ -61,8 +62,8 @@ class TestParseFrontmatter:
     def test_paperclip_tags_inline(self) -> None:
         content = "---\ntags: [backend, api]\n---\nBody"
         meta, _ = parse_frontmatter(content)
-        assert "backend" in meta["tags"]
-        assert "api" in meta["tags"]
+        assert "backend" in as_container(meta["tags"])
+        assert "api" in as_container(meta["tags"])
 
     def test_type_field(self) -> None:
         content = "---\ntype: context\n---\nBody"
@@ -72,7 +73,7 @@ class TestParseFrontmatter:
     def test_description_field(self) -> None:
         content = "---\ndescription: 'Auth context for the whole project'\n---\nBody"
         meta, _ = parse_frontmatter(content)
-        assert "Auth context" in meta["description"]
+        assert "Auth context" in as_container(meta["description"])
 
     def test_malformed_yaml_returns_empty_meta_and_raw_body(self) -> None:
         content = "---\n: bad: yaml: {{ broken\n---\nBody"

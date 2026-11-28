@@ -6,6 +6,7 @@ import asyncio
 import json
 from collections.abc import Awaitable, Callable
 from typing import Any, Literal, NoReturn, cast
+from unittest.mock import Mock
 
 import pytest
 
@@ -60,8 +61,13 @@ from backend.tools.systemone_tools import (
     systemone_list_patterns,
     systemone_propose_kanban_transition,
 )
+from backend.vtypes.context import ContextExtras
 from backend.vtypes.contracts import JsonObject
 from backend.vtypes.documents import Document
+from tests.json_values import (
+    as_object,
+    dig,
+)
 
 type _Answers = dict[str, NoulAnswer | ChoiceAnswer | ScoreAnswer]
 
@@ -1044,7 +1050,9 @@ async def test_plan_mode_uses_its_own_flag_without_bypassing_approval() -> None:
     assert elevated is True
     assert should_require_approval("file_write", ctx, {"path": "plan.txt"}, []) is True
 
-    ctx._extra["decision_model_preferences"]["surfaces"]["plan_mode"] = False
+    as_object(dig(ctx._extra["decision_model_preferences"], "surfaces"))[
+        "plan_mode"
+    ] = False
     assert (
         await precompute_tool_risk_assessment(
             harness,
@@ -1099,7 +1107,10 @@ def test_decision_model_requires_provenance_and_capability_flags(
         background_task_id=background_task_id,
         _extra={
             "subagent_execution": True,
-            "decision_model_preferences": {"enabled": True, "surfaces": surfaces},
+            "decision_model_preferences": {
+                "enabled": True,
+                "surfaces": {**surfaces},
+            },
         },
     )
     applicable = decision_model_surfaces_for_tool(ctx, tool_name)
@@ -1165,7 +1176,7 @@ def test_decision_model_requires_provenance_and_capability_flags(
 async def test_disabled_decision_surface_combination_never_probes_provider(
     tool_name: str,
     permission_mode: Literal["auto", "plan"],
-    extra: JsonObject,
+    extra: ContextExtras,
     background_task_id: str,
     surfaces: dict[str, bool],
 ) -> None:
@@ -1190,7 +1201,7 @@ async def test_disabled_decision_surface_combination_never_probes_provider(
             "decision_model_preferences": {
                 "enabled": True,
                 "provider": "clef-local",
-                "surfaces": surfaces,
+                "surfaces": {**surfaces},
             },
         },
     )
@@ -1255,7 +1266,9 @@ def test_connector_decisions_require_the_connector_surface_flag() -> None:
     assert surface == ("connectors", "hitl")
     assert decision_model_enabled_for(ctx, surface) is False
 
-    ctx._extra["decision_model_preferences"]["surfaces"]["connectors"] = True
+    as_object(dig(ctx._extra["decision_model_preferences"], "surfaces"))[
+        "connectors"
+    ] = True
     assert decision_model_enabled_for(ctx, surface) is True
 
 
@@ -1313,7 +1326,7 @@ async def test_kanban_decision_tool_respects_surface_preference(
         thread_id="sess-auth",
         workspace_id="ws-auth",
         _extra={
-            "systemone_harness": object(),
+            "systemone_harness": Mock(spec=[]),
             "decision_model_preferences": {
                 "enabled": True,
                 "provider": "clef-local",

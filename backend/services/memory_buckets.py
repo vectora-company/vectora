@@ -20,6 +20,7 @@ import httpx
 
 from backend.services.availability import require_services, services_enabled
 from backend.services.service_auth import services_auth_headers
+from backend.vtypes.contracts import JsonObject
 
 logger = logging.getLogger(__name__)
 
@@ -80,7 +81,7 @@ def _memory_buckets_url() -> str:
     return next(value.strip() for value in candidates if value and value.strip())
 
 
-async def _request_catalog(q: str | None = None) -> list[dict]:
+async def _request_catalog(q: str | None = None) -> list[JsonObject]:
     """Consulta o catálogo preservando vazio e indisponibilidade."""
     require_services()
     base_url = _memory_buckets_url().rstrip("/")
@@ -107,7 +108,7 @@ async def _request_catalog(q: str | None = None) -> list[dict]:
     return [{**entry, "id": entry.get("slug") or entry.get("id")} for entry in entries]
 
 
-async def list_catalog(q: str | None = None) -> list[dict]:
+async def list_catalog(q: str | None = None) -> list[JsonObject]:
     """Lista o catálogo, preservando a diferença entre vazio e indisponível.
 
     Uma resposta ``[]`` significa que o serviço respondeu corretamente e não
@@ -118,7 +119,7 @@ async def list_catalog(q: str | None = None) -> list[dict]:
     return await _request_catalog(q)
 
 
-async def _fetch_bucket_metadata(bucket_id: str) -> dict:
+async def _fetch_bucket_metadata(bucket_id: str) -> JsonObject:
     """Load metadata for a validated bucket or raise a stable domain error."""
     bucket_id = _validate_bucket_id(bucket_id)
     entries = await _request_catalog()

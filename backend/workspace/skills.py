@@ -39,6 +39,7 @@ import yaml.resolver
 from pydantic import BaseModel
 
 from backend.services import extension_trust
+from backend.vtypes.contracts import JsonObject
 from backend.vtypes.skill import Skill, SkillCatalogEntry
 from backend.workspace import skills_lock
 
@@ -871,7 +872,7 @@ def verify_skill(
     skill_id: str,
     scope: SkillScope = "user",
     target: str | None = None,
-) -> dict:
+) -> JsonObject:
     """Revalida o ``SKILL.md`` — útil quando o usuário editou a skill no disco."""
     entry = next(
         (s for s in _load_index(user_id, scope, target) if s.id == skill_id), None

@@ -177,7 +177,7 @@ class RedisKV:
         self._redis = aredis.from_url(url, decode_responses=True)
         self._subs: dict[str, list[Subscriber]] = {}
         self._pubsub: PubSub | None = None
-        self._reader: asyncio.Task | None = None
+        self._reader: asyncio.Task[None] | None = None
 
     async def get(self, key: str) -> str | None:
         value = await self._redis.get(key)
@@ -247,7 +247,7 @@ class NatsKV:
         self._nc: Client | None = None
         self._kv: KeyValue | None = None
         self._subs: dict[str, list[Subscriber]] = {}
-        self._reader: asyncio.Task | None = None
+        self._reader: asyncio.Task[None] | None = None
         self._closing = False
         self._failed: bool = (
             False  # True após esgotar reconexões — força reset do singleton
@@ -432,7 +432,7 @@ def reset_kv() -> None:
 
 #: Mantém referências fortes às tasks de publish disparadas em background; sem
 #: isso o GC pode coletar a task antes de ela completar (RUF006).
-_background_tasks: set[asyncio.Task] = set()
+_background_tasks: set[asyncio.Task[None]] = set()
 
 
 async def _publish_via_kv(channel: str, payload: str) -> None:

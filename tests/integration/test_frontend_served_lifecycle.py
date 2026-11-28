@@ -108,6 +108,7 @@ async def _drain(stream: asyncio.StreamReader | None) -> None:
 async def _spawn_backend(vectora_home: Path, port: int) -> asyncio.subprocess.Process:
     env = dict(os.environ)
     env["VECTORA_HOME"] = str(vectora_home)
+    env["VECTORA_HEADLESS"] = "1"  # nunca abre a janela do desktop
     # Sem VECTORA_DESKTOP=1: em Linux/macOS esse modo troca o transporte
     # inteiro para Unix Domain Socket (nenhuma porta TCP aberta, por design
     # — desktop fala por IPC, nunca TCP), incompatível com o health-check

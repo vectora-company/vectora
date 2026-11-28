@@ -24,6 +24,7 @@ from backend.services.memory_buckets import (
     MemoryBucketsError,
     MemoryBucketsUnavailableError,
 )
+from tests.json_values import as_container
 
 
 @pytest.mark.asyncio
@@ -130,7 +131,7 @@ async def test_post_install_incompatible_embed_model_returns_error_not_exception
     result = await post_install(InstallRequest(bucket_id="b1"), _request())
 
     assert result["status"] == "error"
-    assert "embedder" in result["error"]
+    assert "embedder" in as_container(result["error"])
 
 
 def _publish_req() -> PublishRequest:
@@ -202,7 +203,7 @@ async def test_post_publish_sem_vectora_token_retorna_erro_sem_tentar_publicar(
     result = await post_publish(_publish_req(), _request())
 
     assert result["status"] == "error"
-    assert "VECTORA_TOKEN" in result["error"]
+    assert "VECTORA_TOKEN" in as_container(result["error"])
     publish_mock.assert_not_called()
 
 
@@ -232,7 +233,7 @@ async def test_post_publish_falha_do_service_vira_status_error(
     result = await post_publish(_publish_req(), _request())
 
     assert result["status"] == "error"
-    assert "coleção local" in result["error"]
+    assert "coleção local" in as_container(result["error"])
 
 
 @pytest.mark.asyncio

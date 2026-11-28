@@ -69,6 +69,7 @@ from backend.tools.registry import (
     vtool,
 )
 from backend.vtypes import VectoraContext
+from backend.vtypes.context import ContextExtras
 from backend.vtypes.contracts import JsonObject, JsonValue
 from backend.vtypes.message import (
     ContentBlock,
@@ -375,7 +376,7 @@ async def test_disabled_decision_surface_reaches_executor_without_model_call(
     monkeypatch: pytest.MonkeyPatch,
     tool_name: str,
     disabled: str,
-    provenance: JsonObject,
+    provenance: ContextExtras,
 ) -> None:
     from pydantic import create_model
 
@@ -418,7 +419,7 @@ async def test_disabled_decision_surface_reaches_executor_without_model_call(
         "decision_model_preferences": {
             "enabled": True,
             "provider": "clef-local",
-            "surfaces": surfaces,
+            "surfaces": {**surfaces},
         },
     }
     preferences.set_frontend_prefs(
@@ -522,11 +523,11 @@ async def test_disabled_decision_surface_reaches_executor_without_model_call(
             and item.get("value") == 0.0012
             for item in metrics
         )
-        provenance = next(
+        recorded = next(
             item for item in run.evidence if item.get("type") == "evaluation_provenance"
         )
-        assert provenance["source_revision"] == "a" * 40
-        assert provenance["source_dirty"] is True
+        assert recorded["source_revision"] == "a" * 40
+        assert recorded["source_dirty"] is True
         assert any(
             item.get("reason") == "decision_model_surface_disabled"
             for item in run.evidence
@@ -703,7 +704,7 @@ async def test_preapproval_never_overrides_revocation_or_human_decision(
     ctx: ToolContext,
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
-    extra: JsonObject,
+    extra: ContextExtras,
     decision: str | None,
 ) -> None:
     from backend.engine.hitl import _risk_assessment_key

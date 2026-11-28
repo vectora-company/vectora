@@ -18,12 +18,20 @@ from __future__ import annotations
 
 import logging
 from collections.abc import AsyncIterator
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from backend.llm.anthropic.client import AnthropicClient, AnthropicResponseError
 from backend.llm.media_parts import prepare_content, split_data_url
 from backend.llm.reasoning import reasoning_effort, thinking_budget
-from backend.vtypes.contracts import JsonObject, JsonValue, UsageSnapshot
+from backend.vtypes.contracts import (
+    JsonObject,
+    JsonValue,
+    UsageSnapshot,
+    int_or_zero,
+    object_or_empty,
+    objects_in,
+    text_or_empty,
+)
 from backend.vtypes.message import (
     ContentBlock,
     MessageRole,
@@ -217,15 +225,15 @@ def _with_prompt_cache(body: JsonObject) -> JsonObject:
     return body
 
 
-def _usage_metadata(usage: dict | None) -> UsageSnapshot | None:
+def _usage_metadata(usage: JsonObject | None) -> UsageSnapshot | None:
     if not usage:
         return None
-    cache_read = int(usage.get("cache_read_input_tokens") or 0)
-    cache_write = int(usage.get("cache_creation_input_tokens") or 0)
+    cache_read = int_or_zero(usage.get("cache_read_input_tokens"))
+    cache_write = int_or_zero(usage.get("cache_creation_input_tokens"))
     # Nas demais APIs `input_tokens` já inclui o que veio do cache; a Anthropic
     # o reporta à parte, então somamos para o mesmo significado em todo provedor.
-    input_tokens = int(usage.get("input_tokens") or 0) + cache_read + cache_write
-    output_tokens = int(usage.get("output_tokens") or 0)
+    input_tokens = int_or_zero(usage.get("input_tokens")) + cache_read + cache_write
+    output_tokens = int_or_zero(usage.get("output_tokens"))
     snapshot: UsageSnapshot = {
         "input_tokens": input_tokens,
         "output_tokens": output_tokens,
@@ -253,7 +261,7 @@ class AnthropicChatClient:
         tools: list[ToolSpec] | None,
         temperature: float | None,
         max_tokens: int | None,
-    ) -> dict:
+    ) -> JsonObject:
         system, traduzidas = _to_anthropic_messages(messages)
         body: JsonObject = {
             "model": self.model,
@@ -299,16 +307,16 @@ class AnthropicChatClient:
 
         texto_partes: list[str] = []
         chamadas: list[ToolCall] = []
-        for bloco in blocos:
+        for bloco in objects_in(blocos):
             tipo = bloco.get("type")
             if tipo == "text":
-                texto_partes.append(bloco.get("text", ""))
+                texto_partes.append(text_or_empty(bloco.get("text")))
             elif tipo == "tool_use":
                 chamadas.append(
                     ToolCall(
-                        id=bloco.get("id") or "",
-                        name=bloco.get("name", ""),
-                        args=coerce_json_object(bloco.get("input") or {}),
+                        id=text_or_empty(bloco.get("id")),
+                        name=text_or_empty(bloco.get("name")),
+                        args=coerce_json_object(object_or_empty(bloco.get("input"))),
                     )
                 )
 
@@ -345,26 +353,26 @@ class AnthropicChatClient:
 
             if tipo_evento == "content_block_start":
                 indice = evento.get("index")
-                bloco = evento.get("content_block") or {}
-                if indice is None:
+                bloco = object_or_empty(evento.get("content_block"))
+                if not isinstance(indice, int):
                     continue
-                tipos_por_indice[indice] = bloco.get("type", "")
+                tipos_por_indice[indice] = text_or_empty(bloco.get("type"))
                 if bloco.get("type") == "tool_use":
-                    ids_por_indice[indice] = bloco.get("id", "")
-                    nomes_por_indice[indice] = bloco.get("name", "")
+                    ids_por_indice[indice] = text_or_empty(bloco.get("id"))
+                    nomes_por_indice[indice] = text_or_empty(bloco.get("name"))
 
             elif tipo_evento == "content_block_delta":
                 indice = evento.get("index")
-                delta = evento.get("delta") or {}
-                if indice is None:
+                delta = object_or_empty(evento.get("delta"))
+                if not isinstance(indice, int):
                     continue
                 tipo_delta = delta.get("type")
                 if tipo_delta == "text_delta":
-                    texto = delta.get("text", "")
+                    texto = text_or_empty(delta.get("text"))
                     if texto:
                         yield VMessageChunk(delta_text=texto)
                 elif tipo_delta == "thinking_delta":
-                    thought = delta.get("thinking", "")
+                    thought = text_or_empty(delta.get("thinking"))
                     if thought:
                         yield VMessageChunk(delta_reasoning=thought)
                 elif tipo_delta == "input_json_delta":
@@ -380,13 +388,13 @@ class AnthropicChatClient:
                                 index=indice,
                                 id=ids_por_indice.get(indice),
                                 name=nome,
-                                args_fragment=delta.get("partial_json", ""),
+                                args_fragment=text_or_empty(delta.get("partial_json")),
                             )
                         ]
                     )
 
             elif tipo_evento == "message_delta":
-                usage = evento.get("usage")
+                usage = object_or_empty(evento.get("usage"))
                 if usage:
                     # Cumulativo — nunca somar entre chunks (diferente da
                     # OpenAI). Cada emissão substitui a anterior.

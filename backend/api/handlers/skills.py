@@ -273,7 +273,7 @@ async def verify_user_skill(
     scope: Literal["user", "workspace", "project", "runtime"] = "user",
     target: str | None = None,
     workspace_id: str | None = None,
-) -> dict:
+) -> JsonObject:
     """Revalida o SKILL.md da skill (útil após edição manual no disco)."""
     target = _authorized_target(request, scope, target, workspace_id)
     return verify_skill(_user_id(request), skill_id, scope, target)

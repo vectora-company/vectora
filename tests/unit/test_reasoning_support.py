@@ -33,7 +33,10 @@ from backend.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolRegistry, ToolSpec
-from backend.vtypes.contracts import JsonObject
+from backend.vtypes.contracts import (
+    JsonObject,
+    as_int,
+)
 from backend.vtypes.message import (
     ContentBlock,
     MessageRole,
@@ -83,7 +86,7 @@ def test_anthropic_payload_enables_thinking_only_with_effort() -> None:
 
     assert "thinking" not in without_effort
     assert with_effort["thinking"] == {"type": "enabled", "budget_tokens": 8192}
-    assert with_effort["max_tokens"] >= 8192 + 4096
+    assert as_int(with_effort["max_tokens"]) >= 8192 + 4096
     assert "temperature" not in with_effort
 
 
@@ -155,7 +158,7 @@ async def test_openai_stream_emits_reasoning_summary() -> None:
 
 
 def test_gemini_separates_thoughts_from_answer() -> None:
-    parts = [
+    parts: list[JsonObject] = [
         {"text": "primeiro penso", "thought": True},
         {"text": "resposta"},
     ]
