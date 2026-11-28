@@ -12,10 +12,14 @@ import urllib.error
 import urllib.request
 from collections.abc import Iterator
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 
-from backend.vtypes.contracts import JsonObject
+# A suíte é copiada para o app instalado, onde o pacote ``backend`` não é
+# importável: tipos do repositório só existem para o checador.
+if TYPE_CHECKING:
+    from backend.vtypes.contracts import JsonObject
 
 # Log de inicialização de cada backend de teste, para os testes anexarem o
 # diagnóstico do app instalado quando uma verificação falha.
