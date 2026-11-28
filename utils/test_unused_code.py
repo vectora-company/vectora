@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 import unused_code
+from json_types import JsonObject
 from unused_code import (
     _status,
     _string_literals_py,
@@ -210,7 +211,7 @@ def test_compare_baseline_separa_novos_e_obsoletos() -> None:
 
 
 def test_knip_keys_junta_categorias_com_chave_estavel() -> None:
-    payload = {
+    payload: JsonObject = {
         "issues": [
             {
                 "file": "components/a.tsx",

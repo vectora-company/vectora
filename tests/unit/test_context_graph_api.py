@@ -1331,7 +1331,7 @@ class TestFalkorDBDestination:
                 return (sock, host)
 
         class FakeConnectionPool:
-            def __init__(self, **kwargs: JsonValue | type) -> None:
+            def __init__(self, **kwargs: JsonValue | type[FakeSSLConnection]) -> None:
                 connections["pool"] = kwargs
 
         class FakeGraph:

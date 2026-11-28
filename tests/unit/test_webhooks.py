@@ -264,7 +264,7 @@ class TestSSEBridge:
     def test_on_remote_sse_event_entrega_para_filas(self) -> None:
         import asyncio
 
-        q: asyncio.Queue = asyncio.Queue()
+        q: asyncio.Queue[JsonObject] = asyncio.Queue()
         _sse_queues.append(q)
         try:
             payload = json.dumps(
@@ -279,14 +279,14 @@ class TestSSEBridge:
             assert not q.empty()
             event = q.get_nowait()
             assert event["provider"] == "github"
-            assert event["data"]["ref"] == "main"
+            assert dig(event, "data", "ref") == "main"
         finally:
             _sse_queues.remove(q)
 
     def test_on_remote_sse_event_fila_cheia_nao_levanta(self) -> None:
         import asyncio
 
-        q: asyncio.Queue = asyncio.Queue(maxsize=1)
+        q: asyncio.Queue[JsonObject] = asyncio.Queue(maxsize=1)
         q.put_nowait({"dummy": True})
         _sse_queues.append(q)
         try:
@@ -315,7 +315,7 @@ class TestSSEBridge:
             kv.subscribe(CHANNEL_SSE, on_remote_sse_event)
             await kv.start()
 
-            q: asyncio.Queue = asyncio.Queue()
+            q: asyncio.Queue[JsonObject] = asyncio.Queue()
             _sse_queues.append(q)
             try:
                 _emit_sse_event("linear", "issue.created", {"id": "ISS-1"})
@@ -324,7 +324,7 @@ class TestSSEBridge:
                 await asyncio.sleep(0)
                 event = await asyncio.wait_for(q.get(), timeout=1.0)
                 assert event["provider"] == "linear"
-                assert event["data"]["id"] == "ISS-1"
+                assert dig(event, "data", "id") == "ISS-1"
             finally:
                 _sse_queues.remove(q)
         finally:

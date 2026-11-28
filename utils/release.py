@@ -29,6 +29,7 @@ from functools import lru_cache
 from pathlib import Path, PurePosixPath
 from typing import ClassVar, Literal, TypedDict
 
+from json_types import JsonObject
 from pydantic import (
     BaseModel,
     ConfigDict,
@@ -1087,7 +1088,7 @@ class PullRequestEvent(BaseModel):
 PullRequestEvent.model_rebuild()
 
 
-type EventPayload = PullRequestEvent | dict[str, object]
+type EventPayload = PullRequestEvent | JsonObject
 
 _VEXT_TOKEN = re.compile(r"(?<![A-Za-z0-9])vext(?![A-Za-z0-9])", re.IGNORECASE)
 _RELEASE_PLEASE_LABEL = "autorelease: pending"

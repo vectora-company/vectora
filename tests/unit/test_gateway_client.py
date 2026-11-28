@@ -728,7 +728,7 @@ class TestGatewayClientDispatch:
         client = self._client()
         ws = AsyncMock()
         session = AsyncMock()
-        queue: asyncio.Queue = asyncio.Queue(maxsize=1)
+        queue: asyncio.Queue[_ForwardJob | None] = asyncio.Queue(maxsize=1)
 
         first: GatewayMessage = {
             "type": "request",
@@ -917,7 +917,7 @@ class TestGatewayClientForwardWorker:
         client = self._client()
         ws = AsyncMock()
         session = AsyncMock()
-        queue: asyncio.Queue = asyncio.Queue()
+        queue: asyncio.Queue[_ForwardJob | None] = asyncio.Queue()
 
         req: GatewayRequestItem = {
             "id": "1",
@@ -943,7 +943,7 @@ class TestGatewayClientForwardWorker:
     @pytest.mark.asyncio
     async def test_erro_borda_stop_worker_nao_chama_forward(self) -> None:
         client = self._client()
-        queue: asyncio.Queue = asyncio.Queue()
+        queue: asyncio.Queue[_ForwardJob | None] = asyncio.Queue()
 
         from backend.services.gateway import _STOP_WORKER
 
@@ -963,7 +963,7 @@ class TestGatewayClientForwardWorker:
         client = self._client()
         ws = AsyncMock()
         session = AsyncMock()
-        queue: asyncio.Queue = asyncio.Queue()
+        queue: asyncio.Queue[_ForwardJob | None] = asyncio.Queue()
 
         bad_req: GatewayRequestItem = {
             "id": "bad",
@@ -1024,7 +1024,7 @@ class TestGatewayClientConcurrency:
         client = self._client()
         ws = AsyncMock()
         session = AsyncMock()
-        queue: asyncio.Queue = asyncio.Queue(maxsize=2)
+        queue: asyncio.Queue[_ForwardJob | None] = asyncio.Queue(maxsize=2)
 
         started: list[str] = []
         finished: list[str] = []
@@ -1143,7 +1143,9 @@ class TestGatewayClientConcurrency:
         session = MagicMock()
         session.request = MagicMock(side_effect=response_factory)
 
-        queue: asyncio.Queue = asyncio.Queue(maxsize=_MAX_CONCURRENT_FORWARDS)
+        queue: asyncio.Queue[_ForwardJob | None] = asyncio.Queue(
+            maxsize=_MAX_CONCURRENT_FORWARDS
+        )
         workers = [
             asyncio.create_task(client._forward_worker(queue))
             for _ in range(_MAX_CONCURRENT_FORWARDS)

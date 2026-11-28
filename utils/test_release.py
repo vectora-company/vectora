@@ -7,10 +7,10 @@ import json
 import subprocess  # nosec B404
 import sys
 from pathlib import Path
-from typing import NotRequired, TypedDict
 
 import pytest
 import release
+from json_types import JsonObject, JsonValue
 from release import (
     Commit,
     ReleaseLine,
@@ -76,8 +76,8 @@ def test_missing_branch_skips_release_workflows() -> None:
     assert selection_for_branch(None, config)["enabled"] == "false"
 
 
-def _write_config(path: Path, **overrides: object) -> Path:
-    payload: dict[str, object] = {
+def _write_config(path: Path, **overrides: JsonValue) -> Path:
+    payload: dict[str, JsonValue] = {
         "version_files": ["package.json"],
         "development": {"branch": "release/0.2", "milestone": "0.2"},
         "maintenance": {"branch": "master", "milestone": "0.1.x"},
@@ -93,7 +93,7 @@ def test_invalid_configuration_is_rejected(tmp_path: Path) -> None:
 
     assert load_release_lines(_write_config(path)).version_files == ("package.json",)
 
-    same_branch = {"branch": "same", "milestone": "0.2"}
+    same_branch: JsonObject = {"branch": "same", "milestone": "0.2"}
     _write_config(
         path,
         development=same_branch,
@@ -102,7 +102,13 @@ def test_invalid_configuration_is_rejected(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="must differ"):
         load_release_lines(path)
 
-    for bad_files in ([], ["../package.json"], ["/abs/package.json"], [""]):
+    invalid: tuple[list[JsonValue], ...] = (
+        [],
+        ["../package.json"],
+        ["/abs/package.json"],
+        [""],
+    )
+    for bad_files in invalid:
         _write_config(path, version_files=bad_files)
         with pytest.raises(ValueError, match="invalid release-line configuration"):
             load_release_lines(path)
@@ -581,7 +587,7 @@ def test_parallel_lines_are_isolated(minor: bool) -> None:
         ("title", "chore(master): release 0.9.0"),
     ],
 )
-def test_untrusted_pr_is_ignored(field: str, value: object) -> None:
+def test_untrusted_pr_is_ignored(field: str, value: JsonValue) -> None:
     """Nome parecido, fork ou metadados divergentes nunca autorizam mutações."""
     data = _pr("0.2.0").model_dump()
     data[field] = value
@@ -827,44 +833,6 @@ def test_release_promotion_command_reads_message_and_head_refs(
 # ── validate-milestone ───────────────────────────────────────────────────────
 
 
-class RepositoryPayload(TypedDict):
-    full_name: NotRequired[str | None]
-
-
-class HeadPayload(TypedDict):
-    ref: NotRequired[str]
-    repo: NotRequired[RepositoryPayload | None]
-
-
-class BasePayload(TypedDict):
-    ref: NotRequired[str]
-
-
-class MilestonePayload(TypedDict):
-    title: NotRequired[str]
-
-
-class LabelPayload(TypedDict):
-    name: NotRequired[str]
-
-
-class PullRequestPayload(TypedDict):
-    base: NotRequired[BasePayload]
-    head: NotRequired[HeadPayload]
-    title: NotRequired[str]
-    milestone: NotRequired[MilestonePayload | None]
-    labels: NotRequired[list[LabelPayload]]
-
-
-class RepositoryEventPayload(TypedDict):
-    full_name: NotRequired[str]
-
-
-class PullRequestEvent(TypedDict):
-    repository: NotRequired[RepositoryEventPayload]
-    pull_request: NotRequired[PullRequestPayload | None]
-
-
 _ACTIVE_LINES = release.load_release_lines()
 DEVELOPMENT_BRANCH: str = _ACTIVE_LINES.development.branch
 DEVELOPMENT_MILESTONE: str = _ACTIVE_LINES.development.milestone
@@ -880,7 +848,7 @@ def _event(
     labels: list[str] | None = None,
     head_repo: str | None = "vectora-company/vectora",
     title: str = "fix: routine maintenance",
-) -> PullRequestEvent:
+) -> JsonObject:
     """Monta um evento mínimo de pull request para os testes do validador."""
     return {
         "repository": {"full_name": "vectora-company/vectora"},

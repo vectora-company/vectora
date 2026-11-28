@@ -484,14 +484,14 @@ def test_master_release_pushes_are_not_cancelled_or_coalesced() -> None:
     import yaml
 
     concurrency = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["concurrency"]
-    first_context = {
+    first_context: JsonObject = {
         "github": {
             "event_name": "push",
             "ref": "refs/heads/master",
             "run_id": "101",
         }
     }
-    second_context = {
+    second_context: JsonObject = {
         "github": {
             "event_name": "push",
             "ref": "refs/heads/master",

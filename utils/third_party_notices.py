@@ -17,6 +17,21 @@ import json
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TypedDict
+
+
+# Chaves como o `pip-licenses` e o `pnpm licenses` as emitem; entradas sem uma
+# delas são recusadas em tempo de execução.
+class PythonPackage(TypedDict, total=False):
+    Name: str
+    Version: str
+    License: str
+
+
+class NpmPackage(TypedDict, total=False):
+    name: str
+    versions: list[str]
+
 
 _TROVE: dict[str, str] = {
     "MIT License": "MIT",
@@ -186,7 +201,7 @@ def classify(license_id: str) -> str:
 
 
 def _rows(
-    python: list[dict], npm: dict[str, list[dict]]
+    python: list[PythonPackage], npm: dict[str, list[NpmPackage]]
 ) -> list[tuple[str, str, str, str]]:
     rows: list[tuple[str, str, str, str]] = []
     for item in python:
@@ -244,7 +259,7 @@ def derived_works_section() -> list[str]:
     return lines
 
 
-def render(python: list[dict], npm: dict[str, list[dict]]) -> str:
+def render(python: list[PythonPackage], npm: dict[str, list[NpmPackage]]) -> str:
     """Monta o markdown completo."""
     rows = _rows(python, npm)
     by_kind: dict[str, list[tuple[str, str, str, str]]] = {}

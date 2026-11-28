@@ -63,7 +63,7 @@ async def test_file_persistence_runs_in_background(
 async def test_finalize_and_attach_returns_list_and_schedules_persistence(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    scheduled: list[tuple] = []
+    scheduled: list[tuple[str | list[dict[str, str]], ...]] = []
     monkeypatch.setattr(
         native_stream,
         "_schedule_attach_edited_files",
@@ -86,7 +86,7 @@ async def test_finalize_and_attach_returns_list_and_schedules_persistence(
 async def test_finalize_and_attach_without_changes_does_not_persist(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    scheduled: list[tuple] = []
+    scheduled: list[tuple[str | list[dict[str, str]], ...]] = []
     monkeypatch.setattr(
         native_stream,
         "_schedule_attach_edited_files",

@@ -65,7 +65,7 @@ class TestUserProfileAdapter:
         import backend.rbac.auth as auth_svc
         from backend.config.adapters import UserProfileAdapter
 
-        calls: list[tuple] = []
+        calls: list[tuple[str, str]] = []
 
         class _U:
             def __init__(self, user_id: str) -> None:
@@ -132,7 +132,7 @@ class TestMemoryAdapter:
         import backend.tools.memory as mem_mod
         from backend.config.adapters import MemoryAdapter
 
-        calls: list[tuple] = []
+        calls: list[tuple[tuple[str, str, str], str, JsonObject]] = []
 
         class _FakeStore:
             async def aput(

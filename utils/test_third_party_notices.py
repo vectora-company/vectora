@@ -3,16 +3,30 @@
 from __future__ import annotations
 
 import pytest
-from third_party_notices import classify, normalize_license, render
+from third_party_notices import (
+    NpmPackage,
+    PythonPackage,
+    classify,
+    normalize_license,
+    render,
+)
 
-PYTHON = [
-    {"Name": "httpx", "Version": "0.28.1", "License": "BSD-3-Clause", "URL": "u"},
-    {"Name": "psycopg", "Version": "3.3.6", "License": "LGPL-3.0-only", "URL": "u"},
-    {"Name": "weird", "Version": "1.0", "License": "UNKNOWN", "URL": ""},
+PYTHON: list[PythonPackage] = [
+    {
+        "Name": "httpx",
+        "Version": "0.28.1",
+        "License": "BSD-3-Clause",
+    },
+    {
+        "Name": "psycopg",
+        "Version": "3.3.6",
+        "License": "LGPL-3.0-only",
+    },
+    {"Name": "weird", "Version": "1.0", "License": "UNKNOWN"},
 ]
-NPM = {
-    "MIT": [{"name": "react", "versions": ["19.0.0"], "homepage": "h"}],
-    "FSL-1.1-Apache-2.0": [{"name": "sentry", "versions": ["0.45.0"], "homepage": ""}],
+NPM: dict[str, list[NpmPackage]] = {
+    "MIT": [{"name": "react", "versions": ["19.0.0"]}],
+    "FSL-1.1-Apache-2.0": [{"name": "sentry", "versions": ["0.45.0"]}],
 }
 
 
@@ -30,7 +44,7 @@ NPM = {
         ("DFSG approved; MIT License", "MIT"),
     ],
 )
-def test_normalize_license_maps_trove_names(raw, expected):
+def test_normalize_license_maps_trove_names(raw: str, expected: str) -> None:
     assert normalize_license(raw) == expected
 
 
@@ -59,11 +73,11 @@ def test_normalize_license_maps_trove_names(raw, expected):
         ("CC-BY-4.0", "permissive"),
     ],
 )
-def test_classify_flags_what_needs_human_review(license_id, category):
+def test_classify_flags_what_needs_human_review(license_id: str, category: str) -> None:
     assert classify(license_id) == category
 
 
-def test_render_lists_every_package_and_flags_review_items():
+def test_render_lists_every_package_and_flags_review_items() -> None:
     text = render(PYTHON, NPM)
 
     assert "| httpx | 0.28.1 | BSD-3-Clause |" in text
@@ -74,20 +88,20 @@ def test_render_lists_every_package_and_flags_review_items():
     assert "httpx" not in review
 
 
-def test_render_keeps_the_attribution_of_incorporated_code():
+def test_render_keeps_the_attribution_of_incorporated_code() -> None:
     text = render(PYTHON, NPM)
 
     assert "## Atribuição de código incorporado" in text
     assert "Copyright (c) 2024 LangChain" in text
 
 
-def test_render_is_deterministic_and_sorted():
+def test_render_is_deterministic_and_sorted() -> None:
     assert render(PYTHON, NPM) == render(list(reversed(PYTHON)), NPM)
     text = render(PYTHON, NPM)
     assert text.index("| httpx ") < text.index("| react ")
 
 
-def test_render_rejects_malformed_input():
+def test_render_rejects_malformed_input() -> None:
     with pytest.raises(ValueError, match="inválid"):
         render([{"Name": "sem-licenca"}], {})
     with pytest.raises(ValueError, match="inválid"):

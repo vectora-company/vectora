@@ -1463,7 +1463,12 @@ class TestMemorySearchUnified:
         captured: dict[str, list[str] | frozenset[str] | str | None] = {}
 
         async def _fake_search(
-            query: str, *, user_id: str, workspace_id: str, types: frozenset, limit: int
+            query: str,
+            *,
+            user_id: str,
+            workspace_id: str,
+            types: frozenset[str],
+            limit: int,
         ) -> list[JsonObject]:
             captured["types"] = types
             return []

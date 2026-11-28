@@ -25,10 +25,12 @@ import shutil
 import subprocess  # nosec B404
 import sys
 import tokenize
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Final
+
+from json_types import JsonValue
 
 # ── no-plan: Rejeita COMENTÁRIOS de código-fonte com proveniência de processo:
 # referência de planejamento (Sprint/Bloco/Fase) ou menção a ferramenta/revisor
@@ -505,7 +507,7 @@ METADATA_KEYS: Final = ("$schema", "$comment")
 DEFAULT_FILES: Final = tuple(sorted(Path("frontend/messages").glob("*.json")))
 
 
-def sorted_messages(data: dict[str, object]) -> dict[str, object]:
+def sorted_messages(data: Mapping[str, JsonValue]) -> dict[str, JsonValue]:
     """Keep metadata first and sort every translation key lexicographically."""
     metadata = {key: data[key] for key in METADATA_KEYS if key in data}
     messages = {key: data[key] for key in data if key not in metadata}
