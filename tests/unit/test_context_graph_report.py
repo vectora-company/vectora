@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import networkx as nx
 
+from backend.vtypes.contracts import JsonObject
+
 
 def _minimal_graph() -> nx.Graph:
     G = nx.Graph()
@@ -53,33 +55,42 @@ class TestSafeCommunityName:
         assert "\n" not in result
 
 
+type _Items = (
+    list[dict[str, str | float | list[str]]]
+    | list[dict[str, str | None]]
+    | list[dict[str, str]]
+)
+
+
 class TestGenerate:
-    def _generate(self, graph: nx.Graph | None = None, **kwargs) -> str:
+    def _generate(
+        self,
+        graph: nx.Graph | None = None,
+        *,
+        communities: dict[int, list[str]] | dict[str, list[str]] | None = None,
+        labels: dict[int, str] | dict[str, str] | None = None,
+        god_list: list[JsonObject] | None = None,
+        surprise: _Items | None = None,
+        detection: JsonObject | None = None,
+        questions: _Items | None = None,
+        min_community_size: int = 3,
+        built_at_commit: str | None = None,
+    ) -> str:
         from backend.context_graph.report import generate
 
-        G = graph or _minimal_graph()
-        communities = kwargs.pop("communities", {0: ["a", "b"]})
-        cohesion = kwargs.pop("cohesion", {0: 0.5})
-        labels = kwargs.pop("labels", {0: "Auth System"})
-        god_list = kwargs.pop("god_list", [{"label": "AuthService", "degree": 5}])
-        surprise = kwargs.pop("surprise", [])
-        detection = kwargs.pop("detection", {"total_files": 10, "total_words": 500})
-        token_cost = kwargs.pop("token_cost", {"input": 100, "output": 50})
-        root = kwargs.pop("root", "/project")
-        questions = kwargs.pop("questions", None)
-
         return generate(
-            G,
-            communities,
-            cohesion,
-            labels,
-            god_list,
-            surprise,
-            detection,
-            token_cost,
-            root,
-            questions,
-            **kwargs,
+            graph or _minimal_graph(),
+            {0: ["a", "b"]} if communities is None else communities,
+            {0: 0.5},
+            {0: "Auth System"} if labels is None else labels,
+            [{"label": "AuthService", "degree": 5}] if god_list is None else god_list,
+            list(surprise or []),
+            detection or {"total_files": 10, "total_words": 500},
+            {"input": 100, "output": 50},
+            "/project",
+            None if questions is None else list(questions),
+            min_community_size=min_community_size,
+            built_at_commit=built_at_commit,
         )
 
     def test_basic_report_generated(self) -> None:
@@ -226,4 +237,4 @@ class TestGenerate:
             communities={"0": ["a", "b"]},
             labels={"0": "Auth System"},
         )
-        assert "Graph Report" in text
+        assert "[[_COMMUNITY_Auth System|Auth System]]" in text

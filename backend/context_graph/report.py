@@ -20,9 +20,9 @@ def _safe_community_name(label: str) -> str:
 
 def generate(
     G: nx.Graph,
-    communities: dict[int, list[str]],
+    communities: dict[int, list[str]] | dict[str, list[str]],
     cohesion_scores: dict[int, float],
-    community_labels: dict[int, str],
+    community_labels: dict[int, str] | dict[str, str],
     god_node_list: list[dict],
     surprise_list: list[dict],
     detection_result: dict,
@@ -34,11 +34,10 @@ def generate(
 ) -> str:
     today = date.today().isoformat()
 
-    # JSON deserialization produces string keys; normalize to int so .get(cid) works.
-    if community_labels:
-        community_labels = {
-            int(k) if isinstance(k, str) else k: v for k, v in community_labels.items()
-        }
+    # JSON deserialization produces string keys; normalize both maps to int so
+    # the label lookup by community id matches.
+    communities = {int(k): v for k, v in communities.items()}
+    community_labels = {int(k): v for k, v in community_labels.items()}
 
     confidences = [d.get("confidence", "EXTRACTED") for _, _, d in G.edges(data=True)]
     total = len(confidences) or 1
