@@ -92,7 +92,7 @@ class TestBuildFromJson:
     def test_links_key_remapped(self) -> None:
         from backend.context_graph.build import build_from_json
 
-        data = {
+        data: JsonObject = {
             "nodes": [_node("a"), _node("b")],
             "links": [_edge("a", "b")],
         }
@@ -126,7 +126,7 @@ class TestBuildFromJson:
     ) -> None:
         from backend.context_graph.build import build_from_json
 
-        data = {
+        data: JsonObject = {
             "nodes": [{"id": "x", "label": "X", "file_type": "code", "source": "x.py"}],
             "edges": [],
         }
@@ -137,7 +137,7 @@ class TestBuildFromJson:
     def test_invalid_file_type_remapped(self) -> None:
         from backend.context_graph.build import build_from_json
 
-        data = {
+        data: JsonObject = {
             "nodes": [
                 {
                     "id": "x",
@@ -154,7 +154,7 @@ class TestBuildFromJson:
     def test_none_file_type_defaults_to_concept(self) -> None:
         from backend.context_graph.build import build_from_json
 
-        data = {
+        data: JsonObject = {
             "nodes": [
                 {"id": "x", "label": "X", "file_type": None, "source_file": "x.md"}
             ],
@@ -232,7 +232,7 @@ class TestDedupeNodes:
     def test_deduplicates_by_id(self) -> None:
         from backend.context_graph.build import dedupe_nodes
 
-        nodes = [
+        nodes: list[JsonObject] = [
             {"id": "x", "label": "First"},
             {"id": "x", "label": "Second"},
             {"id": "y", "label": "Other"},
@@ -264,7 +264,7 @@ class TestDedupeEdges:
     def test_deduplicates_exact_parallel(self) -> None:
         from backend.context_graph.build import dedupe_edges
 
-        edges = [
+        edges: list[JsonObject] = [
             {"source": "a", "target": "b", "relation": "calls"},
             {"source": "a", "target": "b", "relation": "calls"},
             {"source": "a", "target": "b", "relation": "imports"},
@@ -282,7 +282,7 @@ class TestDeduplicateByLabel:
     def test_merges_nodes_with_same_label(self) -> None:
         from backend.context_graph.build import deduplicate_by_label
 
-        nodes = [
+        nodes: list[JsonObject] = [
             {
                 "id": "auth_service",
                 "label": "AuthService",
@@ -296,7 +296,7 @@ class TestDeduplicateByLabel:
                 "source_file": "b.py",
             },
         ]
-        edges = [
+        edges: list[JsonObject] = [
             {"source": "auth_service", "target": "auth_service_c1", "relation": "calls"}
         ]
         new_nodes, _new_edges = deduplicate_by_label(nodes, edges)
@@ -306,11 +306,11 @@ class TestDeduplicateByLabel:
     def test_no_duplicates_passthrough(self) -> None:
         from backend.context_graph.build import deduplicate_by_label
 
-        nodes = [
+        nodes: list[JsonObject] = [
             {"id": "a", "label": "Alpha", "file_type": "code", "source_file": "a.py"},
             {"id": "b", "label": "Beta", "file_type": "code", "source_file": "b.py"},
         ]
-        edges = [{"source": "a", "target": "b", "relation": "calls"}]
+        edges: list[JsonObject] = [{"source": "a", "target": "b", "relation": "calls"}]
         new_nodes, new_edges_list = deduplicate_by_label(nodes, edges)
         assert len(new_nodes) == 2
         assert len(new_edges_list) == 1

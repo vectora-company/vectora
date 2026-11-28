@@ -10,6 +10,7 @@ from backend.vtypes.contracts import (
     int_or_zero,
     object_or_empty,
     objects_in,
+    text_list,
     text_or_empty,
 )
 
@@ -49,3 +50,8 @@ def test_vector_reader_accepts_only_numbers() -> None:
 @pytest.mark.parametrize("value", [None, "1", [1, "x"], [True], {"a": 1}])
 def test_vector_reader_rejects_other_shapes(value: JsonValue) -> None:
     assert float_vector(value) is None
+
+
+def test_text_list_keeps_only_strings() -> None:
+    assert text_list(["a", 1, None, "b"]) == ["a", "b"]
+    assert text_list("a") == []

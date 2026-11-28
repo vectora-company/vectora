@@ -19,7 +19,7 @@ from backend.vtypes.contracts import JsonObject
 _GETDB = "backend.context_graph.graph_index._get_db"
 _EMBED = "backend.context_graph.graph_index._embed_texts"
 
-_GRAPH_DATA = {
+_GRAPH_DATA: JsonObject = {
     "nodes": [
         {
             "id": "n.auth",
@@ -148,7 +148,7 @@ class TestIndexGraphNodes:
     @pytest.mark.asyncio
     async def test_node_without_docstring_does_not_break(self) -> None:
         db = _mock_lancedb()
-        data = {
+        data: JsonObject = {
             "nodes": [{"id": "n.x", "label": "X", "file_type": "code"}],
             "edges": [],
         }
@@ -179,7 +179,7 @@ class TestIndexGraphNodes:
     @pytest.mark.asyncio
     async def test_nodes_without_id_are_filtered(self) -> None:
         db = _mock_lancedb()
-        data = {
+        data: JsonObject = {
             "nodes": [{"id": "n.ok", "label": "Ok"}, {"label": "NoId"}],
             "edges": [],
         }
@@ -194,7 +194,7 @@ class TestIndexGraphNodes:
     @pytest.mark.asyncio
     async def test_all_nodes_without_id_returns_zero(self) -> None:
         db = _mock_lancedb()
-        data = {"nodes": [{"label": "A"}, {"label": "B"}], "edges": []}
+        data: JsonObject = {"nodes": [{"label": "A"}, {"label": "B"}], "edges": []}
         with (
             patch(_GETDB, new_callable=AsyncMock, return_value=db),
             patch(

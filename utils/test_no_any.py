@@ -39,3 +39,25 @@ def test_command_fails_only_when_something_is_found(tmp_path: Path) -> None:
 
     assert main(["no-any", str(clean)]) == 0
     assert main(["no-any", str(dirty)]) == 1
+
+
+BARE = """
+import asyncio
+
+items: list = []
+task: asyncio.Task | None = None
+typed: dict[str, list[int]] = {}
+
+
+def run(payload: dict, ok: set[str]) -> tuple:
+    return ()
+"""
+
+
+def test_reports_collections_without_type_parameters(tmp_path: Path) -> None:
+    module = tmp_path / "bare.py"
+    module.write_text(BARE, encoding="utf-8")
+
+    found = sorted(item.annotation for item in find_violations(module))
+
+    assert found == ["asyncio.Task | None", "dict", "list", "tuple"]

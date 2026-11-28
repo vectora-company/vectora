@@ -167,29 +167,29 @@ class TestCrossfileFileanchoredBlocked:
     def test_code_nodes_not_blocked(self) -> None:
         from backend.context_graph.dedup import _crossfile_fileanchored_blocked
 
-        a = {"file_type": "code", "source_file": "a.py"}
-        b = {"file_type": "code", "source_file": "b.py"}
+        a: JsonObject = {"file_type": "code", "source_file": "a.py"}
+        b: JsonObject = {"file_type": "code", "source_file": "b.py"}
         assert _crossfile_fileanchored_blocked(a, b) is False
 
     def test_document_nodes_different_files_blocked(self) -> None:
         from backend.context_graph.dedup import _crossfile_fileanchored_blocked
 
-        a = {"file_type": "document", "source_file": "a.md"}
-        b = {"file_type": "document", "source_file": "b.md"}
+        a: JsonObject = {"file_type": "document", "source_file": "a.md"}
+        b: JsonObject = {"file_type": "document", "source_file": "b.md"}
         assert _crossfile_fileanchored_blocked(a, b) is True
 
     def test_document_same_file_not_blocked(self) -> None:
         from backend.context_graph.dedup import _crossfile_fileanchored_blocked
 
-        a = {"file_type": "document", "source_file": "readme.md"}
-        b = {"file_type": "document", "source_file": "readme.md"}
+        a: JsonObject = {"file_type": "document", "source_file": "readme.md"}
+        b: JsonObject = {"file_type": "document", "source_file": "readme.md"}
         assert _crossfile_fileanchored_blocked(a, b) is False
 
     def test_rationale_nodes_different_files_blocked(self) -> None:
         from backend.context_graph.dedup import _crossfile_fileanchored_blocked
 
-        a = {"file_type": "rationale", "source_file": "a.py"}
-        b = {"file_type": "rationale", "source_file": "b.py"}
+        a: JsonObject = {"file_type": "rationale", "source_file": "a.py"}
+        b: JsonObject = {"file_type": "rationale", "source_file": "b.py"}
         assert _crossfile_fileanchored_blocked(a, b) is True
 
 
@@ -300,7 +300,7 @@ class TestDeduplicateEntities:
         n1 = self._node("svc-a", "auth service", source_file="x.md")
         n2 = self._node("svc-b", "auth-service", source_file="x.md")
         n3 = self._node("user", "User", source_file="x.md")
-        edge = {"source": "svc-b", "target": "user", "relation": "calls"}
+        edge: JsonObject = {"source": "svc-b", "target": "user", "relation": "calls"}
         nodes, edges = deduplicate_entities([n1, n2, n3], [edge], communities={})
         # After merge svc-a and svc-b → edge source should be the survivor
         node_ids = {n["id"] for n in nodes}

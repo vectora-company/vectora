@@ -10,6 +10,12 @@ import re
 import tempfile
 from pathlib import Path
 
+from backend.vtypes.contracts import (
+    JsonObject,
+    JsonValue,
+    objects_in,
+)
+
 # Output directory name — override with GRAPH_OUT env var for worktrees or
 # shared-output setups. Accepts a relative name (".vectora/context-graph-feature") or an
 # absolute path ("/shared/.vectora/context-graph"). Single source of truth in paths
@@ -85,7 +91,7 @@ def _body_content(content: bytes) -> bytes:
 # Correctness risks: `touch` causes a harmless extra re-hash; same-size edits
 # within NFS second-resolution mtime have a 1-second window (same as make).
 # Use `context graph extract --force` to bypass when needed.
-_stat_index: dict[str, dict] = {}
+_stat_index: dict[str, JsonObject] = {}
 _stat_index_root: Path | None = None
 _stat_index_dirty: bool = False
 
@@ -203,7 +209,7 @@ def file_hash(path: Path, root: Path = Path()) -> str:
     return digest
 
 
-def _relativize_source_files_in(payload: dict, root: Path) -> None:
+def _relativize_source_files_in(payload: JsonObject, root: Path) -> None:
     """Mutate ``payload`` to rewrite absolute ``source_file`` fields as
     forward-slash relative paths from ``root``.
 
@@ -221,9 +227,7 @@ def _relativize_source_files_in(payload: dict, root: Path) -> None:
     except OSError:
         return
     for bucket in ("nodes", "edges", "hyperedges"):
-        for item in payload.get(bucket, []):
-            if not isinstance(item, dict):
-                continue
+        for item in objects_in(payload.get(bucket)):
             source = item.get("source_file")
             if not source:
                 continue
@@ -239,7 +243,7 @@ def _relativize_source_files_in(payload: dict, root: Path) -> None:
             item["source_file"] = rel.replace(os.sep, "/")
 
 
-def _absolutize_source_files_in(payload: dict, root: Path) -> None:
+def _absolutize_source_files_in(payload: JsonObject, root: Path) -> None:
     """Inverse of :func:`_relativize_source_files_in`.
 
     Re-anchor relative ``source_file`` fields against ``root`` so callers
@@ -252,9 +256,7 @@ def _absolutize_source_files_in(payload: dict, root: Path) -> None:
     except OSError:
         return
     for bucket in ("nodes", "edges", "hyperedges"):
-        for item in payload.get(bucket, []):
-            if not isinstance(item, dict):
-                continue
+        for item in objects_in(payload.get(bucket)):
             source = item.get("source_file")
             if not source:
                 continue
@@ -288,7 +290,9 @@ def cache_dir(root: Path = Path(), kind: str = "ast") -> Path:
     return d
 
 
-def load_cached(path: Path, root: Path = Path(), kind: str = "ast") -> dict | None:
+def load_cached(
+    path: Path, root: Path = Path(), kind: str = "ast"
+) -> JsonObject | None:
     """Return cached extraction for this file if hash matches, else None.
 
     Cache key: SHA256 of file contents.
@@ -321,7 +325,7 @@ def load_cached(path: Path, root: Path = Path(), kind: str = "ast") -> dict | No
 
 
 def save_cached(
-    path: Path, result: dict, root: Path = Path(), kind: str = "ast"
+    path: Path, result: JsonObject, root: Path = Path(), kind: str = "ast"
 ) -> None:
     """Save extraction result for this file.
 
@@ -410,15 +414,15 @@ def clear_cache(root: Path = Path()) -> None:
 def check_semantic_cache(
     files: list[str],
     root: Path = Path(),
-) -> tuple[list[dict], list[dict], list[dict], list[str]]:
+) -> tuple[list[JsonObject], list[JsonObject], list[JsonObject], list[str]]:
     """Check semantic extraction cache for a list of absolute file paths.
 
     Returns (cached_nodes, cached_edges, cached_hyperedges, uncached_files).
     Uncached files need Claude extraction; cached files are merged directly.
     """
-    cached_nodes: list[dict] = []
-    cached_edges: list[dict] = []
-    cached_hyperedges: list[dict] = []
+    cached_nodes: list[JsonObject] = []
+    cached_edges: list[JsonObject] = []
+    cached_hyperedges: list[JsonObject] = []
     uncached: list[str] = []
 
     for fpath in files:
@@ -437,9 +441,9 @@ def check_semantic_cache(
 
 
 def save_semantic_cache(
-    nodes: list[dict],
-    edges: list[dict],
-    hyperedges: list[dict] | None = None,
+    nodes: list[JsonObject],
+    edges: list[JsonObject],
+    hyperedges: list[JsonObject] | None = None,
     root: Path = Path(),
 ) -> int:
     """Save semantic extraction results to cache, keyed by source_file.
@@ -451,7 +455,7 @@ def save_semantic_cache(
     """
     from collections import defaultdict
 
-    by_file: dict[str, dict] = defaultdict(
+    by_file: dict[str, dict[str, list[JsonValue]]] = defaultdict(
         lambda: {"nodes": [], "edges": [], "hyperedges": []}
     )
     for n in nodes:

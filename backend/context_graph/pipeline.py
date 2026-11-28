@@ -15,6 +15,7 @@ import logging
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Literal
 
 from pydantic import TypeAdapter
 
@@ -162,7 +163,7 @@ async def build_workspace_graph(
                 manifest_path,
                 kind="semantic" if mode == "semantic" else "ast",
             )
-            files_key = "new_files"
+            files_key: Literal["new_files", "files"] = "new_files"
         else:
             corpus = await asyncio.to_thread(detect, workspace_path)
             files_key = "files"

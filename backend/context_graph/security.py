@@ -12,7 +12,7 @@ import urllib.parse
 import urllib.request
 from collections.abc import Mapping
 from pathlib import Path
-from typing import Any
+from typing import IO, Any
 
 from .paths import GRAPH_OUT, GRAPH_OUT_NAME
 
@@ -140,17 +140,25 @@ class _SSRFGuardedHTTPSConnection(http.client.HTTPSConnection):
 
 
 class _SSRFGuardedHTTPHandler(urllib.request.HTTPHandler):
-    def http_open(self, req):
+    def http_open(self, req: urllib.request.Request) -> http.client.HTTPResponse:
         return self.do_open(_SSRFGuardedHTTPConnection, req)
 
 
 class _SSRFGuardedHTTPSHandler(urllib.request.HTTPSHandler):
-    def https_open(self, req):
+    def https_open(self, req: urllib.request.Request) -> http.client.HTTPResponse:
         return self.do_open(_SSRFGuardedHTTPSConnection, req)
 
 
 class _NoFileRedirectHandler(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
+    def redirect_request(
+        self,
+        req: urllib.request.Request,
+        fp: IO[bytes],
+        code: int,
+        msg: str,
+        headers: http.client.HTTPMessage,
+        newurl: str,
+    ) -> urllib.request.Request | None:
         validate_url(newurl)
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 

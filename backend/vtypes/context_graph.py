@@ -110,3 +110,29 @@ class ExtractionResult(TypedDict):
     bash_sources: NotRequired[list[JsonObject]]
     swift_extensions: NotRequired[list[JsonObject]]
     swift_type_table: NotRequired[JsonObject]
+
+
+class CorpusDetection(TypedDict):
+    """Arquivos encontrados numa varredura, completa ou incremental."""
+
+    files: dict[str, list[str]]
+    total_files: int
+    total_words: int
+    needs_graph: bool
+    warning: str | None
+    skipped_sensitive: list[str]
+    ignore_patterns: int
+    scan_root: str
+    incremental: NotRequired[bool]
+    new_files: NotRequired[dict[str, list[str]]]
+    unchanged_files: NotRequired[dict[str, list[str]]]
+    new_total: NotRequired[int]
+    deleted_files: NotRequired[list[str]]
+
+
+class PackageManifest(TypedDict):
+    """Pacote declarado num manifesto e os nomes de que ele depende."""
+
+    name: str | None
+    version: str | None
+    deps: list[str]

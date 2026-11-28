@@ -99,3 +99,10 @@ def float_vector(value: JsonValue) -> list[float] | None:
             return None
         vector.append(float(item))
     return vector
+
+
+def text_list(value: JsonValue) -> list[str]:
+    """Os textos de uma lista JSON; ignora o que não for texto."""
+    if not isinstance(value, list):
+        return []
+    return [item for item in value if isinstance(item, str)]

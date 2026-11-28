@@ -9,7 +9,7 @@ Comandos:
     removed-paths        Detect staged references to files removed or renamed by the commit
     translation-keys     Validate and deterministically sort Vectora translation message keys
     frontend-lint        Run the frontend oxlint only on the files received (staged files)
-    no-any               Rejeita anotações com Any ou object em arquivos Python
+    no-any               Rejeita Any, object e coleção sem tipo em anotações
 """
 
 from __future__ import annotations
@@ -651,7 +651,7 @@ def no_any_main(argv: list[str]) -> int:
     from no_any import find_violations
 
     parser = argparse.ArgumentParser(prog="checks.py no-any")
-    parser.add_argument("paths", nargs="*", default=["backend", "tests"])
+    parser.add_argument("paths", nargs="*", default=["backend", "tests", "utils"])
     parser.add_argument(
         "--summary", action="store_true", help="só a contagem por arquivo"
     )
@@ -671,7 +671,7 @@ def no_any_main(argv: list[str]) -> int:
             for item in items:
                 print(f"{item.path}:{item.line}: {item.annotation}")
     if total:
-        print(f"{total} anotações com Any ou object", file=sys.stderr)
+        print(f"{total} anotações com Any, object ou coleção sem tipo", file=sys.stderr)
         return 1
     return 0
 

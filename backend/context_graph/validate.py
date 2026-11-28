@@ -1,13 +1,18 @@
 # validate extraction JSON against the context graph schema before graph assembly
 from __future__ import annotations
 
+from backend.vtypes.contracts import (
+    JsonObject,
+    objects_in,
+)
+
 VALID_FILE_TYPES = {"code", "document", "paper", "image", "rationale", "concept"}
 VALID_CONFIDENCES = {"EXTRACTED", "INFERRED", "AMBIGUOUS"}
 REQUIRED_NODE_FIELDS = {"id", "label", "file_type", "source_file"}
 REQUIRED_EDGE_FIELDS = {"source", "target", "relation", "confidence", "source_file"}
 
 
-def validate_extraction(data: dict) -> list[str]:
+def validate_extraction(data: JsonObject) -> list[str]:
     """
     Validate an extraction JSON dict against the context graph schema.
     Returns a list of error strings - empty list means valid.
@@ -45,9 +50,7 @@ def validate_extraction(data: dict) -> list[str]:
     elif not isinstance(edge_list, list):
         errors.append("'edges' must be a list")
     else:
-        node_ids = {
-            n["id"] for n in data.get("nodes", []) if isinstance(n, dict) and "id" in n
-        }
+        node_ids = {n["id"] for n in objects_in(data.get("nodes")) if "id" in n}
         for i, edge in enumerate(edge_list):
             if not isinstance(edge, dict):
                 errors.append(f"Edge {i} must be an object")
@@ -72,7 +75,7 @@ def validate_extraction(data: dict) -> list[str]:
     return errors
 
 
-def assert_valid(data: dict) -> None:
+def assert_valid(data: JsonObject) -> None:
     """Raise ValueError with all errors if extraction is invalid."""
     errors = validate_extraction(data)
     if errors:

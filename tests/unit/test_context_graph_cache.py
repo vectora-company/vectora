@@ -13,6 +13,9 @@ from pathlib import Path
 
 import pytest
 
+from backend.vtypes.contracts import JsonObject
+from tests.json_values import as_str, dig
+
 
 class TestBodyContent:
     def test_no_frontmatter_returns_original(self) -> None:
@@ -124,12 +127,15 @@ class TestLoadAndSaveCached:
         f = tmp_path / "source.py"
         f.write_text("def hello(): pass\n", encoding="utf-8")
 
-        payload = {"nodes": [{"id": "x", "source_file": str(f)}], "edges": []}
+        payload: JsonObject = {
+            "nodes": [{"id": "x", "source_file": str(f)}],
+            "edges": [],
+        }
         save_cached(f, payload, tmp_path)
 
         result = load_cached(f, tmp_path)
         assert result is not None
-        assert result["nodes"][0]["id"] == "x"
+        assert dig(result, "nodes", 0, "id") == "x"
 
     def test_load_returns_none_on_cache_miss(self, tmp_path: Path) -> None:
         from backend.context_graph.cache import load_cached
@@ -196,39 +202,43 @@ class TestRelativizeAndAbsolutize:
         )
 
         abs_path = str(tmp_path / "src" / "auth.py")
-        payload = {"nodes": [{"source_file": abs_path}], "edges": [], "hyperedges": []}
+        payload: JsonObject = {
+            "nodes": [{"source_file": abs_path}],
+            "edges": [],
+            "hyperedges": [],
+        }
         _relativize_source_files_in(payload, tmp_path)
-        rel = payload["nodes"][0]["source_file"]
-        assert not Path(rel).is_absolute()
+        rel = dig(payload, "nodes", 0, "source_file")
+        assert not Path(as_str(rel)).is_absolute()
 
         _absolutize_source_files_in(payload, tmp_path)
-        restored = payload["nodes"][0]["source_file"]
-        assert Path(restored).is_absolute()
+        restored = dig(payload, "nodes", 0, "source_file")
+        assert Path(as_str(restored)).is_absolute()
 
     def test_relative_source_file_not_modified_by_relativize(
         self, tmp_path: Path
     ) -> None:
         from backend.context_graph.cache import _relativize_source_files_in
 
-        payload = {
+        payload: JsonObject = {
             "nodes": [{"source_file": "src/auth.py"}],
             "edges": [],
             "hyperedges": [],
         }
         _relativize_source_files_in(payload, tmp_path)
-        assert payload["nodes"][0]["source_file"] == "src/auth.py"
+        assert dig(payload, "nodes", 0, "source_file") == "src/auth.py"
 
     def test_out_of_root_path_unchanged(self, tmp_path: Path) -> None:
         from backend.context_graph.cache import _relativize_source_files_in
 
         other_drive = "C:/other/path.py" if os.name == "nt" else "/other/path.py"
-        payload = {
+        payload: JsonObject = {
             "nodes": [{"source_file": other_drive}],
             "edges": [],
             "hyperedges": [],
         }
         _relativize_source_files_in(payload, tmp_path)
-        assert payload["nodes"][0]["source_file"] == other_drive
+        assert dig(payload, "nodes", 0, "source_file") == other_drive
 
 
 class TestCheckSemanticCache:
@@ -249,7 +259,7 @@ class TestCheckSemanticCache:
 
         f = tmp_path / "f.py"
         f.write_text("code", encoding="utf-8")
-        payload = {
+        payload: JsonObject = {
             "nodes": [{"id": "fn", "source_file": str(f)}],
             "edges": [],
             "hyperedges": [],
@@ -267,14 +277,16 @@ class TestSaveSemanticCache:
 
         f = tmp_path / "module.py"
         f.write_text("def fn(): pass\n", encoding="utf-8")
-        nodes = [{"id": "module_fn", "source_file": str(f)}]
+        nodes: list[JsonObject] = [{"id": "module_fn", "source_file": str(f)}]
         count = save_semantic_cache(nodes, [], root=tmp_path)
         assert count == 1
 
     def test_non_existent_file_not_saved(self, tmp_path: Path) -> None:
         from backend.context_graph.cache import save_semantic_cache
 
-        nodes = [{"id": "ghost", "source_file": str(tmp_path / "ghost.py")}]
+        nodes: list[JsonObject] = [
+            {"id": "ghost", "source_file": str(tmp_path / "ghost.py")}
+        ]
         count = save_semantic_cache(nodes, [], root=tmp_path)
         assert count == 0
 

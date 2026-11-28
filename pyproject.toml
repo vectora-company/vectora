@@ -249,10 +249,6 @@ ignore = [
 "backend/context_graph/*.py" = [
     "N803",
     "N806",    # G é convenção networkx para grafos
-    "ANN001",
-    "ANN002",
-    "ANN003",
-    "ANN202",  # anotações em código portado
     "B023",    # loop variable binding — padrão em closures networkx
     "PERF401", # list comprehensions — estilo do graphify
     "PLR0911", # muitos returns — algoritmos de grafo complexos

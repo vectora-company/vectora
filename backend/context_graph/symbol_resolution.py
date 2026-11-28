@@ -490,7 +490,7 @@ def resolve_bash_source_edges(
             functions_by_file.setdefault(file_nid, {})[name] = str(node_id)
 
     sourced_files: dict[str, set[str]] = {}
-    resolved_edges: list[dict] = []
+    resolved_edges: list[JsonObject] = []
     existing = existing_edge_pairs(existing_edges or [])
 
     for result, path in zip(per_file, path_by_index, strict=False):

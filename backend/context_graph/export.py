@@ -13,6 +13,12 @@ from collections import Counter
 from datetime import date
 from pathlib import Path
 
+from backend.vtypes.contracts import (
+    JsonObject,
+    JsonValue,
+    objects_in,
+)
+
 logger = logging.getLogger(__name__)
 
 import networkx as nx
@@ -481,7 +487,7 @@ LEGEND.forEach(c => {{
 _CONFIDENCE_SCORE_DEFAULTS = {"EXTRACTED": 1.0, "INFERRED": 0.5, "AMBIGUOUS": 0.2}
 
 
-def attach_hyperedges(G: nx.Graph, hyperedges: list) -> None:
+def attach_hyperedges(G: nx.Graph, hyperedges: list[JsonObject]) -> None:
     """Store hyperedges in the graph's metadata dict."""
     existing = G.graph.get("hyperedges", [])
     seen_ids = {h["id"] for h in existing}
@@ -578,20 +584,19 @@ def to_json(
     return True
 
 
-def prune_dangling_edges(graph_data: dict) -> tuple[dict, int]:
+def prune_dangling_edges(graph_data: JsonObject) -> tuple[JsonObject, int]:
     """Remove edges whose source or target node is not in the node set.
 
     Returns the cleaned graph_data dict and the number of pruned edges.
     """
-    node_ids = {n["id"] for n in graph_data["nodes"]}
+    node_ids = [n["id"] for n in objects_in(graph_data["nodes"])]
     links_key = "links" if "links" in graph_data else "edges"
-    before = len(graph_data[links_key])
-    graph_data[links_key] = [
-        e
-        for e in graph_data[links_key]
-        if e["source"] in node_ids and e["target"] in node_ids
+    links = objects_in(graph_data[links_key])
+    kept: list[JsonValue] = [
+        e for e in links if e["source"] in node_ids and e["target"] in node_ids
     ]
-    return graph_data, before - len(graph_data[links_key])
+    graph_data[links_key] = kept
+    return graph_data, len(links) - len(kept)
 
 
 def _cypher_escape(s: str) -> str:
@@ -851,7 +856,7 @@ def to_html(
         legend_data.append({"cid": cid, "color": color, "label": lbl, "count": n})
 
     # Escape </script> sequences so embedded JSON cannot break out of the script tag
-    def _js_safe(obj) -> str:
+    def _js_safe(obj: JsonValue) -> str:
         return json.dumps(obj).replace("</", "<\\/")
 
     nodes_json = _js_safe(vis_nodes)
@@ -1262,8 +1267,8 @@ def to_canvas(
     cols = math.ceil(math.sqrt(num_communities)) if num_communities > 0 else 1
     rows = math.ceil(num_communities / cols) if num_communities > 0 else 1
 
-    canvas_nodes: list[dict] = []
-    canvas_edges: list[dict] = []
+    canvas_nodes: list[JsonObject] = []
+    canvas_edges: list[JsonObject] = []
 
     # Lay out communities in a grid
     gap = 80
@@ -1539,11 +1544,11 @@ def push_to_falkordb(
         from redis.connection import ConnectionPool, SSLConnection
 
         class PinnedSSLConnection(SSLConnection):
-            def __init__(self, validated_ip: str, **kwargs):
+            def __init__(self, validated_ip: str, **kwargs: str | float | bool | None):
                 self._validated_ip = validated_ip
                 super().__init__(**kwargs)
 
-            def _connect(self):
+            def _connect(self) -> socket.socket:
                 sock = socket.create_connection(
                     (self._validated_ip, self.port),
                     self.socket_connect_timeout,

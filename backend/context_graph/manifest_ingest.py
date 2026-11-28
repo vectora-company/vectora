@@ -35,7 +35,7 @@ PACKAGE_MANIFEST_NAMES: dict[str, str] = {
 _MAX_MANIFEST_BYTES = 2_000_000
 
 
-from backend.vtypes.context_graph import ExtractionResult
+from backend.vtypes.context_graph import ExtractionResult, PackageManifest
 from backend.vtypes.contracts import JsonObject, JsonValue
 
 
@@ -77,11 +77,11 @@ def extract_package_manifest(path: Path) -> ExtractionResult:
     }
     if info.get("version"):
         node["version"] = info["version"]
-    nodes: list[dict] = [node]
-    edges: list[dict] = []
+    nodes: list[JsonObject] = [node]
+    edges: list[JsonObject] = []
 
     seen: set[str] = set()
-    for dep in info.get("deps", []):
+    for dep in info["deps"]:
         if not dep:
             continue
         dep_nid = _pkg_id(dep)
@@ -118,7 +118,7 @@ def _coerce_deps(value: JsonValue) -> list[str]:
     return []
 
 
-def _parse_apm(text: str) -> dict | None:
+def _parse_apm(text: str) -> PackageManifest | None:
     try:
         import yaml
     except ImportError:
@@ -133,7 +133,7 @@ def _parse_apm(text: str) -> dict | None:
     }
 
 
-def _parse_apm_fallback(text: str) -> dict | None:
+def _parse_apm_fallback(text: str) -> PackageManifest | None:
     name = None
     deps: list[str] = []
     in_deps = False
@@ -161,7 +161,7 @@ def _pep508_name(spec: str) -> str:
     return re.split(r"[\s<>=!~;\[\(]", spec.strip(), maxsplit=1)[0]
 
 
-def _parse_pyproject(text: str) -> dict | None:
+def _parse_pyproject(text: str) -> PackageManifest | None:
     try:
         import tomllib as _toml
     except ImportError:
@@ -196,7 +196,7 @@ def _parse_pyproject(text: str) -> dict | None:
     }
 
 
-def _parse_gomod(text: str) -> dict | None:
+def _parse_gomod(text: str) -> PackageManifest | None:
     name = None
     deps: list[str] = []
     in_block = False
@@ -224,7 +224,7 @@ def _parse_gomod(text: str) -> dict | None:
     return {"name": name, "version": None, "deps": deps} if name else None
 
 
-def _parse_pom(text: str) -> dict | None:
+def _parse_pom(text: str) -> PackageManifest | None:
     text = re.sub(r'\sxmlns="[^"]*"', "", text, count=1)
     root = ElementTree.fromstring(text)
     aid = root.findtext("artifactId")

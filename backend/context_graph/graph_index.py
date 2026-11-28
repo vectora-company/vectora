@@ -70,7 +70,7 @@ def _node_text(node: JsonObject) -> str:
 
 async def index_graph_nodes(
     workspace_id: str,
-    graph_data: dict,
+    graph_data: JsonObject,
     *,
     collection: str = _COLLECTION,
 ) -> int:
@@ -79,7 +79,7 @@ async def index_graph_nodes(
     Retorna número de nós indexados. Retorna 0 silenciosamente se LanceDB ou
     embeddings não estiverem disponíveis.
     """
-    nodes: list[dict] = graph_data.get("nodes", [])
+    nodes: list[JsonObject] = graph_data.get("nodes", [])
     if not nodes:
         return 0
 

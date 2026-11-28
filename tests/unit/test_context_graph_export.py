@@ -14,6 +14,7 @@ import networkx as nx
 import pytest
 
 from backend.vtypes.contracts import JsonObject
+from tests.json_values import as_list, dig
 
 
 def _simple_graph() -> nx.Graph:
@@ -216,7 +217,7 @@ class TestPruneDanglingEdges:
     def test_removes_dangling_edges(self) -> None:
         from backend.context_graph.export import prune_dangling_edges
 
-        data = {
+        data: JsonObject = {
             "nodes": [{"id": "a"}, {"id": "b"}],
             "links": [
                 {"source": "a", "target": "b"},
@@ -226,20 +227,20 @@ class TestPruneDanglingEdges:
         result, count = prune_dangling_edges(data)
         assert count == 1
         assert all(
-            e["source"] in {"a", "b"} and e["target"] in {"a", "b"}
-            for e in result["links"]
+            dig(e, "source") in {"a", "b"} and dig(e, "target") in {"a", "b"}
+            for e in as_list(result["links"])
         )
 
     def test_no_dangling_no_pruning(self) -> None:
         from backend.context_graph.export import prune_dangling_edges
 
-        data = {
+        data: JsonObject = {
             "nodes": [{"id": "a"}, {"id": "b"}],
             "links": [{"source": "a", "target": "b"}],
         }
         result, count = prune_dangling_edges(data)
         assert count == 0
-        assert len(result["links"]) == 1
+        assert len(as_list(result["links"])) == 1
 
     def test_empty_graph(self) -> None:
         from backend.context_graph.export import prune_dangling_edges

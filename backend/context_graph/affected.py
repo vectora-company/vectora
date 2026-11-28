@@ -14,6 +14,8 @@ from pathlib import Path
 
 import networkx as nx
 
+from backend.vtypes.contracts import JsonObject
+
 DEFAULT_AFFECTED_RELATIONS = (
     "calls",
     "references",
@@ -41,7 +43,7 @@ def _node_label(graph: nx.Graph, node_id: str) -> str:
     return str(data.get("label") or node_id)
 
 
-def _format_location(data: dict) -> str:
+def _format_location(data: JsonObject) -> str:
     source_file = data.get("source_file") or "-"
     source_location = data.get("source_location")
     if source_location:

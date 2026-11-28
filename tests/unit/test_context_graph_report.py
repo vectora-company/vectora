@@ -55,11 +55,7 @@ class TestSafeCommunityName:
         assert "\n" not in result
 
 
-type _Items = (
-    list[dict[str, str | float | list[str]]]
-    | list[dict[str, str | None]]
-    | list[dict[str, str]]
-)
+type _Items = list[JsonObject]
 
 
 class TestGenerate:
@@ -84,11 +80,11 @@ class TestGenerate:
             {0: 0.5},
             {0: "Auth System"} if labels is None else labels,
             [{"label": "AuthService", "degree": 5}] if god_list is None else god_list,
-            list(surprise or []),
+            [{**item} for item in surprise or []],
             detection or {"total_files": 10, "total_words": 500},
             {"input": 100, "output": 50},
             "/project",
-            None if questions is None else list(questions),
+            None if questions is None else [{**item} for item in questions],
             min_community_size=min_community_size,
             built_at_commit=built_at_commit,
         )
@@ -129,7 +125,7 @@ class TestGenerate:
         assert "thin omitted" in text
 
     def test_surprise_connections_shown(self) -> None:
-        surprises = [
+        surprises: list[JsonObject] = [
             {
                 "source": "auth",
                 "target": "ui_comp",
@@ -144,7 +140,7 @@ class TestGenerate:
         assert "ui_comp" in text
 
     def test_inferred_surprise_shows_score(self) -> None:
-        surprises = [
+        surprises: list[JsonObject] = [
             {
                 "source": "a",
                 "target": "b",
@@ -190,14 +186,14 @@ class TestGenerate:
         assert "Ambiguous Edges" in text
 
     def test_suggested_questions_no_signal(self) -> None:
-        questions = [
+        questions: list[JsonObject] = [
             {"type": "no_signal", "question": None, "why": "Not enough signal"}
         ]
         text = self._generate(questions=questions)
         assert "Not enough signal" in text
 
     def test_suggested_questions_with_real_questions(self) -> None:
-        questions = [
+        questions: list[JsonObject] = [
             {
                 "type": "bridge_node",
                 "question": "Why does X connect Y?",

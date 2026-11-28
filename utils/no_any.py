@@ -1,4 +1,4 @@
-"""Localiza anotações com ``Any`` ou ``object`` em arquivos Python.
+"""Localiza anotações com ``Any``, ``object`` ou coleções sem parâmetro.
 
 A única exceção é o parâmetro de ``__eq__`` e ``__ne__``, que o protocolo do
 Python exige como ``object``.
@@ -13,6 +13,32 @@ from pathlib import Path
 
 FORBIDDEN = frozenset({"Any", "object"})
 OBJECT_REQUIRED = frozenset({"__eq__", "__ne__"})
+#: Genéricos que, sem ``[...]``, valem o mesmo que anotar o conteúdo com ``Any``.
+NEEDS_PARAMETERS = frozenset(
+    {
+        "AsyncGenerator",
+        "AsyncIterator",
+        "Awaitable",
+        "Callable",
+        "Collection",
+        "Coroutine",
+        "Future",
+        "Generator",
+        "Iterable",
+        "Iterator",
+        "Mapping",
+        "Queue",
+        "Sequence",
+        "Task",
+        "defaultdict",
+        "deque",
+        "dict",
+        "frozenset",
+        "list",
+        "set",
+        "tuple",
+    }
+)
 
 
 @dataclass(frozen=True)
@@ -45,10 +71,34 @@ def _is_literal(annotation: ast.expr) -> bool:
     return getattr(base, "id", getattr(base, "attr", "")) == "Literal"
 
 
+def _is_bare_generic(annotation: ast.expr) -> bool:
+    """Há um genérico usado sem parâmetros em algum ponto da anotação."""
+    if isinstance(annotation, ast.Subscript):
+        # ``type[list]`` e afins: a base já está parametrizada.
+        return _is_bare_generic(annotation.slice)
+    if isinstance(annotation, ast.Name):
+        return annotation.id in NEEDS_PARAMETERS
+    if isinstance(annotation, ast.Attribute):
+        return annotation.attr in NEEDS_PARAMETERS
+    if isinstance(annotation, ast.Constant) and isinstance(annotation.value, str):
+        try:
+            quoted = ast.parse(annotation.value, mode="eval")
+        except SyntaxError:
+            return False
+        return _is_bare_generic(quoted.body)
+    return any(
+        _is_bare_generic(child)
+        for child in ast.iter_child_nodes(annotation)
+        if isinstance(child, ast.expr)
+    )
+
+
 def _forbidden(annotation: ast.expr) -> bool:
     if _is_literal(annotation):
         return False
-    return any(name in FORBIDDEN for name in _names(annotation))
+    if any(name in FORBIDDEN for name in _names(annotation)):
+        return True
+    return _is_bare_generic(annotation)
 
 
 def _annotations(tree: ast.Module) -> Iterator[ast.expr]:

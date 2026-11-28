@@ -6,6 +6,11 @@ from datetime import date
 
 import networkx as nx
 
+from backend.vtypes.contracts import (
+    JsonObject,
+    text_list,
+)
+
 
 def _safe_community_name(label: str) -> str:
     """Mirrors export.safe_name so community hub filenames and report wikilinks always agree."""
@@ -23,12 +28,12 @@ def generate(
     communities: dict[int, list[str]] | dict[str, list[str]],
     cohesion_scores: dict[int, float],
     community_labels: dict[int, str] | dict[str, str],
-    god_node_list: list[dict],
-    surprise_list: list[dict],
-    detection_result: dict,
-    token_cost: dict,
+    god_node_list: list[JsonObject],
+    surprise_list: list[JsonObject],
+    detection_result: JsonObject,
+    token_cost: JsonObject,
     root: str,
-    suggested_questions: list[dict] | None = None,
+    suggested_questions: list[JsonObject] | None = None,
     min_community_size: int = 3,
     built_at_commit: str | None = None,
 ) -> str:
@@ -126,7 +131,7 @@ def generate(
         for s in surprise_list:
             relation = s.get("relation", "related_to")
             note = s.get("note", "")
-            files = s.get("source_files", ["", ""])
+            files = text_list(s.get("source_files")) or ["", ""]
             conf = s.get("confidence", "EXTRACTED")
             cscore = s.get("confidence_score")
             if conf == "INFERRED" and cscore is not None:
@@ -154,7 +159,7 @@ def generate(
     lines += ["", "## Import Cycles"]
     if cycles:
         for c in cycles:
-            cycle = c.get("cycle", [])
+            cycle = text_list(c.get("cycle"))
             length = c.get("length", len(cycle))
             if not cycle:
                 continue

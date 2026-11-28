@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import hashlib
 import struct
+from collections.abc import Callable
 
 import numpy as np
 
@@ -52,7 +53,9 @@ class MinHash:
         self.hashvalues = np.minimum(self.hashvalues, phv)
 
 
-def _lsh_integrate(f, lo: float, hi: float, n: int = 128) -> float:
+def _lsh_integrate(
+    f: Callable[[float], float], lo: float, hi: float, n: int = 128
+) -> float:
     """Numerical integration — replaces scipy.integrate.quad for LSH param search."""
     h = (hi - lo) / n
     return h * sum(f(lo + i * h) for i in range(n))

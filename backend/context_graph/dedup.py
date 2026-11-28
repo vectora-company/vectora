@@ -12,6 +12,8 @@ import re
 import unicodedata
 from collections import defaultdict
 
+from backend.vtypes.contracts import JsonObject
+
 logger = logging.getLogger(__name__)
 
 from rapidfuzz.distance import Jaro, JaroWinkler
@@ -128,7 +130,7 @@ def _numeric_tokens_differ(a: str, b: str) -> bool:
 _FILE_ANCHORED_NONCODE = frozenset({"rationale", "document"})
 
 
-def _crossfile_fileanchored_blocked(node: dict, neighbor: dict) -> bool:
+def _crossfile_fileanchored_blocked(node: JsonObject, neighbor: JsonObject) -> bool:
     """Block label-based merging of file-anchored non-code nodes across files.
 
     rationale/document nodes are docstring- and heading-derived and as
@@ -183,7 +185,7 @@ _NUM_PERM = 128
 _CHUNK_SUFFIX = re.compile(r"_c\d+$")
 
 
-def _is_code(node: dict) -> bool:
+def _is_code(node: JsonObject) -> bool:
     """True for AST-extracted code symbols.
 
     Code-node identity is the node ID (which already encodes the fully
@@ -200,12 +202,12 @@ def _is_code(node: dict) -> bool:
 
 
 def deduplicate_entities(
-    nodes: list[dict],
-    edges: list[dict],
+    nodes: list[JsonObject],
+    edges: list[JsonObject],
     *,
     communities: dict[str, int],
     dedup_llm_backend: str | None = None,
-) -> tuple[list[dict], list[dict]]:
+) -> tuple[list[JsonObject], list[JsonObject]]:
     """Deduplicate near-identical entities in a knowledge graph.
 
     Args:
@@ -231,7 +233,7 @@ def deduplicate_entities(
         return nodes, edges
 
     # Pre-deduplicate: keep first occurrence of each id
-    seen_ids: dict[str, dict] = {}
+    seen_ids: dict[str, JsonObject] = {}
     for node in nodes:
         nid = node.get("id", "")
         if nid and nid not in seen_ids:
@@ -242,7 +244,7 @@ def deduplicate_entities(
         return unique_nodes, edges
 
     # ── pass 1: exact normalization ───────────────────────────────────────────
-    norm_to_nodes: dict[str, list[dict]] = defaultdict(list)
+    norm_to_nodes: dict[str, list[JsonObject]] = defaultdict(list)
     for node in unique_nodes:
         # Code symbols are keyed by ID, never by label — skip them entirely so
         # distinct same-named symbols are never merged by string similarity.
@@ -259,7 +261,7 @@ def deduplicate_entities(
             continue
         # Partition by source_file — only merge within the same file in Pass 1.
         # Cross-file matches fall through to Pass 2 fuzzy matching.
-        by_file: dict[str, list[dict]] = defaultdict(list)
+        by_file: dict[str, list[JsonObject]] = defaultdict(list)
         for node in group:
             sf = node.get("source_file") or ""
             by_file[sf].append(node)
@@ -275,7 +277,7 @@ def deduplicate_entities(
                 exact_merges += len(file_group) - 1
 
     # ── pass 2: MinHash/LSH + Jaro-Winkler (high-entropy nodes only) ─────────
-    candidates: list[dict] = []
+    candidates: list[JsonObject] = []
     seen_norms: set[str] = set()
     for node in unique_nodes:
         # Code symbols are excluded from fuzzy matching too: two functions with
@@ -296,7 +298,7 @@ def deduplicate_entities(
         minhashes: dict[str, MinHash] = {}
         # Pre-build O(1) lookup structures so the query loop below doesn't scan
         # the candidates list linearly for every LSH neighbor (was O(n²×B)).
-        candidates_by_id: dict[str, dict] = {}
+        candidates_by_id: dict[str, JsonObject] = {}
         norm_cache: dict[str, str] = {}
 
         for node in candidates:
@@ -382,7 +384,7 @@ def deduplicate_entities(
                     # Identical labels across different source files almost always
                     # means same-named-but-different symbols (trait impls, wrapper
                     # methods, common type names). Mirror Pass 1's source_file
-                    # partition for this sub-case. (#1046, leaks #895's fix)
+                    # partition for this sub-case.
                     if norm_label == neighbor_norm:
                         sf_a = node.get("source_file") or ""
                         sf_b = neighbor.get("source_file") or ""
@@ -391,7 +393,7 @@ def deduplicate_entities(
                     # Pick the winner from the verified pair only. Selecting it
                     # from the union of both normalized-label groups pulls
                     # never-compared nodes (same label, different source_file)
-                    # into the merge, bypassing the #1046/#1178 guards.
+                    # into the merge, bypassing the fuzzy-merge guards.
                     winner = _pick_winner([node, neighbor])
                     uf.union(winner["id"], node_id)
                     uf.union(winner["id"], neighbor_id)
@@ -456,20 +458,20 @@ def deduplicate_entities(
     return deduped_nodes, deduped_edges
 
 
-def _pick_winner(nodes: list[dict]) -> dict:
+def _pick_winner(nodes: list[JsonObject]) -> JsonObject:
     """Pick the canonical survivor: prefer no chunk suffix, then shorter ID."""
     if not nodes:
         raise ValueError("Cannot pick winner from empty list")
 
-    def _score(n: dict) -> tuple[int, int]:
-        has_suffix = bool(_CHUNK_SUFFIX.search(n["id"]))
+    def _score(n: JsonObject) -> tuple[int, int]:
+        has_suffix = bool(_CHUNK_SUFFIX.search(str(n["id"])))
         return (1 if has_suffix else 0, len(n["id"]))
 
     return min(nodes, key=_score)
 
 
 def _llm_tiebreak(
-    candidates: list[dict],
+    candidates: list[JsonObject],
     uf: _UF,
     communities: dict[str, int],
     *,
@@ -484,7 +486,7 @@ def _llm_tiebreak(
     from backend.services.utils import load_native_llm
     from backend.vtypes.message import MessageRole, text_message
 
-    ambiguous: list[tuple[dict, dict, float]] = []
+    ambiguous: list[tuple[JsonObject, JsonObject, float]] = []
     for i, node in enumerate(candidates):
         norm_i = _norm(node.get("label", node.get("id", "")))
         for j in range(i + 1, len(candidates)):

@@ -6,6 +6,8 @@ from pathlib import Path
 
 import networkx as nx
 
+from backend.vtypes.contracts import JsonObject
+
 from .build import edge_data
 
 # Builtin/mock names that can appear as annotation-derived nodes in pre-existing
@@ -156,7 +158,7 @@ def _is_json_key_node(G: nx.Graph, node_id: str) -> bool:
     return label in _JSON_NOISE_LABELS
 
 
-def god_nodes(G: nx.Graph, top_n: int = 10) -> list[dict]:
+def god_nodes(G: nx.Graph, top_n: int = 10) -> list[JsonObject]:
     """Return the top_n most-connected real entities - the core abstractions.
 
     File-level hub nodes are excluded: they accumulate import/contains edges
@@ -190,7 +192,7 @@ def surprising_connections(
     G: nx.Graph,
     communities: dict[int, list[str]] | None = None,
     top_n: int = 5,
-) -> list[dict]:
+) -> list[JsonObject]:
     """
     Find connections that are genuinely surprising - not obvious from file structure.
 
@@ -257,7 +259,7 @@ def _surprise_score(
     G: nx.Graph,
     u: str,
     v: str,
-    data: dict,
+    data: JsonObject,
     node_community: dict[str, int],
     u_source: str,
     v_source: str,
@@ -268,7 +270,7 @@ def _surprise_score(
     reasons: list[str] = []
 
     # 1. Confidence weight - uncertain connections are more noteworthy
-    conf = data.get("confidence", "EXTRACTED")
+    conf = str(data.get("confidence", "EXTRACTED"))
     relation = data.get("relation", "")
     conf_bonus = {"AMBIGUOUS": 3, "INFERRED": 2, "EXTRACTED": 1}.get(conf, 1)
 
@@ -341,7 +343,7 @@ def _surprise_score(
 
 def _cross_file_surprises(
     G: nx.Graph, communities: dict[int, list[str]], top_n: int
-) -> list[dict]:
+) -> list[JsonObject]:
     """
     Cross-file edges between real code/doc entities, ranked by a composite
     surprise score rather than confidence alone.
@@ -414,7 +416,7 @@ def _cross_community_surprises(
     G: nx.Graph,
     communities: dict[int, list[str]],
     top_n: int,
-) -> list[dict]:
+) -> list[JsonObject]:
     """
     For single-source corpora: find edges that bridge different communities.
     These are surprising because Leiden grouped everything else tightly -
@@ -494,7 +496,7 @@ def _cross_community_surprises(
 
     # Deduplicate by community pair - one representative edge per (A→B) boundary.
     # Without this, a single high-betweenness god node dominates all results.
-    seen_pairs: set[tuple] = set()
+    seen_pairs: set[tuple[int, ...]] = set()
     deduped = []
     for s in surprises:
         pair = s.pop("_pair")
@@ -509,7 +511,7 @@ def suggest_questions(
     communities: dict[int, list[str]],
     community_labels: dict[int, str],
     top_n: int = 7,
-) -> list[dict]:
+) -> list[JsonObject]:
     """
     Generate questions the graph is uniquely positioned to answer.
     Based on: AMBIGUOUS edges, bridge nodes, underexplored god nodes, isolated nodes.
@@ -657,7 +659,7 @@ def suggest_questions(
     return questions[:top_n]
 
 
-def graph_diff(G_old: nx.Graph, G_new: nx.Graph) -> dict:
+def graph_diff(G_old: nx.Graph, G_new: nx.Graph) -> JsonObject:
     """Compare two graph snapshots and return what changed.
 
     Returns:
@@ -682,7 +684,7 @@ def graph_diff(G_old: nx.Graph, G_new: nx.Graph) -> dict:
         {"id": n, "label": G_old.nodes[n].get("label", n)} for n in removed_node_ids
     ]
 
-    def edge_key(G: nx.Graph, u: str, v: str, data: dict) -> tuple:
+    def edge_key(G: nx.Graph, u: str, v: str, data: JsonObject) -> tuple[str, str, str]:
         if G.is_directed():
             return (u, v, data.get("relation", ""))
         return (min(u, v), max(u, v), data.get("relation", ""))
@@ -749,7 +751,7 @@ def find_import_cycles(
     G: nx.Graph,
     max_cycle_length: int = 5,
     top_n: int = 20,
-) -> list[dict]:
+) -> list[JsonObject]:
     """Detect circular import dependencies at the file level.
 
     Collapses symbol-level nodes to their parent file (using source_file attr
@@ -842,7 +844,7 @@ def find_import_cycles(
             if len(unique_cycles) >= top_n:
                 break
 
-    result: list[dict] = []
+    result: list[JsonObject] = []
     for cycle in unique_cycles:
         result.append(
             {

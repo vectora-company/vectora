@@ -111,10 +111,10 @@ repos:
         files: \.(py|ts|tsx|js|jsx|mts)$
         exclude: ^utils/(checks|test_checks)\.py$
       - id: no-any
-        name: Anotações sem Any nem object (backend e testes)
+        name: Anotações sem Any, object nem coleção sem tipo
         entry: uv run --no-project python utils/checks.py no-any
         language: system
-        files: ^(backend|tests)/.*\.py$
+        files: ^(backend|tests|utils)/.*\.py$
       - id: release-lines-config
         name: Validate release line configuration
         entry: uv run --no-project --with "pydantic>=2.13.4" python utils/release.py line master

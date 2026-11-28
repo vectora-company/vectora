@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import networkx as nx
 
+from tests.json_values import as_container, as_list, dig
+
 
 def _make_graph() -> nx.Graph:
     G = nx.Graph()
@@ -238,8 +240,8 @@ class TestGraphDiff:
         G_new.add_node("a", label="A")
         G_new.add_node("b", label="B")
         diff = graph_diff(G_old, G_new)
-        assert len(diff["new_nodes"]) == 1
-        assert diff["new_nodes"][0]["id"] == "b"
+        assert len(as_list(diff["new_nodes"])) == 1
+        assert dig(diff, "new_nodes", 0, "id") == "b"
 
     def test_detects_removed_nodes(self) -> None:
         from backend.context_graph.analyze import graph_diff
@@ -250,7 +252,7 @@ class TestGraphDiff:
         G_new = nx.Graph()
         G_new.add_node("a", label="A")
         diff = graph_diff(G_old, G_new)
-        assert len(diff["removed_nodes"]) == 1
+        assert len(as_list(diff["removed_nodes"])) == 1
 
     def test_no_changes_summary(self) -> None:
         from backend.context_graph.analyze import graph_diff
@@ -271,7 +273,7 @@ class TestGraphDiff:
         G_new.add_node("b")
         G_new.add_edge("a", "b", relation="calls")
         diff = graph_diff(G_old, G_new)
-        assert len(diff["new_edges"]) == 1
+        assert len(as_list(diff["new_edges"])) == 1
 
 
 class TestFindImportCycles:
@@ -289,7 +291,9 @@ class TestFindImportCycles:
         )
         cycles = find_import_cycles(G)
         assert len(cycles) >= 1
-        assert "a.ts" in cycles[0]["cycle"] or "b.ts" in cycles[0]["cycle"]
+        assert "a.ts" in as_container(cycles[0]["cycle"]) or "b.ts" in as_container(
+            cycles[0]["cycle"]
+        )
 
     def test_no_cycle_returns_empty(self) -> None:
         from backend.context_graph.analyze import find_import_cycles

@@ -10,8 +10,10 @@ import sys
 
 import networkx as nx
 
+from backend.vtypes.contracts import JsonObject
 
-def _suppress_output():
+
+def _suppress_output() -> contextlib.redirect_stdout[io.StringIO]:
     """Context manager to suppress stdout/stderr during library calls.
 
     graspologic's leiden() emits ANSI escape sequences (progress bars,
@@ -51,7 +53,7 @@ def _partition(G: nx.Graph, resolution: float = 1.0) -> dict[str, int]:
         from graspologic.partition import leiden
 
         lsig = inspect.signature(leiden).parameters
-        kwargs: dict = {}
+        kwargs: JsonObject = {}
         if "random_seed" in lsig:
             kwargs["random_seed"] = 42
         if "trials" in lsig:
@@ -59,7 +61,7 @@ def _partition(G: nx.Graph, resolution: float = 1.0) -> dict[str, int]:
         if "resolution" in lsig:
             kwargs["resolution"] = resolution
         # Suppress graspologic output to prevent ANSI escape codes from
-        # corrupting PowerShell 5.1 scroll buffer (issue #19)
+        # corrupting PowerShell 5.1 scroll buffer
         old_stderr = sys.stderr
         try:
             sys.stderr = io.StringIO()
@@ -74,7 +76,7 @@ def _partition(G: nx.Graph, resolution: float = 1.0) -> dict[str, int]:
     # Fallback: networkx louvain (available since networkx 2.7).
     # Inspect kwargs to stay compatible across NetworkX versions — max_level
     # was added in a later release and prevents hangs on large sparse graphs.
-    kwargs: dict = {"seed": 42, "threshold": 1e-4, "resolution": resolution}
+    kwargs: JsonObject = {"seed": 42, "threshold": 1e-4, "resolution": resolution}
     if "max_level" in inspect.signature(nx.community.louvain_communities).parameters:
         kwargs["max_level"] = 10
     communities = nx.community.louvain_communities(stable, **kwargs)
@@ -241,7 +243,7 @@ def cluster(
     # Without it, the hundreds of equal-sized small communities are ordered by the
     # partitioner's (not seed-stable) enumeration order, so their integer IDs
     # permute run-to-run - which reads as massive "community churn" in a per-node
-    # cid diff even though the actual grouping is reproducible (#1090 follow-up).
+    # cid diff even though the actual grouping is reproducible.
     final_communities.sort(
         key=lambda nodes: (-len(nodes), tuple(sorted(map(str, nodes))))
     )

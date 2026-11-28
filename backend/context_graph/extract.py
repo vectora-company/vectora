@@ -8,7 +8,7 @@ import json
 import os
 import re
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -22,6 +22,8 @@ from .manifest_ingest import extract_package_manifest, is_package_manifest_path
 from .mcp_ingest import extract_mcp_config, is_mcp_config_path
 
 if TYPE_CHECKING:
+    from xml.etree.ElementTree import Element
+
     from tree_sitter import Node
 
 _RECURSION_LIMIT = 10_000
@@ -133,7 +135,7 @@ _LANGUAGE_BUILTIN_GLOBALS: frozenset[str] = frozenset(
 
 
 from backend.vtypes.context_graph import ExtractionResult
-from backend.vtypes.contracts import JsonObject
+from backend.vtypes.contracts import JsonObject, JsonValue
 
 
 def _raise_recursion_limit() -> None:
@@ -260,7 +262,7 @@ def _semantic_reference_edge(
     context: str,
     source_file: str,
     line: int | str | None,
-) -> dict:
+) -> JsonObject:
     if context not in REFERENCE_CONTEXTS:
         raise ValueError(f"unknown reference context: {context}")
     return {
@@ -323,7 +325,7 @@ def _strip_jsonc(text: str) -> str:
         re.DOTALL,
     )
 
-    def _replace(match: re.Match) -> str:
+    def _replace(match: re.Match[str]) -> str:
         token = match.group(0)
         if token.startswith('"'):
             return token
@@ -334,7 +336,9 @@ def _strip_jsonc(text: str) -> str:
     return re.sub(r",(\s*[}\]])", r"\1", stripped)
 
 
-def _read_tsconfig_aliases(tsconfig: Path, base_dir: Path, seen: set) -> dict[str, str]:
+def _read_tsconfig_aliases(
+    tsconfig: Path, base_dir: Path, seen: set[str]
+) -> dict[str, str]:
     """Recursively read path aliases from a tsconfig, following extends chains.
 
     Child config paths override parent. Circular extends are detected via seen set.
@@ -625,48 +629,56 @@ class LanguageConfig:
     ts_module: str  # e.g. "tree_sitter_python"
     ts_language_fn: str = "language"  # attr to call: e.g. tslang.language()
 
-    class_types: frozenset = frozenset()
-    function_types: frozenset = frozenset()
-    import_types: frozenset = frozenset()
-    call_types: frozenset = frozenset()
-    static_prop_types: frozenset = frozenset()
-    helper_fn_names: frozenset = frozenset()
-    container_bind_methods: frozenset = frozenset()
-    event_listener_properties: frozenset = frozenset()
+    class_types: frozenset[str] = frozenset()
+    function_types: frozenset[str] = frozenset()
+    import_types: frozenset[str] = frozenset()
+    call_types: frozenset[str] = frozenset()
+    static_prop_types: frozenset[str] = frozenset()
+    helper_fn_names: frozenset[str] = frozenset()
+    container_bind_methods: frozenset[str] = frozenset()
+    event_listener_properties: frozenset[str] = frozenset()
 
     # Name extraction
     name_field: str = "name"
-    name_fallback_child_types: tuple = ()
+    name_fallback_child_types: tuple[str, ...] = ()
 
     # Body detection
     body_field: str = "body"
-    body_fallback_child_types: tuple = ()  # e.g. ("declaration_list", "compound_statement")
+    body_fallback_child_types: tuple[
+        str, ...
+    ] = ()  # e.g. ("declaration_list", "compound_statement")
 
     # Call name extraction
     call_function_field: str = "function"  # field on call node for callee
-    call_accessor_node_types: frozenset = frozenset()  # member/attribute nodes
+    call_accessor_node_types: frozenset[str] = frozenset()  # member/attribute nodes
     call_accessor_field: str = "attribute"  # field on accessor for method name
 
     # Stop recursion at these types in walk_calls
-    function_boundary_types: frozenset = frozenset()
+    function_boundary_types: frozenset[str] = frozenset()
 
     # Import handler: called for import nodes instead of generic handling
-    import_handler: Callable | None = None
+    import_handler: (
+        Callable[
+            [Node, bytes, str, str, list[JsonObject], str],
+            list[tuple[str, str]] | None,
+        ]
+        | None
+    ) = None
 
     # Optional custom name resolver for functions (C, C++ declarator unwrapping)
-    resolve_function_name_fn: Callable | None = None
+    resolve_function_name_fn: Callable[[Node, bytes], str | None] | None = None
 
     # Extra label formatting for functions: if True, functions get "name()" label
     function_label_parens: bool = True
 
     # Extra walk hook called after generic dispatch (for JS arrow functions, C# namespaces, etc.)
-    extra_walk_fn: Callable | None = None
+    extra_walk_fn: Callable[..., bool] | None = None
 
 
 # ── Generic helpers ───────────────────────────────────────────────────────────
 
 
-def _read_text(node, source: bytes) -> str:
+def _read_text(node: Node, source: bytes) -> str:
     return source[node.start_byte : node.end_byte].decode("utf-8", errors="replace")
 
 
@@ -742,7 +754,7 @@ _PYTHON_ANNOTATION_NOISE = frozenset(
 
 
 def _python_collect_type_refs(
-    node, source: bytes, generic: bool, out: list[tuple[str, str]]
+    node: Node, source: bytes, generic: bool, out: list[tuple[str, str]]
 ) -> None:
     """Walk a Python type annotation; append (name, role) where role is 'type' or 'generic_arg'.
 
@@ -805,7 +817,7 @@ def _python_collect_type_refs(
                 _python_collect_type_refs(c, source, generic, out)
 
 
-def _csharp_pre_scan_interfaces(root_node, source: bytes) -> set[str]:
+def _csharp_pre_scan_interfaces(root_node: Node, source: bytes) -> set[str]:
     """Return names declared as `interface` in this C# compilation unit."""
     out: set[str] = set()
     stack = [root_node]
@@ -831,7 +843,7 @@ def _csharp_classify_base(name: str, interface_names: set[str]) -> str:
 
 
 def _csharp_collect_type_refs(
-    node, source: bytes, generic: bool, out: list[tuple[str, str]]
+    node: Node, source: bytes, generic: bool, out: list[tuple[str, str]]
 ) -> None:
     """Walk a C# type expression; append (name, role) tuples (role is 'type' or 'generic_arg')."""
     if node is None:
@@ -877,7 +889,7 @@ def _csharp_collect_type_refs(
                 _csharp_collect_type_refs(c, source, generic, out)
 
 
-def _csharp_attribute_names(method_node, source: bytes) -> list[str]:
+def _csharp_attribute_names(method_node: Node, source: bytes) -> list[str]:
     """Collect attribute names from a C# method/declaration's attribute_list children."""
     names: list[str] = []
     for child in method_node.children:
@@ -900,7 +912,7 @@ def _csharp_attribute_names(method_node, source: bytes) -> list[str]:
 
 
 def _java_collect_type_refs(
-    node, source: bytes, generic: bool, out: list[tuple[str, str]]
+    node: Node, source: bytes, generic: bool, out: list[tuple[str, str]]
 ) -> None:
     """Walk a Java type expression; append (name, role) tuples."""
     if node is None:
@@ -942,7 +954,7 @@ def _java_collect_type_refs(
                 _java_collect_type_refs(c, source, generic, out)
 
 
-def _java_method_annotation_names(method_node, source: bytes) -> list[str]:
+def _java_method_annotation_names(method_node: Node, source: bytes) -> list[str]:
     """Collect annotation names from a Java method's `modifiers` child."""
     names: list[str] = []
     modifiers = None
@@ -997,7 +1009,7 @@ _GO_PREDECLARED_TYPES = frozenset(
 
 
 def _go_collect_type_refs(
-    node, source: bytes, generic: bool, out: list[tuple[str, str]]
+    node: Node, source: bytes, generic: bool, out: list[tuple[str, str]]
 ) -> None:
     """Walk a Go type expression; append (name, role) tuples."""
     if node is None:
@@ -1044,7 +1056,7 @@ def _go_collect_type_refs(
 
 
 def _rust_collect_type_refs(
-    node, source: bytes, generic: bool, out: list[tuple[str, str]]
+    node: Node, source: bytes, generic: bool, out: list[tuple[str, str]]
 ) -> None:
     """Walk a Rust type expression; append (name, role) tuples."""
     if node is None:
@@ -1096,7 +1108,7 @@ def _rust_collect_type_refs(
                 _rust_collect_type_refs(c, source, generic, out)
 
 
-def _php_name_text(node, source: bytes) -> str | None:
+def _php_name_text(node: Node, source: bytes) -> str | None:
     """Return the unqualified name text from a PHP `name`/`qualified_name` node."""
     if node is None:
         return None
@@ -1104,7 +1116,7 @@ def _php_name_text(node, source: bytes) -> str | None:
 
 
 def _php_collect_type_refs(
-    node, source: bytes, generic: bool, out: list[tuple[str, str]]
+    node: Node, source: bytes, generic: bool, out: list[tuple[str, str]]
 ) -> None:
     """Walk a PHP type expression; append (name, role) tuples."""
     if node is None:
@@ -1136,7 +1148,7 @@ def _php_collect_type_refs(
                 _php_collect_type_refs(c, source, generic, out)
 
 
-def _php_method_return_type_node(method_node):
+def _php_method_return_type_node(method_node: Node) -> Node | None:
     """Return the named_type/primitive_type node sitting after formal_parameters."""
     saw_params = False
     for c in method_node.children:
@@ -1156,7 +1168,7 @@ def _php_method_return_type_node(method_node):
     return None
 
 
-def _kotlin_user_type_name(user_type_node, source: bytes) -> str | None:
+def _kotlin_user_type_name(user_type_node: Node, source: bytes) -> str | None:
     """Return the head identifier text from a Kotlin user_type node (without generics)."""
     if user_type_node is None:
         return None
@@ -1176,7 +1188,7 @@ def _kotlin_user_type_name(user_type_node, source: bytes) -> str | None:
 
 
 def _kotlin_collect_type_refs(
-    node, source: bytes, generic: bool, out: list[tuple[str, str]]
+    node: Node, source: bytes, generic: bool, out: list[tuple[str, str]]
 ) -> None:
     """Walk a Kotlin type expression; append (name, role) tuples."""
     if node is None:
@@ -1225,7 +1237,7 @@ def _kotlin_collect_type_refs(
                 _kotlin_collect_type_refs(c, source, generic, out)
 
 
-def _kotlin_property_type_node(property_node):
+def _kotlin_property_type_node(property_node: Node) -> Node | None:
     """Find the user_type node within a Kotlin property_declaration."""
     for c in property_node.children:
         if c.type == "variable_declaration":
@@ -1237,7 +1249,7 @@ def _kotlin_property_type_node(property_node):
     return None
 
 
-def _kotlin_function_return_type_node(func_node):
+def _kotlin_function_return_type_node(func_node: Node) -> Node | None:
     """Find the return-type node of a Kotlin function_declaration (the type after `: ` post-params)."""
     saw_params = False
     saw_colon = False
@@ -1254,7 +1266,7 @@ def _kotlin_function_return_type_node(func_node):
     return None
 
 
-def _swift_declaration_keyword(node) -> str | None:
+def _swift_declaration_keyword(node: Node) -> str | None:
     """Return the leading kind token for a Swift class_declaration: class/struct/enum/extension/actor."""
     for c in node.children:
         if not c.is_named and c.type in (
@@ -1268,7 +1280,7 @@ def _swift_declaration_keyword(node) -> str | None:
     return None
 
 
-def _swift_pre_scan(root_node, source: bytes) -> tuple[set[str], set[str]]:
+def _swift_pre_scan(root_node: Node, source: bytes) -> tuple[set[str], set[str]]:
     """Pre-scan a Swift compilation unit and return (protocol_names, class_like_names)."""
     protocols: set[str] = set()
     classes: set[str] = set()
@@ -1313,7 +1325,7 @@ def _swift_classify_base(
     return "inherits" if is_first else "implements"
 
 
-def _swift_user_type_name(user_type_node, source: bytes) -> str | None:
+def _swift_user_type_name(user_type_node: Node, source: bytes) -> str | None:
     """Return the head type_identifier text from a Swift user_type node (without generics)."""
     if user_type_node is None:
         return None
@@ -1325,7 +1337,7 @@ def _swift_user_type_name(user_type_node, source: bytes) -> str | None:
 
 
 def _swift_collect_type_refs(
-    node, source: bytes, generic: bool, out: list[tuple[str, str]]
+    node: Node, source: bytes, generic: bool, out: list[tuple[str, str]]
 ) -> None:
     """Walk a Swift type expression; append (name, role) tuples (role 'type' or 'generic_arg')."""
     if node is None:
@@ -1371,7 +1383,7 @@ def _swift_collect_type_refs(
                 _swift_collect_type_refs(c, source, generic, out)
 
 
-def _swift_property_type_node(property_node):
+def _swift_property_type_node(property_node: Node) -> Node | None:
     """Return the type_annotation child of a Swift property_declaration, if any."""
     for c in property_node.children:
         if c.type == "type_annotation":
@@ -1379,7 +1391,7 @@ def _swift_property_type_node(property_node):
     return None
 
 
-def _swift_property_name(property_node, source: bytes) -> str | None:
+def _swift_property_name(property_node: Node, source: bytes) -> str | None:
     """Return the bound name of a Swift property (``let x``/``var x = ...``)."""
     for c in property_node.children:
         if c.type == "pattern":
@@ -1391,7 +1403,7 @@ def _swift_property_name(property_node, source: bytes) -> str | None:
     return None
 
 
-def _swift_constructor_type(call_node, source: bytes) -> str | None:
+def _swift_constructor_type(call_node: Node, source: bytes) -> str | None:
     """If a Swift call expression is a constructor (``Foo()``), return the type name.
 
     Only upper-cased callees are treated as types so a free-function call like
@@ -1405,7 +1417,7 @@ def _swift_constructor_type(call_node, source: bytes) -> str | None:
     return None
 
 
-def _swift_receiver_name(recv_node, source: bytes) -> str | None:
+def _swift_receiver_name(recv_node: Node, source: bytes) -> str | None:
     """Return the depth-1 receiver name of a Swift member call (``recv.method()``).
 
     ``vm.update()`` -> ``vm``; ``Type.staticMethod()`` -> ``Type``;
@@ -1443,7 +1455,7 @@ _C_PRIMITIVE_TYPE_NODES = frozenset(
 
 
 def _c_collect_type_refs(
-    node, source: bytes, generic: bool, out: list[tuple[str, str]]
+    node: Node, source: bytes, generic: bool, out: list[tuple[str, str]]
 ) -> None:
     """Walk a C type expression; append (name, role) tuples for user-defined types.
     Skips primitive types and qualifiers; recognises type_identifier."""
@@ -1471,7 +1483,7 @@ def _c_collect_type_refs(
 
 
 def _cpp_collect_type_refs(
-    node, source: bytes, generic: bool, out: list[tuple[str, str]]
+    node: Node, source: bytes, generic: bool, out: list[tuple[str, str]]
 ) -> None:
     """Walk a C++ type expression; append (name, role) tuples.
     Resolves qualified_identifier tails (std::string → string) and template_type
@@ -1520,7 +1532,7 @@ def _cpp_collect_type_refs(
 
 
 def _scala_collect_type_refs(
-    node, source: bytes, generic: bool, out: list[tuple[str, str]]
+    node: Node, source: bytes, generic: bool, out: list[tuple[str, str]]
 ) -> None:
     """Walk a Scala type expression; append (name, role) tuples.
     Handles type_identifier, generic_type (List[T]), and common type wrappers."""
@@ -1562,7 +1574,9 @@ def _scala_collect_type_refs(
                 _scala_collect_type_refs(c, source, generic, out)
 
 
-def _python_collect_param_refs(params_node, source: bytes) -> list[tuple[str, str]]:
+def _python_collect_param_refs(
+    params_node: Node, source: bytes
+) -> list[tuple[str, str]]:
     """Collect type refs from each typed parameter under a `parameters` node."""
     out: list[tuple[str, str]] = []
     if params_node is None:
@@ -1574,7 +1588,7 @@ def _python_collect_param_refs(params_node, source: bytes) -> list[tuple[str, st
     return out
 
 
-def _resolve_name(node, source: bytes, config: LanguageConfig) -> str | None:
+def _resolve_name(node: Node, source: bytes, config: LanguageConfig) -> str | None:
     """Get the name from a node using config.name_field, falling back to child types."""
     if config.resolve_function_name_fn is not None:
         # For C/C++ where the name is inside a declarator
@@ -1588,7 +1602,7 @@ def _resolve_name(node, source: bytes, config: LanguageConfig) -> str | None:
     return None
 
 
-def _find_body(node, config: LanguageConfig):
+def _find_body(node: Node, config: LanguageConfig) -> Node | None:
     """Find the body node using config.body_field, falling back to child types."""
     b = node.child_by_field_name(config.body_field)
     if b:
@@ -1603,7 +1617,12 @@ def _find_body(node, config: LanguageConfig):
 
 
 def _import_python(
-    node, source: bytes, file_nid: str, stem: str, edges: list, str_path: str
+    node: Node,
+    source: bytes,
+    file_nid: str,
+    stem: str,
+    edges: list[JsonObject],
+    str_path: str,
 ) -> None:
     t = node.type
     if t == "import_statement":
@@ -1678,7 +1697,12 @@ def _resolve_js_import_target(
 
 
 def _import_js(
-    node, source: bytes, file_nid: str, stem: str, edges: list, str_path: str
+    node: Node,
+    source: bytes,
+    file_nid: str,
+    stem: str,
+    edges: list[JsonObject],
+    str_path: str,
 ) -> None:
     is_reexport = node.type == "export_statement"
     # Only handle export_statement if it has a `from` clause (re-export).
@@ -1777,12 +1801,12 @@ def _import_js(
 
 
 def _dynamic_import_js(
-    node,
+    node: Node,
     source: bytes,
     caller_nid: str,
     str_path: str,
-    edges: list,
-    seen_dyn_pairs: set,
+    edges: list[JsonObject],
+    seen_dyn_pairs: set[tuple[str, str]],
 ) -> bool:
     """Detect dynamic import() calls in JS/TS and emit imports_from edges.
 
@@ -1847,9 +1871,14 @@ def _dynamic_import_js(
 
 
 def _import_java(
-    node, source: bytes, file_nid: str, stem: str, edges: list, str_path: str
+    node: Node,
+    source: bytes,
+    file_nid: str,
+    stem: str,
+    edges: list[JsonObject],
+    str_path: str,
 ) -> None:
-    def _walk_scoped(n) -> str:
+    def _walk_scoped(n: Node) -> str:
         parts: list[str] = []
         cur = n
         while cur:
@@ -1904,7 +1933,12 @@ def _resolve_c_include_path(raw: str, str_path: str) -> Path | None:
 
 
 def _import_c(
-    node, source: bytes, file_nid: str, stem: str, edges: list, str_path: str
+    node: Node,
+    source: bytes,
+    file_nid: str,
+    stem: str,
+    edges: list[JsonObject],
+    str_path: str,
 ) -> None:
     for child in node.children:
         if child.type in ("string_literal", "system_lib_string", "string"):
@@ -1947,7 +1981,12 @@ def _import_c(
 
 
 def _import_csharp(
-    node, source: bytes, file_nid: str, stem: str, edges: list, str_path: str
+    node: Node,
+    source: bytes,
+    file_nid: str,
+    stem: str,
+    edges: list[JsonObject],
+    str_path: str,
 ) -> None:
     for child in node.children:
         if child.type in ("qualified_name", "identifier", "name_equals"):
@@ -1971,7 +2010,12 @@ def _import_csharp(
 
 
 def _import_kotlin(
-    node, source: bytes, file_nid: str, stem: str, edges: list, str_path: str
+    node: Node,
+    source: bytes,
+    file_nid: str,
+    stem: str,
+    edges: list[JsonObject],
+    str_path: str,
 ) -> None:
     path_node = node.child_by_field_name("path")
     if path_node:
@@ -2013,7 +2057,12 @@ def _import_kotlin(
 
 
 def _import_scala(
-    node, source: bytes, file_nid: str, stem: str, edges: list, str_path: str
+    node: Node,
+    source: bytes,
+    file_nid: str,
+    stem: str,
+    edges: list[JsonObject],
+    str_path: str,
 ) -> None:
     for child in node.children:
         if child.type in ("stable_id", "identifier"):
@@ -2037,7 +2086,12 @@ def _import_scala(
 
 
 def _import_php(
-    node, source: bytes, file_nid: str, stem: str, edges: list, str_path: str
+    node: Node,
+    source: bytes,
+    file_nid: str,
+    stem: str,
+    edges: list[JsonObject],
+    str_path: str,
 ) -> None:
     for child in node.children:
         if child.type in ("qualified_name", "name", "identifier"):
@@ -2063,7 +2117,7 @@ def _import_php(
 # ── C/C++ function name helpers ───────────────────────────────────────────────
 
 
-def _get_c_func_name(node, source: bytes) -> str | None:
+def _get_c_func_name(node: Node, source: bytes) -> str | None:
     """Recursively unwrap declarator to find the innermost identifier (C)."""
     if node.type == "identifier":
         return _read_text(node, source)
@@ -2076,7 +2130,7 @@ def _get_c_func_name(node, source: bytes) -> str | None:
     return None
 
 
-def _get_cpp_func_name(node, source: bytes) -> str | None:
+def _get_cpp_func_name(node: Node, source: bytes) -> str | None:
     """Recursively unwrap declarator to find the innermost identifier (C++)."""
     if node.type == "identifier":
         return _read_text(node, source)
@@ -2098,7 +2152,7 @@ def _get_cpp_func_name(node, source: bytes) -> str | None:
 # ── JS/TS extra walk for arrow functions ──────────────────────────────────────
 
 
-def _find_require_call(value_node):
+def _find_require_call(value_node: Node) -> Node | None:
     """Return the call_expression node if `value_node` is a `require(...)` call
     or `require(...).x` member access. Otherwise None."""
     if value_node is None:
@@ -2114,7 +2168,12 @@ def _find_require_call(value_node):
 
 
 def _require_imports_js(
-    node, source: bytes, file_nid: str, stem: str, edges: list, str_path: str
+    node: Node,
+    source: bytes,
+    file_nid: str,
+    stem: str,
+    edges: list[JsonObject],
+    str_path: str,
 ) -> bool:
     """Detect CommonJS require imports inside lexical_declaration / variable_declaration.
 
@@ -2210,7 +2269,9 @@ _JS_FUNCTION_VALUE_TYPES = frozenset(
 )
 
 
-def _js_member_assignment_target(left, source: bytes):
+def _js_member_assignment_target(
+    left: Node | None, source: bytes
+) -> tuple[str, str | None, str] | None:
     """Classify the symbol an `assignment_expression` LHS defines when its RHS
     is a function. Returns (kind, owner_name, member_name) or None.
 
@@ -2257,18 +2318,18 @@ def _js_member_assignment_target(left, source: bytes):
 
 
 def _js_extra_walk(
-    node,
+    node: Node,
     source: bytes,
     file_nid: str,
     stem: str,
     str_path: str,
-    nodes: list,
-    edges: list,
-    seen_ids: set,
-    function_bodies: list,
+    nodes: list[JsonObject],
+    edges: list[JsonObject],
+    seen_ids: set[str],
+    function_bodies: list[tuple[str, Node]],
     parent_class_nid: str | None,
-    add_node_fn,
-    add_edge_fn,
+    add_node_fn: Callable[[str, str, int], None],
+    add_edge_fn: Callable[..., None],
 ) -> bool:
     """Handle lexical_declaration (arrow functions, CJS requires, module-level const literals) for JS/TS. Returns True if handled."""
     # CommonJS / prototype member assignments whose value is a function:
@@ -2405,19 +2466,19 @@ def _js_extra_walk(
 
 
 def _csharp_extra_walk(
-    node,
+    node: Node,
     source: bytes,
     file_nid: str,
     stem: str,
     str_path: str,
-    nodes: list,
-    edges: list,
-    seen_ids: set,
-    function_bodies: list,
+    nodes: list[JsonObject],
+    edges: list[JsonObject],
+    seen_ids: set[str],
+    function_bodies: list[tuple[str, Node]],
     parent_class_nid: str | None,
-    add_node_fn,
-    add_edge_fn,
-    walk_fn,
+    add_node_fn: Callable[[str, str, int], None],
+    add_edge_fn: Callable[..., None],
+    walk_fn: Callable[..., None],
 ) -> bool:
     """Handle namespace_declaration for C#. Returns True if handled."""
     if node.type == "namespace_declaration":
@@ -2440,18 +2501,18 @@ def _csharp_extra_walk(
 
 
 def _swift_extra_walk(
-    node,
+    node: Node,
     source: bytes,
     file_nid: str,
     stem: str,
     str_path: str,
-    nodes: list,
-    edges: list,
-    seen_ids: set,
-    function_bodies: list,
+    nodes: list[JsonObject],
+    edges: list[JsonObject],
+    seen_ids: set[str],
+    function_bodies: list[tuple[str, Node]],
     parent_class_nid: str | None,
-    add_node_fn,
-    add_edge_fn,
+    add_node_fn: Callable[[str, str, int], None],
+    add_edge_fn: Callable[..., None],
 ) -> bool:
     """Handle enum_entry for Swift. Returns True if handled."""
     if node.type == "enum_entry" and parent_class_nid:
@@ -2745,7 +2806,12 @@ def _resolve_lua_import_target(raw_module: str, str_path: str) -> str:
 
 
 def _import_lua(
-    node, source: bytes, file_nid: str, stem: str, edges: list, str_path: str
+    node: Node,
+    source: bytes,
+    file_nid: str,
+    stem: str,
+    edges: list[JsonObject],
+    str_path: str,
 ) -> None:
     """Extract require('module') from Lua variable_declaration nodes."""
     text = _read_text(node, source)
@@ -2790,7 +2856,12 @@ _LUA_CONFIG = LanguageConfig(
 
 
 def _import_swift(
-    node, source: bytes, file_nid: str, stem: str, edges: list, str_path: str
+    node: Node,
+    source: bytes,
+    file_nid: str,
+    stem: str,
+    edges: list[JsonObject],
+    str_path: str,
 ) -> list[tuple[str, str]]:
     """Emit module-level ``imports`` edges and report the imported modules.
 
@@ -2822,7 +2893,7 @@ def _import_swift(
     return modules
 
 
-def _read_csharp_type_name(node, source: bytes) -> str | None:
+def _read_csharp_type_name(node: Node, source: bytes) -> str | None:
     """Resolve a readable C# type name from a field/type node."""
     if node is None:
         return None
@@ -2880,7 +2951,7 @@ _SWIFT_CONFIG = LanguageConfig(
 # ── Generic extractor ─────────────────────────────────────────────────────────
 
 
-def _extract_generic(path: Path, config: LanguageConfig) -> dict:
+def _extract_generic(path: Path, config: LanguageConfig) -> ExtractionResult:
     """Generic AST extractor driven by LanguageConfig."""
     try:
         mod = importlib.import_module(config.ts_module)
@@ -3012,7 +3083,7 @@ def _extract_generic(path: Path, config: LanguageConfig) -> dict:
     file_nid = _make_id(str(path))
     add_node(file_nid, path.name, 1)
 
-    def walk(node, parent_class_nid: str | None = None) -> None:
+    def walk(node: Node, parent_class_nid: str | None = None) -> None:
         t = node.type
 
         # Import types
@@ -4292,10 +4363,10 @@ def _extract_generic(path: Path, config: LanguageConfig) -> dict:
     seen_helper_ref_pairs: set[tuple[str, str, str]] = set()
     seen_bind_pairs: set[tuple[str, str, str]] = set()
     raw_calls: list[
-        dict
+        JsonObject
     ] = []  # unresolved calls for cross-file resolution in extract()
 
-    def _php_class_const_scope(n) -> str | None:
+    def _php_class_const_scope(n: Node) -> str | None:
         scope = n.child_by_field_name("scope")
         if scope is None:
             for c in n.children:
@@ -4306,7 +4377,7 @@ def _extract_generic(path: Path, config: LanguageConfig) -> dict:
             return None
         return _read_text(scope, source)
 
-    def walk_calls(node, caller_nid: str) -> None:
+    def walk_calls(node: Node, caller_nid: str) -> None:
         if node.type in config.function_boundary_types:
             return
 
@@ -4730,7 +4801,7 @@ def _is_autogenerated_python(source: bytes) -> bool:
     )
 
 
-def _extract_python_rationale(path: Path, result: dict) -> None:
+def _extract_python_rationale(path: Path, result: ExtractionResult) -> None:
     """Post-pass: extract docstrings and rationale comments from Python source.
     Mutates result in-place by appending to result['nodes'] and result['edges'].
     """
@@ -4753,7 +4824,7 @@ def _extract_python_rationale(path: Path, result: dict) -> None:
     seen_ids = {n["id"] for n in nodes}
     file_nid = _make_id(str(path))
 
-    def _get_docstring(body_node) -> tuple[str, int] | None:
+    def _get_docstring(body_node: Node | None) -> tuple[str, int] | None:
         if not body_node:
             return None
         for child in body_node.children:
@@ -4806,7 +4877,7 @@ def _extract_python_rationale(path: Path, result: dict) -> None:
             _add_rationale(ds[0], ds[1], file_nid)
 
     # Class and function docstrings
-    def walk_docstrings(node, parent_nid: str) -> None:
+    def walk_docstrings(node: Node, parent_nid: str) -> None:
         t = node.type
         if t == "class_definition":
             name_node = node.child_by_field_name("name")
@@ -5203,7 +5274,7 @@ def extract_java(path: Path) -> ExtractionResult:
     return _extract_generic(path, _JAVA_CONFIG)
 
 
-def _is_spock_file(path: Path, ts_result: dict) -> bool:
+def _is_spock_file(path: Path, ts_result: ExtractionResult) -> bool:
     """Return True when the file contains Spock-style ``def "feature"()`` methods
     that tree-sitter-groovy cannot parse, detected by checking the raw source."""
     import re as _re
@@ -5215,7 +5286,9 @@ def _is_spock_file(path: Path, ts_result: dict) -> bool:
         return False
 
 
-def _extract_spock_fallback(path: Path, ts_result: dict) -> dict:
+def _extract_spock_fallback(
+    path: Path, ts_result: ExtractionResult
+) -> ExtractionResult:
     """Regex-based fallback for Spock spec files where tree-sitter-groovy cannot parse
     ``def "feature name"()`` methods. Merges import edges from the tree-sitter pass
     (which survive reliably) with class and feature-method nodes extracted via regex.
@@ -5736,7 +5809,7 @@ def extract_dart(path: Path) -> ExtractionResult:
         r"|//[^\n]*"
     )
 
-    def _comment_replace(match: re.Match) -> str:
+    def _comment_replace(match: re.Match[str]) -> str:
         token = match.group(0)
         if token.startswith("/"):
             return ""
@@ -6467,7 +6540,7 @@ def extract_dart(path: Path) -> ExtractionResult:
     return {"nodes": nodes, "edges": edges}
 
 
-def _sv_first_identifier(node, source: bytes) -> str | None:
+def _sv_first_identifier(node: Node, source: bytes) -> str | None:
     """First `simple_identifier` under node in pre-order, or None.
 
     tree-sitter-verilog 1.0.3 nests declaration names a few levels deep instead
@@ -6834,7 +6907,7 @@ def extract_verilog(path: Path) -> ExtractionResult:
     file_nid = _make_id(str(path))
     add_node(file_nid, path.name, 1)
 
-    def walk(node, module_nid: str | None = None) -> None:
+    def walk(node: Node, module_nid: str | None = None) -> None:
         t = node.type
 
         # SystemVerilog class bodies are handled by _augment_systemverilog_semantics
@@ -6970,10 +7043,10 @@ def extract_sql(path: Path, content: str | bytes | None = None) -> ExtractionRes
     seen_ids: set[str] = {file_nid}
     table_nids: dict[str, str] = {}  # name → nid for reference resolution
 
-    def _read(n) -> str:
+    def _read(n: Node) -> str:
         return source[n.start_byte : n.end_byte].decode("utf-8", errors="replace")
 
-    def _obj_name(n) -> str | None:
+    def _obj_name(n: Node) -> str | None:
         for c in n.children:
             if c.type == "object_reference":
                 return _read(c)
@@ -7016,7 +7089,7 @@ def extract_sql(path: Path, content: str | bytes | None = None) -> ExtractionRes
             }
         )
 
-    def walk(node) -> None:
+    def walk(node: Node) -> None:
         t = node.type
         line = node.start_point[0] + 1
 
@@ -7205,7 +7278,7 @@ def extract_sql(path: Path, content: str | bytes | None = None) -> ExtractionRes
         for child in node.children:
             walk(child)
 
-    def _walk_from_refs(node, caller_nid: str, line: int) -> None:
+    def _walk_from_refs(node: Node, caller_nid: str, line: int) -> None:
         """Recursively find FROM/JOIN table references inside a node."""
         if node.type in ("from", "join"):
             for c in node.children:
@@ -7359,7 +7432,7 @@ def extract_julia(path: Path) -> ExtractionResult:
             )
         return nid
 
-    def _func_name_from_signature(sig_node) -> str | None:
+    def _func_name_from_signature(sig_node: Node) -> str | None:
         """Extract function name from a Julia signature node (call_expression > identifier)."""
         for child in sig_node.children:
             if child.type == "call_expression":
@@ -7368,7 +7441,7 @@ def extract_julia(path: Path) -> ExtractionResult:
                     return _read_text(callee, source)
         return None
 
-    def walk_calls(body_node, func_nid: str) -> None:
+    def walk_calls(body_node: Node, func_nid: str) -> None:
         if body_node is None:
             return
         t = body_node.type
@@ -7404,7 +7477,7 @@ def extract_julia(path: Path) -> ExtractionResult:
         for child in body_node.children:
             walk_calls(child, func_nid)
 
-    def walk(node, scope_nid: str) -> None:
+    def walk(node: Node, scope_nid: str) -> None:
         t = node.type
 
         # Module
@@ -7673,7 +7746,7 @@ def extract_fortran(path: Path) -> ExtractionResult:
     file_nid = _make_id(str(path))
     add_node(file_nid, path.name, 1)
 
-    def _fortran_name(stmt_node) -> str | None:
+    def _fortran_name(stmt_node: Node) -> str | None:
         """Extract name from a *_statement node. Fortran is case-insensitive; lowercase."""
         for child in stmt_node.children:
             if child.type in ("name", "identifier"):
@@ -7705,7 +7778,7 @@ def extract_fortran(path: Path) -> ExtractionResult:
             )
         return nid
 
-    def emit_signature_refs(scope_node, fn_nid: str, is_function: bool) -> None:
+    def emit_signature_refs(scope_node: Node, fn_nid: str, is_function: bool) -> None:
         """Emit references[parameter_type] / references[return_type] edges for
         a subroutine/function based on its variable_declaration siblings."""
         stmt_type = "function_statement" if is_function else "subroutine_statement"
@@ -7768,7 +7841,7 @@ def extract_fortran(path: Path) -> ExtractionResult:
                             fn_nid, tgt, "references", var_line, context="return_type"
                         )
 
-    def walk_calls(node, scope_nid: str) -> None:
+    def walk_calls(node: Node, scope_nid: str) -> None:
         if node is None:
             return
         t = node.type
@@ -7791,7 +7864,7 @@ def extract_fortran(path: Path) -> ExtractionResult:
         for child in node.children:
             walk_calls(child, scope_nid)
 
-    def walk(node, scope_nid: str) -> None:
+    def walk(node: Node, scope_nid: str) -> None:
         t = node.type
 
         if t == "program":
@@ -7992,7 +8065,7 @@ def extract_go(path: Path) -> ExtractionResult:
             add_node(nid, name, line)
         return nid
 
-    def emit_go_method_refs(func_node, func_nid: str, line: int) -> None:
+    def emit_go_method_refs(func_node: Node, func_nid: str, line: int) -> None:
         params = func_node.child_by_field_name("parameters")
         if params is not None:
             for p in params.children:
@@ -8034,7 +8107,7 @@ def extract_go(path: Path) -> ExtractionResult:
                     if tgt != func_nid:
                         add_edge(func_nid, tgt, "references", line, context=ctx)
 
-    def walk(node) -> None:
+    def walk(node: Node) -> None:
         t = node.type
 
         if t == "function_declaration":
@@ -8237,7 +8310,7 @@ def extract_go(path: Path) -> ExtractionResult:
     seen_call_pairs: set[tuple[str, str]] = set()
     raw_calls: list[JsonObject] = []
 
-    def walk_calls(node, caller_nid: str) -> None:
+    def walk_calls(node: Node, caller_nid: str) -> None:
         if node.type in ("function_declaration", "method_declaration"):
             return
         if node.type == "call_expression":
@@ -8441,7 +8514,7 @@ def extract_rust(path: Path) -> ExtractionResult:
             )
         return nid
 
-    def emit_param_return_refs(func_node, func_nid: str, line: int) -> None:
+    def emit_param_return_refs(func_node: Node, func_nid: str, line: int) -> None:
         params = func_node.child_by_field_name("parameters")
         if params is not None:
             for p in params.children:
@@ -8465,7 +8538,7 @@ def extract_rust(path: Path) -> ExtractionResult:
                 if tgt != func_nid:
                     add_edge(func_nid, tgt, "references", line, context=ctx)
 
-    def walk(node, parent_impl_nid: str | None = None) -> None:
+    def walk(node: Node, parent_impl_nid: str | None = None) -> None:
         t = node.type
 
         if t == "function_item":
@@ -8619,7 +8692,7 @@ def extract_rust(path: Path) -> ExtractionResult:
     seen_call_pairs: set[tuple[str, str]] = set()
     raw_calls: list[JsonObject] = []
 
-    def walk_calls(node, caller_nid: str) -> None:
+    def walk_calls(node: Node, caller_nid: str) -> None:
         if node.type == "function_item":
             return
         if node.type == "call_expression":
@@ -8758,7 +8831,7 @@ def extract_zig(path: Path) -> ExtractionResult:
     file_nid = _make_id(str(path))
     add_node(file_nid, path.name, 1)
 
-    def _extract_import(node) -> None:
+    def _extract_import(node: Node) -> None:
         for child in node.children:
             if child.type == "builtin_function":
                 bi = None
@@ -8786,7 +8859,7 @@ def extract_zig(path: Path) -> ExtractionResult:
                 _extract_import(child)
                 return
 
-    def walk(node, parent_struct_nid: str | None = None) -> None:
+    def walk(node: Node, parent_struct_nid: str | None = None) -> None:
         t = node.type
 
         if t == "function_declaration":
@@ -8860,7 +8933,7 @@ def extract_zig(path: Path) -> ExtractionResult:
     seen_call_pairs: set[tuple[str, str]] = set()
     raw_calls: list[JsonObject] = []
 
-    def walk_calls(node, caller_nid: str) -> None:
+    def walk_calls(node: Node, caller_nid: str) -> None:
         if node.type == "function_declaration":
             return
         if node.type == "call_expression":
@@ -9011,7 +9084,7 @@ def extract_powershell(path: Path) -> ExtractionResult:
         }
     )
 
-    def _find_script_block_body(node):
+    def _find_script_block_body(node: Node) -> Node | None:
         for child in node.children:
             if child.type == "script_block":
                 for sc in child.children:
@@ -9045,7 +9118,7 @@ def extract_powershell(path: Path) -> ExtractionResult:
             )
         return nid
 
-    def _ps_type_name(type_literal_node) -> str | None:
+    def _ps_type_name(type_literal_node: Node) -> str | None:
         """Drill into a type_literal node and return the inner type_identifier text."""
         if type_literal_node is None:
             return None
@@ -9060,7 +9133,7 @@ def extract_powershell(path: Path) -> ExtractionResult:
                         return _read_text(tid, source)
         return None
 
-    def walk(node, parent_class_nid: str | None = None) -> None:
+    def walk(node: Node, parent_class_nid: str | None = None) -> None:
         t = node.type
 
         if t == "function_statement":
@@ -9281,7 +9354,7 @@ def extract_powershell(path: Path) -> ExtractionResult:
     seen_call_pairs: set[tuple[str, str]] = set()
     raw_calls: list[JsonObject] = []
 
-    def walk_calls(node, caller_nid: str) -> None:
+    def walk_calls(node: Node, caller_nid: str) -> None:
         if node.type in ("function_statement", "class_statement"):
             return
         if node.type == "command":
@@ -9335,11 +9408,11 @@ def extract_powershell(path: Path) -> ExtractionResult:
 _PSD1_IMPORT_KEYS = frozenset({"RootModule", "NestedModules", "RequiredModules"})
 
 
-def _psd1_collect_string_literals(node, source: bytes) -> list[str]:
+def _psd1_collect_string_literals(node: Node, source: bytes) -> list[str]:
     """Recursively collect all string_literal text values under *node*."""
     results: list[str] = []
 
-    def _walk(n) -> None:
+    def _walk(n: Node) -> None:
         if n.type == "string_literal":
             raw = source[n.start_byte : n.end_byte].decode(errors="replace")
             # Strip surrounding quote chars (' or ")
@@ -9434,7 +9507,7 @@ def extract_powershell_manifest(path: Path) -> ExtractionResult:
     file_nid = _make_id(str(path))
     add_node(file_nid, path.name, 1)
 
-    def walk_manifest(node) -> None:
+    def walk_manifest(node: Node) -> None:
         """Walk the AST and emit edges for import-relevant hash_entry nodes."""
         if node.type != "hash_entry":
             for child in node.children:
@@ -9484,7 +9557,7 @@ def extract_powershell_manifest(path: Path) -> ExtractionResult:
             module_name_strings: list[str] = []
             inside_hash_entries: set[int] = set()  # byte offsets of handled strings
 
-            def find_modulename_entries(n) -> None:
+            def find_modulename_entries(n: Node) -> None:
                 if n.type == "hash_entry":
                     sub_key = next(
                         (c for c in n.children if c.type == "key_expression"), None
@@ -9509,7 +9582,7 @@ def extract_powershell_manifest(path: Path) -> ExtractionResult:
                 for child in n.children:
                     find_modulename_entries(child)
 
-            def _collect_string_nodes(n):
+            def _collect_string_nodes(n: Node) -> Iterator[Node]:
                 """Return all string_literal nodes in subtree."""
                 if n.type == "string_literal":
                     yield n
@@ -9626,12 +9699,12 @@ def _disambiguate_colliding_node_ids(
             raw_call["caller_nid"] = unambiguous_remaps[str(raw_call["caller_nid"])]
 
 
-def _node_label_key(node: dict) -> str:
+def _node_label_key(node: JsonObject) -> str:
     label = str(node.get("label", "")).strip()
     return re.sub(r"[^a-zA-Z0-9]+", "", label).lower()
 
 
-def _is_type_like_definition(node: dict) -> bool:
+def _is_type_like_definition(node: JsonObject) -> bool:
     label = str(node.get("label", "")).strip()
     if not label:
         return False
@@ -10002,7 +10075,7 @@ def _apply_symbol_resolution_facts(
         )
 
 
-def _parse_js_tree(path: Path):
+def _parse_js_tree(path: Path) -> tuple[bytes, Node] | None:
     try:
         from tree_sitter import Parser
 
@@ -10024,7 +10097,7 @@ def _parse_js_tree(path: Path):
         return None
 
 
-def _walk_js_tree(node):
+def _walk_js_tree(node: Node) -> Iterator[Node]:
     # Iterative DFS avoids Python's O(depth) generator-chain overhead.
     # Recursive yield-from creates one generator frame per level — at 26+
     # levels deep each leaf's value had to propagate through 26 frames.
@@ -10035,7 +10108,7 @@ def _walk_js_tree(node):
         stack.extend(reversed(n.children))
 
 
-def _js_module_specifier(node, source: bytes) -> str | None:
+def _js_module_specifier(node: Node, source: bytes) -> str | None:
     source_node = node.child_by_field_name("source")
     if source_node is None:
         for child in node.children:
@@ -10049,7 +10122,7 @@ def _js_module_specifier(node, source: bytes) -> str | None:
 
 
 def _js_named_specifiers(
-    node, source: bytes, specifier_type: str
+    node: Node, source: bytes, specifier_type: str
 ) -> list[tuple[str, str]]:
     pairs: list[tuple[str, str]] = []
     for child in _walk_js_tree(node):
@@ -10066,18 +10139,18 @@ def _js_named_specifiers(
     return pairs
 
 
-def _js_export_clause(node):
+def _js_export_clause(node: Node) -> Node | None:
     for child in node.children:
         if child.type == "export_clause":
             return child
     return None
 
 
-def _js_export_statement_is_star(node) -> bool:
+def _js_export_statement_is_star(node: Node) -> bool:
     return any(child.type == "*" for child in node.children)
 
 
-def _js_lexical_aliases(node, source: bytes) -> list[tuple[str, str]]:
+def _js_lexical_aliases(node: Node, source: bytes) -> list[tuple[str, str]]:
     aliases: list[tuple[str, str]] = []
     if node.type != "lexical_declaration":
         return aliases
@@ -10097,7 +10170,7 @@ def _js_lexical_aliases(node, source: bytes) -> list[tuple[str, str]]:
     return aliases
 
 
-def _js_exported_declaration_names(node, source: bytes) -> list[str]:
+def _js_exported_declaration_names(node: Node, source: bytes) -> list[str]:
     names: list[str] = []
     declaration = node.child_by_field_name("declaration")
     if declaration is None:
@@ -10122,7 +10195,7 @@ def _js_exported_declaration_names(node, source: bytes) -> list[str]:
     return names
 
 
-def _js_default_import_name(node, source: bytes) -> str | None:
+def _js_default_import_name(node: Node, source: bytes) -> str | None:
     """Local binding of a default import: the `Foo` in `import Foo from './x'`.
 
     The default binding is a bare identifier child of the import_clause (named
@@ -10138,7 +10211,7 @@ def _js_default_import_name(node, source: bytes) -> str | None:
     return None
 
 
-def _js_default_export_name(node, source: bytes) -> str | None:
+def _js_default_export_name(node: Node, source: bytes) -> str | None:
     """Local name of a default export, or None for anonymous defaults.
 
     Handles `export default class Foo {}`, `export default function foo() {}`,
@@ -10160,7 +10233,7 @@ def _js_default_export_name(node, source: bytes) -> str | None:
 
 
 def _js_top_level_function_bodies(
-    path: Path, root_node, source: bytes
+    path: Path, root_node: Node, source: bytes
 ) -> list[tuple[str, Node]]:
     bodies: list[tuple[str, Node]] = []
     stem = _file_stem(path)
@@ -10189,7 +10262,7 @@ def _js_top_level_function_bodies(
     return bodies
 
 
-def _js_call_identifier(node, source: bytes) -> str | None:
+def _js_call_identifier(node: Node, source: bytes) -> str | None:
     if node.type != "call_expression":
         return None
     function_node = node.child_by_field_name("function")
@@ -10225,7 +10298,7 @@ _JS_PRIMITIVE_TYPES = frozenset(
 )
 
 
-def _ts_heritage_clause_entries(clause_node, source: bytes) -> list[str]:
+def _ts_heritage_clause_entries(clause_node: Node, source: bytes) -> list[str]:
     """Return base/interface type names from an extends_clause or implements_clause."""
     out: list[str] = []
     for child in clause_node.children:
@@ -10258,7 +10331,7 @@ def _ts_heritage_clause_entries(clause_node, source: bytes) -> list[str]:
 
 
 def _ts_collect_type_refs(
-    node, source: bytes, generic: bool, out: list[tuple[str, str]]
+    node: Node, source: bytes, generic: bool, out: list[tuple[str, str]]
 ) -> None:
     """Walk a TS type annotation tree; append (name, role) tuples.
 
@@ -10309,7 +10382,11 @@ def _ts_collect_type_refs(
 
 
 def _ts_walk_class_members(
-    class_node, source: bytes, path: Path, class_nid: str, facts: _SymbolResolutionFacts
+    class_node: Node,
+    source: bytes,
+    path: Path,
+    class_nid: str,
+    facts: _SymbolResolutionFacts,
 ) -> None:
     """Emit type-relation and type-reference use facts for a class declaration node."""
     line = class_node.start_point[0] + 1
@@ -10609,7 +10686,7 @@ def _collect_js_symbol_resolution_facts(
             _ts_walk_class_members(node, source, path, class_nid, facts)
 
 
-def _parse_python_tree(path: Path):
+def _parse_python_tree(path: Path) -> tuple[bytes, Node] | None:
     try:
         import tree_sitter_python as tspython
         from tree_sitter import Parser
@@ -10621,13 +10698,13 @@ def _parse_python_tree(path: Path):
         return None
 
 
-def _walk_python_tree(node):
+def _walk_python_tree(node: Node) -> Iterator[Node]:
     yield node
     for child in node.children:
         yield from _walk_python_tree(child)
 
 
-def _python_import_from_module(node, source: bytes) -> tuple[int, str] | None:
+def _python_import_from_module(node: Node, source: bytes) -> tuple[int, str] | None:
     level = 0
     module_name = ""
     for child in node.children:
@@ -10649,7 +10726,7 @@ def _python_import_from_module(node, source: bytes) -> tuple[int, str] | None:
     return level, module_name
 
 
-def _python_imported_names(node, source: bytes) -> list[tuple[str, str]]:
+def _python_imported_names(node: Node, source: bytes) -> list[tuple[str, str]]:
     names: list[tuple[str, str]] = []
     past_import = False
     for child in node.children:
@@ -10700,7 +10777,7 @@ def _resolve_python_module_path(
 
 
 def _python_top_level_function_bodies(
-    path: Path, root_node, source: bytes
+    path: Path, root_node: Node, source: bytes
 ) -> list[tuple[str, Node]]:
     bodies: list[tuple[str, Node]] = []
     stem = _file_stem(path)
@@ -10714,7 +10791,7 @@ def _python_top_level_function_bodies(
     return bodies
 
 
-def _python_call_identifier(node, source: bytes) -> str | None:
+def _python_call_identifier(node: Node, source: bytes) -> str | None:
     if node.type != "call":
         return None
     function_node = node.child_by_field_name("function")
@@ -10919,7 +10996,7 @@ def _resolve_cross_file_imports(
         except Exception:  # nosec B112 - malformed optional metadata is skipped
             continue
 
-        def walk_imports(node) -> None:
+        def walk_imports(node: Node) -> None:
             if node.type == "import_from_statement":
                 # Find the module name - handles both absolute and relative imports.
                 # Relative: `from .models import X` → relative_import → dotted_name
@@ -11056,7 +11133,7 @@ def _merge_swift_extensions(
     # dropped (e.g. an in-file extension method whose call already pointed at
     # the canonical type).
     rewritten: list[JsonObject] = []
-    seen_keys: set[tuple] = set()
+    seen_keys: set[tuple[JsonValue, ...]] = set()
     for e in all_edges:
         src = remap.get(e.get("source"), e.get("source"))
         tgt = remap.get(e.get("target"), e.get("target"))
@@ -11123,7 +11200,7 @@ def _resolve_cross_file_java_imports(
         except Exception:  # nosec B112 - malformed optional metadata is skipped
             continue
 
-        def walk(n) -> None:
+        def walk(n: Node) -> None:
             if n.type == "import_declaration":
                 raw = _read_text(n, source).strip()
                 body = raw[len("import") :].strip().rstrip(";").strip()
@@ -11215,7 +11292,7 @@ def _resolve_java_type_references(
         pkg = ""
         imps: dict[str, str] = {}
 
-        def walk(n) -> None:
+        def walk(n: Node) -> None:
             nonlocal pkg
             if n.type == "package_declaration":
                 pkg = (
@@ -11351,7 +11428,7 @@ def _resolve_swift_member_calls(
     # Type name -> definition node ids (real, source-backed, type-like defs only).
     # len != 1 is the god-node guard: an ambiguous type name bails.
     type_def_nids: dict[str, list[str]] = {}
-    node_by_id: dict[str, dict] = {}
+    node_by_id: dict[str, JsonObject] = {}
     for n in all_nodes:
         node_by_id[n.get("id")] = n
         if (
@@ -11484,10 +11561,10 @@ def extract_objc(path: Path) -> ExtractionResult:
     file_nid = _make_id(str(path))
     add_node(file_nid, path.name, 1)
 
-    def _read(node) -> str:
+    def _read(node: Node) -> str:
         return source[node.start_byte : node.end_byte].decode("utf-8", errors="replace")
 
-    def _get_name(node, field: str) -> str | None:
+    def _get_name(node: Node, field: str) -> str | None:
         n = node.child_by_field_name(field)
         return _read(n) if n else None
 
@@ -11516,7 +11593,7 @@ def extract_objc(path: Path) -> ExtractionResult:
             )
         return nid
 
-    def walk(node, parent_nid: str | None = None) -> None:
+    def walk(node: Node, parent_nid: str | None = None) -> None:
         t = node.type
         line = node.start_point[0] + 1
 
@@ -11659,7 +11736,7 @@ def extract_objc(path: Path) -> ExtractionResult:
     seen_calls: set[tuple[str, str]] = set()
     for caller_nid, body_node in method_bodies:
 
-        def walk_calls(n) -> None:
+        def walk_calls(n: Node) -> None:
             if n.type == "message_expression":
                 # [receiver selector]
                 for child in n.children:
@@ -11762,7 +11839,7 @@ def extract_elixir(path: Path) -> ExtractionResult:
 
     _IMPORT_KEYWORDS = frozenset({"alias", "import", "require", "use"})
 
-    def _get_alias_text(node) -> str | None:
+    def _get_alias_text(node: Node) -> str | None:
         for child in node.children:
             if child.type == "alias":
                 return source[child.start_byte : child.end_byte].decode(
@@ -11770,7 +11847,7 @@ def extract_elixir(path: Path) -> ExtractionResult:
                 )
         return None
 
-    def walk(node, parent_module_nid: str | None = None) -> None:
+    def walk(node: Node, parent_module_nid: str | None = None) -> None:
         if node.type != "call":
             for child in node.children:
                 walk(child, parent_module_nid)
@@ -11881,7 +11958,7 @@ def extract_elixir(path: Path) -> ExtractionResult:
         }
     )
 
-    def walk_calls(node, caller_nid: str) -> None:
+    def walk_calls(node: Node, caller_nid: str) -> None:
         if node.type != "call":
             for child in node.children:
                 walk_calls(child, caller_nid)
@@ -12368,7 +12445,7 @@ _PAS_KEYWORDS = frozenset(
 def _pascal_strip_comments(text: str) -> str:
     """Strip Pascal comments ({}, (* *), //) while preserving newlines."""
 
-    def _sub(m: re.Match) -> str:
+    def _sub(m: re.Match[str]) -> str:
         tok = m.group(0)
         if tok.startswith("'"):
             return tok
@@ -12454,7 +12531,7 @@ def _pascal_find_body(text: str, start: int) -> tuple[int, int]:
     return (body_start, len(text))
 
 
-def _extract_pascal_regex(path: Path) -> dict:
+def _extract_pascal_regex(path: Path) -> ExtractionResult:
     """Regex fallback for Pascal/Delphi extraction when tree-sitter-pascal
     is unavailable. Produces the same node/edge schema as the tree-sitter pass.
     """
@@ -12486,7 +12563,7 @@ def _extract_pascal_regex(path: Path) -> dict:
     def _add_edge(
         src: str, tgt: str, relation: str, line: int, context: str | None = None
     ) -> None:
-        edge: dict = {
+        edge: JsonObject = {
             "source": src,
             "target": tgt,
             "relation": relation,
@@ -12652,7 +12729,7 @@ def extract_pascal(path: Path) -> ExtractionResult:
     seen_ids: set[str] = set()
     proc_bodies: list[tuple[str, Node]] = []
 
-    def _read(node) -> str:  # type: ignore[no-untyped-def]
+    def _read(node: Node) -> str:  # type: ignore[no-untyped-def]
         return source[node.start_byte : node.end_byte].decode("utf-8", errors="replace")
 
     def add_node(nid: str, label: str, line: int) -> None:
@@ -12694,7 +12771,7 @@ def extract_pascal(path: Path) -> ExtractionResult:
     add_node(file_nid, path.name, 1)
     module_nid = file_nid
 
-    def _proc_name(header_node) -> str | None:  # type: ignore[no-untyped-def]
+    def _proc_name(header_node: Node) -> str | None:  # type: ignore[no-untyped-def]
         name_node = header_node.child_by_field_name("name")
         if name_node:
             return _read(name_node)
@@ -12703,7 +12780,7 @@ def extract_pascal(path: Path) -> ExtractionResult:
                 return _read(child)
         return None
 
-    def walk(node, parent_nid: str) -> None:  # type: ignore[no-untyped-def]
+    def walk(node: Node, parent_nid: str) -> None:  # type: ignore[no-untyped-def]
         nonlocal module_nid
         t = node.type
         line = node.start_point[0] + 1
@@ -12817,7 +12894,7 @@ def extract_pascal(path: Path) -> ExtractionResult:
     }
     seen_call_pairs: set[tuple[str, str]] = set()
 
-    def walk_calls(node, caller_nid: str) -> None:  # type: ignore[no-untyped-def]
+    def walk_calls(node: Node, caller_nid: str) -> None:  # type: ignore[no-untyped-def]
         if node.type == "exprCall":
             callee_text = None
             for child in node.children:
@@ -13307,10 +13384,10 @@ def extract_bash(path: Path) -> ExtractionResult:
         }
     )
 
-    def text(node) -> str:
+    def text(node: Node) -> str:
         return source[node.start_byte : node.end_byte].decode("utf-8", errors="replace")
 
-    def is_inside_expansion(node) -> bool:
+    def is_inside_expansion(node: Node) -> bool:
         parent = node.parent
         while parent is not None:
             if parent.type in _BASH_EXPANSION_PARENTS:
@@ -13318,7 +13395,7 @@ def extract_bash(path: Path) -> ExtractionResult:
             parent = parent.parent
         return False
 
-    def literal(node) -> str | None:
+    def literal(node: Node) -> str | None:
         # Token-level filter: rejects names containing shell metacharacters.
         # Combined with `is_inside_expansion` for parent-context rejection.
         raw = text(node).strip()
@@ -13330,7 +13407,7 @@ def extract_bash(path: Path) -> ExtractionResult:
             return None
         return raw
 
-    def _bash_func_name(node) -> str | None:
+    def _bash_func_name(node: Node) -> str | None:
         """Get the name from a function_definition node."""
         # bash grammar: function_definition has a word child (the name)
         for child in node.children:
@@ -13338,7 +13415,7 @@ def extract_bash(path: Path) -> ExtractionResult:
                 return literal(child)
         return None
 
-    def walk_calls(body_node, func_nid: str, seen_calls: set) -> None:
+    def walk_calls(body_node: Node, func_nid: str, seen_calls: set[str]) -> None:
         if body_node is None:
             return
         for child in body_node.children:
@@ -13371,7 +13448,7 @@ def extract_bash(path: Path) -> ExtractionResult:
                             )
             walk_calls(child, func_nid, seen_calls)
 
-    def walk(node, parent_nid: str) -> None:
+    def walk(node: Node, parent_nid: str) -> None:
         t = node.type
         if t == "function_definition":
             name = _bash_func_name(node)
@@ -13457,7 +13534,7 @@ def extract_bash(path: Path) -> ExtractionResult:
     # Pre-pass: collect all defined function names so the source-command handler
     # in walk() can detect user-defined functions that shadow 'source' / '.'
     # regardless of definition order in the file.
-    def _prescan_functions(node) -> None:
+    def _prescan_functions(node: Node) -> None:
         if node.type == "function_definition":
             name = _bash_func_name(node)
             if name:
@@ -13472,7 +13549,7 @@ def extract_bash(path: Path) -> ExtractionResult:
     walk(root, file_nid)
 
     # Second pass: cross-function calls
-    top_seen: set = set()
+    top_seen: set[str] = set()
     walk_calls(
         root, entry_nid, top_seen
     )  # top-level calls attributed to the entrypoint
@@ -13746,7 +13823,7 @@ def extract_csproj(path: Path) -> ExtractionResult:
     if root_tag.startswith("{"):
         ns = root_tag.split("}")[0] + "}"
 
-    def find_all(tag: str):
+    def find_all(tag: str) -> Iterator[Element]:
         return tree.iter(f"{ns}{tag}")
 
     for tf in find_all("TargetFramework"):
@@ -14124,7 +14201,7 @@ _CONFIG_JSON_KEYS = frozenset(
 )
 
 
-def _is_config_json(path: Path, obj_node, source: bytes) -> bool:
+def _is_config_json(path: Path, obj_node: Node, source: bytes) -> bool:
     """True if a .json file is a recognized config/manifest worth AST-extracting.
 
     Matches by filename first (cheap), then falls back to a top-level key probe
@@ -14244,7 +14321,7 @@ def extract_json(path: Path) -> ExtractionResult:
     file_nid = _make_id(str(path))
     add_node(file_nid, path.name, 1)
 
-    def _key_text(pair_node) -> str | None:
+    def _key_text(pair_node: Node) -> str | None:
         """Extract the string content of a pair's key."""
         key_node = pair_node.child_by_field_name("key")
         if key_node is None:
@@ -14258,11 +14335,15 @@ def extract_json(path: Path) -> ExtractionResult:
             return raw.strip("\"'")
         return _read_text(key_node, source)
 
-    def _val_node(pair_node):
+    def _val_node(pair_node: Node) -> Node | None:
         return pair_node.child_by_field_name("value")
 
     def walk_object(
-        obj_node, parent_nid: str, parent_key: str | None, depth: int, pair_count: list
+        obj_node: Node,
+        parent_nid: str,
+        parent_key: str | None,
+        depth: int,
+        pair_count: list[int],
     ) -> None:
         if depth > 6:
             return
@@ -14409,7 +14490,7 @@ def extract_dm(path: Path) -> ExtractionResult:
     ) -> None:
         if not src or not tgt or src == tgt:
             return
-        edge: dict = {
+        edge: JsonObject = {
             "source": src,
             "target": tgt,
             "relation": relation,
@@ -14425,7 +14506,7 @@ def extract_dm(path: Path) -> ExtractionResult:
     file_nid = _make_id(str(path))
     add_node(file_nid, path.name, 1)
 
-    def _type_path_text(node) -> str:
+    def _type_path_text(node: Node) -> str:
         return _read_text(node, source).strip()
 
     def _ensure_type(path_text: str, line: int) -> str:
@@ -14433,13 +14514,13 @@ def extract_dm(path: Path) -> ExtractionResult:
         add_node(nid, path_text, line)
         return nid
 
-    def _find_child(node, type_name: str):
+    def _find_child(node: Node, type_name: str) -> Node | None:
         for c in node.children:
             if c.type == type_name:
                 return c
         return None
 
-    def _read_include_path(file_node) -> str:
+    def _read_include_path(file_node: Node) -> str:
         if file_node is None:
             return ""
         if file_node.type == "string_literal":
@@ -14451,7 +14532,9 @@ def extract_dm(path: Path) -> ExtractionResult:
         return _read_text(file_node, source).strip("'\"")
 
     def walk(
-        node, parent_type_path: str | None = None, parent_type_nid: str | None = None
+        node: Node,
+        parent_type_path: str | None = None,
+        parent_type_nid: str | None = None,
     ) -> None:
         t = node.type
         line = node.start_point[0] + 1
@@ -14462,7 +14545,7 @@ def extract_dm(path: Path) -> ExtractionResult:
             if raw:
                 norm = raw.replace("\\", "/").lstrip("./")
                 resolved = (path.parent / norm).resolve()
-                edge: dict = {
+                edge: JsonObject = {
                     "source": file_nid,
                     "target": _make_id(str(resolved))
                     if resolved.exists()
@@ -14589,7 +14672,7 @@ def extract_dm(path: Path) -> ExtractionResult:
                 }
             )
 
-    def walk_calls(body_node, caller_nid: str) -> None:
+    def walk_calls(body_node: Node, caller_nid: str) -> None:
         if body_node is None:
             return
         t = body_node.type
@@ -15093,13 +15176,13 @@ def extract_gdscript(path: Path) -> ExtractionResult:
             )
         return nid
 
-    def child_of_type(node, type_name: str):
+    def child_of_type(node: Node, type_name: str) -> Node | None:
         return next((c for c in node.children if c.type == type_name), None)
 
     file_nid = _make_id(str_path)
     add_node(file_nid, path.name, 1)
 
-    def walk_calls(node, owner_nid: str) -> None:
+    def walk_calls(node: Node, owner_nid: str) -> None:
         if node is None:
             return
         t = node.type
@@ -15122,7 +15205,7 @@ def extract_gdscript(path: Path) -> ExtractionResult:
         for child in node.children:
             walk_calls(child, owner_nid)
 
-    def walk(node, owner_nid: str) -> None:
+    def walk(node: Node, owner_nid: str) -> None:
         for child in node.children:
             t = child.type
             line = child.start_point[0] + 1
@@ -15344,10 +15427,10 @@ def extract_terraform(path: Path) -> ExtractionResult:
     seen_ids: set[str] = {file_nid}
     seen_edges: set[tuple[str, str, str]] = set()
 
-    def _read(n) -> str:
+    def _read(n: Node) -> str:
         return source[n.start_byte : n.end_byte].decode("utf-8", errors="replace")
 
-    def _label_text(n) -> str:
+    def _label_text(n: Node) -> str:
         return _read(n).strip().strip('"')
 
     def _add_node(address: str, label: str, line: int) -> str:
@@ -15396,7 +15479,7 @@ def extract_terraform(path: Path) -> ExtractionResult:
             }
         )
 
-    def _block_parts(block) -> tuple:
+    def _block_parts(block: Node) -> tuple[str | None, list[str]]:
         btype = None
         labels: list[str] = []
         for c in block.children:
@@ -15408,7 +15491,7 @@ def extract_terraform(path: Path) -> ExtractionResult:
                 labels.append(_label_text(c))
         return btype, labels
 
-    def _ref_address(expr) -> str | None:
+    def _ref_address(expr: Node) -> str | None:
         head = _read(expr)
         parent = expr.parent
         attrs: list[str] = []
@@ -15441,7 +15524,7 @@ def extract_terraform(path: Path) -> ExtractionResult:
             return f"data.{attrs[0]}.{attrs[1]}" if len(attrs) >= 2 else None
         return f"{head}.{attrs[0]}" if attrs else None
 
-    def _collect_refs(node, owner_nid: str, relation: str) -> None:
+    def _collect_refs(node: Node, owner_nid: str, relation: str) -> None:
         rel = relation
         if node.type == "attribute":
             key_node = node.child_by_field_name("key") or (
@@ -15457,7 +15540,7 @@ def extract_terraform(path: Path) -> ExtractionResult:
             if c.is_named:
                 _collect_refs(c, owner_nid, rel)
 
-    def _body_of(block):
+    def _body_of(block: Node) -> Node | None:
         for c in block.children:
             if c.type == "body":
                 return c
@@ -15621,7 +15704,7 @@ def _get_extractor(path: Path) -> Extractor | None:
     return _DISPATCH.get(path.suffix)
 
 
-def _extract_single_file(args: tuple) -> tuple[int, dict]:
+def _extract_single_file(args: tuple[int, str, str]) -> tuple[int, ExtractionResult]:
     """Worker function for parallel extraction. Runs in a subprocess.
 
     Must be at module level (not a closure) so it can be pickled by
@@ -15791,7 +15874,7 @@ def extract(
     *,
     parallel: bool = True,
     max_workers: int | None = None,
-) -> dict:
+) -> ExtractionResult:
     """Extract AST nodes and edges from a list of code files.
 
     Two-pass process:
