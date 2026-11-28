@@ -41,6 +41,7 @@ from backend.llm.systemone.types import (
     CapabilityEvidenceLevel,
     ChoiceAnswer,
     ChoiceQuestion,
+    DecisionProviderType,
     NoulAnswer,
     NoulQuestion,
     ProviderCapabilities,
@@ -902,7 +903,9 @@ async def test_disabled_hitl_surface_does_not_call_decision_provider() -> None:
     """A disabled surface is authoritative even when the model is enabled."""
 
     class MustNotRunHarness:
-        async def assess_tool_risk(self, **_kwargs) -> NoReturn:
+        async def assess_tool_risk[**P](
+            self, *_args: P.args, **_kwargs: P.kwargs
+        ) -> NoReturn:
             raise AssertionError("disabled HITL surface called the provider")
 
     ctx = ToolContext(
@@ -1320,7 +1323,9 @@ async def test_kanban_decision_tool_respects_surface_preference(
     )
     unused = False
 
-    def fail_if_built(provider_override=None) -> NoReturn:
+    def fail_if_built(
+        provider_override: DecisionProviderType | None = None,
+    ) -> NoReturn:
         nonlocal unused
         unused = True
         raise AssertionError("disabled Kanban surface must not construct a provider")

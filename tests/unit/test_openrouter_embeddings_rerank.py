@@ -9,6 +9,8 @@ não teria endpoint de rerank. Tem: ``POST /api/v1/rerank``.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 import httpx
 import pytest
 from httpx import Request, Response
@@ -19,7 +21,7 @@ from backend.llm.openrouter.rerank import OpenRouterRerank
 from backend.vtypes.documents import Document
 
 
-def _client(handler) -> OpenRouterClient:
+def _client(handler: Callable[[httpx.Request], httpx.Response]) -> OpenRouterClient:
     return OpenRouterClient(
         api_key="sk-or-test",
         http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
@@ -204,7 +206,7 @@ class TestRerank:
     async def test_lista_vazia_de_documentos_nem_chama_a_api(self) -> None:
         chamou = False
 
-        def handler(_req):
+        def handler(_req: httpx.Request) -> httpx.Response:
             nonlocal chamou
             chamou = True
             return httpx.Response(200, json={"results": []})

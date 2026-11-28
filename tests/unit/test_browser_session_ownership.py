@@ -61,7 +61,9 @@ async def test_create_tab_state_assigns_cdp_target_id() -> None:
         def __init__(self) -> None:
             self.detached = False
 
-        async def send(self, method: str, *args, **kwargs) -> dict[str, dict[str, str]]:
+        async def send[**P](
+            self, method: str, *args: P.args, **kwargs: P.kwargs
+        ) -> dict[str, dict[str, str]]:
             if method == "Target.getTargetInfo":
                 return {"targetInfo": {"targetId": "cdp-target-abc-123"}}
             return {}
@@ -87,7 +89,9 @@ async def test_create_tab_state_rejects_missing_or_empty_target_id() -> None:
         def __init__(self) -> None:
             self.detached = False
 
-        async def send(self, method: str, *args, **kwargs) -> dict[str, dict[str, str]]:
+        async def send[**P](
+            self, method: str, *args: P.args, **kwargs: P.kwargs
+        ) -> dict[str, dict[str, str]]:
             return {"targetInfo": {"targetId": "   "}}
 
         async def detach(self) -> None:
@@ -112,7 +116,9 @@ async def test_create_tab_state_rejects_cdp_exception_and_detaches() -> None:
         def __init__(self) -> None:
             self.detached = False
 
-        async def send(self, method: str, *args, **kwargs) -> NoReturn:
+        async def send[**P](
+            self, method: str, *args: P.args, **kwargs: P.kwargs
+        ) -> NoReturn:
             raise ConnectionResetError("CDP connection lost")
 
         async def detach(self) -> None:

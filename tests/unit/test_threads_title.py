@@ -21,7 +21,9 @@ class _FakeLLM:
     def __init__(self, content: str) -> None:
         self._content = content
 
-    async def agenerate(self, _messages: list[VMessage], **_kwargs) -> VMessage:
+    async def agenerate[**P](
+        self, _messages: list[VMessage], *_args: P.args, **_kwargs: P.kwargs
+    ) -> VMessage:
         return text_message(MessageRole.ASSISTANT, self._content)
 
 

@@ -41,7 +41,7 @@ class TestIsSensitivePath:
     def test_erro_ao_resolver_falha_fechado(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        def _resolve_falha(self) -> NoReturn:
+        def _resolve_falha(self: Path) -> NoReturn:
             raise OSError("path inválido")
 
         monkeypatch.setattr(Path, "resolve", _resolve_falha)

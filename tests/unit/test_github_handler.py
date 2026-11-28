@@ -25,7 +25,7 @@ def _fake_gh(monkeypatch: pytest.MonkeyPatch, result: dict):
     async def fake(
         args: list[str],
         cwd: str | None = None,
-        input_data=None,
+        input_data: str | None = None,
         user_id: str | None = None,
     ) -> dict[str, str]:
         calls.append((args, user_id))
@@ -420,7 +420,7 @@ async def test_chamadas_simultaneas_iguais_compartilham_uma_execucao(
     async def slow(
         args: list[str],
         cwd: str | None = None,
-        input_data=None,
+        input_data: str | None = None,
         user_id: str | None = None,
     ) -> dict[str, str]:
         nonlocal started
@@ -476,7 +476,12 @@ async def test_github_list_sends_etag_and_reuses_body_on_not_modified(
         },
     ]
 
-    async def fake(args, cwd=None, input_data=None, user_id=None):
+    async def fake(
+        args: list[str],
+        cwd: str | None = None,
+        input_data: str | None = None,
+        user_id: str | None = None,
+    ):
         calls.append(args)
         return responses.pop(0)
 
@@ -504,7 +509,12 @@ async def test_github_etag_cache_is_isolated_by_credential_epoch(
     async def changing_epoch(_user_id: str) -> str:
         return next(epochs)
 
-    async def fake(args, cwd=None, input_data=None, user_id=None):
+    async def fake(
+        args: list[str],
+        cwd: str | None = None,
+        input_data: str | None = None,
+        user_id: str | None = None,
+    ):
         calls.append(args)
         return {
             "status": "ok",

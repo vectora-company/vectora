@@ -20,6 +20,7 @@ import pytest
 from backend.services.connect import discord, email, manager, slack, telegram
 from backend.services.connect.email import EmailConfig
 from backend.services.gateway.messaging import IncomingMessage
+from backend.vtypes.connect import ConnectHandle
 from backend.workspace.runtime_settings import RuntimeSettings
 
 # ---------------------------------------------------------------------------
@@ -469,7 +470,7 @@ async def test_sync_adapters_desliga_quem_perdeu_a_credencial(
 
 @pytest.mark.asyncio
 async def test_stop_all_e_idempotente(monkeypatch: pytest.MonkeyPatch) -> None:
-    async def _stop(_platform: str, _handle) -> None:
+    async def _stop(_platform: str, _handle: ConnectHandle) -> None:
         return None
 
     monkeypatch.setattr(manager, "_stop_platform", _stop)

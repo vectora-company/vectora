@@ -56,7 +56,7 @@ async def test_sidecar_vivo_e_respondendo_e_reusado_nunca_morto(
     monkeypatch.setattr(ns, "_kill_pid", _registra_morte)
     chamou_spawn = {"sim": False}
 
-    async def _nunca_spawna(*_a, **_k) -> NoReturn:
+    async def _nunca_spawna[**P](*_a: P.args, **_k: P.kwargs) -> NoReturn:
         chamou_spawn["sim"] = True
         raise OSError("não deveria subir um segundo servidor no mesmo store")
 

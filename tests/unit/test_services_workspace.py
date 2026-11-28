@@ -163,13 +163,15 @@ def test_create_remote_same_host_returns_existing(
     assert ws1.id == ws2.id
 
 
-def test_create_remote_rejects_invalid_transport(registry) -> None:
+def test_create_remote_rejects_invalid_transport(
+    registry: tuple[WorkspaceRegistry, Path],
+) -> None:
     """transport fora de {"ssh", "codespace"} levanta ValueError — a
     validação em runtime é a última linha de defesa quando quem chama
     contorna a checagem estática do type checker."""
     reg, _ = registry
     with pytest.raises(ValueError, match="transport remoto inválido"):
-        reg.create_remote(name="x", transport="local")  # type: ignore[arg-type]
+        reg.create_remote(name="x", transport="local")  # ty: ignore[invalid-argument-type]
 
 
 # ---------------------------------------------------------------------------
@@ -260,13 +262,15 @@ def test_list_all_multiple(
 # ---------------------------------------------------------------------------
 
 
-def test_rename_existing(registry) -> None:
+def test_rename_existing(registry: tuple[WorkspaceRegistry, Path]) -> None:
     """Renomeia workspace existente."""
     reg, _ = registry
     ws = reg.get_or_create("/project")
     result = reg.rename(ws.id, "meu-projeto")
     assert result is True
-    assert reg.get(ws.id).name == "meu-projeto"
+    renamed = reg.get(ws.id)
+    assert renamed is not None
+    assert renamed.name == "meu-projeto"
 
 
 def test_rename_nonexistent(registry: tuple[WorkspaceRegistry, Path]) -> None:

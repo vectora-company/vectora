@@ -137,7 +137,9 @@ async def test_provider_que_recusa_imagem_de_ferramenta_recebe_o_turno_sem_ela(
     class _Client:
         calls = 0
 
-        async def agenerate(self, messages: list[VMessage], **_kwargs) -> VMessage:
+        async def agenerate[**P](
+            self, messages: list[VMessage], *_args: P.args, **_kwargs: P.kwargs
+        ) -> VMessage:
             raise NotImplementedError
 
         async def astream(

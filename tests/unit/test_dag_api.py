@@ -108,7 +108,7 @@ async def test_dag_operations_reject_a_thread_the_user_cannot_access(
     async def denied(*_args: Request | str, **_kwargs: bool) -> NoReturn:
         raise HTTPException(status_code=404, detail="Thread not found")
 
-    async def unexpected(*_args, **_kwargs) -> NoReturn:
+    async def unexpected[**P](*_args: P.args, **_kwargs: P.kwargs) -> NoReturn:
         raise AssertionError("a operação não deve consultar nem alterar a DAG")
 
     monkeypatch.setattr(dag, "_assert_owns_thread", denied)

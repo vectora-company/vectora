@@ -41,7 +41,7 @@ def _run_one_iteration(monkeypatch: pytest.MonkeyPatch, validate) -> list[str]:
 def test_loop_sucesso_dorme_6h(monkeypatch: pytest.MonkeyPatch) -> None:
     from backend.services.license import LicenseStatusInfo
 
-    async def ok(**kw) -> LicenseStatusInfo:
+    async def ok[**P](*_args: P.args, **kw: P.kwargs) -> LicenseStatusInfo:
         return LicenseStatusInfo(
             tier="pro",
             status="active",
@@ -56,7 +56,7 @@ def test_loop_sucesso_dorme_6h(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_loop_license_error_nao_derruba(monkeypatch: pytest.MonkeyPatch) -> None:
-    async def fail(**kw) -> NoReturn:
+    async def fail[**P](*_args: P.args, **kw: P.kwargs) -> NoReturn:
         raise LicenseError("token inválido")
 
     # Não pode propagar LicenseError — só o CancelledError do sleep fake.
@@ -65,7 +65,7 @@ def test_loop_license_error_nao_derruba(monkeypatch: pytest.MonkeyPatch) -> None
 
 
 def test_loop_erro_inesperado_nao_derruba(monkeypatch: pytest.MonkeyPatch) -> None:
-    async def boom(**kw) -> NoReturn:
+    async def boom[**P](*_args: P.args, **kw: P.kwargs) -> NoReturn:
         raise RuntimeError("network explodiu")
 
     sleeps = _run_one_iteration(monkeypatch, boom)

@@ -12,7 +12,7 @@ resultar em "tudo suportado", senão a UI oferece o que vai falhar depois.
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from typing import NoReturn
 
 import httpx
@@ -28,7 +28,7 @@ from backend.llm.ollama.client import OllamaClient, OllamaResponseError
 from backend.llm.ollama.embeddings import OllamaEmbeddings
 
 
-def _client(handler) -> OllamaClient:
+def _client(handler: Callable[[httpx.Request], httpx.Response]) -> OllamaClient:
     return OllamaClient(
         base_url="http://127.0.0.1:11434",
         http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
@@ -185,7 +185,7 @@ class TestEmbeddings:
     async def test_lista_vazia_nao_chama_a_api(self) -> None:
         chamou = False
 
-        def handler(_req):
+        def handler(_req: httpx.Request) -> httpx.Response:
             nonlocal chamou
             chamou = True
             return httpx.Response(200, json={"embeddings": []})

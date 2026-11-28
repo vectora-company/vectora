@@ -9,16 +9,20 @@ definido (`None`), a tarefa nunca é barrada.
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
 from pathlib import Path
 from types import SimpleNamespace
 from typing import NoReturn
 
+import aiosqlite
 import pytest
 from aiosqlite import Connection
 
 
 @pytest.fixture
-async def db(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+async def db(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> AsyncIterator[aiosqlite.Connection]:
     import aiosqlite
 
     from backend.scheduling import budget
@@ -133,7 +137,7 @@ class TestRastreioDeCusto:
         )
 
     @pytest.mark.asyncio
-    async def test_custo_e_persistido_na_run(self, db) -> None:
+    async def test_custo_e_persistido_na_run(self, db: aiosqlite.Connection) -> None:
         from backend.scheduling.budget import record_run_cost
 
         await _task(db, "t1")
@@ -146,11 +150,14 @@ class TestRastreioDeCusto:
         ) as cur:
             row = await cur.fetchone()
 
+        assert row is not None
         assert row["tokens_used"] == 1500
         assert row["estimated_cost_cents"] == pytest.approx(2.5)
 
     @pytest.mark.asyncio
-    async def test_liveness_e_persistido_junto_do_custo(self, db) -> None:
+    async def test_liveness_e_persistido_junto_do_custo(
+        self, db: aiosqlite.Connection
+    ) -> None:
         """`record_run_cost` também grava o sinal de liveness
         (backend/scheduling/liveness.py) — opcional, `None` por padrão."""
         from backend.scheduling.budget import record_run_cost
@@ -166,10 +173,11 @@ class TestRastreioDeCusto:
         ) as cur:
             row = await cur.fetchone()
 
+        assert row is not None
         assert row["liveness"] == "planning_only"
 
     @pytest.mark.asyncio
-    async def test_liveness_ausente_por_padrao(self, db) -> None:
+    async def test_liveness_ausente_por_padrao(self, db: aiosqlite.Connection) -> None:
         """Edge: chamar sem `liveness` (compat com os call-sites antigos)
         grava NULL, não quebra."""
         from backend.scheduling.budget import record_run_cost
@@ -183,6 +191,7 @@ class TestRastreioDeCusto:
         ) as cur:
             row = await cur.fetchone()
 
+        assert row is not None
         assert row["liveness"] is None
 
 
@@ -392,7 +401,9 @@ class TestWarnPercent:
 
 class TestRunEmAndamento:
     @pytest.mark.asyncio
-    async def test_estourar_no_meio_nao_aborta_a_run_atual(self, db) -> None:
+    async def test_estourar_no_meio_nao_aborta_a_run_atual(
+        self, db: aiosqlite.Connection
+    ) -> None:
         """Estourar o budget no meio de uma run não a aborta — trunca output
         parcial. A run corrente termina normalmente; só a PRÓXIMA é barrada.
         """
@@ -407,7 +418,9 @@ class TestRunEmAndamento:
         async with db.execute(
             "SELECT status FROM vectora_background_runs WHERE id = 'r1'"
         ) as cur:
-            assert (await cur.fetchone())["status"] == "done"
+            row = await cur.fetchone()
+            assert row is not None
+            assert row["status"] == "done"
 
         # A próxima é que não começa.
         assert await check_budget("t1") is False

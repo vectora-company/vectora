@@ -7,7 +7,7 @@ mapeamento status → exceção tipada em vez de repetir.
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 
 import httpx
 import pytest
@@ -22,7 +22,7 @@ from backend.llm.openrouter.client import (
 )
 
 
-def _client(handler) -> OpenRouterClient:
+def _client(handler: Callable[[httpx.Request], httpx.Response]) -> OpenRouterClient:
     """Client apontando pra um transporte mockado — nada sai pra rede."""
     transport = httpx.MockTransport(handler)
     return OpenRouterClient(

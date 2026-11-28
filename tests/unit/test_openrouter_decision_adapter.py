@@ -1,5 +1,9 @@
 """OpenRouter Decisions: conversão de perguntas e respostas e erros fail-closed."""
 
+from __future__ import annotations
+
+from collections.abc import Callable
+
 import httpx
 import pytest
 
@@ -34,7 +38,9 @@ def _request() -> SystemOneRequest:
     )
 
 
-def _adapter(handler) -> OpenRouterDecisionAdapter:
+def _adapter(
+    handler: Callable[[httpx.Request], httpx.Response],
+) -> OpenRouterDecisionAdapter:
     client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
     return OpenRouterDecisionAdapter("sk-test", client=client)
 

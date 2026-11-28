@@ -9,6 +9,8 @@ O contrato de saída das tools (`web_search` devolve `json.dumps(results)`)
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 import httpx
 import pytest
 from httpx import Request, Response
@@ -22,7 +24,7 @@ from backend.tools.tavily.client import (
 from tests.json_values import as_object
 
 
-def _client(handler) -> TavilyClient:
+def _client(handler: Callable[[httpx.Request], httpx.Response]) -> TavilyClient:
     return TavilyClient(
         api_key="tvly-test",
         http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
@@ -201,7 +203,7 @@ class TestExtract:
     async def test_lista_de_urls_vazia_nem_chama_a_api(self) -> None:
         chamou = False
 
-        def handler(_req):
+        def handler(_req: httpx.Request) -> httpx.Response:
             nonlocal chamou
             chamou = True
             return httpx.Response(200, json={"results": []})

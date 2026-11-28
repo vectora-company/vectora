@@ -24,7 +24,7 @@ def _fake_gh(monkeypatch: pytest.MonkeyPatch, result: dict):
     async def fake(
         args: list[str],
         cwd: str | None = None,
-        input_data=None,
+        input_data: str | None = None,
         user_id: str | None = None,
     ) -> dict[str, str]:
         calls.append(args)

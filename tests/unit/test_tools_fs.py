@@ -572,7 +572,7 @@ class TestActiveWorkspaceFallback:
         monkeypatch.setattr(ws_mod.workspace_registry, "get", lambda _wid: None)
         monkeypatch.setattr(ws_mod.workspace_registry, "get_active", lambda _uid: ativo)
 
-        def _boom(*_a, **_kw) -> NoReturn:
+        def _boom[**P](*_a: P.args, **_kw: P.kwargs) -> NoReturn:
             """Executa a operação  boom."""
             raise AssertionError(
                 "não deveria cair no diretório de trabalho do processo "
@@ -936,7 +936,7 @@ class TestCreateArtifact:
 
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
-        def _boom(*args, **kwargs) -> NoReturn:
+        def _boom[**P](*args: P.args, **kwargs: P.kwargs) -> NoReturn:
             """Executa a operação  boom."""
             raise AssertionError("não deveria resolver workspace sem workspace_id")
 

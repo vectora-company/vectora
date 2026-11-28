@@ -10,6 +10,8 @@ Entram como mais um backend do roteador de busca, não como tool própria.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 import httpx
 import pytest
 from httpx import Request, Response
@@ -22,7 +24,7 @@ from backend.llm.ollama.web_search import (
 )
 
 
-def _client(handler) -> httpx.AsyncClient:
+def _client(handler: Callable[[httpx.Request], httpx.Response]) -> httpx.AsyncClient:
     return httpx.AsyncClient(transport=httpx.MockTransport(handler))
 
 
@@ -94,7 +96,7 @@ class TestWebSearch:
         uma chamada pra receber 400."""
         chamou = False
 
-        def handler(_req):
+        def handler(_req: httpx.Request) -> httpx.Response:
             nonlocal chamou
             chamou = True
             return httpx.Response(200, json={"results": []})
@@ -110,7 +112,7 @@ class TestWebSearch:
         """Erro/borda: a mensagem tem que dizer que é recurso de nuvem, senão
         o usuário com Ollama local ligado não entende a recusa."""
 
-        def handler(_req):
+        def handler(_req: httpx.Request) -> httpx.Response:
             return httpx.Response(200, json={"results": []})
 
         with pytest.raises(ValueError, match=r"nuvem|cloud"):
@@ -167,7 +169,7 @@ class TestWebFetch:
     async def test_url_vazia_nem_chama_a_api(self) -> None:
         chamou = False
 
-        def handler(_req):
+        def handler(_req: httpx.Request) -> httpx.Response:
             nonlocal chamou
             chamou = True
             return httpx.Response(200, json={})

@@ -7,7 +7,9 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from types import SimpleNamespace
 from typing import cast
+from unittest.mock import MagicMock
 
+import aiosqlite
 import pytest
 from aiosqlite import Connection
 from fastapi import FastAPI, HTTPException, Request
@@ -354,10 +356,12 @@ async def test_auditoria_de_mutacao_nao_expoe_assinatura(
     )
     eventos: list[JsonObject] = []
 
-    async def fake_db():
-        return object()
+    async def fake_db() -> MagicMock:
+        return MagicMock(spec=aiosqlite.Connection)
 
-    async def fake_audit(_db, _user_id, action, **kwargs) -> None:
+    async def fake_audit(
+        _db: aiosqlite.Connection, _user_id: str | None, action: str, **kwargs
+    ) -> None:
         eventos.append({"action": action, **kwargs})
 
     monkeypatch.setattr(auth, "get_db_for_audit", fake_db)

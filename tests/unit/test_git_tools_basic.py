@@ -204,7 +204,7 @@ class TestGitStatusImpl:
             workspaces, "_open_workspace_repo", lambda workspace_id: object()
         )
 
-        def _boom(repo) -> NoReturn:
+        def _boom(repo: git.Repo) -> NoReturn:
             raise RuntimeError("estado transitório do gitpython")
 
         monkeypatch.setattr(git_tools, "_git_status_impl", _boom)

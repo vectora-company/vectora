@@ -1126,7 +1126,7 @@ class TestSandboxStatus:
 
 
 def _async_return(value: str | None):
-    async def _fn(*_args, **_kwargs) -> str | None:
+    async def _fn[**P](*_args: P.args, **_kwargs: P.kwargs) -> str | None:
         return value
 
     return _fn

@@ -566,7 +566,9 @@ async def test_jail_real_usa_placeholder_e_proxy_injeta_segredo_no_destino(
     authority = WorkspaceTLSAuthority(tmp_path)
     forwarded = asyncio.get_running_loop().create_future()
 
-    async def upstream(reader, writer) -> None:
+    async def upstream(
+        reader: asyncio.StreamReader, writer: asyncio.StreamWriter
+    ) -> None:
         forwarded.set_result(await reader.readuntil(b"\r\n\r\n"))
         writer.write(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok")
         await writer.drain()
@@ -586,11 +588,11 @@ async def test_jail_real_usa_placeholder_e_proxy_injeta_segredo_no_destino(
             port = upstream_port
         return await original_open_connection(host, port, *args, **kwargs)
 
-    async def allow_local(url, policy=None):
+    async def allow_local(url: str, policy: EgressPolicy | None = None):
         return True, "", "127.0.0.1"
 
     class Secrets:
-        async def get(self, user_id, key) -> str:
+        async def get(self, user_id: str, key) -> str:
             assert (user_id, key) == (
                 "owner",
                 "sandbox:ws-credential:API_TOKEN",
@@ -764,7 +766,7 @@ _TUNEL = (
 async def test_jail_real_so_alcanca_a_rede_pelo_proxy(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    async def eco(reader, writer) -> None:
+    async def eco(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         writer.write(b"eco:" + await reader.read(100))
         await writer.drain()
         writer.close()
@@ -773,7 +775,7 @@ async def test_jail_real_so_alcanca_a_rede_pelo_proxy(
     porta_eco = servidor.sockets[0].getsockname()[1]
     original = egress_proxy.async_is_url_allowed
 
-    async def decide(url, policy=None):
+    async def decide(url: str, policy: EgressPolicy | None = None):
         # Só um nome de teste vira o eco local; o resto segue a regra real.
         if "liberado.test" in url:
             return True, "", "127.0.0.1"

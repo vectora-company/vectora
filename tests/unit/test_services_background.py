@@ -462,7 +462,9 @@ async def test_tick_pula_interval_atrasada_mas_executa_once_atrasada(
 
     executed: list[str] = []
 
-    async def _fake_run_task(task: BackgroundTask, trigger: str, payload=None) -> None:
+    async def _fake_run_task(
+        task: BackgroundTask, trigger: str, payload: JsonObject | None = None
+    ) -> None:
         executed.append(task.id)
 
     monkeypatch.setattr(bg, "run_task", _fake_run_task)
@@ -619,7 +621,14 @@ async def test_run_task_heartbeat_e_chamado_periodicamente_durante_execucao_long
             await asyncio.sleep(0.3)
             yield texto_chunk("devagar mas certo")
 
-        async def agenerate(self, *a, **kw) -> NoReturn:
+        async def agenerate(
+            self,
+            messages: list[VMessage],
+            *,
+            tools: list[ToolSpec] | None = None,
+            temperature: float | None = None,
+            max_tokens: int | None = None,
+        ) -> VMessage:
             raise NotImplementedError
 
     patch_native_engine(
@@ -2028,7 +2037,9 @@ async def test_scheduler_runs_due_and_skips_disabled(
     fired: list[str] = []
     from backend.scheduling import kanban
 
-    async def _fake_run(task: BackgroundTask, trigger_source: str, payload=None) -> str:
+    async def _fake_run(
+        task: BackgroundTask, trigger_source: str, payload: JsonObject | None = None
+    ) -> str:
         fired.append(task.id)
         run_id = f"run-{task.id}"
         assert await kanban.claim_task(task.id, run_id)
@@ -2084,7 +2095,9 @@ async def test_scheduler_keeps_running_when_dag_recovery_fails(
     async def _fail_recovery() -> NoReturn:
         raise RuntimeError("dag database temporarily unavailable")
 
-    async def _fake_run(task: BackgroundTask, trigger_source: str, payload=None) -> str:
+    async def _fake_run(
+        task: BackgroundTask, trigger_source: str, payload: JsonObject | None = None
+    ) -> str:
         fired.append(task.id)
         return "background-run"
 
@@ -2677,7 +2690,7 @@ async def test_run_task_nao_duplica_quando_claim_ja_foi_tomado(
         monkeypatch, module=bg, session_store=native_session_store, chat_client=client
     )
 
-    async def _noop_upsert(*_a, **_k) -> None:
+    async def _noop_upsert[**P](*_a: P.args, **_k: P.kwargs) -> None:
         return None
 
     monkeypatch.setattr("backend.api.handlers.threads._upsert_session", _noop_upsert)

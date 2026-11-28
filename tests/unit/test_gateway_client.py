@@ -406,7 +406,12 @@ class _AsyncCtx:
     async def __aenter__(self):
         return self._value
 
-    async def __aexit__(self, *exc_info) -> None:
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        tb: TracebackType | None,
+    ) -> None:
         return None
 
 

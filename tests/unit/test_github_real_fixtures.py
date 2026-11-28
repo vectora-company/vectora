@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock
@@ -57,7 +58,7 @@ def _request() -> MagicMock:
 
 
 @pytest.fixture
-def gh_output(monkeypatch: pytest.MonkeyPatch):
+def gh_output(monkeypatch: pytest.MonkeyPatch) -> Callable[[str], list[list[str]]]:
     """Devolve a saída real escolhida e registra cada chamada ao gh."""
     calls: list[list[str]] = []
     state = {"output": ""}
@@ -65,7 +66,7 @@ def gh_output(monkeypatch: pytest.MonkeyPatch):
     async def fake(
         args: list[str],
         cwd: str | None = None,
-        input_data=None,
+        input_data: str | None = None,
         user_id: str | None = None,
     ) -> dict[str, str]:
         calls.append(list(args))
@@ -122,7 +123,9 @@ def gh_output(monkeypatch: pytest.MonkeyPatch):
 # ---------------------------------------------------------------------------
 
 
-async def test_run_list_real_has_a_finished_and_an_in_progress_run(gh_output) -> None:
+async def test_run_list_real_has_a_finished_and_an_in_progress_run(
+    gh_output: Callable[[str], list[list[str]]],
+) -> None:
     gh_output("gh_run_list.json")
 
     response = await github.list_runs(_request(), None, None, None, None)
@@ -135,7 +138,9 @@ async def test_run_list_real_has_a_finished_and_an_in_progress_run(gh_output) ->
     assert all(r.id > 0 and r.branch and r.sha for r in response.runs)
 
 
-async def test_run_detail_real_maps_jobs_and_steps(gh_output) -> None:
+async def test_run_detail_real_maps_jobs_and_steps(
+    gh_output: Callable[[str], list[list[str]]],
+) -> None:
     gh_output("gh_run_view.json")
     run_id = json.loads(_raw("gh_run_view.json"))["databaseId"]
 
@@ -155,7 +160,7 @@ async def test_run_detail_real_maps_jobs_and_steps(gh_output) -> None:
 
 
 async def test_run_detail_real_skipped_jobs_have_no_steps_and_do_not_break(
-    gh_output,
+    gh_output: Callable[[str], list[list[str]]],
 ) -> None:
     gh_output("gh_run_view.json")
     run_id = json.loads(_raw("gh_run_view.json"))["databaseId"]
@@ -167,7 +172,9 @@ async def test_run_detail_real_skipped_jobs_have_no_steps_and_do_not_break(
     assert skipped and all(job.steps == [] for job in skipped)
 
 
-async def test_workflows_real_are_listed(gh_output) -> None:
+async def test_workflows_real_are_listed(
+    gh_output: Callable[[str], list[list[str]]],
+) -> None:
     gh_output("gh_workflow_list.json")
 
     response = await github.list_workflows(_request(), None)
@@ -176,7 +183,9 @@ async def test_workflows_real_are_listed(gh_output) -> None:
     assert response.workflows and all(w.id > 0 and w.name for w in response.workflows)
 
 
-async def test_job_log_real_keeps_the_text_as_gh_prints_it(gh_output) -> None:
+async def test_job_log_real_keeps_the_text_as_gh_prints_it(
+    gh_output: Callable[[str], list[list[str]]],
+) -> None:
     gh_output("gh_run_view_job_log.txt")
 
     response = await github.get_job_log(_request(), 1, 2, None)
@@ -189,7 +198,9 @@ async def test_job_log_real_keeps_the_text_as_gh_prints_it(gh_output) -> None:
     assert all(line.count("\t") >= 2 for line in response.log.splitlines() if line)
 
 
-async def test_pull_list_real_without_checks_payload(gh_output) -> None:
+async def test_pull_list_real_without_checks_payload(
+    gh_output: Callable[[str], list[list[str]]],
+) -> None:
     gh_output("gh_pr_list.json")
 
     response = await github.list_pulls(_request(), "all", None)
@@ -204,7 +215,7 @@ async def test_pull_list_real_without_checks_payload(gh_output) -> None:
 
 
 async def test_pull_detail_real_maps_commits_files_comments_and_milestone(
-    gh_output,
+    gh_output: Callable[[str], list[list[str]]],
 ) -> None:
     gh_output("gh_pr_view.json")
     number = json.loads(_raw("gh_pr_view.json"))["number"]
@@ -222,7 +233,9 @@ async def test_pull_detail_real_maps_commits_files_comments_and_milestone(
     assert pull.checks.passed > 0
 
 
-async def test_issue_list_and_detail_real(gh_output) -> None:
+async def test_issue_list_and_detail_real(
+    gh_output: Callable[[str], list[list[str]]],
+) -> None:
     gh_output("gh_issue_list.json")
     listed = await github.list_issues(_request(), "all", None)
     assert listed.state == "loaded" and listed.items
@@ -251,7 +264,9 @@ async def _compare(gh_output, raw_name: str, api_name: str, call) -> None:
     )
 
 
-async def test_frontend_fixtures_match_what_the_backend_produces(gh_output) -> None:
+async def test_frontend_fixtures_match_what_the_backend_produces(
+    gh_output: Callable[[str], list[list[str]]],
+) -> None:
     run_view = json.loads(_raw("gh_run_view.json"))
     job_id = run_view["jobs"][0]["databaseId"]
     pull_number = json.loads(_raw("gh_pr_view.json"))["number"]
@@ -355,7 +370,7 @@ async def test_truncated_real_output_is_an_error_not_a_crash(
     async def fake(
         args: list[str],
         cwd: str | None = None,
-        input_data=None,
+        input_data: str | None = None,
         user_id: str | None = None,
     ) -> dict[str, str]:
         return {"status": "ok", "output": broken}
@@ -374,7 +389,7 @@ async def test_a_run_list_payload_is_not_accepted_as_a_run_detail(
     async def fake(
         args: list[str],
         cwd: str | None = None,
-        input_data=None,
+        input_data: str | None = None,
         user_id: str | None = None,
     ) -> dict[str, str]:
         return {"status": "ok", "output": _raw("gh_run_list.json")}

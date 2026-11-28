@@ -15,6 +15,7 @@ import pytest
 
 from backend.api.native_stream import stream_engine_events
 from backend.engine.conversation_loop import LoopConfig, run_conversation
+from backend.engine.stream_events import EventSink
 from backend.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools.context import ToolContext
@@ -70,7 +71,7 @@ async def _turno(store: SessionStore, tokens: list[str], turn_id: str) -> list[d
     )
     assert parent
 
-    async def _run(on_event) -> str:
+    async def _run(on_event: EventSink) -> str:
         result = await run_conversation(
             session_store=store,
             chat_client=_Client(tokens),

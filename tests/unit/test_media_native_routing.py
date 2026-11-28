@@ -290,7 +290,14 @@ async def test_loop_registra_e_emite_o_envio_dos_anexos(
         class _Client:
             last_model_id = "anthropic:claude"
 
-            async def agenerate(self, messages: list[VMessage], **_kwargs) -> VMessage:
+            async def agenerate(
+                self,
+                messages: list[VMessage],
+                *,
+                tools: list[ToolSpec] | None = None,
+                temperature: float | None = None,
+                max_tokens: int | None = None,
+            ) -> VMessage:
                 raise NotImplementedError
 
             async def astream(

@@ -228,7 +228,9 @@ async def test_plan_mode_respeita_flag_de_decision_model(
     )
     model_calls: list[SystemOneHarness] = []
 
-    async def evaluate(harness, **kwargs):
+    async def evaluate[**P](
+        harness: SystemOneHarness, *_args: P.args, **kwargs: P.kwargs
+    ):
         model_calls.append(harness)
         return "completed", True, "aprovado pelo decision model"
 

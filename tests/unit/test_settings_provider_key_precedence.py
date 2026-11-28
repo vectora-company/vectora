@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 
 from backend.settings import PROVIDER_API_KEY_ENV, Settings
+from backend.vtypes.contracts import JsonValue
 
 
 class TestProviderApiKeyEnvRegistry:
@@ -71,7 +72,7 @@ class TestTavilyKeyPrecedence:
 
         original_get = runtime_settings.get
 
-        def fake_get(key: str, default=None):
+        def fake_get(key: str, default: JsonValue | None = None):
             if key == "active_provider":
                 return "nine_router"
             if key == "active_model":

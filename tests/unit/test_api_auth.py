@@ -21,11 +21,14 @@ Cobre:
 from __future__ import annotations
 
 import os
+from collections.abc import Iterator
 from pathlib import Path
+from types import ModuleType
 from unittest.mock import AsyncMock
 
 import pytest
 from aiosqlite import Connection
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 # ---------------------------------------------------------------------------
@@ -34,7 +37,9 @@ from fastapi.testclient import TestClient
 
 
 @pytest.fixture(scope="module")
-def app_and_db(tmp_path_factory: pytest.TempPathFactory):
+def app_and_db(
+    tmp_path_factory: pytest.TempPathFactory,
+) -> Iterator[tuple[FastAPI, ModuleType]]:
     """App FastAPI com auth HABILITADA e banco temporário."""
     tmp = tmp_path_factory.mktemp("auth_api")
     db_file = str(tmp / "test_api_auth.db")
@@ -88,7 +93,7 @@ def app_and_db(tmp_path_factory: pytest.TempPathFactory):
 
 
 @pytest.fixture(scope="module")
-def client(app_and_db) -> TestClient:
+def client(app_and_db: tuple[FastAPI, ModuleType]) -> TestClient:
     app, _ = app_and_db
     return TestClient(app, raise_server_exceptions=False)
 
@@ -230,7 +235,9 @@ class TestMeEndpoint:
         assert r.status_code == 200
         assert r.json()["email"] == "root@test.com"
 
-    def test_me_without_token_returns_401(self, app_and_db) -> None:
+    def test_me_without_token_returns_401(
+        self, app_and_db: tuple[FastAPI, ModuleType]
+    ) -> None:
         from fastapi.testclient import TestClient
 
         app, _ = app_and_db
@@ -238,7 +245,9 @@ class TestMeEndpoint:
         r = fresh.get("/auth/me")
         assert r.status_code == 401
 
-    def test_me_with_invalid_token_returns_401(self, app_and_db) -> None:
+    def test_me_with_invalid_token_returns_401(
+        self, app_and_db: tuple[FastAPI, ModuleType]
+    ) -> None:
         from fastapi.testclient import TestClient
 
         app, _ = app_and_db
@@ -338,7 +347,9 @@ class TestUpdateMeEndpoint:
         assert r.status_code == 200
         assert r.json()["name"] == "Original"
 
-    def test_patch_without_auth_returns_401(self, app_and_db) -> None:
+    def test_patch_without_auth_returns_401(
+        self, app_and_db: tuple[FastAPI, ModuleType]
+    ) -> None:
         from fastapi.testclient import TestClient
 
         app, _ = app_and_db
@@ -363,7 +374,9 @@ class TestUsageEndpoint:
         for key in ("used", "limit", "remaining", "window_seconds", "reset_in_seconds"):
             assert key in body
 
-    def test_usage_without_token_returns_401(self, app_and_db) -> None:
+    def test_usage_without_token_returns_401(
+        self, app_and_db: tuple[FastAPI, ModuleType]
+    ) -> None:
         from fastapi.testclient import TestClient
 
         app, _ = app_and_db
@@ -424,7 +437,9 @@ class TestToolsPolicy:
         )
         assert r.status_code == 400
 
-    def test_policy_without_token_returns_401(self, app_and_db) -> None:
+    def test_policy_without_token_returns_401(
+        self, app_and_db: tuple[FastAPI, ModuleType]
+    ) -> None:
         from fastapi.testclient import TestClient
 
         app, _ = app_and_db
@@ -808,7 +823,9 @@ class TestEnvOverridesEndpoints:
         assert r.status_code == 200
         assert "GITHUB_TOKEN" not in os.environ
 
-    def test_envs_without_auth_returns_401(self, app_and_db) -> None:
+    def test_envs_without_auth_returns_401(
+        self, app_and_db: tuple[FastAPI, ModuleType]
+    ) -> None:
         from fastapi.testclient import TestClient
 
         app, _ = app_and_db
@@ -853,7 +870,9 @@ class TestAdminEndpoints:
         assert "users" in data
         assert len(data["users"]) >= 1
 
-    def test_list_users_without_auth_returns_4xx(self, app_and_db) -> None:
+    def test_list_users_without_auth_returns_4xx(
+        self, app_and_db: tuple[FastAPI, ModuleType]
+    ) -> None:
         from fastapi.testclient import TestClient
 
         app, _ = app_and_db

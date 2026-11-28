@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from types import TracebackType
 from typing import TYPE_CHECKING, cast
 from unittest.mock import AsyncMock
 
@@ -31,7 +32,12 @@ class _AsyncContext:
         """Executa a operação aenter."""
         return self.value
 
-    async def __aexit__(self, *_args) -> bool:
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        tb: TracebackType | None,
+    ) -> bool:
         """Executa a operação aexit."""
         return False
 

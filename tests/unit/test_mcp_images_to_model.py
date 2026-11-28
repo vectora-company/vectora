@@ -119,12 +119,19 @@ async def test_tool_de_plugin_repassa_o_contexto(
 
     received: list[tuple[str, JsonObject, ToolContext | None]] = []
 
-    async def fake_call(self, tool_name, arguments, ctx=None) -> str:
+    async def fake_call(
+        self: plugins.VectoraMCPClient,
+        tool_name: str,
+        arguments: JsonObject,
+        ctx: ToolContext | None = None,
+    ) -> str:
         received.append((tool_name, arguments, ctx))
         return "ok"
 
     async def fake_connect(
-        self, connections: dict[str, dict[str, str]], strict: bool = False
+        self: plugins.VectoraMCPClient,
+        connections: dict[str, dict[str, str]],
+        strict: bool = False,
     ) -> None:
         return None
 

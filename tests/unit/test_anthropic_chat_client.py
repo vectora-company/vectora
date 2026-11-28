@@ -6,6 +6,8 @@ pro formato da Anthropic: `system` top-level, tool_result como mensagem
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 import httpx
 import pytest
 from httpx import Request, Response
@@ -34,7 +36,9 @@ def _sem_cache_de_prompt(monkeypatch: pytest.MonkeyPatch, request) -> None:
     monkeypatch.setattr(settings, "prompt_cache_enabled", False)
 
 
-def _client(handler, **kwargs) -> AnthropicChatClient:
+def _client(
+    handler: Callable[[httpx.Request], httpx.Response], **kwargs
+) -> AnthropicChatClient:
     http_client = AnthropicClient(
         api_key="sk-ant-test",
         http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
@@ -151,7 +155,7 @@ class TestConversaoDeMensagens:
         }
 
     async def test_mensagem_de_role_desconhecido_falha(self) -> None:
-        def handler(_req):
+        def handler(_req: httpx.Request) -> httpx.Response:
             return httpx.Response(200, json=_ok_response())
 
         estranha = text_message(MessageRole.USER, "?")

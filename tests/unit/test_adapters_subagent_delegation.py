@@ -16,7 +16,12 @@ from unittest.mock import AsyncMock
 import pytest
 
 from backend.api.native_stream import stream_engine_events
-from backend.engine.stream_events import SubagentOutput, ToolCallStarted, ToolResult
+from backend.engine.stream_events import (
+    EventSink,
+    SubagentOutput,
+    ToolCallStarted,
+    ToolResult,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -36,7 +41,7 @@ def _delegation_run(
     status: str = "complete",
     content: str = "feito",
 ):
-    async def run(on_event) -> str:
+    async def run(on_event: EventSink) -> str:
         await on_event(
             SubagentOutput(
                 subagent_type=subagent_type,
@@ -60,7 +65,7 @@ def _delegation_run(
 
 
 def _non_subagent_tool_run():
-    async def run(on_event) -> str:
+    async def run(on_event: EventSink) -> str:
         await on_event(
             ToolCallStarted(
                 tool_name="file_read", tool_call_id="r1", args_json='{"path":"x.py"}'

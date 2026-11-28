@@ -8,6 +8,7 @@ inválido não derruba a resposta.
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 
 import httpx
 import pytest
@@ -25,7 +26,9 @@ from backend.vtypes.message import (
 )
 
 
-def _client(handler, **kwargs) -> OpenRouterChatClient:
+def _client(
+    handler: Callable[[httpx.Request], httpx.Response], **kwargs
+) -> OpenRouterChatClient:
     http_client = OpenRouterClient(
         api_key="sk-or-test",
         http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
@@ -50,7 +53,7 @@ def _ok_response(text: str = "Olá", **extra) -> dict:
 
 class TestAgenerate:
     async def test_prompt_simples_devolve_conteudo(self) -> None:
-        def handler(_req):
+        def handler(_req: httpx.Request) -> httpx.Response:
             return httpx.Response(200, json=_ok_response("Olá do OpenRouter"))
 
         resultado = await _client(handler).agenerate(
@@ -61,7 +64,7 @@ class TestAgenerate:
         assert resultado.role == MessageRole.ASSISTANT
 
     async def test_resposta_sem_choices_vira_erro_tipado(self) -> None:
-        def handler(_req):
+        def handler(_req: httpx.Request) -> httpx.Response:
             return httpx.Response(200, json={"id": "gen_1"})
 
         with pytest.raises(OpenRouterResponseError, match="choices"):
@@ -151,7 +154,7 @@ class TestConversaoDeMensagens:
         assert json.loads(enviado["tool_calls"][0]["function"]["arguments"]) == {"a": 1}
 
     async def test_mensagem_de_role_desconhecido_falha(self) -> None:
-        def handler(_req):
+        def handler(_req: httpx.Request) -> httpx.Response:
             return httpx.Response(200, json=_ok_response())
 
         estranha = text_message(MessageRole.USER, "?")
@@ -216,7 +219,7 @@ class TestToolCalling:
         assert capturado["tools"][0]["function"]["name"] == "buscar"
 
     async def test_tool_call_nao_streaming_volta_montada(self) -> None:
-        def handler(_req):
+        def handler(_req: httpx.Request) -> httpx.Response:
             return httpx.Response(
                 200,
                 json={
@@ -252,7 +255,7 @@ class TestToolCalling:
         assert resultado.finish_reason == "tool_calls"
 
     async def test_arguments_invalido_nao_derruba_a_resposta(self) -> None:
-        def handler(_req):
+        def handler(_req: httpx.Request) -> httpx.Response:
             return httpx.Response(
                 200,
                 json={
@@ -294,7 +297,7 @@ class TestStreaming:
             b"data: [DONE]\n\n"
         )
 
-        def handler(_req):
+        def handler(_req: httpx.Request) -> httpx.Response:
             return httpx.Response(
                 200, content=body, headers={"content-type": "text/event-stream"}
             )
@@ -316,7 +319,7 @@ class TestStreaming:
             b"data: [DONE]\n\n"
         )
 
-        def handler(_req):
+        def handler(_req: httpx.Request) -> httpx.Response:
             return httpx.Response(
                 200, content=body, headers={"content-type": "text/event-stream"}
             )
@@ -334,7 +337,7 @@ class TestStreaming:
         assert raciocinio == "pensando..."
 
     async def test_stream_sem_nenhum_chunk_util_nao_trava(self) -> None:
-        def handler(_req):
+        def handler(_req: httpx.Request) -> httpx.Response:
             return httpx.Response(
                 200,
                 content=b"data: [DONE]\n\n",
@@ -400,7 +403,7 @@ class TestStreamingToolCallsEUsage:
         body = "".join(f"data: {json.dumps(e)}\n\n" for e in events).encode()
         body += b"data: [DONE]\n\n"
 
-        def handler(_req):
+        def handler(_req: httpx.Request) -> httpx.Response:
             return httpx.Response(
                 200, content=body, headers={"content-type": "text/event-stream"}
             )
@@ -427,7 +430,7 @@ class TestStreamingToolCallsEUsage:
             b"data: [DONE]\n\n"
         )
 
-        def handler(_req):
+        def handler(_req: httpx.Request) -> httpx.Response:
             return httpx.Response(
                 200, content=body, headers={"content-type": "text/event-stream"}
             )
@@ -450,7 +453,7 @@ class TestStreamingToolCallsEUsage:
     async def test_compact_system_prompt_preserva_instrucoes_e_idioma(self) -> None:
         payload_captured = {}
 
-        def handler(req):
+        def handler(req: httpx.Request) -> httpx.Response:
             nonlocal payload_captured
             payload_captured = json.loads(req.content.decode("utf-8"))
             return httpx.Response(200, json=_ok_response("Ok"))
@@ -492,7 +495,7 @@ class TestStreamingToolCallsEUsage:
     ) -> None:
         payload_captured = {}
 
-        def handler(req):
+        def handler(req: httpx.Request) -> httpx.Response:
             nonlocal payload_captured
             payload_captured = json.loads(req.content.decode("utf-8"))
             return httpx.Response(200, json=_ok_response("Ok"))
@@ -523,7 +526,7 @@ class TestStreamingToolCallsEUsage:
     ) -> None:
         payload_captured = {}
 
-        def handler(req):
+        def handler(req: httpx.Request) -> httpx.Response:
             nonlocal payload_captured
             payload_captured = json.loads(req.content.decode("utf-8"))
             return httpx.Response(200, json=_ok_response("Ok"))
@@ -562,7 +565,7 @@ class TestStreamingToolCallsEUsage:
     ) -> None:
         payload_captured = {}
 
-        def handler(req):
+        def handler(req: httpx.Request) -> httpx.Response:
             nonlocal payload_captured
             payload_captured = json.loads(req.content.decode("utf-8"))
             return httpx.Response(200, json=_ok_response("Ok"))

@@ -8,9 +8,11 @@ from __future__ import annotations
 
 import asyncio
 import sys
+from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import NoReturn
 
+import aiosqlite
 import pytest
 from aiosqlite import Connection
 
@@ -19,7 +21,7 @@ class TestMigrationRunner:
     """Schema migration runner — arquivo único (sqlite/schema.sql)."""
 
     @pytest.fixture
-    async def runner_conn(self, tmp_path: Path):
+    async def runner_conn(self, tmp_path: Path) -> AsyncIterator[aiosqlite.Connection]:
         import aiosqlite
 
         db_path = str(tmp_path / "test_migrations.db")
@@ -29,7 +31,7 @@ class TestMigrationRunner:
         await conn.close()
 
     @pytest.fixture
-    async def raw_conn(self, tmp_path: Path):
+    async def raw_conn(self, tmp_path: Path) -> AsyncIterator[aiosqlite.Connection]:
         """Conexão sem row_factory — simula o contexto de produção (server.py)."""
         import aiosqlite
 
@@ -342,7 +344,7 @@ class TestReadSchemaPermissionRetry:
     em vez de derrubar o boot inteiro nessa janela."""
 
     @pytest.fixture
-    async def runner_conn(self, tmp_path: Path):
+    async def runner_conn(self, tmp_path: Path) -> AsyncIterator[aiosqlite.Connection]:
         import aiosqlite
 
         db_path = str(tmp_path / "test_migrations.db")
@@ -358,7 +360,10 @@ class TestReadSchemaPermissionRetry:
         "S0-4 (AV/indexador escaneando schema.sql) é um cenário Windows-only",
     )
     async def test_retry_ate_sucesso_quando_lock_solta_antes_do_teto(
-        self, runner_conn, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+        self,
+        runner_conn: aiosqlite.Connection,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
     ) -> None:
         """Lock (simulado por abrir o arquivo em modo exclusivo) solta antes
         do teto de tentativas — `apply()` retenta e conclui normalmente."""
@@ -419,7 +424,7 @@ class TestReadSchemaPermissionRetry:
         schema_file.write_text("CREATE TABLE x (id INTEGER);", encoding="utf-8")
         monkeypatch.setattr(runner_mod, "_READ_SCHEMA_RETRY_DELAY_S", 0.01)
 
-        def _sempre_nega(self, *args, **kwargs: str) -> NoReturn:
+        def _sempre_nega(self: Path, *args, **kwargs: str) -> NoReturn:
             raise PermissionError("Permission denied (simulado)")
 
         monkeypatch.setattr(Path, "read_text", _sempre_nega)

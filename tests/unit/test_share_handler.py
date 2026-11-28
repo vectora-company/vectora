@@ -96,7 +96,7 @@ class TestShareCreate:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         class FakeDb:
-            async def execute(self, *_args) -> None:
+            async def execute[**P](self, *_args: P.args, **_kwargs: P.kwargs) -> None:
                 return None
 
             async def commit(self) -> None:
@@ -141,7 +141,7 @@ class TestShareCreate:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         class FakeDb:
-            async def execute(self, *_args) -> None:
+            async def execute[**P](self, *_args: P.args, **_kwargs: P.kwargs) -> None:
                 return None
 
             async def commit(self) -> None:

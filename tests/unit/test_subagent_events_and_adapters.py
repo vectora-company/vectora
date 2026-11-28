@@ -13,6 +13,8 @@ from typing import NoReturn
 
 import pytest
 
+from backend.engine.stream_events import EventSink
+
 
 @pytest.fixture(autouse=True)
 def _isolated(_no_thread_persistence: None) -> None:
@@ -86,7 +88,7 @@ class TestSubagentOutputEventSchema:
         from backend.api.native_stream import stream_engine_events
         from backend.engine.stream_events import SubagentOutput
 
-        async def run(on_event) -> str:
+        async def run(on_event: EventSink) -> str:
             await on_event(
                 SubagentOutput(
                     subagent_type="coder",
@@ -130,7 +132,7 @@ class TestSubagentOutputEventSchema:
         from backend.api.native_stream import stream_engine_events
         from backend.engine.stream_events import SubagentOutput
 
-        async def run(on_event) -> str:
+        async def run(on_event: EventSink) -> str:
             await on_event(
                 SubagentOutput(
                     subagent_type="search",
@@ -313,7 +315,7 @@ class TestAdaptersRegression:
     async def test_stream_always_starts_with_thread_event(self) -> None:
         from backend.api.native_stream import stream_engine_events
 
-        async def run(on_event) -> str:
+        async def run(on_event: EventSink) -> str:
             return "stop"
 
         payloads = [
@@ -327,7 +329,7 @@ class TestAdaptersRegression:
     async def test_stream_always_ends_with_done_event(self) -> None:
         from backend.api.native_stream import stream_engine_events
 
-        async def run(on_event) -> str:
+        async def run(on_event: EventSink) -> str:
             return "stop"
 
         payloads = [
@@ -341,7 +343,7 @@ class TestAdaptersRegression:
     async def test_stream_emits_error_event_on_exception(self) -> None:
         from backend.api.native_stream import stream_engine_events
 
-        async def run(on_event) -> NoReturn:
+        async def run(on_event: EventSink) -> NoReturn:
             raise RuntimeError("erro simulado")
 
         payloads = [

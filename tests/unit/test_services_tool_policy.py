@@ -178,19 +178,21 @@ async def test_set_disabled_com_banco_fora_ainda_grava_arquivo_e_avanca_local(
 
 
 @pytest.fixture
-def roles(monkeypatch: pytest.MonkeyPatch):
+def roles(monkeypatch: pytest.MonkeyPatch) -> dict[str, str]:
     """Roles por usuário, sem banco: ``roles['u']`` define o role de ``u``."""
     table: dict[str, str] = {}
     monkeypatch.setattr(tool_policy, "user_role", lambda uid: table.get(uid or ""))
     return table
 
 
-async def test_sem_restricao_todos_os_roles_usam(roles) -> None:
+async def test_sem_restricao_todos_os_roles_usam(roles: dict[str, str]) -> None:
     roles["m"] = "member"
     assert tool_policy.is_allowed("m", "terminal") is True
 
 
-async def test_tool_liberada_so_para_member_bloqueia_viewer(roles) -> None:
+async def test_tool_liberada_so_para_member_bloqueia_viewer(
+    roles: dict[str, str],
+) -> None:
     roles.update({"m": "member", "v": "viewer"})
     await tool_policy.set_role_access({"terminal": ["member"]})
 
@@ -200,7 +202,7 @@ async def test_tool_liberada_so_para_member_bloqueia_viewer(roles) -> None:
     assert "terminal" not in tool_policy.effective_disabled("m")
 
 
-async def test_admin_e_root_sempre_tem_acesso(roles) -> None:
+async def test_admin_e_root_sempre_tem_acesso(roles: dict[str, str]) -> None:
     roles.update({"a": "admin", "r": "root"})
     await tool_policy.set_role_access({"terminal": []})
 
@@ -208,14 +210,14 @@ async def test_admin_e_root_sempre_tem_acesso(roles) -> None:
     assert tool_policy.is_allowed("r", "terminal") is True
 
 
-async def test_role_desconhecido_nao_usa_tool_restrita(roles) -> None:
+async def test_role_desconhecido_nao_usa_tool_restrita(roles: dict[str, str]) -> None:
     await tool_policy.set_role_access({"terminal": ["member"]})
 
     assert tool_policy.is_allowed("fantasma", "terminal") is False
     assert tool_policy.is_allowed("fantasma", "file_read") is True
 
 
-async def test_liberar_todos_os_roles_remove_a_restricao(roles) -> None:
+async def test_liberar_todos_os_roles_remove_a_restricao(roles: dict[str, str]) -> None:
     roles["v"] = "viewer"
     await tool_policy.set_role_access({"terminal": ["member"]})
     await tool_policy.set_role_access({"terminal": ["member", "viewer"]})
@@ -225,7 +227,7 @@ async def test_liberar_todos_os_roles_remove_a_restricao(roles) -> None:
 
 
 async def test_usuario_pode_remover_o_proprio_acesso_mas_nao_recuperar_o_bloqueado(
-    roles,
+    roles: dict[str, str],
 ) -> None:
     roles["m"] = "member"
     await tool_policy.set_role_access({"terminal": []})

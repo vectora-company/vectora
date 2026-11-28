@@ -22,7 +22,7 @@ from backend.tools.tavily.research import ResearchTimeoutError, run_research
 from tests.json_values import as_list, as_object
 
 
-def _client(handler) -> TavilyClient:
+def _client(handler: Callable[[httpx.Request], httpx.Response]) -> TavilyClient:
     return TavilyClient(
         api_key="tvly-test",
         http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),

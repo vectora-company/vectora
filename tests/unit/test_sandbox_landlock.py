@@ -36,7 +36,7 @@ def _fake_libc(
     syscall) igual ao `_SYSCALL_NUMBERS["x86_64"]` real."""
     create_nr, add_rule_nr, restrict_nr = landlock._SYSCALL_NUMBERS["x86_64"]
 
-    def _syscall(nr: int, *args) -> int:
+    def _syscall[**P](nr: int, *args: P.args, **_kwargs: P.kwargs) -> int:
         if nr == create_nr:
             return create_rc
         if nr == add_rule_nr:
@@ -188,7 +188,7 @@ def _fake_libc_fs_and_net(
     create_nr, add_rule_nr, restrict_nr = landlock._SYSCALL_NUMBERS["x86_64"]
     state = {"create_calls": 0}
 
-    def _syscall(nr: int, *args) -> int:
+    def _syscall[**P](nr: int, *args: P.args, **_kwargs: P.kwargs) -> int:
         if nr == create_nr:
             state["create_calls"] += 1
             return fs_create_rc if state["create_calls"] == 1 else net_create_rc

@@ -22,8 +22,8 @@ import zipfile
 from collections.abc import AsyncIterator, Callable, Generator, Iterator
 from contextlib import contextmanager, suppress
 from pathlib import Path
-from types import SimpleNamespace
-from typing import TYPE_CHECKING, NoReturn, cast
+from types import SimpleNamespace, TracebackType
+from typing import TYPE_CHECKING, NoReturn, Self, cast
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import httpx
@@ -337,7 +337,7 @@ def test_ollama_test_endpoint_reports_model_catalog(
     from backend.api.handlers import provider_routing
 
     async def fake_test(
-        base_url: str | None = None, api_key=None
+        base_url: str | None = None, api_key: str | None = None
     ) -> OllamaConnectionTestResponse:
         return provider_routing.OllamaConnectionTestResponse(
             status="ok", models=[provider_routing.OllamaModelInfo(name="llama3")]
@@ -761,24 +761,34 @@ class TestOllamaDiscovery:
                     ],
                 }
 
-            async def __aenter__(self):
+            async def __aenter__(self) -> Self:
                 """Implementa a operação especial __aenter__."""
                 return self
 
-            async def __aexit__(self, *_) -> bool:
+            async def __aexit__(
+                self,
+                exc_type: type[BaseException] | None,
+                exc: BaseException | None,
+                tb: TracebackType | None,
+            ) -> bool:
                 """Implementa a operação especial __aexit__."""
                 return False
 
-            async def aiter_bytes(self, _chunk_size) -> AsyncIterator[bytes]:
+            async def aiter_bytes(self, _chunk_size: int) -> AsyncIterator[bytes]:
                 """Executa a operação aiter bytes."""
                 yield b"d"
 
         class Client:
-            async def __aenter__(self):
+            async def __aenter__(self) -> Self:
                 """Implementa a operação especial __aenter__."""
                 return self
 
-            async def __aexit__(self, *_) -> bool:
+            async def __aexit__(
+                self,
+                exc_type: type[BaseException] | None,
+                exc: BaseException | None,
+                tb: TracebackType | None,
+            ) -> bool:
                 """Implementa a operação especial __aexit__."""
                 return False
 
@@ -786,7 +796,9 @@ class TestOllamaDiscovery:
                 """Executa a operação get."""
                 return Response()
 
-            def stream(self, _method, _url, headers=None):
+            def stream(
+                self, _method: str, _url: str, headers: dict[str, str] | None = None
+            ):
                 """Executa a operação stream."""
                 return Response()
 
@@ -835,11 +847,16 @@ class TestOllamaDiscovery:
                     ],
                 }
 
-            async def __aenter__(self):
+            async def __aenter__(self) -> Self:
                 """Implementa a operação especial __aenter__."""
                 return self
 
-            async def __aexit__(self, *_) -> bool:
+            async def __aexit__(
+                self,
+                exc_type: type[BaseException] | None,
+                exc: BaseException | None,
+                tb: TracebackType | None,
+            ) -> bool:
                 """Implementa a operação especial __aexit__."""
                 return False
 
@@ -848,11 +865,16 @@ class TestOllamaDiscovery:
                 yield content
 
         class Client:
-            async def __aenter__(self):
+            async def __aenter__(self) -> Self:
                 """Implementa a operação especial __aenter__."""
                 return self
 
-            async def __aexit__(self, *_) -> bool:
+            async def __aexit__(
+                self,
+                exc_type: type[BaseException] | None,
+                exc: BaseException | None,
+                tb: TracebackType | None,
+            ) -> bool:
                 """Implementa a operação especial __aexit__."""
                 return False
 
@@ -860,7 +882,9 @@ class TestOllamaDiscovery:
                 """Executa a operação get."""
                 return Response()
 
-            def stream(self, _method: str, _url: str, headers=None):
+            def stream(
+                self, _method: str, _url: str, headers: dict[str, str] | None = None
+            ):
                 """Executa a operação stream."""
                 return Response()
 
@@ -908,11 +932,16 @@ class TestOllamaDiscovery:
                     ],
                 }
 
-            async def __aenter__(self):
+            async def __aenter__(self) -> Self:
                 """Implementa a operação especial __aenter__."""
                 return self
 
-            async def __aexit__(self, *_) -> bool:
+            async def __aexit__(
+                self,
+                exc_type: type[BaseException] | None,
+                exc: BaseException | None,
+                tb: TracebackType | None,
+            ) -> bool:
                 """Implementa a operação especial __aexit__."""
                 return False
 
@@ -922,11 +951,16 @@ class TestOllamaDiscovery:
                 raise httpx.ReadError("connection dropped")
 
         class Client:
-            async def __aenter__(self):
+            async def __aenter__(self) -> Self:
                 """Implementa a operação especial __aenter__."""
                 return self
 
-            async def __aexit__(self, *_) -> bool:
+            async def __aexit__(
+                self,
+                exc_type: type[BaseException] | None,
+                exc: BaseException | None,
+                tb: TracebackType | None,
+            ) -> bool:
                 """Implementa a operação especial __aexit__."""
                 return False
 
@@ -934,7 +968,9 @@ class TestOllamaDiscovery:
                 """Executa a operação get."""
                 return Response()
 
-            def stream(self, _method: str, _url: str, headers=None):
+            def stream(
+                self, _method: str, _url: str, headers: dict[str, str] | None = None
+            ):
                 """Executa a operação stream."""
                 return Response()
 
@@ -996,15 +1032,20 @@ class TestOllamaDiscovery:
                     ],
                 }
 
-            async def __aenter__(self):
+            async def __aenter__(self) -> Self:
                 """Implementa a operação especial __aenter__."""
                 return self
 
-            async def __aexit__(self, *_) -> bool:
+            async def __aexit__(
+                self,
+                exc_type: type[BaseException] | None,
+                exc: BaseException | None,
+                tb: TracebackType | None,
+            ) -> bool:
                 """Implementa a operação especial __aexit__."""
                 return False
 
-            async def aiter_bytes(self, _chunk_size) -> AsyncIterator[bytes]:
+            async def aiter_bytes(self, _chunk_size: int) -> AsyncIterator[bytes]:
                 """Executa a operação aiter bytes."""
                 yield b"full-response"
 
@@ -1013,11 +1054,16 @@ class TestOllamaDiscovery:
                 """Inicializa o estado da instância."""
                 self.headers = None
 
-            async def __aenter__(self):
+            async def __aenter__(self) -> Self:
                 """Implementa a operação especial __aenter__."""
                 return self
 
-            async def __aexit__(self, *_) -> bool:
+            async def __aexit__(
+                self,
+                exc_type: type[BaseException] | None,
+                exc: BaseException | None,
+                tb: TracebackType | None,
+            ) -> bool:
                 """Implementa a operação especial __aexit__."""
                 return False
 
@@ -1082,11 +1128,16 @@ class TestOllamaDiscovery:
                 """Executa a operação json."""
                 return self._payload
 
-            async def __aenter__(self):
+            async def __aenter__(self) -> Self:
                 """Implementa a operação especial __aenter__."""
                 return self
 
-            async def __aexit__(self, *_) -> bool:
+            async def __aexit__(
+                self,
+                exc_type: type[BaseException] | None,
+                exc: BaseException | None,
+                tb: TracebackType | None,
+            ) -> bool:
                 """Implementa a operação especial __aexit__."""
                 return False
 
@@ -1095,11 +1146,16 @@ class TestOllamaDiscovery:
                 yield content
 
         class Client:
-            async def __aenter__(self):
+            async def __aenter__(self) -> Self:
                 """Implementa a operação especial __aenter__."""
                 return self
 
-            async def __aexit__(self, *_) -> bool:
+            async def __aexit__(
+                self,
+                exc_type: type[BaseException] | None,
+                exc: BaseException | None,
+                tb: TracebackType | None,
+            ) -> bool:
                 """Implementa a operação especial __aexit__."""
                 return False
 
@@ -1125,7 +1181,9 @@ class TestOllamaDiscovery:
                     }
                 )
 
-            def stream(self, _method: str, _url: str, headers=None):
+            def stream(
+                self, _method: str, _url: str, headers: dict[str, str] | None = None
+            ):
                 """Executa a operação stream."""
                 return Response()
 

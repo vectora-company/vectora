@@ -10,6 +10,8 @@ como provider de STT, junto com Whisper e Gemini.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 import httpx
 import pytest
 from httpx import Request, Response
@@ -20,7 +22,7 @@ from backend.llm.openrouter.stt import transcribe_bytes
 _AUDIO = b"ID3\x04\x00\x00\x00fake-audio-bytes"
 
 
-def _client(handler) -> OpenRouterClient:
+def _client(handler: Callable[[httpx.Request], httpx.Response]) -> OpenRouterClient:
     return OpenRouterClient(
         api_key="sk-or-test",
         http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
@@ -122,7 +124,7 @@ class TestTranscricao:
         crédito pra receber erro do provider."""
         chamou = False
 
-        def handler(_req):
+        def handler(_req: httpx.Request) -> httpx.Response:
             nonlocal chamou
             chamou = True
             return httpx.Response(200, json={"text": "x"})

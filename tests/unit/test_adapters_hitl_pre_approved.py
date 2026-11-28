@@ -13,7 +13,7 @@ from unittest.mock import AsyncMock
 import pytest
 
 from backend.api.native_stream import stream_engine_events
-from backend.engine.stream_events import HitlRequested
+from backend.engine.stream_events import EventSink, HitlRequested
 
 
 def _parse(sse: str) -> dict:
@@ -26,7 +26,7 @@ def _hitl_run(tool_name: str, args: dict):
     (``stopped_reason="interrupted"``), como o motor nativo faria ao
     encontrar uma tool que exige aprovação."""
 
-    async def run(on_event) -> str:
+    async def run(on_event: EventSink) -> str:
         await on_event(
             HitlRequested(
                 tool_name=tool_name,

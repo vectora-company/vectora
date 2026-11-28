@@ -48,6 +48,7 @@ from backend.engine.stream_events import (
     ToolResult,
     WorkbenchInvalidate,
 )
+from backend.llm.systemone.types import DecisionProviderType
 from backend.persistence.native.agent_run import AgentRun
 from backend.persistence.native.session_store import SessionStore
 from backend.persistence.native.store import Item, SearchItem
@@ -217,7 +218,7 @@ def test_missing_decision_provider_does_not_select_global_default(
         preferences, "selected_decision_model_provider", lambda _ctx: None
     )
 
-    def unexpected_default(_provider) -> NoReturn:
+    def unexpected_default(_provider: DecisionProviderType | None) -> NoReturn:
         msg = "sem provider selecionado, não deve haver fallback global"
         raise AssertionError(msg)
 

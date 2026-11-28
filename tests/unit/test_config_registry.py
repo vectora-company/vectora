@@ -422,7 +422,9 @@ class TestCliCollectionCommand:
         from backend.cli.config import run_config
         from backend.config.adapters import RegisteredModelsTableAdapter
 
-        async def _fake_list(self) -> list[dict[str, str]]:
+        async def _fake_list(
+            self: RegisteredModelsTableAdapter,
+        ) -> list[dict[str, str]]:
             return [{"id": "1", "tag": "llama3", "created_at": "2026-01-01"}]
 
         monkeypatch.setattr(RegisteredModelsTableAdapter, "list_items", _fake_list)
@@ -438,7 +440,7 @@ class TestCliCollectionCommand:
         from backend.cli.config import run_config
         from backend.config.adapters import RegisteredModelsTableAdapter
 
-        async def _fake_list(self):
+        async def _fake_list(self: RegisteredModelsTableAdapter):
             return []
 
         monkeypatch.setattr(RegisteredModelsTableAdapter, "list_items", _fake_list)
@@ -455,7 +457,7 @@ class TestCliCollectionCommand:
 
         seen_user_ids = []
 
-        async def _fake_list(self, user_id: str) -> list[dict[str, str]]:
+        async def _fake_list(self: MemoryAdapter, user_id: str) -> list[dict[str, str]]:
             seen_user_ids.append(user_id)
             return [{"key": "k1", "content": "prefere respostas curtas"}]
 
@@ -474,7 +476,9 @@ class TestCliCollectionCommand:
 
         seen_user_ids = []
 
-        async def _fake_list(self, user_id: str) -> list[dict[str, str]]:
+        async def _fake_list(
+            self: UserProfileAdapter, user_id: str
+        ) -> list[dict[str, str]]:
             seen_user_ids.append(user_id)
             return [{"id": user_id, "username": "bruno"}]
 

@@ -16,6 +16,8 @@ from typing import NoReturn
 import pytest
 from anyio import BrokenResourceError
 from mcp import StdioServerParameters
+from mcp.client._transport import ReadStream, WriteStream
+from mcp.shared.message import SessionMessage
 
 from backend.tools import mcp as mcp_tool_module
 from backend.tools.mcp import VectoraMCPClient, _safe_subprocess_env, call_mcp_tool
@@ -131,7 +133,10 @@ class TestVectoraMCPClientReal:
             yield object(), object()
 
         @asynccontextmanager
-        async def fake_session(_read, _write):
+        async def fake_session(
+            _read: ReadStream[SessionMessage | Exception] | None,
+            _write: WriteStream[SessionMessage] | None,
+        ):
             yield FakeSession()
 
         monkeypatch.setenv("VECTORA_MCP_STDIO_SANDBOX", "1")

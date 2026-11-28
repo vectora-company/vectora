@@ -10,6 +10,7 @@ decodificado.
 from __future__ import annotations
 
 import base64
+from collections.abc import Callable
 
 import httpx
 import pytest
@@ -25,7 +26,7 @@ _PNG = base64.b64decode(
 _MP3 = b"ID3\x04\x00\x00\x00\x00\x00\x00audio-cru"
 
 
-def _client(handler) -> OpenRouterClient:
+def _client(handler: Callable[[httpx.Request], httpx.Response]) -> OpenRouterClient:
     return OpenRouterClient(
         api_key="sk-or-test",
         http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),

@@ -235,7 +235,9 @@ async def test_distill_transcript_truncates_input_beyond_20000_chars(
 
     llm = MagicMock()
 
-    async def _fake_agenerate(messages: list[VMessage], **_kwargs) -> VMessage:
+    async def _fake_agenerate[**P](
+        messages: list[VMessage], *_args: P.args, **_kwargs: P.kwargs
+    ) -> VMessage:
         captured_messages.extend(messages)
         return text_message(MessageRole.ASSISTANT, _distill_json())
 

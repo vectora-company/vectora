@@ -6,6 +6,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import NoReturn
 
+import git
 import pytest
 from git import Repo
 
@@ -21,7 +22,7 @@ def _git(repo: Path, *args: str) -> None:
 
 
 @pytest.fixture
-def repo(tmp_path: Path):
+def repo(tmp_path: Path) -> git.Repo:
     import git
 
     git.Repo.init(tmp_path, initial_branch="main")
@@ -37,8 +38,8 @@ def repo(tmp_path: Path):
 
 
 class TestCollect:
-    def test_reads_the_real_diff_of_changed_files(self, repo) -> None:
-        (Path(repo.working_tree_dir) / "src" / "app.py").write_text(
+    def test_reads_the_real_diff_of_changed_files(self, repo: git.Repo) -> None:
+        (Path(repo.git_dir).parent / "src" / "app.py").write_text(
             "def a():\n    return 2\n"
         )
 
@@ -50,8 +51,8 @@ class TestCollect:
         assert (changed.additions, changed.deletions) == (1, 1)
         assert "+    return 2" in changed.diff
 
-    def test_only_considers_the_chosen_files(self, repo) -> None:
-        root = Path(repo.working_tree_dir)
+    def test_only_considers_the_chosen_files(self, repo: git.Repo) -> None:
+        root = Path(repo.git_dir).parent
         (root / "src" / "app.py").write_text("def a():\n    return 2\n")
         (root / "README.md").write_text("# y\n")
         (root / "novo.py").write_text("x = 1\n")
@@ -60,8 +61,8 @@ class TestCollect:
 
         assert [f.path for f in ctx.files] == ["README.md"]
 
-    def test_includes_untracked_files_with_a_preview(self, repo) -> None:
-        (Path(repo.working_tree_dir) / "novo.py").write_text("x = 1\ny = 2\n")
+    def test_includes_untracked_files_with_a_preview(self, repo: git.Repo) -> None:
+        (Path(repo.git_dir).parent / "novo.py").write_text("x = 1\ny = 2\n")
 
         ctx = cm.collect_change_context(repo)
 
@@ -69,8 +70,8 @@ class TestCollect:
         assert (new.path, new.status, new.additions) == ("novo.py", "?", 2)
         assert "x = 1" in new.diff
 
-    def test_staged_and_unstaged_appear_together(self, repo) -> None:
-        root = Path(repo.working_tree_dir)
+    def test_staged_and_unstaged_appear_together(self, repo: git.Repo) -> None:
+        root = Path(repo.git_dir).parent
         (root / "src" / "app.py").write_text("def a():\n    return 2\n")
         _git(root, "add", "src/app.py")
         (root / "README.md").write_text("# y\n")

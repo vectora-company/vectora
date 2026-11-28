@@ -33,7 +33,7 @@ async def test_resolve_thread_id_reuses_existing_mapping() -> None:
         assert (platform, uid) == ("telegram", "123")
         return "thread-existing"
 
-    async def create(platform, uid) -> NoReturn:
+    async def create(platform: str, uid: str) -> NoReturn:
         raise AssertionError("não deveria criar — já existe mapeamento")
 
     thread_id = await resolve_thread_id(_incoming(), lookup=lookup, create=create)
@@ -59,7 +59,7 @@ async def test_handle_incoming_message_returns_agent_reply() -> None:
     async def lookup(platform: str, uid: str) -> str:
         return "thread-1"
 
-    async def create(platform, uid) -> NoReturn:
+    async def create(platform: str, uid: str) -> NoReturn:
         raise AssertionError("não deveria criar")
 
     async def run_agent(thread_id: str, text: str) -> str:
@@ -85,7 +85,7 @@ async def test_handle_incoming_message_agent_failure_returns_friendly_error_not_
     async def lookup(platform: str, uid: str) -> str:
         return "thread-1"
 
-    async def create(platform, uid) -> str:
+    async def create(platform: str, uid: str) -> str:
         return "thread-1"
 
     async def run_agent(thread_id: str, text: str) -> NoReturn:
@@ -108,7 +108,7 @@ async def test_resolve_thread_id_string_vazia_e_tratada_como_existente_nao_none(
     async def lookup(platform: str, uid: str) -> str:
         return ""
 
-    async def create(platform, uid) -> NoReturn:
+    async def create(platform: str, uid: str) -> NoReturn:
         raise AssertionError("não deveria criar — lookup devolveu string vazia")
 
     thread_id = await resolve_thread_id(_incoming(), lookup=lookup, create=create)
@@ -124,7 +124,7 @@ async def test_resolve_thread_id_propaga_excecao_do_lookup_sem_mascarar() -> Non
     async def lookup(platform: str, uid: str) -> NoReturn:
         raise ConnectionError("banco de mapeamento indisponível")
 
-    async def create(platform, uid) -> NoReturn:
+    async def create(platform: str, uid: str) -> NoReturn:
         raise AssertionError("não deveria chegar aqui")
 
     with pytest.raises(ConnectionError, match="indisponível"):
@@ -153,10 +153,10 @@ async def test_handle_incoming_message_falha_no_lookup_tambem_gera_resposta_amig
     async def lookup(platform: str, uid: str) -> NoReturn:
         raise ConnectionError("banco indisponível")
 
-    async def create(platform, uid) -> str:
+    async def create(platform: str, uid: str) -> str:
         return "thread-x"
 
-    async def run_agent(thread_id, text) -> NoReturn:
+    async def run_agent(thread_id: str, text) -> NoReturn:
         raise AssertionError("não deveria chegar aqui — lookup já falhou")
 
     result = await handle_incoming_message(
@@ -175,7 +175,7 @@ async def test_handle_incoming_message_com_texto_vazio_ainda_chama_o_agente() ->
     async def lookup(platform: str, uid: str) -> str:
         return "thread-1"
 
-    async def create(platform, uid) -> NoReturn:
+    async def create(platform: str, uid: str) -> NoReturn:
         raise AssertionError("não deveria criar")
 
     calls = []
@@ -200,7 +200,7 @@ async def test_handle_incoming_message_resposta_vazia_do_agente_e_preservada() -
     async def lookup(platform: str, uid: str) -> str:
         return "thread-1"
 
-    async def create(platform, uid) -> NoReturn:
+    async def create(platform: str, uid: str) -> NoReturn:
         raise AssertionError("não deveria criar")
 
     async def run_agent(thread_id: str, text: str) -> str:
@@ -304,7 +304,7 @@ async def test_handle_incoming_message_create_thread_failure_still_returns_frien
     async def create(platform: str, uid: str) -> NoReturn:
         raise RuntimeError("falha ao gravar mapeamento")
 
-    async def run_agent(thread_id, text) -> NoReturn:
+    async def run_agent(thread_id: str, text) -> NoReturn:
         raise AssertionError("não deveria chegar aqui — create já falhou")
 
     result = await handle_incoming_message(
@@ -330,7 +330,7 @@ async def test_handle_incoming_message_com_attachments_preserva_no_retorno_via_i
     async def lookup(platform: str, uid: str) -> str:
         return "thread-1"
 
-    async def create(platform, uid) -> NoReturn:
+    async def create(platform: str, uid: str) -> NoReturn:
         raise AssertionError("não deveria criar")
 
     async def run_agent(thread_id: str, text: str) -> str:
@@ -363,7 +363,7 @@ async def test_handle_incoming_message_texto_muito_longo_ainda_e_repassado_intac
     async def lookup(platform: str, uid: str) -> str:
         return "thread-1"
 
-    async def create(platform, uid) -> NoReturn:
+    async def create(platform: str, uid: str) -> NoReturn:
         raise AssertionError("não deveria criar")
 
     captured = {}

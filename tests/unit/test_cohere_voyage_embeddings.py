@@ -5,6 +5,8 @@ HTTP nativo, mesmo padrão de paridade já usado para o OpenRouter
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 import httpx
 import pytest
 from httpx import Request, Response
@@ -25,14 +27,14 @@ from backend.llm.voyage.client import (
 from backend.llm.voyage.embeddings import VectoraVoyageEmbeddings
 
 
-def _cohere_client(handler) -> CohereClient:
+def _cohere_client(handler: Callable[[httpx.Request], httpx.Response]) -> CohereClient:
     return CohereClient(
         api_key="co-test",
         http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
     )
 
 
-def _voyage_client(handler) -> VoyageClient:
+def _voyage_client(handler: Callable[[httpx.Request], httpx.Response]) -> VoyageClient:
     return VoyageClient(
         api_key="voyage-test",
         http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),

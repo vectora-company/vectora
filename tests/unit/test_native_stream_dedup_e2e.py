@@ -22,6 +22,7 @@ import pytest
 
 from backend.api.native_stream import stream_engine_events
 from backend.engine.conversation_loop import LoopConfig, run_conversation
+from backend.engine.stream_events import EventSink
 from backend.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools.context import ToolContext
@@ -107,7 +108,7 @@ async def _run_pipeline(session_store: SessionStore, text: str) -> list[dict]:
     tool_registry = ToolRegistry()
     ctx = ToolContext(user_id="local")
 
-    async def _run(on_event) -> str:
+    async def _run(on_event: EventSink) -> str:
         result = await run_conversation(
             session_store=session_store,
             chat_client=chat_client,

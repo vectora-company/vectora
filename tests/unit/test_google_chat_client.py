@@ -9,6 +9,7 @@ cumulativo por chunk (usa sempre o último valor, nunca soma).
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 
 import httpx
 import pytest
@@ -38,7 +39,9 @@ class _ItemAninhado(BaseModel):
     qtd: int
 
 
-def _client(handler, **kwargs) -> GoogleChatClient:
+def _client(
+    handler: Callable[[httpx.Request], httpx.Response], **kwargs
+) -> GoogleChatClient:
     http_client = GoogleGenAIClient(
         api_key="key-test",
         http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
@@ -148,7 +151,7 @@ class TestConversaoDeMensagens:
         assert partes[1] == {"functionCall": {"name": "somar", "args": {"a": 1}}}
 
     async def test_mensagem_de_role_desconhecido_falha(self) -> None:
-        def handler(_req):
+        def handler(_req: httpx.Request) -> httpx.Response:
             return httpx.Response(200, json=_resposta_ok())
 
         estranha = text_message(MessageRole.USER, "?")

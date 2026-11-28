@@ -12,6 +12,7 @@ from typing import NoReturn
 
 import httpx
 import pytest
+from httpx import URL
 
 from backend.services import registry_client
 
@@ -25,7 +26,7 @@ def _isolated_cache(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 async def test_fetch_catalog_success_writes_cache_and_returns_entries(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    async def _fake_get(self, url: str, **kwargs: dict[str, str]):
+    async def _fake_get(self: httpx.AsyncClient, url: str, **kwargs: dict[str, str]):
         return httpx.Response(
             200,
             json={"entries": [{"id": "filesystem"}]},
@@ -51,7 +52,9 @@ async def test_fetch_catalog_network_error_falls_back_to_existing_cache(
         "mcp", [{"id": "cached-entry", "catalog_source": "official"}]
     )
 
-    async def _fake_get(self, url, **kwargs) -> NoReturn:
+    async def _fake_get[**P](
+        self: httpx.AsyncClient, url: URL | str, *_args: P.args, **kwargs: P.kwargs
+    ) -> NoReturn:
         raise httpx.ConnectError("offline")
 
     monkeypatch.setattr(httpx.AsyncClient, "get", _fake_get)
@@ -65,7 +68,9 @@ async def test_fetch_catalog_network_error_falls_back_to_existing_cache(
 async def test_fetch_catalog_no_network_no_cache_returns_empty_list_not_exception(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    async def _fake_get(self, url: str, **kwargs: dict[str, str]) -> NoReturn:
+    async def _fake_get(
+        self: httpx.AsyncClient, url: str, **kwargs: dict[str, str]
+    ) -> NoReturn:
         raise httpx.ConnectError("offline")
 
     monkeypatch.setattr(httpx.AsyncClient, "get", _fake_get)
@@ -90,7 +95,9 @@ async def test_fetch_catalog_cache_within_offline_ttl_but_past_online_ttl_is_ser
         json.dumps(stale_but_usable), encoding="utf-8"
     )
 
-    async def _fake_get(self, url: str, **kwargs: dict[str, str]) -> NoReturn:
+    async def _fake_get(
+        self: httpx.AsyncClient, url: str, **kwargs: dict[str, str]
+    ) -> NoReturn:
         raise httpx.ConnectError("offline")
 
     monkeypatch.setattr(httpx.AsyncClient, "get", _fake_get)
@@ -113,7 +120,9 @@ async def test_fetch_catalog_cache_expired_beyond_offline_ttl_is_not_used(
     registry_client._cache_path("mcp").parent.mkdir(parents=True, exist_ok=True)
     registry_client._cache_path("mcp").write_text(json.dumps(expired), encoding="utf-8")
 
-    async def _fake_get(self, url: str, **kwargs: dict[str, str]) -> NoReturn:
+    async def _fake_get(
+        self: httpx.AsyncClient, url: str, **kwargs: dict[str, str]
+    ) -> NoReturn:
         raise httpx.ConnectError("offline")
 
     monkeypatch.setattr(httpx.AsyncClient, "get", _fake_get)
@@ -189,7 +198,13 @@ async def test_fetch_official_mcp_registry_maps_npm_stdio_servers(
         [_npm_stdio_server("com.example/foo", "foo-mcp-server", ["FOO_API_KEY"])]
     )
 
-    async def _fake_get(self, url: str, params: dict[str, str] | None = None, **kwargs):
+    async def _fake_get[**P](
+        self: httpx.AsyncClient,
+        url: str,
+        params: dict[str, str] | None = None,
+        *_args: P.args,
+        **kwargs: P.kwargs,
+    ):
         return httpx.Response(200, json=page, request=httpx.Request("GET", url))
 
     monkeypatch.setattr(httpx.AsyncClient, "get", _fake_get)
@@ -217,7 +232,13 @@ async def test_fetch_official_mcp_registry_skips_remote_only_servers(
         ]
     )
 
-    async def _fake_get(self, url: str, params: dict[str, str] | None = None, **kwargs):
+    async def _fake_get[**P](
+        self: httpx.AsyncClient,
+        url: str,
+        params: dict[str, str] | None = None,
+        *_args: P.args,
+        **kwargs: P.kwargs,
+    ):
         return httpx.Response(200, json=page, request=httpx.Request("GET", url))
 
     monkeypatch.setattr(httpx.AsyncClient, "get", _fake_get)
@@ -239,7 +260,13 @@ async def test_fetch_official_mcp_registry_paginates_via_cursor(
     )
     calls: list[dict] = []
 
-    async def _fake_get(self, url: str, params: dict[str, str] | None = None, **kwargs):
+    async def _fake_get[**P](
+        self: httpx.AsyncClient,
+        url: str,
+        params: dict[str, str] | None = None,
+        *_args: P.args,
+        **kwargs: P.kwargs,
+    ):
         calls.append(dict(params or {}))
         page = page1 if len(calls) == 1 else page2
         return httpx.Response(200, json=page, request=httpx.Request("GET", url))
@@ -259,7 +286,13 @@ async def test_fetch_official_mcp_registry_network_error_falls_back_to_cache(
 ) -> None:
     registry_client._write_cache("mcp_official", [{"id": "cached"}])
 
-    async def _fake_get(self, url, params=None, **kwargs) -> NoReturn:
+    async def _fake_get[**P](
+        self: httpx.AsyncClient,
+        url: URL | str,
+        params: dict[str, str] | None = None,
+        *_args: P.args,
+        **kwargs: P.kwargs,
+    ) -> NoReturn:
         raise httpx.ConnectError("offline")
 
     monkeypatch.setattr(httpx.AsyncClient, "get", _fake_get)
@@ -284,8 +317,12 @@ async def test_fetch_official_mcp_registry_expired_cache_returns_empty_list(
         json.dumps(expired), encoding="utf-8"
     )
 
-    async def _fake_get(
-        self, url: str, params: dict[str, str] | None = None, **kwargs
+    async def _fake_get[**P](
+        self: httpx.AsyncClient,
+        url: str,
+        params: dict[str, str] | None = None,
+        *_args: P.args,
+        **kwargs: P.kwargs,
     ) -> NoReturn:
         raise httpx.ConnectError("offline")
 
@@ -311,7 +348,13 @@ async def test_fetch_official_mcp_registry_duplicate_id_across_pages_not_duplica
     )
     calls: list[dict] = []
 
-    async def _fake_get(self, url: str, params: dict[str, str] | None = None, **kwargs):
+    async def _fake_get[**P](
+        self: httpx.AsyncClient,
+        url: str,
+        params: dict[str, str] | None = None,
+        *_args: P.args,
+        **kwargs: P.kwargs,
+    ):
         calls.append(dict(params or {}))
         page = page1 if len(calls) == 1 else page2
         return httpx.Response(200, json=page, request=httpx.Request("GET", url))
@@ -329,8 +372,12 @@ async def test_fetch_official_mcp_registry_duplicate_id_across_pages_not_duplica
 async def test_fetch_official_mcp_registry_no_network_no_cache_returns_empty(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    async def _fake_get(
-        self, url: str, params: dict[str, str] | None = None, **kwargs
+    async def _fake_get[**P](
+        self: httpx.AsyncClient,
+        url: str,
+        params: dict[str, str] | None = None,
+        *_args: P.args,
+        **kwargs: P.kwargs,
     ) -> NoReturn:
         raise httpx.ConnectError("offline")
 
@@ -350,7 +397,9 @@ async def test_fetch_catalog_corrupted_cache_file_is_ignored_not_raised(
     registry_client._cache_path("mcp").parent.mkdir(parents=True, exist_ok=True)
     registry_client._cache_path("mcp").write_text("{not valid json", encoding="utf-8")
 
-    async def _fake_get(self, url: str, **kwargs: dict[str, str]) -> NoReturn:
+    async def _fake_get(
+        self: httpx.AsyncClient, url: str, **kwargs: dict[str, str]
+    ) -> NoReturn:
         raise httpx.ConnectError("offline")
 
     monkeypatch.setattr(httpx.AsyncClient, "get", _fake_get)
@@ -375,7 +424,7 @@ async def test_fetch_catalog_empty_entries_from_remote_overwrites_cache(
         json.dumps(stale), encoding="utf-8"
     )
 
-    async def _fake_get(self, url: str, **kwargs: dict[str, str]):
+    async def _fake_get(self: httpx.AsyncClient, url: str, **kwargs: dict[str, str]):
         return httpx.Response(
             200, json={"entries": []}, request=httpx.Request("GET", url)
         )
@@ -399,7 +448,9 @@ async def test_fetch_catalog_fresh_cache_is_served_without_touching_network(
     )
     called = False
 
-    async def _fake_get(self, url, **kwargs):
+    async def _fake_get[**P](
+        self: httpx.AsyncClient, url: URL | str, *_args: P.args, **kwargs: P.kwargs
+    ):
         nonlocal called
         called = True
         return httpx.Response(
@@ -423,7 +474,13 @@ async def test_fetch_official_mcp_registry_fresh_cache_is_served_without_network
     registry_client._write_cache("mcp_official", [{"id": "fresh-cached"}])
     called = False
 
-    async def _fake_get(self, url, params=None, **kwargs):
+    async def _fake_get[**P](
+        self: httpx.AsyncClient,
+        url: URL | str,
+        params: dict[str, str] | None = None,
+        *_args: P.args,
+        **kwargs: P.kwargs,
+    ):
         nonlocal called
         called = True
         return httpx.Response(
@@ -446,7 +503,9 @@ async def test_fetch_catalog_http_error_status_falls_back_to_cache(
         "mcp", [{"id": "cached-entry", "catalog_source": "official"}]
     )
 
-    async def _fake_get(self, url, **kwargs):
+    async def _fake_get[**P](
+        self: httpx.AsyncClient, url: URL | str, *_args: P.args, **kwargs: P.kwargs
+    ):
         return httpx.Response(
             500, json={"error": "internal"}, request=httpx.Request("GET", url)
         )
@@ -471,7 +530,7 @@ async def test_fetch_catalog_pro_required_does_not_serve_cached_entries(
         json.dumps(stale_cache), encoding="utf-8"
     )
 
-    async def _fake_get(self, url: str, **kwargs: dict[str, str]):
+    async def _fake_get(self: httpx.AsyncClient, url: str, **kwargs: dict[str, str]):
         return httpx.Response(
             403, json={"error": "pro_required"}, request=httpx.Request("GET", url)
         )
@@ -539,7 +598,7 @@ async def test_fetch_catalog_le_a_library_e_normaliza_as_entradas(
     `catalog_source` e `stars_count`."""
     calls: list[str] = []
 
-    async def _fake_get(self, url: str, **kwargs: dict[str, str]):
+    async def _fake_get(self: httpx.AsyncClient, url: str, **kwargs: dict[str, str]):
         calls.append(url)
         return httpx.Response(
             200,
@@ -582,7 +641,7 @@ async def test_fetch_catalog_status_usa_a_rota_de_status_da_library(
 ) -> None:
     calls: list[str] = []
 
-    async def _fake_get(self, url: str, **kwargs: dict[str, str]):
+    async def _fake_get(self: httpx.AsyncClient, url: str, **kwargs: dict[str, str]):
         calls.append(url)
         return httpx.Response(
             200,

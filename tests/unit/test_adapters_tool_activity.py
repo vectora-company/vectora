@@ -18,7 +18,12 @@ import json
 import pytest
 
 from backend.api.native_stream import stream_engine_events
-from backend.engine.stream_events import ToolActivity, ToolCallStarted, ToolResult
+from backend.engine.stream_events import (
+    EventSink,
+    ToolActivity,
+    ToolCallStarted,
+    ToolResult,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -32,7 +37,7 @@ def _parse(sse: str) -> dict:
 
 
 def _one_tool_run(tool_name: str, *, elapsed_ms: int = 5):
-    async def run(on_event) -> str:
+    async def run(on_event: EventSink) -> str:
         await on_event(
             ToolCallStarted(tool_name=tool_name, tool_call_id="run-abc", args_json="{}")
         )
@@ -49,7 +54,7 @@ def _one_tool_run(tool_name: str, *, elapsed_ms: int = 5):
 
 
 def _start_only_run(tool_name: str):
-    async def run(on_event) -> str:
+    async def run(on_event: EventSink) -> str:
         await on_event(
             ToolCallStarted(tool_name=tool_name, tool_call_id="run-abc", args_json="{}")
         )
@@ -60,7 +65,7 @@ def _start_only_run(tool_name: str):
 
 
 def _multi_tool_run():
-    async def run(on_event) -> str:
+    async def run(on_event: EventSink) -> str:
         for name in ("file_edit", "web_search"):
             await on_event(
                 ToolCallStarted(tool_name=name, tool_call_id=name, args_json="{}")

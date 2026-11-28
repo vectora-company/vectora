@@ -8,6 +8,7 @@ completa num único evento (sem fragmentação).
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 
 import httpx
 import pytest
@@ -31,7 +32,9 @@ from backend.vtypes.message import (
 )
 
 
-def _client(handler, **kwargs) -> OllamaChatClient:
+def _client(
+    handler: Callable[[httpx.Request], httpx.Response], **kwargs
+) -> OllamaChatClient:
     http_client = OllamaClient(
         http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
     )
@@ -242,7 +245,7 @@ class TestConversaoDeMensagens:
         ]
 
     async def test_mensagem_de_role_desconhecido_falha(self) -> None:
-        def handler(_req):
+        def handler(_req: httpx.Request) -> httpx.Response:
             return httpx.Response(200, json=_resposta_ok())
 
         estranha = text_message(MessageRole.USER, "?")

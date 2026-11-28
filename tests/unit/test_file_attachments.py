@@ -402,7 +402,7 @@ class TestBuildUserVMessage:
 
         from backend.api.handlers.chat import _persist_image_attachment
 
-        def _boom[**P](self, *_a: P.args, **_kw: P.kwargs) -> NoReturn:
+        def _boom[**P](self: PathCls, *_a: P.args, **_kw: P.kwargs) -> NoReturn:
             raise OSError("disco cheio")
 
         monkeypatch.setattr(PathCls, "mkdir", _boom)

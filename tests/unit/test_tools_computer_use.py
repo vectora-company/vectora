@@ -174,7 +174,7 @@ class TestAcoes:
         """Regra 11: tool defensiva — exceção vira observação pro LLM, o
         grafo não cai."""
 
-        def _explode(_x, _y) -> NoReturn:
+        def _explode(_x: int, _y: int) -> NoReturn:
             raise RuntimeError("X11 display não encontrado")
 
         monkeypatch.setattr(cu, "_click_sync", _explode)

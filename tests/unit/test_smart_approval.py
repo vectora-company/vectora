@@ -21,10 +21,13 @@ import pytest
 
 from backend.services import smart_approval as sa
 from backend.vtypes.contracts import JsonObject
+from backend.workspace.runtime_settings import RuntimeSettings
 
 
 @pytest.fixture(autouse=True)
-def _runtime_settings_isolado(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+def _runtime_settings_isolado(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> RuntimeSettings:
     """Evita que os testes leiam/gravem no `app_settings` real do usuário."""
     from backend.workspace.runtime_settings import RuntimeSettings
 
@@ -171,7 +174,7 @@ class TestEvaluateCommand:
     async def test_concessao_nao_vira_anotacao_visual_de_avaliador(self) -> None:
         chamou = {"llm": False}
 
-        async def _nunca(*_a, **_k) -> bool:
+        async def _nunca(_tool_name: str, _args: JsonObject) -> bool:
             chamou["llm"] = True
             return True
 

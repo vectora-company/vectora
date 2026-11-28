@@ -4,6 +4,8 @@ nativo, mesmo padrão de `test_openrouter_embeddings_rerank.py`.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 import httpx
 import pytest
 from httpx import Request, Response
@@ -15,14 +17,14 @@ from backend.llm.voyage.rerank import VectoraVoyageRerank
 from backend.vtypes.documents import Document
 
 
-def _cohere_client(handler) -> CohereClient:
+def _cohere_client(handler: Callable[[httpx.Request], httpx.Response]) -> CohereClient:
     return CohereClient(
         api_key="co-test",
         http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
     )
 
 
-def _voyage_client(handler) -> VoyageClient:
+def _voyage_client(handler: Callable[[httpx.Request], httpx.Response]) -> VoyageClient:
     return VoyageClient(
         api_key="voyage-test",
         http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
@@ -60,7 +62,7 @@ class TestCohereRerank:
     async def test_lista_vazia_nao_chama_api(self) -> None:
         chamou = False
 
-        def handler(_req):
+        def handler(_req: httpx.Request) -> httpx.Response:
             nonlocal chamou
             chamou = True
             return httpx.Response(200, json={"results": []})
@@ -141,7 +143,7 @@ class TestVoyageRerank:
     async def test_lista_vazia_nao_chama_api(self) -> None:
         chamou = False
 
-        def handler(_req):
+        def handler(_req: httpx.Request) -> httpx.Response:
             nonlocal chamou
             chamou = True
             return httpx.Response(200, json={"data": []})

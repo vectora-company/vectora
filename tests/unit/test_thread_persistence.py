@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 import logging
 import os
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import AbstractContextManager, ExitStack
 from pathlib import Path
 from types import ModuleType, TracebackType
@@ -22,6 +22,8 @@ import aiosqlite
 import pytest
 from fastapi import FastAPI
 from starlette.routing import BaseRoute
+
+from backend.persistence.native.session_store import SessionStore
 
 
 def _native_dispatch_patches() -> list[_patch[MagicMock | AsyncMock]]:
@@ -747,7 +749,9 @@ class TestListThreadsIncludesUpserted:
     """Threads com posse nativa e metadados de UI aparecem em ListThreads."""
 
     @pytest.fixture
-    async def session_store(self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
+    async def session_store(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> AsyncIterator[SessionStore]:
         """Provide isolated native ownership for the HTTP listing tests."""
         from backend.persistence.native.session_store import SessionStore
         from backend.storage.sqlite.pool import AsyncConnectionPool
@@ -786,7 +790,9 @@ class TestListThreadsIncludesUpserted:
             _restore_app(t_mod, orig_get_db, orig_conn)
 
     @pytest.mark.asyncio
-    async def test_upserted_thread_appears_in_list(self, session_store) -> None:
+    async def test_upserted_thread_appears_in_list(
+        self, session_store: SessionStore
+    ) -> None:
         """Thread com uma troca de mensagem real (`_upsert_session` seguido
         de `_increment_message_count`) aparece em ListThreads. Usa aiosqlite
         real (não FakeDB): FakeDB não aplica o filtro
@@ -826,7 +832,7 @@ class TestListThreadsIncludesUpserted:
 
     @pytest.mark.asyncio
     async def test_upserted_thread_without_message_omitted_from_list(
-        self, session_store
+        self, session_store: SessionStore
     ) -> None:
         """Par de erro do teste acima — _upsert_session sozinho (sem
         _increment_message_count) não faz a thread aparecer em ListThreads.
@@ -857,7 +863,9 @@ class TestListThreadsIncludesUpserted:
             await db.close()
 
     @pytest.mark.asyncio
-    async def test_upserted_thread_with_title_in_list(self, session_store) -> None:
+    async def test_upserted_thread_with_title_in_list(
+        self, session_store: SessionStore
+    ) -> None:
         """Thread com title upsertada e uma mensagem real aparece com o
         title correto em ListThreads."""
         import aiosqlite

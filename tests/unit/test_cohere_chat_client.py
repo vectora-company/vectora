@@ -8,6 +8,7 @@ call fragmentada carrega `index` explícito no próprio evento SSE.
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 
 import httpx
 import pytest
@@ -25,7 +26,9 @@ from backend.vtypes.message import (
 )
 
 
-def _client(handler, **kwargs) -> CohereChatClient:
+def _client(
+    handler: Callable[[httpx.Request], httpx.Response], **kwargs
+) -> CohereChatClient:
     http_client = CohereClient(
         api_key="co-test",
         http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
@@ -150,7 +153,7 @@ class TestConversaoDeMensagens:
         } in partes
 
     async def test_mensagem_de_role_desconhecido_falha(self) -> None:
-        def handler(_req):
+        def handler(_req: httpx.Request) -> httpx.Response:
             return httpx.Response(200, json=_resposta_ok())
 
         estranha = text_message(MessageRole.USER, "?")

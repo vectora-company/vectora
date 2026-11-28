@@ -9,6 +9,8 @@ from pathlib import Path
 
 import pytest
 from mcp import StdioServerParameters
+from mcp.client._transport import ReadStream, WriteStream
+from mcp.shared.message import SessionMessage
 
 from backend.sandbox import jail_exec, mcp_launcher
 from backend.sandbox.egress_proxy import egress_registry
@@ -317,7 +319,13 @@ async def test_cliente_passa_os_destinos_do_servidor_ao_jail(
 
     capturado = {}
 
-    async def falso(server_name, command, args, *, allow_hosts=()):
+    async def falso(
+        server_name: str,
+        command: str,
+        args: list[str],
+        *,
+        allow_hosts: tuple[str, ...] = (),
+    ):
         capturado["allow_hosts"] = allow_hosts
         return mcp_launcher.JailedLaunch(sys.executable, [], None)
 
@@ -326,7 +334,10 @@ async def test_cliente_passa_os_destinos_do_servidor_ao_jail(
         yield object(), object()
 
     @asynccontextmanager
-    async def sessao(_r, _w):
+    async def sessao(
+        _r: ReadStream[SessionMessage | Exception] | None,
+        _w: WriteStream[SessionMessage] | None,
+    ):
         class _S:
             async def initialize(self) -> None:
                 return None

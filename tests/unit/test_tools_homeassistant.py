@@ -12,7 +12,7 @@ Cada caminho feliz tem o par de erro/borda no mesmo teste.
 from __future__ import annotations
 
 import json
-from collections.abc import Generator, Iterator
+from collections.abc import Callable, Generator, Iterator
 from contextlib import contextmanager
 from typing import NoReturn
 from unittest.mock import patch
@@ -28,7 +28,9 @@ _RealAsyncClient = httpx.AsyncClient
 
 
 @contextmanager
-def _mocked_client(handler) -> Generator[None]:
+def _mocked_client(
+    handler: Callable[[httpx.Request], httpx.Response],
+) -> Generator[None]:
     """Substitui `httpx.AsyncClient` real por um `MockTransport` — a tool não
     recebe client por parâmetro (deixaria de fazer parte do schema exposto
     ao LLM), então o teste intercepta a própria construção do client dentro

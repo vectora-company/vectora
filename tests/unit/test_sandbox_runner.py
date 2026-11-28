@@ -209,7 +209,7 @@ async def test_timeout_propagates_through_dispatcher_for_unsandboxed_run(
 ) -> None:
     proc = MagicMock()
 
-    async def _hang(*_args, **_kwargs) -> None:
+    async def _hang[**P](*_args: P.args, **_kwargs: P.kwargs) -> None:
         import asyncio
 
         await asyncio.sleep(10)

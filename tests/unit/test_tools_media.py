@@ -206,7 +206,7 @@ async def test_generate_image_provider_sem_suporte_avisa_e_nao_chama_sdk(
 ) -> None:
     chamou = {"sdk": False}
 
-    def _nunca(*_a, **_k) -> NoReturn:
+    def _nunca[**P](*_a: P.args, **_k: P.kwargs) -> NoReturn:
         chamou["sdk"] = True
         raise AssertionError("SDK não deveria ser chamado")
 

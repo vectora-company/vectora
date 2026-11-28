@@ -16,7 +16,7 @@ import json
 import pytest
 
 from backend.api.native_stream import stream_engine_events
-from backend.engine.stream_events import ToolCallStarted, ToolResult
+from backend.engine.stream_events import EventSink, ToolCallStarted, ToolResult
 from backend.services.terminal_stream import emit_terminal_line
 from backend.vtypes.contracts import JsonObject
 
@@ -38,7 +38,7 @@ async def _collect(gen) -> list[JsonObject]:
 def _slow_terminal_run(delay: float):
     """Simula o motor nativo ficando parado enquanto a tool `terminal` roda."""
 
-    async def run(on_event) -> str:
+    async def run(on_event: EventSink) -> str:
         await asyncio.sleep(delay)
         await on_event(
             ToolCallStarted(
@@ -55,7 +55,7 @@ def _slow_terminal_run(delay: float):
 
 
 def _slow_other_tool_run(delay: float):
-    async def run(on_event) -> str:
+    async def run(on_event: EventSink) -> str:
         await asyncio.sleep(delay)
         await on_event(
             ToolCallStarted(
@@ -70,7 +70,7 @@ def _slow_other_tool_run(delay: float):
 
 
 def _noop_run():
-    async def run(on_event) -> str:
+    async def run(on_event: EventSink) -> str:
         return "stop"
 
     return run

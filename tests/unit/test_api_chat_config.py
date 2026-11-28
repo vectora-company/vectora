@@ -169,11 +169,13 @@ def test_resolve_reuses_active_workspace(monkeypatch: pytest.MonkeyPatch) -> Non
             calls["get_active"] = user_id
             return _ActiveWs()
 
-        def get_or_create_session_workspace(self, *_args, **_kwargs) -> NoReturn:
+        def get_or_create_session_workspace[**P](
+            self, *_args: P.args, **_kwargs: P.kwargs
+        ) -> NoReturn:
             calls["created"] = True  # não deve ser chamado
             raise AssertionError("não deveria criar workspace de sessão")
 
-        def set_active(self, ws_id, user_id=None) -> bool:
+        def set_active(self, ws_id, user_id: str | None = None) -> bool:
             calls["set_active"] = (ws_id, user_id)
             return True
 

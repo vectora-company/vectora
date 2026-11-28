@@ -40,7 +40,7 @@ def _isolated_runtime_settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
 
 
 @pytest.fixture(autouse=True)
-def _sem_sync_de_verdade(monkeypatch: pytest.MonkeyPatch):
+def _sem_sync_de_verdade(monkeypatch: pytest.MonkeyPatch) -> list[None]:
     """`sync_adapters()` real chamaria _start_platform/_stop_platform, que
     tentam conectar em serviços externos de verdade — substitui por um
     espião que só registra a chamada."""
@@ -86,7 +86,7 @@ class TestGetStatus:
 
 class TestSetPlatformEnabled:
     async def test_liga_plataforma_configurada_e_reconcilia(
-        self, monkeypatch: pytest.MonkeyPatch, _sem_sync_de_verdade
+        self, monkeypatch: pytest.MonkeyPatch, _sem_sync_de_verdade: list[None]
     ) -> None:
         monkeypatch.setenv("VECTORA_LICENSE_BYPASS", "1")
         monkeypatch.setenv("DISCORD_BOT_TOKEN", "tok")
@@ -100,7 +100,7 @@ class TestSetPlatformEnabled:
         assert len(_sem_sync_de_verdade) == 1
 
     async def test_liga_plataforma_sem_credencial_persiste_sem_erro(
-        self, monkeypatch: pytest.MonkeyPatch, _sem_sync_de_verdade
+        self, monkeypatch: pytest.MonkeyPatch, _sem_sync_de_verdade: list[None]
     ) -> None:
         monkeypatch.delenv("SLACK_BOT_TOKEN", raising=False)
         monkeypatch.delenv("SLACK_APP_TOKEN", raising=False)
@@ -115,7 +115,9 @@ class TestSetPlatformEnabled:
         assert manager.is_enabled("slack") is True
         assert "slack" not in manager.configured_platforms()
 
-    async def test_plataforma_desconhecida_404(self, _sem_sync_de_verdade) -> None:
+    async def test_plataforma_desconhecida_404(
+        self, _sem_sync_de_verdade: list[None]
+    ) -> None:
         with pytest.raises(HTTPException) as exc_info:
             await set_platform_enabled(
                 "myspace", SetEnabledRequest(enabled=True), _req()
@@ -123,7 +125,9 @@ class TestSetPlatformEnabled:
         assert exc_info.value.status_code == 404
         assert len(_sem_sync_de_verdade) == 0
 
-    async def test_sem_autenticacao_levanta_401(self, _sem_sync_de_verdade) -> None:
+    async def test_sem_autenticacao_levanta_401(
+        self, _sem_sync_de_verdade: list[None]
+    ) -> None:
         with pytest.raises(HTTPException) as exc_info:
             await set_platform_enabled(
                 "discord", SetEnabledRequest(enabled=True), _req(None)

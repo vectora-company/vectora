@@ -40,7 +40,7 @@ async def test_timeout_kills_process_and_reports_timed_out(
 ) -> None:
     proc = MagicMock()
 
-    async def _hang(*_args, **_kwargs) -> None:
+    async def _hang[**P](*_args: P.args, **_kwargs: P.kwargs) -> None:
         import asyncio
 
         await asyncio.sleep(10)
@@ -186,7 +186,7 @@ async def test_zero_timeout_still_returns_timed_out_result(
 ) -> None:
     proc = MagicMock()
 
-    async def _hang(*_args, **_kwargs) -> None:
+    async def _hang[**P](*_args: P.args, **_kwargs: P.kwargs) -> None:
         import asyncio
 
         await asyncio.sleep(10)
@@ -313,7 +313,7 @@ async def test_wait_apos_kill_tambem_falha_nao_propaga_excecao_adicional(
     # garantimos que wait() é aguardado (não apenas kill "fire and forget").
     proc = MagicMock()
 
-    async def _hang(*_args, **_kwargs) -> None:
+    async def _hang[**P](*_args: P.args, **_kwargs: P.kwargs) -> None:
         await asyncio.sleep(10)
 
     proc.communicate = _hang

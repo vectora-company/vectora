@@ -65,7 +65,7 @@ class TestLifespan:
                 """Executa a operação start."""
                 started["value"] = True
 
-            async def stop(self, *_a, **_k) -> None:
+            async def stop[**P](self, *_a: P.args, **_k: P.kwargs) -> None:
                 """Executa a operação stop."""
 
         async def _fake_get_worker() -> _FakeWorker:
@@ -98,7 +98,7 @@ class TestLifespan:
         call_count = {"value": 0}
         events: list[str] = []
 
-        async def _fake_cleanup(*_a, **_k) -> int:
+        async def _fake_cleanup[**P](*_a: P.args, **_k: P.kwargs) -> int:
             """Executa a operação fake cleanup."""
             call_count["value"] += 1
             events.append("cleanup")

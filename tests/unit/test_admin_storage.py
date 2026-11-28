@@ -138,7 +138,7 @@ class TestAdminStoragePatch:
         loop_thread = threading.get_ident()
         writers: list[int] = []
 
-        def fake_set(self, key: str, value: str) -> None:
+        def fake_set(self: RuntimeSettings, key: str, value: str) -> None:
             writers.append(threading.get_ident())
 
         monkeypatch.setattr(RuntimeSettings, "set", fake_set)

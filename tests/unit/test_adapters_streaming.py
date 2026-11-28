@@ -15,7 +15,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 from backend.api.native_stream import stream_engine_events
-from backend.engine.stream_events import MessageChunk
+from backend.engine.stream_events import EventSink, MessageChunk
 
 
 @pytest.fixture(autouse=True)
@@ -35,7 +35,7 @@ def _parse(sse: str) -> dict:
 
 
 def _token_run(texts: list[str], *, node: str = "model"):
-    async def run(on_event) -> str:
+    async def run(on_event: EventSink) -> str:
         for text in texts:
             await on_event(MessageChunk(content=text, node=node))
         return "stop"
@@ -44,7 +44,7 @@ def _token_run(texts: list[str], *, node: str = "model"):
 
 
 def _empty_run():
-    async def run(on_event) -> str:
+    async def run(on_event: EventSink) -> str:
         return "stop"
 
     return run
@@ -70,7 +70,7 @@ async def test_explicit_cancel_stops_server_run_and_finishes_stream() -> None:
     started = asyncio.Event()
     cancelled = asyncio.Event()
 
-    async def slow_run(_on_event) -> str:
+    async def slow_run(_on_event: EventSink) -> str:
         started.set()
         try:
             await asyncio.Event().wait()
@@ -110,7 +110,7 @@ async def test_loop_cap_exceeded_persists_failed_terminal_outcome() -> None:
     store.get_branch_head_id = AsyncMock(return_value=None)
     store.append_message = AsyncMock()
 
-    async def run(_on_event) -> str:
+    async def run(_on_event: EventSink) -> str:
         return "loop_cap_exceeded"
 
     with patch(
@@ -154,7 +154,7 @@ async def test_tokens_are_incremental_not_buffered() -> None:
     """Dirige o gerador passo a passo: token N sai ANTES do chunk N+1 entrar."""
     pulled: list[str] = []
 
-    async def run(on_event) -> str:
+    async def run(on_event: EventSink) -> str:
         for text in ["um", "dois", "tres"]:
             pulled.append(text)
             await on_event(MessageChunk(content=text, node="model"))
@@ -251,7 +251,7 @@ async def test_stops_consuming_events_when_client_disconnects_mid_stream(
     """
     torn_down = {"value": False}
 
-    async def run(on_event) -> str:
+    async def run(on_event: EventSink) -> str:
         try:
             await on_event(MessageChunk(content="um", node="model"))
             # Modelo "pensando" — nunca produz o próximo token sozinho; só a
@@ -303,7 +303,7 @@ async def test_survives_false_positive_disconnect_reading() -> None:
     """
     torn_down = {"value": False}
 
-    async def run(on_event) -> str:
+    async def run(on_event: EventSink) -> str:
         try:
             await on_event(MessageChunk(content="um", node="model"))
             await asyncio.sleep(0.05)
@@ -336,7 +336,7 @@ async def test_survives_false_positive_disconnect_reading() -> None:
 async def test_provider_error_midstream_becomes_clean_rate_limit() -> None:
     """429 no meio do stream vira ErrorEvent limpo (RATE_LIMIT), não JSON cru."""
 
-    async def run(on_event) -> NoReturn:
+    async def run(on_event: EventSink) -> NoReturn:
         await on_event(MessageChunk(content="parcial", node="model"))
         raise RuntimeError(
             "Error calling model 'gemini-2.5-flash' (Too Many Requests): 429 "
@@ -437,7 +437,7 @@ async def _resume_stream_scenario() -> None:
 
     release = asyncio.Event()
 
-    async def run(on_event) -> str:
+    async def run(on_event: EventSink) -> str:
         await on_event(MessageChunk(content="um", node="model"))
         await release.wait()
         await on_event(MessageChunk(content="dois", node="model"))

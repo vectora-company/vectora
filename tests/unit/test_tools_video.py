@@ -110,7 +110,7 @@ async def test_generate_video_provider_sem_suporte_avisa_sem_chamar_sdk(
 ) -> None:
     chamou = {"sdk": False}
 
-    async def _nunca(*_a, **_k) -> NoReturn:
+    async def _nunca[**P](*_a: P.args, **_k: P.kwargs) -> NoReturn:
         chamou["sdk"] = True
         raise AssertionError("SDK não deveria ser chamado")
 
@@ -308,7 +308,7 @@ async def test_analyze_video_provider_sem_entrada_de_video_avisa(
     impede a análise de vídeo de herdar aquela lista por engano."""
     chamou = {"sdk": False}
 
-    async def _nunca(*_a, **_k) -> NoReturn:
+    async def _nunca[**P](*_a: P.args, **_k: P.kwargs) -> NoReturn:
         chamou["sdk"] = True
         raise AssertionError("SDK não deveria ser chamado")
 

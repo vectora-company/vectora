@@ -328,7 +328,7 @@ async def test_subagent_liveness_marks_child_cancelled(
     """Watchdog cancela a conversa e persiste o estado observável."""
     started = asyncio.Event()
 
-    async def stalled(*_args, **_kwargs) -> None:
+    async def stalled[**P](*_args: P.args, **_kwargs: P.kwargs) -> None:
         started.set()
         await asyncio.Future()
 
@@ -377,7 +377,7 @@ async def test_subagent_hard_interrupt_marks_child_cancelled(
     """Interrupção autorizada cancela a task e persiste cancelled."""
     started = asyncio.Event()
 
-    async def stalled(*_args, **_kwargs) -> None:
+    async def stalled[**P](*_args: P.args, **_kwargs: P.kwargs) -> None:
         started.set()
         await asyncio.Future()
 
@@ -425,7 +425,7 @@ async def test_subagent_exception_marks_child_failed_and_propagates(
 ) -> None:
     """Falha inesperada do loop fica persistida e não é engolida."""
 
-    async def failing(*_args, **_kwargs) -> NoReturn:
+    async def failing[**P](*_args: P.args, **_kwargs: P.kwargs) -> NoReturn:
         raise RuntimeError("boom")
 
     monkeypatch.setattr("backend.engine.subagents.run_conversation", failing)
