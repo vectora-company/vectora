@@ -7,7 +7,10 @@ import contextlib
 from asyncio import Queue
 from pathlib import Path
 from types import TracebackType
-from typing import TYPE_CHECKING, Self, cast
+from typing import (
+    TYPE_CHECKING,
+    Self,
+)
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import aiohttp

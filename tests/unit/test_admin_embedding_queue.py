@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from types import SimpleNamespace
-from typing import Any, NoReturn
+from typing import (
+    NoReturn,
+)
 from unittest.mock import MagicMock
 
 import pytest

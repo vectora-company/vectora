@@ -2,7 +2,6 @@
 
 import sys
 from pathlib import Path
-from typing import NoReturn
 
 import pytest
 from fastapi.testclient import TestClient
@@ -216,7 +215,9 @@ def test_settings_prefs_protected_by_auth(monkeypatch: pytest.MonkeyPatch) -> No
 
 def test_vectora_context_carries_correlation() -> None:
     """Verifica o comportamento de vectora context carries correlation."""
-    from backend.vtypes.context import VectoraContext, ctx_from_config
+    from backend.vtypes.context import (
+        ctx_from_config,
+    )
 
     ctx = ctx_from_config(
         {

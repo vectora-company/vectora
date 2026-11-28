@@ -5,7 +5,6 @@ from __future__ import annotations
 import pytest
 
 from backend.services import context_summary as cs
-from backend.vtypes.contracts import JsonValue
 from backend.vtypes.message import MessageRole, VMessage, text_message
 
 

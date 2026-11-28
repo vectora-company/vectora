@@ -5,7 +5,9 @@ from __future__ import annotations
 import socket
 from collections.abc import AsyncIterator
 from types import TracebackType
-from typing import TypedDict, cast
+from typing import (
+    TypedDict,
+)
 
 import httpx
 import pytest

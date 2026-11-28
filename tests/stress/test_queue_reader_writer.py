@@ -22,7 +22,6 @@ from pathlib import Path
 import pytest
 
 from backend.embedding.queue import EmbeddingQueue, EmbeddingQueueRecord
-from backend.vtypes.contracts import JsonValue
 
 
 @pytest.mark.stress

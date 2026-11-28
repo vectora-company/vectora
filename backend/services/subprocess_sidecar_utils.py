@@ -15,7 +15,9 @@ import shutil
 import signal
 import subprocess  # nosec B404 - only used for CREATE_NEW_PROCESS_GROUP
 import sys
-from typing import TYPE_CHECKING, Any
+from typing import (
+    TYPE_CHECKING,
+)
 
 if TYPE_CHECKING:
     from backend.vtypes.terminal import SidecarProcessOptions

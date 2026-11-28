@@ -10,7 +10,9 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-from collections.abc import Mapping, Sequence
+from collections.abc import (
+    Sequence,
+)
 
 from backend.services.env import get_env
 from backend.tools.context import ToolContext

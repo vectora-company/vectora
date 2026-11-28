@@ -24,9 +24,16 @@ import json
 import logging
 import os
 import re
-from collections.abc import AsyncGenerator, Callable, Mapping
+from collections.abc import (
+    AsyncGenerator,
+    Callable,
+)
 from pathlib import Path, PurePath
-from typing import TYPE_CHECKING, Annotated, Literal, cast
+from typing import (
+    TYPE_CHECKING,
+    Annotated,
+    Literal,
+)
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.responses import StreamingResponse

@@ -23,7 +23,9 @@ import re
 import socket
 import time
 from collections.abc import Awaitable, Callable
-from typing import TYPE_CHECKING, Any
+from typing import (
+    TYPE_CHECKING,
+)
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator

@@ -8,7 +8,11 @@ import sys
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any, TypedDict, Unpack, cast
+from typing import (
+    TypedDict,
+    Unpack,
+    cast,
+)
 
 import pytest
 from pydantic import create_model

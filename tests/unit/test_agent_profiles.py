@@ -20,7 +20,6 @@ async def db(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> AsyncIterator[aiosqlite.Connection]:
     """Banco SQLite isolado com o schema real da tabela aplicado."""
-    from typing import Any
 
     import aiosqlite
 

@@ -11,7 +11,9 @@ from __future__ import annotations
 import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any, cast
+from typing import (
+    cast,
+)
 from unittest.mock import AsyncMock, patch
 
 import pytest

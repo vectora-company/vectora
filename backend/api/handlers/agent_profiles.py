@@ -9,8 +9,6 @@ Endpoints (todos exigem autenticação, escopados ao usuário do request):
 
 from __future__ import annotations
 
-from typing import Any
-
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, TypeAdapter
 

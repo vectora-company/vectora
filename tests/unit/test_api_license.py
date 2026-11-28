@@ -9,10 +9,11 @@ from __future__ import annotations
 
 import asyncio
 import json
-from collections.abc import Awaitable, Callable, Coroutine
+from collections.abc import (
+    Coroutine,
+)
 from pathlib import Path
 from types import SimpleNamespace, TracebackType
-from typing import Any
 from unittest.mock import MagicMock
 
 import pytest

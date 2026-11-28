@@ -9,7 +9,10 @@ import time
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Literal, cast
+from typing import (
+    TYPE_CHECKING,
+    Literal,
+)
 
 from backend.embedding.queue import (
     get_configured_embedding_queue as get_embedding_queue,

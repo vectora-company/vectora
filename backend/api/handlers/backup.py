@@ -26,7 +26,6 @@ from backend.storage.backup_manifest import (
     snapshot_targets,
 )
 from backend.vtypes.api import BackupPreviewPayload
-from backend.vtypes.contracts import JsonObject
 
 router = APIRouter(prefix="/storage/backup", tags=["backup"])
 _restore_lock = asyncio.Lock()

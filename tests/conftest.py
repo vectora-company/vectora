@@ -35,7 +35,9 @@ import sys
 import tempfile
 from collections.abc import AsyncIterator, Generator
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import (
+    TYPE_CHECKING,
+)
 
 import psutil
 import pytest

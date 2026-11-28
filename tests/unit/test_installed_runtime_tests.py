@@ -9,7 +9,6 @@ from types import SimpleNamespace
 import pytest
 
 from backend.cli import runtime_tests
-from backend.vtypes.contracts import JsonObject
 
 
 def test_missing_bundled_suite_fails_before_downloading_tools(

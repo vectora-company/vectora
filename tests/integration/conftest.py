@@ -9,7 +9,9 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
-from collections.abc import AsyncIterator, Iterator
+from collections.abc import (
+    AsyncIterator,
+)
 
 import asyncpg
 import pytest

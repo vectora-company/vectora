@@ -8,7 +8,9 @@ import json
 import shutil
 import subprocess
 from pathlib import Path
-from typing import Any, TypedDict
+from typing import (
+    TypedDict,
+)
 from unittest.mock import patch
 
 import pytest

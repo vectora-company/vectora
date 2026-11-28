@@ -14,7 +14,9 @@ import hashlib
 import json
 import logging
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any
+from typing import (
+    TYPE_CHECKING,
+)
 
 from backend.engine.hitl import REQUIRE_APPROVAL
 from backend.rbac import tool_policy

@@ -10,7 +10,9 @@ from __future__ import annotations
 
 import os
 from types import SimpleNamespace
-from typing import Any, NoReturn
+from typing import (
+    NoReturn,
+)
 from unittest.mock import AsyncMock, MagicMock
 
 import aiosqlite

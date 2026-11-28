@@ -9,7 +9,6 @@ faz parte do histórico que o planejador mede.
 from __future__ import annotations
 
 import json
-from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 # Fração da janela reservada ao histórico; o resto fica para schema de tools,

@@ -12,7 +12,6 @@ import pytest
 
 from backend.services import tool_resolver
 from backend.tools.registry import ToolSpec
-from backend.vtypes.contracts import JsonObject
 
 
 class _FakeTool:

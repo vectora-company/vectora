@@ -19,8 +19,10 @@ from backend.tools.context import ToolContext
 from backend.tools.registry import TOOL_REGISTRY, ToolSpec
 from backend.tools.subagent_delegate import SubagentDeps
 from backend.vtypes.context import ContextExtras
-from backend.vtypes.contracts import JsonObject
-from backend.vtypes.message import ToolCallChunk, VMessage, VMessageChunk
+from backend.vtypes.message import (
+    VMessage,
+    VMessageChunk,
+)
 from tests.chat_fakes import ScriptedChatClient, texto_chunk
 
 

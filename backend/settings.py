@@ -17,7 +17,10 @@ from collections.abc import Callable, Mapping
 from enum import StrEnum
 from importlib import resources
 from pathlib import Path
-from typing import Any, Literal, cast
+from typing import (
+    Literal,
+    cast,
+)
 
 from dotenv import dotenv_values, load_dotenv
 from pydantic import Field, field_validator

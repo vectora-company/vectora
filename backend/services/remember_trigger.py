@@ -17,8 +17,6 @@ import logging
 import re
 from typing import TYPE_CHECKING
 
-from backend.vtypes.contracts import JsonValue
-
 if TYPE_CHECKING:
     from backend.services.learning import SkillDraft
 

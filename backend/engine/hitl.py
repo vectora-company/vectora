@@ -18,7 +18,9 @@ import hashlib
 import json
 import logging
 from collections import deque
-from typing import TYPE_CHECKING, Any
+from typing import (
+    TYPE_CHECKING,
+)
 
 from backend.llm.systemone.errors import SystemOneRateLimitError, SystemOneTimeoutError
 from backend.llm.systemone.preferences import decision_model_enabled_for

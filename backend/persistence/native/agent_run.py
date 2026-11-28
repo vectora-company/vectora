@@ -8,7 +8,10 @@ from __future__ import annotations
 
 import re
 from datetime import UTC, datetime
-from typing import Any, Literal, overload
+from typing import (
+    Literal,
+    overload,
+)
 
 from pydantic import BaseModel, Field
 

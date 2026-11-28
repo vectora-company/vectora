@@ -7,7 +7,6 @@ from unittest.mock import AsyncMock
 import pytest
 
 from backend.services import github_cli
-from backend.vtypes.contracts import JsonObject
 
 
 class _Process:

@@ -9,7 +9,9 @@ cada mensagem (antes descartados na conversão pra `HistoryMessage`), e
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, NoReturn
+from typing import (
+    NoReturn,
+)
 from unittest.mock import AsyncMock
 
 import pytest

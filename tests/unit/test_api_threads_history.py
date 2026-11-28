@@ -7,7 +7,10 @@ from __future__ import annotations
 
 import os
 from types import SimpleNamespace
-from typing import Any, Literal, cast
+from typing import (
+    Literal,
+    cast,
+)
 from unittest.mock import AsyncMock, MagicMock, _patch, call, patch
 
 import pytest
@@ -18,9 +21,10 @@ from starlette.requests import Request
 from backend.api.handlers import threads as threads_handlers
 from backend.api.schemas import Thread
 from backend.persistence.native.agent_run import AgentRun, AgentRunTimelineEntry
-from backend.vtypes.contracts import JsonObject, JsonValue
+from backend.vtypes.contracts import (
+    JsonObject,
+)
 from backend.vtypes.history import ThreadHistoryEntry
-from backend.vtypes.message import VMessage
 
 os.environ.setdefault("VECTORA_AUTH_REQUIRED", "false")
 

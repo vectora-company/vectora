@@ -13,7 +13,11 @@ from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any, NoReturn, TypedDict, Unpack
+from typing import (
+    NoReturn,
+    TypedDict,
+    Unpack,
+)
 from unittest.mock import AsyncMock, MagicMock, Mock
 
 import aiosqlite
@@ -75,7 +79,6 @@ from backend.vtypes.message import (
     ContentBlock,
     MessageRole,
     ToolCall,
-    ToolCallChunk,
     VMessage,
     VMessageChunk,
 )

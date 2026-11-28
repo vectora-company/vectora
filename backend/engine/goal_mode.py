@@ -30,7 +30,9 @@ import asyncio
 import json
 import logging
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from typing import (
+    TYPE_CHECKING,
+)
 
 from backend.engine.conversation_loop import resume_conversation, run_conversation
 from backend.vtypes.contracts import JsonObject

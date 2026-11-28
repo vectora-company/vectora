@@ -18,7 +18,6 @@ from backend.embedding.queue import EmbeddingQueueRecord
 from backend.storage import factory as _storage_factory
 from backend.storage.factory import EmbeddingDimensionMismatchError
 from backend.storage.vectorstore.base import VectorRow
-from backend.vtypes.contracts import JsonValue
 
 
 @pytest.fixture(autouse=True)

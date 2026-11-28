@@ -13,7 +13,9 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any, NoReturn, cast
+from typing import (
+    NoReturn,
+)
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -28,7 +30,6 @@ from backend.services.egress_policy import EgressPolicy
 from backend.services.policy_compiler import PolicySnapshot
 from backend.tools import browser as browser_tools
 from backend.tools.context import ToolContext
-from backend.vtypes.contracts import JsonObject
 
 type _RouteHandler = Callable[..., Awaitable[None]]
 

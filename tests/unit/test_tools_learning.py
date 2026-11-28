@@ -16,7 +16,6 @@ from backend.tools.learning import (
     learn_from_session,
     save_learned_fact,
 )
-from backend.vtypes.context import VectoraContext
 from backend.vtypes.contracts import JsonObject
 from backend.vtypes.skill import Skill
 

@@ -10,7 +10,6 @@ import os
 import re
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 _LOG_EXTRA_FIELDS: frozenset[str] = frozenset(

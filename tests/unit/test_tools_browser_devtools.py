@@ -19,7 +19,9 @@ import pytest
 from backend.tools import browser_devtools as bd
 from backend.tools.context import ToolContext
 from backend.vtypes.browser import AxNode, HeapGroup
-from backend.vtypes.contracts import JsonObject, JsonValue
+from backend.vtypes.contracts import (
+    JsonObject,
+)
 from tests.json_values import as_list, dig
 
 

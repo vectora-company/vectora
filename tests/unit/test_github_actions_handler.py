@@ -10,7 +10,6 @@ import pytest
 from fastapi import HTTPException
 
 from backend.api.handlers import github
-from backend.vtypes.contracts import JsonObject
 from tests.fake_requests import fake_request
 
 

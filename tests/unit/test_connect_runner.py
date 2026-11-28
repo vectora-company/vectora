@@ -11,7 +11,6 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator
 from pathlib import Path
-from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
@@ -27,7 +26,6 @@ from backend.tools.context import ToolContext
 from backend.tools.registry import ToolRegistry
 from backend.vtypes import VectoraContext
 from backend.vtypes.contracts import JsonObject
-from backend.vtypes.message import ToolCallChunk, VMessageChunk
 from tests.chat_fakes import (
     ScriptedChatClient,
     require_spec,

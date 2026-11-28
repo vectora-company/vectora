@@ -42,7 +42,10 @@ import time
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Literal
+from typing import (
+    TYPE_CHECKING,
+    Literal,
+)
 
 from backend.vtypes.contracts import JsonObject, as_int
 

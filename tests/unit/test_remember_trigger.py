@@ -13,7 +13,6 @@ from backend.services.remember_trigger import (
 )
 from backend.settings import Settings
 from backend.tools.context import ToolContext
-from backend.vtypes.contracts import JsonObject
 from backend.vtypes.message import VMessage
 from tests.json_values import as_container
 

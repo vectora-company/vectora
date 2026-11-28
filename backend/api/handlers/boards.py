@@ -24,7 +24,6 @@ from pydantic import BaseModel
 from backend.api.handlers.background import BoardOut as BackgroundBoardOut
 from backend.api.handlers.background import TaskOut
 from backend.scheduling.boards import Board
-from backend.vtypes.contracts import JsonValue
 
 router = APIRouter(prefix="/boards", tags=["boards"])
 

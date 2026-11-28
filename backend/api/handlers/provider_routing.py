@@ -62,7 +62,14 @@ from contextlib import suppress
 from datetime import UTC, datetime
 from functools import wraps
 from pathlib import Path
-from typing import TYPE_CHECKING, Annotated, Any, Literal, ParamSpec, TypedDict, TypeVar
+from typing import (
+    TYPE_CHECKING,
+    Annotated,
+    Literal,
+    ParamSpec,
+    TypedDict,
+    TypeVar,
+)
 from urllib.parse import quote, urlparse
 
 import aiosqlite

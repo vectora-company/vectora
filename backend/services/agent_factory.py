@@ -54,7 +54,11 @@ import json
 import logging
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Literal, cast
+from typing import (
+    TYPE_CHECKING,
+    Literal,
+    cast,
+)
 
 from backend.agents._identity import VECTORA_IDENTITY
 from backend.rbac import tool_policy
@@ -861,7 +865,6 @@ async def aget_thread_messages(
     legado a consultar. ``attachments_meta`` contém URLs autenticadas para
     assets novos e para anexos legados que ainda não têm ``asset_id``.
     """
-    from backend.vtypes.message import MessageRole
 
     store = await get_session_store()
     pares = await store.get_history_with_ids(thread_id)
@@ -1152,7 +1155,6 @@ async def aget_thread_pending_interrupt(
     restart. Retorna ``None`` sem pendência; nunca lança, é consultado num
     reload de página.
     """
-    from backend.vtypes.message import MessageRole
 
     store = await get_session_store()
     pending = await store.get_pending_approval(thread_id)

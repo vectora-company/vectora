@@ -25,7 +25,6 @@ from backend.llm.voyage.client import (
     VoyageResponseError,
 )
 from backend.llm.voyage.embeddings import VectoraVoyageEmbeddings
-from backend.vtypes.contracts import JsonObject
 from tests.json_values import as_container
 
 

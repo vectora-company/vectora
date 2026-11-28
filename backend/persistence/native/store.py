@@ -10,7 +10,9 @@ import math
 import time
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING, Any
+from typing import (
+    TYPE_CHECKING,
+)
 
 from backend.persistence.telemetry import telemetry
 from backend.vtypes.contracts import JsonObject, JsonValue

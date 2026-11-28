@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Coroutine
-from typing import Any, NoReturn
+from typing import (
+    NoReturn,
+)
 from unittest.mock import AsyncMock
 
 import pytest

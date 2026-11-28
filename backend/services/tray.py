@@ -18,7 +18,10 @@ import sys
 import threading
 import webbrowser
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Protocol
+from typing import (
+    TYPE_CHECKING,
+    Protocol,
+)
 
 from backend.services.log_setup import mark_shutdown_requested
 

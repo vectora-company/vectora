@@ -19,7 +19,6 @@ três módulos convergem sozinhos pro mesmo arquivo.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
 
 import pytest
 from aiosqlite import Connection

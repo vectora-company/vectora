@@ -72,7 +72,12 @@ import hmac
 import logging
 import time
 from dataclasses import dataclass, field, replace
-from typing import TYPE_CHECKING, Any, NotRequired, TypedDict, Unpack
+from typing import (
+    TYPE_CHECKING,
+    NotRequired,
+    TypedDict,
+    Unpack,
+)
 from uuid import uuid4
 
 from backend.engine.conversation_loop import LoopConfig, run_conversation
@@ -92,8 +97,6 @@ from backend.vtypes.ids import CapabilityToken, CorrelationId
 from backend.vtypes.message import MessageRole, text_message
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
-
     from backend.engine.conversation_loop import LoopResult
     from backend.engine.guardrails import TurnBudget
     from backend.engine.stream_events import EngineEvent, EventSink
@@ -102,7 +105,6 @@ if TYPE_CHECKING:
     from backend.tools.context import ToolContext
     from backend.tools.registry import ToolSpec
     from backend.vtypes.engine import ApprovalPredicate
-    from backend.vtypes.message import VMessage
 
 
 @dataclass(slots=True)

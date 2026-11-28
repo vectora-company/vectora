@@ -13,7 +13,9 @@ import logging
 import socket
 from collections.abc import Sequence
 from enum import StrEnum
-from typing import TYPE_CHECKING, Any
+from typing import (
+    TYPE_CHECKING,
+)
 from urllib.parse import urlparse
 
 from pydantic import BaseModel, Field

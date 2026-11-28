@@ -23,7 +23,6 @@ from backend.tools.terminal_sessions import (
     read_terminal,
     write_terminal,
 )
-from backend.vtypes.contracts import JsonObject
 
 
 def _fake_session(

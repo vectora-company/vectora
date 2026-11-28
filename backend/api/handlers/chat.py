@@ -22,7 +22,9 @@ import logging
 import os
 import re
 import uuid
-from collections.abc import AsyncGenerator, Mapping
+from collections.abc import (
+    AsyncGenerator,
+)
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Protocol, TypedDict
 

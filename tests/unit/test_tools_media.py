@@ -9,10 +9,15 @@ Cada caminho feliz tem o par de erro/borda no mesmo teste.
 from __future__ import annotations
 
 import json
-from collections.abc import Awaitable, Callable, Coroutine
+from collections.abc import (
+    Awaitable,
+    Callable,
+)
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any, NoReturn
+from typing import (
+    NoReturn,
+)
 from uuid import uuid4
 
 import pytest

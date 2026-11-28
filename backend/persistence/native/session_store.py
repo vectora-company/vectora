@@ -20,7 +20,11 @@ from collections.abc import AsyncGenerator, Mapping
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING, Any, TypedDict, cast
+from typing import (
+    TYPE_CHECKING,
+    TypedDict,
+    cast,
+)
 
 from backend.persistence.native.agent_run import (
     TERMINAL_AGENT_RUN_STATUSES,

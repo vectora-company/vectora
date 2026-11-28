@@ -40,7 +40,10 @@ import sys
 import threading
 from collections.abc import Callable
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Protocol
+from typing import (
+    TYPE_CHECKING,
+    Protocol,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable

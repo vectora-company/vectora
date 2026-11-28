@@ -10,7 +10,9 @@ texto do resultado nem no histórico persistido.
 from __future__ import annotations
 
 import json
-from typing import TYPE_CHECKING, Any
+from typing import (
+    TYPE_CHECKING,
+)
 
 from backend.services.media_types import MediaInfo, sniff_mime
 from backend.vtypes.message import ContentBlock

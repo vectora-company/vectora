@@ -9,7 +9,9 @@ Contrato:
 
 from __future__ import annotations
 
-from typing import Any, NoReturn
+from typing import (
+    NoReturn,
+)
 from unittest.mock import patch
 
 import pytest

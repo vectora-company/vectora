@@ -11,7 +11,10 @@ from __future__ import annotations
 import base64
 from contextlib import AbstractContextManager, ExitStack
 from pathlib import Path
-from typing import Any, NoReturn, cast
+from typing import (
+    NoReturn,
+    cast,
+)
 from unittest.mock import AsyncMock, MagicMock, _patch, patch
 
 import pytest

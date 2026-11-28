@@ -12,7 +12,6 @@ import sqlite3
 from collections.abc import AsyncIterator
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any, cast
 from unittest.mock import MagicMock
 
 import aiosqlite
@@ -45,8 +44,6 @@ from backend.services import agent_factory
 from backend.services.agent_factory import NativeAgent
 from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools.registry import ToolRegistry
-from backend.vtypes.contracts import JsonObject
-from backend.vtypes.message import VMessageChunk
 from tests.chat_fakes import ScriptedChatClient, texto_chunk
 from tests.native_engine import patch_native_engine
 

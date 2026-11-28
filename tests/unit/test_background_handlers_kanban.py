@@ -6,7 +6,9 @@ via API REST, e o endpoint de desbloqueio reseta uma task bloqueada para
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, cast
+from typing import (
+    cast,
+)
 
 import aiosqlite
 import pytest

@@ -32,7 +32,6 @@ def _req(user_id: str | None = "user-1") -> MagicMock:
 async def db(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> AsyncIterator[aiosqlite.Connection]:
-    from typing import Any
 
     import aiosqlite
 

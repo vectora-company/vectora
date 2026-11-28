@@ -8,7 +8,9 @@ import threading
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
 from functools import partial
 from types import SimpleNamespace
-from typing import Any, NoReturn, cast
+from typing import (
+    NoReturn,
+)
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest

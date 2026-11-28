@@ -16,7 +16,9 @@ from __future__ import annotations
 import logging
 import re
 from dataclasses import replace
-from typing import TYPE_CHECKING, Any
+from typing import (
+    TYPE_CHECKING,
+)
 
 from backend.engine.subagents import SubagentSpec, run_subagent
 from backend.tools.context import ToolContext
@@ -24,8 +26,6 @@ from backend.tools.registry import ToolExtras, vtool
 from backend.vtypes.ids import CorrelationId
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
-
     from backend.engine.conversation_loop import LoopConfig
     from backend.engine.guardrails import TurnBudget
     from backend.engine.stream_events import EventSink
@@ -34,7 +34,6 @@ if TYPE_CHECKING:
     from backend.persistence.native.session_store import SessionStore
     from backend.services.policy_compiler import PolicySnapshot
     from backend.vtypes.engine import ApprovalPredicate
-    from backend.vtypes.message import VMessage
 
 logger = logging.getLogger(__name__)
 

@@ -13,7 +13,6 @@ import base64
 import logging
 from collections.abc import Callable, Sequence
 from dataclasses import replace
-from typing import TYPE_CHECKING
 
 from backend.services.assets import Asset
 from backend.vtypes.message import ContentBlock, MessageRole, VMessage

@@ -12,7 +12,10 @@ Cada caminho feliz tem o par de erro/borda no mesmo teste.
 from __future__ import annotations
 
 import json
-from collections.abc import Callable, Generator, Iterator
+from collections.abc import (
+    Callable,
+    Generator,
+)
 from contextlib import contextmanager
 from typing import NoReturn
 from unittest.mock import patch

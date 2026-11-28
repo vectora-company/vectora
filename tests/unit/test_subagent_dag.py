@@ -6,7 +6,10 @@ import asyncio
 from collections.abc import AsyncIterator
 from pathlib import Path
 from types import SimpleNamespace
-from typing import NoReturn, Unpack, cast
+from typing import (
+    NoReturn,
+    Unpack,
+)
 
 import pytest
 from pydantic import BaseModel

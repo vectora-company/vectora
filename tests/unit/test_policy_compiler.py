@@ -16,7 +16,6 @@ from backend.services.policy_compiler import (
 from backend.tools import browser as browser_tools
 from backend.tools import browser_devtools
 from backend.tools.context import ToolContext
-from backend.vtypes.message import ToolCall
 
 
 @pytest.fixture(autouse=True)

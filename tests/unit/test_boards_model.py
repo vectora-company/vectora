@@ -8,7 +8,6 @@ absorve tasks sem board associado, e o board "Default" nasce sob demanda.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
 
 import aiosqlite
 import pytest

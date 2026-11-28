@@ -14,7 +14,6 @@ from dataclasses import dataclass
 from datetime import timedelta
 
 from backend.storage.lancedb.optimize import optimize_table, schedule_optimize
-from backend.vtypes.contracts import JsonObject
 
 
 @dataclass

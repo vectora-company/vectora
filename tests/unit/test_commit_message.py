@@ -12,7 +12,6 @@ from git import Repo
 
 from backend.services import commit_message as cm
 from backend.services.commit_message import ChangeContext, ChangedFile
-from backend.vtypes.contracts import JsonValue
 from backend.vtypes.message import VMessage
 
 

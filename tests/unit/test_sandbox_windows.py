@@ -15,7 +15,6 @@ from typing import TYPE_CHECKING, NoReturn
 import pytest
 
 from backend.sandbox import windows as win
-from backend.vtypes.contracts import JsonObject
 
 if TYPE_CHECKING:
     from ctypes import _CArgObject

@@ -11,7 +11,10 @@ import os
 import time
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
-from typing import TYPE_CHECKING, Any, Literal
+from typing import (
+    TYPE_CHECKING,
+    Literal,
+)
 
 from backend.contracts.models import (
     QualityGatePolicy,

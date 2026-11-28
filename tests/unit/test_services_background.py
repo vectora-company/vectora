@@ -12,7 +12,9 @@ import asyncio
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, NoReturn
+from typing import (
+    NoReturn,
+)
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -30,8 +32,13 @@ from backend.services.agent_factory import NativeAgent
 from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolRegistry, ToolSpec
-from backend.vtypes.contracts import JsonObject, JsonValue
-from backend.vtypes.message import ToolCallChunk, VMessage, VMessageChunk
+from backend.vtypes.contracts import (
+    JsonObject,
+)
+from backend.vtypes.message import (
+    VMessage,
+    VMessageChunk,
+)
 from tests.chat_fakes import (
     ScriptedChatClient,
     require_spec,

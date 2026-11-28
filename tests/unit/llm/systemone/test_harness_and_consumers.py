@@ -5,7 +5,11 @@ from __future__ import annotations
 import asyncio
 import json
 from collections.abc import Awaitable, Callable
-from typing import Any, Literal, NoReturn, cast
+from typing import (
+    Literal,
+    NoReturn,
+    cast,
+)
 from unittest.mock import Mock
 
 import pytest

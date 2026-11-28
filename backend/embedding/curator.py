@@ -16,8 +16,6 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING, TypedDict
 
-from backend.vtypes.contracts import JsonObject
-
 if TYPE_CHECKING:
     from backend.llm.base import ChatClient
 

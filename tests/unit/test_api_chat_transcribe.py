@@ -24,7 +24,9 @@ from backend.api.schemas import (
     _max_base64_length,
 )
 from backend.llm.transcription import TranscriptionError
-from backend.vtypes.contracts import JsonObject, JsonValue
+from backend.vtypes.contracts import (
+    JsonValue,
+)
 
 
 def test_transcreve_audio_com_sucesso() -> None:

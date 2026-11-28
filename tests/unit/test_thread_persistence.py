@@ -15,7 +15,6 @@ from collections.abc import AsyncIterator, Awaitable, Callable, Generator
 from contextlib import AbstractContextManager, ExitStack
 from pathlib import Path
 from types import ModuleType, TracebackType
-from typing import Any
 from unittest.mock import AsyncMock, MagicMock, _patch, patch
 
 import aiosqlite

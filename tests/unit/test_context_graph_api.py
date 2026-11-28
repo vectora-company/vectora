@@ -1397,7 +1397,9 @@ class TestFalkorDBDestination:
 
 class TestGraphExportRemaining:
     def test_rejects_unknown_export_format(self) -> None:
-        from typing import Literal, cast
+        from typing import (
+            cast,
+        )
 
         from fastapi import HTTPException
 

@@ -20,7 +20,9 @@ import sys
 import threading
 import time
 from collections import deque
-from typing import TYPE_CHECKING, Any
+from typing import (
+    TYPE_CHECKING,
+)
 
 if TYPE_CHECKING:
     from backend.sandbox.policy import SandboxPolicy

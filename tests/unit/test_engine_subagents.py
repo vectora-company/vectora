@@ -34,7 +34,10 @@ from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools.context import ToolContext
 from backend.tools.registry import TOOL_REGISTRY, ToolExtras, ToolSpec, vtool
 from backend.vtypes.ids import CapabilityToken, CorrelationId
-from backend.vtypes.message import ToolCallChunk, VMessage, VMessageChunk
+from backend.vtypes.message import (
+    VMessage,
+    VMessageChunk,
+)
 from tests.chat_fakes import ScriptedChatClient, texto_chunk, tool_call_chunk
 from tests.native_engine import RunConversationKwargs
 

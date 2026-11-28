@@ -1,6 +1,5 @@
 import json
 from types import TracebackType
-from typing import Any
 from unittest.mock import AsyncMock
 
 import pytest
