@@ -643,7 +643,7 @@ async def test_jail_real_usa_placeholder_e_proxy_injeta_segredo_no_destino(
     manager = workspace_jail.WorkspaceJailManager()
     try:
         worker = await manager.get_or_spawn("ws-credential", str(tmp_path), policy)
-        command = f"{sys.executable} -c " + shlex.quote(
+        command = f"{shlex.quote(sys.executable)} -c " + shlex.quote(
             "import os,urllib.request; "
             "print(os.environ['API_TOKEN']); "
             "print(urllib.request.urlopen('https://api.example.com/', timeout=8).read().decode())"
@@ -818,7 +818,7 @@ async def test_jail_real_so_alcanca_a_rede_pelo_proxy(
         worker = await manager.get_or_spawn("ws", str(tmp_path), politica)
         bloqueado = await _exec(
             worker,
-            f'{sys.executable} -c "'
+            f'{shlex.quote(sys.executable)} -c "'
             + _TUNEL.format(
                 porta=JAIL_PROXY_PORT,
                 destino="evil.example.org:443",
@@ -828,12 +828,12 @@ async def test_jail_real_so_alcanca_a_rede_pelo_proxy(
         )
         direto = await _exec(
             worker,
-            f'{sys.executable} -c "import socket;'
+            f'{shlex.quote(sys.executable)} -c "import socket;'
             "socket.create_connection(('1.1.1.1',443),timeout=3)\"",
         )
         tunel = await _exec(
             worker,
-            f'{sys.executable} -c "'
+            f'{shlex.quote(sys.executable)} -c "'
             + _TUNEL.format(
                 porta=JAIL_PROXY_PORT,
                 destino=f"liberado.test:{porta_eco}",

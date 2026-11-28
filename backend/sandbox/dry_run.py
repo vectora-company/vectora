@@ -57,6 +57,21 @@ DENIED_SYSCALLS: tuple[str, ...] = (
     "open_by_handle_at",
     "swapon",
     "swapoff",
+    # API de montagem por descritor (Linux 5.2+): faz o que `mount` faz sem
+    # passar por ele.
+    "open_tree",
+    "move_mount",
+    "fsopen",
+    "fsconfig",
+    "fsmount",
+    "fspick",
+    "mount_setattr",
+    # Copiar descritores ou comparar objetos de outro processo.
+    "pidfd_getfd",
+    "kcmp",
+    "quotactl",
+    "lookup_dcookie",
+    "modify_ldt",
     "iopl",
     "ioperm",
     "acct",
@@ -69,10 +84,16 @@ DENIED_SYSCALLS: tuple[str, ...] = (
 #: do bwrap já o isola, e o filtro nega a chamada mesmo assim (defesa em camadas).
 TIOCSTI = 0x5412
 
+#: Famílias de socket que nenhuma ferramenta de desenvolvimento precisa e que
+#: são superfície de ataque ao kernel ou saída por fora da rede filtrada:
+#: ``AF_KEY``, ``AF_PACKET``, ``AF_BLUETOOTH``, ``AF_ALG`` e ``AF_VSOCK``.
+#: ``AF_NETLINK`` fica: a libc o usa para listar interfaces.
+DENIED_SOCKET_FAMILIES: tuple[int, ...] = (15, 17, 31, 38, 40)
+
 #: Flags de ``clone`` que criam namespaces: o jail já está num, e criar outro
-#: dentro dele é o caminho usual de fuga. ``clone3`` não entra aqui: as flags
-#: ficam numa estrutura que o seccomp não inspeciona, e o glibc o usa para criar
-#: threads comuns.
+#: dentro dele é o caminho usual de fuga. As flags do ``clone3`` ficam numa
+#: estrutura que o seccomp não inspeciona, então ele responde ``ENOSYS``: a glibc
+#: recai em ``clone``, que o filtro examina.
 CLONE_NAMESPACE_FLAGS: tuple[int, ...] = (
     0x00020000,  # CLONE_NEWNS
     0x02000000,  # CLONE_NEWCGROUP
@@ -298,19 +319,35 @@ def proxy_environment(
     return environment
 
 
-def git_protection_mounts(workspace_dir: str) -> list[str]:
+def git_protection_mounts(
+    workspace_dir: str, read_only_paths: Sequence[str] = ()
+) -> list[str]:
     """Deixa ``.git/hooks`` e ``.git/config`` somente leitura: um hook ou um
     ``core.fsmonitor`` gravados pelo agente rodariam fora do jail, no próximo
     ``git`` do usuário. Commits, branches e o restante de ``.git`` seguem
-    graváveis."""
+    graváveis.
+
+    ``.git`` vira ele mesmo um ponto de montagem: sem isso, renomeá-lo e criar
+    outro no lugar contornaria a proteção. Sem a pasta de hooks, um tmpfs
+    somente leitura impede criá-la. O arquivo ``.git`` de uma worktree ou de um
+    submódulo fica somente leitura, para não passar a apontar a outro
+    repositório. `read_only_paths` são as pastas que a política já quer somente
+    leitura: a montagem de ``.git`` não pode reabri-las."""
     git_dir = Path(workspace_dir) / ".git"
+    if git_dir.is_file():
+        return ["--ro-bind", str(git_dir), str(git_dir)]
     if not git_dir.is_dir():
         return []
-    argv: list[str] = []
-    for name in ("hooks", "config"):
-        target = git_dir / name
-        if target.exists():
-            argv += ["--ro-bind", str(target), str(target)]
+    read_only = any(git_dir.is_relative_to(path) for path in read_only_paths)
+    argv = ["--ro-bind" if read_only else "--bind", str(git_dir), str(git_dir)]
+    hooks = git_dir / "hooks"
+    if hooks.exists():
+        argv += ["--ro-bind", str(hooks), str(hooks)]
+    else:
+        argv += ["--tmpfs", str(hooks), "--remount-ro", str(hooks)]
+    config = git_dir / "config"
+    if config.exists():
+        argv += ["--ro-bind", str(config), str(config)]
     return argv
 
 
@@ -441,7 +478,7 @@ def build_bwrap_command(
     for path in policy.ro_paths:
         argv += ["--ro-bind", path, path]
     if not policy.git_writable:
-        argv += git_protection_mounts(workspace_dir)
+        argv += git_protection_mounts(workspace_dir, policy.ro_paths)
 
     mask_patterns = (*policy.mask, "vectora.toml")
     masked_paths: list[str] = []

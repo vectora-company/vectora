@@ -254,6 +254,12 @@ class WorkspaceJailManager:
                 egress_dir=egress_dir,
             )
 
+        if _is_windows() and soft_env is None and policy.require_full_isolation:
+            raise WorkerSpawnError(
+                "isolamento completo exigido, mas o filtro seccomp não é aplicado "
+                "pelo WSL2 — o jail não foi iniciado."
+            )
+
         # seccomp (libseccomp) só faz sentido no caminho bwrap (Linux/WSL2);
         # o sandbox soft do Windows não tem libseccomp nem syscall equivalente.
         seccomp_fd: int | None = None

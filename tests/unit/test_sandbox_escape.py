@@ -24,8 +24,9 @@ real_bwrap = pytest.mark.skipif(
     not _bwrap_works(), reason="bwrap sem user namespaces neste ambiente"
 )
 
-#: Mortos por SIGSYS: 31 pelo sinal (`-31`) ou 128+31 pelo shell.
-_KILLED_BY_SIGSYS = {159, 31}
+#: Mortos por SIGSYS (31): `-31` quando o shell faz `exec` do comando (bash) e
+#: 128+31 quando o shell espera por ele (dash).
+_KILLED_BY_SIGSYS = {-31, 159}
 
 _ARCH = platform.machine()
 _SYSCALL_NUMBERS = {

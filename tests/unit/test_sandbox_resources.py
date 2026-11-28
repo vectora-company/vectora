@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shlex
 import sys
 from pathlib import Path
 
@@ -72,7 +73,7 @@ async def test_tmpfs_do_jail_tem_teto_de_tamanho(tmp_path: Path) -> None:
 @pytest.mark.asyncio
 async def test_limite_de_memoria_impede_alocar_alem_do_teto(tmp_path: Path) -> None:
     policy = SandboxPolicy(enabled=True, memory_limit_mb=512)
-    alocar = f'{sys.executable} -c "b = bytearray(%d * 1024 * 1024); print(len(b))"'
+    alocar = f'{shlex.quote(sys.executable)} -c "b = bytearray(%d * 1024 * 1024); print(len(b))"'
 
     cabe, nao_cabe = await _com_worker(tmp_path, policy, alocar % 8, alocar % 2000)
 
@@ -89,7 +90,7 @@ async def test_sem_limite_de_memoria_a_alocacao_grande_passa(tmp_path: Path) -> 
     (resultado,) = await _com_worker(
         tmp_path,
         policy,
-        f'{sys.executable} -c "b = bytearray(300 * 1024 * 1024); print(len(b))"',
+        f'{shlex.quote(sys.executable)} -c "b = bytearray(300 * 1024 * 1024); print(len(b))"',
     )
 
     assert resultado["exit_code"] == 0

@@ -150,12 +150,24 @@ def test_git_hooks_e_config_ficam_somente_leitura(tmp_path: Path) -> None:
 
     argv = git_protection_mounts(str(tmp_path))
 
-    assert [
-        "--ro-bind",
-        str(tmp_path / ".git/hooks"),
-        str(tmp_path / ".git/hooks"),
-    ] == argv[:3]
-    assert str(tmp_path / ".git/config") in argv
+    git, hooks, config = (
+        str(tmp_path / name) for name in (".git", ".git/hooks", ".git/config")
+    )
+    assert argv == [
+        *("--bind", git, git),
+        *("--ro-bind", hooks, hooks),
+        *("--ro-bind", config, config),
+    ]
+
+
+def test_git_dentro_de_pasta_somente_leitura_continua_somente_leitura(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / ".git").mkdir()
+
+    argv = git_protection_mounts(str(tmp_path), (str(tmp_path),))
+
+    assert argv[:2] == ["--ro-bind", str(tmp_path / ".git")]
 
 
 def test_sem_repositorio_nao_ha_protecao(tmp_path: Path) -> None:

@@ -4,6 +4,8 @@ timeout, sem depender do binário real estar instalado."""
 from __future__ import annotations
 
 import asyncio
+import types
+from collections.abc import Callable
 from pathlib import Path
 from typing import IO, NoReturn
 from unittest.mock import AsyncMock, MagicMock
@@ -375,21 +377,38 @@ class _FakeSeccompFilter:
     def __init__(self, defaction: str) -> None:
         self.defaction = defaction
         self.rules: list[tuple[int | str, str]] = []
+        self.conditional: list[str] = []
 
-    def add_rule(self, action: str, name: str) -> None:
+    def add_rule(self, action: str, name: str, *conditions: str) -> None:
         if name == "syscall_inexistente":
             raise OSError(f"syscall {name!r} desconhecida nesta arch")
-        self.rules.append((action, name))
+        if conditions or action != "KILL":
+            self.conditional.append(name)
+        else:
+            self.rules.append((action, name))
 
     def export_bpf(self, fileobj: IO[bytes]) -> None:
         fileobj.write(b"BPF-PROGRAM")
+
+
+def _fake_seccomp(
+    factory: Callable[[str], _FakeSeccompFilter],
+) -> types.SimpleNamespace:
+    return types.SimpleNamespace(
+        SyscallFilter=factory,
+        ALLOW="ALLOW",
+        KILL="KILL",
+        EQ="EQ",
+        MASKED_EQ="MASKED_EQ",
+        ERRNO=lambda code: f"ERRNO({code})",
+        Arg=lambda *parts: " ".join(str(part) for part in parts),
+    )
 
 
 def _install_fake_seccomp_module(
     monkeypatch: pytest.MonkeyPatch,
 ) -> list[_FakeSeccompFilter]:
     import sys
-    import types
 
     created: list[_FakeSeccompFilter] = []
 
@@ -398,9 +417,7 @@ def _install_fake_seccomp_module(
         created.append(f)
         return f
 
-    fake_module = types.SimpleNamespace(
-        SyscallFilter=_syscall_filter, ALLOW="ALLOW", KILL="KILL"
-    )
+    fake_module = _fake_seccomp(_syscall_filter)
     monkeypatch.setitem(sys.modules, "pyseccomp", fake_module)
     monkeypatch.setitem(sys.modules, "seccomp", fake_module)
     return created
@@ -446,15 +463,29 @@ def test_seccomp_presente_nega_todas_as_denied_syscalls(
     assert denied_names == set(DENIED_SYSCALLS)
 
 
+def test_seccomp_sem_regra_condicional_nao_entrega_filtro_incompleto(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import sys
+
+    fake_module = _fake_seccomp(_FakeSeccompFilter)
+
+    def _recusa(*_parts: int | str) -> str:
+        raise OSError("sem suporte a condições")
+
+    fake_module.Arg = _recusa
+    monkeypatch.setitem(sys.modules, "pyseccomp", fake_module)
+    monkeypatch.setitem(sys.modules, "seccomp", fake_module)
+
+    assert sandbox_linux.build_seccomp_filter() is None
+
+
 def test_seccomp_syscall_desconhecida_na_arch_nao_e_fatal(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     import sys
-    import types
 
-    fake_module = types.SimpleNamespace(
-        SyscallFilter=_FakeSeccompFilter, ALLOW="ALLOW", KILL="KILL"
-    )
+    fake_module = _fake_seccomp(_FakeSeccompFilter)
     monkeypatch.setitem(sys.modules, "pyseccomp", fake_module)
     monkeypatch.setitem(sys.modules, "seccomp", fake_module)
     monkeypatch.setattr(

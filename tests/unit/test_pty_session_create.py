@@ -131,3 +131,24 @@ def test_policy_habilitada_backend_nao_local_falha_com_mensagem_clara(
         )
 
     _fake_backend.assert_not_called()
+
+
+def test_isolamento_exigido_faz_o_terminal_exigir_o_seccomp(
+    _fake_backend: MagicMock, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import shutil
+
+    monkeypatch.setattr(shutil, "which", lambda _name: "/usr/bin/bwrap")
+
+    PtySession.create(
+        terminal_id="t1",
+        workspace_id="ws-1",
+        thread_id="th-1",
+        cwd=str(tmp_path),
+        policy=SandboxPolicy(
+            enabled=True, backend="local", require_full_isolation=True
+        ),
+    )
+
+    cmd = _fake_backend.call_args[0][0]
+    assert cmd[3:6] == ["--require-seccomp", "--", "bwrap"]

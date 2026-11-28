@@ -172,6 +172,7 @@ class PtySession:
                 sys.executable,
                 "-m",
                 "backend.sandbox.jail_exec",
+                *(["--require-seccomp"] if policy.require_full_isolation else []),
                 "--",
                 *build_bwrap_command(
                     policy, cwd, cmd, egress_dir=egress_dir, harden=True

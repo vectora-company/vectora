@@ -189,6 +189,8 @@ def _fake_libc_fs_and_net(
     state = {"create_calls": 0}
 
     def _syscall[**P](nr: int, *args: P.args, **_kwargs: P.kwargs) -> int:
+        if nr == create_nr and args[0] is None:
+            return 1
         if nr == create_nr:
             state["create_calls"] += 1
             return fs_create_rc if state["create_calls"] == 1 else net_create_rc
@@ -220,7 +222,11 @@ def test_allow_tcp_ports_happy_aplica_ruleset_de_rede_separado(
 
     assert result is True
     create_nr, add_rule_nr, _restrict_nr = landlock._SYSCALL_NUMBERS["x86_64"]
-    create_calls = [c for c in libc.syscall.call_args_list if c.args[0] == create_nr]
+    create_calls = [
+        c
+        for c in libc.syscall.call_args_list
+        if c.args[0] == create_nr and c.args[1] is not None
+    ]
     assert len(create_calls) == 2  # FS + rede, rulesets separados
 
     net_port_rule_calls = [
@@ -268,7 +274,11 @@ def test_allow_tcp_ports_vazio_nao_tenta_ruleset_de_rede(
 
     assert result is True
     create_nr = landlock._SYSCALL_NUMBERS["x86_64"][0]
-    create_calls = [c for c in libc.syscall.call_args_list if c.args[0] == create_nr]
+    create_calls = [
+        c
+        for c in libc.syscall.call_args_list
+        if c.args[0] == create_nr and c.args[1] is not None
+    ]
     assert len(create_calls) == 1
 
 
