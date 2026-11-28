@@ -309,11 +309,11 @@ class TestShareDelete:
         await db.close()
 
 
-async def _resolved(value) -> None:
+async def _resolved[T](value: T) -> T:
     return value
 
 
-async def _noop(*_args, **_kwargs: str) -> None:
+async def _noop[**P](*_args: P.args, **_kwargs: P.kwargs) -> None:
     return None
 
 

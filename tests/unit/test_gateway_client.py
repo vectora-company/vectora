@@ -396,14 +396,14 @@ class TestGatewayClientStop:
         await client.stop()  # não deve lançar erro
 
 
-class _AsyncCtx:
+class _AsyncCtx[T]:
     """Async context manager mínimo — envolve um valor síncrono, mesmo
     padrão de `aiohttp.ClientSession()`/`session.ws_connect()`."""
 
-    def __init__(self, value) -> None:
+    def __init__(self, value: T) -> None:
         self._value = value
 
-    async def __aenter__(self) -> None:
+    async def __aenter__(self) -> T:
         return self._value
 
     async def __aexit__(
@@ -521,7 +521,7 @@ class TestGatewayClientConnectOnce:
 
         calls: list[tuple[tuple[str, ...], dict[str, JsonValue]]] = []
 
-        def session_factory(*args: str, **kwargs: JsonValue) -> _AsyncCtx:
+        def session_factory(*args: str, **kwargs: JsonValue) -> _AsyncCtx[MagicMock]:
             calls.append((args, kwargs))
             value = session if len(calls) == 1 else MagicMock()
             return _AsyncCtx(value)
@@ -560,18 +560,18 @@ class TestGatewayClientConnectOnce:
                 return self._data
 
         class _FakeWS:
-            def __init__(self, messages) -> None:
+            def __init__(self, messages: list[_FakeMsg]) -> None:
                 self._messages = list(messages)
 
             def __aiter__(self) -> Self:
                 return self
 
-            async def __anext__(self) -> None:
+            async def __anext__(self) -> _FakeMsg:
                 if not self._messages:
                     raise StopAsyncIteration
                 return self._messages.pop(0)
 
-            async def send_json(self, _data) -> None:
+            async def send_json(self, _data: JsonObject) -> None:
                 return None
 
         ws = _FakeWS(
@@ -607,14 +607,18 @@ class TestGatewayClientConnectOnce:
 
         created: list[MagicMock] = []
 
-        def session_factory(*_args, **_kwargs: ClientTimeout) -> _AsyncCtx:
+        def session_factory(
+            *_args: str, **_kwargs: ClientTimeout
+        ) -> _AsyncCtx[MagicMock]:
             value = ws_owner_session if len(created) == 0 else local_session_marker
             created.append(value)
             return _AsyncCtx(value)
 
         sessions_seen: list[MagicMock] = []
 
-        async def fake_forward(_ws, session_arg: MagicMock, req: JsonObject) -> None:
+        async def fake_forward(
+            _ws: MagicMock, session_arg: MagicMock, req: JsonObject
+        ) -> None:
             sessions_seen.append(session_arg)
 
         with patch(

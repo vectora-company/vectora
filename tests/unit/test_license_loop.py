@@ -8,6 +8,7 @@ via ``GET /license/status``.
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Awaitable, Callable
 from typing import NoReturn
 
 import pytest
@@ -16,7 +17,10 @@ from backend.api import server as server_mod
 from backend.services.license import LicenseError, LicenseStatusInfo
 
 
-def _run_one_iteration(monkeypatch: pytest.MonkeyPatch, validate) -> list[str]:
+def _run_one_iteration(
+    monkeypatch: pytest.MonkeyPatch,
+    validate: Callable[..., Awaitable[LicenseStatusInfo]],
+) -> list[str]:
     """Executa exatamente 1 iteração do loop (cancela no primeiro sleep)."""
     from backend.services import license as lic
 

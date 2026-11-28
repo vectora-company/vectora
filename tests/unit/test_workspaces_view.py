@@ -1376,7 +1376,12 @@ class TestMemorySearchUnified:
         wsid, _root = trusted_ws
 
         async def _fake_search(
-            query: str, *, user_id: str, workspace_id: str, types, limit: int
+            query: str,
+            *,
+            user_id: str,
+            workspace_id: str,
+            types: list[str] | None,
+            limit: int,
         ) -> list[MemoryIndexHit]:
             return [
                 MemoryIndexHit(
@@ -1424,7 +1429,12 @@ class TestMemorySearchUnified:
         captured: dict = {}
 
         async def _fake_search(
-            query: str, *, user_id: str, workspace_id: str, types, limit: int
+            query: str,
+            *,
+            user_id: str,
+            workspace_id: str,
+            types: list[str] | None,
+            limit: int,
         ) -> list[JsonObject]:
             captured["types"] = types
             return []

@@ -156,7 +156,7 @@ async def test_handle_incoming_message_falha_no_lookup_tambem_gera_resposta_amig
     async def create(platform: str, uid: str) -> str:
         return "thread-x"
 
-    async def run_agent(thread_id: str, text) -> NoReturn:
+    async def run_agent(thread_id: str, text: str) -> NoReturn:
         raise AssertionError("não deveria chegar aqui — lookup já falhou")
 
     result = await handle_incoming_message(
@@ -304,7 +304,7 @@ async def test_handle_incoming_message_create_thread_failure_still_returns_frien
     async def create(platform: str, uid: str) -> NoReturn:
         raise RuntimeError("falha ao gravar mapeamento")
 
-    async def run_agent(thread_id: str, text) -> NoReturn:
+    async def run_agent(thread_id: str, text: str) -> NoReturn:
         raise AssertionError("não deveria chegar aqui — create já falhou")
 
     result = await handle_incoming_message(

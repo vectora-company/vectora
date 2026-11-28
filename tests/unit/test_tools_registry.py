@@ -62,7 +62,7 @@ async def _always_fails(x: int) -> str:
 
 
 @vtool(extras=ToolExtras(category="test"))
-async def _sem_type_hint(valor) -> str:
+async def _sem_type_hint(valor) -> str:  # noqa: ANN001
     """Tool com parâmetro sem type hint (Any implícito).
 
     Args:

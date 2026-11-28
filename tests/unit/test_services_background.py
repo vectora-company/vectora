@@ -848,9 +848,9 @@ async def test_run_task_error_path_records_error_and_skips_session(
         monkeypatch, module=bg, session_store=native_session_store, chat_client=client
     )
 
-    called: list[tuple[tuple[str, ...], dict[str, str]]] = []
+    called: list[tuple[tuple[str, ...], dict[str, str | None]]] = []
 
-    async def _fake_upsert(*a, **k) -> None:
+    async def _fake_upsert(*a: str, **k: str | None) -> None:
         called.append((a, k))
 
     monkeypatch.setattr("backend.api.handlers.threads._upsert_session", _fake_upsert)
@@ -902,7 +902,7 @@ async def test_run_task_incrementa_message_count_da_thread(
         thread_id: str,
         title: str | None = None,
         workspace_id: str | None = None,
-        mode=None,
+        mode: str | None = None,
     ) -> None:
         upserts.append(thread_id)
 

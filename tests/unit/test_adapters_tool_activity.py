@@ -14,6 +14,7 @@ confirmamos que o valor já calculado atravessa o bridge sem alteração.
 from __future__ import annotations
 
 import json
+from collections.abc import Awaitable, Callable
 
 import pytest
 
@@ -36,7 +37,9 @@ def _parse(sse: str) -> dict:
     return json.loads(sse[len("data: ") :].strip())
 
 
-def _one_tool_run(tool_name: str, *, elapsed_ms: int = 5):
+def _one_tool_run(
+    tool_name: str, *, elapsed_ms: int = 5
+) -> Callable[[EventSink], Awaitable[str]]:
     async def run(on_event: EventSink) -> str:
         await on_event(
             ToolCallStarted(tool_name=tool_name, tool_call_id="run-abc", args_json="{}")
@@ -53,7 +56,7 @@ def _one_tool_run(tool_name: str, *, elapsed_ms: int = 5):
     return run
 
 
-def _start_only_run(tool_name: str):
+def _start_only_run(tool_name: str) -> Callable[[EventSink], Awaitable[str]]:
     async def run(on_event: EventSink) -> str:
         await on_event(
             ToolCallStarted(tool_name=tool_name, tool_call_id="run-abc", args_json="{}")
@@ -64,7 +67,7 @@ def _start_only_run(tool_name: str):
     return run
 
 
-def _multi_tool_run():
+def _multi_tool_run() -> Callable[[EventSink], Awaitable[str]]:
     async def run(on_event: EventSink) -> str:
         for name in ("file_edit", "web_search"):
             await on_event(

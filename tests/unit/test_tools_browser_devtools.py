@@ -9,7 +9,7 @@ import asyncio
 import json
 import socket
 from builtins import RuntimeError
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
@@ -28,13 +28,18 @@ def public_dns(monkeypatch: pytest.MonkeyPatch) -> None:
     original = socket.getaddrinfo
 
     def resolve(
-        host: str, port: int, *args, **kwargs
+        host: str,
+        port: int,
+        family: int = 0,
+        type: int = 0,  # noqa: A002
+        proto: int = 0,
+        flags: int = 0,
     ) -> Sequence[tuple[int, int, int, str, tuple[str | int | bytes, ...]]]:
         if host == "example.com":
             return [
                 (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", port))
             ]
-        return original(host, port, *args, **kwargs)
+        return original(host, port, family, type, proto, flags)
 
     monkeypatch.setattr(socket, "getaddrinfo", resolve)
 
@@ -200,7 +205,8 @@ async def test_browser_select_tab_inexistente_retorna_erro(
 
 
 def _fake_tab(
-    console: list[dict[str, str]] | None = None, network=None
+    console: list[dict[str, str]] | list[dict[str, str | int]] | None = None,
+    network: list[dict[str, str]] | list[dict[str, str | int]] | None = None,
 ) -> SimpleNamespace:
     return SimpleNamespace(
         console_log=list(console or []),
@@ -530,7 +536,7 @@ class _FakeCDPForTrace:
 
         self.send = AsyncMock(side_effect=_send)
 
-    def on(self, event: str, handler) -> None:
+    def on(self, event: str, handler: Callable[[JsonObject], None]) -> None:
         self._handlers.setdefault(event, []).append(handler)
 
     def emit(self, event: str, params: dict[str, list[dict[str, str]]]) -> None:
@@ -1105,7 +1111,7 @@ class _FakeCDPForScreencast:
         self._handlers: dict[str, list] = {}
         self.send = AsyncMock()
 
-    def on(self, event: str, handler) -> None:
+    def on(self, event: str, handler: Callable[[JsonObject], None]) -> None:
         self._handlers.setdefault(event, []).append(handler)
 
     def emit(self, event: str, params: JsonObject) -> None:

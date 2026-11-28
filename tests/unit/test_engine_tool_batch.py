@@ -48,13 +48,18 @@ def public_dns(monkeypatch: pytest.MonkeyPatch) -> None:
     original = socket.getaddrinfo
 
     def resolve(
-        host: str, port: int, *args, **kwargs
+        host: str,
+        port: int,
+        family: int = 0,
+        type: int = 0,  # noqa: A002
+        proto: int = 0,
+        flags: int = 0,
     ) -> Sequence[tuple[int, int, int, str, tuple[str | int | bytes, ...]]]:
         if host == "example.com":
             return [
                 (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", port))
             ]
-        return original(host, port, *args, **kwargs)
+        return original(host, port, family, type, proto, flags)
 
     monkeypatch.setattr(socket, "getaddrinfo", resolve)
 
@@ -1292,7 +1297,7 @@ async def test_policy_is_rechecked_after_last_pre_execute_hook(
     calls = []
 
     def hook(
-        call, context: VectoraContext, snapshot: PolicySnapshot
+        call: ToolCall, context: VectoraContext, snapshot: PolicySnapshot
     ) -> tuple[bool, str]:
         context._extra.setdefault("systemone_decisions", {})["unused"] = {}
         context._extra["tool_policy_version"] = "changed"

@@ -14,10 +14,11 @@ Usa FastAPI TestClient com um ``NativeInMemoryStore`` real (mesmo Protocol
 from __future__ import annotations
 
 import os
-from collections.abc import Iterator
+from collections.abc import Awaitable, Callable, Iterator
 from typing import NoReturn
 
 import pytest
+from fastapi import Response
 from fastapi.testclient import TestClient
 from starlette.middleware.base import _StreamingResponse
 
@@ -444,7 +445,9 @@ async def test_scoped_dashboard_reads_and_deletes_legacy_memories(
     app.include_router(memory.router)
 
     @app.middleware("http")
-    async def scope_request(request: Request, call_next) -> _StreamingResponse:
+    async def scope_request(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
         request.state.user = SimpleNamespace(id="alice")
         request.state.org_id = org_id
         request.state.workspace_id = workspace_id
@@ -481,7 +484,7 @@ async def test_scoped_dashboard_reads_and_deletes_legacy_memories(
     await store.aput(legacy, "hidden-copy", {"content": "legacy fallback"})
     raw_get = store.aget
 
-    async def unexpired_get(namespace, key: str) -> Item | None:
+    async def unexpired_get(namespace: tuple[str, ...], key: str) -> Item | None:
         # Native stores hide expired records from aget, unlike the test store.
         item = await raw_get(namespace, key)
         return (
@@ -537,7 +540,9 @@ async def test_scoped_dashboard_can_edit_legacy_memory_without_changing_other_sc
     app.include_router(memory.router)
 
     @app.middleware("http")
-    async def scope_request(request: Request, call_next) -> _StreamingResponse:
+    async def scope_request(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
         request.state.user = SimpleNamespace(id="alice")
         request.state.workspace_id = "ws-1"
         return await call_next(request)
@@ -592,7 +597,9 @@ async def test_scoped_dashboard_update_keeps_scoped_copy_ahead_of_legacy(
     app.include_router(memory.router)
 
     @app.middleware("http")
-    async def scope_request(request: Request, call_next) -> _StreamingResponse:
+    async def scope_request(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
         request.state.user = SimpleNamespace(id="alice")
         request.state.workspace_id = "ws-1"
         return await call_next(request)

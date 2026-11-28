@@ -19,6 +19,7 @@ from pydantic import BaseModel
 from backend.llm.google.chat_client import GoogleChatClient
 from backend.llm.google.client import GoogleGenAIClient, GoogleGenAIResponseError
 from backend.tools.registry import ToolExtras, vtool
+from backend.vtypes.contracts import JsonValue
 from backend.vtypes.message import (
     ContentBlock,
     MessageRole,
@@ -39,17 +40,15 @@ class _ItemAninhado(BaseModel):
     qtd: int
 
 
-def _client(
-    handler: Callable[[httpx.Request], httpx.Response], **kwargs
-) -> GoogleChatClient:
+def _client(handler: Callable[[httpx.Request], httpx.Response]) -> GoogleChatClient:
     http_client = GoogleGenAIClient(
         api_key="key-test",
         http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
     )
-    return GoogleChatClient(model="gemini-test", client=http_client, **kwargs)
+    return GoogleChatClient(model="gemini-test", client=http_client)
 
 
-def _resposta_ok(texto: str = "Olá", **extra) -> dict:
+def _resposta_ok(texto: str = "Olá", **extra: JsonValue) -> dict:
     return {
         "candidates": [
             {"content": {"parts": [{"text": texto}]}, "finishReason": "STOP"}

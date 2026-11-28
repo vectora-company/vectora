@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from collections.abc import AsyncIterator, Awaitable, Callable
 
 import pytest
 
@@ -31,11 +32,11 @@ def _parse(sse: str) -> dict:
     return json.loads(sse[len("data: ") :].strip())
 
 
-async def _collect(gen) -> list[JsonObject]:
+async def _collect(gen: AsyncIterator[str]) -> list[JsonObject]:
     return [_parse(s) async for s in gen]
 
 
-def _slow_terminal_run(delay: float):
+def _slow_terminal_run(delay: float) -> Callable[[EventSink], Awaitable[str]]:
     """Simula o motor nativo ficando parado enquanto a tool `terminal` roda."""
 
     async def run(on_event: EventSink) -> str:
@@ -54,7 +55,7 @@ def _slow_terminal_run(delay: float):
     return run
 
 
-def _slow_other_tool_run(delay: float):
+def _slow_other_tool_run(delay: float) -> Callable[[EventSink], Awaitable[str]]:
     async def run(on_event: EventSink) -> str:
         await asyncio.sleep(delay)
         await on_event(
@@ -69,7 +70,7 @@ def _slow_other_tool_run(delay: float):
     return run
 
 
-def _noop_run():
+def _noop_run() -> Callable[[EventSink], Awaitable[str]]:
     async def run(on_event: EventSink) -> str:
         return "stop"
 

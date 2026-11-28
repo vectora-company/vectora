@@ -15,7 +15,7 @@ from httpx import Request, Response
 from backend.llm.anthropic.chat_client import AnthropicChatClient
 from backend.llm.anthropic.client import AnthropicClient, AnthropicResponseError
 from backend.tools.registry import ToolExtras, vtool
-from backend.vtypes.contracts import JsonObject
+from backend.vtypes.contracts import JsonObject, JsonValue
 from backend.vtypes.message import (
     ContentBlock,
     MessageRole,
@@ -27,7 +27,9 @@ from tests.json_values import as_object, dig
 
 
 @pytest.fixture(autouse=True)
-def _sem_cache_de_prompt(monkeypatch: pytest.MonkeyPatch, request) -> None:
+def _sem_cache_de_prompt(
+    monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest
+) -> None:
     """Os testes de conversão comparam o corpo cru; o cache tem testes próprios."""
     if request.node.get_closest_marker("prompt_cache"):
         return
@@ -36,17 +38,15 @@ def _sem_cache_de_prompt(monkeypatch: pytest.MonkeyPatch, request) -> None:
     monkeypatch.setattr(settings, "prompt_cache_enabled", False)
 
 
-def _client(
-    handler: Callable[[httpx.Request], httpx.Response], **kwargs
-) -> AnthropicChatClient:
+def _client(handler: Callable[[httpx.Request], httpx.Response]) -> AnthropicChatClient:
     http_client = AnthropicClient(
         api_key="sk-ant-test",
         http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
     )
-    return AnthropicChatClient(model="claude-sonnet-test", client=http_client, **kwargs)
+    return AnthropicChatClient(model="claude-sonnet-test", client=http_client)
 
 
-def _ok_response(text: str = "Olá", **extra) -> dict:
+def _ok_response(text: str = "Olá", **extra: JsonValue) -> dict:
     return {
         "id": "msg_1",
         "content": [{"type": "text", "text": text}],

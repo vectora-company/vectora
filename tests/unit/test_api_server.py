@@ -11,11 +11,13 @@ Valida:
 from __future__ import annotations
 
 import os
+from collections.abc import Sequence
 from pathlib import Path
 
 import pytest
-from fastapi import FastAPI
+from fastapi import APIRouter, FastAPI
 from fastapi.testclient import TestClient
+from starlette.routing import BaseRoute
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -193,17 +195,19 @@ class TestMetrics:
 # ---------------------------------------------------------------------------
 
 
-def _collect_route_paths(routes) -> list[str]:
+def _collect_route_paths(routes: Sequence[BaseRoute]) -> list[str]:
     """Coleta paths recursivamente — FastAPI 0.138 usa _IncludedRouter sem .path."""
     paths: list[str] = []
     for r in routes:
-        if hasattr(r, "path") and r.path is not None:
-            paths.append(r.path)
+        path = getattr(r, "path", None)
+        if isinstance(path, str):
+            paths.append(path)
         orig = getattr(r, "original_router", None)
-        if orig is not None and hasattr(orig, "routes"):
+        nested = getattr(r, "routes", None)
+        if isinstance(orig, APIRouter):
             paths.extend(_collect_route_paths(orig.routes))
-        elif hasattr(r, "routes") and r.routes:
-            paths.extend(_collect_route_paths(r.routes))
+        elif isinstance(nested, list):
+            paths.extend(_collect_route_paths(nested))
     return paths
 
 

@@ -131,7 +131,7 @@ class TestQdrantBackendNative:
     @pytest.mark.asyncio
     @pytest.mark.storage
     async def test_upsert_e_search_roundtrip(
-        self, backend, qdrant_client: QdrantClient
+        self, backend: QdrantBackend, qdrant_client: QdrantClient
     ) -> None:
         from backend.storage.vectorstore.base import VectorRow
 
@@ -167,7 +167,9 @@ class TestQdrantBackendNative:
 
     @pytest.mark.asyncio
     @pytest.mark.storage
-    async def test_search_colecao_ausente_devolve_lista_vazia(self, backend) -> None:
+    async def test_search_colecao_ausente_devolve_lista_vazia(
+        self, backend: QdrantBackend
+    ) -> None:
         """Erro/borda: coleção que nunca foi criada nunca lança — devolve []."""
         hits = await backend.search("_never_created_xyz", [1.0, 0.0], limit=5)
         assert hits == []
@@ -175,7 +177,7 @@ class TestQdrantBackendNative:
     @pytest.mark.asyncio
     @pytest.mark.storage
     async def test_list_rows_e_delete(
-        self, backend, qdrant_client: QdrantClient
+        self, backend: QdrantBackend, qdrant_client: QdrantClient
     ) -> None:
         from backend.storage.vectorstore.base import VectorRow
 
@@ -208,7 +210,7 @@ class TestQdrantBackendNative:
     @pytest.mark.asyncio
     @pytest.mark.storage
     async def test_purge_e_list_collections(
-        self, backend, qdrant_client: QdrantClient
+        self, backend: QdrantBackend, qdrant_client: QdrantClient
     ) -> None:
         from backend.storage.vectorstore.base import VectorRow
 
@@ -231,7 +233,9 @@ class TestQdrantBackendNative:
 
     @pytest.mark.asyncio
     @pytest.mark.storage
-    async def test_count(self, backend, qdrant_client: QdrantClient) -> None:
+    async def test_count(
+        self, backend: QdrantBackend, qdrant_client: QdrantClient
+    ) -> None:
         from backend.storage.vectorstore.base import VectorRow
 
         name = "_test_backend_count"

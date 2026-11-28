@@ -345,7 +345,9 @@ async def test_publish_success_returns_bucket_slug(
 
     captured: dict = {}
 
-    async def _fake_post(self: httpx.AsyncClient, url: str, **kwargs) -> Response:
+    async def _fake_post(
+        self: httpx.AsyncClient, url: str, **kwargs: dict[str, str]
+    ) -> Response:
         captured["headers"] = kwargs.get("headers")
         captured["data"] = kwargs.get("data")
         return httpx.Response(

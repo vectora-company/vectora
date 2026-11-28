@@ -32,16 +32,14 @@ from backend.vtypes.message import (
 )
 
 
-def _client(
-    handler: Callable[[httpx.Request], httpx.Response], **kwargs
-) -> OllamaChatClient:
+def _client(handler: Callable[[httpx.Request], httpx.Response]) -> OllamaChatClient:
     http_client = OllamaClient(
         http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
     )
-    return OllamaChatClient(model="llama3", client=http_client, **kwargs)
+    return OllamaChatClient(model="llama3", client=http_client)
 
 
-def _resposta_ok(texto: str = "Olá", **extra: JsonObject) -> dict:
+def _resposta_ok(texto: str = "Olá", **extra: JsonValue) -> dict:
     return {
         "model": "llama3",
         "done": True,

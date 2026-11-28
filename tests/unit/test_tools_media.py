@@ -492,7 +492,11 @@ class TestOpenRouterLigadoNasTools:
         )
 
         async def _fake(
-            _client: OpenRouterClient, *, model: str, prompt: str, **_kw
+            _client: OpenRouterClient,
+            *,
+            model: str,
+            prompt: str,
+            **_kw: str | int | None,
         ) -> bytes:
             assert model == "openai/gpt-image-1"
             assert prompt == "um gato"
@@ -515,7 +519,12 @@ class TestOpenRouterLigadoNasTools:
         )
 
         async def _fake(
-            _client: OpenRouterClient, *, model: str, text: str, voice: str, **_kw
+            _client: OpenRouterClient,
+            *,
+            model: str,
+            text: str,
+            voice: str,
+            **_kw: str | int | None,
         ) -> bytes:
             assert voice == "alloy"
             return b"audio-cru"

@@ -15,6 +15,7 @@ from httpx import Request, Response
 from backend.llm.openai.chat_client import OpenAIChatClient
 from backend.llm.openai.client import OpenAIClient, OpenAIResponseError
 from backend.tools.registry import ToolExtras, vtool
+from backend.vtypes.contracts import JsonValue
 from backend.vtypes.message import (
     ContentBlock,
     MessageRole,
@@ -24,17 +25,15 @@ from backend.vtypes.message import (
 )
 
 
-def _client(
-    handler: Callable[[httpx.Request], httpx.Response], **kwargs
-) -> OpenAIChatClient:
+def _client(handler: Callable[[httpx.Request], httpx.Response]) -> OpenAIChatClient:
     http_client = OpenAIClient(
         api_key="sk-test",
         http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
     )
-    return OpenAIChatClient(model="gpt-5", client=http_client, **kwargs)
+    return OpenAIChatClient(model="gpt-5", client=http_client)
 
 
-def _ok_response(text: str = "Olá", **extra) -> dict:
+def _ok_response(text: str = "Olá", **extra: JsonValue) -> dict:
     return {
         "id": "resp_1",
         "status": "completed",

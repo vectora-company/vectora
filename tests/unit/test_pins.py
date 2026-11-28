@@ -11,6 +11,7 @@ Contrato:
 from __future__ import annotations
 
 import json
+from collections.abc import AsyncIterator
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
@@ -22,7 +23,7 @@ from backend.api.handlers import threads
 
 
 @pytest.fixture
-async def fake_db():
+async def fake_db() -> AsyncIterator[aiosqlite.Connection]:
     db = await aiosqlite.connect(":memory:")
     await db.execute(
         """

@@ -835,7 +835,7 @@ async def test_manual_run_creates_run_and_registers_thread(
     upserts: list[str] = []
 
     async def _upsert(
-        thread_id: str, title: str | None = None, workspace_id=None
+        thread_id: str, title: str | None = None, workspace_id: str | None = None
     ) -> None:
         upserts.append(thread_id)
 

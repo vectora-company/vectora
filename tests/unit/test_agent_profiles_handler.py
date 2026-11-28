@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
+import aiosqlite
 import pytest
 from aiosqlite import Connection
 from fastapi import HTTPException
@@ -27,7 +29,9 @@ def _req(user_id: str | None = "user-1") -> MagicMock:
 
 
 @pytest.fixture
-async def db(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+async def db(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> AsyncIterator[aiosqlite.Connection]:
     from typing import Any
 
     import aiosqlite

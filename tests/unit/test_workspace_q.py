@@ -397,7 +397,7 @@ class TestWorkspaceHandlers:
 
         filesystem_probes = []
 
-        def unexpected_isdir(path) -> NoReturn:
+        def unexpected_isdir(path: str) -> NoReturn:
             filesystem_probes.append(path)
             raise AssertionError("caminho não autorizado não deve ser consultado")
 

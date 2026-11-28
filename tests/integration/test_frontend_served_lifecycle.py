@@ -18,6 +18,7 @@ import asyncio
 import os
 import socket
 import sys
+from collections.abc import AsyncIterator
 from pathlib import Path
 
 import httpx
@@ -135,7 +136,9 @@ async def _spawn_backend(vectora_home: Path, port: int) -> asyncio.subprocess.Pr
 
 
 @pytest.fixture
-async def _spawned_backend(tmp_path: Path):
+async def _spawned_backend(
+    tmp_path: Path,
+) -> AsyncIterator[tuple[asyncio.subprocess.Process, int]]:
     port = _free_port()
     proc = await _spawn_backend(tmp_path, port)
     try:
@@ -152,7 +155,7 @@ async def _spawned_backend(tmp_path: Path):
 
 
 async def test_backend_spawnado_serve_a_spa_real_e_responde_health(
-    _spawned_backend,
+    _spawned_backend: tuple[asyncio.subprocess.Process, int],
 ) -> None:
     _proc, port = _spawned_backend
 
@@ -175,7 +178,9 @@ async def test_backend_spawnado_serve_a_spa_real_e_responde_health(
         assert missing.text == index.text
 
 
-async def test_encerrar_o_processo_libera_a_porta_de_verdade(_spawned_backend) -> None:
+async def test_encerrar_o_processo_libera_a_porta_de_verdade(
+    _spawned_backend: tuple[asyncio.subprocess.Process, int],
+) -> None:
     proc, port = _spawned_backend
 
     proc.terminate()

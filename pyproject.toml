@@ -223,14 +223,9 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 # Tests usam credenciais fake (S105/6/7), asserts compostos (PT018), fixtures
-# sem valor (PT019), *args sem anotação (ANN002) e fakes que retornam self em
-# __aenter__ (PYI034) — todos idiomáticos em suíte de testes.
+# sem valor (PT019) e fakes que retornam self em __aenter__ (PYI034) — todos
+# idiomáticos em suíte de testes.
 "tests/**/*.py" = [
-    "ANN201",
-    "ANN001",
-    "ANN202",
-    "ANN003",
-    "ANN002",
     "ARG001",
     "ARG002",
     "S101",

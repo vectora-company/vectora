@@ -11,6 +11,7 @@ tools normais emitem ``ToolCallStarted``/``ToolResult``, nunca
 from __future__ import annotations
 
 import json
+from collections.abc import Awaitable, Callable
 from unittest.mock import AsyncMock
 
 import pytest
@@ -40,7 +41,7 @@ def _delegation_run(
     *,
     status: str = "complete",
     content: str = "feito",
-):
+) -> Callable[[EventSink], Awaitable[str]]:
     async def run(on_event: EventSink) -> str:
         await on_event(
             SubagentOutput(
@@ -64,7 +65,7 @@ def _delegation_run(
     return run
 
 
-def _non_subagent_tool_run():
+def _non_subagent_tool_run() -> Callable[[EventSink], Awaitable[str]]:
     async def run(on_event: EventSink) -> str:
         await on_event(
             ToolCallStarted(

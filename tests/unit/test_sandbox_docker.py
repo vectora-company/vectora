@@ -199,7 +199,9 @@ def test_build_docker_command_sempre_aplica_flags_de_seguranca(
         SandboxPolicy(enabled=True, docker_image="node:20-slim"),
     ],
 )
-def test_build_docker_command_nunca_monta_o_socket_do_docker_do_host(policy) -> None:
+def test_build_docker_command_nunca_monta_o_socket_do_docker_do_host(
+    policy: SandboxPolicy,
+) -> None:
     """Invariante permanente: diferente do ai-jail (CVE de socket montado
     automaticamente = root do host), o Vectora roda o comando do agente
     DENTRO do container — nunca dá ao processo sandboxed acesso ao Docker

@@ -37,13 +37,14 @@ from backend.api.handlers.provider_routing import (
     ConfirmLlamaCppModelRequest,
     LlamaCppRollbackRequest,
     OllamaConnectionTestResponse,
+    ProviderAdmin,
     _confirmation_evidence_sha256,
     _extract_llamacpp_archive,
     get_decision_model_readiness,
     llamacpp_runtime_status,
     remove_llamacpp_runtime,
 )
-from backend.vtypes.contracts import JsonObject
+from backend.vtypes.contracts import JsonObject, JsonValue
 from tests.json_values import as_list, as_object
 
 if TYPE_CHECKING:
@@ -516,7 +517,7 @@ class TestOllamaDiscovery:
             0.001,
         )
 
-        async def never_finishes(_) -> None:
+        async def never_finishes(_: ProviderAdmin) -> None:
             """Executa a operação never finishes."""
             await asyncio.sleep(60)
 
@@ -596,7 +597,7 @@ class TestOllamaDiscovery:
         active = 0
         maximum = 0
 
-        async def serialized(_) -> str:
+        async def serialized(_: ProviderAdmin) -> str:
             """Executa a operação serialized."""
             nonlocal active, maximum
             active += 1
@@ -669,7 +670,7 @@ class TestOllamaDiscovery:
         """Verifica o comportamento de ollama install cancelled phase is observable."""
         from backend.api.handlers import provider_routing
 
-        async def cancelled(_) -> NoReturn:
+        async def cancelled(_: ProviderAdmin) -> NoReturn:
             """Executa a operação cancelled."""
             raise asyncio.CancelledError
 
@@ -685,7 +686,7 @@ class TestOllamaDiscovery:
         """Verifica o comportamento de ollama unexpected failure leaves failed phase."""
         from backend.api.handlers import provider_routing
 
-        async def broken(_) -> NoReturn:
+        async def broken(_: ProviderAdmin) -> NoReturn:
             """Executa a operação broken."""
             raise RuntimeError("falha inesperada")
 
@@ -860,7 +861,7 @@ class TestOllamaDiscovery:
                 """Implementa a operação especial __aexit__."""
                 return False
 
-            async def aiter_bytes(self, _chunk_size: int):
+            async def aiter_bytes(self, _chunk_size: int) -> AsyncIterator[bytes]:
                 """Executa a operação aiter bytes."""
                 yield content
 
@@ -1141,7 +1142,7 @@ class TestOllamaDiscovery:
                 """Implementa a operação especial __aexit__."""
                 return False
 
-            async def aiter_bytes(self, _chunk_size: int):
+            async def aiter_bytes(self, _chunk_size: int) -> AsyncIterator[bytes]:
                 """Executa a operação aiter bytes."""
                 yield content
 
@@ -1917,7 +1918,9 @@ class TestLlamaCppAndHuggingFace:
         started: JsonObject = {}
         stop = AsyncMock()
 
-        async def fake_start(executable_arg: Path, model_arg: Path, **options) -> None:
+        async def fake_start(
+            executable_arg: Path, model_arg: Path, **options: JsonValue
+        ) -> None:
             """Executa a operação fake start."""
             started.update(
                 executable=str(executable_arg),
@@ -2352,7 +2355,7 @@ class TestOpenRouterCatalog:
         """
         from backend.api.handlers.provider_routing import _get_http_client
 
-        async def _fake_client():
+        async def _fake_client() -> AsyncIterator[httpx.AsyncClient]:
             """Executa a operação  fake client."""
             async with httpx.AsyncClient(
                 transport=httpx.MockTransport(handler)

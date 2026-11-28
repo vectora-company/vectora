@@ -6,14 +6,18 @@ from __future__ import annotations
 import pytest
 
 from backend.testing.mocks import FakeChatClient, text_chunk, text_response
+from backend.tools.registry import ToolSpec
 from backend.vtypes import VMessage
 from backend.vtypes.message import MessageRole, ToolCall, ToolCallChunk, VMessageChunk
 
 
 async def _collect(
-    client: FakeChatClient, messages: list[VMessage], **kwargs
+    client: FakeChatClient,
+    messages: list[VMessage],
+    *,
+    tools: list[ToolSpec] | None = None,
 ) -> list[VMessageChunk]:
-    return [chunk async for chunk in client.astream(messages, **kwargs)]
+    return [chunk async for chunk in client.astream(messages, tools=tools)]
 
 
 class TestAstream:

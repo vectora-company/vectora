@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
+from collections.abc import AsyncIterator
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from types import SimpleNamespace
@@ -391,7 +392,7 @@ async def test_auditoria_de_mutacao_nao_expoe_assinatura(
 
 
 @pytest.fixture
-async def session_store(tmp_path: Path):
+async def session_store(tmp_path: Path) -> AsyncIterator[SessionStore]:
     from backend.persistence.native.session_store import SessionStore
     from backend.storage.sqlite.pool import AsyncConnectionPool
 

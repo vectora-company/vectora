@@ -40,7 +40,7 @@ def _mocked_client(
     Usa `_RealAsyncClient` (capturada antes do patch) — chamar
     `httpx.AsyncClient(...)` aqui dentro recairia no próprio mock."""
 
-    def _new_client(*_args, **_kwargs: float):
+    def _new_client[**P](*_args: P.args, **_kwargs: P.kwargs) -> httpx.AsyncClient:
         return _RealAsyncClient(transport=httpx.MockTransport(handler))
 
     with patch("httpx.AsyncClient", side_effect=_new_client):
@@ -72,7 +72,7 @@ class TestCredenciais:
 
         monkeypatch.setattr(settings, "home_assistant_token", "")
 
-        def _nunca(_req) -> NoReturn:
+        def _nunca(_req: httpx.Request) -> NoReturn:
             raise AssertionError("não deveria chamar o Home Assistant")
 
         with _mocked_client(_nunca):

@@ -11,6 +11,7 @@ import asyncio
 import contextlib
 import gc
 import sys
+from collections.abc import Callable
 from typing import NoReturn
 
 import pytest
@@ -74,7 +75,7 @@ async def test_pipe_side_buffers_antes_do_tcp(monkeypatch: pytest.MonkeyPatch) -
     tcp_transport = _FakeWriteTransport()
 
     async def fake_create_conn(
-        proto_factory, _host: str, _port: int
+        proto_factory: Callable[[], _TCPSide], _host: str, _port: int
     ) -> tuple[_FakeWriteTransport, _TCPSide]:
         proto = proto_factory()
         proto.connection_made(tcp_transport)
@@ -109,7 +110,7 @@ async def test_pipe_side_encaminha_dados_apos_tcp(
     tcp_transport = _FakeWriteTransport()
 
     async def fake_create_conn(
-        proto_factory, _host: str, _port: int
+        proto_factory: Callable[[], _TCPSide], _host: str, _port: int
     ) -> tuple[_FakeWriteTransport, _TCPSide]:
         proto = proto_factory()
         proto.connection_made(tcp_transport)
@@ -140,7 +141,7 @@ async def test_pipe_side_retries_until_uvicorn_accepts(
     attempts = 0
 
     async def eventually_connects(
-        proto_factory, _host: str, _port: int
+        proto_factory: Callable[[], _TCPSide], _host: str, _port: int
     ) -> tuple[_FakeWriteTransport, _TCPSide]:
         nonlocal attempts
         attempts += 1
@@ -171,7 +172,9 @@ async def test_pipe_side_fecha_quando_tcp_falha(
 ) -> None:
     """Se o uvicorn TCP não estiver acessível, a pipe fecha graciosamente."""
 
-    async def fail_create_conn(proto_factory, host: str, port: int) -> NoReturn:
+    async def fail_create_conn(
+        proto_factory: Callable[[], _TCPSide], host: str, port: int
+    ) -> NoReturn:
         raise OSError("connection refused")
 
     loop = asyncio.get_event_loop()
@@ -197,7 +200,7 @@ async def test_pipe_side_fecha_tcp_ao_desconectar(
     tcp_transport = _FakeWriteTransport()
 
     async def fake_create_conn(
-        proto_factory, _host: str, _port: int
+        proto_factory: Callable[[], _TCPSide], _host: str, _port: int
     ) -> tuple[_FakeWriteTransport, _TCPSide]:
         proto = proto_factory()
         proto.connection_made(tcp_transport)

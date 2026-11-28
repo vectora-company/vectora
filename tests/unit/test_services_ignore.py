@@ -197,9 +197,9 @@ class TestWalkFilesPruning:
         original_walk = os_module.walk
 
         def spy_walk(
-            top: Path, *args, **kwargs
+            top: Path, topdown: bool = True
         ) -> Iterator[tuple[str, list[str], list[str]]]:
-            for dirpath, dirnames, filenames in original_walk(top, *args, **kwargs):
+            for dirpath, dirnames, filenames in original_walk(top, topdown=topdown):
                 visited.append(str(dirpath))
                 # yield das MESMAS listas para a poda in-place propagar
                 yield dirpath, dirnames, filenames
@@ -230,9 +230,9 @@ class TestWalkFilesPruning:
         original_walk = os_module.walk
 
         def spy_walk(
-            top: Path, *args, **kwargs
+            top: Path, topdown: bool = True
         ) -> Iterator[tuple[str, list[str], list[str]]]:
-            for dirpath, dirnames, filenames in original_walk(top, *args, **kwargs):
+            for dirpath, dirnames, filenames in original_walk(top, topdown=topdown):
                 visited.append(str(dirpath))
                 yield dirpath, dirnames, filenames
 
@@ -328,8 +328,10 @@ class TestVectoraStateDirExemption:
         visited: list[str] = []
         original_walk = os_module.walk
 
-        def spy_walk(top: Path, *args, **kwargs):
-            for dirpath, dirnames, filenames in original_walk(top, *args, **kwargs):
+        def spy_walk(
+            top: Path, topdown: bool = True
+        ) -> Iterator[tuple[str, list[str], list[str]]]:
+            for dirpath, dirnames, filenames in original_walk(top, topdown=topdown):
                 visited.append(str(dirpath))
                 yield dirpath, dirnames, filenames
 

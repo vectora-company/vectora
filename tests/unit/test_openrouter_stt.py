@@ -177,7 +177,7 @@ class TestCadeiaDeTranscricao:
             "backend.settings.configured_gateway_model", configured_model
         )
 
-        async def _fake(_client, **kwargs: bytes | str | None) -> str:
+        async def _fake(_client: OpenRouterClient, **kwargs: bytes | str | None) -> str:
             assert kwargs["model"] == "whisper"
             return "transcrito via openrouter"
 
@@ -240,7 +240,7 @@ class TestCadeiaDeTranscricao:
             "backend.settings.configured_gateway_model", configured_model
         )
 
-        async def _fake(_client, **kwargs: bytes | str | None) -> str:
+        async def _fake(_client: OpenRouterClient, **kwargs: bytes | str | None) -> str:
             assert kwargs["model"] == "whisper"
             return "transcrito"
 

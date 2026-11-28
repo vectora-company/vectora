@@ -8,10 +8,11 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import sys
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator, AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import NoReturn
+from unittest.mock import MagicMock
 
 import pytest
 from anyio import BrokenResourceError
@@ -128,15 +129,17 @@ class TestVectoraMCPClientReal:
                 return None
 
         @asynccontextmanager
-        async def fake_stdio(params: StdioServerParameters):
+        async def fake_stdio(
+            params: StdioServerParameters,
+        ) -> AsyncGenerator[tuple[MagicMock, MagicMock]]:
             captured.append(params)
-            yield object(), object()
+            yield MagicMock(), MagicMock()
 
         @asynccontextmanager
         async def fake_session(
             _read: ReadStream[SessionMessage | Exception] | None,
             _write: WriteStream[SessionMessage] | None,
-        ):
+        ) -> AsyncGenerator[FakeSession]:
             yield FakeSession()
 
         monkeypatch.setenv("VECTORA_MCP_STDIO_SANDBOX", "1")

@@ -11,6 +11,7 @@ Garante que:
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Awaitable, Callable
 from unittest.mock import AsyncMock, MagicMock, call, patch
 
 import pytest
@@ -89,9 +90,13 @@ class TestNatsMQResilience:
 
         closed_cb_ref = None
 
-        async def capture_connect(*args: str, **kwargs) -> AsyncMock:
+        async def capture_connect(
+            *args: str,
+            closed_cb: Callable[[], Awaitable[None]] | None = None,
+            **_options: Callable[..., Awaitable[None]] | str | int | bool,
+        ) -> AsyncMock:
             nonlocal closed_cb_ref
-            closed_cb_ref = kwargs.get("closed_cb")
+            closed_cb_ref = closed_cb
             return mock_nc
 
         with patch("nats.connect", side_effect=capture_connect):
@@ -163,9 +168,13 @@ class TestNatsKVResilience:
 
         closed_cb_ref = None
 
-        async def capture_connect(*args: str, **kwargs) -> MagicMock:
+        async def capture_connect(
+            *args: str,
+            closed_cb: Callable[[], Awaitable[None]] | None = None,
+            **_options: Callable[..., Awaitable[None]] | str | int | bool,
+        ) -> MagicMock:
             nonlocal closed_cb_ref
-            closed_cb_ref = kwargs.get("closed_cb")
+            closed_cb_ref = closed_cb
             return mock_nc
 
         with patch("nats.connect", side_effect=capture_connect):

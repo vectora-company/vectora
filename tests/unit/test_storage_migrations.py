@@ -424,7 +424,9 @@ class TestReadSchemaPermissionRetry:
         schema_file.write_text("CREATE TABLE x (id INTEGER);", encoding="utf-8")
         monkeypatch.setattr(runner_mod, "_READ_SCHEMA_RETRY_DELAY_S", 0.01)
 
-        def _sempre_nega(self: Path, *args, **kwargs: str) -> NoReturn:
+        def _sempre_nega(
+            self: Path, encoding: str | None = None, errors: str | None = None
+        ) -> NoReturn:
             raise PermissionError("Permission denied (simulado)")
 
         monkeypatch.setattr(Path, "read_text", _sempre_nega)

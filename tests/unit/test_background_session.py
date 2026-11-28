@@ -25,7 +25,9 @@ class TestConsumeRemainder:
     de forma unitária sem precisar do loop inteiro de stream_engine_events.
     """
 
-    async def _consume_remainder(self, pending_task, iterator) -> None:
+    async def _consume_remainder(
+        self, pending_task: asyncio.Task[None], iterator: AsyncIterator[int]
+    ) -> None:
         """Réplica da função interna de native_stream.py para teste isolado."""
         try:
             with contextlib.suppress(Exception):
@@ -40,7 +42,7 @@ class TestConsumeRemainder:
         """Deve consumir todos os eventos do iterador após desconexão."""
         collected = []
 
-        async def fake_iterator():
+        async def fake_iterator() -> AsyncIterator[int]:
             for i in range(5):
                 collected.append(i)
                 yield i
@@ -76,7 +78,7 @@ class TestConsumeRemainder:
         pending = asyncio.create_task(failing_task())
         collected = []
 
-        async def simple_iterator():
+        async def simple_iterator() -> AsyncIterator[int]:
             for i in range(3):
                 collected.append(i)
                 yield i
@@ -93,7 +95,7 @@ class TestConsumeRemainder:
         """
         events_consumed = []
 
-        async def slow_iterator():
+        async def slow_iterator() -> AsyncIterator[int]:
             for i in range(3):
                 await asyncio.sleep(0.01)
                 events_consumed.append(i)

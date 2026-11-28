@@ -8,6 +8,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import json
+from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import NoReturn
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -34,7 +35,9 @@ def _parse(sse: str) -> dict:
     return json.loads(sse[len("data: ") :].strip())
 
 
-def _token_run(texts: list[str], *, node: str = "model"):
+def _token_run(
+    texts: list[str], *, node: str = "model"
+) -> Callable[[EventSink], Awaitable[str]]:
     async def run(on_event: EventSink) -> str:
         for text in texts:
             await on_event(MessageChunk(content=text, node=node))
@@ -43,7 +46,7 @@ def _token_run(texts: list[str], *, node: str = "model"):
     return run
 
 
-def _empty_run():
+def _empty_run() -> Callable[[EventSink], Awaitable[str]]:
     async def run(on_event: EventSink) -> str:
         return "stop"
 

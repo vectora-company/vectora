@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import asyncio
 import time
+from unittest.mock import MagicMock
 
 import pytest
 
 from backend.api import native_stream
-from backend.api.turn_files import TurnFileChange
+from backend.api.turn_files import TurnFileChange, TurnWorkspaceSnapshot
 
 _CHANGE = TurnFileChange(path="a.py", status="M", additions=1, deletions=0, hunks=[])
 
@@ -19,7 +20,7 @@ async def test_slow_scan_is_abandoned_at_deadline(
 ) -> None:
     monkeypatch.setattr(native_stream, "_TURN_FILES_TIMEOUT_SECONDS", 0.05)
 
-    def slow_scan(_snapshot) -> list[TurnFileChange]:
+    def slow_scan(_snapshot: TurnWorkspaceSnapshot | None) -> list[TurnFileChange]:
         time.sleep(0.3)
         return [_CHANGE]
 

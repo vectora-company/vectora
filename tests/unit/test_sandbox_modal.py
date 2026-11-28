@@ -85,7 +85,7 @@ async def test_sdk_failure_returns_clear_error_offering_other_backends(
 
 
 def _fake_modal_module(
-    *, exec_side_effect=None, wait_return: int = 0
+    *, exec_side_effect: Exception | None = None, wait_return: int = 0
 ) -> tuple[types.ModuleType, MagicMock, MagicMock]:
     fake_process = MagicMock()
     if exec_side_effect is not None:
@@ -119,7 +119,7 @@ async def test_timeout_no_modal_cloud_devolve_timed_out(
 
     import backend.sandbox.modal as sandbox_modal
 
-    async def _raise_timeout(*_a, **_kw: float) -> NoReturn:
+    async def _raise_timeout[**P](*_a: P.args, **_kw: P.kwargs) -> NoReturn:
         raise TimeoutError
 
     monkeypatch.setattr(sandbox_modal.asyncio, "wait_for", _raise_timeout)
@@ -304,7 +304,7 @@ async def test_timeout_returns_clear_error_without_raising(
 
     import backend.sandbox.modal as sandbox_modal
 
-    async def _raise_timeout(*_a, **_kw: float) -> NoReturn:
+    async def _raise_timeout[**P](*_a: P.args, **_kw: P.kwargs) -> NoReturn:
         raise TimeoutError
 
     monkeypatch.setattr(sandbox_modal.asyncio, "wait_for", _raise_timeout)

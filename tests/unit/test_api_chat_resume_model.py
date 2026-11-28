@@ -223,7 +223,9 @@ class TestResumeChatUsesSameNativeAgentAsStreamChat:
         resume."""
         get_native_agent_calls: list[JsonObject] = []
 
-        async def _fake_get_native_agent(user_id: str, **kwargs) -> NativeAgent:
+        async def _fake_get_native_agent(
+            user_id: str, **kwargs: str | bool | None
+        ) -> NativeAgent:
             get_native_agent_calls.append({"user_id": user_id, **kwargs})
             return NativeAgent(
                 tool_registry=ToolRegistry(), subagent_catalog={}, system_prompt="p"

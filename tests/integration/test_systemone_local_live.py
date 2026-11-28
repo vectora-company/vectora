@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+from collections.abc import Callable
 from typing import Final
 
 import httpx
@@ -323,7 +324,7 @@ async def test_selected_decision_adapter_live_contract(
     provider: DecisionProviderType,
     scenario: str,
     monkeypatch: pytest.MonkeyPatch,
-    record_testsuite_property,
+    record_testsuite_property: Callable[[str, str | int | float | bool], None],
 ) -> None:
     """Exercise the selected adapter; local chat is not evidence for a cloud adapter."""
     import time

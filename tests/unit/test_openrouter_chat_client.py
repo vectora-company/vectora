@@ -16,7 +16,7 @@ import pytest
 from backend.llm.openrouter.chat_client import OpenRouterChatClient
 from backend.llm.openrouter.client import OpenRouterClient, OpenRouterResponseError
 from backend.tools.registry import ToolExtras, vtool
-from backend.vtypes.contracts import JsonObject
+from backend.vtypes.contracts import JsonObject, JsonValue
 from backend.vtypes.message import (
     ContentBlock,
     MessageRole,
@@ -42,7 +42,7 @@ def _client(
     )
 
 
-def _ok_response(text: str = "Olá", **extra) -> dict:
+def _ok_response(text: str = "Olá", **extra: JsonValue) -> dict:
     return {
         "id": "gen_1",
         "model": "openrouter/auto",

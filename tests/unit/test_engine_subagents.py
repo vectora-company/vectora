@@ -36,7 +36,9 @@ from backend.vtypes.message import ToolCallChunk, VMessage, VMessageChunk
 from tests.chat_fakes import ScriptedChatClient, texto_chunk, tool_call_chunk
 
 
-async def _aguarda_task_ativa(correlation_id: str, prazo_s: float = 2.0):
+async def _aguarda_task_ativa(
+    correlation_id: str, prazo_s: float = 2.0
+) -> asyncio.Task:
     """Espera `_ACTIVE_CONVERSATION_TASKS[correlation_id]` existir e ainda
     estar rodando — evita corrida entre o teste disparar `run_subagent` em
     background e a task de conversa ainda não ter sido registrada."""
@@ -140,7 +142,7 @@ class TestRunSubagentSincrono:
         ctx.artifact_session_id = "thread-raiz"
         observed_contexts = []
 
-        async def fake_run_conversation(**kwargs) -> SimpleNamespace:
+        async def fake_run_conversation(**kwargs: ToolContext) -> SimpleNamespace:
             observed_contexts.append(kwargs["ctx"])
             return SimpleNamespace(
                 final_message=SimpleNamespace(text=lambda: "plano salvo"),

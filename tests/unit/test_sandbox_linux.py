@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import asyncio
 from pathlib import Path
-from typing import NoReturn
+from typing import IO, NoReturn
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -381,7 +381,7 @@ class _FakeSeccompFilter:
             raise OSError(f"syscall {name!r} desconhecida nesta arch")
         self.rules.append((action, name))
 
-    def export_bpf(self, fileobj) -> None:
+    def export_bpf(self, fileobj: IO[bytes]) -> None:
         fileobj.write(b"BPF-PROGRAM")
 
 

@@ -18,6 +18,8 @@ from typing import NoReturn
 import pytest
 
 from backend.scheduling import nats_sidecar as ns
+from backend.scheduling.mq import StreamMessage
+from backend.vtypes.contracts import JsonObject
 
 
 @pytest.fixture(autouse=True)
@@ -184,7 +186,7 @@ async def test_consumo_para_quando_a_conexao_morre_de_vez(
     monkeypatch.setattr(mq, "_connect", _connect)
     mq._failed = True  # `_closed_cb` já rodou
 
-    async def _handler(_msg) -> NoReturn:
+    async def _handler(_msg: StreamMessage) -> NoReturn:
         raise AssertionError("não deveria receber mensagem")
 
     # Sem o fix isto nunca retornaria; o timeout prova a saída do laço.

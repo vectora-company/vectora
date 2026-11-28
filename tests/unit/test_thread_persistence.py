@@ -646,9 +646,12 @@ def _make_app_with_db(
     return app, original_get_db, original_db_conn, t_mod
 
 
-def _restore_app(t_mod, original_get_db, original_db_conn) -> None:
-    t_mod._get_db = original_get_db
-    t_mod._db_conn = original_db_conn
+def _restore_app(
+    t_mod: ModuleType,
+    original_get_db: Callable[[], Awaitable[aiosqlite.Connection]],
+    original_db_conn: aiosqlite.Connection | None,
+) -> None:
+    vars(t_mod).update(_get_db=original_get_db, _db_conn=original_db_conn)
 
 
 class TestUpdateThreadEndpoint:

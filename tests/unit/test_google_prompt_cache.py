@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
+
 import pytest
 
 from backend.llm.google import prompt_cache as pc
@@ -122,7 +124,9 @@ class _GeminiFake:
             raise GoogleGenAIResponseError("cache expirado")
         return {"candidates": [{"content": {"parts": [{"text": "ok"}]}}]}
 
-    async def stream_generate_content(self, model: str, payload: dict):
+    async def stream_generate_content(
+        self, model: str, payload: dict
+    ) -> AsyncIterator[JsonObject]:
         from backend.llm.google.client import GoogleGenAIResponseError
 
         self.calls.append(payload)

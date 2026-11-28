@@ -412,7 +412,11 @@ class TestFrontendPrefs:
         connection = first._conn
 
         class FailingConnection:
-            def execute(self, query: str, parameters=()) -> Cursor:
+            def execute(
+                self,
+                query: str,
+                parameters: tuple[str | int | float | bytes | None, ...] = (),
+            ) -> Cursor:
                 if failure == "write" and query.startswith("INSERT"):
                     raise sqlite3.OperationalError("write failed")
                 return connection.execute(query, parameters)

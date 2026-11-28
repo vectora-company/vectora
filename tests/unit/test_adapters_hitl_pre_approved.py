@@ -8,6 +8,7 @@ código rodar — nada aqui decide se a tool executa.
 from __future__ import annotations
 
 import json
+from collections.abc import Awaitable, Callable
 from unittest.mock import AsyncMock
 
 import pytest
@@ -21,7 +22,7 @@ def _parse(sse: str) -> dict:
     return json.loads(sse[len("data: ") :].strip())
 
 
-def _hitl_run(tool_name: str, args: dict):
+def _hitl_run(tool_name: str, args: dict) -> Callable[[EventSink], Awaitable[str]]:
     """``run`` sintético: emite um único ``HitlRequested`` e pausa
     (``stopped_reason="interrupted"``), como o motor nativo faria ao
     encontrar uma tool que exige aprovação."""

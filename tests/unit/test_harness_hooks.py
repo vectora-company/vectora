@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import sys
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, TypedDict, Unpack, cast
@@ -472,7 +472,7 @@ async def test_sem_workspace_ou_sem_regras_nada_roda(
     )
 
 
-def _registry(handler) -> ToolRegistry:
+def _registry(handler: Callable[..., Awaitable[str]]) -> ToolRegistry:
     registry = ToolRegistry()
     registry.register(
         ToolSpec(

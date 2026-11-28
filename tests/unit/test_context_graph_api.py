@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import io
 import json
+from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Literal, NoReturn
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -17,7 +18,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 from backend.api.handlers.context_graph import StatusResponse
-from backend.vtypes.contracts import JsonObject
+from backend.vtypes.contracts import JsonObject, JsonValue
 
 # ---------------------------------------------------------------------------
 # Fixture helpers
@@ -711,7 +712,9 @@ class TestPostBuild:
 
         registry, _ = _make_registry(tmp_path)
 
-        async def pipeline_ok(*_a: str, resume: bool = False, **_k) -> MagicMock:
+        async def pipeline_ok(
+            *_a: str, resume: bool = False, **_k: JsonValue
+        ) -> MagicMock:
             return MagicMock(error=None, node_count=0, edge_count=0)
 
         mock_pipeline = AsyncMock(side_effect=pipeline_ok)
@@ -810,7 +813,9 @@ class TestDeleteBuild:
 
 
 class TestRunBuildStatus:
-    async def _run(self, tmp_path: Path, side_effect) -> StatusResponse | None:
+    async def _run(
+        self, tmp_path: Path, side_effect: Callable[..., Awaitable[MagicMock]]
+    ) -> StatusResponse | None:
         from backend.api.handlers.context_graph import BuildRequest, _run_build
 
         registry, _ = _make_registry(tmp_path)
@@ -899,7 +904,9 @@ class TestRunBuildStatus:
         registry, _ = _make_registry(tmp_path)
 
         async def boom_after_progress(
-            *a: str, on_progress=None, **k: bool | str | None
+            *a: str,
+            on_progress: Callable[[int, int, str, int, int], None] | None = None,
+            **k: bool | str | None,
         ) -> NoReturn:
             if on_progress:
                 on_progress(3, 9, "Análise semântica", 5, 10)
@@ -1324,7 +1331,7 @@ class TestFalkorDBDestination:
                 return (sock, host)
 
         class FakeConnectionPool:
-            def __init__(self, **kwargs) -> None:
+            def __init__(self, **kwargs: JsonValue) -> None:
                 connections["pool"] = kwargs
 
         class FakeGraph:
@@ -1332,7 +1339,7 @@ class TestFalkorDBDestination:
                 queries.append((query, params))
 
         class FakeFalkorDB:
-            def __init__(self, *, connection_pool) -> None:
+            def __init__(self, *, connection_pool: FakeConnectionPool) -> None:
                 self.connection_pool = connection_pool
 
             def select_graph(self, _name: str) -> FakeGraph:

@@ -153,7 +153,7 @@ class TestListArtifacts:
         )
         assert opened.artifact_type == "workspace_plan"
 
-        def deny_workspace_access(workspace_id: str, request) -> NoReturn:
+        def deny_workspace_access(workspace_id: str, request: Request) -> NoReturn:
             raise HTTPException(status_code=403, detail="Sem acesso")
 
         monkeypatch.setattr(
@@ -233,10 +233,12 @@ class TestListArtifacts:
         configured = fake_home / "artifacts" / "unreadable-session"
         original_stat = Path.stat
 
-        def fail_for_configured_root(path: Path, *args, **kwargs) -> os.stat_result:
+        def fail_for_configured_root(
+            path: Path, *, follow_symlinks: bool = True
+        ) -> os.stat_result:
             if path == configured:
                 raise PermissionError("storage unavailable")
-            return original_stat(path, *args, **kwargs)
+            return original_stat(path, follow_symlinks=follow_symlinks)
 
         monkeypatch.setattr(Path, "stat", fail_for_configured_root)
 
@@ -499,10 +501,12 @@ class TestGetArtifact:
         path = _write_artifact(fake_home, "unreadable", "plan", "# Existing plan")
         original_read_text = Path.read_text
 
-        def fail_for_artifact(file_path: Path, *args, **kwargs: str) -> str:
+        def fail_for_artifact(
+            file_path: Path, encoding: str | None = None, errors: str | None = None
+        ) -> str:
             if file_path == path:
                 raise PermissionError("storage unavailable")
-            return original_read_text(file_path, *args, **kwargs)
+            return original_read_text(file_path, encoding=encoding, errors=errors)
 
         monkeypatch.setattr(Path, "read_text", fail_for_artifact)
 

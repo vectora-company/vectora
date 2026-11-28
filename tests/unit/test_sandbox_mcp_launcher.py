@@ -5,7 +5,9 @@ from __future__ import annotations
 import os
 import shutil
 import sys
+from collections.abc import AsyncGenerator, AsyncIterator
 from pathlib import Path
+from unittest.mock import MagicMock
 
 import pytest
 from mcp import StdioServerParameters
@@ -330,17 +332,20 @@ async def test_cliente_passa_os_destinos_do_servidor_ao_jail(
         return mcp_launcher.JailedLaunch(sys.executable, [], None)
 
     @asynccontextmanager
-    async def stdio(_params: StdioServerParameters):
-        yield object(), object()
+    async def stdio(
+        _params: StdioServerParameters,
+    ) -> AsyncGenerator[tuple[MagicMock, MagicMock]]:
+        yield MagicMock(), MagicMock()
+
+    class _S:
+        async def initialize(self) -> None:
+            return None
 
     @asynccontextmanager
     async def sessao(
         _r: ReadStream[SessionMessage | Exception] | None,
         _w: WriteStream[SessionMessage] | None,
-    ):
-        class _S:
-            async def initialize(self) -> None:
-                return None
+    ) -> AsyncGenerator[_S]:
 
         yield _S()
 

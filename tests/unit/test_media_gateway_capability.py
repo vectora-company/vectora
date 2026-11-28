@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+from collections.abc import AsyncIterator
 from typing import cast
 
 import pytest
@@ -13,6 +14,7 @@ from backend.llm.media_parts import (
     resolve_native_media,
 )
 from backend.llm.openrouter.client import OpenRouterClient
+from backend.vtypes.contracts import JsonObject
 from backend.vtypes.message import (
     ContentBlock,
     MediaKind,
@@ -142,7 +144,7 @@ async def test_cliente_openrouter_consulta_catalogo_so_com_arquivo(
     class _Http:
         async def stream_sse(
             self, _path: str, body: dict, headers: dict[str, str] | None = None
-        ):
+        ) -> AsyncIterator[JsonObject]:
             sent.append(body)
             yield {"choices": [{"delta": {"content": "ok"}, "finish_reason": "stop"}]}
 

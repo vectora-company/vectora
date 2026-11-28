@@ -18,9 +18,11 @@ E um invariante do Vectora que o Hermes também tem: delegação síncrona
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import NoReturn
 
+import aiosqlite
 import pytest
 from aiosqlite import Connection
 
@@ -28,7 +30,9 @@ from backend.vtypes.contracts import JsonObject
 
 
 @pytest.fixture
-async def db(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+async def db(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> AsyncIterator[aiosqlite.Connection]:
     """Banco SQLite isolado com o schema real aplicado."""
     import aiosqlite
 

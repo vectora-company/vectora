@@ -5,8 +5,10 @@ rodar sempre com a personalidade genérica do orchestrator.
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
 from pathlib import Path
 
+import aiosqlite
 import pytest
 from aiosqlite import Connection
 
@@ -14,7 +16,9 @@ from backend.services import agent_profiles as ap
 
 
 @pytest.fixture
-async def db(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+async def db(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> AsyncIterator[aiosqlite.Connection]:
     """Banco SQLite isolado com o schema real da tabela aplicado."""
     from typing import Any
 

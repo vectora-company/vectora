@@ -14,7 +14,9 @@ container/codec que o ffmpeg embutido precisa suportar na prática.
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping, Sequence
 from pathlib import Path
+from types import ModuleType
 from unittest.mock import patch
 
 import pytest
@@ -208,10 +210,16 @@ class TestTranscribeLocal:
 
         real_import = builtins.__import__
 
-        def _fake_import(name: str, *args, **kwargs):
+        def _fake_import(
+            name: str,
+            globals: Mapping[str, str] | None = None,  # noqa: A002
+            locals: Mapping[str, str] | None = None,  # noqa: A002
+            fromlist: Sequence[str] | None = (),
+            level: int = 0,
+        ) -> ModuleType:
             if name == "faster_whisper":
                 raise ImportError("no module named faster_whisper")
-            return real_import(name, *args, **kwargs)
+            return real_import(name, globals, locals, fromlist, level)
 
         monkeypatch.setattr(builtins, "__import__", _fake_import)
 

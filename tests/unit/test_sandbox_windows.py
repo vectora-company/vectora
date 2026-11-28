@@ -81,11 +81,13 @@ class TestAssignJobObject:
         closed_handles: list[int] = []
 
         class _FakeKernel32:
-            def CreateJobObjectW(self, _a, _b) -> int:
+            def CreateJobObjectW(self, _a: None, _b: None) -> int:
                 calls["create"] = True
                 return 111
 
-            def SetInformationJobObject(self, job: int, cls, _info, size: int) -> None:
+            def SetInformationJobObject(
+                self, job: int, cls: int, _info: int, size: int
+            ) -> None:
                 calls["set"] = (job, cls, size)
 
             def OpenProcess(self, access: int, _inherit: bool, pid: int) -> int:

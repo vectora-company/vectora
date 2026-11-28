@@ -457,7 +457,7 @@ async def test_disabled_decision_surface_reaches_executor_without_model_call(
     registry.register(spec)
     TOOL_REGISTRY.register(spec)
 
-    def unexpected(_ctx) -> NoReturn:
+    def unexpected(_ctx: ToolContext) -> NoReturn:
         raise AssertionError("disabled surface must not construct a Decision Model")
 
     monkeypatch.setattr(
@@ -3226,7 +3226,7 @@ async def test_plan_proposal_approval_and_stages_complete_through_harness(
     async def get_sessions() -> SessionStore:
         return session_store
 
-    async def assert_thread(*_args, **_kwargs: bool) -> None:
+    async def assert_thread[**P](*_args: P.args, **_kwargs: P.kwargs) -> None:
         return None
 
     monkeypatch.setattr(dag_api, "_assert_owns_thread", assert_thread)

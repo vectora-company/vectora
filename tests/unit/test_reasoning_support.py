@@ -33,6 +33,7 @@ from backend.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolRegistry, ToolSpec
+from backend.vtypes.contracts import JsonObject
 from backend.vtypes.message import (
     ContentBlock,
     MessageRole,
@@ -163,7 +164,9 @@ def test_gemini_separates_thoughts_from_answer() -> None:
 
 async def test_gemini_stream_emits_thought_chunk() -> None:
     class _Fake:
-        async def stream_generate_content(self, model: str, payload: dict):
+        async def stream_generate_content(
+            self, model: str, payload: dict
+        ) -> AsyncIterator[JsonObject]:
             assert payload["generationConfig"]["thinkingConfig"]["includeThoughts"]
             yield {
                 "candidates": [

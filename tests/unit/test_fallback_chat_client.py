@@ -11,7 +11,7 @@ from collections.abc import AsyncIterator
 
 import pytest
 
-from backend.llm.fallback_chat_client import FallbackChatClient
+from backend.llm.fallback_chat_client import FallbackChatClient, OnModelSwitch
 from backend.llm.provider_fallback import QuotaExhaustedError
 from backend.tools.registry import ToolSpec
 from backend.vtypes.message import (
@@ -27,7 +27,12 @@ class _FakeChatClient:
     """Client controlável por teste: `agenerate`/`astream` seguem um script
     de resultados/exceções por chamada."""
 
-    def __init__(self, comportamento) -> None:
+    def __init__(
+        self,
+        comportamento: VMessage
+        | Exception
+        | list[VMessage | Exception | VMessageChunk],
+    ) -> None:
         self._comportamento = comportamento
 
     async def agenerate(
@@ -37,10 +42,11 @@ class _FakeChatClient:
         tools: list[ToolSpec] | None = None,
         temperature: float | None = None,
         max_tokens: int | None = None,
-    ) -> None:
+    ) -> VMessage:
         resultado = self._comportamento
         if isinstance(resultado, BaseException):
             raise resultado
+        assert isinstance(resultado, VMessage)
         return resultado
 
     async def astream(
@@ -51,9 +57,11 @@ class _FakeChatClient:
         temperature: float | None = None,
         max_tokens: int | None = None,
     ) -> AsyncIterator[VMessageChunk]:
+        assert isinstance(self._comportamento, list)
         for item in self._comportamento:
             if isinstance(item, BaseException):
                 raise item
+            assert isinstance(item, VMessageChunk)
             yield item
 
 
@@ -74,7 +82,7 @@ def _make_client(
     *,
     fallback_chain: list[str],
     clients_por_modelo: dict[str, _FakeChatClient],
-    on_model_switch=None,
+    on_model_switch: OnModelSwitch | None = None,
 ) -> FallbackChatClient:
     monkeypatch.setattr(
         "backend.llm.fallback_chat_client.get_fallback_chain",

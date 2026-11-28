@@ -12,6 +12,7 @@ from __future__ import annotations
 from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Any
+from unittest.mock import MagicMock
 
 import pytest
 
@@ -230,11 +231,11 @@ class TestRunAgentForThread:
             return ctx
 
         async def _require_human(
-            _harness,
+            _harness: MagicMock | None,
             *,
             tool_name: str,
             ctx: VectoraContext,
-            args,
+            args: JsonObject,
             **_kwargs: tuple[str, str],
         ) -> bool:
             key = _risk_assessment_key(tool_name, args)

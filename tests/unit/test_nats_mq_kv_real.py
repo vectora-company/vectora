@@ -17,6 +17,7 @@ arquivo fazia) pula sempre mesmo com o binário bundlado presente.
 from __future__ import annotations
 
 import asyncio
+from collections.abc import AsyncIterator
 
 import pytest
 
@@ -35,7 +36,7 @@ pytestmark = pytest.mark.skipif(
 
 
 @pytest.fixture
-async def sidecar_url():
+async def sidecar_url() -> AsyncIterator[str]:
     url = await ensure_nats_sidecar()
     assert url is not None, "nats-server presente no PATH mas o sidecar não subiu"
     yield url

@@ -9,8 +9,10 @@ ausente é negado.
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
 from pathlib import Path
 
+import aiosqlite
 import pytest
 from aiosqlite import Connection
 
@@ -18,7 +20,7 @@ from backend.rbac import token_auth
 
 
 @pytest.fixture
-async def db(tmp_path: Path):
+async def db(tmp_path: Path) -> AsyncIterator[aiosqlite.Connection]:
     import aiosqlite
 
     conn = await aiosqlite.connect(str(tmp_path / "test_token_auth.db"))

@@ -81,7 +81,7 @@ async def test_maintenance_cancellation_stops_artifact_worker(
     stopped = threading.Event()
 
     def slow_collect(
-        *args: Path, stop_event: Event | None = None, **kwargs
+        *args: Path, stop_event: Event | None = None, **kwargs: int
     ) -> ArtifactGcResult:
         """Executa a operação slow collect."""
         started.set()

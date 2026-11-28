@@ -18,12 +18,13 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
+from pydantic import BaseModel
 
 from backend.api.handlers import github
 from tests.fake_requests import fake_request
@@ -255,7 +256,12 @@ async def test_issue_list_and_detail_real(
 # ---------------------------------------------------------------------------
 
 
-async def _compare(gh_output, raw_name: str, api_name: str, call) -> None:
+async def _compare(
+    gh_output: Callable[[str], list[list[str]]],
+    raw_name: str,
+    api_name: str,
+    call: Callable[[], Awaitable[BaseModel]],
+) -> None:
     gh_output(raw_name)
     response = await call()
     assert response.model_dump(mode="json") == _api(api_name), (
