@@ -37,6 +37,7 @@ from collections.abc import AsyncIterator, Generator
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+import psutil
 import pytest
 import pytest_asyncio
 
@@ -416,3 +417,26 @@ def real_workspace(tmp_git_repo: gitpython.Repo, tmp_path: Path) -> Generator[st
         yield ws.id
     finally:
         workspace_registry.delete(ws.id)
+
+
+@pytest.fixture(autouse=True)
+def _sem_sidecar_nats_entre_testes() -> Generator[None]:
+    """Encerra o ``nats-server`` que um teste tenha deixado no ar.
+
+    O sidecar é um singleton preso ao event loop que o criou: sobrando, o teste
+    seguinte reusa uma URL e um processo de um loop já fechado."""
+    yield
+    if "backend.scheduling.nats_sidecar" not in sys.modules:
+        return
+    from backend.scheduling import nats_sidecar
+
+    processo = nats_sidecar._proc
+    if not isinstance(processo, asyncio.subprocess.Process):
+        return
+    with contextlib.suppress(psutil.NoSuchProcess):
+        psutil.Process(processo.pid).kill()
+    nats_sidecar._remove_pid(nats_sidecar.settings.vectora_home / "nats", processo.pid)
+    nats_sidecar._proc = None
+    nats_sidecar._url = None
+    nats_sidecar._log_task = None
+    nats_sidecar._spawn_lock.reset()
