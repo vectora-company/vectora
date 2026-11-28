@@ -210,10 +210,10 @@ class TestTranscribeLocal:
 
         real_import = builtins.__import__
 
-        def _fake_import(
+        def _fake_import[T](
             name: str,
-            globals: Mapping[str, str] | None = None,  # noqa: A002
-            locals: Mapping[str, str] | None = None,  # noqa: A002
+            globals: Mapping[str, T] | None = None,  # noqa: A002
+            locals: Mapping[str, T] | None = None,  # noqa: A002
             fromlist: Sequence[str] | None = (),
             level: int = 0,
         ) -> ModuleType:

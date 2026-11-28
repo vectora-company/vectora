@@ -9,6 +9,7 @@ import httpx
 import pytest
 
 from backend.services import model_catalog
+from backend.vtypes.contracts import JsonObject
 
 URL = "http://localhost:20128/api/v1/models"
 
@@ -26,7 +27,7 @@ def _client(*responses: MagicMock | httpx.Response | Exception) -> MagicMock:
     return client
 
 
-def _ok(payload: dict) -> MagicMock:
+def _ok(payload: JsonObject) -> MagicMock:
     response = MagicMock()
     response.raise_for_status = MagicMock()
     response.json.return_value = payload

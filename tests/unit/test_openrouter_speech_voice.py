@@ -5,12 +5,13 @@ from types import TracebackType
 import pytest
 
 from backend.llm.openrouter import media
+from backend.vtypes.contracts import JsonObject
 
 
 class _Resp:
     def raise_for_status(self) -> None: ...
 
-    def json(self) -> dict:
+    def json(self) -> JsonObject:
         return {
             "data": [
                 {

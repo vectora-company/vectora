@@ -234,7 +234,7 @@ class TestUF:
 class TestDeduplicateEntities:
     def _node(
         self, nid: str, label: str, file_type: str = "concept", source_file: str = ""
-    ) -> dict:
+    ) -> JsonObject:
         return {
             "id": nid,
             "label": label,
@@ -316,3 +316,6 @@ class TestDeduplicateEntities:
         communities = {"auth-svc": 0, "auth-gateway": 0}
         nodes, _ = deduplicate_entities([n1, n2], [], communities=communities)
         assert isinstance(nodes, list)
+
+
+from backend.vtypes.contracts import JsonObject

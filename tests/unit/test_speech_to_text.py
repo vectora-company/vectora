@@ -10,6 +10,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
+import numpy as np
 import pytest
 
 from backend.services import speech_to_text as stt
@@ -245,14 +246,14 @@ def test_whisper_embutido_recebe_audio_decodificado_pelo_ffmpeg(
 
     from backend.tools import media_native
 
-    received: list[str] = []
+    received: list[str | np.ndarray] = []
 
     class _FakeModel:
         def __init__[**P](self, *_args: P.args, **_kwargs: P.kwargs) -> None:
             pass
 
         def transcribe(
-            self, audio: str, language: str | None = None
+            self, audio: str | np.ndarray, language: str | None = None
         ) -> tuple[Iterator[types.SimpleNamespace], types.SimpleNamespace]:
             received.append(audio)
             segment = types.SimpleNamespace(text=" olá ")

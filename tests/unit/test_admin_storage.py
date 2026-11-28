@@ -14,6 +14,7 @@ import pytest
 from fastapi import Request
 from httpx import AsyncClient
 
+from backend.vtypes.contracts import JsonObject
 from backend.workspace.runtime_settings import RuntimeSettings
 
 
@@ -337,7 +338,7 @@ class TestPatchStorageFree:
         monkeypatch.setattr(lic, "CACHE_PATH", cache_path)
 
     @staticmethod
-    def _request(body: dict) -> Request:
+    def _request(body: JsonObject) -> Request:
         from unittest.mock import AsyncMock, MagicMock
 
         request = MagicMock()

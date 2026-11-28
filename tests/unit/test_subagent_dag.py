@@ -6,7 +6,7 @@ import asyncio
 from collections.abc import AsyncIterator
 from pathlib import Path
 from types import SimpleNamespace
-from typing import NoReturn, cast
+from typing import NoReturn, Unpack, cast
 
 import pytest
 from pydantic import BaseModel
@@ -26,6 +26,7 @@ from backend.tools.registry import TOOL_REGISTRY, ToolExtras, ToolSpec
 from backend.vtypes.contracts import JsonObject
 from backend.vtypes.ids import CapabilityToken, CorrelationId
 from backend.vtypes.message import VMessage, VMessageChunk
+from tests.native_engine import RunConversationKwargs
 
 
 class _SimpleChatClient:
@@ -213,7 +214,7 @@ async def test_subagent_reuses_parent_policy_snapshot(
     seen: list[PolicySnapshot | None] = []
 
     async def fake_run_conversation(
-        *_args: str, **kwargs: PolicySnapshot | None
+        **kwargs: Unpack[RunConversationKwargs],
     ) -> SimpleNamespace:
         seen.append(kwargs.get("policy_snapshot"))
         return SimpleNamespace(

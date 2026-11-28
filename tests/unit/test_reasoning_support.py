@@ -41,6 +41,7 @@ from backend.vtypes.message import (
     VMessageChunk,
     text_message,
 )
+from tests.json_values import dig
 
 
 @pytest.fixture(autouse=True)
@@ -165,9 +166,9 @@ def test_gemini_separates_thoughts_from_answer() -> None:
 async def test_gemini_stream_emits_thought_chunk() -> None:
     class _Fake:
         async def stream_generate_content(
-            self, model: str, payload: dict
+            self, model: str, payload: JsonObject
         ) -> AsyncIterator[JsonObject]:
-            assert payload["generationConfig"]["thinkingConfig"]["includeThoughts"]
+            assert dig(payload, "generationConfig", "thinkingConfig", "includeThoughts")
             yield {
                 "candidates": [
                     {

@@ -16,6 +16,7 @@ import pytest
 
 from backend.services.memory_index import _search_facts, search_unified_memory
 from backend.testing.mocks import NativeInMemoryStore
+from backend.vtypes.contracts import JsonObject
 from backend.vtypes.skill import Skill
 
 
@@ -255,7 +256,7 @@ class TestSearchFactsSubstringFallback:
         remover um resultado semanticamente relevante sem o termo literal."""
 
         class _ScoredItem:
-            def __init__(self, key: str, value: dict, score: float) -> None:
+            def __init__(self, key: str, value: JsonObject, score: float) -> None:
                 self.key = key
                 self.value = value
                 self.score = score

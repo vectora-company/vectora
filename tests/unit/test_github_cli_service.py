@@ -39,9 +39,13 @@ async def test_run_gh_uses_safe_environment_and_redacts_credentials(
         stdout=b"https://user:ghp_12345678901234567890@github.com/a/b",
         stderr=b"github_pat_12345678901234567890",
     )
-    calls: list[tuple[tuple[str, ...], dict[str, int | str | None]]] = []
+    calls: list[
+        tuple[tuple[str, ...], dict[str, int | str | dict[str, str] | None]]
+    ] = []
 
-    async def create_process(*args: str, **kwargs: int | str | None) -> _Process:
+    async def create_process(
+        *args: str, **kwargs: int | str | dict[str, str] | None
+    ) -> _Process:
         calls.append((args, kwargs))
         return process
 
@@ -86,7 +90,9 @@ async def test_run_gh_sends_write_body_only_over_stdin(
         github_cli.shutil, "which", lambda *_args, **_kwargs: "/usr/bin/gh"
     )
 
-    async def create_process(*_args: str, **_kwargs: int | str | None) -> _Process:
+    async def create_process(
+        *_args: str, **_kwargs: int | str | dict[str, str] | None
+    ) -> _Process:
         return process
 
     monkeypatch.setattr(github_cli.asyncio, "create_subprocess_exec", create_process)
@@ -136,7 +142,9 @@ async def test_run_gh_classifies_unauthenticated_process(
         github_cli.shutil, "which", lambda *_args, **_kwargs: "/usr/bin/gh"
     )
 
-    async def create_process(*_args: str, **_kwargs: int | str | None) -> _Process:
+    async def create_process(
+        *_args: str, **_kwargs: int | str | dict[str, str] | None
+    ) -> _Process:
         return process
 
     monkeypatch.setattr(github_cli.asyncio, "create_subprocess_exec", create_process)
@@ -186,7 +194,9 @@ async def test_run_gh_uses_separate_read_and_write_timeouts(
         seen.append(kwargs["timeout"])
         return b"", b""
 
-    async def create_process(*_args: str, **_kwargs: int | str | None) -> _Process:
+    async def create_process(
+        *_args: str, **_kwargs: int | str | dict[str, str] | None
+    ) -> _Process:
         return _Process()
 
     monkeypatch.setattr(
@@ -209,7 +219,9 @@ async def test_run_gh_kills_process_after_timeout(
 ) -> None:
     process = _Process()
 
-    async def create_process(*_args: str, **_kwargs: int | str | None) -> _Process:
+    async def create_process(
+        *_args: str, **_kwargs: int | str | dict[str, str] | None
+    ) -> _Process:
         return process
 
     async def timeout(

@@ -19,6 +19,7 @@ from backend.services.pty_registry import pty_registry
 from backend.tools.context import ctx_from_config
 from backend.tools.fs import _pending_terminal, _terminal_submit_suffix, terminal
 from backend.vtypes import Workspace
+from backend.vtypes.contracts import JsonObject
 from backend.workspace.workspace import WorkspaceRegistry
 
 
@@ -40,7 +41,7 @@ def _workspace(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Workspace:
     return registry.create(str(tmp_path), trust=True)
 
 
-def _config(workspace_id: str, thread_id: str = "t1") -> dict:
+def _config(workspace_id: str, thread_id: str = "t1") -> JsonObject:
     return {"configurable": {"thread_id": thread_id, "workspace_id": workspace_id}}
 
 

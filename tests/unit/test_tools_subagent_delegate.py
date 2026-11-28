@@ -18,6 +18,7 @@ from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools.context import ToolContext
 from backend.tools.registry import TOOL_REGISTRY, ToolSpec
 from backend.tools.subagent_delegate import SubagentDeps
+from backend.vtypes.contracts import JsonObject
 from backend.vtypes.message import ToolCallChunk, VMessage, VMessageChunk
 from tests.chat_fakes import ScriptedChatClient, texto_chunk
 
@@ -70,7 +71,7 @@ def _spec(nome: str = "coder") -> SubagentSpec:
     )
 
 
-def _ctx(*, extra: dict | None = None) -> ToolContext:
+def _ctx(*, extra: dict[str, SubagentDeps] | None = None) -> ToolContext:
     ctx = ToolContext(user_id="alice", thread_id="thread-pai", permission_mode="ask")
     if extra:
         ctx._extra.update(extra)

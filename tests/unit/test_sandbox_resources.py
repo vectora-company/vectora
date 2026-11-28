@@ -10,6 +10,8 @@ import pytest
 from backend.sandbox import dry_run, workspace_jail
 from backend.sandbox.egress_proxy import egress_registry
 from backend.sandbox.policy import SandboxPolicy
+from backend.vtypes.contracts import JsonObject
+from tests.json_values import as_container
 from tests.unit.test_sandbox_hardening import _bwrap_works, _exec
 
 real_bwrap = pytest.mark.skipif(
@@ -19,7 +21,7 @@ real_bwrap = pytest.mark.skipif(
 
 async def _com_worker(
     tmp_path: Path, policy: SandboxPolicy, *comandos: str
-) -> list[dict]:
+) -> list[JsonObject]:
     manager = workspace_jail.WorkspaceJailManager()
     try:
         worker = await manager.get_or_spawn("ws-rec", str(tmp_path), policy)
@@ -76,7 +78,7 @@ async def test_limite_de_memoria_impede_alocar_alem_do_teto(tmp_path: Path) -> N
 
     assert cabe["exit_code"] == 0
     assert nao_cabe["exit_code"] != 0
-    assert "MemoryError" in nao_cabe["stderr"]
+    assert "MemoryError" in as_container(nao_cabe["stderr"])
 
 
 @real_bwrap

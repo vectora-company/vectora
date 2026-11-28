@@ -11,6 +11,7 @@ from types import SimpleNamespace
 import pytest
 
 from backend.services import agent_factory as orchestrator
+from backend.vtypes.contracts import JsonValue
 
 
 def _ws(ws_id: str, name: str, cwd: str, *, git: bool = False) -> SimpleNamespace:
@@ -64,7 +65,7 @@ def test_overview_returns_none_on_registry_error(
     """Erro/borda: falha no registry degrada para None, nunca propaga."""
     from backend.workspace import workspace as ws_mod
 
-    def _boom() -> list:
+    def _boom() -> list[JsonValue]:
         raise RuntimeError("registry indisponível")
 
     monkeypatch.setattr(ws_mod.workspace_registry, "list_all", _boom)

@@ -12,7 +12,7 @@ import hashlib
 import io
 import tarfile
 from pathlib import Path
-from typing import NoReturn
+from typing import IO, NoReturn
 
 import httpx
 import pytest
@@ -27,6 +27,7 @@ from backend.services.memory_buckets import (
     list_catalog,
     publish_memory_bucket,
 )
+from backend.vtypes.contracts import JsonObject
 
 
 @pytest.fixture(autouse=True)
@@ -59,7 +60,7 @@ def test_memory_buckets_url_ignores_whitespace_only_override(
     assert _memory_buckets_url() == DEFAULT_MEMORY_BUCKETS_URL
 
 
-def _catalog_response(entries: list[dict]) -> httpx.Response:
+def _catalog_response(entries: list[JsonObject]) -> httpx.Response:
     """Resposta da Library: `{entries}`, com o identificador em `slug`."""
     library_entries = [
         {
@@ -343,13 +344,15 @@ async def test_publish_success_returns_bucket_slug(
     bucket_dir.mkdir()
     (bucket_dir / "table.lance").write_bytes(b"data")
 
-    captured: dict = {}
+    captured: dict[str, dict[str, str | tuple[str, IO[bytes], str]]] = {}
 
     async def _fake_post(
-        self: httpx.AsyncClient, url: str, **kwargs: dict[str, str]
+        self: httpx.AsyncClient,
+        url: str,
+        **kwargs: dict[str, str | tuple[str, IO[bytes], str]],
     ) -> Response:
-        captured["headers"] = kwargs.get("headers")
-        captured["data"] = kwargs.get("data")
+        captured["headers"] = kwargs.get("headers", {})
+        captured["data"] = kwargs.get("data", {})
         return httpx.Response(
             200,
             json={"ok": True, "slug": "new-bucket-id", "verified": False},
@@ -458,10 +461,12 @@ async def test_list_catalog_repassa_q_como_query_param(
 ) -> None:
     """`q` chega como `?q=` na requisição real ao Worker — sem isso, o
     parâmetro fica órfão e a busca sempre devolve o catálogo inteiro."""
-    captured: dict = {}
+    captured: dict[str, dict[str, str | tuple[str, bytes, str]] | None] = {}
 
     async def _fake_get(
-        self: httpx.AsyncClient, url: str, **kwargs: dict[str, str]
+        self: httpx.AsyncClient,
+        url: str,
+        **kwargs: dict[str, str | tuple[str, bytes, str]],
     ) -> httpx.Response:
         captured["params"] = kwargs.get("params")
         return _catalog_response([])
@@ -477,7 +482,7 @@ async def test_list_catalog_repassa_q_como_query_param(
 async def test_list_catalog_sem_q_nao_manda_param_vazio(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    captured: dict = {}
+    captured: dict[str, dict[str, str] | None] = {}
 
     async def _fake_get(
         self: httpx.AsyncClient, url: str, **kwargs: dict[str, str] | None
@@ -1040,7 +1045,7 @@ async def test_download_usa_a_rota_da_library_com_slug(
 ) -> None:
     """O download vai em `/library/memory-buckets/download?slug=`."""
     archive = _make_tar_gz({"table.lance/data": b"x"})
-    calls: list[tuple[str, dict | None]] = []
+    calls: list[tuple[str, dict[str, str] | None]] = []
 
     async def _fake_get(
         self: httpx.AsyncClient, url: str, **kwargs: dict[str, str] | None

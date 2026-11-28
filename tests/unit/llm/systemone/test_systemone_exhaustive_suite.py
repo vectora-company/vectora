@@ -641,7 +641,7 @@ def _isolate_systemone_app_settings(monkeypatch: pytest.MonkeyPatch) -> None:
         if hasattr(app_settings, attr):
             monkeypatch.setattr(app_settings, attr, getattr(app_settings, attr))
 
-    async def healthy(_: BaseSystemOneApiAdapter) -> bool:
+    async def healthy(_: LayaLocalAdapter | JevApiAdapter) -> bool:
         """Mantém os testes de configuração independentes de serviços externos."""
         return True
 
@@ -664,7 +664,7 @@ async def test_get_decision_models_status_exposes_complete_capability_matrix(
 ) -> None:
     """A matriz distingue capabilities declaradas de readiness do provider ativo."""
 
-    async def healthy(_: BaseSystemOneApiAdapter) -> bool:
+    async def healthy(_: ClefLocalAdapter) -> bool:
         return True
 
     # The matrix is a pure readiness contract; never probe a local service
@@ -697,7 +697,7 @@ async def test_get_decision_models_status_exposes_complete_capability_matrix(
 async def test_get_decision_models_status_reports_selected_health_failure(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    async def unhealthy(_: BaseSystemOneApiAdapter) -> bool:
+    async def unhealthy(_: ClefLocalAdapter) -> bool:
         return False
 
     # Pin the selected provider: the patch below only affects the Clef local

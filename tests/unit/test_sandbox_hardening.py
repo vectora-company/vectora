@@ -22,6 +22,8 @@ from backend.sandbox.dry_run import (
     system_mounts,
 )
 from backend.sandbox.policy import SandboxPolicy, parse_policy
+from backend.vtypes.contracts import JsonObject
+from tests.json_values import as_container, as_str
 
 
 def _setenv_pairs(argv: list[str]) -> dict[str, str]:
@@ -303,7 +305,7 @@ real_bwrap = pytest.mark.skipif(
 )
 
 
-async def _exec(worker: JailedWorker, command: str) -> dict:
+async def _exec(worker: JailedWorker, command: str) -> JsonObject:
     return await worker.request("exec", timeout_s=30, command=["sh", "-c", command])
 
 
@@ -326,10 +328,10 @@ async def test_jail_real_executa_comandos_e_nao_herda_segredos(
         await manager.close("ws")
 
     assert ok["exit_code"] == 0
-    assert ok["stdout"].strip() == "ola"
+    assert as_str(ok["stdout"]).strip() == "ola"
     assert (tmp_path / "arquivo.txt").read_text().strip() == "ola"
-    assert "VECTORA_TESTE_SEGREDO" not in env["stdout"]
-    assert "abc123" not in env["stdout"]
+    assert "VECTORA_TESTE_SEGREDO" not in as_container(env["stdout"])
+    assert "abc123" not in as_container(env["stdout"])
 
 
 @real_bwrap
@@ -384,12 +386,12 @@ async def test_jail_real_nao_enxerga_o_home_do_usuario(tmp_path: Path) -> None:
     finally:
         await manager.close("ws")
 
-    assert ".ssh" not in home["stdout"]
-    assert ".aws" not in home["stdout"]
+    assert ".ssh" not in as_container(home["stdout"])
+    assert ".aws" not in as_container(home["stdout"])
     # O caminho do home real pode existir vazio (o bwrap cria os pais das
     # montagens do runtime), mas nenhum arquivo do usuário aparece.
     for name in (".ssh", ".aws", ".gnupg", ".bashrc", ".config"):
-        assert name not in real_home["stdout"].split()
+        assert name not in as_str(real_home["stdout"]).split()
 
 
 @real_bwrap

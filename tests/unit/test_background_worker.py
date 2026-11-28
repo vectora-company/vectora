@@ -17,6 +17,8 @@ from backend.embedding.background import (
 from backend.embedding.queue import EmbeddingQueueRecord
 from backend.storage import factory as _storage_factory
 from backend.storage.factory import EmbeddingDimensionMismatchError
+from backend.storage.vectorstore.base import VectorRow
+from backend.vtypes.contracts import JsonValue
 
 
 @pytest.fixture(autouse=True)
@@ -151,9 +153,9 @@ class _FakeVectorStoreBackend:
     """Backend nativo mínimo — só registra as chamadas de upsert."""
 
     def __init__(self) -> None:
-        self.upserted: list[tuple[str, list]] = []
+        self.upserted: list[tuple[str, list[VectorRow]]] = []
 
-    async def upsert(self, collection: str, rows: list) -> None:
+    async def upsert(self, collection: str, rows: list[VectorRow]) -> None:
         self.upserted.append((collection, rows))
 
 

@@ -15,6 +15,7 @@ from backend.services.learning import (
     distill_transcript,
 )
 from backend.vtypes import VMessage
+from backend.vtypes.contracts import JsonValue
 from backend.vtypes.message import MessageRole, text_message
 
 
@@ -27,7 +28,9 @@ def _fake_native_llm(json_text: str) -> MagicMock:
     return llm
 
 
-def _distill_json(skills: list | None = None, facts: list | None = None) -> str:
+def _distill_json(
+    skills: list[JsonValue] | None = None, facts: list[JsonValue] | None = None
+) -> str:
     import json
 
     return json.dumps(
@@ -231,7 +234,7 @@ async def test_distill_transcript_truncates_input_beyond_20000_chars(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     huge_transcript = "a" * 25000
-    captured_messages: list = []
+    captured_messages: list[VMessage] = []
 
     llm = MagicMock()
 

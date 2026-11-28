@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 
 from backend.storage.lancedb.optimize import optimize_table, schedule_optimize
+from backend.vtypes.contracts import JsonObject
 
 
 @dataclass
@@ -37,7 +38,7 @@ class _FakeOptimizeStats:
 class _FakeTable:
     def __init__(self, name: str = "articles") -> None:
         self.name = name
-        self.optimize_calls: list[dict] = []
+        self.optimize_calls: list[dict[str, timedelta | None]] = []
         self._should_fail = False
 
     async def optimize(

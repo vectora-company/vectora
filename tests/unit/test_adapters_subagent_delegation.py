@@ -23,6 +23,7 @@ from backend.engine.stream_events import (
     ToolCallStarted,
     ToolResult,
 )
+from backend.vtypes.contracts import JsonObject
 
 
 @pytest.fixture(autouse=True)
@@ -30,7 +31,7 @@ def _isolated(_no_thread_persistence: None) -> None:
     pass
 
 
-def _parse(sse: str) -> dict:
+def _parse(sse: str) -> JsonObject:
     assert sse.startswith("data: ")
     return json.loads(sse[len("data: ") :].strip())
 

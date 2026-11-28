@@ -16,6 +16,7 @@ from backend.services.verification.engine import VerificationResult
 from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolRegistry, ToolSpec
+from backend.vtypes.contracts import JsonObject
 from backend.vtypes.message import MessageRole, VMessage, VMessageChunk, text_message
 
 
@@ -159,7 +160,7 @@ async def test_history_verification_goes_on_the_turns_last_answer() -> None:
     assert verifications["42"].detail == "Verificação concluída com sucesso."
 
 
-def _not_run_evidence() -> list[dict]:
+def _not_run_evidence() -> list[JsonObject]:
     return [
         {
             "kind": "quality_gate_verification",

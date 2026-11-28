@@ -11,6 +11,7 @@ import pytest
 
 from backend.tools.context import ctx_from_config
 from backend.vtypes import Workspace
+from backend.vtypes.contracts import JsonObject
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -620,7 +621,7 @@ class TestActiveWorkspaceFallback:
 # ---------------------------------------------------------------------------
 
 
-def _cfg(thread_id: str) -> dict:
+def _cfg(thread_id: str) -> JsonObject:
     """Config mínimo — thread_id vem de configurable["thread_id"], nunca de
     um kwarg que dependeria do modelo "lembrar" de passar o ID certo."""
     return {"configurable": {"thread_id": thread_id}}

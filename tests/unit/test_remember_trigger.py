@@ -13,7 +13,9 @@ from backend.services.remember_trigger import (
 )
 from backend.settings import Settings
 from backend.tools.context import ToolContext
+from backend.vtypes.contracts import JsonObject
 from backend.vtypes.message import VMessage
+from tests.json_values import as_container
 
 
 @pytest.fixture
@@ -103,7 +105,7 @@ async def test_multiple_of_n_without_pending_distills_and_writes_proposal(
     monkeypatch.setattr(
         "backend.api.handlers.threads.set_remember_pending", set_pending
     )
-    artifact_calls: list[dict] = []
+    artifact_calls: list[dict[str, str | ToolContext]] = []
 
     async def _fake_create_artifact(
         *, artifact_type: str, title: str, content: str, ctx: ToolContext
@@ -124,8 +126,8 @@ async def test_multiple_of_n_without_pending_distills_and_writes_proposal(
 
     set_pending.assert_called_once_with("t1", True)
     assert artifact_calls[0]["artifact_type"] == "remember_proposal"
-    assert "Nova" in artifact_calls[0]["content"]
-    assert "fato durável" in artifact_calls[0]["content"]
+    assert "Nova" in str(artifact_calls[0]["content"])
+    assert "fato durável" in str(artifact_calls[0]["content"])
 
 
 @pytest.mark.asyncio
@@ -222,7 +224,7 @@ async def test_fato_ja_salvo_nao_e_proposto_de_novo(
     monkeypatch.setattr(
         "backend.api.handlers.threads.set_remember_pending", set_pending
     )
-    artifact_calls: list[dict] = []
+    artifact_calls: list[dict[str, str | ToolContext]] = []
 
     async def _fake_create_artifact(
         *, artifact_type: str, title: str, content: str, ctx: ToolContext
@@ -241,7 +243,7 @@ async def test_fato_ja_salvo_nao_e_proposto_de_novo(
 
     await maybe_trigger_remember("t1", "u1")
 
-    content = artifact_calls[0]["content"]
+    content = str(artifact_calls[0]["content"])
     assert "Fato genuinamente novo" in content
     assert "Usuário prefere respostas em PT-BR" not in content
 

@@ -30,6 +30,7 @@ from backend.vtypes.message import (
     VMessage,
     text_message,
 )
+from tests.json_values import as_list, dig
 
 
 def _client(handler: Callable[[httpx.Request], httpx.Response]) -> OllamaChatClient:
@@ -39,7 +40,7 @@ def _client(handler: Callable[[httpx.Request], httpx.Response]) -> OllamaChatCli
     return OllamaChatClient(model="llama3", client=http_client)
 
 
-def _resposta_ok(texto: str = "Olá", **extra: JsonValue) -> dict:
+def _resposta_ok(texto: str = "Olá", **extra: JsonValue) -> JsonObject:
     return {
         "model": "llama3",
         "done": True,
@@ -175,7 +176,7 @@ class TestAgenerate:
 
 class TestConversaoDeMensagens:
     async def test_roles_traduzidos(self) -> None:
-        capturado: dict = {}
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             capturado.update(json.loads(req.content))
@@ -194,11 +195,11 @@ class TestConversaoDeMensagens:
             ]
         )
 
-        roles = [m["role"] for m in capturado["messages"]]
+        roles = [dig(m, "role") for m in as_list(dig(capturado, "messages"))]
         assert roles == ["system", "user", "assistant", "tool"]
 
     async def test_imagem_vai_sem_prefixo_data_url(self) -> None:
-        capturado: dict = {}
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             capturado.update(json.loads(req.content))
@@ -216,12 +217,12 @@ class TestConversaoDeMensagens:
 
         await _client(handler).agenerate([mensagem])
 
-        enviado = capturado["messages"][0]
-        assert enviado["content"] == "olha essa imagem"
-        assert enviado["images"] == ["abc123"]
+        enviado = dig(capturado, "messages", 0)
+        assert dig(enviado, "content") == "olha essa imagem"
+        assert dig(enviado, "images") == ["abc123"]
 
     async def test_assistant_com_tool_calls_vira_function_arguments(self) -> None:
-        capturado: dict = {}
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             capturado.update(json.loads(req.content))
@@ -237,8 +238,8 @@ class TestConversaoDeMensagens:
             [text_message(MessageRole.USER, "x"), mensagem]
         )
 
-        enviado = capturado["messages"][-1]
-        assert enviado["tool_calls"] == [
+        enviado = dig(capturado, "messages", -1)
+        assert dig(enviado, "tool_calls") == [
             {"function": {"name": "somar", "arguments": {"a": 1}}}
         ]
 
@@ -257,7 +258,7 @@ class TestToolCalling:
     async def test_qwen_preserva_tools_apos_resultado_para_turnos_sequenciais(
         self,
     ) -> None:
-        capturado: dict = {}
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             capturado.update(json.loads(req.content))
@@ -290,7 +291,7 @@ class TestToolCalling:
 
         assert resultado.text() == "resultado final"
         assert "tools" in capturado
-        assert capturado["messages"][-1]["role"] == "tool"
+        assert dig(capturado, "messages", -1, "role") == "tool"
 
     def test_compactacao_preserva_instrucoes_do_workspace(self) -> None:
         from backend.llm.ollama.chat_client import _compact_system_prompt
@@ -312,7 +313,7 @@ class TestToolCalling:
             assert calls[0].args["_parse_error"] == arguments
 
     async def test_tool_spec_vira_schema_no_payload(self) -> None:
-        capturado: dict = {}
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             capturado.update(json.loads(req.content))
@@ -335,9 +336,9 @@ class TestToolCalling:
             [text_message(MessageRole.USER, "busca x")], tools=[spec]
         )
 
-        assert capturado["tools"][0]["function"]["name"] == "buscar"
-        assert capturado["options"]["temperature"] == 0.2
-        assert capturado["options"]["num_predict"] == 256
+        assert dig(capturado, "tools", 0, "function", "name") == "buscar"
+        assert dig(capturado, "options", "temperature") == 0.2
+        assert dig(capturado, "options", "num_predict") == 256
 
     async def test_tool_call_com_arguments_string_e_desserializada(self) -> None:
         """Ollama antigo manda `arguments` como string JSON; o moderno já

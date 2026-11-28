@@ -15,7 +15,7 @@ import pytest
 from backend.vtypes.contracts import JsonObject, JsonValue
 
 
-def _code_node(nid: str, label: str, source_file: str = "mod.py") -> dict:
+def _code_node(nid: str, label: str, source_file: str = "mod.py") -> JsonObject:
     return {"id": nid, "label": label, "file_type": "code", "source_file": source_file}
 
 

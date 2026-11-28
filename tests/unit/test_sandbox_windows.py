@@ -10,12 +10,15 @@ Cobre:
 from __future__ import annotations
 
 import ctypes as _real_ctypes
-from typing import NoReturn
+from typing import TYPE_CHECKING, NoReturn
 
 import pytest
 
 from backend.sandbox import windows as win
 from backend.vtypes.contracts import JsonObject
+
+if TYPE_CHECKING:
+    from ctypes import _CArgObject
 
 
 class TestBuildSoftEnv:
@@ -86,7 +89,7 @@ class TestAssignJobObject:
                 return 111
 
             def SetInformationJobObject(
-                self, job: int, cls: int, _info: int, size: int
+                self, job: int, cls: int, _info: _CArgObject, size: int
             ) -> None:
                 calls["set"] = (job, cls, size)
 

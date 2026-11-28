@@ -35,9 +35,10 @@ from backend.engine.stream_events import (
     UIMetrics,
     WorkbenchInvalidate,
 )
+from backend.vtypes.contracts import JsonObject
 
 
-def _parse(linha: str) -> dict:
+def _parse(linha: str) -> JsonObject:
     assert linha.startswith("data: ")
     assert linha.endswith("\n\n")
     return json.loads(linha[len("data: ") : -2])

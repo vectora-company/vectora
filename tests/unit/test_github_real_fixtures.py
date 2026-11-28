@@ -27,6 +27,7 @@ import pytest
 from pydantic import BaseModel
 
 from backend.api.handlers import github
+from backend.vtypes.contracts import JsonObject
 from tests.fake_requests import fake_request
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -50,7 +51,7 @@ def _raw(name: str) -> str:
     return (RAW / name).read_text(encoding="utf-8")
 
 
-def _api(name: str) -> dict:
+def _api(name: str) -> JsonObject:
     return json.loads((API / name).read_text(encoding="utf-8"))
 
 

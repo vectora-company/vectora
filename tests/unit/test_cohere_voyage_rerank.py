@@ -14,7 +14,9 @@ from backend.llm.cohere.client import CohereClient
 from backend.llm.cohere.rerank import VectoraCohereRerank
 from backend.llm.voyage.client import VoyageClient
 from backend.llm.voyage.rerank import VectoraVoyageRerank
+from backend.vtypes.contracts import JsonObject
 from backend.vtypes.documents import Document
+from tests.json_values import dig
 
 
 def _cohere_client(handler: Callable[[httpx.Request], httpx.Response]) -> CohereClient:
@@ -104,7 +106,7 @@ class TestCohereRerank:
 
     @pytest.mark.asyncio
     async def test_top_n_maior_que_total_de_docs_nao_estoura(self) -> None:
-        capturado: dict = {}
+        capturado: JsonObject = {}
 
         def handler(req: Request) -> Response:
             import json as _json
@@ -117,7 +119,7 @@ class TestCohereRerank:
         )
         await rr.acompress_documents(_docs(), "query")
 
-        assert capturado["body"]["top_n"] == 2
+        assert dig(capturado, "body", "top_n") == 2
 
 
 class TestVoyageRerank:

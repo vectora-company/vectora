@@ -252,7 +252,9 @@ class TestRunAgentForThread:
 
         monkeypatch.setattr(runner, "ctx_from_config", _ctx_with_connector_decisions)
         monkeypatch.setattr(
-            conversation_loop, "_build_selected_decision_harness", lambda _ctx: object()
+            conversation_loop,
+            "_build_selected_decision_harness",
+            lambda _ctx: MagicMock(),
         )
         monkeypatch.setattr(
             "backend.engine.hitl.precompute_tool_risk_assessment", _require_human

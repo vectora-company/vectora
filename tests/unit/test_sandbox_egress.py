@@ -37,6 +37,7 @@ from backend.sandbox.policy import (
     trusted_policy_path,
 )
 from backend.services.egress_policy import EgressPolicy
+from tests.json_values import as_container, as_str
 from tests.unit.test_sandbox_hardening import _bwrap_works, _exec
 
 real_bwrap = pytest.mark.skipif(
@@ -663,12 +664,12 @@ async def test_jail_real_usa_placeholder_e_proxy_injeta_segredo_no_destino(
         authority.close()
 
     assert result["exit_code"] == 0
-    assert result["stdout"].splitlines() == [
+    assert as_str(result["stdout"]).splitlines() == [
         "__VECTORA_CREDENTIAL_API_TOKEN__",
         "ok",
     ]
     assert b"Authorization: Bearer server-only-secret\r\n" in received
-    assert "server-only-secret" not in result["stdout"]
+    assert "server-only-secret" not in as_container(result["stdout"])
 
 
 @pytest.mark.asyncio
@@ -845,11 +846,11 @@ async def test_jail_real_so_alcanca_a_rede_pelo_proxy(
         await egress_proxy.egress_registry.close_all()
         servidor.close()
 
-    assert bloqueado["stdout"].startswith("HTTP/1.1 403")
+    assert as_str(bloqueado["stdout"]).startswith("HTTP/1.1 403")
     assert (
         direto["exit_code"] != 0
     )  # sem rota: não existe caminho que não passe pelo proxy
-    assert tunel["stdout"].splitlines() == [
+    assert as_str(tunel["stdout"]).splitlines() == [
         "HTTP/1.1 200 Connection Established",
         "eco:oi",
     ]

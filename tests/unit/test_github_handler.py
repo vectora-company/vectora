@@ -20,7 +20,7 @@ def _request(user_id: str | None = "alice") -> MagicMock:
 
 
 def _fake_gh(
-    monkeypatch: pytest.MonkeyPatch, result: dict
+    monkeypatch: pytest.MonkeyPatch, result: dict[str, str]
 ) -> list[tuple[list[str], str | None]]:
     calls: list[tuple[list[str], str | None]] = []
 

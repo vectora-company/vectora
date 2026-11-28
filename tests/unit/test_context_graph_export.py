@@ -13,6 +13,8 @@ from pathlib import Path
 import networkx as nx
 import pytest
 
+from backend.vtypes.contracts import JsonObject
+
 
 def _simple_graph() -> nx.Graph:
     G = nx.Graph()
@@ -242,7 +244,7 @@ class TestPruneDanglingEdges:
     def test_empty_graph(self) -> None:
         from backend.context_graph.export import prune_dangling_edges
 
-        data: dict = {"nodes": [], "links": []}
+        data: JsonObject = {"nodes": [], "links": []}
         _, count = prune_dangling_edges(data)
         assert count == 0
 

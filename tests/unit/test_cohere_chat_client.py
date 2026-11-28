@@ -17,7 +17,7 @@ from httpx import Request, Response
 from backend.llm.cohere.chat_client import CohereChatClient
 from backend.llm.cohere.client import CohereClient, CohereResponseError
 from backend.tools.registry import ToolExtras, vtool
-from backend.vtypes.contracts import JsonValue
+from backend.vtypes.contracts import JsonObject, JsonValue
 from backend.vtypes.message import (
     ContentBlock,
     MessageRole,
@@ -25,6 +25,7 @@ from backend.vtypes.message import (
     VMessage,
     text_message,
 )
+from tests.json_values import as_container, as_list, dig
 
 
 def _client(handler: Callable[[httpx.Request], httpx.Response]) -> CohereChatClient:
@@ -35,7 +36,7 @@ def _client(handler: Callable[[httpx.Request], httpx.Response]) -> CohereChatCli
     return CohereChatClient(model="command-a-03-2025", client=http_client)
 
 
-def _resposta_ok(texto: str = "Olá", **extra: JsonValue) -> dict:
+def _resposta_ok(texto: str = "Olá", **extra: JsonValue) -> JsonObject:
     return {
         "id": "chat_1",
         "finish_reason": "COMPLETE",
@@ -70,7 +71,7 @@ class TestAgenerate:
 
 class TestConversaoDeMensagens:
     async def test_roles_traduzidos_e_tool_message_vira_bloco_document(self) -> None:
-        capturado: dict = {}
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             capturado.update(json.loads(req.content))
@@ -89,17 +90,17 @@ class TestConversaoDeMensagens:
             ]
         )
 
-        roles = [m["role"] for m in capturado["messages"]]
+        roles = [dig(m, "role") for m in as_list(dig(capturado, "messages"))]
         assert roles == ["system", "user", "assistant", "tool"]
 
-        tool_msg = capturado["messages"][-1]
-        assert tool_msg["tool_call_id"] == "call_1"
-        assert tool_msg["content"] == [
+        tool_msg = dig(capturado, "messages", -1)
+        assert dig(tool_msg, "tool_call_id") == "call_1"
+        assert dig(tool_msg, "content") == [
             {"type": "document", "document": {"data": {"result": "resultado"}}}
         ]
 
     async def test_assistant_com_tool_calls_serializa_arguments_como_json(self) -> None:
-        capturado: dict = {}
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             capturado.update(json.loads(req.content))
@@ -115,9 +116,9 @@ class TestConversaoDeMensagens:
             [text_message(MessageRole.USER, "some 1 e 2"), mensagem]
         )
 
-        assistente = capturado["messages"][-1]
-        assert assistente["tool_plan"] == "vou somar"
-        assert assistente["tool_calls"] == [
+        assistente = dig(capturado, "messages", -1)
+        assert dig(assistente, "tool_plan") == "vou somar"
+        assert dig(assistente, "tool_calls") == [
             {
                 "id": "call_1",
                 "type": "function",
@@ -128,7 +129,7 @@ class TestConversaoDeMensagens:
     async def test_bloco_de_imagem_nao_e_descartado(self) -> None:
         """Regressão: `_to_cohere_content` precisa preservar blocos
         `image_url` — concatenar só texto os descartaria silenciosamente."""
-        capturado: dict = {}
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             capturado.update(json.loads(req.content))
@@ -144,12 +145,12 @@ class TestConversaoDeMensagens:
 
         await _client(handler).agenerate([mensagem])
 
-        partes = capturado["messages"][0]["content"]
-        assert {"type": "text", "text": "olha essa imagem"} in partes
+        partes = dig(capturado, "messages", 0, "content")
+        assert {"type": "text", "text": "olha essa imagem"} in as_list(partes)
         assert {
             "type": "image_url",
             "image_url": {"url": "data:image/png;base64,abc"},
-        } in partes
+        } in as_list(partes)
 
     async def test_mensagem_de_role_desconhecido_falha(self) -> None:
         def handler(_req: httpx.Request) -> httpx.Response:
@@ -164,7 +165,7 @@ class TestConversaoDeMensagens:
 
 class TestToolCalling:
     async def test_tool_spec_vira_schema_openai_no_payload(self) -> None:
-        capturado: dict = {}
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             capturado.update(json.loads(req.content))
@@ -187,9 +188,9 @@ class TestToolCalling:
             [text_message(MessageRole.USER, "busca x")], tools=[spec]
         )
 
-        tool = capturado["tools"][0]
-        assert tool["type"] == "function"
-        assert tool["function"]["name"] == "buscar"
+        tool = dig(capturado, "tools", 0)
+        assert dig(tool, "type") == "function"
+        assert dig(tool, "function", "name") == "buscar"
 
     async def test_tool_call_nao_streaming_volta_montada(self) -> None:
         def handler(_req: Request) -> Response:

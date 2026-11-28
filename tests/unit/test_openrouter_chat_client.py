@@ -24,6 +24,7 @@ from backend.vtypes.message import (
     VMessage,
     text_message,
 )
+from tests.json_values import as_container, as_list, as_str, dig
 
 
 def _client(
@@ -42,7 +43,7 @@ def _client(
     )
 
 
-def _ok_response(text: str = "Olá", **extra: JsonValue) -> dict:
+def _ok_response(text: str = "Olá", **extra: JsonValue) -> JsonObject:
     return {
         "id": "gen_1",
         "model": "openrouter/auto",
@@ -79,7 +80,7 @@ class TestAgenerate:
 
 class TestConversaoDeMensagens:
     async def test_projecao_de_prompt_para_modelo_pequeno_preserva_nome(self) -> None:
-        capturado: dict = {}
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             capturado.update(json.loads(req.content))
@@ -96,12 +97,12 @@ class TestConversaoDeMensagens:
             ]
         )
 
-        system = capturado["messages"][0]["content"]
-        assert "Nome: Vectora" in system
-        assert len(system) < 1_000
+        system = dig(capturado, "messages", 0, "content")
+        assert "Nome: Vectora" in as_container(system)
+        assert len(as_str(system)) < 1_000
 
     async def test_modelo_pequeno_aplica_piso_de_temperatura(self) -> None:
-        capturado: dict = {}
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             capturado.update(json.loads(req.content))
@@ -115,7 +116,7 @@ class TestConversaoDeMensagens:
         assert capturado["temperature"] == 0.2
 
     async def test_roles_traduzidos_e_tool_message_carrega_tool_call_id(self) -> None:
-        capturado: dict = {}
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             capturado.update(json.loads(req.content))
@@ -135,11 +136,16 @@ class TestConversaoDeMensagens:
         )
 
         mensagens = capturado["messages"]
-        assert [m["role"] for m in mensagens] == ["system", "user", "assistant", "tool"]
-        assert mensagens[-1]["tool_call_id"] == "call_1"
+        assert [dig(m, "role") for m in as_list(mensagens)] == [
+            "system",
+            "user",
+            "assistant",
+            "tool",
+        ]
+        assert dig(mensagens, -1, "tool_call_id") == "call_1"
 
     async def test_assistant_com_tool_calls_serializa_arguments_como_json(self) -> None:
-        capturado: dict = {}
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             capturado.update(json.loads(req.content))
@@ -155,9 +161,11 @@ class TestConversaoDeMensagens:
             [text_message(MessageRole.USER, "x"), mensagem]
         )
 
-        enviado = capturado["messages"][-1]
-        assert enviado["tool_calls"][0]["function"]["name"] == "somar"
-        assert json.loads(enviado["tool_calls"][0]["function"]["arguments"]) == {"a": 1}
+        enviado = dig(capturado, "messages", -1)
+        assert dig(enviado, "tool_calls", 0, "function", "name") == "somar"
+        assert json.loads(
+            as_str(dig(enviado, "tool_calls", 0, "function", "arguments"))
+        ) == {"a": 1}
 
     async def test_mensagem_de_role_desconhecido_falha(self) -> None:
         def handler(_req: httpx.Request) -> httpx.Response:
@@ -173,7 +181,7 @@ class TestConversaoDeMensagens:
         """Regressão: `_to_openrouter_message` usava `msg.text()`, que só
         concatena blocos `text` — um anexo de imagem desaparecia do payload
         sem erro nem log."""
-        capturado: dict = {}
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             capturado.update(json.loads(req.content))
@@ -189,17 +197,17 @@ class TestConversaoDeMensagens:
 
         await _client(handler).agenerate([mensagem])
 
-        partes = capturado["messages"][0]["content"]
-        assert {"type": "text", "text": "olha essa imagem"} in partes
+        partes = dig(capturado, "messages", 0, "content")
+        assert {"type": "text", "text": "olha essa imagem"} in as_list(partes)
         assert {
             "type": "image_url",
             "image_url": {"url": "data:image/png;base64,abc"},
-        } in partes
+        } in as_list(partes)
 
 
 class TestToolCalling:
     async def test_tool_spec_vira_schema_openai_no_payload(self) -> None:
-        capturado: dict = {}
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             capturado.update(json.loads(req.content))
@@ -222,7 +230,7 @@ class TestToolCalling:
             [text_message(MessageRole.USER, "busca x")], tools=[spec]
         )
 
-        assert capturado["tools"][0]["function"]["name"] == "buscar"
+        assert dig(capturado, "tools", 0, "function", "name") == "buscar"
 
     async def test_tool_call_nao_streaming_volta_montada(self) -> None:
         def handler(_req: httpx.Request) -> httpx.Response:

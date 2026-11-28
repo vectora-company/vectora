@@ -269,9 +269,9 @@ class TestConfigTomlAdapter:
     def test_set_chama_write_config_section_e_atualiza_settings(
         self, monkeypatch: pytest.MonkeyPatch, _restore_settings: Settings
     ) -> None:
-        calls: list[tuple[str, dict]] = []
+        calls: list[tuple[str, JsonObject]] = []
 
-        def _fake_write(section: str, values: dict) -> None:
+        def _fake_write(section: str, values: JsonObject) -> None:
             calls.append((section, values))
 
         monkeypatch.setattr(

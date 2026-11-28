@@ -14,6 +14,7 @@ from backend.context_graph.graph_index import (
     purge_graph_index,
     search_graph_nodes,
 )
+from backend.vtypes.contracts import JsonObject
 
 _GETDB = "backend.context_graph.graph_index._get_db"
 _EMBED = "backend.context_graph.graph_index._embed_texts"
@@ -58,7 +59,7 @@ def _mock_lancedb() -> AsyncMock:
     return db
 
 
-def _df(rows: list[tuple[int, dict]]) -> MagicMock:
+def _df(rows: list[tuple[int, dict[str, str]]]) -> MagicMock:
     """Fake DataFrame com iterrows()."""
     df = MagicMock()
     df.iterrows.return_value = iter(rows)

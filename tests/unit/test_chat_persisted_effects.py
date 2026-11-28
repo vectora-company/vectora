@@ -20,7 +20,9 @@ from backend.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolRegistry, ToolSpec
+from backend.vtypes.contracts import JsonObject
 from backend.vtypes.message import MessageRole, VMessage, VMessageChunk, text_message
+from tests.json_values import as_str
 
 THREAD = "thread-efeitos"
 
@@ -65,7 +67,9 @@ class _Client:
         raise NotImplementedError(msg)
 
 
-async def _turno(store: SessionStore, tokens: list[str], turn_id: str) -> list[dict]:
+async def _turno(
+    store: SessionStore, tokens: list[str], turn_id: str
+) -> list[JsonObject]:
     parent = await store.append_message(
         THREAD, text_message(MessageRole.USER, "oi"), turn_id=turn_id
     )
@@ -127,7 +131,7 @@ async def test_cursores_do_stream_sao_contiguos_e_apontam_para_o_run_gravado(
     out = await _turno(store, ["a", "b", "c"], "turn-cursor")
 
     assert [e["seq"] for e in out] == list(range(1, len(out) + 1))
-    run_ids = {e["event_id"].rsplit(":", 1)[0] for e in out}
+    run_ids = {as_str(e["event_id"]).rsplit(":", 1)[0] for e in out}
     assert len(run_ids) == 1
     assert out[-1]["event_id"] == f"{run_ids.pop()}:{len(out)}"
     assert out[-1]["type"] == "done"

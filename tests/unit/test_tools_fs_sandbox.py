@@ -13,6 +13,7 @@ from backend.sandbox.workspace_jail import WorkerSpawnError
 from backend.tools import fs as fs_mod
 from backend.tools.context import ctx_from_config
 from backend.vtypes import Workspace
+from backend.vtypes.contracts import JsonObject
 
 
 @pytest.fixture
@@ -42,11 +43,11 @@ def _write_sandbox_toml(tmp_path: Path) -> None:
 
 
 class _FakeWorker:
-    def __init__(self, responses: list[dict]) -> None:
+    def __init__(self, responses: list[JsonObject]) -> None:
         self._responses = list(responses)
-        self.calls: list[tuple[str, dict]] = []
+        self.calls: list[tuple[str, dict[str, list[str] | str]]] = []
 
-    async def request(self, op: str, **kwargs: list[str] | str) -> dict:
+    async def request(self, op: str, **kwargs: list[str] | str) -> JsonObject:
         self.calls.append((op, kwargs))
         return self._responses.pop(0)
 

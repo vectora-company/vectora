@@ -239,7 +239,7 @@ async def test_board_batch_queries_treatem_ids_como_dados(
     async def get_recording_connection() -> RecordingConnection:
         return RecordingConnection()
 
-    async def skip_legacy_upgrade(_connection: aiosqlite.Connection) -> None:
+    async def skip_legacy_upgrade(_connection: RecordingConnection) -> None:
         return None
 
     monkeypatch.setattr(kanban, "_get_db", get_recording_connection)

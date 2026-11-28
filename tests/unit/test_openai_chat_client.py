@@ -15,7 +15,7 @@ from httpx import Request, Response
 from backend.llm.openai.chat_client import OpenAIChatClient
 from backend.llm.openai.client import OpenAIClient, OpenAIResponseError
 from backend.tools.registry import ToolExtras, vtool
-from backend.vtypes.contracts import JsonValue
+from backend.vtypes.contracts import JsonObject, JsonValue
 from backend.vtypes.message import (
     ContentBlock,
     MessageRole,
@@ -23,6 +23,7 @@ from backend.vtypes.message import (
     VMessage,
     text_message,
 )
+from tests.json_values import as_container, as_list, as_object, dig
 
 
 def _client(handler: Callable[[httpx.Request], httpx.Response]) -> OpenAIChatClient:
@@ -33,7 +34,7 @@ def _client(handler: Callable[[httpx.Request], httpx.Response]) -> OpenAIChatCli
     return OpenAIChatClient(model="gpt-5", client=http_client)
 
 
-def _ok_response(text: str = "Olá", **extra: JsonValue) -> dict:
+def _ok_response(text: str = "Olá", **extra: JsonValue) -> JsonObject:
     return {
         "id": "resp_1",
         "status": "completed",
@@ -69,7 +70,7 @@ class TestConversaoDeMensagens:
     async def test_roles_traduzidos_e_tool_message_vira_function_call_output(
         self,
     ) -> None:
-        capturado: dict = {}
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             import json as _json
@@ -90,17 +91,17 @@ class TestConversaoDeMensagens:
             ]
         )
 
-        tipos = [item.get("type") for item in capturado["input"]]
-        roles = [item.get("role") for item in capturado["input"]]
+        tipos = [as_object(item).get("type") for item in as_list(capturado["input"])]
+        roles = [as_object(item).get("role") for item in as_list(capturado["input"])]
         assert roles[:3] == ["system", "user", "assistant"]
         assert tipos[-1] == "function_call_output"
-        assert capturado["input"][-1]["call_id"] == "call_1"
+        assert dig(capturado, "input", -1, "call_id") == "call_1"
 
     async def test_bloco_de_imagem_nao_e_descartado(self) -> None:
         """Regressão: `_to_openai_input` usava `msg.text()`, que só
         concatena blocos `text` — um anexo de imagem desaparecia do payload
         sem erro nem log."""
-        capturado: dict = {}
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             import json as _json
@@ -118,12 +119,12 @@ class TestConversaoDeMensagens:
 
         await _client(handler).agenerate([mensagem])
 
-        partes = capturado["input"][0]["content"]
-        assert {"type": "input_text", "text": "olha essa imagem"} in partes
+        partes = dig(capturado, "input", 0, "content")
+        assert {"type": "input_text", "text": "olha essa imagem"} in as_list(partes)
         assert {
             "type": "input_image",
             "image_url": "data:image/png;base64,abc",
-        } in partes
+        } in as_list(partes)
 
     async def test_mensagem_de_role_desconhecido_falha(self) -> None:
         def handler(_req: httpx.Request) -> httpx.Response:
@@ -140,7 +141,7 @@ class TestToolCalling:
     async def test_strict_schema_normaliza_opcionais(self) -> None:
         """`strict:true` exige `additionalProperties:false` e todo campo em
         `required` — campos opcionais viram `type:[tipo, "null"]`."""
-        capturado: dict = {}
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             import json as _json
@@ -166,10 +167,10 @@ class TestToolCalling:
             [text_message(MessageRole.USER, "busca x")], tools=[spec]
         )
 
-        tool = capturado["tools"][0]
-        assert tool["strict"] is True
-        assert tool["parameters"]["additionalProperties"] is False
-        assert set(tool["parameters"]["required"]) == {"query", "limit"}
+        tool = dig(capturado, "tools", 0)
+        assert dig(tool, "strict") is True
+        assert dig(tool, "parameters", "additionalProperties") is False
+        assert set(as_list(dig(tool, "parameters", "required"))) == {"query", "limit"}
 
     async def test_tool_call_nao_streaming_volta_montada(self) -> None:
         def handler(_req: Request) -> Response:

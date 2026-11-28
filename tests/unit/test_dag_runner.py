@@ -12,7 +12,8 @@ from aiosqlite import Connection
 from backend.persistence.native.agent_run import AgentRun
 from backend.scheduling import dag_runner
 from backend.scheduling.dag import DAGStage, DAGStore
-from backend.vtypes.contracts import JsonObject
+from backend.vtypes.contracts import JsonObject, JsonValue
+from tests.json_values import as_container, as_object, dig
 
 
 @pytest.mark.asyncio
@@ -39,7 +40,7 @@ async def test_dag_dispatches_only_dependency_ready_stage_then_advances(
     async def connect_db() -> Connection:
         return await aiosqlite.connect(db_path)
 
-    async def create_task(**kwargs: dict[str, str] | str) -> SimpleNamespace:
+    async def create_task(**kwargs: JsonValue) -> SimpleNamespace:
         scheduled.append(kwargs)
         return SimpleNamespace(id="task")
 
@@ -56,7 +57,7 @@ async def test_dag_dispatches_only_dependency_ready_stage_then_advances(
     async def get_sessions() -> Sessions:
         return Sessions()
 
-    scheduled: list[dict] = []
+    scheduled: list[JsonValue] = []
     monkeypatch.setattr("backend.scheduling.background_tasks._get_db", connect_db)
     monkeypatch.setattr("backend.scheduling.background_tasks.create_task", create_task)
     monkeypatch.setattr(
@@ -64,16 +65,18 @@ async def test_dag_dispatches_only_dependency_ready_stage_then_advances(
     )
 
     assert await dag_runner.dispatch_execution(execution.execution_id) == 1
-    assert scheduled[0]["session_id"] == "parent-thread"
-    assert scheduled[0]["trigger_config"]["dag_stage_id"] == "first"
-    assert "Primeira etapa" in scheduled[0]["instruction"]
+    assert dig(scheduled, 0, "session_id") == "parent-thread"
+    assert dig(scheduled, 0, "trigger_config", "dag_stage_id") == "first"
+    assert "Primeira etapa" in as_container(dig(scheduled, 0, "instruction"))
 
     await dag_runner.finish_stage_from_task(
-        scheduled[0]["trigger_config"], passed=True, result="resultado primeiro"
+        as_object(dig(scheduled, 0, "trigger_config")),
+        passed=True,
+        result="resultado primeiro",
     )
     assert len(scheduled) == 2
-    assert scheduled[1]["trigger_config"]["dag_stage_id"] == "second"
-    assert "resultado primeiro" in scheduled[1]["instruction"]
+    assert dig(scheduled, 1, "trigger_config", "dag_stage_id") == "second"
+    assert "resultado primeiro" in as_container(dig(scheduled, 1, "instruction"))
 
 
 @pytest.mark.asyncio

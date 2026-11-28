@@ -19,7 +19,8 @@ import pytest
 from backend.tools import browser_devtools as bd
 from backend.tools.context import ToolContext
 from backend.vtypes.browser import AxNode, HeapGroup
-from backend.vtypes.contracts import JsonObject
+from backend.vtypes.contracts import JsonObject, JsonValue
+from tests.json_values import as_list, dig
 
 
 @pytest.fixture(autouse=True)
@@ -527,7 +528,9 @@ async def test_browser_emulate_sem_parametros_nao_aplica_nada(
 
 class _FakeCDPForTrace:
     def __init__(self) -> None:
-        self._handlers: dict[str, list] = {}
+        self._handlers: dict[
+            str, list[Callable[[dict[str, list[dict[str, str]]]], None]]
+        ] = {}
 
         async def _send(method: str, params: dict[str, str] | None = None) -> None:
             if method == "Tracing.end":
@@ -536,7 +539,11 @@ class _FakeCDPForTrace:
 
         self.send = AsyncMock(side_effect=_send)
 
-    def on(self, event: str, handler: Callable[[JsonObject], None]) -> None:
+    def on(
+        self,
+        event: str,
+        handler: Callable[[dict[str, list[dict[str, str]]]], None],
+    ) -> None:
         self._handlers.setdefault(event, []).append(handler)
 
     def emit(self, event: str, params: dict[str, list[dict[str, str]]]) -> None:
@@ -620,7 +627,7 @@ async def test_start_e_stop_trace_resume_eventos_coletados(
 # ---------------------------------------------------------------------------
 
 
-def _sample_heap_snapshot() -> dict:
+def _sample_heap_snapshot() -> JsonObject:
     return {
         "snapshot": {
             "meta": {
@@ -665,7 +672,7 @@ def _sample_heap_snapshot() -> dict:
     }
 
 
-def _fake_tab_for_heap(snapshot: dict) -> SimpleNamespace:
+def _fake_tab_for_heap(snapshot: JsonObject) -> SimpleNamespace:
     cdp = SimpleNamespace()
     payload = json.dumps(snapshot)
 
@@ -1086,7 +1093,8 @@ async def test_browser_compare_heap_snapshots_retorna_o_que_cresceu(
     grown = _sample_heap_snapshot()
     # Duplica o nó "object:Bar" (nodes[7:14]) — mesma memória some do "Foo"
     # e reaparece a mais no "Bar", simulando crescimento real de heap.
-    grown["nodes"] = grown["nodes"] + grown["nodes"][7:14]
+    nodes = as_list(grown["nodes"])
+    grown["nodes"] = nodes + nodes[7:14]
     after_path.write_text(json.dumps(grown), encoding="utf-8")
 
     result = json.loads(
@@ -1108,7 +1116,7 @@ async def test_browser_compare_heap_snapshots_retorna_o_que_cresceu(
 
 class _FakeCDPForScreencast:
     def __init__(self) -> None:
-        self._handlers: dict[str, list] = {}
+        self._handlers: dict[str, list[Callable[[JsonObject], None]]] = {}
         self.send = AsyncMock()
 
     def on(self, event: str, handler: Callable[[JsonObject], None]) -> None:

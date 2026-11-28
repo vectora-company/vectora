@@ -17,6 +17,8 @@ import pytest
 
 from backend.api.native_stream import stream_engine_events
 from backend.engine.stream_events import EventSink, MessageChunk
+from backend.vtypes.contracts import JsonObject
+from tests.json_values import as_container
 
 
 @pytest.fixture(autouse=True)
@@ -24,12 +26,12 @@ def _isolated(_no_thread_persistence: None) -> None:
     pass
 
 
-def _sem_envelope(event: dict) -> dict:
+def _sem_envelope(event: JsonObject) -> JsonObject:
     """O evento sem o envelope de ordem (``seq`` e ``event_id``) do stream."""
     return {k: v for k, v in event.items() if k not in {"seq", "event_id"}}
 
 
-def _parse(sse: str) -> dict:
+def _parse(sse: str) -> JsonObject:
     """Decodifica uma linha SSE ``data: {...}\\n\\n`` em dict."""
     assert sse.startswith("data: ")
     return json.loads(sse[len("data: ") :].strip())
@@ -85,7 +87,7 @@ async def test_explicit_cancel_stops_server_run_and_finishes_stream() -> None:
     first = _parse(await gen.__anext__())
     assert first["type"] == "thread"
 
-    async def drain() -> list[dict]:
+    async def drain() -> list[JsonObject]:
         return [_parse(line) async for line in gen]
 
     drain_task = asyncio.create_task(drain())
@@ -350,8 +352,8 @@ async def test_provider_error_midstream_becomes_clean_rate_limit() -> None:
     errors = [e for e in out if e["type"] == "error"]
     assert len(errors) == 1
     assert errors[0]["code"] == "RATE_LIMIT"
-    assert "RESOURCE_EXHAUSTED" not in errors[0]["message"]
-    assert "429" not in errors[0]["message"]
+    assert "RESOURCE_EXHAUSTED" not in as_container(errors[0]["message"])
+    assert "429" not in as_container(errors[0]["message"])
 
 
 # ============================================================================

@@ -25,7 +25,7 @@ from backend.services.media_previews import (
 from backend.settings import settings
 from backend.tools.context import ToolContext
 from backend.tools.media_native import pdf_to_images, video_to_frames
-from backend.vtypes.contracts import JsonObject
+from backend.vtypes.contracts import JsonObject, JsonValue
 
 requires_ffmpeg = pytest.mark.skipif(
     shutil.which("ffmpeg") is None, reason="ffmpeg necessário"
@@ -145,19 +145,29 @@ class TestPaginasDoPdf:
         assert png.startswith(b"\x89PNG")
 
 
+class _Item(TypedDict, total=False):
+    """Página ou quadro listado na resposta das ferramentas."""
+
+    page: int
+    time_ms: int
+    url: str
+
+
 class _ToolResult(TypedDict, total=False):
     """Campos que os testes leem da resposta JSON das ferramentas."""
 
     error: str
-    pages: list[dict[str, int]]
+    pages: list[_Item]
     next_page: int | None
     total_pages: int
-    frames: list[dict[str, int]]
+    frames: list[_Item]
     duration_ms: int
+    model_image: JsonValue
+    url: str
     truncated: bool
     returned: int
     next_start_ms: int | None
-    model_images: list[dict[str, str]]
+    model_images: list[dict[str, str | int]]
 
 
 class TestFerramentaPdfToImages:

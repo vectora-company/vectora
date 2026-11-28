@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import io
 import json
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Literal, NoReturn
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -34,7 +34,9 @@ def _make_registry(tmp_path: Path) -> tuple[MagicMock, MagicMock]:
     return registry, ws
 
 
-def _write_graph(tmp_path: Path, data: dict) -> Path:
+def _write_graph(
+    tmp_path: Path, data: Mapping[str, JsonValue | Sequence[Mapping[str, str]]]
+) -> Path:
     d = tmp_path / ".vectora" / "context-graph"
     d.mkdir(parents=True, exist_ok=True)
     (d / "graph.json").write_text(json.dumps(data), encoding="utf-8")
@@ -712,9 +714,7 @@ class TestPostBuild:
 
         registry, _ = _make_registry(tmp_path)
 
-        async def pipeline_ok(
-            *_a: str, resume: bool = False, **_k: JsonValue
-        ) -> MagicMock:
+        async def pipeline_ok[**P](*_a: P.args, **_k: P.kwargs) -> MagicMock:
             return MagicMock(error=None, node_count=0, edge_count=0)
 
         mock_pipeline = AsyncMock(side_effect=pipeline_ok)
@@ -1331,7 +1331,7 @@ class TestFalkorDBDestination:
                 return (sock, host)
 
         class FakeConnectionPool:
-            def __init__(self, **kwargs: JsonValue) -> None:
+            def __init__(self, **kwargs: JsonValue | type) -> None:
                 connections["pool"] = kwargs
 
         class FakeGraph:

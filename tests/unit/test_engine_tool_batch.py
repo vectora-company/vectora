@@ -1211,7 +1211,7 @@ class TestRedacaoDeSegredosPosExecucao:
             def __init__(self, verdict: bool) -> None:
                 self.verdict = verdict
 
-            def validate_call(self, name: str, args: dict) -> tuple[bool, str]:
+            def validate_call(self, name: str, args: JsonObject) -> tuple[bool, str]:
                 time.sleep(0.3)
                 return self.verdict, "" if self.verdict else "fora da allowlist"
 

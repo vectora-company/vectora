@@ -20,6 +20,7 @@ from starlette.requests import Request
 
 from backend.api.handlers import license as handler
 from backend.services import license as lic
+from backend.vtypes.contracts import JsonObject
 
 
 @pytest.fixture(autouse=True)
@@ -32,11 +33,11 @@ def _isolado(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 class _FakeResponse:
-    def __init__(self, payload: dict, status_code: int = 200) -> None:
+    def __init__(self, payload: JsonObject, status_code: int = 200) -> None:
         self._payload = payload
         self.status_code = status_code
 
-    def json(self) -> dict:
+    def json(self) -> JsonObject:
         return self._payload
 
     def raise_for_status(self) -> None:
@@ -46,14 +47,14 @@ class _FakeResponse:
 
 def _patch_http(
     monkeypatch: pytest.MonkeyPatch,
-    responses: dict[str, tuple[dict, int]],
-) -> list[tuple[str, dict]]:
+    responses: dict[str, tuple[JsonObject, int]],
+) -> list[tuple[str, JsonObject]]:
     """Mocka httpx.AsyncClient.post nos módulos handler e serviço.
 
     ``responses`` mapeia substring da URL → (payload, status). Retorna a lista
     de chamadas capturadas (url, json_body).
     """
-    calls: list[tuple[str, dict]] = []
+    calls: list[tuple[str, JsonObject]] = []
 
     class _FakeClient:
         def __init__[**P](self, *args: P.args, **kwargs: P.kwargs) -> None: ...
@@ -69,7 +70,11 @@ def _patch_http(
         ) -> None: ...
 
         async def post[**P](
-            self, url: str, json: dict | None = None, *_args: P.args, **kw: P.kwargs
+            self,
+            url: str,
+            json: JsonObject | None = None,
+            *_args: P.args,
+            **kw: P.kwargs,
         ) -> _FakeResponse:
             calls.append((url, json or {}))
             for fragment, (payload, status) in responses.items():
@@ -176,8 +181,8 @@ def _connect(
     role: str | None = "root",
     email: str = "user@example.com",
     password: str = "secret",
-    responses: dict[str, tuple[dict, int]] | None = None,
-) -> tuple[dict, list[tuple[str, dict]]]:
+    responses: dict[str, tuple[JsonObject, int]] | None = None,
+) -> tuple[JsonObject, list[tuple[str, JsonObject]]]:
     calls = _patch_http(monkeypatch, responses or {})
     body = handler.ConnectBody(email=email, password=password)
     result = asyncio.run(handler.license_connect(body, _request_with_role(role)))

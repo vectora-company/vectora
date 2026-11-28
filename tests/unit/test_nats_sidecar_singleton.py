@@ -33,7 +33,7 @@ def _sidecar_limpo(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
 
 def _registra(store_dir: Path, pid: int, url: str = "") -> None:
     store_dir.mkdir(parents=True, exist_ok=True)
-    payload: dict = {"pids": [pid]}
+    payload: JsonObject = {"pids": [pid]}
     if url:
         payload["url"] = url
     (store_dir / ns._PID_FILE_NAME).write_text(json.dumps(payload), encoding="utf-8")

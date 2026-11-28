@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -11,7 +12,9 @@ import pytest
 from backend.storage.vectorstore.base import VectorHit
 from backend.tools.context import ToolContext
 from backend.vtypes import Document
+from backend.vtypes.contracts import JsonObject, JsonValue
 from backend.vtypes.rerank import RagHit
+from tests.json_values import as_str
 
 
 class TestVectorSearch:
@@ -454,7 +457,9 @@ class TestVectorSearchBucketFanout:
     workspace (backend/services/rag_buckets.py) — não a tabela `articles`
     inteira sempre."""
 
-    def _mock_backend(self, tables: dict[str, list[dict]]) -> AsyncMock:
+    def _mock_backend(
+        self, tables: Mapping[str, Sequence[Mapping[str, JsonValue]]]
+    ) -> AsyncMock:
         """`tables` mapeia nome de coleção -> lista de linhas (dicts com
         id/_distance/text/metadata) que essa coleção "contém". Devolve um
         `VectorStoreBackend` fake cujo `.search()` só sabe responder pelas
@@ -471,9 +476,9 @@ class TestVectorSearchBucketFanout:
             return [
                 VectorHit(
                     id=str(row["id"]),
-                    score=float(row.get("_distance", 0.0)),
-                    content=row["text"],
-                    metadata=json.loads(row.get("metadata", "{}")),
+                    score=float(str(row.get("_distance", 0.0))),
+                    content=as_str(row["text"]),
+                    metadata=json.loads(as_str(row.get("metadata", "{}"))),
                     collection=collection,
                 )
                 for row in tables[collection]
@@ -1158,7 +1163,7 @@ class TestManageRetriever:
         assert data["status"] == "no_results"
 
     @staticmethod
-    def _mock_backend_with_rows(rows_meta: list[dict]) -> AsyncMock:
+    def _mock_backend_with_rows(rows_meta: list[JsonObject]) -> AsyncMock:
         """Monta um `VectorStoreBackend` fake cujo `list_rows()` devolve
         `VectorRow`s com os metadados dados (ids sintéticos a1, b2, c3...)."""
         from backend.storage.vectorstore.base import VectorRow

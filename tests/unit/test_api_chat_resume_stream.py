@@ -14,6 +14,7 @@ from starlette.responses import StreamingResponse
 from backend.api.handlers.chat import ResumeStreamRequest, resume_stream
 from backend.api.schemas import DoneEvent, ThreadEvent, TokenEvent, encode_event
 from backend.api.sse_sequence import RunEventLog
+from backend.vtypes.contracts import JsonObject
 
 
 def _request(headers: list[tuple[bytes, bytes]] | None = None) -> Request:
@@ -32,7 +33,7 @@ def _finished_log(run_id: str, thread_id: str = "t1") -> RunEventLog:
     return log
 
 
-async def _body(response: StreamingResponse) -> list[dict]:
+async def _body(response: StreamingResponse) -> list[JsonObject]:
     return [
         json.loads(chunk[len("data: ") :])
         async for chunk in response.body_iterator

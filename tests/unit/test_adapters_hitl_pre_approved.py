@@ -15,14 +15,17 @@ import pytest
 
 from backend.api.native_stream import stream_engine_events
 from backend.engine.stream_events import EventSink, HitlRequested
+from backend.vtypes.contracts import JsonObject
 
 
-def _parse(sse: str) -> dict:
+def _parse(sse: str) -> JsonObject:
     assert sse.startswith("data: ")
     return json.loads(sse[len("data: ") :].strip())
 
 
-def _hitl_run(tool_name: str, args: dict) -> Callable[[EventSink], Awaitable[str]]:
+def _hitl_run(
+    tool_name: str, args: JsonObject
+) -> Callable[[EventSink], Awaitable[str]]:
     """``run`` sintético: emite um único ``HitlRequested`` e pausa
     (``stopped_reason="interrupted"``), como o motor nativo faria ao
     encontrar uma tool que exige aprovação."""

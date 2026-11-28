@@ -350,7 +350,7 @@ async def test_close_tab_da_ultima_aba_libera_guards_antes_de_reusar_a_pagina(
     from backend.tools import browser as browser_tools
 
     unroutes: list[tuple[str, _RouteHandler]] = []
-    released: list[str] = []
+    released: list[SimpleNamespace] = []
     redirect_released: list[str] = []
     handler: _RouteHandler = AsyncMock()
 
@@ -376,7 +376,7 @@ async def test_close_tab_da_ultima_aba_libera_guards_antes_de_reusar_a_pagina(
         dialog_policy=None,
     )
 
-    async def _release(target: str) -> None:
+    async def _release(target: SimpleNamespace) -> None:
         released.append(target)
 
     monkeypatch.setattr(browser_tools, "release_navigation_guard", _release)

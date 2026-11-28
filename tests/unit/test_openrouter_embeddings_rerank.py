@@ -18,6 +18,7 @@ from httpx import Request, Response
 from backend.llm.openrouter.client import OpenRouterClient, OpenRouterResponseError
 from backend.llm.openrouter.embeddings import OpenRouterEmbeddings
 from backend.llm.openrouter.rerank import OpenRouterRerank
+from backend.vtypes.contracts import JsonObject, JsonValue
 from backend.vtypes.documents import Document
 
 
@@ -95,7 +96,7 @@ class TestEmbeddings:
     async def test_input_type_diferencia_query_de_documento(self) -> None:
         """Parâmetro que o `OpenAIEmbeddings` com base_url trocado não expõe —
         modelos assimétricos precisam saber se é consulta ou documento."""
-        capturados: list[dict] = []
+        capturados: list[JsonObject] = []
 
         def handler(req: httpx.Request) -> httpx.Response:
             import json as _json
@@ -121,7 +122,7 @@ class TestRerank:
     ]
 
     def _handler_ok(
-        self, capturados: list | None = None
+        self, capturados: list[JsonValue] | None = None
     ) -> Callable[[httpx.Request], httpx.Response]:
         def handler(req: httpx.Request) -> httpx.Response:
             if capturados is not None:

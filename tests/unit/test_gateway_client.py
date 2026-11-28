@@ -14,8 +14,9 @@ import aiohttp
 import pytest
 from aiohttp import ClientTimeout, WSMsgType
 
-from backend.services.gateway import GatewayMessage, GatewayRequestItem
+from backend.services.gateway import GatewayMessage, GatewayRequestItem, _ForwardJob
 from backend.vtypes.contracts import JsonObject, JsonValue
+from tests.json_values import as_str
 
 if TYPE_CHECKING:
     from backend.services.gateway import GatewayClient
@@ -519,9 +520,13 @@ class TestGatewayClientConnectOnce:
         session = MagicMock()
         session.ws_connect = MagicMock(return_value=_AsyncCtx(ws))
 
-        calls: list[tuple[tuple[str, ...], dict[str, JsonValue]]] = []
+        calls: list[
+            tuple[tuple[str, ...], dict[str, JsonValue | aiohttp.ClientTimeout]]
+        ] = []
 
-        def session_factory(*args: str, **kwargs: JsonValue) -> _AsyncCtx[MagicMock]:
+        def session_factory(
+            *args: str, **kwargs: JsonValue | aiohttp.ClientTimeout
+        ) -> _AsyncCtx[MagicMock]:
             calls.append((args, kwargs))
             value = session if len(calls) == 1 else MagicMock()
             return _AsyncCtx(value)
@@ -617,7 +622,7 @@ class TestGatewayClientConnectOnce:
         sessions_seen: list[MagicMock] = []
 
         async def fake_forward(
-            _ws: MagicMock, session_arg: MagicMock, req: JsonObject
+            _ws: _FakeWS, session_arg: MagicMock, req: JsonObject
         ) -> None:
             sessions_seen.append(session_arg)
 
@@ -640,7 +645,7 @@ class TestGatewayClientDispatch:
             gateway_url="wss://gateway.vectora.chat",
         )
 
-    def _queue(self) -> Queue:
+    def _queue(self) -> Queue[_ForwardJob | None]:
         from backend.services.gateway import _MAX_CONCURRENT_FORWARDS
 
         return asyncio.Queue(maxsize=_MAX_CONCURRENT_FORWARDS)
@@ -1026,13 +1031,13 @@ class TestGatewayClientConcurrency:
         release_slow = asyncio.Event()
 
         async def fake_forward(
-            ws_arg: AsyncMock, session_arg: AsyncMock, req: GatewayRequestItem
+            ws_arg: AsyncMock, session_arg: AsyncMock, req: JsonObject
         ) -> None:
             assert session_arg is session  # mesma sessão reusada nas duas
-            started.append(req["id"])
+            started.append(as_str(req["id"]))
             if req["id"] == "slow":
                 await release_slow.wait()
-            finished.append(req["id"])
+            finished.append(as_str(req["id"]))
 
         with patch.object(client, "_forward", side_effect=fake_forward):
             workers = [

@@ -16,14 +16,14 @@ from backend.vtypes.contracts import JsonObject, JsonValue
 
 
 def _extraction(
-    nodes: list[dict] | None = None,
-    edges: list[dict] | None = None,
-    hyperedges: list[dict] | None = None,
-) -> dict:
+    nodes: list[JsonObject] | None = None,
+    edges: list[JsonObject] | None = None,
+    hyperedges: list[JsonObject] | None = None,
+) -> JsonObject:
     return {
-        "nodes": nodes or [],
-        "edges": edges or [],
-        "hyperedges": hyperedges or [],
+        "nodes": [*(nodes or [])],
+        "edges": [*(edges or [])],
+        "hyperedges": [*(hyperedges or [])],
     }
 
 
@@ -45,7 +45,7 @@ def _edge(
     rel: str = "calls",
     conf: str = "EXTRACTED",
     source_file: str = "a.py",
-) -> dict:
+) -> JsonObject:
     return {
         "source": src,
         "target": tgt,

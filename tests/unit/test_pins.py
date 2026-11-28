@@ -20,6 +20,7 @@ import pytest
 from aiosqlite import Connection
 
 from backend.api.handlers import threads
+from backend.vtypes.contracts import JsonObject
 
 
 @pytest.fixture
@@ -45,7 +46,7 @@ async def fake_db() -> AsyncIterator[aiosqlite.Connection]:
         await db.close()
 
 
-async def _extra(db: aiosqlite.Connection, thread_id: str) -> dict:
+async def _extra(db: aiosqlite.Connection, thread_id: str) -> JsonObject:
     async with db.execute(
         "SELECT extra FROM vectora_sessions WHERE thread_id = ?", (thread_id,)
     ) as cur:

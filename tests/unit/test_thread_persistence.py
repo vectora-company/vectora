@@ -25,6 +25,9 @@ from fastapi import FastAPI
 from starlette.routing import BaseRoute
 
 from backend.persistence.native.session_store import SessionStore
+from backend.vtypes.contracts import JsonObject, JsonValue
+from backend.vtypes.sql import SqlValue
+from tests.json_values import as_str
 
 
 def _native_dispatch_patches() -> list[_patch[MagicMock | AsyncMock]]:
@@ -132,25 +135,29 @@ class FakeDB:
     """
 
     def __init__(self) -> None:
-        self.rows: dict[str, dict] = {}
-        self.sql_calls: list[tuple[str, tuple]] = []
+        self.rows: dict[str, JsonObject] = {}
+        self.sql_calls: list[tuple[str, tuple[SqlValue, ...]]] = []
 
-    def execute(self, sql: str, params: tuple = ()) -> _CursorProxy:  # sync!
+    def execute(
+        self, sql: str, params: tuple[SqlValue, ...] = ()
+    ) -> _CursorProxy:  # sync!
         self.sql_calls.append((sql, params))
         sql_norm = sql.upper().replace("\n", " ").strip()
 
         if "INSERT OR REPLACE" in sql_norm or (
             "INSERT" in sql_norm and "ON CONFLICT" in sql_norm
         ):
-            thread_id = params[0]
-            created_at = params[1] if len(params) > 1 else "2025-01-01T00:00:00Z"
-            last_activity = params[2] if len(params) > 2 else created_at
-            extra = params[3] if len(params) > 3 else "{}"
+            thread_id = str(params[0])
+            created_at = str(params[1]) if len(params) > 1 else "2025-01-01T00:00:00Z"
+            last_activity = str(params[2]) if len(params) > 2 else created_at
+            extra = str(params[3]) if len(params) > 3 else "{}"
             if thread_id in self.rows:
                 self.rows[thread_id]["last_activity"] = last_activity
                 try:
                     extra_obj = json.loads(extra)
-                    existing = json.loads(self.rows[thread_id].get("extra", "{}"))
+                    existing = json.loads(
+                        as_str(self.rows[thread_id].get("extra", "{}"))
+                    )
                     existing.update(extra_obj)
                     self.rows[thread_id]["extra"] = json.dumps(existing)
                 except Exception:
@@ -166,15 +173,15 @@ class FakeDB:
             cursor = FakeCursor(self, thread_id)
 
         elif "UPDATE" in sql_norm and "vectora_sessions" in sql_norm.lower():
-            thread_id = params[-1] if params else None
+            thread_id = str(params[-1]) if params else None
             if thread_id and thread_id in self.rows:
-                extra_json = params[0]
+                extra_json = str(params[0])
                 self.rows[thread_id]["extra"] = extra_json
             cursor = FakeCursor(self, thread_id)
 
         else:
             # SELECT — lookup pelo primeiro param
-            lookup_id = params[0] if params else None
+            lookup_id = str(params[0]) if params else None
             cursor = FakeCursor(self, lookup_id)
 
         return _CursorProxy(cursor)
@@ -188,16 +195,16 @@ class FakeCursor:
         self._db = db
         self._lookup_id = lookup_id
 
-    async def fetchone(self) -> tuple | None:
+    async def fetchone(self) -> tuple[JsonValue, ...] | None:
         if self._lookup_id and self._lookup_id in self._db.rows:
             return _row_tuple(self._db.rows[self._lookup_id])
         return None
 
-    async def fetchall(self) -> list[tuple]:
+    async def fetchall(self) -> list[tuple[JsonValue, ...]]:
         return [_row_tuple(r) for r in self._db.rows.values()]
 
 
-def _row_tuple(r: dict) -> tuple:
+def _row_tuple(r: JsonObject) -> tuple[JsonValue, ...]:
     return (
         r["thread_id"],
         "human",
@@ -695,7 +702,7 @@ class TestUpdateThreadEndpoint:
             )
             # O title deve ter sido atualizado no DB
             if "thread-upd" in db.rows:
-                extra = json.loads(db.rows["thread-upd"].get("extra", "{}"))
+                extra = json.loads(as_str(db.rows["thread-upd"].get("extra", "{}")))
                 assert extra.get("title") == "Título Persistido"
         finally:
             _restore_app(t_mod, orig_get_db, orig_conn)
@@ -943,7 +950,7 @@ class TestNormalizeMode:
         assert _normalize_mode("qualquer") == "code"
 
 
-def _row(extra: dict) -> tuple:
+def _row(extra: JsonObject) -> tuple[SqlValue, ...]:
     return ("tid", "human", "2026-01-01", "2026-01-02", 0, json.dumps(extra))
 
 

@@ -11,6 +11,7 @@ from types import TracebackType
 import pytest
 
 from backend.services import license as lic
+from backend.vtypes.contracts import JsonObject
 
 
 @pytest.fixture(autouse=True)
@@ -24,7 +25,7 @@ def isolate_cache(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.delenv(var, raising=False)
 
 
-def _write_cache_fixture(payload: dict) -> None:
+def _write_cache_fixture(payload: JsonObject) -> None:
     lic.CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
     lic.CACHE_PATH.write_text(json.dumps(payload), encoding="utf-8")
 
@@ -125,11 +126,11 @@ def test_cache_stale_offline_within_48h(monkeypatch: pytest.MonkeyPatch) -> None
 class _FakeResponse:
     """Resposta httpx mínima para simular a edge function."""
 
-    def __init__(self, payload: dict, status_code: int = 200) -> None:
+    def __init__(self, payload: JsonObject, status_code: int = 200) -> None:
         self._payload = payload
         self.status_code = status_code
 
-    def json(self) -> dict:
+    def json(self) -> JsonObject:
         return self._payload
 
     def raise_for_status(self) -> None:
@@ -138,7 +139,7 @@ class _FakeResponse:
 
 
 def _patch_remote(
-    monkeypatch: pytest.MonkeyPatch, payload: dict, status_code: int = 200
+    monkeypatch: pytest.MonkeyPatch, payload: JsonObject, status_code: int = 200
 ) -> None:
     class _FakeClient:
         def __init__[**P](self, *args: P.args, **kwargs: P.kwargs) -> None: ...

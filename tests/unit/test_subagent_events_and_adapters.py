@@ -14,6 +14,8 @@ from typing import NoReturn
 import pytest
 
 from backend.engine.stream_events import EventSink
+from backend.vtypes.contracts import JsonObject
+from tests.json_values import as_container
 
 
 @pytest.fixture(autouse=True)
@@ -21,7 +23,7 @@ def _isolated(_no_thread_persistence: None) -> None:
     pass
 
 
-def _parse(sse: str) -> dict:
+def _parse(sse: str) -> JsonObject:
     assert sse.startswith("data: ")
     return json.loads(sse[len("data: ") :].strip())
 
@@ -356,5 +358,5 @@ class TestAdaptersRegression:
         # (ver adapters.classify_stream_error): erro genérico → STREAM_ERROR
         # com mensagem limpa. A mensagem técnica fica só no log do servidor.
         assert error_events[0]["code"] == "STREAM_ERROR"
-        assert "erro simulado" not in error_events[0]["message"]
+        assert "erro simulado" not in as_container(error_events[0]["message"])
         assert error_events[0]["message"]

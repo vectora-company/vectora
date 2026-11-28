@@ -211,7 +211,7 @@ def _request() -> Request:
 
 @pytest.mark.asyncio
 async def test_route_lists_committers_without_the_current_user(
-    ws_repo: Path, monkeypatch: pytest.MonkeyPatch
+    ws_repo: Repo, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from backend.api.handlers.workspaces import git_contributors
     from backend.services import github_cli
@@ -228,7 +228,7 @@ async def test_route_lists_committers_without_the_current_user(
 
 @pytest.mark.asyncio
 async def test_route_adds_github_collaborators_and_filters(
-    ws_repo: Path, monkeypatch: pytest.MonkeyPatch
+    ws_repo: Repo, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from backend.api.handlers.workspaces import git_contributors
     from backend.services import github_cli
@@ -254,7 +254,7 @@ async def test_route_adds_github_collaborators_and_filters(
 
 @pytest.mark.asyncio
 async def test_route_finds_an_unknown_github_user_by_username(
-    ws_repo: Path, monkeypatch: pytest.MonkeyPatch
+    ws_repo: Repo, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from backend.api.handlers.workspaces import git_contributors
     from backend.services import github_cli
@@ -277,7 +277,7 @@ async def test_route_finds_an_unknown_github_user_by_username(
 
 @pytest.mark.asyncio
 async def test_route_never_runs_gh_for_a_malicious_username(
-    ws_repo: Path, monkeypatch: pytest.MonkeyPatch
+    ws_repo: Repo, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from backend.api.handlers.workspaces import git_contributors
     from backend.services import github_cli

@@ -38,6 +38,7 @@ from backend.services.desktop_windows import (
 )
 from backend.tools import computer_use as cu
 from backend.tools.context import ToolContext
+from backend.vtypes.context import VectoraContext
 from backend.vtypes.contracts import JsonObject, JsonValue
 
 
@@ -346,7 +347,9 @@ class TestJanelaSelecionada:
             lambda _selection: (_ for _ in ()).throw(PermissionError("foco perdido")),
         )
 
-        async def _capture_audit(*args: str, **kwargs: JsonValue) -> None:
+        async def _capture_audit(
+            *args: str | VectoraContext, **kwargs: JsonValue
+        ) -> None:
             del args
             auditorias.append(kwargs)
 

@@ -26,7 +26,8 @@ import aiosqlite
 import pytest
 from aiosqlite import Connection
 
-from backend.vtypes.contracts import JsonObject
+from backend.vtypes.contracts import JsonObject, JsonValue
+from tests.json_values import dig
 
 
 @pytest.fixture
@@ -708,7 +709,7 @@ class TestEventoSSE:
         from backend.scheduling.kanban import set_status
 
         await _cria(db, "t1", status="ready")
-        chamadas: list[dict] = []
+        chamadas: list[JsonValue] = []
         monkeypatch.setattr(
             webhooks,
             "_emit_sse_event",
@@ -718,9 +719,9 @@ class TestEventoSSE:
         await set_status("t1", "running")
 
         assert len(chamadas) == 1
-        assert chamadas[0]["provider"] == "kanban"
-        assert chamadas[0]["data"]["task_id"] == "t1"
-        assert chamadas[0]["data"]["status"] == "running"
+        assert dig(chamadas, 0, "provider") == "kanban"
+        assert dig(chamadas, 0, "data", "task_id") == "t1"
+        assert dig(chamadas, 0, "data", "status") == "running"
 
     @pytest.mark.asyncio
     async def test_block_task_emite_status_e_block_kind_reason(
@@ -730,7 +731,7 @@ class TestEventoSSE:
         from backend.scheduling.kanban import block_task
 
         await _cria(db, "t1", status="ready")
-        chamadas: list[dict] = []
+        chamadas: list[JsonValue] = []
         monkeypatch.setattr(
             webhooks,
             "_emit_sse_event",
@@ -740,7 +741,7 @@ class TestEventoSSE:
         await block_task("t1", "needs_input", "falta a chave da API")
 
         assert len(chamadas) == 1
-        assert chamadas[0]["data"] == {
+        assert dig(chamadas, 0, "data") == {
             "task_id": "t1",
             # Sem board associado, None (não a chave
             # ausente): o frontend sempre pode checar `data.board_id`.
@@ -766,14 +767,14 @@ class TestEventoSSE:
             ("board-xyz", "t1"),
         )
         await db.commit()
-        chamadas: list[dict] = []
+        chamadas: list[JsonValue] = []
         monkeypatch.setattr(
             webhooks, "_emit_sse_event", lambda **kw: chamadas.append(kw)
         )
 
         await set_status("t1", "running")
 
-        assert chamadas[0]["data"]["board_id"] == "board-xyz"
+        assert dig(chamadas, 0, "data", "board_id") == "board-xyz"
 
     @pytest.mark.asyncio
     async def test_unblock_task_emite_status_ready_sem_block_kind(
@@ -784,7 +785,7 @@ class TestEventoSSE:
 
         await _cria(db, "t1", status="ready")
         await block_task("t1", "needs_input", "falta chave")
-        chamadas: list[dict] = []
+        chamadas: list[JsonValue] = []
         monkeypatch.setattr(
             webhooks,
             "_emit_sse_event",
@@ -794,9 +795,9 @@ class TestEventoSSE:
         await unblock_task("t1")
 
         assert len(chamadas) == 1
-        assert chamadas[0]["data"]["status"] == "ready"
-        assert chamadas[0]["data"]["block_kind"] is None
-        assert chamadas[0]["data"]["block_reason"] is None
+        assert dig(chamadas, 0, "data", "status") == "ready"
+        assert dig(chamadas, 0, "data", "block_kind") is None
+        assert dig(chamadas, 0, "data", "block_reason") is None
 
     @pytest.mark.asyncio
     async def test_falha_ao_emitir_evento_nao_impede_a_transicao_de_status(

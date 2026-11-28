@@ -12,6 +12,7 @@ from git import Repo
 
 from backend.services import commit_message as cm
 from backend.services.commit_message import ChangeContext, ChangedFile
+from backend.vtypes.contracts import JsonValue
 from backend.vtypes.message import VMessage
 
 
@@ -229,7 +230,7 @@ class TestParseAnswer:
 class _FakeLLM:
     def __init__(self, answer: str | Exception) -> None:
         self.answer = answer
-        self.messages: list = []
+        self.messages: list[VMessage] = []
 
     async def agenerate(self, messages: list[VMessage]) -> SimpleNamespace:
         self.messages = messages

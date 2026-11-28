@@ -3,17 +3,38 @@
 from __future__ import annotations
 
 from types import ModuleType
+from typing import TypedDict
 
 import pytest
 
+from backend.engine.conversation_loop import LoopConfig
 from backend.engine.hitl import ApprovalGate
+from backend.engine.stream_events import EventSink
 from backend.engine.subagents import SubagentSpec
 from backend.llm.base import ChatClient
 from backend.persistence.native.session_store import SessionStore
 from backend.services import agent_factory
 from backend.services.agent_factory import NativeAgent
+from backend.services.policy_compiler import PolicySnapshot
+from backend.tools.context import ToolContext
 from backend.tools.registry import ToolRegistry
+from backend.vtypes.engine import ApprovalPredicate
 from tests.chat_fakes import ScriptedChatClient, texto_chunk
+
+
+class RunConversationKwargs(TypedDict, total=False):
+    """Argumentos nomeados de ``run_conversation``, para os fakes que a trocam."""
+
+    session_store: SessionStore
+    chat_client: ChatClient
+    tool_registry: ToolRegistry
+    ctx: ToolContext
+    thread_id: str
+    config: LoopConfig
+    on_event: EventSink | None
+    should_require_approval: ApprovalPredicate | None
+    approval_gate: ApprovalGate | None
+    policy_snapshot: PolicySnapshot | None
 
 
 class RecordingChatClientFactory:

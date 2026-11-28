@@ -27,7 +27,9 @@ from backend.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolRegistry, ToolSpec
+from backend.vtypes.contracts import JsonObject
 from backend.vtypes.message import MessageRole, VMessage, VMessageChunk, text_message
+from tests.json_values import as_str
 
 
 @pytest.fixture
@@ -90,12 +92,12 @@ def _tokenize(text: str) -> list[str]:
     return tokens
 
 
-def _parse(sse: str) -> dict:
+def _parse(sse: str) -> JsonObject:
     assert sse.startswith("data: ")
     return json.loads(sse[len("data: ") :].strip())
 
 
-async def _run_pipeline(session_store: SessionStore, text: str) -> list[dict]:
+async def _run_pipeline(session_store: SessionStore, text: str) -> list[JsonObject]:
     """Roda o pipeline de produção completo: persiste a mensagem do usuário,
     chama ``run_conversation`` de verdade com um ``ChatClient`` real (não
     mock), e coleta as linhas SSE via ``stream_engine_events`` — o mesmo
@@ -129,8 +131,8 @@ async def _run_pipeline(session_store: SessionStore, text: str) -> list[dict]:
     return [_parse(s) for s in lines]
 
 
-def _token_contents(out: list[dict]) -> list[str]:
-    return [e["content"] for e in out if e["type"] == "token"]
+def _token_contents(out: list[JsonObject]) -> list[str]:
+    return [as_str(e["content"]) for e in out if e["type"] == "token"]
 
 
 class TestNativeStreamDedupE2E:

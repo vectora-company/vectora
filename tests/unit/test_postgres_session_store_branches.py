@@ -78,7 +78,7 @@ def _store(connection: _Connection) -> PostgresSessionStore:
     ("stored", "expected"), [(True, True), (False, False), (None, None)]
 )
 def test_postgres_message_round_trip_preserves_error_flag(
-    stored: bool | None, expected: bool
+    stored: bool | None, expected: bool | None
 ) -> None:
     """A coluna PostgreSQL não pode rebaixar falhas persistidas para sucesso."""
     message = _row_to_message(

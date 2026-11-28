@@ -19,6 +19,7 @@ from httpx import Request, Response
 
 from backend.tools.tavily.client import TavilyClient, TavilyResponseError
 from backend.tools.tavily.research import ResearchTimeoutError, run_research
+from backend.vtypes.contracts import JsonObject
 from tests.json_values import as_list, as_object
 
 
@@ -51,7 +52,7 @@ class TestCrawlEMap:
 
     @pytest.mark.asyncio
     async def test_parametros_de_crawl_vao_no_payload(self) -> None:
-        capturado: dict = {}
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             import json as _json
@@ -117,7 +118,7 @@ class TestResearchAssincrono:
             try:
                 status = next(it)
             except StopIteration:
-                corpo: dict = {"request_id": "req-1", "status": "completed"}
+                corpo: JsonObject = {"request_id": "req-1", "status": "completed"}
                 if com_resultado:
                     corpo["output"] = {"answer": "a resposta"}
                 return httpx.Response(200, json=corpo)

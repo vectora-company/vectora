@@ -42,7 +42,7 @@ def sleep(seconds: float) -> str:
 
 
 @server.tool()
-def screenshot() -> list:
+def screenshot() -> list[str | Image]:
     """Devolve texto e uma imagem PNG mínima (ImageContent)."""
     png = b"\x89PNG\r\n\x1a\n" + b"0" * 16
     return ["captura pronta", Image(data=png, format="png")]

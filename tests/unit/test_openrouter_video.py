@@ -22,6 +22,7 @@ from backend.llm.openrouter.video import (
     generate_video,
     start_video_generation,
 )
+from backend.vtypes.contracts import JsonObject, JsonValue
 
 
 def _client(handler: Callable[[httpx.Request], httpx.Response]) -> OpenRouterClient:
@@ -31,7 +32,7 @@ def _client(handler: Callable[[httpx.Request], httpx.Response]) -> OpenRouterCli
     )
 
 
-def _resposta_status(status: str, **extra: dict[str, str] | str) -> dict:
+def _resposta_status(status: str, **extra: JsonValue) -> JsonObject:
     return {"id": "vid-1", "status": status, **extra}
 
 
@@ -69,7 +70,7 @@ class TestInicio:
 
     @pytest.mark.asyncio
     async def test_callback_url_vai_no_payload_quando_informado(self) -> None:
-        capturado: dict = {}
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             import json as _json

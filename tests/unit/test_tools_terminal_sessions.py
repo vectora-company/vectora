@@ -274,7 +274,7 @@ class TestInteractiveTerminalTools:
         assert session is not None
 
         def read_since(
-            _cursor: int, _limit: int
+            _cursor: int | None, _limit: int
         ) -> dict[str, bytes | int | bool | None]:
             return {
                 "data": b"ok",

@@ -5,7 +5,8 @@ from __future__ import annotations
 import pytest
 
 from backend.services import context_summary as cs
-from backend.vtypes.message import MessageRole, text_message
+from backend.vtypes.contracts import JsonValue
+from backend.vtypes.message import MessageRole, VMessage, text_message
 
 
 @pytest.fixture(autouse=True)
@@ -13,7 +14,7 @@ def _reset_state() -> None:
     cs.reset_state()
 
 
-def _make_messages(n: int) -> list:
+def _make_messages(n: int) -> list[VMessage]:
     out = []
     for i in range(n):
         role = MessageRole.USER if i % 2 == 0 else MessageRole.ASSISTANT

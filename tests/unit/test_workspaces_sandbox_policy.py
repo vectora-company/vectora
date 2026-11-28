@@ -25,6 +25,7 @@ from backend.sandbox.policy import (
     trusted_policy_path,
     write_trusted_policy,
 )
+from backend.vtypes.contracts import JsonObject
 
 
 @pytest.fixture(autouse=True)
@@ -126,12 +127,14 @@ async def test_put_em_workspace_nao_confiado_responde_403(
     ],
 )
 async def test_put_recusa_valores_invalidos(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, corpo: dict
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, corpo: JsonObject
 ) -> None:
     _register(monkeypatch, tmp_path)
 
     with pytest.raises(HTTPException) as erro:
-        await update_workspace_sandbox_policy("ws-1", SandboxPolicyBody(**corpo))
+        await update_workspace_sandbox_policy(
+            "ws-1", SandboxPolicyBody.model_validate(corpo)
+        )
 
     assert erro.value.status_code == 400
     assert not trusted_policy_path(tmp_path).exists()

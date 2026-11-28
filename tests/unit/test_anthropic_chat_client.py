@@ -23,7 +23,7 @@ from backend.vtypes.message import (
     VMessage,
     text_message,
 )
-from tests.json_values import as_object, dig
+from tests.json_values import as_container, as_list, as_object, dig
 
 
 @pytest.fixture(autouse=True)
@@ -46,7 +46,7 @@ def _client(handler: Callable[[httpx.Request], httpx.Response]) -> AnthropicChat
     return AnthropicChatClient(model="claude-sonnet-test", client=http_client)
 
 
-def _ok_response(text: str = "Olá", **extra: JsonValue) -> dict:
+def _ok_response(text: str = "Olá", **extra: JsonValue) -> JsonObject:
     return {
         "id": "msg_1",
         "content": [{"type": "text", "text": text}],
@@ -77,7 +77,7 @@ class TestAgenerate:
 
 class TestConversaoDeMensagens:
     async def test_system_vira_parametro_top_level_e_roles_traduzidos(self) -> None:
-        capturado: dict = {}
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             import json as _json
@@ -94,11 +94,16 @@ class TestConversaoDeMensagens:
         )
 
         assert capturado["system"] == "sistema"
-        assert [m["role"] for m in capturado["messages"]] == ["user", "assistant"]
-        assert "system" not in [m.get("role") for m in capturado["messages"]]
+        assert [dig(m, "role") for m in as_list(dig(capturado, "messages"))] == [
+            "user",
+            "assistant",
+        ]
+        assert "system" not in [
+            as_object(m).get("role") for m in as_list(capturado["messages"])
+        ]
 
     async def test_tool_message_vira_user_com_bloco_tool_result(self) -> None:
-        capturado: dict = {}
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             import json as _json
@@ -118,16 +123,16 @@ class TestConversaoDeMensagens:
             ]
         )
 
-        tool_msg = capturado["messages"][-1]
-        assert tool_msg["role"] == "user"
-        bloco = tool_msg["content"][0]
-        assert bloco["type"] == "tool_result"
-        assert bloco["tool_use_id"] == "call_1"
-        assert bloco["content"] == "resultado"
-        assert bloco["is_error"] is True
+        tool_msg = dig(capturado, "messages", -1)
+        assert dig(tool_msg, "role") == "user"
+        bloco = dig(tool_msg, "content", 0)
+        assert dig(bloco, "type") == "tool_result"
+        assert dig(bloco, "tool_use_id") == "call_1"
+        assert dig(bloco, "content") == "resultado"
+        assert dig(bloco, "is_error") is True
 
     async def test_assistant_com_tool_calls_vira_blocos_text_e_tool_use(self) -> None:
-        capturado: dict = {}
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             import json as _json
@@ -145,9 +150,9 @@ class TestConversaoDeMensagens:
             [text_message(MessageRole.USER, "x"), mensagem]
         )
 
-        blocos = capturado["messages"][-1]["content"]
-        assert blocos[0] == {"type": "text", "text": "vou chamar a tool"}
-        assert blocos[1] == {
+        blocos = dig(capturado, "messages", -1, "content")
+        assert dig(blocos, 0) == {"type": "text", "text": "vou chamar a tool"}
+        assert dig(blocos, 1) == {
             "type": "tool_use",
             "id": "call_1",
             "name": "somar",
@@ -168,7 +173,7 @@ class TestConversaoDeMensagens:
         """Regressão: `_to_anthropic_messages` usava `msg.text()` pra
         mensagens `user`/`assistant`, que só concatena blocos `text` — um
         anexo de imagem desaparecia do payload sem erro nem log."""
-        capturado: dict = {}
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             import json as _json
@@ -186,15 +191,15 @@ class TestConversaoDeMensagens:
 
         await _client(handler).agenerate([mensagem])
 
-        partes = capturado["messages"][0]["content"]
-        assert {"type": "text", "text": "olha essa imagem"} in partes
+        partes = dig(capturado, "messages", 0, "content")
+        assert {"type": "text", "text": "olha essa imagem"} in as_list(partes)
         assert {
             "type": "image",
             "source": {"type": "base64", "media_type": "image/png", "data": "abc"},
-        } in partes
+        } in as_list(partes)
 
     async def test_imagem_com_url_direta_vira_bloco_source_url(self) -> None:
-        capturado: dict = {}
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             import json as _json
@@ -211,16 +216,16 @@ class TestConversaoDeMensagens:
 
         await _client(handler).agenerate([mensagem])
 
-        partes = capturado["messages"][0]["content"]
+        partes = dig(capturado, "messages", 0, "content")
         assert {
             "type": "image",
             "source": {"type": "url", "url": "https://exemplo.com/a.png"},
-        } in partes
+        } in as_list(partes)
 
 
 class TestToolCalling:
     async def test_tool_spec_vira_schema_nativo_anthropic(self) -> None:
-        capturado: dict = {}
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             import json as _json
@@ -245,10 +250,12 @@ class TestToolCalling:
             [text_message(MessageRole.USER, "busca x")], tools=[spec]
         )
 
-        tool = capturado["tools"][0]
-        assert tool["name"] == "buscar"
-        assert "input_schema" in tool
-        assert "type" not in tool  # Anthropic não usa o envelope da OpenAI
+        tool = dig(capturado, "tools", 0)
+        assert dig(tool, "name") == "buscar"
+        assert "input_schema" in as_container(tool)
+        assert "type" not in as_container(
+            tool
+        )  # Anthropic não usa o envelope da OpenAI
 
     async def test_tool_use_nao_streaming_volta_montada(self) -> None:
         def handler(_req: Request) -> Response:

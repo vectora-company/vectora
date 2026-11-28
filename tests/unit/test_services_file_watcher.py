@@ -13,6 +13,8 @@ import pytest
 
 import backend.scheduling.file_watcher as fw_module
 from backend.scheduling.file_watcher import FileWatcher, debounce_collect
+from backend.vtypes.contracts import JsonObject
+from tests.json_values import as_container
 
 # ---------------------------------------------------------------------------
 # debounce_collect
@@ -22,12 +24,12 @@ from backend.scheduling.file_watcher import FileWatcher, debounce_collect
 @pytest.mark.asyncio
 async def test_debounce_collect_batches_rapid_events() -> None:
     """Eventos em <300ms devem ser agrupados em um único callback."""
-    received: list[set] = []
+    received: list[set[str]] = []
 
-    async def on_change(paths: set) -> None:
+    async def on_change(paths: set[str]) -> None:
         received.append(paths)
 
-    q: asyncio.Queue = asyncio.Queue()
+    q: asyncio.Queue[str] = asyncio.Queue()
     task = asyncio.create_task(debounce_collect(q, on_change, debounce_ms=50))
 
     await q.put("file_a.py")
@@ -46,12 +48,12 @@ async def test_debounce_collect_batches_rapid_events() -> None:
 @pytest.mark.asyncio
 async def test_debounce_collect_emits_separate_batches_for_spaced_events() -> None:
     """Eventos espaçados >debounce_ms devem gerar callbacks separados."""
-    received: list[set] = []
+    received: list[set[str]] = []
 
-    async def on_change(paths: set) -> None:
+    async def on_change(paths: set[str]) -> None:
         received.append(paths)
 
-    q: asyncio.Queue = asyncio.Queue()
+    q: asyncio.Queue[str] = asyncio.Queue()
     task = asyncio.create_task(debounce_collect(q, on_change, debounce_ms=50))
 
     await q.put("file_a.py")
@@ -86,9 +88,11 @@ async def test_file_watcher_publishes_on_change(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Ao detectar mudanca, deve publicar via KV."""
-    published: list[dict] = []
+    published: list[JsonObject] = []
 
-    async def fake_kv_publish(workspace_id: str, channel: str, payload: dict) -> None:
+    async def fake_kv_publish(
+        workspace_id: str, channel: str, payload: JsonObject
+    ) -> None:
         published.append({"workspace_id": workspace_id, "channel": channel, **payload})
 
     monkeypatch.setattr(fw_module, "_kv_publish", fake_kv_publish)
@@ -98,7 +102,7 @@ async def test_file_watcher_publishes_on_change(
 
     assert len(published) == 1
     assert published[0]["workspace_id"] == "ws-42"
-    assert "files" in published[0].get("tabs", [])
+    assert "files" in as_container(published[0].get("tabs", []))
 
 
 @pytest.mark.asyncio

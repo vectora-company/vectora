@@ -7,7 +7,10 @@ file too large, decode error, json error, root not object, no mcpServers).
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping
 from pathlib import Path
+
+from backend.vtypes.contracts import JsonObject, JsonValue
 
 
 class TestIsMcpConfigPath:
@@ -43,7 +46,9 @@ class TestIsMcpConfigPath:
 
 
 class TestExtractMcpConfig:
-    def _write(self, tmp_path: Path, data: dict, filename: str = ".mcp.json") -> Path:
+    def _write(
+        self, tmp_path: Path, data: Mapping[str, JsonValue], filename: str = ".mcp.json"
+    ) -> Path:
         p = tmp_path / filename
         p.write_text(json.dumps(data), encoding="utf-8")
         return p
@@ -176,7 +181,7 @@ class TestExtractMcpConfig:
             extract_mcp_config,
         )
 
-        servers = {
+        servers: JsonObject = {
             f"svc-{i}": {"command": "cmd"} for i in range(_MAX_SERVERS_PER_FILE + 10)
         }
         p = self._write(tmp_path, {"mcpServers": servers})

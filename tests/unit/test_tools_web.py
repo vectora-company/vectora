@@ -299,12 +299,10 @@ class TestFetchUrlSsrfGuard:
             ) -> None:
                 return None
 
-        transports: list[httpx.AsyncBaseTransport] = []
+        transports: list[tuple[str, str]] = []
 
         class _Client:
-            def __init__(
-                self, *, transport: httpx.AsyncBaseTransport, **_: float
-            ) -> None:
+            def __init__(self, *, transport: tuple[str, str], **_: float) -> None:
                 transports.append(transport)
 
             async def __aenter__(self) -> _Client:

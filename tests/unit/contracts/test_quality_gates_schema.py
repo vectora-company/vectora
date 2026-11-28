@@ -12,7 +12,8 @@ from backend.contracts.models import (
     QualityGateSpec,
     WorkspaceVerificationProfile,
 )
-from backend.vtypes.contracts import JsonValue
+from backend.vtypes.contracts import JsonObject, JsonValue
+from tests.json_values import as_container, as_object
 
 
 def test_quality_gate_spec_and_profile_instantiation() -> None:
@@ -114,15 +115,17 @@ def test_quality_gates_bundle_all_refs_resolve() -> None:
     )
     schema_json = json.loads(schema_file.read_text(encoding="utf-8"))
 
-    def _resolve_pointer(root: dict, pointer: str) -> dict:
+    def _resolve_pointer(root: JsonObject, pointer: str) -> JsonObject:
         """Executa a operação resolve pointer."""
         assert pointer.startswith("#/"), f"Referência externa não suportada: {pointer}"
         parts = pointer[2:].split("/")
-        curr = root
+        curr: JsonValue = root
         for part in parts:
-            assert part in curr, f"Referência {pointer} falhou em resolver '{part}'"
-            curr = curr[part]
-        return curr
+            assert part in as_container(curr), (
+                f"Referência {pointer} falhou em resolver '{part}'"
+            )
+            curr = as_object(curr)[part]
+        return as_object(curr)
 
     refs_found: list[str] = []
 

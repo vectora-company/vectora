@@ -16,6 +16,8 @@ from backend.tools.learning import (
     learn_from_session,
     save_learned_fact,
 )
+from backend.vtypes.context import VectoraContext
+from backend.vtypes.contracts import JsonObject
 from backend.vtypes.skill import Skill
 
 
@@ -169,7 +171,7 @@ async def test_install_learned_skill_mirrors_artifact_and_resolves_pending(
     )
     skills_module._versions.clear()
 
-    create_artifact_calls: list[dict] = []
+    create_artifact_calls: list[dict[str, str | ToolContext]] = []
 
     async def _fake_create_artifact(
         *, artifact_type: str, title: str, content: str, ctx: ToolContext
@@ -213,9 +215,9 @@ async def test_install_learned_skill_mirrors_artifact_and_resolves_pending(
 async def test_save_learned_fact_persists_via_save_memory(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    save_memory_calls: list[dict] = []
+    save_memory_calls: list[dict[str, str | ToolContext | JsonObject]] = []
 
-    async def _fake_save_memory(**kwargs: str) -> str:
+    async def _fake_save_memory(**kwargs: str | ToolContext | JsonObject) -> str:
         save_memory_calls.append(kwargs)
         return "ok"
 

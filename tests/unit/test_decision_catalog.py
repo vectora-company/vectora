@@ -10,6 +10,7 @@ from backend.llm.systemone.catalog import (
     decision_catalog,
     live_decision_catalog,
 )
+from backend.vtypes.contracts import JsonObject
 
 
 def test_todas_as_familias_pedidas_estao_no_catalogo() -> None:
@@ -72,7 +73,7 @@ async def test_lista_ao_vivo_acrescenta_modelos_novos_e_cai_no_estatico(
     class _Resp:
         def raise_for_status(self) -> None: ...
 
-        def json(self) -> dict:
+        def json(self) -> JsonObject:
             return {
                 "data": [
                     {"id": "novo/decider-9", "name": "Novo: Decider 9"},

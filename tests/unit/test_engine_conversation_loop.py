@@ -1641,7 +1641,7 @@ class TestEmissaoDeEventos:
         assert segredo not in json.dumps([message.to_dict() for message in history])
         assert pending["args"]["input_preview"] == "<redacted>"
 
-        chamadas: list[JsonObject] = []
+        chamadas: list[dict[str, JsonValue | VectoraContext]] = []
 
         async def fake_execute(
             tool_call: ToolCall,
@@ -2707,7 +2707,7 @@ class TestResumeConversation:
         from backend.persistence.telemetry import telemetry
         from backend.services.media_quota import media_quota
 
-        chamadas: list[JsonObject] = []
+        chamadas: list[dict[str, JsonValue | VectoraContext]] = []
         eventos_quota: list[tuple[str, JsonObject]] = []
 
         async def fake_summary(_user_id: str) -> dict[str, int]:
@@ -2718,7 +2718,7 @@ class TestResumeConversation:
             """Executa a operação record quota."""
             eventos_quota.append((event, fields))
 
-        async def fake_media_handler(**kwargs: JsonValue) -> str:
+        async def fake_media_handler(**kwargs: JsonValue | VectoraContext) -> str:
             """Executa a operação fake media handler."""
             chamadas.append(kwargs)
             return "mídia gerada"
@@ -2822,13 +2822,13 @@ class TestResumeConversation:
         """Após restart, a pendência continua segura e não reidrata o payload."""
         from backend.services.media_quota import media_quota
 
-        chamadas: list[JsonObject] = []
+        chamadas: list[dict[str, JsonValue | VectoraContext]] = []
 
         async def fake_summary(_user_id: str) -> dict[str, int]:
             """Executa a operação fake summary."""
             return {"remaining": 100, "used": 0, "limit": 100}
 
-        async def fake_media_handler(**kwargs: JsonValue) -> str:
+        async def fake_media_handler(**kwargs: JsonValue | VectoraContext) -> str:
             """Executa a operação fake media handler."""
             chamadas.append(kwargs)
             return "mídia gerada"

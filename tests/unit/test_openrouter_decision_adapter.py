@@ -21,6 +21,8 @@ from backend.llm.systemone.types import (
     ScoreQuestion,
     SystemOneRequest,
 )
+from backend.vtypes.contracts import JsonObject
+from tests.json_values import as_container
 
 
 def _request() -> SystemOneRequest:
@@ -47,7 +49,7 @@ def _adapter(
 
 @pytest.mark.asyncio
 async def test_envia_perguntas_no_formato_do_openrouter_e_converte_respostas() -> None:
-    seen: dict = {}
+    seen: JsonObject = {}
 
     def handler(request: httpx.Request) -> httpx.Response:
         seen["url"] = str(request.url)
@@ -79,7 +81,9 @@ async def test_envia_perguntas_no_formato_do_openrouter_e_converte_respostas() -
 
     assert seen["url"] == "https://openrouter.ai/api/alpha/decisions"
     assert seen["auth"] == "Bearer sk-test"
-    assert '"criteria":{"billing":"cobrança","suporte":"bugs"}' in seen["body"]
+    assert '"criteria":{"billing":"cobrança","suporte":"bugs"}' in as_container(
+        seen["body"]
+    )
     churn = response.answers["churn"]
     dept = response.answers["dept"]
     urgencia = response.answers["urgencia"]

@@ -13,6 +13,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import numpy as np
 import pytest
 from fastapi import HTTPException
 
@@ -178,14 +179,14 @@ def test_local_transcription_probe_runs_cached_model_without_network(
     )
     snapshot.mkdir(parents=True)
     (snapshot / "model.bin").write_bytes(b"weights")
-    calls: list[JsonObject] = []
+    calls: list[dict[str, JsonValue | np.ndarray]] = []
 
     class FakeWhisperModel:
         def __init__(self, model_path: str, **kwargs: JsonValue) -> None:
             calls.append({"model_path": model_path, **kwargs})
 
         def transcribe(
-            self, audio: str, **kwargs: JsonValue
+            self, audio: str | np.ndarray, **kwargs: JsonValue
         ) -> tuple[Iterator[SimpleNamespace], None]:
             calls.append({"audio": audio, **kwargs})
             return iter(()), None

@@ -12,6 +12,7 @@ import pytest
 from fastapi import Request
 
 from backend.storage.vectorstore.base import VectorRow
+from backend.vtypes.contracts import JsonObject
 
 
 @dataclass
@@ -58,7 +59,7 @@ class _FakeVectorStoreBackend:
         raise NotImplementedError
 
 
-def _row(doc_id: str, metadata: dict) -> VectorRow:
+def _row(doc_id: str, metadata: JsonObject) -> VectorRow:
     return VectorRow(id=doc_id, vector=[], text="", metadata=metadata)
 
 

@@ -18,6 +18,7 @@ from httpx import Request, Response
 
 from backend.llm.openrouter.client import OpenRouterClient, OpenRouterResponseError
 from backend.llm.openrouter.media import generate_image_bytes, synthesize_speech_bytes
+from backend.vtypes.contracts import JsonObject
 
 #: PNG mínimo válido — o conteúdo importa: o teste de formato compara bytes.
 _PNG = base64.b64decode(
@@ -51,7 +52,7 @@ class TestImagem:
 
     @pytest.mark.asyncio
     async def test_parametros_opcionais_vao_no_payload(self) -> None:
-        capturado: dict = {}
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             import json as _json
@@ -122,7 +123,7 @@ class TestTTS:
 
     @pytest.mark.asyncio
     async def test_response_format_e_speed_vao_no_payload(self) -> None:
-        capturado: dict = {}
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             import json as _json

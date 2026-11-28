@@ -10,6 +10,7 @@ import pytest
 from fastapi import HTTPException
 
 from backend.api.handlers import github
+from backend.vtypes.contracts import JsonObject
 from tests.fake_requests import fake_request
 
 
@@ -18,7 +19,9 @@ def _request(user_id: str | None = "alice") -> MagicMock:
     return fake_request(state=SimpleNamespace(user=user))
 
 
-def _fake_gh(monkeypatch: pytest.MonkeyPatch, result: dict) -> list[list[str]]:
+def _fake_gh(
+    monkeypatch: pytest.MonkeyPatch, result: dict[str, str]
+) -> list[list[str]]:
     calls: list[list[str]] = []
 
     async def fake(

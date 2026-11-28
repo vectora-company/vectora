@@ -14,7 +14,7 @@ from backend.llm.media_parts import (
     resolve_native_media,
 )
 from backend.llm.openrouter.client import OpenRouterClient
-from backend.vtypes.contracts import JsonObject
+from backend.vtypes.contracts import JsonObject, JsonValue
 from backend.vtypes.message import (
     ContentBlock,
     MediaKind,
@@ -22,6 +22,7 @@ from backend.vtypes.message import (
     VMessage,
     VMessageChunk,
 )
+from tests.json_values import dig
 
 PDF = b"%PDF-1.7\nconteudo"
 PDF_URL = "data:application/pdf;base64," + base64.b64encode(PDF).decode()
@@ -139,11 +140,11 @@ async def test_cliente_openrouter_consulta_catalogo_so_com_arquivo(
     monkeypatch.setattr(
         "backend.llm.openrouter.chat_client.resolve_native_media", resolve
     )
-    sent: list[dict] = []
+    sent: list[JsonValue] = []
 
     class _Http:
         async def stream_sse(
-            self, _path: str, body: dict, headers: dict[str, str] | None = None
+            self, _path: str, body: JsonObject, headers: dict[str, str] | None = None
         ) -> AsyncIterator[JsonObject]:
             sent.append(body)
             yield {"choices": [{"delta": {"content": "ok"}, "finish_reason": "stop"}]}
@@ -158,7 +159,7 @@ async def test_cliente_openrouter_consulta_catalogo_so_com_arquivo(
     ]
     assert chunks
     assert calls == ["openrouter:google/gemini-2.5-flash"]
-    assert sent[0]["messages"][0]["content"][1]["type"] == "file"
+    assert dig(sent, 0, "messages", 0, "content", 1, "type") == "file"
 
     calls.clear()
     _ = [c async for c in client.astream([_user()])]

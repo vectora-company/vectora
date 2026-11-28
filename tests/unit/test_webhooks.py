@@ -14,6 +14,7 @@ import hashlib
 import hmac
 import json
 import time
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -34,6 +35,8 @@ from backend.api.handlers.webhooks import (
     on_remote_sse_event,
     router,
 )
+from backend.vtypes.contracts import JsonObject, JsonValue
+from tests.json_values import dig
 
 # ---------------------------------------------------------------------------
 # Fixture de app mínimo com o router de webhooks
@@ -136,7 +139,9 @@ class TestVerifyMailgun:
 
 
 class TestWebhookEndpoint:
-    def _github_body_and_sig(self, payload: dict, secret: str) -> tuple[bytes, str]:
+    def _github_body_and_sig(
+        self, payload: Mapping[str, JsonValue], secret: str
+    ) -> tuple[bytes, str]:
         body = json.dumps(payload).encode()
         sig = "sha256=" + hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
         return body, sig
@@ -145,7 +150,10 @@ class TestWebhookEndpoint:
     def test_github_assinatura_valida(
         self, mock_persist: AsyncMock, client: TestClient
     ) -> None:
-        payload = {"action": "opened", "pull_request": {"number": 1, "title": "PR"}}
+        payload: JsonObject = {
+            "action": "opened",
+            "pull_request": {"number": 1, "title": "PR"},
+        }
         secret = "meu-secret"
         body, sig = self._github_body_and_sig(payload, secret)
         with patch.dict("os.environ", {"GITHUB_WEBHOOK_SECRET": secret}):
@@ -346,9 +354,9 @@ class TestGitHubHandlers:
             },
             "repository": {"full_name": "user/repo"},
         }
-        emitted: list[dict] = []
+        emitted: list[JsonValue] = []
 
-        def fake_emit(provider: str, event_type: str, data: dict) -> None:
+        def fake_emit(provider: str, event_type: str, data: JsonObject) -> None:
             emitted.append(
                 {"provider": provider, "event_type": event_type, "data": data}
             )
@@ -357,8 +365,8 @@ class TestGitHubHandlers:
             await _handle_github("workflow_run", payload, MagicMock())
 
         assert len(emitted) == 1
-        assert emitted[0]["event_type"] == "workflow_run.completed"
-        assert emitted[0]["data"]["conclusion"] == "success"
+        assert dig(emitted, 0, "event_type") == "workflow_run.completed"
+        assert dig(emitted, 0, "data", "conclusion") == "success"
 
     @pytest.mark.asyncio
     async def test_handle_github_pull_request(self) -> None:
@@ -377,7 +385,7 @@ class TestGitHubHandlers:
             },
             "repository": {"full_name": "user/repo"},
         }
-        emitted: list[dict] = []
+        emitted: list[JsonValue] = []
 
         with p(
             "backend.api.handlers.webhooks._emit_sse_event",
@@ -402,16 +410,16 @@ class TestGitHubHandlers:
             "pusher": {"name": "dev"},
             "repository": {"full_name": "user/repo"},
         }
-        emitted: list[dict] = []
+        emitted: list[JsonValue] = []
 
-        def fake_emit(provider: str, event_type: str, data: dict) -> None:
+        def fake_emit(provider: str, event_type: str, data: JsonObject) -> None:
             emitted.append({"event_type": event_type, "data": data})
 
         with p("backend.api.handlers.webhooks._emit_sse_event", fake_emit):
             await _handle_github("push", payload, MagicMock())
 
-        assert emitted[0]["event_type"] == "push"
-        assert emitted[0]["data"]["commit_count"] == 2
+        assert dig(emitted, 0, "event_type") == "push"
+        assert dig(emitted, 0, "data", "commit_count") == 2
 
     @pytest.mark.asyncio
     async def test_handle_github_issues(self) -> None:
@@ -429,9 +437,9 @@ class TestGitHubHandlers:
             },
             "repository": {"full_name": "user/repo"},
         }
-        emitted: list[dict] = []
+        emitted: list[JsonValue] = []
 
-        def fake_emit(provider: str, event_type: str, data: dict) -> None:
+        def fake_emit(provider: str, event_type: str, data: JsonObject) -> None:
             emitted.append({"event_type": event_type, "data": data})
 
         with (
@@ -443,7 +451,7 @@ class TestGitHubHandlers:
         ):
             await _handle_github("issues", payload, MagicMock())
 
-        assert emitted[0]["data"]["issue_number"] == 10
+        assert dig(emitted, 0, "data", "issue_number") == 10
         # Repassa action/repo/issue pro sync determinístico do Kanban.
         sync_mock.assert_awaited_once_with("opened", "user/repo", payload["issue"])
 
@@ -537,7 +545,7 @@ class TestObservabilityWebhookEndpoint:
         return db_path
 
     def _post(
-        self, client: TestClient, payload: dict, secret: str | None = "s3cr3t"
+        self, client: TestClient, payload: JsonObject, secret: str | None = "s3cr3t"
     ) -> Response:
         headers = {"content-type": "application/json"}
         if secret is not None:

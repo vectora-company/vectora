@@ -281,7 +281,7 @@ async def test_terminal_websocket_creates_interactive_pty_for_trusted_local_work
         created.update(kwargs)
         return session
 
-    async def no_egress(_workspace_id: str, _policy: EgressPolicy) -> None:
+    async def no_egress(_workspace_id: str, _policy: str) -> None:
         return None
 
     monkeypatch.setattr(terminal_handler, "_auth_enabled", lambda: False)
@@ -329,7 +329,7 @@ async def test_terminal_websocket_returns_pty_creation_error_to_client(
     def fail_to_create[**P](*_args: P.args, **_kwargs: P.kwargs) -> NoReturn:
         raise RuntimeError("PTY backend unavailable")
 
-    async def no_egress(_workspace_id: str, _policy: EgressPolicy) -> None:
+    async def no_egress(_workspace_id: str, _policy: str) -> None:
         return None
 
     monkeypatch.setattr(terminal_handler, "_auth_enabled", lambda: False)

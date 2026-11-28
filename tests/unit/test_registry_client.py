@@ -15,6 +15,7 @@ import pytest
 from httpx import URL, Response
 
 from backend.services import registry_client
+from backend.vtypes.contracts import JsonObject
 
 
 @pytest.fixture(autouse=True)
@@ -152,16 +153,18 @@ def test_clear_registry_cache_removes_all_kinds() -> None:
 # ---------------------------------------------------------------------------
 
 
-def _official_page(servers: list[dict], next_cursor: str | None = None) -> dict:
+def _official_page(
+    servers: list[JsonObject], next_cursor: str | None = None
+) -> JsonObject:
     return {
-        "servers": servers,
+        "servers": [*servers],
         "metadata": {"nextCursor": next_cursor, "count": len(servers)},
     }
 
 
 def _npm_stdio_server(
     name: str, identifier: str, required_env: list[str] | None = None
-) -> dict:
+) -> JsonObject:
     return {
         "server": {
             "name": name,
@@ -182,7 +185,7 @@ def _npm_stdio_server(
     }
 
 
-def _remote_only_server(name: str) -> dict:
+def _remote_only_server(name: str) -> JsonObject:
     return {
         "server": {
             "name": name,
@@ -260,7 +263,7 @@ async def test_fetch_official_mcp_registry_paginates_via_cursor(
     page2 = _official_page(
         [_npm_stdio_server("com.example/b", "b-mcp")], next_cursor=None
     )
-    calls: list[dict] = []
+    calls: list[JsonObject] = []
 
     async def _fake_get[**P](
         self: httpx.AsyncClient,
@@ -348,7 +351,7 @@ async def test_fetch_official_mcp_registry_duplicate_id_across_pages_not_duplica
     page2 = _official_page(
         [_npm_stdio_server("com.example/dup", "dup-mcp-v2")], next_cursor=None
     )
-    calls: list[dict] = []
+    calls: list[JsonObject] = []
 
     async def _fake_get[**P](
         self: httpx.AsyncClient,

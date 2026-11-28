@@ -18,7 +18,7 @@ from starlette.requests import Request
 from backend.api.handlers import threads as threads_handlers
 from backend.api.schemas import Thread
 from backend.persistence.native.agent_run import AgentRun, AgentRunTimelineEntry
-from backend.vtypes.contracts import JsonObject
+from backend.vtypes.contracts import JsonObject, JsonValue
 from backend.vtypes.history import ThreadHistoryEntry
 from backend.vtypes.message import VMessage
 
@@ -45,7 +45,7 @@ def _patch_get_thread() -> _patch:
     )
 
 
-def _pairs(n: int, start: int = 0) -> list[tuple[str, str, str, list]]:
+def _pairs(n: int, start: int = 0) -> list[tuple[str, str, str, list[JsonObject]]]:
     """Gera n quadras (role, text, checkpoint_id, attachments_meta) alternando human/assistant."""
     out = []
     for i in range(n):
@@ -55,7 +55,7 @@ def _pairs(n: int, start: int = 0) -> list[tuple[str, str, str, list]]:
 
 
 def _history_entries(
-    pairs: list[tuple[str, str, str, list]],
+    pairs: list[tuple[str, str, str, list[JsonObject]]],
 ) -> list[ThreadHistoryEntry]:
     """Converte fixtures legadas no contrato atual de histórico com arquivos."""
     from backend.vtypes.history import ThreadHistoryEntry

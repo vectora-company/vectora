@@ -17,7 +17,7 @@ from backend.context_graph.semantic_cleanup import (
     validate_semantic_fragment,
 )
 from backend.vtypes.contracts import JsonObject, JsonValue
-from tests.json_values import as_list, as_object, as_str, dig
+from tests.json_values import as_container, as_list, as_object, as_str, dig
 
 # ─────────────────────────── validate_semantic_fragment ──────────────────────
 
@@ -80,7 +80,7 @@ class TestValidateSemanticFragment:
 
 
 class TestSanitizeSemanticFragment:
-    def _base(self) -> dict:
+    def _base(self) -> JsonObject:
         return {
             "nodes": [
                 {"id": "n.real", "label": "RealNode", "file_type": "code"},
@@ -371,7 +371,7 @@ class TestLoadValidatedFragment:
 
 class TestAppendRationaleAttr:
     def test_sets_when_empty(self) -> None:
-        node: dict = {}
+        node: JsonObject = {}
         _append_rationale_attr(node, ["reason one"])
         assert node["rationale"] == "reason one"
 
@@ -381,9 +381,11 @@ class TestAppendRationaleAttr:
         assert node["rationale"] == "first\n\nsecond"
 
     def test_joins_multiple_texts(self) -> None:
-        node: dict = {}
+        node: JsonObject = {}
         _append_rationale_attr(node, ["a", "b"])
-        assert "a" in node["rationale"] and "b" in node["rationale"]
+        assert "a" in as_container(node["rationale"]) and "b" in as_container(
+            node["rationale"]
+        )
 
 
 # ─────────────────────────── sanitize (extras) ───────────────────────────────

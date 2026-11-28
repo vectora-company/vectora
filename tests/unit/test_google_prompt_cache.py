@@ -14,17 +14,17 @@ from tests.json_values import dig
 
 class _Client:
     def __init__(self, *, fail: bool = False) -> None:
-        self.created: list[dict] = []
+        self.created: list[JsonObject] = []
         self.fail = fail
 
-    async def create_cached_content(self, payload: dict) -> dict:
+    async def create_cached_content(self, payload: JsonObject) -> JsonObject:
         if self.fail:
             raise RuntimeError("recusado")
         self.created.append(payload)
         return {"name": f"cachedContents/{len(self.created)}"}
 
 
-def _large_payload() -> dict:
+def _large_payload() -> JsonObject:
     return {
         "systemInstruction": {"parts": [{"text": "regra " * 4000}]},
         "tools": [{"functionDeclarations": []}],
@@ -111,12 +111,12 @@ class _GeminiFake:
     """Client falso: recusa chamadas com cachedContent, aceita as sem."""
 
     def __init__(self) -> None:
-        self.calls: list[dict] = []
+        self.calls: list[JsonObject] = []
 
-    async def create_cached_content(self, payload: dict) -> dict:
+    async def create_cached_content(self, payload: JsonObject) -> JsonObject:
         return {"name": "cachedContents/9"}
 
-    async def generate_content(self, model: str, payload: dict) -> dict:
+    async def generate_content(self, model: str, payload: JsonObject) -> JsonObject:
         from backend.llm.google.client import GoogleGenAIResponseError
 
         self.calls.append(payload)
@@ -125,7 +125,7 @@ class _GeminiFake:
         return {"candidates": [{"content": {"parts": [{"text": "ok"}]}}]}
 
     async def stream_generate_content(
-        self, model: str, payload: dict
+        self, model: str, payload: JsonObject
     ) -> AsyncIterator[JsonObject]:
         from backend.llm.google.client import GoogleGenAIResponseError
 

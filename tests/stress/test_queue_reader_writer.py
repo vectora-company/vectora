@@ -21,7 +21,8 @@ from pathlib import Path
 
 import pytest
 
-from backend.embedding.queue import EmbeddingQueue
+from backend.embedding.queue import EmbeddingQueue, EmbeddingQueueRecord
+from backend.vtypes.contracts import JsonValue
 
 
 @pytest.mark.stress
@@ -38,7 +39,7 @@ async def test_queue_reader_writer_contention(tmp_path: Path) -> None:
     async def writer(i: int) -> str:
         return await queue.enqueue(f"texto do writer {i}", "rw_collection")
 
-    async def reader() -> list:
+    async def reader() -> list[EmbeddingQueueRecord]:
         return await queue.get_pending(limit=5)
 
     t0 = time.perf_counter()
@@ -79,7 +80,7 @@ async def test_queue_reader_writer_various_ratios(
     async def writer(i: int) -> str:
         return await queue.enqueue(f"w{i}", "rw_ratio_col")
 
-    async def reader() -> list:
+    async def reader() -> list[EmbeddingQueueRecord]:
         return await queue.get_pending(limit=5)
 
     results = await asyncio.gather(
@@ -103,7 +104,7 @@ async def test_queue_reader_writer_sequential_waves(tmp_path: Path, waves: int) 
     await queue.init()
     per_wave = 20
 
-    async def reader() -> list:
+    async def reader() -> list[EmbeddingQueueRecord]:
         return await queue.get_pending(limit=5)
 
     for wave in range(waves):
@@ -139,7 +140,7 @@ async def test_queue_mixed_read_write_mark_concurrency(tmp_path: Path, n: int) -
     async def writer(i: int) -> str:
         return await queue.enqueue(f"new{i}", "mixed_col")
 
-    async def reader() -> list:
+    async def reader() -> list[EmbeddingQueueRecord]:
         return await queue.get_pending(limit=10)
 
     async def marker(qid: str) -> None:
@@ -169,7 +170,7 @@ async def test_queue_reader_only_concurrency(tmp_path: Path, n_readers: int) -> 
 
     await asyncio.gather(*[queue.enqueue(f"seed{i}", "readers_col") for i in range(30)])
 
-    async def reader() -> list:
+    async def reader() -> list[EmbeddingQueueRecord]:
         return await queue.get_pending(limit=10)
 
     results = await asyncio.gather(

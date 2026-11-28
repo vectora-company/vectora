@@ -1373,7 +1373,7 @@ async def _run_task_ate_pausar(
         chat_client=client,
     )
 
-    async def _fake_upsert(*_a: str, **_k: str) -> None:
+    async def _fake_upsert[**P](*_a: P.args, **_k: P.kwargs) -> None:
         return None
 
     monkeypatch.setattr("backend.api.handlers.threads._upsert_session", _fake_upsert)
@@ -1419,7 +1419,7 @@ async def test_resume_without_pending_approval_finishes_and_blocks(
     await bg._mark_run_awaiting(run_id, "aguardando aprovação")
     patch_native_engine(monkeypatch, module=bg, session_store=native_session_store)
 
-    async def _without_pending(**_kwargs: str) -> bool:
+    async def _without_pending[**P](*_a: P.args, **_kwargs: P.kwargs) -> bool:
         return False
 
     monkeypatch.setattr(bg, "resume_conversation", _without_pending)

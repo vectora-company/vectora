@@ -38,8 +38,10 @@ def _patch_queue(monkeypatch: pytest.MonkeyPatch, stats: dict[str, int]) -> None
     )
 
 
-def _capture_emitted(monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, str, dict]]:
-    calls: list[tuple[str, str, dict]] = []
+def _capture_emitted(
+    monkeypatch: pytest.MonkeyPatch,
+) -> list[tuple[str, str, JsonObject]]:
+    calls: list[tuple[str, str, JsonObject]] = []
 
     def _fake_emit(provider: str, event_type: str, data: JsonObject) -> None:
         calls.append((provider, event_type, data))

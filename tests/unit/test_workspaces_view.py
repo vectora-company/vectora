@@ -1426,7 +1426,7 @@ class TestMemorySearchUnified:
         from backend.api.handlers.workspaces import search_memory_unified
 
         wsid, _root = trusted_ws
-        captured: dict = {}
+        captured: dict[str, list[str] | frozenset[str] | str | None] = {}
 
         async def _fake_search(
             query: str,
@@ -1460,7 +1460,7 @@ class TestMemorySearchUnified:
         from backend.api.handlers.workspaces import search_memory_unified
 
         wsid, _root = trusted_ws
-        captured: dict = {}
+        captured: dict[str, list[str] | frozenset[str] | str | None] = {}
 
         async def _fake_search(
             query: str, *, user_id: str, workspace_id: str, types: frozenset, limit: int

@@ -21,6 +21,7 @@ from backend.tools.tavily.client import (
     TavilyQuotaError,
     TavilyResponseError,
 )
+from backend.vtypes.contracts import JsonObject
 from tests.json_values import as_object
 
 
@@ -99,7 +100,7 @@ class TestSearch:
     async def test_parametros_por_chamada_e_nao_por_instanciacao(self) -> None:
         """`search_depth`/`max_results` são parâmetros por chamada, não
         presos na criação do client."""
-        capturado: dict = {}
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             import json as _json
@@ -127,7 +128,7 @@ class TestSearch:
     async def test_filtro_nao_informado_fica_ausente_do_payload(self) -> None:
         """Erro/borda: mandar `include_domains: null` restringe a busca em
         alguns casos em vez de deixar aberta."""
-        capturado: dict = {}
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             import json as _json

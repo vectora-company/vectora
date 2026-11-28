@@ -25,6 +25,8 @@ from backend.llm.voyage.client import (
     VoyageResponseError,
 )
 from backend.llm.voyage.embeddings import VectoraVoyageEmbeddings
+from backend.vtypes.contracts import JsonObject
+from tests.json_values import as_container
 
 
 def _cohere_client(handler: Callable[[httpx.Request], httpx.Response]) -> CohereClient:
@@ -44,7 +46,7 @@ def _voyage_client(handler: Callable[[httpx.Request], httpx.Response]) -> Voyage
 class TestCohereEmbeddings:
     @pytest.mark.asyncio
     async def test_devolve_um_vetor_por_documento_na_ordem(self) -> None:
-        captured: dict = {}
+        captured: dict[str, bytes] = {}
 
         def handler(req: Request) -> Response:
             captured["body"] = req.content
@@ -59,11 +61,11 @@ class TestCohereEmbeddings:
         vetores = await emb.aembed_documents(["um", "dois"])
 
         assert vetores == [[0.1, 0.2], [0.3, 0.4]]
-        assert b'"input_type":"search_document"' in captured["body"]
+        assert b'"input_type":"search_document"' in (captured["body"])
 
     @pytest.mark.asyncio
     async def test_query_usa_input_type_search_query(self) -> None:
-        captured: dict = {}
+        captured: dict[str, bytes] = {}
 
         def handler(req: Request) -> Response:
             captured["body"] = req.content
@@ -75,7 +77,7 @@ class TestCohereEmbeddings:
         vetor = await emb.aembed_query("pergunta")
 
         assert vetor == [0.1]
-        assert b'"input_type":"search_query"' in captured["body"]
+        assert b'"input_type":"search_query"' in (captured["body"])
 
     @pytest.mark.asyncio
     async def test_batch_maior_que_96_pagina_em_multiplas_chamadas(self) -> None:

@@ -23,6 +23,8 @@ import pytest
 from backend.settings import settings
 from backend.tools import web as web_tools
 from backend.tools.web import fetch_url, web_search
+from backend.vtypes.contracts import JsonObject
+from tests.json_values import as_container, as_str
 
 pytestmark = [
     pytest.mark.live,
@@ -35,7 +37,7 @@ _requires_tavily = pytest.mark.skipif(
 )
 
 
-def _results(raw: str) -> list[dict]:
+def _results(raw: str) -> list[JsonObject]:
     data = json.loads(raw)
     assert isinstance(data, list), f"esperava lista de resultados, veio: {data!r}"
     return data
@@ -88,7 +90,7 @@ async def test_web_search_com_include_domains_real() -> None:
     # Tavily pode devolver menos resultados quando restrito a um domínio —
     # o importante é que nenhum resultado escape do domínio pedido.
     for r in results:
-        host = urlsplit(r.get("url", "")).hostname or ""
+        host = urlsplit(as_str(r.get("url", ""))).hostname or ""
         assert host == "github.com" or host.endswith(".github.com")
 
 
@@ -99,7 +101,7 @@ async def test_web_search_com_exclude_domains_real() -> None:
     )
     results = _results(raw)
     for r in results:
-        assert "github.com" not in r.get("url", "")
+        assert "github.com" not in as_container(r.get("url", ""))
 
 
 async def test_web_search_query_vazia_borda() -> None:

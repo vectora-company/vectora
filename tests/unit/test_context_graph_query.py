@@ -14,9 +14,11 @@ from backend.context_graph.query import (
     path_between,
     query_nodes,
 )
+from backend.vtypes.contracts import JsonObject
+from tests.json_values import as_list
 
 
-def _sample_data() -> dict:
+def _sample_data() -> JsonObject:
     """Graph data com 4 nós e 3 arestas."""
     return {
         "directed": True,
@@ -167,7 +169,7 @@ class TestPathBetween:
 
     def test_no_path_returns_empty(self) -> None:
         data = _sample_data()
-        data["nodes"].append(
+        as_list(data["nodes"]).append(
             {"id": "n.isolated", "label": "Isolated", "file_type": "code"}
         )
         path_nodes, path_edges = path_between(data, "n.auth", "n.isolated")
@@ -254,7 +256,9 @@ class TestQueryNodesExtra:
 
     def test_isolated_node_has_no_edges(self) -> None:
         data = _sample_data()
-        data["nodes"].append({"id": "n.iso", "label": "Iso", "file_type": "code"})
+        as_list(data["nodes"]).append(
+            {"id": "n.iso", "label": "Iso", "file_type": "code"}
+        )
         _nodes, edges = query_nodes(data, "n.iso")
         assert edges == []
 

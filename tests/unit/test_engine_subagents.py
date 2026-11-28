@@ -13,9 +13,11 @@ from collections.abc import AsyncIterator
 from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Unpack
 
 import pytest
 
+from backend.engine.conversation_loop import LoopResult
 from backend.engine.guardrails import LoopCapConfig, TurnBudget
 from backend.engine.stream_events import EngineEvent, SubagentOutput
 from backend.engine.subagents import (
@@ -34,11 +36,12 @@ from backend.tools.registry import TOOL_REGISTRY, ToolExtras, ToolSpec, vtool
 from backend.vtypes.ids import CapabilityToken, CorrelationId
 from backend.vtypes.message import ToolCallChunk, VMessage, VMessageChunk
 from tests.chat_fakes import ScriptedChatClient, texto_chunk, tool_call_chunk
+from tests.native_engine import RunConversationKwargs
 
 
 async def _aguarda_task_ativa(
     correlation_id: str, prazo_s: float = 2.0
-) -> asyncio.Task:
+) -> asyncio.Task[LoopResult]:
     """Espera `_ACTIVE_CONVERSATION_TASKS[correlation_id]` existir e ainda
     estar rodando — evita corrida entre o teste disparar `run_subagent` em
     background e a task de conversa ainda não ter sido registrada."""
@@ -142,7 +145,9 @@ class TestRunSubagentSincrono:
         ctx.artifact_session_id = "thread-raiz"
         observed_contexts = []
 
-        async def fake_run_conversation(**kwargs: ToolContext) -> SimpleNamespace:
+        async def fake_run_conversation(
+            **kwargs: Unpack[RunConversationKwargs],
+        ) -> SimpleNamespace:
             observed_contexts.append(kwargs["ctx"])
             return SimpleNamespace(
                 final_message=SimpleNamespace(text=lambda: "plano salvo"),

@@ -33,8 +33,8 @@ _registry: dict[str, FileWatcher] = {}
 
 
 async def debounce_collect(
-    queue: asyncio.Queue,
-    callback: Callable[[set], Coroutine[None, None, None]],
+    queue: asyncio.Queue[str],
+    callback: Callable[[set[str]], Coroutine[None, None, None]],
     debounce_ms: int = 300,
 ) -> None:
     """Lê eventos da queue com debounce.
@@ -78,7 +78,7 @@ class FileWatcher:
     def __init__(self, workspace_path: str, workspace_id: str) -> None:
         self._path = workspace_path
         self._workspace_id = workspace_id
-        self._queue: asyncio.Queue = asyncio.Queue()
+        self._queue: asyncio.Queue[str] = asyncio.Queue()
         self._task: asyncio.Task[None] | None = None
         self._observer: BaseObserver | None = None
         self.running = False
@@ -143,7 +143,7 @@ class FileWatcher:
             except Exception:
                 pass
 
-    async def _on_changes(self, paths: set) -> None:
+    async def _on_changes(self, paths: set[str]) -> None:
         """Publica evento de invalidação quando arquivos mudam."""
         logger.debug(
             "file_watcher: %d arquivo(s) alterado(s) em workspace=%s",

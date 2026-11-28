@@ -25,7 +25,7 @@ from backend.vtypes.contracts import JsonObject, JsonValue
 from backend.vtypes.message import MessageRole, VMessage, text_message
 
 
-def _parse(sse: str) -> dict:
+def _parse(sse: str) -> JsonObject:
     """Executa a operação parse."""
     line = next(x for x in sse.splitlines() if x.startswith("data:"))
     return json.loads(line[len("data:") :].strip())
