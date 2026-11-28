@@ -73,7 +73,9 @@ async def _run_with_verification(
     monkeypatch: pytest.MonkeyPatch,
     result: VerificationResult,
 ) -> list[VerificationFinished]:
-    async def fake_run_verification(*_args: str | None, **_kwargs: str | None):
+    async def fake_run_verification(
+        *_args: str | None, **_kwargs: str | None
+    ) -> VerificationResult:
         return result
 
     monkeypatch.setattr(

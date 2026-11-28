@@ -113,7 +113,7 @@ def test_readiness_probe_usa_caminho_explicito(monkeypatch: pytest.MonkeyPatch) 
     assert result == readiness
 
 
-async def _async_value(value):
+async def _async_value(value) -> None:
     return value
 
 

@@ -80,7 +80,7 @@ def _install_pending(
                 workspace_id=body.workspace_id,
             )
 
-    async def get_store():
+    async def get_store() -> Store:
         return Store()
 
     async def ownership(_thread_id: str, _request: Request) -> None:

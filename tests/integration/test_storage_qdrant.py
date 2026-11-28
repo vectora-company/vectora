@@ -7,6 +7,11 @@ disponível; do contrário, todos os testes são pulados.
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from backend.storage.vectorstore.qdrant_backend import QdrantBackend
+
 import contextlib
 
 import pytest
@@ -115,7 +120,7 @@ class TestQdrantBackendNative:
     cliente nativo `AsyncQdrantClient`."""
 
     @pytest.fixture
-    def backend(self, _storage_stack_ok: bool, qdrant_url: str):
+    def backend(self, _storage_stack_ok: bool, qdrant_url: str) -> QdrantBackend:
         if not _storage_stack_ok:
             pytest.skip("Docker indisponível — Qdrant não iniciado")
 

@@ -103,7 +103,7 @@ class TestListArtifacts:
                 assert thread_id == "thread-with-workspace"
                 return {"workspace_id": "workspace-1", "user_id": "owner"}
 
-        async def get_session_store():
+        async def get_session_store() -> SessionStore:
             return SessionStore()
 
         workspace = SimpleNamespace(
@@ -196,7 +196,7 @@ class TestListArtifacts:
             ) -> dict[str, str]:
                 return {"workspace_id": "workspace-remote", "user_id": "owner"}
 
-        async def get_session_store():
+        async def get_session_store() -> SessionStore:
             return SessionStore()
 
         workspace = SimpleNamespace(
@@ -499,7 +499,7 @@ class TestGetArtifact:
         path = _write_artifact(fake_home, "unreadable", "plan", "# Existing plan")
         original_read_text = Path.read_text
 
-        def fail_for_artifact(file_path: Path, *args, **kwargs: str):
+        def fail_for_artifact(file_path: Path, *args, **kwargs: str) -> str:
             if file_path == path:
                 raise PermissionError("storage unavailable")
             return original_read_text(file_path, *args, **kwargs)

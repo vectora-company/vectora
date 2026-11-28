@@ -201,7 +201,9 @@ class TestInteractiveTerminalTools:
             def consume_rate_limit(self) -> float | None:
                 return None
 
-            def read_since(self, cursor, max_bytes: int):
+            def read_since(
+                self, cursor: int | None, max_bytes: int
+            ) -> dict[str, bytes | int]:
                 return {
                     "data": b"prompt: ",
                     "cursor": 8,
@@ -235,10 +237,10 @@ class TestInteractiveTerminalTools:
             def consume_rate_limit(self) -> None:
                 return None
 
-            def read_since(self, cursor, max_bytes) -> NoReturn:
+            def read_since(self, cursor: int | None, max_bytes: int) -> NoReturn:
                 raise AssertionError("usuário não autorizado não deve ler")
 
-            def write_input(self, data, request_id) -> NoReturn:
+            def write_input(self, data: bytes, request_id: str) -> NoReturn:
                 raise AssertionError("usuário não autorizado não deve escrever")
 
         pty_registry.add(OwnedSession())  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]

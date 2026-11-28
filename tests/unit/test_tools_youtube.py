@@ -112,7 +112,7 @@ class TestGetTranscript:
         )
         chamou_audio = {"sim": False}
 
-        def _fake_download(_url: str):
+        def _fake_download(_url: str) -> tuple[bytes, str]:
             chamou_audio["sim"] = True
             return b"", "audio/webm"
 

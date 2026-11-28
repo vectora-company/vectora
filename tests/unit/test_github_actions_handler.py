@@ -18,7 +18,7 @@ def _request(user_id: str | None = "alice") -> MagicMock:
     return fake_request(state=SimpleNamespace(user=user))
 
 
-def _fake_gh(monkeypatch: pytest.MonkeyPatch, result: dict):
+def _fake_gh(monkeypatch: pytest.MonkeyPatch, result: dict) -> list[list[str]]:
     calls: list[list[str]] = []
 
     async def fake(

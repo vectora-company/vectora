@@ -17,7 +17,7 @@ from types import SimpleNamespace
 import pytest
 
 from backend.engine.guardrails import LoopCapConfig, TurnBudget
-from backend.engine.stream_events import SubagentOutput
+from backend.engine.stream_events import EngineEvent, SubagentOutput
 from backend.engine.subagents import (
     _ACTIVE_CONVERSATION_TASKS,
     LivenessConfig,
@@ -223,7 +223,7 @@ class TestRunSubagentSincrono:
         client = ScriptedChatClient([[texto_chunk("feito")]])
         eventos: list[SubagentOutput] = []
 
-        async def on_event(event) -> None:
+        async def on_event(event: EngineEvent) -> None:
             if isinstance(event, SubagentOutput):
                 eventos.append(event)
 
@@ -269,7 +269,7 @@ class TestRunSubagentSincrono:
         )
         eventos: list[SubagentOutput] = []
 
-        async def on_event(event) -> None:
+        async def on_event(event: EngineEvent) -> None:
             if isinstance(event, SubagentOutput):
                 eventos.append(event)
 
@@ -404,7 +404,7 @@ class TestLivenessAtiva:
         client = _HangingChatClient()
         eventos: list[SubagentOutput] = []
 
-        async def on_event(event) -> None:
+        async def on_event(event: EngineEvent) -> None:
             if isinstance(event, SubagentOutput):
                 eventos.append(event)
 

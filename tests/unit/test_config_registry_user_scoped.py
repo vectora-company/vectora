@@ -24,16 +24,19 @@ class TestUserProfileAdapter:
         import backend.rbac.auth as auth_svc
         from backend.config.adapters import UserProfileAdapter
 
-        async def fake_get(user_id: str):
-            class _U:
-                id = user_id
-                username = "bruno"
-                email = "u@x.com"
-                name = "Bruno"
-                role = "root"
-                created_at = "2026-01-01T00:00:00"
+        class _U:
+            def __init__(self, user_id: str) -> None:
+                self.id = user_id
 
-            return _U()
+            username = "bruno"
+            email = "u@x.com"
+            name = "Bruno"
+            role = "root"
+            created_at = "2026-01-01T00:00:00"
+
+        async def fake_get(user_id: str) -> _U:
+
+            return _U(user_id)
 
         monkeypatch.setattr(auth_svc, "get_user_by_id", fake_get)
         adapter = UserProfileAdapter()
@@ -64,16 +67,19 @@ class TestUserProfileAdapter:
 
         calls: list[tuple] = []
 
-        async def fake_get(user_id: str):
-            class _U:
-                id = user_id
-                username = "bruno"
-                email = "u@x.com"
-                name = "Novo Nome"
-                role = "root"
-                created_at = "2026-01-01T00:00:00"
+        class _U:
+            def __init__(self, user_id: str) -> None:
+                self.id = user_id
 
-            return _U()
+            username = "bruno"
+            email = "u@x.com"
+            name = "Novo Nome"
+            role = "root"
+            created_at = "2026-01-01T00:00:00"
+
+        async def fake_get(user_id: str) -> _U:
+
+            return _U(user_id)
 
         async def fake_update(user_id: str, *, name: str) -> None:
             calls.append((user_id, name))
@@ -110,7 +116,7 @@ class TestMemoryAdapter:
                 *,
                 query: str | None = None,
                 limit: int = 100,
-            ):
+            ) -> list[_Item]:
                 return [_Item(key, val["content"]) for key, val in store_rows.items()]
 
         monkeypatch.setattr("backend.tools.memory._get_store", lambda ctx: _FakeStore())

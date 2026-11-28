@@ -48,7 +48,7 @@ async def test_file_persistence_runs_in_background(
         ) -> None:
             called.set()
 
-    async def _get_store():
+    async def _get_store() -> _Store:
         return _Store()
 
     monkeypatch.setattr("backend.services.agent_factory.get_session_store", _get_store)

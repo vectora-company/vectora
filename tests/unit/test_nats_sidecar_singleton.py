@@ -154,7 +154,9 @@ def test_responds_nega_url_invalida_e_porta_fechada() -> None:
 
 
 @pytest.mark.asyncio
-async def test_consumo_para_quando_a_conexao_morre_de_vez() -> None:
+async def test_consumo_para_quando_a_conexao_morre_de_vez(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """O bug do spam: com a conexão encerrada em definitivo, a subscription
     local nunca mais funciona. Sem o corte, o loop repetiria o mesmo warning
     a cada 2s para sempre."""
@@ -173,13 +175,13 @@ async def test_consumo_para_quando_a_conexao_morre_de_vez() -> None:
         async def add_stream(self, **_k: list[str] | str) -> None:
             return None
 
-        async def pull_subscribe(self, *_a: str, **_k: str):
+        async def pull_subscribe(self, *_a: str, **_k: str) -> _SubMorta:
             return _SubMorta()
 
-    async def _connect():
+    async def _connect() -> _JS:
         return _JS()
 
-    mq._connect = _connect
+    monkeypatch.setattr(mq, "_connect", _connect)
     mq._failed = True  # `_closed_cb` já rodou
 
     async def _handler(_msg) -> NoReturn:

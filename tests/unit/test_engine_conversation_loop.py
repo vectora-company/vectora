@@ -1417,7 +1417,7 @@ class TestHitl:
         )
 
         def should_require_approval(
-            nome: str, _ctx: ToolContext, _args, _history
+            nome: str, _ctx: ToolContext, _args: JsonObject, _history: list[VMessage]
         ) -> bool:
             """Executa a operação should require approval."""
             return nome == "escrever_arquivo"

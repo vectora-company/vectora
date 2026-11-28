@@ -37,7 +37,7 @@ class _FakeChatClient:
         tools: list[ToolSpec] | None = None,
         temperature: float | None = None,
         max_tokens: int | None = None,
-    ):
+    ) -> None:
         resultado = self._comportamento
         if isinstance(resultado, BaseException):
             raise resultado

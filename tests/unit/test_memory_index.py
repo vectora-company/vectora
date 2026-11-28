@@ -263,7 +263,7 @@ class TestSearchFactsSubstringFallback:
         class _FakeScoredStore:
             async def asearch(
                 self, ns: tuple[str, str, str], *, query: str, limit: int
-            ):
+            ) -> list[_ScoredItem]:
                 return [
                     _ScoredItem("f1", {"content": "prefere respostas objetivas"}, 0.9)
                 ]

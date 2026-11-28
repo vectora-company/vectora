@@ -89,7 +89,7 @@ class TestAllowlist:
         )
         barrier = threading.Barrier(2)
 
-        def consume(runtime_settings):
+        def consume(runtime_settings) -> str | None:
             worker_settings.runtime_settings = runtime_settings
             barrier.wait(timeout=5)
             return sa.consume_run_grant("ws", "run", "terminal", args)

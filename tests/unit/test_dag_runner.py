@@ -53,7 +53,7 @@ async def test_dag_dispatches_only_dependency_ready_stage_then_advances(
                 workspace_id="workspace",
             )
 
-    async def get_sessions():
+    async def get_sessions() -> Sessions:
         return Sessions()
 
     scheduled: list[dict] = []

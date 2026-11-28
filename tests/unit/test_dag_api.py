@@ -35,7 +35,7 @@ async def test_approve_dag_checks_thread_and_dispatches_after_approval(
         ) -> list[SimpleNamespace]:
             return [SimpleNamespace(run_id="run-owned")]
 
-    async def get_sessions():
+    async def get_sessions() -> Sessions:
         return Sessions()
 
     async def connect_db() -> Connection:
@@ -85,7 +85,7 @@ async def test_plan_from_another_thread_is_not_visible(
         ) -> list[SimpleNamespace]:
             return [SimpleNamespace(run_id="run-owned")]
 
-    async def get_sessions():
+    async def get_sessions() -> Sessions:
         return Sessions()
 
     async def connect_db() -> Connection:

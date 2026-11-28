@@ -747,7 +747,7 @@ class TestOllamaDiscovery:
                 """Executa a operação raise for status."""
                 return
 
-            def json(self):
+            def json(self) -> dict[str, str | list[dict[str, str | int | None]]]:
                 """Executa a operação json."""
                 return {
                     "tag_name": "v1",
@@ -792,13 +792,13 @@ class TestOllamaDiscovery:
                 """Implementa a operação especial __aexit__."""
                 return False
 
-            async def get(self, _url: str):
+            async def get(self, _url: str) -> Response:
                 """Executa a operação get."""
                 return Response()
 
             def stream(
                 self, _method: str, _url: str, headers: dict[str, str] | None = None
-            ):
+            ) -> Response:
                 """Executa a operação stream."""
                 return Response()
 
@@ -833,7 +833,7 @@ class TestOllamaDiscovery:
                 """Executa a operação raise for status."""
                 return
 
-            def json(self):
+            def json(self) -> dict[str, str | list[dict[str, str | int]]]:
                 """Executa a operação json."""
                 return {
                     "tag_name": "v1",
@@ -878,13 +878,13 @@ class TestOllamaDiscovery:
                 """Implementa a operação especial __aexit__."""
                 return False
 
-            async def get(self, _url: str):
+            async def get(self, _url: str) -> Response:
                 """Executa a operação get."""
                 return Response()
 
             def stream(
                 self, _method: str, _url: str, headers: dict[str, str] | None = None
-            ):
+            ) -> Response:
                 """Executa a operação stream."""
                 return Response()
 
@@ -918,7 +918,7 @@ class TestOllamaDiscovery:
                 """Executa a operação raise for status."""
                 return
 
-            def json(self):
+            def json(self) -> dict[str, str | list[dict[str, str | int]]]:
                 """Executa a operação json."""
                 return {
                     "tag_name": "v1",
@@ -964,13 +964,13 @@ class TestOllamaDiscovery:
                 """Implementa a operação especial __aexit__."""
                 return False
 
-            async def get(self, _url: str):
+            async def get(self, _url: str) -> Response:
                 """Executa a operação get."""
                 return Response()
 
             def stream(
                 self, _method: str, _url: str, headers: dict[str, str] | None = None
-            ):
+            ) -> Response:
                 """Executa a operação stream."""
                 return Response()
 
@@ -1018,7 +1018,7 @@ class TestOllamaDiscovery:
                 """Executa a operação raise for status."""
                 return
 
-            def json(self):
+            def json(self) -> dict[str, str | list[dict[str, str | int]]]:
                 """Executa a operação json."""
                 return {
                     "tag_name": "v1",
@@ -1067,13 +1067,13 @@ class TestOllamaDiscovery:
                 """Implementa a operação especial __aexit__."""
                 return False
 
-            async def get(self, _url: str):
+            async def get(self, _url: str) -> Response:
                 """Executa a operação get."""
                 return Response()
 
             def stream(
                 self, _method: str, _url: str, headers: dict[str, str] | None = None
-            ):
+            ) -> Response:
                 """Executa a operação stream."""
                 self.headers = headers
                 return Response()
@@ -1159,7 +1159,7 @@ class TestOllamaDiscovery:
                 """Implementa a operação especial __aexit__."""
                 return False
 
-            async def get(self, url: str):
+            async def get(self, url: str) -> Response:
                 """Executa a operação get."""
                 if url.endswith("sha256sum.txt"):
                     return Response(text=f"{digest} *OllamaSetup.exe\\n")
@@ -1183,7 +1183,7 @@ class TestOllamaDiscovery:
 
             def stream(
                 self, _method: str, _url: str, headers: dict[str, str] | None = None
-            ):
+            ) -> Response:
                 """Executa a operação stream."""
                 return Response()
 
@@ -1990,12 +1990,10 @@ class TestLlamaCppAndHuggingFace:
         monkeypatch.setenv("LLAMACPP_BASE_URL", "http://old.local/v1")
         monkeypatch.setenv("LLAMACPP_MODE", "external")
 
-        async def fake_start(*args: Path, **kwargs) -> None:
+        async def fake_start[**P](*args: P.args, **kwargs: P.kwargs) -> None:
             return None
 
-        async def fail_confirmation(
-            *args: ConfirmLlamaCppModelRequest | None, **kwargs
-        ) -> NoReturn:
+        async def fail_confirmation[**P](*args: P.args, **kwargs: P.kwargs) -> NoReturn:
             raise RuntimeError("probe failed")
 
         stop = AsyncMock()
@@ -2052,12 +2050,10 @@ class TestLlamaCppAndHuggingFace:
             encoding="utf-8",
         )
 
-        async def fake_start(*args: Path, **kwargs) -> None:
+        async def fake_start[**P](*args: P.args, **kwargs: P.kwargs) -> None:
             return None
 
-        async def fail_confirmation(
-            *args: ConfirmLlamaCppModelRequest | None, **kwargs
-        ) -> NoReturn:
+        async def fail_confirmation[**P](*args: P.args, **kwargs: P.kwargs) -> NoReturn:
             raise RuntimeError("probe failed")
 
         stop = AsyncMock()

@@ -320,7 +320,7 @@ async def test_browser_get_network_request_nao_encontrada_retorna_erro(
 def _fake_tab_with_page(
     evaluate_result: int | None = None, evaluate_error=None
 ) -> SimpleNamespace:
-    async def _evaluate(script):
+    async def _evaluate(script) -> int | None:
         if evaluate_error is not None:
             raise evaluate_error
         return evaluate_result

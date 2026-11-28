@@ -403,7 +403,9 @@ async def test_credencial_so_e_injetada_no_host_vinculado(
 
     original_open_connection = asyncio.open_connection
 
-    async def connect_upstream(host=None, port=None, *args, **kwargs):
+    async def connect_upstream(
+        host=None, port=None, *args, **kwargs
+    ) -> tuple[StreamReader, StreamWriter]:
         if host == "127.0.0.1" and port == 443:
             port = upstream_server.sockets[0].getsockname()[1]
         return await original_open_connection(host, port, *args, **kwargs)
@@ -489,7 +491,9 @@ async def test_host_sem_binding_permanece_tunel_tls_sem_credencial(
     upstream_port = server.sockets[0].getsockname()[1]
     original_open_connection = asyncio.open_connection
 
-    async def connect_upstream(host=None, port=None, *args, **kwargs):
+    async def connect_upstream(
+        host=None, port=None, *args, **kwargs
+    ) -> tuple[StreamReader, StreamWriter]:
         if host == "127.0.0.1" and port == 443:
             port = upstream_port
         return await original_open_connection(host, port, *args, **kwargs)
@@ -583,16 +587,20 @@ async def test_jail_real_usa_placeholder_e_proxy_injeta_segredo_no_destino(
     upstream_port = server.sockets[0].getsockname()[1]
     original_open_connection = asyncio.open_connection
 
-    async def connect_upstream(host=None, port=None, *args, **kwargs):
+    async def connect_upstream(
+        host=None, port=None, *args, **kwargs
+    ) -> tuple[StreamReader, StreamWriter]:
         if host == "127.0.0.1" and port == 443:
             port = upstream_port
         return await original_open_connection(host, port, *args, **kwargs)
 
-    async def allow_local(url: str, policy: EgressPolicy | None = None):
+    async def allow_local(
+        url: str, policy: EgressPolicy | None = None
+    ) -> tuple[bool, str, str]:
         return True, "", "127.0.0.1"
 
     class Secrets:
-        async def get(self, user_id: str, key) -> str:
+        async def get(self, user_id: str, key: str) -> str:
             assert (user_id, key) == (
                 "owner",
                 "sandbox:ws-credential:API_TOKEN",
@@ -775,7 +783,9 @@ async def test_jail_real_so_alcanca_a_rede_pelo_proxy(
     porta_eco = servidor.sockets[0].getsockname()[1]
     original = egress_proxy.async_is_url_allowed
 
-    async def decide(url: str, policy: EgressPolicy | None = None):
+    async def decide(
+        url: str, policy: EgressPolicy | None = None
+    ) -> tuple[bool, str, str | None] | tuple[bool, str, str]:
         # Só um nome de teste vira o eco local; o resto segue a regra real.
         if "liberado.test" in url:
             return True, "", "127.0.0.1"

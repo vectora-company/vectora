@@ -131,7 +131,7 @@ async def test_generate_video_provider_sem_suporte_avisa_sem_chamar_sdk(
 async def test_generate_video_grava_mp4_e_prompt_vazio_e_recusado(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    async def _fake(*_a: str | None, **_k) -> bytes:
+    async def _fake[**P](*_a: P.args, **_k: P.kwargs) -> bytes:
         return b"\x00\x00\x00\x18ftypmp42"
 
     monkeypatch.setattr(media, "_generate_video_bytes", _fake)
@@ -167,7 +167,7 @@ async def test_generate_video_vazio_nao_grava_arquivo_de_zero_byte(
     """Erro/borda: gravar 0 byte criaria um artifact que a UI mostra como
     vídeo e nenhum player consegue abrir."""
 
-    async def _vazio(*_a: str | None, **_k) -> bytes:
+    async def _vazio[**P](*_a: P.args, **_k: P.kwargs) -> bytes:
         return b""
 
     monkeypatch.setattr(media, "_generate_video_bytes", _vazio)
@@ -190,7 +190,7 @@ async def test_generate_video_timeout_vira_erro_legivel(
     """O job pode continuar rodando no provider — a mensagem precisa dizer
     isso, senão o usuário regera (e paga) achando que falhou."""
 
-    async def _estourou(*_a: str | None, **_k) -> NoReturn:
+    async def _estourou[**P](*_a: P.args, **_k: P.kwargs) -> NoReturn:
         raise media.VideoGenerationTimeoutError(
             "geração não concluiu em 900s — o job pode seguir rodando"
         )
@@ -373,7 +373,7 @@ async def test_analyze_video_falha_do_sdk_vira_erro_tipado(
 
     monkeypatch.setattr(settings, "vectora_home", tmp_path)
 
-    async def _explode(*_a: str, **_k) -> NoReturn:
+    async def _explode[**P](*_a: P.args, **_k: P.kwargs) -> NoReturn:
         raise RuntimeError("quota estourada")
 
     monkeypatch.setattr(media, "_analyze_video_text", _explode)

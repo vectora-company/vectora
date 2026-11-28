@@ -56,7 +56,7 @@ class TestGetFlags:
         monkeypatch: pytest.MonkeyPatch,
         operation: str,
     ) -> None:
-        def unavailable(*_args: dict[str, bool] | str | None, **_kwargs) -> NoReturn:
+        def unavailable[**P](*_args: P.args, **_kwargs: P.kwargs) -> NoReturn:
             raise sqlite3.OperationalError("private database path")
 
         method = "get_frontend_prefs" if operation == "read" else "set_frontend_prefs"

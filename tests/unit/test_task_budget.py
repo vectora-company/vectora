@@ -242,7 +242,7 @@ class TestCorteAutomatico:
         await _task(db, "t1", budget_cents=1000, agent_profile_id="prof-1")
         await _run(db, "t1", "r1", custo=150.0)
 
-        async def _fake_get_profile(profile_id) -> NoReturn:
+        async def _fake_get_profile(profile_id: str) -> NoReturn:
             # Nunca deveria ser chamado — task já tem budget_cents próprio.
             raise AssertionError("get_profile não deveria ser chamado")
 

@@ -550,7 +550,9 @@ class TestDespachoParaleloSequencial:
         }
 
         class PreferenceStore:
-            def get_frontend_prefs(self, _user_id: str, _workspace_id: str | None):
+            def get_frontend_prefs(
+                self, _user_id: str, _workspace_id: str | None
+            ) -> dict[str, bool | str | dict[str, bool]]:
                 return dict(preferences)
 
         monkeypatch.setattr(
@@ -637,7 +639,9 @@ class TestDespachoParaleloSequencial:
         from backend.settings import settings
 
         class PreferenceStore:
-            def get_frontend_prefs(self, _user_id: str, _workspace_id: str | None):
+            def get_frontend_prefs(
+                self, _user_id: str, _workspace_id: str | None
+            ) -> dict[str, bool | str | dict[str, bool]]:
                 return {
                     "decisionModelsEnabled": False,
                     "decisionModelProvider": "clef-local",

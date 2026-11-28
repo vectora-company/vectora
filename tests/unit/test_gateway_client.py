@@ -403,7 +403,7 @@ class _AsyncCtx:
     def __init__(self, value) -> None:
         self._value = value
 
-    async def __aenter__(self):
+    async def __aenter__(self) -> None:
         return self._value
 
     async def __aexit__(
@@ -556,7 +556,7 @@ class TestGatewayClientConnectOnce:
                 self.type = tp
                 self._data = data
 
-            def json(self):
+            def json(self) -> dict[str, JsonValue] | None:
                 return self._data
 
         class _FakeWS:
@@ -566,7 +566,7 @@ class TestGatewayClientConnectOnce:
             def __aiter__(self):
                 return self
 
-            async def __anext__(self):
+            async def __anext__(self) -> None:
                 if not self._messages:
                     raise StopAsyncIteration
                 return self._messages.pop(0)

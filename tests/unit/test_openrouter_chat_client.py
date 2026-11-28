@@ -607,7 +607,7 @@ class TestPromptCache:
         )
         return OpenRouterChatClient(model, http, media_model_id=f"{origin}:{model}")
 
-    def _messages(self):
+    def _messages(self) -> list[VMessage]:
         from backend.vtypes.message import MessageRole, text_message
 
         return [
@@ -675,7 +675,7 @@ class TestRouterCacheKey:
 
 
 class TestRouterSessionAndUsage:
-    def _client(self, origin: str):
+    def _client(self, origin: str) -> OpenRouterChatClient:
         return TestPromptCache()._client("modelo", origin)
 
     def _with_key(self, origin: str) -> dict[str, str] | None:

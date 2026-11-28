@@ -217,7 +217,7 @@ class _Script:
         yield VMessageChunk(delta_text=str(step))
 
 
-async def _collect(client: FallbackChatClient, messages):
+async def _collect(client: FallbackChatClient, messages) -> list[VMessageChunk]:
     return [chunk async for chunk in client.astream(messages)]
 
 

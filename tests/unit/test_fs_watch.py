@@ -1,11 +1,14 @@
 """Observer podado: diretórios pesados não recebem watch e o log não faz spam."""
 
+from __future__ import annotations
+
 import logging
 import sys
 import time
 from pathlib import Path
 
 import pytest
+from watchdog.events import FileSystemEvent
 
 from backend.workspace.fs_watch import (
     IGNORED_DIR_NAMES,
@@ -47,7 +50,7 @@ def test_nao_ha_eventos_de_diretorios_ignorados(tmp_path: Path) -> None:
     vistos: list[str] = []
 
     class Coletor(FileSystemEventHandler):
-        def on_any_event(self, event) -> None:
+        def on_any_event(self, event: FileSystemEvent) -> None:
             vistos.append(str(event.src_path))
 
     observer = create_observer()

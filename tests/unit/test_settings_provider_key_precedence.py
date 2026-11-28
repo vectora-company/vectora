@@ -28,7 +28,9 @@ class TestProviderApiKeyEnvRegistry:
 
 
 @pytest.fixture
-def _isolated_env_hierarchy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+def _isolated_env_hierarchy(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> tuple[Path, Path]:
     """Isola `_load_environment_hierarchy`: home do usuário e cwd apontam
     pra diretórios temporários, sem tocar no `.env` real do repo."""
     import backend.settings as settings_mod
@@ -72,7 +74,7 @@ class TestTavilyKeyPrecedence:
 
         original_get = runtime_settings.get
 
-        def fake_get(key: str, default: JsonValue | None = None):
+        def fake_get(key: str, default: JsonValue | None = None) -> str | JsonValue:
             if key == "active_provider":
                 return "nine_router"
             if key == "active_model":

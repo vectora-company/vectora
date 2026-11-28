@@ -734,7 +734,7 @@ class TestPostBuild:
 
         registry, _ = _make_registry(tmp_path)
 
-        async def pipeline_ok(*_a: str, **_k) -> MagicMock:
+        async def pipeline_ok[**P](*_a: P.args, **_k: P.kwargs) -> MagicMock:
             return MagicMock(error=None, node_count=0, edge_count=0)
 
         mock_pipeline = AsyncMock(side_effect=pipeline_ok)
@@ -829,7 +829,7 @@ class TestRunBuildStatus:
     async def test_quota_exhausted_writes_paused(self, tmp_path: Path) -> None:
         from backend.llm.provider_fallback import QuotaExhaustedError
 
-        async def boom(*a: str, **k) -> NoReturn:
+        async def boom[**P](*a: P.args, **k: P.kwargs) -> NoReturn:
             raise QuotaExhaustedError("todos os providers esgotaram a quota")
 
         s = await self._run(tmp_path, boom)
@@ -839,7 +839,7 @@ class TestRunBuildStatus:
 
     @pytest.mark.asyncio
     async def test_generic_error_writes_error(self, tmp_path: Path) -> None:
-        async def boom(*a: str, **k) -> NoReturn:
+        async def boom[**P](*a: P.args, **k: P.kwargs) -> NoReturn:
             raise ValueError("pipeline quebrou")
 
         s = await self._run(tmp_path, boom)
@@ -850,7 +850,7 @@ class TestRunBuildStatus:
     async def test_quota_not_classified_as_error(self, tmp_path: Path) -> None:
         from backend.llm.provider_fallback import QuotaExhaustedError
 
-        async def boom(*a: str, **k) -> NoReturn:
+        async def boom[**P](*a: P.args, **k: P.kwargs) -> NoReturn:
             raise QuotaExhaustedError("quota")
 
         s = await self._run(tmp_path, boom)
@@ -864,7 +864,7 @@ class TestRunBuildStatus:
         result.node_count = 7
         result.edge_count = 9
 
-        async def ok(*a: str, **k) -> MagicMock:
+        async def ok[**P](*a: P.args, **k: P.kwargs) -> MagicMock:
             return result
 
         s = await self._run(tmp_path, ok)
@@ -878,7 +878,7 @@ class TestRunBuildStatus:
         result = MagicMock()
         result.error = "extração falhou"
 
-        async def err(*a: str, **k) -> MagicMock:
+        async def err[**P](*a: P.args, **k: P.kwargs) -> MagicMock:
             return result
 
         s = await self._run(tmp_path, err)
@@ -927,7 +927,7 @@ class TestRunBuildStatus:
         """Se quota estoura antes de qualquer on_progress, step deve ser None."""
         from backend.llm.provider_fallback import QuotaExhaustedError
 
-        async def boom_imediato(*a: str, **k) -> NoReturn:
+        async def boom_imediato[**P](*a: P.args, **k: P.kwargs) -> NoReturn:
             raise QuotaExhaustedError("quota imediata")
 
         s = await self._run(tmp_path, boom_imediato)
@@ -1334,7 +1334,7 @@ class TestFalkorDBDestination:
             def __init__(self, *, connection_pool) -> None:
                 self.connection_pool = connection_pool
 
-            def select_graph(self, _name: str):
+            def select_graph(self, _name: str) -> FakeGraph:
                 return FakeGraph()
 
             def close(self) -> None:

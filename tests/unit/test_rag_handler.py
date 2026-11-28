@@ -43,14 +43,18 @@ class _FakeVectorStoreBackend:
         del self.rows_by_collection[collection]
 
     async def search(
-        self, collection, query_vector, limit
+        self, collection: str, query_vector: list[float], limit: int
     ) -> NoReturn:  # pragma: no cover
         raise NotImplementedError
 
-    async def upsert(self, collection, rows) -> NoReturn:  # pragma: no cover
+    async def upsert(
+        self, collection: str, rows: list[VectorRow]
+    ) -> NoReturn:  # pragma: no cover
         raise NotImplementedError
 
-    async def delete(self, collection, ids) -> NoReturn:  # pragma: no cover
+    async def delete(
+        self, collection: str, ids: list[str]
+    ) -> NoReturn:  # pragma: no cover
         raise NotImplementedError
 
 

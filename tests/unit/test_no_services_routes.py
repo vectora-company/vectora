@@ -100,7 +100,7 @@ def test_login_social_nao_consulta_o_broker_do_services(
 
     consultas: list[str] = []
 
-    async def _providers():
+    async def _providers() -> set[str]:
         consultas.append("broker")
         return {"github"}
 

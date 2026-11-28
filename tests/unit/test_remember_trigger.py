@@ -330,14 +330,14 @@ async def test_distillation_uses_most_recent_part_of_thread(
 
     captured: dict[str, str] = {}
 
-    class _Llm:
-        async def agenerate(self, messages: list[VMessage]):
-            captured["user"] = messages[-1].text()
+    class _R:
+        @staticmethod
+        def text() -> str:
+            return '{"skills": [], "facts": []}'
 
-            class _R:
-                @staticmethod
-                def text() -> str:
-                    return '{"skills": [], "facts": []}'
+    class _Llm:
+        async def agenerate(self, messages: list[VMessage]) -> _R:
+            captured["user"] = messages[-1].text()
 
             return _R()
 

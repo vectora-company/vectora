@@ -19,7 +19,9 @@ def _request(user_id: str | None = "alice") -> MagicMock:
     return fake_request(state=SimpleNamespace(user=user))
 
 
-def _fake_gh(monkeypatch: pytest.MonkeyPatch, result: dict):
+def _fake_gh(
+    monkeypatch: pytest.MonkeyPatch, result: dict
+) -> list[tuple[list[str], str | None]]:
     calls: list[tuple[list[str], str | None]] = []
 
     async def fake(
@@ -481,7 +483,7 @@ async def test_github_list_sends_etag_and_reuses_body_on_not_modified(
         cwd: str | None = None,
         input_data: str | None = None,
         user_id: str | None = None,
-    ):
+    ) -> dict[str, str | int]:
         calls.append(args)
         return responses.pop(0)
 
@@ -514,7 +516,7 @@ async def test_github_etag_cache_is_isolated_by_credential_epoch(
         cwd: str | None = None,
         input_data: str | None = None,
         user_id: str | None = None,
-    ):
+    ) -> dict[str, str]:
         calls.append(args)
         return {
             "status": "ok",

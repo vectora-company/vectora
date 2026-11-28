@@ -165,7 +165,7 @@ def test_resolve_reuses_active_workspace(monkeypatch: pytest.MonkeyPatch) -> Non
         id = "ws-ativo"
 
     class _FakeRegistry:
-        def get_active(self, user_id: str | None = None):
+        def get_active(self, user_id: str | None = None) -> _ActiveWs:
             calls["get_active"] = user_id
             return _ActiveWs()
 
@@ -203,14 +203,14 @@ def test_resolve_force_new_skips_active_workspace_reuse(
         id = "ws-novo-dedicado"
 
     class _FakeRegistry:
-        def get_active(self, user_id: str | None = None):
+        def get_active(self, user_id: str | None = None) -> _ActiveWs:
             calls.setdefault("get_active_calls", 0)
             calls["get_active_calls"] += 1
             return _ActiveWs()
 
         def get_or_create_session_workspace(
             self, thread_id: str, user_id: str | None = None
-        ):
+        ) -> _NewWs:
             calls["created_thread_id"] = thread_id
             return _NewWs()
 
@@ -244,12 +244,12 @@ def test_resolve_creates_session_workspace_when_no_active(
         id = "sess-ws"
 
     class _FakeRegistry:
-        def get_active(self, *_args: str, **_kwargs) -> None:
+        def get_active[**P](self, *_args: P.args, **_kwargs: P.kwargs) -> None:
             return None
 
         def get_or_create_session_workspace(
             self, thread_id: str, user_id: str | None = None
-        ):
+        ) -> _FakeWs:
             calls["thread_id"] = thread_id
             calls["user_id"] = user_id
             return _FakeWs()

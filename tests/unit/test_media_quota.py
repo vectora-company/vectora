@@ -231,7 +231,7 @@ async def test_reservas_postgres_concorrentes_mesma_chave_sao_idempotentes(
         monkeypatch.setattr(quota, "_postgres_enabled", lambda: True)
         monkeypatch.setattr(quota, "_current_tier", lambda _user_id: "pro")
 
-        async def fake_postgres_pool():
+        async def fake_postgres_pool() -> None:
             return pool
 
         monkeypatch.setattr(quota, "_postgres_pool", fake_postgres_pool)

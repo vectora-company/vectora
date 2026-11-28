@@ -193,7 +193,7 @@ def test_artifact_oversize_is_rejected_before_payload_read(
 
     original_read_bytes = Path.read_bytes
 
-    def fake_read_bytes(path: Path):
+    def fake_read_bytes(path: Path) -> bytes:
         if path == payload:
             raise AssertionError("payload não deveria ser lido")
         return original_read_bytes(path)

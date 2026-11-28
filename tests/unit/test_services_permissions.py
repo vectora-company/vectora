@@ -21,11 +21,13 @@ from fastapi import HTTPException
 # ---------------------------------------------------------------------------
 
 
-def make_user(role: str, uid: str = "u-1"):
-    class _User:
-        def __init__(self, id_: str, role_: str) -> None:
-            self.id = id_
-            self.role = role_
+class _User:
+    def __init__(self, id_: str, role_: str) -> None:
+        self.id = id_
+        self.role = role_
+
+
+def make_user(role: str, uid: str = "u-1") -> _User:
 
     return _User(uid, role)
 

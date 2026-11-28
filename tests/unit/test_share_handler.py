@@ -309,7 +309,7 @@ class TestShareDelete:
         await db.close()
 
 
-async def _resolved(value):
+async def _resolved(value) -> None:
     return value
 
 
