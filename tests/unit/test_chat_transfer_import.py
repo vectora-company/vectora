@@ -194,3 +194,19 @@ def test_usuario_sem_papel_de_administrador_nao_le_o_disco_do_servidor(
     resposta = TestClient(app).get("/chat-transfer/sessions")
 
     assert resposta.status_code == 403
+
+
+def test_sessao_maior_que_o_limite_de_envio_e_importada_do_disco(
+    client: TestClient, home: Path
+) -> None:
+    """Sessões longas passam de centenas de megabytes e são lidas linha a linha."""
+    arquivo = write_claude(home)
+    ruido = '{"type": "mode", "pad": "' + "x" * (1024 * 1024) + '"}\n'
+    with arquivo.open("a", encoding="utf-8") as stream:
+        for _ in range(65):
+            stream.write(ruido)
+    pedido = {"sessions": [{"source": "claude_code", "session_id": CLAUDE_ID}]}
+
+    resposta = client.post("/chat-transfer/import", json=pedido).json()
+
+    assert resposta["results"][0]["status"] == "imported"

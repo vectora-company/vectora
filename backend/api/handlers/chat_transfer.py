@@ -21,10 +21,10 @@ from pydantic import BaseModel, Field
 from backend.api.handlers import threads
 from backend.rbac.permissions import require_min_role
 from backend.services.chat_transfer.discovery import (
-    MAX_TRANSCRIPT_BYTES,
+    MAX_UPLOAD_BYTES,
     LocalSession,
     list_local_sessions,
-    read_transcript,
+    load_conversation,
 )
 from backend.services.chat_transfer.importer import (
     imported_thread_id,
@@ -76,7 +76,7 @@ class ImportSessionsResponse(BaseModel):
 
 class UploadTranscriptRequest(BaseModel):
     source: TransferSource
-    content: str = Field(min_length=1, max_length=MAX_TRANSCRIPT_BYTES)
+    content: str = Field(min_length=1, max_length=MAX_UPLOAD_BYTES)
 
 
 def _require_local_access(request: Request) -> None:
@@ -159,8 +159,7 @@ async def import_sessions(
         try:
             if local is None:
                 raise TranscriptError("sessão não encontrada")
-            text = await asyncio.to_thread(read_transcript, local.path)
-            conversation = await asyncio.to_thread(parse_transcript, ref.source, text)
+            conversation = await asyncio.to_thread(load_conversation, local)
             conversation.title = local.title or conversation.title
             results.append(await _persist(conversation, user_id))
         except (TranscriptError, OSError) as exc:

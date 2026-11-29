@@ -9,7 +9,7 @@ registros de controle ficam de fora. O conteúdo é dado de terceiros: nada nele
 from __future__ import annotations
 
 import json
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 
 from backend.services.chat_transfer.model import Conversation, TransferSource
 from backend.vtypes.contracts import (
@@ -43,9 +43,9 @@ class TranscriptError(ValueError):
     """O arquivo não contém uma conversa que possa ser importada."""
 
 
-def _records(text: str) -> Iterator[JsonObject]:
+def _records(lines: Iterable[str]) -> Iterator[JsonObject]:
     """Os objetos de cada linha; uma linha corrompida não invalida as demais."""
-    for line in text.splitlines():
+    for line in lines:
         try:
             value = json.loads(line)
         except ValueError:
@@ -135,10 +135,10 @@ def _stamp(conversation: Conversation, record: JsonObject) -> None:
         conversation.updated_at = timestamp
 
 
-def _read_claude(text: str) -> Conversation:
+def _read_claude(lines: Iterable[str]) -> Conversation:
     conversation = Conversation(source="claude_code", session_id="")
     builder = _Builder()
-    for record in _records(text):
+    for record in _records(lines):
         kind = record.get("type")
         if kind == "custom-title":
             conversation.title = text_or_empty(record.get("customTitle"))
@@ -198,10 +198,10 @@ def _codex_args(payload: JsonObject) -> JsonObject:
     return object_or_empty(raw)
 
 
-def _read_codex(text: str) -> Conversation:
+def _read_codex(lines: Iterable[str]) -> Conversation:
     conversation = Conversation(source="codex", session_id="")
     builder = _Builder()
-    for record in _records(text):
+    for record in _records(lines):
         payload = object_or_empty(record.get("payload"))
         if record.get("type") == "session_meta":
             conversation.session_id = conversation.session_id or text_or_empty(
@@ -237,9 +237,14 @@ def _read_codex(text: str) -> Conversation:
     return conversation
 
 
-def parse_transcript(source: TransferSource, text: str) -> Conversation:
-    """A conversa contida em `text`, ou `TranscriptError` se não houver uma."""
-    conversation = _read_claude(text) if source == "claude_code" else _read_codex(text)
+def parse_transcript(
+    source: TransferSource, transcript: str | Iterable[str]
+) -> Conversation:
+    """A conversa contida no texto ou nas linhas de uma transcrição, ou
+    `TranscriptError` se não houver uma."""
+    lines = transcript.split("\n") if isinstance(transcript, str) else transcript
+    read = _read_claude if source == "claude_code" else _read_codex
+    conversation = read(lines)
     first = next((m for m in conversation.messages if m.role is MessageRole.USER), None)
     if first is None or not conversation.session_id:
         raise TranscriptError("o arquivo não contém uma conversa importável")

@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
-from backend.services.chat_transfer.model import TransferSource
+from backend.services.chat_transfer.model import Conversation, TransferSource
 from backend.services.chat_transfer.parsers import (
     TranscriptError,
     parse_transcript,
@@ -19,8 +19,8 @@ from backend.vtypes.contracts import object_or_empty, text_or_empty
 
 logger = logging.getLogger(__name__)
 
-#: Maior transcrição aceita; acima disso o arquivo não é lido.
-MAX_TRANSCRIPT_BYTES = 64 * 1024 * 1024
+#: Maior transcrição aceita por envio de arquivo.
+MAX_UPLOAD_BYTES = 64 * 1024 * 1024
 #: Sessões listadas por agente, das mais recentes para as mais antigas.
 _LIST_LIMIT = 200
 #: Linhas lidas para descrever uma sessão sem carregar o arquivo inteiro.
@@ -123,7 +123,8 @@ def list_local_sessions(source: TransferSource) -> list[LocalSession]:
     return list(sessions.values())
 
 
-def read_transcript(path: Path) -> str:
-    if path.stat().st_size > MAX_TRANSCRIPT_BYTES:
-        raise TranscriptError("a transcrição é grande demais para importar")
-    return path.read_text(encoding="utf-8", errors="replace")
+def load_conversation(session: LocalSession) -> Conversation:
+    """A conversa completa, lida linha a linha: sessões longas passam de
+    centenas de megabytes, quase tudo em registros que não são importados."""
+    with session.path.open(encoding="utf-8", errors="replace") as stream:
+        return parse_transcript(session.source, stream)
