@@ -9,7 +9,7 @@ import pytest
 from fastapi import HTTPException, Request
 
 from backend.api.handlers import gateway, oauth, provider_routing, workspaces
-from backend.sandbox.policy import HOST_PATTERN
+from backend.sandbox.policy import is_valid_host_pattern
 from backend.workspace.workspace import workspace_registry
 
 _RELEASES = "https://github.com/ggml-org/llama.cpp/releases/download/"
@@ -82,7 +82,7 @@ def test_nome_de_host_hostil_e_recusado_depressa() -> None:
         "0" + "-0-" * 20_000,
         "0-" + "0-" * 20_000,
     )
-    assert all(HOST_PATTERN.fullmatch(host) is None for host in entradas)
+    assert all(not is_valid_host_pattern(host) for host in entradas)
 
 
 @pytest.mark.parametrize(
@@ -99,7 +99,7 @@ def test_nome_de_host_hostil_e_recusado_depressa() -> None:
     ],
 )
 def test_formato_de_host_permitido(host: str, valido: bool) -> None:
-    assert (HOST_PATTERN.fullmatch(host) is not None) is valido
+    assert is_valid_host_pattern(host) is valido
 
 
 def _pedido_autenticado() -> Request:

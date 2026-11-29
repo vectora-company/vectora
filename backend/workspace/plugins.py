@@ -172,9 +172,9 @@ class McpServer(BaseModel):
     @field_validator("allow_hosts")
     @classmethod
     def _valid_allow_hosts(cls, hosts: list[str]) -> list[str]:
-        from backend.sandbox.policy import HOST_PATTERN
+        from backend.sandbox.policy import is_valid_host_pattern
 
-        invalid = [host for host in hosts if not HOST_PATTERN.fullmatch(host)]
+        invalid = [host for host in hosts if not is_valid_host_pattern(host)]
         if invalid:
             raise ValueError(
                 f"destino inválido em allow_hosts: {', '.join(invalid)} "

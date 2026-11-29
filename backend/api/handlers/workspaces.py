@@ -1902,8 +1902,8 @@ async def update_workspace_sandbox_policy(
     válidas. Um worker já aberto é recriado na próxima ação."""
     from backend.sandbox.policy import (
         DEFAULT_MASK,
-        HOST_PATTERN,
         SandboxPolicy,
+        is_valid_host_pattern,
         write_trusted_policy,
     )
     from backend.workspace.workspace import workspace_registry
@@ -1930,9 +1930,7 @@ async def update_workspace_sandbox_policy(
         raise HTTPException(
             status_code=400, detail="Nome de variável de ambiente inválido."
         )
-    if any(
-        len(host) > 253 or not HOST_PATTERN.fullmatch(host) for host in body.allow_hosts
-    ):
+    if any(not is_valid_host_pattern(host) for host in body.allow_hosts):
         raise HTTPException(
             status_code=400,
             detail="Destino inválido: use `dominio.com` ou `*.dominio.com`.",
@@ -2055,11 +2053,11 @@ async def put_sandbox_credential(
 
     from backend.sandbox.policy import (
         CREDENTIAL_NAME_PATTERN,
-        HOST_PATTERN,
         RESERVED_CREDENTIAL_NAMES,
         CredentialBinding,
         effective_allow_hosts,
         effective_network,
+        is_valid_host_pattern,
         resolve_policy,
         write_trusted_policy,
     )
@@ -2079,7 +2077,7 @@ async def put_sandbox_credential(
         or "\n" in body.value
         or len(host) > 253
         or "*" in host
-        or not HOST_PATTERN.fullmatch(host)
+        or not is_valid_host_pattern(host)
         or not re.fullmatch(r"[!#$%&'*+.^_`|~0-9A-Za-z-]+", body.header)
         or "\r" in body.prefix
         or "\n" in body.prefix

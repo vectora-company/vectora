@@ -107,11 +107,31 @@ class SandboxPolicy:
 
 
 #: Destino permitido: `dominio.com` ou `*.dominio.com` (sem esquema, porta nem caminho).
-HOST_PATTERN = re.compile(
-    r"(\*\.)?[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+",
-    re.IGNORECASE,
-)
 CREDENTIAL_NAME_PATTERN = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+
+
+def is_valid_host_pattern(value: str) -> bool:
+    """Valida hosts ASCII sem regex de retrocesso em entradas não confiáveis."""
+    if len(value) > 253:
+        return False
+    value = value.removeprefix("*.")
+    if "*" in value:
+        return False
+    labels = value.split(".")
+    if len(labels) < 2:
+        return False
+    return all(
+        label
+        and label[0] in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+        and label[-1]
+        in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+        and all(
+            char in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-"
+            for char in label
+        )
+        for label in labels
+    )
+
 
 NETWORK_MODES: tuple[str, ...] = ("off", "filtered", "open")
 
@@ -232,7 +252,7 @@ def _credential_bindings_field(
             or not isinstance(host, str)
             or len(host) > 253
             or "*" in host
-            or not HOST_PATTERN.fullmatch(host)
+            or not is_valid_host_pattern(host)
             or not isinstance(header, str)
             or not re.fullmatch(r"[!#$%&'*+.^_`|~0-9A-Za-z-]+", header)
             or not isinstance(prefix, str)
