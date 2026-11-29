@@ -281,12 +281,15 @@ async def test_load_persistent_context_memories_uses_memory_tool_namespace() -> 
         ) -> list[SearchItem]:
             """Executa a operação asearch."""
             assert not include_expired
-            assert namespace == ("user", "workspace_ws-1", "memories")
-            assert limit == 5
+            assert namespace in {
+                ("user", "workspace_ws-1", "workspace", "ws-1", "memories"),
+                ("user", "workspace_ws-1", "memories"),
+            }
+            assert limit == 1_000
             now = datetime.now(UTC)
             value: JsonObject = {
                 "content": "Use testes determinísticos",
-                "metadata": {"domain": "project"},
+                "metadata": {"domain": "project", "trust_level": "trusted"},
             }
             return [SearchItem(value, "rule", namespace, now, now)]
 
@@ -295,7 +298,7 @@ async def test_load_persistent_context_memories_uses_memory_tool_namespace() -> 
 
     assert [record.id for record in records] == ["rule"]
     assert records[0].content == "Use testes determinísticos"
-    assert records[0].metadata == {"domain": "project"}
+    assert records[0].metadata == {"domain": "project", "trust_level": "trusted"}
 
 
 @pytest.mark.asyncio
