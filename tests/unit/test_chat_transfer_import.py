@@ -8,6 +8,9 @@ from pathlib import Path
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from starlette.middleware.base import RequestResponseEndpoint
+from starlette.requests import Request
+from starlette.responses import Response
 
 from backend.api.handlers import chat_transfer, threads
 from backend.persistence.native.session_store import SessionStore
@@ -187,7 +190,9 @@ def test_usuario_sem_papel_de_administrador_nao_le_o_disco_do_servidor(
     assert isinstance(app, FastAPI)
 
     @app.middleware("http")
-    async def autentica(request: Request, call_next):
+    async def autentica(
+        request: Request, call_next: RequestResponseEndpoint
+    ) -> Response:
         request.state.user = SimpleNamespace(id="u9", role="user")
         return await call_next(request)
 
