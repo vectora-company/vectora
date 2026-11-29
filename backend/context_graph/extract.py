@@ -25,7 +25,8 @@ from .manifest_ingest import extract_package_manifest, is_package_manifest_path
 from .mcp_ingest import extract_mcp_config, is_mcp_config_path
 
 if TYPE_CHECKING:
-    from xml.etree.ElementTree import Element
+    # Só para anotação: o XML é lido com defusedxml.
+    from xml.etree.ElementTree import Element  # nosec B405
 
     from tree_sitter import Node
 
@@ -5042,7 +5043,7 @@ def extract_svelte(path: Path) -> ExtractionResult:
         # static imports are silently dropped. Regex over each script
         # body recovers them.
         script_re = _re.compile(
-            r"<script\b[^>]*>([\s\S]*?)</script\s*>", _re.IGNORECASE
+            r"<script\b[^>]*>([\s\S]*?)</script\b[^>]*>", _re.IGNORECASE
         )
         static_import_re = _re.compile(
             r"""import\s+(?:[^'"`;]+?\s+from\s+)?['"]([^'"]+)['"]"""
@@ -5200,7 +5201,7 @@ def extract_astro(path: Path) -> ExtractionResult:
             r"\A\s*---\s*\r?\n([\s\S]*?)\r?\n---\s*(?:\r?\n|\Z)"
         )
         script_re = _re.compile(
-            r"<script\b[^>]*>([\s\S]*?)</script\s*>", _re.IGNORECASE
+            r"<script\b[^>]*>([\s\S]*?)</script\b[^>]*>", _re.IGNORECASE
         )
         static_import_re = _re.compile(
             r"""import\s+(?:[^'"`;]+?\s+from\s+)?['"]([^'"]+)['"]"""
@@ -5809,8 +5810,8 @@ def extract_dart(path: Path) -> ExtractionResult:
 
     # Remove inline and multi-line comments while leaving string literals untouched to prevent stripping URLs/paths inside strings
     comment_string_pattern = re.compile(
-        r'"""(?:\\.|[\s\S])*?"""'
-        r"|'''(?:\\.|[\s\S])*?'''"
+        r'"""(?:\\.|[^\\])*?"""'
+        r"|'''(?:\\.|[^\\])*?'''"
         r'|"(?:\\.|[^"\\])*"'
         r"|'(?:\\.|[^'\\])*'"
         r"|/\*[\s\S]*?\*/"
