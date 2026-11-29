@@ -112,9 +112,9 @@ def build_seatbelt_profile(policy: SandboxPolicy, workspace_dir: str) -> str:
     lines.append("\n")
 
     # Mask — por último, sobrescreve os allows acima pros paths mascarados
-    # (segredos: .env, chaves SSH/AWS, e sempre vectora.toml, mesmo padrão
-    # de dry_run.build_bwrap_command).
-    mask_patterns = (*policy.mask, "vectora.toml")
+    # (segredos: .env, chaves SSH/AWS e os caminhos atual e legado do
+    # vectora.toml, como em dry_run.build_bwrap_command).
+    mask_patterns = (*policy.mask, "vectora.toml", ".vectora/vectora.toml")
     masked: list[str] = []
     lines.append("; Masked paths (deny overrides the allows above)\n")
     for pattern in mask_patterns:

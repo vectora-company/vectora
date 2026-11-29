@@ -81,16 +81,20 @@ class TestBuildSeatbeltProfile:
     def test_vectora_toml_always_masked_even_without_explicit_mask(
         self, tmp_path: Path
     ) -> None:
-        toml = tmp_path / "vectora.toml"
-        toml.write_text("[sandbox]\n")
-        # mask=() explícito — mesmo assim vectora.toml deve ser negado; o
-        # worker nunca vê a própria política (mesmo invariante do bwrap).
+        local_toml = tmp_path / ".vectora" / "vectora.toml"
+        local_toml.parent.mkdir()
+        local_toml.write_text("[sandbox]\n")
+        legacy_toml = tmp_path / "vectora.toml"
+        legacy_toml.write_text("[sandbox]\n")
+        # O worker não lê a configuração atual nem a antiga, mesmo sem
+        # declará-las em mask (mesmo invariante do bwrap).
         profile = build_seatbelt_profile(
             SandboxPolicy(enabled=True, mask=()), str(tmp_path)
         )
 
-        escaped = _sbpl_escape(str(toml))
-        assert f'(deny file-read* (literal "{escaped}"))' in profile
+        for toml in (local_toml, legacy_toml):
+            escaped = _sbpl_escape(str(toml))
+            assert f'(deny file-read* (literal "{escaped}"))' in profile
 
     def test_mask_deny_comes_after_workspace_allow(self, tmp_path: Path) -> None:
         """SBPL é last-match-wins — o deny do arquivo mascarado precisa

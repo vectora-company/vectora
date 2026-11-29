@@ -1750,7 +1750,7 @@ class SandboxStatusResponse(BaseModel):
 @workspace_scoped_router.get("/sandbox/status", response_model=SandboxStatusResponse)
 async def workspace_sandbox_status(workspace_id: str) -> SandboxStatusResponse:
     """Reflete se o worker jailado (Sandbox) está habilitado pra essa
-    workspace — lê `vectora.toml`/`[sandbox]` na raiz do workspace, mesma
+    workspace — lê `.vectora/vectora.toml`/`[sandbox]` (com fallback legado), mesma
     fonte que `backend/tools/fs.py`/`PtySession` já consultam antes de
     rotear terminal/tools de arquivo pelo worker. Workspace inexistente
     retorna `enabled=False` (nunca alega proteção que não existe).
@@ -1761,10 +1761,15 @@ async def workspace_sandbox_status(workspace_id: str) -> SandboxStatusResponse:
     aviso acionável em vez de só "sem sandbox"."""
     from backend.sandbox.policy import detect_wsl2, resolve_policy, wsl2_diagnostic
     from backend.workspace.workspace import workspace_registry
+    from backend.workspace.workspace_config import (
+        existing_workspace_config_path,
+        migrate_legacy_workspace_config,
+    )
 
     ws = workspace_registry.get(workspace_id)
     if ws is None:
         return SandboxStatusResponse(enabled=False, diagnostic="no_workspace")
+    migrate_legacy_workspace_config(ws.cwd)
     policy = resolve_policy(Path(ws.cwd))
     ignored = list(policy.ignored_repo_keys)
     if policy.enabled:
@@ -1774,7 +1779,7 @@ async def workspace_sandbox_status(workspace_id: str) -> SandboxStatusResponse:
             ignored_repo_keys=ignored,
         )
 
-    toml_path = Path(ws.cwd) / "vectora.toml"
+    toml_path = existing_workspace_config_path(ws.cwd)
     if not toml_path.is_file():
         distro = await detect_wsl2()
         diagnostic = "no_vectora_toml" if distro else await wsl2_diagnostic()
@@ -2284,27 +2289,38 @@ class SandboxInitResponse(BaseModel):
 
 @workspace_scoped_router.post("/sandbox/init", response_model=SandboxInitResponse)
 async def workspace_sandbox_init(workspace_id: str) -> SandboxInitResponse:
-    """Cria `vectora.toml` na raiz do workspace com `[sandbox] enabled = true`
+    """Cria `.vectora/vectora.toml` com `[sandbox] enabled = true`
     (config mínima, sem os comentários explicativos do template de
     referência — o usuário já está agindo a partir de um diagnóstico
-    acionável na UI). Nunca sobrescreve um `vectora.toml` já existente
+    acionável na UI). Nunca sobrescreve uma configuração existente
     (mesmo sem seção `[sandbox]`) — evita apagar config que o usuário já
     tenha escrito à mão."""
     from fastapi import HTTPException
 
     from backend.workspace.workspace import workspace_registry
+    from backend.workspace.workspace_config import (
+        existing_workspace_config_path,
+        workspace_config_path,
+    )
 
     ws = workspace_registry.get(workspace_id)
     if ws is None:
         raise HTTPException(status_code=404, detail="Workspace não encontrado.")
 
-    toml_path = Path(ws.cwd) / "vectora.toml"
-    if toml_path.exists():
+    existing_config = existing_workspace_config_path(ws.cwd)
+    if existing_config.exists() or existing_config.is_symlink():
         raise HTTPException(
             status_code=409,
-            detail="vectora.toml já existe — edite manualmente pra habilitar [sandbox].",
+            detail="A configuração do workspace já existe — edite-a para habilitar [sandbox].",
         )
 
+    toml_path = workspace_config_path(ws.cwd)
+    if toml_path.parent.is_symlink() or toml_path.is_symlink():
+        raise HTTPException(
+            status_code=400,
+            detail="O caminho .vectora/vectora.toml não pode ser um link simbólico.",
+        )
+    toml_path.parent.mkdir(parents=True, exist_ok=True)
     toml_path.write_text(
         '[sandbox]\nenabled = true\nbackend = "local"\n', encoding="utf-8"
     )

@@ -1,4 +1,4 @@
-"""Repositórios dentro de um workspace e a escolha gravada no vectora.toml."""
+"""Repositórios e escolha gravada na configuração local do workspace."""
 
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ from backend.workspace.git_repos import (
     set_git_repo_in_toml,
     write_git_repo_setting,
 )
+from backend.workspace.workspace_config import workspace_config_path
 
 
 def _init(path: Path) -> Path:
@@ -286,8 +287,9 @@ class TestReadAndWriteSetting:
 
         assert read_git_repo_setting(tmp_path) == "services/api"
         assert (
-            tmp_path / "vectora.toml"
-        ).read_text() == '[git]\nrepo = "services/api"\n'
+            workspace_config_path(tmp_path).read_text()
+            == '[git]\nrepo = "services/api"\n'
+        )
 
     def test_grava_num_arquivo_existente_sem_perder_nada(self, tmp_path: Path) -> None:
         (tmp_path / "vectora.toml").write_text(TEMPLATE)
@@ -295,10 +297,11 @@ class TestReadAndWriteSetting:
         write_git_repo_setting(tmp_path, "a")
         write_git_repo_setting(tmp_path, "b")
 
-        text = (tmp_path / "vectora.toml").read_text()
+        text = workspace_config_path(tmp_path).read_text()
         assert text.startswith(TEMPLATE)
         assert read_git_repo_setting(tmp_path) == "b"
         assert text.count("[git]") == 1
+        assert (tmp_path / "vectora.toml").read_text() == TEMPLATE
 
     def test_voltar_ao_padrao_remove_a_escolha(self, tmp_path: Path) -> None:
         write_git_repo_setting(tmp_path, "a")
@@ -310,7 +313,10 @@ class TestReadAndWriteSetting:
     def test_nao_deixa_arquivo_temporario(self, tmp_path: Path) -> None:
         write_git_repo_setting(tmp_path, "a")
 
-        assert [entry.name for entry in tmp_path.iterdir()] == ["vectora.toml"]
+        assert (
+            list(workspace_config_path(tmp_path).parent.glob(".vectora-toml-*")) == []
+        )
+        assert workspace_config_path(tmp_path).is_file()
 
     def test_valor_inseguro_no_arquivo_e_ignorado_na_leitura(
         self, tmp_path: Path

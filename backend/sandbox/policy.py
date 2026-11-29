@@ -23,6 +23,8 @@ from enum import Enum
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, cast
 
+from backend.workspace.workspace_config import existing_workspace_config_path
+
 if TYPE_CHECKING:
     from collections.abc import Callable
 
@@ -489,7 +491,7 @@ def resolve_policy(root: Path) -> SandboxPolicy:
     sandbox, é ignorado e registrado em `ignored_repo_keys`. Um `vectora.toml`
     malformado, como sempre, vira lockdown (falha fechada)."""
     root = Path(root)
-    repo_toml = root / "vectora.toml"
+    repo_toml = existing_workspace_config_path(root)
     user_file = trusted_policy_path(root)
     if user_file.is_file():
         base = parse_policy(user_file)
@@ -506,7 +508,7 @@ def resolve_policy(root: Path) -> SandboxPolicy:
     if isinstance(section, _Malformed):
         return replace(base, enabled=True, lockdown=True, rw_paths=())
 
-    repo = parse_policy(root / "vectora.toml")
+    repo = parse_policy(repo_toml)
     if repo == LOCKED_DOWN_POLICY:
         return replace(base, enabled=True, lockdown=True, rw_paths=())
 
@@ -617,7 +619,7 @@ def resolve_policy(root: Path) -> SandboxPolicy:
             logger.warning(
                 "sandbox: %s tenta ampliar o acesso (%s) — ignorado; só a "
                 "configuração do usuário amplia",
-                root / "vectora.toml",
+                repo_toml,
                 ", ".join(ignored),
             )
     return merged

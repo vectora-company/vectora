@@ -1045,7 +1045,7 @@ class TestToggleAndDeleteRagBucket:
 
 class TestSandboxStatus:
     """GET /workspaces/{id}/sandbox/status — reflete se o worker jailado
-    (Sandbox) está habilitado, lendo vectora.toml/[sandbox], e populado com
+    (Sandbox) está habilitado, lendo .vectora/vectora.toml/[sandbox], e populado com
     um `diagnostic` acionável quando desabilitado."""
 
     @pytest.mark.asyncio
@@ -1055,7 +1055,8 @@ class TestSandboxStatus:
         from backend.api.handlers.workspaces import workspace_sandbox_status
 
         wsid, root = trusted_ws
-        (root / "vectora.toml").write_text(
+        (root / ".vectora").mkdir()
+        (root / ".vectora" / "vectora.toml").write_text(
             "[sandbox]\nenabled = true\n", encoding="utf-8"
         )
 
@@ -1149,7 +1150,7 @@ class TestSandboxInit:
         resp = await workspace_sandbox_init(workspace_id=wsid)
 
         assert resp.ok is True
-        toml_path = root / "vectora.toml"
+        toml_path = root / ".vectora" / "vectora.toml"
         assert toml_path.is_file()
         assert "[sandbox]" in toml_path.read_text(encoding="utf-8")
         assert "enabled = true" in toml_path.read_text(encoding="utf-8")

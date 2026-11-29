@@ -1,9 +1,9 @@
-"""Repositórios git dentro de um workspace e a escolha gravada no ``vectora.toml``.
+"""Repositórios Git e a escolha gravada em ``.vectora/vectora.toml``.
 
 Um workspace pode ser uma pasta com vários repositórios, ou um repositório com
 submódulos. O Git workbench escolhe qual deles mostrar e operar; a escolha fica na
-seção ``[git]`` do ``vectora.toml`` do workspace (``repo = "caminho/relativo"``),
-que é seguro commitar, e vale para todas as rotas git.
+seção ``[git]`` da configuração local não versionada do workspace
+(``repo = "caminho/relativo"``) e vale para todas as rotas Git.
 """
 
 from __future__ import annotations
@@ -17,7 +17,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Final, Literal
 
-from backend.workspace.workspace_config import WORKSPACE_CONFIG_FILENAME
+from backend.workspace.workspace_config import (
+    existing_workspace_config_path,
+    workspace_config_path,
+)
 
 RepoKind = Literal["root", "repo", "submodule", "worktree"]
 
@@ -161,12 +164,12 @@ def resolve_repo_dir(root: Path, repo: str) -> Path | None:
     return candidate if repo_kind(candidate) else None
 
 
-# ── vectora.toml ────────────────────────────────────────────────────────────
+# ── workspace-local config ─────────────────────────────────────────────────
 
 
 def read_git_repo_setting(root: Path) -> str:
-    """``[git] repo`` do ``vectora.toml``; vazio se não há arquivo, seção ou valor válido."""
-    path = root / WORKSPACE_CONFIG_FILENAME
+    """``[git] repo`` da configuração local ou arquivo legado, se válido."""
+    path = existing_workspace_config_path(root)
     try:
         data = tomllib.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -235,10 +238,13 @@ def set_git_repo_in_toml(text: str, repo: str) -> str:
 
 
 def write_git_repo_setting(root: Path, repo: str) -> None:
-    """Grava ``[git] repo`` no ``vectora.toml`` do workspace, de forma atômica."""
-    path = root / WORKSPACE_CONFIG_FILENAME
+    """Grava ``[git] repo`` na configuração local do workspace, de forma atômica."""
+    path = workspace_config_path(root)
+    if path.parent.is_symlink() or path.is_symlink():
+        raise ValueError(".vectora/vectora.toml não pode ser um link simbólico")
+    path.parent.mkdir(parents=True, exist_ok=True)
     try:
-        current = path.read_text(encoding="utf-8")
+        current = existing_workspace_config_path(root).read_text(encoding="utf-8")
     except FileNotFoundError:
         current = ""
     updated = set_git_repo_in_toml(current, repo)
@@ -246,7 +252,7 @@ def write_git_repo_setting(root: Path, repo: str) -> None:
         return
     # Grava num arquivo temporário da mesma pasta e troca: uma falha no meio
     # não deixa o vectora.toml pela metade.
-    handle, temporary = tempfile.mkstemp(dir=root, prefix=".vectora-toml-")
+    handle, temporary = tempfile.mkstemp(dir=path.parent, prefix=".vectora-toml-")
     try:
         with os.fdopen(handle, "w", encoding="utf-8", newline="") as stream:
             stream.write(updated)
