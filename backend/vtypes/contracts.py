@@ -78,8 +78,6 @@ def objects_in(value: JsonValue) -> list[JsonObject]:
 def text_or_empty(value: JsonValue) -> str:
     """O valor como texto; vazio para qualquer outro formato."""
     return value if isinstance(value, str) else ""
-
-
 def int_or_zero(value: JsonValue) -> int:
     """O valor numérico como inteiro; zero quando não for um número."""
     if isinstance(value, int | float):
