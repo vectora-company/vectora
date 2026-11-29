@@ -1930,7 +1930,9 @@ async def update_workspace_sandbox_policy(
         raise HTTPException(
             status_code=400, detail="Nome de variável de ambiente inválido."
         )
-    if any(not HOST_PATTERN.fullmatch(host) for host in body.allow_hosts):
+    if any(
+        len(host) > 253 or not HOST_PATTERN.fullmatch(host) for host in body.allow_hosts
+    ):
         raise HTTPException(
             status_code=400,
             detail="Destino inválido: use `dominio.com` ou `*.dominio.com`.",

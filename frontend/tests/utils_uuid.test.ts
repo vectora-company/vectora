@@ -28,8 +28,10 @@ describe("safeRandomUUID — fallback getRandomValues (sem randomUUID)", () => {
   it("gera string com 5 segmentos separados por hífen", () => {
     const originalGetRandomValues = crypto.getRandomValues.bind(crypto);
     vi.stubGlobal("crypto", { getRandomValues: originalGetRandomValues });
-    const id = safeRandomUUID();
-    expect(id.split("-").length).toBe(5);
+    const math = vi.spyOn(Math, "random");
+    expect(safeRandomUUID()).toMatch(UUID_RE);
+    expect(math).not.toHaveBeenCalled();
+    math.mockRestore();
   });
 
   it("gera valores únicos via fallback", () => {
@@ -40,10 +42,9 @@ describe("safeRandomUUID — fallback getRandomValues (sem randomUUID)", () => {
   });
 });
 
-describe("safeRandomUUID — fallback Math.random (sem crypto)", () => {
-  it("gera string com 5 segmentos separados por hífen", () => {
+describe("safeRandomUUID — sem crypto", () => {
+  it("falha em vez de gerar um identificador previsível", () => {
     vi.stubGlobal("crypto", undefined);
-    const id = safeRandomUUID();
-    expect(id.split("-").length).toBe(5);
+    expect(() => safeRandomUUID()).toThrow();
   });
 });

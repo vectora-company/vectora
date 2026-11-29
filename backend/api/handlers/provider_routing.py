@@ -262,6 +262,9 @@ _llamacpp_install_progress: dict[str, int | str | None] = {
 }
 _llamacpp_install_cancel = asyncio.Event()
 _MAX_DOWNLOAD_BYTES = 100 * 1024**3
+_LLAMACPP_RELEASE_PATH = re.compile(
+    r"/ggml-org/llama\.cpp/releases/download/([A-Za-z0-9._+-]+)/([A-Za-z0-9._+-]+)"
+)
 _GITHUB_RELEASE_HOSTS = frozenset(
     {
         "github.com",
@@ -3812,7 +3815,7 @@ async def install_llamacpp_runtime(
     _: ProviderAdmin,
 ) -> JsonObject:
     """Baixa um artefato de release oficial para o armazenamento do usuário."""
-    from urllib.parse import unquote, urlparse
+    from urllib.parse import urlparse
 
     import httpx
 
@@ -3821,12 +3824,14 @@ async def install_llamacpp_runtime(
         raise HTTPException(
             status_code=400, detail="runtime deve vir do GitHub oficial"
         )
-    # O cliente HTTP resolve "." e "..": sem isto a URL sairia do repositório.
-    segments = unquote(parsed.path).split("/")
-    if not parsed.path.startswith("/ggml-org/llama.cpp/releases/download/") or any(
-        segment in {".", ".."} for segment in segments
-    ):
+    # Só etiqueta e nome simples: sem "..", codificação ou consulta na URL.
+    release = _LLAMACPP_RELEASE_PATH.fullmatch(parsed.path)
+    if release is None or any(part in {".", ".."} for part in release.groups()):
         raise HTTPException(status_code=400, detail="release do llama.cpp inválida")
+    tag, filename = release.groups()
+    asset_url = (
+        f"https://github.com/ggml-org/llama.cpp/releases/download/{tag}/{filename}"
+    )
     if not body.sha256 or not re.fullmatch(r"[0-9a-fA-F]{64}", body.sha256):
         raise HTTPException(status_code=400, detail="sha256 inválido")
     from backend.services.llamacpp_sidecar import llamacpp_status
@@ -3836,8 +3841,7 @@ async def install_llamacpp_runtime(
             status_code=409,
             detail="pare o sidecar antes de instalar ou substituir um runtime",
         )
-    filename = Path(parsed.path).name
-    if not filename or filename in {".", ".."} or len(filename) > 200:
+    if len(filename) > 200:
         raise HTTPException(status_code=400, detail="nome do artefato inválido")
     destination_root = _llamacpp_runtime_root()
     staging_root = destination_root / ".staging"
@@ -3851,7 +3855,7 @@ async def install_llamacpp_runtime(
     )
     try:
         async with httpx.AsyncClient(timeout=1800, follow_redirects=True) as client:
-            async with client.stream("GET", body.asset_url) as response:
+            async with client.stream("GET", asset_url) as response:
                 _validate_redirect_host(response, allowed=_GITHUB_RELEASE_HOSTS)
                 response.raise_for_status()
                 length = response.headers.get("content-length")
@@ -3956,7 +3960,7 @@ async def install_llamacpp_runtime(
         {
             "id": runtime_id,
             "asset": filename,
-            "source": body.asset_url,
+            "source": asset_url,
             "sha256": actual,
             "files": [*files],
             "directory": str(version_root),
