@@ -20455,6 +20455,56 @@
         ]
       }
     },
+    "/chat-transfer/export/{thread_id}": {
+      "get": {
+        "operationId": "export_thread_chat_transfer_export__thread_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "thread_id",
+            "required": true,
+            "schema": {
+              "title": "Thread Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "markdown",
+              "enum": [
+                "claude_code",
+                "codex",
+                "markdown"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Thread",
+        "tags": [
+          "chat-transfer"
+        ]
+      }
+    },
     "/chat-transfer/import": {
       "post": {
         "operationId": "import_sessions_chat_transfer_import_post",

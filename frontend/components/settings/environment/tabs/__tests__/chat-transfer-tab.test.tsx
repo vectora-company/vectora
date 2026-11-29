@@ -17,8 +17,14 @@ const api = vi.hoisted(() => ({
   listTransferSessions: vi.fn(),
   importSessions: vi.fn(),
   uploadTranscript: vi.fn(),
+  downloadThreadExport: vi.fn(),
 }));
 vi.mock("@/lib/api/chat-transfer", () => api);
+vi.mock("@/lib/queries/threads", () => ({
+  useThreadsQuery: () => ({
+    data: [{ thread_id: "t1", metadata: { title: "Meu chat" } }],
+  }),
+}));
 
 const session = {
   source: "codex",
@@ -69,6 +75,28 @@ describe("ChatTransferTab", () => {
       screen.getByRole<HTMLInputElement>("checkbox", { name: /Antiga/ })
         .disabled,
     ).toBe(true);
+  });
+
+  it("exporta a conversa escolhida no formato pedido", async () => {
+    api.listTransferSessions.mockResolvedValue([]);
+    api.downloadThreadExport.mockResolvedValue(undefined);
+    show();
+
+    fireEvent.change(
+      screen.getByRole("combobox", { name: m.chat_transfer_export_thread() }),
+      { target: { value: "t1" } },
+    );
+    fireEvent.change(
+      screen.getByRole("combobox", { name: m.chat_transfer_export_format() }),
+      { target: { value: "codex" } },
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: m.chat_transfer_export_button() }),
+    );
+
+    await waitFor(() =>
+      expect(api.downloadThreadExport).toHaveBeenCalledWith("t1", "codex"),
+    );
   });
 
   it("mostra a recusa do servidor", async () => {

@@ -1,8 +1,9 @@
-"""Importação de conversas do Claude Code e do Codex.
+"""Importação e exportação de conversas do Claude Code e do Codex.
 
     GET  /chat-transfer/sessions  — sessões encontradas nesta máquina
     POST /chat-transfer/import    — importa sessões escolhidas
     POST /chat-transfer/upload    — importa o conteúdo de um arquivo JSONL
+    GET  /chat-transfer/export/{thread_id} — baixa a conversa num dos formatos
 
 A descoberta lê as pastas dos agentes no computador do backend. Com
 autenticação, isso é o disco do servidor, então exige administrador; o envio de
@@ -15,7 +16,7 @@ import asyncio
 import logging
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
 from backend.api.handlers import threads
@@ -25,6 +26,10 @@ from backend.services.chat_transfer.discovery import (
     LocalSession,
     list_local_sessions,
     load_conversation,
+)
+from backend.services.chat_transfer.exporters import (
+    ExportFormat,
+    export_conversation,
 )
 from backend.services.chat_transfer.importer import (
     imported_thread_id,
@@ -188,3 +193,38 @@ async def upload_transcript(
     # A pasta citada por um arquivo enviado não dá acesso a um workspace.
     conversation.cwd = ""
     return await _persist(conversation, threads._user_id(request))
+
+
+async def load_thread_conversation(thread_id: str) -> Conversation:
+    """A conversa visível de uma thread, a partir do ramo atual."""
+    from backend.workspace.workspace import workspace_registry
+
+    store = await threads._get_session_store()
+    messages = await store.get_history(thread_id)
+    title, workspace_id = await threads._thread_title_and_workspace(thread_id)
+    workspace = workspace_registry.get(workspace_id) if workspace_id else None
+    return Conversation(
+        source="claude_code",
+        session_id=thread_id,
+        title=title,
+        cwd=workspace.cwd if workspace else "",
+        messages=[m for m in messages if m.role != "system"],
+    )
+
+
+@router.get("/export/{thread_id}", response_class=Response)
+async def export_thread(
+    thread_id: str,
+    request: Request,
+    format: ExportFormat = "markdown",  # noqa: A002 — nome do parâmetro da URL
+) -> Response:
+    await threads._assert_owns_thread(thread_id, request, require_existing=True)
+    conversation = await load_thread_conversation(thread_id)
+    if not conversation.messages:
+        raise HTTPException(status_code=404, detail="conversa sem mensagens")
+    file = export_conversation(conversation, format)
+    return Response(
+        content=file.content,
+        media_type=file.media_type,
+        headers={"Content-Disposition": f'attachment; filename="{file.filename}"'},
+    )
