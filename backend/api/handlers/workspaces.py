@@ -23,6 +23,7 @@ import hashlib
 import json
 import logging
 import os
+import posixpath
 import re
 from collections.abc import (
     AsyncGenerator,
@@ -1638,6 +1639,17 @@ def _resolve_inside(workspace_id: str, rel_path: str) -> Path | None:
     base, relative = _workspace_root_for_path(ws, rel_path)
     candidate = base if not relative else base / relative
     return resolve_within_workspace(str(candidate), base)
+
+
+def _is_workspace_root(workspace_id: str, resolved: Path) -> bool:
+    """True para a pasta principal ou uma raiz adicional do workspace."""
+    from backend.workspace.workspace import workspace_registry
+
+    ws = workspace_registry.get(workspace_id)
+    if ws is None:
+        return False
+    roots = [ws.cwd, *getattr(ws, "source_roots", [])]
+    return any(resolved == Path(root).resolve() for root in roots)
 
 
 def _workspace_root_for_path(ws: Workspace, rel_path: str) -> tuple[Path, str]:
@@ -4795,6 +4807,10 @@ async def delete_fs_node(  # noqa: PLR0911
                 message="A lixeira não está disponível em workspaces remotos; confirme a exclusão permanente.",
             )
         ws, transport, remote_path = remote
+        if posixpath.normpath(remote_path) == posixpath.normpath(ws.remote_path or ""):
+            return StatusResponse(
+                status="error", message="A raiz do workspace não pode ser excluída."
+            )
         try:
             info = await _remote_fs_stat(transport, ws, remote_path)
             if not info.get("exists"):
@@ -4815,6 +4831,10 @@ async def delete_fs_node(  # noqa: PLR0911
     if resolved is None:
         return StatusResponse(
             status="error", message="Caminho inválido ou fora do workspace."
+        )
+    if _is_workspace_root(workspace_id, resolved):
+        return StatusResponse(
+            status="error", message="A raiz do workspace não pode ser excluída."
         )
     if not resolved.exists():
         return StatusResponse(status="error", message="Caminho não encontrado.")

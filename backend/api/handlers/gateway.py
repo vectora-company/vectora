@@ -77,7 +77,8 @@ async def gateway_status(request: Request) -> JsonObject:
                     detail = f"Gateway respondeu {resp.status}"
     except Exception as exc:
         connected = False
-        detail = str(exc)
+        # A mensagem da exceção pode conter a URL, que leva o token.
+        detail = str(exc).replace(token, "***")
 
     return {
         "connected": connected,

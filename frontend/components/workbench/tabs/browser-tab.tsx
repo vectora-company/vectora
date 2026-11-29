@@ -27,6 +27,7 @@ import { useWorkspacesStore } from "@/lib/stores/workspaces-store";
 import { useSettingsOverlayStore } from "@/lib/stores/settings-overlay-store";
 import { useSettingsStore } from "@/lib/stores/settings-store";
 import { cn } from "@/lib/utils";
+import { safeRandomUUID } from "@/lib/utils/uuid";
 import { m } from "@/lib/paraglide/messages";
 import { BrowserDevtoolsPanel } from "./browser-devtools-panel";
 import { WorkbenchSettingsSurface } from "@/components/workbench/settings/workbench-settings-surface";
@@ -77,12 +78,6 @@ const LAUNCH_JSON_TEMPLATE = `\`\`\`json
   ]
 }
 \`\`\``;
-
-function genId(): string {
-  return typeof crypto !== "undefined" && "randomUUID" in crypto
-    ? crypto.randomUUID()
-    : `tab-${Math.random().toString(36).slice(2)}`;
-}
 
 function normalizeUrl(raw: string): string {
   const trimmed = raw.trim();
@@ -185,7 +180,7 @@ export function BrowserTab({ threadId, visible = true }: BrowserTabProps) {
           loading: false,
           loadError: null,
         }))
-      : [makeTab(genId())];
+      : [makeTab(safeRandomUUID())];
   });
   const [activeTabId, setActiveTabId] = useState<string>(() => {
     const restored = getBrowserSession(sessionKey);
@@ -237,7 +232,7 @@ export function BrowserTab({ threadId, visible = true }: BrowserTabProps) {
           loading: false,
           loadError: null,
         }))
-      : [makeTab(genId())];
+      : [makeTab(safeRandomUUID())];
     const nextActiveTabId = nextTabs.some(
       (tab) => tab.id === restored?.activeTabId,
     )
@@ -522,7 +517,7 @@ export function BrowserTab({ threadId, visible = true }: BrowserTabProps) {
 
   const addTab = useCallback(
     (url?: string) => {
-      const id = genId();
+      const id = safeRandomUUID();
       setTabs((prev) => [...prev, makeTab(id)]);
       setActiveTabId(id);
       if (url) {
@@ -563,7 +558,7 @@ export function BrowserTab({ threadId, visible = true }: BrowserTabProps) {
       }
       const remaining = tabsRef.current.filter((t) => t.id !== id);
       if (remaining.length === 0) {
-        const freshId = genId();
+        const freshId = safeRandomUUID();
         setTabs([makeTab(freshId)]);
         setActiveTabId(freshId);
         if (desktopBrowser) createDesktopView(freshId);

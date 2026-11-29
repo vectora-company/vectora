@@ -818,8 +818,13 @@ async def verify_integration(request: Request, integration_id: str) -> JsonObjec
         ok, message = await _verify_apikey(integration_id, token)
         return {"ok": ok, "message": message}
     except Exception as exc:
-        logger.warning("verify_integration(%s) error: %s", integration_id, exc)
-        return {"ok": False, "message": str(exc)}
+        logger.warning(
+            "verify_integration(%s) falhou (%s)", integration_id, type(exc).__name__
+        )
+        return {
+            "ok": False,
+            "message": f"Não foi possível verificar a chave ({type(exc).__name__})",
+        }
 
 
 async def _verify_apikey(integration_id: str, token: str) -> tuple[bool, str]:  # noqa: PLR0911

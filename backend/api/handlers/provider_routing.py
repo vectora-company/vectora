@@ -3812,7 +3812,7 @@ async def install_llamacpp_runtime(
     _: ProviderAdmin,
 ) -> JsonObject:
     """Baixa um artefato de release oficial para o armazenamento do usuário."""
-    from urllib.parse import urlparse
+    from urllib.parse import unquote, urlparse
 
     import httpx
 
@@ -3821,7 +3821,11 @@ async def install_llamacpp_runtime(
         raise HTTPException(
             status_code=400, detail="runtime deve vir do GitHub oficial"
         )
-    if not parsed.path.startswith("/ggml-org/llama.cpp/releases/download/"):
+    # O cliente HTTP resolve "." e "..": sem isto a URL sairia do repositório.
+    segments = unquote(parsed.path).split("/")
+    if not parsed.path.startswith("/ggml-org/llama.cpp/releases/download/") or any(
+        segment in {".", ".."} for segment in segments
+    ):
         raise HTTPException(status_code=400, detail="release do llama.cpp inválida")
     if not body.sha256 or not re.fullmatch(r"[0-9a-fA-F]{64}", body.sha256):
         raise HTTPException(status_code=400, detail="sha256 inválido")

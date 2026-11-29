@@ -175,6 +175,14 @@ class TestGatewayClientBackoff:
 
 
 class TestGatewayClientRegister:
+    @pytest.fixture(autouse=True)
+    def _conta_pro(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """Sem isto o resultado depende da licença da máquina que roda."""
+        monkeypatch.setattr(
+            "backend.services.gateway.get_license_token",
+            lambda: "vectora-account-token",
+        )
+
     @pytest.mark.asyncio
     async def test_register_autentica_com_token_de_licenca_e_fingerprint(
         self, gateway_token_file: Path, gateway_secret_file: Path
