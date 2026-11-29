@@ -19,6 +19,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
+from backend.services.desktop_terminal_bridge import DesktopTerminalWebSocketGate
 from backend.vtypes.contracts import JsonObject
 
 # ---------------------------------------------------------------------------
@@ -50,7 +51,7 @@ def test_pipe_env_var_constant() -> None:
 
 
 # ---------------------------------------------------------------------------
-# UDS — Linux/macOS: uvicorn.Config recebe uds=, não host=
+# UDS + WebSocket — Linux/macOS: somente o endpoint do terminal usa loopback TCP
 # ---------------------------------------------------------------------------
 
 
@@ -60,10 +61,14 @@ def test_desktop_uds_config_not_tcp() -> None:
     import argparse
 
     captured_config_kwargs: JsonObject = {}
+    captured_app: list[DesktopTerminalWebSocketGate] = []
 
     class _FakeConfig:
-        def __init__(self, *_: str, **kwargs: str | int | None) -> None:
+        def __init__(
+            self, app: DesktopTerminalWebSocketGate, **kwargs: str | int | None
+        ) -> None:
             captured_config_kwargs.update(kwargs)
+            captured_app.append(app)
 
     class _FakeServer:
         should_exit = False
@@ -93,9 +98,9 @@ def test_desktop_uds_config_not_tcp() -> None:
 
         _run_start(args)
 
-    assert "uds" in captured_config_kwargs, "uvicorn.Config deveria receber uds="
-    assert str(captured_config_kwargs["uds"]).endswith("vectora.sock")
-    assert "host" not in captured_config_kwargs, "Não deve abrir porta TCP no desktop"
+    assert "uds" not in captured_config_kwargs
+    assert "host" not in captured_config_kwargs
+    assert isinstance(captured_app[0], DesktopTerminalWebSocketGate)
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="UDS só em Linux/macOS")
@@ -110,12 +115,15 @@ def test_desktop_uds_path_under_home_vectora() -> None:
 
     import argparse
 
-    captured: dict[str, str] = {}
+    captured: dict[str, str | int | None] = {}
+    captured_app: list[DesktopTerminalWebSocketGate] = []
 
     class _FakeConfig:
-        def __init__(self, *_: str, **kwargs: str | int | None) -> None:
-            if "uds" in kwargs:
-                captured["uds"] = str(kwargs["uds"])
+        def __init__(
+            self, app: DesktopTerminalWebSocketGate, **kwargs: str | int | None
+        ) -> None:
+            captured.update(kwargs)
+            captured_app.append(app)
 
     args = argparse.Namespace(
         headless=False,
@@ -139,7 +147,8 @@ def test_desktop_uds_path_under_home_vectora() -> None:
 
         _run_start(args)
 
-    assert captured.get("uds") == expected
+    assert "uds" not in captured
+    assert isinstance(captured_app[0], DesktopTerminalWebSocketGate)
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="UDS só em Linux/macOS")

@@ -1073,14 +1073,17 @@ def _run_start(args: argparse.Namespace, *, force_web: bool = False) -> None:
     app = create_app()
     scheme = "https" if use_tls else "http"
     if uds_path:
+        from backend.services.desktop_terminal_bridge import (
+            DesktopTerminalWebSocketGate,
+        )
+
         logger.info(
-            "Iniciando Vectora v%s via unix socket %s (desktop IPC)",
+            "Iniciando Vectora v%s via unix socket %s e WebSocket local do terminal",
             __version__,
             uds_path,
         )
         config = uvicorn.Config(
-            app,
-            uds=uds_path,
+            DesktopTerminalWebSocketGate(app, port),
             log_level=uvicorn_log_level,
             access_log=False,
             timeout_graceful_shutdown=_GRACEFUL_SHUTDOWN_TIMEOUT_S,
@@ -1237,14 +1240,30 @@ def _run_start(args: argparse.Namespace, *, force_web: bool = False) -> None:
         # thread de fundo.
         from backend.services.tray import run_server_with_tray
 
-        run_with_runtime_lock(
-            lambda: run_server_with_tray(
-                server,
-                f"{scheme}://localhost:{port}",
-                headless=headless,
-                icon_ref=icon_ref,
-            )
-        )
+        def _run_server_with_tray() -> None:
+            sockets: list[socket.socket] | None = None
+            try:
+                if uds_path:
+                    from backend.services.desktop_terminal_bridge import (
+                        create_desktop_sockets,
+                    )
+
+                    sockets = create_desktop_sockets(uds_path, port)
+                run_server_with_tray(
+                    server,
+                    f"{scheme}://localhost:{port}",
+                    headless=headless,
+                    icon_ref=icon_ref,
+                    sockets=sockets,
+                )
+            finally:
+                for listener in sockets or []:
+                    listener.close()
+                if uds_path:
+                    with contextlib.suppress(FileNotFoundError):
+                        Path(uds_path).unlink()
+
+        run_with_runtime_lock(_run_server_with_tray)
 
     # Retorno do tray/servidor = shutdown concluído. No Windows, threads
     # não-daemon de libs externas (httpx, SQLite do tracer) mantêm o

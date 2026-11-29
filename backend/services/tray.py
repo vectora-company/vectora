@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import logging
 import os
+import socket
 import sys
 import threading
 import webbrowser
@@ -33,7 +34,7 @@ if TYPE_CHECKING:
 class _ServerLike(Protocol):
     should_exit: bool
 
-    def run(self) -> None: ...
+    def run(self, *, sockets: list[socket.socket] | None = None) -> None: ...
 
 
 logger = logging.getLogger(__name__)
@@ -44,6 +45,13 @@ _ICON_ICO = _ASSETS_DIR / "vectora.ico"
 
 _PURPLE = (124, 58, 237)
 _WHITE = (255, 255, 255)
+
+
+def _serve(server: _ServerLike, sockets: list[socket.socket] | None) -> None:
+    if sockets is None:
+        server.run()
+    else:
+        server.run(sockets=sockets)
 
 
 def has_display() -> bool:
@@ -103,6 +111,7 @@ def run_server_with_tray(
     *,
     headless: bool,
     icon_ref: list[Icon | None] | None = None,
+    sockets: list[socket.socket] | None = None,
 ) -> None:
     """Sobe o ``uvicorn.Server`` e, quando possível, uma bandeja do sistema.
 
@@ -121,31 +130,33 @@ def run_server_with_tray(
     # Electron — não abrir uma segunda bandeja em Python.
     if os.environ.get("VECTORA_DESKTOP"):
         logger.info("tray: Electron presente — servidor puro (UI nativa do Electron)")
-        server.run()
+        _serve(server, sockets)
         return
 
     if not has_display():
         logger.info("tray: sem display — servidor puro")
-        server.run()
+        _serve(server, sockets)
         return
 
     try:
         import pystray
     except Exception as exc:
         logger.info("tray: pystray indisponível (%s) — servidor puro", exc)
-        server.run()
+        _serve(server, sockets)
         return
 
     try:
         image = _build_icon_image()
     except Exception as exc:
         logger.info("tray: Pillow indisponível (%s) — servidor puro", exc)
-        server.run()
+        _serve(server, sockets)
         return
 
     _enable_dark_mode_win32()
 
-    server_thread = threading.Thread(target=server.run, name="uvicorn", daemon=True)
+    server_thread = threading.Thread(
+        target=lambda: _serve(server, sockets), name="uvicorn", daemon=True
+    )
     server_thread.start()
 
     def _open(_icon: Icon | None = None, _item: MenuItem | None = None) -> None:

@@ -20,6 +20,7 @@ import sys
 import threading
 import time
 from collections import deque
+from pathlib import Path
 from typing import (
     TYPE_CHECKING,
 )
@@ -72,6 +73,43 @@ def _default_shell() -> list[str]:
     if shell:
         return [shell]
     return [shutil.which("bash") or shutil.which("sh") or "/bin/sh"]
+
+
+def _terminal_environment(
+    inherited_env: dict[str, str],
+    overrides: dict[str, str],
+    *,
+    project_root: Path,
+    python_prefix: str,
+) -> dict[str, str]:
+    """Remove do shell só o venv usado para iniciar o Vectora em desenvolvimento."""
+    base_env = inherited_env.copy()
+    configured_venv = base_env.get("VIRTUAL_ENV")
+    if configured_venv:
+        try:
+            venv_root = Path(configured_venv).expanduser().resolve()
+            runtime_prefix = Path(python_prefix).expanduser().resolve()
+            venv_root.relative_to(project_root.resolve())
+            is_vectora_venv = venv_root == runtime_prefix
+        except (OSError, ValueError):
+            is_vectora_venv = False
+
+        if is_vectora_venv:
+            base_env.pop("VIRTUAL_ENV", None)
+            path_entries = base_env.get("PATH", "").split(os.pathsep)
+            filtered_entries: list[str] = []
+            for entry in path_entries:
+                if not entry:
+                    filtered_entries.append(entry)
+                    continue
+                try:
+                    Path(entry).expanduser().resolve().relative_to(venv_root)
+                except (OSError, ValueError):
+                    filtered_entries.append(entry)
+            if "PATH" in base_env:
+                base_env["PATH"] = os.pathsep.join(filtered_entries)
+
+    return {**base_env, **overrides}
 
 
 class PtySession:
@@ -142,7 +180,12 @@ class PtySession:
             )
 
         cmd = argv or _default_shell()
-        merged_env = {**os.environ, **(env or {})}
+        merged_env = _terminal_environment(
+            dict(os.environ),
+            env or {},
+            project_root=Path(__file__).resolve().parents[2],
+            python_prefix=sys.prefix,
+        )
 
         # PTY interativo compartilha a MESMA política jailada
         # (backend.sandbox.workspace_jail) que `terminal`/`file_write`
