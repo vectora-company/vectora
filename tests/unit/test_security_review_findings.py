@@ -76,8 +76,13 @@ async def test_mover_nunca_leva_a_raiz_do_workspace(
 
 @pytest.mark.timeout(5)
 def test_nome_de_host_hostil_e_recusado_depressa() -> None:
-    assert HOST_PATTERN.fullmatch("a." + "a" * 100_000 + "!") is None
-    assert HOST_PATTERN.fullmatch("a" * 100_000) is None
+    entradas = (
+        "a." + "a" * 100_000 + "!",
+        "0" * 100_000,
+        "0" + "-0-" * 20_000,
+        "0-" + "0-" * 20_000,
+    )
+    assert all(HOST_PATTERN.fullmatch(host) is None for host in entradas)
 
 
 @pytest.mark.parametrize(

@@ -108,8 +108,7 @@ class SandboxPolicy:
 
 #: Destino permitido: `dominio.com` ou `*.dominio.com` (sem esquema, porta nem caminho).
 HOST_PATTERN = re.compile(
-    # Cada rótulo tem uma só forma de casar: sem retrocesso em entrada hostil.
-    r"(\*\.)?[a-z0-9]+(-+[a-z0-9]+)*(\.[a-z0-9]+(-+[a-z0-9]+)*)+",
+    r"(\*\.)?[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+",
     re.IGNORECASE,
 )
 CREDENTIAL_NAME_PATTERN = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
