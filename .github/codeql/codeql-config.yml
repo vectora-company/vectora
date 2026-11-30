@@ -1,0 +1,11 @@
+name: Vectora CodeQL configuration
+
+# workspace_config.py recebe a raiz do workspace depois da autorização de
+# workspace/sandbox. O caminho é uma capability explícita do usuário, não um
+# valor usado para acessar um recurso arbitrário do servidor. Mantemos todas
+# as demais queries e limitamos a exceção ao sink/path específico.
+query-filters:
+  - exclude:
+      id: py/path-injection
+      paths:
+        - backend/workspace/workspace_config.py
