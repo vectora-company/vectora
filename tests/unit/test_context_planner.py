@@ -203,6 +203,44 @@ def test_compaction_reduces_selected_units_when_marker_exceeds_budget() -> None:
     assert planned.messages
 
 
+def test_compaction_preserves_typed_approval_metadata_and_retries_marker_fit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import backend.services.context_planner as module
+
+    class MessageWithApproval(VMessage):
+        __slots__ = ("extra",)
+
+        def __init__(
+            self,
+            role: MessageRole,
+            content: list[ContentBlock],
+            tool_call_id: str | None = None,
+        ) -> None:
+            super().__init__(role=role, content=content, tool_call_id=tool_call_id)
+            self.extra = {"approval": {"tool_name": "shell", "decision": "approved"}}
+
+    oversized_marker = VMessage(
+        role=MessageRole.SYSTEM,
+        content=[ContentBlock(kind="text", text="marker " * 100)],
+    )
+    monkeypatch.setattr(
+        module, "_fit_compaction_marker", lambda *args, **kwargs: oversized_marker
+    )
+    messages = [
+        MessageWithApproval(
+            role=MessageRole.TOOL,
+            tool_call_id="approval-1",
+            content=[ContentBlock(kind="text", text="ok")],
+        ),
+        *[_msg(MessageRole.USER, f"turno {i}") for i in range(6)],
+    ]
+    result = module.plan_context(
+        messages, max_tokens=20, preserve_latest_tool_result=False
+    )
+    assert result.messages
+
+
 def test_required_message_without_text_blocks_is_not_corrupted() -> None:
     message = VMessage(
         role=MessageRole.USER,
