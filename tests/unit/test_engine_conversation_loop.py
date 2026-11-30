@@ -30,6 +30,7 @@ from backend.engine.conversation_loop import (
     _bind_decision_model_snapshot,
     _build_selected_decision_harness,
     _consume_preapproval_grant,
+    _ensure_active_turn_intent,
     _is_turn_replayable_tool,
     _load_persistent_context_memories,
     _persist_decision_model_record,
@@ -60,7 +61,8 @@ from backend.persistence.native.session_store import SessionStore
 from backend.persistence.native.store import Item, SearchItem
 from backend.persistence.telemetry import telemetry
 from backend.scheduling.dag import DAGStore
-from backend.services.context_planner import compute_transcript_hash
+from backend.services.context_manifest import ContextManifest
+from backend.services.context_planner import PlannedContext, compute_transcript_hash
 from backend.services.policy_compiler import PolicySnapshot, compile_policy_snapshot
 from backend.services.verification import VerificationResult
 from backend.storage.sqlite.pool import AsyncConnectionPool
@@ -96,6 +98,62 @@ def test_turn_replay_policy_is_restricted_to_discovery_tools(
     assert (
         _is_turn_replayable_tool(ToolCall(id="call", name=name, args={})) is replayable
     )
+
+
+def test_active_turn_intent_is_injected_after_tool_activity() -> None:
+    request = VMessage(
+        role=MessageRole.USER,
+        content=[
+            ContentBlock(
+                kind="text", text="Monte um plano para remover a Godot Workbench."
+            )
+        ],
+    )
+    planned = PlannedContext(
+        messages=[
+            VMessage(
+                role=MessageRole.SYSTEM,
+                content=[ContentBlock(kind="text", text="system")],
+            ),
+            VMessage(
+                role=MessageRole.TOOL, content=[ContentBlock(kind="text", text="ok")]
+            ),
+        ],
+        manifest=ContextManifest(total_tokens=1),
+    )
+    result = _ensure_active_turn_intent(planned, [request], active=True)
+    assert result.messages[1].role is MessageRole.SYSTEM
+    assert "Objetivo ativo deste turno" in result.messages[1].text()
+    assert "Godot Workbench" in result.messages[1].text()
+
+
+def test_active_turn_intent_does_not_duplicate_visible_user_request() -> None:
+    request = VMessage(
+        role=MessageRole.USER,
+        content=[
+            ContentBlock(kind="text", text="Continue o plano da Godot Workbench agora.")
+        ],
+    )
+    planned = PlannedContext(
+        messages=[request], manifest=ContextManifest(total_tokens=1)
+    )
+    result = _ensure_active_turn_intent(planned, [request], active=True)
+    assert result.messages == [request]
+
+
+def test_active_turn_intent_is_not_injected_without_tool_activity() -> None:
+    request = VMessage(
+        role=MessageRole.USER,
+        content=[
+            ContentBlock(
+                kind="text",
+                text="Uma solicitação longa o bastante para ser preservada.",
+            )
+        ],
+    )
+    planned = PlannedContext(messages=[], manifest=ContextManifest(total_tokens=0))
+    result = _ensure_active_turn_intent(planned, [request], active=False)
+    assert result.messages == []
 
 
 from tests.chat_fakes import ScriptedChatClient, tool_call_chunk
