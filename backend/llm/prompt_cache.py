@@ -10,8 +10,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Mapping
 from contextvars import ContextVar
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Literal, cast
 
 from backend.vtypes.contracts import JsonValue
 
@@ -21,7 +22,10 @@ if TYPE_CHECKING:
 prompt_cache_key: ContextVar[str | None] = ContextVar("prompt_cache_key", default=None)
 
 
-def classify_cache_status(usage: dict[str, int | float] | None) -> str:
+CacheStatus = Literal["unknown", "hit", "write", "miss"]
+
+
+def classify_cache_status(usage: Mapping[str, int | float] | None) -> CacheStatus:
     """Classifica cache sem inferir hit quando o provider não o reporta."""
     if not usage:
         return "unknown"
