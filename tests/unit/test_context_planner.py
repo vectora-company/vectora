@@ -55,7 +55,7 @@ def test_memory_backend_conversion_rejects_invalid_items_and_normalizes_metadata
             key="mem",
             value={
                 "content": "preferência",
-                "confidence": "not-a-number",
+                "confidence": {"corrupt": True},
                 "metadata": {
                     "domain": "unknown",
                     "scope_id": "scope-a",
@@ -87,6 +87,16 @@ def test_compaction_markers_preserve_decisions_approvals_and_errors() -> None:
     assert "Decisões anteriores preservadas" in text
     assert "Aprovações anteriores preservadas" in text
     assert "Erros/falhas anteriores preservados" in text
+
+
+def test_required_message_fits_empty_and_zero_budgets() -> None:
+    empty = VMessage(
+        role=MessageRole.USER,
+        content=[ContentBlock(kind="text", text="")],
+    )
+    assert _fit_required_message(empty, 0) is empty
+    fitted = _fit_required_message(_msg(MessageRole.USER, "pedido " * 100), 1)
+    assert "truncada" in fitted.text()
 
 
 def test_required_message_without_text_blocks_is_not_corrupted() -> None:
