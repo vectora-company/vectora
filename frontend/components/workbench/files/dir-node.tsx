@@ -18,7 +18,7 @@ import {
 import { FileTreeSkeleton } from "@/components/workbench/tabs/file-tree-skeleton";
 import { m } from "@/lib/paraglide/messages";
 
-import { fetchTree, apiFsMove } from "./files-api";
+import { fetchTree, apiFsMove, FilesTreeError } from "./files-api";
 import { norm, FS_DRAG_MIME } from "./files-utils";
 import { FileItem } from "./file-item";
 import { InlineCreateInput } from "./inline-create-input";
@@ -50,6 +50,7 @@ interface DirNodeProps {
    * `sourcePath` é o item arrastado, `targetDir` é sempre `path` desta
    * DirNode (injetado aqui, não pelo chamador). */
   onMoveInto?: (sourcePath: string, targetDir: string) => void;
+  onEditWorkspace?: () => void;
 }
 
 /** Nó de diretório expansível na árvore, recursivo. Carrega entradas via SWR,
@@ -71,11 +72,13 @@ export function DirNode({
   onRequestCreate,
   onRename,
   onMoveInto,
+  onEditWorkspace,
 }: DirNodeProps) {
   const [renamingDir, setRenamingDir] = useState(false);
   const [renameDirValue, setRenameDirValue] = useState(name);
   const [dragOver, setDragOver] = useState(false);
   const [treeError, setTreeError] = useState<string | null>(null);
+  const [treeErrorStatus, setTreeErrorStatus] = useState<number | null>(null);
 
   const handleDragOver = useCallback((e: DragEvent) => {
     if (!e.dataTransfer.types.includes(FS_DRAG_MIME)) return;
@@ -123,11 +126,13 @@ export function DirNode({
       if (data) {
         setFilesEntries(workspaceId, path, data);
         setTreeError(null);
+        setTreeErrorStatus(null);
       }
     } catch (error) {
       setTreeError(
         error instanceof Error ? error.message : "Falha ao listar arquivos.",
       );
+      setTreeErrorStatus(error instanceof FilesTreeError ? error.status : null);
     }
   }, [workspaceId, path, setFilesEntries]);
 
@@ -282,12 +287,20 @@ export function DirNode({
 
       {expanded && (
         <div>
-          {depth === 0 && treeError && (
+          {treeError && (
             <div
               role="alert"
               className="mx-2 my-2 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-xs"
             >
               <p>{treeError}</p>
+              {treeErrorStatus === 410 && onEditWorkspace && (
+                <button
+                  className="mt-2 mr-3 font-medium underline"
+                  onClick={onEditWorkspace}
+                >
+                  {m.workbench_files_repair_workspace()}
+                </button>
+              )}
               <button
                 className="mt-2 underline"
                 onClick={() => void revalidate()}

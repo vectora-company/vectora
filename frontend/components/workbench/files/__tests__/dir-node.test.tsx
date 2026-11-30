@@ -5,10 +5,31 @@
  */
 
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
-import { render, screen, cleanup, fireEvent } from "@testing-library/react";
+import {
+  render,
+  screen,
+  cleanup,
+  fireEvent,
+  act,
+} from "@testing-library/react";
 
 const mockToggleExpanded = vi.fn();
 const mockSetFilesEntries = vi.fn();
+const { mockUseSWR, mockFetchTree, MockFilesTreeError } = vi.hoisted(() => {
+  class TreeError extends Error {
+    constructor(
+      message: string,
+      readonly status: number,
+    ) {
+      super(message);
+    }
+  }
+  return {
+    mockUseSWR: vi.fn(),
+    mockFetchTree: vi.fn(async () => []),
+    MockFilesTreeError: TreeError,
+  };
+});
 
 interface FilesState {
   expandedDirs: string[];
@@ -42,7 +63,7 @@ vi.mock("@/lib/stores/workbench-store", () => ({
 }));
 
 vi.mock("@/lib/hooks/workbench/use-swr", () => ({
-  useWorkbenchSWR: vi.fn(),
+  useWorkbenchSWR: (...args: unknown[]) => mockUseSWR(...args),
 }));
 
 vi.mock("@/lib/hooks/use-delayed-loading", () => ({
@@ -62,8 +83,9 @@ vi.mock("@/lib/paraglide/messages", () => ({
 }));
 
 vi.mock("../files-api", () => ({
-  fetchTree: vi.fn(async () => []),
+  fetchTree: mockFetchTree,
   apiFsMove: vi.fn(async () => ({ ok: true })),
+  FilesTreeError: MockFilesTreeError,
 }));
 
 vi.mock("../file-item", () => ({
@@ -100,6 +122,7 @@ beforeEach(() => {
   filesState.expandedDirs = [];
   filesState.entriesByDir = {};
   filesState.fetchedAt = {};
+  mockFetchTree.mockResolvedValue([]);
 });
 
 afterEach(() => {
@@ -143,6 +166,42 @@ describe("DirNode — raiz (depth=0)", () => {
     render(<DirNode {...baseProps()} />);
     expect(screen.queryByTestId("file-item")).toBeNull();
     expect(screen.queryByTestId("skeleton")).toBeNull();
+  });
+
+  it("oferece edição do projeto para uma raiz ausente e permite acionar a correção", async () => {
+    const onEditWorkspace = vi.fn();
+    mockFetchTree.mockRejectedValueOnce(
+      new MockFilesTreeError("A pasta principal não está disponível.", 410),
+    );
+    render(<DirNode {...baseProps()} onEditWorkspace={onEditWorkspace} />);
+
+    await act(async () => mockUseSWR.mock.calls[0][0].revalidate());
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "A pasta principal não está disponível.",
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "workbench_files_repair_workspace" }),
+    );
+    expect(onEditWorkspace).toHaveBeenCalledOnce();
+  });
+
+  it("não oferece edição do projeto para erros comuns da árvore", async () => {
+    mockFetchTree.mockRejectedValueOnce(
+      new MockFilesTreeError("Falha temporária.", 503),
+    );
+    render(<DirNode {...baseProps()} onEditWorkspace={vi.fn()} />);
+
+    await act(async () => mockUseSWR.mock.calls[0][0].revalidate());
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Falha temporária.",
+    );
+    expect(
+      screen.queryByRole("button", {
+        name: "workbench_files_repair_workspace",
+      }),
+    ).toBeNull();
   });
 
   it("creating no diretório atual renderiza o InlineCreateInput com placeholder de arquivo", () => {

@@ -2105,6 +2105,7 @@
   "workbench_files_rename_error": "No se pudo renombrar.",
   "workbench_files_rename_exists": "Ya existe un archivo con ese nombre.",
   "workbench_files_rename_placeholder": "Nuevo nombre…",
+  "workbench_files_repair_workspace": "Editar proyecto",
   "workbench_files_replace_all": "Reemplazar todo",
   "workbench_files_replace_placeholder": "Reemplazar con…",
   "workbench_files_save": "Guardar",

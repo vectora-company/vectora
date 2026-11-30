@@ -58,6 +58,13 @@ describe("fetchTree", () => {
       "A pasta principal não está disponível.",
     );
   });
+
+  it("preserva o status HTTP para identificar raiz indisponível", async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({ detail: "A pasta principal não está disponível." }, 410),
+    );
+    await expect(fetchTree("ws1", "")).rejects.toMatchObject({ status: 410 });
+  });
 });
 
 describe("fetchDiffSummary", () => {
