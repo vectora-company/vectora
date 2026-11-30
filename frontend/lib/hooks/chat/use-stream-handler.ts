@@ -1066,6 +1066,10 @@ async function handleEvent(
         updateMessageInList(prev, assistantMessageId, (item) => ({
           ...item,
           toolCalls: [...(item.toolCalls ?? []), toolCall],
+          thinkingSteps: [
+            ...(item.thinkingSteps ?? []),
+            `Executando ${event.tool_name}`,
+          ],
         })),
       );
       break;
@@ -1109,6 +1113,10 @@ async function handleEvent(
             if (tc.id !== event.tool_call_id) return tc;
             return { ...tc, output, isError: event.is_error };
           }),
+          thinkingSteps: [
+            ...(item.thinkingSteps ?? []),
+            `${event.is_error ? "Falha" : "Concluída"}: ${resolvedToolName ?? "tool"}`,
+          ],
         })),
       );
 
