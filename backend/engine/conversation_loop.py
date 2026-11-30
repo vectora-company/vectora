@@ -905,6 +905,28 @@ def _args_preview(args: JsonObject) -> str:
 
 _WRITE_TODOS_TOOL_NAME = "write_todos"
 
+_POST_TOOL_RECOVERY_LIMIT = 1
+
+
+def _looks_like_post_tool_restart(text: str) -> bool:
+    """Detecta uma saudação que encerra indevidamente um pedido após tools."""
+    normalized = " ".join(text.casefold().split()).strip(" .!?,;:")
+    if not normalized or len(normalized) > 96:
+        return False
+    greetings = ("olá", "ola", "oi", "hello", "hi")
+    asks = (
+        "como posso ajudar",
+        "em que posso ajudar",
+        "o que você quer",
+        "o que voce quer",
+        "what can i do",
+        "how can i help",
+    )
+    return normalized in greetings or any(
+        normalized.startswith(greeting) and any(ask in normalized for ask in asks)
+        for greeting in greetings
+    )
+
 
 _TERMINAL_NOTICE_PREFIXES = ("[cancelado]", "[falha]")
 
@@ -1407,6 +1429,9 @@ async def run_conversation(  # noqa: PLR0911
 
     media_routed_model: str | None = None
     response_revisions = 0
+    post_tool_recoveries = 0
+    had_tool_activity = False
+    post_tool_recovery_instruction: str | None = None
     verification_note = await _previous_verification_note(
         session_store, thread_id, config.run_id
     )
@@ -1487,6 +1512,12 @@ async def run_conversation(  # noqa: PLR0911
             workspace_id=ctx.workspace_id or "",
             thread_id=thread_id,
         )
+        if post_tool_recovery_instruction:
+            historico = [
+                *historico,
+                text_message(MessageRole.USER, post_tool_recovery_instruction),
+            ]
+            post_tool_recovery_instruction = None
         if config.run_id and hasattr(session_store, "record_run_evidence"):
             try:
                 if planned_context.manifest and not manifest_recorded:
@@ -1539,6 +1570,7 @@ async def run_conversation(  # noqa: PLR0911
         text_chunk_count = 0
         reasoning_chars = 0
         reasoning_parts: list[str] = []
+        deferred_text_parts: list[str] = []
         tool_chunk_count = 0
         finish_reasons: list[str] = []
 
@@ -1575,7 +1607,10 @@ async def run_conversation(  # noqa: PLR0911
                     ) * 1000
                 text_chunk_count += 1
                 partes_texto.append(chunk.delta_text)
-                await emit(MessageChunk(content=chunk.delta_text))
+                if had_tool_activity:
+                    deferred_text_parts.append(chunk.delta_text)
+                else:
+                    await emit(MessageChunk(content=chunk.delta_text))
 
             if chunk.delta_reasoning:
                 reasoning_chars += len(chunk.delta_reasoning)
@@ -1838,6 +1873,32 @@ async def run_conversation(  # noqa: PLR0911
             },
         )
 
+        if (
+            not tool_calls
+            and had_tool_activity
+            and post_tool_recoveries < _POST_TOOL_RECOVERY_LIMIT
+            and _looks_like_post_tool_restart(texto_final)
+        ):
+            post_tool_recoveries += 1
+            post_tool_recovery_instruction = (
+                "Continue o pedido original do usuário. A execução de ferramentas "
+                "já começou; não cumprimente nem peça que o usuário repita o "
+                "pedido. Analise os resultados das ferramentas, conclua o "
+                "trabalho e responda com o resultado."
+            )
+            logger.warning(
+                "conversation_loop: resposta genérica após tools; retomando pedido",
+                extra={
+                    "thread_id": thread_id,
+                    "run_id": config.run_id or "",
+                    "recovery": post_tool_recoveries,
+                },
+            )
+            continue
+
+        for deferred_text in deferred_text_parts:
+            await emit(MessageChunk(content=deferred_text))
+
         if not texto_final and not tool_calls:
             logger.warning(
                 "llm_empty_response",
@@ -1972,6 +2033,9 @@ async def run_conversation(  # noqa: PLR0911
             thread_id, assistant_msg, parent_message_id=parent_id, run_id=config.run_id
         )
         await emit(MessageBreak())
+
+        if tool_calls:
+            had_tool_activity = True
 
         iter_metrics = AgentRunMetrics(
             input_tokens=int(last_usage.get("input_tokens", 0) if last_usage else 0),
