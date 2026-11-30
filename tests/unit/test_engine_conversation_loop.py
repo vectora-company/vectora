@@ -143,6 +143,32 @@ def test_active_turn_intent_is_explicit_even_when_request_is_visible() -> None:
     )
 
 
+def test_active_turn_intent_readds_request_removed_by_compaction() -> None:
+    request = VMessage(
+        role=MessageRole.USER,
+        content=[
+            ContentBlock(
+                kind="text",
+                text="Monte um plano detalhado para remover a Godot Workbench e audite os commits relacionados.",
+            )
+        ],
+    )
+    planned = PlannedContext(
+        messages=[
+            VMessage(
+                role=MessageRole.SYSTEM,
+                content=[ContentBlock(kind="text", text="system")],
+            )
+        ],
+        manifest=ContextManifest(total_tokens=1),
+    )
+
+    result = _ensure_active_turn_intent(planned, [request], active=True)
+
+    assert result.messages[-1].role is MessageRole.USER
+    assert result.messages[-1].text() == request.text()
+
+
 def test_active_turn_intent_ignores_short_followups() -> None:
     request = VMessage(
         role=MessageRole.USER,

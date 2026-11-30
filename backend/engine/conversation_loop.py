@@ -1068,8 +1068,18 @@ def _ensure_active_turn_intent(
         and planned.messages[lead].role is MessageRole.SYSTEM
     ):
         lead += 1
+    planned_user_texts = {
+        message.text()
+        for message in planned.messages
+        if message.role is MessageRole.USER
+    }
+    # A compactação pode truncar ou excluir a unidade mais recente quando o
+    # schema das tools consome o orçamento. Reinsere a mensagem persistida
+    # exata, em vez de depender somente do resumo heurístico.
+    tail = [latest] if latest.text() not in planned_user_texts else []
     return replace(
-        planned, messages=[*planned.messages[:lead], intent, *planned.messages[lead:]]
+        planned,
+        messages=[*planned.messages[:lead], intent, *planned.messages[lead:], *tail],
     )
 
 
