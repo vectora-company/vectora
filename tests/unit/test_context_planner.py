@@ -135,6 +135,17 @@ def test_compaction_marker_renders_tools_as_one_ordered_activity() -> None:
     assert text.count("list_dir × 2 → file_read") == 1
 
 
+def test_compaction_marker_budget_keeps_activity_heading_when_entries_do_not_fit() -> (
+    None
+):
+    marker = _format_compacted_marker(
+        20,
+        preserved_tool_activity=["list_dir × 20 → file_read × 4"],
+        preserved_errors=["Tool c1: " + "erro " * 80],
+    )
+    assert "Atividade de ferramentas anterior" in marker.text()
+
+
 def test_required_message_fits_empty_and_zero_budgets() -> None:
     empty = VMessage(
         role=MessageRole.USER,
