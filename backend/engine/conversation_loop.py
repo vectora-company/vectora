@@ -1035,6 +1035,49 @@ def _with_verification_note(
     ]
 
 
+def _ensure_active_turn_intent(
+    planned: PlannedContext, raw_history: list[VMessage], *, active: bool
+) -> PlannedContext:
+    """Keep the current user objective explicit after a tool round.
+
+    The transcript remains authoritative; this is a small system projection,
+    not a synthetic user message.  It prevents a compacted provider prompt
+    from turning the next iteration into a fresh greeting.
+    """
+    if not active:
+        return planned
+    latest = next(
+        (
+            message
+            for message in reversed(raw_history)
+            if message.role is MessageRole.USER
+        ),
+        None,
+    )
+    if latest is None or not latest.text().strip():
+        return planned
+    if any(
+        message.role is MessageRole.USER and message.text() == latest.text()
+        for message in planned.messages
+    ):
+        return planned
+    intent = text_message(
+        MessageRole.SYSTEM,
+        "Objetivo ativo deste turno — continue esta solicitação após as tools; "
+        "não responda com uma saudação nem reinicie a conversa:\n"
+        + latest.text()[:2000],
+    )
+    lead = 0
+    while (
+        lead < len(planned.messages)
+        and planned.messages[lead].role is MessageRole.SYSTEM
+    ):
+        lead += 1
+    return replace(
+        planned, messages=[*planned.messages[:lead], intent, *planned.messages[lead:]]
+    )
+
+
 async def _with_llm_summary(
     planned: PlannedContext, raw_history: list[VMessage], thread_id: str
 ) -> PlannedContext:
@@ -1516,6 +1559,9 @@ async def run_conversation(  # noqa: PLR0911
         )
         planned_context = await _with_llm_summary(
             planned_context, raw_history, thread_id
+        )
+        planned_context = _ensure_active_turn_intent(
+            planned_context, raw_history, active=had_tool_activity
         )
         if verification_note:
             planned_context = replace(
