@@ -198,6 +198,10 @@ def _text_chunk(text: str) -> VMessageChunk:
     return VMessageChunk(delta_text=text)
 
 
+def _reasoning_chunk(text: str) -> VMessageChunk:
+    return VMessageChunk(delta_reasoning=text)
+
+
 @pytest.mark.parametrize(
     ("model_id", "expected"),
     [
@@ -1512,6 +1516,28 @@ class TestHitl:
 
 
 class TestEmissaoDeEventos:
+    async def test_reasoning_emite_estado_autoritativo_do_turno(
+        self, session_store: SessionStore, ctx: ToolContext
+    ) -> None:
+        events: list[EngineEvent] = []
+
+        async def on_event(event: EngineEvent) -> None:
+            events.append(event)
+
+        await run_conversation(
+            session_store=session_store,
+            chat_client=ScriptedChatClient(
+                [[_reasoning_chunk("analisando"), _text_chunk("feito")]]
+            ),
+            tool_registry=ToolRegistry(),
+            ctx=ctx,
+            thread_id="thread-1",
+            config=LoopConfig(),
+            on_event=on_event,
+        )
+        states = [event for event in events if isinstance(event, TurnStateChanged)]
+        assert any(state.phase == "reasoning" for state in states)
+
     async def test_token_e_message_break_emitidos_na_ordem(
         self, session_store: SessionStore, ctx: ToolContext
     ) -> None:
