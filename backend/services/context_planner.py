@@ -157,11 +157,16 @@ def _format_compacted_marker(
     preserved_errors: list[str] | None = None,
     preserved_approvals: list[str] | None = None,
     preserved_decisions: list[str] | None = None,
+    preserved_requests: list[str] | None = None,
 ) -> VMessage:
     """Gera marcador de compactação com decisões, aprovações e erros estruturados preservados."""
-    lines = [
+    lines: list[str] = []
+    if preserved_requests:
+        lines.append("Solicitações anteriores preservadas:")
+        lines.extend(f"- {request}" for request in preserved_requests[:5])
+    lines.append(
         f"[{omitted_count} mensagens anteriores compactadas para manter o limite de contexto operacional]"
-    ]
+    )
     if preserved_decisions:
         lines.append("Decisões anteriores preservadas:")
         lines.extend(f"- {d}" for d in preserved_decisions[:5])
@@ -231,6 +236,7 @@ def _fit_compaction_marker(
     preserved_errors: list[str],
     preserved_approvals: list[str],
     preserved_decisions: list[str],
+    preserved_requests: list[str],
     budget: int,
 ) -> VMessage:
     """Fit a compaction marker while retaining its semantic headings.
@@ -254,20 +260,27 @@ def _fit_compaction_marker(
         return value
 
     candidates = [
-        (preserved_decisions, preserved_approvals, preserved_errors),
+        (
+            preserved_decisions,
+            preserved_approvals,
+            preserved_errors,
+            preserved_requests,
+        ),
         (
             [compact_item(item) for item in preserved_decisions],
             [compact_item(item) for item in preserved_approvals],
             [compact_item(item) for item in preserved_errors],
+            [compact_item(item)[:120] for item in preserved_requests],
         ),
-        ([], [], []),
+        ([], [], [], [compact_item(item)[:120] for item in preserved_requests]),
     ]
-    for decisions, approvals, errors in candidates:
+    for decisions, approvals, errors, requests in candidates:
         candidate = _format_compacted_marker(
             omitted_count,
             preserved_decisions=decisions,
             preserved_approvals=approvals,
             preserved_errors=errors,
+            preserved_requests=requests,
         )
         if _message_tokens(candidate) <= budget:
             return candidate
@@ -278,6 +291,7 @@ def _fit_compaction_marker(
             preserved_decisions=preserved_decisions,
             preserved_approvals=preserved_approvals,
             preserved_errors=preserved_errors,
+            preserved_requests=preserved_requests,
         ),
         budget,
     )
@@ -530,6 +544,7 @@ class ContextPlanner:
         omitted = len(non_system) - len(selected_non_system)
 
         preserved_decisions: list[str] = []
+        preserved_requests: list[str] = []
         preserved_errors: list[str] = []
         preserved_approvals: list[str] = []
 
@@ -551,6 +566,12 @@ class ContextPlanner:
                             first_line = m.text().strip().splitlines()[0][:100]
                             if first_line:
                                 preserved_decisions.append(first_line)
+                    elif m.role is MessageRole.USER:
+                        request = " ".join(m.text().strip().split())[:240]
+                        # Short acknowledgements add noise; preserve substantive
+                        # user intent so compaction cannot erase a prior task.
+                        if len(request) >= 40:
+                            preserved_requests.append(request)
                     elif m.role is MessageRole.TOOL:
                         is_err = bool(
                             m.is_error
@@ -602,6 +623,7 @@ class ContextPlanner:
                     preserved_decisions=preserved_decisions,
                     preserved_errors=preserved_errors,
                     preserved_approvals=preserved_approvals,
+                    preserved_requests=preserved_requests,
                     budget=max(1, max_tokens - fixed_tokens),
                 )
                 # The marker cost depends on the preserved decision/error
@@ -630,6 +652,7 @@ class ContextPlanner:
                         preserved_decisions=preserved_decisions,
                         preserved_errors=preserved_errors,
                         preserved_approvals=preserved_approvals,
+                        preserved_requests=preserved_requests,
                         budget=max(1, max_tokens - fixed_tokens),
                     )
             final_messages = [*systems, marker_msg, *selected_non_system]

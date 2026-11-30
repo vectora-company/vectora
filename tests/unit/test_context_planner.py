@@ -88,11 +88,14 @@ def test_compaction_markers_preserve_decisions_approvals_and_errors() -> None:
         preserved_decisions=["use tool"],
         preserved_approvals=["Aprovação de shell: aprovado"],
         preserved_errors=["Tool c1: falhou"],
+        preserved_requests=["remover a Godot Workbench"],
     )
     text = marker.text()
     assert "Decisões anteriores preservadas" in text
     assert "Aprovações anteriores preservadas" in text
     assert "Erros/falhas anteriores preservados" in text
+    assert "Solicitações anteriores preservadas" in text
+    assert "remover a Godot Workbench" in text
 
 
 def test_required_message_fits_empty_and_zero_budgets() -> None:
@@ -1062,6 +1065,31 @@ def test_context_planner_collects_preserved_items_only_from_omitted_units() -> N
     assert marker_text
 
 
+def test_context_planner_preserves_omitted_user_request_in_marker() -> None:
+    """Não perde a intenção do usuário quando a unidade antiga é compactada."""
+    planner = ContextPlanner(memory_store=MemoryStore())
+    messages = [
+        _msg(MessageRole.SYSTEM, "Instruções do sistema"),
+        _msg(
+            MessageRole.USER,
+            "Monte um plano detalhado para remover a Godot Workbench e localizar os commits relacionados.",
+        ),
+        _msg(MessageRole.ASSISTANT, "Vou investigar o histórico e os arquivos. " * 20),
+        _msg(MessageRole.USER, "Você encontrou a causa? " * 20),
+        _msg(MessageRole.ASSISTANT, "Ainda estou analisando. " * 20),
+    ]
+
+    planned = planner.plan_context(messages, max_tokens=300)
+
+    marker_text = " ".join(
+        message.text()
+        for message in planned.messages
+        if message.role is MessageRole.SYSTEM
+    )
+    assert "Solicitações anteriores preservadas" in marker_text
+    assert "Godot Workbench" in marker_text
+
+
 def test_context_projection_evidence_keeps_preserved_items() -> None:
     """Verifica o comportamento de context projection evidence keeps preserved items."""
     projection = ContextProjection(
@@ -1149,5 +1177,9 @@ def test_compaction_preserves_most_recent_tail_within_budget() -> None:
     texts = [m.text() for m in planned.messages]
 
     assert any("turno 39" in t for t in texts)
-    assert not any("turno 0 " in t for t in texts)
-    assert any("mensagens anteriores" in t for t in texts)
+    # A compact marker may retain the short intent of an omitted user turn,
+    # but never the full old transcript payload.
+    assert not any(("turno 0 " + "palavra " * 20) in t for t in texts)
+    assert any(
+        "mensagens anteriores" in t or "Solicitações anteriores" in t for t in texts
+    )
