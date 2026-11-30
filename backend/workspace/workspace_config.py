@@ -266,23 +266,23 @@ def hook_rules_pending(
 
 def workspace_config_path(cwd: str | Path) -> Path:
     """Caminho padrão da configuração local do workspace."""
-    root = Path(cwd).expanduser().resolve()
-    if not root.is_dir():
-        raise ValueError("workspace root must be an existing directory")
+    # A workspace pode ser criado sob demanda; resolver sua configuração não
+    # deve falhar apenas porque o diretório ainda não foi materializado.
+    root = Path(cwd).expanduser().resolve(strict=False)
     return root / WORKSPACE_LOCAL_DIR / WORKSPACE_CONFIG_FILENAME
 
 
 def existing_workspace_config_path(cwd: str | Path) -> Path:
     """Prefere a configuração local e aceita o arquivo legado na raiz."""
-    root = Path(cwd).expanduser().resolve()
-    if not root.is_dir():
-        raise ValueError("workspace root must be an existing directory")
+    # A workspace pode ser criado sob demanda; resolver sua configuração não
+    # deve falhar apenas porque o diretório ainda não foi materializado.
+    root = Path(cwd).expanduser().resolve(strict=False)
     local_path = workspace_config_path(root)
     if local_path.exists() or local_path.is_symlink():
         return local_path
-    legacy_path = (root / LEGACY_WORKSPACE_CONFIG_FILENAME).resolve()
+    legacy_path = (root / LEGACY_WORKSPACE_CONFIG_FILENAME).resolve(strict=False)
     if legacy_path.parent != root:
-        raise ValueError("legacy workspace config must remain inside workspace root")
+        return local_path
     return legacy_path
 
 
