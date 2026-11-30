@@ -1574,6 +1574,19 @@ async def run_conversation(  # noqa: PLR0911
         tool_chunk_count = 0
         finish_reasons: list[str] = []
 
+        # O namespace do cache muda quando muda a estrutura do prefixo.
+        # Mensagens e resultados ficam fora da chave para preservar hits
+        # cumulativos nos providers que oferecem prompt/KV caching.
+        from backend.llm.prompt_cache import build_prompt_cache_key, prompt_cache_key
+
+        prompt_cache_key.set(
+            build_prompt_cache_key(
+                thread_id,
+                model=str(getattr(chat_client, "last_model_id", "") or ctx.model or ""),
+                policy_version=getattr(policy_snapshot, "version", ""),
+                tools=tools,
+            )
+        )
         logger.info(
             "llm_turn_started",
             extra={
