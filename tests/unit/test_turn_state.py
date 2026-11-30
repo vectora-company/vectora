@@ -35,3 +35,22 @@ def test_turn_state_rejects_replayed_sequence() -> None:
 
     with pytest.raises(ValueError, match="estritamente crescente"):
         state.transition(TurnStatus.REASONING, sequence=4)
+
+
+def test_turn_state_event_is_redacted_and_replayable() -> None:
+    state = TurnState(turn_id="turn-1", run_id="run-1")
+    state.transition(TurnStatus.RUNNING)
+
+    event = state.event(phase="turn_started")
+
+    assert event == {
+        "kind": "turn_state",
+        "phase": "turn_started",
+        "turn_id": "turn-1",
+        "run_id": "run-1",
+        "status": "running",
+        "sequence": 1,
+        "owner_generation": 0,
+    }
+    assert "prompt" not in event
+    assert "args" not in event

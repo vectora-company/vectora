@@ -1269,6 +1269,11 @@ async def run_conversation(  # noqa: PLR0911
         run_id=config.run_id or uuid4().hex,
     )
     turn_state.transition(TurnStatus.RUNNING)
+    await _safe_record_run_evidence(
+        session_store,
+        config.run_id,
+        evidence=turn_state.event(phase="turn_started"),
+    )
     from backend.llm.prompt_cache import prompt_cache_key
 
     previous_prompt_cache_key = prompt_cache_key.get()
