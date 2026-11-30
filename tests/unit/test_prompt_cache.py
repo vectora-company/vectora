@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import cast
 
-from backend.llm.prompt_cache import build_prompt_cache_key
+from backend.llm.prompt_cache import build_prompt_cache_key, classify_cache_status
 from backend.tools.registry import ToolSpec
 from backend.vtypes.contracts import JsonObject
 
@@ -40,6 +40,18 @@ def test_cache_key_is_stable_for_equivalent_tool_schemas() -> None:
     assert first.startswith("vectora-context-v1:")
 
 
+def test_cache_key_is_stable_when_tool_order_changes() -> None:
+    first = build_prompt_cache_key(
+        "thread-1",
+        tools=cast("list[ToolSpec]", [_Tool({"name": "b"}), _Tool({"name": "a"})]),
+    )
+    second = build_prompt_cache_key(
+        "thread-1",
+        tools=cast("list[ToolSpec]", [_Tool({"name": "a"}), _Tool({"name": "b"})]),
+    )
+    assert first == second
+
+
 def test_structural_changes_invalidate_cache_namespace() -> None:
     base = build_prompt_cache_key("thread-1", model="gpt-5", policy_version="p1")
     assert (
@@ -62,3 +74,11 @@ def test_key_does_not_depend_on_message_content() -> None:
     assert build_prompt_cache_key("thread-1", model="gpt-5") == build_prompt_cache_key(
         "thread-1", model="gpt-5"
     )
+
+
+def test_cache_status_does_not_guess_when_provider_omits_metadata() -> None:
+    assert classify_cache_status(None) == "unknown"
+    assert classify_cache_status({"input_tokens": 20}) == "unknown"
+    assert classify_cache_status({"cached_input_tokens": 10}) == "hit"
+    assert classify_cache_status({"cache_write_tokens": 10}) == "write"
+    assert classify_cache_status({"cached_input_tokens": 0}) == "miss"

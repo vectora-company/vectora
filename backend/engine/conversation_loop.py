@@ -1265,7 +1265,8 @@ async def run_conversation(  # noqa: PLR0911
     await apply_media_billing_source(ctx)
     from backend.llm.prompt_cache import prompt_cache_key
 
-    prompt_cache_key.set(thread_id)
+    previous_prompt_cache_key = prompt_cache_key.get()
+    prompt_cache_key.set(None)
     from backend.llm.reasoning import reasoning_effort
 
     reasoning_effort.set(config.reasoning_effort)
@@ -1577,16 +1578,23 @@ async def run_conversation(  # noqa: PLR0911
         # O namespace do cache muda quando muda a estrutura do prefixo.
         # Mensagens e resultados ficam fora da chave para preservar hits
         # cumulativos nos providers que oferecem prompt/KV caching.
-        from backend.llm.prompt_cache import build_prompt_cache_key, prompt_cache_key
-
-        prompt_cache_key.set(
-            build_prompt_cache_key(
-                thread_id,
-                model=str(getattr(chat_client, "last_model_id", "") or ctx.model or ""),
-                policy_version=getattr(policy_snapshot, "version", ""),
-                tools=tools,
-            )
+        from backend.llm.prompt_cache import (
+            build_prompt_cache_key,
+            classify_cache_status,
+            prompt_cache_key,
         )
+
+        cache_namespace = build_prompt_cache_key(
+            thread_id,
+            model=str(getattr(chat_client, "last_model_id", "") or ctx.model or ""),
+            policy_version=getattr(policy_snapshot, "version", ""),
+            tools=tools,
+        )
+        cache_invalidated = bool(
+            previous_prompt_cache_key and previous_prompt_cache_key != cache_namespace
+        )
+        prompt_cache_key.set(cache_namespace)
+        previous_prompt_cache_key = cache_namespace
         logger.info(
             "llm_turn_started",
             extra={
@@ -1693,6 +1701,28 @@ async def run_conversation(  # noqa: PLR0911
             )
         if stream_usage is not None:
             usage_records.append((str(model_id) if model_id else None, stream_usage))
+        await _safe_record_run_evidence(
+            session_store,
+            config.run_id,
+            evidence={
+                "kind": "context_cache",
+                "namespace": cache_namespace,
+                "status": classify_cache_status(stream_usage),
+                "invalidated": cache_invalidated,
+                "input_tokens": int(stream_usage.get("input_tokens", 0))
+                if stream_usage
+                else 0,
+                "output_tokens": int(stream_usage.get("output_tokens", 0))
+                if stream_usage
+                else 0,
+                "cached_input_tokens": int(stream_usage.get("cached_input_tokens", 0))
+                if stream_usage
+                else 0,
+                "cache_write_tokens": int(stream_usage.get("cache_write_tokens", 0))
+                if stream_usage
+                else 0,
+            },
+        )
 
         texto_final = "".join(partes_texto)
         tool_calls = _resolve_tool_calls(tool_call_chunks_por_indice)

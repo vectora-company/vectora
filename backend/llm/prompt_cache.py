@@ -13,12 +13,27 @@ import json
 from contextvars import ContextVar
 from typing import TYPE_CHECKING, cast
 
-from backend.vtypes.contracts import JsonObject, JsonValue
+from backend.vtypes.contracts import JsonValue
 
 if TYPE_CHECKING:
     from backend.tools.registry import ToolSpec
 
 prompt_cache_key: ContextVar[str | None] = ContextVar("prompt_cache_key", default=None)
+
+
+def classify_cache_status(usage: dict[str, int | float] | None) -> str:
+    """Classifica cache sem inferir hit quando o provider não o reporta."""
+    if not usage:
+        return "unknown"
+    cached = usage.get("cached_input_tokens", 0)
+    written = usage.get("cache_write_tokens", 0)
+    if isinstance(cached, (int, float)) and cached > 0:
+        return "hit"
+    if isinstance(written, (int, float)) and written > 0:
+        return "write"
+    if "cached_input_tokens" in usage or "cache_write_tokens" in usage:
+        return "miss"
+    return "unknown"
 
 
 def build_prompt_cache_key(
@@ -37,9 +52,18 @@ def build_prompt_cache_key(
     tool_payload: list[JsonValue] = []
     for spec in tools or []:
         try:
-            tool_payload.append(cast(JsonValue, dict(spec.openai_schema())))
+            tool_payload.append(cast("JsonValue", dict(spec.openai_schema())))
         except Exception:
             tool_payload.append({"name": getattr(spec, "name", "")})
+    tool_payload.sort(
+        key=lambda value: json.dumps(
+            value,
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+            default=str,
+        )
+    )
     canonical = json.dumps(
         {
             "thread_id": thread_id,
