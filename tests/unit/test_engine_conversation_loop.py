@@ -30,6 +30,7 @@ from backend.engine.conversation_loop import (
     _bind_decision_model_snapshot,
     _build_selected_decision_harness,
     _consume_preapproval_grant,
+    _is_turn_replayable_tool,
     _load_persistent_context_memories,
     _persist_decision_model_record,
     _preserve_latest_tool_result,
@@ -83,6 +84,20 @@ from backend.vtypes.message import (
     VMessage,
     VMessageChunk,
 )
+
+
+@pytest.mark.parametrize(
+    ("name", "replayable"),
+    [("search_tools", True), ("enable_toolset", True), ("list_dir", False)],
+)
+def test_turn_replay_policy_is_restricted_to_discovery_tools(
+    name: str, replayable: bool
+) -> None:
+    assert (
+        _is_turn_replayable_tool(ToolCall(id="call", name=name, args={})) is replayable
+    )
+
+
 from tests.chat_fakes import ScriptedChatClient, tool_call_chunk
 
 

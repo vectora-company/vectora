@@ -1103,6 +1103,19 @@ def _call_signature(tool_call: ToolCall) -> tuple[str, str]:
     return (tool_call.name, json.dumps(tool_call.args, sort_keys=True))
 
 
+_TURN_REPLAYABLE_TOOLS = frozenset({"search_tools", "enable_toolset"})
+
+
+def _is_turn_replayable_tool(tool_call: ToolCall) -> bool:
+    """Discovery calls may be replayed inside one turn without side effects.
+
+    The cache is deliberately restricted to the two meta-tools.  Filesystem,
+    Git and workbench tools can observe mutable state and must always execute
+    through their normal capability/policy path.
+    """
+    return tool_call.name in _TURN_REPLAYABLE_TOOLS
+
+
 def _resolve_tool_calls(acumulado: dict[int, ToolCallFragment]) -> list[ToolCall]:
     """Monta `ToolCall`s completas a partir dos fragmentos acumulados por
     `index` — `arguments` inválido não derruba o turno, vira `_parse_error`
@@ -1348,6 +1361,11 @@ async def run_conversation(  # noqa: PLR0911
     usage_models: set[str] = set()
     usage_records: list[tuple[str | None, dict[str, int | float]]] = []
     observed_tools: set[str] = set()
+    # Hermes-like turn-local replay: discovery tools are deterministic for the
+    # active registry generation, so repeated model requests do not enumerate
+    # the same tool groups over and over.  This cache is never persisted and
+    # never applies to mutating or state-observing product tools.
+    turn_tool_result_cache: dict[tuple[str, str], VMessage] = {}
     files_touched: list[str] = []
     executed_step_gates: set[tuple[str, str]] = set()
     manifest_recorded = False
@@ -2684,8 +2702,32 @@ async def run_conversation(  # noqa: PLR0911
                 pending_tool_call_ids=tuple(call.id for call in tool_calls if call.id),
             )
 
+        replayed_results: list[VMessage] = []
+        executable_calls: list[ToolCall] = []
+        for tool_call in tool_calls:
+            signature = _call_signature(tool_call)
+            cached_result = turn_tool_result_cache.get(signature)
+            if cached_result is not None and _is_turn_replayable_tool(tool_call):
+                replayed_results.append(
+                    replace(
+                        cached_result,
+                        tool_call_id=tool_call.id,
+                        name=tool_call.name,
+                    )
+                )
+                logger.info(
+                    "tool_result_replayed",
+                    extra={
+                        "thread_id": thread_id,
+                        "run_id": config.run_id or "",
+                        "tool_name": tool_call.name,
+                    },
+                )
+            else:
+                executable_calls.append(tool_call)
+
         resultados = await execute_tool_batch(
-            tool_calls,
+            executable_calls,
             tool_registry=tool_registry,
             ctx=ctx,
             turn_budget=turn_budget,
@@ -2693,6 +2735,20 @@ async def run_conversation(  # noqa: PLR0911
             on_tool_started=_record_tool_started,
             policy_snapshot=policy_snapshot,
         )
+        executable_by_id = {call.id: call for call in executable_calls}
+        for resultado in resultados:
+            original = executable_by_id.get(resultado.tool_call_id or "")
+            if (
+                original is not None
+                and not resultado.is_error
+                and _is_turn_replayable_tool(original)
+            ):
+                turn_tool_result_cache[_call_signature(original)] = resultado
+        by_id = {
+            resultado.tool_call_id or "": resultado
+            for resultado in [*replayed_results, *resultados]
+        }
+        resultados = [by_id[call.id] for call in tool_calls if call.id in by_id]
         for hook_evidence in drain_hook_outcomes(ctx):
             await _safe_record_run_evidence(
                 session_store, config.run_id, evidence=hook_evidence
