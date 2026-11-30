@@ -43,6 +43,37 @@ def test_transcript_hash_consistency() -> None:
     assert len(h1) == 64
 
 
+def test_memory_backend_conversion_rejects_invalid_items_and_normalizes_metadata() -> (
+    None
+):
+    items = [
+        SimpleNamespace(key="", value={"content": "ignorar"}),
+        SimpleNamespace(key="sem-conteudo", value={"content": "  "}),
+        SimpleNamespace(
+            key="mem",
+            value={
+                "content": "preferência",
+                "confidence": "not-a-number",
+                "metadata": {
+                    "domain": "unknown",
+                    "scope_id": "scope-a",
+                    "trust_level": "invalid",
+                    "source": "import",
+                },
+            },
+        ),
+    ]
+    records = memory_records_from_backend_items(
+        items, default_scope_id="scope-default", default_domain="invalid"
+    )
+    assert len(records) == 1
+    assert records[0].domain == "project"
+    assert records[0].scope_id == "scope-a"
+    assert records[0].trust_level == "untrusted"
+    assert records[0].provenance == "import"
+    assert records[0].confidence == 1.0
+
+
 def test_required_user_message_keeps_images_when_long_text_is_fitted() -> None:
     from backend.services.context_compaction import _message_tokens
 

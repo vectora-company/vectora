@@ -50,6 +50,7 @@ from backend.engine.stream_events import (
     ToolActivity,
     ToolCallStarted,
     ToolResult,
+    TurnStateChanged,
     WorkbenchInvalidate,
 )
 from backend.llm.systemone.types import DecisionProviderType
@@ -1174,6 +1175,9 @@ class TestMaxIterations:
         assert client.chamadas == 3
         sinais = [e for e in events if isinstance(e, ErrorSignal)]
         assert any(e.code == "RECURSION_LIMIT" for e in sinais)
+        estados = [e for e in events if isinstance(e, TurnStateChanged)]
+        assert estados[-1].status == "failed"
+        assert estados[-1].phase == "max_iterations"
 
 
 class TestGuardrailDeRepeticao:
@@ -2414,6 +2418,9 @@ class TestLoopCapGuardrail:
         assert client.chamadas < 5
         sinais = [e for e in events if isinstance(e, ErrorSignal)]
         assert any(e.code == "LOOP_CAP_EXCEEDED" for e in sinais)
+        estados = [e for e in events if isinstance(e, TurnStateChanged)]
+        assert estados[-1].status == "failed"
+        assert estados[-1].phase == "loop_cap_exceeded"
 
     async def test_dentro_do_teto_nunca_dispara_o_guardrail(
         self, session_store: SessionStore, ctx: ToolContext
