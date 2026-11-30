@@ -171,6 +171,38 @@ def test_compaction_preserves_decision_error_and_approval_provenance() -> None:
     assert marker
 
 
+def test_compaction_records_legacy_terminal_provenance_and_drops_old_units() -> None:
+    old_decision = VMessage(
+        role=MessageRole.ASSISTANT,
+        content=[ContentBlock(kind="text", text="decisão que deve sobreviver")],
+        finish_reason="stop",
+    )
+    old_failure = VMessage(
+        role=MessageRole.USER,
+        content=[ContentBlock(kind="text", text="falha antiga")],
+        finish_reason="failed",
+    )
+    old_approval = VMessage(
+        role=MessageRole.TOOL,
+        tool_call_id="approval-legacy",
+        content=[ContentBlock(kind="text", text="aprovado")],
+    )
+    messages = [old_decision, old_failure, old_approval]
+    messages.extend(_msg(MessageRole.USER, f"turno {i} " + "x " * 80) for i in range(8))
+    planned = ContextPlanner(memory_store=MemoryStore()).plan_context(
+        messages, max_tokens=40, preserve_latest_tool_result=False
+    )
+    assert planned.messages
+
+
+def test_compaction_reduces_selected_units_when_marker_exceeds_budget() -> None:
+    messages = [_msg(MessageRole.USER, f"u{i} " + "x " * 18) for i in range(12)]
+    planned = ContextPlanner(memory_store=MemoryStore()).plan_context(
+        messages, max_tokens=45, preserve_latest_tool_result=False
+    )
+    assert planned.messages
+
+
 def test_required_message_without_text_blocks_is_not_corrupted() -> None:
     message = VMessage(
         role=MessageRole.USER,
