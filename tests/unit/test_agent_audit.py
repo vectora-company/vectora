@@ -127,3 +127,27 @@ def test_record_writes_output_hash_and_usage(
     assert payload["output"]["role"] == "assistant"
     assert payload["output_hash"]
     assert payload["usage"]["input_tokens"] == 12
+
+
+def test_record_captures_empty_model_output_and_tool_activity(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("VECTORA_AGENT_AUDIT", "1")
+    monkeypatch.setenv("VECTORA_HOME", str(tmp_path))
+    output = VMessage(role=MessageRole.ASSISTANT, content=[])
+    record(
+        phase="provider_output",
+        thread_id="thread",
+        run_id="run",
+        iteration=50,
+        model="nine_router:auto",
+        messages=[],
+        tools=[],
+        output=output,
+        usage={"input_tokens": 15_270, "output_tokens": 19},
+    )
+
+    payload = json.loads((tmp_path / "logs" / "agent-audit.jsonl").read_text())
+    assert payload["iteration"] == 50
+    assert payload["output"]["content"] == []
+    assert payload["usage"]["output_tokens"] == 19
