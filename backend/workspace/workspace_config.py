@@ -266,12 +266,17 @@ def hook_rules_pending(
 
 def workspace_config_path(cwd: str | Path) -> Path:
     """Caminho padrão da configuração local do workspace."""
-    return Path(cwd) / WORKSPACE_LOCAL_DIR / WORKSPACE_CONFIG_FILENAME
+    root = Path(cwd).expanduser().resolve()
+    if not root.is_dir():
+        raise ValueError("workspace root must be an existing directory")
+    return root / WORKSPACE_LOCAL_DIR / WORKSPACE_CONFIG_FILENAME
 
 
 def existing_workspace_config_path(cwd: str | Path) -> Path:
     """Prefere a configuração local e aceita o arquivo legado na raiz."""
-    root = Path(cwd)
+    root = Path(cwd).expanduser().resolve()
+    if not root.is_dir():
+        raise ValueError("workspace root must be an existing directory")
     local_path = workspace_config_path(root)
     if local_path.exists() or local_path.is_symlink():
         return local_path
