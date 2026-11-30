@@ -40,6 +40,16 @@ LEGACY_WORKSPACE_CONFIG_FILENAME = "vectora.toml"
 _ENV_VAR_RE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
 
 
+def _resolved_workspace_root(cwd: str | Path) -> Path:
+    """Normaliza um workspace fornecido pelo usuário antes de montar paths."""
+    raw = os.fspath(cwd)
+    if not raw or "\x00" in raw:
+        raise ValueError("workspace root inválido")
+    expanded = Path(raw).expanduser()
+    absolute = expanded.absolute()
+    return absolute.resolve(strict=False)
+
+
 def _default_toml_template(name: str) -> str:
     return f"""# .vectora/vectora.toml — Configuração local do workspace Vectora.
 # Este arquivo fica fora do controle de versão e pode variar por usuário.
@@ -268,15 +278,15 @@ def workspace_config_path(cwd: str | Path) -> Path:
     """Caminho padrão da configuração local do workspace."""
     # A workspace pode ser criado sob demanda; resolver sua configuração não
     # deve falhar apenas porque o diretório ainda não foi materializado.
-    root = Path(cwd).expanduser().resolve(strict=False)
+    root = _resolved_workspace_root(cwd)
     return root / WORKSPACE_LOCAL_DIR / WORKSPACE_CONFIG_FILENAME
 
 
 def existing_workspace_config_path(cwd: str | Path) -> Path:
     """Prefere a configuração local e aceita o arquivo legado na raiz."""
-    # A workspace pode ser criado sob demanda; resolver sua configuração não
+    # A workspace pode ser criada sob demanda; resolver sua configuração não
     # deve falhar apenas porque o diretório ainda não foi materializado.
-    root = Path(cwd).expanduser().resolve(strict=False)
+    root = _resolved_workspace_root(cwd)
     local_path = workspace_config_path(root)
     if local_path.exists() or local_path.is_symlink():
         return local_path
@@ -288,9 +298,9 @@ def existing_workspace_config_path(cwd: str | Path) -> Path:
 
 def migrate_legacy_workspace_config(cwd: str | Path) -> bool:
     """Copia o arquivo legado para ``.vectora/`` sem apagar nem sobrescrever."""
-    root = Path(cwd)
+    root = _resolved_workspace_root(cwd)
     local_path = workspace_config_path(root)
-    legacy_path = (root / LEGACY_WORKSPACE_CONFIG_FILENAME).resolve()
+    legacy_path = (root / LEGACY_WORKSPACE_CONFIG_FILENAME).resolve(strict=False)
     if local_path.exists() or local_path.is_symlink() or not legacy_path.is_file():
         return False
     try:
