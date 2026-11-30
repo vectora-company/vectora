@@ -17,6 +17,13 @@ class _Tool:
         return self._schema
 
 
+class _BrokenTool:
+    name = "broken"
+
+    def openai_schema(self) -> JsonObject:
+        raise RuntimeError("schema indisponível")
+
+
 def test_cache_key_is_stable_for_equivalent_tool_schemas() -> None:
     tools = cast(
         "list[ToolSpec]", [_Tool({"name": "terminal", "parameters": {"b": 2, "a": 1}})]
@@ -50,6 +57,13 @@ def test_cache_key_is_stable_when_tool_order_changes() -> None:
         tools=cast("list[ToolSpec]", [_Tool({"name": "a"}), _Tool({"name": "b"})]),
     )
     assert first == second
+
+
+def test_broken_tool_schema_uses_safe_name_fallback() -> None:
+    key = build_prompt_cache_key(
+        "thread-1", tools=cast("list[ToolSpec]", [_BrokenTool()])
+    )
+    assert key.startswith("vectora-context-v1:")
 
 
 def test_structural_changes_invalidate_cache_namespace() -> None:
