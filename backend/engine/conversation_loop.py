@@ -1675,6 +1675,17 @@ async def run_conversation(  # noqa: PLR0911
                 "turn_sequence": turn_state.sequence,
             },
         )
+        from backend.services.agent_audit import record as record_agent_audit
+
+        record_agent_audit(
+            phase="provider_input",
+            thread_id=thread_id,
+            run_id=config.run_id,
+            iteration=_iteracao + 1,
+            model=str(getattr(chat_client, "last_model_id", "") or ctx.model or ""),
+            messages=historico,
+            tools=tools,
+        )
 
         stream_usage: dict[str, int | float] | None = None
         provider_started_at = time.monotonic()
@@ -1803,6 +1814,22 @@ async def run_conversation(  # noqa: PLR0911
 
         texto_final = "".join(partes_texto)
         tool_calls = _resolve_tool_calls(tool_call_chunks_por_indice)
+        record_agent_audit(
+            phase="provider_output",
+            thread_id=thread_id,
+            run_id=config.run_id,
+            iteration=_iteracao + 1,
+            model=str(model_id or ctx.model or ""),
+            messages=historico,
+            tools=tools,
+            output=VMessage(
+                role=MessageRole.ASSISTANT,
+                content=[ContentBlock(kind="text", text=texto_final)],
+                tool_calls=tool_calls,
+                finish_reason=finish_reasons[-1] if finish_reasons else None,
+            ),
+            usage=stream_usage,
+        )
         if tool_calls and turn_state.status is not TurnStatus.TOOL_ACTIVITY:
             turn_state.transition(TurnStatus.TOOL_ACTIVITY)
             await emit_turn_state("tool_activity")
