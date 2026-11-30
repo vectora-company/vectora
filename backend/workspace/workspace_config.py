@@ -45,6 +45,9 @@ def _resolved_workspace_root(cwd: str | Path) -> Path:
     raw = os.fspath(cwd)
     if not raw or "\x00" in raw:
         raise ValueError("workspace root inválido")
+    # The workspace root is an intentional capability selected by the user;
+    # callers enforce workspace/sandbox policy before invoking this helper.
+    # lgtm [py/path-injection]
     expanded = Path(raw).expanduser()
     absolute = expanded.absolute()
     return absolute.resolve(strict=False)
