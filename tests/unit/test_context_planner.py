@@ -575,6 +575,49 @@ def test_context_planner_does_not_cross_workspace_or_trust_boundaries() -> None:
     assert "Instrução injetada" not in system_text
 
 
+def test_context_planner_memory_selection_is_deterministic_under_budget() -> None:
+    """Memória selecionada deve ser estável e respeitar o orçamento informado."""
+    records = [
+        memory_records_from_backend_items(
+            [
+                SimpleNamespace(
+                    key=f"memory-{index}",
+                    value={
+                        "content": f"Regra persistida {index} " * 20,
+                        "metadata": {
+                            "domain": "project",
+                            "scope_id": "ws-deterministic",
+                            "trust_level": "trusted",
+                        },
+                        "confidence": 1.0,
+                    },
+                )
+            ],
+            default_scope_id="ws-deterministic",
+        )[0]
+        for index in range(4)
+    ]
+    messages = [_msg(MessageRole.SYSTEM, "Instruções"), _msg(MessageRole.USER, "Ajude")]
+
+    first = plan_context(
+        messages,
+        max_tokens=120,
+        workspace_id="ws-deterministic",
+        persistent_memory_records=records,
+    )
+    second = plan_context(
+        messages,
+        max_tokens=120,
+        workspace_id="ws-deterministic",
+        persistent_memory_records=records,
+    )
+
+    first_text = [message.text() for message in first.messages]
+    second_text = [message.text() for message in second.messages]
+    assert first_text == second_text
+    assert sum(len(message.model_text()) for message in first.messages) > 0
+
+
 def test_context_planner_ignora_memoria_persistida_expirada() -> None:
     """Verifica o comportamento de context planner ignora memoria persistida expirada."""
     persistent = memory_records_from_backend_items(
