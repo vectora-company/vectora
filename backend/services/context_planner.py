@@ -680,6 +680,7 @@ class ContextPlanner:
                 preserved_errors=preserved_errors,
                 preserved_approvals=preserved_approvals,
                 preserved_decisions=preserved_decisions,
+                preserved_requests=preserved_requests,
                 preserved_tool_activity=preserved_tool_activity,
             )
             if not preserve_latest_tool_result:

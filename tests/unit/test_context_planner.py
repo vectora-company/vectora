@@ -1002,6 +1002,40 @@ def test_context_planner_preserves_latest_tool_result() -> None:
     assert "[resultado de ferramenta truncado" not in tool_in_planned.text()
 
 
+def test_context_planner_keeps_omitted_request_when_latest_tool_is_forced() -> None:
+    """A tool obrigatória não pode expulsar a intenção que iniciou o turno."""
+    from backend.vtypes.message import ToolCall
+
+    planner = ContextPlanner(memory_store=MemoryStore())
+    old_request = _msg(
+        MessageRole.USER,
+        "Monte um plano para remover a Godot Workbench e rastrear os commits relacionados.",
+    )
+    current_call = VMessage(
+        role=MessageRole.ASSISTANT,
+        tool_calls=[ToolCall(id="current", name="list_dir", args={})],
+        finish_reason="tool_calls",
+    )
+    current_result = VMessage(
+        role=MessageRole.TOOL,
+        tool_call_id="current",
+        content=[ContentBlock(kind="text", text="arquivo.md")],
+    )
+    planned = planner.plan_context(
+        [
+            old_request,
+            _msg(MessageRole.ASSISTANT, "análise antiga " * 100),
+            current_call,
+            current_result,
+        ],
+        max_tokens=40,
+        preserve_latest_tool_result=True,
+    )
+    text = " ".join(message.text() for message in planned.messages)
+    assert "Godot Workbench" in text
+    assert "arquivo.md" in text
+
+
 def test_context_planner_filters_untrusted_project_memories() -> None:
     """Verifica o comportamento de context planner filters untrusted project memories."""
     mem_store = MemoryStore()
