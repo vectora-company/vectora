@@ -280,14 +280,17 @@ def existing_workspace_config_path(cwd: str | Path) -> Path:
     local_path = workspace_config_path(root)
     if local_path.exists() or local_path.is_symlink():
         return local_path
-    return root / LEGACY_WORKSPACE_CONFIG_FILENAME
+    legacy_path = (root / LEGACY_WORKSPACE_CONFIG_FILENAME).resolve()
+    if legacy_path.parent != root:
+        raise ValueError("legacy workspace config must remain inside workspace root")
+    return legacy_path
 
 
 def migrate_legacy_workspace_config(cwd: str | Path) -> bool:
     """Copia o arquivo legado para ``.vectora/`` sem apagar nem sobrescrever."""
     root = Path(cwd)
     local_path = workspace_config_path(root)
-    legacy_path = root / LEGACY_WORKSPACE_CONFIG_FILENAME
+    legacy_path = (root / LEGACY_WORKSPACE_CONFIG_FILENAME).resolve()
     if local_path.exists() or local_path.is_symlink() or not legacy_path.is_file():
         return False
     try:
