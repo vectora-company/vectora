@@ -959,7 +959,10 @@ class TestParadaNormal:
         stored = await session_store.get_agent_run("run-gate-order")
         assert stored is not None
         assert stored.status == "passed"
-        assert stored.evidence[-1]["snapshot_sha256"] == "snapshot"
+        verification_evidence = next(
+            entry for entry in reversed(stored.evidence) if "snapshot_sha256" in entry
+        )
+        assert verification_evidence["snapshot_sha256"] == "snapshot"
 
     async def test_run_sem_gates_termina_nao_verificado(
         self,
@@ -999,8 +1002,11 @@ class TestParadaNormal:
         assert stored.status == "degraded"
         assert "Nenhum quality gate" in (stored.detail or "")
         assert "sucesso" not in (stored.detail or "")
-        assert stored.evidence[-1]["outcome"] == "not_run"
-        assert stored.evidence[-1]["gates_evaluated"] == 0
+        verification_evidence = next(
+            entry for entry in reversed(stored.evidence) if "outcome" in entry
+        )
+        assert verification_evidence["outcome"] == "not_run"
+        assert verification_evidence["gates_evaluated"] == 0
 
     async def test_checkpoint_de_tool_impede_reexecucao_cego(
         self, session_store: SessionStore, ctx: ToolContext

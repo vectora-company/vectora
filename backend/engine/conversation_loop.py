@@ -1606,6 +1606,13 @@ async def run_conversation(  # noqa: PLR0911
         )
         prompt_cache_key.set(cache_namespace)
         previous_prompt_cache_key = cache_namespace
+        if turn_state.status is not TurnStatus.AWAITING_MODEL:
+            turn_state.transition(TurnStatus.AWAITING_MODEL)
+            await _safe_record_run_evidence(
+                session_store,
+                config.run_id,
+                evidence=turn_state.event(phase="awaiting_model"),
+            )
         logger.info(
             "llm_turn_started",
             extra={
@@ -1647,6 +1654,13 @@ async def run_conversation(  # noqa: PLR0911
                     await emit(MessageChunk(content=chunk.delta_text))
 
             if chunk.delta_reasoning:
+                if turn_state.status is not TurnStatus.REASONING:
+                    turn_state.transition(TurnStatus.REASONING)
+                    await _safe_record_run_evidence(
+                        session_store,
+                        config.run_id,
+                        evidence=turn_state.event(phase="reasoning"),
+                    )
                 reasoning_chars += len(chunk.delta_reasoning)
                 reasoning_parts.append(chunk.delta_reasoning)
                 await emit(ReasoningChunk(content=chunk.delta_reasoning))
@@ -1739,6 +1753,13 @@ async def run_conversation(  # noqa: PLR0911
 
         texto_final = "".join(partes_texto)
         tool_calls = _resolve_tool_calls(tool_call_chunks_por_indice)
+        if tool_calls and turn_state.status is not TurnStatus.TOOL_ACTIVITY:
+            turn_state.transition(TurnStatus.TOOL_ACTIVITY)
+            await _safe_record_run_evidence(
+                session_store,
+                config.run_id,
+                evidence=turn_state.event(phase="tool_activity"),
+            )
         tool_calls = [
             replace(
                 tool_call,
@@ -1956,6 +1977,13 @@ async def run_conversation(  # noqa: PLR0911
             await emit(MessageChunk(content=deferred_text))
 
         if not texto_final and not tool_calls:
+            if not turn_state.terminal:
+                turn_state.transition(TurnStatus.FAILED)
+                await _safe_record_run_evidence(
+                    session_store,
+                    config.run_id,
+                    evidence=turn_state.event(phase="empty_response"),
+                )
             logger.warning(
                 "llm_empty_response",
                 extra={
@@ -2044,6 +2072,13 @@ async def run_conversation(  # noqa: PLR0911
                     )
                 )
             if repeticoes_seguidas >= _REPEATED_CALL_HARD_LIMIT:
+                if not turn_state.terminal:
+                    turn_state.transition(TurnStatus.FAILED)
+                    await _safe_record_run_evidence(
+                        session_store,
+                        config.run_id,
+                        evidence=turn_state.event(phase="tool_loop_cap"),
+                    )
                 nomes = ", ".join(sorted({tc.name for tc in tool_calls}))
                 mensagem = (
                     f"Execução interrompida: a mesma chamada ({nomes}) foi repetida "
@@ -2288,6 +2323,13 @@ async def run_conversation(  # noqa: PLR0911
                         detail="Execução completada com sucesso.",
                         metrics=iter_metrics,
                     )
+            if not turn_state.terminal:
+                turn_state.transition(TurnStatus.COMPLETED)
+                await _safe_record_run_evidence(
+                    session_store,
+                    config.run_id,
+                    evidence=turn_state.event(phase="turn_completed"),
+                )
             return LoopResult(
                 stopped_reason="stop",
                 final_message=assistant_msg,
