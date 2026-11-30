@@ -14,6 +14,7 @@ from backend.services.context_manifest import (
 )
 from backend.services.context_planner import (
     ContextPlanner,
+    _condense_tool_activity,
     _fit_required_message,
     _format_compacted_marker,
     compute_transcript_hash,
@@ -96,6 +97,42 @@ def test_compaction_markers_preserve_decisions_approvals_and_errors() -> None:
     assert "Erros/falhas anteriores preservados" in text
     assert "Solicitações anteriores preservadas" in text
     assert "remover a Godot Workbench" in text
+
+
+@pytest.mark.parametrize(
+    ("names", "expected"),
+    [
+        ([], []),
+        (["list_dir"], ["list_dir"]),
+        (
+            ["list_dir", "list_dir", "file_read", "list_dir"],
+            ["list_dir × 2 → file_read → list_dir"],
+        ),
+    ],
+)
+def test_condense_tool_activity_preserves_order_and_counts(
+    names: list[str], expected: list[str]
+) -> None:
+    assert _condense_tool_activity(names) == expected
+
+
+def test_compaction_keeps_tool_activity_runs_separate_from_intervening_text() -> None:
+    from backend.services.context_planner import _condense_tool_activity
+
+    assert _condense_tool_activity(["list_dir", "file_read", "list_dir"]) == [
+        "list_dir → file_read → list_dir"
+    ]
+
+
+def test_compaction_marker_renders_tools_as_one_ordered_activity() -> None:
+    marker = _format_compacted_marker(
+        9,
+        preserved_decisions=["Chamada de ferramentas: list_dir × 2 → file_read"],
+        preserved_tool_activity=["list_dir × 2 → file_read"],
+    )
+    text = marker.text()
+    assert "Atividade de ferramentas anterior (ordem preservada):" in text
+    assert text.count("list_dir × 2 → file_read") == 1
 
 
 def test_required_message_fits_empty_and_zero_budgets() -> None:
