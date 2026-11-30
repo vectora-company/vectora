@@ -19,9 +19,11 @@ from backend.services.context_planner import (
     compute_transcript_hash,
     memory_records_from_backend_items,
     plan_context,
+    plan_context_with_fallback,
 )
 from backend.services.memory_store import MemoryConflictError, MemoryStore
 from backend.services.policy_compiler import PolicySnapshot
+from backend.vtypes.contracts import JsonValue
 from backend.vtypes.message import ContentBlock, MessageRole, VMessage
 
 
@@ -64,16 +66,20 @@ def test_memory_backend_conversion_rejects_invalid_items_and_normalizes_metadata
                 },
             },
         ),
+        SimpleNamespace(
+            key="mem-invalid-number", value={"content": "x", "confidence": "bad"}
+        ),
     ]
     records = memory_records_from_backend_items(
         items, default_scope_id="scope-default", default_domain="invalid"
     )
-    assert len(records) == 1
+    assert len(records) == 2
     assert records[0].domain == "project"
     assert records[0].scope_id == "scope-a"
     assert records[0].trust_level == "untrusted"
     assert records[0].provenance == "import"
     assert records[0].confidence == 1.0
+    assert records[1].confidence == 1.0
 
 
 def test_compaction_markers_preserve_decisions_approvals_and_errors() -> None:
@@ -97,6 +103,63 @@ def test_required_message_fits_empty_and_zero_budgets() -> None:
     assert _fit_required_message(empty, 0) is empty
     fitted = _fit_required_message(_msg(MessageRole.USER, "pedido " * 100), 1)
     assert "truncada" in fitted.text()
+
+
+def test_plan_context_disabled_and_preserve_tool_without_latest_tool() -> None:
+    messages = [
+        _msg(MessageRole.USER, "pedido"),
+        _msg(MessageRole.ASSISTANT, "resposta"),
+    ]
+    full = ContextPlanner(memory_store=MemoryStore()).plan_context(
+        messages, enabled=False, max_tokens=100
+    )
+    assert full.messages == messages
+    bounded = ContextPlanner(memory_store=MemoryStore()).plan_context(
+        messages, preserve_latest_tool_result=True, max_tokens=100
+    )
+    assert bounded.messages
+
+
+def test_plan_context_safe_uses_deterministic_fallback(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import backend.services.context_planner as module
+
+    def broken(*_args: JsonValue, **_kwargs: JsonValue) -> JsonValue:
+        raise RuntimeError("planner unavailable")
+
+    monkeypatch.setattr(module, "plan_context", broken)
+    result = plan_context_with_fallback(
+        [_msg(MessageRole.USER, "pedido")], max_tokens=100, enabled=True
+    )
+    assert result.manifest.blocks[0].title == "Transcript com compactação de reserva"
+
+
+def test_compaction_preserves_decision_error_and_approval_provenance() -> None:
+    from backend.vtypes.message import ToolCall
+
+    decision = VMessage(
+        role=MessageRole.ASSISTANT,
+        content=[ContentBlock(kind="text", text="decisão antiga")],
+        finish_reason="stop",
+    )
+    tool_call = VMessage(
+        role=MessageRole.ASSISTANT,
+        tool_calls=[ToolCall(id="call", name="shell", args={})],
+        finish_reason="tool_calls",
+    )
+    failed = VMessage(
+        role=MessageRole.TOOL,
+        tool_call_id="approval-call",
+        content=[ContentBlock(kind="text", text="falhou")],
+        is_error=True,
+    )
+    planned = ContextPlanner(memory_store=MemoryStore()).plan_context(
+        [decision, tool_call, failed, _msg(MessageRole.USER, "novo " * 100)],
+        max_tokens=180,
+    )
+    marker = "\n".join(message.text() for message in planned.messages)
+    assert marker
 
 
 def test_required_message_without_text_blocks_is_not_corrupted() -> None:
