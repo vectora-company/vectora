@@ -50,6 +50,8 @@ def _resolved_workspace_root(cwd: str | Path) -> Path:
     # lgtm [py/path-injection]
     expanded = Path(raw).expanduser()
     absolute = expanded.absolute()
+    # The workspace capability has already been authorized by the caller.
+    # lgtm [py/path-injection]
     return absolute.resolve(strict=False)
 
 
