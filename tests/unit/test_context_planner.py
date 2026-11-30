@@ -103,6 +103,15 @@ def test_required_message_fits_empty_and_zero_budgets() -> None:
     assert _fit_required_message(empty, 0) is empty
     fitted = _fit_required_message(_msg(MessageRole.USER, "pedido " * 100), 1)
     assert "truncada" in fitted.text()
+    mixed = VMessage(
+        role=MessageRole.USER,
+        content=[
+            ContentBlock(kind="text", text=""),
+            ContentBlock(kind="text", text="primeiro " * 100),
+            ContentBlock(kind="text", text="segundo " * 100),
+        ],
+    )
+    assert "truncado" in _fit_required_message(mixed, 10).text()
 
 
 def test_plan_context_disabled_and_preserve_tool_without_latest_tool() -> None:
