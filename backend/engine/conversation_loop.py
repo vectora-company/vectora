@@ -1050,16 +1050,11 @@ def _ensure_active_turn_intent(
         (
             message
             for message in reversed(raw_history)
-            if message.role is MessageRole.USER
+            if message.role is MessageRole.USER and len(message.text().strip()) >= 40
         ),
         None,
     )
     if latest is None or not latest.text().strip():
-        return planned
-    if any(
-        message.role is MessageRole.USER and message.text() == latest.text()
-        for message in planned.messages
-    ):
         return planned
     intent = text_message(
         MessageRole.SYSTEM,
@@ -1561,7 +1556,7 @@ async def run_conversation(  # noqa: PLR0911
             planned_context, raw_history, thread_id
         )
         planned_context = _ensure_active_turn_intent(
-            planned_context, raw_history, active=had_tool_activity
+            planned_context, raw_history, active=True
         )
         if verification_note:
             planned_context = replace(

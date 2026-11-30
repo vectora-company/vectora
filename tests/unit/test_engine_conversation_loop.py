@@ -127,7 +127,7 @@ def test_active_turn_intent_is_injected_after_tool_activity() -> None:
     assert "Godot Workbench" in result.messages[1].text()
 
 
-def test_active_turn_intent_does_not_duplicate_visible_user_request() -> None:
+def test_active_turn_intent_is_explicit_even_when_request_is_visible() -> None:
     request = VMessage(
         role=MessageRole.USER,
         content=[
@@ -138,7 +138,33 @@ def test_active_turn_intent_does_not_duplicate_visible_user_request() -> None:
         messages=[request], manifest=ContextManifest(total_tokens=1)
     )
     result = _ensure_active_turn_intent(planned, [request], active=True)
-    assert result.messages == [request]
+    assert any(
+        "Objetivo ativo deste turno" in message.text() for message in result.messages
+    )
+
+
+def test_active_turn_intent_ignores_short_followups() -> None:
+    request = VMessage(
+        role=MessageRole.USER,
+        content=[
+            ContentBlock(
+                kind="text",
+                text="Monte um plano detalhado para remover a Godot Workbench.",
+            )
+        ],
+    )
+    planned = PlannedContext(messages=[], manifest=ContextManifest(total_tokens=0))
+    result = _ensure_active_turn_intent(
+        planned,
+        [
+            request,
+            VMessage(
+                role=MessageRole.USER, content=[ContentBlock(kind="text", text="oi")]
+            ),
+        ],
+        active=True,
+    )
+    assert "remover a Godot Workbench" in result.messages[0].text()
 
 
 def test_active_turn_intent_is_not_injected_without_tool_activity() -> None:
