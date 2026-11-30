@@ -1174,6 +1174,61 @@
       "title": "TurnFilesChangedEvent",
       "type": "object"
     },
+    "TurnStateEvent": {
+      "properties": {
+        "event_id": {
+          "description": "Identidade do evento: <run_id>:<seq>.",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "owner_generation": {
+          "default": 0,
+          "title": "Owner Generation",
+          "type": "integer"
+        },
+        "phase": {
+          "title": "Phase",
+          "type": "string"
+        },
+        "run_id": {
+          "title": "Run Id",
+          "type": "string"
+        },
+        "seq": {
+          "description": "Posição do evento no stream do run, a partir de 1.",
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "sequence": {
+          "title": "Sequence",
+          "type": "integer"
+        },
+        "status": {
+          "title": "Status",
+          "type": "string"
+        },
+        "turn_id": {
+          "title": "Turn Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "turn_state",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "phase",
+        "run_id",
+        "sequence",
+        "status",
+        "turn_id",
+        "type"
+      ],
+      "title": "TurnStateEvent",
+      "type": "object"
+    },
     "UIMetricsEvent": {
       "properties": {
         "event_id": {
@@ -1317,6 +1372,9 @@
     },
     {
       "$ref": "#/$defs/ReasoningEvent"
+    },
+    {
+      "$ref": "#/$defs/TurnStateEvent"
     },
     {
       "$ref": "#/$defs/VerificationEvent"

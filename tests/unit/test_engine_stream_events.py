@@ -32,6 +32,7 @@ from backend.engine.stream_events import (
     ToolActivity,
     ToolCallStarted,
     ToolResult,
+    TurnStateChanged,
     UIMetrics,
     WorkbenchInvalidate,
 )
@@ -42,6 +43,29 @@ def _parse(linha: str) -> JsonObject:
     assert linha.startswith("data: ")
     assert linha.endswith("\n\n")
     return json.loads(linha[len("data: ") : -2])
+
+
+def test_turn_state_is_typed_and_replayable() -> None:
+    payload = _parse(
+        to_sse_line(
+            TurnStateChanged(
+                turn_id="t1",
+                run_id="r1",
+                status="reasoning",
+                phase="reasoning",
+                sequence=2,
+            )
+        )
+    )
+    assert payload == {
+        "type": "turn_state",
+        "turn_id": "t1",
+        "run_id": "r1",
+        "status": "reasoning",
+        "phase": "reasoning",
+        "sequence": 2,
+        "owner_generation": 0,
+    }
 
 
 class TestParidadeComOSchemaPydantic:

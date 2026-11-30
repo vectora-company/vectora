@@ -1016,6 +1016,20 @@ async function handleEvent(
       // drift de contrato por engano).
       break;
 
+    case "turn_state":
+      setMessages((prev) =>
+        updateMessageInList(prev, assistantMessageId, (item) => ({
+          ...item,
+          turnStatus: event.status,
+          turnSequence: event.sequence,
+          isThinking: !["completed", "failed", "cancelled"].includes(
+            event.status,
+          ),
+          runId: event.run_id || item.runId,
+        })),
+      );
+      break;
+
     case "media_routed": {
       // Anota na mensagem do usuário que originou o turno como cada anexo
       // chegou ao modelo (arquivo ou texto).

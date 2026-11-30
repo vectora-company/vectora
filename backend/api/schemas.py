@@ -284,6 +284,15 @@ class ReasoningEvent(BaseModel):
     content: str
 
 
+class TurnStateEvent(BaseModel):
+    turn_id: str
+    run_id: str
+    status: str
+    phase: str
+    sequence: int
+    owner_generation: int = 0
+
+
 class SteerAppliedEvent(BaseModel):
     """Orientação enviada durante o turno que o agente já está seguindo."""
 
@@ -557,6 +566,7 @@ StreamChatEventPayload = (
     ThreadEvent
     | TokenEvent
     | ReasoningEvent
+    | TurnStateEvent
     | VerificationEvent
     | SteerAppliedEvent
     | ToolCallEvent
@@ -583,6 +593,7 @@ _TYPE_MAP: dict[type[BaseModel], str] = {
     ThreadEvent: "thread",
     TokenEvent: "token",
     ReasoningEvent: "reasoning",
+    TurnStateEvent: "turn_state",
     VerificationEvent: "verification",
     SteerAppliedEvent: "steer_applied",
     ToolCallEvent: "tool_call",

@@ -31,7 +31,6 @@ from backend.engine.conversation_loop import (
     _build_selected_decision_harness,
     _consume_preapproval_grant,
     _load_persistent_context_memories,
-    _looks_like_post_tool_restart,
     _persist_decision_model_record,
     _preserve_latest_tool_result,
     _record_turn_telemetry,
@@ -84,16 +83,6 @@ from backend.vtypes.message import (
     VMessageChunk,
 )
 from tests.chat_fakes import ScriptedChatClient, tool_call_chunk
-
-
-def test_post_tool_restart_detects_generic_greeting() -> None:
-    assert _looks_like_post_tool_restart("Olá! Como posso ajudar?")
-    assert _looks_like_post_tool_restart("Oi! Em que posso ajudar?")
-
-
-def test_post_tool_restart_keeps_useful_response() -> None:
-    assert not _looks_like_post_tool_restart("Criei os sete cadernos solicitados.")
-    assert not _looks_like_post_tool_restart("Olá! Li os arquivos e encontrei o plano.")
 
 
 class _ScheduledTask(TypedDict):
@@ -1540,7 +1529,9 @@ class TestEmissaoDeEventos:
             on_event=on_event,
         )
 
-        assert events == [
+        assert [
+            event for event in events if isinstance(event, (MessageChunk, MessageBreak))
+        ] == [
             MessageChunk(content="oi"),
             MessageChunk(content=" tudo bem"),
             MessageBreak(),

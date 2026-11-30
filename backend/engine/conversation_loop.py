@@ -60,6 +60,7 @@ from backend.engine.stream_events import (
     ToolActivity,
     ToolCallStarted,
     ToolResult,
+    TurnStateChanged,
     VerificationFinished,
     WorkbenchInvalidate,
 )
@@ -906,29 +907,6 @@ def _args_preview(args: JsonObject) -> str:
 
 _WRITE_TODOS_TOOL_NAME = "write_todos"
 
-_POST_TOOL_RECOVERY_LIMIT = 1
-
-
-def _looks_like_post_tool_restart(text: str) -> bool:
-    """Detecta uma saudação que encerra indevidamente um pedido após tools."""
-    normalized = " ".join(text.casefold().split()).strip(" .!?,;:")
-    if not normalized or len(normalized) > 96:
-        return False
-    greetings = ("olá", "ola", "oi", "hello", "hi")
-    asks = (
-        "como posso ajudar",
-        "em que posso ajudar",
-        "o que você quer",
-        "o que voce quer",
-        "what can i do",
-        "how can i help",
-    )
-    return normalized in greetings or any(
-        normalized.startswith(greeting) and any(ask in normalized for ask in asks)
-        for greeting in greetings
-    )
-
-
 _TERMINAL_NOTICE_PREFIXES = ("[cancelado]", "[falha]")
 
 
@@ -1269,6 +1247,19 @@ async def run_conversation(  # noqa: PLR0911
         run_id=config.run_id or uuid4().hex,
     )
     turn_state.transition(TurnStatus.RUNNING)
+
+    async def emit_turn_state(phase: str) -> None:
+        await emit(
+            TurnStateChanged(
+                turn_id=turn_state.turn_id,
+                run_id=turn_state.run_id,
+                status=turn_state.status.value,
+                phase=phase,
+                sequence=turn_state.sequence,
+                owner_generation=turn_state.owner_generation,
+            )
+        )
+
     await _safe_record_run_evidence(
         session_store,
         config.run_id,
@@ -1318,6 +1309,7 @@ async def run_conversation(  # noqa: PLR0911
             # visible to the next delegated call.
             sub_deps.policy_snapshot = policy_snapshot
     emit = on_event or _noop_event
+    await emit_turn_state("turn_started")
     parent_id = await session_store.get_branch_head_id(thread_id)
     # Uma identidade por invocação mantém retries correlacionados sem
     # reutilizar IDs quando o runner não fornece run_id.
@@ -1441,9 +1433,7 @@ async def run_conversation(  # noqa: PLR0911
 
     media_routed_model: str | None = None
     response_revisions = 0
-    post_tool_recoveries = 0
     had_tool_activity = False
-    post_tool_recovery_instruction: str | None = None
     verification_note = await _previous_verification_note(
         session_store, thread_id, config.run_id
     )
@@ -1524,12 +1514,6 @@ async def run_conversation(  # noqa: PLR0911
             workspace_id=ctx.workspace_id or "",
             thread_id=thread_id,
         )
-        if post_tool_recovery_instruction:
-            historico = [
-                *historico,
-                text_message(MessageRole.USER, post_tool_recovery_instruction),
-            ]
-            post_tool_recovery_instruction = None
         if config.run_id and hasattr(session_store, "record_run_evidence"):
             try:
                 if planned_context.manifest and not manifest_recorded:
@@ -1608,6 +1592,7 @@ async def run_conversation(  # noqa: PLR0911
         previous_prompt_cache_key = cache_namespace
         if turn_state.status is not TurnStatus.AWAITING_MODEL:
             turn_state.transition(TurnStatus.AWAITING_MODEL)
+            await emit_turn_state("awaiting_model")
             await _safe_record_run_evidence(
                 session_store,
                 config.run_id,
@@ -1656,6 +1641,7 @@ async def run_conversation(  # noqa: PLR0911
             if chunk.delta_reasoning:
                 if turn_state.status is not TurnStatus.REASONING:
                     turn_state.transition(TurnStatus.REASONING)
+                    await emit_turn_state("reasoning")
                     await _safe_record_run_evidence(
                         session_store,
                         config.run_id,
@@ -1755,6 +1741,7 @@ async def run_conversation(  # noqa: PLR0911
         tool_calls = _resolve_tool_calls(tool_call_chunks_por_indice)
         if tool_calls and turn_state.status is not TurnStatus.TOOL_ACTIVITY:
             turn_state.transition(TurnStatus.TOOL_ACTIVITY)
+            await emit_turn_state("tool_activity")
             await _safe_record_run_evidence(
                 session_store,
                 config.run_id,
@@ -1950,35 +1937,13 @@ async def run_conversation(  # noqa: PLR0911
             },
         )
 
-        if (
-            not tool_calls
-            and had_tool_activity
-            and post_tool_recoveries < _POST_TOOL_RECOVERY_LIMIT
-            and _looks_like_post_tool_restart(texto_final)
-        ):
-            post_tool_recoveries += 1
-            post_tool_recovery_instruction = (
-                "Continue o pedido original do usuário. A execução de ferramentas "
-                "já começou; não cumprimente nem peça que o usuário repita o "
-                "pedido. Analise os resultados das ferramentas, conclua o "
-                "trabalho e responda com o resultado."
-            )
-            logger.warning(
-                "conversation_loop: resposta genérica após tools; retomando pedido",
-                extra={
-                    "thread_id": thread_id,
-                    "run_id": config.run_id or "",
-                    "recovery": post_tool_recoveries,
-                },
-            )
-            continue
-
         for deferred_text in deferred_text_parts:
             await emit(MessageChunk(content=deferred_text))
 
         if not texto_final and not tool_calls:
             if not turn_state.terminal:
                 turn_state.transition(TurnStatus.FAILED)
+                await emit_turn_state("empty_response")
                 await _safe_record_run_evidence(
                     session_store,
                     config.run_id,
@@ -2074,6 +2039,7 @@ async def run_conversation(  # noqa: PLR0911
             if repeticoes_seguidas >= _REPEATED_CALL_HARD_LIMIT:
                 if not turn_state.terminal:
                     turn_state.transition(TurnStatus.FAILED)
+                    await emit_turn_state("tool_loop_cap")
                     await _safe_record_run_evidence(
                         session_store,
                         config.run_id,
@@ -2325,6 +2291,7 @@ async def run_conversation(  # noqa: PLR0911
                     )
             if not turn_state.terminal:
                 turn_state.transition(TurnStatus.COMPLETED)
+                await emit_turn_state("turn_completed")
                 await _safe_record_run_evidence(
                     session_store,
                     config.run_id,
@@ -3064,6 +3031,14 @@ async def run_conversation(  # noqa: PLR0911
                         error_code="LOOP_CAP_EXCEEDED",
                         metrics=iter_metrics,
                     )
+            if not turn_state.terminal:
+                turn_state.transition(TurnStatus.FAILED)
+                await emit_turn_state("loop_cap_exceeded")
+                await _safe_record_run_evidence(
+                    session_store,
+                    config.run_id,
+                    evidence=turn_state.event(phase="loop_cap_exceeded"),
+                )
             await emit(
                 ErrorSignal(
                     code="LOOP_CAP_EXCEEDED",
@@ -3139,6 +3114,14 @@ async def run_conversation(  # noqa: PLR0911
             message=f"Limite de {config.max_iterations} iterações atingido.",
         )
     )
+    if not turn_state.terminal:
+        turn_state.transition(TurnStatus.FAILED)
+        await emit_turn_state("max_iterations")
+        await _safe_record_run_evidence(
+            session_store,
+            config.run_id,
+            evidence=turn_state.event(phase="max_iterations"),
+        )
     return LoopResult(
         stopped_reason="max_iterations",
         usage=last_usage,
