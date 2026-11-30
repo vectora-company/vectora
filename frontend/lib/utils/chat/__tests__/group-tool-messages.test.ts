@@ -137,9 +137,9 @@ describe("groupConsecutiveToolMessages", () => {
       runId: "turn-1",
       toolCalls: [{ id: "1", name: "file_read", args: {} }],
     });
-    const secondTurn = message({
-      id: "turn-2-tool",
-      runId: "turn-2",
+    const nextAction = message({
+      id: "turn-1-tool-2",
+      runId: "turn-1",
       toolCalls: [{ id: "2", name: "file_read", args: {} }],
     });
     const approval = message({
@@ -164,15 +164,33 @@ describe("groupConsecutiveToolMessages", () => {
     });
 
     expect(
-      groupConsecutiveToolMessages([firstTurn, secondTurn, approval, question]),
+      groupConsecutiveToolMessages([firstTurn, nextAction, approval, question]),
     ).toEqual([
       expect.objectContaining({
         id: "turn-1-tool",
         runId: "turn-1",
-        toolCalls: [...firstTurn.toolCalls!, ...secondTurn.toolCalls!],
+        toolCalls: [...firstTurn.toolCalls!, ...nextAction.toolCalls!],
       }),
       approval,
       question,
+    ]);
+  });
+
+  it("separa chamadas adjacentes que pertencem a execuções diferentes", () => {
+    const firstTurn = message({
+      id: "turn-1-tool",
+      runId: "turn-1",
+      toolCalls: [{ id: "1", name: "file_read", args: {} }],
+    });
+    const nextTurn = message({
+      id: "turn-2-tool",
+      runId: "turn-2",
+      toolCalls: [{ id: "2", name: "file_read", args: {} }],
+    });
+
+    expect(groupConsecutiveToolMessages([firstTurn, nextTurn])).toEqual([
+      firstTurn,
+      nextTurn,
     ]);
   });
 });

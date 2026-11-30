@@ -15,7 +15,11 @@ export function groupConsecutiveToolMessages(messages: Message[]): Message[] {
 
     const run = [first];
     let next = index + 1;
-    while (next < messages.length && isToolOnlyMessage(messages[next]!)) {
+    while (
+      next < messages.length &&
+      isSameToolTurn(first, messages[next]!) &&
+      isToolOnlyMessage(messages[next]!)
+    ) {
       run.push(messages[next]!);
       next += 1;
     }
@@ -64,6 +68,14 @@ export function groupConsecutiveToolMessages(messages: Message[]): Message[] {
   }
 
   return grouped;
+}
+
+function isSameToolTurn(first: Message, candidate: Message): boolean {
+  return (
+    first.runId === undefined ||
+    candidate.runId === undefined ||
+    first.runId === candidate.runId
+  );
 }
 
 function isToolOnlyMessage(message: Message): boolean {

@@ -388,10 +388,10 @@ describe("MessageList — thread virtualizada (> 50 mensagens)", () => {
 });
 
 describe("MessageList — atividade de ferramentas", () => {
-  it("agrupa ações adjacentes mesmo sem runId igual e para na próxima mensagem", () => {
+  it("agrupa ações do mesmo run e para na próxima mensagem", () => {
     const toolMessages = Array.from({ length: 60 }, (_, index) => ({
       ...msg(`tool-${index}`, ""),
-      runId: `run-${index}`,
+      runId: "run-1",
       toolCalls: [{ id: `call-${index}`, name: "run_command", args: {} }],
     }));
     const afterTurn = {
@@ -417,6 +417,31 @@ describe("MessageList — atividade de ferramentas", () => {
     expect(items[1]).toHaveAttribute("data-message-id", "user");
     expect(items[1]).toHaveAttribute("data-tool-count", "0");
     expect(items[2]).toHaveAttribute("data-message-id", "tool-after");
+  });
+
+  it("mantém ações de runs diferentes em grupos separados", () => {
+    const firstTurn = {
+      ...msg("tool-run-1", ""),
+      runId: "run-1",
+      toolCalls: [{ id: "call-1", name: "file_read", args: {} }],
+    };
+    const nextTurn = {
+      ...msg("tool-run-2", ""),
+      runId: "run-2",
+      toolCalls: [{ id: "call-2", name: "file_read", args: {} }],
+    };
+
+    render(
+      <MessageList
+        {...baseProps([firstTurn, nextTurn])}
+        threadId="tool-activity-run-boundary"
+      />,
+    );
+
+    const items = screen.getAllByTestId("message-item");
+    expect(items).toHaveLength(2);
+    expect(items[0]).toHaveAttribute("data-message-id", "tool-run-1");
+    expect(items[1]).toHaveAttribute("data-message-id", "tool-run-2");
   });
 
   it("atualiza um grupo em lugar sem mover a rolagem nem trocar sua identidade", async () => {
