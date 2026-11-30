@@ -14,6 +14,8 @@ from backend.services.context_manifest import (
 )
 from backend.services.context_planner import (
     ContextPlanner,
+    _fit_required_message,
+    _format_compacted_marker,
     compute_transcript_hash,
     memory_records_from_backend_items,
     plan_context,
@@ -72,6 +74,27 @@ def test_memory_backend_conversion_rejects_invalid_items_and_normalizes_metadata
     assert records[0].trust_level == "untrusted"
     assert records[0].provenance == "import"
     assert records[0].confidence == 1.0
+
+
+def test_compaction_markers_preserve_decisions_approvals_and_errors() -> None:
+    marker = _format_compacted_marker(
+        4,
+        preserved_decisions=["use tool"],
+        preserved_approvals=["Aprovação de shell: aprovado"],
+        preserved_errors=["Tool c1: falhou"],
+    )
+    text = marker.text()
+    assert "Decisões anteriores preservadas" in text
+    assert "Aprovações anteriores preservadas" in text
+    assert "Erros/falhas anteriores preservados" in text
+
+
+def test_required_message_without_text_blocks_is_not_corrupted() -> None:
+    message = VMessage(
+        role=MessageRole.USER,
+        content=[ContentBlock(kind="image_url", image_url="data:image/png;base64,x")],
+    )
+    assert _fit_required_message(message, 1) is message
 
 
 def test_required_user_message_keeps_images_when_long_text_is_fitted() -> None:
