@@ -323,6 +323,41 @@ class SessionStore:
                 await conn.rollback()
                 raise
 
+    async def ensure_session(
+        self,
+        thread_id: str,
+        *,
+        user_id: str,
+        workspace_id: str | None = None,
+        parent_thread_id: str | None = None,
+        mode: str = "chat",
+        permission_mode: str = "ask",
+    ) -> None:
+        """Create session metadata only when the thread is not registered."""
+        await self.setup()
+        agora = _now()
+        async with self._pool.acquire() as conn:
+            try:
+                await conn.execute(
+                    "INSERT INTO sessions (thread_id, user_id, workspace_id, "
+                    "parent_thread_id, mode, permission_mode, created_at, updated_at) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(thread_id) DO NOTHING",
+                    (
+                        thread_id,
+                        user_id,
+                        workspace_id,
+                        parent_thread_id,
+                        mode,
+                        permission_mode,
+                        agora,
+                        agora,
+                    ),
+                )
+                await conn.commit()
+            except Exception:
+                await conn.rollback()
+                raise
+
     async def start_run(
         self,
         thread_id: str,

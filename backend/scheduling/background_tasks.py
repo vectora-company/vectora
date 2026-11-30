@@ -1863,10 +1863,8 @@ async def report_to_parent_session(
     (``task.session_id``) via ``SessionStore.append_message`` — a próxima
     leitura de histórico (`SessionStore.get_history`, relida a cada iteração
     do loop nativo) já enxerga que a tarefa terminou (com resumo + link pra
-    thread da run). ``create_session`` é ``INSERT OR IGNORE``: se a
-    sessão-mãe ainda não existir em ``SessionStore`` (thread nunca tocada
-    pelo motor nativo), é criada aqui na hora, sem precisar migrar histórico
-    antigo.
+    thread da run). ``ensure_session`` registra a sessão-mãe somente se ainda
+    não existir; uma conversa existente conserva workspace, modo e permissões.
 
     Best-effort: falha aqui nunca deve derrubar a conclusão da run. Retorna
     ``True`` se reportou, ``False`` se pulou (sem sessão-mãe) ou falhou.
@@ -1882,7 +1880,7 @@ async def report_to_parent_session(
             f"{summary or '(sem resumo)'}\n\n"
             f"_Histórico completo na thread `{run_thread_id}`._"
         )
-        await session_store.create_session(task.session_id, user_id=task.user_id)
+        await session_store.ensure_session(task.session_id, user_id=task.user_id)
         parent_id = await session_store.get_branch_head_id(task.session_id)
         await session_store.append_message(
             task.session_id,

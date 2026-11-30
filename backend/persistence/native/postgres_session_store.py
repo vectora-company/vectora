@@ -254,6 +254,43 @@ class PostgresSessionStore:
                 permission_mode,
             )
 
+    async def ensure_session(
+        self,
+        thread_id: str,
+        *,
+        user_id: str,
+        workspace_id: str | None = None,
+        parent_thread_id: str | None = None,
+        mode: str = "chat",
+        permission_mode: str = "ask",
+    ) -> None:
+        """Create session metadata only when the thread is not registered."""
+        await self.setup()
+        agora = _now()
+        async with self._pool.acquire() as conn:
+            await conn.execute(
+                "INSERT INTO vectora_native_sessions (thread_id, user_id, workspace_id, "
+                "parent_thread_id, mode, permission_mode, created_at, updated_at) "
+                "VALUES ($1, $2, $3, $4, $5, $6, $7, $8) "
+                "ON CONFLICT (thread_id) DO NOTHING",
+                thread_id,
+                user_id,
+                workspace_id,
+                parent_thread_id,
+                mode,
+                permission_mode,
+                agora,
+                agora,
+            )
+            await conn.execute(
+                "INSERT INTO vectora_sessions (thread_id, user_id, mode, permission_mode) "
+                "VALUES ($1, $2, $3, $4) ON CONFLICT (thread_id) DO NOTHING",
+                thread_id,
+                user_id,
+                mode,
+                permission_mode,
+            )
+
     async def get_session(
         self, thread_id: str, *, user_id: str | None = None
     ) -> SessionRecord | None:
