@@ -8,7 +8,9 @@ from pydantic import BaseModel
 from backend.nodes.tools import ALL_TOOL_NAMES
 from backend.tools.registry import TOOL_REGISTRY, ToolExtras, ToolSpec
 from backend.tools.toolsets import (
+    DESCRIBE_TOOL,
     ENABLE_TOOLSET_TOOL,
+    SEARCH_TOOLS_TOOL,
     build_registry_with_deferred,
     toolset_for,
 )
@@ -38,9 +40,10 @@ def test_rare_tools_stay_out_of_initial_schema() -> None:
         [_spec("read_file", "fs"), _spec("slack_post", "slack")]
     )
     names = {s.name for s in registry.all()}
-    assert "read_file" in names
+    assert "read_file" not in names
     assert "slack_post" not in names
     assert ENABLE_TOOLSET_TOOL in names
+    assert SEARCH_TOOLS_TOOL in names
     assert registry.get("slack_post") is None
 
 
@@ -57,6 +60,33 @@ async def test_enable_toolset_activates_tools() -> None:
     assert "slack_post" in result
     assert registry.get("slack_post") is not None
     assert "Error" in await enable.handler(name="team_tools")
+
+
+@pytest.mark.asyncio
+async def test_search_tools_returns_matching_group_without_activating_it() -> None:
+    registry = build_registry_with_deferred(
+        [_spec("read_file", "fs"), _spec("slack_post", "slack")]
+    )
+    search = registry.get(SEARCH_TOOLS_TOOL)
+    assert search is not None
+
+    result = await search.handler(query="slack")
+
+    assert "slack" in result.casefold()
+    assert registry.get("slack_post") is None
+
+    describe = registry.get(DESCRIBE_TOOL)
+    assert describe is not None
+    assert "slack_post" in (await describe.handler(name="team_tools"))
+
+
+def test_always_active_workbench_tools_stay_visible() -> None:
+    registry = build_registry_with_deferred(
+        [_spec("read_file", "fs"), _spec("slack_post", "slack")],
+        always_active=frozenset({"read_file"}),
+    )
+    assert registry.get("read_file") is not None
+    assert registry.get("slack_post") is None
 
 
 def test_without_deferral_everything_is_active() -> None:
@@ -79,5 +109,7 @@ def test_code_mode_schema_shrinks() -> None:
         [s.openai_schema() for s in slim.all()]
     ) < estimate_tools_tokens([s.openai_schema() for s in full.all()])
     assert all(
-        toolset_for(s) is None for s in slim.all() if s.name != ENABLE_TOOLSET_TOOL
+        toolset_for(s) is None
+        for s in slim.all()
+        if s.name not in {ENABLE_TOOLSET_TOOL, SEARCH_TOOLS_TOOL, DESCRIBE_TOOL}
     )
