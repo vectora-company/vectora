@@ -227,6 +227,9 @@ export const Sidebar = memo(function Sidebar({
               onToggle={onToggle}
               onSelectThread={onSelectThread}
               onNewChat={onNewChat}
+              onDeleteThread={handleDeleteThread}
+              onRenameThread={handleRenameThread}
+              onTogglePinThread={handleTogglePin}
             />
           </motion.div>
         ) : (
