@@ -1455,6 +1455,51 @@ class TestGuardrailDeRepeticao:
             for message in historico
         )
 
+    async def test_discovery_calls_intercaladas_nao_esgotam_o_turno(
+        self, session_store: SessionStore, ctx: ToolContext
+    ) -> None:
+        """Intercalação de enable_toolset deve ser interrompida por progresso inexistente."""
+
+        @vtool(extras=ToolExtras())
+        async def enable_toolset(name: str, ctx: ToolContext) -> str:
+            return f"enabled:{name}"
+
+        registry = ToolRegistry()
+        _register(registry, "enable_toolset")
+        await session_store.create_session(
+            "thread-discovery-cycle", user_id=ctx.user_id
+        )
+        names = ["workspace", "context_graph"] * 3
+        turns = [
+            [
+                tool_call_chunk(
+                    index=0,
+                    id=f"call_{i}",
+                    name="enable_toolset",
+                    args=json.dumps({"name": name}),
+                )
+            ]
+            for i, name in enumerate(names)
+        ]
+        events: list[EngineEvent] = []
+
+        async def on_event(event: EngineEvent) -> None:
+            events.append(event)
+
+        result = await run_conversation(
+            session_store=session_store,
+            chat_client=ScriptedChatClient(turns),
+            tool_registry=registry,
+            ctx=ctx,
+            thread_id="thread-discovery-cycle",
+            config=LoopConfig(max_iterations=50),
+            on_event=on_event,
+        )
+
+        assert result.stopped_reason == "loop_cap_exceeded"
+        errors = [event for event in events if isinstance(event, ErrorSignal)]
+        assert any("discovery call" in event.message for event in errors)
+
 
 class TestToolCallsSequenciais:
     async def test_chama_tool_depois_para_no_turno_seguinte(

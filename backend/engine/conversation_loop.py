@@ -108,6 +108,14 @@ idempotente/mutante dele: aqui é só sinal, o LLM/HITL decide o resto."""
 _REPEATED_CALL_HARD_LIMIT = 6
 """Limite de segurança antes de encerrar uma chamada de tool presa."""
 
+_DISCOVERY_CALL_HARD_LIMIT = 3
+"""Repetições de uma discovery call, mesmo intercaladas com outra.
+
+Providers podem alternar ``enable_toolset`` entre dois grupos e escapar do
+guardrail de chamadas consecutivas. Depois de três ocorrências da mesma
+assinatura no turno, não há progresso observável para justificar continuar.
+"""
+
 logger = logging.getLogger(__name__)
 
 
@@ -1500,6 +1508,7 @@ async def run_conversation(  # noqa: PLR0911
     media_routed_model: str | None = None
     response_revisions = 0
     had_tool_activity = False
+    discovery_call_counts: dict[tuple[str, str], int] = {}
     verification_note = await _previous_verification_note(
         session_store, thread_id, config.run_id
     )
@@ -2114,6 +2123,16 @@ async def run_conversation(  # noqa: PLR0911
         # the next run to replay an incomplete turn.
         if tool_calls:
             assinaturas_atual = tuple(_call_signature(tc) for tc in tool_calls)
+            discovery_loop_detected = False
+            for tool_call in tool_calls:
+                if _is_turn_replayable_tool(tool_call):
+                    assinatura = _call_signature(tool_call)
+                    discovery_call_counts[assinatura] = (
+                        discovery_call_counts.get(assinatura, 0) + 1
+                    )
+                    discovery_loop_detected |= (
+                        discovery_call_counts[assinatura] >= _DISCOVERY_CALL_HARD_LIMIT
+                    )
             if assinaturas_atual == assinaturas_anteriores:
                 repeticoes_seguidas += 1
             else:
@@ -2132,7 +2151,10 @@ async def run_conversation(  # noqa: PLR0911
                         ),
                     )
                 )
-            if repeticoes_seguidas >= _REPEATED_CALL_HARD_LIMIT:
+            if (
+                repeticoes_seguidas >= _REPEATED_CALL_HARD_LIMIT
+                or discovery_loop_detected
+            ):
                 if not turn_state.terminal:
                     turn_state.transition(TurnStatus.FAILED)
                     await emit_turn_state("tool_loop_cap")
@@ -2142,10 +2164,20 @@ async def run_conversation(  # noqa: PLR0911
                         evidence=turn_state.event(phase="tool_loop_cap"),
                     )
                 nomes = ", ".join(sorted({tc.name for tc in tool_calls}))
-                mensagem = (
-                    f"Execução interrompida: a mesma chamada ({nomes}) foi repetida "
-                    f"{repeticoes_seguidas} vezes sem progresso."
-                )
+                if (
+                    discovery_loop_detected
+                    and repeticoes_seguidas < _REPEATED_CALL_HARD_LIMIT
+                ):
+                    mensagem = (
+                        f"Execução interrompida: a discovery call ({nomes}) foi "
+                        f"repetida {_DISCOVERY_CALL_HARD_LIMIT} vezes no turno "
+                        "sem progresso."
+                    )
+                else:
+                    mensagem = (
+                        f"Execução interrompida: a mesma chamada ({nomes}) foi repetida "
+                        f"{repeticoes_seguidas} vezes sem progresso."
+                    )
                 logger.error(
                     "tool_call_loop_stopped",
                     extra={
