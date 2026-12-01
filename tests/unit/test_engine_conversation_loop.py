@@ -169,7 +169,7 @@ def test_active_turn_intent_readds_request_removed_by_compaction() -> None:
     assert result.messages[-1].text() == request.text()
 
 
-def test_active_turn_intent_preserves_latest_short_followup() -> None:
+def test_active_turn_intent_preserves_substantive_request_over_short_followup() -> None:
     request = VMessage(
         role=MessageRole.USER,
         content=[
@@ -191,6 +191,24 @@ def test_active_turn_intent_preserves_latest_short_followup() -> None:
         active=True,
     )
     assert "Objetivo ativo deste turno" in result.messages[0].text()
+    assert (
+        result.messages[0]
+        .text()
+        .endswith("Monte um plano detalhado para remover a Godot Workbench.")
+    )
+
+
+def test_active_turn_intent_usa_mensagem_curta_se_nao_houver_tarefa() -> None:
+    planned = PlannedContext(messages=[], manifest=ContextManifest(total_tokens=0))
+    result = _ensure_active_turn_intent(
+        planned,
+        [
+            VMessage(
+                role=MessageRole.USER, content=[ContentBlock(kind="text", text="oi")]
+            )
+        ],
+        active=True,
+    )
     assert result.messages[0].text().endswith("oi")
 
 

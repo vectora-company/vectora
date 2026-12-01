@@ -1057,13 +1057,21 @@ def _ensure_active_turn_intent(
     """
     if not active:
         return planned
+    user_messages = [
+        message
+        for message in raw_history
+        if message.role is MessageRole.USER and message.text().strip()
+    ]
+    # A intenção ativa é uma unidade de tarefa. Mensagens curtas de presença
+    # ("oi", "e") não podem substituir a solicitação operacional que iniciou
+    # o turno; quando não há uma solicitação substantiva, usamos a mais recente.
     latest = next(
         (
             message
-            for message in reversed(raw_history)
-            if message.role is MessageRole.USER and message.text().strip()
+            for message in reversed(user_messages)
+            if len(message.text().strip()) >= 40
         ),
-        None,
+        user_messages[-1] if user_messages else None,
     )
     if latest is None or not latest.text().strip():
         return planned
