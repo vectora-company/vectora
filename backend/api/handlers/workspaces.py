@@ -1433,6 +1433,11 @@ async def update_local_workspace_rest(
     )
     if updated is None:
         raise HTTPException(status_code=404, detail="Workspace não encontrado.")
+    # Adicionar/editar uma pasta pelo seletor é uma ação explícita do usuário.
+    # A confiança deve acompanhar a nova montagem, inclusive para projetos
+    # importados que só passam por este fluxo depois de materializados.
+    workspace_registry.trust(workspace_id, user_id=_user_id(request))
+    updated = workspace_registry.get(workspace_id) or updated
     return StatusResponse(
         status="ok", message="Projeto atualizado.", workspace=_to_info(updated)
     )
