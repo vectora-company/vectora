@@ -169,7 +169,7 @@ def test_active_turn_intent_readds_request_removed_by_compaction() -> None:
     assert result.messages[-1].text() == request.text()
 
 
-def test_active_turn_intent_ignores_short_followups() -> None:
+def test_active_turn_intent_preserves_latest_short_followup() -> None:
     request = VMessage(
         role=MessageRole.USER,
         content=[
@@ -190,7 +190,8 @@ def test_active_turn_intent_ignores_short_followups() -> None:
         ],
         active=True,
     )
-    assert "remover a Godot Workbench" in result.messages[0].text()
+    assert "Objetivo ativo deste turno" in result.messages[0].text()
+    assert result.messages[0].text().endswith("oi")
 
 
 def test_active_turn_intent_is_not_injected_without_tool_activity() -> None:

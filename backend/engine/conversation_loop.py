@@ -1058,7 +1058,7 @@ def _ensure_active_turn_intent(
         (
             message
             for message in reversed(raw_history)
-            if message.role is MessageRole.USER and len(message.text().strip()) >= 40
+            if message.role is MessageRole.USER and message.text().strip()
         ),
         None,
     )
