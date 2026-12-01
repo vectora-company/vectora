@@ -25,6 +25,7 @@ import logging
 import os
 import posixpath
 import re
+import time
 from collections.abc import (
     AsyncGenerator,
     Callable,
@@ -3802,7 +3803,16 @@ async def git_repos(workspace_id: str) -> GitReposResponse:
     ws = workspace_registry.get(workspace_id)
     if ws is None:
         raise HTTPException(status_code=404, detail="Workspace não encontrado.")
-    return await _git_repos_payload(Path(ws.cwd))
+    started = time.perf_counter()
+    result = await _git_repos_payload(Path(ws.cwd))
+    logger.info(
+        "git.repos workspace=%s cwd=%s repos=%d duration_ms=%.1f",
+        workspace_id,
+        ws.cwd,
+        len(result.repos),
+        (time.perf_counter() - started) * 1000,
+    )
+    return result
 
 
 @workspace_scoped_router.put("/git/repo", response_model=GitReposResponse)
@@ -3839,8 +3849,16 @@ async def select_git_repo(
             status_code=400,
             detail="O caminho precisa ser um repositório git dentro do workspace.",
         )
+    started = time.perf_counter()
     await asyncio.to_thread(write_git_repo_setting, root, normalized)
-    return await _git_repos_payload(root)
+    result = await _git_repos_payload(root)
+    logger.info(
+        "git.select workspace=%s repo=%s duration_ms=%.1f",
+        workspace_id,
+        normalized or "<default>",
+        (time.perf_counter() - started) * 1000,
+    )
+    return result
 
 
 @workspace_scoped_router.get("/git/status", response_model=GitStatusResponse)

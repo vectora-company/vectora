@@ -19,6 +19,7 @@ import asyncio
 import contextlib
 import json
 import logging
+import time
 import uuid
 from typing import TYPE_CHECKING, Literal
 
@@ -77,6 +78,7 @@ def _trusted_workspace(workspace_id: str) -> Workspace | None:
 @router.websocket("/ws")
 async def terminal_ws(ws: WebSocket) -> None:
     """Pipe bidirecional entre o PTY do servidor e o xterm.js no browser."""
+    started = time.perf_counter()
     await ws.accept()
 
     qs = ws.query_params
@@ -95,6 +97,13 @@ async def terminal_ws(ws: WebSocket) -> None:
         return
 
     workspace = _trusted_workspace(workspace_id)
+    logger.info(
+        "terminal.connect workspace=%s thread=%s terminal=%s connect_ms=%.1f",
+        workspace_id,
+        thread_id,
+        terminal_id,
+        (time.perf_counter() - started) * 1000,
+    )
     if workspace is None:
         await ws.send_text(
             json.dumps({"type": "error", "message": "workspace não confiável"})
@@ -152,8 +161,23 @@ async def terminal_ws(ws: WebSocket) -> None:
             from backend.sandbox.egress_proxy import egress_dir_for
             from backend.sandbox.policy import resolve_policy
 
+            policy_started = time.perf_counter()
             policy = resolve_policy(Path(workspace.cwd))
+            logger.info(
+                "terminal.policy workspace=%s terminal=%s duration_ms=%.1f",
+                workspace_id,
+                terminal_id,
+                (time.perf_counter() - policy_started) * 1000,
+            )
+            egress_started = time.perf_counter()
             egress_dir = await egress_dir_for(workspace_id, policy)
+            logger.info(
+                "terminal.egress workspace=%s terminal=%s duration_ms=%.1f",
+                workspace_id,
+                terminal_id,
+                (time.perf_counter() - egress_started) * 1000,
+            )
+            pty_started = time.perf_counter()
             session = PtySession.create(
                 terminal_id=terminal_id,
                 workspace_id=workspace_id,
@@ -164,6 +188,13 @@ async def terminal_ws(ws: WebSocket) -> None:
                 egress_dir=egress_dir,
             )
             pty_registry.add(session)
+            logger.info(
+                "terminal.ready workspace=%s terminal=%s pty_ms=%.1f total_ms=%.1f",
+                workspace_id,
+                terminal_id,
+                (time.perf_counter() - pty_started) * 1000,
+                (time.perf_counter() - started) * 1000,
+            )
         except Exception as exc:
             await ws.send_text(json.dumps({"type": "error", "message": str(exc)}))
             await ws.close(code=1011)
