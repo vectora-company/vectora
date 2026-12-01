@@ -93,7 +93,6 @@ function isToolOnlyMessage(message: Message): boolean {
     !message.hitlPending &&
     !message.structuredQuestionPending &&
     !message.isError &&
-    !message.checkpointId &&
     message.feedback == null &&
     !message.feedbackId &&
     !message.feedbackComment &&
