@@ -785,6 +785,32 @@ class TestCreateArtifact:
         assert second["path"] == first["path"]
         assert not current.with_name(f"{current.stem}-1.md").exists()
 
+    async def test_planos_com_titulos_diferentes_compartilham_chave_da_sessao(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from backend.tools.fs import create_artifact
+
+        monkeypatch.setattr(Path, "home", lambda: tmp_path)
+        cfg = _cfg("888889")
+        first = json.loads(
+            await create_artifact(
+                artifact_type="plan",
+                title="Plano de remoção Godot",
+                content="primeiro",
+                ctx=ctx_from_config(cfg),
+            )
+        )
+        second = json.loads(
+            await create_artifact(
+                artifact_type="plan",
+                title="Plano para remover workbench",
+                content="segundo",
+                ctx=ctx_from_config(cfg),
+            )
+        )
+        assert second["path"] == first["path"]
+        assert Path(second["path"]).read_text(encoding="utf-8") == "segundo"
+
     async def test_third_write_rotates_history_without_losing_the_first(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:

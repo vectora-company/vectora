@@ -1634,8 +1634,11 @@ async def create_artifact(
     ):
         return json.dumps({"error": "ID de sessão inválido para salvar o artifact."})
 
-    slug = _artifact_slug(title.strip())
-    if slug in _GENERIC_TITLE_SLUGS.get(artifact_type, set()):
+    # A conversation has one canonical executable plan. Key plans by the
+    # session/thread rather than by model-generated prose so retries or title
+    # variations cannot create parallel plans in the Plan workbench.
+    title_slug = _artifact_slug(title.strip())
+    if title_slug in _GENERIC_TITLE_SLUGS.get(artifact_type, set()):
         return json.dumps(
             {
                 "error": (
@@ -1645,6 +1648,10 @@ async def create_artifact(
                 )
             }
         )
+
+    slug = (
+        f"plan-{_artifact_slug(session_id)}" if artifact_type == "plan" else title_slug
+    )
 
     try:
         stripped_content = content.strip()
