@@ -162,21 +162,7 @@ function HomeScreen() {
                 : undefined
             }
           />
-          <EmptyStateHeader />
-          <div className="mx-auto mb-10 grid w-full max-w-2xl gap-3 px-4 text-center text-sm text-muted-foreground sm:grid-cols-2">
-            <div className="rounded-xl border border-border/60 bg-muted/20 p-4">
-              <p className="font-medium text-foreground">
-                {m.home_code_guidance_title()}
-              </p>
-              <p className="mt-1">{m.home_code_guidance_description()}</p>
-            </div>
-            <div className="rounded-xl border border-border/60 bg-muted/20 p-4">
-              <p className="font-medium text-foreground">
-                {m.home_chat_guidance_title()}
-              </p>
-              <p className="mt-1">{m.home_chat_guidance_description()}</p>
-            </div>
-          </div>
+          <EmptyStateHeader showTitle={false} showHomeGuidance />
         </main>
       </div>
     </div>
