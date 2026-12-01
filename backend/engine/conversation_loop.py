@@ -1567,7 +1567,13 @@ async def run_conversation(  # noqa: PLR0911
             raw_history,
             max_tokens=effective_max_tokens,
             enabled=config.context_compaction_enabled,
-            preserve_latest_tool_result=_preserve_latest_tool_result(str(ctx.model)),
+            # Once this turn has executed a tool, keep the in-flight assistant
+            # call and its result across compaction for every provider.  The
+            # previous model-specific exception made nine_router forget the
+            # evidence and rediscover the same workspace repeatedly.
+            preserve_latest_tool_result=(
+                had_tool_activity or _preserve_latest_tool_result(str(ctx.model))
+            ),
             workspace_id=ctx.workspace_id or None,
             policy_snapshot=policy_snapshot,
             persistent_memory_records=await _load_persistent_context_memories(ctx),
