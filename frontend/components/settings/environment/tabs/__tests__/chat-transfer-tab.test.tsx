@@ -111,10 +111,10 @@ describe("ChatTransferTab", () => {
     expect(screen.getByRole("status")).toHaveTextContent(
       m.chat_transfer_importing({ done: 0, total: 1 }),
     );
-    expect(screen.getByRole("status")).toHaveTextContent("0%");
+    expect(screen.getByRole("status")).toHaveTextContent("1%");
     expect(screen.getByRole("progressbar")).toHaveAttribute(
       "aria-valuenow",
-      "0",
+      "1",
     );
     expect(
       screen.getByRole<HTMLButtonElement>("button", {

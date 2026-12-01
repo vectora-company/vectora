@@ -2,7 +2,7 @@
 
 /** Importa para o Vectora conversas feitas em outros agentes de código. */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 
@@ -53,6 +53,7 @@ export function ChatTransferTab() {
   const [uploadSource, setUploadSource] =
     useState<TransferSource>("claude_code");
   const [progress, setProgress] = useState({ done: 0, total: 0 });
+  const [processingPercent, setProcessingPercent] = useState(0);
   const sessions = useQuery({
     queryKey: ["chat-transfer", "sessions"],
     queryFn: listTransferSessions,
@@ -76,10 +77,13 @@ export function ChatTransferTab() {
     }) => {
       const imported: ImportResult[] = [];
       setProgress({ done: 0, total: batch.length });
+      setProcessingPercent(1);
       for (const session of batch) {
+        setProcessingPercent(1);
         const [result] = await importSessions([session], reimport);
         imported.push(result);
         setProgress((current) => ({ ...current, done: current.done + 1 }));
+        setProcessingPercent(0);
       }
       return imported;
     },
@@ -98,10 +102,19 @@ export function ChatTransferTab() {
   const busy = importing.isPending || uploading.isPending;
   const results = importing.data ?? uploading.data;
   const failure = importing.error ?? uploading.error;
-  const importPercent =
+  const completedPercent =
     progress.total > 0
       ? Math.min(100, Math.round((progress.done / progress.total) * 100))
       : 0;
+  const importPercent = Math.max(completedPercent, processingPercent);
+
+  useEffect(() => {
+    if (!importing.isPending) return;
+    const timer = window.setInterval(() => {
+      setProcessingPercent((current) => Math.min(95, current + 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [importing.isPending]);
 
   function toggle(key: string) {
     setSelected((current) => {
