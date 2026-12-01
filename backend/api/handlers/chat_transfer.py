@@ -127,9 +127,12 @@ def _workspace_for(cwd: str) -> str | None:
             continue
     if matches:
         return max(matches)[1]
-    if not candidate.is_dir():
-        return None
     try:
+        # O diretório pode estar em um volume removível (ex.: /run/media) e
+        # não estar montado durante a importação. Ainda assim o caminho é a
+        # identidade do projeto e deve ser preservado para a sessão não virar
+        # uma conversa órfã; a validação de existência ocorre quando o usuário
+        # tentar abrir/configurar o workspace.
         return workspace_registry.get_or_create(str(candidate)).id
     except (OSError, RuntimeError, ValueError) as exc:
         logger.warning(
@@ -172,6 +175,7 @@ async def _persist(
         )
         await threads._upsert_session(
             thread_id,
+            title=conversation.title,
             workspace_id=workspace_id,
             mode="code",
         )

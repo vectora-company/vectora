@@ -80,6 +80,22 @@ def test_importacao_materializa_workspace_da_sessao(
     assert Path(workspace.cwd) == project.resolve()
 
 
+def test_importacao_preserva_workspace_de_volume_nao_montado(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from backend.workspace.workspace import workspace_registry
+
+    monkeypatch.setattr(workspace_registry, "_workspaces", {})
+    monkeypatch.setattr(workspace_registry, "_load", lambda: None)
+    monkeypatch.setattr(workspace_registry, "_save", lambda: None)
+    missing_project = tmp_path / "volume-removivel" / "arch"
+
+    workspace_id = chat_transfer._workspace_for(str(missing_project))
+
+    assert workspace_id is not None
+    assert workspace_registry.get(workspace_id) is not None
+
+
 def test_link_para_fora_da_pasta_do_agente_e_ignorado(home: Path) -> None:
     fora = home / "fora.jsonl"
     fora.write_text(claude_transcript(), encoding="utf-8")
