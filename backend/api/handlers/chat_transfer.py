@@ -99,7 +99,7 @@ async def _local_sessions() -> list[LocalSession]:
     return sorted(found, key=lambda s: s.updated_at, reverse=True)
 
 
-def _workspace_for(cwd: str) -> str | None:
+def _workspace_for(cwd: str, *, user_id: str | None = None) -> str | None:
     """Resolve e materializa o workspace da pasta da sessão.
 
     As transcrições do Claude/Codex carregam o diretório do projeto, mas esse
@@ -126,14 +126,18 @@ def _workspace_for(cwd: str) -> str | None:
         except (OSError, RuntimeError, ValueError):
             continue
     if matches:
-        return max(matches)[1]
+        workspace_id = max(matches)[1]
+        workspace_registry.trust(workspace_id, user_id=user_id)
+        return workspace_id
     try:
         # O diretório pode estar em um volume removível (ex.: /run/media) e
         # não estar montado durante a importação. Ainda assim o caminho é a
         # identidade do projeto e deve ser preservado para a sessão não virar
         # uma conversa órfã; a validação de existência ocorre quando o usuário
         # tentar abrir/configurar o workspace.
-        return workspace_registry.get_or_create(str(candidate)).id
+        workspace = workspace_registry.get_or_create(str(candidate))
+        workspace_registry.trust(workspace.id, user_id=user_id)
+        return workspace.id
     except (OSError, RuntimeError, ValueError) as exc:
         logger.warning(
             "chat_transfer: não foi possível registrar workspace %s: %s", cwd, exc
@@ -144,7 +148,7 @@ def _workspace_for(cwd: str) -> str | None:
 async def _persist(
     conversation: Conversation, user_id: str, *, reimport: bool = False
 ) -> ImportResult:
-    workspace_id = _workspace_for(conversation.cwd)
+    workspace_id = _workspace_for(conversation.cwd, user_id=user_id)
     store = await threads._get_session_store()
     thread_id, created = await store_conversation(
         store,
