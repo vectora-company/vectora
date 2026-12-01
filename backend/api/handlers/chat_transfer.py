@@ -160,6 +160,21 @@ async def _persist(
         await threads._set_message_count(
             thread_id, sum(m.role == "user" for m in conversation.messages)
         )
+    elif workspace_id:
+        # Sessões importadas antes do registro automático de workspaces podem
+        # existir como órfãs. Reimportar não é obrigatório para reparar o
+        # vínculo: atualizamos apenas os metadados, preservando o histórico.
+        await store.create_session(
+            thread_id,
+            user_id=user_id,
+            workspace_id=workspace_id,
+            mode="code",
+        )
+        await threads._upsert_session(
+            thread_id,
+            workspace_id=workspace_id,
+            mode="code",
+        )
     return ImportResult(
         source=conversation.source,
         session_id=conversation.session_id,
