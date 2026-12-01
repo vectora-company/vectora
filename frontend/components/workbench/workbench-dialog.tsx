@@ -18,6 +18,10 @@ interface WorkbenchDialogProps {
   testId?: string;
   children: ReactNode;
   bodyMode?: "scroll" | "fill";
+  defaultWidth?: number;
+  defaultHeight?: number;
+  minWidth?: number;
+  minHeight?: number;
 }
 
 /** Host modal responsivo compartilhado pelas configurações das workbenches. */
@@ -30,15 +34,19 @@ export function WorkbenchDialog({
   testId,
   children,
   bodyMode = "scroll",
+  defaultWidth = 1248,
+  defaultHeight = 832,
+  minWidth = 640,
+  minHeight = 420,
 }: WorkbenchDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <ResizableDialogContent
         storageKey="workbench-dialog"
-        defaultWidth={1248}
-        defaultHeight={832}
-        minWidth={640}
-        minHeight={420}
+        defaultWidth={defaultWidth}
+        defaultHeight={defaultHeight}
+        minWidth={minWidth}
+        minHeight={minHeight}
         className="gap-0 p-0 overflow-hidden"
         data-testid={testId}
       >

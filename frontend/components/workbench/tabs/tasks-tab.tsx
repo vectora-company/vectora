@@ -207,6 +207,7 @@ export function TasksTab({ threadId }: { threadId: string }) {
   const [showForm, setShowForm] = useState(false);
   const [draft, setDraft] = useState<DraftState>(EMPTY_DRAFT);
   const [submitting, setSubmitting] = useState(false);
+  const [showAdvanced, setShowAdvanced] = useState(false);
 
   // Revalida ao receber um evento de run em segundo plano via SSE.
   const onWebhook = useCallback(
@@ -304,15 +305,34 @@ export function TasksTab({ threadId }: { threadId: string }) {
         title={m.background_new_task()}
         description={m.background_new_task()}
         testId="tasks-form-panel"
+        defaultWidth={560}
+        defaultHeight={620}
+        minWidth={480}
+        minHeight={440}
       >
-        <div className="min-w-0 space-y-2 p-4">
-          <div className="flex gap-2">
+        <div className="min-w-0 space-y-3 p-4">
+          <input
+            value={draft.name}
+            onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+            placeholder={m.background_field_name()}
+            className="w-full bg-background border border-border/60 rounded px-2 py-1"
+          />
+          <textarea
+            value={draft.instruction}
+            onChange={(e) =>
+              setDraft({ ...draft, instruction: e.target.value })
+            }
+            placeholder={m.background_field_instruction()}
+            rows={4}
+            className="w-full bg-background border border-border/60 rounded px-3 py-2 resize-none"
+          />
+          <div className="grid grid-cols-2 gap-2">
             <select
               value={draft.kind}
               onChange={(e) =>
                 setDraft({ ...draft, kind: e.target.value as BackgroundKind })
               }
-              className="flex-1 bg-background border border-border/60 rounded px-1 py-1"
+              className="bg-background border border-border/60 rounded px-2 py-2"
               aria-label={m.background_kind()}
             >
               <option value="routine">{m.background_kind_routine()}</option>
@@ -328,7 +348,7 @@ export function TasksTab({ threadId }: { threadId: string }) {
                   trigger_type: e.target.value as TriggerType,
                 })
               }
-              className="flex-1 bg-background border border-border/60 rounded px-1 py-1"
+              className="bg-background border border-border/60 rounded px-2 py-2"
               aria-label={m.background_trigger()}
             >
               <option value="interval">
@@ -338,47 +358,49 @@ export function TasksTab({ threadId }: { threadId: string }) {
               <option value="manual">{m.background_trigger_manual()}</option>
             </select>
           </div>
-          <input
-            value={draft.name}
-            onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-            placeholder={m.background_field_name()}
-            className="w-full bg-background border border-border/60 rounded px-2 py-1"
-          />
-          <textarea
-            value={draft.instruction}
-            onChange={(e) =>
-              setDraft({ ...draft, instruction: e.target.value })
-            }
-            placeholder={m.background_field_instruction()}
-            rows={2}
-            className="w-full bg-background border border-border/60 rounded px-2 py-1 resize-none"
-          />
-          {draft.trigger_type === "interval" && (
-            <input
-              value={draft.cron_expr}
-              onChange={(e) =>
-                setDraft({ ...draft, cron_expr: e.target.value })
-              }
-              placeholder={m.background_field_cron()}
-              className="w-full bg-background border border-border/60 rounded px-2 py-1 font-mono"
+          <button
+            type="button"
+            className="flex w-full items-center justify-between rounded border border-border/50 px-3 py-2 text-left text-muted-foreground hover:bg-muted/40"
+            onClick={() => setShowAdvanced((value) => !value)}
+            aria-expanded={showAdvanced}
+          >
+            <span>{m.background_trigger()}</span>
+            <ChevronRight
+              className={`h-4 w-4 transition-transform ${showAdvanced ? "rotate-90" : ""}`}
             />
-          )}
-          {draft.trigger_type === "webhook" && (
-            <div className="flex gap-2">
-              <input
-                value={draft.provider}
-                onChange={(e) =>
-                  setDraft({ ...draft, provider: e.target.value })
-                }
-                placeholder={m.background_field_provider()}
-                className="flex-1 bg-background border border-border/60 rounded px-2 py-1"
-              />
-              <input
-                value={draft.events}
-                onChange={(e) => setDraft({ ...draft, events: e.target.value })}
-                placeholder={m.background_field_events()}
-                className="flex-1 bg-background border border-border/60 rounded px-2 py-1"
-              />
+          </button>
+          {showAdvanced && (
+            <div className="space-y-2 rounded border border-border/50 bg-muted/10 p-3">
+              {draft.trigger_type === "interval" && (
+                <input
+                  value={draft.cron_expr}
+                  onChange={(e) =>
+                    setDraft({ ...draft, cron_expr: e.target.value })
+                  }
+                  placeholder={m.background_field_cron()}
+                  className="w-full bg-background border border-border/60 rounded px-2 py-2 font-mono"
+                />
+              )}
+              {draft.trigger_type === "webhook" && (
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    value={draft.provider}
+                    onChange={(e) =>
+                      setDraft({ ...draft, provider: e.target.value })
+                    }
+                    placeholder={m.background_field_provider()}
+                    className="bg-background border border-border/60 rounded px-2 py-2"
+                  />
+                  <input
+                    value={draft.events}
+                    onChange={(e) =>
+                      setDraft({ ...draft, events: e.target.value })
+                    }
+                    placeholder={m.background_field_events()}
+                    className="bg-background border border-border/60 rounded px-2 py-2"
+                  />
+                </div>
+              )}
             </div>
           )}
           <div className="flex justify-end gap-2">
