@@ -116,7 +116,7 @@ export function Toaster() {
   return (
     <div
       aria-label={m.toast_notifications()}
-      className="safe-area-top pointer-events-none fixed inset-x-0 top-4 z-[60] flex flex-col items-center gap-2 px-4 sm:right-4 sm:left-auto sm:items-end"
+      className="safe-area-top pointer-events-none fixed inset-x-0 top-[calc(var(--titlebar-h,0px)+1rem)] z-[250] flex flex-col items-center gap-2 px-4 sm:right-4 sm:left-auto sm:items-end"
     >
       <AnimatePresence initial={false} mode="sync">
         {toasts.map((t) => (
