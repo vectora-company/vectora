@@ -21,6 +21,7 @@ const api = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/api/chat-transfer", () => api);
 vi.mock("@/lib/queries/threads", () => ({
+  threadsQueryKey: () => ["threads", 50],
   useThreadsQuery: () => ({
     data: [{ thread_id: "t1", metadata: { title: "Meu chat" } }],
   }),
@@ -77,6 +78,9 @@ describe("ChatTransferTab", () => {
     );
 
     await waitFor(() => expect(api.importSessions).toHaveBeenCalled());
+    await waitFor(() =>
+      expect(api.listTransferSessions).toHaveBeenCalledTimes(2),
+    );
     expect(api.importSessions.mock.calls[0]?.[0]).toEqual([session]);
     expect(
       screen.getByRole<HTMLInputElement>("checkbox", { name: /Antiga/ })

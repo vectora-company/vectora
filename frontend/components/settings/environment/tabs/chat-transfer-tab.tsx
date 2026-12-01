@@ -16,6 +16,7 @@ import {
   settingsOptionClass,
   settingsScrollListClass,
 } from "@/components/settings/primitives";
+import { threadsQueryKey } from "@/lib/queries/threads";
 import {
   importSessions,
   listTransferSessions,
@@ -60,8 +61,8 @@ export function ChatTransferTab() {
   const refresh = async () => {
     setSelected(new Set());
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ["chat-transfer"] }),
-      queryClient.invalidateQueries({ queryKey: ["threads"] }),
+      queryClient.refetchQueries({ queryKey: ["chat-transfer"] }),
+      queryClient.refetchQueries({ queryKey: threadsQueryKey() }),
     ]);
   };
   const importing = useMutation({
