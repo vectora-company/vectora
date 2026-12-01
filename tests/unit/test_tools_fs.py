@@ -766,6 +766,25 @@ class TestCreateArtifact:
         assert metadata["sha256"]
         assert metadata["retention_class"] == "run"
 
+    async def test_replay_exato_do_artifact_nao_cria_duplicata_no_historico(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from backend.tools.fs import create_artifact
+
+        monkeypatch.setattr(Path, "home", lambda: tmp_path)
+        cfg = _cfg("888888")
+        kwargs = {
+            "artifact_type": "plan",
+            "title": "Plano de Remoção da Workbench Godot",
+            "content": "# Plano\n\nRemover a integração.",
+        }
+        first = json.loads(await create_artifact(**kwargs, ctx=ctx_from_config(cfg)))
+        second = json.loads(await create_artifact(**kwargs, ctx=ctx_from_config(cfg)))
+
+        current = Path(first["path"])
+        assert second["path"] == first["path"]
+        assert not current.with_name(f"{current.stem}-1.md").exists()
+
     async def test_third_write_rotates_history_without_losing_the_first(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:

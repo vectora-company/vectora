@@ -1458,6 +1458,13 @@ def _rotate_artifact_history(artifact_dir: Path, slug: str, content: str) -> Pat
     """
     current = artifact_dir / f"{slug}.md"
     if current.exists():
+        # Replays after context recovery are idempotent. Do not manufacture a
+        # history version when the model submits the exact same document again.
+        try:
+            if current.read_text(encoding="utf-8") == content:
+                return current
+        except (OSError, UnicodeError):
+            logger.warning("create_artifact: não foi possível comparar %s", current)
         n = 1
         while (artifact_dir / f"{slug}-{n}.md").exists():
             n += 1
