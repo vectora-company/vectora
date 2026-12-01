@@ -63,6 +63,13 @@ describe("ChatTransferTab", () => {
     fireEvent.click(
       await screen.findByRole("checkbox", { name: /Rodar testes/ }),
     );
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", {
+          name: m.chat_transfer_import({ count: 1 }),
+        }),
+      ).not.toBeDisabled(),
+    );
     fireEvent.click(
       screen.getByRole("button", {
         name: m.chat_transfer_import({ count: 1 }),
@@ -75,6 +82,39 @@ describe("ChatTransferTab", () => {
       screen.getByRole<HTMLInputElement>("checkbox", { name: /Antiga/ })
         .disabled,
     ).toBe(true);
+  });
+
+  it("mostra progresso enquanto a importação assíncrona está em andamento", async () => {
+    let resolveImport!: (value: unknown) => void;
+    api.listTransferSessions.mockResolvedValue([session]);
+    api.importSessions.mockReturnValue(
+      new Promise((resolve) => {
+        resolveImport = resolve;
+      }),
+    );
+    show();
+
+    fireEvent.click(
+      await screen.findByRole("checkbox", { name: /Rodar testes/ }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: m.chat_transfer_import({ count: 1 }),
+      }),
+    );
+
+    await waitFor(() => expect(screen.getByRole("status")).toBeInTheDocument());
+    expect(screen.getByRole("status")).toHaveTextContent(
+      m.chat_transfer_importing(),
+    );
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", {
+        name: m.chat_transfer_import({ count: 1 }),
+      }).disabled,
+    ).toBe(true);
+
+    resolveImport([]);
+    await waitFor(() => expect(screen.queryByRole("status")).toBeNull());
   });
 
   it("exporta a conversa escolhida no formato pedido", async () => {

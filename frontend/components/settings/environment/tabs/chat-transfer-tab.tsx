@@ -105,6 +105,18 @@ export function ChatTransferTab() {
       {sessions.error && (
         <p className="text-xs text-destructive">{sessions.error.message}</p>
       )}
+      {busy && (
+        <p
+          role="status"
+          aria-live="polite"
+          className="flex items-center gap-2 rounded-lg border border-info/40 bg-info/10 p-3 text-xs text-info"
+        >
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          {importing.isPending
+            ? m.chat_transfer_importing()
+            : m.chat_transfer_uploading()}
+        </p>
+      )}
       {sessions.data?.length === 0 && (
         <p className="rounded-lg border border-dashed border-border p-4 text-xs text-muted-foreground">
           {m.chat_transfer_empty()}
@@ -116,14 +128,14 @@ export function ChatTransferTab() {
             <Button
               size="sm"
               variant="outline"
-              disabled={busy || pending.length === 0}
+              disabled={importing.isPending || pending.length === 0}
               onClick={() => setSelected(new Set(pending.map(keyOf)))}
             >
               {m.chat_transfer_select_all()}
             </Button>
             <Button
               size="sm"
-              disabled={busy || chosen.length === 0}
+              disabled={importing.isPending || chosen.length === 0}
               onClick={() => importing.mutate(chosen)}
             >
               {m.chat_transfer_import({ count: chosen.length })}
@@ -135,7 +147,7 @@ export function ChatTransferTab() {
                 <label className={cn(settingsOptionClass, "px-3 py-2")}>
                   <input
                     type="checkbox"
-                    disabled={busy || session.imported}
+                    disabled={importing.isPending || session.imported}
                     checked={session.imported || selected.has(keyOf(session))}
                     onChange={() => toggle(keyOf(session))}
                   />
