@@ -109,7 +109,7 @@ describe("ChatTransferTab", () => {
 
     await waitFor(() => expect(screen.getByRole("status")).toBeInTheDocument());
     expect(screen.getByRole("status")).toHaveTextContent(
-      m.chat_transfer_importing(),
+      m.chat_transfer_importing({ done: 0, total: 1 }),
     );
     expect(
       screen.getByRole<HTMLButtonElement>("button", {
@@ -117,7 +117,9 @@ describe("ChatTransferTab", () => {
       }).disabled,
     ).toBe(true);
 
-    resolveImport([]);
+    resolveImport([
+      { ...session, status: "imported", thread_id: "t", error: "" },
+    ]);
     await waitFor(() => expect(screen.queryByRole("status")).toBeNull());
   });
 

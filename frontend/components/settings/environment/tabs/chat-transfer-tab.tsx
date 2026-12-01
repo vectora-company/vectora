@@ -52,6 +52,7 @@ export function ChatTransferTab() {
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [uploadSource, setUploadSource] =
     useState<TransferSource>("claude_code");
+  const [progress, setProgress] = useState({ done: 0, total: 0 });
   const sessions = useQuery({
     queryKey: ["chat-transfer", "sessions"],
     queryFn: listTransferSessions,
@@ -66,8 +67,24 @@ export function ChatTransferTab() {
     ]);
   };
   const importing = useMutation({
-    mutationFn: importSessions,
+    mutationFn: async ({
+      sessions: batch,
+      reimport = false,
+    }: {
+      sessions: Pick<TransferSession, "source" | "session_id">[];
+      reimport?: boolean;
+    }) => {
+      const imported: ImportResult[] = [];
+      setProgress({ done: 0, total: batch.length });
+      for (const session of batch) {
+        const [result] = await importSessions([session], reimport);
+        imported.push(result);
+        setProgress((current) => ({ ...current, done: current.done + 1 }));
+      }
+      return imported;
+    },
     onSuccess: refresh,
+    onSettled: () => setProgress({ done: 0, total: 0 }),
   });
   const uploading = useMutation({
     mutationFn: async (file: File) => [
@@ -114,7 +131,10 @@ export function ChatTransferTab() {
         >
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           {importing.isPending
-            ? m.chat_transfer_importing()
+            ? m.chat_transfer_importing({
+                done: progress.done,
+                total: progress.total,
+              })
             : m.chat_transfer_uploading()}
         </p>
       )}
@@ -137,7 +157,7 @@ export function ChatTransferTab() {
             <Button
               size="sm"
               disabled={importing.isPending || chosen.length === 0}
-              onClick={() => importing.mutate(chosen)}
+              onClick={() => importing.mutate({ sessions: chosen })}
             >
               {m.chat_transfer_import({ count: chosen.length })}
             </Button>
@@ -159,9 +179,24 @@ export function ChatTransferTab() {
                     </span>
                   </span>
                   {session.imported && (
-                    <span className="text-muted-foreground">
-                      {m.chat_transfer_imported()}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-muted-foreground">
+                        {m.chat_transfer_imported()}
+                      </span>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={busy}
+                        onClick={() =>
+                          importing.mutate({
+                            sessions: [session],
+                            reimport: true,
+                          })
+                        }
+                      >
+                        {m.chat_transfer_reimport()}
+                      </Button>
+                    </div>
                   )}
                 </label>
               </li>

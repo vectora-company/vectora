@@ -23,6 +23,7 @@ async def store_conversation(
     *,
     user_id: str,
     workspace_id: str | None = None,
+    reimport: bool = False,
 ) -> tuple[str, bool]:
     """Persiste a conversa e devolve ``(thread_id, criada)``.
 
@@ -33,7 +34,9 @@ async def store_conversation(
         user_id, conversation.source, conversation.session_id
     )
     if await store.get_session(thread_id) is not None:
-        return thread_id, False
+        if not reimport:
+            return thread_id, False
+        await store.delete_session(thread_id)
     await store.create_session(
         thread_id, user_id=user_id, workspace_id=workspace_id, mode="code"
     )

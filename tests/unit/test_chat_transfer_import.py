@@ -89,9 +89,11 @@ async def test_reimportar_nao_duplica_nem_mistura_usuarios(store: SessionStore) 
 
     primeira = await store_conversation(store, conversa, user_id="u1")
     segunda = await store_conversation(store, conversa, user_id="u1")
+    reimportada = await store_conversation(store, conversa, user_id="u1", reimport=True)
     outra = await store_conversation(store, conversa, user_id="u2")
 
     assert segunda == (primeira[0], False)
+    assert reimportada == (primeira[0], True)
     assert outra[0] != primeira[0] and outra[1]
     assert len(await store.get_history(primeira[0])) == len(conversa.messages)
 

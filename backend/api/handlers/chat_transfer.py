@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from pathlib import Path
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Request, Response
@@ -65,6 +66,7 @@ class SessionRef(BaseModel):
 
 class ImportSessionsRequest(BaseModel):
     sessions: list[SessionRef] = Field(min_length=1, max_length=200)
+    reimport: bool = False
 
 
 class ImportResult(BaseModel):
@@ -103,14 +105,32 @@ def _workspace_for(cwd: str) -> str | None:
         return None
     from backend.workspace.workspace import workspace_registry
 
-    return next((w.id for w in workspace_registry.list_all() if w.cwd == cwd), None)
+    try:
+        candidate = Path(cwd).expanduser().resolve(strict=False)
+    except (OSError, RuntimeError, ValueError):
+        return None
+    matches = []
+    for workspace in workspace_registry.list_all():
+        try:
+            root = Path(workspace.cwd).expanduser().resolve(strict=False)
+            if candidate == root or candidate.is_relative_to(root):
+                matches.append((len(root.parts), workspace.id))
+        except (OSError, RuntimeError, ValueError):
+            continue
+    return max(matches, default=(0, None))[1]
 
 
-async def _persist(conversation: Conversation, user_id: str) -> ImportResult:
+async def _persist(
+    conversation: Conversation, user_id: str, *, reimport: bool = False
+) -> ImportResult:
     workspace_id = _workspace_for(conversation.cwd)
     store = await threads._get_session_store()
     thread_id, created = await store_conversation(
-        store, conversation, user_id=user_id, workspace_id=workspace_id
+        store,
+        conversation,
+        user_id=user_id,
+        workspace_id=workspace_id,
+        reimport=reimport,
     )
     if created:
         await threads._upsert_session(
@@ -166,7 +186,9 @@ async def import_sessions(
                 raise TranscriptError("sessão não encontrada")
             conversation = await asyncio.to_thread(load_conversation, local)
             conversation.title = local.title or conversation.title
-            results.append(await _persist(conversation, user_id))
+            results.append(
+                await _persist(conversation, user_id, reimport=body.reimport)
+            )
         except (TranscriptError, OSError) as exc:
             logger.warning("chat_transfer: falha ao importar %s", ref.session_id)
             results.append(

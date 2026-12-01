@@ -50,12 +50,14 @@ export async function listTransferSessions(): Promise<TransferSession[]> {
 
 export async function importSessions(
   sessions: Pick<TransferSession, "source" | "session_id">[],
+  reimport = false,
 ): Promise<ImportResult[]> {
   const body = {
     sessions: sessions.map(({ source, session_id }) => ({
       source,
       session_id,
     })),
+    reimport,
   };
   return (
     await post<{ results: ImportResult[] }>("/chat-transfer/import", body)
