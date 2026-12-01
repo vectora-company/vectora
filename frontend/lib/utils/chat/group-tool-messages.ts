@@ -71,6 +71,17 @@ export function groupConsecutiveToolMessages(messages: Message[]): Message[] {
 }
 
 function isSameToolTurn(first: Message, candidate: Message): boolean {
+  // Histórico reidratado pode atribuir um runId diferente a cada registro de
+  // tool, mas checkpoints presentes nos dois registros provam que são itens
+  // persistidos da mesma sequência de atividade. O agrupamento visual deve
+  // continuar sendo definido pela fronteira de mensagens, não pelo id interno
+  // de cada chamada.
+  if (
+    first.checkpointId !== undefined &&
+    candidate.checkpointId !== undefined
+  ) {
+    return true;
+  }
   return (
     first.runId === undefined ||
     candidate.runId === undefined ||
