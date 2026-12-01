@@ -60,12 +60,15 @@ export function ChatTransferTab() {
     retry: false,
   });
 
-  const refresh = async () => {
-    setSelected(new Set());
+  const refreshData = async () => {
     await Promise.all([
       queryClient.refetchQueries({ queryKey: ["chat-transfer"] }),
       queryClient.refetchQueries({ queryKey: threadsQueryKey() }),
     ]);
+  };
+  const refresh = async () => {
+    setSelected(new Set());
+    await refreshData();
   };
   const importing = useMutation({
     mutationFn: async ({
@@ -84,6 +87,9 @@ export function ChatTransferTab() {
         imported.push(result);
         setProgress((current) => ({ ...current, done: current.done + 1 }));
         setProcessingPercent(0);
+        // Atualiza a descoberta e a sidebar imediatamente, sem aguardar o
+        // restante do lote. A seleção permanece intacta até o lote terminar.
+        await refreshData();
       }
       return imported;
     },

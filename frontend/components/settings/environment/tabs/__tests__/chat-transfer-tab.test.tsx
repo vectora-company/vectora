@@ -80,7 +80,7 @@ describe("ChatTransferTab", () => {
 
     await waitFor(() => expect(api.importSessions).toHaveBeenCalled());
     await waitFor(() =>
-      expect(api.listTransferSessions).toHaveBeenCalledTimes(2),
+      expect(api.listTransferSessions).toHaveBeenCalledTimes(3),
     );
     expect(api.importSessions.mock.calls[0]?.[0]).toEqual([session]);
     expect(
