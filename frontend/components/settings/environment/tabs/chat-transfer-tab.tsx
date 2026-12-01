@@ -98,6 +98,10 @@ export function ChatTransferTab() {
   const busy = importing.isPending || uploading.isPending;
   const results = importing.data ?? uploading.data;
   const failure = importing.error ?? uploading.error;
+  const importPercent =
+    progress.total > 0
+      ? Math.min(100, Math.round((progress.done / progress.total) * 100))
+      : 0;
 
   function toggle(key: string) {
     setSelected((current) => {
@@ -124,19 +128,38 @@ export function ChatTransferTab() {
         <p className="text-xs text-destructive">{sessions.error.message}</p>
       )}
       {busy && (
-        <p
+        <div
           role="status"
           aria-live="polite"
-          className="flex items-center gap-2 rounded-lg border border-info/40 bg-info/10 p-3 text-xs text-info"
+          className="space-y-2 rounded-lg border border-info/40 bg-info/10 p-3 text-xs text-info"
         >
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-          {importing.isPending
-            ? m.chat_transfer_importing({
-                done: progress.done,
-                total: progress.total,
-              })
-            : m.chat_transfer_uploading()}
-        </p>
+          <div className="flex items-center gap-2">
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            <span>
+              {importing.isPending
+                ? `${m.chat_transfer_importing({
+                    done: progress.done,
+                    total: progress.total,
+                  })} ${importPercent}%`
+                : m.chat_transfer_uploading()}
+            </span>
+          </div>
+          {importing.isPending && (
+            <div
+              role="progressbar"
+              aria-label={m.chat_transfer_title()}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={importPercent}
+              className="h-2 w-full overflow-hidden rounded-full bg-info/20"
+            >
+              <div
+                className="h-full rounded-full bg-info transition-[width] duration-300 ease-out"
+                style={{ width: `${importPercent}%` }}
+              />
+            </div>
+          )}
+        </div>
       )}
       {sessions.data?.length === 0 && (
         <p className="rounded-lg border border-dashed border-border p-4 text-xs text-muted-foreground">
