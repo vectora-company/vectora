@@ -100,7 +100,15 @@ async def _local_sessions() -> list[LocalSession]:
 
 
 def _workspace_for(cwd: str) -> str | None:
-    """O workspace registrado na pasta em que a sessão aconteceu, se houver."""
+    """Resolve e materializa o workspace da pasta da sessão.
+
+    As transcrições do Claude/Codex carregam o diretório do projeto, mas esse
+    diretório pode ainda não existir no registro local do Vectora. Antes,
+    nesse caso, a conversa era importada como órfã e o projeto desaparecia da
+    lista de workspaces. Cada diretório descoberto é uma montagem do projeto;
+    ao importar as demais sessões, as outras montagens são materializadas de
+    forma idempotente pelo registry.
+    """
     if not cwd:
         return None
     from backend.workspace.workspace import workspace_registry
@@ -117,7 +125,17 @@ def _workspace_for(cwd: str) -> str | None:
                 matches.append((len(root.parts), workspace.id))
         except (OSError, RuntimeError, ValueError):
             continue
-    return max(matches, default=(0, None))[1]
+    if matches:
+        return max(matches)[1]
+    if not candidate.is_dir():
+        return None
+    try:
+        return workspace_registry.get_or_create(str(candidate)).id
+    except (OSError, RuntimeError, ValueError) as exc:
+        logger.warning(
+            "chat_transfer: não foi possível registrar workspace %s: %s", cwd, exc
+        )
+        return None
 
 
 async def _persist(
