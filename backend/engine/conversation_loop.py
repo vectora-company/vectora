@@ -1509,6 +1509,8 @@ async def run_conversation(  # noqa: PLR0911
     response_revisions = 0
     had_tool_activity = False
     discovery_call_counts: dict[tuple[str, str], int] = {}
+    empty_response_retries = 0
+    empty_response_nudge: str | None = None
     verification_note = await _previous_verification_note(
         session_store, thread_id, config.run_id
     )
@@ -1584,6 +1586,22 @@ async def run_conversation(  # noqa: PLR0911
                     planned_context.messages, verification_note
                 ),
             )
+        if empty_response_nudge:
+            lead = 0
+            while (
+                lead < len(planned_context.messages)
+                and planned_context.messages[lead].role is MessageRole.SYSTEM
+            ):
+                lead += 1
+            planned_context = replace(
+                planned_context,
+                messages=[
+                    *planned_context.messages[:lead],
+                    text_message(MessageRole.SYSTEM, empty_response_nudge),
+                    *planned_context.messages[lead:],
+                ],
+            )
+            empty_response_nudge = None
         from backend.services.media_hydration import hydrate_media_blocks
 
         historico = hydrate_media_blocks(
@@ -2046,6 +2064,22 @@ async def run_conversation(  # noqa: PLR0911
             await emit(MessageChunk(content=deferred_text))
 
         if not texto_final and not tool_calls:
+            if empty_response_retries < 1:
+                empty_response_retries += 1
+                empty_response_nudge = (
+                    "A resposta anterior terminou sem texto visível nem chamada de "
+                    "tool. Processe a mensagem mais recente e responda agora em "
+                    "texto simples; não continue apenas pensando."
+                )
+                logger.warning(
+                    "llm_empty_response_retry",
+                    extra={
+                        "thread_id": thread_id,
+                        "run_id": config.run_id or "",
+                        "iteration": _iteracao + 1,
+                    },
+                )
+                continue
             if not turn_state.terminal:
                 turn_state.transition(TurnStatus.FAILED)
                 await emit_turn_state("empty_response")

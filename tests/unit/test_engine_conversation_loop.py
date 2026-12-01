@@ -1198,7 +1198,7 @@ class TestParadaNormal:
         caplog: pytest.LogCaptureFixture,
     ) -> None:
         """Verifica o comportamento de resposta vazia emite erro diagnosticavel."""
-        client = ScriptedChatClient([[]])
+        client = ScriptedChatClient([[], []])
         events: list[EngineEvent] = []
 
         async def on_event(event: EngineEvent) -> None:
@@ -1232,6 +1232,26 @@ class TestParadaNormal:
             and getattr(record, "chunk_count", None) == 0
             for record in caplog.records
         )
+
+    async def test_resposta_vazia_e_reprocessada_antes_de_falhar(
+        self, session_store: SessionStore, ctx: ToolContext
+    ) -> None:
+        client = ScriptedChatClient([[], [_text_chunk("olá depois do retry")]])
+        await session_store.create_session("thread-empty-retry", user_id=ctx.user_id)
+
+        result = await run_conversation(
+            session_store=session_store,
+            chat_client=client,
+            tool_registry=ToolRegistry(),
+            ctx=ctx,
+            thread_id="thread-empty-retry",
+            config=LoopConfig(),
+        )
+
+        assert result.stopped_reason == "stop"
+        assert result.final_message is not None
+        assert result.final_message.text() == "olá depois do retry"
+        assert client.chamadas == 2
 
     async def test_provider_sem_id_usa_identidade_nova_em_turnos_consecutivos(
         self, session_store: SessionStore, ctx: ToolContext
