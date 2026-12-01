@@ -1521,6 +1521,54 @@ class TestGuardrailDeRepeticao:
         errors = [event for event in events if isinstance(event, ErrorSignal)]
         assert any("discovery call" in event.message for event in errors)
 
+    async def test_tool_de_leitura_repetida_intercalada_e_interrompida(
+        self, session_store: SessionStore, ctx: ToolContext
+    ) -> None:
+        """Leituras idênticas não podem consumir dezenas de iterações do turno."""
+
+        @vtool(extras=ToolExtras())
+        async def file_read(path: str, ctx: ToolContext) -> str:
+            return f"conteúdo:{path}"
+
+        @vtool(extras=ToolExtras())
+        async def list_dir(path: str, ctx: ToolContext) -> str:
+            return f"lista:{path}"
+
+        registry = ToolRegistry()
+        _register(registry, "file_read")
+        _register(registry, "list_dir")
+        await session_store.create_session("thread-read-cycle", user_id=ctx.user_id)
+        turns = []
+        for i in range(6):
+            turns.append(
+                [
+                    tool_call_chunk(
+                        index=0,
+                        id=f"read-{i}",
+                        name="file_read",
+                        args='{"path":"AGENTS.md"}',
+                    )
+                ]
+            )
+            turns.append(
+                [
+                    tool_call_chunk(
+                        index=0, id=f"list-{i}", name="list_dir", args='{"path":"."}'
+                    )
+                ]
+            )
+
+        result = await run_conversation(
+            session_store=session_store,
+            chat_client=ScriptedChatClient(turns),
+            tool_registry=registry,
+            ctx=ctx,
+            thread_id="thread-read-cycle",
+            config=LoopConfig(max_iterations=50),
+        )
+
+        assert result.stopped_reason == "loop_cap_exceeded"
+
 
 class TestToolCallsSequenciais:
     async def test_chama_tool_depois_para_no_turno_seguinte(

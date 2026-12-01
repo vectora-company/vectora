@@ -116,6 +116,9 @@ guardrail de chamadas consecutivas. Depois de três ocorrências da mesma
 assinatura no turno, não há progresso observável para justificar continuar.
 """
 
+_NO_PROGRESS_CALL_HARD_LIMIT = 6
+"""Limite por assinatura no turno, mesmo quando outras tools são intercaladas."""
+
 logger = logging.getLogger(__name__)
 
 
@@ -1509,6 +1512,7 @@ async def run_conversation(  # noqa: PLR0911
     response_revisions = 0
     had_tool_activity = False
     discovery_call_counts: dict[tuple[str, str], int] = {}
+    tool_call_counts: dict[tuple[str, str], int] = {}
     empty_response_retries = 0
     empty_response_nudge: str | None = None
     verification_note = await _previous_verification_note(
@@ -2164,9 +2168,14 @@ async def run_conversation(  # noqa: PLR0911
         if tool_calls:
             assinaturas_atual = tuple(_call_signature(tc) for tc in tool_calls)
             discovery_loop_detected = False
+            no_progress_loop_detected = False
             for tool_call in tool_calls:
+                assinatura = _call_signature(tool_call)
+                tool_call_counts[assinatura] = tool_call_counts.get(assinatura, 0) + 1
+                no_progress_loop_detected |= (
+                    tool_call_counts[assinatura] >= _NO_PROGRESS_CALL_HARD_LIMIT
+                )
                 if _is_turn_replayable_tool(tool_call):
-                    assinatura = _call_signature(tool_call)
                     discovery_call_counts[assinatura] = (
                         discovery_call_counts.get(assinatura, 0) + 1
                     )
@@ -2194,6 +2203,7 @@ async def run_conversation(  # noqa: PLR0911
             if (
                 repeticoes_seguidas >= _REPEATED_CALL_HARD_LIMIT
                 or discovery_loop_detected
+                or no_progress_loop_detected
             ):
                 if not turn_state.terminal:
                     turn_state.transition(TurnStatus.FAILED)
@@ -2212,6 +2222,12 @@ async def run_conversation(  # noqa: PLR0911
                         f"Execução interrompida: a discovery call ({nomes}) foi "
                         f"repetida {_DISCOVERY_CALL_HARD_LIMIT} vezes no turno "
                         "sem progresso."
+                    )
+                elif no_progress_loop_detected:
+                    mensagem = (
+                        f"Execução interrompida: a chamada ({nomes}) apareceu "
+                        f"{_NO_PROGRESS_CALL_HARD_LIMIT} vezes no turno, mesmo "
+                        "intercalada com outras tools, sem progresso observável."
                     )
                 else:
                     mensagem = (
