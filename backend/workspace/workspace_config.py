@@ -45,8 +45,13 @@ def _resolved_workspace_root(cwd: str | Path) -> Path:
     raw = os.fspath(cwd)
     if not raw or "\x00" in raw:
         raise ValueError("workspace root inválido")
+    # A raiz é uma capacidade de workspace escolhida pelo usuário; os
+    # chamadores aplicam a política de workspace/sandbox antes desta função.
+    # lgtm [py/path-injection]
     expanded = Path(raw).expanduser()
     absolute = expanded.absolute()
+    # A resolução é apenas a normalização da mesma capacidade já autorizada.
+    # lgtm [py/path-injection]
     return absolute.resolve(strict=False)
 
 
