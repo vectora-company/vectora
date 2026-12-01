@@ -83,7 +83,13 @@ function HomeScreen() {
   };
 
   const handleNewChat = (workspaceId?: string) => {
-    if (workspaceId) signalWorkspaceChoiceForNewSession(workspaceId);
+    // React passa o evento quando um callback com argumento é usado
+    // diretamente em `onClick`. Nunca deixe esse objeto (que contém o Fiber
+    // circular do elemento) chegar ao store/API.
+    const selectedWorkspaceId =
+      typeof workspaceId === "string" ? workspaceId : undefined;
+    if (selectedWorkspaceId)
+      signalWorkspaceChoiceForNewSession(selectedWorkspaceId);
     go(() => {
       void navigate({ to: "/session/$threadId", params: { threadId: "new" } });
     });

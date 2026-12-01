@@ -55,7 +55,7 @@ export const CollapsedSidebar = memo(function CollapsedSidebar({
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={onNewChat}
+                onClick={() => onNewChat()}
                 disabled={offline}
                 aria-label={
                   offline ? m.network_disabled_offline() : m.sidebar_new_chat()

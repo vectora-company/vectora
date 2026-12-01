@@ -24,14 +24,24 @@ const { sidebarProps, deleteThreadMutateAsync } = vi.hoisted(() => ({
   deleteThreadMutateAsync: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock("@/components/sidebar/sidebar", () => ({
-  Sidebar: (props: { onDeleteThread: (id: string) => void }) => {
+  Sidebar: (props: {
+    onDeleteThread: (id: string) => void;
+    onNewChat?: (workspaceId?: string) => void;
+  }) => {
     sidebarProps.current = props;
     return (
-      <button
-        type="button"
-        data-testid="delete-thread"
-        onClick={() => props.onDeleteThread("deleted-thread")}
-      />
+      <>
+        <button
+          type="button"
+          data-testid="delete-thread"
+          onClick={() => props.onDeleteThread("deleted-thread")}
+        />
+        <button
+          type="button"
+          data-testid="new-chat"
+          onClick={(event) => props.onNewChat?.(event as unknown as string)}
+        />
+      </>
     );
   },
 }));
@@ -116,5 +126,20 @@ describe("HomeScreen — excluir thread", () => {
     expect(props?.compactNavigation?.onOpenSessions).toBeTypeOf("function");
     props?.compactNavigation?.onOpenSessions();
     expect(sidebarProps.current).not.toBeNull();
+  });
+});
+
+describe("HomeScreen — nova conversa", () => {
+  it("ignora o evento de clique e não o persiste como workspace", () => {
+    vi.useFakeTimers();
+    render(<HomeScreen />);
+
+    expect(() => fireEvent.click(screen.getByTestId("new-chat"))).not.toThrow();
+    vi.advanceTimersByTime(350);
+    expect(navigateSpy).toHaveBeenCalledWith({
+      to: "/session/$threadId",
+      params: { threadId: "new" },
+    });
+    vi.useRealTimers();
   });
 });
