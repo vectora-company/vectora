@@ -597,6 +597,14 @@ async def _lifespan(app: FastAPI) -> AsyncGenerator[None]:
     try:
         yield
     finally:
+        try:
+            from backend.services.background_task_registry import (
+                close_background_tasks,
+            )
+
+            await close_background_tasks(timeout_seconds=5.0)
+        except Exception:
+            logger.warning("api/server: erro ao drenar tarefas curtas", exc_info=True)
         if extensions_task is not None and not extensions_task.done():
             extensions_task.cancel()
         if extensions_task is not None:

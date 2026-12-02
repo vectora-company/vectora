@@ -107,9 +107,15 @@ class EgressProxy:
         return self._directory
 
     async def stop(self) -> None:
-        if self._tls_authority is not None:
-            self._tls_authority.close()
-            self._tls_authority = None
+        authority = self._tls_authority
+        self._tls_authority = None
+        if authority is not None:
+            try:
+                authority.close()
+            except OSError:
+                logger.warning(
+                    "egress: falha ao remover chaves TLS temporárias", exc_info=True
+                )
         if self._server is not None:
             self._server.close()
             with contextlib.suppress(Exception):

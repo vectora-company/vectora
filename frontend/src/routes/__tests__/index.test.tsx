@@ -142,4 +142,16 @@ describe("HomeScreen — nova conversa", () => {
     });
     vi.useRealTimers();
   });
+
+  it("cancela a navegação pendente se a tela inicial desmontar", () => {
+    vi.useFakeTimers();
+    const { unmount } = render(<HomeScreen />);
+
+    fireEvent.click(screen.getByTestId("new-chat"));
+    unmount();
+    vi.advanceTimersByTime(350);
+
+    expect(navigateSpy).not.toHaveBeenCalled();
+    vi.useRealTimers();
+  });
 });

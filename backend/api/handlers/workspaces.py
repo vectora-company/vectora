@@ -5264,6 +5264,16 @@ _WATCHER_DEBOUNCE_S = 0.3  # 300ms
 _WATCHER_CAP = 100  # máx paths por evento
 
 
+def _enqueue_workspace_event(
+    queue: _asyncio.Queue[list[str]], paths: list[str]
+) -> None:
+    """Enfileira sem bloquear: callbacks watchdog não criam puts órfãos."""
+    try:
+        queue.put_nowait(paths)
+    except _asyncio.QueueFull:
+        logger.debug("workspace events: fila cheia; evento descartado")
+
+
 @workspace_scoped_router.get("/events")
 async def workspace_events(workspace_id: str, request: Request) -> StreamingResponse:
     """Emite eventos SSE ``fs_changed`` quando arquivos do workspace mudam.
@@ -5336,7 +5346,7 @@ async def workspace_events(workspace_id: str, request: Request) -> StreamingResp
                 _last_flush = now
                 paths = _pending[:_WATCHER_CAP]
                 _pending.clear()
-                asyncio.run_coroutine_threadsafe(queue.put(paths), loop)
+                loop.call_soon_threadsafe(_enqueue_workspace_event, queue, paths)
 
     observer = create_observer()
     # daemon=True: se o cliente cair e o ``finally`` que faz observer.stop()

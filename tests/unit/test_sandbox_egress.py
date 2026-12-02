@@ -45,6 +45,35 @@ real_bwrap = pytest.mark.skipif(
 )
 
 
+def test_tls_authority_constructor_failure_removes_private_tempdir(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    import backend.sandbox.tls_interception as tls_module
+
+    created_directories: list[Path] = []
+    real_mkdtemp = tls_module.tempfile.mkdtemp
+    real_write_bytes = Path.write_bytes
+
+    def create_private_directory(*, prefix: str) -> str:
+        directory = Path(real_mkdtemp(prefix=prefix, dir=tmp_path))
+        created_directories.append(directory)
+        return str(directory)
+
+    def fail_bundle_write(path: Path, data: bytes) -> int:
+        if path.name == "sandbox-ca-bundle.pem":
+            raise OSError("simulated disk error")
+        return real_write_bytes(path, data)
+
+    monkeypatch.setattr(tls_module.tempfile, "mkdtemp", create_private_directory)
+    monkeypatch.setattr(Path, "write_bytes", fail_bundle_write)
+
+    with pytest.raises(OSError, match="simulated disk error"):
+        tls_module.WorkspaceTLSAuthority(tmp_path)
+
+    assert len(created_directories) == 1
+    assert not created_directories[0].exists()
+
+
 def _process_memory_contains(pid: int, needle: bytes) -> bool:
     """Procura um segredo no espaço legível do processo filho do teste."""
     maps = Path(f"/proc/{pid}/maps").read_text(encoding="ascii")
@@ -274,6 +303,28 @@ async def test_connect_para_destino_fora_da_allowlist_e_bloqueado_e_registrado()
         False,
     )
     assert "allowlist" in decisao.reason
+
+
+@pytest.mark.asyncio
+async def test_proxy_stop_limpa_socket_e_diretorio_se_tls_close_falhar() -> None:
+    from types import SimpleNamespace
+    from typing import cast
+    from unittest.mock import Mock
+
+    from backend.sandbox.tls_interception import WorkspaceTLSAuthority
+
+    proxy = EgressProxy(SandboxPolicy(enabled=True))
+    directory = Path(await proxy.start())
+    authority = SimpleNamespace(
+        close=Mock(side_effect=OSError("simulated key cleanup failure"))
+    )
+    proxy._tls_authority = cast("WorkspaceTLSAuthority", authority)
+
+    await proxy.stop()
+
+    assert not directory.exists()
+    assert proxy._server is None
+    assert proxy._tls_authority is None
 
 
 @pytest.mark.asyncio

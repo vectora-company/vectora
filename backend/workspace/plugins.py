@@ -20,6 +20,7 @@ from pydantic.fields import FieldInfo
 from backend.context_graph.security import validate_url
 from backend.rbac import tool_policy
 from backend.services import extension_trust, mcp_policy
+from backend.services.background_task_registry import spawn_background
 from backend.tools.context import ToolContext
 from backend.tools.mcp import VectoraMCPClient
 from backend.tools.registry import ToolExtras, ToolSpec, build_args_model
@@ -77,9 +78,10 @@ def _schedule_policy_audit(
             )
 
     try:
-        asyncio.get_running_loop().create_task(_write())
+        asyncio.get_running_loop()
     except RuntimeError:
         return
+    spawn_background(_write(), name="mcp-policy-audit")
 
 
 def _plugins_dir() -> Path:

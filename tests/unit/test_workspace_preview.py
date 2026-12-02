@@ -218,6 +218,20 @@ class TestPreviewStatus:
         assert result2.servers[0].pid is None
 
 
+@pytest.mark.asyncio
+async def test_event_queue_full_drops_change_without_spawning_put_task() -> None:
+    import backend.api.handlers.workspaces as ws_mod
+
+    queue: asyncio.Queue[list[str]] = asyncio.Queue(maxsize=1)
+    ws_mod._enqueue_workspace_event(queue, ["first.txt"])
+    tasks_before = asyncio.all_tasks()
+
+    ws_mod._enqueue_workspace_event(queue, ["second.txt"])
+
+    assert queue.get_nowait() == ["first.txt"]
+    assert asyncio.all_tasks() == tasks_before
+
+
 # ---------------------------------------------------------------------------
 # browser_start: erro cedo quando o processo morre antes da porta abrir —
 # bug reproduzido ao vivo: "Full Stack (Turbo)" (bun run dev) travava

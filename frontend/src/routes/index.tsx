@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Sidebar } from "@/components/sidebar/sidebar";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
@@ -58,6 +58,14 @@ function HomeScreen() {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (leaveTimer.current !== null) clearTimeout(leaveTimer.current);
+    },
+    [],
+  );
 
   // Fecha a sidebar móvel ao sair do viewport estreito. Ajustar o estado durante
   // a renderização evita o render em cascata de um efeito.
@@ -71,7 +79,10 @@ function HomeScreen() {
   const go = (fn: () => void) => {
     if (leaving) return;
     setLeaving(true);
-    setTimeout(fn, LEAVE_DURATION_MS);
+    leaveTimer.current = setTimeout(() => {
+      leaveTimer.current = null;
+      fn();
+    }, LEAVE_DURATION_MS);
   };
 
   const handleSelectThread = (id: string) => {

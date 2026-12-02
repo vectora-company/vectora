@@ -43,6 +43,7 @@ from typing import TYPE_CHECKING, Any
 from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import JSONResponse, StreamingResponse
 
+from backend.services.background_task_registry import spawn_background
 from backend.vtypes.contracts import JsonObject
 
 if TYPE_CHECKING:
@@ -509,9 +510,7 @@ async def receive_webhook(provider: str, request: Request) -> Response:
         except Exception:
             logger.exception("webhook: erro ao despachar para background tasks")
 
-    import asyncio
-
-    asyncio.create_task(_dispatch_bg())  # noqa: RUF006
+    spawn_background(_dispatch_bg(), name="webhook-dispatch")
 
     return Response(status_code=200)
 
