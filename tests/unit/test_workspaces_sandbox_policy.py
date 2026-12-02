@@ -51,6 +51,10 @@ def _register(
     )
 
 
+def _request() -> Request:
+    return Request({"type": "http", "method": "PUT", "path": "/", "headers": []})
+
+
 @pytest.mark.asyncio
 async def test_get_sem_politica_devolve_o_padrao(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
@@ -59,7 +63,7 @@ async def test_get_sem_politica_devolve_o_padrao(
 
     resp = await workspace_sandbox_policy("ws-1")
 
-    assert resp.enabled is False
+    assert resp.enabled is True
     assert resp.user_policy is False
     assert resp.ignored_repo_keys == []
 
@@ -90,6 +94,7 @@ async def test_put_grava_fora_do_workspace_e_devolve_a_efetiva(
             allow_tcp_ports=[8080],
             git_writable=True,
         ),
+        _request(),
     )
 
     assert resp.enabled is True
@@ -103,13 +108,30 @@ async def test_put_grava_fora_do_workspace_e_devolve_a_efetiva(
 
 
 @pytest.mark.asyncio
+async def test_put_nao_permite_desativar_sandbox_sem_role_root(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _register(monkeypatch, tmp_path)
+    request = Request({"type": "http", "method": "PUT", "path": "/", "headers": []})
+    request.state.user = SimpleNamespace(role="developer")
+
+    with pytest.raises(HTTPException) as erro:
+        await update_workspace_sandbox_policy(
+            "ws-1", SandboxPolicyBody(enabled=False), request
+        )
+
+    assert erro.value.status_code == 403
+    assert "root" in str(erro.value.detail)
+
+
+@pytest.mark.asyncio
 async def test_put_em_workspace_nao_confiado_responde_403(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _register(monkeypatch, tmp_path, trusted=False)
 
     with pytest.raises(HTTPException) as erro:
-        await update_workspace_sandbox_policy("ws-1", SandboxPolicyBody())
+        await update_workspace_sandbox_policy("ws-1", SandboxPolicyBody(), _request())
 
     assert erro.value.status_code == 403
     assert not trusted_policy_path(tmp_path).exists()
@@ -133,7 +155,7 @@ async def test_put_recusa_valores_invalidos(
 
     with pytest.raises(HTTPException) as erro:
         await update_workspace_sandbox_policy(
-            "ws-1", SandboxPolicyBody.model_validate(corpo)
+            "ws-1", SandboxPolicyBody.model_validate(corpo), _request()
         )
 
     assert erro.value.status_code == 400
@@ -173,7 +195,7 @@ async def test_put_e_get_concordam_e_a_politica_vale_na_proxima_resolucao(
     _register(monkeypatch, tmp_path)
 
     await update_workspace_sandbox_policy(
-        "ws-1", SandboxPolicyBody(lockdown=True, mask=["segredo.txt"])
+        "ws-1", SandboxPolicyBody(lockdown=True, mask=["segredo.txt"]), _request()
     )
     resp = await workspace_sandbox_policy("ws-1")
 
@@ -194,6 +216,7 @@ async def test_put_grava_rede_e_destinos_e_get_devolve(
             allow_hosts=["api.exemplo.com", "*.cdn.exemplo.com"],
             registry_hosts=False,
         ),
+        _request(),
     )
     lida = await workspace_sandbox_policy("ws-1")
 
@@ -276,7 +299,7 @@ async def test_put_recusa_destino_invalido(
 
     with pytest.raises(HTTPException) as erro:
         await update_workspace_sandbox_policy(
-            "ws-1", SandboxPolicyBody(allow_hosts=[host])
+            "ws-1", SandboxPolicyBody(allow_hosts=[host]), _request()
         )
 
     assert erro.value.status_code == 400
@@ -304,6 +327,7 @@ async def test_put_grava_os_limites_de_recursos(
     resp = await update_workspace_sandbox_policy(
         "ws-1",
         SandboxPolicyBody(max_file_mb=100, memory_limit_mb=2048, tmp_size_mb=256),
+        _request(),
     )
     lida = await workspace_sandbox_policy("ws-1")
 

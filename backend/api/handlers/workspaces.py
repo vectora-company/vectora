@@ -35,6 +35,7 @@ from typing import (
     TYPE_CHECKING,
     Annotated,
     Literal,
+    cast,
 )
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
@@ -1904,7 +1905,9 @@ async def workspace_sandbox_policy(workspace_id: str) -> SandboxPolicyResponse:
 
 @workspace_scoped_router.put("/sandbox/policy", response_model=SandboxPolicyResponse)
 async def update_workspace_sandbox_policy(
-    workspace_id: str, body: SandboxPolicyBody
+    workspace_id: str,
+    body: SandboxPolicyBody,
+    request: Request,
 ) -> SandboxPolicyResponse:
     """Grava a política do sandbox do usuário para o workspace.
 
@@ -1926,6 +1929,13 @@ async def update_workspace_sandbox_policy(
         raise HTTPException(
             status_code=403,
             detail="Confie nesta pasta para alterar a política do sandbox.",
+        )
+    user = getattr(request.state, "user", None)
+    role = str(getattr(user, "role", "") or "").lower()
+    if not body.enabled and role != "root":
+        raise HTTPException(
+            status_code=403,
+            detail="Somente o usuário root pode desabilitar o sandbox.",
         )
     relative = [
         p for p in (*body.rw_paths, *body.ro_paths) if not Path(p).is_absolute()

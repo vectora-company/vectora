@@ -8,7 +8,6 @@ import pytest
 
 from backend.sandbox import policy as policy_module
 from backend.sandbox.policy import (
-    DISABLED_POLICY,
     CredentialBinding,
     SandboxPolicy,
     parse_policy,
@@ -32,8 +31,8 @@ def _repo(root: Path, toml: str) -> None:
     (root / "vectora.toml").write_text(toml, encoding="utf-8")
 
 
-def test_sem_nenhum_arquivo_segue_o_padrao_do_ambiente(tmp_path: Path) -> None:
-    assert resolve_policy(tmp_path) == DISABLED_POLICY
+def test_sem_nenhum_arquivo_inicia_com_sandbox_habilitado(tmp_path: Path) -> None:
+    assert resolve_policy(tmp_path).enabled is True
 
 
 def test_politica_do_usuario_fica_fora_do_workspace(tmp_path: Path) -> None:
@@ -194,12 +193,12 @@ def test_repositorio_pode_exigir_isolamento_completo(tmp_path: Path) -> None:
     assert resolve_policy(tmp_path).require_full_isolation is True
 
 
-def test_repositorio_sem_secao_sandbox_mantem_desabilitado_sem_politica_do_usuario(
+def test_repositorio_sem_secao_sandbox_inicia_habilitado_sem_politica_do_usuario(
     tmp_path: Path,
 ) -> None:
     _repo(tmp_path, '[hooks]\npost_file_write = ["true"]\n')
 
-    assert resolve_policy(tmp_path).enabled is False
+    assert resolve_policy(tmp_path).enabled is True
 
 
 def test_repositorio_sem_secao_sandbox_nao_mexe_na_politica_do_usuario(
