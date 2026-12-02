@@ -98,6 +98,7 @@ class _PosixSpawnPtyProcess:
                 struct.pack("HHHH", rows, cols, 0, 0),
             )
             os.close(slave_fd)
+            slave_fd = -1
             shell = "/bin/sh"
             command = [
                 setsid,
@@ -115,9 +116,33 @@ class _PosixSpawnPtyProcess:
                 (os.POSIX_SPAWN_DUP2, 0, 1),
                 (os.POSIX_SPAWN_DUP2, 0, 2),
             ]
-            pid = os.posix_spawn(setsid, command, env, file_actions=actions)
+            pid = os.posix_spawn(
+                setsid,
+                command,
+                env,
+                file_actions=actions,
+                setpgroup=os.getpgrp(),
+            )
+            for _ in range(1000):
+                try:
+                    if os.getsid(pid) == pid:
+                        break
+                except ProcessLookupError:
+                    # Um comando curto pode terminar antes de completar o
+                    # handshake. O PTY continua disponível para ler a saída.
+                    break
+                time.sleep(0.001)
+            else:
+                with contextlib.suppress(ProcessLookupError):
+                    os.kill(pid, signal.SIGKILL)
+                with contextlib.suppress(ChildProcessError):
+                    os.waitpid(pid, 0)
+                raise RuntimeError("setsid não estabeleceu a sessão do terminal")
             return cls(pid, master_fd)
         except Exception:
+            if slave_fd >= 0:
+                with contextlib.suppress(OSError):
+                    os.close(slave_fd)
             os.close(master_fd)
             raise
 
@@ -158,14 +183,27 @@ class _PosixSpawnPtyProcess:
             return False
 
     def terminate(self, force: bool = False) -> bool:
-        if not self.isalive():
-            self.close()
-            return True
-        with contextlib.suppress(ProcessLookupError):
-            os.killpg(self.pid, signal.SIGHUP)
-        if force:
-            with contextlib.suppress(ProcessLookupError):
-                os.killpg(self.pid, signal.SIGKILL)
+        with self._wait_lock:
+            if self._status is None:
+                try:
+                    child_pid, status = os.waitpid(self.pid, os.WNOHANG)
+                except ChildProcessError:
+                    self._status = 0
+                    child_pid = self.pid
+                    status = 0
+                if child_pid == 0:
+                    with contextlib.suppress(ProcessLookupError):
+                        os.killpg(self.pid, signal.SIGHUP)
+                    if force:
+                        with contextlib.suppress(ProcessLookupError):
+                            os.killpg(self.pid, signal.SIGKILL)
+                        try:
+                            _, status = os.waitpid(self.pid, 0)
+                        except ChildProcessError:
+                            status = 0
+                        self._status = status
+                else:
+                    self._status = status
         self.close()
         return True
 
@@ -233,9 +271,9 @@ def _terminal_environment(
 class PtySession:
     """Sessão de pseudo-terminal — wrapper async cross-platform.
 
-    Use ``create()`` (não chame o construtor diretamente) para spawn assíncrono
-    e arranque do read-loop. ``read()`` devolve bytes ou ``None`` quando o
-    processo encerra.
+    Use ``create_async()`` em fluxos assíncronos (ou ``create()`` em integrações
+    síncronas legadas) para iniciar o processo e o read-loop. ``read()``
+    devolve bytes ou ``None`` quando o processo encerra.
     """
 
     #: Tamanho máximo do scrollback retido por sessão — limita memória por PTY
@@ -344,17 +382,50 @@ class PtySession:
         egress_dir: str | None = None,
     ) -> PtySession:
         """Inicia o PTY fora do event loop e registra o read-loop neste loop."""
-        proc, cmd = await asyncio.to_thread(
-            cls._spawn_process,
-            cwd=cwd,
-            env=env,
-            argv=argv,
-            cols=cols,
-            rows=rows,
-            policy=policy,
-            egress_dir=egress_dir,
-            fast_spawn=True,
+        spawn_task = asyncio.get_running_loop().create_task(
+            asyncio.to_thread(
+                cls._spawn_process,
+                cwd=cwd,
+                env=env,
+                argv=argv,
+                cols=cols,
+                rows=rows,
+                policy=policy,
+                egress_dir=egress_dir,
+                fast_spawn=True,
+            ),
+            name=f"pty-spawn-{terminal_id}",
         )
+        try:
+            proc, cmd = await asyncio.shield(spawn_task)
+        except asyncio.CancelledError:
+
+            def terminate_orphaned_process(
+                completed: asyncio.Task[tuple[PtyProcess, list[str]]],
+            ) -> None:
+                if completed.cancelled():
+                    return
+                try:
+                    spawned_proc, _ = completed.result()
+                except Exception:
+                    return
+                try:
+                    spawned_proc.terminate(force=True)
+                except Exception:
+                    logger.exception(
+                        "pty_session.cancelled_spawn_terminate_failed terminal=%s",
+                        terminal_id,
+                    )
+                close_process = getattr(spawned_proc, "close", None)
+                if callable(close_process):
+                    with contextlib.suppress(Exception):
+                        close_process()
+                logger.info(
+                    "pty_session.cancelled_spawn_cleaned terminal=%s", terminal_id
+                )
+
+            spawn_task.add_done_callback(terminate_orphaned_process)
+            raise
         session = cls(
             terminal_id=terminal_id,
             workspace_id=workspace_id,
