@@ -37,7 +37,7 @@ export const CollapsedSidebar = memo(function CollapsedSidebar({
   const { offline } = useNetworkStatus();
 
   return (
-    <aside className="hidden md:flex w-16 bg-gradient-to-b from-sidebar via-sidebar-light to-sidebar border-r border-border/60 flex-col shadow-depth-sm">
+    <aside className="flex w-16 shrink-0 bg-gradient-to-b from-sidebar via-sidebar-light to-sidebar border-r border-border/60 flex-col shadow-depth-sm">
       <div className="px-3 py-4 border-b border-border/60 h-16 flex items-center justify-center">
         <Tooltip>
           <TooltipTrigger asChild>

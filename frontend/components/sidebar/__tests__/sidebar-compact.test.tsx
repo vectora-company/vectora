@@ -5,6 +5,7 @@ import { render, screen, cleanup } from "@testing-library/react";
 import { ThreadGroup } from "../thread-group";
 import { WorkspaceGroup } from "../workspace-group";
 import { SidebarFooter } from "../sidebar-footer";
+import { CollapsedSidebar } from "../collapsed-sidebar";
 import type { Thread } from "@/lib/hooks/threads";
 import type { WorkspaceInfo } from "@/lib/stores/workspaces-store";
 
@@ -20,9 +21,19 @@ vi.mock("@/lib/stores/settings-store", () => ({
 vi.mock("@/lib/hooks/use-hydrated", () => ({
   useHydrated: () => false,
 }));
+vi.mock("@/lib/hooks/use-network-status", () => ({
+  useNetworkStatus: () => ({ offline: false }),
+}));
+vi.mock("@/components/ui/tooltip", () => ({
+  Tooltip: ({ children }: { children: unknown }) => children,
+  TooltipTrigger: ({ children }: { children: unknown }) => children,
+  TooltipContent: () => null,
+}));
 
 vi.mock("@/lib/paraglide/messages", () => ({
   m: {
+    sidebar_expand: () => "Expandir",
+    sidebar_new_chat: () => "Nova conversa",
     sidebar_new_conversation: () => "Nova conversa",
     sidebar_documentation: () => "Documentação",
     sidebar_documentation_caption: () => "Saiba mais",
@@ -84,6 +95,23 @@ function makeWorkspace(id: string): WorkspaceInfo {
 }
 
 const noop = vi.fn();
+
+describe("CollapsedSidebar — ações das sessões", () => {
+  it("mantém o mesmo ThreadItem e o botão de exclusão no modo compacto", () => {
+    render(
+      <CollapsedSidebar
+        threads={[makeThread("compact")]}
+        currentThreadId="compact"
+        onToggle={noop}
+        onSelectThread={noop}
+        onDeleteThread={noop}
+        onRenameThread={noop}
+        onTogglePinThread={noop}
+      />,
+    );
+    expect(screen.getByLabelText("Excluir conversa")).toBeInTheDocument();
+  });
+});
 
 describe("ThreadGroup — layout compacto", () => {
   it("renderiza threads e usa mt-2 first:mt-0 no container", () => {
