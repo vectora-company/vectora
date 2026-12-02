@@ -299,6 +299,35 @@ class TestPreviewLogsEndpoint:
         assert result.lines == []
 
     @pytest.mark.asyncio
+    async def test_falha_ao_encerrar_preserva_referencias_para_retry(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from unittest.mock import AsyncMock, MagicMock
+
+        import backend.api.handlers.workspaces as ws_mod
+
+        proc = MagicMock(returncode=None)
+        log_task = asyncio.create_task(asyncio.sleep(60))
+
+        monkeypatch.setattr(ws_mod, "_browser_procs", {"ws1::web": proc})
+        monkeypatch.setattr(ws_mod, "_browser_log_tasks", {"ws1::web": log_task})
+        monkeypatch.setattr(
+            ws_mod,
+            "terminate_gracefully",
+            AsyncMock(side_effect=RuntimeError("process group ainda vivo")),
+        )
+
+        try:
+            with pytest.raises(RuntimeError, match="process group ainda vivo"):
+                await ws_mod._stop_browser_process("ws1::web")
+
+            assert ws_mod._browser_procs["ws1::web"] is proc
+            assert ws_mod._browser_log_tasks["ws1::web"] is log_task
+        finally:
+            log_task.cancel()
+            await asyncio.gather(log_task, return_exceptions=True)
+
+    @pytest.mark.asyncio
     async def test_returns_buffered_lines(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
@@ -327,8 +356,7 @@ class TestPreviewLogsEndpoint:
 
         buf: collections.deque[str] = collections.deque(["boom: error"], maxlen=500)
         proc = MagicMock(returncode=None)
-        proc.terminate = MagicMock()
-        proc.wait = AsyncMock(return_value=None)
+        stop_tree = AsyncMock()
         cfg_entry = MagicMock()
         cfg_entry.name = "web"
         launch_cfg = MagicMock()
@@ -340,11 +368,36 @@ class TestPreviewLogsEndpoint:
         monkeypatch.setattr(ws_mod, "_browser_procs", {"ws1::web": proc})
         monkeypatch.setattr(ws_mod, "_browser_log_tasks", {})
         monkeypatch.setattr(ws_mod, "_browser_log_buffers", {"ws1::web": buf})
+        monkeypatch.setattr(ws_mod, "terminate_gracefully", stop_tree)
 
         await ws_mod.browser_stop("ws1", ws_mod.BrowserStopRequest(name="web"))
         result = await ws_mod.browser_logs("ws1", "web")
 
         assert result.lines == ["boom: error"]
+        stop_tree.assert_awaited_once()
+
+    @pytest.mark.asyncio
+    async def test_shutdown_para_todos_os_dev_servers_sem_apagar_logs(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from unittest.mock import AsyncMock, MagicMock
+
+        import backend.api.handlers.workspaces as ws_mod
+
+        proc = MagicMock(returncode=None)
+        log_task = asyncio.create_task(asyncio.sleep(0))
+        stop_tree = AsyncMock()
+        monkeypatch.setattr(ws_mod, "_browser_procs", {"ws1::web": proc})
+        monkeypatch.setattr(ws_mod, "_browser_log_tasks", {"ws1::web": log_task})
+        monkeypatch.setattr(ws_mod, "_browser_log_buffers", {"ws1::web": ["ready"]})
+        monkeypatch.setattr(ws_mod, "terminate_gracefully", stop_tree)
+
+        await ws_mod.close_browser_processes()
+
+        stop_tree.assert_awaited_once()
+        assert ws_mod._browser_procs == {}
+        assert ws_mod._browser_log_tasks == {}
+        assert ws_mod._browser_log_buffers["ws1::web"] == ["ready"]
 
 
 class TestPreviewStartPopulatesLogBuffer:

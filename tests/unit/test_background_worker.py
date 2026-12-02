@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Iterator
 from typing import NoReturn
 
@@ -146,6 +147,31 @@ async def test_get_queue_uses_shared_configured_resolver(
 
     monkeypatch.setattr(_bg_mod, "get_embedding_queue", resolve)
     assert await worker._get_queue() is expected
+
+
+@pytest.mark.asyncio
+async def test_stop_cancels_and_awaits_curator_tasks() -> None:
+    worker = BackgroundEmbeddingWorker()
+    worker.running = True
+    started = asyncio.Event()
+    cancelled = asyncio.Event()
+
+    async def curator() -> None:
+        started.set()
+        try:
+            await asyncio.Event().wait()
+        finally:
+            cancelled.set()
+
+    task = asyncio.create_task(curator())
+    worker._curator_tasks.add(task)
+    await started.wait()
+
+    await worker.stop()
+
+    assert task.done()
+    assert cancelled.is_set()
+    assert not worker._curator_tasks
 
 
 class _FakeVectorStoreBackend:

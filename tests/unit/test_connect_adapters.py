@@ -483,6 +483,24 @@ async def test_stop_all_e_idempotente(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.mark.asyncio
+async def test_falha_ao_parar_preserva_handle_para_tentar_novamente(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    handle: ConnectHandle = asyncio.create_task(asyncio.sleep(0))
+    await handle
+
+    async def _stop(_platform: str, _handle: ConnectHandle) -> None:
+        raise RuntimeError("conexão ainda ativa")
+
+    monkeypatch.setattr(manager, "_stop_platform", _stop)
+    manager._running["telegram"] = handle
+
+    await manager.stop_all()
+
+    assert manager._running["telegram"] is handle
+
+
+@pytest.mark.asyncio
 async def test_start_platform_rejeita_plataforma_desconhecida() -> None:
     with pytest.raises(ValueError, match="desconhecida"):
         await manager._start_platform("orkut")

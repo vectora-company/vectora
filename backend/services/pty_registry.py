@@ -8,6 +8,7 @@ por thread/workspace são permitidas (cada split é uma sessão própria).
 from __future__ import annotations
 
 import logging
+from collections import OrderedDict
 
 from backend.services.pty_session import PtySession
 
@@ -19,7 +20,11 @@ class PtyRegistry:
 
     def __init__(self) -> None:
         self._sessions: dict[str, PtySession] = {}
-        self._closed: dict[str, tuple[str, str, str]] = {}
+        # Tombstones let a just-closed PTY report its final state to the
+        # current agent turn. Keep this bounded: terminal IDs are normally
+        # unique, so an unbounded dict retained every closed terminal forever.
+        self._closed: OrderedDict[str, tuple[str, str, str]] = OrderedDict()
+        self._max_closed = 1024
         self._attachment_order: dict[str, int] = {}
         self._next_attachment_order = 0
 
@@ -27,10 +32,31 @@ class PtyRegistry:
         self._next_attachment_order += 1
         self._attachment_order[terminal_id] = self._next_attachment_order
 
-    def add(self, session: PtySession) -> None:
+    def add(self, session: PtySession) -> PtySession:
+        current = self._sessions.get(session.terminal_id)
+        if current is not None:
+            same_owner = (
+                getattr(current, "user_id", "local")
+                == getattr(session, "user_id", "local")
+                and current.workspace_id == session.workspace_id
+            )
+            if same_owner and bool(getattr(current, "is_alive", lambda: True)()):
+                # Two WebSocket handshakes can both observe a missing session
+                # before either registers. Keep the first PTY and dispose the
+                # duplicate process rather than overwriting a live child.
+                session.close()
+                self._mark_attached(current.terminal_id)
+                return current
+            if not same_owner:
+                # Never let a colliding ID from another user/workspace close
+                # or replace the existing owner's process.
+                session.close()
+                raise ValueError("terminal_id já pertence a outro contexto")
+            current.close()
         self._closed.pop(session.terminal_id, None)
         self._sessions[session.terminal_id] = session
         self._mark_attached(session.terminal_id)
+        return session
 
     def get(self, terminal_id: str) -> PtySession | None:
         return self._sessions.get(terminal_id)
@@ -146,6 +172,9 @@ class PtyRegistry:
             session.thread_id,
             session.workspace_id,
         )
+        self._closed.move_to_end(terminal_id)
+        while len(self._closed) > self._max_closed:
+            self._closed.popitem(last=False)
         self._attachment_order.pop(terminal_id, None)
         session.close()
         return True
@@ -165,6 +194,7 @@ class PtyRegistry:
                 logger.debug("pty_registry: erro ao encerrar %s", sid)
         self._sessions.clear()
         self._attachment_order.clear()
+        self._closed.clear()
 
 
 #: Instância global usada pelo handler WS e pelo lifespan do servidor.

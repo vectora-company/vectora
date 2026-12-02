@@ -480,15 +480,18 @@ async def stop_nats_sidecar() -> None:
     # `_spawn_lock.get()` levantaria "Lock is bound to a different event loop".
     _spawn_lock.reset()
 
-    if _log_task is not None:
-        _log_task.cancel()
-        _log_task = None
+    log_task = _log_task
+    if log_task is not None and not log_task.done():
+        log_task.cancel()
+    _log_task = None
 
     store_dir = settings.vectora_home / "nats"
     if _proc is not None:
         _remove_pid(store_dir, _proc.pid)
 
     if _proc is None:
+        if log_task is not None:
+            await asyncio.gather(log_task, return_exceptions=True)
         return
     proc = _proc
     _proc = None
@@ -496,6 +499,8 @@ async def stop_nats_sidecar() -> None:
     await terminate_gracefully(
         proc, timeout_seconds=5.0, logger=logger, log_prefix="nats_sidecar"
     )
+    if log_task is not None:
+        await asyncio.gather(log_task, return_exceptions=True)
 
 
 def current_url() -> str | None:

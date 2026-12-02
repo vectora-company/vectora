@@ -107,9 +107,13 @@ async def stop(client: Client | None) -> None:
     if client is None:
         return
     try:
+        task = _client_tasks.get(client)
         await client.close()
-        task = _client_tasks.pop(client, None)
-        if task is not None:
+        if task is not None and not task.done():
             task.cancel()
+        if task is not None:
+            await asyncio.gather(task, return_exceptions=True)
+            _client_tasks.pop(client, None)
     except Exception:
         logger.exception("connect.discord: falha ao parar cliente")
+        raise

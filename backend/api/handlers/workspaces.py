@@ -5394,6 +5394,10 @@ import collections as _collections
 import time as _time
 
 from backend.services.subprocess_logging import pipe_to_logger
+from backend.services.subprocess_sidecar_utils import (
+    sidecar_process_options,
+    terminate_gracefully,
+)
 
 _browser_procs: dict[str, _asyncio.subprocess.Process] = {}
 _browser_log_tasks: dict[str, _asyncio.Task[None]] = {}
@@ -5614,6 +5618,7 @@ async def browser_start(workspace_id: str, body: BrowserStartRequest) -> StatusR
 
     env = {**__import__("os").environ, **cfg.env}
     cmd = [cfg.runtimeExecutable, *cfg.runtimeArgs]
+    proc: _asyncio.subprocess.Process | None = None
     try:
         proc = await _asyncio.create_subprocess_exec(
             *cmd,
@@ -5621,6 +5626,7 @@ async def browser_start(workspace_id: str, body: BrowserStartRequest) -> StatusR
             env=env,
             stdout=_asyncio.subprocess.PIPE,
             stderr=_asyncio.subprocess.STDOUT,
+            **sidecar_process_options(),
         )
         _browser_procs[key] = proc
         buf: _collections.deque[str] = _collections.deque(maxlen=_BROWSER_LOG_MAXLEN)
@@ -5652,8 +5658,43 @@ async def browser_start(workspace_id: str, body: BrowserStartRequest) -> StatusR
         else:
             status, message = "ok", f"pronto na porta {cfg.port}"
     except Exception as exc:
+        if proc is not None:
+            await _stop_browser_process(_browser_key(workspace_id, cfg.name))
         status, message = "error", str(exc)
     return StatusResponse(status=status, message=message)
+
+
+async def _stop_browser_process(key: str) -> bool:
+    """Encerra a árvore do dev server e aguarda o coletor dos logs."""
+    proc = _browser_procs.get(key)
+    log_task = _browser_log_tasks.get(key)
+    if proc is None:
+        _browser_log_tasks.pop(key, None)
+        if log_task is not None:
+            await _asyncio.gather(log_task, return_exceptions=True)
+        return False
+    if proc.returncode is None:
+        await terminate_gracefully(
+            proc,
+            timeout_seconds=5.0,
+            logger=logger,
+            log_prefix="browser_workbench",
+        )
+    if _browser_procs.get(key) is proc:
+        _browser_procs.pop(key, None)
+    if _browser_log_tasks.get(key) is log_task:
+        _browser_log_tasks.pop(key, None)
+    if log_task is not None:
+        await _asyncio.gather(log_task, return_exceptions=True)
+    return True
+
+
+async def close_browser_processes() -> None:
+    """Fecha os dev servers de preview durante o shutdown do backend."""
+    await _asyncio.gather(
+        *(_stop_browser_process(key) for key in tuple(_browser_procs)),
+        return_exceptions=True,
+    )
 
 
 @workspace_scoped_router.post("/browser/stop", response_model=StatusResponse)
@@ -5667,19 +5708,13 @@ async def browser_stop(workspace_id: str, body: BrowserStopRequest) -> StatusRes
         )
 
     key = _browser_key(workspace_id, cfg.name)
-    proc = _browser_procs.pop(key, None)
-    log_task = _browser_log_tasks.pop(key, None)
-    if log_task is not None:
-        log_task.cancel()
+    proc = _browser_procs.get(key)
     if proc is None or proc.returncode is not None:
+        await _stop_browser_process(key)
         return StatusResponse(status="ok", message="não estava em execução")
 
     try:
-        proc.terminate()
-        try:
-            await _asyncio.wait_for(proc.wait(), timeout=5.0)
-        except TimeoutError:
-            proc.kill()
+        await _stop_browser_process(key)
         return StatusResponse(status="ok", message="parado")
     except Exception as exc:
         return StatusResponse(status="error", message=str(exc))

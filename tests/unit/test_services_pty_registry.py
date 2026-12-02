@@ -26,6 +26,9 @@ class _FakeSession:
     def close(self) -> None:
         self.closed = True
 
+    def is_alive(self) -> bool:
+        return not self.closed
+
 
 def test_add_and_get() -> None:
     reg = PtyRegistry()
@@ -33,6 +36,54 @@ def test_add_and_get() -> None:
     reg.add(s)  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
     assert reg.get("a") is s
     assert reg.get("nao") is None
+
+
+def test_add_duplicate_same_owner_closes_new_session_and_keeps_existing() -> None:
+    reg = PtyRegistry()
+    existing = _FakeSession("same")
+    duplicate = _FakeSession("same")
+    reg.add(existing)  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
+
+    selected = reg.add(duplicate)  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
+
+    assert selected is existing
+    assert duplicate.closed
+    assert not existing.closed
+    assert reg.get("same") is existing
+
+
+def test_add_duplicate_from_other_owner_is_rejected_without_closing_existing() -> None:
+    reg = PtyRegistry()
+    existing = _FakeSession("same", user_id="owner")
+    collision = _FakeSession("same", user_id="other")
+    reg.add(existing)  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
+
+    try:
+        reg.add(collision)  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
+    except ValueError as exc:
+        assert "outro contexto" in str(exc)
+    else:
+        raise AssertionError("colisão entre owners deve ser rejeitada")
+
+    assert collision.closed
+    assert not existing.closed
+    assert reg.get("same") is existing
+
+
+def test_closed_tombstones_are_bounded() -> None:
+    reg = PtyRegistry()
+    reg._max_closed = 2
+    for terminal_id in ("a", "b", "c"):
+        reg.add(_FakeSession(terminal_id))  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
+        assert reg.close(terminal_id)
+
+    assert len(reg._closed) == 2
+    assert not reg.was_closed_for_context(
+        "a", user_id="u1", thread_id="t1", workspace_id="ws1"
+    )
+    assert reg.was_closed_for_context(
+        "c", user_id="u1", thread_id="t1", workspace_id="ws1"
+    )
 
 
 def test_close_pops_and_closes() -> None:

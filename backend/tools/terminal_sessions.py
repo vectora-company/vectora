@@ -69,7 +69,7 @@ async def open_terminal(
             policy=policy,
             egress_dir=egress_dir,
         )
-        pty_registry.add(session)
+        session = pty_registry.add(session)
         logger.info(
             "terminal_agent_opened",
             extra={

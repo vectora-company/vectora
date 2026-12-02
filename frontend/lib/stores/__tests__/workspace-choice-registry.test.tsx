@@ -107,5 +107,14 @@ describe("workspace-choice-registry — sinal de 'criar novo workspace'", () => 
     markCreateNewWorkspace("t-expira");
     vi.advanceTimersByTime(5 * 60 * 1000 + 1);
     expect(consumeCreateNewWorkspace("t-expira")).toBe(false);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("cancela a expiração quando o sinal é consumido", () => {
+    vi.useFakeTimers();
+    markCreateNewWorkspace("t-consumido");
+    expect(vi.getTimerCount()).toBe(1);
+    expect(consumeCreateNewWorkspace("t-consumido")).toBe(true);
+    expect(vi.getTimerCount()).toBe(0);
   });
 });

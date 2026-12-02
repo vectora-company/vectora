@@ -196,7 +196,9 @@ async def sync_adapters() -> dict[str, str]:
 
     for platform in sorted(set(_running) - desired):
         try:
-            await _stop_platform(platform, _running.pop(platform))
+            handle = _running[platform]
+            await _stop_platform(platform, handle)
+            _running.pop(platform, None)
             status[platform] = "stopped"
         except Exception as exc:
             logger.exception("connect.manager: falha ao parar %s", platform)
@@ -222,7 +224,9 @@ async def stop_all() -> None:
     """Desliga tudo no shutdown do backend. Idempotente."""
     for platform in list(_running):
         try:
-            await _stop_platform(platform, _running.pop(platform))
+            handle = _running[platform]
+            await _stop_platform(platform, handle)
+            _running.pop(platform, None)
         except Exception:
             logger.exception("connect.manager: falha ao parar %s", platform)
 

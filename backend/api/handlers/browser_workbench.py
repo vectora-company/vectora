@@ -114,6 +114,7 @@ async def _page(
         return page
     if not create:
         raise HTTPException(status_code=404, detail="Aba do navegador não encontrada")
+    view_id: int | None = None
     try:
         async with _view_create_lock:
             browser = await _get_browser()
@@ -153,6 +154,13 @@ async def _page(
                 },
             )
     except Exception as exc:
+        if view_id is not None and key not in _view_ids:
+            with suppress(Exception):
+                shell = await _shell_page()
+                await shell.evaluate(
+                    "viewId => window.vectora.browserView.destroyView(viewId)",
+                    view_id,
+                )
         raise HTTPException(
             status_code=503,
             detail="O Chromium do Electron não está disponível para o Vectora Web",
@@ -208,6 +216,7 @@ async def get_state(request: Request, tab_id: str) -> BrowserTabState:
 async def _state(page: Page) -> BrowserTabState:
     can_go_back = False
     can_go_forward = False
+    cdp = None
     try:
         cdp = await page.context.new_cdp_session(page)
         history = await cdp.send("Page.getNavigationHistory")
@@ -215,9 +224,12 @@ async def _state(page: Page) -> BrowserTabState:
         entries = history["entries"]
         can_go_back = current > 0
         can_go_forward = current < len(entries) - 1
-        await cdp.detach()
     except Exception:
         pass
+    finally:
+        if cdp is not None:
+            with suppress(Exception):
+                await cdp.detach()
     return {
         "url": page.url,
         "title": await page.title(),

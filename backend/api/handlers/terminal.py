@@ -187,7 +187,7 @@ async def terminal_ws(ws: WebSocket) -> None:
                 policy=policy,
                 egress_dir=egress_dir,
             )
-            pty_registry.add(session)
+            session = pty_registry.add(session)
             logger.info(
                 "terminal.ready workspace=%s terminal=%s pty_ms=%.1f total_ms=%.1f",
                 workspace_id,
@@ -258,6 +258,8 @@ async def terminal_ws(ws: WebSocket) -> None:
         pass
     finally:
         out_task.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await out_task
 
 
 # ---------------------------------------------------------------------------
