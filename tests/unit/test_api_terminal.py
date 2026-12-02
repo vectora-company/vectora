@@ -283,7 +283,7 @@ async def test_terminal_websocket_creates_interactive_pty_for_trusted_local_work
     created: JsonObject = {}
     session = _FakeInteractiveSession("terminal-1", workspace.id)
 
-    def create_pty(**kwargs: JsonValue) -> _FakeInteractiveSession:
+    async def create_pty(**kwargs: JsonValue) -> _FakeInteractiveSession:
         created.update(kwargs)
         return session
 
@@ -295,7 +295,7 @@ async def test_terminal_websocket_creates_interactive_pty_for_trusted_local_work
     monkeypatch.setattr(
         terminal_handler, "_trusted_workspace", lambda _workspace_id: workspace
     )
-    monkeypatch.setattr(terminal_handler.PtySession, "create", create_pty)
+    monkeypatch.setattr(terminal_handler.PtySession, "create_async", create_pty)
     monkeypatch.setattr(
         "backend.sandbox.policy.resolve_policy", lambda _path: "workspace-policy"
     )
@@ -332,7 +332,7 @@ async def test_terminal_websocket_returns_pty_creation_error_to_client(
         owner_id=None,
     )
 
-    def fail_to_create[**P](*_args: P.args, **_kwargs: P.kwargs) -> NoReturn:
+    async def fail_to_create[**P](*_args: P.args, **_kwargs: P.kwargs) -> NoReturn:
         raise RuntimeError("PTY backend unavailable")
 
     async def no_egress(_workspace_id: str, _policy: str) -> None:
@@ -343,7 +343,7 @@ async def test_terminal_websocket_returns_pty_creation_error_to_client(
     monkeypatch.setattr(
         terminal_handler, "_trusted_workspace", lambda _workspace_id: workspace
     )
-    monkeypatch.setattr(terminal_handler.PtySession, "create", fail_to_create)
+    monkeypatch.setattr(terminal_handler.PtySession, "create_async", fail_to_create)
     monkeypatch.setattr(
         "backend.sandbox.policy.resolve_policy", lambda _path: "workspace-policy"
     )

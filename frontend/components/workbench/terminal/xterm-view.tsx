@@ -46,6 +46,7 @@ export function XtermView({
   const containerRef = useRef<HTMLDivElement>(null);
   const [connectionError, setConnectionError] = useState<string | null>(null);
   const [connected, setConnected] = useState(false);
+  const connectedRef = useRef(false);
   const termRef = useRef<any | null>(null);
   const wsRef = useRef<WebSocket | null>(null);
   const fitRef = useRef<any | null>(null);
@@ -66,6 +67,7 @@ export function XtermView({
     const host = containerRef.current;
     setConnectionError(null);
     setConnected(false);
+    connectedRef.current = false;
 
     (async () => {
       // CSS + libs carregados só no cliente
@@ -85,7 +87,8 @@ export function XtermView({
             "--font-family-mono",
           ) || '"JetBrains Mono", ui-monospace, monospace',
         fontSize: 13,
-        cursorBlink: true,
+        cursorBlink: false,
+        cursorInactiveStyle: "none",
         theme: readXtermTheme(),
         scrollback: 5000,
         convertEol: true,
@@ -94,15 +97,12 @@ export function XtermView({
       term.loadAddon(fit);
       term.loadAddon(new WebLinksAddon());
       term.open(host);
+      if (term.textarea) term.textarea.disabled = true;
       try {
         fit.fit();
       } catch {
         // ignora se o container não tiver dimensões ainda
       }
-      // xterm.js só foca a textarea interna automaticamente no clique —
-      // sem isso, abrir a aba não deixa o usuário digitar até clicar
-      // manualmente dentro do terminal.
-      term.focus();
       termRef.current = term;
       fitRef.current = fit;
 
@@ -171,8 +171,12 @@ export function XtermView({
               setConnectionError(message);
               term.write(`\r\n\x1b[31m${message}\x1b[0m\r\n`);
             } else if (j.type === "connected") {
+              connectedRef.current = true;
               setConnected(true);
               setConnectionError(null);
+              if (term.textarea) term.textarea.disabled = false;
+              term.options.cursorBlink = true;
+              term.focus();
             } else if (j.type === "closed") {
               term.write(`\r\n\x1b[33m[${m.terminal_ended()}]\x1b[0m\r\n`);
               onClosedRef.current?.();
@@ -205,7 +209,7 @@ export function XtermView({
 
       // stdin do user → WS
       term.onData((data: string) => {
-        if (ws.readyState === WebSocket.OPEN) {
+        if (connectedRef.current && ws.readyState === WebSocket.OPEN) {
           ws.send(new TextEncoder().encode(data));
         }
       });
@@ -259,7 +263,9 @@ export function XtermView({
   return (
     <div
       className="relative h-full w-full bg-sidebar"
-      onClick={() => termRef.current?.focus()}
+      onClick={() => {
+        if (connected && !connectionError) termRef.current?.focus();
+      }}
     >
       <div ref={containerRef} className="h-full w-full" />
       {!connected && (

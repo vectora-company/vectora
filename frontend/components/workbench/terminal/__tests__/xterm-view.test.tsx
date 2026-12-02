@@ -25,6 +25,7 @@ vi.mock("@xterm/xterm/css/xterm.css", () => ({}));
 class FakeTerminal {
   static instances: FakeTerminal[] = [];
   options: Record<string, unknown>;
+  textarea = document.createElement("textarea");
   cols = 80;
   rows = 24;
   written: Array<string | Uint8Array> = [];
@@ -235,25 +236,37 @@ describe("XtermView", () => {
     const { ws, term } = await renderView();
     await act(async () => {
       ws.open();
+      ws.message(JSON.stringify({ type: "connected", terminal_id: "term-1" }));
     });
     await act(async () => {
       term.emitData("ls -la\n");
     });
     expect(ws.sent.length).toBeGreaterThan(0);
     const last = ws.sent[ws.sent.length - 1] as Uint8Array;
-    expect(new TextDecoder().decode(last)).toBe("ls -la\n");
+    expect(Array.from(last)).toEqual([108, 115, 32, 45, 108, 97, 10]);
   });
 
-  it("chama term.focus() ao montar — sem isso, digitar exige clicar primeiro", async () => {
+  it("não mostra cursor nem foca o terminal enquanto está conectando", async () => {
     const { term } = await renderView();
-    expect(term.focusCalls).toBeGreaterThan(0);
+    expect(term.options.cursorBlink).toBe(false);
+    expect(term.options.cursorInactiveStyle).toBe("none");
+    expect(term.textarea.disabled).toBe(true);
+    expect(term.focusCalls).toBe(0);
   });
 
-  it("clicar no container refoca o terminal", async () => {
-    const { term, container } = await renderView();
-    const focusCallsAfterMount = term.focusCalls;
+  it("só foca e habilita o cursor depois da confirmação do backend", async () => {
+    const { term, container, ws } = await renderView();
     fireEvent.click(container.firstChild as Element);
-    expect(term.focusCalls).toBeGreaterThan(focusCallsAfterMount);
+    expect(term.focusCalls).toBe(0);
+    await act(async () => {
+      ws.message(JSON.stringify({ type: "connected", terminal_id: "term-1" }));
+    });
+    expect(term.options.cursorBlink).toBe(true);
+    expect(term.textarea.disabled).toBe(false);
+    expect(term.focusCalls).toBe(1);
+    const focusCallsAfterConnection = term.focusCalls;
+    fireEvent.click(container.firstChild as Element);
+    expect(term.focusCalls).toBe(focusCallsAfterConnection + 1);
   });
 
   it("onData não envia nada quando o WebSocket ainda não está aberto (readyState != OPEN)", async () => {
@@ -263,6 +276,20 @@ describe("XtermView", () => {
       term.emitData("comando ignorado");
     });
     expect(ws.sent).toHaveLength(0);
+  });
+
+  it("descarta entrada de teclado até receber connected do backend", async () => {
+    const { ws, term } = await renderView();
+    ws.open();
+    await act(async () => {
+      term.emitData("não enviar ainda");
+    });
+    expect(ws.sent).toHaveLength(1); // apenas resize
+    await act(async () => {
+      ws.message(JSON.stringify({ type: "connected", terminal_id: "term-1" }));
+      term.emitData("ls\n");
+    });
+    expect(Array.from(ws.sent.at(-1) as Uint8Array)).toEqual([108, 115, 10]);
   });
 
   it("mensagem de texto binária (ArrayBuffer) é escrita no terminal como Uint8Array", async () => {

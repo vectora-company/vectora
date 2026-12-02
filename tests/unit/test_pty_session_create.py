@@ -5,7 +5,10 @@ do usuário compartilha a MESMA política jailada (bwrap) que `terminal`/
 
 from __future__ import annotations
 
+import os
 import sys
+import threading
+import time
 from pathlib import Path
 from unittest.mock import MagicMock
 
@@ -13,7 +16,7 @@ import pytest
 
 from backend.sandbox.policy import SandboxPolicy
 from backend.services import pty_session as pty_mod
-from backend.services.pty_session import PtySession
+from backend.services.pty_session import PtySession, _PosixSpawnPtyProcess
 
 
 class _FakeSpawnedProc:
@@ -106,6 +109,57 @@ def test_sem_policy_spawna_shell_padrao_sem_bwrap(
     cmd = _fake_backend.call_args[0][0]
     assert cmd[0] != "bwrap"
     assert isinstance(session, PtySession)
+
+
+@pytest.mark.asyncio
+async def test_create_async_executa_spawn_fora_do_event_loop(
+    _fake_backend: MagicMock, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    loop_thread = threading.get_ident()
+    spawn_threads: list[int] = []
+
+    def spawn_process(**_kwargs: str) -> tuple[_FakeSpawnedProc, list[str]]:
+        spawn_threads.append(threading.get_ident())
+        return _FakeSpawnedProc(), ["/bin/sh"]
+
+    monkeypatch.setattr(PtySession, "_spawn_process", staticmethod(spawn_process))
+
+    session = await PtySession.create_async(
+        terminal_id="async-terminal",
+        workspace_id="ws-1",
+        thread_id="th-1",
+        cwd=str(tmp_path),
+    )
+
+    assert isinstance(session, PtySession)
+    assert spawn_threads
+    assert spawn_threads[0] != loop_thread
+    task = session._read_task
+    if task is not None:
+        task.cancel()
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="usa PTY e setsid do Linux")
+def test_posix_spawn_abre_pty_sem_forkar_o_processo_backend(tmp_path: Path) -> None:
+    import shutil
+
+    if shutil.which("setsid") is None:
+        pytest.skip("setsid não está instalado")
+    process = _PosixSpawnPtyProcess.spawn(
+        ["/bin/sh", "-c", "printf 'pty-ready'"],
+        cwd=str(tmp_path),
+        env=os.environ.copy(),
+        rows=24,
+        cols=80,
+    )
+    try:
+        assert b"pty-ready" in process.read(128)
+        deadline = time.monotonic() + 2
+        while process.isalive() and time.monotonic() < deadline:
+            time.sleep(0.01)
+        assert not process.isalive()
+    finally:
+        process.close()
 
 
 def test_create_nao_passa_venv_do_backend_ao_shell(

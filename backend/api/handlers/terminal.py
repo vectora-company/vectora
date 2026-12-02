@@ -178,7 +178,7 @@ async def terminal_ws(ws: WebSocket) -> None:
                 (time.perf_counter() - egress_started) * 1000,
             )
             pty_started = time.perf_counter()
-            session = PtySession.create(
+            session = await PtySession.create_async(
                 terminal_id=terminal_id,
                 workspace_id=workspace_id,
                 thread_id=thread_id,
