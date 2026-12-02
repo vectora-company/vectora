@@ -225,6 +225,7 @@ export interface BackgroundTaskItem {
   id: string;
   session_id: string;
   workspace_id: string | null;
+  agent_profile_id?: string | null;
   kind: "routine" | "heartbreak" | "subagent";
   name: string;
   instruction: string;

@@ -5,7 +5,13 @@
  * aplicam a uma tarefa-âncora auto-gerenciada pelo backend.
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, screen, cleanup, fireEvent } from "@testing-library/react";
+import {
+  render,
+  screen,
+  cleanup,
+  fireEvent,
+  act,
+} from "@testing-library/react";
 import { TasksTab } from "../tasks-tab";
 import { useToastStore } from "@/lib/stores/toast-store";
 
@@ -55,6 +61,7 @@ vi.mock("@/lib/hooks/use-background-tasks", async () => {
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  vi.unstubAllGlobals();
 });
 
 function baseHook(overrides: Partial<ReturnType<typeof mockTasks>> = {}) {
@@ -64,6 +71,7 @@ function baseHook(overrides: Partial<ReturnType<typeof mockTasks>> = {}) {
     loading: false,
     refetch: vi.fn(),
     createTask: vi.fn(),
+    updateTask: vi.fn(),
     toggleTask: vi.fn(),
     deleteTask: vi.fn(),
     runTask: vi.fn(),
@@ -89,6 +97,242 @@ function runsHook(summary: string, status = "done") {
 }
 
 describe("TasksTab", () => {
+  it("abre o formulário em uma janela compacta sem persistir tamanho herdado", async () => {
+    mockTasks.mockReturnValue(baseHook());
+    render(<TasksTab threadId="t1" />);
+
+    await act(async () =>
+      fireEvent.click(screen.getByTestId("background-new-task")),
+    );
+    const dialog = screen.getByTestId("tasks-form-panel");
+    expect(dialog.style.width).toContain("680px");
+    expect(dialog.style.width).toContain("100vw");
+    expect(dialog.style.height).toBe("auto");
+    expect(dialog.style.maxHeight).toContain("100vh");
+    expect(dialog).not.toHaveTextContent(
+      "background_new_task\nbackground_new_task",
+    );
+  });
+
+  it("mantém cron personalizado oculto até avançado e bloqueia expressão inválida", async () => {
+    const createTask = vi.fn().mockResolvedValue(true);
+    mockTasks.mockReturnValue(baseHook({ createTask }));
+    render(<TasksTab threadId="thread-cron" />);
+    fireEvent.click(screen.getByTestId("background-new-task"));
+    fireEvent.change(screen.getByLabelText("background_field_name"), {
+      target: { value: "Rotina cron" },
+    });
+    fireEvent.change(screen.getByLabelText("background_field_instruction"), {
+      target: { value: "Executar" },
+    });
+    expect(
+      screen.queryByRole("option", { name: "background_repeat_custom" }),
+    ).not.toBeInTheDocument();
+    await act(async () =>
+      fireEvent.click(
+        screen.getByRole("button", { name: "background_advanced" }),
+      ),
+    );
+    fireEvent.change(screen.getByLabelText("background_repeat"), {
+      target: { value: "custom" },
+    });
+    fireEvent.change(screen.getByLabelText("background_field_cron"), {
+      target: { value: "99 99 * * *" },
+    });
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "background_cron_invalid",
+    );
+    expect(screen.getByTestId("background-create")).toBeDisabled();
+    expect(createTask).not.toHaveBeenCalled();
+  });
+
+  it("converte repetição semanal e horário escolhidos em cron no payload", async () => {
+    const createTask = vi.fn().mockResolvedValue(true);
+    mockTasks.mockReturnValue(baseHook({ createTask }));
+    render(<TasksTab threadId="thread-1" />);
+    fireEvent.click(screen.getByTestId("background-new-task"));
+
+    fireEvent.change(screen.getByLabelText("background_field_name"), {
+      target: { value: "Resumo semanal" },
+    });
+    fireEvent.change(screen.getByLabelText("background_field_instruction"), {
+      target: { value: "Resuma a semana" },
+    });
+    fireEvent.change(screen.getByLabelText("background_repeat"), {
+      target: { value: "weekly" },
+    });
+    fireEvent.change(screen.getByLabelText("background_time"), {
+      target: { value: "14:30" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "background_friday" }));
+    fireEvent.click(screen.getByRole("button", { name: "background_monday" }));
+    await act(async () =>
+      fireEvent.click(screen.getByTestId("background-create")),
+    );
+
+    await vi.waitFor(() =>
+      expect(createTask).toHaveBeenCalledWith(
+        expect.objectContaining({
+          kind: "routine",
+          trigger_type: "interval",
+          trigger_config: { cron_expr: "30 14 * * 5" },
+        }),
+      ),
+    );
+  });
+
+  it("permite selecionar intervalo por minutos sem expor cron", async () => {
+    const createTask = vi.fn().mockResolvedValue(true);
+    mockTasks.mockReturnValue(baseHook({ createTask }));
+    render(<TasksTab threadId="thread-1" />);
+    fireEvent.click(screen.getByTestId("background-new-task"));
+    fireEvent.change(screen.getByLabelText("background_field_name"), {
+      target: { value: "Checar fila" },
+    });
+    fireEvent.change(screen.getByLabelText("background_field_instruction"), {
+      target: { value: "Verifique a fila" },
+    });
+    fireEvent.change(screen.getByLabelText("background_repeat"), {
+      target: { value: "interval" },
+    });
+    fireEvent.change(screen.getByLabelText("background_interval_unit"), {
+      target: { value: "minutes" },
+    });
+    fireEvent.change(screen.getByLabelText("background_interval_value"), {
+      target: { value: "15" },
+    });
+    await act(async () =>
+      fireEvent.click(screen.getByTestId("background-create")),
+    );
+
+    await vi.waitFor(() =>
+      expect(createTask).toHaveBeenCalledWith(
+        expect.objectContaining({
+          trigger_config: { cron_expr: "*/15 * * * *" },
+        }),
+      ),
+    );
+  });
+
+  it("agenda recorrência mensal no dia selecionado e horário escolhido", async () => {
+    const createTask = vi.fn().mockResolvedValue(true);
+    mockTasks.mockReturnValue(baseHook({ createTask }));
+    render(<TasksTab threadId="thread-1" />);
+    fireEvent.click(screen.getByTestId("background-new-task"));
+    fireEvent.change(screen.getByLabelText("background_field_name"), {
+      target: { value: "Resumo mensal" },
+    });
+    fireEvent.change(screen.getByLabelText("background_field_instruction"), {
+      target: { value: "Resuma o mês" },
+    });
+    fireEvent.change(screen.getByLabelText("background_repeat"), {
+      target: { value: "monthly" },
+    });
+    fireEvent.change(screen.getByLabelText("background_time"), {
+      target: { value: "09:15" },
+    });
+    fireEvent.change(screen.getByLabelText("background_day_of_month"), {
+      target: { value: "28" },
+    });
+    await act(async () =>
+      fireEvent.click(screen.getByTestId("background-create")),
+    );
+
+    await vi.waitFor(() =>
+      expect(createTask).toHaveBeenCalledWith(
+        expect.objectContaining({
+          trigger_config: { cron_expr: "15 9 28 * *" },
+        }),
+      ),
+    );
+  });
+
+  it("edita nome, instrução e horário da tarefa existente via PATCH", async () => {
+    const updateTask = vi.fn().mockResolvedValue(true);
+    mockTasks.mockReturnValue(
+      baseHook({
+        updateTask,
+        tasks: [
+          {
+            id: "task-1",
+            session_id: "thread-1",
+            workspace_id: null,
+            kind: "routine",
+            name: "Resumo diário",
+            instruction: "Resuma o dia",
+            trigger_type: "interval",
+            trigger_config: { cron_expr: "0 9 * * *" },
+            enabled: true,
+            last_run_at: null,
+            next_run_at: null,
+          },
+        ],
+      }),
+    );
+    render(<TasksTab threadId="thread-1" />);
+    fireEvent.click(screen.getByTestId("background-edit"));
+
+    expect(screen.getByDisplayValue("Resumo diário")).toBeInTheDocument();
+    expect(screen.getByDisplayValue("09:00")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("background_time"), {
+      target: { value: "10:15" },
+    });
+    await act(async () =>
+      fireEvent.click(screen.getByTestId("background-create")),
+    );
+
+    await vi.waitFor(() =>
+      expect(updateTask).toHaveBeenCalledWith("task-1", {
+        name: "Resumo diário",
+        instruction: "Resuma o dia",
+        trigger_config: { cron_expr: "15 10 * * *" },
+        agent_profile_id: null,
+      }),
+    );
+  });
+
+  it("inclui o perfil de agente escolhido na criação da rotina", async () => {
+    const createTask = vi.fn().mockResolvedValue(true);
+    mockTasks.mockReturnValue(baseHook({ createTask }));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => [
+          {
+            id: "profile-1",
+            name: "Pesquisador",
+            model_override: "local:small",
+          },
+        ],
+      }),
+    );
+    render(<TasksTab threadId="thread-profile" />);
+    fireEvent.click(screen.getByTestId("background-new-task"));
+    fireEvent.change(screen.getByLabelText("background_field_name"), {
+      target: { value: "Pesquisa diária" },
+    });
+    fireEvent.change(screen.getByLabelText("background_field_instruction"), {
+      target: { value: "Pesquise notícias" },
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: "background_advanced" }),
+    );
+    await screen.findByRole("option", { name: "Pesquisador · local:small" });
+    fireEvent.change(screen.getByLabelText("background_agent_profile"), {
+      target: { value: "profile-1" },
+    });
+    await act(async () =>
+      fireEvent.click(screen.getByTestId("background-create")),
+    );
+
+    await vi.waitFor(() =>
+      expect(createTask).toHaveBeenCalledWith(
+        expect.objectContaining({ agent_profile_id: "profile-1" }),
+      ),
+    );
+  });
+
   it("mostra o badge de subagente e esconde rodar-agora/toggle pra tarefa-âncora", () => {
     mockTasks.mockReturnValue(
       baseHook({

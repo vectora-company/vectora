@@ -32,6 +32,14 @@ export interface CreateTaskInput {
   trigger_type: TriggerType;
   trigger_config?: Record<string, unknown>;
   workspace_id?: string | null;
+  agent_profile_id?: string | null;
+}
+
+export interface UpdateTaskInput {
+  name?: string;
+  instruction?: string;
+  trigger_config?: Record<string, unknown>;
+  agent_profile_id?: string | null;
 }
 
 function base(threadId: string): string {
@@ -53,6 +61,7 @@ export function useBackgroundTasks(threadId: string): {
   loading: boolean;
   refetch: () => Promise<void>;
   createTask: (input: CreateTaskInput) => Promise<boolean>;
+  updateTask: (id: string, input: UpdateTaskInput) => Promise<boolean>;
   toggleTask: (id: string, enabled: boolean) => Promise<void>;
   deleteTask: (id: string) => Promise<void>;
   runTask: (id: string) => Promise<void>;
@@ -104,6 +113,22 @@ export function useBackgroundTasks(threadId: string): {
     [threadId, refetch],
   );
 
+  const updateTask = useCallback(
+    async (id: string, input: UpdateTaskInput): Promise<boolean> => {
+      const res = await fetch(
+        `${base(threadId)}/tasks/${encodeURIComponent(id)}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(input),
+        },
+      );
+      if (res.ok) await refetch();
+      return res.ok;
+    },
+    [threadId, refetch],
+  );
+
   const toggleTask = useCallback(
     async (id: string, enabled: boolean): Promise<void> => {
       await fetch(`${base(threadId)}/tasks/${encodeURIComponent(id)}`, {
@@ -144,6 +169,7 @@ export function useBackgroundTasks(threadId: string): {
     loading: cache.fetchedAt === 0,
     refetch,
     createTask,
+    updateTask,
     toggleTask,
     deleteTask,
     runTask,

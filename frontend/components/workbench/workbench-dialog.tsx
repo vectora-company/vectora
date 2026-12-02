@@ -17,11 +17,13 @@ interface WorkbenchDialogProps {
   bodyRef?: RefObject<HTMLDivElement | null>;
   testId?: string;
   children: ReactNode;
-  bodyMode?: "scroll" | "fill";
+  bodyMode?: "scroll" | "fill" | "content";
   defaultWidth?: number;
   defaultHeight?: number;
   minWidth?: number;
   minHeight?: number;
+  storageKey?: string;
+  resizable?: boolean;
 }
 
 /** Host modal responsivo compartilhado pelas configurações das workbenches. */
@@ -38,11 +40,14 @@ export function WorkbenchDialog({
   defaultHeight = 832,
   minWidth = 640,
   minHeight = 420,
+  storageKey = "workbench-dialog",
+  resizable = true,
 }: WorkbenchDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <ResizableDialogContent
-        storageKey="workbench-dialog"
+        storageKey={storageKey}
+        resizable={resizable}
         defaultWidth={defaultWidth}
         defaultHeight={defaultHeight}
         minWidth={minWidth}
@@ -56,16 +61,25 @@ export function WorkbenchDialog({
             {description ?? title}
           </DialogDescription>
         </DialogHeader>
-        <div
-          ref={bodyRef}
-          className={`min-h-0 flex-1 overflow-x-hidden ${
-            bodyMode === "fill"
-              ? "flex flex-col overflow-y-hidden"
-              : "overflow-y-auto"
-          }`}
-        >
-          {children}
-        </div>
+        {bodyMode === "content" ? (
+          <div
+            ref={bodyRef}
+            className="min-h-0 overflow-x-hidden overflow-y-auto"
+          >
+            {children}
+          </div>
+        ) : (
+          <div
+            ref={bodyRef}
+            className={`min-h-0 flex-1 overflow-x-hidden ${
+              bodyMode === "fill"
+                ? "flex flex-col overflow-y-hidden"
+                : "overflow-y-auto"
+            }`}
+          >
+            {children}
+          </div>
+        )}
       </ResizableDialogContent>
     </Dialog>
   );
