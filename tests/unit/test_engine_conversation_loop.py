@@ -1540,9 +1540,17 @@ class TestGuardrailDeRepeticao:
         assert any("discovery call" in event.message for event in errors)
 
     async def test_tool_de_leitura_repetida_intercalada_e_interrompida(
-        self, session_store: SessionStore, ctx: ToolContext
+        self,
+        session_store: SessionStore,
+        ctx: ToolContext,
+        monkeypatch: pytest.MonkeyPatch,
     ) -> None:
         """Leituras idênticas não podem consumir dezenas de iterações do turno."""
+
+        # `@vtool` registra no singleton global. Isole o namespace do teste:
+        # sem isso, a ordem da suíte pode deixar `file_read` previamente
+        # registrado e este teste falha antes de exercitar o loop.
+        monkeypatch.setattr(TOOL_REGISTRY, "_tools", {})
 
         @vtool(extras=ToolExtras())
         async def file_read(path: str, ctx: ToolContext) -> str:
