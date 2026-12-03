@@ -164,7 +164,6 @@ def _gh_rules(
         Rule(["release", "create", "v0.1.24"]),
         Rule(["release", "upload"], exit=upload_exit),
         Rule(["release", "edit", "v0.1.24"]),
-        Rule(["workflow", "run", "rotate-release-lines.yml"]),
     ]
 
 
@@ -234,7 +233,7 @@ def test_first_release_creates_the_tag_and_the_release_and_attaches_only_install
     )
     assert verbs.index(f"api repos/{REPO}/git/refs") < verbs.index("release create")
     assert verbs.index("release create") < verbs.index("release upload")
-    assert verbs[-1] == "workflow run"
+    assert not any(call.args[:2] == ["workflow", "run"] for call in box.calls("gh"))
 
 
 def test_the_tag_is_created_through_the_api_as_an_annotated_tag(tmp_path: Path) -> None:
@@ -375,8 +374,27 @@ def test_diverged_workflows_warn_and_the_release_token_takes_over(
     assert by_verb["release create"] == RELEASE_TOKEN
     assert by_verb["release upload"] == RELEASE_TOKEN
     assert by_verb[f"api repos/{REPO}/git/refs"] == RELEASE_TOKEN
-    # A rotação das linhas usa o token do Actions, que é quem pode disparar workflows.
-    assert by_verb["workflow run"] == DEFAULT_TOKEN
+    # A rotação roda como job do workflow; a publicação não dispara workflows via API.
+    assert "workflow run" not in by_verb
+
+
+def test_release_line_rotation_is_a_job_in_the_release_workflow() -> None:
+    """A rotação não deve depender de despachar outro workflow pelo gh."""
+    import yaml
+
+    workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+    rotation = workflow["jobs"]["release-line-rotation"]
+
+    assert rotation["needs"] == ["tag-release"]
+    assert rotation["runs-on"] == "ubuntu-24.04"
+    assert "uses" not in rotation
+    assert rotation["permissions"]["actions"] == "write"
+    assert rotation["permissions"]["contents"] == "write"
+    assert rotation["permissions"]["issues"] == "write"
+    assert rotation["permissions"]["pull-requests"] == "write"
+    assert not (
+        REPO_ROOT / ".github" / "workflows" / "rotate-release-lines.yml"
+    ).exists()
 
 
 def test_diverged_workflows_without_a_release_token_warn_but_still_try(

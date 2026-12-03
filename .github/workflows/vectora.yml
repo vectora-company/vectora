@@ -1060,6 +1060,8 @@ jobs:
   # simulado com um `gh` falso (utils/workflow_sim.py, CONTRIBUTING.md).
   tag-release:
     name: Tag and publish release
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
     needs:
       [release-native, release-channel, release-trigger, desktop-install-smoke]
     if: >-
@@ -1233,19 +1235,243 @@ jobs:
               exit 1
               ;;
           esac
-      - name: Start release-line rotation
-        # Uma release criada com o GITHUB_TOKEN não dispara o evento `release`
-        # do rotate-release-lines.yml; por isso a rotação é pedida aqui. Com o
-        # RELEASE_TAG_TOKEN o evento também dispara; a rotação é idempotente.
+
+  # A rotação roda como job deste pipeline, depois da publicação, sem despachar
+  # outro workflow pela API.
+  release-line-rotation:
+    name: Rotate release lines
+    needs: [tag-release]
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/master' &&
+      needs.tag-release.result == 'success'
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: release-line-rotation-${{ github.repository }}-${{ needs.tag-release.outputs.tag }}
+      cancel-in-progress: false
+    permissions:
+      actions: write
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Check out the trusted default branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          token: ${{ github.token }}
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup-uv
+        with:
+          python-version: "3.13"
+          all-extras: "false"
+          working-directory: .
+      - name: Calculate release-line rotation
+        id: rotation
         shell: bash
         env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.version.outputs.tag }}
+          RELEASE_TAG: ${{ needs.tag-release.outputs.tag }}
+          TARGET_BRANCH: master
         run: |
           set -euo pipefail
-          gh workflow run rotate-release-lines.yml \
-            --repo "$GITHUB_REPOSITORY" --ref "$DEFAULT_BRANCH" \
-            --field "release_tag=$TAG" --field "target_branch=$DEFAULT_BRANCH"
+          event_path="$RUNNER_TEMP/release-rotation-event.json"
+          python3 - "$event_path" <<'PY'
+          import json
+          import os
+          import sys
+          from pathlib import Path
+
+          Path(sys.argv[1]).write_text(
+              json.dumps(
+                  {
+                      "inputs": {
+                          "release_tag": os.environ["RELEASE_TAG"],
+                          "target_branch": os.environ["TARGET_BRANCH"],
+                      }
+                  }
+              ),
+              encoding="utf-8",
+          )
+          PY
+          uv run python utils/release.py rotate "$event_path" >> "$GITHUB_OUTPUT"
+
+      - name: Skip releases outside the active development line
+        if: steps.rotation.outputs.rotate != 'true'
+        run: echo "O release publicado não corresponde à linha configurada de desenvolvimento; nenhuma rotação será feita."
+
+      - name: Create the next development branch and milestones
+        if: steps.rotation.outputs.rotate == 'true'
+        uses: actions/github-script@v8
+        env:
+          STABLE_BRANCH: ${{ steps.rotation.outputs.maintenance_branch }}
+          MAINTENANCE_MILESTONE: ${{ steps.rotation.outputs.maintenance_milestone }}
+          DEVELOPMENT_MILESTONE: ${{ steps.rotation.outputs.development_milestone }}
+          DEVELOPMENT_BRANCH: ${{ steps.rotation.outputs.development_branch }}
+          PREVIOUS_MAINTENANCE_BRANCH: ${{ steps.rotation.outputs.previous_maintenance_branch }}
+          PREVIOUS_MAINTENANCE_MILESTONE: ${{ steps.rotation.outputs.previous_maintenance_milestone }}
+          PREVIOUS_DEVELOPMENT_MILESTONE: ${{ steps.rotation.outputs.previous_development_milestone }}
+          PREVIOUS_DEVELOPMENT_BRANCH: ${{ steps.rotation.outputs.previous_development_branch }}
+          RELEASE_TAG: ${{ steps.rotation.outputs.release_tag }}
+        with:
+          github-token: ${{ github.token }}
+          script: |
+            const {
+              STABLE_BRANCH,
+              DEVELOPMENT_BRANCH,
+              MAINTENANCE_MILESTONE,
+              DEVELOPMENT_MILESTONE,
+              PREVIOUS_MAINTENANCE_BRANCH,
+              PREVIOUS_MAINTENANCE_MILESTONE,
+              PREVIOUS_DEVELOPMENT_MILESTONE,
+              PREVIOUS_DEVELOPMENT_BRANCH,
+              RELEASE_TAG,
+            } = process.env;
+            const { owner, repo } = context.repo;
+
+            let tagRef;
+            try {
+              tagRef = await github.rest.git.getRef({
+                owner,
+                repo,
+                ref: `tags/${RELEASE_TAG}`,
+              });
+            } catch (error) {
+              core.setFailed(`Não foi possível resolver a tag publicada ${RELEASE_TAG}: ${error.message}`);
+              return;
+            }
+            let releaseSha = tagRef.data.object.sha;
+            if (tagRef.data.object.type === "tag") {
+              const annotated = await github.rest.git.getTag({
+                owner,
+                repo,
+                tag_sha: releaseSha,
+              });
+              releaseSha = annotated.data.object.sha;
+            }
+
+            const stableRef = await github.rest.git.getRef({
+              owner,
+              repo,
+              ref: `heads/${STABLE_BRANCH}`,
+            });
+            const ancestry = await github.rest.repos.compareCommits({
+              owner,
+              repo,
+              base: releaseSha,
+              head: stableRef.data.object.sha,
+            });
+            if (!["ahead", "identical"].includes(ancestry.data.status)) {
+              core.setFailed(`A tag ${RELEASE_TAG} não pertence à linha estável ${STABLE_BRANCH}.`);
+              return;
+            }
+
+            try {
+              const existing = await github.rest.git.getRef({
+                owner,
+                repo,
+                ref: `heads/${DEVELOPMENT_BRANCH}`,
+              });
+              const comparison = await github.rest.repos.compareCommits({
+                owner,
+                repo,
+                base: releaseSha,
+                head: existing.data.object.sha,
+              });
+              if (!["ahead", "identical"].includes(comparison.data.status)) {
+                core.setFailed(`A branch ${DEVELOPMENT_BRANCH} existente não contém o commit publicado ${RELEASE_TAG}.`);
+                return;
+              }
+              core.info(`A branch de desenvolvimento ${DEVELOPMENT_BRANCH} já existe.`);
+            } catch (error) {
+              if (error.status !== 404) throw error;
+              await github.rest.git.createRef({
+                owner,
+                repo,
+                ref: `refs/heads/${DEVELOPMENT_BRANCH}`,
+                sha: stableRef.data.object.sha,
+              });
+              core.info(`Branch de desenvolvimento ${DEVELOPMENT_BRANCH} criada em ${RELEASE_TAG}.`);
+            }
+
+            const openMilestones = await github.paginate(
+              github.rest.issues.listMilestones,
+              { owner, repo, state: "open", per_page: 100 },
+            );
+            const ensureMilestone = async (title, description) => {
+              const existing = openMilestones.find((item) => item.title === title);
+              if (existing) return existing;
+              try {
+                return (await github.rest.issues.createMilestone({
+                  owner,
+                  repo,
+                  title,
+                  description,
+                })).data;
+              } catch (error) {
+                if (error.status !== 422) throw error;
+                const refreshed = await github.paginate(
+                  github.rest.issues.listMilestones,
+                  { owner, repo, state: "open", per_page: 100 },
+                );
+                const winner = refreshed.find((item) => item.title === title);
+                if (!winner) throw error;
+                return winner;
+              }
+            };
+            const maintenance = await ensureMilestone(
+              MAINTENANCE_MILESTONE,
+              `Linha estável ${STABLE_BRANCH}`,
+            );
+            const development = await ensureMilestone(
+              DEVELOPMENT_MILESTONE,
+              "Próxima linha de release de desenvolvimento",
+            );
+            const pending = await github.paginate(github.rest.pulls.list, {
+              owner, repo, state: "open", base: PREVIOUS_DEVELOPMENT_BRANCH, per_page: 100,
+            });
+            const stranded = await github.paginate(github.rest.pulls.list, {
+              owner, repo, state: "open", base: DEVELOPMENT_BRANCH, per_page: 100,
+            });
+            const migrationErrors = [];
+            for (const pr of pending) {
+              try {
+                await github.rest.pulls.update({
+                  owner, repo, pull_number: pr.number, base: DEVELOPMENT_BRANCH,
+                });
+                if (pr.milestone?.title === PREVIOUS_DEVELOPMENT_MILESTONE) {
+                  await github.rest.issues.update({
+                    owner, repo, issue_number: pr.number, milestone: development.number,
+                  });
+                }
+              } catch (error) {
+                const message = error instanceof Error ? error.message : String(error);
+                core.error(`Falha ao migrar PR #${pr.number}: ${message}`);
+                migrationErrors.push(`#${pr.number}: ${message}`);
+              }
+            }
+            for (const pr of stranded) {
+              if (pr.milestone?.title !== PREVIOUS_DEVELOPMENT_MILESTONE) continue;
+              try {
+                await github.rest.issues.update({
+                  owner, repo, issue_number: pr.number, milestone: development.number,
+                });
+              } catch (error) {
+                const message = error instanceof Error ? error.message : String(error);
+                core.error(`Falha ao atualizar milestone da PR #${pr.number}: ${message}`);
+                migrationErrors.push(`#${pr.number}: ${message}`);
+              }
+            }
+            if (migrationErrors.length > 0) {
+              throw new Error(
+                `Falha ao migrar ${migrationErrors.length} PR(s): ${migrationErrors.join("; ")}`,
+              );
+            }
+      - name: Queue the next release evaluation
+        if: always() && steps.rotation.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run release-please.yml --repo "$GITHUB_REPOSITORY" --ref master
 
   # ── 8. Publish the update manifest (R2 + KV) ─────────────────────────────
   # Os binários ficam na GitHub Release (pública e gratuita). O Cloudflare
