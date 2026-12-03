@@ -91,6 +91,12 @@ def test_ensure_workspace_files_skips_nonexistent_dir(tmp_path: Path) -> None:
     assert not missing.exists()
 
 
+@pytest.mark.parametrize("cwd", ["", "invalid\x00workspace"])
+def test_workspace_config_path_rejects_invalid_roots(cwd: str) -> None:
+    with pytest.raises(ValueError, match="workspace root inválido"):
+        workspace_config_path(cwd)
+
+
 def test_ensure_workspace_files_appends_gitignore_entry(tmp_path: Path) -> None:
     (tmp_path / ".gitignore").write_text("node_modules/\n", encoding="utf-8")
 
