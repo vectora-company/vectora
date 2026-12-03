@@ -22,6 +22,19 @@ vi.mock("@/lib/paraglide/messages", () => ({
   m: new Proxy({}, { get: (_t, prop) => () => String(prop) }),
 }));
 
+const { mockFetchFile, mockUpdateFile, mockCreateFile } = vi.hoisted(() => ({
+  mockFetchFile: vi.fn(),
+  mockUpdateFile: vi.fn(),
+  mockCreateFile: vi.fn(),
+}));
+vi.mock("@/lib/api/fs-files", () => ({
+  fetchFile: (...args: unknown[]) => mockFetchFile(...args),
+  apiUpdateFile: (...args: unknown[]) => mockUpdateFile(...args),
+}));
+vi.mock("@/components/workbench/files/files-api", () => ({
+  apiFsCreateFile: (...args: unknown[]) => mockCreateFile(...args),
+}));
+
 const mockOpen = vi.fn();
 const mockClose = vi.fn();
 const mockSetActive = vi.fn();
@@ -108,6 +121,9 @@ afterEach(() => {
   mockList = [];
   mockActiveId = null;
   sandboxStatusResponse = { enabled: false };
+  mockFetchFile.mockReset();
+  mockUpdateFile.mockReset();
+  mockCreateFile.mockReset();
   mockWorkspace = {
     id: "ws1",
     name: "proj",
@@ -132,6 +148,25 @@ async function flush(): Promise<void> {
 }
 
 describe("TerminalPanel", () => {
+  it("adiciona [sandbox] ao vectora.toml existente sem remover outras seções", async () => {
+    const existing = '[workspace]\nname = "teste"\n';
+    mockFetchFile.mockResolvedValue({ content: existing, sha256: "before" });
+    mockUpdateFile.mockResolvedValue({ ok: true, sha256: "after" });
+    render(<TerminalPanel threadId="t1" />);
+    await flush();
+    fireEvent.click(await screen.findByText("terminal_sandbox_configure_link"));
+    const editor = await screen.findByRole("textbox");
+    await waitFor(() => expect(editor).toHaveValue(existing));
+    fireEvent.click(screen.getByText("terminal_sandbox_editor_add"));
+    expect((editor as HTMLTextAreaElement).value).toContain(existing);
+    expect((editor as HTMLTextAreaElement).value).toContain("[sandbox]");
+    fireEvent.click(screen.getByText("terminal_sandbox_editor_save"));
+    await waitFor(() => expect(mockUpdateFile).toHaveBeenCalledTimes(1));
+    expect(mockUpdateFile.mock.calls[0][2]).toContain(existing);
+    expect(mockUpdateFile.mock.calls[0][2]).toContain("[sandbox]");
+    expect(mockCreateFile).not.toHaveBeenCalled();
+  });
+
   it("sem workspace ativo: mostra mensagem de nenhum workspace", async () => {
     mockWorkspace = null;
     render(<TerminalPanel threadId="t1" />);

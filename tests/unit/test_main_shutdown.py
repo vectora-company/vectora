@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import os
 import signal
+import socket
 from collections.abc import Callable
 from contextlib import AbstractContextManager
 from types import FrameType
@@ -49,8 +50,8 @@ class _FakeServer:
     def __init__(self) -> None:
         self.should_exit = False
 
-    def run(self) -> None:
-        pass
+    def run(self, *, sockets: list[socket.socket] | None = None) -> None:
+        del sockets
 
     def install_signal_handlers(self) -> None:
         pass
@@ -255,7 +256,7 @@ def test_tray_exposes_icon_via_icon_ref() -> None:
         import backend.services.tray as tray_mod
 
         tray_mod.run_server_with_tray(
-            server,  # type: ignore[arg-type]
+            server,
             "http://localhost:8080",
             headless=True,
             icon_ref=icon_ref,

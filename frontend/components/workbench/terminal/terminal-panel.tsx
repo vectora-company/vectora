@@ -11,7 +11,6 @@ import {
   Loader2,
   Plug,
   Plus,
-  RefreshCcw,
   ShieldCheck,
   TerminalSquare,
   X,
@@ -30,16 +29,16 @@ import type { WorkbenchSettingsContext } from "@/lib/types/workbench-settings";
 import { Button } from "@/components/ui/button";
 import { apiFsCreateFile } from "@/components/workbench/files/files-api";
 import { apiUpdateFile, fetchFile } from "@/lib/api/fs-files";
+import {
+  addSandboxTable,
+  DEFAULT_SANDBOX_TOML,
+  hasSandboxTable,
+} from "./sandbox-config";
 
 interface SandboxStatus {
   enabled: boolean;
   diagnostic: string | null;
 }
-
-const DEFAULT_SANDBOX_TOML = `[sandbox]
-enabled = true
-backend = "local"
-`;
 
 const SANDBOX_DIAGNOSTIC_MESSAGE: Record<string, () => string> = {
   no_workspace: m.terminal_sandbox_diagnostic_no_workspace,
@@ -257,14 +256,14 @@ function SandboxSettingsForm({
             size="sm"
             variant="outline"
             onClick={() => {
-              setContent(DEFAULT_SANDBOX_TOML);
+              setContent((current) => addSandboxTable(current));
               setSaveError(null);
               setSaveHint(null);
             }}
-            disabled={loadingFile}
+            disabled={loadingFile || hasSandboxTable(fileContent)}
           >
-            <RefreshCcw className="h-3.5 w-3.5" />
-            {m.terminal_sandbox_editor_reset()}
+            <Plus className="h-3.5 w-3.5" />
+            {m.terminal_sandbox_editor_add()}
           </Button>
         </div>
       </div>
