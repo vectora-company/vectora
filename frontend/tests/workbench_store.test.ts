@@ -49,11 +49,17 @@ describe("WORKBENCH_TABS", () => {
       "browser",
       "storage",
       "context_graph",
-      "godot",
       "library",
       "terminal",
     ]);
   });
+});
+
+it("ignora a aba Godot persistida de versões antigas", () => {
+  useWorkbenchStore.setState({
+    activeTabByThread: { legacy: "godot" as never },
+  });
+  expect(useWorkbenchStore.getState().getActiveTab("legacy")).toBe("files");
 });
 
 // ---------------------------------------------------------------------------

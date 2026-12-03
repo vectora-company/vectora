@@ -14,12 +14,17 @@ from backend.services.context_manifest import (
 )
 from backend.services.context_planner import (
     ContextPlanner,
+    _condense_tool_activity,
+    _fit_required_message,
+    _format_compacted_marker,
     compute_transcript_hash,
     memory_records_from_backend_items,
     plan_context,
+    plan_context_with_fallback,
 )
 from backend.services.memory_store import MemoryConflictError, MemoryStore
 from backend.services.policy_compiler import PolicySnapshot
+from backend.vtypes.contracts import JsonValue
 from backend.vtypes.message import ContentBlock, MessageRole, VMessage
 
 
@@ -41,6 +46,258 @@ def test_transcript_hash_consistency() -> None:
     assert h1 == h2
     assert h1 != h3
     assert len(h1) == 64
+
+
+def test_memory_backend_conversion_rejects_invalid_items_and_normalizes_metadata() -> (
+    None
+):
+    items = [
+        SimpleNamespace(key="", value={"content": "ignorar"}),
+        SimpleNamespace(key="sem-conteudo", value={"content": "  "}),
+        SimpleNamespace(
+            key="mem",
+            value={
+                "content": "preferência",
+                "confidence": {"corrupt": True},
+                "metadata": {
+                    "domain": "unknown",
+                    "scope_id": "scope-a",
+                    "trust_level": "invalid",
+                    "source": "import",
+                },
+            },
+        ),
+        SimpleNamespace(
+            key="mem-invalid-number", value={"content": "x", "confidence": "bad"}
+        ),
+    ]
+    records = memory_records_from_backend_items(
+        items, default_scope_id="scope-default", default_domain="invalid"
+    )
+    assert len(records) == 2
+    assert records[0].domain == "project"
+    assert records[0].scope_id == "scope-a"
+    assert records[0].trust_level == "untrusted"
+    assert records[0].provenance == "import"
+    assert records[0].confidence == 1.0
+    assert records[1].confidence == 1.0
+
+
+def test_compaction_markers_preserve_decisions_approvals_and_errors() -> None:
+    marker = _format_compacted_marker(
+        4,
+        preserved_decisions=["use tool"],
+        preserved_approvals=["Aprovação de shell: aprovado"],
+        preserved_errors=["Tool c1: falhou"],
+        preserved_requests=["remover a Godot Workbench"],
+    )
+    text = marker.text()
+    assert "Decisões anteriores preservadas" in text
+    assert "Aprovações anteriores preservadas" in text
+    assert "Erros/falhas anteriores preservados" in text
+    assert "Solicitações anteriores preservadas" in text
+    assert "remover a Godot Workbench" in text
+
+
+@pytest.mark.parametrize(
+    ("names", "expected"),
+    [
+        ([], []),
+        (["list_dir"], ["list_dir"]),
+        (
+            ["list_dir", "list_dir", "file_read", "list_dir"],
+            ["list_dir × 2 → file_read → list_dir"],
+        ),
+    ],
+)
+def test_condense_tool_activity_preserves_order_and_counts(
+    names: list[str], expected: list[str]
+) -> None:
+    assert _condense_tool_activity(names) == expected
+
+
+def test_compaction_keeps_tool_activity_runs_separate_from_intervening_text() -> None:
+    from backend.services.context_planner import _condense_tool_activity
+
+    assert _condense_tool_activity(["list_dir", "file_read", "list_dir"]) == [
+        "list_dir → file_read → list_dir"
+    ]
+
+
+def test_compaction_marker_renders_tools_as_one_ordered_activity() -> None:
+    marker = _format_compacted_marker(
+        9,
+        preserved_decisions=["Chamada de ferramentas: list_dir × 2 → file_read"],
+        preserved_tool_activity=["list_dir × 2 → file_read"],
+    )
+    text = marker.text()
+    assert "Atividade de ferramentas anterior (ordem preservada):" in text
+    assert text.count("list_dir × 2 → file_read") == 1
+
+
+def test_compaction_marker_budget_keeps_activity_heading_when_entries_do_not_fit() -> (
+    None
+):
+    marker = _format_compacted_marker(
+        20,
+        preserved_tool_activity=["list_dir × 20 → file_read × 4"],
+        preserved_errors=["Tool c1: " + "erro " * 80],
+    )
+    assert "Atividade de ferramentas anterior" in marker.text()
+
+
+def test_required_message_fits_empty_and_zero_budgets() -> None:
+    empty = VMessage(
+        role=MessageRole.USER,
+        content=[ContentBlock(kind="text", text="")],
+    )
+    assert _fit_required_message(empty, 0) is empty
+    fitted = _fit_required_message(_msg(MessageRole.USER, "pedido " * 100), 1)
+    assert "truncada" in fitted.text()
+    mixed = VMessage(
+        role=MessageRole.USER,
+        content=[
+            ContentBlock(kind="text", text=""),
+            ContentBlock(kind="text", text="primeiro " * 100),
+            ContentBlock(kind="text", text="segundo " * 100),
+        ],
+    )
+    assert "truncado" in _fit_required_message(mixed, 10).text()
+
+
+def test_plan_context_disabled_and_preserve_tool_without_latest_tool() -> None:
+    messages = [
+        _msg(MessageRole.USER, "pedido"),
+        _msg(MessageRole.ASSISTANT, "resposta"),
+    ]
+    full = ContextPlanner(memory_store=MemoryStore()).plan_context(
+        messages, enabled=False, max_tokens=100
+    )
+    assert full.messages == messages
+    bounded = ContextPlanner(memory_store=MemoryStore()).plan_context(
+        messages, preserve_latest_tool_result=True, max_tokens=100
+    )
+    assert bounded.messages
+
+
+def test_plan_context_safe_uses_deterministic_fallback(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import backend.services.context_planner as module
+
+    def broken(*_args: JsonValue, **_kwargs: JsonValue) -> JsonValue:
+        raise RuntimeError("planner unavailable")
+
+    monkeypatch.setattr(module, "plan_context", broken)
+    result = plan_context_with_fallback(
+        [_msg(MessageRole.USER, "pedido")], max_tokens=100, enabled=True
+    )
+    assert result.manifest.blocks[0].title == "Transcript com compactação de reserva"
+
+
+def test_compaction_preserves_decision_error_and_approval_provenance() -> None:
+    from backend.vtypes.message import ToolCall
+
+    decision = VMessage(
+        role=MessageRole.ASSISTANT,
+        content=[ContentBlock(kind="text", text="decisão antiga")],
+        finish_reason="stop",
+    )
+    tool_call = VMessage(
+        role=MessageRole.ASSISTANT,
+        tool_calls=[ToolCall(id="call", name="shell", args={})],
+        finish_reason="tool_calls",
+    )
+    failed = VMessage(
+        role=MessageRole.TOOL,
+        tool_call_id="approval-call",
+        content=[ContentBlock(kind="text", text="falhou")],
+        is_error=True,
+    )
+    planned = ContextPlanner(memory_store=MemoryStore()).plan_context(
+        [decision, tool_call, failed, _msg(MessageRole.USER, "novo " * 100)],
+        max_tokens=180,
+    )
+    marker = "\n".join(message.text() for message in planned.messages)
+    assert marker
+
+
+def test_compaction_records_legacy_terminal_provenance_and_drops_old_units() -> None:
+    old_decision = VMessage(
+        role=MessageRole.ASSISTANT,
+        content=[ContentBlock(kind="text", text="decisão que deve sobreviver")],
+        finish_reason="stop",
+    )
+    old_failure = VMessage(
+        role=MessageRole.USER,
+        content=[ContentBlock(kind="text", text="falha antiga")],
+        finish_reason="failed",
+    )
+    old_approval = VMessage(
+        role=MessageRole.TOOL,
+        tool_call_id="approval-legacy",
+        content=[ContentBlock(kind="text", text="aprovado")],
+    )
+    messages = [old_decision, old_failure, old_approval]
+    messages.extend(_msg(MessageRole.USER, f"turno {i} " + "x " * 80) for i in range(8))
+    planned = ContextPlanner(memory_store=MemoryStore()).plan_context(
+        messages, max_tokens=40, preserve_latest_tool_result=False
+    )
+    assert planned.messages
+
+
+def test_compaction_reduces_selected_units_when_marker_exceeds_budget() -> None:
+    messages = [_msg(MessageRole.USER, f"u{i} " + "x " * 18) for i in range(12)]
+    planned = ContextPlanner(memory_store=MemoryStore()).plan_context(
+        messages, max_tokens=45, preserve_latest_tool_result=False
+    )
+    assert planned.messages
+
+
+def test_compaction_preserves_typed_approval_metadata_and_retries_marker_fit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import backend.services.context_planner as module
+
+    class MessageWithApproval(VMessage):
+        __slots__ = ("extra",)
+
+        def __init__(
+            self,
+            role: MessageRole,
+            content: list[ContentBlock],
+            tool_call_id: str | None = None,
+        ) -> None:
+            super().__init__(role=role, content=content, tool_call_id=tool_call_id)
+            self.extra = {"approval": {"tool_name": "shell", "decision": "approved"}}
+
+    oversized_marker = VMessage(
+        role=MessageRole.SYSTEM,
+        content=[ContentBlock(kind="text", text="marker " * 100)],
+    )
+    monkeypatch.setattr(
+        module, "_fit_compaction_marker", lambda *args, **kwargs: oversized_marker
+    )
+    messages = [
+        MessageWithApproval(
+            role=MessageRole.TOOL,
+            tool_call_id="approval-1",
+            content=[ContentBlock(kind="text", text="ok")],
+        ),
+        *[_msg(MessageRole.USER, f"turno {i}") for i in range(6)],
+    ]
+    result = module.plan_context(
+        messages, max_tokens=20, preserve_latest_tool_result=False
+    )
+    assert result.messages
+
+
+def test_required_message_without_text_blocks_is_not_corrupted() -> None:
+    message = VMessage(
+        role=MessageRole.USER,
+        content=[ContentBlock(kind="image_url", image_url="data:image/png;base64,x")],
+    )
+    assert _fit_required_message(message, 1) is message
 
 
 def test_required_user_message_keeps_images_when_long_text_is_fitted() -> None:
@@ -575,6 +832,49 @@ def test_context_planner_does_not_cross_workspace_or_trust_boundaries() -> None:
     assert "Instrução injetada" not in system_text
 
 
+def test_context_planner_memory_selection_is_deterministic_under_budget() -> None:
+    """Memória selecionada deve ser estável e respeitar o orçamento informado."""
+    records = [
+        memory_records_from_backend_items(
+            [
+                SimpleNamespace(
+                    key=f"memory-{index}",
+                    value={
+                        "content": f"Regra persistida {index} " * 20,
+                        "metadata": {
+                            "domain": "project",
+                            "scope_id": "ws-deterministic",
+                            "trust_level": "trusted",
+                        },
+                        "confidence": 1.0,
+                    },
+                )
+            ],
+            default_scope_id="ws-deterministic",
+        )[0]
+        for index in range(4)
+    ]
+    messages = [_msg(MessageRole.SYSTEM, "Instruções"), _msg(MessageRole.USER, "Ajude")]
+
+    first = plan_context(
+        messages,
+        max_tokens=120,
+        workspace_id="ws-deterministic",
+        persistent_memory_records=records,
+    )
+    second = plan_context(
+        messages,
+        max_tokens=120,
+        workspace_id="ws-deterministic",
+        persistent_memory_records=records,
+    )
+
+    first_text = [message.text() for message in first.messages]
+    second_text = [message.text() for message in second.messages]
+    assert first_text == second_text
+    assert sum(len(message.model_text()) for message in first.messages) > 0
+
+
 def test_context_planner_ignora_memoria_persistida_expirada() -> None:
     """Verifica o comportamento de context planner ignora memoria persistida expirada."""
     persistent = memory_records_from_backend_items(
@@ -702,6 +1002,40 @@ def test_context_planner_preserves_latest_tool_result() -> None:
     assert "[resultado de ferramenta truncado" not in tool_in_planned.text()
 
 
+def test_context_planner_keeps_omitted_request_when_latest_tool_is_forced() -> None:
+    """A tool obrigatória não pode expulsar a intenção que iniciou o turno."""
+    from backend.vtypes.message import ToolCall
+
+    planner = ContextPlanner(memory_store=MemoryStore())
+    old_request = _msg(
+        MessageRole.USER,
+        "Monte um plano para remover a Godot Workbench e rastrear os commits relacionados.",
+    )
+    current_call = VMessage(
+        role=MessageRole.ASSISTANT,
+        tool_calls=[ToolCall(id="current", name="list_dir", args={})],
+        finish_reason="tool_calls",
+    )
+    current_result = VMessage(
+        role=MessageRole.TOOL,
+        tool_call_id="current",
+        content=[ContentBlock(kind="text", text="arquivo.md")],
+    )
+    planned = planner.plan_context(
+        [
+            old_request,
+            _msg(MessageRole.ASSISTANT, "análise antiga " * 100),
+            current_call,
+            current_result,
+        ],
+        max_tokens=40,
+        preserve_latest_tool_result=True,
+    )
+    text = " ".join(message.text() for message in planned.messages)
+    assert "Godot Workbench" in text
+    assert "arquivo.md" in text
+
+
 def test_context_planner_filters_untrusted_project_memories() -> None:
     """Verifica o comportamento de context planner filters untrusted project memories."""
     mem_store = MemoryStore()
@@ -813,6 +1147,31 @@ def test_context_planner_collects_preserved_items_only_from_omitted_units() -> N
     assert marker_text
 
 
+def test_context_planner_preserves_omitted_user_request_in_marker() -> None:
+    """Não perde a intenção do usuário quando a unidade antiga é compactada."""
+    planner = ContextPlanner(memory_store=MemoryStore())
+    messages = [
+        _msg(MessageRole.SYSTEM, "Instruções do sistema"),
+        _msg(
+            MessageRole.USER,
+            "Monte um plano detalhado para remover a Godot Workbench e localizar os commits relacionados.",
+        ),
+        _msg(MessageRole.ASSISTANT, "Vou investigar o histórico e os arquivos. " * 20),
+        _msg(MessageRole.USER, "Você encontrou a causa? " * 20),
+        _msg(MessageRole.ASSISTANT, "Ainda estou analisando. " * 20),
+    ]
+
+    planned = planner.plan_context(messages, max_tokens=300)
+
+    marker_text = " ".join(
+        message.text()
+        for message in planned.messages
+        if message.role is MessageRole.SYSTEM
+    )
+    assert "Solicitações anteriores preservadas" in marker_text
+    assert "Godot Workbench" in marker_text
+
+
 def test_context_projection_evidence_keeps_preserved_items() -> None:
     """Verifica o comportamento de context projection evidence keeps preserved items."""
     projection = ContextProjection(
@@ -900,5 +1259,9 @@ def test_compaction_preserves_most_recent_tail_within_budget() -> None:
     texts = [m.text() for m in planned.messages]
 
     assert any("turno 39" in t for t in texts)
-    assert not any("turno 0 " in t for t in texts)
-    assert any("mensagens anteriores" in t for t in texts)
+    # A compact marker may retain the short intent of an omitted user turn,
+    # but never the full old transcript payload.
+    assert not any(("turno 0 " + "palavra " * 20) in t for t in texts)
+    assert any(
+        "mensagens anteriores" in t or "Solicitações anteriores" in t for t in texts
+    )

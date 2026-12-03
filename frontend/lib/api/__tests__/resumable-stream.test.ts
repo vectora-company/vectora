@@ -50,6 +50,18 @@ describe("withResume", () => {
     expect(out).toEqual(["run-1:1", "run-1:2", "run-1:3", "run-1:4"]);
   });
 
+  it("descarta replay inclusivo do cursor sem duplicar o evento", async () => {
+    const open = vi.fn(() => from([ev(2), ev(3, "done")]));
+    const out = await collect(
+      withResume(from([ev(1), ev(2)]), {
+        open,
+        isUnavailable: never,
+        delayMs: noDelay,
+      }),
+    );
+    expect(out).toEqual(["run-1:1", "run-1:2", "run-1:3"]);
+  });
+
   it("retoma depois de uma falha de transporte", async () => {
     const open = vi.fn(() => from([ev(2, "done")]));
     const out = await collect(

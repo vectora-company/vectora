@@ -168,6 +168,45 @@ describe("useBackgroundTasks", () => {
     ).toBe(true);
   });
 
+  it("updateTask envia o payload parcial por PATCH e informa falhas", async () => {
+    let updateOk = true;
+    const calls = installFetch((url, init) => {
+      if (url.endsWith("/tasks") || url.endsWith("/runs")) return jsonRes([]);
+      if (init?.method === "PATCH") return jsonRes({}, updateOk);
+      return jsonRes({});
+    });
+    const { result } = renderHook(() => useBackgroundTasks("thread-edit"));
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    let ok = false;
+    await act(async () => {
+      ok = await result.current.updateTask("task-1", {
+        name: "Revisão semanal",
+        trigger_config: { cron_expr: "30 14 * * 5" },
+        agent_profile_id: "profile-1",
+      });
+    });
+    expect(ok).toBe(true);
+    expect(fetch).toHaveBeenCalledWith(
+      "/sessions/thread-edit/background/tasks/task-1",
+      expect.objectContaining({
+        method: "PATCH",
+        body: JSON.stringify({
+          name: "Revisão semanal",
+          trigger_config: { cron_expr: "30 14 * * 5" },
+          agent_profile_id: "profile-1",
+        }),
+      }),
+    );
+
+    updateOk = false;
+    await act(async () => {
+      ok = await result.current.updateTask("task-1", { name: "Não salva" });
+    });
+    expect(ok).toBe(false);
+    expect(calls.some((call) => call.method === "PATCH")).toBe(true);
+  });
+
   it("cache SWR: remontar dentro do TTL não refaz o fetch; invalidar dispara de novo", async () => {
     const calls = installFetch((url) => {
       if (url.endsWith("/tasks")) return jsonRes([TASK]);

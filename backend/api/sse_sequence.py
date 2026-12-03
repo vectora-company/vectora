@@ -50,6 +50,11 @@ class RunEventLog:
 
     def add(self, chunk: str) -> str:
         """Numera ``chunk``, guarda e devolve a linha numerada."""
+        # `done` é o terminal autoritativo do protocolo. Providers podem ainda
+        # finalizar callbacks depois dele; nunca devemos reabrir o run nem
+        # persistir eventos pós-terminal.
+        if self.finished:
+            return ""
         if self.seq == 0 and not self.run_id:
             self.run_id = _run_id_of(chunk)
             if self.run_id:
@@ -63,6 +68,8 @@ class RunEventLog:
             del self._lines[0]
             self._first_seq += 1
         self._wake()
+        if _is_terminal(chunk):
+            self.finish()
         return stamped
 
     def finish(self) -> None:
@@ -150,6 +157,16 @@ def _run_id_of(chunk: str) -> str:
     return value if isinstance(value, str) else ""
 
 
+def _is_terminal(chunk: str) -> bool:
+    if not chunk.startswith(_DATA_PREFIX):
+        return False
+    try:
+        payload = json.loads(chunk[len("data: ") :])
+    except ValueError:
+        return False
+    return isinstance(payload, dict) and payload.get("type") == "done"
+
+
 async def sequence_stream(
     stream: AsyncGenerator[str], log: RunEventLog | None = None
 ) -> AsyncGenerator[str]:
@@ -166,7 +183,9 @@ async def sequence_stream(
                 # ainda emite aqui já não tem destinatário e não é numerado.
                 yield chunk
                 continue
-            yield log.add(chunk)
+            stamped = log.add(chunk)
+            if stamped:
+                yield stamped
     finally:
         await stream.aclose()
         if not log.detached:

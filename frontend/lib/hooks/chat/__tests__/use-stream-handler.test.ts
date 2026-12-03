@@ -1101,6 +1101,10 @@ describe("useStreamHandler.processStream", () => {
     ]);
     // Output final chegou — a UI passa a mostrar `output`, não mais as linhas.
     expect(tc?.output).toBe("done");
+    expect(a?.thinkingSteps).toEqual([
+      "Executando terminal",
+      "Concluída: terminal",
+    ]);
   });
 
   it("create_artifact só invalida o cache do Plan no tool_result (não no tool_call)", async () => {

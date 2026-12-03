@@ -71,11 +71,10 @@ export type WorkbenchTab =
   | "storage"
   | "tasks"
   | "context_graph"
-  | "library"
-  | "godot";
+  | "library";
 
 // Ordem: file system → git → plan → segundo plano → browser → memory (rag) →
-// context graph → Godot → library (MCP/Skills/Memory) → terminal (shell).
+// context graph → library (MCP/Skills/Memory) → terminal (shell).
 export const WORKBENCH_TABS: WorkbenchTab[] = [
   "files",
   "git",
@@ -84,7 +83,6 @@ export const WORKBENCH_TABS: WorkbenchTab[] = [
   "browser",
   "storage",
   "context_graph",
-  "godot",
   "library",
   "terminal",
 ];
@@ -227,6 +225,7 @@ export interface BackgroundTaskItem {
   id: string;
   session_id: string;
   workspace_id: string | null;
+  agent_profile_id?: string | null;
   kind: "routine" | "heartbreak" | "subagent";
   name: string;
   instruction: string;
@@ -520,7 +519,8 @@ export const useWorkbenchStore = create<WorkbenchState>()(
 
         getActiveTab: (threadId) => {
           const stored = get().activeTabByThread[threadId];
-          if (stored) return stored;
+          // Tabs removidas não podem reabrir por estado persistido antigo.
+          if (stored && WORKBENCH_TABS.includes(stored)) return stored;
           // Sem preferência salva, abrir o plano estruturado da conversa,
           // incluindo a checklist ao vivo de write_todos. Sem plano, usar
           // Arquivos como padrão.

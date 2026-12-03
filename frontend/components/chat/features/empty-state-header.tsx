@@ -13,6 +13,8 @@ interface EmptyStateHeaderProps {
   workspaceId?: string;
   /** Renderiza a marca e as sugestões dentro da coluna estreita do IDE. */
   compact?: boolean;
+  showTitle?: boolean;
+  showHomeGuidance?: boolean;
 }
 
 /** Stacks conhecidas com 3 sugestões cada. "unknown" é o fallback. */
@@ -35,6 +37,8 @@ export function EmptyStateHeader({
   onSelect,
   workspaceId,
   compact = false,
+  showTitle = true,
+  showHomeGuidance = false,
 }: EmptyStateHeaderProps) {
   // Busca o stack hint apenas quando há workspace ativo.
   const { data: hintData } = useQuery({
@@ -76,12 +80,31 @@ export function EmptyStateHeader({
             {m.app_name()}
           </span>
         </div>
-        <h2
-          className={`max-w-full break-words px-2 font-semibold text-foreground ${compact ? "mb-4 text-lg leading-tight" : "mb-6 text-xl sm:mb-8 sm:text-3xl lg:text-4xl"}`}
-          style={{ fontFamily: "var(--font-aeonik-mono)" }}
-        >
-          {m.welcome_title()}
-        </h2>
+        {showTitle && (
+          <h2
+            className={`max-w-full break-words px-2 font-semibold text-foreground ${compact ? "mb-4 text-lg leading-tight" : "mb-6 text-xl sm:mb-8 sm:text-3xl lg:text-4xl"}`}
+            style={{ fontFamily: "var(--font-aeonik-mono)" }}
+          >
+            {m.welcome_title()}
+          </h2>
+        )}
+
+        {showHomeGuidance && (
+          <div className="mx-auto grid w-full max-w-2xl gap-3 px-4 text-center text-sm text-muted-foreground sm:grid-cols-2">
+            <div className="rounded-xl border border-border/60 bg-muted/20 p-4">
+              <p className="font-medium text-foreground">
+                {m.home_code_guidance_title()}
+              </p>
+              <p className="mt-1">{m.home_code_guidance_description()}</p>
+            </div>
+            <div className="rounded-xl border border-border/60 bg-muted/20 p-4">
+              <p className="font-medium text-foreground">
+                {m.home_chat_guidance_title()}
+              </p>
+              <p className="mt-1">{m.home_chat_guidance_description()}</p>
+            </div>
+          </div>
+        )}
 
         {onSelect && (
           <div

@@ -272,6 +272,8 @@ export function ResizableDialogContent({
           )}
           style={{
             width: `min(${defaultWidth}px, calc(100vw - 2rem))`,
+            height: "auto",
+            maxHeight: `calc(100vh - var(--titlebar-h, 0px) - 2rem)`,
             ...style,
           }}
           {...props}

@@ -92,9 +92,21 @@ export function useIsWorkspaceChosen(threadId: string): boolean {
  * `ChatConfig.create_new_workspace` / `_resolve_workspace_id(force_new=...)`.
  */
 const createNew = new Map<string, number>();
+const createNewTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
 export function markCreateNewWorkspace(threadId: string): void {
-  createNew.set(threadId, Date.now());
+  const previousTimer = createNewTimers.get(threadId);
+  if (previousTimer) clearTimeout(previousTimer);
+  const markedAt = Date.now();
+  createNew.set(threadId, markedAt);
+  createNewTimers.set(
+    threadId,
+    setTimeout(() => {
+      if (createNew.get(threadId) !== markedAt) return;
+      createNew.delete(threadId);
+      createNewTimers.delete(threadId);
+    }, TTL_MS + 1),
+  );
 }
 
 /** Consome o sinal (remove após ler) — vale só pro primeiro turno da
@@ -102,6 +114,9 @@ export function markCreateNewWorkspace(threadId: string): void {
  * (ver ThreadEvent.workspace_id + syncActiveLocal). */
 export function consumeCreateNewWorkspace(threadId: string): boolean {
   const at = createNew.get(threadId);
+  const timer = createNewTimers.get(threadId);
+  if (timer) clearTimeout(timer);
+  createNewTimers.delete(threadId);
   createNew.delete(threadId);
   if (at === undefined) return false;
   return Date.now() - at <= TTL_MS;

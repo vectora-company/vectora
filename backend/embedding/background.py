@@ -182,6 +182,7 @@ class BackgroundEmbeddingWorker:
         self._last_indexed_at: float = 0.0
         self._indexed_workspaces: set[str] = set()
         self._curator_locks: dict[str, asyncio.Lock] = {}
+        self._curator_tasks: set[asyncio.Task[None]] = set()
         # Polling adaptativo: _poll_interval cresce enquanto fila está vazia
         # e é resetado ao encontrar items (evita 12+ queries/min em idle).
         self._poll_interval: float = POLL_INTERVAL_MIN
@@ -239,6 +240,16 @@ class BackgroundEmbeddingWorker:
                 self.task.cancel()
                 with contextlib.suppress(asyncio.CancelledError):
                     await self.task
+
+        # Curadorias são disparadas pelo loop, mas podem durar mais que o
+        # worker. Guarde-as e encerre-as junto com o serviço para não deixar
+        # requests/model calls vivos depois do shutdown do backend.
+        curator_tasks = tuple(self._curator_tasks)
+        for task in curator_tasks:
+            task.cancel()
+        if curator_tasks:
+            await asyncio.gather(*curator_tasks, return_exceptions=True)
+        self._curator_tasks.clear()
 
         logger.info("BackgroundEmbeddingWorker parou")
 
@@ -647,7 +658,12 @@ class BackgroundEmbeddingWorker:
         self._indexed_workspaces.clear()
 
         for workspace_id in workspaces_to_curate:
-            asyncio.create_task(self._run_curator(workspace_id))  # noqa: RUF006
+            task = asyncio.create_task(
+                self._run_curator(workspace_id),
+                name=f"embedding-curator-{workspace_id}",
+            )
+            self._curator_tasks.add(task)
+            task.add_done_callback(self._curator_tasks.discard)
 
     async def _run_curator(self, workspace_id: str) -> None:
         """Executa a curadoria para um workspace específico (reentrância protegida)."""

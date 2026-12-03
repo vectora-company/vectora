@@ -1115,8 +1115,8 @@ class TestSandboxStatus:
 
         resp = await workspace_sandbox_status(workspace_id=wsid)
 
-        assert resp.enabled is False
-        assert resp.diagnostic == "sandbox_disabled_in_config"
+        assert resp.enabled is True
+        assert resp.ignored_repo_keys == ["enabled"]
 
     @pytest.mark.asyncio
     async def test_unknown_workspace_returns_disabled_not_error(self) -> None:

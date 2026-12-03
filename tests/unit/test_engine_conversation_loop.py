@@ -30,8 +30,9 @@ from backend.engine.conversation_loop import (
     _bind_decision_model_snapshot,
     _build_selected_decision_harness,
     _consume_preapproval_grant,
+    _ensure_active_turn_intent,
+    _is_turn_replayable_tool,
     _load_persistent_context_memories,
-    _looks_like_post_tool_restart,
     _persist_decision_model_record,
     _preserve_latest_tool_result,
     _record_turn_telemetry,
@@ -51,6 +52,7 @@ from backend.engine.stream_events import (
     ToolActivity,
     ToolCallStarted,
     ToolResult,
+    TurnStateChanged,
     WorkbenchInvalidate,
 )
 from backend.llm.systemone.types import DecisionProviderType
@@ -59,7 +61,8 @@ from backend.persistence.native.session_store import SessionStore
 from backend.persistence.native.store import Item, SearchItem
 from backend.persistence.telemetry import telemetry
 from backend.scheduling.dag import DAGStore
-from backend.services.context_planner import compute_transcript_hash
+from backend.services.context_manifest import ContextManifest
+from backend.services.context_planner import PlannedContext, compute_transcript_hash
 from backend.services.policy_compiler import PolicySnapshot, compile_policy_snapshot
 from backend.services.verification import VerificationResult
 from backend.storage.sqlite.pool import AsyncConnectionPool
@@ -83,17 +86,148 @@ from backend.vtypes.message import (
     VMessage,
     VMessageChunk,
 )
+
+
+@pytest.mark.parametrize(
+    ("name", "replayable"),
+    [("search_tools", True), ("enable_toolset", True), ("list_dir", False)],
+)
+def test_turn_replay_policy_is_restricted_to_discovery_tools(
+    name: str, replayable: bool
+) -> None:
+    assert (
+        _is_turn_replayable_tool(ToolCall(id="call", name=name, args={})) is replayable
+    )
+
+
+def test_active_turn_intent_is_injected_after_tool_activity() -> None:
+    request = VMessage(
+        role=MessageRole.USER,
+        content=[
+            ContentBlock(
+                kind="text", text="Monte um plano para remover a Godot Workbench."
+            )
+        ],
+    )
+    planned = PlannedContext(
+        messages=[
+            VMessage(
+                role=MessageRole.SYSTEM,
+                content=[ContentBlock(kind="text", text="system")],
+            ),
+            VMessage(
+                role=MessageRole.TOOL, content=[ContentBlock(kind="text", text="ok")]
+            ),
+        ],
+        manifest=ContextManifest(total_tokens=1),
+    )
+    result = _ensure_active_turn_intent(planned, [request], active=True)
+    assert result.messages[1].role is MessageRole.SYSTEM
+    assert "Objetivo ativo deste turno" in result.messages[1].text()
+    assert "Godot Workbench" in result.messages[1].text()
+
+
+def test_active_turn_intent_is_explicit_even_when_request_is_visible() -> None:
+    request = VMessage(
+        role=MessageRole.USER,
+        content=[
+            ContentBlock(kind="text", text="Continue o plano da Godot Workbench agora.")
+        ],
+    )
+    planned = PlannedContext(
+        messages=[request], manifest=ContextManifest(total_tokens=1)
+    )
+    result = _ensure_active_turn_intent(planned, [request], active=True)
+    assert any(
+        "Objetivo ativo deste turno" in message.text() for message in result.messages
+    )
+
+
+def test_active_turn_intent_readds_request_removed_by_compaction() -> None:
+    request = VMessage(
+        role=MessageRole.USER,
+        content=[
+            ContentBlock(
+                kind="text",
+                text="Monte um plano detalhado para remover a Godot Workbench e audite os commits relacionados.",
+            )
+        ],
+    )
+    planned = PlannedContext(
+        messages=[
+            VMessage(
+                role=MessageRole.SYSTEM,
+                content=[ContentBlock(kind="text", text="system")],
+            )
+        ],
+        manifest=ContextManifest(total_tokens=1),
+    )
+
+    result = _ensure_active_turn_intent(planned, [request], active=True)
+
+    assert result.messages[-1].role is MessageRole.USER
+    assert result.messages[-1].text() == request.text()
+
+
+def test_active_turn_intent_preserves_substantive_request_over_short_followup() -> None:
+    request = VMessage(
+        role=MessageRole.USER,
+        content=[
+            ContentBlock(
+                kind="text",
+                text="Monte um plano detalhado para remover a Godot Workbench.",
+            )
+        ],
+    )
+    planned = PlannedContext(messages=[], manifest=ContextManifest(total_tokens=0))
+    result = _ensure_active_turn_intent(
+        planned,
+        [
+            request,
+            VMessage(
+                role=MessageRole.USER, content=[ContentBlock(kind="text", text="oi")]
+            ),
+        ],
+        active=True,
+    )
+    assert "Objetivo ativo deste turno" in result.messages[0].text()
+    assert (
+        result.messages[0]
+        .text()
+        .endswith("Monte um plano detalhado para remover a Godot Workbench.")
+    )
+
+
+def test_active_turn_intent_usa_mensagem_curta_se_nao_houver_tarefa() -> None:
+    planned = PlannedContext(messages=[], manifest=ContextManifest(total_tokens=0))
+    result = _ensure_active_turn_intent(
+        planned,
+        [
+            VMessage(
+                role=MessageRole.USER, content=[ContentBlock(kind="text", text="oi")]
+            )
+        ],
+        active=True,
+    )
+    assert result.messages[0].text().endswith("oi")
+
+
+def test_active_turn_intent_is_not_injected_without_tool_activity() -> None:
+    request = VMessage(
+        role=MessageRole.USER,
+        content=[
+            ContentBlock(
+                kind="text",
+                text="Uma solicitação longa o bastante para ser preservada.",
+            )
+        ],
+    )
+    planned = PlannedContext(messages=[], manifest=ContextManifest(total_tokens=0))
+    result = _ensure_active_turn_intent(planned, [request], active=False)
+    assert result.messages == []
+
+
 from tests.chat_fakes import ScriptedChatClient, tool_call_chunk
-
-
-def test_post_tool_restart_detects_generic_greeting() -> None:
-    assert _looks_like_post_tool_restart("Olá! Como posso ajudar?")
-    assert _looks_like_post_tool_restart("Oi! Em que posso ajudar?")
-
-
-def test_post_tool_restart_keeps_useful_response() -> None:
-    assert not _looks_like_post_tool_restart("Criei os sete cadernos solicitados.")
-    assert not _looks_like_post_tool_restart("Olá! Li os arquivos e encontrei o plano.")
 
 
 class _ScheduledTask(TypedDict):
@@ -206,6 +340,10 @@ def ctx() -> ToolContext:
 def _text_chunk(text: str) -> VMessageChunk:
     """Executa a operação  texto chunk."""
     return VMessageChunk(delta_text=text)
+
+
+def _reasoning_chunk(text: str) -> VMessageChunk:
+    return VMessageChunk(delta_reasoning=text)
 
 
 @pytest.mark.parametrize(
@@ -959,7 +1097,10 @@ class TestParadaNormal:
         stored = await session_store.get_agent_run("run-gate-order")
         assert stored is not None
         assert stored.status == "passed"
-        assert stored.evidence[-1]["snapshot_sha256"] == "snapshot"
+        verification_evidence = next(
+            entry for entry in reversed(stored.evidence) if "snapshot_sha256" in entry
+        )
+        assert verification_evidence["snapshot_sha256"] == "snapshot"
 
     async def test_run_sem_gates_termina_nao_verificado(
         self,
@@ -999,8 +1140,11 @@ class TestParadaNormal:
         assert stored.status == "degraded"
         assert "Nenhum quality gate" in (stored.detail or "")
         assert "sucesso" not in (stored.detail or "")
-        assert stored.evidence[-1]["outcome"] == "not_run"
-        assert stored.evidence[-1]["gates_evaluated"] == 0
+        verification_evidence = next(
+            entry for entry in reversed(stored.evidence) if "outcome" in entry
+        )
+        assert verification_evidence["outcome"] == "not_run"
+        assert verification_evidence["gates_evaluated"] == 0
 
     async def test_checkpoint_de_tool_impede_reexecucao_cego(
         self, session_store: SessionStore, ctx: ToolContext
@@ -1072,7 +1216,7 @@ class TestParadaNormal:
         caplog: pytest.LogCaptureFixture,
     ) -> None:
         """Verifica o comportamento de resposta vazia emite erro diagnosticavel."""
-        client = ScriptedChatClient([[]])
+        client = ScriptedChatClient([[], []])
         events: list[EngineEvent] = []
 
         async def on_event(event: EngineEvent) -> None:
@@ -1106,6 +1250,26 @@ class TestParadaNormal:
             and getattr(record, "chunk_count", None) == 0
             for record in caplog.records
         )
+
+    async def test_resposta_vazia_e_reprocessada_antes_de_falhar(
+        self, session_store: SessionStore, ctx: ToolContext
+    ) -> None:
+        client = ScriptedChatClient([[], [_text_chunk("olá depois do retry")]])
+        await session_store.create_session("thread-empty-retry", user_id=ctx.user_id)
+
+        result = await run_conversation(
+            session_store=session_store,
+            chat_client=client,
+            tool_registry=ToolRegistry(),
+            ctx=ctx,
+            thread_id="thread-empty-retry",
+            config=LoopConfig(),
+        )
+
+        assert result.stopped_reason == "stop"
+        assert result.final_message is not None
+        assert result.final_message.text() == "olá depois do retry"
+        assert client.chamadas == 2
 
     async def test_provider_sem_id_usa_identidade_nova_em_turnos_consecutivos(
         self, session_store: SessionStore, ctx: ToolContext
@@ -1179,6 +1343,9 @@ class TestMaxIterations:
         assert client.chamadas == 3
         sinais = [e for e in events if isinstance(e, ErrorSignal)]
         assert any(e.code == "RECURSION_LIMIT" for e in sinais)
+        estados = [e for e in events if isinstance(e, TurnStateChanged)]
+        assert estados[-1].status == "failed"
+        assert estados[-1].phase == "max_iterations"
 
 
 class TestGuardrailDeRepeticao:
@@ -1326,6 +1493,107 @@ class TestGuardrailDeRepeticao:
             message.role is not MessageRole.ASSISTANT or message.tool_calls
             for message in historico
         )
+
+    async def test_discovery_calls_intercaladas_nao_esgotam_o_turno(
+        self, session_store: SessionStore, ctx: ToolContext
+    ) -> None:
+        """Intercalação de enable_toolset deve ser interrompida por progresso inexistente."""
+
+        @vtool(extras=ToolExtras())
+        async def enable_toolset(name: str, ctx: ToolContext) -> str:
+            return f"enabled:{name}"
+
+        registry = ToolRegistry()
+        _register(registry, "enable_toolset")
+        await session_store.create_session(
+            "thread-discovery-cycle", user_id=ctx.user_id
+        )
+        names = ["workspace", "context_graph"] * 3
+        turns = [
+            [
+                tool_call_chunk(
+                    index=0,
+                    id=f"call_{i}",
+                    name="enable_toolset",
+                    args=json.dumps({"name": name}),
+                )
+            ]
+            for i, name in enumerate(names)
+        ]
+        events: list[EngineEvent] = []
+
+        async def on_event(event: EngineEvent) -> None:
+            events.append(event)
+
+        result = await run_conversation(
+            session_store=session_store,
+            chat_client=ScriptedChatClient(turns),
+            tool_registry=registry,
+            ctx=ctx,
+            thread_id="thread-discovery-cycle",
+            config=LoopConfig(max_iterations=50),
+            on_event=on_event,
+        )
+
+        assert result.stopped_reason == "loop_cap_exceeded"
+        errors = [event for event in events if isinstance(event, ErrorSignal)]
+        assert any("discovery call" in event.message for event in errors)
+
+    async def test_tool_de_leitura_repetida_intercalada_e_interrompida(
+        self,
+        session_store: SessionStore,
+        ctx: ToolContext,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """Leituras idênticas não podem consumir dezenas de iterações do turno."""
+
+        # `@vtool` registra no singleton global. Isole o namespace do teste:
+        # sem isso, a ordem da suíte pode deixar `file_read` previamente
+        # registrado e este teste falha antes de exercitar o loop.
+        monkeypatch.setattr(TOOL_REGISTRY, "_tools", {})
+
+        @vtool(extras=ToolExtras())
+        async def file_read(path: str, ctx: ToolContext) -> str:
+            return f"conteúdo:{path}"
+
+        @vtool(extras=ToolExtras())
+        async def list_dir(path: str, ctx: ToolContext) -> str:
+            return f"lista:{path}"
+
+        registry = ToolRegistry()
+        _register(registry, "file_read")
+        _register(registry, "list_dir")
+        await session_store.create_session("thread-read-cycle", user_id=ctx.user_id)
+        turns = []
+        for i in range(6):
+            turns.append(
+                [
+                    tool_call_chunk(
+                        index=0,
+                        id=f"read-{i}",
+                        name="file_read",
+                        args='{"path":"AGENTS.md"}',
+                    )
+                ]
+            )
+            turns.append(
+                [
+                    tool_call_chunk(
+                        index=0, id=f"list-{i}", name="list_dir", args='{"path":"."}'
+                    )
+                ]
+            )
+
+        result = await run_conversation(
+            session_store=session_store,
+            chat_client=ScriptedChatClient(turns),
+            tool_registry=registry,
+            ctx=ctx,
+            thread_id="thread-read-cycle",
+            config=LoopConfig(max_iterations=50),
+        )
+
+        assert result.stopped_reason == "loop_cap_exceeded"
 
 
 class TestToolCallsSequenciais:
@@ -1513,6 +1781,28 @@ class TestHitl:
 
 
 class TestEmissaoDeEventos:
+    async def test_reasoning_emite_estado_autoritativo_do_turno(
+        self, session_store: SessionStore, ctx: ToolContext
+    ) -> None:
+        events: list[EngineEvent] = []
+
+        async def on_event(event: EngineEvent) -> None:
+            events.append(event)
+
+        await run_conversation(
+            session_store=session_store,
+            chat_client=ScriptedChatClient(
+                [[_reasoning_chunk("analisando"), _text_chunk("feito")]]
+            ),
+            tool_registry=ToolRegistry(),
+            ctx=ctx,
+            thread_id="thread-1",
+            config=LoopConfig(),
+            on_event=on_event,
+        )
+        states = [event for event in events if isinstance(event, TurnStateChanged)]
+        assert any(state.phase == "reasoning" for state in states)
+
     async def test_token_e_message_break_emitidos_na_ordem(
         self, session_store: SessionStore, ctx: ToolContext
     ) -> None:
@@ -1534,7 +1824,9 @@ class TestEmissaoDeEventos:
             on_event=on_event,
         )
 
-        assert events == [
+        assert [
+            event for event in events if isinstance(event, (MessageChunk, MessageBreak))
+        ] == [
             MessageChunk(content="oi"),
             MessageChunk(content=" tudo bem"),
             MessageBreak(),
@@ -2417,6 +2709,9 @@ class TestLoopCapGuardrail:
         assert client.chamadas < 5
         sinais = [e for e in events if isinstance(e, ErrorSignal)]
         assert any(e.code == "LOOP_CAP_EXCEEDED" for e in sinais)
+        estados = [e for e in events if isinstance(e, TurnStateChanged)]
+        assert estados[-1].status == "failed"
+        assert estados[-1].phase == "loop_cap_exceeded"
 
     async def test_dentro_do_teto_nunca_dispara_o_guardrail(
         self, session_store: SessionStore, ctx: ToolContext

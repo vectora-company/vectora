@@ -12,10 +12,13 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import errno
 import logging
 import os
 import platform
 import shutil
+import signal
+import struct
 import sys
 import threading
 import time
@@ -57,6 +60,159 @@ def _load_pty_backend() -> PtyBackend | None:
 
 
 _Backend = _load_pty_backend()
+
+
+class _PosixSpawnPtyProcess:
+    """PTY Linux iniciado com posix_spawn, sem fork do processo backend."""
+
+    def __init__(self, pid: int, master_fd: int) -> None:
+        self.pid = pid
+        self.fd = master_fd
+        self._wait_lock = threading.Lock()
+        self._status: int | None = None
+        self._closed = False
+
+    @classmethod
+    def spawn(
+        cls,
+        argv: list[str],
+        *,
+        cwd: str,
+        env: dict[str, str],
+        rows: int,
+        cols: int,
+    ) -> _PosixSpawnPtyProcess:
+        import fcntl
+        import pty
+        import termios
+
+        setsid = shutil.which("setsid")
+        if setsid is None or not hasattr(os, "posix_spawn"):
+            raise NotImplementedError("posix_spawn com setsid não está disponível")
+        master_fd, slave_fd = pty.openpty()
+        try:
+            slave_name = os.ttyname(slave_fd)
+            fcntl.ioctl(
+                master_fd,
+                termios.TIOCSWINSZ,
+                struct.pack("HHHH", rows, cols, 0, 0),
+            )
+            os.close(slave_fd)
+            slave_fd = -1
+            shell = "/bin/sh"
+            command = [
+                setsid,
+                "-c",
+                "--",
+                shell,
+                "-c",
+                'cd "$1" || exit; shift; exec "$@"',
+                "vectora-pty",
+                cwd,
+                *argv,
+            ]
+            actions = [
+                (os.POSIX_SPAWN_OPEN, 0, slave_name, os.O_RDWR, 0),
+                (os.POSIX_SPAWN_DUP2, 0, 1),
+                (os.POSIX_SPAWN_DUP2, 0, 2),
+            ]
+            pid = os.posix_spawn(
+                setsid,
+                command,
+                env,
+                file_actions=actions,
+                setpgroup=os.getpgrp(),
+            )
+            for _ in range(1000):
+                try:
+                    if os.getsid(pid) == pid:
+                        break
+                except ProcessLookupError:
+                    # Um comando curto pode terminar antes de completar o
+                    # handshake. O PTY continua disponível para ler a saída.
+                    break
+                time.sleep(0.001)
+            else:
+                with contextlib.suppress(ProcessLookupError):
+                    os.kill(pid, signal.SIGKILL)
+                with contextlib.suppress(ChildProcessError):
+                    os.waitpid(pid, 0)
+                raise RuntimeError("setsid não estabeleceu a sessão do terminal")
+            return cls(pid, master_fd)
+        except Exception:
+            if slave_fd >= 0:
+                with contextlib.suppress(OSError):
+                    os.close(slave_fd)
+            os.close(master_fd)
+            raise
+
+    def read(self, size: int) -> bytes:
+        try:
+            return os.read(self.fd, size)
+        except OSError as exc:
+            if exc.errno == errno.EIO:
+                raise EOFError("PTY fechado") from exc
+            raise
+
+    def write(self, data: bytes | str) -> int:
+        payload = data.encode("utf-8") if isinstance(data, str) else data
+        return os.write(self.fd, payload)
+
+    def setwinsize(self, rows: int, cols: int) -> None:
+        import fcntl
+        import termios
+
+        fcntl.ioctl(
+            self.fd,
+            termios.TIOCSWINSZ,
+            struct.pack("HHHH", rows, cols, 0, 0),
+        )
+
+    def isalive(self) -> bool:
+        with self._wait_lock:
+            if self._status is not None:
+                return False
+            try:
+                pid, status = os.waitpid(self.pid, os.WNOHANG)
+            except ChildProcessError:
+                self._status = 0
+                return False
+            if pid == 0:
+                return True
+            self._status = status
+            return False
+
+    def terminate(self, force: bool = False) -> bool:
+        with self._wait_lock:
+            if self._status is None:
+                try:
+                    child_pid, status = os.waitpid(self.pid, os.WNOHANG)
+                except ChildProcessError:
+                    self._status = 0
+                    child_pid = self.pid
+                    status = 0
+                if child_pid == 0:
+                    with contextlib.suppress(ProcessLookupError):
+                        os.killpg(self.pid, signal.SIGHUP)
+                    if force:
+                        with contextlib.suppress(ProcessLookupError):
+                            os.killpg(self.pid, signal.SIGKILL)
+                        try:
+                            _, status = os.waitpid(self.pid, 0)
+                        except ChildProcessError:
+                            status = 0
+                        self._status = status
+                else:
+                    self._status = status
+        self.close()
+        return True
+
+    def close(self) -> None:
+        if self._closed:
+            return
+        self._closed = True
+        with contextlib.suppress(OSError):
+            os.close(self.fd)
 
 
 def _default_shell() -> list[str]:
@@ -115,9 +271,9 @@ def _terminal_environment(
 class PtySession:
     """Sessão de pseudo-terminal — wrapper async cross-platform.
 
-    Use ``create()`` (não chame o construtor diretamente) para spawn assíncrono
-    e arranque do read-loop. ``read()`` devolve bytes ou ``None`` quando o
-    processo encerra.
+    Use ``create_async()`` em fluxos assíncronos (ou ``create()`` em integrações
+    síncronas legadas) para iniciar o processo e o read-loop. ``read()``
+    devolve bytes ou ``None`` quando o processo encerra.
     """
 
     #: Tamanho máximo do scrollback retido por sessão — limita memória por PTY
@@ -154,6 +310,8 @@ class PtySession:
         self._rate_events: deque[float] = deque()
         self._closed = False
         self._read_task: asyncio.Task[None] | None = None
+        self._spawned_at = time.perf_counter()
+        self._first_output_logged = False
 
     # ── Factory ──────────────────────────────────────────────────────────────
 
@@ -179,6 +337,135 @@ class PtySession:
                 "ptyprocess no Unix)."
             )
 
+        proc, cmd = cls._spawn_process(
+            cwd=cwd,
+            env=env,
+            argv=argv,
+            cols=cols,
+            rows=rows,
+            policy=policy,
+            egress_dir=egress_dir,
+        )
+
+        session = cls(
+            terminal_id=terminal_id,
+            workspace_id=workspace_id,
+            thread_id=thread_id,
+            user_id=user_id,
+            proc=proc,
+        )
+        session._read_task = asyncio.create_task(
+            session._read_loop(), name=f"pty-read-{terminal_id}"
+        )
+        logger.info(
+            "pty_session: spawn %s (terminal=%s workspace=%s)",
+            cmd[0],
+            terminal_id,
+            workspace_id,
+        )
+        return session
+
+    @classmethod
+    async def create_async(
+        cls,
+        *,
+        terminal_id: str,
+        workspace_id: str,
+        thread_id: str,
+        cwd: str,
+        user_id: str = "local",
+        env: dict[str, str] | None = None,
+        cols: int = 80,
+        rows: int = 24,
+        argv: list[str] | None = None,
+        policy: SandboxPolicy | None = None,
+        egress_dir: str | None = None,
+    ) -> PtySession:
+        """Inicia o PTY fora do event loop e registra o read-loop neste loop."""
+        spawn_task = asyncio.get_running_loop().create_task(
+            asyncio.to_thread(
+                cls._spawn_process,
+                cwd=cwd,
+                env=env,
+                argv=argv,
+                cols=cols,
+                rows=rows,
+                policy=policy,
+                egress_dir=egress_dir,
+                fast_spawn=True,
+            ),
+            name=f"pty-spawn-{terminal_id}",
+        )
+        try:
+            proc, cmd = await asyncio.shield(spawn_task)
+        except asyncio.CancelledError:
+
+            def terminate_orphaned_process(
+                completed: asyncio.Task[tuple[PtyProcess, list[str]]],
+            ) -> None:
+                if completed.cancelled():
+                    return
+                try:
+                    spawned_proc, _ = completed.result()
+                except Exception:
+                    return
+                try:
+                    spawned_proc.terminate(force=True)
+                except Exception:
+                    logger.exception(
+                        "pty_session.cancelled_spawn_terminate_failed terminal=%s",
+                        terminal_id,
+                    )
+                close_process = getattr(spawned_proc, "close", None)
+                if callable(close_process):
+                    with contextlib.suppress(Exception):
+                        close_process()
+                logger.info(
+                    "pty_session.cancelled_spawn_cleaned terminal=%s", terminal_id
+                )
+
+            spawn_task.add_done_callback(terminate_orphaned_process)
+            raise
+        session = cls(
+            terminal_id=terminal_id,
+            workspace_id=workspace_id,
+            thread_id=thread_id,
+            user_id=user_id,
+            proc=proc,
+        )
+        session._read_task = asyncio.create_task(
+            session._read_loop(), name=f"pty-read-{terminal_id}"
+        )
+        logger.info(
+            "pty_session: spawn %s (terminal=%s workspace=%s)",
+            cmd[0],
+            terminal_id,
+            workspace_id,
+        )
+        return session
+
+    @staticmethod
+    def _spawn_process(
+        *,
+        cwd: str,
+        env: dict[str, str] | None,
+        argv: list[str] | None,
+        cols: int = 80,
+        rows: int = 24,
+        policy: SandboxPolicy | None,
+        egress_dir: str | None,
+        fast_spawn: bool = False,
+    ) -> tuple[PtyProcess, list[str]]:
+        """Constrói e inicia o processo; seguro para execução em thread."""
+        if _Backend is None and not (
+            fast_spawn and platform.system() == "Linux" and shutil.which("setsid")
+        ):
+            raise RuntimeError(
+                "Backend de PTY indisponível (instale pywinpty no Windows ou "
+                "ptyprocess no Unix)."
+            )
+
+        prepare_started = time.perf_counter()
         cmd = argv or _default_shell()
         merged_env = _terminal_environment(
             dict(os.environ),
@@ -225,34 +512,45 @@ class PtySession:
             ]
 
         # pywinpty aceita lista ou string; ptyprocess espera argv (lista).
+        prepare_ms = (time.perf_counter() - prepare_started) * 1000
+        spawn_started = time.perf_counter()
         try:
-            proc = _Backend.spawn(
-                cmd,
-                dimensions=(rows, cols),
-                cwd=cwd,
-                env=merged_env,
-            )
+            if fast_spawn and platform.system() == "Linux" and shutil.which("setsid"):
+                proc = _PosixSpawnPtyProcess.spawn(
+                    cmd,
+                    cwd=cwd,
+                    env=merged_env,
+                    rows=rows,
+                    cols=cols,
+                )
+            else:
+                backend = _Backend
+                if backend is None:
+                    raise RuntimeError("Backend de PTY não disponível")
+                proc = backend.spawn(
+                    cmd,
+                    dimensions=(rows, cols),
+                    cwd=cwd,
+                    env=merged_env,
+                )
         except Exception as exc:
-            logger.exception("pty_session: falha ao spawn %s", cmd)
+            logger.exception(
+                "pty_session.spawn_failed command=%s prepare_ms=%.1f spawn_ms=%.1f",
+                Path(cmd[0]).name,
+                prepare_ms,
+                (time.perf_counter() - spawn_started) * 1000,
+            )
             raise RuntimeError(f"Falha ao iniciar shell: {exc}") from exc
-
-        session = cls(
-            terminal_id=terminal_id,
-            workspace_id=workspace_id,
-            thread_id=thread_id,
-            user_id=user_id,
-            proc=proc,
+        spawn_ms = (time.perf_counter() - spawn_started) * 1000
+        log = logger.warning if spawn_ms >= 1000 else logger.info
+        log(
+            "pty_session.spawn_complete command=%s sandboxed=%s prepare_ms=%.1f spawn_ms=%.1f",
+            Path(cmd[0]).name,
+            bool(policy is not None and policy.enabled),
+            prepare_ms,
+            spawn_ms,
         )
-        session._read_task = asyncio.create_task(
-            session._read_loop(), name=f"pty-read-{terminal_id}"
-        )
-        logger.info(
-            "pty_session: spawn %s (terminal=%s workspace=%s)",
-            cmd[0],
-            terminal_id,
-            workspace_id,
-        )
-        return session
+        return proc, cmd
 
     # ── Read / Write / Resize / Close ────────────────────────────────────────
 
@@ -274,6 +572,13 @@ class PtySession:
 
                 if not data:
                     break
+                if not self._first_output_logged:
+                    self._first_output_logged = True
+                    logger.info(
+                        "pty_session.first_output terminal=%s delay_ms=%.1f",
+                        self.terminal_id,
+                        (time.perf_counter() - self._spawned_at) * 1000,
+                    )
                 if isinstance(data, str):
                     data = data.encode("utf-8", errors="replace")
                 try:
@@ -413,6 +718,10 @@ class PtySession:
             self._proc.terminate(force=True)
         except Exception:
             logger.debug("pty_session: terminate falhou %s", self.terminal_id)
+        close_process = getattr(self._proc, "close", None)
+        if callable(close_process):
+            with contextlib.suppress(Exception):
+                close_process()
         if self._read_task and not self._read_task.done():
             self._read_task.cancel()
         logger.info("pty_session: encerrado %s", self.terminal_id)

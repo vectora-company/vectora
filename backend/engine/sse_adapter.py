@@ -33,6 +33,7 @@ from backend.engine.stream_events import (
     ToolCallStarted,
     ToolResult,
     TurnFilesChanged,
+    TurnStateChanged,
     UIMetrics,
     VerificationFinished,
     WorkbenchInvalidate,
@@ -51,6 +52,15 @@ def _to_payload(event: EngineEvent) -> schemas.StreamChatEventPayload:  # noqa: 
         return schemas.TokenEvent(content=event.content, node=event.node)
     if isinstance(event, ReasoningChunk):
         return schemas.ReasoningEvent(content=event.content)
+    if isinstance(event, TurnStateChanged):
+        return schemas.TurnStateEvent(
+            turn_id=event.turn_id,
+            run_id=event.run_id,
+            status=event.status,
+            phase=event.phase,
+            sequence=event.sequence,
+            owner_generation=event.owner_generation,
+        )
     if isinstance(event, SteerApplied):
         return schemas.SteerAppliedEvent(content=event.content)
     if isinstance(event, VerificationFinished):

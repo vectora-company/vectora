@@ -651,21 +651,12 @@ function SessionPage() {
       disposeBrowserThread(id);
       if (id !== threadId) return;
       useWindowsStore.getState().closeAll();
-      if (chatMode) {
-        void navigate({ to: "/" });
-      } else {
-        // Code: não herda uma sessão; navega pra /session/new (sem isso a
-        // rota continuava apontando pra thread já deletada, deixando o chat
-        // antigo renderizado atrás do modal) e reabre o seletor de workspace
-        // (mesmo fluxo da "Nova conversa"), em vez de cair numa sessão herdada.
-        void navigate({
-          to: "/session/$threadId",
-          params: { threadId: "new" },
-        });
-        setShowNewChatDialog(true);
-      }
+      // Depois de apagar a sessão atual, não há workspace nem conversa a
+      // escolher. Voltar à tela inicial evita reabrir imediatamente o seletor
+      // e deixa o usuário decidir entre Chat e uma nova sessão de código.
+      void navigate({ to: "/" });
     },
-    [deleteThreadMutation, threadId, navigate, chatMode],
+    [deleteThreadMutation, threadId, navigate],
   );
 
   const handleThreadNotFound = useCallback(() => {

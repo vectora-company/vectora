@@ -58,7 +58,7 @@ async def open_terminal(
         terminal_id = f"agent-{uuid.uuid4().hex[:12]}"
         policy = resolve_policy(Path(workspace.cwd))
         egress_dir = await egress_dir_for(ctx.workspace_id, policy)
-        session = PtySession.create(
+        session = await PtySession.create_async(
             terminal_id=terminal_id,
             workspace_id=ctx.workspace_id,
             thread_id=ctx.thread_id,
@@ -69,7 +69,7 @@ async def open_terminal(
             policy=policy,
             egress_dir=egress_dir,
         )
-        pty_registry.add(session)
+        session = pty_registry.add(session)
         logger.info(
             "terminal_agent_opened",
             extra={

@@ -60,6 +60,7 @@ from backend.engine.stream_events import (
     ToolActivity,
     ToolCallStarted,
     ToolResult,
+    TurnStateChanged,
     VerificationFinished,
     WorkbenchInvalidate,
 )
@@ -106,6 +107,17 @@ idempotente/mutante dele: aqui é só sinal, o LLM/HITL decide o resto."""
 
 _REPEATED_CALL_HARD_LIMIT = 6
 """Limite de segurança antes de encerrar uma chamada de tool presa."""
+
+_DISCOVERY_CALL_HARD_LIMIT = 3
+"""Repetições de uma discovery call, mesmo intercaladas com outra.
+
+Providers podem alternar ``enable_toolset`` entre dois grupos e escapar do
+guardrail de chamadas consecutivas. Depois de três ocorrências da mesma
+assinatura no turno, não há progresso observável para justificar continuar.
+"""
+
+_NO_PROGRESS_CALL_HARD_LIMIT = 6
+"""Limite por assinatura no turno, mesmo quando outras tools são intercaladas."""
 
 logger = logging.getLogger(__name__)
 
@@ -906,29 +918,6 @@ def _args_preview(args: JsonObject) -> str:
 
 _WRITE_TODOS_TOOL_NAME = "write_todos"
 
-_POST_TOOL_RECOVERY_LIMIT = 1
-
-
-def _looks_like_post_tool_restart(text: str) -> bool:
-    """Detecta uma saudação que encerra indevidamente um pedido após tools."""
-    normalized = " ".join(text.casefold().split()).strip(" .!?,;:")
-    if not normalized or len(normalized) > 96:
-        return False
-    greetings = ("olá", "ola", "oi", "hello", "hi")
-    asks = (
-        "como posso ajudar",
-        "em que posso ajudar",
-        "o que você quer",
-        "o que voce quer",
-        "what can i do",
-        "how can i help",
-    )
-    return normalized in greetings or any(
-        normalized.startswith(greeting) and any(ask in normalized for ask in asks)
-        for greeting in greetings
-    )
-
-
 _TERMINAL_NOTICE_PREFIXES = ("[cancelado]", "[falha]")
 
 
@@ -1057,6 +1046,62 @@ def _with_verification_note(
     ]
 
 
+def _ensure_active_turn_intent(
+    planned: PlannedContext, raw_history: list[VMessage], *, active: bool
+) -> PlannedContext:
+    """Keep the current user objective explicit after a tool round.
+
+    The transcript remains authoritative; this is a small system projection,
+    not a synthetic user message.  It prevents a compacted provider prompt
+    from turning the next iteration into a fresh greeting.
+    """
+    if not active:
+        return planned
+    user_messages = [
+        message
+        for message in raw_history
+        if message.role is MessageRole.USER and message.text().strip()
+    ]
+    # A intenção ativa é uma unidade de tarefa. Mensagens curtas de presença
+    # ("oi", "e") não podem substituir a solicitação operacional que iniciou
+    # o turno; quando não há uma solicitação substantiva, usamos a mais recente.
+    latest = next(
+        (
+            message
+            for message in reversed(user_messages)
+            if len(message.text().strip()) >= 40
+        ),
+        user_messages[-1] if user_messages else None,
+    )
+    if latest is None or not latest.text().strip():
+        return planned
+    intent = text_message(
+        MessageRole.SYSTEM,
+        "Objetivo ativo deste turno — continue esta solicitação após as tools; "
+        "não responda com uma saudação nem reinicie a conversa:\n"
+        + latest.text()[:2000],
+    )
+    lead = 0
+    while (
+        lead < len(planned.messages)
+        and planned.messages[lead].role is MessageRole.SYSTEM
+    ):
+        lead += 1
+    planned_user_texts = {
+        message.text()
+        for message in planned.messages
+        if message.role is MessageRole.USER
+    }
+    # A compactação pode truncar ou excluir a unidade mais recente quando o
+    # schema das tools consome o orçamento. Reinsere a mensagem persistida
+    # exata, em vez de depender somente do resumo heurístico.
+    tail = [latest] if latest.text() not in planned_user_texts else []
+    return replace(
+        planned,
+        messages=[*planned.messages[:lead], intent, *planned.messages[lead:], *tail],
+    )
+
+
 async def _with_llm_summary(
     planned: PlannedContext, raw_history: list[VMessage], thread_id: str
 ) -> PlannedContext:
@@ -1123,6 +1168,19 @@ def _call_signature(tool_call: ToolCall) -> tuple[str, str]:
     (chaves ordenadas), usada só pra detectar repetição, nunca pra
     execução."""
     return (tool_call.name, json.dumps(tool_call.args, sort_keys=True))
+
+
+_TURN_REPLAYABLE_TOOLS = frozenset({"search_tools", "enable_toolset"})
+
+
+def _is_turn_replayable_tool(tool_call: ToolCall) -> bool:
+    """Discovery calls may be replayed inside one turn without side effects.
+
+    The cache is deliberately restricted to the two meta-tools.  Filesystem,
+    Git and workbench tools can observe mutable state and must always execute
+    through their normal capability/policy path.
+    """
+    return tool_call.name in _TURN_REPLAYABLE_TOOLS
 
 
 def _resolve_tool_calls(acumulado: dict[int, ToolCallFragment]) -> list[ToolCall]:
@@ -1269,6 +1327,24 @@ async def run_conversation(  # noqa: PLR0911
         run_id=config.run_id or uuid4().hex,
     )
     turn_state.transition(TurnStatus.RUNNING)
+
+    async def emit_turn_state(phase: str) -> None:
+        await emit(
+            TurnStateChanged(
+                turn_id=turn_state.turn_id,
+                run_id=turn_state.run_id,
+                status=turn_state.status.value,
+                phase=phase,
+                sequence=turn_state.sequence,
+                owner_generation=turn_state.owner_generation,
+            )
+        )
+
+    await _safe_record_run_evidence(
+        session_store,
+        config.run_id,
+        evidence=turn_state.event(phase="turn_started"),
+    )
     from backend.llm.prompt_cache import prompt_cache_key
 
     previous_prompt_cache_key = prompt_cache_key.get()
@@ -1313,6 +1389,7 @@ async def run_conversation(  # noqa: PLR0911
             # visible to the next delegated call.
             sub_deps.policy_snapshot = policy_snapshot
     emit = on_event or _noop_event
+    await emit_turn_state("turn_started")
     parent_id = await session_store.get_branch_head_id(thread_id)
     # Uma identidade por invocação mantém retries correlacionados sem
     # reutilizar IDs quando o runner não fornece run_id.
@@ -1351,6 +1428,11 @@ async def run_conversation(  # noqa: PLR0911
     usage_models: set[str] = set()
     usage_records: list[tuple[str | None, dict[str, int | float]]] = []
     observed_tools: set[str] = set()
+    # Hermes-like turn-local replay: discovery tools are deterministic for the
+    # active registry generation, so repeated model requests do not enumerate
+    # the same tool groups over and over.  This cache is never persisted and
+    # never applies to mutating or state-observing product tools.
+    turn_tool_result_cache: dict[tuple[str, str], VMessage] = {}
     files_touched: list[str] = []
     executed_step_gates: set[tuple[str, str]] = set()
     manifest_recorded = False
@@ -1436,9 +1518,11 @@ async def run_conversation(  # noqa: PLR0911
 
     media_routed_model: str | None = None
     response_revisions = 0
-    post_tool_recoveries = 0
     had_tool_activity = False
-    post_tool_recovery_instruction: str | None = None
+    discovery_call_counts: dict[tuple[str, str], int] = {}
+    tool_call_counts: dict[tuple[str, str], int] = {}
+    empty_response_retries = 0
+    empty_response_nudge: str | None = None
     verification_note = await _previous_verification_note(
         session_store, thread_id, config.run_id
     )
@@ -1495,7 +1579,13 @@ async def run_conversation(  # noqa: PLR0911
             raw_history,
             max_tokens=effective_max_tokens,
             enabled=config.context_compaction_enabled,
-            preserve_latest_tool_result=_preserve_latest_tool_result(str(ctx.model)),
+            # Once this turn has executed a tool, keep the in-flight assistant
+            # call and its result across compaction for every provider.  The
+            # previous model-specific exception made nine_router forget the
+            # evidence and rediscover the same workspace repeatedly.
+            preserve_latest_tool_result=(
+                had_tool_activity or _preserve_latest_tool_result(str(ctx.model))
+            ),
             workspace_id=ctx.workspace_id or None,
             policy_snapshot=policy_snapshot,
             persistent_memory_records=await _load_persistent_context_memories(ctx),
@@ -1504,6 +1594,9 @@ async def run_conversation(  # noqa: PLR0911
         planned_context = await _with_llm_summary(
             planned_context, raw_history, thread_id
         )
+        planned_context = _ensure_active_turn_intent(
+            planned_context, raw_history, active=True
+        )
         if verification_note:
             planned_context = replace(
                 planned_context,
@@ -1511,6 +1604,22 @@ async def run_conversation(  # noqa: PLR0911
                     planned_context.messages, verification_note
                 ),
             )
+        if empty_response_nudge:
+            lead = 0
+            while (
+                lead < len(planned_context.messages)
+                and planned_context.messages[lead].role is MessageRole.SYSTEM
+            ):
+                lead += 1
+            planned_context = replace(
+                planned_context,
+                messages=[
+                    *planned_context.messages[:lead],
+                    text_message(MessageRole.SYSTEM, empty_response_nudge),
+                    *planned_context.messages[lead:],
+                ],
+            )
+            empty_response_nudge = None
         from backend.services.media_hydration import hydrate_media_blocks
 
         historico = hydrate_media_blocks(
@@ -1519,12 +1628,6 @@ async def run_conversation(  # noqa: PLR0911
             workspace_id=ctx.workspace_id or "",
             thread_id=thread_id,
         )
-        if post_tool_recovery_instruction:
-            historico = [
-                *historico,
-                text_message(MessageRole.USER, post_tool_recovery_instruction),
-            ]
-            post_tool_recovery_instruction = None
         if config.run_id and hasattr(session_store, "record_run_evidence"):
             try:
                 if planned_context.manifest and not manifest_recorded:
@@ -1601,6 +1704,14 @@ async def run_conversation(  # noqa: PLR0911
         )
         prompt_cache_key.set(cache_namespace)
         previous_prompt_cache_key = cache_namespace
+        if turn_state.status is not TurnStatus.AWAITING_MODEL:
+            turn_state.transition(TurnStatus.AWAITING_MODEL)
+            await emit_turn_state("awaiting_model")
+            await _safe_record_run_evidence(
+                session_store,
+                config.run_id,
+                evidence=turn_state.event(phase="awaiting_model"),
+            )
         logger.info(
             "llm_turn_started",
             extra={
@@ -1613,6 +1724,17 @@ async def run_conversation(  # noqa: PLR0911
                 "turn_status": turn_state.status.value,
                 "turn_sequence": turn_state.sequence,
             },
+        )
+        from backend.services.agent_audit import record as record_agent_audit
+
+        record_agent_audit(
+            phase="provider_input",
+            thread_id=thread_id,
+            run_id=config.run_id,
+            iteration=_iteracao + 1,
+            model=str(getattr(chat_client, "last_model_id", "") or ctx.model or ""),
+            messages=historico,
+            tools=tools,
         )
 
         stream_usage: dict[str, int | float] | None = None
@@ -1642,6 +1764,14 @@ async def run_conversation(  # noqa: PLR0911
                     await emit(MessageChunk(content=chunk.delta_text))
 
             if chunk.delta_reasoning:
+                if turn_state.status is not TurnStatus.REASONING:
+                    turn_state.transition(TurnStatus.REASONING)
+                    await emit_turn_state("reasoning")
+                    await _safe_record_run_evidence(
+                        session_store,
+                        config.run_id,
+                        evidence=turn_state.event(phase="reasoning"),
+                    )
                 reasoning_chars += len(chunk.delta_reasoning)
                 reasoning_parts.append(chunk.delta_reasoning)
                 await emit(ReasoningChunk(content=chunk.delta_reasoning))
@@ -1734,6 +1864,30 @@ async def run_conversation(  # noqa: PLR0911
 
         texto_final = "".join(partes_texto)
         tool_calls = _resolve_tool_calls(tool_call_chunks_por_indice)
+        record_agent_audit(
+            phase="provider_output",
+            thread_id=thread_id,
+            run_id=config.run_id,
+            iteration=_iteracao + 1,
+            model=str(model_id or ctx.model or ""),
+            messages=historico,
+            tools=tools,
+            output=VMessage(
+                role=MessageRole.ASSISTANT,
+                content=[ContentBlock(kind="text", text=texto_final)],
+                tool_calls=tool_calls,
+                finish_reason=finish_reasons[-1] if finish_reasons else None,
+            ),
+            usage=stream_usage,
+        )
+        if tool_calls and turn_state.status is not TurnStatus.TOOL_ACTIVITY:
+            turn_state.transition(TurnStatus.TOOL_ACTIVITY)
+            await emit_turn_state("tool_activity")
+            await _safe_record_run_evidence(
+                session_store,
+                config.run_id,
+                evidence=turn_state.event(phase="tool_activity"),
+            )
         tool_calls = [
             replace(
                 tool_call,
@@ -1924,33 +2078,34 @@ async def run_conversation(  # noqa: PLR0911
             },
         )
 
-        if (
-            not tool_calls
-            and had_tool_activity
-            and post_tool_recoveries < _POST_TOOL_RECOVERY_LIMIT
-            and _looks_like_post_tool_restart(texto_final)
-        ):
-            post_tool_recoveries += 1
-            post_tool_recovery_instruction = (
-                "Continue o pedido original do usuário. A execução de ferramentas "
-                "já começou; não cumprimente nem peça que o usuário repita o "
-                "pedido. Analise os resultados das ferramentas, conclua o "
-                "trabalho e responda com o resultado."
-            )
-            logger.warning(
-                "conversation_loop: resposta genérica após tools; retomando pedido",
-                extra={
-                    "thread_id": thread_id,
-                    "run_id": config.run_id or "",
-                    "recovery": post_tool_recoveries,
-                },
-            )
-            continue
-
         for deferred_text in deferred_text_parts:
             await emit(MessageChunk(content=deferred_text))
 
         if not texto_final and not tool_calls:
+            if empty_response_retries < 1:
+                empty_response_retries += 1
+                empty_response_nudge = (
+                    "A resposta anterior terminou sem texto visível nem chamada de "
+                    "tool. Processe a mensagem mais recente e responda agora em "
+                    "texto simples; não continue apenas pensando."
+                )
+                logger.warning(
+                    "llm_empty_response_retry",
+                    extra={
+                        "thread_id": thread_id,
+                        "run_id": config.run_id or "",
+                        "iteration": _iteracao + 1,
+                    },
+                )
+                continue
+            if not turn_state.terminal:
+                turn_state.transition(TurnStatus.FAILED)
+                await emit_turn_state("empty_response")
+                await _safe_record_run_evidence(
+                    session_store,
+                    config.run_id,
+                    evidence=turn_state.event(phase="empty_response"),
+                )
             logger.warning(
                 "llm_empty_response",
                 extra={
@@ -2020,6 +2175,21 @@ async def run_conversation(  # noqa: PLR0911
         # the next run to replay an incomplete turn.
         if tool_calls:
             assinaturas_atual = tuple(_call_signature(tc) for tc in tool_calls)
+            discovery_loop_detected = False
+            no_progress_loop_detected = False
+            for tool_call in tool_calls:
+                assinatura = _call_signature(tool_call)
+                tool_call_counts[assinatura] = tool_call_counts.get(assinatura, 0) + 1
+                no_progress_loop_detected |= (
+                    tool_call_counts[assinatura] >= _NO_PROGRESS_CALL_HARD_LIMIT
+                )
+                if _is_turn_replayable_tool(tool_call):
+                    discovery_call_counts[assinatura] = (
+                        discovery_call_counts.get(assinatura, 0) + 1
+                    )
+                    discovery_loop_detected |= (
+                        discovery_call_counts[assinatura] >= _DISCOVERY_CALL_HARD_LIMIT
+                    )
             if assinaturas_atual == assinaturas_anteriores:
                 repeticoes_seguidas += 1
             else:
@@ -2038,12 +2208,40 @@ async def run_conversation(  # noqa: PLR0911
                         ),
                     )
                 )
-            if repeticoes_seguidas >= _REPEATED_CALL_HARD_LIMIT:
+            if (
+                repeticoes_seguidas >= _REPEATED_CALL_HARD_LIMIT
+                or discovery_loop_detected
+                or no_progress_loop_detected
+            ):
+                if not turn_state.terminal:
+                    turn_state.transition(TurnStatus.FAILED)
+                    await emit_turn_state("tool_loop_cap")
+                    await _safe_record_run_evidence(
+                        session_store,
+                        config.run_id,
+                        evidence=turn_state.event(phase="tool_loop_cap"),
+                    )
                 nomes = ", ".join(sorted({tc.name for tc in tool_calls}))
-                mensagem = (
-                    f"Execução interrompida: a mesma chamada ({nomes}) foi repetida "
-                    f"{repeticoes_seguidas} vezes sem progresso."
-                )
+                if (
+                    discovery_loop_detected
+                    and repeticoes_seguidas < _REPEATED_CALL_HARD_LIMIT
+                ):
+                    mensagem = (
+                        f"Execução interrompida: a discovery call ({nomes}) foi "
+                        f"repetida {_DISCOVERY_CALL_HARD_LIMIT} vezes no turno "
+                        "sem progresso."
+                    )
+                elif no_progress_loop_detected:
+                    mensagem = (
+                        f"Execução interrompida: a chamada ({nomes}) apareceu "
+                        f"{_NO_PROGRESS_CALL_HARD_LIMIT} vezes no turno, mesmo "
+                        "intercalada com outras tools, sem progresso observável."
+                    )
+                else:
+                    mensagem = (
+                        f"Execução interrompida: a mesma chamada ({nomes}) foi repetida "
+                        f"{repeticoes_seguidas} vezes sem progresso."
+                    )
                 logger.error(
                     "tool_call_loop_stopped",
                     extra={
@@ -2283,6 +2481,14 @@ async def run_conversation(  # noqa: PLR0911
                         detail="Execução completada com sucesso.",
                         metrics=iter_metrics,
                     )
+            if not turn_state.terminal:
+                turn_state.transition(TurnStatus.COMPLETED)
+                await emit_turn_state("turn_completed")
+                await _safe_record_run_evidence(
+                    session_store,
+                    config.run_id,
+                    evidence=turn_state.event(phase="turn_completed"),
+                )
             return LoopResult(
                 stopped_reason="stop",
                 final_message=assistant_msg,
@@ -2670,8 +2876,32 @@ async def run_conversation(  # noqa: PLR0911
                 pending_tool_call_ids=tuple(call.id for call in tool_calls if call.id),
             )
 
+        replayed_results: list[VMessage] = []
+        executable_calls: list[ToolCall] = []
+        for tool_call in tool_calls:
+            signature = _call_signature(tool_call)
+            cached_result = turn_tool_result_cache.get(signature)
+            if cached_result is not None and _is_turn_replayable_tool(tool_call):
+                replayed_results.append(
+                    replace(
+                        cached_result,
+                        tool_call_id=tool_call.id,
+                        name=tool_call.name,
+                    )
+                )
+                logger.info(
+                    "tool_result_replayed",
+                    extra={
+                        "thread_id": thread_id,
+                        "run_id": config.run_id or "",
+                        "tool_name": tool_call.name,
+                    },
+                )
+            else:
+                executable_calls.append(tool_call)
+
         resultados = await execute_tool_batch(
-            tool_calls,
+            executable_calls,
             tool_registry=tool_registry,
             ctx=ctx,
             turn_budget=turn_budget,
@@ -2679,6 +2909,20 @@ async def run_conversation(  # noqa: PLR0911
             on_tool_started=_record_tool_started,
             policy_snapshot=policy_snapshot,
         )
+        executable_by_id = {call.id: call for call in executable_calls}
+        for resultado in resultados:
+            original = executable_by_id.get(resultado.tool_call_id or "")
+            if (
+                original is not None
+                and not resultado.is_error
+                and _is_turn_replayable_tool(original)
+            ):
+                turn_tool_result_cache[_call_signature(original)] = resultado
+        by_id = {
+            resultado.tool_call_id or "": resultado
+            for resultado in [*replayed_results, *resultados]
+        }
+        resultados = [by_id[call.id] for call in tool_calls if call.id in by_id]
         for hook_evidence in drain_hook_outcomes(ctx):
             await _safe_record_run_evidence(
                 session_store, config.run_id, evidence=hook_evidence
@@ -3017,6 +3261,14 @@ async def run_conversation(  # noqa: PLR0911
                         error_code="LOOP_CAP_EXCEEDED",
                         metrics=iter_metrics,
                     )
+            if not turn_state.terminal:
+                turn_state.transition(TurnStatus.FAILED)
+                await emit_turn_state("loop_cap_exceeded")
+                await _safe_record_run_evidence(
+                    session_store,
+                    config.run_id,
+                    evidence=turn_state.event(phase="loop_cap_exceeded"),
+                )
             await emit(
                 ErrorSignal(
                     code="LOOP_CAP_EXCEEDED",
@@ -3092,6 +3344,14 @@ async def run_conversation(  # noqa: PLR0911
             message=f"Limite de {config.max_iterations} iterações atingido.",
         )
     )
+    if not turn_state.terminal:
+        turn_state.transition(TurnStatus.FAILED)
+        await emit_turn_state("max_iterations")
+        await _safe_record_run_evidence(
+            session_store,
+            config.run_id,
+            evidence=turn_state.event(phase="max_iterations"),
+        )
     return LoopResult(
         stopped_reason="max_iterations",
         usage=last_usage,

@@ -11,6 +11,8 @@ from enum import StrEnum
 from time import time
 from typing import Final
 
+from backend.vtypes.contracts import JsonObject
+
 
 class TurnStatus(StrEnum):
     QUEUED = "queued"
@@ -109,3 +111,15 @@ class TurnState:
         self.status = status
         self.sequence = self.sequence + 1 if sequence is None else sequence
         self.updated_at = time()
+
+    def event(self, *, phase: str = "state") -> JsonObject:
+        """Serializa o estado sem incluir prompt, argumentos ou conteúdo sensível."""
+        return {
+            "kind": "turn_state",
+            "phase": phase,
+            "turn_id": self.turn_id,
+            "run_id": self.run_id,
+            "status": self.status.value,
+            "sequence": self.sequence,
+            "owner_generation": self.owner_generation,
+        }

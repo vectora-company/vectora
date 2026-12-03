@@ -11,6 +11,8 @@ from types import SimpleNamespace
 import pytest
 from pydantic import create_model
 
+pytestmark = pytest.mark.usefixtures("sem_bwrap_automatico")
+
 from backend.engine import hooks
 from backend.engine.subagents import SubagentSpec, run_subagent
 from backend.persistence.native.session_store import SessionStore

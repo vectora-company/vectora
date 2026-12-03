@@ -119,6 +119,18 @@ def test_parser_start_headless_e_porta() -> None:
     assert args.port == 9000
 
 
+def test_parser_start_audit_e_configuracao_explicita(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from backend.main import _configure_agent_audit
+
+    args = _build_parser().parse_args(["start", "--audit"])
+    assert args.audit is True
+    monkeypatch.delenv("VECTORA_AGENT_AUDIT", raising=False)
+    _configure_agent_audit(args.audit)
+    assert __import__("os").environ["VECTORA_AGENT_AUDIT"] == "1"
+
+
 def test_parser_config_keys_docker_qdrant_redis() -> None:
     parser = _build_parser()
     assert parser.parse_args(["config", "keys"]).config_action == "keys"

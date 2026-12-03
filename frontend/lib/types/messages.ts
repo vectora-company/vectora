@@ -72,6 +72,9 @@ export interface Message {
 
   // Rastreio de execução
   runId?: string;
+  /** Estado autoritativo do turno emitido pelo backend; nunca inferido do texto. */
+  turnStatus?: string;
+  turnSequence?: number;
   shareUrl?: string; // URL pública de compartilhamento do trace
   usageMetadata?: UsageMetadata;
 

@@ -105,6 +105,15 @@ export type StreamEvent =
     }
   | { type: "token"; content: string; node?: string }
   | { type: "reasoning"; content: string }
+  | {
+      type: "turn_state";
+      turn_id: string;
+      run_id: string;
+      status: string;
+      phase: string;
+      sequence: number;
+      owner_generation: number;
+    }
   | { type: "steer_applied"; content: string }
   | { type: "verification"; status: string; outcome: string; detail?: string }
   | {

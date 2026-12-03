@@ -49,8 +49,7 @@ export function WorkbenchSettingsPage({
     return result;
   }, new Map());
   const orderedWorkbenches = WORKBENCH_TABS.filter(
-    (workbench): workbench is WorkbenchId =>
-      workbench !== "godot" && groups.has(workbench),
+    (workbench): workbench is WorkbenchId => groups.has(workbench),
   );
 
   return (

@@ -271,9 +271,8 @@ def _credential_bindings_field(
 def parse_policy(vectora_toml_path: Path) -> SandboxPolicy:
     """Lê `[sandbox]` de `vectora.toml`.
 
-    Ausência de arquivo ou de seção `[sandbox]`: sandbox desabilitado
-    (comportamento atual do produto é preservado, sem regressão — isto não
-    é "fail closed", é "não opt-in"). TOML malformado ou campo com tipo
+    Ausência de arquivo ou de seção `[sandbox]`: sandbox desabilitado no parser
+    bruto; o padrão seguro é aplicado por `resolve_policy`.
     errado, uma vez que `[sandbox]` EXISTE: fail-closed — devolve a
     política mais restritiva em vez de propagar exceção ou (pior) ignorar
     o erro e desabilitar a proteção silenciosamente.
@@ -496,12 +495,14 @@ def resolve_policy(root: Path) -> SandboxPolicy:
     if user_file.is_file():
         base = parse_policy(user_file)
     elif repo_toml.is_file():
-        # Sem política do usuário, um `vectora.toml` sem `[sandbox]` continua
-        # significando "não habilitado" (só a ausência do arquivo liga o padrão
-        # automático do ambiente); o `[sandbox]` dele pode ligar, nunca ampliar.
-        base = DISABLED_POLICY
+        # Sem política do usuário, um `vectora.toml` sem `[sandbox]` usa o
+        # padrão seguro; o arquivo do repositório pode apenas restringir.
+        base = AUTO_ENABLED_POLICY
     else:
-        base = parse_policy(user_file)
+        # A workspace without an explicit user policy starts protected. The
+        # raw parser keeps its fail-closed/legacy contract; this is the
+        # product-level default applied at policy resolution time.
+        base = AUTO_ENABLED_POLICY
     section = _read_repo_section(repo_toml)
     if section is None:
         return base

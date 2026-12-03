@@ -2174,8 +2174,8 @@ function OllamaSection() {
 
       {error && <SettingsMessage tone="danger">{error}</SettingsMessage>}
 
-      <div className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/20 px-3 py-2 text-xs">
-        <span>
+      <div className="flex items-center justify-between gap-2 rounded-md border bg-muted/20 px-3 py-2 text-xs">
+        <span className="text-base text-muted-foreground">
           {m.provider_routing_ollama_label()}{" "}
           {runtime?.state === "running"
             ? m.provider_routing_ollama_runtime_running()
@@ -2187,48 +2187,53 @@ function OllamaSection() {
             ? ` · ${runtime.phase}`
             : ""}
         </span>
-        {!runtime?.installed && runtime?.state !== "running" && (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void handleInstallRuntime()}
-            disabled={installingRuntime}
-          >
-            {installingRuntime ? (
-              <Loader2 className="mr-1.5 size-3.5 animate-spin" />
-            ) : null}
-            {installingRuntime
-              ? m.provider_routing_ollama_installing()
-              : m.provider_routing_ollama_install()}
-          </Button>
-        )}
-        {runtime?.installed && runtime.state !== "running" && (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void handleStartRuntime()}
-            disabled={installingRuntime}
-          >
-            {installingRuntime ? (
-              <Loader2 className="mr-1.5 size-3.5 animate-spin" />
-            ) : null}
-            {installingRuntime
-              ? m.provider_routing_ollama_starting()
-              : m.provider_routing_ollama_start()}
-          </Button>
-        )}
-        {runtime?.state === "running" && runtime.managed && (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void handleStopRuntime()}
-          >
-            {m.provider_routing_ollama_stop()}
-          </Button>
-        )}
+        <div className="flex gap-2">
+          {!runtime?.installed && runtime?.state !== "running" && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void handleInstallRuntime()}
+              disabled={installingRuntime}
+            >
+              {installingRuntime ? (
+                <Loader2 className="mr-1.5 size-3.5 animate-spin" />
+              ) : null}
+              {installingRuntime
+                ? m.provider_routing_ollama_installing()
+                : m.provider_routing_ollama_install()}
+            </Button>
+          )}
+          {runtime?.installed && runtime.state !== "running" && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void handleStartRuntime()}
+              disabled={installingRuntime}
+            >
+              {installingRuntime ? (
+                <Loader2 className="mr-1.5 size-3.5 animate-spin" />
+              ) : null}
+              {installingRuntime
+                ? m.provider_routing_ollama_starting()
+                : m.provider_routing_ollama_start()}
+            </Button>
+          )}
+          {runtime?.state === "running" && runtime.managed && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void handleStopRuntime()}
+            >
+              {m.provider_routing_ollama_stop()}
+            </Button>
+          )}
+        </div>
       </div>
       {installingRuntime && (
-        <div className="space-y-1.5" role="status">
+        <div
+          className="space-y-1.5 rounded-md border bg-muted/20 px-3 py-2"
+          role="status"
+        >
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>
               {runtime?.phase === "download" && runtime.download_total

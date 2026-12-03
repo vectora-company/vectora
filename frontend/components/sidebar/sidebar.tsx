@@ -227,6 +227,9 @@ export const Sidebar = memo(function Sidebar({
               onToggle={onToggle}
               onSelectThread={onSelectThread}
               onNewChat={onNewChat}
+              onDeleteThread={handleDeleteThread}
+              onRenameThread={handleRenameThread}
+              onTogglePinThread={handleTogglePin}
             />
           </motion.div>
         ) : (
@@ -250,7 +253,10 @@ export const Sidebar = memo(function Sidebar({
               <SidebarModeToggle compact={!showHeader} />
 
               {onNewChat && (
-                <NewChatButton onClick={onNewChat} active={isNewSession} />
+                <NewChatButton
+                  onClick={() => onNewChat()}
+                  active={isNewSession}
+                />
               )}
 
               <SessionSearch

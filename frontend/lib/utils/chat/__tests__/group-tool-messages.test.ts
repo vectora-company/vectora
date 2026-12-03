@@ -31,6 +31,44 @@ describe("groupConsecutiveToolMessages", () => {
     ]);
   });
 
+  it("agrupa chamadas reidratadas que carregam checkpoints distintos", () => {
+    const first = message({
+      id: "history-1",
+      checkpointId: "checkpoint-1",
+      toolCalls: [{ id: "1", name: "file_read", args: {}, output: "a" }],
+    });
+    const second = message({
+      id: "history-2",
+      checkpointId: "checkpoint-2",
+      toolCalls: [{ id: "2", name: "git_status", args: {}, output: "b" }],
+    });
+
+    expect(groupConsecutiveToolMessages([first, second])).toEqual([
+      expect.objectContaining({
+        id: "history-1",
+        checkpointId: "checkpoint-2",
+        toolCalls: [first.toolCalls![0], second.toolCalls![0]],
+      }),
+    ]);
+  });
+
+  it("agrupa histórico mesmo quando cada registro recebeu um runId distinto", () => {
+    const first = message({
+      id: "history-run-1",
+      runId: "run-1",
+      checkpointId: "checkpoint-1",
+      toolCalls: [{ id: "1", name: "file_read", args: {} }],
+    });
+    const second = message({
+      id: "history-run-2",
+      runId: "run-2",
+      checkpointId: "checkpoint-2",
+      toolCalls: [{ id: "2", name: "git_status", args: {} }],
+    });
+
+    expect(groupConsecutiveToolMessages([first, second])).toHaveLength(1);
+  });
+
   it("não agrupa através de mensagens de usuário ou respostas com texto", () => {
     const tool = message({
       toolCalls: [{ id: "1", name: "file_read", args: {} }],

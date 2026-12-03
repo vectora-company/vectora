@@ -17,12 +17,16 @@ from backend.engine.stream_events import (
     Done,
     ErrorSignal,
     HitlRequested,
+    MediaRoute,
+    MediaRouted,
     MessageBreak,
     MessageChunk,
     ModelSwitched,
     NodeStatus,
     RagCitation,
     RagCitations,
+    ReasoningChunk,
+    SteerApplied,
     StructuredQuestionRequested,
     SubagentOutput,
     TerminalLine,
@@ -32,7 +36,10 @@ from backend.engine.stream_events import (
     ToolActivity,
     ToolCallStarted,
     ToolResult,
+    TurnFilesChanged,
+    TurnStateChanged,
     UIMetrics,
+    VerificationFinished,
     WorkbenchInvalidate,
 )
 from backend.vtypes.contracts import JsonObject
@@ -42,6 +49,59 @@ def _parse(linha: str) -> JsonObject:
     assert linha.startswith("data: ")
     assert linha.endswith("\n\n")
     return json.loads(linha[len("data: ") : -2])
+
+
+def test_remaining_typed_events_have_sse_contracts() -> None:
+    events = [
+        (ReasoningChunk(content="pensando"), "reasoning"),
+        (SteerApplied(content="priorize arquivos"), "steer_applied"),
+        (
+            VerificationFinished(status="passed", outcome="ok", detail=""),
+            "verification",
+        ),
+        (TurnFilesChanged(files=[]), "turn_files_changed"),
+        (
+            MediaRouted(
+                routes=[
+                    MediaRoute(
+                        name="x",
+                        media_kind="image",
+                        mime_type="image/png",
+                        size_bytes=1,
+                        mode="unexpected",
+                        reason="test",
+                        model="model",
+                    )
+                ]
+            ),
+            "media_routed",
+        ),
+    ]
+    for event, expected_type in events:
+        assert _parse(to_sse_line(event))["type"] == expected_type
+
+
+def test_turn_state_is_typed_and_replayable() -> None:
+    payload = _parse(
+        to_sse_line(
+            TurnStateChanged(
+                turn_id="t1",
+                run_id="r1",
+                status="reasoning",
+                phase="reasoning",
+                sequence=2,
+            )
+        )
+    )
+    assert payload == {
+        "type": "turn_state",
+        "turn_id": "t1",
+        "run_id": "r1",
+        "status": "reasoning",
+        "phase": "reasoning",
+        "sequence": 2,
+        "owner_generation": 0,
+    }
 
 
 class TestParidadeComOSchemaPydantic:

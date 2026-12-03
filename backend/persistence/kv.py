@@ -380,6 +380,7 @@ async def _merge_subscriptions(subs: list[Subscription]) -> AsyncIterator[Msg]:
     finally:
         for t in tasks:
             t.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
 
 
 KV = MemoryKV | RedisKV | NatsKV

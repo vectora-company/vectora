@@ -69,8 +69,19 @@ async def test_agent_dispatches_authenticated_github_with_token() -> None:
     assert "diff --git" in payload["diff"]
 
 
-async def test_agent_dispatches_real_terminal_command() -> None:
-    """A rota shell do agente executa um comando não interativo real."""
+async def test_agent_dispatches_real_terminal_command(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A rota shell do agente executa um comando não interativo real.
+
+    Este contrato testa o dispatcher de ferramenta e o subprocesso do shell;
+    o isolamento real do bwrap tem seus próprios testes de integração. Fixar a
+    política aqui evita acoplar este teste à capacidade de namespaces do runner.
+    """
+    from backend.sandbox.policy import DISABLED_POLICY
+    from backend.tools import fs as fs_tools
+
+    monkeypatch.setattr(fs_tools, "resolve_policy", lambda _root: DISABLED_POLICY)
     command = "python -c \"print('vectora-live-tool-contract')\""
     result = await _spec("terminal").ainvoke(
         {"command": command},

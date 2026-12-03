@@ -2,6 +2,7 @@
 
 import { memo, useRef, useState } from "react";
 import { Pin, Trash2 } from "lucide-react";
+import { MessageSquare } from "lucide-react";
 import { ShareThreadDialog } from "./share-thread-dialog";
 import type { Thread } from "@/lib/hooks/threads";
 import { queryClient } from "../../src/router";
@@ -26,6 +27,7 @@ interface ThreadItemProps {
   onDelete: (threadId: string, e: React.MouseEvent) => void;
   onRename: (threadId: string, title: string) => void;
   onTogglePin: (threadId: string, pinned: boolean) => void;
+  compact?: boolean;
 }
 
 export const ThreadItem = memo(function ThreadItem({
@@ -35,8 +37,10 @@ export const ThreadItem = memo(function ThreadItem({
   onDelete,
   onRename,
   onTogglePin,
+  compact = false,
 }: ThreadItemProps) {
-  const title = thread.metadata?.title || m.sidebar_new_conversation();
+  const title =
+    thread.metadata?.title || (compact ? "" : m.sidebar_new_conversation());
   const isStreaming = useStreamingStore((s) =>
     Boolean(s.streaming[thread.thread_id]),
   );
@@ -178,6 +182,8 @@ export const ThreadItem = memo(function ThreadItem({
   return (
     <div
       className={`group flex items-center gap-2 px-2 py-1 text-sm w-full rounded-md transition-colors duration-150 cursor-pointer ${
+        compact ? "justify-center px-1 py-2" : ""
+      } ${
         isActive
           ? "bg-muted/60 text-foreground"
           : "text-muted-foreground hover:bg-muted/30 hover:text-foreground"
@@ -196,7 +202,10 @@ export const ThreadItem = memo(function ThreadItem({
       onMouseEnter={handleMouseEnter}
       onContextMenu={handleContextMenu}
     >
-      <div className="flex items-center gap-2 flex-1 min-w-0">
+      <div
+        className={`flex items-center gap-2 min-w-0 ${compact ? "justify-center" : "flex-1"}`}
+      >
+        {compact && <MessageSquare className="size-4 shrink-0" />}
         {isStreaming ? (
           <span className="shrink-0 w-1.5 h-1.5 rounded-full bg-foreground/50 animate-pulse" />
         ) : (
@@ -219,7 +228,9 @@ export const ThreadItem = memo(function ThreadItem({
             }}
           />
         )}
-        <span className="truncate text-[12px] leading-5">{title}</span>
+        {!compact && (
+          <span className="truncate text-[12px] leading-5">{title}</span>
+        )}
         {thread.unread_count && thread.unread_count > 0 ? (
           <span
             className="shrink-0 h-2 w-2 rounded-full bg-primary"
@@ -230,68 +241,74 @@ export const ThreadItem = memo(function ThreadItem({
       </div>
       <button
         onClick={(e) => onDelete(thread.thread_id, e)}
-        aria-label={m.sidebar_delete_thread()}
+        aria-label={
+          typeof m.sidebar_delete_thread === "function"
+            ? m.sidebar_delete_thread()
+            : "Excluir conversa"
+        }
         // opacity-100 abaixo de md: sem :hover em touch, o botão precisa
         // ficar sempre visível pra ser alcançável; acima de md: continua
         // reveal-on-hover, mas com focus-visible pra navegação via teclado.
-        className="opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 transition-opacity duration-150 p-1 rounded hover:bg-destructive/10 shrink-0"
+        className={`${compact ? "absolute right-0.5 top-0.5" : ""} opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 transition-opacity duration-150 p-1 rounded hover:bg-destructive/10 shrink-0`}
       >
         <Trash2 className="w-3 h-3 text-muted-foreground hover:text-destructive" />
       </button>
       {menu.element}
-      <Sheet open={actionsOpen} onOpenChange={setActionsOpen}>
-        <SheetContent side="bottom" className="safe-area-bottom p-4">
-          <SheetTitle className="text-sm">{title}</SheetTitle>
-          <SheetDescription className="sr-only">
-            {m.sidebar_ctx_rename()}
-          </SheetDescription>
-          <div className="grid gap-2">
-            <button
-              type="button"
-              className="rounded-md p-3 text-left hover:bg-muted"
-              onClick={() => {
-                startEditing();
-                setActionsOpen(false);
-              }}
-            >
+      {!compact && (
+        <Sheet open={actionsOpen} onOpenChange={setActionsOpen}>
+          <SheetContent side="bottom" className="safe-area-bottom p-4">
+            <SheetTitle className="text-sm">{title}</SheetTitle>
+            <SheetDescription className="sr-only">
               {m.sidebar_ctx_rename()}
-            </button>
-            <button
-              type="button"
-              className="rounded-md p-3 text-left hover:bg-muted"
-              onClick={() => {
-                setShareOpen(true);
-                setActionsOpen(false);
-              }}
-            >
-              {m.sidebar_ctx_share()}
-            </button>
-            <button
-              type="button"
-              className="rounded-md p-3 text-left hover:bg-muted"
-              onClick={() => {
-                onTogglePin(thread.thread_id, !thread.pinned);
-                setActionsOpen(false);
-              }}
-            >
-              {thread.pinned ? m.sidebar_ctx_unpin() : m.sidebar_ctx_pin()}
-            </button>
-            <button
-              type="button"
-              className="rounded-md p-3 text-left text-destructive hover:bg-destructive/10"
-              onClick={() => {
-                onDelete(thread.thread_id, {
-                  stopPropagation() {},
-                } as React.MouseEvent);
-                setActionsOpen(false);
-              }}
-            >
-              {m.sidebar_ctx_delete()}
-            </button>
-          </div>
-        </SheetContent>
-      </Sheet>
-      {shareOpen && (
+            </SheetDescription>
+            <div className="grid gap-2">
+              <button
+                type="button"
+                className="rounded-md p-3 text-left hover:bg-muted"
+                onClick={() => {
+                  startEditing();
+                  setActionsOpen(false);
+                }}
+              >
+                {m.sidebar_ctx_rename()}
+              </button>
+              <button
+                type="button"
+                className="rounded-md p-3 text-left hover:bg-muted"
+                onClick={() => {
+                  setShareOpen(true);
+                  setActionsOpen(false);
+                }}
+              >
+                {m.sidebar_ctx_share()}
+              </button>
+              <button
+                type="button"
+                className="rounded-md p-3 text-left hover:bg-muted"
+                onClick={() => {
+                  onTogglePin(thread.thread_id, !thread.pinned);
+                  setActionsOpen(false);
+                }}
+              >
+                {thread.pinned ? m.sidebar_ctx_unpin() : m.sidebar_ctx_pin()}
+              </button>
+              <button
+                type="button"
+                className="rounded-md p-3 text-left text-destructive hover:bg-destructive/10"
+                onClick={() => {
+                  onDelete(thread.thread_id, {
+                    stopPropagation() {},
+                  } as React.MouseEvent);
+                  setActionsOpen(false);
+                }}
+              >
+                {m.sidebar_ctx_delete()}
+              </button>
+            </div>
+          </SheetContent>
+        </Sheet>
+      )}
+      {!compact && shareOpen && (
         <ShareThreadDialog
           threadId={thread.thread_id}
           open

@@ -421,6 +421,14 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Não abre janela — mantém backend + bandeja ativos.",
     )
+    start_p.add_argument(
+        "--audit",
+        action="store_true",
+        help=(
+            "Grava o raio-X do contexto, payloads do provider, tools e respostas "
+            "em $VECTORA_HOME/logs/agent-audit.{jsonl,md}."
+        ),
+    )
     graphics = start_p.add_argument_group("gráficos do Electron")
     graphics.add_argument(
         "--vulkan",
@@ -935,6 +943,12 @@ def _build_parser() -> argparse.ArgumentParser:
 # ---------------------------------------------------------------------------
 
 
+def _configure_agent_audit(enabled: bool) -> None:
+    """Ativa o raio-X do agente antes de carregar o app e seus singletons."""
+    if enabled:
+        os.environ["VECTORA_AGENT_AUDIT"] = "1"
+
+
 def _run_start(args: argparse.Namespace, *, force_web: bool = False) -> None:
     """``vectora start`` — sobe FastAPI servindo a SPA via uvicorn.
 
@@ -947,6 +961,9 @@ def _run_start(args: argparse.Namespace, *, force_web: bool = False) -> None:
     """
     if getattr(args, "no_services", False):
         os.environ["VECTORA_NO_SERVICES"] = "1"
+    # Set before importing the app/lifespan so every provider call in this
+    # process observes the explicit CLI opt-in, including Electron sidecars.
+    _configure_agent_audit(getattr(args, "audit", False))
 
     import uvicorn
 

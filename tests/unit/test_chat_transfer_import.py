@@ -61,6 +61,41 @@ def test_sem_pastas_dos_agentes_a_lista_e_vazia(home: Path) -> None:
     assert list_local_sessions("codex") == []
 
 
+def test_importacao_materializa_workspace_da_sessao(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from backend.workspace.workspace import workspace_registry
+
+    project = tmp_path / "projeto"
+    project.mkdir()
+    monkeypatch.setattr(workspace_registry, "_workspaces", {})
+    monkeypatch.setattr(workspace_registry, "_load", lambda: None)
+    monkeypatch.setattr(workspace_registry, "_save", lambda: None)
+
+    workspace_id = chat_transfer._workspace_for(str(project))
+
+    assert workspace_id is not None
+    workspace = workspace_registry.get(workspace_id)
+    assert workspace is not None
+    assert Path(workspace.cwd) == project.resolve()
+
+
+def test_importacao_preserva_workspace_de_volume_nao_montado(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from backend.workspace.workspace import workspace_registry
+
+    monkeypatch.setattr(workspace_registry, "_workspaces", {})
+    monkeypatch.setattr(workspace_registry, "_load", lambda: None)
+    monkeypatch.setattr(workspace_registry, "_save", lambda: None)
+    missing_project = tmp_path / "volume-removivel" / "arch"
+
+    workspace_id = chat_transfer._workspace_for(str(missing_project))
+
+    assert workspace_id is not None
+    assert workspace_registry.get(workspace_id) is not None
+
+
 def test_link_para_fora_da_pasta_do_agente_e_ignorado(home: Path) -> None:
     fora = home / "fora.jsonl"
     fora.write_text(claude_transcript(), encoding="utf-8")
@@ -89,9 +124,11 @@ async def test_reimportar_nao_duplica_nem_mistura_usuarios(store: SessionStore) 
 
     primeira = await store_conversation(store, conversa, user_id="u1")
     segunda = await store_conversation(store, conversa, user_id="u1")
+    reimportada = await store_conversation(store, conversa, user_id="u1", reimport=True)
     outra = await store_conversation(store, conversa, user_id="u2")
 
     assert segunda == (primeira[0], False)
+    assert reimportada == (primeira[0], True)
     assert outra[0] != primeira[0] and outra[1]
     assert len(await store.get_history(primeira[0])) == len(conversa.messages)
 

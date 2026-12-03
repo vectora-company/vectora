@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Sidebar } from "@/components/sidebar/sidebar";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
@@ -58,6 +58,14 @@ function HomeScreen() {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (leaveTimer.current !== null) clearTimeout(leaveTimer.current);
+    },
+    [],
+  );
 
   // Fecha a sidebar móvel ao sair do viewport estreito. Ajustar o estado durante
   // a renderização evita o render em cascata de um efeito.
@@ -71,7 +79,10 @@ function HomeScreen() {
   const go = (fn: () => void) => {
     if (leaving) return;
     setLeaving(true);
-    setTimeout(fn, LEAVE_DURATION_MS);
+    leaveTimer.current = setTimeout(() => {
+      leaveTimer.current = null;
+      fn();
+    }, LEAVE_DURATION_MS);
   };
 
   const handleSelectThread = (id: string) => {
@@ -83,7 +94,13 @@ function HomeScreen() {
   };
 
   const handleNewChat = (workspaceId?: string) => {
-    if (workspaceId) signalWorkspaceChoiceForNewSession(workspaceId);
+    // React passa o evento quando um callback com argumento é usado
+    // diretamente em `onClick`. Nunca deixe esse objeto (que contém o Fiber
+    // circular do elemento) chegar ao store/API.
+    const selectedWorkspaceId =
+      typeof workspaceId === "string" ? workspaceId : undefined;
+    if (selectedWorkspaceId)
+      signalWorkspaceChoiceForNewSession(selectedWorkspaceId);
     go(() => {
       void navigate({ to: "/session/$threadId", params: { threadId: "new" } });
     });
@@ -162,7 +179,7 @@ function HomeScreen() {
                 : undefined
             }
           />
-          <EmptyStateHeader />
+          <EmptyStateHeader showTitle={false} showHomeGuidance />
         </main>
       </div>
     </div>

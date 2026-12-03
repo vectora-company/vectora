@@ -5,7 +5,11 @@ do usuário compartilha a MESMA política jailada (bwrap) que `terminal`/
 
 from __future__ import annotations
 
+import asyncio
+import os
 import sys
+import threading
+import time
 from pathlib import Path
 from unittest.mock import MagicMock
 
@@ -13,11 +17,18 @@ import pytest
 
 from backend.sandbox.policy import SandboxPolicy
 from backend.services import pty_session as pty_mod
-from backend.services.pty_session import PtySession
+from backend.services.pty_session import PtySession, _PosixSpawnPtyProcess
 
 
 class _FakeSpawnedProc:
+    def __init__(self) -> None:
+        self.terminated = threading.Event()
+
     def isalive(self) -> bool:
+        return True
+
+    def terminate(self, force: bool = False) -> bool:
+        self.terminated.set()
         return True
 
 
@@ -106,6 +117,139 @@ def test_sem_policy_spawna_shell_padrao_sem_bwrap(
     cmd = _fake_backend.call_args[0][0]
     assert cmd[0] != "bwrap"
     assert isinstance(session, PtySession)
+
+
+@pytest.mark.asyncio
+async def test_create_async_executa_spawn_fora_do_event_loop(
+    _fake_backend: MagicMock, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    loop_thread = threading.get_ident()
+    spawn_threads: list[int] = []
+
+    def spawn_process(**_kwargs: str) -> tuple[_FakeSpawnedProc, list[str]]:
+        spawn_threads.append(threading.get_ident())
+        return _FakeSpawnedProc(), ["/bin/sh"]
+
+    monkeypatch.setattr(PtySession, "_spawn_process", staticmethod(spawn_process))
+
+    session = await PtySession.create_async(
+        terminal_id="async-terminal",
+        workspace_id="ws-1",
+        thread_id="th-1",
+        cwd=str(tmp_path),
+    )
+
+    assert isinstance(session, PtySession)
+    assert spawn_threads
+    assert spawn_threads[0] != loop_thread
+    task = session._read_task
+    if task is not None:
+        task.cancel()
+
+
+@pytest.mark.asyncio
+async def test_create_async_limpa_pty_se_a_abertura_for_cancelada(
+    _fake_backend: MagicMock, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    started = threading.Event()
+    release = threading.Event()
+    process = _FakeSpawnedProc()
+
+    def spawn_process(**_kwargs: str) -> tuple[_FakeSpawnedProc, list[str]]:
+        started.set()
+        release.wait(timeout=2)
+        return process, ["/bin/sh"]
+
+    monkeypatch.setattr(PtySession, "_spawn_process", staticmethod(spawn_process))
+    task = asyncio.get_running_loop().create_task(
+        PtySession.create_async(
+            terminal_id="cancelled-terminal",
+            workspace_id="ws-1",
+            thread_id="th-1",
+            cwd=str(tmp_path),
+        )
+    )
+    for _ in range(100):
+        if started.is_set():
+            break
+        await asyncio.sleep(0.01)
+    assert started.is_set()
+
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await task
+    release.set()
+
+    for _ in range(100):
+        if process.terminated.is_set():
+            break
+        await asyncio.sleep(0.01)
+    assert process.terminated.is_set()
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="usa PTY e setsid do Linux")
+def test_posix_spawn_abre_pty_sem_forkar_o_processo_backend(tmp_path: Path) -> None:
+    import shutil
+
+    if shutil.which("setsid") is None:
+        pytest.skip("setsid não está instalado")
+    command = (
+        "printf 'pty-ready sid=%s pgid=%s tty=%s cwd=%s size=' "
+        "\"$(ps -o sid= -p $$ | tr -d ' ')\" "
+        "\"$(ps -o pgid= -p $$ | tr -d ' ')\" "
+        '"$(ps -o tty= -p $$ | tr -d \' \')" "$PWD"; stty size'
+    )
+    process = _PosixSpawnPtyProcess.spawn(
+        ["/bin/sh", "-c", command],
+        cwd=str(tmp_path),
+        env=os.environ.copy(),
+        rows=24,
+        cols=80,
+    )
+    try:
+        output = bytearray()
+        while b"24 80" not in output:
+            try:
+                output.extend(process.read(4096))
+            except EOFError:
+                break
+        assert b"pty-ready" in output
+        assert f"sid={process.pid}".encode() in output
+        assert f"pgid={process.pid}".encode() in output
+        assert b"tty=pts/" in output
+        assert f"cwd={tmp_path}".encode() in output
+        assert b"24 80" in output
+        deadline = time.monotonic() + 2
+        while process.isalive() and time.monotonic() < deadline:
+            time.sleep(0.01)
+        assert not process.isalive()
+    finally:
+        process.close()
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="usa PTY e setsid do Linux")
+def test_posix_spawn_terminate_force_recolhe_o_processo(tmp_path: Path) -> None:
+    import shutil
+
+    if shutil.which("setsid") is None:
+        pytest.skip("setsid não está instalado")
+    process = _PosixSpawnPtyProcess.spawn(
+        ["/bin/sh", "-c", "exec sleep 30"],
+        cwd=str(tmp_path),
+        env=os.environ.copy(),
+        rows=24,
+        cols=80,
+    )
+    process_id = process.pid
+    try:
+        assert process.isalive()
+        process.terminate(force=True)
+        assert not process.isalive()
+        with pytest.raises(ChildProcessError):
+            os.waitpid(process_id, os.WNOHANG)
+    finally:
+        process.terminate(force=True)
+        process.close()
 
 
 def test_create_nao_passa_venv_do_backend_ao_shell(

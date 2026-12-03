@@ -52,12 +52,18 @@ def _no_thread_persistence(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.fixture
 def sem_bwrap_automatico(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Faz `parse_policy` ignorar o `bwrap` do host: os testes que esperam o
-    sandbox desligado sem `vectora.toml` não podem depender de a máquina de
-    quem roda ter ou não o binário instalado."""
+    """Desabilita o padrão automático de sandbox em testes que não o exercitam.
+
+    A suíte de ferramentas testa contratos de I/O e não pode depender de o host
+    ter `bwrap` instalado ou conseguir criar namespaces. Testes de política e
+    isolamento exercitam o sandbox explicitamente.
+    """
     import backend.sandbox.policy as policy_module
 
     monkeypatch.setattr(policy_module, "_native_sandbox_available_sync", lambda: False)
+    monkeypatch.setattr(
+        policy_module, "AUTO_ENABLED_POLICY", policy_module.DISABLED_POLICY
+    )
 
 
 @pytest.fixture(autouse=True)

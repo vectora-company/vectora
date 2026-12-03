@@ -17,6 +17,8 @@ from typing import (
 import pytest
 from pydantic import create_model
 
+pytestmark = pytest.mark.usefixtures("sem_bwrap_automatico")
+
 from backend.engine import hooks
 from backend.engine.tool_batch import (
     _redact_secrets,

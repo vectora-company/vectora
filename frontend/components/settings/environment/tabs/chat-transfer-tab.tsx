@@ -2,7 +2,7 @@
 
 /** Importa para o Vectora conversas feitas em outros agentes de código. */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 
@@ -16,6 +16,7 @@ import {
   settingsOptionClass,
   settingsScrollListClass,
 } from "@/components/settings/primitives";
+import { threadsQueryKey } from "@/lib/queries/threads";
 import {
   importSessions,
   listTransferSessions,
@@ -51,22 +52,49 @@ export function ChatTransferTab() {
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [uploadSource, setUploadSource] =
     useState<TransferSource>("claude_code");
+  const [progress, setProgress] = useState({ done: 0, total: 0 });
+  const [processingPercent, setProcessingPercent] = useState(0);
   const sessions = useQuery({
     queryKey: ["chat-transfer", "sessions"],
     queryFn: listTransferSessions,
     retry: false,
   });
 
-  const refresh = async () => {
-    setSelected(new Set());
+  const refreshData = async () => {
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ["chat-transfer"] }),
-      queryClient.invalidateQueries({ queryKey: ["threads"] }),
+      queryClient.refetchQueries({ queryKey: ["chat-transfer"] }),
+      queryClient.refetchQueries({ queryKey: threadsQueryKey() }),
     ]);
   };
+  const refresh = async () => {
+    setSelected(new Set());
+    await refreshData();
+  };
   const importing = useMutation({
-    mutationFn: importSessions,
+    mutationFn: async ({
+      sessions: batch,
+      reimport = false,
+    }: {
+      sessions: Pick<TransferSession, "source" | "session_id">[];
+      reimport?: boolean;
+    }) => {
+      const imported: ImportResult[] = [];
+      setProgress({ done: 0, total: batch.length });
+      setProcessingPercent(1);
+      for (const session of batch) {
+        setProcessingPercent(1);
+        const [result] = await importSessions([session], reimport);
+        imported.push(result);
+        setProgress((current) => ({ ...current, done: current.done + 1 }));
+        setProcessingPercent(0);
+        // Atualiza a descoberta e a sidebar imediatamente, sem aguardar o
+        // restante do lote. A seleção permanece intacta até o lote terminar.
+        await refreshData();
+      }
+      return imported;
+    },
     onSuccess: refresh,
+    onSettled: () => setProgress({ done: 0, total: 0 }),
   });
   const uploading = useMutation({
     mutationFn: async (file: File) => [
@@ -80,6 +108,19 @@ export function ChatTransferTab() {
   const busy = importing.isPending || uploading.isPending;
   const results = importing.data ?? uploading.data;
   const failure = importing.error ?? uploading.error;
+  const completedPercent =
+    progress.total > 0
+      ? Math.min(100, Math.round((progress.done / progress.total) * 100))
+      : 0;
+  const importPercent = Math.max(completedPercent, processingPercent);
+
+  useEffect(() => {
+    if (!importing.isPending) return;
+    const timer = window.setInterval(() => {
+      setProcessingPercent((current) => Math.min(95, current + 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [importing.isPending]);
 
   function toggle(key: string) {
     setSelected((current) => {
@@ -105,6 +146,40 @@ export function ChatTransferTab() {
       {sessions.error && (
         <p className="text-xs text-destructive">{sessions.error.message}</p>
       )}
+      {busy && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="space-y-2 rounded-lg border border-info/40 bg-info/10 p-3 text-xs text-info"
+        >
+          <div className="flex items-center gap-2">
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            <span>
+              {importing.isPending
+                ? `${m.chat_transfer_importing({
+                    done: progress.done,
+                    total: progress.total,
+                  })} ${importPercent}%`
+                : m.chat_transfer_uploading()}
+            </span>
+          </div>
+          {importing.isPending && (
+            <div
+              role="progressbar"
+              aria-label={m.chat_transfer_title()}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={importPercent}
+              className="h-2 w-full overflow-hidden rounded-full bg-info/20"
+            >
+              <div
+                className="h-full rounded-full bg-info transition-[width] duration-300 ease-out"
+                style={{ width: `${importPercent}%` }}
+              />
+            </div>
+          )}
+        </div>
+      )}
       {sessions.data?.length === 0 && (
         <p className="rounded-lg border border-dashed border-border p-4 text-xs text-muted-foreground">
           {m.chat_transfer_empty()}
@@ -116,15 +191,15 @@ export function ChatTransferTab() {
             <Button
               size="sm"
               variant="outline"
-              disabled={busy || pending.length === 0}
+              disabled={importing.isPending || pending.length === 0}
               onClick={() => setSelected(new Set(pending.map(keyOf)))}
             >
               {m.chat_transfer_select_all()}
             </Button>
             <Button
               size="sm"
-              disabled={busy || chosen.length === 0}
-              onClick={() => importing.mutate(chosen)}
+              disabled={importing.isPending || chosen.length === 0}
+              onClick={() => importing.mutate({ sessions: chosen })}
             >
               {m.chat_transfer_import({ count: chosen.length })}
             </Button>
@@ -135,7 +210,7 @@ export function ChatTransferTab() {
                 <label className={cn(settingsOptionClass, "px-3 py-2")}>
                   <input
                     type="checkbox"
-                    disabled={busy || session.imported}
+                    disabled={importing.isPending || session.imported}
                     checked={session.imported || selected.has(keyOf(session))}
                     onChange={() => toggle(keyOf(session))}
                   />
@@ -146,9 +221,24 @@ export function ChatTransferTab() {
                     </span>
                   </span>
                   {session.imported && (
-                    <span className="text-muted-foreground">
-                      {m.chat_transfer_imported()}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-muted-foreground">
+                        {m.chat_transfer_imported()}
+                      </span>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={busy}
+                        onClick={() =>
+                          importing.mutate({
+                            sessions: [session],
+                            reimport: true,
+                          })
+                        }
+                      >
+                        {m.chat_transfer_reimport()}
+                      </Button>
+                    </div>
                   )}
                 </label>
               </li>

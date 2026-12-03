@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import ipaddress
+import shutil
 import ssl
 import tempfile
 from datetime import UTC, datetime, timedelta
@@ -81,12 +82,17 @@ class WorkspaceTLSAuthority:
                 roots = None
         if roots is None or not Path(roots).is_file():
             raise RuntimeError("bundle de certificados raiz do host indisponível")
-        self._private_directory = Path(tempfile.mkdtemp(prefix="vgr-tls-"))
-        self._private_directory.chmod(0o700)
-        self.bundle_file.write_bytes(
-            Path(roots).read_bytes() + b"\n" + self.ca_file.read_bytes()
-        )
-        self.bundle_file.chmod(0o444)
+        private_directory = Path(tempfile.mkdtemp(prefix="vgr-tls-"))
+        try:
+            private_directory.chmod(0o700)
+            self.bundle_file.write_bytes(
+                Path(roots).read_bytes() + b"\n" + self.ca_file.read_bytes()
+            )
+            self.bundle_file.chmod(0o444)
+        except BaseException:
+            shutil.rmtree(private_directory, ignore_errors=True)
+            raise
+        self._private_directory: Path | None = private_directory
         self._contexts: dict[str, ssl.SSLContext] = {}
 
     def server_context(self, hostname: str) -> ssl.SSLContext:
@@ -123,9 +129,12 @@ class WorkspaceTLSAuthority:
             )
             .sign(self._key, hashes.SHA256())
         )
+        private_directory = self._private_directory
+        if private_directory is None:
+            raise RuntimeError("autoridade TLS encerrada")
         safe_host = hashlib.sha256(hostname.encode("utf-8")).hexdigest()
-        cert_path = self._private_directory / f"{safe_host}.crt"
-        key_path = self._private_directory / f"{safe_host}.key"
+        cert_path = private_directory / f"{safe_host}.crt"
+        key_path = private_directory / f"{safe_host}.key"
         cert_path.write_bytes(certificate.public_bytes(serialization.Encoding.PEM))
         key_path.write_bytes(
             key.private_bytes(
@@ -144,7 +153,9 @@ class WorkspaceTLSAuthority:
 
     def close(self) -> None:
         """Remove chaves temporárias dos certificados de destino."""
-        for path in self._private_directory.iterdir():
-            path.unlink(missing_ok=True)
-        self._private_directory.rmdir()
+        private_directory = self._private_directory
+        if private_directory is None:
+            return
+        shutil.rmtree(private_directory)
+        self._private_directory = None
         self._contexts.clear()

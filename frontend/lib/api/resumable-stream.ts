@@ -53,16 +53,25 @@ export async function* withResume<T extends ResumableEvent>(
   // Estado mutado por `track`; fica num objeto para o laço de retomada ler o
   // valor atual a cada tentativa.
   const state = { lastEventId: "", finished: false };
+  // O cursor é uma otimização do servidor, não uma garantia de entrega
+  // exatamente-uma-vez. Um reconnect pode devolver o último evento de forma
+  // inclusiva; o consumidor mantém a barreira final contra esse replay.
+  const seenEventIds = new Set<string>();
 
-  const track = (event: T) => {
+  const track = (event: T): boolean => {
+    if (event.event_id) {
+      if (seenEventIds.has(event.event_id)) return false;
+      seenEventIds.add(event.event_id);
+    }
     if (event.event_id) state.lastEventId = event.event_id;
     if (event.type === "done") state.finished = true;
+    return true;
   };
 
   let failure: unknown;
   try {
     for await (const event of source) {
-      track(event);
+      if (!track(event)) continue;
       yield event;
     }
   } catch (error) {
@@ -84,7 +93,7 @@ export async function* withResume<T extends ResumableEvent>(
         state.lastEventId,
         options.signal,
       )) {
-        track(event);
+        if (!track(event)) continue;
         yield event;
       }
       failure = undefined;

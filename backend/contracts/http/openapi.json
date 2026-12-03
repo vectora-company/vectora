@@ -6722,6 +6722,11 @@
       },
       "ImportSessionsRequest": {
         "properties": {
+          "reimport": {
+            "default": false,
+            "title": "Reimport",
+            "type": "boolean"
+          },
           "sessions": {
             "items": {
               "$ref": "#/components/schemas/SessionRef"

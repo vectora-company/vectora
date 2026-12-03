@@ -103,6 +103,7 @@ const WEB_TOOLS = new Set(["web_search", "fetch_url", "web_fetch"]);
 /** Há raciocínio ou fontes para mostrar ao expandir o bloco de "pensando". */
 function hasThinkingContent(message: Message): boolean {
   return (
+    Boolean(message.reasoning?.trim()) ||
     (message.thinkingSteps?.length ?? 0) > 0 ||
     activitySources(message).length > 0
   );
@@ -804,6 +805,11 @@ export const MessageItem = memo(
                           ))}
                         </div>
                       )}
+                    {message.reasoning?.trim() && (
+                      <div className="mt-2 ml-1 whitespace-pre-wrap border-l border-border/60 pl-3 text-muted-foreground text-[11px]">
+                        {message.reasoning}
+                      </div>
+                    )}
                     {(() => {
                       const src = activitySources(message);
                       return src.length > 0 ? (

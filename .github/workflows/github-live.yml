@@ -101,6 +101,8 @@ jobs:
       - uses: ./.github/actions/setup-uv
         with:
           python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install sandbox runtime
+        run: sudo apt-get update && sudo apt-get install --yes bubblewrap
       - name: Exercise real GitHub HTTP, web fetch and shell via ToolSpec
         env:
           GITHUB_TOKEN: ""

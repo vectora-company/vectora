@@ -1,7 +1,7 @@
 "use client";
 
 import { memo } from "react";
-import { PanelLeft, MessageSquare } from "lucide-react";
+import { PanelLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip,
@@ -11,6 +11,7 @@ import {
 import type { Thread } from "@/lib/hooks/threads";
 import { useNetworkStatus } from "@/lib/hooks/use-network-status";
 import { m } from "@/lib/paraglide/messages";
+import { ThreadItem } from "./thread-item";
 
 interface CollapsedSidebarProps {
   threads: Thread[];
@@ -18,6 +19,9 @@ interface CollapsedSidebarProps {
   onToggle: () => void;
   onSelectThread: (threadId: string) => void;
   onNewChat?: () => void;
+  onDeleteThread: (threadId: string, event: React.MouseEvent) => void;
+  onRenameThread: (threadId: string, title: string) => void;
+  onTogglePinThread: (threadId: string, pinned: boolean) => void;
 }
 
 export const CollapsedSidebar = memo(function CollapsedSidebar({
@@ -26,11 +30,14 @@ export const CollapsedSidebar = memo(function CollapsedSidebar({
   onToggle,
   onSelectThread,
   onNewChat,
+  onDeleteThread,
+  onRenameThread,
+  onTogglePinThread,
 }: CollapsedSidebarProps) {
   const { offline } = useNetworkStatus();
 
   return (
-    <aside className="hidden md:flex w-16 bg-gradient-to-b from-sidebar via-sidebar-light to-sidebar border-r border-border/60 flex-col shadow-depth-sm">
+    <aside className="flex w-16 shrink-0 bg-gradient-to-b from-sidebar via-sidebar-light to-sidebar border-r border-border/60 flex-col shadow-depth-sm">
       <div className="px-3 py-4 border-b border-border/60 h-16 flex items-center justify-center">
         <Tooltip>
           <TooltipTrigger asChild>
@@ -55,7 +62,7 @@ export const CollapsedSidebar = memo(function CollapsedSidebar({
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={onNewChat}
+                onClick={() => onNewChat()}
                 disabled={offline}
                 aria-label={
                   offline ? m.network_disabled_offline() : m.sidebar_new_chat()
@@ -85,18 +92,16 @@ export const CollapsedSidebar = memo(function CollapsedSidebar({
 
       <div className="custom-scrollbar flex-1 overflow-y-auto px-3 py-2 flex flex-col gap-1">
         {threads.map((thread) => (
-          <button
+          <ThreadItem
             key={thread.thread_id}
-            onClick={() => onSelectThread(thread.thread_id)}
-            title={thread.metadata?.title || m.sidebar_untitled_chat()}
-            className={`flex items-center justify-center w-10 h-10 mx-auto rounded-lg transition-all duration-200 ${
-              thread.thread_id === currentThreadId
-                ? "bg-muted/70 text-foreground"
-                : "text-muted-foreground hover:bg-muted/40 hover:text-foreground"
-            }`}
-          >
-            <MessageSquare className="w-4 h-4" />
-          </button>
+            thread={thread}
+            isActive={thread.thread_id === currentThreadId}
+            onSelect={onSelectThread}
+            onDelete={onDeleteThread}
+            onRename={onRenameThread}
+            onTogglePin={onTogglePinThread}
+            compact
+          ></ThreadItem>
         ))}
       </div>
     </aside>

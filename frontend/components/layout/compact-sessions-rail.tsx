@@ -44,7 +44,7 @@ export function CompactSessionsRail({
         data-testid="compact-rail-new-chat"
         aria-label={m.sidebar_new_chat()}
         title={m.sidebar_new_chat()}
-        onClick={onNewChat}
+        onClick={() => onNewChat()}
         className="mt-2 flex h-7 w-7 pointer-coarse:h-10 pointer-coarse:w-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground"
       >
         <Plus className="size-4" aria-hidden="true" />

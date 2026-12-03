@@ -40,6 +40,18 @@ class ReasoningChunk:
 
 
 @dataclass(frozen=True, slots=True)
+class TurnStateChanged:
+    """Estado autoritativo e monotônico do turno para SSE/replay."""
+
+    turn_id: str
+    run_id: str
+    status: str
+    phase: str
+    sequence: int
+    owner_generation: int = 0
+
+
+@dataclass(frozen=True, slots=True)
 class SteerApplied:
     """Orientação do usuário que o agente passou a seguir no meio do turno."""
 
@@ -240,6 +252,7 @@ EngineEvent = (
     ThreadStarted
     | MessageChunk
     | ReasoningChunk
+    | TurnStateChanged
     | VerificationFinished
     | SteerApplied
     | MessageBreak

@@ -157,14 +157,31 @@ def _format_compacted_marker(
     preserved_errors: list[str] | None = None,
     preserved_approvals: list[str] | None = None,
     preserved_decisions: list[str] | None = None,
+    preserved_requests: list[str] | None = None,
+    preserved_tool_activity: list[str] | None = None,
 ) -> VMessage:
     """Gera marcador de compactação com decisões, aprovações e erros estruturados preservados."""
-    lines = [
+    lines: list[str] = []
+    if preserved_requests:
+        lines.append("Solicitações anteriores preservadas:")
+        lines.extend(f"- {request}" for request in preserved_requests[:5])
+    lines.append(
         f"[{omitted_count} mensagens anteriores compactadas para manter o limite de contexto operacional]"
-    ]
+    )
     if preserved_decisions:
         lines.append("Decisões anteriores preservadas:")
-        lines.extend(f"- {d}" for d in preserved_decisions[:5])
+        # Tool calls have their own condensed activity section below; keeping
+        # them in the projection's legacy decisions field preserves backwards
+        # compatibility without rendering the same activity twice.
+        decisions = [
+            d
+            for d in preserved_decisions
+            if not (preserved_tool_activity and d.startswith("Chamada de ferramentas:"))
+        ]
+        lines.extend(f"- {d}" for d in decisions[:5])
+    if preserved_tool_activity:
+        lines.append("Atividade de ferramentas anterior (ordem preservada):")
+        lines.extend(f"- {activity}" for activity in preserved_tool_activity[:5])
     if preserved_approvals:
         lines.append("Aprovações anteriores preservadas:")
         lines.extend(f"- {a}" for a in preserved_approvals[:5])
@@ -231,6 +248,8 @@ def _fit_compaction_marker(
     preserved_errors: list[str],
     preserved_approvals: list[str],
     preserved_decisions: list[str],
+    preserved_requests: list[str],
+    preserved_tool_activity: list[str],
     budget: int,
 ) -> VMessage:
     """Fit a compaction marker while retaining its semantic headings.
@@ -254,20 +273,30 @@ def _fit_compaction_marker(
         return value
 
     candidates = [
-        (preserved_decisions, preserved_approvals, preserved_errors),
+        (
+            preserved_decisions,
+            preserved_approvals,
+            preserved_errors,
+            preserved_requests,
+            preserved_tool_activity,
+        ),
         (
             [compact_item(item) for item in preserved_decisions],
             [compact_item(item) for item in preserved_approvals],
             [compact_item(item) for item in preserved_errors],
+            [compact_item(item)[:120] for item in preserved_requests],
+            [compact_item(item)[:160] for item in preserved_tool_activity],
         ),
-        ([], [], []),
+        ([], [], [], [compact_item(item)[:120] for item in preserved_requests], []),
     ]
-    for decisions, approvals, errors in candidates:
+    for decisions, approvals, errors, requests, tool_activity in candidates:
         candidate = _format_compacted_marker(
             omitted_count,
             preserved_decisions=decisions,
             preserved_approvals=approvals,
             preserved_errors=errors,
+            preserved_requests=requests,
+            preserved_tool_activity=tool_activity,
         )
         if _message_tokens(candidate) <= budget:
             return candidate
@@ -278,9 +307,34 @@ def _fit_compaction_marker(
             preserved_decisions=preserved_decisions,
             preserved_approvals=preserved_approvals,
             preserved_errors=preserved_errors,
+            preserved_requests=preserved_requests,
+            preserved_tool_activity=preserved_tool_activity,
         ),
         budget,
     )
+
+
+def _condense_tool_activity(tool_names: list[str]) -> list[str]:
+    """Condensa chamadas consecutivas sem perder a ordem nem a cardinalidade.
+
+    O transcript bruto continua intacto; isto é apenas a projeção compacta que
+    acompanha o marcador de contexto. A forma ``nome x n -> outro`` evita
+    repetir dezenas de linhas de tools no prompt e mantém a sequência útil para
+    o modelo reconstruir o que aconteceu.
+    """
+    if not tool_names:
+        return []
+    groups: list[str] = []
+    current = tool_names[0]
+    count = 1
+    for name in tool_names[1:]:
+        if name == current:
+            count += 1
+            continue
+        groups.append(f"{current} × {count}" if count > 1 else current)
+        current, count = name, 1
+    groups.append(f"{current} × {count}" if count > 1 else current)
+    return [" → ".join(groups)]
 
 
 # Limite do bloco de memória no prompt: memória é para fatos que valem em toda
@@ -530,8 +584,11 @@ class ContextPlanner:
         omitted = len(non_system) - len(selected_non_system)
 
         preserved_decisions: list[str] = []
+        preserved_requests: list[str] = []
         preserved_errors: list[str] = []
         preserved_approvals: list[str] = []
+        omitted_tool_runs: list[list[str]] = []
+        current_tool_run: list[str] = []
 
         if omitted > 0:
             selected_ids = {id(u) for u in selected_units}
@@ -544,13 +601,25 @@ class ContextPlanner:
                                 tc.name for tc in m.tool_calls if tc.name
                             )
                             if tool_names:
-                                preserved_decisions.append(
-                                    f"Chamada de ferramentas: {tool_names}"
+                                current_tool_run.extend(
+                                    tc.name for tc in m.tool_calls if tc.name
                                 )
                         elif m.finish_reason == "stop" and m.text().strip():
+                            if current_tool_run:
+                                omitted_tool_runs.append(current_tool_run)
+                                current_tool_run = []
                             first_line = m.text().strip().splitlines()[0][:100]
                             if first_line:
                                 preserved_decisions.append(first_line)
+                    elif m.role is MessageRole.USER:
+                        if current_tool_run:
+                            omitted_tool_runs.append(current_tool_run)
+                            current_tool_run = []
+                        request = " ".join(m.text().strip().split())[:240]
+                        # Short acknowledgements add noise; preserve substantive
+                        # user intent so compaction cannot erase a prior task.
+                        if len(request) >= 40:
+                            preserved_requests.append(request)
                     elif m.role is MessageRole.TOOL:
                         is_err = bool(
                             m.is_error
@@ -566,6 +635,9 @@ class ContextPlanner:
                                 f"Tool {m.tool_call_id or ''}: {err_text}"
                             )
                     elif m.finish_reason in {"failed", "tool_error"}:
+                        if current_tool_run:
+                            omitted_tool_runs.append(current_tool_run)
+                            current_tool_run = []
                         preserved_errors.append(
                             f"{m.role.value}: {m.text().strip()[:100]}"
                         )
@@ -588,11 +660,28 @@ class ContextPlanner:
                             f"Aprovação registrada: {m.text().strip()[:100]}"
                         )
 
+            if current_tool_run:
+                omitted_tool_runs.append(current_tool_run)
+            preserved_tool_activity = [
+                *(
+                    activity
+                    for run in omitted_tool_runs
+                    for activity in _condense_tool_activity(run)
+                )
+            ]
+            # Keep the projection contract backwards-compatible while the
+            # marker renders the richer, ordered activity section.
+            preserved_decisions.extend(
+                f"Chamada de ferramentas: {activity}"
+                for activity in preserved_tool_activity
+            )
             marker_msg = _format_compacted_marker(
                 omitted,
                 preserved_errors=preserved_errors,
                 preserved_approvals=preserved_approvals,
                 preserved_decisions=preserved_decisions,
+                preserved_requests=preserved_requests,
+                preserved_tool_activity=preserved_tool_activity,
             )
             if not preserve_latest_tool_result:
                 fixed_tokens = sum(_message_tokens(m) for m in systems)
@@ -602,6 +691,8 @@ class ContextPlanner:
                     preserved_decisions=preserved_decisions,
                     preserved_errors=preserved_errors,
                     preserved_approvals=preserved_approvals,
+                    preserved_requests=preserved_requests,
+                    preserved_tool_activity=preserved_tool_activity,
                     budget=max(1, max_tokens - fixed_tokens),
                 )
                 # The marker cost depends on the preserved decision/error
@@ -630,6 +721,8 @@ class ContextPlanner:
                         preserved_decisions=preserved_decisions,
                         preserved_errors=preserved_errors,
                         preserved_approvals=preserved_approvals,
+                        preserved_requests=preserved_requests,
+                        preserved_tool_activity=preserved_tool_activity,
                         budget=max(1, max_tokens - fixed_tokens),
                     )
             final_messages = [*systems, marker_msg, *selected_non_system]

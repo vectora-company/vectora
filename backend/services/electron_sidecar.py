@@ -341,14 +341,16 @@ async def stop_electron_sidecar() -> None:
 
     _spawn_lock.reset()  # mesmo motivo do nats_sidecar: solta o lock preso ao loop
 
-    if _log_task is not None:
-        _log_task.cancel()
-        _log_task = None
-    if _watch_task is not None:
-        _watch_task.cancel()
-        _watch_task = None
-    if _window_task is not None and _window_task is not asyncio.current_task():
-        _window_task.cancel()
+    tasks = tuple(
+        task
+        for task in (_log_task, _watch_task, _window_task)
+        if task is not None and task is not asyncio.current_task()
+    )
+    for task in tasks:
+        if not task.done():
+            task.cancel()
+    _log_task = None
+    _watch_task = None
     _window_task = None
 
     if _proc is None:
@@ -363,6 +365,8 @@ async def stop_electron_sidecar() -> None:
             "electron_sidecar: stop chamado sem processo rastreado "
             "(já encerrado, ou nunca chegou a subir)"
         )
+        if tasks:
+            await asyncio.gather(*tasks, return_exceptions=True)
         return
     proc = _proc
     _proc = None
@@ -372,10 +376,14 @@ async def stop_electron_sidecar() -> None:
             proc.pid,
             proc.returncode,
         )
+        if tasks:
+            await asyncio.gather(*tasks, return_exceptions=True)
         return
     await terminate_gracefully(
         proc, timeout_seconds=10.0, logger=logger, log_prefix="electron_sidecar"
     )
+    if tasks:
+        await asyncio.gather(*tasks, return_exceptions=True)
     logger.info(
         "electron_sidecar: processo pid=%d encerrado durante shutdown (code=%s)",
         proc.pid,

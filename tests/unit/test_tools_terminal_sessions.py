@@ -48,6 +48,12 @@ def _fake_session(
     return session
 
 
+async def _async_session(
+    terminal_id: str, thread_id: str, workspace_id: str
+) -> MagicMock:
+    return _fake_session(terminal_id, thread_id, workspace_id)
+
+
 @pytest.fixture(autouse=True)
 def _clean_registry() -> Iterator[None]:
     pty_registry._sessions.clear()
@@ -66,8 +72,8 @@ class TestListTerminals:
             lambda _workspace_id: workspace,
         )
         monkeypatch.setattr(
-            "backend.tools.terminal_sessions.PtySession.create",
-            lambda **kwargs: _fake_session(
+            "backend.tools.terminal_sessions.PtySession.create_async",
+            lambda **kwargs: _async_session(
                 kwargs["terminal_id"], kwargs["thread_id"], kwargs["workspace_id"]
             ),
         )

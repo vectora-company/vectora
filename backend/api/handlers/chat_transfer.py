@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from pathlib import Path
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Request, Response
@@ -65,6 +66,7 @@ class SessionRef(BaseModel):
 
 class ImportSessionsRequest(BaseModel):
     sessions: list[SessionRef] = Field(min_length=1, max_length=200)
+    reimport: bool = False
 
 
 class ImportResult(BaseModel):
@@ -97,20 +99,63 @@ async def _local_sessions() -> list[LocalSession]:
     return sorted(found, key=lambda s: s.updated_at, reverse=True)
 
 
-def _workspace_for(cwd: str) -> str | None:
-    """O workspace registrado na pasta em que a sessão aconteceu, se houver."""
+def _workspace_for(cwd: str, *, user_id: str | None = None) -> str | None:
+    """Resolve e materializa o workspace da pasta da sessão.
+
+    As transcrições do Claude/Codex carregam o diretório do projeto, mas esse
+    diretório pode ainda não existir no registro local do Vectora. Antes,
+    nesse caso, a conversa era importada como órfã e o projeto desaparecia da
+    lista de workspaces. Cada diretório descoberto é uma montagem do projeto;
+    ao importar as demais sessões, as outras montagens são materializadas de
+    forma idempotente pelo registry.
+    """
     if not cwd:
         return None
     from backend.workspace.workspace import workspace_registry
 
-    return next((w.id for w in workspace_registry.list_all() if w.cwd == cwd), None)
+    try:
+        candidate = Path(cwd).expanduser().resolve(strict=False)
+    except (OSError, RuntimeError, ValueError):
+        return None
+    matches = []
+    for workspace in workspace_registry.list_all():
+        try:
+            root = Path(workspace.cwd).expanduser().resolve(strict=False)
+            if candidate == root or candidate.is_relative_to(root):
+                matches.append((len(root.parts), workspace.id))
+        except (OSError, RuntimeError, ValueError):
+            continue
+    if matches:
+        workspace_id = max(matches)[1]
+        workspace_registry.trust(workspace_id, user_id=user_id)
+        return workspace_id
+    try:
+        # O diretório pode estar em um volume removível (ex.: /run/media) e
+        # não estar montado durante a importação. Ainda assim o caminho é a
+        # identidade do projeto e deve ser preservado para a sessão não virar
+        # uma conversa órfã; a validação de existência ocorre quando o usuário
+        # tentar abrir/configurar o workspace.
+        workspace = workspace_registry.get_or_create(str(candidate))
+        workspace_registry.trust(workspace.id, user_id=user_id)
+        return workspace.id
+    except (OSError, RuntimeError, ValueError) as exc:
+        logger.warning(
+            "chat_transfer: não foi possível registrar workspace %s: %s", cwd, exc
+        )
+        return None
 
 
-async def _persist(conversation: Conversation, user_id: str) -> ImportResult:
-    workspace_id = _workspace_for(conversation.cwd)
+async def _persist(
+    conversation: Conversation, user_id: str, *, reimport: bool = False
+) -> ImportResult:
+    workspace_id = _workspace_for(conversation.cwd, user_id=user_id)
     store = await threads._get_session_store()
     thread_id, created = await store_conversation(
-        store, conversation, user_id=user_id, workspace_id=workspace_id
+        store,
+        conversation,
+        user_id=user_id,
+        workspace_id=workspace_id,
+        reimport=reimport,
     )
     if created:
         await threads._upsert_session(
@@ -121,6 +166,22 @@ async def _persist(conversation: Conversation, user_id: str) -> ImportResult:
         )
         await threads._set_message_count(
             thread_id, sum(m.role == "user" for m in conversation.messages)
+        )
+    elif workspace_id:
+        # Sessões importadas antes do registro automático de workspaces podem
+        # existir como órfãs. Reimportar não é obrigatório para reparar o
+        # vínculo: atualizamos apenas os metadados, preservando o histórico.
+        await store.create_session(
+            thread_id,
+            user_id=user_id,
+            workspace_id=workspace_id,
+            mode="code",
+        )
+        await threads._upsert_session(
+            thread_id,
+            title=conversation.title,
+            workspace_id=workspace_id,
+            mode="code",
         )
     return ImportResult(
         source=conversation.source,
@@ -166,7 +227,9 @@ async def import_sessions(
                 raise TranscriptError("sessão não encontrada")
             conversation = await asyncio.to_thread(load_conversation, local)
             conversation.title = local.title or conversation.title
-            results.append(await _persist(conversation, user_id))
+            results.append(
+                await _persist(conversation, user_id, reimport=body.reimport)
+            )
         except (TranscriptError, OSError) as exc:
             logger.warning("chat_transfer: falha ao importar %s", ref.session_id)
             results.append(

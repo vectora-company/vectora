@@ -56,6 +56,20 @@ async def test_sequence_stream_numera_em_ordem_e_usa_o_run_do_primeiro_evento() 
     assert events[-1]["stopped_reason"] == "stop"
 
 
+async def test_done_fecha_o_log_e_descarta_eventos_pos_terminal() -> None:
+    log = RunEventLog("t1")
+    chunks = [
+        _thread("run-terminal"),
+        encode_event(DoneEvent(thread_id="t1", run_id="run-terminal")),
+        encode_event(TokenEvent(content="atrasado")),
+    ]
+    out = [chunk async for chunk in sequence_stream(_stream(chunks), log)]
+    events = [_payload(chunk) for chunk in out if chunk.startswith("data: ")]
+    assert [event["type"] for event in events] == ["thread", "done"]
+    assert log.finished is True
+    assert [line async for line in log.replay(0)] == out[:2]
+
+
 async def test_fechar_o_stream_numerado_fecha_o_gerador_interno() -> None:
     closed: list[bool] = []
 

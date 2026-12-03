@@ -25,6 +25,7 @@ import logging
 import os
 import posixpath
 import re
+import time
 from collections.abc import (
     AsyncGenerator,
     Callable,
@@ -34,6 +35,7 @@ from typing import (
     TYPE_CHECKING,
     Annotated,
     Literal,
+    cast,
 )
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
@@ -1432,6 +1434,11 @@ async def update_local_workspace_rest(
     )
     if updated is None:
         raise HTTPException(status_code=404, detail="Workspace não encontrado.")
+    # Adicionar/editar uma pasta pelo seletor é uma ação explícita do usuário.
+    # A confiança deve acompanhar a nova montagem, inclusive para projetos
+    # importados que só passam por este fluxo depois de materializados.
+    workspace_registry.trust(workspace_id, user_id=_user_id(request))
+    updated = workspace_registry.get(workspace_id) or updated
     return StatusResponse(
         status="ok", message="Projeto atualizado.", workspace=_to_info(updated)
     )
@@ -1898,7 +1905,9 @@ async def workspace_sandbox_policy(workspace_id: str) -> SandboxPolicyResponse:
 
 @workspace_scoped_router.put("/sandbox/policy", response_model=SandboxPolicyResponse)
 async def update_workspace_sandbox_policy(
-    workspace_id: str, body: SandboxPolicyBody
+    workspace_id: str,
+    body: SandboxPolicyBody,
+    request: Request,
 ) -> SandboxPolicyResponse:
     """Grava a política do sandbox do usuário para o workspace.
 
@@ -1920,6 +1929,13 @@ async def update_workspace_sandbox_policy(
         raise HTTPException(
             status_code=403,
             detail="Confie nesta pasta para alterar a política do sandbox.",
+        )
+    user = getattr(request.state, "user", None)
+    role = str(getattr(user, "role", "") or "").lower()
+    if not body.enabled and role != "root":
+        raise HTTPException(
+            status_code=403,
+            detail="Somente o usuário root pode desabilitar o sandbox.",
         )
     relative = [
         p for p in (*body.rw_paths, *body.ro_paths) if not Path(p).is_absolute()
@@ -3802,7 +3818,16 @@ async def git_repos(workspace_id: str) -> GitReposResponse:
     ws = workspace_registry.get(workspace_id)
     if ws is None:
         raise HTTPException(status_code=404, detail="Workspace não encontrado.")
-    return await _git_repos_payload(Path(ws.cwd))
+    started = time.perf_counter()
+    result = await _git_repos_payload(Path(ws.cwd))
+    logger.info(
+        "git.repos workspace=%s cwd=%s repos=%d duration_ms=%.1f",
+        workspace_id,
+        ws.cwd,
+        len(result.repos),
+        (time.perf_counter() - started) * 1000,
+    )
+    return result
 
 
 @workspace_scoped_router.put("/git/repo", response_model=GitReposResponse)
@@ -3839,8 +3864,16 @@ async def select_git_repo(
             status_code=400,
             detail="O caminho precisa ser um repositório git dentro do workspace.",
         )
+    started = time.perf_counter()
     await asyncio.to_thread(write_git_repo_setting, root, normalized)
-    return await _git_repos_payload(root)
+    result = await _git_repos_payload(root)
+    logger.info(
+        "git.select workspace=%s repo=%s duration_ms=%.1f",
+        workspace_id,
+        normalized or "<default>",
+        (time.perf_counter() - started) * 1000,
+    )
+    return result
 
 
 @workspace_scoped_router.get("/git/status", response_model=GitStatusResponse)
@@ -5231,6 +5264,16 @@ _WATCHER_DEBOUNCE_S = 0.3  # 300ms
 _WATCHER_CAP = 100  # máx paths por evento
 
 
+def _enqueue_workspace_event(
+    queue: _asyncio.Queue[list[str]], paths: list[str]
+) -> None:
+    """Enfileira sem bloquear: callbacks watchdog não criam puts órfãos."""
+    try:
+        queue.put_nowait(paths)
+    except _asyncio.QueueFull:
+        logger.debug("workspace events: fila cheia; evento descartado")
+
+
 @workspace_scoped_router.get("/events")
 async def workspace_events(workspace_id: str, request: Request) -> StreamingResponse:
     """Emite eventos SSE ``fs_changed`` quando arquivos do workspace mudam.
@@ -5303,7 +5346,7 @@ async def workspace_events(workspace_id: str, request: Request) -> StreamingResp
                 _last_flush = now
                 paths = _pending[:_WATCHER_CAP]
                 _pending.clear()
-                asyncio.run_coroutine_threadsafe(queue.put(paths), loop)
+                loop.call_soon_threadsafe(_enqueue_workspace_event, queue, paths)
 
     observer = create_observer()
     # daemon=True: se o cliente cair e o ``finally`` que faz observer.stop()
@@ -5361,6 +5404,10 @@ import collections as _collections
 import time as _time
 
 from backend.services.subprocess_logging import pipe_to_logger
+from backend.services.subprocess_sidecar_utils import (
+    sidecar_process_options,
+    terminate_gracefully,
+)
 
 _browser_procs: dict[str, _asyncio.subprocess.Process] = {}
 _browser_log_tasks: dict[str, _asyncio.Task[None]] = {}
@@ -5581,6 +5628,7 @@ async def browser_start(workspace_id: str, body: BrowserStartRequest) -> StatusR
 
     env = {**__import__("os").environ, **cfg.env}
     cmd = [cfg.runtimeExecutable, *cfg.runtimeArgs]
+    proc: _asyncio.subprocess.Process | None = None
     try:
         proc = await _asyncio.create_subprocess_exec(
             *cmd,
@@ -5588,6 +5636,7 @@ async def browser_start(workspace_id: str, body: BrowserStartRequest) -> StatusR
             env=env,
             stdout=_asyncio.subprocess.PIPE,
             stderr=_asyncio.subprocess.STDOUT,
+            **sidecar_process_options(),
         )
         _browser_procs[key] = proc
         buf: _collections.deque[str] = _collections.deque(maxlen=_BROWSER_LOG_MAXLEN)
@@ -5619,8 +5668,43 @@ async def browser_start(workspace_id: str, body: BrowserStartRequest) -> StatusR
         else:
             status, message = "ok", f"pronto na porta {cfg.port}"
     except Exception as exc:
+        if proc is not None:
+            await _stop_browser_process(_browser_key(workspace_id, cfg.name))
         status, message = "error", str(exc)
     return StatusResponse(status=status, message=message)
+
+
+async def _stop_browser_process(key: str) -> bool:
+    """Encerra a árvore do dev server e aguarda o coletor dos logs."""
+    proc = _browser_procs.get(key)
+    log_task = _browser_log_tasks.get(key)
+    if proc is None:
+        _browser_log_tasks.pop(key, None)
+        if log_task is not None:
+            await _asyncio.gather(log_task, return_exceptions=True)
+        return False
+    if proc.returncode is None:
+        await terminate_gracefully(
+            proc,
+            timeout_seconds=5.0,
+            logger=logger,
+            log_prefix="browser_workbench",
+        )
+    if _browser_procs.get(key) is proc:
+        _browser_procs.pop(key, None)
+    if _browser_log_tasks.get(key) is log_task:
+        _browser_log_tasks.pop(key, None)
+    if log_task is not None:
+        await _asyncio.gather(log_task, return_exceptions=True)
+    return True
+
+
+async def close_browser_processes() -> None:
+    """Fecha os dev servers de preview durante o shutdown do backend."""
+    await _asyncio.gather(
+        *(_stop_browser_process(key) for key in tuple(_browser_procs)),
+        return_exceptions=True,
+    )
 
 
 @workspace_scoped_router.post("/browser/stop", response_model=StatusResponse)
@@ -5634,19 +5718,13 @@ async def browser_stop(workspace_id: str, body: BrowserStopRequest) -> StatusRes
         )
 
     key = _browser_key(workspace_id, cfg.name)
-    proc = _browser_procs.pop(key, None)
-    log_task = _browser_log_tasks.pop(key, None)
-    if log_task is not None:
-        log_task.cancel()
+    proc = _browser_procs.get(key)
     if proc is None or proc.returncode is not None:
+        await _stop_browser_process(key)
         return StatusResponse(status="ok", message="não estava em execução")
 
     try:
-        proc.terminate()
-        try:
-            await _asyncio.wait_for(proc.wait(), timeout=5.0)
-        except TimeoutError:
-            proc.kill()
+        await _stop_browser_process(key)
         return StatusResponse(status="ok", message="parado")
     except Exception as exc:
         return StatusResponse(status="error", message=str(exc))
