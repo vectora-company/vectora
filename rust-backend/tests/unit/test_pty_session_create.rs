@@ -15,8 +15,30 @@ static LOCAL: Table = Table {
     capabilities: &[],
 };
 
+fn r#_FakeSpawnedProc____init__(__args: Args) -> Object {
+    let mut self__ = __args.bind(0, "self", None);
+    object::setattr(
+        &object::local(&self__, "self"),
+        "terminated",
+        object::call(&object::name("threading.Event"), Args::new(vec![], vec![])),
+    );
+    Object::None
+}
+
 fn r#_FakeSpawnedProc__isalive(__args: Args) -> Object {
     let mut self__ = __args.bind(0, "self", None);
+    return Object::Bool(true);
+    Object::None
+}
+
+fn r#_FakeSpawnedProc__terminate(__args: Args) -> Object {
+    let mut self__ = __args.bind(0, "self", None);
+    let mut r#force = __args.bind(1, "force", Some(Object::Bool(false)));
+    object::call_method(
+        &object::getattr(&object::local(&self__, "self"), "terminated"),
+        "set",
+        Args::new(vec![], vec![]),
+    );
     return Object::Bool(true);
     Object::None
 }
@@ -28,13 +50,282 @@ fn __class__FakeSpawnedProc() -> Object {
             classes::class(
                 "_FakeSpawnedProc",
                 vec![],
-                vec![(
-                    "isalive",
-                    object::func("isalive", r#_FakeSpawnedProc__isalive),
-                )],
+                vec![
+                    (
+                        "__init__",
+                        object::func("__init__", r#_FakeSpawnedProc____init__),
+                    ),
+                    (
+                        "isalive",
+                        object::func("isalive", r#_FakeSpawnedProc__isalive),
+                    ),
+                    (
+                        "terminate",
+                        object::func("terminate", r#_FakeSpawnedProc__terminate),
+                    ),
+                ],
             )
         })
         .clone()
+}
+
+fn r#test_terminal_environment_does_not_inherit_vectora_development_venv(__args: Args) -> Object {
+    let mut r#inherited = Object::Unbound;
+    let mut r#project_root = Object::Unbound;
+    let mut r#result = Object::Unbound;
+    let mut r#venv = Object::Unbound;
+    r#project_root = object::call_method(
+        &object::call(
+            &object::name("pathlib.Path"),
+            Args::new(vec![object::str_("/workspace/vectora")], vec![]),
+        ),
+        "resolve",
+        Args::new(vec![], vec![]),
+    );
+    r#venv = object::div(
+        &object::local(&r#project_root, "project_root"),
+        &object::str_(".venv"),
+    );
+    r#inherited = object::dict(vec![
+        (
+            object::str_("PATH"),
+            object::fstring(vec![
+                object::format_value(
+                    &object::div(&object::local(&r#venv, "venv"), &object::str_("bin")),
+                    "",
+                    "",
+                ),
+                object::str_(":/usr/bin:/bin"),
+            ]),
+        ),
+        (
+            object::str_("VIRTUAL_ENV"),
+            object::call(
+                &object::name("builtins.str"),
+                Args::new(vec![object::local(&r#venv, "venv")], vec![]),
+            ),
+        ),
+        (object::str_("HOME"), object::str_("/home/user")),
+    ]);
+    r#result = object::call(
+        &object::name("backend.services.pty_session._terminal_environment"),
+        Args::new(
+            vec![
+                object::local(&r#inherited, "inherited"),
+                object::dict(vec![]),
+            ],
+            vec![
+                (
+                    "project_root",
+                    object::local(&r#project_root, "project_root"),
+                ),
+                (
+                    "python_prefix",
+                    object::call(
+                        &object::name("builtins.str"),
+                        Args::new(vec![object::local(&r#venv, "venv")], vec![]),
+                    ),
+                ),
+            ],
+        ),
+    );
+    object::assert_(
+        &object::not_in(
+            &object::str_("VIRTUAL_ENV"),
+            &object::local(&r#result, "result"),
+        ),
+        "unit/test_pty_session_create.py:51",
+        None,
+    );
+    object::assert_(
+        &object::cmp_eq(
+            &object::getitem(&object::local(&r#result, "result"), &object::str_("PATH")),
+            &object::str_("/usr/bin:/bin"),
+        ),
+        "unit/test_pty_session_create.py:52",
+        None,
+    );
+    object::assert_(
+        &object::cmp_eq(
+            &object::getitem(&object::local(&r#result, "result"), &object::str_("HOME")),
+            &object::str_("/home/user"),
+        ),
+        "unit/test_pty_session_create.py:53",
+        None,
+    );
+    Object::None
+}
+
+fn r#test_terminal_environment_preserves_explicit_workspace_overrides(__args: Args) -> Object {
+    let mut r#inherited = Object::Unbound;
+    let mut r#override = Object::Unbound;
+    let mut r#project_root = Object::Unbound;
+    let mut r#result = Object::Unbound;
+    let mut r#venv = Object::Unbound;
+    r#project_root = object::call_method(
+        &object::call(
+            &object::name("pathlib.Path"),
+            Args::new(vec![object::str_("/workspace/vectora")], vec![]),
+        ),
+        "resolve",
+        Args::new(vec![], vec![]),
+    );
+    r#venv = object::div(
+        &object::local(&r#project_root, "project_root"),
+        &object::str_(".venv"),
+    );
+    r#inherited = object::dict(vec![
+        (
+            object::str_("PATH"),
+            object::fstring(vec![
+                object::format_value(
+                    &object::div(&object::local(&r#venv, "venv"), &object::str_("bin")),
+                    "",
+                    "",
+                ),
+                object::str_(":/usr/bin:/bin"),
+            ]),
+        ),
+        (
+            object::str_("VIRTUAL_ENV"),
+            object::call(
+                &object::name("builtins.str"),
+                Args::new(vec![object::local(&r#venv, "venv")], vec![]),
+            ),
+        ),
+        (object::str_("HOME"), object::str_("/home/user")),
+    ]);
+    r#override = object::dict(vec![
+        (
+            object::str_("PATH"),
+            object::str_("/workspace/project/.venv/bin:/usr/bin:/bin"),
+        ),
+        (
+            object::str_("VIRTUAL_ENV"),
+            object::str_("/workspace/project/.venv"),
+        ),
+    ]);
+    r#result = object::call(
+        &object::name("backend.services.pty_session._terminal_environment"),
+        Args::new(
+            vec![
+                object::local(&r#inherited, "inherited"),
+                object::local(&r#override, "override"),
+            ],
+            vec![
+                (
+                    "project_root",
+                    object::local(&r#project_root, "project_root"),
+                ),
+                (
+                    "python_prefix",
+                    object::call(
+                        &object::name("builtins.str"),
+                        Args::new(vec![object::local(&r#venv, "venv")], vec![]),
+                    ),
+                ),
+            ],
+        ),
+    );
+    object::assert_(
+        &object::cmp_eq(
+            &object::getitem(
+                &object::local(&r#result, "result"),
+                &object::str_("VIRTUAL_ENV"),
+            ),
+            &object::getitem(
+                &object::local(&r#override, "override"),
+                &object::str_("VIRTUAL_ENV"),
+            ),
+        ),
+        "unit/test_pty_session_create.py:76",
+        None,
+    );
+    object::assert_(
+        &object::cmp_eq(
+            &object::getitem(&object::local(&r#result, "result"), &object::str_("PATH")),
+            &object::getitem(
+                &object::local(&r#override, "override"),
+                &object::str_("PATH"),
+            ),
+        ),
+        "unit/test_pty_session_create.py:77",
+        None,
+    );
+    Object::None
+}
+
+fn r#test_terminal_environment_keeps_a_different_user_venv(__args: Args) -> Object {
+    let mut r#inherited = Object::Unbound;
+    let mut r#project_root = Object::Unbound;
+    let mut r#result = Object::Unbound;
+    let mut r#user_venv = Object::Unbound;
+    r#project_root = object::call_method(
+        &object::call(
+            &object::name("pathlib.Path"),
+            Args::new(vec![object::str_("/workspace/vectora")], vec![]),
+        ),
+        "resolve",
+        Args::new(vec![], vec![]),
+    );
+    r#user_venv = object::call(
+        &object::name("pathlib.Path"),
+        Args::new(vec![object::str_("/home/user/.venvs/project")], vec![]),
+    );
+    r#inherited = object::dict(vec![
+        (
+            object::str_("PATH"),
+            object::fstring(vec![
+                object::format_value(
+                    &object::div(
+                        &object::local(&r#user_venv, "user_venv"),
+                        &object::str_("bin"),
+                    ),
+                    "",
+                    "",
+                ),
+                object::str_(":/usr/bin:/bin"),
+            ]),
+        ),
+        (
+            object::str_("VIRTUAL_ENV"),
+            object::call(
+                &object::name("builtins.str"),
+                Args::new(vec![object::local(&r#user_venv, "user_venv")], vec![]),
+            ),
+        ),
+    ]);
+    r#result = object::call(
+        &object::name("backend.services.pty_session._terminal_environment"),
+        Args::new(
+            vec![
+                object::local(&r#inherited, "inherited"),
+                object::dict(vec![]),
+            ],
+            vec![
+                (
+                    "project_root",
+                    object::local(&r#project_root, "project_root"),
+                ),
+                (
+                    "python_prefix",
+                    object::call(
+                        &object::name("builtins.str"),
+                        Args::new(vec![object::local(&r#user_venv, "user_venv")], vec![]),
+                    ),
+                ),
+            ],
+        ),
+    );
+    object::assert_(
+        &object::cmp_eq(
+            &object::local(&r#result, "result"),
+            &object::local(&r#inherited, "inherited"),
+        ),
+        "unit/test_pty_session_create.py:95",
+        None,
+    );
+    Object::None
 }
 
 fn r#_fake_backend(__args: Args) -> Object {
@@ -135,7 +426,7 @@ fn r#test_sem_policy_spawna_shell_padrao_sem_bwrap(__args: Args) -> Object {
             &object::getitem(&object::local(&r#cmd, "cmd"), &Object::Int(0)),
             &object::str_("bwrap"),
         ),
-        "unit/test_pty_session_create.py:44",
+        "unit/test_pty_session_create.py:118",
         None,
     );
     object::assert_(
@@ -149,7 +440,782 @@ fn r#test_sem_policy_spawna_shell_padrao_sem_bwrap(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_pty_session_create.py:45",
+        "unit/test_pty_session_create.py:119",
+        None,
+    );
+    Object::None
+}
+
+fn r#test_create_async_executa_spawn_fora_do_event_loop(__args: Args) -> Object {
+    let mut r#_fake_backend = __args.bind(0, "_fake_backend", None);
+    let mut r#tmp_path = __args.bind(1, "tmp_path", None);
+    let mut r#monkeypatch = __args.bind(2, "monkeypatch", None);
+    object::coroutine(move || {
+        let mut r#loop_thread = Object::Unbound;
+        let mut r#session = Object::Unbound;
+        let mut r#spawn_process = Object::Unbound;
+        let mut r#spawn_threads = Object::Unbound;
+        let mut r#task = Object::Unbound;
+        r#loop_thread = object::call(
+            &object::name("threading.get_ident"),
+            Args::new(vec![], vec![]),
+        );
+        r#spawn_threads = object::list(vec![]);
+        r#spawn_process = object::func("spawn_process", {
+            let r#spawn_process = r#spawn_process.clone();
+            let r#spawn_threads = r#spawn_threads.clone();
+            move |__args: Args| -> Object {
+                let r#spawn_process = r#spawn_process.clone();
+                let r#spawn_threads = r#spawn_threads.clone();
+                let mut r#_kwargs = __args.rest_kw(&[]);
+                object::call_method(
+                    &object::local(&r#spawn_threads, "spawn_threads"),
+                    "append",
+                    Args::new(
+                        vec![object::call(
+                            &object::name("threading.get_ident"),
+                            Args::new(vec![], vec![]),
+                        )],
+                        vec![],
+                    ),
+                );
+                return object::tuple(vec![
+                    object::call(&__class__FakeSpawnedProc(), Args::new(vec![], vec![])),
+                    object::list(vec![object::str_("/bin/sh")]),
+                ]);
+                Object::None
+            }
+        });
+        object::call_method(
+            &object::local(&r#monkeypatch, "monkeypatch"),
+            "setattr",
+            Args::new(
+                vec![
+                    object::name("backend.services.pty_session.PtySession"),
+                    object::str_("_spawn_process"),
+                    object::call(
+                        &object::name("staticmethod"),
+                        Args::new(
+                            vec![object::local(&r#spawn_process, "spawn_process")],
+                            vec![],
+                        ),
+                    ),
+                ],
+                vec![],
+            ),
+        );
+        r#session = object::await_(object::call(
+            &object::name("backend.services.pty_session.PtySession.create_async"),
+            Args::new(
+                vec![],
+                vec![
+                    ("terminal_id", object::str_("async-terminal")),
+                    ("workspace_id", object::str_("ws-1")),
+                    ("thread_id", object::str_("th-1")),
+                    (
+                        "cwd",
+                        object::call(
+                            &object::name("builtins.str"),
+                            Args::new(vec![object::local(&r#tmp_path, "tmp_path")], vec![]),
+                        ),
+                    ),
+                ],
+            ),
+        ));
+        object::assert_(
+            &object::call(
+                &object::name("builtins.isinstance"),
+                Args::new(
+                    vec![
+                        object::local(&r#session, "session"),
+                        object::name("backend.services.pty_session.PtySession"),
+                    ],
+                    vec![],
+                ),
+            ),
+            "unit/test_pty_session_create.py:142",
+            None,
+        );
+        object::assert_(
+            &object::local(&r#spawn_threads, "spawn_threads"),
+            "unit/test_pty_session_create.py:143",
+            None,
+        );
+        object::assert_(
+            &object::cmp_ne(
+                &object::getitem(
+                    &object::local(&r#spawn_threads, "spawn_threads"),
+                    &Object::Int(0),
+                ),
+                &object::local(&r#loop_thread, "loop_thread"),
+            ),
+            "unit/test_pty_session_create.py:144",
+            None,
+        );
+        r#task = object::getattr(&object::local(&r#session, "session"), "_read_task");
+        if object::truthy(&object::is_not(
+            &object::local(&r#task, "task"),
+            &Object::None,
+        )) {
+            object::call_method(
+                &object::local(&r#task, "task"),
+                "cancel",
+                Args::new(vec![], vec![]),
+            );
+        }
+        Object::None
+    })
+}
+
+fn r#test_create_async_limpa_pty_se_a_abertura_for_cancelada(__args: Args) -> Object {
+    let mut r#_fake_backend = __args.bind(0, "_fake_backend", None);
+    let mut r#tmp_path = __args.bind(1, "tmp_path", None);
+    let mut r#monkeypatch = __args.bind(2, "monkeypatch", None);
+    object::coroutine(move || {
+        let mut ___ = Object::Unbound;
+        let mut r#process = Object::Unbound;
+        let mut r#release = Object::Unbound;
+        let mut r#spawn_process = Object::Unbound;
+        let mut r#started = Object::Unbound;
+        let mut r#task = Object::Unbound;
+        r#started = object::call(&object::name("threading.Event"), Args::new(vec![], vec![]));
+        r#release = object::call(&object::name("threading.Event"), Args::new(vec![], vec![]));
+        r#process = object::call(&__class__FakeSpawnedProc(), Args::new(vec![], vec![]));
+        r#spawn_process = object::func("spawn_process", {
+            let r#process = r#process.clone();
+            let r#release = r#release.clone();
+            let r#spawn_process = r#spawn_process.clone();
+            let r#started = r#started.clone();
+            move |__args: Args| -> Object {
+                let r#process = r#process.clone();
+                let r#release = r#release.clone();
+                let r#spawn_process = r#spawn_process.clone();
+                let r#started = r#started.clone();
+                let mut r#_kwargs = __args.rest_kw(&[]);
+                object::call_method(
+                    &object::local(&r#started, "started"),
+                    "set",
+                    Args::new(vec![], vec![]),
+                );
+                object::call_method(
+                    &object::local(&r#release, "release"),
+                    "wait",
+                    Args::new(vec![], vec![("timeout", Object::Int(2))]),
+                );
+                return object::tuple(vec![
+                    object::local(&r#process, "process"),
+                    object::list(vec![object::str_("/bin/sh")]),
+                ]);
+                Object::None
+            }
+        });
+        object::call_method(
+            &object::local(&r#monkeypatch, "monkeypatch"),
+            "setattr",
+            Args::new(
+                vec![
+                    object::name("backend.services.pty_session.PtySession"),
+                    object::str_("_spawn_process"),
+                    object::call(
+                        &object::name("staticmethod"),
+                        Args::new(
+                            vec![object::local(&r#spawn_process, "spawn_process")],
+                            vec![],
+                        ),
+                    ),
+                ],
+                vec![],
+            ),
+        );
+        r#task = object::call_method(
+            &object::call(
+                &object::name("asyncio.get_running_loop"),
+                Args::new(vec![], vec![]),
+            ),
+            "create_task",
+            Args::new(
+                vec![object::call(
+                    &object::name("backend.services.pty_session.PtySession.create_async"),
+                    Args::new(
+                        vec![],
+                        vec![
+                            ("terminal_id", object::str_("cancelled-terminal")),
+                            ("workspace_id", object::str_("ws-1")),
+                            ("thread_id", object::str_("th-1")),
+                            (
+                                "cwd",
+                                object::call(
+                                    &object::name("builtins.str"),
+                                    Args::new(vec![object::local(&r#tmp_path, "tmp_path")], vec![]),
+                                ),
+                            ),
+                        ],
+                    ),
+                )],
+                vec![],
+            ),
+        );
+        for __item1 in object::iter(&object::call(
+            &object::name("builtins.range"),
+            Args::new(vec![Object::Int(100)], vec![]),
+        )) {
+            ___ = __item1;
+            if object::truthy(&object::call_method(
+                &object::local(&r#started, "started"),
+                "is_set",
+                Args::new(vec![], vec![]),
+            )) {
+                break;
+            }
+            object::await_(object::call(
+                &object::name("asyncio.sleep"),
+                Args::new(vec![Object::Float(0.01)], vec![]),
+            ));
+        }
+        object::assert_(
+            &object::call_method(
+                &object::local(&r#started, "started"),
+                "is_set",
+                Args::new(vec![], vec![]),
+            ),
+            "unit/test_pty_session_create.py:176",
+            None,
+        );
+        object::call_method(
+            &object::local(&r#task, "task"),
+            "cancel",
+            Args::new(vec![], vec![]),
+        );
+        let __manager3 = object::call(
+            &object::name("pytest.raises"),
+            Args::new(vec![object::name("asyncio.CancelledError")], vec![]),
+        );
+        let __flow = object::with(&__manager3, |__entered2| {
+            object::await_(object::local(&r#task, "task"));
+            Flow::Normal
+        });
+        match __flow {
+            Flow::Return(__v) => return __v,
+            Flow::Break => {}
+            Flow::Continue => {}
+            Flow::Normal => {}
+        }
+        object::call_method(
+            &object::local(&r#release, "release"),
+            "set",
+            Args::new(vec![], vec![]),
+        );
+        for __item4 in object::iter(&object::call(
+            &object::name("builtins.range"),
+            Args::new(vec![Object::Int(100)], vec![]),
+        )) {
+            ___ = __item4;
+            if object::truthy(&object::call_method(
+                &object::getattr(&object::local(&r#process, "process"), "terminated"),
+                "is_set",
+                Args::new(vec![], vec![]),
+            )) {
+                break;
+            }
+            object::await_(object::call(
+                &object::name("asyncio.sleep"),
+                Args::new(vec![Object::Float(0.01)], vec![]),
+            ));
+        }
+        object::assert_(
+            &object::call_method(
+                &object::getattr(&object::local(&r#process, "process"), "terminated"),
+                "is_set",
+                Args::new(vec![], vec![]),
+            ),
+            "unit/test_pty_session_create.py:187",
+            None,
+        );
+        Object::None
+    })
+}
+
+fn r#test_posix_spawn_abre_pty_sem_forkar_o_processo_backend(__args: Args) -> Object {
+    let mut r#tmp_path = __args.bind(0, "tmp_path", None);
+    let mut r#command = Object::Unbound;
+    let mut r#deadline = Object::Unbound;
+    let mut r#output = Object::Unbound;
+    let mut r#process = Object::Unbound;
+    if object::truthy(&object::is(
+        &object::call(
+            &object::name("shutil.which"),
+            Args::new(vec![object::str_("setsid")], vec![]),
+        ),
+        &Object::None,
+    )) {
+        object::call(
+            &object::name("pytest.skip"),
+            Args::new(vec![object::str_("setsid não está instalado")], vec![]),
+        );
+    }
+    r#command = object::str_(
+        "printf 'pty-ready sid=%s pgid=%s tty=%s cwd=%s size=' \"$(ps -o sid= -p $$ | tr -d ' ')\" \"$(ps -o pgid= -p $$ | tr -d ' ')\" \"$(ps -o tty= -p $$ | tr -d ' ')\" \"$PWD\"; stty size",
+    );
+    r#process = object::call(
+        &object::name("backend.services.pty_session._PosixSpawnPtyProcess.spawn"),
+        Args::new(
+            vec![object::list(vec![
+                object::str_("/bin/sh"),
+                object::str_("-c"),
+                object::local(&r#command, "command"),
+            ])],
+            vec![
+                (
+                    "cwd",
+                    object::call(
+                        &object::name("builtins.str"),
+                        Args::new(vec![object::local(&r#tmp_path, "tmp_path")], vec![]),
+                    ),
+                ),
+                (
+                    "env",
+                    object::call(
+                        &object::getattr(&object::name("os.environ"), "copy"),
+                        Args::new(vec![], vec![]),
+                    ),
+                ),
+                ("rows", Object::Int(24)),
+                ("cols", Object::Int(80)),
+            ],
+        ),
+    );
+    let __outcome = object::catch(|| {
+        let __flow = match object::catch(|| {
+            r#output = object::call(&object::name("bytearray"), Args::new(vec![], vec![]));
+            while object::truthy(&object::not_in(
+                &object::bytes(&[50u8, 52u8, 32u8, 56u8, 48u8]),
+                &object::local(&r#output, "output"),
+            )) {
+                let __flow = match object::catch(|| {
+                    object::call_method(
+                        &object::local(&r#output, "output"),
+                        "extend",
+                        Args::new(
+                            vec![object::call_method(
+                                &object::local(&r#process, "process"),
+                                "read",
+                                Args::new(vec![Object::Int(4096)], vec![]),
+                            )],
+                            vec![],
+                        ),
+                    );
+                    Flow::Normal
+                }) {
+                    Ok(__flow) => __flow,
+                    Err(__raised) => {
+                        if object::matches(&__raised, &object::name("EOFError")) {
+                            break;
+                            Flow::Normal
+                        } else {
+                            object::reraise(__raised)
+                        }
+                    }
+                };
+                match __flow {
+                    Flow::Return(__v) => return Flow::Return(__v),
+                    Flow::Break => return Flow::Break,
+                    Flow::Continue => return Flow::Continue,
+                    Flow::Normal => {}
+                }
+            }
+            object::assert_(
+                &object::in_(
+                    &object::bytes(&[112u8, 116u8, 121u8, 45u8, 114u8, 101u8, 97u8, 100u8, 121u8]),
+                    &object::local(&r#output, "output"),
+                ),
+                "unit/test_pty_session_create.py:216",
+                None,
+            );
+            object::assert_(
+                &object::in_(
+                    &object::call_method(
+                        &object::fstring(vec![
+                            object::str_("sid="),
+                            object::format_value(
+                                &object::getattr(&object::local(&r#process, "process"), "pid"),
+                                "",
+                                "",
+                            ),
+                        ]),
+                        "encode",
+                        Args::new(vec![], vec![]),
+                    ),
+                    &object::local(&r#output, "output"),
+                ),
+                "unit/test_pty_session_create.py:217",
+                None,
+            );
+            object::assert_(
+                &object::in_(
+                    &object::call_method(
+                        &object::fstring(vec![
+                            object::str_("pgid="),
+                            object::format_value(
+                                &object::getattr(&object::local(&r#process, "process"), "pid"),
+                                "",
+                                "",
+                            ),
+                        ]),
+                        "encode",
+                        Args::new(vec![], vec![]),
+                    ),
+                    &object::local(&r#output, "output"),
+                ),
+                "unit/test_pty_session_create.py:218",
+                None,
+            );
+            object::assert_(
+                &object::in_(
+                    &object::bytes(&[116u8, 116u8, 121u8, 61u8, 112u8, 116u8, 115u8, 47u8]),
+                    &object::local(&r#output, "output"),
+                ),
+                "unit/test_pty_session_create.py:219",
+                None,
+            );
+            object::assert_(
+                &object::in_(
+                    &object::call_method(
+                        &object::fstring(vec![
+                            object::str_("cwd="),
+                            object::format_value(&object::local(&r#tmp_path, "tmp_path"), "", ""),
+                        ]),
+                        "encode",
+                        Args::new(vec![], vec![]),
+                    ),
+                    &object::local(&r#output, "output"),
+                ),
+                "unit/test_pty_session_create.py:220",
+                None,
+            );
+            object::assert_(
+                &object::in_(
+                    &object::bytes(&[50u8, 52u8, 32u8, 56u8, 48u8]),
+                    &object::local(&r#output, "output"),
+                ),
+                "unit/test_pty_session_create.py:221",
+                None,
+            );
+            r#deadline = object::add(
+                &object::call(&object::name("time.monotonic"), Args::new(vec![], vec![])),
+                &Object::Int(2),
+            );
+            while object::truthy(&{
+                let __left = object::call_method(
+                    &object::local(&r#process, "process"),
+                    "isalive",
+                    Args::new(vec![], vec![]),
+                );
+                if object::truthy(&__left) {
+                    object::lt(
+                        &object::call(&object::name("time.monotonic"), Args::new(vec![], vec![])),
+                        &object::local(&r#deadline, "deadline"),
+                    )
+                } else {
+                    __left
+                }
+            }) {
+                object::call(
+                    &object::name("time.sleep"),
+                    Args::new(vec![Object::Float(0.01)], vec![]),
+                );
+            }
+            object::assert_(
+                &object::not(&object::call_method(
+                    &object::local(&r#process, "process"),
+                    "isalive",
+                    Args::new(vec![], vec![]),
+                )),
+                "unit/test_pty_session_create.py:225",
+                None,
+            );
+            Flow::Normal
+        }) {
+            Ok(__flow) => __flow,
+            Err(__raised) => object::reraise(__raised),
+        };
+        match __flow {
+            Flow::Return(__v) => return Flow::Return(__v),
+            Flow::Break => return Flow::Break,
+            Flow::Continue => return Flow::Continue,
+            Flow::Normal => {}
+        }
+        Flow::Normal
+    });
+    object::call_method(
+        &object::local(&r#process, "process"),
+        "close",
+        Args::new(vec![], vec![]),
+    );
+    let __flow = match __outcome {
+        Ok(__flow) => __flow,
+        Err(__raised) => object::reraise(__raised),
+    };
+    match __flow {
+        Flow::Return(__v) => return __v,
+        Flow::Break => {}
+        Flow::Continue => {}
+        Flow::Normal => {}
+    }
+    Object::None
+}
+
+fn r#test_posix_spawn_terminate_force_recolhe_o_processo(__args: Args) -> Object {
+    let mut r#tmp_path = __args.bind(0, "tmp_path", None);
+    let mut r#process = Object::Unbound;
+    let mut r#process_id = Object::Unbound;
+    if object::truthy(&object::is(
+        &object::call(
+            &object::name("shutil.which"),
+            Args::new(vec![object::str_("setsid")], vec![]),
+        ),
+        &Object::None,
+    )) {
+        object::call(
+            &object::name("pytest.skip"),
+            Args::new(vec![object::str_("setsid não está instalado")], vec![]),
+        );
+    }
+    r#process = object::call(
+        &object::name("backend.services.pty_session._PosixSpawnPtyProcess.spawn"),
+        Args::new(
+            vec![object::list(vec![
+                object::str_("/bin/sh"),
+                object::str_("-c"),
+                object::str_("exec sleep 30"),
+            ])],
+            vec![
+                (
+                    "cwd",
+                    object::call(
+                        &object::name("builtins.str"),
+                        Args::new(vec![object::local(&r#tmp_path, "tmp_path")], vec![]),
+                    ),
+                ),
+                (
+                    "env",
+                    object::call(
+                        &object::getattr(&object::name("os.environ"), "copy"),
+                        Args::new(vec![], vec![]),
+                    ),
+                ),
+                ("rows", Object::Int(24)),
+                ("cols", Object::Int(80)),
+            ],
+        ),
+    );
+    r#process_id = object::getattr(&object::local(&r#process, "process"), "pid");
+    let __outcome = object::catch(|| {
+        let __flow = match object::catch(|| {
+            object::assert_(
+                &object::call_method(
+                    &object::local(&r#process, "process"),
+                    "isalive",
+                    Args::new(vec![], vec![]),
+                ),
+                "unit/test_pty_session_create.py:245",
+                None,
+            );
+            object::call_method(
+                &object::local(&r#process, "process"),
+                "terminate",
+                Args::new(vec![], vec![("force", Object::Bool(true))]),
+            );
+            object::assert_(
+                &object::not(&object::call_method(
+                    &object::local(&r#process, "process"),
+                    "isalive",
+                    Args::new(vec![], vec![]),
+                )),
+                "unit/test_pty_session_create.py:247",
+                None,
+            );
+            let __manager6 = object::call(
+                &object::name("pytest.raises"),
+                Args::new(vec![object::name("ChildProcessError")], vec![]),
+            );
+            let __flow = object::with(&__manager6, |__entered5| {
+                object::call(
+                    &object::name("os.waitpid"),
+                    Args::new(
+                        vec![
+                            object::local(&r#process_id, "process_id"),
+                            object::name("os.WNOHANG"),
+                        ],
+                        vec![],
+                    ),
+                );
+                Flow::Normal
+            });
+            match __flow {
+                Flow::Return(__v) => return Flow::Return(__v),
+                Flow::Break => return Flow::Break,
+                Flow::Continue => return Flow::Continue,
+                Flow::Normal => {}
+            }
+            Flow::Normal
+        }) {
+            Ok(__flow) => __flow,
+            Err(__raised) => object::reraise(__raised),
+        };
+        match __flow {
+            Flow::Return(__v) => return Flow::Return(__v),
+            Flow::Break => return Flow::Break,
+            Flow::Continue => return Flow::Continue,
+            Flow::Normal => {}
+        }
+        Flow::Normal
+    });
+    object::call_method(
+        &object::local(&r#process, "process"),
+        "terminate",
+        Args::new(vec![], vec![("force", Object::Bool(true))]),
+    );
+    object::call_method(
+        &object::local(&r#process, "process"),
+        "close",
+        Args::new(vec![], vec![]),
+    );
+    let __flow = match __outcome {
+        Ok(__flow) => __flow,
+        Err(__raised) => object::reraise(__raised),
+    };
+    match __flow {
+        Flow::Return(__v) => return __v,
+        Flow::Break => {}
+        Flow::Continue => {}
+        Flow::Normal => {}
+    }
+    Object::None
+}
+
+fn r#test_create_nao_passa_venv_do_backend_ao_shell(__args: Args) -> Object {
+    let mut r#_fake_backend = __args.bind(0, "_fake_backend", None);
+    let mut r#tmp_path = __args.bind(1, "tmp_path", None);
+    let mut r#monkeypatch = __args.bind(2, "monkeypatch", None);
+    let mut r#project_root = Object::Unbound;
+    let mut r#spawned_env = Object::Unbound;
+    let mut r#venv = Object::Unbound;
+    r#project_root = object::getitem(
+        &object::getattr(
+            &object::call_method(
+                &object::call(
+                    &object::name("pathlib.Path"),
+                    Args::new(
+                        vec![natives::source_file(
+                            env!("CARGO_MANIFEST_DIR"),
+                            "backend/services/pty_session.py",
+                        )],
+                        vec![],
+                    ),
+                ),
+                "resolve",
+                Args::new(vec![], vec![]),
+            ),
+            "parents",
+        ),
+        &Object::Int(2),
+    );
+    r#venv = object::div(
+        &object::local(&r#project_root, "project_root"),
+        &object::str_(".venv"),
+    );
+    object::call_method(
+        &object::local(&r#monkeypatch, "monkeypatch"),
+        "setattr",
+        Args::new(
+            vec![
+                object::name("backend.services.pty_session.sys"),
+                object::str_("prefix"),
+                object::call(
+                    &object::name("builtins.str"),
+                    Args::new(vec![object::local(&r#venv, "venv")], vec![]),
+                ),
+            ],
+            vec![],
+        ),
+    );
+    object::call_method(
+        &object::local(&r#monkeypatch, "monkeypatch"),
+        "setenv",
+        Args::new(
+            vec![
+                object::str_("VIRTUAL_ENV"),
+                object::call(
+                    &object::name("builtins.str"),
+                    Args::new(vec![object::local(&r#venv, "venv")], vec![]),
+                ),
+            ],
+            vec![],
+        ),
+    );
+    object::call_method(
+        &object::local(&r#monkeypatch, "monkeypatch"),
+        "setenv",
+        Args::new(
+            vec![
+                object::str_("PATH"),
+                object::fstring(vec![
+                    object::format_value(
+                        &object::div(&object::local(&r#venv, "venv"), &object::str_("bin")),
+                        "",
+                        "",
+                    ),
+                    object::str_(":/usr/bin:/bin"),
+                ]),
+            ],
+            vec![],
+        ),
+    );
+    object::call(
+        &object::name("backend.services.pty_session.PtySession.create"),
+        Args::new(
+            vec![],
+            vec![
+                ("terminal_id", object::str_("t1")),
+                ("workspace_id", object::str_("ws-1")),
+                ("thread_id", object::str_("th-1")),
+                (
+                    "cwd",
+                    object::call(
+                        &object::name("builtins.str"),
+                        Args::new(vec![object::local(&r#tmp_path, "tmp_path")], vec![]),
+                    ),
+                ),
+            ],
+        ),
+    );
+    r#spawned_env = object::getitem(
+        &object::getattr(
+            &object::getattr(
+                &object::local(&r#_fake_backend, "_fake_backend"),
+                "call_args",
+            ),
+            "kwargs",
+        ),
+        &object::str_("env"),
+    );
+    object::assert_(
+        &object::not_in(
+            &object::str_("VIRTUAL_ENV"),
+            &object::local(&r#spawned_env, "spawned_env"),
+        ),
+        "unit/test_pty_session_create.py:269",
+        None,
+    );
+    object::assert_(
+        &object::cmp_eq(
+            &object::getitem(
+                &object::local(&r#spawned_env, "spawned_env"),
+                &object::str_("PATH"),
+            ),
+            &object::str_("/usr/bin:/bin"),
+        ),
+        "unit/test_pty_session_create.py:270",
         None,
     );
     Object::None
@@ -208,7 +1274,7 @@ fn r#test_shell_configurado_inexistente_usa_shell_posix_disponivel(__args: Args)
             ),
             &object::list(vec![object::str_("/bin/sh")]),
         ),
-        "unit/test_pty_session_create.py:60",
+        "unit/test_pty_session_create.py:285",
         None,
     );
     Object::None
@@ -258,7 +1324,7 @@ fn r#test_policy_desabilitada_nao_envolve_com_bwrap(__args: Args) -> Object {
             &object::getitem(&object::local(&r#cmd, "cmd"), &Object::Int(0)),
             &object::str_("bwrap"),
         ),
-        "unit/test_pty_session_create.py:75",
+        "unit/test_pty_session_create.py:300",
         None,
     );
     Object::None
@@ -343,7 +1409,7 @@ fn r#test_policy_habilitada_backend_local_com_bwrap_disponivel_envolve_argv(
                 object::str_("--"),
             ]),
         ),
-        "unit/test_pty_session_create.py:96",
+        "unit/test_pty_session_create.py:321",
         None,
     );
     object::assert_(
@@ -351,7 +1417,7 @@ fn r#test_policy_habilitada_backend_local_com_bwrap_disponivel_envolve_argv(
             &object::getitem(&object::local(&r#cmd, "cmd"), &Object::Int(4)),
             &object::str_("bwrap"),
         ),
-        "unit/test_pty_session_create.py:97",
+        "unit/test_pty_session_create.py:322",
         None,
     );
     object::assert_(
@@ -362,12 +1428,12 @@ fn r#test_policy_habilitada_backend_local_com_bwrap_disponivel_envolve_argv(
             ),
             &object::local(&r#cmd, "cmd"),
         ),
-        "unit/test_pty_session_create.py:98",
+        "unit/test_pty_session_create.py:323",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("--harden"), &object::local(&r#cmd, "cmd")),
-        "unit/test_pty_session_create.py:99",
+        "unit/test_pty_session_create.py:324",
         None,
     );
     Object::None
@@ -394,14 +1460,14 @@ fn r#test_policy_habilitada_sem_bwrap_no_sistema_falha_com_mensagem_clara(__args
             vec![],
         ),
     );
-    let __manager2 = object::call(
+    let __manager8 = object::call(
         &object::name("pytest.raises"),
         Args::new(
             vec![object::name("builtins.RuntimeError")],
             vec![("match", object::str_("bwrap"))],
         ),
     );
-    let __flow = object::with(&__manager2, |__entered1| {
+    let __flow = object::with(&__manager8, |__entered7| {
         object::call(
             &object::name("backend.services.pty_session.PtySession.create"),
             Args::new(
@@ -452,14 +1518,14 @@ fn r#test_policy_habilitada_sem_bwrap_no_sistema_falha_com_mensagem_clara(__args
 fn r#test_policy_habilitada_backend_nao_local_falha_com_mensagem_clara(__args: Args) -> Object {
     let mut r#_fake_backend = __args.bind(0, "_fake_backend", None);
     let mut r#tmp_path = __args.bind(1, "tmp_path", None);
-    let __manager4 = object::call(
+    let __manager10 = object::call(
         &object::name("pytest.raises"),
         Args::new(
             vec![object::name("builtins.RuntimeError")],
             vec![("match", object::str_("docker"))],
         ),
     );
-    let __flow = object::with(&__manager4, |__entered3| {
+    let __flow = object::with(&__manager10, |__entered9| {
         object::call(
             &object::name("backend.services.pty_session.PtySession.create"),
             Args::new(
@@ -584,7 +1650,7 @@ fn r#test_isolamento_exigido_faz_o_terminal_exigir_o_seccomp(__args: Args) -> Ob
                 object::str_("bwrap"),
             ]),
         ),
-        "unit/test_pty_session_create.py:154",
+        "unit/test_pty_session_create.py:379",
         None,
     );
     Object::None
@@ -593,6 +1659,63 @@ fn r#test_isolamento_exigido_faz_o_terminal_exigir_o_seccomp(__args: Args) -> Ob
 #[cfg(test)]
 mod cases {
     use super::*;
+
+    #[test]
+    fn r#case_test_terminal_environment_does_not_inherit_vectora_development_venv() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_pty_session_create.py::test_terminal_environment_does_not_inherit_vectora_development_venv",
+            || {
+                let __fixture_monkeypatch = doubles::monkeypatch_fixture();
+                let __fixture__fake_backend = object::fixture(r#_fake_backend(Args::new(
+                    vec![],
+                    vec![("monkeypatch", __fixture_monkeypatch.clone())],
+                )));
+                let _ = __fixture__fake_backend.clone();
+                r#test_terminal_environment_does_not_inherit_vectora_development_venv(Args::new(
+                    vec![],
+                    vec![],
+                ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_test_terminal_environment_preserves_explicit_workspace_overrides() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_pty_session_create.py::test_terminal_environment_preserves_explicit_workspace_overrides",
+            || {
+                let __fixture_monkeypatch = doubles::monkeypatch_fixture();
+                let __fixture__fake_backend = object::fixture(r#_fake_backend(Args::new(
+                    vec![],
+                    vec![("monkeypatch", __fixture_monkeypatch.clone())],
+                )));
+                let _ = __fixture__fake_backend.clone();
+                r#test_terminal_environment_preserves_explicit_workspace_overrides(Args::new(
+                    vec![],
+                    vec![],
+                ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_test_terminal_environment_keeps_a_different_user_venv() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_pty_session_create.py::test_terminal_environment_keeps_a_different_user_venv",
+            || {
+                let __fixture_monkeypatch = doubles::monkeypatch_fixture();
+                let __fixture__fake_backend = object::fixture(r#_fake_backend(Args::new(
+                    vec![],
+                    vec![("monkeypatch", __fixture_monkeypatch.clone())],
+                )));
+                let _ = __fixture__fake_backend.clone();
+                r#test_terminal_environment_keeps_a_different_user_venv(Args::new(vec![], vec![]))
+            },
+        );
+    }
 
     #[test]
     fn r#case_test_sem_policy_spawna_shell_padrao_sem_bwrap() {
@@ -612,6 +1735,141 @@ mod cases {
                     vec![
                         ("_fake_backend", __fixture__fake_backend.clone()),
                         ("tmp_path", __fixture_tmp_path.clone()),
+                    ],
+                ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_test_create_async_executa_spawn_fora_do_event_loop() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_pty_session_create.py::test_create_async_executa_spawn_fora_do_event_loop",
+            || {
+                let __fixture_monkeypatch = doubles::monkeypatch_fixture();
+                let __fixture__fake_backend = object::fixture(r#_fake_backend(Args::new(
+                    vec![],
+                    vec![("monkeypatch", __fixture_monkeypatch.clone())],
+                )));
+                let _ = __fixture__fake_backend.clone();
+                let __fixture_tmp_path = doubles::tmp_path_fixture();
+                r#test_create_async_executa_spawn_fora_do_event_loop(Args::new(
+                    vec![],
+                    vec![
+                        ("_fake_backend", __fixture__fake_backend.clone()),
+                        ("tmp_path", __fixture_tmp_path.clone()),
+                        ("monkeypatch", __fixture_monkeypatch.clone()),
+                    ],
+                ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_test_create_async_limpa_pty_se_a_abertura_for_cancelada() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_pty_session_create.py::test_create_async_limpa_pty_se_a_abertura_for_cancelada",
+            || {
+                let __fixture_monkeypatch = doubles::monkeypatch_fixture();
+                let __fixture__fake_backend = object::fixture(r#_fake_backend(Args::new(
+                    vec![],
+                    vec![("monkeypatch", __fixture_monkeypatch.clone())],
+                )));
+                let _ = __fixture__fake_backend.clone();
+                let __fixture_tmp_path = doubles::tmp_path_fixture();
+                r#test_create_async_limpa_pty_se_a_abertura_for_cancelada(Args::new(
+                    vec![],
+                    vec![
+                        ("_fake_backend", __fixture__fake_backend.clone()),
+                        ("tmp_path", __fixture_tmp_path.clone()),
+                        ("monkeypatch", __fixture_monkeypatch.clone()),
+                    ],
+                ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_test_posix_spawn_abre_pty_sem_forkar_o_processo_backend() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_pty_session_create.py::test_posix_spawn_abre_pty_sem_forkar_o_processo_backend",
+            || {
+                if object::truthy(&object::cmp_ne(
+                    &object::name("sys.platform"),
+                    &object::str_("linux"),
+                )) {
+                    return doubles::skip(Args::new(
+                        vec![object::str_("usa PTY e setsid do Linux")],
+                        vec![],
+                    ));
+                }
+                let __fixture_monkeypatch = doubles::monkeypatch_fixture();
+                let __fixture__fake_backend = object::fixture(r#_fake_backend(Args::new(
+                    vec![],
+                    vec![("monkeypatch", __fixture_monkeypatch.clone())],
+                )));
+                let _ = __fixture__fake_backend.clone();
+                let __fixture_tmp_path = doubles::tmp_path_fixture();
+                r#test_posix_spawn_abre_pty_sem_forkar_o_processo_backend(Args::new(
+                    vec![],
+                    vec![("tmp_path", __fixture_tmp_path.clone())],
+                ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_test_posix_spawn_terminate_force_recolhe_o_processo() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_pty_session_create.py::test_posix_spawn_terminate_force_recolhe_o_processo",
+            || {
+                if object::truthy(&object::cmp_ne(
+                    &object::name("sys.platform"),
+                    &object::str_("linux"),
+                )) {
+                    return doubles::skip(Args::new(
+                        vec![object::str_("usa PTY e setsid do Linux")],
+                        vec![],
+                    ));
+                }
+                let __fixture_monkeypatch = doubles::monkeypatch_fixture();
+                let __fixture__fake_backend = object::fixture(r#_fake_backend(Args::new(
+                    vec![],
+                    vec![("monkeypatch", __fixture_monkeypatch.clone())],
+                )));
+                let _ = __fixture__fake_backend.clone();
+                let __fixture_tmp_path = doubles::tmp_path_fixture();
+                r#test_posix_spawn_terminate_force_recolhe_o_processo(Args::new(
+                    vec![],
+                    vec![("tmp_path", __fixture_tmp_path.clone())],
+                ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_test_create_nao_passa_venv_do_backend_ao_shell() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_pty_session_create.py::test_create_nao_passa_venv_do_backend_ao_shell",
+            || {
+                let __fixture_monkeypatch = doubles::monkeypatch_fixture();
+                let __fixture__fake_backend = object::fixture(r#_fake_backend(Args::new(
+                    vec![],
+                    vec![("monkeypatch", __fixture_monkeypatch.clone())],
+                )));
+                let _ = __fixture__fake_backend.clone();
+                let __fixture_tmp_path = doubles::tmp_path_fixture();
+                r#test_create_nao_passa_venv_do_backend_ao_shell(Args::new(
+                    vec![],
+                    vec![
+                        ("_fake_backend", __fixture__fake_backend.clone()),
+                        ("tmp_path", __fixture_tmp_path.clone()),
+                        ("monkeypatch", __fixture_monkeypatch.clone()),
                     ],
                 ))
             },

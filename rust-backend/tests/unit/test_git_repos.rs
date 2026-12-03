@@ -28,14 +28,14 @@ fn r#_init(path__arg: PathBuf) -> PathBuf {
             ],
         ),
     );
-    return convert::to::<PathBuf>(&object::local(&r#path, "path"), "unit/test_git_repos.py:23");
-    convert::to::<PathBuf>(&Object::None, "unit/test_git_repos.py:21")
+    return convert::to::<PathBuf>(&object::local(&r#path, "path"), "unit/test_git_repos.py:24");
+    convert::to::<PathBuf>(&Object::None, "unit/test_git_repos.py:22")
 }
 
 fn r#_init__call(__args: Args) -> Object {
     Object::from(r#_init(convert::to::<PathBuf>(
         &__args.bind(0, "path", None),
-        "unit/test_git_repos.py:21",
+        "unit/test_git_repos.py:22",
     )))
 }
 
@@ -79,7 +79,7 @@ fn r#TestRepoKind__test_pasta_com_git_e_repo(__args: Args) -> Object {
             ),
             &object::str_("repo"),
         ),
-        "unit/test_git_repos.py:32",
+        "unit/test_git_repos.py:33",
         None,
     );
     Object::None
@@ -107,7 +107,7 @@ fn r#TestRepoKind__test_sem_git_nao_e_repo(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/test_git_repos.py:36",
+        "unit/test_git_repos.py:37",
         None,
     );
     Object::None
@@ -163,7 +163,7 @@ fn r#TestRepoKind__test_git_arquivo_de_submodulo_e_de_worktree(__args: Args) -> 
             ),
             &object::str_("submodule"),
         ),
-        "unit/test_git_repos.py:49",
+        "unit/test_git_repos.py:50",
         None,
     );
     object::assert_(
@@ -174,7 +174,7 @@ fn r#TestRepoKind__test_git_arquivo_de_submodulo_e_de_worktree(__args: Args) -> 
             ),
             &object::str_("worktree"),
         ),
-        "unit/test_git_repos.py:50",
+        "unit/test_git_repos.py:51",
         None,
     );
     object::assert_(
@@ -185,7 +185,7 @@ fn r#TestRepoKind__test_git_arquivo_de_submodulo_e_de_worktree(__args: Args) -> 
             ),
             &object::str_("repo"),
         ),
-        "unit/test_git_repos.py:51",
+        "unit/test_git_repos.py:52",
         None,
     );
     Object::None
@@ -210,7 +210,7 @@ fn r#TestRepoKind__test_git_arquivo_vazio_nao_quebra(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/test_git_repos.py:55",
+        "unit/test_git_repos.py:56",
         None,
     );
     Object::None
@@ -296,7 +296,7 @@ fn r#TestDiscoverRepos__test_pasta_com_varios_repositorios_e_nenhum_na_raiz(
                 object::tuple(vec![object::str_("web"), object::str_("repo")]),
             ]),
         ),
-        "unit/test_git_repos.py:66",
+        "unit/test_git_repos.py:67",
         None,
     );
     Object::None
@@ -332,7 +332,7 @@ fn r#TestDiscoverRepos__test_raiz_que_e_repositorio_vem_primeiro_com_path_vazio(
                 object::tuple(vec![object::str_("libs/core"), object::str_("repo")]),
             ]),
         ),
-        "unit/test_git_repos.py:74",
+        "unit/test_git_repos.py:75",
         None,
     );
     Object::None
@@ -387,7 +387,7 @@ fn r#TestDiscoverRepos__test_submodulo_e_repositorio_aninhado_dentro_de_reposito
                 object::tuple(vec![object::str_("vendor_lib"), object::str_("submodule")]),
             ]),
         ),
-        "unit/test_git_repos.py:85",
+        "unit/test_git_repos.py:86",
         None,
     );
     Object::None
@@ -450,7 +450,7 @@ fn r#TestDiscoverRepos__test_workspace_dentro_de_um_repositorio_oferece_o_que_o_
                 object::str_("root"),
             ]),
         ),
-        "unit/test_git_repos.py:101",
+        "unit/test_git_repos.py:102",
         None,
     );
     object::assert_(
@@ -470,7 +470,7 @@ fn r#TestDiscoverRepos__test_workspace_dentro_de_um_repositorio_oferece_o_que_o_
             },
             &object::list(vec![object::str_("inner")]),
         ),
-        "unit/test_git_repos.py:106",
+        "unit/test_git_repos.py:107",
         None,
     );
     Object::None
@@ -527,7 +527,7 @@ fn r#TestDiscoverRepos__test_ignora_pastas_pesadas_e_ocultas(__args: Args) -> Ob
                 object::str_("repo"),
             ])]),
         ),
-        "unit/test_git_repos.py:114",
+        "unit/test_git_repos.py:115",
         None,
     );
     Object::None
@@ -582,7 +582,7 @@ fn r#TestDiscoverRepos__test_respeita_a_profundidade_maxima(__args: Args) -> Obj
                 object::str_("repo"),
             ])]),
         ),
-        "unit/test_git_repos.py:120",
+        "unit/test_git_repos.py:121",
         None,
     );
     Object::None
@@ -622,7 +622,7 @@ fn r#TestDiscoverRepos__test_nao_segue_link_simbolico_para_fora(__args: Args) ->
             )),
             &object::list(vec![]),
         ),
-        "unit/test_git_repos.py:128",
+        "unit/test_git_repos.py:129",
         None,
     );
     Object::None
@@ -675,7 +675,7 @@ fn r#TestDiscoverRepos__test_limita_a_quantidade_de_repositorios(__args: Args) -
             ),
             &Object::Int(3),
         ),
-        "unit/test_git_repos.py:137",
+        "unit/test_git_repos.py:138",
         None,
     );
     Object::None
@@ -692,7 +692,7 @@ fn r#TestDiscoverRepos__test_workspace_sem_nada_devolve_lista_vazia(__args: Args
             ),
             &object::list(vec![]),
         ),
-        "unit/test_git_repos.py:140",
+        "unit/test_git_repos.py:141",
         None,
     );
     Object::None
@@ -715,7 +715,7 @@ fn r#TestNormalizeAndResolve__test_normaliza(__args: Args) -> Object {
             ),
             &object::local(&r#expected, "expected"),
         ),
-        "unit/test_git_repos.py:156",
+        "unit/test_git_repos.py:157",
         None,
     );
     Object::None
@@ -732,7 +732,7 @@ fn r#TestNormalizeAndResolve__test_recusa_o_que_pode_escapar_do_workspace(__args
             ),
             &Object::None,
         ),
-        "unit/test_git_repos.py:164",
+        "unit/test_git_repos.py:165",
         None,
     );
     Object::None
@@ -776,7 +776,7 @@ fn r#TestNormalizeAndResolve__test_resolve_so_repositorio_dentro_do_workspace(
                 Args::new(vec![], vec![]),
             ),
         ),
-        "unit/test_git_repos.py:170",
+        "unit/test_git_repos.py:171",
         None,
     );
     object::assert_(
@@ -793,7 +793,7 @@ fn r#TestNormalizeAndResolve__test_resolve_so_repositorio_dentro_do_workspace(
             ),
             &Object::None,
         ),
-        "unit/test_git_repos.py:171",
+        "unit/test_git_repos.py:172",
         None,
     );
     object::assert_(
@@ -810,7 +810,7 @@ fn r#TestNormalizeAndResolve__test_resolve_so_repositorio_dentro_do_workspace(
             ),
             &Object::None,
         ),
-        "unit/test_git_repos.py:172",
+        "unit/test_git_repos.py:173",
         None,
     );
     object::assert_(
@@ -824,7 +824,7 @@ fn r#TestNormalizeAndResolve__test_resolve_so_repositorio_dentro_do_workspace(
             ),
             &Object::None,
         ),
-        "unit/test_git_repos.py:173",
+        "unit/test_git_repos.py:174",
         None,
     );
     object::assert_(
@@ -838,7 +838,7 @@ fn r#TestNormalizeAndResolve__test_resolve_so_repositorio_dentro_do_workspace(
             ),
             &Object::None,
         ),
-        "unit/test_git_repos.py:174",
+        "unit/test_git_repos.py:175",
         None,
     );
     Object::None
@@ -886,7 +886,7 @@ fn r#TestNormalizeAndResolve__test_link_simbolico_para_repositorio_de_fora_e_rec
             ),
             &Object::None,
         ),
-        "unit/test_git_repos.py:184",
+        "unit/test_git_repos.py:185",
         None,
     );
     Object::None
@@ -918,7 +918,7 @@ fn r#TestSetGitRepoInToml__test_cria_a_secao_no_fim_sem_mexer_no_resto(__args: A
             "startswith",
             Args::new(vec![__const_TEMPLATE()], vec![]),
         ),
-        "unit/test_git_repos.py:203",
+        "unit/test_git_repos.py:204",
         None,
     );
     object::assert_(
@@ -930,7 +930,7 @@ fn r#TestSetGitRepoInToml__test_cria_a_secao_no_fim_sem_mexer_no_resto(__args: A
                 vec![],
             ),
         ),
-        "unit/test_git_repos.py:204",
+        "unit/test_git_repos.py:205",
         None,
     );
     Object::None
@@ -946,7 +946,7 @@ fn r#TestSetGitRepoInToml__test_arquivo_vazio_ganha_so_a_secao(__args: Args) -> 
             ),
             &object::str_("[git]\nrepo = \"a\"\n"),
         ),
-        "unit/test_git_repos.py:207",
+        "unit/test_git_repos.py:208",
         None,
     );
     Object::None
@@ -965,7 +965,7 @@ fn r#TestSetGitRepoInToml__test_arquivo_sem_quebra_de_linha_final(__args: Args) 
             ),
             &object::str_("[workspace]\nname = 'x'\n\n[git]\nrepo = \"a\"\n"),
         ),
-        "unit/test_git_repos.py:210",
+        "unit/test_git_repos.py:211",
         None,
     );
     Object::None
@@ -994,7 +994,7 @@ fn r#TestSetGitRepoInToml__test_troca_o_valor_existente_e_preserva_o_comentario_
                 "[git]\nrepo = \"novo\"   # escolhido antes\n\n[agent]\nauto_commit = true\n",
             ),
         ),
-        "unit/test_git_repos.py:221",
+        "unit/test_git_repos.py:222",
         None,
     );
     Object::None
@@ -1017,7 +1017,7 @@ fn r#TestSetGitRepoInToml__test_adiciona_repo_a_uma_secao_git_que_ja_existe_sem_
             ),
             &object::str_("[git]\nrepo = \"a\"\n# nada ainda\n\n[agent]\nx = 1\n"),
         ),
-        "unit/test_git_repos.py:229",
+        "unit/test_git_repos.py:230",
         None,
     );
     Object::None
@@ -1040,7 +1040,7 @@ fn r#TestSetGitRepoInToml__test_nao_confunde_repo_de_outra_secao(__args: Args) -
             &object::str_("repo = \"nao-mexer\""),
             &object::local(&r#result, "result"),
         ),
-        "unit/test_git_repos.py:238",
+        "unit/test_git_repos.py:239",
         None,
     );
     object::assert_(
@@ -1052,7 +1052,7 @@ fn r#TestSetGitRepoInToml__test_nao_confunde_repo_de_outra_secao(__args: Args) -
             ),
             &Object::Int(1),
         ),
-        "unit/test_git_repos.py:239",
+        "unit/test_git_repos.py:240",
         None,
     );
     Object::None
@@ -1075,7 +1075,7 @@ fn r#TestSetGitRepoInToml__test_valor_vazio_remove_a_linha_e_e_idempotente(__arg
             &object::local(&r#removed, "removed"),
             &object::str_("[git]\n\n[agent]\nx = 1\n"),
         ),
-        "unit/test_git_repos.py:246",
+        "unit/test_git_repos.py:247",
         None,
     );
     object::assert_(
@@ -1089,7 +1089,7 @@ fn r#TestSetGitRepoInToml__test_valor_vazio_remove_a_linha_e_e_idempotente(__arg
             ),
             &object::local(&r#removed, "removed"),
         ),
-        "unit/test_git_repos.py:247",
+        "unit/test_git_repos.py:248",
         None,
     );
     object::assert_(
@@ -1100,7 +1100,7 @@ fn r#TestSetGitRepoInToml__test_valor_vazio_remove_a_linha_e_e_idempotente(__arg
             ),
             &__const_TEMPLATE(),
         ),
-        "unit/test_git_repos.py:248",
+        "unit/test_git_repos.py:249",
         None,
     );
     Object::None
@@ -1124,7 +1124,7 @@ fn r#TestSetGitRepoInToml__test_gravar_o_mesmo_valor_nao_muda_o_texto(__args: Ar
             ),
             &object::local(&r#once, "once"),
         ),
-        "unit/test_git_repos.py:252",
+        "unit/test_git_repos.py:253",
         None,
     );
     Object::None
@@ -1142,7 +1142,7 @@ fn r#TestSetGitRepoInToml__test_escapa_aspas_e_barras(__args: Args) -> Object {
             &r#read_text_value__call(Args::new(vec![object::local(&r#result, "result")], vec![])),
             &object::str_("a\"b\\c"),
         ),
-        "unit/test_git_repos.py:257",
+        "unit/test_git_repos.py:258",
         None,
     );
     Object::None
@@ -1170,7 +1170,7 @@ fn r#TestSetGitRepoInToml__test_preserva_fim_de_linha_crlf(__args: Args) -> Obje
                 Args::new(vec![object::str_("\r\n"), object::str_("")], vec![]),
             ),
         ),
-        "unit/test_git_repos.py:262",
+        "unit/test_git_repos.py:263",
         None,
     );
     object::assert_(
@@ -1179,7 +1179,7 @@ fn r#TestSetGitRepoInToml__test_preserva_fim_de_linha_crlf(__args: Args) -> Obje
             "endswith",
             Args::new(vec![object::str_("[git]\r\nrepo = \"a\"\r\n")], vec![]),
         ),
-        "unit/test_git_repos.py:263",
+        "unit/test_git_repos.py:264",
         None,
     );
     Object::None
@@ -1205,7 +1205,7 @@ fn r#TestSetGitRepoInToml__test_ignora_secao_git_dentro_de_array_de_tabelas_e_co
             "endswith",
             Args::new(vec![object::str_("\n[git]\nrepo = \"a\"\n")], vec![]),
         ),
-        "unit/test_git_repos.py:270",
+        "unit/test_git_repos.py:271",
         None,
     );
     object::assert_(
@@ -1214,7 +1214,7 @@ fn r#TestSetGitRepoInToml__test_ignora_secao_git_dentro_de_array_de_tabelas_e_co
             "startswith",
             Args::new(vec![object::local(&r#text, "text")], vec![]),
         ),
-        "unit/test_git_repos.py:271",
+        "unit/test_git_repos.py:272",
         None,
     );
     Object::None
@@ -1238,15 +1238,15 @@ fn r#read_text_value(toml_text__arg: String) -> String {
             ),
             &object::str_("repo"),
         ),
-        "unit/test_git_repos.py:277",
+        "unit/test_git_repos.py:278",
     );
-    convert::to::<String>(&Object::None, "unit/test_git_repos.py:274")
+    convert::to::<String>(&Object::None, "unit/test_git_repos.py:275")
 }
 
 fn r#read_text_value__call(__args: Args) -> Object {
     Object::from(r#read_text_value(convert::to::<String>(
         &__args.bind(0, "toml_text", None),
-        "unit/test_git_repos.py:274",
+        "unit/test_git_repos.py:275",
     )))
 }
 
@@ -1261,7 +1261,7 @@ fn r#TestReadAndWriteSetting__test_sem_arquivo_devolve_vazio(__args: Args) -> Ob
             ),
             &object::str_(""),
         ),
-        "unit/test_git_repos.py:282",
+        "unit/test_git_repos.py:283",
         None,
     );
     Object::None
@@ -1288,22 +1288,22 @@ fn r#TestReadAndWriteSetting__test_grava_cria_o_arquivo_e_le_de_volta(__args: Ar
             ),
             &object::str_("services/api"),
         ),
-        "unit/test_git_repos.py:287",
+        "unit/test_git_repos.py:288",
         None,
     );
     object::assert_(
         &object::cmp_eq(
             &object::call_method(
-                &object::div(
-                    &object::local(&r#tmp_path, "tmp_path"),
-                    &object::str_("vectora.toml"),
+                &object::call(
+                    &object::name("backend.workspace.workspace_config.workspace_config_path"),
+                    Args::new(vec![object::local(&r#tmp_path, "tmp_path")], vec![]),
                 ),
                 "read_text",
                 Args::new(vec![], vec![]),
             ),
             &object::str_("[git]\nrepo = \"services/api\"\n"),
         ),
-        "unit/test_git_repos.py:288",
+        "unit/test_git_repos.py:289",
         None,
     );
     Object::None
@@ -1338,9 +1338,9 @@ fn r#TestReadAndWriteSetting__test_grava_num_arquivo_existente_sem_perder_nada(
         ),
     );
     r#text = object::call_method(
-        &object::div(
-            &object::local(&r#tmp_path, "tmp_path"),
-            &object::str_("vectora.toml"),
+        &object::call(
+            &object::name("backend.workspace.workspace_config.workspace_config_path"),
+            Args::new(vec![object::local(&r#tmp_path, "tmp_path")], vec![]),
         ),
         "read_text",
         Args::new(vec![], vec![]),
@@ -1351,7 +1351,7 @@ fn r#TestReadAndWriteSetting__test_grava_num_arquivo_existente_sem_perder_nada(
             "startswith",
             Args::new(vec![__const_TEMPLATE()], vec![]),
         ),
-        "unit/test_git_repos.py:299",
+        "unit/test_git_repos.py:301",
         None,
     );
     object::assert_(
@@ -1362,7 +1362,7 @@ fn r#TestReadAndWriteSetting__test_grava_num_arquivo_existente_sem_perder_nada(
             ),
             &object::str_("b"),
         ),
-        "unit/test_git_repos.py:300",
+        "unit/test_git_repos.py:302",
         None,
     );
     object::assert_(
@@ -1374,7 +1374,22 @@ fn r#TestReadAndWriteSetting__test_grava_num_arquivo_existente_sem_perder_nada(
             ),
             &Object::Int(1),
         ),
-        "unit/test_git_repos.py:301",
+        "unit/test_git_repos.py:303",
+        None,
+    );
+    object::assert_(
+        &object::cmp_eq(
+            &object::call_method(
+                &object::div(
+                    &object::local(&r#tmp_path, "tmp_path"),
+                    &object::str_("vectora.toml"),
+                ),
+                "read_text",
+                Args::new(vec![], vec![]),
+            ),
+            &__const_TEMPLATE(),
+        ),
+        "unit/test_git_repos.py:304",
         None,
     );
     Object::None
@@ -1405,7 +1420,7 @@ fn r#TestReadAndWriteSetting__test_voltar_ao_padrao_remove_a_escolha(__args: Arg
             ),
             &object::str_(""),
         ),
-        "unit/test_git_repos.py:308",
+        "unit/test_git_repos.py:311",
         None,
     );
     Object::None
@@ -1423,22 +1438,40 @@ fn r#TestReadAndWriteSetting__test_nao_deixa_arquivo_temporario(__args: Args) ->
     );
     object::assert_(
         &object::cmp_eq(
-            &{
-                let mut __out = Vec::new();
-                for __item4 in object::iter(&object::call_method(
-                    &object::local(&r#tmp_path, "tmp_path"),
-                    "iterdir",
-                    Args::new(vec![], vec![]),
-                )) {
-                    let mut r#entry = Object::Unbound;
-                    r#entry = __item4;
-                    __out.push(object::getattr(&object::local(&r#entry, "entry"), "name"));
-                }
-                object::list(__out)
-            },
-            &object::list(vec![object::str_("vectora.toml")]),
+            &object::call(
+                &object::name("builtins.list"),
+                Args::new(
+                    vec![object::call_method(
+                        &object::getattr(
+                            &object::call(
+                                &object::name(
+                                    "backend.workspace.workspace_config.workspace_config_path",
+                                ),
+                                Args::new(vec![object::local(&r#tmp_path, "tmp_path")], vec![]),
+                            ),
+                            "parent",
+                        ),
+                        "glob",
+                        Args::new(vec![object::str_(".vectora-toml-*")], vec![]),
+                    )],
+                    vec![],
+                ),
+            ),
+            &object::list(vec![]),
         ),
-        "unit/test_git_repos.py:313",
+        "unit/test_git_repos.py:316",
+        None,
+    );
+    object::assert_(
+        &object::call_method(
+            &object::call(
+                &object::name("backend.workspace.workspace_config.workspace_config_path"),
+                Args::new(vec![object::local(&r#tmp_path, "tmp_path")], vec![]),
+            ),
+            "is_file",
+            Args::new(vec![], vec![]),
+        ),
+        "unit/test_git_repos.py:319",
         None,
     );
     Object::None
@@ -1465,7 +1498,7 @@ fn r#TestReadAndWriteSetting__test_valor_inseguro_no_arquivo_e_ignorado_na_leitu
             ),
             &object::str_(""),
         ),
-        "unit/test_git_repos.py:320",
+        "unit/test_git_repos.py:326",
         None,
     );
     Object::None
@@ -1490,7 +1523,7 @@ fn r#TestReadAndWriteSetting__test_toml_invalido_nao_derruba_a_leitura(__args: A
             ),
             &object::str_(""),
         ),
-        "unit/test_git_repos.py:325",
+        "unit/test_git_repos.py:331",
         None,
     );
     Object::None

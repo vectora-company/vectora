@@ -1,12 +1,15 @@
 //! Translated from backend/services/__init__.py.
 
+pub mod agent_audit;
 pub mod agent_factory;
 pub mod agent_profiles;
 pub mod artifact_retention;
 pub mod assets;
 pub mod availability;
+pub mod background_task_registry;
 pub mod browser_profiles;
 pub mod chat_attachments;
+pub mod chat_transfer;
 pub mod cold_storage;
 pub mod commit_message;
 pub mod connect;
@@ -17,6 +20,7 @@ pub mod context_manifest;
 pub mod context_planner;
 pub mod context_summary;
 pub mod debug_dump;
+pub mod desktop_terminal_bridge;
 pub mod desktop_windows;
 pub mod distribution_channels;
 pub mod docker_model_runner;

@@ -421,14 +421,33 @@ fn r#TestBuildSeatbeltProfile__test_vectora_toml_always_masked_even_without_expl
     let mut self__ = __args.bind(0, "self", None);
     let mut r#tmp_path = __args.bind(1, "tmp_path", None);
     let mut r#escaped = Object::Unbound;
+    let mut r#legacy_toml = Object::Unbound;
+    let mut r#local_toml = Object::Unbound;
     let mut r#profile = Object::Unbound;
     let mut r#toml = Object::Unbound;
-    r#toml = object::div(
+    r#local_toml = object::div(
+        &object::div(
+            &object::local(&r#tmp_path, "tmp_path"),
+            &object::str_(".vectora"),
+        ),
+        &object::str_("vectora.toml"),
+    );
+    object::call_method(
+        &object::getattr(&object::local(&r#local_toml, "local_toml"), "parent"),
+        "mkdir",
+        Args::new(vec![], vec![]),
+    );
+    object::call_method(
+        &object::local(&r#local_toml, "local_toml"),
+        "write_text",
+        Args::new(vec![object::str_("[sandbox]\n")], vec![]),
+    );
+    r#legacy_toml = object::div(
         &object::local(&r#tmp_path, "tmp_path"),
         &object::str_("vectora.toml"),
     );
     object::call_method(
-        &object::local(&r#toml, "toml"),
+        &object::local(&r#legacy_toml, "legacy_toml"),
         "write_text",
         Args::new(vec![object::str_("[sandbox]\n")], vec![]),
     );
@@ -454,28 +473,34 @@ fn r#TestBuildSeatbeltProfile__test_vectora_toml_always_masked_even_without_expl
             vec![],
         ),
     );
-    r#escaped = object::call(
-        &object::name("backend.sandbox.macos._sbpl_escape"),
-        Args::new(
-            vec![object::call(
-                &object::name("builtins.str"),
-                Args::new(vec![object::local(&r#toml, "toml")], vec![]),
-            )],
-            vec![],
-        ),
-    );
-    object::assert_(
-        &object::in_(
-            &object::fstring(vec![
-                object::str_("(deny file-read* (literal \""),
-                object::format_value(&object::local(&r#escaped, "escaped"), "", ""),
-                object::str_("\"))"),
-            ]),
-            &object::local(&r#profile, "profile"),
-        ),
-        "unit/test_sandbox_macos.py:93",
-        None,
-    );
+    for __item1 in object::iter(&object::tuple(vec![
+        object::local(&r#local_toml, "local_toml"),
+        object::local(&r#legacy_toml, "legacy_toml"),
+    ])) {
+        r#toml = __item1;
+        r#escaped = object::call(
+            &object::name("backend.sandbox.macos._sbpl_escape"),
+            Args::new(
+                vec![object::call(
+                    &object::name("builtins.str"),
+                    Args::new(vec![object::local(&r#toml, "toml")], vec![]),
+                )],
+                vec![],
+            ),
+        );
+        object::assert_(
+            &object::in_(
+                &object::fstring(vec![
+                    object::str_("(deny file-read* (literal \""),
+                    object::format_value(&object::local(&r#escaped, "escaped"), "", ""),
+                    object::str_("\"))"),
+                ]),
+                &object::local(&r#profile, "profile"),
+            ),
+            "unit/test_sandbox_macos.py:97",
+            None,
+        );
+    }
     Object::None
 }
 
@@ -562,7 +587,7 @@ fn r#TestBuildSeatbeltProfile__test_mask_deny_comes_after_workspace_allow(__args
             &object::local(&r#deny_idx, "deny_idx"),
             &object::local(&r#allow_idx, "allow_idx"),
         ),
-        "unit/test_sandbox_macos.py:107",
+        "unit/test_sandbox_macos.py:111",
         None,
     );
     Object::None
@@ -610,7 +635,7 @@ fn r#TestBuildSeatbeltProfile__test_quotes_in_path_are_escaped(__args: Args) -> 
     );
     object::assert_(
         &object::in_(&object::str_("\\\""), &object::local(&r#profile, "profile")),
-        "unit/test_sandbox_macos.py:117",
+        "unit/test_sandbox_macos.py:121",
         None,
     );
     object::assert_(
@@ -618,7 +643,7 @@ fn r#TestBuildSeatbeltProfile__test_quotes_in_path_are_escaped(__args: Args) -> 
             &object::str_("weird\"name"),
             &object::local(&r#profile, "profile"),
         ),
-        "unit/test_sandbox_macos.py:118",
+        "unit/test_sandbox_macos.py:122",
         None,
     );
     Object::None
@@ -673,7 +698,7 @@ fn r#test_missing_sandbox_exec_returns_clear_error(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(127),
             ),
-            "unit/test_sandbox_macos.py:131",
+            "unit/test_sandbox_macos.py:135",
             None,
         );
         object::assert_(
@@ -685,7 +710,7 @@ fn r#test_missing_sandbox_exec_returns_clear_error(__args: Args) -> Object {
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_sandbox_macos.py:132",
+            "unit/test_sandbox_macos.py:136",
             None,
         );
         Object::None
@@ -787,7 +812,7 @@ fn r#test_successful_run_returns_output(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_macos.py:156",
+            "unit/test_sandbox_macos.py:160",
             None,
         );
         object::assert_(
@@ -795,7 +820,7 @@ fn r#test_successful_run_returns_output(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "stdout"),
                 &object::str_("hi\n"),
             ),
-            "unit/test_sandbox_macos.py:157",
+            "unit/test_sandbox_macos.py:161",
             None,
         );
         Object::None
@@ -883,7 +908,7 @@ fn r#test_permission_denied_returns_clear_error_not_exception(__args: Args) -> O
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(126),
             ),
-            "unit/test_sandbox_macos.py:182",
+            "unit/test_sandbox_macos.py:186",
             None,
         );
         object::assert_(
@@ -895,7 +920,7 @@ fn r#test_permission_denied_returns_clear_error_not_exception(__args: Args) -> O
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_sandbox_macos.py:183",
+            "unit/test_sandbox_macos.py:187",
             None,
         );
         Object::None
@@ -1012,7 +1037,7 @@ fn r#test_timeout_kills_process_and_reports_timed_out(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(124),
             ),
-            "unit/test_sandbox_macos.py:214",
+            "unit/test_sandbox_macos.py:218",
             None,
         );
         object::assert_(
@@ -1020,7 +1045,7 @@ fn r#test_timeout_kills_process_and_reports_timed_out(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "timed_out"),
                 &Object::Bool(true),
             ),
-            "unit/test_sandbox_macos.py:215",
+            "unit/test_sandbox_macos.py:219",
             None,
         );
         object::call_method(

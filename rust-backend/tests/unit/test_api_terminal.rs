@@ -829,13 +829,15 @@ fn r#test_terminal_websocket_creates_interactive_pty_for_trusted_local_workspace
                 let r#created = r#created.clone();
                 let r#session = r#session.clone();
                 let mut r#kwargs = __args.rest_kw(&[]);
-                object::call_method(
-                    &object::local(&r#created, "created"),
-                    "update",
-                    Args::new(vec![object::local(&r#kwargs, "kwargs")], vec![]),
-                );
-                return object::local(&r#session, "session");
-                Object::None
+                object::coroutine(move || {
+                    object::call_method(
+                        &object::local(&r#created, "created"),
+                        "update",
+                        Args::new(vec![object::local(&r#kwargs, "kwargs")], vec![]),
+                    );
+                    return object::local(&r#session, "session");
+                    Object::None
+                })
             }
         });
         r#no_egress = object::func("no_egress", {
@@ -901,7 +903,7 @@ fn r#test_terminal_websocket_creates_interactive_pty_for_trusted_local_workspace
             Args::new(
                 vec![
                     object::name("backend.api.handlers.terminal.PtySession"),
-                    object::str_("create"),
+                    object::str_("create_async"),
                     object::local(&r#create_pty, "create_pty"),
                 ],
                 vec![],
@@ -1106,11 +1108,13 @@ fn r#test_terminal_websocket_returns_pty_creation_error_to_client(__args: Args) 
                 let r#fail_to_create = r#fail_to_create.clone();
                 let mut r#_args = __args.rest(0);
                 let mut r#_kwargs = __args.rest_kw(&[]);
-                object::raise(object::call(
-                    &object::name("builtins.RuntimeError"),
-                    Args::new(vec![object::str_("PTY backend unavailable")], vec![]),
-                ));
-                Object::None
+                object::coroutine(move || {
+                    object::raise(object::call(
+                        &object::name("builtins.RuntimeError"),
+                        Args::new(vec![object::str_("PTY backend unavailable")], vec![]),
+                    ));
+                    Object::None
+                })
             }
         });
         r#no_egress = object::func("no_egress", {
@@ -1176,7 +1180,7 @@ fn r#test_terminal_websocket_returns_pty_creation_error_to_client(__args: Args) 
             Args::new(
                 vec![
                     object::name("backend.api.handlers.terminal.PtySession"),
-                    object::str_("create"),
+                    object::str_("create_async"),
                     object::local(&r#fail_to_create, "fail_to_create"),
                 ],
                 vec![],

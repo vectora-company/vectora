@@ -9,6 +9,7 @@ pub mod backup;
 pub mod boards;
 pub mod browser_workbench;
 pub mod chat;
+pub mod chat_transfer;
 pub mod connect;
 pub mod context_graph;
 pub mod dag;

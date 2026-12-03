@@ -2541,7 +2541,10 @@ fn r#test_scoped_dashboard_can_edit_legacy_memory_without_changing_other_scopes(
                     &object::getattr(&object::local(&r#scoped_item, "scoped_item"), "value"),
                     &object::str_("metadata"),
                 ),
-                &object::dict(vec![(object::str_("source"), object::str_("legacy"))]),
+                &object::dict(vec![
+                    (object::str_("source"), object::str_("legacy")),
+                    (object::str_("trust_level"), object::str_("trusted")),
+                ]),
             ),
             "unit/test_api_memory.py:577",
             None,
@@ -2554,7 +2557,7 @@ fn r#test_scoped_dashboard_can_edit_legacy_memory_without_changing_other_scopes(
                 ),
                 &object::str_("preference"),
             ),
-            "unit/test_api_memory.py:578",
+            "unit/test_api_memory.py:581",
             None,
         );
         object::assert_(
@@ -2562,7 +2565,7 @@ fn r#test_scoped_dashboard_can_edit_legacy_memory_without_changing_other_scopes(
                 &object::getattr(&object::local(&r#scoped_item, "scoped_item"), "value"),
                 &object::str_("updated_at"),
             ),
-            "unit/test_api_memory.py:579",
+            "unit/test_api_memory.py:582",
             None,
         );
         r#legacy_item = object::await_(object::call_method(
@@ -2578,7 +2581,7 @@ fn r#test_scoped_dashboard_can_edit_legacy_memory_without_changing_other_scopes(
         ));
         object::assert_(
             &object::is_not(&object::local(&r#legacy_item, "legacy_item"), &Object::None),
-            "unit/test_api_memory.py:581",
+            "unit/test_api_memory.py:584",
             None,
         );
         object::assert_(
@@ -2589,7 +2592,7 @@ fn r#test_scoped_dashboard_can_edit_legacy_memory_without_changing_other_scopes(
                 ),
                 &object::str_("original"),
             ),
-            "unit/test_api_memory.py:582",
+            "unit/test_api_memory.py:585",
             None,
         );
         Object::None
@@ -2746,7 +2749,7 @@ fn r#test_scoped_dashboard_update_keeps_scoped_copy_ahead_of_legacy(__args: Args
                 &object::getattr(&object::local(&r#response, "response"), "status_code"),
                 &Object::Int(200),
             ),
-            "unit/test_api_memory.py:619",
+            "unit/test_api_memory.py:622",
             None,
         );
         r#scoped_item = object::await_(object::call_method(
@@ -2779,7 +2782,7 @@ fn r#test_scoped_dashboard_update_keeps_scoped_copy_ahead_of_legacy(__args: Args
                     __left
                 }
             },
-            "unit/test_api_memory.py:621",
+            "unit/test_api_memory.py:624",
             None,
         );
         r#legacy_item = object::await_(object::call_method(
@@ -2812,7 +2815,7 @@ fn r#test_scoped_dashboard_update_keeps_scoped_copy_ahead_of_legacy(__args: Args
                     __left
                 }
             },
-            "unit/test_api_memory.py:623",
+            "unit/test_api_memory.py:626",
             None,
         );
         Object::None

@@ -21,7 +21,7 @@ integration/test_systemone_local_live.py:323: test_selected_decision_adapter_liv
 unit/llm/systemone/test_harness_and_consumers.py:76: <module>: [module statement] type _Answers = dict[str, NoulAnswer | ChoiceAnswer | ScoreAnswer]
 unit/test_admin_media_limits.py:13: <module>: [module statement] if TYPE_CHECKING:
 unit/test_admin_transcription.py:17: <module>: [module statement] if TYPE_CHECKING:
-unit/test_agent_factory_native_dispatch.py:97: TestGetNativeAgent.test_native_agent_catalog_matches_node_contract: [named_expression] spec := TOOL_REGISTRY.get(name)
+unit/test_agent_factory_native_dispatch.py:102: TestGetNativeAgent.test_native_agent_catalog_matches_node_contract: [named_expression] spec := TOOL_REGISTRY.get(name)
 unit/test_api_auth.py:613: TestEnvOverridesEndpoints._setup_root: [starred target] self._cached_access, *_
 unit/test_api_auth.py:846: TestAdminEndpoints._setup_root: [starred target] self._cached_access, *_
 unit/test_api_settings_prefs.py:62: _isolated_runtime_settings: [del] handler
@@ -31,11 +31,15 @@ unit/test_browser_session_jail.py:23: <module>: [module statement] type _RouteHa
 unit/test_build_hybrid_secrets_guard.py:24: <module>: [module statement] assert _SPEC is not None and _SPEC.loader is not None
 unit/test_build_hybrid_secrets_guard.py:26: <module>: [module statement] _SPEC.loader.exec_module(build_hybrid)
 unit/test_context_graph_report.py:58: <module>: [module statement] type _Items = list[JsonObject]
+unit/test_desktop_terminal_bridge.py:58: test_loopback_gate_exposes_only_terminal_websocket.app: [del] scope
+unit/test_desktop_terminal_bridge.py:58: test_loopback_gate_exposes_only_terminal_websocket.app: [del] receive
+unit/test_desktop_terminal_bridge.py:58: test_loopback_gate_exposes_only_terminal_websocket.app: [del] send
 unit/test_gateway_client.py:24: <module>: [module statement] if TYPE_CHECKING:
 unit/test_github_real_fixtures.py:353: test_fixtures_never_contain_an_email_address: [parametrize] @pytest.mark.parametrize(
 unit/test_github_real_fixtures.py:358: test_fixtures_never_contain_an_email_address: [fixture path] def test_fixtures_never_contain_an_email_address(path: Path) -> None:
 unit/test_github_real_fixtures.py:362: test_raw_fixtures_are_valid_json: [parametrize] @pytest.mark.parametrize("path", sorted(RAW.glob("gh_*.json")), ids=lambda p: p.name)
 unit/test_github_real_fixtures.py:363: test_raw_fixtures_are_valid_json: [fixture path] def test_raw_fixtures_are_valid_json(path: Path) -> None:
+unit/test_main_shutdown.py:54: _FakeServer.run: [del] sockets
 unit/test_nats_mq_kv.py:214: test_erro_borda_surrogate_isolado_nao_lanca_unicodeencodeerror: [escape sequence] partial:\ud800
 unit/test_nats_mq_kv.py:233: test_erro_borda_kv_set_com_surrogate_isolado_nao_propaga_excecao: [escape sequence] partial:\ud800
 unit/test_persistence_native_session_store.py:616: TestAppendMessageEGetHistory.test_persistencia_de_imagem_nao_grava_base64: [starred target] _, content_json, *_
@@ -44,7 +48,7 @@ unit/test_persistence_native_session_store.py:640: TestAppendMessageEGetHistory.
 unit/test_postgres_session_store_branches.py:22: <module>: [module statement] if TYPE_CHECKING:
 unit/test_provider_routing_handler.py:50: <module>: [module statement] if TYPE_CHECKING:
 unit/test_release_workflow_simulation.py:19: <module>: [module statement] sys.path.insert(0, str(REPO_ROOT / "utils"))
-unit/test_sandbox_egress.py:54: _process_memory_contains: [starred target] address_range, permissions, *_
+unit/test_sandbox_egress.py:83: _process_memory_contains: [starred target] address_range, permissions, *_
 unit/test_sandbox_landlock.py:167: test_access_fs_v1_all_inclui_todos_os_13_direitos: [operator <<] 1 << i
 unit/test_sandbox_windows.py:19: <module>: [module statement] if TYPE_CHECKING:
 unit/test_storage_migrations.py:44: TestMigrationRunner.test_status_pending_on_empty_db: [fixture runner_conn] async def test_status_pending_on_empty_db(self, runner_conn: Connection) -> None:

@@ -229,9 +229,27 @@ fn r#test_agent_dispatches_authenticated_github_with_token(__args: Args) -> Obje
 }
 
 fn r#test_agent_dispatches_real_terminal_command(__args: Args) -> Object {
+    let mut r#monkeypatch = __args.bind(0, "monkeypatch", None);
     object::coroutine(move || {
         let mut r#command = Object::Unbound;
         let mut r#result = Object::Unbound;
+        object::call_method(
+            &object::local(&r#monkeypatch, "monkeypatch"),
+            "setattr",
+            Args::new(
+                vec![
+                    object::name("backend.tools.fs"),
+                    object::str_("resolve_policy"),
+                    object::func("<lambda>", {
+                        move |__args: Args| -> Object {
+                            let mut r#_root = __args.bind(0, "_root", None);
+                            object::name("backend.sandbox.policy.DISABLED_POLICY")
+                        }
+                    }),
+                ],
+                vec![],
+            ),
+        );
         r#command = object::str_("python -c \"print('vectora-live-tool-contract')\"");
         r#result = object::await_(object::call_method(
             &r#_spec(Args::new(vec![object::str_("terminal")], vec![])),
@@ -262,7 +280,7 @@ fn r#test_agent_dispatches_real_terminal_command(__args: Args) -> Object {
                 &object::str_("vectora-live-tool-contract"),
                 &object::local(&r#result, "result"),
             ),
-            "integration/test_workbench_live_dispatch.py:83",
+            "integration/test_workbench_live_dispatch.py:94",
             None,
         );
         Object::None
@@ -304,7 +322,7 @@ fn r#test_agent_dispatches_public_web_fetch_without_token(__args: Args) -> Objec
                 "startswith",
                 Args::new(vec![object::str_("Error:")], vec![]),
             )),
-            "integration/test_workbench_live_dispatch.py:95",
+            "integration/test_workbench_live_dispatch.py:106",
             None,
         );
         object::assert_(
@@ -316,7 +334,7 @@ fn r#test_agent_dispatches_public_web_fetch_without_token(__args: Args) -> Objec
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "integration/test_workbench_live_dispatch.py:96",
+            "integration/test_workbench_live_dispatch.py:107",
             None,
         );
         Object::None
@@ -356,7 +374,13 @@ mod cases {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
             "integration/test_workbench_live_dispatch.py::test_agent_dispatches_real_terminal_command",
-            || r#test_agent_dispatches_real_terminal_command(Args::new(vec![], vec![])),
+            || {
+                let __fixture_monkeypatch = doubles::monkeypatch_fixture();
+                r#test_agent_dispatches_real_terminal_command(Args::new(
+                    vec![],
+                    vec![("monkeypatch", __fixture_monkeypatch.clone())],
+                ))
+            },
         );
     }
 

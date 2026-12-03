@@ -1971,6 +1971,73 @@ fn r#test_stop_all_e_idempotente(__args: Args) -> Object {
     })
 }
 
+fn r#test_falha_ao_parar_preserva_handle_para_tentar_novamente(__args: Args) -> Object {
+    let mut r#monkeypatch = __args.bind(0, "monkeypatch", None);
+    object::coroutine(move || {
+        let mut r#_stop = Object::Unbound;
+        let mut r#handle = Object::Unbound;
+        r#handle = object::call(
+            &object::name("asyncio.create_task"),
+            Args::new(
+                vec![object::call(
+                    &object::name("asyncio.sleep"),
+                    Args::new(vec![Object::Int(0)], vec![]),
+                )],
+                vec![],
+            ),
+        );
+        object::await_(object::local(&r#handle, "handle"));
+        r#_stop = object::func("_stop", {
+            let r#_stop = r#_stop.clone();
+            move |__args: Args| -> Object {
+                let r#_stop = r#_stop.clone();
+                let mut r#_platform = __args.bind(0, "_platform", None);
+                let mut r#_handle = __args.bind(1, "_handle", None);
+                object::coroutine(move || {
+                    object::raise(object::call(
+                        &object::name("builtins.RuntimeError"),
+                        Args::new(vec![object::str_("conexão ainda ativa")], vec![]),
+                    ));
+                    Object::None
+                })
+            }
+        });
+        object::call_method(
+            &object::local(&r#monkeypatch, "monkeypatch"),
+            "setattr",
+            Args::new(
+                vec![
+                    object::name("backend.services.connect.manager"),
+                    object::str_("_stop_platform"),
+                    object::local(&r#_stop, "_stop"),
+                ],
+                vec![],
+            ),
+        );
+        object::setitem(
+            &object::name("backend.services.connect.manager._running"),
+            &object::str_("telegram"),
+            object::local(&r#handle, "handle"),
+        );
+        object::await_(object::call(
+            &object::name("backend.services.connect.manager.stop_all"),
+            Args::new(vec![], vec![]),
+        ));
+        object::assert_(
+            &object::is(
+                &object::getitem(
+                    &object::name("backend.services.connect.manager._running"),
+                    &object::str_("telegram"),
+                ),
+                &object::local(&r#handle, "handle"),
+            ),
+            "unit/test_connect_adapters.py:500",
+            None,
+        );
+        Object::None
+    })
+}
+
 fn r#test_start_platform_rejeita_plataforma_desconhecida(__args: Args) -> Object {
     object::coroutine(move || {
         let __manager9 = object::call(
@@ -2037,7 +2104,7 @@ fn r#test_mapeamento_reusa_o_mesmo_thread_e_isola_por_plataforma(__args: Args) -
                 )),
                 &Object::None,
             ),
-            "unit/test_connect_adapters.py:510",
+            "unit/test_connect_adapters.py:528",
             None,
         );
         r#thread = object::await_(object::call(
@@ -2050,7 +2117,7 @@ fn r#test_mapeamento_reusa_o_mesmo_thread_e_isola_por_plataforma(__args: Args) -
                 "startswith",
                 Args::new(vec![object::str_("connect-telegram-")], vec![]),
             ),
-            "unit/test_connect_adapters.py:513",
+            "unit/test_connect_adapters.py:531",
             None,
         );
         object::assert_(
@@ -2061,7 +2128,7 @@ fn r#test_mapeamento_reusa_o_mesmo_thread_e_isola_por_plataforma(__args: Args) -
                 )),
                 &object::local(&r#thread, "thread"),
             ),
-            "unit/test_connect_adapters.py:514",
+            "unit/test_connect_adapters.py:532",
             None,
         );
         object::assert_(
@@ -2072,7 +2139,7 @@ fn r#test_mapeamento_reusa_o_mesmo_thread_e_isola_por_plataforma(__args: Args) -
                 )),
                 &object::local(&r#thread, "thread"),
             ),
-            "unit/test_connect_adapters.py:518",
+            "unit/test_connect_adapters.py:536",
             None,
         );
         r#outro = object::await_(object::call(
@@ -2084,7 +2151,7 @@ fn r#test_mapeamento_reusa_o_mesmo_thread_e_isola_por_plataforma(__args: Args) -
                 &object::local(&r#outro, "outro"),
                 &object::local(&r#thread, "thread"),
             ),
-            "unit/test_connect_adapters.py:523",
+            "unit/test_connect_adapters.py:541",
             None,
         );
         object::assert_(
@@ -2095,7 +2162,7 @@ fn r#test_mapeamento_reusa_o_mesmo_thread_e_isola_por_plataforma(__args: Args) -
                 )),
                 &object::local(&r#outro, "outro"),
             ),
-            "unit/test_connect_adapters.py:524",
+            "unit/test_connect_adapters.py:542",
             None,
         );
         Object::None
@@ -2436,6 +2503,24 @@ mod cases {
                 let _ = __fixture__manager_limpo.clone();
                 let __fixture_monkeypatch = doubles::monkeypatch_fixture();
                 r#test_stop_all_e_idempotente(Args::new(
+                    vec![],
+                    vec![("monkeypatch", __fixture_monkeypatch.clone())],
+                ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_test_falha_ao_parar_preserva_handle_para_tentar_novamente() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_connect_adapters.py::test_falha_ao_parar_preserva_handle_para_tentar_novamente",
+            || {
+                let __fixture__manager_limpo =
+                    object::fixture(r#_manager_limpo(Args::new(vec![], vec![])));
+                let _ = __fixture__manager_limpo.clone();
+                let __fixture_monkeypatch = doubles::monkeypatch_fixture();
+                r#test_falha_ao_parar_preserva_handle_para_tentar_novamente(Args::new(
                     vec![],
                     vec![("monkeypatch", __fixture_monkeypatch.clone())],
                 ))

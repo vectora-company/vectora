@@ -6678,6 +6678,87 @@
         "title": "ImageFallbackModelBody",
         "type": "object"
       },
+      "ImportResult": {
+        "properties": {
+          "error": {
+            "default": "",
+            "title": "Error",
+            "type": "string"
+          },
+          "session_id": {
+            "title": "Session Id",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "claude_code",
+              "codex"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "imported",
+              "already_imported",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "thread_id": {
+            "default": "",
+            "title": "Thread Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "session_id",
+          "status"
+        ],
+        "title": "ImportResult",
+        "type": "object"
+      },
+      "ImportSessionsRequest": {
+        "properties": {
+          "reimport": {
+            "default": false,
+            "title": "Reimport",
+            "type": "boolean"
+          },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/SessionRef"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Sessions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sessions"
+        ],
+        "title": "ImportSessionsRequest",
+        "type": "object"
+      },
+      "ImportSessionsResponse": {
+        "properties": {
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/ImportResult"
+            },
+            "title": "Results",
+            "type": "array"
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "title": "ImportSessionsResponse",
+        "type": "object"
+      },
       "InspectBackupRequest": {
         "properties": {
           "archive_path": {
@@ -12130,6 +12211,30 @@
         "title": "SelectGitRepoRequest",
         "type": "object"
       },
+      "SessionRef": {
+        "properties": {
+          "session_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Session Id",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "claude_code",
+              "codex"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "session_id"
+        ],
+        "title": "SessionRef",
+        "type": "object"
+      },
       "SetActiveRequest": {
         "properties": {
           "workspace_id": {
@@ -14207,6 +14312,64 @@
         "title": "TranscriptionSettingsBody",
         "type": "object"
       },
+      "TransferSessionOut": {
+        "properties": {
+          "cwd": {
+            "title": "Cwd",
+            "type": "string"
+          },
+          "imported": {
+            "title": "Imported",
+            "type": "boolean"
+          },
+          "session_id": {
+            "title": "Session Id",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "claude_code",
+              "codex"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "session_id",
+          "title",
+          "cwd",
+          "updated_at",
+          "imported"
+        ],
+        "title": "TransferSessionOut",
+        "type": "object"
+      },
+      "TransferSessionsResponse": {
+        "properties": {
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/TransferSessionOut"
+            },
+            "title": "Sessions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sessions"
+        ],
+        "title": "TransferSessionsResponse",
+        "type": "object"
+      },
       "TreeEntry": {
         "properties": {
           "kind": {
@@ -15113,6 +15276,30 @@
           "thread_id"
         ],
         "title": "UpdateThreadRequest",
+        "type": "object"
+      },
+      "UploadTranscriptRequest": {
+        "properties": {
+          "content": {
+            "maxLength": 67108864,
+            "minLength": 1,
+            "title": "Content",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "claude_code",
+              "codex"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "content"
+        ],
+        "title": "UploadTranscriptRequest",
         "type": "object"
       },
       "UsageInsight": {
@@ -20270,6 +20457,159 @@
         "summary": "Set Viewport",
         "tags": [
           "browser-workbench"
+        ]
+      }
+    },
+    "/chat-transfer/export/{thread_id}": {
+      "get": {
+        "operationId": "export_thread_chat_transfer_export__thread_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "thread_id",
+            "required": true,
+            "schema": {
+              "title": "Thread Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "markdown",
+              "enum": [
+                "claude_code",
+                "codex",
+                "markdown"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Thread",
+        "tags": [
+          "chat-transfer"
+        ]
+      }
+    },
+    "/chat-transfer/import": {
+      "post": {
+        "operationId": "import_sessions_chat_transfer_import_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportSessionsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportSessionsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Import Sessions",
+        "tags": [
+          "chat-transfer"
+        ]
+      }
+    },
+    "/chat-transfer/sessions": {
+      "get": {
+        "operationId": "list_sessions_chat_transfer_sessions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferSessionsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Sessions",
+        "tags": [
+          "chat-transfer"
+        ]
+      }
+    },
+    "/chat-transfer/upload": {
+      "post": {
+        "operationId": "upload_transcript_chat_transfer_upload_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadTranscriptRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upload Transcript",
+        "tags": [
+          "chat-transfer"
         ]
       }
     },
@@ -36726,7 +37066,7 @@
     },
     "/workspaces/{workspace_id}/sandbox/init": {
       "post": {
-        "description": "Cria `vectora.toml` na raiz do workspace com `[sandbox] enabled = true`\n(config mínima, sem os comentários explicativos do template de\nreferência — o usuário já está agindo a partir de um diagnóstico\nacionável na UI). Nunca sobrescreve um `vectora.toml` já existente\n(mesmo sem seção `[sandbox]`) — evita apagar config que o usuário já\ntenha escrito à mão.",
+        "description": "Cria `.vectora/vectora.toml` com `[sandbox] enabled = true`\n(config mínima, sem os comentários explicativos do template de\nreferência — o usuário já está agindo a partir de um diagnóstico\nacionável na UI). Nunca sobrescreve uma configuração existente\n(mesmo sem seção `[sandbox]`) — evita apagar config que o usuário já\ntenha escrito à mão.",
         "operationId": "workspace_sandbox_init_workspaces__workspace_id__sandbox_init_post",
         "parameters": [
           {
@@ -36863,7 +37203,7 @@
     },
     "/workspaces/{workspace_id}/sandbox/status": {
       "get": {
-        "description": "Reflete se o worker jailado (Sandbox) está habilitado pra essa\nworkspace — lê `vectora.toml`/`[sandbox]` na raiz do workspace, mesma\nfonte que `backend/tools/fs.py`/`PtySession` já consultam antes de\nrotear terminal/tools de arquivo pelo worker. Workspace inexistente\nretorna `enabled=False` (nunca alega proteção que não existe).\n\n`diagnostic` só é populado quando desabilitado (`None` quando já\nhabilitado) — código curto explicando a causa real (ver\n`backend/sandbox/policy.py::wsl2_diagnostic`), pro frontend virar um\naviso acionável em vez de só \"sem sandbox\".",
+        "description": "Reflete se o worker jailado (Sandbox) está habilitado pra essa\nworkspace — lê `.vectora/vectora.toml`/`[sandbox]` (com fallback legado), mesma\nfonte que `backend/tools/fs.py`/`PtySession` já consultam antes de\nrotear terminal/tools de arquivo pelo worker. Workspace inexistente\nretorna `enabled=False` (nunca alega proteção que não existe).\n\n`diagnostic` só é populado quando desabilitado (`None` quando já\nhabilitado) — código curto explicando a causa real (ver\n`backend/sandbox/policy.py::wsl2_diagnostic`), pro frontend virar um\naviso acionável em vez de só \"sem sandbox\".",
         "operationId": "workspace_sandbox_status_workspaces__workspace_id__sandbox_status_get",
         "parameters": [
           {

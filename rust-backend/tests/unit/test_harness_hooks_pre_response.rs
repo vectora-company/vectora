@@ -196,7 +196,7 @@ fn r#workspace(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#config, "config"), &Object::None),
-        "unit/test_harness_hooks_pre_response.py:69",
+        "unit/test_harness_hooks_pre_response.py:71",
         None,
     );
     r#state = object::call(
@@ -382,7 +382,7 @@ fn r#test_resposta_negada_volta_ao_modelo_e_a_revisada_passa(__args: Args) -> Ob
                 &object::getattr(&object::local(&r#client, "client"), "chamadas"),
                 &Object::Int(2),
             ),
-            "unit/test_harness_hooks_pre_response.py:109",
+            "unit/test_harness_hooks_pre_response.py:111",
             None,
         );
         object::assert_(
@@ -390,7 +390,7 @@ fn r#test_resposta_negada_volta_ao_modelo_e_a_revisada_passa(__args: Args) -> Ob
                 &object::getattr(&object::local(&r#result, "result"), "stopped_reason"),
                 &object::str_("stop"),
             ),
-            "unit/test_harness_hooks_pre_response.py:110",
+            "unit/test_harness_hooks_pre_response.py:112",
             None,
         );
         object::assert_(
@@ -398,7 +398,7 @@ fn r#test_resposta_negada_volta_ao_modelo_e_a_revisada_passa(__args: Args) -> Ob
                 &object::getattr(&object::local(&r#result, "result"), "final_message"),
                 &Object::None,
             ),
-            "unit/test_harness_hooks_pre_response.py:111",
+            "unit/test_harness_hooks_pre_response.py:113",
             None,
         );
         object::assert_(
@@ -410,7 +410,7 @@ fn r#test_resposta_negada_volta_ao_modelo_e_a_revisada_passa(__args: Args) -> Ob
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_harness_hooks_pre_response.py:112",
+            "unit/test_harness_hooks_pre_response.py:114",
             None,
         );
         object::assert_(
@@ -435,7 +435,7 @@ fn r#test_resposta_negada_volta_ao_modelo_e_a_revisada_passa(__args: Args) -> Ob
                 }
                 object::list(__out)
             }),
-            "unit/test_harness_hooks_pre_response.py:113",
+            "unit/test_harness_hooks_pre_response.py:115",
             None,
         );
         r#history = object::await_(object::call_method(
@@ -470,7 +470,7 @@ fn r#test_resposta_negada_volta_ao_modelo_e_a_revisada_passa(__args: Args) -> Ob
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_harness_hooks_pre_response.py:116",
+            "unit/test_harness_hooks_pre_response.py:118",
             None,
         );
         object::assert_(
@@ -482,7 +482,7 @@ fn r#test_resposta_negada_volta_ao_modelo_e_a_revisada_passa(__args: Args) -> Ob
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_harness_hooks_pre_response.py:117",
+            "unit/test_harness_hooks_pre_response.py:119",
             None,
         );
         r#stored = object::await_(object::call_method(
@@ -492,7 +492,7 @@ fn r#test_resposta_negada_volta_ao_modelo_e_a_revisada_passa(__args: Args) -> Ob
         ));
         object::assert_(
             &object::is_not(&object::local(&r#stored, "stored"), &Object::None),
-            "unit/test_harness_hooks_pre_response.py:119",
+            "unit/test_harness_hooks_pre_response.py:121",
             None,
         );
         r#outcomes = {
@@ -525,7 +525,7 @@ fn r#test_resposta_negada_volta_ao_modelo_e_a_revisada_passa(__args: Args) -> Ob
                 &object::local(&r#outcomes, "outcomes"),
                 &object::list(vec![object::str_("denied"), object::str_("allowed")]),
             ),
-            "unit/test_harness_hooks_pre_response.py:123",
+            "unit/test_harness_hooks_pre_response.py:125",
             None,
         );
         Object::None
@@ -565,7 +565,7 @@ fn r#test_negacao_persistente_para_no_limite_e_avisa(__args: Args) -> Object {
                     &object::name("backend.engine.hooks.MAX_RESPONSE_REVISIONS"),
                 ),
             ),
-            "unit/test_harness_hooks_pre_response.py:132",
+            "unit/test_harness_hooks_pre_response.py:134",
             None,
         );
         object::assert_(
@@ -573,7 +573,7 @@ fn r#test_negacao_persistente_para_no_limite_e_avisa(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "stopped_reason"),
                 &object::str_("stop"),
             ),
-            "unit/test_harness_hooks_pre_response.py:133",
+            "unit/test_harness_hooks_pre_response.py:135",
             None,
         );
         r#codes = {
@@ -602,7 +602,7 @@ fn r#test_negacao_persistente_para_no_limite_e_avisa(__args: Args) -> Object {
                 &object::local(&r#codes, "codes"),
                 &object::list(vec![object::str_("RESPONSE_HOOK_DENIED")]),
             ),
-            "unit/test_harness_hooks_pre_response.py:135",
+            "unit/test_harness_hooks_pre_response.py:137",
             None,
         );
         Object::None
@@ -655,7 +655,7 @@ fn r#test_sem_regra_pre_response_o_fluxo_nao_muda(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#client, "client"), "chamadas"),
                 &Object::Int(1),
             ),
-            "unit/test_harness_hooks_pre_response.py:144",
+            "unit/test_harness_hooks_pre_response.py:146",
             None,
         );
         object::assert_(
@@ -663,7 +663,7 @@ fn r#test_sem_regra_pre_response_o_fluxo_nao_muda(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "stopped_reason"),
                 &object::str_("stop"),
             ),
-            "unit/test_harness_hooks_pre_response.py:145",
+            "unit/test_harness_hooks_pre_response.py:147",
             None,
         );
         Object::None

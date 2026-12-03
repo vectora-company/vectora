@@ -1963,6 +1963,47 @@ fn r#TestContratoDoSConstruct__test_install_e_um_unico_alvo_completo(__args: Arg
     Object::None
 }
 
+fn r#TestContratoDoSConstruct__test_install_sincroniza_frontend_sem_purgar_node_modules(
+    __args: Args,
+) -> Object {
+    let mut self__ = __args.bind(0, "self", None);
+    let mut r#text = Object::Unbound;
+    r#text = object::call_method(
+        &object::local(&self__, "self"),
+        "_text",
+        Args::new(vec![], vec![]),
+    );
+    object::assert_(
+        &object::in_(
+            &object::str_("PNPM_INSTALL = [\"install\", \"--frozen-lockfile\""),
+            &object::local(&r#text, "text"),
+        ),
+        "unit/test_build_env.py:376",
+        None,
+    );
+    object::assert_(
+        &object::not_in(&object::str_("PNPM_CI"), &object::local(&r#text, "text")),
+        "unit/test_build_env.py:377",
+        None,
+    );
+    object::assert_(
+        &object::cmp_eq(
+            &object::call_method(
+                &object::local(&r#text, "text"),
+                "count",
+                Args::new(
+                    vec![object::str_("\"--dir\", \"frontend\", *PNPM_INSTALL")],
+                    vec![],
+                ),
+            ),
+            &Object::Int(2),
+        ),
+        "unit/test_build_env.py:378",
+        None,
+    );
+    Object::None
+}
+
 fn r#TestContratoDoSConstruct__test_sidecars_nao_tem_alvo_avulso(__args: Args) -> Object {
     let mut self__ = __args.bind(0, "self", None);
     let mut r#alvo = Object::Unbound;
@@ -1987,7 +2028,7 @@ fn r#TestContratoDoSConstruct__test_sidecars_nao_tem_alvo_avulso(__args: Args) -
                 ]),
                 &object::local(&r#text, "text"),
             ),
-            "unit/test_build_env.py:378",
+            "unit/test_build_env.py:384",
             None,
         );
         object::assert_(
@@ -1998,7 +2039,7 @@ fn r#TestContratoDoSConstruct__test_sidecars_nao_tem_alvo_avulso(__args: Args) -
                 ]),
                 &object::local(&r#text, "text"),
             ),
-            "unit/test_build_env.py:379",
+            "unit/test_build_env.py:385",
             None,
         );
     }
@@ -2028,7 +2069,7 @@ fn r#TestContratoDoSConstruct__test_helper_de_fala_so_roda_no_macos_no_install(
     );
     object::assert_(
         &object::is_not(&object::local(&r#match, "match"), &Object::None),
-        "unit/test_build_env.py:384",
+        "unit/test_build_env.py:390",
         None,
     );
     object::assert_(
@@ -2036,7 +2077,7 @@ fn r#TestContratoDoSConstruct__test_helper_de_fala_so_roda_no_macos_no_install(
             &object::str_("ignorado: este sistema é"),
             &object::local(&r#text, "text"),
         ),
-        "unit/test_build_env.py:385",
+        "unit/test_build_env.py:391",
         None,
     );
     Object::None
@@ -2057,7 +2098,7 @@ fn r#TestContratoDoSConstruct__test_fonte_do_helper_de_fala_fica_no_backend(
             &object::str_("\"backend\", \"speech\", \"macos\", \"main.swift\""),
             &object::local(&r#text, "text"),
         ),
-        "unit/test_build_env.py:391",
+        "unit/test_build_env.py:397",
         None,
     );
     object::assert_(
@@ -2075,7 +2116,7 @@ fn r#TestContratoDoSConstruct__test_fonte_do_helper_de_fala_fica_no_backend(
             "is_file",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_build_env.py:392",
+        "unit/test_build_env.py:398",
         None,
     );
     object::assert_(
@@ -2084,12 +2125,12 @@ fn r#TestContratoDoSConstruct__test_fonte_do_helper_de_fala_fica_no_backend(
             "exists",
             Args::new(vec![], vec![]),
         )),
-        "unit/test_build_env.py:393",
+        "unit/test_build_env.py:399",
         None,
     );
     object::assert_(
         &object::not_in(&object::str_("native/"), &object::local(&r#text, "text")),
-        "unit/test_build_env.py:394",
+        "unit/test_build_env.py:400",
         None,
     );
     Object::None
@@ -2111,7 +2152,7 @@ fn r#TestContratoDoSConstruct__test_release_garante_o_helper_antes_do_build_hibr
             &object::str_("_fetch_speech  = _node(\"build-macos-speech\""),
             &object::local(&r#text, "text"),
         ),
-        "unit/test_build_env.py:398",
+        "unit/test_build_env.py:404",
         None,
     );
     r#backend = object::call(
@@ -2141,7 +2182,7 @@ fn r#TestContratoDoSConstruct__test_release_garante_o_helper_antes_do_build_hibr
                 __left
             }
         },
-        "unit/test_build_env.py:400",
+        "unit/test_build_env.py:406",
         None,
     );
     Object::None
@@ -2149,7 +2190,7 @@ fn r#TestContratoDoSConstruct__test_release_garante_o_helper_antes_do_build_hibr
 
 fn __class_TestContratoDoSConstruct() -> Object {
     static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
-    VALUE.get_or_init(|| classes::class("TestContratoDoSConstruct", vec![], vec![("_text", object::func("_text", r#TestContratoDoSConstruct___text)), ("test_install_e_um_unico_alvo_completo", object::func("test_install_e_um_unico_alvo_completo", r#TestContratoDoSConstruct__test_install_e_um_unico_alvo_completo)), ("test_sidecars_nao_tem_alvo_avulso", object::func("test_sidecars_nao_tem_alvo_avulso", r#TestContratoDoSConstruct__test_sidecars_nao_tem_alvo_avulso)), ("test_helper_de_fala_so_roda_no_macos_no_install", object::func("test_helper_de_fala_so_roda_no_macos_no_install", r#TestContratoDoSConstruct__test_helper_de_fala_so_roda_no_macos_no_install)), ("test_fonte_do_helper_de_fala_fica_no_backend", object::func("test_fonte_do_helper_de_fala_fica_no_backend", r#TestContratoDoSConstruct__test_fonte_do_helper_de_fala_fica_no_backend)), ("test_release_garante_o_helper_antes_do_build_hibrido", object::func("test_release_garante_o_helper_antes_do_build_hibrido", r#TestContratoDoSConstruct__test_release_garante_o_helper_antes_do_build_hibrido))])).clone()
+    VALUE.get_or_init(|| classes::class("TestContratoDoSConstruct", vec![], vec![("_text", object::func("_text", r#TestContratoDoSConstruct___text)), ("test_install_e_um_unico_alvo_completo", object::func("test_install_e_um_unico_alvo_completo", r#TestContratoDoSConstruct__test_install_e_um_unico_alvo_completo)), ("test_install_sincroniza_frontend_sem_purgar_node_modules", object::func("test_install_sincroniza_frontend_sem_purgar_node_modules", r#TestContratoDoSConstruct__test_install_sincroniza_frontend_sem_purgar_node_modules)), ("test_sidecars_nao_tem_alvo_avulso", object::func("test_sidecars_nao_tem_alvo_avulso", r#TestContratoDoSConstruct__test_sidecars_nao_tem_alvo_avulso)), ("test_helper_de_fala_so_roda_no_macos_no_install", object::func("test_helper_de_fala_so_roda_no_macos_no_install", r#TestContratoDoSConstruct__test_helper_de_fala_so_roda_no_macos_no_install)), ("test_fonte_do_helper_de_fala_fica_no_backend", object::func("test_fonte_do_helper_de_fala_fica_no_backend", r#TestContratoDoSConstruct__test_fonte_do_helper_de_fala_fica_no_backend)), ("test_release_garante_o_helper_antes_do_build_hibrido", object::func("test_release_garante_o_helper_antes_do_build_hibrido", r#TestContratoDoSConstruct__test_release_garante_o_helper_antes_do_build_hibrido))])).clone()
 }
 
 fn r#TestDiretorioDeEmpacotamento__test_linux_usa_cache_persistente_em_vez_de_tmpfs(
@@ -2192,7 +2233,7 @@ fn r#TestDiretorioDeEmpacotamento__test_linux_usa_cache_persistente_em_vez_de_tm
                 ),
             ),
         ),
-        "unit/test_build_env.py:412",
+        "unit/test_build_env.py:418",
         None,
     );
     Object::None
@@ -2241,7 +2282,7 @@ fn r#TestDiretorioDeEmpacotamento__test_destino_pode_ser_configurado_explicitame
                 Args::new(vec![object::str_("/mnt/build/vectora")], vec![]),
             ),
         ),
-        "unit/test_build_env.py:422",
+        "unit/test_build_env.py:428",
         None,
     );
     Object::None
@@ -2293,7 +2334,7 @@ fn r#TestDiretorioDeEmpacotamento__test_outros_sistemas_preservam_destino_existe
                 ),
             ),
         ),
-        "unit/test_build_env.py:432",
+        "unit/test_build_env.py:438",
         None,
     );
     Object::None
@@ -2332,7 +2373,7 @@ fn r#TestDiretorioDeEmpacotamento__test_temporarios_linux_ficam_ao_lado_do_cache
                 Args::new(vec![object::str_("/home/user/.cache/vectora/tmp")], vec![]),
             ),
         ),
-        "unit/test_build_env.py:441",
+        "unit/test_build_env.py:447",
         None,
     );
     Object::None
@@ -2377,7 +2418,7 @@ fn r#TestDiretorioDeEmpacotamento__test_diretorio_temporario_linux_pode_ser_conf
                 Args::new(vec![object::str_("/mnt/build/tmp")], vec![]),
             ),
         ),
-        "unit/test_build_env.py:450",
+        "unit/test_build_env.py:456",
         None,
     );
     Object::None
@@ -2413,7 +2454,7 @@ fn r#TestCanalDeAtualizacaoDoPacote__test_o_pacote_resolve_o_canal_antes_do_elec
             &object::str_("def _resolve_update_channel()"),
             &object::local(&r#text, "text"),
         ),
-        "unit/test_build_env.py:461",
+        "unit/test_build_env.py:467",
         None,
     );
     object::assert_(
@@ -2423,7 +2464,7 @@ fn r#TestCanalDeAtualizacaoDoPacote__test_o_pacote_resolve_o_canal_antes_do_elec
             ),
             &object::local(&r#text, "text"),
         ),
-        "unit/test_build_env.py:462",
+        "unit/test_build_env.py:468",
         None,
     );
     Object::None
@@ -2442,7 +2483,7 @@ fn r#TestCanalDeAtualizacaoDoPacote__test_usa_o_mesmo_resolvedor_do_ci(__args: A
             &object::str_("\"update-channel\""),
             &object::local(&r#text, "text"),
         ),
-        "unit/test_build_env.py:469",
+        "unit/test_build_env.py:475",
         None,
     );
     object::assert_(
@@ -2454,7 +2495,7 @@ fn r#TestCanalDeAtualizacaoDoPacote__test_usa_o_mesmo_resolvedor_do_ci(__args: A
             "is_file",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_build_env.py:470",
+        "unit/test_build_env.py:476",
         None,
     );
     Object::None
@@ -3164,6 +3205,25 @@ mod cases {
                     )],
                     vec![],
                 ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_TestContratoDoSConstruct__test_install_sincroniza_frontend_sem_purgar_node_modules() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_build_env.py::TestContratoDoSConstruct.test_install_sincroniza_frontend_sem_purgar_node_modules",
+            || {
+                r#TestContratoDoSConstruct__test_install_sincroniza_frontend_sem_purgar_node_modules(
+                    Args::new(
+                        vec![object::call(
+                            &__class_TestContratoDoSConstruct(),
+                            Args::none(),
+                        )],
+                        vec![],
+                    ),
+                )
             },
         );
     }

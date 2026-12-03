@@ -3933,8 +3933,13 @@ fn r#TestSandboxStatus__test_enabled_true_when_sandbox_configured(__args: Args) 
         r#wsid = __values66[0].clone();
         r#root = __values66[1].clone();
         object::call_method(
+            &object::div(&object::local(&r#root, "root"), &object::str_(".vectora")),
+            "mkdir",
+            Args::new(vec![], vec![]),
+        );
+        object::call_method(
             &object::div(
-                &object::local(&r#root, "root"),
+                &object::div(&object::local(&r#root, "root"), &object::str_(".vectora")),
                 &object::str_("vectora.toml"),
             ),
             "write_text",
@@ -3955,7 +3960,7 @@ fn r#TestSandboxStatus__test_enabled_true_when_sandbox_configured(__args: Args) 
                 &object::getattr(&object::local(&r#resp, "resp"), "enabled"),
                 &Object::Bool(true),
             ),
-            "unit/test_workspaces_view.py:1064",
+            "unit/test_workspaces_view.py:1065",
             None,
         );
         object::assert_(
@@ -3963,7 +3968,7 @@ fn r#TestSandboxStatus__test_enabled_true_when_sandbox_configured(__args: Args) 
                 &object::getattr(&object::local(&r#resp, "resp"), "diagnostic"),
                 &Object::None,
             ),
-            "unit/test_workspaces_view.py:1065",
+            "unit/test_workspaces_view.py:1066",
             None,
         );
         Object::None
@@ -4019,7 +4024,7 @@ fn r#TestSandboxStatus__test_enabled_false_without_vectora_toml_e_wsl2_disponive
                 &object::getattr(&object::local(&r#resp, "resp"), "enabled"),
                 &Object::Bool(false),
             ),
-            "unit/test_workspaces_view.py:1082",
+            "unit/test_workspaces_view.py:1083",
             None,
         );
         object::assert_(
@@ -4027,7 +4032,7 @@ fn r#TestSandboxStatus__test_enabled_false_without_vectora_toml_e_wsl2_disponive
                 &object::getattr(&object::local(&r#resp, "resp"), "diagnostic"),
                 &object::str_("no_vectora_toml"),
             ),
-            "unit/test_workspaces_view.py:1083",
+            "unit/test_workspaces_view.py:1084",
             None,
         );
         Object::None
@@ -4048,6 +4053,18 @@ mod conftest_0_sem_bwrap_automatico {
                     object::func("<lambda>", {
                         move |__args: Args| -> Object { Object::Bool(false) }
                     }),
+                ],
+                vec![],
+            ),
+        );
+        object::call_method(
+            &object::local(&r#monkeypatch, "monkeypatch"),
+            "setattr",
+            Args::new(
+                vec![
+                    object::name("backend.sandbox.policy"),
+                    object::str_("AUTO_ENABLED_POLICY"),
+                    object::name("backend.sandbox.policy.DISABLED_POLICY"),
                 ],
                 vec![],
             ),
@@ -4103,7 +4120,7 @@ fn r#TestSandboxStatus__test_enabled_false_without_vectora_toml_e_sem_wsl2(__arg
                 &object::getattr(&object::local(&r#resp, "resp"), "enabled"),
                 &Object::Bool(false),
             ),
-            "unit/test_workspaces_view.py:1101",
+            "unit/test_workspaces_view.py:1102",
             None,
         );
         object::assert_(
@@ -4111,7 +4128,7 @@ fn r#TestSandboxStatus__test_enabled_false_without_vectora_toml_e_sem_wsl2(__arg
                 &object::getattr(&object::local(&r#resp, "resp"), "diagnostic"),
                 &object::str_("wsl_not_installed"),
             ),
-            "unit/test_workspaces_view.py:1102",
+            "unit/test_workspaces_view.py:1103",
             None,
         );
         Object::None
@@ -4151,17 +4168,17 @@ fn r#TestSandboxStatus__test_enabled_false_when_sandbox_disabled_explicitly(
         object::assert_(
             &object::is(
                 &object::getattr(&object::local(&r#resp, "resp"), "enabled"),
-                &Object::Bool(false),
+                &Object::Bool(true),
             ),
-            "unit/test_workspaces_view.py:1117",
+            "unit/test_workspaces_view.py:1118",
             None,
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getattr(&object::local(&r#resp, "resp"), "diagnostic"),
-                &object::str_("sandbox_disabled_in_config"),
+                &object::getattr(&object::local(&r#resp, "resp"), "ignored_repo_keys"),
+                &object::list(vec![object::str_("enabled")]),
             ),
-            "unit/test_workspaces_view.py:1118",
+            "unit/test_workspaces_view.py:1119",
             None,
         );
         Object::None
@@ -4184,7 +4201,7 @@ fn r#TestSandboxStatus__test_unknown_workspace_returns_disabled_not_error(__args
                 &object::getattr(&object::local(&r#resp, "resp"), "enabled"),
                 &Object::Bool(false),
             ),
-            "unit/test_workspaces_view.py:1126",
+            "unit/test_workspaces_view.py:1127",
             None,
         );
         object::assert_(
@@ -4192,7 +4209,7 @@ fn r#TestSandboxStatus__test_unknown_workspace_returns_disabled_not_error(__args
                 &object::getattr(&object::local(&r#resp, "resp"), "diagnostic"),
                 &object::str_("no_workspace"),
             ),
-            "unit/test_workspaces_view.py:1127",
+            "unit/test_workspaces_view.py:1128",
             None,
         );
         Object::None
@@ -4248,11 +4265,11 @@ fn r#TestSandboxInit__test_cria_vectora_toml_com_sandbox_habilitado(__args: Args
                 &object::getattr(&object::local(&r#resp, "resp"), "ok"),
                 &Object::Bool(true),
             ),
-            "unit/test_workspaces_view.py:1151",
+            "unit/test_workspaces_view.py:1152",
             None,
         );
         r#toml_path = object::div(
-            &object::local(&r#root, "root"),
+            &object::div(&object::local(&r#root, "root"), &object::str_(".vectora")),
             &object::str_("vectora.toml"),
         );
         object::assert_(
@@ -4261,7 +4278,7 @@ fn r#TestSandboxInit__test_cria_vectora_toml_com_sandbox_habilitado(__args: Args
                 "is_file",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_workspaces_view.py:1153",
+            "unit/test_workspaces_view.py:1154",
             None,
         );
         object::assert_(
@@ -4273,7 +4290,7 @@ fn r#TestSandboxInit__test_cria_vectora_toml_com_sandbox_habilitado(__args: Args
                     Args::new(vec![], vec![("encoding", object::str_("utf-8"))]),
                 ),
             ),
-            "unit/test_workspaces_view.py:1154",
+            "unit/test_workspaces_view.py:1155",
             None,
         );
         object::assert_(
@@ -4285,7 +4302,7 @@ fn r#TestSandboxInit__test_cria_vectora_toml_com_sandbox_habilitado(__args: Args
                     Args::new(vec![], vec![("encoding", object::str_("utf-8"))]),
                 ),
             ),
-            "unit/test_workspaces_view.py:1155",
+            "unit/test_workspaces_view.py:1156",
             None,
         );
         Object::None
@@ -4342,7 +4359,7 @@ fn r#TestSandboxInit__test_nao_sobrescreve_vectora_toml_ja_existente(__args: Arg
                 ),
                 &Object::Int(409),
             ),
-            "unit/test_workspaces_view.py:1171",
+            "unit/test_workspaces_view.py:1172",
             None,
         );
         object::assert_(
@@ -4357,7 +4374,7 @@ fn r#TestSandboxInit__test_nao_sobrescreve_vectora_toml_ja_existente(__args: Arg
                     Args::new(vec![], vec![("encoding", object::str_("utf-8"))]),
                 ),
             ),
-            "unit/test_workspaces_view.py:1173",
+            "unit/test_workspaces_view.py:1174",
             None,
         );
         Object::None
@@ -4397,7 +4414,7 @@ fn r#TestSandboxInit__test_workspace_inexistente_retorna_404(__args: Args) -> Ob
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_workspaces_view.py:1184",
+            "unit/test_workspaces_view.py:1185",
             None,
         );
         Object::None
@@ -4513,7 +4530,7 @@ fn r#TestLocalWorkspaceUpdate__test_resolves_project_directory_inside_safe_root(
                 Args::new(vec![], vec![]),
             ),
         ),
-        "unit/test_workspaces_view.py:1208",
+        "unit/test_workspaces_view.py:1209",
         None,
     );
     Object::None
@@ -4734,7 +4751,7 @@ fn r#TestLocalWorkspaceUpdate__test_rejects_project_path_outside_safe_roots(
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_workspaces_view.py:1263",
+            "unit/test_workspaces_view.py:1264",
             None,
         );
         Object::None
@@ -4817,7 +4834,7 @@ fn r#TestLocalWorkspaceUpdate__test_rejects_project_path_that_escapes_safe_root(
             ),
             &Object::Int(403),
         ),
-        "unit/test_workspaces_view.py:1283",
+        "unit/test_workspaces_view.py:1284",
         None,
     );
     Object::None
@@ -4931,7 +4948,7 @@ fn r#TestLocalWorkspaceUpdate__test_rejects_project_symlink_outside_safe_roots(
             ),
             &Object::Int(403),
         ),
-        "unit/test_workspaces_view.py:1305",
+        "unit/test_workspaces_view.py:1306",
         None,
     );
     Object::None
@@ -5163,7 +5180,7 @@ fn r#TestLocalWorkspaceUpdate__test_rejects_source_root_outside_safe_roots(__arg
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_workspaces_view.py:1362",
+            "unit/test_workspaces_view.py:1363",
             None,
         );
         Object::None
@@ -5280,7 +5297,7 @@ fn r#TestMemorySearchUnified__test_combina_os_tres_tipos(__args: Args) -> Object
                     object::str_("rag_bucket"),
                 ]),
             ),
-            "unit/test_workspaces_view.py:1406",
+            "unit/test_workspaces_view.py:1407",
             None,
         );
         Object::None
@@ -5324,7 +5341,7 @@ fn r#TestMemorySearchUnified__test_workspace_inexistente_retorna_404(__args: Arg
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_workspaces_view.py:1419",
+            "unit/test_workspaces_view.py:1420",
             None,
         );
         Object::None
@@ -5397,7 +5414,7 @@ fn r#TestMemorySearchUnified__test_types_invalido_e_normalizado_sem_quebrar(
                 &object::getattr(&object::local(&r#resp, "resp"), "hits"),
                 &object::list(vec![]),
             ),
-            "unit/test_workspaces_view.py:1453",
+            "unit/test_workspaces_view.py:1454",
             None,
         );
         object::assert_(
@@ -5408,7 +5425,7 @@ fn r#TestMemorySearchUnified__test_types_invalido_e_normalizado_sem_quebrar(
                 ),
                 &Object::None,
             ),
-            "unit/test_workspaces_view.py:1454",
+            "unit/test_workspaces_view.py:1455",
             None,
         );
         Object::None
@@ -5484,7 +5501,7 @@ fn r#TestMemorySearchUnified__test_types_valido_e_repassado_como_frozenset(__arg
                     Args::new(vec![object::set(vec![object::str_("fact")])], vec![]),
                 ),
             ),
-            "unit/test_workspaces_view.py:1484",
+            "unit/test_workspaces_view.py:1485",
             None,
         );
         Object::None
@@ -5583,7 +5600,7 @@ fn r#TestMemorySearchUnified__test_workspace_de_outro_dono_retorna_403(__args: A
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_workspaces_view.py:1520",
+            "unit/test_workspaces_view.py:1521",
             None,
         );
         Object::None
@@ -5655,7 +5672,7 @@ fn r#TestRagIngestPreview__test_lists_files_matching_current_filters(__args: Arg
                 &object::getattr(&object::local(&r#result, "result"), "total"),
                 &Object::Int(1),
             ),
-            "unit/test_workspaces_view.py:1540",
+            "unit/test_workspaces_view.py:1541",
             None,
         );
         object::assert_(
@@ -5663,7 +5680,7 @@ fn r#TestRagIngestPreview__test_lists_files_matching_current_filters(__args: Arg
                 &object::getattr(&object::local(&r#result, "result"), "files"),
                 &object::list(vec![object::str_("b.md")]),
             ),
-            "unit/test_workspaces_view.py:1541",
+            "unit/test_workspaces_view.py:1542",
             None,
         );
         Object::None
@@ -5742,7 +5759,7 @@ fn r#TestRagIngestPreview__test_unsafe_path_raises_400(__args: Args) -> Object {
                 ),
                 &Object::Int(400),
             ),
-            "unit/test_workspaces_view.py:1561",
+            "unit/test_workspaces_view.py:1562",
             None,
         );
         Object::None

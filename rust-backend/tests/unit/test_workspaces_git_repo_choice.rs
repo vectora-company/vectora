@@ -242,7 +242,7 @@ fn r#test_lista_a_raiz_e_o_repositorio_aninhado(__args: Args) -> Object {
                     object::tuple(vec![object::str_("services/api"), object::str_("repo")]),
                 ]),
             ),
-            "unit/test_workspaces_git_repo_choice.py:74",
+            "unit/test_workspaces_git_repo_choice.py:75",
             None,
         );
         object::assert_(
@@ -250,7 +250,7 @@ fn r#test_lista_a_raiz_e_o_repositorio_aninhado(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "selected"),
                 &object::str_(""),
             ),
-            "unit/test_workspaces_git_repo_choice.py:78",
+            "unit/test_workspaces_git_repo_choice.py:79",
             None,
         );
         Object::None
@@ -286,7 +286,7 @@ fn r#test_workspace_desconhecido_responde_404(__args: Args) -> Object {
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_workspaces_git_repo_choice.py:86",
+            "unit/test_workspaces_git_repo_choice.py:87",
             None,
         );
         Object::None
@@ -306,7 +306,7 @@ fn r#test_sem_escolha_as_rotas_operam_na_raiz(__args: Args) -> Object {
                 &object::str_("feature-da-api"),
                 &object::getattr(&object::local(&r#branches, "branches"), "branches"),
             ),
-            "unit/test_workspaces_git_repo_choice.py:93",
+            "unit/test_workspaces_git_repo_choice.py:94",
             None,
         );
         Object::None
@@ -337,7 +337,7 @@ fn r#test_escolher_grava_no_toml_e_as_rotas_passam_a_operar_no_repositorio(__arg
                 &object::getattr(&object::local(&r#result, "result"), "selected"),
                 &object::str_("services/api"),
             ),
-            "unit/test_workspaces_git_repo_choice.py:102",
+            "unit/test_workspaces_git_repo_choice.py:103",
             None,
         );
         object::assert_(
@@ -348,22 +348,22 @@ fn r#test_escolher_grava_no_toml_e_as_rotas_passam_a_operar_no_repositorio(__arg
                 ),
                 &object::str_("services/api"),
             ),
-            "unit/test_workspaces_git_repo_choice.py:103",
+            "unit/test_workspaces_git_repo_choice.py:104",
             None,
         );
         object::assert_(
             &object::cmp_eq(
                 &object::call_method(
-                    &object::div(
-                        &object::local(&r#workspace, "workspace"),
-                        &object::str_("vectora.toml"),
+                    &object::call(
+                        &object::name("backend.workspace.workspace_config.workspace_config_path"),
+                        Args::new(vec![object::local(&r#workspace, "workspace")], vec![]),
                     ),
                     "read_text",
                     Args::new(vec![], vec![]),
                 ),
                 &object::str_("[git]\nrepo = \"services/api\"\n"),
             ),
-            "unit/test_workspaces_git_repo_choice.py:104",
+            "unit/test_workspaces_git_repo_choice.py:105",
             None,
         );
         r#branches = object::await_(object::call(
@@ -375,7 +375,7 @@ fn r#test_escolher_grava_no_toml_e_as_rotas_passam_a_operar_no_repositorio(__arg
                 &object::str_("feature-da-api"),
                 &object::getattr(&object::local(&r#branches, "branches"), "branches"),
             ),
-            "unit/test_workspaces_git_repo_choice.py:106",
+            "unit/test_workspaces_git_repo_choice.py:109",
             None,
         );
         r#status = object::await_(object::call(
@@ -387,7 +387,7 @@ fn r#test_escolher_grava_no_toml_e_as_rotas_passam_a_operar_no_repositorio(__arg
                 &object::getattr(&object::local(&r#status, "status"), "is_git_repo"),
                 &Object::Bool(true),
             ),
-            "unit/test_workspaces_git_repo_choice.py:108",
+            "unit/test_workspaces_git_repo_choice.py:111",
             None,
         );
         Object::None
@@ -429,7 +429,7 @@ fn r#test_voltar_ao_padrao_volta_a_raiz(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "selected"),
                 &object::str_(""),
             ),
-            "unit/test_workspaces_git_repo_choice.py:117",
+            "unit/test_workspaces_git_repo_choice.py:120",
             None,
         );
         object::assert_(
@@ -443,7 +443,7 @@ fn r#test_voltar_ao_padrao_volta_a_raiz(__args: Args) -> Object {
                     "branches",
                 ),
             ),
-            "unit/test_workspaces_git_repo_choice.py:118",
+            "unit/test_workspaces_git_repo_choice.py:121",
             None,
         );
         Object::None
@@ -497,7 +497,7 @@ fn r#test_escolha_que_deixou_de_ser_repositorio_volta_ao_padrao_sem_erro(__args:
                 &object::getattr(&object::local(&r#result, "result"), "selected"),
                 &object::str_(""),
             ),
-            "unit/test_workspaces_git_repo_choice.py:133",
+            "unit/test_workspaces_git_repo_choice.py:136",
             None,
         );
         object::assert_(
@@ -505,7 +505,7 @@ fn r#test_escolha_que_deixou_de_ser_repositorio_volta_ao_padrao_sem_erro(__args:
                 &object::str_("feature-da-api"),
                 &object::getattr(&object::local(&r#branches, "branches"), "branches"),
             ),
-            "unit/test_workspaces_git_repo_choice.py:134",
+            "unit/test_workspaces_git_repo_choice.py:137",
             None,
         );
         Object::None
@@ -554,19 +554,19 @@ fn r#test_caminho_invalido_ou_que_nao_e_repositorio_responde_400_sem_gravar(
                 ),
                 &Object::Int(400),
             ),
-            "unit/test_workspaces_git_repo_choice.py:147",
+            "unit/test_workspaces_git_repo_choice.py:150",
             None,
         );
         object::assert_(
             &object::not(&object::call_method(
-                &object::div(
-                    &object::local(&r#workspace, "workspace"),
-                    &object::str_("vectora.toml"),
+                &object::call(
+                    &object::name("backend.workspace.workspace_config.workspace_config_path"),
+                    Args::new(vec![object::local(&r#workspace, "workspace")], vec![]),
                 ),
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_workspaces_git_repo_choice.py:148",
+            "unit/test_workspaces_git_repo_choice.py:151",
             None,
         );
         Object::None
@@ -620,19 +620,19 @@ fn r#test_workspace_nao_confiado_responde_403_sem_gravar(__args: Args) -> Object
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_workspaces_git_repo_choice.py:160",
+            "unit/test_workspaces_git_repo_choice.py:163",
             None,
         );
         object::assert_(
             &object::not(&object::call_method(
-                &object::div(
-                    &object::local(&r#workspace, "workspace"),
-                    &object::str_("vectora.toml"),
+                &object::call(
+                    &object::name("backend.workspace.workspace_config.workspace_config_path"),
+                    Args::new(vec![object::local(&r#workspace, "workspace")], vec![]),
                 ),
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_workspaces_git_repo_choice.py:161",
+            "unit/test_workspaces_git_repo_choice.py:164",
             None,
         );
         Object::None
@@ -669,9 +669,9 @@ fn r#test_escolher_preserva_o_resto_do_vectora_toml(__args: Args) -> Object {
             ),
         ));
         r#text = object::call_method(
-            &object::div(
-                &object::local(&r#workspace, "workspace"),
-                &object::str_("vectora.toml"),
+            &object::call(
+                &object::name("backend.workspace.workspace_config.workspace_config_path"),
+                Args::new(vec![object::local(&r#workspace, "workspace")], vec![]),
             ),
             "read_text",
             Args::new(vec![], vec![]),
@@ -682,7 +682,7 @@ fn r#test_escolher_preserva_o_resto_do_vectora_toml(__args: Args) -> Object {
                 "startswith",
                 Args::new(vec![object::local(&r#original, "original")], vec![]),
             ),
-            "unit/test_workspaces_git_repo_choice.py:172",
+            "unit/test_workspaces_git_repo_choice.py:175",
             None,
         );
         object::assert_(
@@ -694,7 +694,22 @@ fn r#test_escolher_preserva_o_resto_do_vectora_toml(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_workspaces_git_repo_choice.py:173",
+            "unit/test_workspaces_git_repo_choice.py:176",
+            None,
+        );
+        object::assert_(
+            &object::cmp_eq(
+                &object::call_method(
+                    &object::div(
+                        &object::local(&r#workspace, "workspace"),
+                        &object::str_("vectora.toml"),
+                    ),
+                    "read_text",
+                    Args::new(vec![], vec![]),
+                ),
+                &object::local(&r#original, "original"),
+            ),
+            "unit/test_workspaces_git_repo_choice.py:177",
             None,
         );
         Object::None
@@ -785,7 +800,7 @@ fn r#test_pasta_com_varios_repositorios_e_nenhum_na_raiz(__args: Args) -> Object
                 &object::getattr(&object::local(&r#sem_escolha, "sem_escolha"), "is_git_repo"),
                 &Object::Bool(false),
             ),
-            "unit/test_workspaces_git_repo_choice.py:193",
+            "unit/test_workspaces_git_repo_choice.py:197",
             None,
         );
         object::assert_(
@@ -804,7 +819,7 @@ fn r#test_pasta_com_varios_repositorios_e_nenhum_na_raiz(__args: Args) -> Object
                 },
                 &object::list(vec![object::str_("api"), object::str_("web")]),
             ),
-            "unit/test_workspaces_git_repo_choice.py:194",
+            "unit/test_workspaces_git_repo_choice.py:198",
             None,
         );
         object::assert_(
@@ -812,7 +827,7 @@ fn r#test_pasta_com_varios_repositorios_e_nenhum_na_raiz(__args: Args) -> Object
                 &object::str_("so-da-web"),
                 &object::getattr(&object::local(&r#branches, "branches"), "branches"),
             ),
-            "unit/test_workspaces_git_repo_choice.py:195",
+            "unit/test_workspaces_git_repo_choice.py:199",
             None,
         );
         object::assert_(
@@ -820,7 +835,7 @@ fn r#test_pasta_com_varios_repositorios_e_nenhum_na_raiz(__args: Args) -> Object
                 &object::str_("so-da-api"),
                 &object::getattr(&object::local(&r#branches, "branches"), "branches"),
             ),
-            "unit/test_workspaces_git_repo_choice.py:196",
+            "unit/test_workspaces_git_repo_choice.py:200",
             None,
         );
         Object::None
@@ -905,7 +920,7 @@ fn r#test_o_diff_e_o_diff_de_arquivo_seguem_o_repositorio_escolhido(__args: Args
                 }
                 object::list(__out)
             }),
-            "unit/test_workspaces_git_repo_choice.py:212",
+            "unit/test_workspaces_git_repo_choice.py:216",
             None,
         );
         object::assert_(
@@ -921,7 +936,7 @@ fn r#test_o_diff_e_o_diff_de_arquivo_seguem_o_repositorio_escolhido(__args: Args
                 }
                 object::list(__out)
             }),
-            "unit/test_workspaces_git_repo_choice.py:213",
+            "unit/test_workspaces_git_repo_choice.py:217",
             None,
         );
         object::assert_(
@@ -940,12 +955,12 @@ fn r#test_o_diff_e_o_diff_de_arquivo_seguem_o_repositorio_escolhido(__args: Args
                 },
                 &object::list(vec![object::str_("api.txt")]),
             ),
-            "unit/test_workspaces_git_repo_choice.py:214",
+            "unit/test_workspaces_git_repo_choice.py:218",
             None,
         );
         object::assert_(
             &object::getattr(&object::local(&r#arquivo, "arquivo"), "hunks"),
-            "unit/test_workspaces_git_repo_choice.py:215",
+            "unit/test_workspaces_git_repo_choice.py:219",
             None,
         );
         Object::None
@@ -1016,7 +1031,7 @@ fn r#test_o_gitignore_do_painel_e_o_do_repositorio_escolhido(__args: Args) -> Ob
                 ]),
                 &object::tuple(vec![object::str_("ok"), object::str_("ok")]),
             ),
-            "unit/test_workspaces_git_repo_choice.py:230",
+            "unit/test_workspaces_git_repo_choice.py:234",
             None,
         );
         object::assert_(
@@ -1031,7 +1046,7 @@ fn r#test_o_gitignore_do_painel_e_o_do_repositorio_escolhido(__args: Args) -> Ob
                 ),
                 &object::str_("/build.log\n"),
             ),
-            "unit/test_workspaces_git_repo_choice.py:231",
+            "unit/test_workspaces_git_repo_choice.py:235",
             None,
         );
         object::assert_(
@@ -1052,7 +1067,7 @@ fn r#test_o_gitignore_do_painel_e_o_do_repositorio_escolhido(__args: Args) -> Ob
                 ),
                 &object::str_("/cache.tmp\n"),
             ),
-            "unit/test_workspaces_git_repo_choice.py:232",
+            "unit/test_workspaces_git_repo_choice.py:236",
             None,
         );
         Object::None

@@ -193,7 +193,7 @@ fn r#_workspace(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#config, "config"), &Object::None),
-        "unit/test_harness_hooks_subagent.py:68",
+        "unit/test_harness_hooks_subagent.py:70",
         None,
     );
     r#state = object::call(
@@ -417,7 +417,7 @@ fn r#test_hook_bloqueante_impede_a_tool_do_subagent(__args: Args) -> Object {
                 &object::local(&r#executadas, "executadas"),
                 &object::list(vec![]),
             ),
-            "unit/test_harness_hooks_subagent.py:133",
+            "unit/test_harness_hooks_subagent.py:135",
             None,
         );
         object::assert_(
@@ -425,7 +425,7 @@ fn r#test_hook_bloqueante_impede_a_tool_do_subagent(__args: Args) -> Object {
                 &object::local(&r#resultado, "resultado"),
                 &object::str_("pronto"),
             ),
-            "unit/test_harness_hooks_subagent.py:134",
+            "unit/test_harness_hooks_subagent.py:136",
             None,
         );
         r#historico = object::await_(object::call_method(
@@ -458,7 +458,7 @@ fn r#test_hook_bloqueante_impede_a_tool_do_subagent(__args: Args) -> Object {
                 &object::str_("hook_denied: guarda: fora da política"),
                 &object::local(&r#textos, "textos"),
             ),
-            "unit/test_harness_hooks_subagent.py:137",
+            "unit/test_harness_hooks_subagent.py:139",
             None,
         );
         Object::None
@@ -495,7 +495,7 @@ fn r#test_hook_que_permite_deixa_a_tool_do_subagent_rodar(__args: Args) -> Objec
                 &object::local(&r#executadas, "executadas"),
                 &object::list(vec![Object::Bool(true)]),
             ),
-            "unit/test_harness_hooks_subagent.py:148",
+            "unit/test_harness_hooks_subagent.py:150",
             None,
         );
         Object::None

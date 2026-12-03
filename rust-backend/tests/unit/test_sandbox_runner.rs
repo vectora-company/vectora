@@ -166,6 +166,18 @@ mod conftest_0_sem_bwrap_automatico {
                 vec![],
             ),
         );
+        object::call_method(
+            &object::local(&r#monkeypatch, "monkeypatch"),
+            "setattr",
+            Args::new(
+                vec![
+                    object::name("backend.sandbox.policy"),
+                    object::str_("AUTO_ENABLED_POLICY"),
+                    object::name("backend.sandbox.policy.DISABLED_POLICY"),
+                ],
+                vec![],
+            ),
+        );
         Object::None
     }
 }

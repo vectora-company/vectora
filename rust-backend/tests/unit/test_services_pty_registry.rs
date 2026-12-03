@@ -59,6 +59,12 @@ fn r#_FakeSession__close(__args: Args) -> Object {
     Object::None
 }
 
+fn r#_FakeSession__is_alive(__args: Args) -> Object {
+    let mut self__ = __args.bind(0, "self", None);
+    return object::not(&object::getattr(&object::local(&self__, "self"), "closed"));
+    Object::None
+}
+
 fn __class__FakeSession() -> Object {
     static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
     VALUE
@@ -72,6 +78,10 @@ fn __class__FakeSession() -> Object {
                         object::func("__init__", r#_FakeSession____init__),
                     ),
                     ("close", object::func("close", r#_FakeSession__close)),
+                    (
+                        "is_alive",
+                        object::func("is_alive", r#_FakeSession__is_alive),
+                    ),
                 ],
             )
         })
@@ -103,7 +113,7 @@ fn r#test_add_and_get(__args: Args) -> Object {
             ),
             &object::local(&r#s, "s"),
         ),
-        "unit/test_services_pty_registry.py:34",
+        "unit/test_services_pty_registry.py:37",
         None,
     );
     object::assert_(
@@ -115,7 +125,256 @@ fn r#test_add_and_get(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/test_services_pty_registry.py:35",
+        "unit/test_services_pty_registry.py:38",
+        None,
+    );
+    Object::None
+}
+
+fn r#test_add_duplicate_same_owner_closes_new_session_and_keeps_existing(__args: Args) -> Object {
+    let mut r#duplicate = Object::Unbound;
+    let mut r#existing = Object::Unbound;
+    let mut r#reg = Object::Unbound;
+    let mut r#selected = Object::Unbound;
+    r#reg = object::call(
+        &object::name("backend.services.pty_registry.PtyRegistry"),
+        Args::new(vec![], vec![]),
+    );
+    r#existing = object::call(
+        &__class__FakeSession(),
+        Args::new(vec![object::str_("same")], vec![]),
+    );
+    r#duplicate = object::call(
+        &__class__FakeSession(),
+        Args::new(vec![object::str_("same")], vec![]),
+    );
+    object::call_method(
+        &object::local(&r#reg, "reg"),
+        "add",
+        Args::new(vec![object::local(&r#existing, "existing")], vec![]),
+    );
+    r#selected = object::call_method(
+        &object::local(&r#reg, "reg"),
+        "add",
+        Args::new(vec![object::local(&r#duplicate, "duplicate")], vec![]),
+    );
+    object::assert_(
+        &object::is(
+            &object::local(&r#selected, "selected"),
+            &object::local(&r#existing, "existing"),
+        ),
+        "unit/test_services_pty_registry.py:49",
+        None,
+    );
+    object::assert_(
+        &object::getattr(&object::local(&r#duplicate, "duplicate"), "closed"),
+        "unit/test_services_pty_registry.py:50",
+        None,
+    );
+    object::assert_(
+        &object::not(&object::getattr(
+            &object::local(&r#existing, "existing"),
+            "closed",
+        )),
+        "unit/test_services_pty_registry.py:51",
+        None,
+    );
+    object::assert_(
+        &object::is(
+            &object::call_method(
+                &object::local(&r#reg, "reg"),
+                "get",
+                Args::new(vec![object::str_("same")], vec![]),
+            ),
+            &object::local(&r#existing, "existing"),
+        ),
+        "unit/test_services_pty_registry.py:52",
+        None,
+    );
+    Object::None
+}
+
+fn r#test_add_duplicate_from_other_owner_is_rejected_without_closing_existing(
+    __args: Args,
+) -> Object {
+    let mut r#collision = Object::Unbound;
+    let mut r#exc = Object::Unbound;
+    let mut r#existing = Object::Unbound;
+    let mut r#reg = Object::Unbound;
+    r#reg = object::call(
+        &object::name("backend.services.pty_registry.PtyRegistry"),
+        Args::new(vec![], vec![]),
+    );
+    r#existing = object::call(
+        &__class__FakeSession(),
+        Args::new(
+            vec![object::str_("same")],
+            vec![("user_id", object::str_("owner"))],
+        ),
+    );
+    r#collision = object::call(
+        &__class__FakeSession(),
+        Args::new(
+            vec![object::str_("same")],
+            vec![("user_id", object::str_("other"))],
+        ),
+    );
+    object::call_method(
+        &object::local(&r#reg, "reg"),
+        "add",
+        Args::new(vec![object::local(&r#existing, "existing")], vec![]),
+    );
+    let __flow = match object::catch(|| {
+        object::call_method(
+            &object::local(&r#reg, "reg"),
+            "add",
+            Args::new(vec![object::local(&r#collision, "collision")], vec![]),
+        );
+        Flow::Normal
+    }) {
+        Ok(__flow) => __flow,
+        Err(__raised) => {
+            if object::matches(&__raised, &object::name("builtins.ValueError")) {
+                r#exc = __raised.0.clone();
+                object::assert_(
+                    &object::in_(
+                        &object::str_("outro contexto"),
+                        &object::call(
+                            &object::name("builtins.str"),
+                            Args::new(vec![object::local(&r#exc, "exc")], vec![]),
+                        ),
+                    ),
+                    "unit/test_services_pty_registry.py:64",
+                    None,
+                );
+                Flow::Normal
+            } else {
+                object::reraise(__raised)
+            }
+        }
+    };
+    if let Flow::Normal = __flow {
+        object::raise(object::call(
+            &object::name("builtins.AssertionError"),
+            Args::new(
+                vec![object::str_("colisão entre owners deve ser rejeitada")],
+                vec![],
+            ),
+        ));
+    }
+    match __flow {
+        Flow::Return(__v) => return __v,
+        Flow::Break => {}
+        Flow::Continue => {}
+        Flow::Normal => {}
+    }
+    object::assert_(
+        &object::getattr(&object::local(&r#collision, "collision"), "closed"),
+        "unit/test_services_pty_registry.py:68",
+        None,
+    );
+    object::assert_(
+        &object::not(&object::getattr(
+            &object::local(&r#existing, "existing"),
+            "closed",
+        )),
+        "unit/test_services_pty_registry.py:69",
+        None,
+    );
+    object::assert_(
+        &object::is(
+            &object::call_method(
+                &object::local(&r#reg, "reg"),
+                "get",
+                Args::new(vec![object::str_("same")], vec![]),
+            ),
+            &object::local(&r#existing, "existing"),
+        ),
+        "unit/test_services_pty_registry.py:70",
+        None,
+    );
+    Object::None
+}
+
+fn r#test_closed_tombstones_are_bounded(__args: Args) -> Object {
+    let mut r#reg = Object::Unbound;
+    let mut r#terminal_id = Object::Unbound;
+    r#reg = object::call(
+        &object::name("backend.services.pty_registry.PtyRegistry"),
+        Args::new(vec![], vec![]),
+    );
+    object::setattr(&object::local(&r#reg, "reg"), "_max_closed", Object::Int(2));
+    for __item1 in object::iter(&object::tuple(vec![
+        object::str_("a"),
+        object::str_("b"),
+        object::str_("c"),
+    ])) {
+        r#terminal_id = __item1;
+        object::call_method(
+            &object::local(&r#reg, "reg"),
+            "add",
+            Args::new(
+                vec![object::call(
+                    &__class__FakeSession(),
+                    Args::new(vec![object::local(&r#terminal_id, "terminal_id")], vec![]),
+                )],
+                vec![],
+            ),
+        );
+        object::assert_(
+            &object::call_method(
+                &object::local(&r#reg, "reg"),
+                "close",
+                Args::new(vec![object::local(&r#terminal_id, "terminal_id")], vec![]),
+            ),
+            "unit/test_services_pty_registry.py:78",
+            None,
+        );
+    }
+    object::assert_(
+        &object::cmp_eq(
+            &object::call(
+                &object::name("builtins.len"),
+                Args::new(
+                    vec![object::getattr(&object::local(&r#reg, "reg"), "_closed")],
+                    vec![],
+                ),
+            ),
+            &Object::Int(2),
+        ),
+        "unit/test_services_pty_registry.py:80",
+        None,
+    );
+    object::assert_(
+        &object::not(&object::call_method(
+            &object::local(&r#reg, "reg"),
+            "was_closed_for_context",
+            Args::new(
+                vec![object::str_("a")],
+                vec![
+                    ("user_id", object::str_("u1")),
+                    ("thread_id", object::str_("t1")),
+                    ("workspace_id", object::str_("ws1")),
+                ],
+            ),
+        )),
+        "unit/test_services_pty_registry.py:81",
+        None,
+    );
+    object::assert_(
+        &object::call_method(
+            &object::local(&r#reg, "reg"),
+            "was_closed_for_context",
+            Args::new(
+                vec![object::str_("c")],
+                vec![
+                    ("user_id", object::str_("u1")),
+                    ("thread_id", object::str_("t1")),
+                    ("workspace_id", object::str_("ws1")),
+                ],
+            ),
+        ),
+        "unit/test_services_pty_registry.py:84",
         None,
     );
     Object::None
@@ -146,7 +405,7 @@ fn r#test_close_pops_and_closes(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_services_pty_registry.py:42",
+        "unit/test_services_pty_registry.py:93",
         None,
     );
     object::assert_(
@@ -154,7 +413,7 @@ fn r#test_close_pops_and_closes(__args: Args) -> Object {
             &object::getattr(&object::local(&r#s, "s"), "closed"),
             &Object::Bool(true),
         ),
-        "unit/test_services_pty_registry.py:43",
+        "unit/test_services_pty_registry.py:94",
         None,
     );
     object::assert_(
@@ -166,7 +425,7 @@ fn r#test_close_pops_and_closes(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/test_services_pty_registry.py:44",
+        "unit/test_services_pty_registry.py:95",
         None,
     );
     Object::None
@@ -187,7 +446,7 @@ fn r#test_close_unknown_returns_false(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_services_pty_registry.py:49",
+        "unit/test_services_pty_registry.py:100",
         None,
     );
     Object::None
@@ -292,16 +551,16 @@ fn r#test_list_for_context_filters_user_thread_and_workspace(__args: Args) -> Ob
         &object::cmp_eq(
             &{
                 let mut __out = Vec::new();
-                for __item1 in object::iter(&object::local(&r#found, "found")) {
+                for __item2 in object::iter(&object::local(&r#found, "found")) {
                     let mut r#s = Object::Unbound;
-                    r#s = __item1;
+                    r#s = __item2;
                     __out.push(object::getattr(&object::local(&r#s, "s"), "terminal_id"));
                 }
                 object::set(__out)
             },
             &object::set(vec![object::str_("a"), object::str_("b")]),
         ),
-        "unit/test_services_pty_registry.py:60",
+        "unit/test_services_pty_registry.py:111",
         None,
     );
     Object::None
@@ -355,9 +614,9 @@ fn r#test_list_for_user_workspace_prioriza_anexo_mais_recente(__args: Args) -> O
         &object::cmp_eq(
             &{
                 let mut __out = Vec::new();
-                for __item2 in object::iter(&object::local(&r#sessions, "sessions")) {
+                for __item3 in object::iter(&object::local(&r#sessions, "sessions")) {
                     let mut r#session = Object::Unbound;
-                    r#session = __item2;
+                    r#session = __item3;
                     __out.push(object::getattr(
                         &object::local(&r#session, "session"),
                         "terminal_id",
@@ -367,7 +626,7 @@ fn r#test_list_for_user_workspace_prioriza_anexo_mais_recente(__args: Args) -> O
             },
             &object::list(vec![object::str_("newer"), object::str_("older")]),
         ),
-        "unit/test_services_pty_registry.py:72",
+        "unit/test_services_pty_registry.py:123",
         None,
     );
     Object::None
@@ -411,7 +670,7 @@ fn r#test_resolve_for_context_requires_thread_and_workspace(__args: Args) -> Obj
             ),
             &object::local(&r#session, "session"),
         ),
-        "unit/test_services_pty_registry.py:79",
+        "unit/test_services_pty_registry.py:130",
         None,
     );
     object::assert_(
@@ -430,7 +689,7 @@ fn r#test_resolve_for_context_requires_thread_and_workspace(__args: Args) -> Obj
             ),
             &Object::None,
         ),
-        "unit/test_services_pty_registry.py:83",
+        "unit/test_services_pty_registry.py:134",
         None,
     );
     object::assert_(
@@ -449,7 +708,7 @@ fn r#test_resolve_for_context_requires_thread_and_workspace(__args: Args) -> Obj
             ),
             &Object::None,
         ),
-        "unit/test_services_pty_registry.py:87",
+        "unit/test_services_pty_registry.py:138",
         None,
     );
     object::assert_(
@@ -468,7 +727,7 @@ fn r#test_resolve_for_context_requires_thread_and_workspace(__args: Args) -> Obj
             ),
             &Object::None,
         ),
-        "unit/test_services_pty_registry.py:91",
+        "unit/test_services_pty_registry.py:142",
         None,
     );
     Object::None
@@ -482,7 +741,7 @@ fn r#test_close_all_clears(__args: Args) -> Object {
         &object::name("backend.services.pty_registry.PtyRegistry"),
         Args::new(vec![], vec![]),
     );
-    let __values3 = object::unpack(
+    let __values4 = object::unpack(
         &object::tuple(vec![
             object::call(
                 &__class__FakeSession(),
@@ -495,8 +754,8 @@ fn r#test_close_all_clears(__args: Args) -> Object {
         ]),
         2,
     );
-    r#a = __values3[0].clone();
-    r#b = __values3[1].clone();
+    r#a = __values4[0].clone();
+    r#b = __values4[1].clone();
     object::call_method(
         &object::local(&r#reg, "reg"),
         "add",
@@ -514,12 +773,12 @@ fn r#test_close_all_clears(__args: Args) -> Object {
     );
     object::assert_(
         &object::getattr(&object::local(&r#a, "a"), "closed"),
-        "unit/test_services_pty_registry.py:103",
+        "unit/test_services_pty_registry.py:154",
         None,
     );
     object::assert_(
         &object::getattr(&object::local(&r#b, "b"), "closed"),
-        "unit/test_services_pty_registry.py:104",
+        "unit/test_services_pty_registry.py:155",
         None,
     );
     object::assert_(
@@ -531,7 +790,7 @@ fn r#test_close_all_clears(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/test_services_pty_registry.py:105",
+        "unit/test_services_pty_registry.py:156",
         None,
     );
     object::assert_(
@@ -543,7 +802,7 @@ fn r#test_close_all_clears(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/test_services_pty_registry.py:106",
+        "unit/test_services_pty_registry.py:157",
         None,
     );
     Object::None
@@ -584,7 +843,7 @@ fn r#test_user_isolation_and_closed_state(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/test_services_pty_registry.py:113",
+        "unit/test_services_pty_registry.py:164",
         None,
     );
     object::assert_(
@@ -596,7 +855,7 @@ fn r#test_user_isolation_and_closed_state(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_services_pty_registry.py:119",
+        "unit/test_services_pty_registry.py:170",
         None,
     );
     object::assert_(
@@ -612,7 +871,7 @@ fn r#test_user_isolation_and_closed_state(__args: Args) -> Object {
                 ],
             ),
         ),
-        "unit/test_services_pty_registry.py:120",
+        "unit/test_services_pty_registry.py:171",
         None,
     );
     object::assert_(
@@ -628,7 +887,7 @@ fn r#test_user_isolation_and_closed_state(__args: Args) -> Object {
                 ],
             ),
         )),
-        "unit/test_services_pty_registry.py:123",
+        "unit/test_services_pty_registry.py:174",
         None,
     );
     Object::None
@@ -644,6 +903,42 @@ mod cases {
             &[&vectora_test_support::TABLE, &LOCAL],
             "unit/test_services_pty_registry.py::test_add_and_get",
             || r#test_add_and_get(Args::new(vec![], vec![])),
+        );
+    }
+
+    #[test]
+    fn r#case_test_add_duplicate_same_owner_closes_new_session_and_keeps_existing() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_services_pty_registry.py::test_add_duplicate_same_owner_closes_new_session_and_keeps_existing",
+            || {
+                r#test_add_duplicate_same_owner_closes_new_session_and_keeps_existing(Args::new(
+                    vec![],
+                    vec![],
+                ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_test_add_duplicate_from_other_owner_is_rejected_without_closing_existing() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_services_pty_registry.py::test_add_duplicate_from_other_owner_is_rejected_without_closing_existing",
+            || {
+                r#test_add_duplicate_from_other_owner_is_rejected_without_closing_existing(
+                    Args::new(vec![], vec![]),
+                )
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_test_closed_tombstones_are_bounded() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_services_pty_registry.py::test_closed_tombstones_are_bounded",
+            || r#test_closed_tombstones_are_bounded(Args::new(vec![], vec![])),
         );
     }
 

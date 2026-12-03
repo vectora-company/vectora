@@ -100,11 +100,11 @@ fn r#test_rare_tools_stay_out_of_initial_schema(__args: Args) -> Object {
         object::set(__out)
     };
     object::assert_(
-        &object::in_(
+        &object::not_in(
             &object::str_("read_file"),
             &object::local(&r#names, "names"),
         ),
-        "unit/test_deferred_toolsets.py:41",
+        "unit/test_deferred_toolsets.py:43",
         None,
     );
     object::assert_(
@@ -112,7 +112,7 @@ fn r#test_rare_tools_stay_out_of_initial_schema(__args: Args) -> Object {
             &object::str_("slack_post"),
             &object::local(&r#names, "names"),
         ),
-        "unit/test_deferred_toolsets.py:42",
+        "unit/test_deferred_toolsets.py:44",
         None,
     );
     object::assert_(
@@ -120,7 +120,15 @@ fn r#test_rare_tools_stay_out_of_initial_schema(__args: Args) -> Object {
             &object::name("backend.tools.toolsets.ENABLE_TOOLSET_TOOL"),
             &object::local(&r#names, "names"),
         ),
-        "unit/test_deferred_toolsets.py:43",
+        "unit/test_deferred_toolsets.py:45",
+        None,
+    );
+    object::assert_(
+        &object::in_(
+            &object::name("backend.tools.toolsets.SEARCH_TOOLS_TOOL"),
+            &object::local(&r#names, "names"),
+        ),
+        "unit/test_deferred_toolsets.py:46",
         None,
     );
     object::assert_(
@@ -132,7 +140,7 @@ fn r#test_rare_tools_stay_out_of_initial_schema(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/test_deferred_toolsets.py:44",
+        "unit/test_deferred_toolsets.py:47",
         None,
     );
     Object::None
@@ -169,7 +177,7 @@ fn r#test_enable_toolset_activates_tools(__args: Args) -> Object {
         );
         object::assert_(
             &object::is_not(&object::local(&r#enable, "enable"), &Object::None),
-            "unit/test_deferred_toolsets.py:53",
+            "unit/test_deferred_toolsets.py:56",
             None,
         );
         r#result = object::await_(object::call_method(
@@ -182,7 +190,7 @@ fn r#test_enable_toolset_activates_tools(__args: Args) -> Object {
                 &object::str_("slack_post"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_deferred_toolsets.py:57",
+            "unit/test_deferred_toolsets.py:60",
             None,
         );
         object::assert_(
@@ -194,7 +202,7 @@ fn r#test_enable_toolset_activates_tools(__args: Args) -> Object {
                 ),
                 &Object::None,
             ),
-            "unit/test_deferred_toolsets.py:58",
+            "unit/test_deferred_toolsets.py:61",
             None,
         );
         object::assert_(
@@ -206,11 +214,155 @@ fn r#test_enable_toolset_activates_tools(__args: Args) -> Object {
                     Args::new(vec![], vec![("name", object::str_("team_tools"))]),
                 )),
             ),
-            "unit/test_deferred_toolsets.py:59",
+            "unit/test_deferred_toolsets.py:62",
             None,
         );
         Object::None
     })
+}
+
+fn r#test_search_tools_returns_matching_group_without_activating_it(__args: Args) -> Object {
+    object::coroutine(move || {
+        let mut r#describe = Object::Unbound;
+        let mut r#registry = Object::Unbound;
+        let mut r#result = Object::Unbound;
+        let mut r#search = Object::Unbound;
+        r#registry = object::call(
+            &object::name("backend.tools.toolsets.build_registry_with_deferred"),
+            Args::new(
+                vec![object::list(vec![
+                    r#_spec(Args::new(
+                        vec![object::str_("read_file"), object::str_("fs")],
+                        vec![],
+                    )),
+                    r#_spec(Args::new(
+                        vec![object::str_("slack_post"), object::str_("slack")],
+                        vec![],
+                    )),
+                ])],
+                vec![],
+            ),
+        );
+        r#search = object::call_method(
+            &object::local(&r#registry, "registry"),
+            "get",
+            Args::new(
+                vec![object::name("backend.tools.toolsets.SEARCH_TOOLS_TOOL")],
+                vec![],
+            ),
+        );
+        object::assert_(
+            &object::is_not(&object::local(&r#search, "search"), &Object::None),
+            "unit/test_deferred_toolsets.py:71",
+            None,
+        );
+        r#result = object::await_(object::call_method(
+            &object::local(&r#search, "search"),
+            "handler",
+            Args::new(vec![], vec![("query", object::str_("slack"))]),
+        ));
+        object::assert_(
+            &object::in_(
+                &object::str_("slack"),
+                &object::call_method(
+                    &object::local(&r#result, "result"),
+                    "casefold",
+                    Args::new(vec![], vec![]),
+                ),
+            ),
+            "unit/test_deferred_toolsets.py:75",
+            None,
+        );
+        object::assert_(
+            &object::is(
+                &object::call_method(
+                    &object::local(&r#registry, "registry"),
+                    "get",
+                    Args::new(vec![object::str_("slack_post")], vec![]),
+                ),
+                &Object::None,
+            ),
+            "unit/test_deferred_toolsets.py:76",
+            None,
+        );
+        r#describe = object::call_method(
+            &object::local(&r#registry, "registry"),
+            "get",
+            Args::new(
+                vec![object::name("backend.tools.toolsets.DESCRIBE_TOOL")],
+                vec![],
+            ),
+        );
+        object::assert_(
+            &object::is_not(&object::local(&r#describe, "describe"), &Object::None),
+            "unit/test_deferred_toolsets.py:79",
+            None,
+        );
+        object::assert_(
+            &object::in_(
+                &object::str_("slack_post"),
+                &object::await_(object::call_method(
+                    &object::local(&r#describe, "describe"),
+                    "handler",
+                    Args::new(vec![], vec![("name", object::str_("team_tools"))]),
+                )),
+            ),
+            "unit/test_deferred_toolsets.py:80",
+            None,
+        );
+        Object::None
+    })
+}
+
+fn r#test_always_active_workbench_tools_stay_visible(__args: Args) -> Object {
+    let mut r#registry = Object::Unbound;
+    r#registry = object::call(
+        &object::name("backend.tools.toolsets.build_registry_with_deferred"),
+        Args::new(
+            vec![object::list(vec![
+                r#_spec(Args::new(
+                    vec![object::str_("read_file"), object::str_("fs")],
+                    vec![],
+                )),
+                r#_spec(Args::new(
+                    vec![object::str_("slack_post"), object::str_("slack")],
+                    vec![],
+                )),
+            ])],
+            vec![(
+                "always_active",
+                object::call(
+                    &object::name("builtins.frozenset"),
+                    Args::new(vec![object::set(vec![object::str_("read_file")])], vec![]),
+                ),
+            )],
+        ),
+    );
+    object::assert_(
+        &object::is_not(
+            &object::call_method(
+                &object::local(&r#registry, "registry"),
+                "get",
+                Args::new(vec![object::str_("read_file")], vec![]),
+            ),
+            &Object::None,
+        ),
+        "unit/test_deferred_toolsets.py:88",
+        None,
+    );
+    object::assert_(
+        &object::is(
+            &object::call_method(
+                &object::local(&r#registry, "registry"),
+                "get",
+                Args::new(vec![object::str_("slack_post")], vec![]),
+            ),
+            &Object::None,
+        ),
+        "unit/test_deferred_toolsets.py:89",
+        None,
+    );
+    Object::None
 }
 
 fn r#test_without_deferral_everything_is_active(__args: Args) -> Object {
@@ -234,7 +386,7 @@ fn r#test_without_deferral_everything_is_active(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/test_deferred_toolsets.py:64",
+        "unit/test_deferred_toolsets.py:94",
         None,
     );
     object::assert_(
@@ -242,7 +394,7 @@ fn r#test_without_deferral_everything_is_active(__args: Args) -> Object {
             &object::name("backend.tools.toolsets.ENABLE_TOOLSET_TOOL"),
             &object::local(&r#registry, "registry"),
         ),
-        "unit/test_deferred_toolsets.py:65",
+        "unit/test_deferred_toolsets.py:95",
         None,
     );
     Object::None
@@ -315,7 +467,7 @@ fn r#test_code_mode_schema_shrinks(__args: Args) -> Object {
                 ),
             ),
         ),
-        "unit/test_deferred_toolsets.py:77",
+        "unit/test_deferred_toolsets.py:107",
         None,
     );
     object::assert_(
@@ -367,7 +519,7 @@ fn r#test_code_mode_schema_shrinks(__args: Args) -> Object {
                 ),
             ),
         ),
-        "unit/test_deferred_toolsets.py:78",
+        "unit/test_deferred_toolsets.py:108",
         None,
     );
     object::assert_(
@@ -383,9 +535,13 @@ fn r#test_code_mode_schema_shrinks(__args: Args) -> Object {
                     )) {
                         let mut r#s = Object::Unbound;
                         r#s = __item6;
-                        if !object::truthy(&object::cmp_ne(
+                        if !object::truthy(&object::not_in(
                             &object::getattr(&object::local(&r#s, "s"), "name"),
-                            &object::name("backend.tools.toolsets.ENABLE_TOOLSET_TOOL"),
+                            &object::set(vec![
+                                object::name("backend.tools.toolsets.ENABLE_TOOLSET_TOOL"),
+                                object::name("backend.tools.toolsets.SEARCH_TOOLS_TOOL"),
+                                object::name("backend.tools.toolsets.DESCRIBE_TOOL"),
+                            ]),
                         )) {
                             continue;
                         }
@@ -402,7 +558,7 @@ fn r#test_code_mode_schema_shrinks(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_deferred_toolsets.py:81",
+        "unit/test_deferred_toolsets.py:111",
         None,
     );
     Object::None
@@ -427,6 +583,29 @@ mod cases {
             &[&vectora_test_support::TABLE, &LOCAL],
             "unit/test_deferred_toolsets.py::test_enable_toolset_activates_tools",
             || r#test_enable_toolset_activates_tools(Args::new(vec![], vec![])),
+        );
+    }
+
+    #[test]
+    fn r#case_test_search_tools_returns_matching_group_without_activating_it() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_deferred_toolsets.py::test_search_tools_returns_matching_group_without_activating_it",
+            || {
+                r#test_search_tools_returns_matching_group_without_activating_it(Args::new(
+                    vec![],
+                    vec![],
+                ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_test_always_active_workbench_tools_stay_visible() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_deferred_toolsets.py::test_always_active_workbench_tools_stay_visible",
+            || r#test_always_active_workbench_tools_stay_visible(Args::new(vec![], vec![])),
         );
     }
 

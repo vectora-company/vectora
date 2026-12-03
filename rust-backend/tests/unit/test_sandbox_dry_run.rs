@@ -444,6 +444,8 @@ fn r#test_vectora_toml_sempre_mascarado_mesmo_sem_declarar(__args: Args) -> Obje
     let mut r#tmp_path = __args.bind(0, "tmp_path", None);
     let mut r#argv = Object::Unbound;
     let mut r#idx = Object::Unbound;
+    let mut r#legacy_toml = Object::Unbound;
+    let mut r#local_toml = Object::Unbound;
     let mut r#policy = Object::Unbound;
     let mut r#toml_path = Object::Unbound;
     r#policy = object::call(
@@ -455,6 +457,32 @@ fn r#test_vectora_toml_sempre_mascarado_mesmo_sem_declarar(__args: Args) -> Obje
                 ("mask", object::tuple(vec![])),
             ],
         ),
+    );
+    r#local_toml = object::div(
+        &object::div(
+            &object::local(&r#tmp_path, "tmp_path"),
+            &object::str_(".vectora"),
+        ),
+        &object::str_("vectora.toml"),
+    );
+    object::call_method(
+        &object::getattr(&object::local(&r#local_toml, "local_toml"), "parent"),
+        "mkdir",
+        Args::new(vec![], vec![]),
+    );
+    object::call_method(
+        &object::local(&r#local_toml, "local_toml"),
+        "write_text",
+        Args::new(vec![object::str_("[sandbox]\n")], vec![]),
+    );
+    r#legacy_toml = object::div(
+        &object::local(&r#tmp_path, "tmp_path"),
+        &object::str_("vectora.toml"),
+    );
+    object::call_method(
+        &object::local(&r#legacy_toml, "legacy_toml"),
+        "write_text",
+        Args::new(vec![object::str_("[sandbox]\n")], vec![]),
     );
     r#argv = object::call(
         &object::name("backend.sandbox.dry_run.build_bwrap_command"),
@@ -470,33 +498,35 @@ fn r#test_vectora_toml_sempre_mascarado_mesmo_sem_declarar(__args: Args) -> Obje
             vec![],
         ),
     );
-    r#toml_path = object::call(
-        &object::name("builtins.str"),
-        Args::new(
-            vec![object::div(
-                &object::local(&r#tmp_path, "tmp_path"),
-                &object::str_("vectora.toml"),
-            )],
-            vec![],
+    for __item1 in object::iter(&object::tuple(vec![
+        object::call(
+            &object::name("builtins.str"),
+            Args::new(vec![object::local(&r#local_toml, "local_toml")], vec![]),
         ),
-    );
-    r#idx = object::call_method(
-        &object::local(&r#argv, "argv"),
-        "index",
-        Args::new(vec![object::local(&r#toml_path, "toml_path")], vec![]),
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::slice(
-                &object::local(&r#argv, "argv"),
-                &object::sub(&object::local(&r#idx, "idx"), &Object::Int(2)),
-                &object::local(&r#idx, "idx"),
+        object::call(
+            &object::name("builtins.str"),
+            Args::new(vec![object::local(&r#legacy_toml, "legacy_toml")], vec![]),
+        ),
+    ])) {
+        r#toml_path = __item1;
+        r#idx = object::call_method(
+            &object::local(&r#argv, "argv"),
+            "index",
+            Args::new(vec![object::local(&r#toml_path, "toml_path")], vec![]),
+        );
+        object::assert_(
+            &object::cmp_eq(
+                &object::slice(
+                    &object::local(&r#argv, "argv"),
+                    &object::sub(&object::local(&r#idx, "idx"), &Object::Int(2)),
+                    &object::local(&r#idx, "idx"),
+                ),
+                &object::list(vec![object::str_("--ro-bind"), object::str_("/dev/null")]),
             ),
-            &object::list(vec![object::str_("--ro-bind"), object::str_("/dev/null")]),
-        ),
-        "unit/test_sandbox_dry_run.py:100",
-        None,
-    );
+            "unit/test_sandbox_dry_run.py:105",
+            None,
+        );
+    }
     Object::None
 }
 
@@ -534,20 +564,20 @@ fn r#test_worker_home_dedicado_sempre_presente(__args: Args) -> Object {
             ),
             &object::str_("--tmpfs"),
         ),
-        "unit/test_sandbox_dry_run.py:109",
+        "unit/test_sandbox_dry_run.py:114",
         None,
     );
     r#pairs = {
         let mut __out = Vec::new();
-        for __item1 in object::iter(&object::call(
+        for __item2 in object::iter(&object::call(
             &object::name("builtins.enumerate"),
             Args::new(vec![object::local(&r#argv, "argv")], vec![]),
         )) {
             let mut r#i = Object::Unbound;
             let mut r#item = Object::Unbound;
-            let __values2 = object::unpack(&__item1, 2);
-            r#i = __values2[0].clone();
-            r#item = __values2[1].clone();
+            let __values3 = object::unpack(&__item2, 2);
+            r#i = __values3[0].clone();
+            r#item = __values3[1].clone();
             if !object::truthy(&object::cmp_eq(
                 &object::local(&r#item, "item"),
                 &object::str_("--setenv"),
@@ -570,7 +600,7 @@ fn r#test_worker_home_dedicado_sempre_presente(__args: Args) -> Object {
             ]),
             &object::local(&r#pairs, "pairs"),
         ),
-        "unit/test_sandbox_dry_run.py:111",
+        "unit/test_sandbox_dry_run.py:116",
         None,
     );
     Object::None
@@ -634,7 +664,7 @@ fn r#test_lockdown_seta_env_var_de_rlimits(__args: Args) -> Object {
             ),
             &object::str_("1"),
         ),
-        "unit/test_sandbox_dry_run.py:123",
+        "unit/test_sandbox_dry_run.py:128",
         None,
     );
     r#unlocked_idx = object::call_method(
@@ -653,7 +683,7 @@ fn r#test_lockdown_seta_env_var_de_rlimits(__args: Args) -> Object {
             ),
             &object::str_("0"),
         ),
-        "unit/test_sandbox_dry_run.py:125",
+        "unit/test_sandbox_dry_run.py:130",
         None,
     );
     Object::None
@@ -708,7 +738,7 @@ fn r#test_lockdown_adds_unshare_net(__args: Args) -> Object {
             &object::str_("--unshare-net"),
             &object::local(&r#locked, "locked"),
         ),
-        "unit/test_sandbox_dry_run.py:136",
+        "unit/test_sandbox_dry_run.py:141",
         None,
     );
     object::assert_(
@@ -716,7 +746,7 @@ fn r#test_lockdown_adds_unshare_net(__args: Args) -> Object {
             &object::str_("--unshare-net"),
             &object::local(&r#unlocked, "unlocked"),
         ),
-        "unit/test_sandbox_dry_run.py:137",
+        "unit/test_sandbox_dry_run.py:142",
         None,
     );
     Object::None
@@ -764,7 +794,7 @@ fn r#test_allow_tcp_ports_propagado_como_env_var_json(__args: Args) -> Object {
             ),
             &object::str_("[443, 8080]"),
         ),
-        "unit/test_sandbox_dry_run.py:146",
+        "unit/test_sandbox_dry_run.py:151",
         None,
     );
     Object::None
@@ -804,7 +834,7 @@ fn r#test_allow_tcp_ports_vazio_ainda_seta_a_env_var(__args: Args) -> Object {
             ),
             &object::str_("[]"),
         ),
-        "unit/test_sandbox_dry_run.py:156",
+        "unit/test_sandbox_dry_run.py:161",
         None,
     );
     Object::None
@@ -818,15 +848,15 @@ fn r#_tmpfs_do_jail(argv__arg: Vec<String>) -> i64 {
             Args::new(
                 vec![{
                     let mut __out = Vec::new();
-                    for __item3 in object::iter(&object::call(
+                    for __item4 in object::iter(&object::call(
                         &object::name("itertools.pairwise"),
                         Args::new(vec![object::local(&r#argv, "argv")], vec![]),
                     )) {
                         let mut r#flag = Object::Unbound;
                         let mut r#target = Object::Unbound;
-                        let __values4 = object::unpack(&__item3, 2);
-                        r#flag = __values4[0].clone();
-                        r#target = __values4[1].clone();
+                        let __values5 = object::unpack(&__item4, 2);
+                        r#flag = __values5[0].clone();
+                        r#target = __values5[1].clone();
                         __out.push({
                             let __left = object::cmp_eq(
                                 &object::local(&r#flag, "flag"),
@@ -848,15 +878,15 @@ fn r#_tmpfs_do_jail(argv__arg: Vec<String>) -> i64 {
                 vec![],
             ),
         ),
-        "unit/test_sandbox_dry_run.py:161",
+        "unit/test_sandbox_dry_run.py:166",
     );
-    convert::to::<i64>(&Object::None, "unit/test_sandbox_dry_run.py:159")
+    convert::to::<i64>(&Object::None, "unit/test_sandbox_dry_run.py:164")
 }
 
 fn r#_tmpfs_do_jail__call(__args: Args) -> Object {
     Object::from(r#_tmpfs_do_jail(convert::to::<Vec<String>>(
         &__args.bind(0, "argv", None),
-        "unit/test_sandbox_dry_run.py:159",
+        "unit/test_sandbox_dry_run.py:164",
     )))
 }
 
@@ -891,7 +921,7 @@ fn r#test_no_mounts_when_policy_has_none_configured(__args: Args) -> Object {
             &r#_tmpfs_do_jail__call(Args::new(vec![object::local(&r#argv, "argv")], vec![])),
             &Object::Int(2),
         ),
-        "unit/test_sandbox_dry_run.py:176",
+        "unit/test_sandbox_dry_run.py:181",
         None,
     );
     object::assert_(
@@ -903,7 +933,7 @@ fn r#test_no_mounts_when_policy_has_none_configured(__args: Args) -> Object {
             ),
             &Object::Int(1),
         ),
-        "unit/test_sandbox_dry_run.py:178",
+        "unit/test_sandbox_dry_run.py:183",
         None,
     );
     Object::None
@@ -933,7 +963,7 @@ fn r#test_empty_command_still_produces_valid_argv_with_trailing_separator(__args
             ),
             &object::str_("--"),
         ),
-        "unit/test_sandbox_dry_run.py:186",
+        "unit/test_sandbox_dry_run.py:191",
         None,
     );
     Object::None
@@ -978,15 +1008,15 @@ fn r#test_multiple_rw_and_ro_paths_preserve_order(__args: Args) -> Object {
     );
     r#rw_binds = {
         let mut __out = Vec::new();
-        for __item5 in object::iter(&object::call(
+        for __item6 in object::iter(&object::call(
             &object::name("builtins.enumerate"),
             Args::new(vec![object::local(&r#argv, "argv")], vec![]),
         )) {
             let mut r#i = Object::Unbound;
             let mut r#tok = Object::Unbound;
-            let __values6 = object::unpack(&__item5, 2);
-            r#i = __values6[0].clone();
-            r#tok = __values6[1].clone();
+            let __values7 = object::unpack(&__item6, 2);
+            r#i = __values7[0].clone();
+            r#tok = __values7[1].clone();
             if !object::truthy(&object::cmp_eq(
                 &object::local(&r#tok, "tok"),
                 &object::str_("--bind"),
@@ -1010,20 +1040,20 @@ fn r#test_multiple_rw_and_ro_paths_preserve_order(__args: Args) -> Object {
                 object::str_("/c"),
             ]),
         ),
-        "unit/test_sandbox_dry_run.py:199",
+        "unit/test_sandbox_dry_run.py:204",
         None,
     );
     r#ro_binds = {
         let mut __out = Vec::new();
-        for __item7 in object::iter(&object::call(
+        for __item8 in object::iter(&object::call(
             &object::name("builtins.enumerate"),
             Args::new(vec![object::local(&r#argv, "argv")], vec![]),
         )) {
             let mut r#i = Object::Unbound;
             let mut r#tok = Object::Unbound;
-            let __values8 = object::unpack(&__item7, 2);
-            r#i = __values8[0].clone();
-            r#tok = __values8[1].clone();
+            let __values9 = object::unpack(&__item8, 2);
+            r#i = __values9[0].clone();
+            r#tok = __values9[1].clone();
             if !object::truthy(&object::cmp_eq(
                 &object::local(&r#tok, "tok"),
                 &object::str_("--ro-bind"),
@@ -1050,7 +1080,7 @@ fn r#test_multiple_rw_and_ro_paths_preserve_order(__args: Args) -> Object {
                 Args::new(vec![object::str_("/y")], vec![]),
             ),
         ),
-        "unit/test_sandbox_dry_run.py:201",
+        "unit/test_sandbox_dry_run.py:206",
         None,
     );
     Object::None
@@ -1088,7 +1118,7 @@ fn r#test_paths_with_spaces_and_unicode_pass_through_unchanged(__args: Args) -> 
             &object::str_("/home/usuário/meu projeto"),
             &object::local(&r#argv, "argv"),
         ),
-        "unit/test_sandbox_dry_run.py:209",
+        "unit/test_sandbox_dry_run.py:214",
         None,
     );
     Object::None
@@ -1127,7 +1157,7 @@ fn r#test_command_arguments_with_spaces_and_quotes_pass_through_unchanged(__args
                 object::str_("\"quoted\""),
             ]),
         ),
-        "unit/test_sandbox_dry_run.py:217",
+        "unit/test_sandbox_dry_run.py:222",
         None,
     );
     Object::None
@@ -1164,17 +1194,17 @@ fn r#test_docker_and_ssh_only_fields_are_ignored_by_bwrap_command(__args: Args) 
             &object::str_("node:20-slim"),
             &object::local(&r#argv, "argv"),
         ),
-        "unit/test_sandbox_dry_run.py:232",
+        "unit/test_sandbox_dry_run.py:237",
         None,
     );
     object::assert_(
         &object::not_in(&object::str_("user@host"), &object::local(&r#argv, "argv")),
-        "unit/test_sandbox_dry_run.py:233",
+        "unit/test_sandbox_dry_run.py:238",
         None,
     );
     object::assert_(
         &object::not_in(&object::str_("key-1"), &object::local(&r#argv, "argv")),
-        "unit/test_sandbox_dry_run.py:234",
+        "unit/test_sandbox_dry_run.py:239",
         None,
     );
     Object::None
@@ -1182,20 +1212,20 @@ fn r#test_docker_and_ssh_only_fields_are_ignored_by_bwrap_command(__args: Args) 
 
 fn r#test_denied_syscalls_list_contains_expected_dangerous_calls(__args: Args) -> Object {
     let mut r#name = Object::Unbound;
-    for __item9 in object::iter(&object::tuple(vec![
+    for __item10 in object::iter(&object::tuple(vec![
         object::str_("ptrace"),
         object::str_("bpf"),
         object::str_("mount"),
         object::str_("unshare"),
         object::str_("reboot"),
     ])) {
-        r#name = __item9;
+        r#name = __item10;
         object::assert_(
             &object::in_(
                 &object::local(&r#name, "name"),
                 &object::name("backend.sandbox.dry_run.DENIED_SYSCALLS"),
             ),
-            "unit/test_sandbox_dry_run.py:239",
+            "unit/test_sandbox_dry_run.py:244",
             None,
         );
     }
@@ -1214,14 +1244,14 @@ fn r#test_denied_syscalls_is_immutable_tuple(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_sandbox_dry_run.py:243",
+        "unit/test_sandbox_dry_run.py:248",
         None,
     );
-    let __manager11 = object::call(
+    let __manager12 = object::call(
         &object::name("pytest.raises"),
         Args::new(vec![object::name("builtins.TypeError")], vec![]),
     );
-    let __flow = object::with(&__manager11, |__entered10| {
+    let __flow = object::with(&__manager12, |__entered11| {
         object::setitem(
             &object::name("backend.sandbox.dry_run.DENIED_SYSCALLS"),
             &Object::Int(0),
@@ -1269,7 +1299,7 @@ fn r#test_workspace_dir_appears_exactly_once_as_bind_source(__args: Args) -> Obj
             ),
             &object::str_("/ws/project"),
         ),
-        "unit/test_sandbox_dry_run.py:252",
+        "unit/test_sandbox_dry_run.py:257",
         None,
     );
     object::assert_(
@@ -1280,12 +1310,12 @@ fn r#test_workspace_dir_appears_exactly_once_as_bind_source(__args: Args) -> Obj
             ),
             &object::str_("/ws/project"),
         ),
-        "unit/test_sandbox_dry_run.py:253",
+        "unit/test_sandbox_dry_run.py:258",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("--chdir"), &object::local(&r#argv, "argv")),
-        "unit/test_sandbox_dry_run.py:254",
+        "unit/test_sandbox_dry_run.py:259",
         None,
     );
     r#chdir_idx = object::call_method(
@@ -1301,7 +1331,7 @@ fn r#test_workspace_dir_appears_exactly_once_as_bind_source(__args: Args) -> Obj
             ),
             &object::str_("/ws/project"),
         ),
-        "unit/test_sandbox_dry_run.py:256",
+        "unit/test_sandbox_dry_run.py:261",
         None,
     );
     Object::None
@@ -1333,15 +1363,15 @@ fn r#test_limites_viajam_ao_jail_por_variaveis(__args: Args) -> Object {
     );
     r#ambiente = {
         let mut __out = Vec::new();
-        for __item12 in object::iter(&object::call(
+        for __item13 in object::iter(&object::call(
             &object::name("builtins.enumerate"),
             Args::new(vec![object::local(&r#argv, "argv")], vec![]),
         )) {
             let mut r#i = Object::Unbound;
             let mut r#item = Object::Unbound;
-            let __values13 = object::unpack(&__item12, 2);
-            r#i = __values13[0].clone();
-            r#item = __values13[1].clone();
+            let __values14 = object::unpack(&__item13, 2);
+            r#i = __values14[0].clone();
+            r#item = __values14[1].clone();
             if !object::truthy(&object::cmp_eq(
                 &object::local(&r#item, "item"),
                 &object::str_("--setenv"),
@@ -1369,7 +1399,7 @@ fn r#test_limites_viajam_ao_jail_por_variaveis(__args: Args) -> Object {
             ),
             &object::str_("100"),
         ),
-        "unit/test_sandbox_dry_run.py:272",
+        "unit/test_sandbox_dry_run.py:277",
         None,
     );
     object::assert_(
@@ -1380,7 +1410,7 @@ fn r#test_limites_viajam_ao_jail_por_variaveis(__args: Args) -> Object {
             ),
             &object::str_("2048"),
         ),
-        "unit/test_sandbox_dry_run.py:273",
+        "unit/test_sandbox_dry_run.py:278",
         None,
     );
     Object::None
@@ -1407,7 +1437,7 @@ fn r#test_sem_limite_de_memoria_a_variavel_nao_existe(__args: Args) -> Object {
             &object::str_("VECTORA_SANDBOX_MEMORY_MB"),
             &object::local(&r#argv, "argv"),
         ),
-        "unit/test_sandbox_dry_run.py:279",
+        "unit/test_sandbox_dry_run.py:284",
         None,
     );
     Object::None
@@ -1463,11 +1493,11 @@ fn r#test_tmpfs_do_jail_tem_teto_quando_o_bwrap_suporta(__args: Args) -> Object 
             vec![],
         ),
     );
-    for __item14 in object::iter(&object::tuple(vec![
+    for __item15 in object::iter(&object::tuple(vec![
         object::str_("/tmp"),
         object::name("backend.sandbox.dry_run.WORKER_HOME"),
     ])) {
-        r#destino = __item14;
+        r#destino = __item15;
         r#i = object::call_method(
             &object::local(&r#argv, "argv"),
             "index",
@@ -1482,7 +1512,7 @@ fn r#test_tmpfs_do_jail_tem_teto_quando_o_bwrap_suporta(__args: Args) -> Object 
                 ),
                 &object::list(vec![object::str_("--tmpfs")]),
             ),
-            "unit/test_sandbox_dry_run.py:295",
+            "unit/test_sandbox_dry_run.py:300",
             None,
         );
         object::assert_(
@@ -1497,7 +1527,7 @@ fn r#test_tmpfs_do_jail_tem_teto_quando_o_bwrap_suporta(__args: Args) -> Object 
                     object::local(&r#tamanho, "tamanho"),
                 ]),
             ),
-            "unit/test_sandbox_dry_run.py:296",
+            "unit/test_sandbox_dry_run.py:301",
             None,
         );
     }
@@ -1537,7 +1567,7 @@ fn r#test_bwrap_antigo_sem_size_nao_impede_o_jail(__args: Args) -> Object {
     );
     object::assert_(
         &object::not_in(&object::str_("--size"), &object::local(&r#argv, "argv")),
-        "unit/test_sandbox_dry_run.py:307",
+        "unit/test_sandbox_dry_run.py:312",
         None,
     );
     object::assert_(
@@ -1545,7 +1575,7 @@ fn r#test_bwrap_antigo_sem_size_nao_impede_o_jail(__args: Args) -> Object {
             &r#_tmpfs_do_jail__call(Args::new(vec![object::local(&r#argv, "argv")], vec![])),
             &Object::Int(2),
         ),
-        "unit/test_sandbox_dry_run.py:308",
+        "unit/test_sandbox_dry_run.py:313",
         None,
     );
     Object::None

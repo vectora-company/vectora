@@ -355,7 +355,7 @@ fn r#test_status_desligado_nao_traz_relatorio(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "enabled"),
                 &Object::Bool(false),
             ),
-            "unit/test_workspaces_sandbox_state.py:97",
+            "unit/test_workspaces_sandbox_state.py:98",
             None,
         );
         object::assert_(
@@ -363,11 +363,45 @@ fn r#test_status_desligado_nao_traz_relatorio(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "isolation"),
                 &Object::None,
             ),
-            "unit/test_workspaces_sandbox_state.py:98",
+            "unit/test_workspaces_sandbox_state.py:99",
             None,
         );
         Object::None
     })
+}
+
+mod conftest_0_sem_bwrap_automatico {
+    use super::*;
+    pub fn r#sem_bwrap_automatico(__args: Args) -> Object {
+        let mut r#monkeypatch = __args.bind(0, "monkeypatch", None);
+        object::call_method(
+            &object::local(&r#monkeypatch, "monkeypatch"),
+            "setattr",
+            Args::new(
+                vec![
+                    object::name("backend.sandbox.policy"),
+                    object::str_("_native_sandbox_available_sync"),
+                    object::func("<lambda>", {
+                        move |__args: Args| -> Object { Object::Bool(false) }
+                    }),
+                ],
+                vec![],
+            ),
+        );
+        object::call_method(
+            &object::local(&r#monkeypatch, "monkeypatch"),
+            "setattr",
+            Args::new(
+                vec![
+                    object::name("backend.sandbox.policy"),
+                    object::str_("AUTO_ENABLED_POLICY"),
+                    object::name("backend.sandbox.policy.DISABLED_POLICY"),
+                ],
+                vec![],
+            ),
+        );
+        Object::None
+    }
 }
 
 fn r#test_auditoria_devolve_so_os_eventos_do_workspace_com_a_cadeia(__args: Args) -> Object {
@@ -440,7 +474,7 @@ fn r#test_auditoria_devolve_so_os_eventos_do_workspace_com_a_cadeia(__args: Args
                 },
                 &object::list(vec![object::str_("worker_started"), object::str_("egress")]),
             ),
-            "unit/test_workspaces_sandbox_state.py:112",
+            "unit/test_workspaces_sandbox_state.py:113",
             None,
         );
         object::assert_(
@@ -448,7 +482,7 @@ fn r#test_auditoria_devolve_so_os_eventos_do_workspace_com_a_cadeia(__args: Args
                 &object::getattr(&object::local(&r#resp, "resp"), "chain_ok"),
                 &Object::Bool(true),
             ),
-            "unit/test_workspaces_sandbox_state.py:113",
+            "unit/test_workspaces_sandbox_state.py:114",
             None,
         );
         object::assert_(
@@ -456,7 +490,7 @@ fn r#test_auditoria_devolve_so_os_eventos_do_workspace_com_a_cadeia(__args: Args
                 &object::getattr(&object::local(&r#resp, "resp"), "records"),
                 &Object::Int(3),
             ),
-            "unit/test_workspaces_sandbox_state.py:114",
+            "unit/test_workspaces_sandbox_state.py:115",
             None,
         );
         object::assert_(
@@ -470,7 +504,7 @@ fn r#test_auditoria_devolve_so_os_eventos_do_workspace_com_a_cadeia(__args: Args
                     ),
                 ),
             ),
-            "unit/test_workspaces_sandbox_state.py:115",
+            "unit/test_workspaces_sandbox_state.py:116",
             None,
         );
         Object::None
@@ -564,7 +598,7 @@ fn r#test_auditoria_acusa_cadeia_adulterada(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "chain_ok"),
                 &Object::Bool(false),
             ),
-            "unit/test_workspaces_sandbox_state.py:131",
+            "unit/test_workspaces_sandbox_state.py:132",
             None,
         );
         object::assert_(
@@ -572,7 +606,7 @@ fn r#test_auditoria_acusa_cadeia_adulterada(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "broken_at"),
                 &Object::Int(1),
             ),
-            "unit/test_workspaces_sandbox_state.py:132",
+            "unit/test_workspaces_sandbox_state.py:133",
             None,
         );
         Object::None
@@ -631,7 +665,7 @@ fn r#test_auditoria_limita_a_quantidade(__args: Args) -> Object {
                 ),
                 &Object::Int(3),
             ),
-            "unit/test_workspaces_sandbox_state.py:145",
+            "unit/test_workspaces_sandbox_state.py:146",
             None,
         );
         object::assert_(
@@ -648,7 +682,7 @@ fn r#test_auditoria_limita_a_quantidade(__args: Args) -> Object {
                 ),
                 &object::str_("h6.com"),
             ),
-            "unit/test_workspaces_sandbox_state.py:146",
+            "unit/test_workspaces_sandbox_state.py:147",
             None,
         );
         Object::None
@@ -699,7 +733,7 @@ fn r#test_auditoria_e_previa_de_workspace_inexistente_respondem_404(__args: Args
                     ),
                     &Object::Int(404),
                 ),
-                "unit/test_workspaces_sandbox_state.py:158",
+                "unit/test_workspaces_sandbox_state.py:159",
                 None,
             );
         }
@@ -739,7 +773,7 @@ fn r#test_previa_devolve_o_comando_sem_executar(__args: Args) -> Object {
                 ),
                 &object::str_("bwrap"),
             ),
-            "unit/test_workspaces_sandbox_state.py:170",
+            "unit/test_workspaces_sandbox_state.py:171",
             None,
         );
         object::assert_(
@@ -747,7 +781,7 @@ fn r#test_previa_devolve_o_comando_sem_executar(__args: Args) -> Object {
                 &object::str_("--clearenv"),
                 &object::getattr(&object::local(&r#resp, "resp"), "argv"),
             ),
-            "unit/test_workspaces_sandbox_state.py:171",
+            "unit/test_workspaces_sandbox_state.py:172",
             None,
         );
         object::assert_(
@@ -755,7 +789,7 @@ fn r#test_previa_devolve_o_comando_sem_executar(__args: Args) -> Object {
                 &object::str_("<comando>"),
                 &object::getattr(&object::local(&r#resp, "resp"), "argv"),
             ),
-            "unit/test_workspaces_sandbox_state.py:172",
+            "unit/test_workspaces_sandbox_state.py:173",
             None,
         );
         Object::None
@@ -820,6 +854,12 @@ mod cases {
             &[&vectora_test_support::TABLE, &LOCAL],
             "unit/test_workspaces_sandbox_state.py::test_status_desligado_nao_traz_relatorio",
             || {
+                let __fixture_monkeypatch = doubles::monkeypatch_fixture();
+                let __fixture_sem_bwrap_automatico =
+                    object::fixture(conftest_0_sem_bwrap_automatico::r#sem_bwrap_automatico(
+                        Args::new(vec![], vec![("monkeypatch", __fixture_monkeypatch.clone())]),
+                    ));
+                let _ = __fixture_sem_bwrap_automatico.clone();
                 let __fixture_monkeypatch = doubles::monkeypatch_fixture();
                 let __fixture__ambiente = object::fixture(r#_ambiente(Args::new(
                     vec![],

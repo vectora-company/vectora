@@ -204,7 +204,7 @@ fn r#test_is_rate_limit_error_detects(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_background_worker.py:78",
+        "unit/test_background_worker.py:79",
         None,
     );
     Object::None
@@ -222,7 +222,7 @@ fn r#test_is_rate_limit_error_ignores_other_errors(__args: Args) -> Object {
                 vec![],
             ),
         )),
-        "unit/test_background_worker.py:82",
+        "unit/test_background_worker.py:83",
         None,
     );
     Object::None
@@ -254,7 +254,7 @@ fn r#test_trip_breaker_pauses_and_archives(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#worker, "worker"), "paused"),
                 &Object::Bool(true),
             ),
-            "unit/test_background_worker.py:93",
+            "unit/test_background_worker.py:94",
             None,
         );
         object::assert_(
@@ -262,7 +262,7 @@ fn r#test_trip_breaker_pauses_and_archives(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#worker, "worker"), "pause_reason"),
                 &Object::None,
             ),
-            "unit/test_background_worker.py:94",
+            "unit/test_background_worker.py:95",
             None,
         );
         object::assert_(
@@ -270,7 +270,7 @@ fn r#test_trip_breaker_pauses_and_archives(__args: Args) -> Object {
                 &object::str_("429"),
                 &object::getattr(&object::local(&r#worker, "worker"), "pause_reason"),
             ),
-            "unit/test_background_worker.py:95",
+            "unit/test_background_worker.py:96",
             None,
         );
         object::assert_(
@@ -278,7 +278,7 @@ fn r#test_trip_breaker_pauses_and_archives(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#queue, "queue"), "archived_reason"),
                 &object::getattr(&object::local(&r#worker, "worker"), "pause_reason"),
             ),
-            "unit/test_background_worker.py:96",
+            "unit/test_background_worker.py:97",
             None,
         );
         let __values1 = object::unpack(
@@ -292,7 +292,7 @@ fn r#test_trip_breaker_pauses_and_archives(__args: Args) -> Object {
         r#reason = __values1[1].clone();
         object::assert_(
             &object::is(&object::local(&r#paused, "paused"), &Object::Bool(true)),
-            "unit/test_background_worker.py:99",
+            "unit/test_background_worker.py:100",
             None,
         );
         object::assert_(
@@ -300,7 +300,7 @@ fn r#test_trip_breaker_pauses_and_archives(__args: Args) -> Object {
                 &object::local(&r#reason, "reason"),
                 &object::getattr(&object::local(&r#worker, "worker"), "pause_reason"),
             ),
-            "unit/test_background_worker.py:100",
+            "unit/test_background_worker.py:101",
             None,
         );
         Object::None
@@ -336,7 +336,7 @@ fn r#test_trip_breaker_idempotent_across_batch(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#queue, "queue"), "archived_reason"),
                 &Object::None,
             ),
-            "unit/test_background_worker.py:113",
+            "unit/test_background_worker.py:114",
             None,
         );
         Object::None
@@ -399,7 +399,7 @@ fn r#test_process_record_rate_limit_trips_breaker_without_retry(__args: Args) ->
                 &object::getattr(&object::local(&r#worker, "worker"), "paused"),
                 &Object::Bool(true),
             ),
-            "unit/test_background_worker.py:131",
+            "unit/test_background_worker.py:132",
             None,
         );
         object::assert_(
@@ -407,7 +407,7 @@ fn r#test_process_record_rate_limit_trips_breaker_without_retry(__args: Args) ->
                 &object::getattr(&object::local(&r#queue, "queue"), "mark_processing_calls"),
                 &Object::Int(1),
             ),
-            "unit/test_background_worker.py:133",
+            "unit/test_background_worker.py:134",
             None,
         );
         object::assert_(
@@ -415,7 +415,7 @@ fn r#test_process_record_rate_limit_trips_breaker_without_retry(__args: Args) ->
                 &object::getattr(&object::local(&r#queue, "queue"), "archived_reason"),
                 &Object::None,
             ),
-            "unit/test_background_worker.py:134",
+            "unit/test_background_worker.py:135",
             None,
         );
         Object::None
@@ -467,7 +467,136 @@ fn r#test_get_queue_uses_shared_configured_resolver(__args: Args) -> Object {
                 )),
                 &object::local(&r#expected, "expected"),
             ),
-            "unit/test_background_worker.py:148",
+            "unit/test_background_worker.py:149",
+            None,
+        );
+        Object::None
+    })
+}
+
+fn r#test_stop_cancels_and_awaits_curator_tasks(__args: Args) -> Object {
+    object::coroutine(move || {
+        let mut r#cancelled = Object::Unbound;
+        let mut r#curator = Object::Unbound;
+        let mut r#started = Object::Unbound;
+        let mut r#task = Object::Unbound;
+        let mut r#worker = Object::Unbound;
+        r#worker = object::call(
+            &object::name("backend.embedding.background.BackgroundEmbeddingWorker"),
+            Args::new(vec![], vec![]),
+        );
+        object::setattr(
+            &object::local(&r#worker, "worker"),
+            "running",
+            Object::Bool(true),
+        );
+        r#started = object::call(&object::name("asyncio.Event"), Args::new(vec![], vec![]));
+        r#cancelled = object::call(&object::name("asyncio.Event"), Args::new(vec![], vec![]));
+        r#curator = object::func("curator", {
+            let r#cancelled = r#cancelled.clone();
+            let r#curator = r#curator.clone();
+            let r#started = r#started.clone();
+            move |__args: Args| -> Object {
+                let r#cancelled = r#cancelled.clone();
+                let r#curator = r#curator.clone();
+                let r#started = r#started.clone();
+                object::coroutine(move || {
+                    object::call_method(
+                        &object::local(&r#started, "started"),
+                        "set",
+                        Args::new(vec![], vec![]),
+                    );
+                    let __outcome = object::catch(|| {
+                        let __flow = match object::catch(|| {
+                            object::await_(object::call_method(
+                                &object::call(
+                                    &object::name("asyncio.Event"),
+                                    Args::new(vec![], vec![]),
+                                ),
+                                "wait",
+                                Args::new(vec![], vec![]),
+                            ));
+                            Flow::Normal
+                        }) {
+                            Ok(__flow) => __flow,
+                            Err(__raised) => object::reraise(__raised),
+                        };
+                        match __flow {
+                            Flow::Return(__v) => return Flow::Return(__v),
+                            Flow::Break => return Flow::Break,
+                            Flow::Continue => return Flow::Continue,
+                            Flow::Normal => {}
+                        }
+                        Flow::Normal
+                    });
+                    object::call_method(
+                        &object::local(&r#cancelled, "cancelled"),
+                        "set",
+                        Args::new(vec![], vec![]),
+                    );
+                    let __flow = match __outcome {
+                        Ok(__flow) => __flow,
+                        Err(__raised) => object::reraise(__raised),
+                    };
+                    match __flow {
+                        Flow::Return(__v) => return __v,
+                        Flow::Break => {}
+                        Flow::Continue => {}
+                        Flow::Normal => {}
+                    }
+                    Object::None
+                })
+            }
+        });
+        r#task = object::call(
+            &object::name("asyncio.create_task"),
+            Args::new(
+                vec![object::call(
+                    &object::local(&r#curator, "curator"),
+                    Args::new(vec![], vec![]),
+                )],
+                vec![],
+            ),
+        );
+        object::call_method(
+            &object::getattr(&object::local(&r#worker, "worker"), "_curator_tasks"),
+            "add",
+            Args::new(vec![object::local(&r#task, "task")], vec![]),
+        );
+        object::await_(object::call_method(
+            &object::local(&r#started, "started"),
+            "wait",
+            Args::new(vec![], vec![]),
+        ));
+        object::await_(object::call_method(
+            &object::local(&r#worker, "worker"),
+            "stop",
+            Args::new(vec![], vec![]),
+        ));
+        object::assert_(
+            &object::call_method(
+                &object::local(&r#task, "task"),
+                "done",
+                Args::new(vec![], vec![]),
+            ),
+            "unit/test_background_worker.py:172",
+            None,
+        );
+        object::assert_(
+            &object::call_method(
+                &object::local(&r#cancelled, "cancelled"),
+                "is_set",
+                Args::new(vec![], vec![]),
+            ),
+            "unit/test_background_worker.py:173",
+            None,
+        );
+        object::assert_(
+            &object::not(&object::getattr(
+                &object::local(&r#worker, "worker"),
+                "_curator_tasks",
+            )),
+            "unit/test_background_worker.py:174",
             None,
         );
         Object::None
@@ -648,7 +777,7 @@ fn r#TestWriteToVectorStore__test_write_upserts_after_dimension_check_passes(
                         ),
                         &Object::Int(1),
                     ),
-                    "unit/test_background_worker.py:199",
+                    "unit/test_background_worker.py:225",
                     None,
                 );
                 let __values2 = object::unpack(
@@ -668,7 +797,7 @@ fn r#TestWriteToVectorStore__test_write_upserts_after_dimension_check_passes(
                         &object::local(&r#written_collection, "written_collection"),
                         &object::local(&r#collection, "collection"),
                     ),
-                    "unit/test_background_worker.py:201",
+                    "unit/test_background_worker.py:227",
                     None,
                 );
                 object::assert_(
@@ -679,7 +808,7 @@ fn r#TestWriteToVectorStore__test_write_upserts_after_dimension_check_passes(
                         ),
                         &object::str_("q1"),
                     ),
-                    "unit/test_background_worker.py:202",
+                    "unit/test_background_worker.py:228",
                     None,
                 );
                 object::assert_(
@@ -694,7 +823,7 @@ fn r#TestWriteToVectorStore__test_write_upserts_after_dimension_check_passes(
                             Object::Float(0.3),
                         ]),
                     ),
-                    "unit/test_background_worker.py:203",
+                    "unit/test_background_worker.py:229",
                     None,
                 );
                 Flow::Normal
@@ -838,7 +967,7 @@ fn r#TestWriteToVectorStore__test_write_raises_on_dimension_mismatch_without_ups
                         ),
                         &object::list(vec![]),
                     ),
-                    "unit/test_background_worker.py:239",
+                    "unit/test_background_worker.py:265",
                     None,
                 );
                 Flow::Normal
@@ -910,7 +1039,7 @@ fn r#TestGenerateEmbedding__test_delega_para_build_lc_embeddings(__args: Args) -
                                     &object::local(&r#texts, "texts"),
                                     &object::list(vec![object::str_("conteúdo")]),
                                 ),
-                                "unit/test_background_worker.py:259",
+                                "unit/test_background_worker.py:285",
                                 None,
                             );
                             return object::list(vec![object::list(vec![
@@ -959,7 +1088,7 @@ fn r#TestGenerateEmbedding__test_delega_para_build_lc_embeddings(__args: Args) -
                     Object::Float(0.3),
                 ]),
             ),
-            "unit/test_background_worker.py:267",
+            "unit/test_background_worker.py:293",
             None,
         );
         object::assert_(
@@ -967,7 +1096,7 @@ fn r#TestGenerateEmbedding__test_delega_para_build_lc_embeddings(__args: Args) -
                 &object::local(&r#identity, "identity"),
                 &object::str_("unknown:unknown"),
             ),
-            "unit/test_background_worker.py:268",
+            "unit/test_background_worker.py:294",
             None,
         );
         Object::None
@@ -1043,7 +1172,7 @@ fn r#TestWorkerLockSurvivesAcrossEventLoops__test_fixture_hands_each_test_a_fres
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_background_worker.py:302",
+            "unit/test_background_worker.py:328",
             None,
         );
         r#worker = object::await_(object::call(
@@ -1061,7 +1190,7 @@ fn r#TestWorkerLockSurvivesAcrossEventLoops__test_fixture_hands_each_test_a_fres
                     vec![],
                 ),
             ),
-            "unit/test_background_worker.py:308",
+            "unit/test_background_worker.py:334",
             None,
         );
         Object::None
@@ -1275,7 +1404,7 @@ fn r#test_ack_failure_does_not_report_success_or_repeat_embedding(__args: Args) 
                 &object::getattr(&object::local(&r#worker, "worker"), "processed_count"),
                 &Object::Int(0),
             ),
-            "unit/test_background_worker.py:355",
+            "unit/test_background_worker.py:381",
             None,
         );
         Object::None
@@ -1352,7 +1481,7 @@ fn r#test_waiting_task_does_not_start_after_breaker_pauses(__args: Args) -> Obje
                 &object::getattr(&object::local(&r#queue, "queue"), "mark_processing_calls"),
                 &Object::Int(0),
             ),
-            "unit/test_background_worker.py:374",
+            "unit/test_background_worker.py:400",
             None,
         );
         object::call_method(
@@ -1513,6 +1642,20 @@ mod cases {
                     vec![],
                     vec![("monkeypatch", __fixture_monkeypatch.clone())],
                 ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_test_stop_cancels_and_awaits_curator_tasks() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_background_worker.py::test_stop_cancels_and_awaits_curator_tasks",
+            || {
+                let __fixture__reset_worker_singleton =
+                    object::fixture(r#_reset_worker_singleton(Args::new(vec![], vec![])));
+                let _ = __fixture__reset_worker_singleton.clone();
+                r#test_stop_cancels_and_awaits_curator_tasks(Args::new(vec![], vec![]))
             },
         );
     }

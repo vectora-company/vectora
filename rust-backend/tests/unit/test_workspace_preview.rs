@@ -878,6 +878,65 @@ fn __class_TestPreviewStatus() -> Object {
     VALUE.get_or_init(|| classes::class("TestPreviewStatus", vec![], vec![("test_running_false_when_process_alive_but_port_closed", object::func("test_running_false_when_process_alive_but_port_closed", r#TestPreviewStatus__test_running_false_when_process_alive_but_port_closed)), ("test_running_true_when_process_alive_and_port_open", object::func("test_running_true_when_process_alive_and_port_open", r#TestPreviewStatus__test_running_true_when_process_alive_and_port_open)), ("test_running_true_when_port_open_even_with_pid_dead_or_untracked", object::func("test_running_true_when_port_open_even_with_pid_dead_or_untracked", r#TestPreviewStatus__test_running_true_when_port_open_even_with_pid_dead_or_untracked))])).clone()
 }
 
+fn r#test_event_queue_full_drops_change_without_spawning_put_task(__args: Args) -> Object {
+    object::coroutine(move || {
+        let mut r#queue = Object::Unbound;
+        let mut r#tasks_before = Object::Unbound;
+        r#queue = object::call(
+            &object::name("asyncio.Queue"),
+            Args::new(vec![], vec![("maxsize", Object::Int(1))]),
+        );
+        object::call(
+            &object::name("backend.api.handlers.workspaces._enqueue_workspace_event"),
+            Args::new(
+                vec![
+                    object::local(&r#queue, "queue"),
+                    object::list(vec![object::str_("first.txt")]),
+                ],
+                vec![],
+            ),
+        );
+        r#tasks_before = object::call(
+            &object::name("asyncio.all_tasks"),
+            Args::new(vec![], vec![]),
+        );
+        object::call(
+            &object::name("backend.api.handlers.workspaces._enqueue_workspace_event"),
+            Args::new(
+                vec![
+                    object::local(&r#queue, "queue"),
+                    object::list(vec![object::str_("second.txt")]),
+                ],
+                vec![],
+            ),
+        );
+        object::assert_(
+            &object::cmp_eq(
+                &object::call_method(
+                    &object::local(&r#queue, "queue"),
+                    "get_nowait",
+                    Args::new(vec![], vec![]),
+                ),
+                &object::list(vec![object::str_("first.txt")]),
+            ),
+            "unit/test_workspace_preview.py:231",
+            None,
+        );
+        object::assert_(
+            &object::cmp_eq(
+                &object::call(
+                    &object::name("asyncio.all_tasks"),
+                    Args::new(vec![], vec![]),
+                ),
+                &object::local(&r#tasks_before, "tasks_before"),
+            ),
+            "unit/test_workspace_preview.py:232",
+            None,
+        );
+        Object::None
+    })
+}
+
 fn r#TestPreviewStart__test_returns_error_early_when_process_dies_before_port_opens(
     __args: Args,
 ) -> Object {
@@ -1054,7 +1113,7 @@ fn r#TestPreviewStart__test_returns_error_early_when_process_dies_before_port_op
                 &object::getattr(&object::local(&r#result, "result"), "status"),
                 &object::str_("error"),
             ),
-            "unit/test_workspace_preview.py:277",
+            "unit/test_workspace_preview.py:291",
             None,
         );
         object::assert_(
@@ -1066,7 +1125,7 @@ fn r#TestPreviewStart__test_returns_error_early_when_process_dies_before_port_op
                     object::str_("")
                 }
             }),
-            "unit/test_workspace_preview.py:278",
+            "unit/test_workspace_preview.py:292",
             None,
         );
         Object::None
@@ -1104,9 +1163,171 @@ fn r#TestPreviewLogsEndpoint__test_returns_empty_list_when_never_started(__args:
                 &object::getattr(&object::local(&r#result, "result"), "lines"),
                 &object::list(vec![]),
             ),
-            "unit/test_workspace_preview.py:299",
+            "unit/test_workspace_preview.py:313",
             None,
         );
+        Object::None
+    })
+}
+
+fn r#TestPreviewLogsEndpoint__test_falha_ao_encerrar_preserva_referencias_para_retry(
+    __args: Args,
+) -> Object {
+    let mut self__ = __args.bind(0, "self", None);
+    let mut r#monkeypatch = __args.bind(1, "monkeypatch", None);
+    object::coroutine(move || {
+        let mut r#log_task = Object::Unbound;
+        let mut r#proc = Object::Unbound;
+        r#proc = object::call(
+            &object::name("unittest.mock.MagicMock"),
+            Args::new(vec![], vec![("returncode", Object::None)]),
+        );
+        r#log_task = object::call(
+            &object::name("asyncio.create_task"),
+            Args::new(
+                vec![object::call(
+                    &object::name("asyncio.sleep"),
+                    Args::new(vec![Object::Int(60)], vec![]),
+                )],
+                vec![],
+            ),
+        );
+        object::call_method(
+            &object::local(&r#monkeypatch, "monkeypatch"),
+            "setattr",
+            Args::new(
+                vec![
+                    object::name("backend.api.handlers.workspaces"),
+                    object::str_("_browser_procs"),
+                    object::dict(vec![(
+                        object::str_("ws1::web"),
+                        object::local(&r#proc, "proc"),
+                    )]),
+                ],
+                vec![],
+            ),
+        );
+        object::call_method(
+            &object::local(&r#monkeypatch, "monkeypatch"),
+            "setattr",
+            Args::new(
+                vec![
+                    object::name("backend.api.handlers.workspaces"),
+                    object::str_("_browser_log_tasks"),
+                    object::dict(vec![(
+                        object::str_("ws1::web"),
+                        object::local(&r#log_task, "log_task"),
+                    )]),
+                ],
+                vec![],
+            ),
+        );
+        object::call_method(
+            &object::local(&r#monkeypatch, "monkeypatch"),
+            "setattr",
+            Args::new(
+                vec![
+                    object::name("backend.api.handlers.workspaces"),
+                    object::str_("terminate_gracefully"),
+                    object::call(
+                        &object::name("unittest.mock.AsyncMock"),
+                        Args::new(
+                            vec![],
+                            vec![(
+                                "side_effect",
+                                object::call(
+                                    &object::name("builtins.RuntimeError"),
+                                    Args::new(
+                                        vec![object::str_("process group ainda vivo")],
+                                        vec![],
+                                    ),
+                                ),
+                            )],
+                        ),
+                    ),
+                ],
+                vec![],
+            ),
+        );
+        let __outcome = object::catch(|| {
+            let __flow = match object::catch(|| {
+                let __manager6 = object::call(
+                    &object::name("pytest.raises"),
+                    Args::new(
+                        vec![object::name("builtins.RuntimeError")],
+                        vec![("match", object::str_("process group ainda vivo"))],
+                    ),
+                );
+                let __flow = object::with(&__manager6, |__entered5| {
+                    object::await_(object::call(
+                        &object::name("backend.api.handlers.workspaces._stop_browser_process"),
+                        Args::new(vec![object::str_("ws1::web")], vec![]),
+                    ));
+                    Flow::Normal
+                });
+                match __flow {
+                    Flow::Return(__v) => return Flow::Return(__v),
+                    Flow::Break => return Flow::Break,
+                    Flow::Continue => return Flow::Continue,
+                    Flow::Normal => {}
+                }
+                object::assert_(
+                    &object::is(
+                        &object::getitem(
+                            &object::name("backend.api.handlers.workspaces._browser_procs"),
+                            &object::str_("ws1::web"),
+                        ),
+                        &object::local(&r#proc, "proc"),
+                    ),
+                    "unit/test_workspace_preview.py:338",
+                    None,
+                );
+                object::assert_(
+                    &object::is(
+                        &object::getitem(
+                            &object::name("backend.api.handlers.workspaces._browser_log_tasks"),
+                            &object::str_("ws1::web"),
+                        ),
+                        &object::local(&r#log_task, "log_task"),
+                    ),
+                    "unit/test_workspace_preview.py:339",
+                    None,
+                );
+                Flow::Normal
+            }) {
+                Ok(__flow) => __flow,
+                Err(__raised) => object::reraise(__raised),
+            };
+            match __flow {
+                Flow::Return(__v) => return Flow::Return(__v),
+                Flow::Break => return Flow::Break,
+                Flow::Continue => return Flow::Continue,
+                Flow::Normal => {}
+            }
+            Flow::Normal
+        });
+        object::call_method(
+            &object::local(&r#log_task, "log_task"),
+            "cancel",
+            Args::new(vec![], vec![]),
+        );
+        object::await_(object::call(
+            &object::name("asyncio.gather"),
+            Args::new(
+                vec![object::local(&r#log_task, "log_task")],
+                vec![("return_exceptions", Object::Bool(true))],
+            ),
+        ));
+        let __flow = match __outcome {
+            Ok(__flow) => __flow,
+            Err(__raised) => object::reraise(__raised),
+        };
+        match __flow {
+            Flow::Return(__v) => return __v,
+            Flow::Break => {}
+            Flow::Continue => {}
+            Flow::Normal => {}
+        }
         Object::None
     })
 }
@@ -1151,7 +1372,7 @@ fn r#TestPreviewLogsEndpoint__test_returns_buffered_lines(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#result, "result"), "lines"),
                 &object::list(vec![object::str_("line1"), object::str_("line2")]),
             ),
-            "unit/test_workspace_preview.py:314",
+            "unit/test_workspace_preview.py:357",
             None,
         );
         Object::None
@@ -1167,6 +1388,7 @@ fn r#TestPreviewLogsEndpoint__test_buffer_survives_after_preview_stop(__args: Ar
         let mut r#launch_cfg = Object::Unbound;
         let mut r#proc = Object::Unbound;
         let mut r#result = Object::Unbound;
+        let mut r#stop_tree = Object::Unbound;
         r#buf = object::call(
             &object::name("collections.deque"),
             Args::new(
@@ -1178,21 +1400,9 @@ fn r#TestPreviewLogsEndpoint__test_buffer_survives_after_preview_stop(__args: Ar
             &object::name("unittest.mock.MagicMock"),
             Args::new(vec![], vec![("returncode", Object::None)]),
         );
-        object::setattr(
-            &object::local(&r#proc, "proc"),
-            "terminate",
-            object::call(
-                &object::name("unittest.mock.MagicMock"),
-                Args::new(vec![], vec![]),
-            ),
-        );
-        object::setattr(
-            &object::local(&r#proc, "proc"),
-            "wait",
-            object::call(
-                &object::name("unittest.mock.AsyncMock"),
-                Args::new(vec![], vec![("return_value", Object::None)]),
-            ),
+        r#stop_tree = object::call(
+            &object::name("unittest.mock.AsyncMock"),
+            Args::new(vec![], vec![]),
         );
         r#cfg_entry = object::call(
             &object::name("unittest.mock.MagicMock"),
@@ -1272,6 +1482,18 @@ fn r#TestPreviewLogsEndpoint__test_buffer_survives_after_preview_stop(__args: Ar
                 vec![],
             ),
         );
+        object::call_method(
+            &object::local(&r#monkeypatch, "monkeypatch"),
+            "setattr",
+            Args::new(
+                vec![
+                    object::name("backend.api.handlers.workspaces"),
+                    object::str_("terminate_gracefully"),
+                    object::local(&r#stop_tree, "stop_tree"),
+                ],
+                vec![],
+            ),
+        );
         object::await_(object::call(
             &object::name("backend.api.handlers.workspaces.browser_stop"),
             Args::new(
@@ -1294,7 +1516,136 @@ fn r#TestPreviewLogsEndpoint__test_buffer_survives_after_preview_stop(__args: Ar
                 &object::getattr(&object::local(&r#result, "result"), "lines"),
                 &object::list(vec![object::str_("boom: error")]),
             ),
-            "unit/test_workspace_preview.py:347",
+            "unit/test_workspace_preview.py:390",
+            None,
+        );
+        object::call_method(
+            &object::local(&r#stop_tree, "stop_tree"),
+            "assert_awaited_once",
+            Args::new(vec![], vec![]),
+        );
+        Object::None
+    })
+}
+
+fn r#TestPreviewLogsEndpoint__test_shutdown_para_todos_os_dev_servers_sem_apagar_logs(
+    __args: Args,
+) -> Object {
+    let mut self__ = __args.bind(0, "self", None);
+    let mut r#monkeypatch = __args.bind(1, "monkeypatch", None);
+    object::coroutine(move || {
+        let mut r#log_task = Object::Unbound;
+        let mut r#proc = Object::Unbound;
+        let mut r#stop_tree = Object::Unbound;
+        r#proc = object::call(
+            &object::name("unittest.mock.MagicMock"),
+            Args::new(vec![], vec![("returncode", Object::None)]),
+        );
+        r#log_task = object::call(
+            &object::name("asyncio.create_task"),
+            Args::new(
+                vec![object::call(
+                    &object::name("asyncio.sleep"),
+                    Args::new(vec![Object::Int(0)], vec![]),
+                )],
+                vec![],
+            ),
+        );
+        r#stop_tree = object::call(
+            &object::name("unittest.mock.AsyncMock"),
+            Args::new(vec![], vec![]),
+        );
+        object::call_method(
+            &object::local(&r#monkeypatch, "monkeypatch"),
+            "setattr",
+            Args::new(
+                vec![
+                    object::name("backend.api.handlers.workspaces"),
+                    object::str_("_browser_procs"),
+                    object::dict(vec![(
+                        object::str_("ws1::web"),
+                        object::local(&r#proc, "proc"),
+                    )]),
+                ],
+                vec![],
+            ),
+        );
+        object::call_method(
+            &object::local(&r#monkeypatch, "monkeypatch"),
+            "setattr",
+            Args::new(
+                vec![
+                    object::name("backend.api.handlers.workspaces"),
+                    object::str_("_browser_log_tasks"),
+                    object::dict(vec![(
+                        object::str_("ws1::web"),
+                        object::local(&r#log_task, "log_task"),
+                    )]),
+                ],
+                vec![],
+            ),
+        );
+        object::call_method(
+            &object::local(&r#monkeypatch, "monkeypatch"),
+            "setattr",
+            Args::new(
+                vec![
+                    object::name("backend.api.handlers.workspaces"),
+                    object::str_("_browser_log_buffers"),
+                    object::dict(vec![(
+                        object::str_("ws1::web"),
+                        object::list(vec![object::str_("ready")]),
+                    )]),
+                ],
+                vec![],
+            ),
+        );
+        object::call_method(
+            &object::local(&r#monkeypatch, "monkeypatch"),
+            "setattr",
+            Args::new(
+                vec![
+                    object::name("backend.api.handlers.workspaces"),
+                    object::str_("terminate_gracefully"),
+                    object::local(&r#stop_tree, "stop_tree"),
+                ],
+                vec![],
+            ),
+        );
+        object::await_(object::call(
+            &object::name("backend.api.handlers.workspaces.close_browser_processes"),
+            Args::new(vec![], vec![]),
+        ));
+        object::call_method(
+            &object::local(&r#stop_tree, "stop_tree"),
+            "assert_awaited_once",
+            Args::new(vec![], vec![]),
+        );
+        object::assert_(
+            &object::cmp_eq(
+                &object::name("backend.api.handlers.workspaces._browser_procs"),
+                &object::dict(vec![]),
+            ),
+            "unit/test_workspace_preview.py:412",
+            None,
+        );
+        object::assert_(
+            &object::cmp_eq(
+                &object::name("backend.api.handlers.workspaces._browser_log_tasks"),
+                &object::dict(vec![]),
+            ),
+            "unit/test_workspace_preview.py:413",
+            None,
+        );
+        object::assert_(
+            &object::cmp_eq(
+                &object::getitem(
+                    &object::name("backend.api.handlers.workspaces._browser_log_buffers"),
+                    &object::str_("ws1::web"),
+                ),
+                &object::list(vec![object::str_("ready")]),
+            ),
+            "unit/test_workspace_preview.py:414",
             None,
         );
         Object::None
@@ -1303,37 +1654,7 @@ fn r#TestPreviewLogsEndpoint__test_buffer_survives_after_preview_stop(__args: Ar
 
 fn __class_TestPreviewLogsEndpoint() -> Object {
     static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
-    VALUE
-        .get_or_init(|| {
-            classes::class(
-                "TestPreviewLogsEndpoint",
-                vec![],
-                vec![
-                    (
-                        "test_returns_empty_list_when_never_started",
-                        object::func(
-                            "test_returns_empty_list_when_never_started",
-                            r#TestPreviewLogsEndpoint__test_returns_empty_list_when_never_started,
-                        ),
-                    ),
-                    (
-                        "test_returns_buffered_lines",
-                        object::func(
-                            "test_returns_buffered_lines",
-                            r#TestPreviewLogsEndpoint__test_returns_buffered_lines,
-                        ),
-                    ),
-                    (
-                        "test_buffer_survives_after_preview_stop",
-                        object::func(
-                            "test_buffer_survives_after_preview_stop",
-                            r#TestPreviewLogsEndpoint__test_buffer_survives_after_preview_stop,
-                        ),
-                    ),
-                ],
-            )
-        })
-        .clone()
+    VALUE.get_or_init(|| classes::class("TestPreviewLogsEndpoint", vec![], vec![("test_returns_empty_list_when_never_started", object::func("test_returns_empty_list_when_never_started", r#TestPreviewLogsEndpoint__test_returns_empty_list_when_never_started)), ("test_falha_ao_encerrar_preserva_referencias_para_retry", object::func("test_falha_ao_encerrar_preserva_referencias_para_retry", r#TestPreviewLogsEndpoint__test_falha_ao_encerrar_preserva_referencias_para_retry)), ("test_returns_buffered_lines", object::func("test_returns_buffered_lines", r#TestPreviewLogsEndpoint__test_returns_buffered_lines)), ("test_buffer_survives_after_preview_stop", object::func("test_buffer_survives_after_preview_stop", r#TestPreviewLogsEndpoint__test_buffer_survives_after_preview_stop)), ("test_shutdown_para_todos_os_dev_servers_sem_apagar_logs", object::func("test_shutdown_para_todos_os_dev_servers_sem_apagar_logs", r#TestPreviewLogsEndpoint__test_shutdown_para_todos_os_dev_servers_sem_apagar_logs))])).clone()
 }
 
 fn r#TestPreviewStartPopulatesLogBuffer__test_lines_written_by_pipe_end_up_in_buffer(
@@ -1593,11 +1914,11 @@ fn r#TestPreviewStartPopulatesLogBuffer__test_lines_written_by_pipe_end_up_in_bu
                 vec![],
             ),
         ));
-        for __item5 in object::iter(&object::call(
+        for __item7 in object::iter(&object::call(
             &object::name("builtins.range"),
             Args::new(vec![Object::Int(5)], vec![]),
         )) {
-            ___ = __item5;
+            ___ = __item7;
             object::await_(object::call(
                 &object::name("asyncio.sleep"),
                 Args::new(vec![Object::Int(0)], vec![]),
@@ -1612,7 +1933,7 @@ fn r#TestPreviewStartPopulatesLogBuffer__test_lines_written_by_pipe_end_up_in_bu
                 &object::getattr(&object::local(&r#result, "result"), "lines"),
                 &object::list(vec![object::str_("compiling..."), object::str_("ready")]),
             ),
-            "unit/test_workspace_preview.py:413",
+            "unit/test_workspace_preview.py:480",
             None,
         );
         Object::None
@@ -1738,6 +2059,20 @@ mod cases {
     }
 
     #[test]
+    fn r#case_test_event_queue_full_drops_change_without_spawning_put_task() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_workspace_preview.py::test_event_queue_full_drops_change_without_spawning_put_task",
+            || {
+                r#test_event_queue_full_drops_change_without_spawning_put_task(Args::new(
+                    vec![],
+                    vec![],
+                ))
+            },
+        );
+    }
+
+    #[test]
     fn r#case_TestPreviewStart__test_returns_error_early_when_process_dies_before_port_opens() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
@@ -1768,6 +2103,26 @@ mod cases {
                     )],
                     vec![("monkeypatch", __fixture_monkeypatch.clone())],
                 ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_TestPreviewLogsEndpoint__test_falha_ao_encerrar_preserva_referencias_para_retry() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_workspace_preview.py::TestPreviewLogsEndpoint.test_falha_ao_encerrar_preserva_referencias_para_retry",
+            || {
+                let __fixture_monkeypatch = doubles::monkeypatch_fixture();
+                r#TestPreviewLogsEndpoint__test_falha_ao_encerrar_preserva_referencias_para_retry(
+                    Args::new(
+                        vec![object::call(
+                            &__class_TestPreviewLogsEndpoint(),
+                            Args::none(),
+                        )],
+                        vec![("monkeypatch", __fixture_monkeypatch.clone())],
+                    ),
+                )
             },
         );
     }
@@ -1804,6 +2159,26 @@ mod cases {
                     )],
                     vec![("monkeypatch", __fixture_monkeypatch.clone())],
                 ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_TestPreviewLogsEndpoint__test_shutdown_para_todos_os_dev_servers_sem_apagar_logs() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_workspace_preview.py::TestPreviewLogsEndpoint.test_shutdown_para_todos_os_dev_servers_sem_apagar_logs",
+            || {
+                let __fixture_monkeypatch = doubles::monkeypatch_fixture();
+                r#TestPreviewLogsEndpoint__test_shutdown_para_todos_os_dev_servers_sem_apagar_logs(
+                    Args::new(
+                        vec![object::call(
+                            &__class_TestPreviewLogsEndpoint(),
+                            Args::none(),
+                        )],
+                        vec![("monkeypatch", __fixture_monkeypatch.clone())],
+                    ),
+                )
             },
         );
     }

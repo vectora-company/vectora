@@ -92,20 +92,20 @@ fn r#_script(tmp_path__arg: PathBuf, body__arg: String) -> Vec<String> {
                 Args::new(vec![object::local(&r#path, "path")], vec![]),
             ),
         ]),
-        "unit/test_harness_hooks.py:70",
+        "unit/test_harness_hooks.py:72",
     );
-    convert::to::<Vec<String>>(&Object::None, "unit/test_harness_hooks.py:67")
+    convert::to::<Vec<String>>(&Object::None, "unit/test_harness_hooks.py:69")
 }
 
 fn r#_script__call(__args: Args) -> Object {
     Object::from(r#_script(
         convert::to::<PathBuf>(
             &__args.bind(0, "tmp_path", None),
-            "unit/test_harness_hooks.py:67",
+            "unit/test_harness_hooks.py:69",
         ),
         convert::to::<String>(
             &__args.bind(1, "body", None),
-            "unit/test_harness_hooks.py:67",
+            "unit/test_harness_hooks.py:69",
         ),
     ))
 }
@@ -171,7 +171,7 @@ fn r#test_regra_valida_tem_padroes_seguros(__args: Args) -> Object {
             &object::getattr(&object::local(&r#rule, "rule"), "mode"),
             &object::str_("blocking"),
         ),
-        "unit/test_harness_hooks.py:102",
+        "unit/test_harness_hooks.py:104",
         None,
     );
     object::assert_(
@@ -179,7 +179,7 @@ fn r#test_regra_valida_tem_padroes_seguros(__args: Args) -> Object {
             &object::getattr(&object::local(&r#rule, "rule"), "timeout_s"),
             &Object::Float(10.0),
         ),
-        "unit/test_harness_hooks.py:103",
+        "unit/test_harness_hooks.py:105",
         None,
     );
     object::assert_(
@@ -187,7 +187,7 @@ fn r#test_regra_valida_tem_padroes_seguros(__args: Args) -> Object {
             &object::getattr(&object::local(&r#rule, "rule"), "tools"),
             &object::list(vec![]),
         ),
-        "unit/test_harness_hooks.py:104",
+        "unit/test_harness_hooks.py:106",
         None,
     );
     Object::None
@@ -279,7 +279,7 @@ fn r#test_secao_descarta_regras_invalidas_sem_perder_as_validas(__args: Args) ->
             },
             &object::list(vec![object::str_("ok")]),
         ),
-        "unit/test_harness_hooks.py:139",
+        "unit/test_harness_hooks.py:141",
         None,
     );
     object::assert_(
@@ -299,7 +299,7 @@ fn r#test_secao_descarta_regras_invalidas_sem_perder_as_validas(__args: Args) ->
             ),
             &object::list(vec![]),
         ),
-        "unit/test_harness_hooks.py:140",
+        "unit/test_harness_hooks.py:142",
         None,
     );
     Object::None
@@ -315,7 +315,7 @@ fn r#test_parse_decision(__args: Args) -> Object {
             ),
             &object::tuple(vec![object::str_("allow"), object::str_("")]),
         ),
-        "unit/test_harness_hooks.py:149",
+        "unit/test_harness_hooks.py:151",
         None,
     );
     object::assert_(
@@ -326,7 +326,7 @@ fn r#test_parse_decision(__args: Args) -> Object {
             ),
             &object::tuple(vec![object::str_("allow"), object::str_("")]),
         ),
-        "unit/test_harness_hooks.py:150",
+        "unit/test_harness_hooks.py:152",
         None,
     );
     object::assert_(
@@ -342,7 +342,7 @@ fn r#test_parse_decision(__args: Args) -> Object {
             ),
             &object::tuple(vec![object::str_("deny"), object::str_("não")]),
         ),
-        "unit/test_harness_hooks.py:151",
+        "unit/test_harness_hooks.py:153",
         None,
     );
     for __item4 in object::iter(&object::tuple(vec![
@@ -403,7 +403,7 @@ fn r#test_hook_que_permite(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#outcome, "outcome"), "outcome"),
                 &object::str_("allowed"),
             ),
-            "unit/test_harness_hooks.py:168",
+            "unit/test_harness_hooks.py:170",
             None,
         );
         object::assert_(
@@ -411,7 +411,7 @@ fn r#test_hook_que_permite(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#outcome, "outcome"), "blocked"),
                 &Object::Bool(false),
             ),
-            "unit/test_harness_hooks.py:169",
+            "unit/test_harness_hooks.py:171",
             None,
         );
         Object::None
@@ -447,7 +447,7 @@ fn r#test_hook_que_nega_bloqueia_com_o_motivo(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#outcome, "outcome"), "outcome"),
                 &object::str_("denied"),
             ),
-            "unit/test_harness_hooks.py:175",
+            "unit/test_harness_hooks.py:177",
             None,
         );
         object::assert_(
@@ -455,7 +455,7 @@ fn r#test_hook_que_nega_bloqueia_com_o_motivo(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#outcome, "outcome"), "blocked"),
                 &Object::Bool(true),
             ),
-            "unit/test_harness_hooks.py:176",
+            "unit/test_harness_hooks.py:178",
             None,
         );
         object::assert_(
@@ -463,7 +463,7 @@ fn r#test_hook_que_nega_bloqueia_com_o_motivo(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#outcome, "outcome"), "reason"),
                 &object::str_("rm proibido"),
             ),
-            "unit/test_harness_hooks.py:177",
+            "unit/test_harness_hooks.py:179",
             None,
         );
         object::assert_(
@@ -474,7 +474,7 @@ fn r#test_hook_que_nega_bloqueia_com_o_motivo(__args: Args) -> Object {
                     Args::new(vec![object::local(&r#outcome, "outcome")], vec![]),
                 ),
             ),
-            "unit/test_harness_hooks.py:178",
+            "unit/test_harness_hooks.py:180",
             None,
         );
         Object::None
@@ -508,7 +508,7 @@ fn r#test_hook_bloqueante_com_falha_ou_resposta_invalida_falha_fechado(__args: A
                 &object::getattr(&object::local(&r#outcome, "outcome"), "outcome"),
                 &object::str_("error"),
             ),
-            "unit/test_harness_hooks.py:193",
+            "unit/test_harness_hooks.py:195",
             None,
         );
         object::assert_(
@@ -516,7 +516,7 @@ fn r#test_hook_bloqueante_com_falha_ou_resposta_invalida_falha_fechado(__args: A
                 &object::getattr(&object::local(&r#outcome, "outcome"), "blocked"),
                 &Object::Bool(true),
             ),
-            "unit/test_harness_hooks.py:194",
+            "unit/test_harness_hooks.py:196",
             None,
         );
         object::assert_(
@@ -524,7 +524,7 @@ fn r#test_hook_bloqueante_com_falha_ou_resposta_invalida_falha_fechado(__args: A
                 &object::local(&r#esperado, "esperado"),
                 &object::getattr(&object::local(&r#outcome, "outcome"), "reason"),
             ),
-            "unit/test_harness_hooks.py:195",
+            "unit/test_harness_hooks.py:197",
             None,
         );
         Object::None
@@ -550,7 +550,7 @@ fn r#test_comando_inexistente_bloqueia_sem_vazar_detalhes(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#outcome, "outcome"), "outcome"),
                 &object::str_("error"),
             ),
-            "unit/test_harness_hooks.py:200",
+            "unit/test_harness_hooks.py:202",
             None,
         );
         object::assert_(
@@ -558,7 +558,7 @@ fn r#test_comando_inexistente_bloqueia_sem_vazar_detalhes(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#outcome, "outcome"), "blocked"),
                 &Object::Bool(true),
             ),
-            "unit/test_harness_hooks.py:201",
+            "unit/test_harness_hooks.py:203",
             None,
         );
         object::assert_(
@@ -566,7 +566,7 @@ fn r#test_comando_inexistente_bloqueia_sem_vazar_detalhes(__args: Args) -> Objec
                 &object::str_("/nao/existe"),
                 &object::getattr(&object::local(&r#outcome, "outcome"), "reason"),
             ),
-            "unit/test_harness_hooks.py:202",
+            "unit/test_harness_hooks.py:204",
             None,
         );
         Object::None
@@ -600,7 +600,7 @@ fn r#test_timeout_bloqueia_e_mata_o_processo(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#outcome, "outcome"), "outcome"),
                 &object::str_("timeout"),
             ),
-            "unit/test_harness_hooks.py:208",
+            "unit/test_harness_hooks.py:210",
             None,
         );
         object::assert_(
@@ -608,7 +608,7 @@ fn r#test_timeout_bloqueia_e_mata_o_processo(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#outcome, "outcome"), "blocked"),
                 &Object::Bool(true),
             ),
-            "unit/test_harness_hooks.py:209",
+            "unit/test_harness_hooks.py:211",
             None,
         );
         object::assert_(
@@ -616,7 +616,7 @@ fn r#test_timeout_bloqueia_e_mata_o_processo(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#outcome, "outcome"), "duration_ms"),
                 &Object::Int(5000),
             ),
-            "unit/test_harness_hooks.py:210",
+            "unit/test_harness_hooks.py:212",
             None,
         );
         Object::None
@@ -668,7 +668,7 @@ fn r#test_timeout_encerra_tambem_os_processos_filhos(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#outcome, "outcome"), "outcome"),
                 &object::str_("timeout"),
             ),
-            "unit/test_harness_hooks.py:222",
+            "unit/test_harness_hooks.py:224",
             None,
         );
         object::await_(object::call(
@@ -681,7 +681,7 @@ fn r#test_timeout_encerra_tambem_os_processos_filhos(__args: Args) -> Object {
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_harness_hooks.py:224",
+            "unit/test_harness_hooks.py:226",
             None,
         );
         Object::None
@@ -792,7 +792,7 @@ fn r#test_hook_no_sandbox_recebe_ambiente_minimo(__args: Args) -> Object {
         ___ = __values7[1].clone();
         object::assert_(
             &object::cmp_eq(&object::local(&r#code, "code"), &Object::Int(0)),
-            "unit/test_harness_hooks.py:248",
+            "unit/test_harness_hooks.py:250",
             None,
         );
         object::assert_(
@@ -809,7 +809,7 @@ fn r#test_hook_no_sandbox_recebe_ambiente_minimo(__args: Args) -> Object {
                     ),
                 ),
             ),
-            "unit/test_harness_hooks.py:249",
+            "unit/test_harness_hooks.py:251",
             None,
         );
         object::assert_(
@@ -829,7 +829,7 @@ fn r#test_hook_no_sandbox_recebe_ambiente_minimo(__args: Args) -> Object {
                 ),
                 &object::getattr(&object::local(&r#rule, "rule"), "id"),
             ),
-            "unit/test_harness_hooks.py:250",
+            "unit/test_harness_hooks.py:252",
             None,
         );
         Object::None
@@ -865,7 +865,7 @@ fn r#test_hook_informativo_nunca_bloqueia(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#outcome, "outcome"), "outcome"),
                 &object::str_("error"),
             ),
-            "unit/test_harness_hooks.py:256",
+            "unit/test_harness_hooks.py:258",
             None,
         );
         object::assert_(
@@ -873,7 +873,7 @@ fn r#test_hook_informativo_nunca_bloqueia(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#outcome, "outcome"), "blocked"),
                 &Object::Bool(false),
             ),
-            "unit/test_harness_hooks.py:257",
+            "unit/test_harness_hooks.py:259",
             None,
         );
         r#negar = object::str_("import json; print(json.dumps({\"decision\":\"deny\"}))");
@@ -898,7 +898,7 @@ fn r#test_hook_informativo_nunca_bloqueia(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#denied, "denied"), "outcome"),
                 &object::str_("denied"),
             ),
-            "unit/test_harness_hooks.py:260",
+            "unit/test_harness_hooks.py:262",
             None,
         );
         object::assert_(
@@ -906,7 +906,7 @@ fn r#test_hook_informativo_nunca_bloqueia(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#denied, "denied"), "blocked"),
                 &Object::Bool(false),
             ),
-            "unit/test_harness_hooks.py:261",
+            "unit/test_harness_hooks.py:263",
             None,
         );
         Object::None
@@ -956,7 +956,7 @@ fn r#test_workspace_sem_aprovacao_nao_executa_o_comando(__args: Args) -> Object 
                 &object::getattr(&object::local(&r#outcome, "outcome"), "outcome"),
                 &object::str_("skipped_not_approved"),
             ),
-            "unit/test_harness_hooks.py:268",
+            "unit/test_harness_hooks.py:270",
             None,
         );
         object::assert_(
@@ -964,7 +964,7 @@ fn r#test_workspace_sem_aprovacao_nao_executa_o_comando(__args: Args) -> Object 
                 &object::getattr(&object::local(&r#outcome, "outcome"), "blocked"),
                 &Object::Bool(false),
             ),
-            "unit/test_harness_hooks.py:269",
+            "unit/test_harness_hooks.py:271",
             None,
         );
         object::assert_(
@@ -973,7 +973,7 @@ fn r#test_workspace_sem_aprovacao_nao_executa_o_comando(__args: Args) -> Object 
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_harness_hooks.py:270",
+            "unit/test_harness_hooks.py:272",
             None,
         );
         Object::None
@@ -1068,7 +1068,7 @@ fn r#test_hook_recebe_payload_redigido_e_ambiente_minimo(__args: Args) -> Object
                 ),
                 &object::name("backend.engine.hooks.PAYLOAD_VERSION"),
             ),
-            "unit/test_harness_hooks.py:294",
+            "unit/test_harness_hooks.py:296",
             None,
         );
         object::assert_(
@@ -1082,7 +1082,7 @@ fn r#test_hook_recebe_payload_redigido_e_ambiente_minimo(__args: Args) -> Object
                 ),
                 &object::str_("post_tool"),
             ),
-            "unit/test_harness_hooks.py:295",
+            "unit/test_harness_hooks.py:297",
             None,
         );
         object::assert_(
@@ -1099,7 +1099,7 @@ fn r#test_hook_recebe_payload_redigido_e_ambiente_minimo(__args: Args) -> Object
                 ),
                 &object::str_("run_command"),
             ),
-            "unit/test_harness_hooks.py:296",
+            "unit/test_harness_hooks.py:298",
             None,
         );
         object::assert_(
@@ -1113,7 +1113,7 @@ fn r#test_hook_recebe_payload_redigido_e_ambiente_minimo(__args: Args) -> Object
                 ),
                 &object::str_("resultado da tool"),
             ),
-            "unit/test_harness_hooks.py:297",
+            "unit/test_harness_hooks.py:299",
             None,
         );
         object::assert_(
@@ -1130,7 +1130,7 @@ fn r#test_hook_recebe_payload_redigido_e_ambiente_minimo(__args: Args) -> Object
                     ),
                 ),
             ),
-            "unit/test_harness_hooks.py:298",
+            "unit/test_harness_hooks.py:300",
             None,
         );
         object::assert_(
@@ -1141,7 +1141,7 @@ fn r#test_hook_recebe_payload_redigido_e_ambiente_minimo(__args: Args) -> Object
                     &object::str_("env"),
                 ),
             ),
-            "unit/test_harness_hooks.py:299",
+            "unit/test_harness_hooks.py:301",
             None,
         );
         object::assert_(
@@ -1155,7 +1155,7 @@ fn r#test_hook_recebe_payload_redigido_e_ambiente_minimo(__args: Args) -> Object
                 ),
                 &object::str_("regra"),
             ),
-            "unit/test_harness_hooks.py:300",
+            "unit/test_harness_hooks.py:302",
             None,
         );
         Object::None
@@ -1218,7 +1218,7 @@ fn r#test_resultado_muito_grande_e_truncado_no_payload(__args: Args) -> Object {
                     &Object::Int(1),
                 ),
             ),
-            "unit/test_harness_hooks.py:315",
+            "unit/test_harness_hooks.py:317",
             None,
         );
         Object::None
@@ -1248,7 +1248,7 @@ fn r#_digest_of(tmp_path__arg: PathBuf) -> Option<String> {
             ))
         }
     }) {
-        return convert::to::<Option<String>>(&Object::None, "unit/test_harness_hooks.py:329");
+        return convert::to::<Option<String>>(&Object::None, "unit/test_harness_hooks.py:331");
     }
     return convert::to::<Option<String>>(
         &object::call(
@@ -1261,15 +1261,15 @@ fn r#_digest_of(tmp_path__arg: PathBuf) -> Option<String> {
                 vec![],
             ),
         ),
-        "unit/test_harness_hooks.py:330",
+        "unit/test_harness_hooks.py:332",
     );
-    convert::to::<Option<String>>(&Object::None, "unit/test_harness_hooks.py:326")
+    convert::to::<Option<String>>(&Object::None, "unit/test_harness_hooks.py:328")
 }
 
 fn r#_digest_of__call(__args: Args) -> Object {
     Object::from(r#_digest_of(convert::to::<PathBuf>(
         &__args.bind(0, "tmp_path", None),
-        "unit/test_harness_hooks.py:326",
+        "unit/test_harness_hooks.py:328",
     )))
 }
 
@@ -1306,18 +1306,18 @@ fn r#_workspace(tmp_path__arg: PathBuf, rules__arg: String) -> () {
             )),
         );
     }
-    convert::to::<()>(&Object::None, "unit/test_harness_hooks.py:333")
+    convert::to::<()>(&Object::None, "unit/test_harness_hooks.py:335")
 }
 
 fn r#_workspace__call(__args: Args) -> Object {
     Object::from(r#_workspace(
         convert::to::<PathBuf>(
             &__args.bind(0, "tmp_path", None),
-            "unit/test_harness_hooks.py:333",
+            "unit/test_harness_hooks.py:335",
         ),
         convert::to::<String>(
             &__args.bind(1, "rules", None),
-            "unit/test_harness_hooks.py:333",
+            "unit/test_harness_hooks.py:335",
         ),
     ))
 }
@@ -1476,7 +1476,7 @@ fn r#test_regra_alterada_depois_da_aprovacao_nao_executa(__args: Args) -> Object
                 },
                 &object::list(vec![object::str_("skipped_not_approved")]),
             ),
-            "unit/test_harness_hooks.py:370",
+            "unit/test_harness_hooks.py:372",
             None,
         );
         object::assert_(
@@ -1487,7 +1487,7 @@ fn r#test_regra_alterada_depois_da_aprovacao_nao_executa(__args: Args) -> Object
                     "reason",
                 ),
             ),
-            "unit/test_harness_hooks.py:371",
+            "unit/test_harness_hooks.py:373",
             None,
         );
         object::assert_(
@@ -1495,7 +1495,7 @@ fn r#test_regra_alterada_depois_da_aprovacao_nao_executa(__args: Args) -> Object
                 &object::getitem(&object::local(&r#outcomes, "outcomes"), &Object::Int(0)),
                 "blocked",
             )),
-            "unit/test_harness_hooks.py:372",
+            "unit/test_harness_hooks.py:374",
             None,
         );
         object::assert_(
@@ -1504,7 +1504,7 @@ fn r#test_regra_alterada_depois_da_aprovacao_nao_executa(__args: Args) -> Object
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_harness_hooks.py:373",
+            "unit/test_harness_hooks.py:375",
             None,
         );
         Object::None
@@ -1573,7 +1573,7 @@ fn r#test_aprovacao_sem_digest_nao_cobre_as_regras(__args: Args) -> Object {
                 },
                 &object::list(vec![object::str_("skipped_not_approved")]),
             ),
-            "unit/test_harness_hooks.py:386",
+            "unit/test_harness_hooks.py:388",
             None,
         );
         Object::None
@@ -1623,7 +1623,7 @@ fn r#test_digest_muda_com_qualquer_campo_da_regra(__args: Args) -> Object {
                 ),
             ),
         ),
-        "unit/test_harness_hooks.py:392",
+        "unit/test_harness_hooks.py:394",
         None,
     );
     for __item10 in object::iter(&object::tuple(vec![
@@ -1704,7 +1704,7 @@ fn r#test_digest_muda_com_qualquer_campo_da_regra(__args: Args) -> Object {
                     ),
                 ),
             ),
-            "unit/test_harness_hooks.py:400",
+            "unit/test_harness_hooks.py:402",
             None,
         );
     }
@@ -1748,28 +1748,28 @@ fn r#_toml_rule(
             object::format_value(&object::local(&r#extra, "extra"), "", ""),
             object::str_("\n"),
         ]),
-        "unit/test_harness_hooks.py:404",
+        "unit/test_harness_hooks.py:406",
     );
-    convert::to::<String>(&Object::None, "unit/test_harness_hooks.py:403")
+    convert::to::<String>(&Object::None, "unit/test_harness_hooks.py:405")
 }
 
 fn r#_toml_rule__call(__args: Args) -> Object {
     Object::from(r#_toml_rule(
         convert::to::<String>(
             &__args.bind(0, "rule_id", None),
-            "unit/test_harness_hooks.py:403",
+            "unit/test_harness_hooks.py:405",
         ),
         convert::to::<String>(
             &__args.bind(1, "event", None),
-            "unit/test_harness_hooks.py:403",
+            "unit/test_harness_hooks.py:405",
         ),
         convert::to::<PathBuf>(
             &__args.bind(2, "script", None),
-            "unit/test_harness_hooks.py:403",
+            "unit/test_harness_hooks.py:405",
         ),
         convert::to::<String>(
             &__args.bind(3, "extra", Some(object::str_(""))),
-            "unit/test_harness_hooks.py:403",
+            "unit/test_harness_hooks.py:405",
         ),
     ))
 }
@@ -1845,7 +1845,7 @@ fn r#test_run_hooks_filtra_por_evento_e_por_padrao_de_tool(__args: Args) -> Obje
                 },
                 &object::list(vec![object::str_("so-comandos")]),
             ),
-            "unit/test_harness_hooks.py:427",
+            "unit/test_harness_hooks.py:429",
             None,
         );
         object::assert_(
@@ -1864,7 +1864,7 @@ fn r#test_run_hooks_filtra_por_evento_e_por_padrao_de_tool(__args: Args) -> Obje
                 )),
                 &object::list(vec![]),
             ),
-            "unit/test_harness_hooks.py:428",
+            "unit/test_harness_hooks.py:430",
             None,
         );
         r#post = object::await_(object::call(
@@ -1893,7 +1893,7 @@ fn r#test_run_hooks_filtra_por_evento_e_por_padrao_de_tool(__args: Args) -> Obje
                 },
                 &object::list(vec![object::str_("depois")]),
             ),
-            "unit/test_harness_hooks.py:437",
+            "unit/test_harness_hooks.py:439",
             None,
         );
         Object::None
@@ -1982,7 +1982,7 @@ fn r#test_run_hooks_para_no_primeiro_hook_que_bloqueia(__args: Args) -> Object {
                 },
                 &object::list(vec![object::str_("a")]),
             ),
-            "unit/test_harness_hooks.py:456",
+            "unit/test_harness_hooks.py:458",
             None,
         );
         Object::None
@@ -2027,7 +2027,7 @@ fn r#test_sem_workspace_ou_sem_regras_nada_roda(__args: Args) -> Object {
                 )),
                 &object::list(vec![]),
             ),
-            "unit/test_harness_hooks.py:463",
+            "unit/test_harness_hooks.py:465",
             None,
         );
         r#state = object::call(
@@ -2082,7 +2082,7 @@ fn r#test_sem_workspace_ou_sem_regras_nada_roda(__args: Args) -> Object {
                 )),
                 &object::list(vec![]),
             ),
-            "unit/test_harness_hooks.py:471",
+            "unit/test_harness_hooks.py:473",
             None,
         );
         Object::None
@@ -2221,7 +2221,7 @@ fn r#test_pre_tool_bloqueante_impede_a_tool_e_registra_evidencia(__args: Args) -
                 &object::local(&r#executed, "executed"),
                 &object::list(vec![]),
             ),
-            "unit/test_harness_hooks.py:515",
+            "unit/test_harness_hooks.py:517",
             None,
         );
         object::assert_(
@@ -2232,7 +2232,7 @@ fn r#test_pre_tool_bloqueante_impede_a_tool_e_registra_evidencia(__args: Args) -
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_harness_hooks.py:516",
+            "unit/test_harness_hooks.py:518",
             None,
         );
         object::assert_(
@@ -2244,7 +2244,7 @@ fn r#test_pre_tool_bloqueante_impede_a_tool_e_registra_evidencia(__args: Args) -
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_harness_hooks.py:517",
+            "unit/test_harness_hooks.py:519",
             None,
         );
         r#evidence = object::call(
@@ -2259,7 +2259,7 @@ fn r#test_pre_tool_bloqueante_impede_a_tool_e_registra_evidencia(__args: Args) -
                 ),
                 &object::str_("hook_run"),
             ),
-            "unit/test_harness_hooks.py:519",
+            "unit/test_harness_hooks.py:521",
             None,
         );
         object::assert_(
@@ -2270,7 +2270,7 @@ fn r#test_pre_tool_bloqueante_impede_a_tool_e_registra_evidencia(__args: Args) -
                 ),
                 &object::str_("denied"),
             ),
-            "unit/test_harness_hooks.py:520",
+            "unit/test_harness_hooks.py:522",
             None,
         );
         object::assert_(
@@ -2281,7 +2281,7 @@ fn r#test_pre_tool_bloqueante_impede_a_tool_e_registra_evidencia(__args: Args) -
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_harness_hooks.py:521",
+            "unit/test_harness_hooks.py:523",
             None,
         );
         object::assert_(
@@ -2292,7 +2292,7 @@ fn r#test_pre_tool_bloqueante_impede_a_tool_e_registra_evidencia(__args: Args) -
                     Args::new(vec![object::local(&r#evidence, "evidence")], vec![]),
                 ),
             ),
-            "unit/test_harness_hooks.py:522",
+            "unit/test_harness_hooks.py:524",
             None,
         );
         object::assert_(
@@ -2303,7 +2303,7 @@ fn r#test_pre_tool_bloqueante_impede_a_tool_e_registra_evidencia(__args: Args) -
                 ),
                 &object::list(vec![]),
             ),
-            "unit/test_harness_hooks.py:523",
+            "unit/test_harness_hooks.py:525",
             None,
         );
         Object::None
@@ -2436,7 +2436,7 @@ fn r#test_autorizacao_revogada_durante_o_hook_impede_a_tool(__args: Args) -> Obj
                 &object::local(&r#executed, "executed"),
                 &object::list(vec![]),
             ),
-            "unit/test_harness_hooks.py:553",
+            "unit/test_harness_hooks.py:555",
             None,
         );
         object::assert_(
@@ -2448,7 +2448,7 @@ fn r#test_autorizacao_revogada_durante_o_hook_impede_a_tool(__args: Args) -> Obj
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_harness_hooks.py:554",
+            "unit/test_harness_hooks.py:556",
             None,
         );
         object::assert_(
@@ -2459,7 +2459,7 @@ fn r#test_autorizacao_revogada_durante_o_hook_impede_a_tool(__args: Args) -> Obj
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_harness_hooks.py:555",
+            "unit/test_harness_hooks.py:557",
             None,
         );
         Object::None
@@ -2545,7 +2545,7 @@ fn r#test_pre_tool_que_permite_deixa_a_tool_rodar(__args: Args) -> Object {
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_harness_hooks.py:574",
+            "unit/test_harness_hooks.py:576",
             None,
         );
         object::assert_(
@@ -2557,7 +2557,7 @@ fn r#test_pre_tool_que_permite_deixa_a_tool_rodar(__args: Args) -> Object {
                 ),
                 &object::str_("executou"),
             ),
-            "unit/test_harness_hooks.py:575",
+            "unit/test_harness_hooks.py:577",
             None,
         );
         object::assert_(
@@ -2574,7 +2574,7 @@ fn r#test_pre_tool_que_permite_deixa_a_tool_rodar(__args: Args) -> Object {
                 ),
                 &object::str_("allowed"),
             ),
-            "unit/test_harness_hooks.py:576",
+            "unit/test_harness_hooks.py:578",
             None,
         );
         Object::None
@@ -2660,7 +2660,7 @@ fn r#test_post_tool_bloqueante_retem_o_resultado(__args: Args) -> Object {
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_harness_hooks.py:597",
+            "unit/test_harness_hooks.py:599",
             None,
         );
         object::assert_(
@@ -2672,7 +2672,7 @@ fn r#test_post_tool_bloqueante_retem_o_resultado(__args: Args) -> Object {
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_harness_hooks.py:598",
+            "unit/test_harness_hooks.py:600",
             None,
         );
         object::assert_(
@@ -2684,7 +2684,7 @@ fn r#test_post_tool_bloqueante_retem_o_resultado(__args: Args) -> Object {
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_harness_hooks.py:599",
+            "unit/test_harness_hooks.py:601",
             None,
         );
         Object::None
@@ -2787,7 +2787,7 @@ fn r#test_no_windows_o_encerramento_percorre_a_arvore_com_taskkill(__args: Args)
                 object::str_("4321"),
             ])]),
         ),
-        "unit/test_harness_hooks.py:618",
+        "unit/test_harness_hooks.py:620",
         None,
     );
     object::assert_(
@@ -2795,7 +2795,7 @@ fn r#test_no_windows_o_encerramento_percorre_a_arvore_com_taskkill(__args: Args)
             &object::local(&r#killed, "killed"),
             &object::list(vec![Object::Bool(true)]),
         ),
-        "unit/test_harness_hooks.py:619",
+        "unit/test_harness_hooks.py:621",
         None,
     );
     Object::None

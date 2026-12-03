@@ -180,7 +180,7 @@ fn r#test_terminal_command_idle_waiting_input_then_resumed_via_stdin(__args: Arg
                 &object::str_("esperando input"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_terminal_stdin.py:74",
+            "unit/test_tools_terminal_stdin.py:76",
             None,
         );
         object::assert_(
@@ -188,7 +188,7 @@ fn r#test_terminal_command_idle_waiting_input_then_resumed_via_stdin(__args: Arg
                 &object::str_("t1"),
                 &object::name("backend.tools.fs._pending_terminal"),
             ),
-            "unit/test_tools_terminal_stdin.py:75",
+            "unit/test_tools_terminal_stdin.py:77",
             None,
         );
         r#resumed = object::await_(object::call(
@@ -224,7 +224,7 @@ fn r#test_terminal_command_idle_waiting_input_then_resumed_via_stdin(__args: Arg
                 &object::str_("recebido:ola"),
                 &object::local(&r#resumed, "resumed"),
             ),
-            "unit/test_tools_terminal_stdin.py:81",
+            "unit/test_tools_terminal_stdin.py:83",
             None,
         );
         object::assert_(
@@ -232,7 +232,7 @@ fn r#test_terminal_command_idle_waiting_input_then_resumed_via_stdin(__args: Arg
                 &object::str_("t1"),
                 &object::name("backend.tools.fs._pending_terminal"),
             ),
-            "unit/test_tools_terminal_stdin.py:82",
+            "unit/test_tools_terminal_stdin.py:84",
             None,
         );
         Object::None
@@ -277,7 +277,7 @@ fn r#test_terminal_stdin_input_without_pending_process_returns_error(__args: Arg
                 "startswith",
                 Args::new(vec![object::str_("Error:")], vec![]),
             ),
-            "unit/test_tools_terminal_stdin.py:95",
+            "unit/test_tools_terminal_stdin.py:97",
             None,
         );
         object::assert_(
@@ -285,7 +285,7 @@ fn r#test_terminal_stdin_input_without_pending_process_returns_error(__args: Arg
                 &object::str_("sem-pendencia"),
                 &object::name("backend.tools.fs._pending_terminal"),
             ),
-            "unit/test_tools_terminal_stdin.py:96",
+            "unit/test_tools_terminal_stdin.py:98",
             None,
         );
         Object::None
@@ -327,7 +327,7 @@ fn r#test_terminal_without_command_or_stdin_input_returns_error(__args: Args) ->
                 "startswith",
                 Args::new(vec![object::str_("Error:")], vec![]),
             ),
-            "unit/test_tools_terminal_stdin.py:105",
+            "unit/test_tools_terminal_stdin.py:107",
             None,
         );
         Object::None
@@ -441,7 +441,7 @@ fn r#test_terminal_reuses_attached_workbench_pty(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("shared")),
                 &Object::Bool(true),
             ),
-            "unit/test_tools_terminal_stdin.py:134",
+            "unit/test_tools_terminal_stdin.py:136",
             None,
         );
         r#expected_suffix = if object::truthy(&object::cmp_eq(
@@ -462,7 +462,7 @@ fn r#test_terminal_reuses_attached_workbench_pty(__args: Args) -> Object {
                     &object::local(&r#expected_suffix, "expected_suffix"),
                 ),
             ),
-            "unit/test_tools_terminal_stdin.py:136",
+            "unit/test_tools_terminal_stdin.py:138",
             None,
         );
         Object::None
@@ -492,7 +492,7 @@ fn r#test_shared_terminal_uses_enter_for_windows_pty(__args: Args) -> Object {
             ),
             &object::str_("\r"),
         ),
-        "unit/test_tools_terminal_stdin.py:144",
+        "unit/test_tools_terminal_stdin.py:146",
         None,
     );
     Object::None
@@ -554,7 +554,7 @@ fn r#test_terminal_accepts_output_line_larger_than_asyncio_limit(__args: Args) -
                 ),
                 &Object::Int(200000),
             ),
-            "unit/test_tools_terminal_stdin.py:159",
+            "unit/test_tools_terminal_stdin.py:161",
             None,
         );
         Object::None

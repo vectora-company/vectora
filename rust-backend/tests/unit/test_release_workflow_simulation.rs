@@ -2530,6 +2530,80 @@ fn r#test_the_manifest_is_published_only_after_the_release_exists(__args: Args) 
     Object::None
 }
 
+fn r#test_pr_maintenance_filter_runs_for_every_event(__args: Args) -> Object {
+    let mut r#jobs = Object::Unbound;
+    r#jobs = object::getitem(
+        &object::call(
+            &object::name("yaml.safe_load"),
+            Args::new(
+                vec![object::call_method(
+                    &__const_WORKFLOW(),
+                    "read_text",
+                    Args::new(vec![], vec![("encoding", object::str_("utf-8"))]),
+                )],
+                vec![],
+            ),
+        ),
+        &object::str_("jobs"),
+    );
+    object::assert_(
+        &object::not_in(
+            &object::str_("if"),
+            &object::getitem(
+                &object::local(&r#jobs, "jobs"),
+                &object::str_("pr_maintenance"),
+            ),
+        ),
+        "unit/test_release_workflow_simulation.py:478",
+        None,
+    );
+    object::assert_(
+        &object::in_(
+            &object::str_("pr_maintenance"),
+            &object::getitem(
+                &object::getitem(&object::local(&r#jobs, "jobs"), &object::str_("lint")),
+                &object::str_("needs"),
+            ),
+        ),
+        "unit/test_release_workflow_simulation.py:479",
+        None,
+    );
+    object::assert_(
+        &object::in_(
+            &object::str_("always()"),
+            &object::getitem(
+                &object::getitem(&object::local(&r#jobs, "jobs"), &object::str_("lint")),
+                &object::str_("if"),
+            ),
+        ),
+        "unit/test_release_workflow_simulation.py:480",
+        None,
+    );
+    object::assert_(
+        &object::in_(
+            &object::str_("pr_maintenance"),
+            &object::getitem(
+                &object::getitem(&object::local(&r#jobs, "jobs"), &object::str_("frontend")),
+                &object::str_("needs"),
+            ),
+        ),
+        "unit/test_release_workflow_simulation.py:481",
+        None,
+    );
+    object::assert_(
+        &object::in_(
+            &object::str_("always()"),
+            &object::getitem(
+                &object::getitem(&object::local(&r#jobs, "jobs"), &object::str_("frontend")),
+                &object::str_("if"),
+            ),
+        ),
+        "unit/test_release_workflow_simulation.py:482",
+        None,
+    );
+    Object::None
+}
+
 fn r#test_release_jobs_run_only_for_a_promotion_on_master(__args: Args) -> Object {
     let mut r#job = __args.bind(0, "job", None);
     let mut r#condition = Object::Unbound;
@@ -2558,7 +2632,7 @@ fn r#test_release_jobs_run_only_for_a_promotion_on_master(__args: Args) -> Objec
             &object::str_("github.ref == 'refs/heads/master'"),
             &object::local(&r#condition, "condition"),
         ),
-        "unit/test_release_workflow_simulation.py:478",
+        "unit/test_release_workflow_simulation.py:491",
         None,
     );
     object::assert_(
@@ -2566,7 +2640,7 @@ fn r#test_release_jobs_run_only_for_a_promotion_on_master(__args: Args) -> Objec
             &object::str_("needs.release-trigger.outputs.is_release == 'true'"),
             &object::local(&r#condition, "condition"),
         ),
-        "unit/test_release_workflow_simulation.py:479",
+        "unit/test_release_workflow_simulation.py:492",
         None,
     );
     object::assert_(
@@ -2574,7 +2648,7 @@ fn r#test_release_jobs_run_only_for_a_promotion_on_master(__args: Args) -> Objec
             &object::str_("workflow_dispatch"),
             &object::local(&r#condition, "condition"),
         ),
-        "unit/test_release_workflow_simulation.py:480",
+        "unit/test_release_workflow_simulation.py:493",
         None,
     );
     Object::None
@@ -2652,7 +2726,7 @@ fn r#test_master_release_pushes_are_not_cancelled_or_coalesced(__args: Args) -> 
             &object::local(&r#first_group, "first_group"),
             &object::local(&r#second_group, "second_group"),
         ),
-        "unit/test_release_workflow_simulation.py:506",
+        "unit/test_release_workflow_simulation.py:519",
         None,
     );
     object::assert_(
@@ -2677,7 +2751,7 @@ fn r#test_master_release_pushes_are_not_cancelled_or_coalesced(__args: Args) -> 
             ),
             &Object::Bool(false),
         ),
-        "unit/test_release_workflow_simulation.py:507",
+        "unit/test_release_workflow_simulation.py:520",
         None,
     );
     object::assert_(
@@ -2702,7 +2776,7 @@ fn r#test_master_release_pushes_are_not_cancelled_or_coalesced(__args: Args) -> 
             ),
             &Object::Bool(false),
         ),
-        "unit/test_release_workflow_simulation.py:513",
+        "unit/test_release_workflow_simulation.py:526",
         None,
     );
     Object::None
@@ -2975,6 +3049,15 @@ mod cases {
                     vec![],
                 ))
             },
+        );
+    }
+
+    #[test]
+    fn r#case_test_pr_maintenance_filter_runs_for_every_event() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_release_workflow_simulation.py::test_pr_maintenance_filter_runs_for_every_event",
+            || r#test_pr_maintenance_filter_runs_for_every_event(Args::new(vec![], vec![])),
         );
     }
 

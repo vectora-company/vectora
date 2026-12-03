@@ -305,7 +305,7 @@ fn r#TestFileWriteSandboxed__test_without_sandbox_config_writes_directly(__args:
         ));
         object::assert_(
             &object::in_(&object::str_("[OK]"), &object::local(&r#result, "result")),
-            "unit/test_tools_fs_sandbox.py:90",
+            "unit/test_tools_fs_sandbox.py:91",
             None,
         );
         object::assert_(
@@ -320,11 +320,45 @@ fn r#TestFileWriteSandboxed__test_without_sandbox_config_writes_directly(__args:
                 ),
                 &object::str_("sem jail"),
             ),
-            "unit/test_tools_fs_sandbox.py:91",
+            "unit/test_tools_fs_sandbox.py:92",
             None,
         );
         Object::None
     })
+}
+
+mod conftest_0_sem_bwrap_automatico {
+    use super::*;
+    pub fn r#sem_bwrap_automatico(__args: Args) -> Object {
+        let mut r#monkeypatch = __args.bind(0, "monkeypatch", None);
+        object::call_method(
+            &object::local(&r#monkeypatch, "monkeypatch"),
+            "setattr",
+            Args::new(
+                vec![
+                    object::name("backend.sandbox.policy"),
+                    object::str_("_native_sandbox_available_sync"),
+                    object::func("<lambda>", {
+                        move |__args: Args| -> Object { Object::Bool(false) }
+                    }),
+                ],
+                vec![],
+            ),
+        );
+        object::call_method(
+            &object::local(&r#monkeypatch, "monkeypatch"),
+            "setattr",
+            Args::new(
+                vec![
+                    object::name("backend.sandbox.policy"),
+                    object::str_("AUTO_ENABLED_POLICY"),
+                    object::name("backend.sandbox.policy.DISABLED_POLICY"),
+                ],
+                vec![],
+            ),
+        );
+        Object::None
+    }
 }
 
 fn r#TestFileWriteSandboxed__test_worker_spawn_error_returns_clear_message_not_exception(
@@ -392,12 +426,12 @@ fn r#TestFileWriteSandboxed__test_worker_spawn_error_returns_clear_message_not_e
                 "startswith",
                 Args::new(vec![object::str_("Error:")], vec![]),
             ),
-            "unit/test_tools_fs_sandbox.py:110",
+            "unit/test_tools_fs_sandbox.py:111",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("bwrap"), &object::local(&r#result, "result")),
-            "unit/test_tools_fs_sandbox.py:111",
+            "unit/test_tools_fs_sandbox.py:112",
             None,
         );
         object::assert_(
@@ -409,7 +443,7 @@ fn r#TestFileWriteSandboxed__test_worker_spawn_error_returns_clear_message_not_e
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_tools_fs_sandbox.py:112",
+            "unit/test_tools_fs_sandbox.py:113",
             None,
         );
         Object::None
@@ -481,7 +515,7 @@ fn r#TestFileEditSandboxed__test_edit_reads_and_writes_through_worker(__args: Ar
         ));
         object::assert_(
             &object::in_(&object::str_("[OK]"), &object::local(&r#result, "result")),
-            "unit/test_tools_fs_sandbox.py:140",
+            "unit/test_tools_fs_sandbox.py:141",
             None,
         );
         object::assert_(
@@ -495,7 +529,7 @@ fn r#TestFileEditSandboxed__test_edit_reads_and_writes_through_worker(__args: Ar
                 ),
                 &object::str_("read_file"),
             ),
-            "unit/test_tools_fs_sandbox.py:141",
+            "unit/test_tools_fs_sandbox.py:142",
             None,
         );
         object::assert_(
@@ -524,7 +558,7 @@ fn r#TestFileEditSandboxed__test_edit_reads_and_writes_through_worker(__args: Ar
                     ]),
                 ]),
             ),
-            "unit/test_tools_fs_sandbox.py:142",
+            "unit/test_tools_fs_sandbox.py:143",
             None,
         );
         object::assert_(
@@ -536,7 +570,7 @@ fn r#TestFileEditSandboxed__test_edit_reads_and_writes_through_worker(__args: Ar
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_tools_fs_sandbox.py:146",
+            "unit/test_tools_fs_sandbox.py:147",
             None,
         );
         Object::None
@@ -615,7 +649,7 @@ fn r#TestFileEditSandboxed__test_edit_creates_file_when_missing_and_old_text_emp
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_tools_fs_sandbox.py:172",
+            "unit/test_tools_fs_sandbox.py:173",
             None,
         );
         object::assert_(
@@ -644,7 +678,7 @@ fn r#TestFileEditSandboxed__test_edit_creates_file_when_missing_and_old_text_emp
                     ]),
                 ]),
             ),
-            "unit/test_tools_fs_sandbox.py:173",
+            "unit/test_tools_fs_sandbox.py:174",
             None,
         );
         Object::None
@@ -716,7 +750,7 @@ fn r#TestFileEditSandboxed__test_edit_missing_file_and_old_text_not_empty_return
                 &object::local(&r#result, "result"),
                 &object::str_("Error: Text not found in file"),
             ),
-            "unit/test_tools_fs_sandbox.py:197",
+            "unit/test_tools_fs_sandbox.py:198",
             None,
         );
         Object::None
@@ -794,7 +828,7 @@ fn r#TestTerminalSandboxed__test_routes_through_jail_worker_when_enabled(__args:
                 ),
                 &object::str_("ok"),
             ),
-            "unit/test_tools_fs_sandbox.py:218",
+            "unit/test_tools_fs_sandbox.py:219",
             None,
         );
         object::assert_(
@@ -812,7 +846,7 @@ fn r#TestTerminalSandboxed__test_routes_through_jail_worker_when_enabled(__args:
                     )]),
                 ])]),
             ),
-            "unit/test_tools_fs_sandbox.py:219",
+            "unit/test_tools_fs_sandbox.py:220",
             None,
         );
         Object::None
@@ -881,12 +915,12 @@ fn r#TestTerminalSandboxed__test_worker_spawn_error_returns_clear_message(__args
                 "startswith",
                 Args::new(vec![object::str_("Error:")], vec![]),
             ),
-            "unit/test_tools_fs_sandbox.py:239",
+            "unit/test_tools_fs_sandbox.py:240",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("bwrap"), &object::local(&r#result, "result")),
-            "unit/test_tools_fs_sandbox.py:240",
+            "unit/test_tools_fs_sandbox.py:241",
             None,
         );
         Object::None
@@ -973,7 +1007,7 @@ fn r#TestTerminalSandboxed__test_stdin_input_without_sandbox_pending_returns_cle
                 &object::str_("não há comando pendente"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_fs_sandbox.py:262",
+            "unit/test_tools_fs_sandbox.py:263",
             None,
         );
         Object::None
@@ -1025,6 +1059,12 @@ mod cases {
             &[&vectora_test_support::TABLE, &LOCAL],
             "unit/test_tools_fs_sandbox.py::TestFileWriteSandboxed.test_without_sandbox_config_writes_directly",
             || {
+                let __fixture_monkeypatch = doubles::monkeypatch_fixture();
+                let __fixture_sem_bwrap_automatico =
+                    object::fixture(conftest_0_sem_bwrap_automatico::r#sem_bwrap_automatico(
+                        Args::new(vec![], vec![("monkeypatch", __fixture_monkeypatch.clone())]),
+                    ));
+                let _ = __fixture_sem_bwrap_automatico.clone();
                 let __fixture_tmp_path = doubles::tmp_path_fixture();
                 let __fixture_monkeypatch = doubles::monkeypatch_fixture();
                 let __fixture_trusted_ws = object::fixture(r#trusted_ws(Args::new(

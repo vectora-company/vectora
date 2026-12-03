@@ -137,7 +137,7 @@ fn r#TestFileRead__test_reads_existing_file(__args: Args) -> Object {
                 &object::local(&r#result, "result"),
                 &object::str_("conteudo do arquivo"),
             ),
-            "unit/test_tools_fs.py:72",
+            "unit/test_tools_fs.py:74",
             None,
         );
         Object::None
@@ -182,7 +182,7 @@ fn r#TestFileRead__test_reads_associated_source_root_by_explicit_virtual_path(
         );
         object::assert_(
             &object::is_not(&object::local(&r#ws, "ws"), &Object::None),
-            "unit/test_tools_fs.py:85",
+            "unit/test_tools_fs.py:87",
             None,
         );
         object::setattr(
@@ -261,7 +261,7 @@ fn r#TestFileRead__test_reads_associated_source_root_by_explicit_virtual_path(
                 &object::local(&r#result, "result"),
                 &object::str_("conteudo secundário"),
             ),
-            "unit/test_tools_fs.py:97",
+            "unit/test_tools_fs.py:99",
             None,
         );
         object::assert_(
@@ -269,7 +269,7 @@ fn r#TestFileRead__test_reads_associated_source_root_by_explicit_virtual_path(
                 &object::str_("fora do workspace"),
                 &object::local(&r#escaped, "escaped"),
             ),
-            "unit/test_tools_fs.py:98",
+            "unit/test_tools_fs.py:100",
             None,
         );
         Object::None
@@ -333,7 +333,7 @@ fn r#TestFileRead__test_file_not_found(__args: Args) -> Object {
                     )
                 }
             },
-            "unit/test_tools_fs.py:109",
+            "unit/test_tools_fs.py:111",
             None,
         );
         Object::None
@@ -396,7 +396,7 @@ fn r#TestFileRead__test_blocked_path(__args: Args) -> Object {
                     )
                 }
             },
-            "unit/test_tools_fs.py:121",
+            "unit/test_tools_fs.py:123",
             None,
         );
         Object::None
@@ -479,7 +479,7 @@ fn r#TestFileRead__test_blocked_credencial_sensivel_mesmo_dentro_do_workspace(
                     )
                 }
             },
-            "unit/test_tools_fs.py:138",
+            "unit/test_tools_fs.py:140",
             None,
         );
         object::assert_(
@@ -487,7 +487,7 @@ fn r#TestFileRead__test_blocked_credencial_sensivel_mesmo_dentro_do_workspace(
                 &object::str_("chave-privada-fake"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_fs.py:139",
+            "unit/test_tools_fs.py:141",
             None,
         );
         Object::None
@@ -652,7 +652,7 @@ fn r#TestFileRead__test_remote_workspace_reads_through_transport(__args: Args) -
                 &object::local(&r#result, "result"),
                 &object::str_("print('remote')"),
             ),
-            "unit/test_tools_fs.py:178",
+            "unit/test_tools_fs.py:180",
             None,
         );
         object::call_method(
@@ -764,7 +764,7 @@ fn r#TestFileRead__test_remote_workspace_rejects_parent_traversal(__args: Args) 
                 &object::str_("escapes"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_fs.py:208",
+            "unit/test_tools_fs.py:210",
             None,
         );
         object::call_method(
@@ -904,7 +904,7 @@ fn r#TestFileRead__test_remote_write_requires_trust_and_uses_transport(__args: A
                 &object::str_("Remote file written"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_fs.py:248",
+            "unit/test_tools_fs.py:250",
             None,
         );
         object::call_method(
@@ -952,7 +952,7 @@ fn r#TestFileWorkbenchParity__test_create_move_search_delete(__args: Args) -> Ob
                     ),
                 )),
             ),
-            "unit/test_tools_fs.py:272",
+            "unit/test_tools_fs.py:274",
             None,
         );
         object::call_method(
@@ -985,7 +985,7 @@ fn r#TestFileWorkbenchParity__test_create_move_search_delete(__args: Args) -> Ob
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_tools_fs.py:274",
+            "unit/test_tools_fs.py:276",
             None,
         );
         object::assert_(
@@ -1003,7 +1003,7 @@ fn r#TestFileWorkbenchParity__test_create_move_search_delete(__args: Args) -> Ob
                     ),
                 )),
             ),
-            "unit/test_tools_fs.py:275",
+            "unit/test_tools_fs.py:277",
             None,
         );
         object::assert_(
@@ -1015,7 +1015,7 @@ fn r#TestFileWorkbenchParity__test_create_move_search_delete(__args: Args) -> Ob
                 "exists",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_tools_fs.py:276",
+            "unit/test_tools_fs.py:278",
             None,
         );
         object::assert_(
@@ -1029,7 +1029,7 @@ fn r#TestFileWorkbenchParity__test_create_move_search_delete(__args: Args) -> Ob
                     ),
                 )),
             ),
-            "unit/test_tools_fs.py:277",
+            "unit/test_tools_fs.py:279",
             None,
         );
         object::assert_(
@@ -1041,7 +1041,7 @@ fn r#TestFileWorkbenchParity__test_create_move_search_delete(__args: Args) -> Ob
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_tools_fs.py:278",
+            "unit/test_tools_fs.py:280",
             None,
         );
         Object::None
@@ -1124,7 +1124,7 @@ fn r#TestFileWrite__test_creates_new_file(__args: Args) -> Object {
                     )
                 }
             },
-            "unit/test_tools_fs.py:297",
+            "unit/test_tools_fs.py:299",
             None,
         );
         object::assert_(
@@ -1136,7 +1136,7 @@ fn r#TestFileWrite__test_creates_new_file(__args: Args) -> Object {
                 ),
                 &object::str_("ola mundo"),
             ),
-            "unit/test_tools_fs.py:298",
+            "unit/test_tools_fs.py:300",
             None,
         );
         Object::None
@@ -1193,7 +1193,7 @@ fn r#TestFileWrite__test_overwrites_existing_file(__args: Args) -> Object {
                 ),
                 &object::str_("novo"),
             ),
-            "unit/test_tools_fs.py:311",
+            "unit/test_tools_fs.py:313",
             None,
         );
         Object::None
@@ -1245,7 +1245,7 @@ fn r#TestFileWrite__test_creates_parent_dirs(__args: Args) -> Object {
                 "exists",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_tools_fs.py:323",
+            "unit/test_tools_fs.py:325",
             None,
         );
         Object::None
@@ -1309,7 +1309,7 @@ fn r#TestFileWrite__test_blocked_path(__args: Args) -> Object {
                     )
                 }
             },
-            "unit/test_tools_fs.py:335",
+            "unit/test_tools_fs.py:337",
             None,
         );
         Object::None
@@ -1433,7 +1433,7 @@ fn r#TestFileWrite__test_requires_trust(__args: Args) -> Object {
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_tools_fs.py:365",
+            "unit/test_tools_fs.py:367",
             None,
         );
         Object::None
@@ -1535,7 +1535,7 @@ fn r#TestFileEdit__test_replaces_text(__args: Args) -> Object {
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_tools_fs.py:388",
+            "unit/test_tools_fs.py:390",
             None,
         );
         object::assert_(
@@ -1547,7 +1547,7 @@ fn r#TestFileEdit__test_replaces_text(__args: Args) -> Object {
                     Args::new(vec![], vec![("encoding", object::str_("utf-8"))]),
                 ),
             ),
-            "unit/test_tools_fs.py:389",
+            "unit/test_tools_fs.py:391",
             None,
         );
         Object::None
@@ -1606,7 +1606,7 @@ fn r#TestFileEdit__test_replace_all(__args: Args) -> Object {
                 ),
                 &object::str_("b b b"),
             ),
-            "unit/test_tools_fs.py:406",
+            "unit/test_tools_fs.py:408",
             None,
         );
         Object::None
@@ -1671,7 +1671,7 @@ fn r#TestFileEdit__test_creates_file_when_old_text_empty(__args: Args) -> Object
                     )
                 }
             },
-            "unit/test_tools_fs.py:421",
+            "unit/test_tools_fs.py:423",
             None,
         );
         object::assert_(
@@ -1683,7 +1683,7 @@ fn r#TestFileEdit__test_creates_file_when_old_text_empty(__args: Args) -> Object
                 ),
                 &object::str_("criado"),
             ),
-            "unit/test_tools_fs.py:422",
+            "unit/test_tools_fs.py:424",
             None,
         );
         Object::None
@@ -1756,7 +1756,7 @@ fn r#TestFileEdit__test_text_not_found(__args: Args) -> Object {
                     )
                 }
             },
-            "unit/test_tools_fs.py:438",
+            "unit/test_tools_fs.py:440",
             None,
         );
         Object::None
@@ -1843,7 +1843,7 @@ fn r#TestGrep__test_finds_pattern_in_file(__args: Args) -> Object {
                 &object::str_("def foo"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_fs.py:458",
+            "unit/test_tools_fs.py:460",
             None,
         );
         Object::None
@@ -1901,7 +1901,7 @@ fn r#TestGrep__test_no_match_returns_message(__args: Args) -> Object {
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_tools_fs.py:473",
+            "unit/test_tools_fs.py:475",
             None,
         );
         Object::None
@@ -1969,7 +1969,7 @@ fn r#TestGrep__test_invalid_pattern(__args: Args) -> Object {
                     )
                 }
             },
-            "unit/test_tools_fs.py:483",
+            "unit/test_tools_fs.py:485",
             None,
         );
         Object::None
@@ -2054,12 +2054,12 @@ fn r#TestListDir__test_lists_files(__args: Args) -> Object {
         ));
         object::assert_(
             &object::in_(&object::str_("a.txt"), &object::local(&r#result, "result")),
-            "unit/test_tools_fs.py:501",
+            "unit/test_tools_fs.py:503",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("b.txt"), &object::local(&r#result, "result")),
-            "unit/test_tools_fs.py:502",
+            "unit/test_tools_fs.py:504",
             None,
         );
         Object::None
@@ -2115,7 +2115,7 @@ fn r#TestListDir__test_recursive(__args: Args) -> Object {
                 &object::str_("deep.txt"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_fs.py:516",
+            "unit/test_tools_fs.py:518",
             None,
         );
         Object::None
@@ -2179,7 +2179,7 @@ fn r#TestListDir__test_nonexistent_dir(__args: Args) -> Object {
                     )
                 }
             },
-            "unit/test_tools_fs.py:527",
+            "unit/test_tools_fs.py:529",
             None,
         );
         Object::None
@@ -2209,7 +2209,7 @@ fn r#TestListDir__test_lists_associated_roots_with_explicit_alias(__args: Args) 
         );
         object::assert_(
             &object::is_not(&object::local(&r#ws, "ws"), &Object::None),
-            "unit/test_tools_fs.py:539",
+            "unit/test_tools_fs.py:541",
             None,
         );
         object::setattr(
@@ -2260,7 +2260,7 @@ fn r#TestListDir__test_lists_associated_roots_with_explicit_alias(__args: Args) 
                 ]),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_fs.py:544",
+            "unit/test_tools_fs.py:546",
             None,
         );
         Object::None
@@ -2421,7 +2421,7 @@ fn r#TestActiveWorkspaceFallback__test_sem_workspace_id_usa_o_workspace_ativo_do
                 &object::getattr(&object::local(&r#resolved, "resolved"), "id"),
                 &object::str_("ws-ativo"),
             ),
-            "unit/test_tools_fs.py:588",
+            "unit/test_tools_fs.py:590",
             None,
         );
         Object::None
@@ -2528,7 +2528,7 @@ fn r#TestActiveWorkspaceFallback__test_sem_workspace_ativo_cai_no_ultimo_recurso
                 &object::getattr(&object::local(&r#resolved, "resolved"), "id"),
                 &object::str_("fallback"),
             ),
-            "unit/test_tools_fs.py:616",
+            "unit/test_tools_fs.py:618",
             None,
         );
         Object::None
@@ -2630,7 +2630,7 @@ fn r#TestCreateArtifact__test_creates_file_and_returns_json(__args: Args) -> Obj
         );
         object::assert_(
             &object::in_(&object::str_("path"), &object::local(&r#data, "data")),
-            "unit/test_tools_fs.py:653",
+            "unit/test_tools_fs.py:655",
             None,
         );
         object::assert_(
@@ -2641,7 +2641,7 @@ fn r#TestCreateArtifact__test_creates_file_and_returns_json(__args: Args) -> Obj
                 ),
                 &object::str_("plan"),
             ),
-            "unit/test_tools_fs.py:654",
+            "unit/test_tools_fs.py:656",
             None,
         );
         object::assert_(
@@ -2649,7 +2649,7 @@ fn r#TestCreateArtifact__test_creates_file_and_returns_json(__args: Args) -> Obj
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("session_id")),
                 &object::str_("042731"),
             ),
-            "unit/test_tools_fs.py:655",
+            "unit/test_tools_fs.py:657",
             None,
         );
         object::assert_(
@@ -2657,7 +2657,7 @@ fn r#TestCreateArtifact__test_creates_file_and_returns_json(__args: Args) -> Obj
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("title")),
                 &object::str_("Plano de Implementacao Auth"),
             ),
-            "unit/test_tools_fs.py:656",
+            "unit/test_tools_fs.py:658",
             None,
         );
         object::assert_(
@@ -2675,7 +2675,7 @@ fn r#TestCreateArtifact__test_creates_file_and_returns_json(__args: Args) -> Obj
                 "exists",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_tools_fs.py:657",
+            "unit/test_tools_fs.py:659",
             None,
         );
         r#content = object::call_method(
@@ -2694,7 +2694,7 @@ fn r#TestCreateArtifact__test_creates_file_and_returns_json(__args: Args) -> Obj
         );
         object::assert_(
             &object::in_(&object::str_("Auth"), &object::local(&r#content, "content")),
-            "unit/test_tools_fs.py:659",
+            "unit/test_tools_fs.py:661",
             None,
         );
         object::assert_(
@@ -2718,7 +2718,7 @@ fn r#TestCreateArtifact__test_creates_file_and_returns_json(__args: Args) -> Obj
                     "st_size",
                 ),
             ),
-            "unit/test_tools_fs.py:660",
+            "unit/test_tools_fs.py:662",
             None,
         );
         object::assert_(
@@ -2735,7 +2735,7 @@ fn r#TestCreateArtifact__test_creates_file_and_returns_json(__args: Args) -> Obj
                 ),
                 &Object::Int(64),
             ),
-            "unit/test_tools_fs.py:661",
+            "unit/test_tools_fs.py:663",
             None,
         );
         object::assert_(
@@ -2757,7 +2757,7 @@ fn r#TestCreateArtifact__test_creates_file_and_returns_json(__args: Args) -> Obj
                 "exists",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_tools_fs.py:662",
+            "unit/test_tools_fs.py:664",
             None,
         );
         Object::None
@@ -2837,7 +2837,7 @@ fn r#TestCreateArtifact__test_subagent_artifact_is_saved_under_parent_session(
                 ),
                 &object::str_("parent-thread"),
             ),
-            "unit/test_tools_fs.py:683",
+            "unit/test_tools_fs.py:685",
             None,
         );
         object::assert_(
@@ -2860,7 +2860,7 @@ fn r#TestCreateArtifact__test_subagent_artifact_is_saved_under_parent_session(
                 ),
                 &object::str_("parent-thread"),
             ),
-            "unit/test_tools_fs.py:684",
+            "unit/test_tools_fs.py:686",
             None,
         );
         object::assert_(
@@ -2878,7 +2878,7 @@ fn r#TestCreateArtifact__test_subagent_artifact_is_saved_under_parent_session(
                 "is_file",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_tools_fs.py:685",
+            "unit/test_tools_fs.py:687",
             None,
         );
         Object::None
@@ -2945,7 +2945,7 @@ fn r#TestCreateArtifact__test_rejects_invalid_artifact_session_path(__args: Args
         );
         object::assert_(
             &object::in_(&object::str_("error"), &object::local(&r#result, "result")),
-            "unit/test_tools_fs.py:705",
+            "unit/test_tools_fs.py:707",
             None,
         );
         object::assert_(
@@ -2957,7 +2957,7 @@ fn r#TestCreateArtifact__test_rejects_invalid_artifact_session_path(__args: Args
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_tools_fs.py:706",
+            "unit/test_tools_fs.py:708",
             None,
         );
         Object::None
@@ -3036,7 +3036,7 @@ fn r#TestCreateArtifact__test_saved_under_session_dir(__args: Args) -> Object {
                     ),
                 ),
             ),
-            "unit/test_tools_fs.py:724",
+            "unit/test_tools_fs.py:726",
             None,
         );
         object::assert_(
@@ -3044,7 +3044,7 @@ fn r#TestCreateArtifact__test_saved_under_session_dir(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#artifact_path, "artifact_path"), "suffix"),
                 &object::str_(".md"),
             ),
-            "unit/test_tools_fs.py:725",
+            "unit/test_tools_fs.py:727",
             None,
         );
         Object::None
@@ -3137,7 +3137,7 @@ fn r#TestCreateArtifact__test_same_title_rewrites_current_and_keeps_previous_as_
                 &object::getitem(&object::local(&r#r1, "r1"), &object::str_("path")),
                 &object::getitem(&object::local(&r#r2, "r2"), &object::str_("path")),
             ),
-            "unit/test_tools_fs.py:754",
+            "unit/test_tools_fs.py:756",
             None,
         );
         r#current = object::call(
@@ -3159,7 +3159,7 @@ fn r#TestCreateArtifact__test_same_title_rewrites_current_and_keeps_previous_as_
                 ),
                 &object::str_("versão 2"),
             ),
-            "unit/test_tools_fs.py:756",
+            "unit/test_tools_fs.py:758",
             None,
         );
         r#history = object::call_method(
@@ -3183,7 +3183,7 @@ fn r#TestCreateArtifact__test_same_title_rewrites_current_and_keeps_previous_as_
                 "exists",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_tools_fs.py:759",
+            "unit/test_tools_fs.py:761",
             None,
         );
         object::assert_(
@@ -3195,7 +3195,7 @@ fn r#TestCreateArtifact__test_same_title_rewrites_current_and_keeps_previous_as_
                 ),
                 &object::str_("versão 1"),
             ),
-            "unit/test_tools_fs.py:760",
+            "unit/test_tools_fs.py:762",
             None,
         );
         r#history_sidecar = object::call_method(
@@ -3209,7 +3209,7 @@ fn r#TestCreateArtifact__test_same_title_rewrites_current_and_keeps_previous_as_
                 "exists",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_tools_fs.py:762",
+            "unit/test_tools_fs.py:764",
             None,
         );
         r#metadata = object::call(
@@ -3231,7 +3231,7 @@ fn r#TestCreateArtifact__test_same_title_rewrites_current_and_keeps_previous_as_
                 ),
                 &object::getattr(&object::local(&r#history, "history"), "stem"),
             ),
-            "unit/test_tools_fs.py:764",
+            "unit/test_tools_fs.py:766",
             None,
         );
         object::assert_(
@@ -3245,7 +3245,7 @@ fn r#TestCreateArtifact__test_same_title_rewrites_current_and_keeps_previous_as_
                     Args::new(vec![object::local(&r#history, "history")], vec![]),
                 ),
             ),
-            "unit/test_tools_fs.py:765",
+            "unit/test_tools_fs.py:767",
             None,
         );
         object::assert_(
@@ -3253,7 +3253,7 @@ fn r#TestCreateArtifact__test_same_title_rewrites_current_and_keeps_previous_as_
                 &object::local(&r#metadata, "metadata"),
                 &object::str_("sha256"),
             ),
-            "unit/test_tools_fs.py:766",
+            "unit/test_tools_fs.py:768",
             None,
         );
         object::assert_(
@@ -3264,7 +3264,244 @@ fn r#TestCreateArtifact__test_same_title_rewrites_current_and_keeps_previous_as_
                 ),
                 &object::str_("run"),
             ),
-            "unit/test_tools_fs.py:767",
+            "unit/test_tools_fs.py:769",
+            None,
+        );
+        Object::None
+    })
+}
+
+fn r#TestCreateArtifact__test_replay_exato_do_artifact_nao_cria_duplicata_no_historico(
+    __args: Args,
+) -> Object {
+    let mut self__ = __args.bind(0, "self", None);
+    let mut r#tmp_path = __args.bind(1, "tmp_path", None);
+    let mut r#monkeypatch = __args.bind(2, "monkeypatch", None);
+    object::coroutine(move || {
+        let mut r#cfg = Object::Unbound;
+        let mut r#current = Object::Unbound;
+        let mut r#first = Object::Unbound;
+        let mut r#kwargs = Object::Unbound;
+        let mut r#second = Object::Unbound;
+        object::call_method(
+            &object::local(&r#monkeypatch, "monkeypatch"),
+            "setattr",
+            Args::new(
+                vec![
+                    object::name("pathlib.Path"),
+                    object::str_("home"),
+                    object::func("<lambda>", {
+                        let r#tmp_path = r#tmp_path.clone();
+                        move |__args: Args| -> Object {
+                            let r#tmp_path = r#tmp_path.clone();
+                            object::local(&r#tmp_path, "tmp_path")
+                        }
+                    }),
+                ],
+                vec![],
+            ),
+        );
+        r#cfg = r#_cfg(Args::new(vec![object::str_("888888")], vec![]));
+        r#kwargs = object::dict(vec![
+            (object::str_("artifact_type"), object::str_("plan")),
+            (
+                object::str_("title"),
+                object::str_("Plano de Remoção da Workbench Godot"),
+            ),
+            (
+                object::str_("content"),
+                object::str_("# Plano\n\nRemover a integração."),
+            ),
+        ]);
+        r#first = object::call(
+            &object::name("json.loads"),
+            Args::new(
+                vec![object::await_(object::call(
+                    &object::name("backend.tools.fs.create_artifact"),
+                    Args::new(
+                        vec![],
+                        vec![(
+                            "ctx",
+                            object::call(
+                                &object::name("backend.tools.context.ctx_from_config"),
+                                Args::new(vec![object::local(&r#cfg, "cfg")], vec![]),
+                            ),
+                        )],
+                    )
+                    .spread(None, Some(object::local(&r#kwargs, "kwargs"))),
+                ))],
+                vec![],
+            ),
+        );
+        r#second = object::call(
+            &object::name("json.loads"),
+            Args::new(
+                vec![object::await_(object::call(
+                    &object::name("backend.tools.fs.create_artifact"),
+                    Args::new(
+                        vec![],
+                        vec![(
+                            "ctx",
+                            object::call(
+                                &object::name("backend.tools.context.ctx_from_config"),
+                                Args::new(vec![object::local(&r#cfg, "cfg")], vec![]),
+                            ),
+                        )],
+                    )
+                    .spread(None, Some(object::local(&r#kwargs, "kwargs"))),
+                ))],
+                vec![],
+            ),
+        );
+        r#current = object::call(
+            &object::name("pathlib.Path"),
+            Args::new(
+                vec![object::getitem(
+                    &object::local(&r#first, "first"),
+                    &object::str_("path"),
+                )],
+                vec![],
+            ),
+        );
+        object::assert_(
+            &object::cmp_eq(
+                &object::getitem(&object::local(&r#second, "second"), &object::str_("path")),
+                &object::getitem(&object::local(&r#first, "first"), &object::str_("path")),
+            ),
+            "unit/test_tools_fs.py:787",
+            None,
+        );
+        object::assert_(
+            &object::not(&object::call_method(
+                &object::call_method(
+                    &object::local(&r#current, "current"),
+                    "with_name",
+                    Args::new(
+                        vec![object::fstring(vec![
+                            object::format_value(
+                                &object::getattr(&object::local(&r#current, "current"), "stem"),
+                                "",
+                                "",
+                            ),
+                            object::str_("-1.md"),
+                        ])],
+                        vec![],
+                    ),
+                ),
+                "exists",
+                Args::new(vec![], vec![]),
+            )),
+            "unit/test_tools_fs.py:788",
+            None,
+        );
+        Object::None
+    })
+}
+
+fn r#TestCreateArtifact__test_planos_com_titulos_diferentes_compartilham_chave_da_sessao(
+    __args: Args,
+) -> Object {
+    let mut self__ = __args.bind(0, "self", None);
+    let mut r#tmp_path = __args.bind(1, "tmp_path", None);
+    let mut r#monkeypatch = __args.bind(2, "monkeypatch", None);
+    object::coroutine(move || {
+        let mut r#cfg = Object::Unbound;
+        let mut r#first = Object::Unbound;
+        let mut r#second = Object::Unbound;
+        object::call_method(
+            &object::local(&r#monkeypatch, "monkeypatch"),
+            "setattr",
+            Args::new(
+                vec![
+                    object::name("pathlib.Path"),
+                    object::str_("home"),
+                    object::func("<lambda>", {
+                        let r#tmp_path = r#tmp_path.clone();
+                        move |__args: Args| -> Object {
+                            let r#tmp_path = r#tmp_path.clone();
+                            object::local(&r#tmp_path, "tmp_path")
+                        }
+                    }),
+                ],
+                vec![],
+            ),
+        );
+        r#cfg = r#_cfg(Args::new(vec![object::str_("888889")], vec![]));
+        r#first = object::call(
+            &object::name("json.loads"),
+            Args::new(
+                vec![object::await_(object::call(
+                    &object::name("backend.tools.fs.create_artifact"),
+                    Args::new(
+                        vec![],
+                        vec![
+                            ("artifact_type", object::str_("plan")),
+                            ("title", object::str_("Plano de remoção Godot")),
+                            ("content", object::str_("primeiro")),
+                            (
+                                "ctx",
+                                object::call(
+                                    &object::name("backend.tools.context.ctx_from_config"),
+                                    Args::new(vec![object::local(&r#cfg, "cfg")], vec![]),
+                                ),
+                            ),
+                        ],
+                    ),
+                ))],
+                vec![],
+            ),
+        );
+        r#second = object::call(
+            &object::name("json.loads"),
+            Args::new(
+                vec![object::await_(object::call(
+                    &object::name("backend.tools.fs.create_artifact"),
+                    Args::new(
+                        vec![],
+                        vec![
+                            ("artifact_type", object::str_("plan")),
+                            ("title", object::str_("Plano para remover workbench")),
+                            ("content", object::str_("segundo")),
+                            (
+                                "ctx",
+                                object::call(
+                                    &object::name("backend.tools.context.ctx_from_config"),
+                                    Args::new(vec![object::local(&r#cfg, "cfg")], vec![]),
+                                ),
+                            ),
+                        ],
+                    ),
+                ))],
+                vec![],
+            ),
+        );
+        object::assert_(
+            &object::cmp_eq(
+                &object::getitem(&object::local(&r#second, "second"), &object::str_("path")),
+                &object::getitem(&object::local(&r#first, "first"), &object::str_("path")),
+            ),
+            "unit/test_tools_fs.py:813",
+            None,
+        );
+        object::assert_(
+            &object::cmp_eq(
+                &object::call_method(
+                    &object::call(
+                        &object::name("pathlib.Path"),
+                        Args::new(
+                            vec![object::getitem(
+                                &object::local(&r#second, "second"),
+                                &object::str_("path"),
+                            )],
+                            vec![],
+                        ),
+                    ),
+                    "read_text",
+                    Args::new(vec![], vec![("encoding", object::str_("utf-8"))]),
+                ),
+                &object::str_("segundo"),
+            ),
+            "unit/test_tools_fs.py:814",
             None,
         );
         Object::None
@@ -3408,7 +3645,7 @@ fn r#TestCreateArtifact__test_third_write_rotates_history_without_losing_the_fir
                 ),
                 &object::str_("v3"),
             ),
-            "unit/test_tools_fs.py:798",
+            "unit/test_tools_fs.py:845",
             None,
         );
         r#h1 = object::call_method(
@@ -3450,7 +3687,7 @@ fn r#TestCreateArtifact__test_third_write_rotates_history_without_losing_the_fir
                 ),
                 &object::str_("v1"),
             ),
-            "unit/test_tools_fs.py:801",
+            "unit/test_tools_fs.py:848",
             None,
         );
         object::assert_(
@@ -3462,7 +3699,7 @@ fn r#TestCreateArtifact__test_third_write_rotates_history_without_losing_the_fir
                 ),
                 &object::str_("v2"),
             ),
-            "unit/test_tools_fs.py:802",
+            "unit/test_tools_fs.py:849",
             None,
         );
         object::assert_(
@@ -3473,7 +3710,7 @@ fn r#TestCreateArtifact__test_third_write_rotates_history_without_losing_the_fir
                     Args::new(vec![object::local(&r#current, "current")], vec![]),
                 ),
             ),
-            "unit/test_tools_fs.py:803",
+            "unit/test_tools_fs.py:850",
             None,
         );
         Object::None
@@ -3594,7 +3831,7 @@ fn r#TestCreateArtifact__test_sidecar_rotation_failure_keeps_current_artifact(
                 &object::local(&r#rotated, "rotated"),
                 &object::local(&r#current, "current"),
             ),
-            "unit/test_tools_fs.py:827",
+            "unit/test_tools_fs.py:874",
             None,
         );
         object::assert_(
@@ -3606,7 +3843,7 @@ fn r#TestCreateArtifact__test_sidecar_rotation_failure_keeps_current_artifact(
                 ),
                 &object::str_("versão nova"),
             ),
-            "unit/test_tools_fs.py:828",
+            "unit/test_tools_fs.py:875",
             None,
         );
         object::assert_(
@@ -3615,7 +3852,7 @@ fn r#TestCreateArtifact__test_sidecar_rotation_failure_keeps_current_artifact(
                 "exists",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_tools_fs.py:829",
+            "unit/test_tools_fs.py:876",
             None,
         );
         Object::None
@@ -3698,7 +3935,7 @@ fn r#TestCreateArtifact__test_writes_artifact_type_sidecar_read_by_api(__args: A
                 "exists",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_tools_fs.py:849",
+            "unit/test_tools_fs.py:896",
             None,
         );
         object::assert_(
@@ -3710,7 +3947,7 @@ fn r#TestCreateArtifact__test_writes_artifact_type_sidecar_read_by_api(__args: A
                 ),
                 &object::str_("architecture"),
             ),
-            "unit/test_tools_fs.py:850",
+            "unit/test_tools_fs.py:897",
             None,
         );
         Object::None
@@ -3769,7 +4006,7 @@ fn r#TestCreateArtifact__test_generic_title_rejected(__args: Args) -> Object {
         );
         object::assert_(
             &object::in_(&object::str_("error"), &object::local(&r#data, "data")),
-            "unit/test_tools_fs.py:868",
+            "unit/test_tools_fs.py:915",
             None,
         );
         object::assert_(
@@ -3781,7 +4018,7 @@ fn r#TestCreateArtifact__test_generic_title_rejected(__args: Args) -> Object {
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_tools_fs.py:869",
+            "unit/test_tools_fs.py:916",
             None,
         );
         Object::None
@@ -3843,7 +4080,7 @@ fn r#TestCreateArtifact__test_descriptive_title_still_accepted(__args: Args) -> 
         );
         object::assert_(
             &object::not_in(&object::str_("error"), &object::local(&r#data, "data")),
-            "unit/test_tools_fs.py:885",
+            "unit/test_tools_fs.py:932",
             None,
         );
         object::assert_(
@@ -3861,7 +4098,7 @@ fn r#TestCreateArtifact__test_descriptive_title_still_accepted(__args: Args) -> 
                 "exists",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_tools_fs.py:886",
+            "unit/test_tools_fs.py:933",
             None,
         );
         Object::None
@@ -3995,7 +4232,7 @@ fn r#TestCreateArtifact__test_mirrors_current_version_to_active_workspace(__args
         );
         object::assert_(
             &object::not_in(&object::str_("error"), &object::local(&r#data, "data")),
-            "unit/test_tools_fs.py:923",
+            "unit/test_tools_fs.py:970",
             None,
         );
         r#mirror = object::div(
@@ -4026,7 +4263,7 @@ fn r#TestCreateArtifact__test_mirrors_current_version_to_active_workspace(__args
                 "exists",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_tools_fs.py:926",
+            "unit/test_tools_fs.py:973",
             None,
         );
         object::assert_(
@@ -4038,7 +4275,7 @@ fn r#TestCreateArtifact__test_mirrors_current_version_to_active_workspace(__args
                 ),
                 &object::str_("conteudo do plano"),
             ),
-            "unit/test_tools_fs.py:927",
+            "unit/test_tools_fs.py:974",
             None,
         );
         Object::None
@@ -4133,7 +4370,7 @@ fn r#TestCreateArtifact__test_sem_workspace_id_nao_resolve_workspace_default(
         );
         object::assert_(
             &object::not_in(&object::str_("error"), &object::local(&r#data, "data")),
-            "unit/test_tools_fs.py:952",
+            "unit/test_tools_fs.py:999",
             None,
         );
         Object::None
@@ -4192,7 +4429,7 @@ fn r#TestCreateArtifact__test_invalid_type_returns_error(__args: Args) -> Object
         );
         object::assert_(
             &object::in_(&object::str_("error"), &object::local(&r#data, "data")),
-            "unit/test_tools_fs.py:968",
+            "unit/test_tools_fs.py:1015",
             None,
         );
         Object::None
@@ -4251,7 +4488,7 @@ fn r#TestCreateArtifact__test_empty_title_returns_error(__args: Args) -> Object 
         );
         object::assert_(
             &object::in_(&object::str_("error"), &object::local(&r#data, "data")),
-            "unit/test_tools_fs.py:984",
+            "unit/test_tools_fs.py:1031",
             None,
         );
         Object::None
@@ -4310,7 +4547,7 @@ fn r#TestCreateArtifact__test_empty_content_returns_error(__args: Args) -> Objec
         );
         object::assert_(
             &object::in_(&object::str_("error"), &object::local(&r#data, "data")),
-            "unit/test_tools_fs.py:1000",
+            "unit/test_tools_fs.py:1047",
             None,
         );
         Object::None
@@ -4385,7 +4622,7 @@ fn r#TestCreateArtifact__test_all_valid_types_accepted(__args: Args) -> Object {
             );
             object::assert_(
                 &object::not_in(&object::str_("error"), &object::local(&r#data, "data")),
-                "unit/test_tools_fs.py:1017",
+                "unit/test_tools_fs.py:1064",
                 Some(object::fstring(vec![
                     object::str_("tipo '"),
                     object::format_value(&object::local(&r#artifact_type, "artifact_type"), "", ""),
@@ -4455,7 +4692,7 @@ fn r#TestCreateArtifact__test_missing_thread_id_returns_error_instead_of_silent_
         );
         object::assert_(
             &object::in_(&object::str_("error"), &object::local(&r#data, "data")),
-            "unit/test_tools_fs.py:1039",
+            "unit/test_tools_fs.py:1086",
             None,
         );
         Object::None
@@ -4464,7 +4701,7 @@ fn r#TestCreateArtifact__test_missing_thread_id_returns_error_instead_of_silent_
 
 fn __class_TestCreateArtifact() -> Object {
     static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
-    VALUE.get_or_init(|| classes::class("TestCreateArtifact", vec![], vec![("_isolate_artifact_home", object::func("_isolate_artifact_home", r#TestCreateArtifact___isolate_artifact_home)), ("test_creates_file_and_returns_json", object::func("test_creates_file_and_returns_json", r#TestCreateArtifact__test_creates_file_and_returns_json)), ("test_subagent_artifact_is_saved_under_parent_session", object::func("test_subagent_artifact_is_saved_under_parent_session", r#TestCreateArtifact__test_subagent_artifact_is_saved_under_parent_session)), ("test_rejects_invalid_artifact_session_path", object::func("test_rejects_invalid_artifact_session_path", r#TestCreateArtifact__test_rejects_invalid_artifact_session_path)), ("test_saved_under_session_dir", object::func("test_saved_under_session_dir", r#TestCreateArtifact__test_saved_under_session_dir)), ("test_same_title_rewrites_current_and_keeps_previous_as_history", object::func("test_same_title_rewrites_current_and_keeps_previous_as_history", r#TestCreateArtifact__test_same_title_rewrites_current_and_keeps_previous_as_history)), ("test_third_write_rotates_history_without_losing_the_first", object::func("test_third_write_rotates_history_without_losing_the_first", r#TestCreateArtifact__test_third_write_rotates_history_without_losing_the_first)), ("test_sidecar_rotation_failure_keeps_current_artifact", object::func("test_sidecar_rotation_failure_keeps_current_artifact", r#TestCreateArtifact__test_sidecar_rotation_failure_keeps_current_artifact)), ("test_writes_artifact_type_sidecar_read_by_api", object::func("test_writes_artifact_type_sidecar_read_by_api", r#TestCreateArtifact__test_writes_artifact_type_sidecar_read_by_api)), ("test_generic_title_rejected", object::func("test_generic_title_rejected", r#TestCreateArtifact__test_generic_title_rejected)), ("test_descriptive_title_still_accepted", object::func("test_descriptive_title_still_accepted", r#TestCreateArtifact__test_descriptive_title_still_accepted)), ("test_mirrors_current_version_to_active_workspace", object::func("test_mirrors_current_version_to_active_workspace", r#TestCreateArtifact__test_mirrors_current_version_to_active_workspace)), ("test_sem_workspace_id_nao_resolve_workspace_default", object::func("test_sem_workspace_id_nao_resolve_workspace_default", r#TestCreateArtifact__test_sem_workspace_id_nao_resolve_workspace_default)), ("test_invalid_type_returns_error", object::func("test_invalid_type_returns_error", r#TestCreateArtifact__test_invalid_type_returns_error)), ("test_empty_title_returns_error", object::func("test_empty_title_returns_error", r#TestCreateArtifact__test_empty_title_returns_error)), ("test_empty_content_returns_error", object::func("test_empty_content_returns_error", r#TestCreateArtifact__test_empty_content_returns_error)), ("test_all_valid_types_accepted", object::func("test_all_valid_types_accepted", r#TestCreateArtifact__test_all_valid_types_accepted)), ("test_missing_thread_id_returns_error_instead_of_silent_default", object::func("test_missing_thread_id_returns_error_instead_of_silent_default", r#TestCreateArtifact__test_missing_thread_id_returns_error_instead_of_silent_default))])).clone()
+    VALUE.get_or_init(|| classes::class("TestCreateArtifact", vec![], vec![("_isolate_artifact_home", object::func("_isolate_artifact_home", r#TestCreateArtifact___isolate_artifact_home)), ("test_creates_file_and_returns_json", object::func("test_creates_file_and_returns_json", r#TestCreateArtifact__test_creates_file_and_returns_json)), ("test_subagent_artifact_is_saved_under_parent_session", object::func("test_subagent_artifact_is_saved_under_parent_session", r#TestCreateArtifact__test_subagent_artifact_is_saved_under_parent_session)), ("test_rejects_invalid_artifact_session_path", object::func("test_rejects_invalid_artifact_session_path", r#TestCreateArtifact__test_rejects_invalid_artifact_session_path)), ("test_saved_under_session_dir", object::func("test_saved_under_session_dir", r#TestCreateArtifact__test_saved_under_session_dir)), ("test_same_title_rewrites_current_and_keeps_previous_as_history", object::func("test_same_title_rewrites_current_and_keeps_previous_as_history", r#TestCreateArtifact__test_same_title_rewrites_current_and_keeps_previous_as_history)), ("test_replay_exato_do_artifact_nao_cria_duplicata_no_historico", object::func("test_replay_exato_do_artifact_nao_cria_duplicata_no_historico", r#TestCreateArtifact__test_replay_exato_do_artifact_nao_cria_duplicata_no_historico)), ("test_planos_com_titulos_diferentes_compartilham_chave_da_sessao", object::func("test_planos_com_titulos_diferentes_compartilham_chave_da_sessao", r#TestCreateArtifact__test_planos_com_titulos_diferentes_compartilham_chave_da_sessao)), ("test_third_write_rotates_history_without_losing_the_first", object::func("test_third_write_rotates_history_without_losing_the_first", r#TestCreateArtifact__test_third_write_rotates_history_without_losing_the_first)), ("test_sidecar_rotation_failure_keeps_current_artifact", object::func("test_sidecar_rotation_failure_keeps_current_artifact", r#TestCreateArtifact__test_sidecar_rotation_failure_keeps_current_artifact)), ("test_writes_artifact_type_sidecar_read_by_api", object::func("test_writes_artifact_type_sidecar_read_by_api", r#TestCreateArtifact__test_writes_artifact_type_sidecar_read_by_api)), ("test_generic_title_rejected", object::func("test_generic_title_rejected", r#TestCreateArtifact__test_generic_title_rejected)), ("test_descriptive_title_still_accepted", object::func("test_descriptive_title_still_accepted", r#TestCreateArtifact__test_descriptive_title_still_accepted)), ("test_mirrors_current_version_to_active_workspace", object::func("test_mirrors_current_version_to_active_workspace", r#TestCreateArtifact__test_mirrors_current_version_to_active_workspace)), ("test_sem_workspace_id_nao_resolve_workspace_default", object::func("test_sem_workspace_id_nao_resolve_workspace_default", r#TestCreateArtifact__test_sem_workspace_id_nao_resolve_workspace_default)), ("test_invalid_type_returns_error", object::func("test_invalid_type_returns_error", r#TestCreateArtifact__test_invalid_type_returns_error)), ("test_empty_title_returns_error", object::func("test_empty_title_returns_error", r#TestCreateArtifact__test_empty_title_returns_error)), ("test_empty_content_returns_error", object::func("test_empty_content_returns_error", r#TestCreateArtifact__test_empty_content_returns_error)), ("test_all_valid_types_accepted", object::func("test_all_valid_types_accepted", r#TestCreateArtifact__test_all_valid_types_accepted)), ("test_missing_thread_id_returns_error_instead_of_silent_default", object::func("test_missing_thread_id_returns_error_instead_of_silent_default", r#TestCreateArtifact__test_missing_thread_id_returns_error_instead_of_silent_default))])).clone()
 }
 
 fn r#TestArtifactSlug__test_basic_slug(__args: Args) -> Object {
@@ -4479,7 +4716,7 @@ fn r#TestArtifactSlug__test_basic_slug(__args: Args) -> Object {
             &object::local(&r#slug, "slug"),
             &object::str_("plano-de-implementacao"),
         ),
-        "unit/test_tools_fs.py:1053",
+        "unit/test_tools_fs.py:1100",
         None,
     );
     Object::None
@@ -4503,7 +4740,7 @@ fn r#TestArtifactSlug__test_long_title_not_truncated(__args: Args) -> Object {
             ),
             &Object::Int(100),
         ),
-        "unit/test_tools_fs.py:1061",
+        "unit/test_tools_fs.py:1108",
         None,
     );
     Object::None
@@ -4519,7 +4756,7 @@ fn r#TestArtifactSlug__test_empty_falls_back(__args: Args) -> Object {
             ),
             &object::str_("artifact"),
         ),
-        "unit/test_tools_fs.py:1067",
+        "unit/test_tools_fs.py:1114",
         None,
     );
     object::assert_(
@@ -4530,7 +4767,7 @@ fn r#TestArtifactSlug__test_empty_falls_back(__args: Args) -> Object {
             ),
             &object::str_("artifact"),
         ),
-        "unit/test_tools_fs.py:1068",
+        "unit/test_tools_fs.py:1115",
         None,
     );
     Object::None
@@ -4546,7 +4783,7 @@ fn r#TestArtifactSlug__test_spaces_become_hyphens(__args: Args) -> Object {
             ),
             &object::str_("hello-world"),
         ),
-        "unit/test_tools_fs.py:1074",
+        "unit/test_tools_fs.py:1121",
         None,
     );
     Object::None
@@ -4561,7 +4798,7 @@ fn r#TestArtifactSlug__test_no_consecutive_hyphens(__args: Args) -> Object {
     );
     object::assert_(
         &object::not_in(&object::str_("--"), &object::local(&r#slug, "slug")),
-        "unit/test_tools_fs.py:1081",
+        "unit/test_tools_fs.py:1128",
         None,
     );
     Object::None
@@ -4623,7 +4860,7 @@ fn r#_approve_current_hooks(root__arg: PathBuf) -> () {
     );
     object::assert_(
         &object::is_not(&object::local(&r#config, "config"), &Object::None),
-        "unit/test_tools_fs.py:1095",
+        "unit/test_tools_fs.py:1142",
         None,
     );
     r#workspace = object::call(
@@ -4632,7 +4869,7 @@ fn r#_approve_current_hooks(root__arg: PathBuf) -> () {
     );
     object::assert_(
         &object::is_not(&object::local(&r#workspace, "workspace"), &Object::None),
-        "unit/test_tools_fs.py:1097",
+        "unit/test_tools_fs.py:1144",
         None,
     );
     object::setattr(
@@ -4649,13 +4886,13 @@ fn r#_approve_current_hooks(root__arg: PathBuf) -> () {
             ),
         ),
     );
-    convert::to::<()>(&Object::None, "unit/test_tools_fs.py:1089")
+    convert::to::<()>(&Object::None, "unit/test_tools_fs.py:1136")
 }
 
 fn r#_approve_current_hooks__call(__args: Args) -> Object {
     Object::from(r#_approve_current_hooks(convert::to::<PathBuf>(
         &__args.bind(0, "root", None),
-        "unit/test_tools_fs.py:1089",
+        "unit/test_tools_fs.py:1136",
     )))
 }
 
@@ -4734,7 +4971,7 @@ fn r#TestPostWriteHooksAndAutoCommit__test_file_write_runs_post_write_hook(__arg
                 "exists",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_tools_fs.py:1121",
+            "unit/test_tools_fs.py:1168",
             None,
         );
         Object::None
@@ -4825,7 +5062,7 @@ fn r#TestPostWriteHooksAndAutoCommit__test_post_write_hook_alterado_depois_da_ap
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_tools_fs.py:1144",
+            "unit/test_tools_fs.py:1191",
             None,
         );
         object::assert_(
@@ -4833,7 +5070,7 @@ fn r#TestPostWriteHooksAndAutoCommit__test_post_write_hook_alterado_depois_da_ap
                 &object::str_("mudaram depois da aprovação"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_fs.py:1145",
+            "unit/test_tools_fs.py:1192",
             None,
         );
         Object::None
@@ -4899,7 +5136,7 @@ fn r#TestPostWriteHooksAndAutoCommit__test_file_write_without_config_does_not_ru
                     )
                 }
             },
-            "unit/test_tools_fs.py:1157",
+            "unit/test_tools_fs.py:1204",
             None,
         );
         Object::None
@@ -5030,7 +5267,7 @@ fn r#TestPostWriteHooksAndAutoCommit__test_hook_not_approved_does_not_run_and_wa
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_tools_fs.py:1194",
+            "unit/test_tools_fs.py:1241",
             None,
         );
         object::assert_(
@@ -5042,7 +5279,7 @@ fn r#TestPostWriteHooksAndAutoCommit__test_hook_not_approved_does_not_run_and_wa
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_tools_fs.py:1195",
+            "unit/test_tools_fs.py:1242",
             None,
         );
         Object::None
@@ -5117,7 +5354,7 @@ fn r#TestPostWriteHooksAndAutoCommit__test_hook_approved_after_approve_hooks_run
         );
         object::call_method(
             &object::div(
-                &object::local(&r#proj, "proj"),
+                &object::div(&object::local(&r#proj, "proj"), &object::str_(".vectora")),
                 &object::str_("vectora.toml"),
             ),
             "write_text",
@@ -5188,7 +5425,7 @@ fn r#TestPostWriteHooksAndAutoCommit__test_hook_approved_after_approve_hooks_run
                 "exists",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_tools_fs.py:1226",
+            "unit/test_tools_fs.py:1273",
             None,
         );
         Object::None
@@ -5221,7 +5458,7 @@ fn r#TestPostWriteHooksAndAutoCommit__test_build_hook_argv_never_reinterprets_fi
             &object::getitem(&object::local(&r#argv, "argv"), &Object::Int(0)),
             &object::str_("python"),
         ),
-        "unit/test_tools_fs.py:1239",
+        "unit/test_tools_fs.py:1286",
         None,
     );
     object::assert_(
@@ -5229,7 +5466,7 @@ fn r#TestPostWriteHooksAndAutoCommit__test_build_hook_argv_never_reinterprets_fi
             &object::getitem(&object::local(&r#argv, "argv"), &Object::Int(1)),
             &object::str_("-c"),
         ),
-        "unit/test_tools_fs.py:1240",
+        "unit/test_tools_fs.py:1287",
         None,
     );
     object::assert_(
@@ -5240,12 +5477,12 @@ fn r#TestPostWriteHooksAndAutoCommit__test_build_hook_argv_never_reinterprets_fi
             ),
             &object::getitem(&object::local(&r#argv, "argv"), &Object::Int(2)),
         ),
-        "unit/test_tools_fs.py:1241",
+        "unit/test_tools_fs.py:1288",
         None,
     );
     object::assert_(
         &object::not_in(&object::str_("rm"), &object::local(&r#argv, "argv")),
-        "unit/test_tools_fs.py:1244",
+        "unit/test_tools_fs.py:1291",
         None,
     );
     Object::None
@@ -5387,7 +5624,7 @@ fn r#TestPostWriteHooksAndAutoCommit__test_file_edit_auto_commit_creates_git_com
                     ),
                 ),
             ),
-            "unit/test_tools_fs.py:1275",
+            "unit/test_tools_fs.py:1322",
             None,
         );
         object::assert_(
@@ -5399,7 +5636,7 @@ fn r#TestPostWriteHooksAndAutoCommit__test_file_edit_auto_commit_creates_git_com
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_tools_fs.py:1276",
+            "unit/test_tools_fs.py:1323",
             None,
         );
         Object::None
@@ -5514,7 +5751,7 @@ fn r#TestPostWriteHooksAndAutoCommit__test_file_edit_auto_commit_disabled_by_def
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_tools_fs.py:1302",
+            "unit/test_tools_fs.py:1349",
             None,
         );
         Object::None
@@ -6334,6 +6571,59 @@ mod cases {
                         ],
                     ),
                 )
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_TestCreateArtifact__test_replay_exato_do_artifact_nao_cria_duplicata_no_historico() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_tools_fs.py::TestCreateArtifact.test_replay_exato_do_artifact_nao_cria_duplicata_no_historico",
+            || {
+                let __fixture_tmp_path = doubles::tmp_path_fixture();
+                let __fixture_monkeypatch = doubles::monkeypatch_fixture();
+                let __fixture__isolate_artifact_home =
+                    object::fixture(r#TestCreateArtifact___isolate_artifact_home(Args::new(
+                        vec![object::call(&__class_TestCreateArtifact(), Args::none())],
+                        vec![
+                            ("tmp_path", __fixture_tmp_path.clone()),
+                            ("monkeypatch", __fixture_monkeypatch.clone()),
+                        ],
+                    )));
+                let _ = __fixture__isolate_artifact_home.clone();
+                r#TestCreateArtifact__test_replay_exato_do_artifact_nao_cria_duplicata_no_historico(
+                    Args::new(
+                        vec![object::call(&__class_TestCreateArtifact(), Args::none())],
+                        vec![
+                            ("tmp_path", __fixture_tmp_path.clone()),
+                            ("monkeypatch", __fixture_monkeypatch.clone()),
+                        ],
+                    ),
+                )
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_TestCreateArtifact__test_planos_com_titulos_diferentes_compartilham_chave_da_sessao()
+    {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_tools_fs.py::TestCreateArtifact.test_planos_com_titulos_diferentes_compartilham_chave_da_sessao",
+            || {
+                let __fixture_tmp_path = doubles::tmp_path_fixture();
+                let __fixture_monkeypatch = doubles::monkeypatch_fixture();
+                let __fixture__isolate_artifact_home =
+                    object::fixture(r#TestCreateArtifact___isolate_artifact_home(Args::new(
+                        vec![object::call(&__class_TestCreateArtifact(), Args::none())],
+                        vec![
+                            ("tmp_path", __fixture_tmp_path.clone()),
+                            ("monkeypatch", __fixture_monkeypatch.clone()),
+                        ],
+                    )));
+                let _ = __fixture__isolate_artifact_home.clone();
+                r#TestCreateArtifact__test_planos_com_titulos_diferentes_compartilham_chave_da_sessao(Args::new(vec![object::call(&__class_TestCreateArtifact(), Args::none())], vec![("tmp_path", __fixture_tmp_path.clone()), ("monkeypatch", __fixture_monkeypatch.clone())]))
             },
         );
     }

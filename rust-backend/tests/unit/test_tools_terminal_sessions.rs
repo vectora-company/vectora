@@ -86,6 +86,23 @@ fn r#_fake_session(__args: Args) -> Object {
     Object::None
 }
 
+fn r#_async_session(__args: Args) -> Object {
+    let mut r#terminal_id = __args.bind(0, "terminal_id", None);
+    let mut r#thread_id = __args.bind(1, "thread_id", None);
+    let mut r#workspace_id = __args.bind(2, "workspace_id", None);
+    object::coroutine(move || {
+        return r#_fake_session(Args::new(
+            vec![
+                object::local(&r#terminal_id, "terminal_id"),
+                object::local(&r#thread_id, "thread_id"),
+                object::local(&r#workspace_id, "workspace_id"),
+            ],
+            vec![],
+        ));
+        Object::None
+    })
+}
+
 fn r#_clean_registry(__args: Args) -> Object {
     object::generator(move |__yield| {
         object::call(
@@ -141,11 +158,11 @@ fn r#TestListTerminals__test_open_registra_pty_do_agente_para_a_workbench(__args
             "setattr",
             Args::new(
                 vec![
-                    object::str_("backend.tools.terminal_sessions.PtySession.create"),
+                    object::str_("backend.tools.terminal_sessions.PtySession.create_async"),
                     object::func("<lambda>", {
                         move |__args: Args| -> Object {
                             let mut r#kwargs = __args.rest_kw(&[]);
-                            r#_fake_session(Args::new(
+                            r#_async_session(Args::new(
                                 vec![
                                     object::getitem(
                                         &object::local(&r#kwargs, "kwargs"),
@@ -196,7 +213,7 @@ fn r#TestListTerminals__test_open_registra_pty_do_agente_para_a_workbench(__args
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("status")),
                 &object::str_("opened"),
             ),
-            "unit/test_tools_terminal_sessions.py:78",
+            "unit/test_tools_terminal_sessions.py:84",
             None,
         );
         object::assert_(
@@ -204,7 +221,7 @@ fn r#TestListTerminals__test_open_registra_pty_do_agente_para_a_workbench(__args
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("shared")),
                 &Object::Bool(true),
             ),
-            "unit/test_tools_terminal_sessions.py:79",
+            "unit/test_tools_terminal_sessions.py:85",
             None,
         );
         object::assert_(
@@ -221,7 +238,7 @@ fn r#TestListTerminals__test_open_registra_pty_do_agente_para_a_workbench(__args
                 ),
                 &Object::None,
             ),
-            "unit/test_tools_terminal_sessions.py:80",
+            "unit/test_tools_terminal_sessions.py:86",
             None,
         );
         Object::None
@@ -303,7 +320,7 @@ fn r#TestListTerminals__test_lista_terminais_do_usuario_no_workspace(__args: Arg
                 },
                 &object::list(vec![object::str_("t2"), object::str_("t1")]),
             ),
-            "unit/test_tools_terminal_sessions.py:93",
+            "unit/test_tools_terminal_sessions.py:99",
             None,
         );
         Object::None
@@ -359,7 +376,7 @@ fn r#TestListTerminals__test_attach_vincula_terminal_de_outra_thread(__args: Arg
                     (object::str_("terminal_id"), object::str_("t1")),
                 ]),
             ),
-            "unit/test_tools_terminal_sessions.py:101",
+            "unit/test_tools_terminal_sessions.py:107",
             None,
         );
         r#session = object::call(
@@ -368,7 +385,7 @@ fn r#TestListTerminals__test_attach_vincula_terminal_de_outra_thread(__args: Arg
         );
         object::assert_(
             &object::is_not(&object::local(&r#session, "session"), &Object::None),
-            "unit/test_tools_terminal_sessions.py:103",
+            "unit/test_tools_terminal_sessions.py:109",
             None,
         );
         object::assert_(
@@ -376,7 +393,7 @@ fn r#TestListTerminals__test_attach_vincula_terminal_de_outra_thread(__args: Arg
                 &object::getattr(&object::local(&r#session, "session"), "thread_id"),
                 &object::str_("thr-agent"),
             ),
-            "unit/test_tools_terminal_sessions.py:104",
+            "unit/test_tools_terminal_sessions.py:110",
             None,
         );
         Object::None
@@ -432,7 +449,7 @@ fn r#TestListTerminals__test_attach_rejeita_usuario_ou_workspace_diferente(__arg
                 ),
                 &object::str_("error"),
             ),
-            "unit/test_tools_terminal_sessions.py:115",
+            "unit/test_tools_terminal_sessions.py:121",
             None,
         );
         Object::None
@@ -481,7 +498,7 @@ fn r#TestListTerminals__test_write_sem_request_id_gera_idempotency_key(__args: A
                                         101u8, 119u8, 32u8, 51u8, 49u8, 57u8, 10u8,
                                     ]),
                                 ),
-                                "unit/test_tools_terminal_sessions.py:129",
+                                "unit/test_tools_terminal_sessions.py:135",
                                 None,
                             );
                             object::assert_(
@@ -490,7 +507,7 @@ fn r#TestListTerminals__test_write_sem_request_id_gera_idempotency_key(__args: A
                                     "startswith",
                                     Args::new(vec![object::str_("agent-write-")], vec![]),
                                 ),
-                                "unit/test_tools_terminal_sessions.py:130",
+                                "unit/test_tools_terminal_sessions.py:136",
                                 None,
                             );
                             return object::dict(vec![
@@ -546,7 +563,7 @@ fn r#TestListTerminals__test_write_sem_request_id_gera_idempotency_key(__args: A
                 ),
                 &object::str_("accepted"),
             ),
-            "unit/test_tools_terminal_sessions.py:139",
+            "unit/test_tools_terminal_sessions.py:145",
             None,
         );
         Object::None
@@ -608,7 +625,7 @@ fn r#TestListTerminals__test_sem_contexto_nao_lista_sessoes(__args: Args) -> Obj
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("terminals")),
                 &object::list(vec![]),
             ),
-            "unit/test_tools_terminal_sessions.py:148",
+            "unit/test_tools_terminal_sessions.py:154",
             None,
         );
         Object::None
@@ -688,7 +705,7 @@ fn r#TestListTerminals__test_lista_apenas_thread_e_workspace(__args: Args) -> Ob
                 },
                 &object::list(vec![object::str_("t1")]),
             ),
-            "unit/test_tools_terminal_sessions.py:157",
+            "unit/test_tools_terminal_sessions.py:163",
             None,
         );
         Object::None
@@ -722,7 +739,7 @@ fn r#TestListTerminals__test_sem_terminais_retorna_lista_vazia_sem_erro(__args: 
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("terminals")),
                 &object::list(vec![]),
             ),
-            "unit/test_tools_terminal_sessions.py:163",
+            "unit/test_tools_terminal_sessions.py:169",
             None,
         );
         Object::None
@@ -840,7 +857,7 @@ fn r#TestCloseTerminal__test_fecha_terminal_existente(__args: Args) -> Object {
                     (object::str_("terminal_id"), object::str_("t1")),
                 ]),
             ),
-            "unit/test_tools_terminal_sessions.py:175",
+            "unit/test_tools_terminal_sessions.py:181",
             None,
         );
         object::assert_(
@@ -851,7 +868,7 @@ fn r#TestCloseTerminal__test_fecha_terminal_existente(__args: Args) -> Object {
                 ),
                 &Object::None,
             ),
-            "unit/test_tools_terminal_sessions.py:176",
+            "unit/test_tools_terminal_sessions.py:182",
             None,
         );
         Object::None
@@ -876,7 +893,7 @@ fn r#TestCloseTerminal__test_terminal_inexistente_retorna_erro_claro(__args: Arg
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_terminal_sessions.py:182",
+            "unit/test_tools_terminal_sessions.py:188",
             None,
         );
         Object::None
@@ -901,7 +918,7 @@ fn r#TestCloseTerminal__test_terminal_id_vazio_retorna_erro(__args: Args) -> Obj
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_terminal_sessions.py:188",
+            "unit/test_tools_terminal_sessions.py:194",
             None,
         );
         Object::None
@@ -1053,7 +1070,7 @@ fn r#TestInteractiveTerminalTools__test_leitura_e_escrita_respeitam_contexto(
                 &object::getitem(&object::local(&r#read, "read"), &object::str_("output")),
                 &object::str_("prompt: "),
             ),
-            "unit/test_tools_terminal_sessions.py:220",
+            "unit/test_tools_terminal_sessions.py:226",
             None,
         );
         object::assert_(
@@ -1080,7 +1097,7 @@ fn r#TestInteractiveTerminalTools__test_leitura_e_escrita_respeitam_contexto(
                 ),
                 &object::str_("accepted"),
             ),
-            "unit/test_tools_terminal_sessions.py:221",
+            "unit/test_tools_terminal_sessions.py:227",
             None,
         );
         Object::None
@@ -1197,7 +1214,7 @@ fn r#TestInteractiveTerminalTools__test_usuario_diferente_nao_le_nem_escreve(
                 ),
                 &object::str_("not_found"),
             ),
-            "unit/test_tools_terminal_sessions.py:247",
+            "unit/test_tools_terminal_sessions.py:253",
             None,
         );
         object::assert_(
@@ -1224,7 +1241,7 @@ fn r#TestInteractiveTerminalTools__test_usuario_diferente_nao_le_nem_escreve(
                 ),
                 &object::str_("not_found"),
             ),
-            "unit/test_tools_terminal_sessions.py:250",
+            "unit/test_tools_terminal_sessions.py:256",
             None,
         );
         object::assert_(
@@ -1244,7 +1261,7 @@ fn r#TestInteractiveTerminalTools__test_usuario_diferente_nao_le_nem_escreve(
                 ),
                 &object::list(vec![]),
             ),
-            "unit/test_tools_terminal_sessions.py:254",
+            "unit/test_tools_terminal_sessions.py:260",
             None,
         );
         Object::None
@@ -1304,7 +1321,7 @@ fn r#TestInteractiveTerminalTools__test_escrita_gera_request_id_e_mantem_isolame
                 ),
                 &object::str_("accepted"),
             ),
-            "unit/test_tools_terminal_sessions.py:259",
+            "unit/test_tools_terminal_sessions.py:265",
             None,
         );
         r#session = object::call(
@@ -1313,7 +1330,7 @@ fn r#TestInteractiveTerminalTools__test_escrita_gera_request_id_e_mantem_isolame
         );
         object::assert_(
             &object::is_not(&object::local(&r#session, "session"), &Object::None),
-            "unit/test_tools_terminal_sessions.py:273",
+            "unit/test_tools_terminal_sessions.py:279",
             None,
         );
         r#read_since = object::func("read_since", {
@@ -1375,7 +1392,7 @@ fn r#TestInteractiveTerminalTools__test_escrita_gera_request_id_e_mantem_isolame
                 ),
                 &object::str_("ok"),
             ),
-            "unit/test_tools_terminal_sessions.py:287",
+            "unit/test_tools_terminal_sessions.py:293",
             None,
         );
         Object::None
@@ -1426,7 +1443,7 @@ fn r#TestInteractiveTerminalTools__test_write_submit_envia_enter_explicitamente(
                                         110u8, 116u8, 111u8, 13u8,
                                     ]),
                                 ),
-                                "unit/test_tools_terminal_sessions.py:308",
+                                "unit/test_tools_terminal_sessions.py:314",
                                 None,
                             );
                             return object::dict(vec![
@@ -1485,7 +1502,7 @@ fn r#TestInteractiveTerminalTools__test_write_submit_envia_enter_explicitamente(
                 ),
                 &object::str_("accepted"),
             ),
-            "unit/test_tools_terminal_sessions.py:318",
+            "unit/test_tools_terminal_sessions.py:324",
             None,
         );
         Object::None

@@ -87,6 +87,22 @@ fn r#_register(__args: Args) -> Object {
     Object::None
 }
 
+fn r#_request(__args: Args) -> Object {
+    return object::call(
+        &object::name("starlette.requests.Request"),
+        Args::new(
+            vec![object::dict(vec![
+                (object::str_("type"), object::str_("http")),
+                (object::str_("method"), object::str_("PUT")),
+                (object::str_("path"), object::str_("/")),
+                (object::str_("headers"), object::list(vec![])),
+            ])],
+            vec![],
+        ),
+    );
+    Object::None
+}
+
 fn r#test_get_sem_politica_devolve_o_padrao(__args: Args) -> Object {
     let mut r#tmp_path = __args.bind(0, "tmp_path", None);
     let mut r#monkeypatch = __args.bind(1, "monkeypatch", None);
@@ -106,9 +122,9 @@ fn r#test_get_sem_politica_devolve_o_padrao(__args: Args) -> Object {
         object::assert_(
             &object::is(
                 &object::getattr(&object::local(&r#resp, "resp"), "enabled"),
-                &Object::Bool(false),
+                &Object::Bool(true),
             ),
-            "unit/test_workspaces_sandbox_policy.py:62",
+            "unit/test_workspaces_sandbox_policy.py:66",
             None,
         );
         object::assert_(
@@ -116,7 +132,7 @@ fn r#test_get_sem_politica_devolve_o_padrao(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "user_policy"),
                 &Object::Bool(false),
             ),
-            "unit/test_workspaces_sandbox_policy.py:63",
+            "unit/test_workspaces_sandbox_policy.py:67",
             None,
         );
         object::assert_(
@@ -124,7 +140,7 @@ fn r#test_get_sem_politica_devolve_o_padrao(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "ignored_repo_keys"),
                 &object::list(vec![]),
             ),
-            "unit/test_workspaces_sandbox_policy.py:64",
+            "unit/test_workspaces_sandbox_policy.py:68",
             None,
         );
         Object::None
@@ -171,7 +187,7 @@ fn r#test_workspace_inexistente_responde_404(__args: Args) -> Object {
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_workspaces_sandbox_policy.py:76",
+            "unit/test_workspaces_sandbox_policy.py:80",
             None,
         );
         Object::None
@@ -207,6 +223,7 @@ fn r#test_put_grava_fora_do_workspace_e_devolve_a_efetiva(__args: Args) -> Objec
                             ],
                         ),
                     ),
+                    r#_request(Args::new(vec![], vec![])),
                 ],
                 vec![],
             ),
@@ -216,7 +233,7 @@ fn r#test_put_grava_fora_do_workspace_e_devolve_a_efetiva(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#resp, "resp"), "enabled"),
                 &Object::Bool(true),
             ),
-            "unit/test_workspaces_sandbox_policy.py:95",
+            "unit/test_workspaces_sandbox_policy.py:100",
             None,
         );
         object::assert_(
@@ -224,7 +241,7 @@ fn r#test_put_grava_fora_do_workspace_e_devolve_a_efetiva(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#resp, "resp"), "rw_paths"),
                 &object::list(vec![object::str_("/dados")]),
             ),
-            "unit/test_workspaces_sandbox_policy.py:96",
+            "unit/test_workspaces_sandbox_policy.py:101",
             None,
         );
         object::assert_(
@@ -232,7 +249,7 @@ fn r#test_put_grava_fora_do_workspace_e_devolve_a_efetiva(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#resp, "resp"), "env_pass"),
                 &object::list(vec![object::str_("NPM_TOKEN")]),
             ),
-            "unit/test_workspaces_sandbox_policy.py:97",
+            "unit/test_workspaces_sandbox_policy.py:102",
             None,
         );
         object::assert_(
@@ -240,7 +257,7 @@ fn r#test_put_grava_fora_do_workspace_e_devolve_a_efetiva(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#resp, "resp"), "allow_tcp_ports"),
                 &object::list(vec![Object::Int(8080)]),
             ),
-            "unit/test_workspaces_sandbox_policy.py:98",
+            "unit/test_workspaces_sandbox_policy.py:103",
             None,
         );
         object::assert_(
@@ -248,7 +265,7 @@ fn r#test_put_grava_fora_do_workspace_e_devolve_a_efetiva(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#resp, "resp"), "git_writable"),
                 &Object::Bool(true),
             ),
-            "unit/test_workspaces_sandbox_policy.py:99",
+            "unit/test_workspaces_sandbox_policy.py:104",
             None,
         );
         object::assert_(
@@ -256,7 +273,7 @@ fn r#test_put_grava_fora_do_workspace_e_devolve_a_efetiva(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#resp, "resp"), "user_policy"),
                 &Object::Bool(true),
             ),
-            "unit/test_workspaces_sandbox_policy.py:100",
+            "unit/test_workspaces_sandbox_policy.py:105",
             None,
         );
         object::assert_(
@@ -268,7 +285,7 @@ fn r#test_put_grava_fora_do_workspace_e_devolve_a_efetiva(__args: Args) -> Objec
                 "is_file",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_workspaces_sandbox_policy.py:101",
+            "unit/test_workspaces_sandbox_policy.py:106",
             None,
         );
         object::assert_(
@@ -280,25 +297,46 @@ fn r#test_put_grava_fora_do_workspace_e_devolve_a_efetiva(__args: Args) -> Objec
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_workspaces_sandbox_policy.py:102",
+            "unit/test_workspaces_sandbox_policy.py:107",
             None,
         );
         Object::None
     })
 }
 
-fn r#test_put_em_workspace_nao_confiado_responde_403(__args: Args) -> Object {
+fn r#test_put_nao_permite_desativar_sandbox_sem_role_root(__args: Args) -> Object {
     let mut r#tmp_path = __args.bind(0, "tmp_path", None);
     let mut r#monkeypatch = __args.bind(1, "monkeypatch", None);
     object::coroutine(move || {
         let mut r#erro = Object::Unbound;
+        let mut r#request = Object::Unbound;
         r#_register(Args::new(
             vec![
                 object::local(&r#monkeypatch, "monkeypatch"),
                 object::local(&r#tmp_path, "tmp_path"),
             ],
-            vec![("trusted", Object::Bool(false))],
+            vec![],
         ));
+        r#request = object::call(
+            &object::name("starlette.requests.Request"),
+            Args::new(
+                vec![object::dict(vec![
+                    (object::str_("type"), object::str_("http")),
+                    (object::str_("method"), object::str_("PUT")),
+                    (object::str_("path"), object::str_("/")),
+                    (object::str_("headers"), object::list(vec![])),
+                ])],
+                vec![],
+            ),
+        );
+        object::setattr(
+            &object::getattr(&object::local(&r#request, "request"), "state"),
+            "user",
+            object::call(
+                &object::name("types.SimpleNamespace"),
+                Args::new(vec![], vec![("role", object::str_("developer"))]),
+            ),
+        );
         let __manager4 = object::call(
             &object::name("pytest.raises"),
             Args::new(vec![object::name("fastapi.HTTPException")], vec![]),
@@ -312,8 +350,9 @@ fn r#test_put_em_workspace_nao_confiado_responde_403(__args: Args) -> Object {
                         object::str_("ws-1"),
                         object::call(
                             &object::name("backend.api.handlers.workspaces.SandboxPolicyBody"),
-                            Args::new(vec![], vec![]),
+                            Args::new(vec![], vec![("enabled", Object::Bool(false))]),
                         ),
+                        object::local(&r#request, "request"),
                     ],
                     vec![],
                 ),
@@ -334,7 +373,79 @@ fn r#test_put_em_workspace_nao_confiado_responde_403(__args: Args) -> Object {
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_workspaces_sandbox_policy.py:114",
+            "unit/test_workspaces_sandbox_policy.py:123",
+            None,
+        );
+        object::assert_(
+            &object::in_(
+                &object::str_("root"),
+                &object::call(
+                    &object::name("builtins.str"),
+                    Args::new(
+                        vec![object::getattr(
+                            &object::getattr(&object::local(&r#erro, "erro"), "value"),
+                            "detail",
+                        )],
+                        vec![],
+                    ),
+                ),
+            ),
+            "unit/test_workspaces_sandbox_policy.py:124",
+            None,
+        );
+        Object::None
+    })
+}
+
+fn r#test_put_em_workspace_nao_confiado_responde_403(__args: Args) -> Object {
+    let mut r#tmp_path = __args.bind(0, "tmp_path", None);
+    let mut r#monkeypatch = __args.bind(1, "monkeypatch", None);
+    object::coroutine(move || {
+        let mut r#erro = Object::Unbound;
+        r#_register(Args::new(
+            vec![
+                object::local(&r#monkeypatch, "monkeypatch"),
+                object::local(&r#tmp_path, "tmp_path"),
+            ],
+            vec![("trusted", Object::Bool(false))],
+        ));
+        let __manager6 = object::call(
+            &object::name("pytest.raises"),
+            Args::new(vec![object::name("fastapi.HTTPException")], vec![]),
+        );
+        let __flow = object::with(&__manager6, |__entered5| {
+            r#erro = __entered5;
+            object::await_(object::call(
+                &object::name("backend.api.handlers.workspaces.update_workspace_sandbox_policy"),
+                Args::new(
+                    vec![
+                        object::str_("ws-1"),
+                        object::call(
+                            &object::name("backend.api.handlers.workspaces.SandboxPolicyBody"),
+                            Args::new(vec![], vec![]),
+                        ),
+                        r#_request(Args::new(vec![], vec![])),
+                    ],
+                    vec![],
+                ),
+            ));
+            Flow::Normal
+        });
+        match __flow {
+            Flow::Return(__v) => return __v,
+            Flow::Break => {}
+            Flow::Continue => {}
+            Flow::Normal => {}
+        }
+        object::assert_(
+            &object::cmp_eq(
+                &object::getattr(
+                    &object::getattr(&object::local(&r#erro, "erro"), "value"),
+                    "status_code",
+                ),
+                &Object::Int(403),
+            ),
+            "unit/test_workspaces_sandbox_policy.py:136",
             None,
         );
         object::assert_(
@@ -346,7 +457,7 @@ fn r#test_put_em_workspace_nao_confiado_responde_403(__args: Args) -> Object {
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_workspaces_sandbox_policy.py:115",
+            "unit/test_workspaces_sandbox_policy.py:137",
             None,
         );
         Object::None
@@ -366,12 +477,12 @@ fn r#test_put_recusa_valores_invalidos(__args: Args) -> Object {
             ],
             vec![],
         ));
-        let __manager6 = object::call(
+        let __manager8 = object::call(
             &object::name("pytest.raises"),
             Args::new(vec![object::name("fastapi.HTTPException")], vec![]),
         );
-        let __flow = object::with(&__manager6, |__entered5| {
-            r#erro = __entered5;
+        let __flow = object::with(&__manager8, |__entered7| {
+            r#erro = __entered7;
             object::await_(object::call(
                 &object::name("backend.api.handlers.workspaces.update_workspace_sandbox_policy"),
                 Args::new(
@@ -383,6 +494,7 @@ fn r#test_put_recusa_valores_invalidos(__args: Args) -> Object {
                             ),
                             Args::new(vec![object::local(&r#corpo, "corpo")], vec![]),
                         ),
+                        r#_request(Args::new(vec![], vec![])),
                     ],
                     vec![],
                 ),
@@ -403,7 +515,7 @@ fn r#test_put_recusa_valores_invalidos(__args: Args) -> Object {
                 ),
                 &Object::Int(400),
             ),
-            "unit/test_workspaces_sandbox_policy.py:139",
+            "unit/test_workspaces_sandbox_policy.py:161",
             None,
         );
         object::assert_(
@@ -415,7 +527,7 @@ fn r#test_put_recusa_valores_invalidos(__args: Args) -> Object {
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_workspaces_sandbox_policy.py:140",
+            "unit/test_workspaces_sandbox_policy.py:162",
             None,
         );
         Object::None
@@ -454,7 +566,7 @@ fn r#test_get_lista_o_que_o_repositorio_tentou_ampliar(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "rw_paths"),
                 &object::list(vec![]),
             ),
-            "unit/test_workspaces_sandbox_policy.py:152",
+            "unit/test_workspaces_sandbox_policy.py:174",
             None,
         );
         object::assert_(
@@ -462,7 +574,7 @@ fn r#test_get_lista_o_que_o_repositorio_tentou_ampliar(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "ignored_repo_keys"),
                 &object::list(vec![object::str_("rw_paths")]),
             ),
-            "unit/test_workspaces_sandbox_policy.py:153",
+            "unit/test_workspaces_sandbox_policy.py:175",
             None,
         );
         Object::None
@@ -501,7 +613,7 @@ fn r#test_status_tambem_expoe_as_chaves_ignoradas(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "enabled"),
                 &Object::Bool(true),
             ),
-            "unit/test_workspaces_sandbox_policy.py:165",
+            "unit/test_workspaces_sandbox_policy.py:187",
             None,
         );
         object::assert_(
@@ -509,7 +621,7 @@ fn r#test_status_tambem_expoe_as_chaves_ignoradas(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "ignored_repo_keys"),
                 &object::list(vec![object::str_("env_pass")]),
             ),
-            "unit/test_workspaces_sandbox_policy.py:166",
+            "unit/test_workspaces_sandbox_policy.py:188",
             None,
         );
         Object::None
@@ -543,6 +655,7 @@ fn r#test_put_e_get_concordam_e_a_politica_vale_na_proxima_resolucao(__args: Arg
                             ],
                         ),
                     ),
+                    r#_request(Args::new(vec![], vec![])),
                 ],
                 vec![],
             ),
@@ -556,7 +669,7 @@ fn r#test_put_e_get_concordam_e_a_politica_vale_na_proxima_resolucao(__args: Arg
                 &object::getattr(&object::local(&r#resp, "resp"), "lockdown"),
                 &Object::Bool(true),
             ),
-            "unit/test_workspaces_sandbox_policy.py:180",
+            "unit/test_workspaces_sandbox_policy.py:202",
             None,
         );
         object::assert_(
@@ -564,7 +677,7 @@ fn r#test_put_e_get_concordam_e_a_politica_vale_na_proxima_resolucao(__args: Arg
                 &object::getattr(&object::local(&r#resp, "resp"), "mask"),
                 &object::list(vec![object::str_("segredo.txt")]),
             ),
-            "unit/test_workspaces_sandbox_policy.py:181",
+            "unit/test_workspaces_sandbox_policy.py:203",
             None,
         );
         Object::None
@@ -606,6 +719,7 @@ fn r#test_put_grava_rede_e_destinos_e_get_devolve(__args: Args) -> Object {
                             ],
                         ),
                     ),
+                    r#_request(Args::new(vec![], vec![])),
                 ],
                 vec![],
             ),
@@ -624,7 +738,7 @@ fn r#test_put_grava_rede_e_destinos_e_get_devolve(__args: Args) -> Object {
                         && object::truthy(&object::cmp_eq(&__c1, &__c2)),
                 )
             },
-            "unit/test_workspaces_sandbox_policy.py:200",
+            "unit/test_workspaces_sandbox_policy.py:223",
             None,
         );
         object::assert_(
@@ -635,7 +749,7 @@ fn r#test_put_grava_rede_e_destinos_e_get_devolve(__args: Args) -> Object {
                     object::str_("*.cdn.exemplo.com"),
                 ]),
             ),
-            "unit/test_workspaces_sandbox_policy.py:201",
+            "unit/test_workspaces_sandbox_policy.py:224",
             None,
         );
         object::assert_(
@@ -643,7 +757,7 @@ fn r#test_put_grava_rede_e_destinos_e_get_devolve(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#lida, "lida"), "registry_hosts"),
                 &Object::Bool(false),
             ),
-            "unit/test_workspaces_sandbox_policy.py:202",
+            "unit/test_workspaces_sandbox_policy.py:225",
             None,
         );
         Object::None
@@ -762,7 +876,7 @@ fn r#test_credencial_fica_no_cofre_e_binding_na_politica_confiavel(__args: Args)
                                             object::str_("senha"),
                                         ]),
                                     ),
-                                    "unit/test_workspaces_sandbox_policy.py:233",
+                                    "unit/test_workspaces_sandbox_policy.py:256",
                                     None,
                                 );
                                 Object::None
@@ -912,7 +1026,7 @@ fn r#test_credencial_fica_no_cofre_e_binding_na_politica_confiavel(__args: Args)
                     (object::str_("host"), object::str_("api.example.com")),
                 ]),
             ),
-            "unit/test_workspaces_sandbox_policy.py:262",
+            "unit/test_workspaces_sandbox_policy.py:285",
             None,
         );
         object::assert_(
@@ -923,7 +1037,7 @@ fn r#test_credencial_fica_no_cofre_e_binding_na_politica_confiavel(__args: Args)
                     object::str_("credential-value"),
                 )]),
             ),
-            "unit/test_workspaces_sandbox_policy.py:263",
+            "unit/test_workspaces_sandbox_policy.py:286",
             None,
         );
         object::assert_(
@@ -937,7 +1051,7 @@ fn r#test_credencial_fica_no_cofre_e_binding_na_politica_confiavel(__args: Args)
                 ),
                 &object::str_("api.example.com"),
             ),
-            "unit/test_workspaces_sandbox_policy.py:264",
+            "unit/test_workspaces_sandbox_policy.py:287",
             None,
         );
         object::assert_(
@@ -952,7 +1066,7 @@ fn r#test_credencial_fica_no_cofre_e_binding_na_politica_confiavel(__args: Args)
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_workspaces_sandbox_policy.py:265",
+            "unit/test_workspaces_sandbox_policy.py:288",
             None,
         );
         Object::None
@@ -972,12 +1086,12 @@ fn r#test_put_recusa_destino_invalido(__args: Args) -> Object {
             ],
             vec![],
         ));
-        let __manager8 = object::call(
+        let __manager10 = object::call(
             &object::name("pytest.raises"),
             Args::new(vec![object::name("fastapi.HTTPException")], vec![]),
         );
-        let __flow = object::with(&__manager8, |__entered7| {
-            r#erro = __entered7;
+        let __flow = object::with(&__manager10, |__entered9| {
+            r#erro = __entered9;
             object::await_(object::call(
                 &object::name("backend.api.handlers.workspaces.update_workspace_sandbox_policy"),
                 Args::new(
@@ -993,6 +1107,7 @@ fn r#test_put_recusa_destino_invalido(__args: Args) -> Object {
                                 )],
                             ),
                         ),
+                        r#_request(Args::new(vec![], vec![])),
                     ],
                     vec![],
                 ),
@@ -1013,7 +1128,7 @@ fn r#test_put_recusa_destino_invalido(__args: Args) -> Object {
                 ),
                 &Object::Int(400),
             ),
-            "unit/test_workspaces_sandbox_policy.py:282",
+            "unit/test_workspaces_sandbox_policy.py:305",
             None,
         );
         Object::None
@@ -1052,7 +1167,7 @@ fn r#test_rede_do_repositorio_que_amplia_aparece_como_ignorada(__args: Args) -> 
                 &object::getattr(&object::local(&r#resp, "resp"), "network"),
                 &object::str_("filtered"),
             ),
-            "unit/test_workspaces_sandbox_policy.py:294",
+            "unit/test_workspaces_sandbox_policy.py:317",
             None,
         );
         object::assert_(
@@ -1060,7 +1175,7 @@ fn r#test_rede_do_repositorio_que_amplia_aparece_como_ignorada(__args: Args) -> 
                 &object::str_("network"),
                 &object::getattr(&object::local(&r#resp, "resp"), "ignored_repo_keys"),
             ),
-            "unit/test_workspaces_sandbox_policy.py:295",
+            "unit/test_workspaces_sandbox_policy.py:318",
             None,
         );
         Object::None
@@ -1096,6 +1211,7 @@ fn r#test_put_grava_os_limites_de_recursos(__args: Args) -> Object {
                             ],
                         ),
                     ),
+                    r#_request(Args::new(vec![], vec![])),
                 ],
                 vec![],
             ),
@@ -1113,7 +1229,7 @@ fn r#test_put_grava_os_limites_de_recursos(__args: Args) -> Object {
                 ]),
                 &object::tuple(vec![Object::Int(100), Object::Int(2048), Object::Int(256)]),
             ),
-            "unit/test_workspaces_sandbox_policy.py:310",
+            "unit/test_workspaces_sandbox_policy.py:334",
             None,
         );
         object::assert_(
@@ -1125,7 +1241,7 @@ fn r#test_put_grava_os_limites_de_recursos(__args: Args) -> Object {
                 ]),
                 &object::tuple(vec![Object::Int(100), Object::Int(2048), Object::Int(256)]),
             ),
-            "unit/test_workspaces_sandbox_policy.py:315",
+            "unit/test_workspaces_sandbox_policy.py:339",
             None,
         );
         Object::None
@@ -1134,18 +1250,18 @@ fn r#test_put_grava_os_limites_de_recursos(__args: Args) -> Object {
 
 fn r#test_limites_fora_da_faixa_sao_recusados_pelo_contrato(__args: Args) -> Object {
     let mut r#corpo = Object::Unbound;
-    for __item9 in object::iter(&object::tuple(vec![
+    for __item11 in object::iter(&object::tuple(vec![
         object::dict(vec![(object::str_("max_file_mb"), Object::Int(0))]),
         object::dict(vec![(object::str_("memory_limit_mb"), Object::Int(10))]),
         object::dict(vec![(object::str_("tmp_size_mb"), Object::Int(1))]),
         object::dict(vec![(object::str_("tmp_size_mb"), Object::Int(1000000))]),
     ])) {
-        r#corpo = __item9;
-        let __manager11 = object::call(
+        r#corpo = __item11;
+        let __manager13 = object::call(
             &object::name("pytest.raises"),
             Args::new(vec![object::name("pydantic.ValidationError")], vec![]),
         );
-        let __flow = object::with(&__manager11, |__entered10| {
+        let __flow = object::with(&__manager13, |__entered12| {
             object::call(
                 &object::name("backend.api.handlers.workspaces.SandboxPolicyBody.model_validate"),
                 Args::new(vec![object::local(&r#corpo, "corpo")], vec![]),
@@ -1227,6 +1343,31 @@ mod cases {
                 let _ = __fixture__sem_deteccao_do_ambiente.clone();
                 let __fixture_tmp_path = doubles::tmp_path_fixture();
                 r#test_put_grava_fora_do_workspace_e_devolve_a_efetiva(Args::new(
+                    vec![],
+                    vec![
+                        ("tmp_path", __fixture_tmp_path.clone()),
+                        ("monkeypatch", __fixture_monkeypatch.clone()),
+                    ],
+                ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_test_put_nao_permite_desativar_sandbox_sem_role_root() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_workspaces_sandbox_policy.py::test_put_nao_permite_desativar_sandbox_sem_role_root",
+            || {
+                let __fixture_monkeypatch = doubles::monkeypatch_fixture();
+                let __fixture__sem_deteccao_do_ambiente =
+                    object::fixture(r#_sem_deteccao_do_ambiente(Args::new(
+                        vec![],
+                        vec![("monkeypatch", __fixture_monkeypatch.clone())],
+                    )));
+                let _ = __fixture__sem_deteccao_do_ambiente.clone();
+                let __fixture_tmp_path = doubles::tmp_path_fixture();
+                r#test_put_nao_permite_desativar_sandbox_sem_role_root(Args::new(
                     vec![],
                     vec![
                         ("tmp_path", __fixture_tmp_path.clone()),

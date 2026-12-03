@@ -624,6 +624,34 @@
     "methods": [
       "GET"
     ],
+    "name": "export_thread_chat_transfer_export__thread_id__get",
+    "path": "/chat-transfer/export/{thread_id}"
+  },
+  {
+    "methods": [
+      "POST"
+    ],
+    "name": "import_sessions_chat_transfer_import_post",
+    "path": "/chat-transfer/import"
+  },
+  {
+    "methods": [
+      "GET"
+    ],
+    "name": "list_sessions_chat_transfer_sessions_get",
+    "path": "/chat-transfer/sessions"
+  },
+  {
+    "methods": [
+      "POST"
+    ],
+    "name": "upload_transcript_chat_transfer_upload_post",
+    "path": "/chat-transfer/upload"
+  },
+  {
+    "methods": [
+      "GET"
+    ],
     "name": "get_status_connect_status_get",
     "path": "/connect/status"
   },
