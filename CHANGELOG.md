@@ -1,3 +1,14 @@
+## [0.1.27] (2026-12-03)
+
+Esta seção reúne as alterações publicadas nesta versão.
+
+### Bug Fixes
+
+As correções incluídas nesta versão são listadas abaixo.
+
+- fix(ci): rodar rotação de release no mesmo pipeline (#145)
+- fix(lint): compatibiliza regras React do Oxlint 1.96 (#143)
+
 ## [0.1.26] (2026-12-03)
 
 Esta seção reúne as alterações publicadas nesta versão.
