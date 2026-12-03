@@ -34,7 +34,7 @@ async def test_github_rest_pr_publico_sem_login_real(
     """A API REST deve ler o diff público sem GITHUB_TOKEN."""
     monkeypatch.delenv("GITHUB_TOKEN", raising=False)
     result = await github_fetch_pr_diff(
-        owner="vectora-company", repo="vectora", pr_number=319
+        owner="vectora-company", repo="vectora", pr_number=146
     )
     if '"error": "GitHub API respondeu 403' in result:
         pytest.skip("GitHub API rate limit sem autenticação atingido no runner")
@@ -64,7 +64,7 @@ async def test_github_fetch_url_publico_sem_login_real(
     """A rota web deve ler a issue pública sem token ou sessão GitHub."""
     monkeypatch.delenv("GITHUB_TOKEN", raising=False)
     result = await fetch_url(
-        url="https://github.com/vectora-company/vectora/issues/317"
+        url="https://github.com/vectora-company/vectora/issues/146"
     )
     assert result.strip()
     assert not result.startswith("Error:")
@@ -97,7 +97,7 @@ async def test_github_fetch_url_com_token_real(
         pytest.skip("defina VECTORA_LIVE_GITHUB_TOKEN para o teste autenticado")
     monkeypatch.setenv("GITHUB_TOKEN", token)
     result = await fetch_url(
-        url="https://github.com/vectora-company/vectora/issues/317",
+        url="https://github.com/vectora-company/vectora/issues/146",
     )
     assert result.strip()
     assert not result.startswith("Error:")
