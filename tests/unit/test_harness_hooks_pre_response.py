@@ -10,6 +10,8 @@ from types import SimpleNamespace
 
 import pytest
 
+pytestmark = pytest.mark.usefixtures("sem_bwrap_automatico")
+
 from backend.engine import hooks
 from backend.engine.conversation_loop import LoopConfig, LoopResult, run_conversation
 from backend.engine.stream_events import EngineEvent, ErrorSignal

@@ -87,6 +87,7 @@ async def test_status_usa_o_estado_do_worker_vivo(
 
 
 @pytest.mark.asyncio
+@pytest.mark.usefixtures("sem_bwrap_automatico")
 async def test_status_desligado_nao_traz_relatorio(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

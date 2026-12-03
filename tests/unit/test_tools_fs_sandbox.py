@@ -80,6 +80,7 @@ class TestFileWriteSandboxed:
         # é responsabilidade do processo jailado, não do backend.
         assert not (tmp_path / "out.txt").exists()
 
+    @pytest.mark.usefixtures("sem_bwrap_automatico")
     async def test_without_sandbox_config_writes_directly(
         self, tmp_path: Path, trusted_ws: dict[str, dict[str, str]]
     ) -> None:

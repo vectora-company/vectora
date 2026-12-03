@@ -9,6 +9,8 @@ from unittest.mock import patch
 
 import pytest
 
+pytestmark = pytest.mark.usefixtures("sem_bwrap_automatico")
+
 from backend.tools.context import ctx_from_config
 from backend.vtypes import Workspace
 from backend.vtypes.contracts import JsonObject

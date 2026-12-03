@@ -16,6 +16,8 @@ from pathlib import Path
 
 import pytest
 
+pytestmark = pytest.mark.usefixtures("sem_bwrap_automatico")
+
 from backend.services.pty_registry import pty_registry
 from backend.tools.context import ctx_from_config
 from backend.tools.fs import _pending_terminal, _terminal_submit_suffix, terminal
