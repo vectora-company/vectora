@@ -9096,7 +9096,7 @@
         "type": "object"
       },
       "OllamaRuntimeStatus": {
-        "description": "Estado observável do runtime Ollama gerenciado pelo Vectora.",
+        "description": "Estado observável do runtime Ollama gerenciado pela Vectora.",
         "properties": {
           "cleanup_confirmed": {
             "anyOf": [
@@ -11550,7 +11550,7 @@
           },
           "builtin": {
             "default": false,
-            "description": "True para entradas que o Vectora cria por padrão (ex.: ~/Documents/vectora). Builtins não podem ser removidos.",
+            "description": "True para entradas que a Vectora cria por padrão (ex.: ~/Documents/vectora). Builtins não podem ser removidos.",
             "title": "Builtin",
             "type": "boolean"
           },
@@ -16317,7 +16317,7 @@
     }
   },
   "info": {
-    "description": "API de chat do Vectora — streaming via SSE, gerenciamento de threads, autodescoberta de ferramentas.",
+    "description": "API de chat da Vectora — streaming via SSE, gerenciamento de threads, autodescoberta de ferramentas.",
     "title": "Vectora API",
     "version": "1"
   },
@@ -25276,7 +25276,7 @@
     },
     "/provider-routing/llamacpp/runtime/test": {
       "post": {
-        "description": "Testa ``--version`` apenas em um runtime gerenciado pelo Vectora.",
+        "description": "Testa ``--version`` apenas em um runtime gerenciado pela Vectora.",
         "operationId": "check_llamacpp_runtime_provider_routing_llamacpp_runtime_test_post",
         "parameters": [
           {
@@ -25519,7 +25519,7 @@
     },
     "/provider-routing/llamacpp/sidecar/status": {
       "get": {
-        "description": "Expõe apenas o estado do processo gerenciado pelo Vectora.",
+        "description": "Expõe apenas o estado do processo gerenciado pela Vectora.",
         "operationId": "get_llamacpp_sidecar_status_provider_routing_llamacpp_sidecar_status_get",
         "responses": {
           "200": {
@@ -30900,7 +30900,7 @@
     },
     "/vectora.workspace.v1.WorkspaceService/Codespaces": {
       "get": {
-        "description": "Lista codespaces do user via ``gh codespace list``.\n\nRequer ``gh`` CLI autenticado no host do Vectora. Quando o ``gh``\nestá ausente ou não-autenticado, devolve lista vazia + flag\n``available=False`` (UI orienta o user).",
+        "description": "Lista codespaces do user via ``gh codespace list``.\n\nRequer ``gh`` CLI autenticado no host da Vectora. Quando o ``gh``\nestá ausente ou não-autenticado, devolve lista vazia + flag\n``available=False`` (UI orienta o user).",
         "operationId": "list_codespaces_endpoint_vectora_workspace_v1_WorkspaceService_Codespaces_get",
         "responses": {
           "200": {

@@ -1261,7 +1261,7 @@ fn r#TestFetchUrlSsrfGuard__test_backend_sem_extract_usa_http_direto(__args: Arg
                                     vec![(
                                         "url",
                                         object::str_(
-                                            "https://github.com/vectora-company/vectora/issues/317",
+                                            "https://github.com/vectora-company/vectora/issues/146",
                                         ),
                                     )],
                                 ),

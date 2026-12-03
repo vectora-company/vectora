@@ -193,7 +193,7 @@ fn r#TestPromptsSemRecusaDeConteudo__test_nenhum_prompt_instrui_recusa_de_conteu
                     ),
                     object::str_(" contém instrução de recusa de conteúdo (padrão "),
                     object::format_value(&object::local(&r#padrao, "padrao"), "r", ""),
-                    object::str_(") — o Vectora não filtra conteúdo"),
+                    object::str_(") — a Vectora não filtra conteúdo"),
                 ])),
             );
         }

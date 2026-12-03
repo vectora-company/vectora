@@ -354,7 +354,7 @@ fn r#test_browser_navega_github_publico_real_sem_login(__args: Args) -> Object {
             "goto",
             Args::new(
                 vec![object::str_(
-                    "https://github.com/vectora-company/vectora/issues/317",
+                    "https://github.com/vectora-company/vectora/issues/146",
                 )],
                 vec![
                     ("wait_until", object::str_("domcontentloaded")),

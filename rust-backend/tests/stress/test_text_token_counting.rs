@@ -25,7 +25,7 @@ fn r#test_token_counting_throughput(__args: Args) -> Object {
     let mut r#t0 = Object::Unbound;
     let mut r#throughput = Object::Unbound;
     r#sample = object::str_(
-        "O Vectora é um assistente de IA com suporte a RAG, busca vetorial e MCP. Utiliza LanceDB como banco vetorial e SQLite para checkpoints de sessão. O pipeline de embedding usa Cohere embed-multilingual-v3.0.",
+        "A Vectora é uma assistente de IA com suporte a RAG, busca vetorial e MCP. Utiliza LanceDB como banco vetorial e SQLite para checkpoints de sessão. O pipeline de embedding usa Cohere embed-multilingual-v3.0.",
     );
     r#baseline = object::call(
         &object::name("backend.services.text.text_service.count_tokens"),
@@ -175,7 +175,7 @@ fn r#test_split_consistency_under_load(__args: Args) -> Object {
     let mut r#reference_chunks = Object::Unbound;
     let mut r#t0 = Object::Unbound;
     r#paragraph = object::str_(
-        "O Vectora processa documentos em chunks usando tiktoken cl100k_base. Cada chunk tem no máximo 512 tokens com overlap de 50 tokens. ",
+        "A Vectora processa documentos em chunks usando tiktoken cl100k_base. Cada chunk tem no máximo 512 tokens com overlap de 50 tokens. ",
     );
     r#large_text = object::mul(&object::local(&r#paragraph, "paragraph"), &Object::Int(100));
     r#reference_chunks = object::call(
@@ -286,7 +286,7 @@ fn r#test_count_tokens_throughput_various_volumes(__args: Args) -> Object {
     let mut r#elapsed = Object::Unbound;
     let mut r#sample = Object::Unbound;
     let mut r#t0 = Object::Unbound;
-    r#sample = object::str_("O Vectora processa texto em chunks tokenizados via tiktoken.");
+    r#sample = object::str_("A Vectora processa texto em chunks tokenizados via tiktoken.");
     r#baseline = object::call(
         &object::name("backend.services.text.text_service.count_tokens"),
         Args::new(vec![object::local(&r#sample, "sample")], vec![]),

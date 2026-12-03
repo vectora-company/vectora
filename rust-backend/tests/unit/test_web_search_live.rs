@@ -506,7 +506,7 @@ fn r#test_fetch_url_github_publico_real(__args: Args) -> Object {
                 vec![],
                 vec![(
                     "url",
-                    object::str_("https://github.com/vectora-company/vectora/issues/317"),
+                    object::str_("https://github.com/vectora-company/vectora/issues/146"),
                 )],
             ),
         ));

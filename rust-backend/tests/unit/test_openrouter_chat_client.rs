@@ -2130,7 +2130,7 @@ fn r#TestStreamingToolCallsEUsage__test_compact_system_prompt_preserva_instrucoe
             vec![("compact_system_prompt", Object::Bool(true))],
         ));
         r#system_text = object::str_(
-            "Você é o Vectora Coder Agent com acesso ao sistema.\n<guidelines>\nAntes de alterar arquivos, solicite aprovação do usuário.\n# Diretriz prioritária de segurança para produção:\nEsta regra possui mais de trezentos caracteres para garantir que diretrizes longas, completas e detalhadas fornecidas pelos usuários ou pelo workspace nunca sejam truncadas ou descartadas por critérios arbitrários de tamanho de linha, mantendo a integridade total de políticas corporativas complexas.\n</guidelines>\nIdioma: Responda em Espanhol.\nRegra: Nunca exclua o arquivo de banco de dados.\nNunca use write_terminal sem aprovação.\n### Tools\n#### 🗂\u{fe0f} Filesystem (main priority)\n- `file_read`, `file_edit`, `file_write` — read, edit, and create files\nMuitas descrições longas sobre a interface e botões que devem ser ignoradas...",
+            "Você é a Vectora Coder Agent com acesso ao sistema.\n<guidelines>\nAntes de alterar arquivos, solicite aprovação do usuário.\n# Diretriz prioritária de segurança para produção:\nEsta regra possui mais de trezentos caracteres para garantir que diretrizes longas, completas e detalhadas fornecidas pelos usuários ou pelo workspace nunca sejam truncadas ou descartadas por critérios arbitrários de tamanho de linha, mantendo a integridade total de políticas corporativas complexas.\n</guidelines>\nIdioma: Responda em Espanhol.\nRegra: Nunca exclua o arquivo de banco de dados.\nNunca use write_terminal sem aprovação.\n### Tools\n#### 🗂\u{fe0f} Filesystem (main priority)\n- `file_read`, `file_edit`, `file_write` — read, edit, and create files\nMuitas descrições longas sobre a interface e botões que devem ser ignoradas...",
         );
         object::await_(object::call_method(
             &object::local(&r#client, "client"),
@@ -2282,7 +2282,7 @@ fn r#TestStreamingToolCallsEUsage__test_compact_system_prompt_preserva_secao_apo
             vec![("compact_system_prompt", Object::Bool(true))],
         ));
         r#system_text = object::str_(
-            "Você é o Vectora assistente.\n### Tools\n#### 🗂\u{fe0f} Filesystem\n- read and write files\n### Segurança\nExecute testes antes de concluir.\n",
+            "Você é a Vectora, uma assistente.\n### Tools\n#### 🗂\u{fe0f} Filesystem\n- read and write files\n### Segurança\nExecute testes antes de concluir.\n",
         );
         object::await_(object::call_method(
             &object::local(&r#client, "client"),

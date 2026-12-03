@@ -495,7 +495,7 @@ fn r#TestListTerminals__test_write_sem_request_id_gera_idempotency_key(__args: A
                                     &object::local(&r#data, "data"),
                                     &object::bytes(&[
                                         103u8, 104u8, 32u8, 112u8, 114u8, 32u8, 118u8, 105u8,
-                                        101u8, 119u8, 32u8, 51u8, 49u8, 57u8, 10u8,
+                                        101u8, 119u8, 32u8, 49u8, 52u8, 54u8, 10u8,
                                     ]),
                                 ),
                                 "unit/test_tools_terminal_sessions.py:135",
@@ -536,7 +536,7 @@ fn r#TestListTerminals__test_write_sem_request_id_gera_idempotency_key(__args: A
         r#result = object::await_(object::call(
             &object::name("backend.tools.terminal_sessions.write_terminal"),
             Args::new(
-                vec![object::str_("t1"), object::str_("gh pr view 319\n")],
+                vec![object::str_("t1"), object::str_("gh pr view 146\n")],
                 vec![(
                     "ctx",
                     object::call(

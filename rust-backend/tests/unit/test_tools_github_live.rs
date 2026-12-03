@@ -70,7 +70,7 @@ fn r#test_github_rest_pr_publico_sem_login_real(__args: Args) -> Object {
                 vec![
                     ("owner", object::str_("vectora-company")),
                     ("repo", object::str_("vectora")),
-                    ("pr_number", Object::Int(319)),
+                    ("pr_number", Object::Int(146)),
                 ],
             ),
         ));
@@ -198,7 +198,7 @@ fn r#test_github_fetch_url_publico_sem_login_real(__args: Args) -> Object {
                 vec![],
                 vec![(
                     "url",
-                    object::str_("https://github.com/vectora-company/vectora/issues/317"),
+                    object::str_("https://github.com/vectora-company/vectora/issues/146"),
                 )],
             ),
         ));
@@ -325,7 +325,7 @@ fn r#test_github_fetch_url_com_token_real(__args: Args) -> Object {
                 vec![],
                 vec![(
                     "url",
-                    object::str_("https://github.com/vectora-company/vectora/issues/317"),
+                    object::str_("https://github.com/vectora-company/vectora/issues/146"),
                 )],
             ),
         ));

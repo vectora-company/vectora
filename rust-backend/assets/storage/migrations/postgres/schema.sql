@@ -1,4 +1,4 @@
--- Schema PostgreSQL do Vectora — fonte única de verdade (STORAGE_MODE=complete).
+-- Schema PostgreSQL da Vectora — fonte única de verdade (STORAGE_MODE=complete).
 -- Usa tipos nativos Postgres: TIMESTAMPTZ, JSONB, BIGINT.
 --
 -- Arquivo único e idempotente: toda tabela usa CREATE TABLE/INDEX IF NOT

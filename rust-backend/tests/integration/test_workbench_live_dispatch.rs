@@ -67,7 +67,7 @@ fn r#test_agent_dispatches_public_github_without_token(__args: Args) -> Object {
                     object::dict(vec![
                         (object::str_("owner"), object::str_("vectora-company")),
                         (object::str_("repo"), object::str_("vectora")),
-                        (object::str_("pr_number"), Object::Int(319)),
+                        (object::str_("pr_number"), Object::Int(146)),
                     ]),
                     object::call(
                         &object::name("backend.tools.context.ToolContext"),

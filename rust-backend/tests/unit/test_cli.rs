@@ -156,7 +156,7 @@ fn r#test_sem_subcomando_e_help_imprimem_ajuda_sem_subir_servidor(__args: Args) 
             object::raise(object::call(
                 &object::name("builtins.AssertionError"),
                 Args::new(
-                    vec![object::str_("help não pode iniciar o Vectora")],
+                    vec![object::str_("help não pode iniciar a Vectora")],
                     vec![],
                 ),
             ));

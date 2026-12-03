@@ -866,7 +866,7 @@ fn r#TestRunAgentForThread__test_conector_nao_executa_tool_quando_modelo_exige_a
         object::assert_(
             &object::cmp_eq(
                 &object::local(&r#reply, "reply"),
-                &object::str_("A ação requer aprovação no Vectora e foi pausada sem execução."),
+                &object::str_("A ação requer aprovação na Vectora e foi pausada sem execução."),
             ),
             "unit/test_connect_runner.py:265",
             None,
