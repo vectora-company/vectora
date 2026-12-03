@@ -41,6 +41,8 @@ A raiz do repositório contém o backend Python, o frontend desktop, os testes, 
 
 O projeto usa Python 3.13 (`.python-version` e `pyproject.toml`). Use anotações de tipo completas e compatíveis com a versão configurada. Use modelos Pydantic onde a validação em tempo de execução faz parte de uma API ou de um contrato de dados; não introduza `Any` sem motivo claro.
 
+Para convenções detalhadas, siga [`skills/python-typing/SKILL.md`](skills/python-typing/SKILL.md) e [`skills/typescript-typing/SKILL.md`](skills/typescript-typing/SKILL.md). Os tipos compartilhados do backend pertencem a `backend/vtypes/`; os contratos exportados para TypeScript ficam em `frontend/lib/contracts/index.ts` e são gerados de `backend/contracts/`. Não crie cópias locais desses contratos.
+
 ### 3.2. Fronteiras do backend
 
 O backend fica em `backend/`: handlers e schemas da API em `backend/api/`, o loop de conversa nativo e o HITL em `backend/engine/`, a configuração dos agentes e das Souls em `backend/agents/`, as ferramentas e o registro delas em `backend/tools/`, e os serviços da aplicação em `backend/services/`. Mantenha cada responsabilidade no seu lugar e use os protocolos e contextos injetados que já existem para storage e demais infraestrutura.
@@ -79,6 +81,8 @@ pnpm --dir frontend exec oxlint
 Rode as verificações da área que você mudou e informe quais rodaram, passaram, falharam ou foram puladas. Não diga que uma verificação passou se ela não rodou. Evite rodar a suíte completa quando a tarefa não pede isso ou quando uma verificação direcionada basta.
 
 Testes seguem TDD: um bug começa por um teste que o reproduz; uma funcionalidade nova traz um teste do caminho feliz e um do caminho de erro. Resultados `skipped` não contam como validação.
+
+O fluxo de escrita e validação de testes está detalhado em [`skills/tdd-testing/SKILL.md`](skills/tdd-testing/SKILL.md). Mudanças em autenticação, permissões, sandbox, ferramentas de agente, subprocessos ou fronteiras de confiança também devem seguir [`skills/backend-security/SKILL.md`](skills/backend-security/SKILL.md). Mudanças na interface React, stores, rotas ou mensagens devem seguir [`skills/frontend-react-i18n/SKILL.md`](skills/frontend-react-i18n/SKILL.md). Mudanças no shell Electron, preload, IPC ou atualizações devem seguir [`skills/electron-security/SKILL.md`](skills/electron-security/SKILL.md).
 
 ## 6. Segurança e conteúdo não confiável
 
