@@ -1,0 +1,82 @@
+e2e/test_agent_live_runs.py:91: test_qa_simples_real: [fixture live_backend] async def test_qa_simples_real(live_backend: str) -> None:
+e2e/test_agent_live_runs.py:102: test_qa_content_ausente_erro_422: [fixture live_backend] async def test_qa_content_ausente_erro_422(live_backend: str) -> None:
+e2e/test_agent_live_runs.py:120: test_tool_call_busca_web_real: [fixture live_backend] async def test_tool_call_busca_web_real(live_backend: str) -> None:
+e2e/test_agent_live_runs.py:145: test_leitura_escrita_arquivo_real: [fixture live_backend] async def test_leitura_escrita_arquivo_real(live_backend: str, tmp_path: Path) -> None:
+e2e/test_agent_live_runs.py:193: test_multiturno_com_contexto_real: [fixture live_backend] async def test_multiturno_com_contexto_real(live_backend: str) -> None:
+e2e/test_agent_live_runs.py:220: test_erro_recuperavel_tool_args_invalidos_real: [fixture live_backend] async def test_erro_recuperavel_tool_args_invalidos_real(
+installed_tests/test_installed_runtime.py:21: <module>: [module statement] if TYPE_CHECKING:
+integration/test_api_background.py:382: test_missing_session_rejects_orphan_run_even_with_owned_task.get_session: [del] thread_id
+integration/test_api_background.py:466: test_first_workspace_task_persists_workspace_on_session._allow_workspace_access: [del] workspace_id
+integration/test_api_background.py:466: test_first_workspace_task_persists_workspace_on_session._allow_workspace_access: [del] request
+integration/test_storage_postgres.py:19: <module>: [module statement] if TYPE_CHECKING:
+integration/test_storage_qdrant.py:12: <module>: [module statement] if TYPE_CHECKING:
+integration/test_systemone_local_live.py:323: test_selected_decision_adapter_live_contract: [fixture record_testsuite_property] async def test_selected_decision_adapter_live_contract(
+integration/test_systemone_local_live.py:323: test_selected_decision_adapter_live_contract: [fixture record_testsuite_property] async def test_selected_decision_adapter_live_contract(
+integration/test_systemone_local_live.py:323: test_selected_decision_adapter_live_contract: [fixture record_testsuite_property] async def test_selected_decision_adapter_live_contract(
+integration/test_systemone_local_live.py:323: test_selected_decision_adapter_live_contract: [fixture record_testsuite_property] async def test_selected_decision_adapter_live_contract(
+integration/test_systemone_local_live.py:323: test_selected_decision_adapter_live_contract: [fixture record_testsuite_property] async def test_selected_decision_adapter_live_contract(
+integration/test_systemone_local_live.py:323: test_selected_decision_adapter_live_contract: [fixture record_testsuite_property] async def test_selected_decision_adapter_live_contract(
+integration/test_systemone_local_live.py:323: test_selected_decision_adapter_live_contract: [fixture record_testsuite_property] async def test_selected_decision_adapter_live_contract(
+integration/test_systemone_local_live.py:323: test_selected_decision_adapter_live_contract: [fixture record_testsuite_property] async def test_selected_decision_adapter_live_contract(
+unit/llm/systemone/test_harness_and_consumers.py:76: <module>: [module statement] type _Answers = dict[str, NoulAnswer | ChoiceAnswer | ScoreAnswer]
+unit/test_admin_media_limits.py:13: <module>: [module statement] if TYPE_CHECKING:
+unit/test_admin_transcription.py:17: <module>: [module statement] if TYPE_CHECKING:
+unit/test_agent_factory_native_dispatch.py:102: TestGetNativeAgent.test_native_agent_catalog_matches_node_contract: [named_expression] spec := TOOL_REGISTRY.get(name)
+unit/test_api_auth.py:613: TestEnvOverridesEndpoints._setup_root: [starred target] self._cached_access, *_
+unit/test_api_auth.py:846: TestAdminEndpoints._setup_root: [starred target] self._cached_access, *_
+unit/test_api_settings_prefs.py:62: _isolated_runtime_settings: [del] handler
+unit/test_api_threads_history.py:29: <module>: [module statement] os.environ.setdefault("VECTORA_AUTH_REQUIRED", "false")
+unit/test_backup_manifest.py:124: test_rejeita_symlink_em_entrada_do_backup: [operator <<] 0o120777 << 16
+unit/test_browser_session_jail.py:23: <module>: [module statement] type _RouteHandler = Callable[..., Awaitable[None]]
+unit/test_build_hybrid_secrets_guard.py:24: <module>: [module statement] assert _SPEC is not None and _SPEC.loader is not None
+unit/test_build_hybrid_secrets_guard.py:26: <module>: [module statement] _SPEC.loader.exec_module(build_hybrid)
+unit/test_context_graph_report.py:58: <module>: [module statement] type _Items = list[JsonObject]
+unit/test_desktop_terminal_bridge.py:58: test_loopback_gate_exposes_only_terminal_websocket.app: [del] scope
+unit/test_desktop_terminal_bridge.py:58: test_loopback_gate_exposes_only_terminal_websocket.app: [del] receive
+unit/test_desktop_terminal_bridge.py:58: test_loopback_gate_exposes_only_terminal_websocket.app: [del] send
+unit/test_gateway_client.py:24: <module>: [module statement] if TYPE_CHECKING:
+unit/test_github_real_fixtures.py:353: test_fixtures_never_contain_an_email_address: [parametrize] @pytest.mark.parametrize(
+unit/test_github_real_fixtures.py:358: test_fixtures_never_contain_an_email_address: [fixture path] def test_fixtures_never_contain_an_email_address(path: Path) -> None:
+unit/test_github_real_fixtures.py:362: test_raw_fixtures_are_valid_json: [parametrize] @pytest.mark.parametrize("path", sorted(RAW.glob("gh_*.json")), ids=lambda p: p.name)
+unit/test_github_real_fixtures.py:363: test_raw_fixtures_are_valid_json: [fixture path] def test_raw_fixtures_are_valid_json(path: Path) -> None:
+unit/test_main_shutdown.py:54: _FakeServer.run: [del] sockets
+unit/test_nats_mq_kv.py:214: test_erro_borda_surrogate_isolado_nao_lanca_unicodeencodeerror: [escape sequence] partial:\ud800
+unit/test_nats_mq_kv.py:233: test_erro_borda_kv_set_com_surrogate_isolado_nao_propaga_excecao: [escape sequence] partial:\ud800
+unit/test_persistence_native_session_store.py:616: TestAppendMessageEGetHistory.test_persistencia_de_imagem_nao_grava_base64: [starred target] _, content_json, *_
+unit/test_persistence_native_session_store.py:630: TestAppendMessageEGetHistory.test_persistencia_preserva_url_legada_sem_metadados: [starred target] _, content_json, *_
+unit/test_persistence_native_session_store.py:640: TestAppendMessageEGetHistory.test_persistencia_remove_data_uri_case_insensitive: [starred target] _, content_json, *_
+unit/test_postgres_session_store_branches.py:22: <module>: [module statement] if TYPE_CHECKING:
+unit/test_provider_routing_handler.py:50: <module>: [module statement] if TYPE_CHECKING:
+unit/test_release_workflow_simulation.py:19: <module>: [module statement] sys.path.insert(0, str(REPO_ROOT / "utils"))
+unit/test_sandbox_egress.py:83: _process_memory_contains: [starred target] address_range, permissions, *_
+unit/test_sandbox_landlock.py:167: test_access_fs_v1_all_inclui_todos_os_13_direitos: [operator <<] 1 << i
+unit/test_sandbox_windows.py:19: <module>: [module statement] if TYPE_CHECKING:
+unit/test_storage_migrations.py:44: TestMigrationRunner.test_status_pending_on_empty_db: [fixture runner_conn] async def test_status_pending_on_empty_db(self, runner_conn: Connection) -> None:
+unit/test_storage_migrations.py:55: TestMigrationRunner.test_status_shows_applied_after_upgrade: [fixture runner_conn] async def test_status_shows_applied_after_upgrade(
+unit/test_storage_migrations.py:69: TestMigrationRunner.test_upgrade_applies_schema_and_returns_true: [fixture runner_conn] async def test_upgrade_applies_schema_and_returns_true(
+unit/test_storage_migrations.py:80: TestMigrationRunner.test_upgrade_idempotent: [fixture runner_conn] async def test_upgrade_idempotent(self, runner_conn: Connection) -> None:
+unit/test_storage_migrations.py:90: TestMigrationRunner.test_schema_migrations_table_created: [fixture runner_conn] async def test_schema_migrations_table_created(
+unit/test_storage_migrations.py:117: TestMigrationRunner.test_colunas_do_kanban_chegam_em_banco_ja_populado: [fixture runner_conn] async def test_colunas_do_kanban_chegam_em_banco_ja_populado(
+unit/test_storage_migrations.py:190: TestMigrationRunner.test_vectora_sessions_table_created: [fixture runner_conn] async def test_vectora_sessions_table_created(
+unit/test_storage_migrations.py:204: TestMigrationRunner.test_vectora_sessions_has_extra_column: [fixture runner_conn] async def test_vectora_sessions_has_extra_column(
+unit/test_storage_migrations.py:217: TestMigrationRunner.test_reapply_after_content_change_updates_checksum: [fixture runner_conn] async def test_reapply_after_content_change_updates_checksum(
+unit/test_storage_migrations.py:253: TestMigrationRunner.test_plan_diagnostica_sem_mutar_o_banco: [fixture runner_conn] async def test_plan_diagnostica_sem_mutar_o_banco(
+unit/test_storage_migrations.py:270: TestMigrationRunner.test_history_diagnostica_sem_mutar_banco_vazio: [fixture runner_conn] async def test_history_diagnostica_sem_mutar_banco_vazio(
+unit/test_storage_migrations.py:284: TestMigrationRunner.test_history_ignora_formato_sem_id: [fixture runner_conn] async def test_history_ignora_formato_sem_id(self, runner_conn: Connection) -> None:
+unit/test_storage_migrations.py:296: TestMigrationRunner.test_alter_add_column_skips_existing_column: [fixture runner_conn] async def test_alter_add_column_skips_existing_column(
+unit/test_storage_migrations.py:312: TestMigrationRunner.test_upgrade_from_old_versioned_control_table: [fixture runner_conn] async def test_upgrade_from_old_versioned_control_table(
+unit/test_subagent_runner.py:28: test_spec_for_retorna_a_soul_certa_do_catalogo_pra_todas_as_10: [parametrize] @pytest.mark.parametrize("nome", list(SUBAGENT_TYPES))
+unit/test_subagent_runner.py:29: test_spec_for_retorna_a_soul_certa_do_catalogo_pra_todas_as_10: [fixture nome] def test_spec_for_retorna_a_soul_certa_do_catalogo_pra_todas_as_10(nome: str) -> None:
+unit/test_tests_spawn_headless.py:21: test_spawned_backend_runs_headless: [parametrize] @pytest.mark.parametrize("path", _SPAWNERS, ids=lambda path: path.name)
+unit/test_tests_spawn_headless.py:22: test_spawned_backend_runs_headless: [fixture path] def test_spawned_backend_runs_headless(path: Path) -> None:
+unit/test_thread_persistence.py:95: <module>: [module assignment target] os.environ["VECTORA_AUTH_REQUIRED"] = "false"
+unit/test_tool_contract_matrix.py:76: test_workbench_tool_has_async_handler_and_valid_openai_schema: [parametrize] @pytest.mark.parametrize("spec", _workbench_specs(), ids=lambda spec: spec.name)
+unit/test_tool_contract_matrix.py:77: test_workbench_tool_has_async_handler_and_valid_openai_schema: [fixture spec] def test_workbench_tool_has_async_handler_and_valid_openai_schema(
+unit/test_tool_contract_matrix.py:92: test_invalid_arguments_are_reported_by_same_dispatcher: [parametrize] @pytest.mark.parametrize(
+unit/test_tool_contract_matrix.py:96: test_invalid_arguments_are_reported_by_same_dispatcher: [fixture spec] async def test_invalid_arguments_are_reported_by_same_dispatcher(
+unit/test_tools_browser.py:34: <module>: [module statement] type _RouteHandler = Callable[..., Awaitable[None]]
+unit/test_tools_computer_use.py:353: TestJanelaSelecionada.test_perda_de_foco_bloqueia_entrada_e_audita_sem_dados_externos._capture_audit: [del] args
+unit/test_workflow_sim.py:13: <module>: [module statement] sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "utils"))
+unit/test_workspaces_view.py:754: TestListRagBuckets.test_lista_buckets_do_workspace_com_flag_active: [fixture _isolated_runtime_settings] async def test_lista_buckets_do_workspace_com_flag_active(
+unit/test_workspaces_view.py:779: TestListRagBuckets.test_workspace_sem_buckets_retorna_lista_vazia: [fixture _isolated_runtime_settings] async def test_workspace_sem_buckets_retorna_lista_vazia(
+unit/test_workspaces_view.py:791: TestListRagBuckets.test_nao_mistura_buckets_de_outro_workspace: [fixture _isolated_runtime_settings] async def test_nao_mistura_buckets_de_outro_workspace(
