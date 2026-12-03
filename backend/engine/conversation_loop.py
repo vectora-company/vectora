@@ -74,6 +74,7 @@ from backend.engine.tool_batch import (
     drain_hook_outcomes,
     execute_tool_batch,
 )
+from backend.engine.turn_state import TurnState, TurnStatus
 from backend.persistence.native.agent_run import AgentRunMetrics
 from backend.persistence.native.ledger import (
     LedgerEventType,
@@ -1263,6 +1264,11 @@ async def run_conversation(  # noqa: PLR0911
     from backend.services.policy_compiler import compile_policy_snapshot
 
     await apply_media_billing_source(ctx)
+    turn_state = TurnState(
+        turn_id=config.run_id or uuid4().hex,
+        run_id=config.run_id or uuid4().hex,
+    )
+    turn_state.transition(TurnStatus.RUNNING)
     from backend.llm.prompt_cache import prompt_cache_key
 
     previous_prompt_cache_key = prompt_cache_key.get()
@@ -1604,6 +1610,8 @@ async def run_conversation(  # noqa: PLR0911
                 "history_messages": len(historico),
                 "tool_count": len(tools),
                 "model": str(getattr(chat_client, "last_model_id", "") or ""),
+                "turn_status": turn_state.status.value,
+                "turn_sequence": turn_state.sequence,
             },
         )
 
