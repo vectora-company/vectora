@@ -103,7 +103,7 @@ fn r#TestTranscricao__test_audio_curto_devolve_o_texto(__args: Args) -> Object {
                 &object::local(&r#texto, "texto"),
                 &object::str_("olá mundo"),
             ),
-            "unit/test_openrouter_stt.py:44",
+            "unit/test_openrouter_stt.py:47",
             None,
         );
         Object::None
@@ -178,7 +178,7 @@ fn r#TestTranscricao__test_manda_multipart_com_arquivo_e_nao_json(__args: Args) 
                 "startswith",
                 Args::new(vec![object::str_("multipart/form-data")], vec![]),
             ),
-            "unit/test_openrouter_stt.py:64",
+            "unit/test_openrouter_stt.py:67",
             None,
         );
         object::assert_(
@@ -189,7 +189,7 @@ fn r#TestTranscricao__test_manda_multipart_com_arquivo_e_nao_json(__args: Args) 
                     &object::str_("corpo"),
                 ),
             ),
-            "unit/test_openrouter_stt.py:65",
+            "unit/test_openrouter_stt.py:68",
             None,
         );
         object::assert_(
@@ -200,7 +200,7 @@ fn r#TestTranscricao__test_manda_multipart_com_arquivo_e_nao_json(__args: Args) 
                     &object::str_("corpo"),
                 ),
             ),
-            "unit/test_openrouter_stt.py:66",
+            "unit/test_openrouter_stt.py:69",
             None,
         );
         Object::None
@@ -266,7 +266,7 @@ fn r#TestTranscricao__test_idioma_opcional_vai_junto_quando_informado(__args: Ar
                     &object::str_("corpo"),
                 ),
             ),
-            "unit/test_openrouter_stt.py:85",
+            "unit/test_openrouter_stt.py:88",
             None,
         );
         Object::None
@@ -454,7 +454,7 @@ fn r#TestTranscricao__test_arquivo_vazio_nem_chega_a_chamar_a_api(__args: Args) 
         }
         object::assert_(
             &object::not(&object::cell_get(&r#chamou, "chamou")),
-            "unit/test_openrouter_stt.py:137",
+            "unit/test_openrouter_stt.py:140",
             None,
         );
         Object::None
@@ -612,7 +612,7 @@ fn r#TestCadeiaDeTranscricao__test_sem_openai_e_sem_google_usa_openrouter(__args
                             ),
                             &object::str_("whisper"),
                         ),
-                        "unit/test_openrouter_stt.py:176",
+                        "unit/test_openrouter_stt.py:181",
                         None,
                     );
                     return object::str_("transcrito via openrouter");
@@ -651,7 +651,7 @@ fn r#TestCadeiaDeTranscricao__test_sem_openai_e_sem_google_usa_openrouter(__args
                 &object::local(&r#texto, "texto"),
                 &object::str_("transcrito via openrouter"),
             ),
-            "unit/test_openrouter_stt.py:189",
+            "unit/test_openrouter_stt.py:194",
             None,
         );
         Object::None
@@ -820,7 +820,7 @@ fn r#TestCadeiaDeTranscricao__test_openrouter_sem_modelo_de_stt_nao_entra_na_cad
                             ),
                             &object::str_("whisper"),
                         ),
-                        "unit/test_openrouter_stt.py:237",
+                        "unit/test_openrouter_stt.py:244",
                         None,
                     );
                     return object::str_("transcrito");
@@ -858,7 +858,7 @@ fn r#TestCadeiaDeTranscricao__test_openrouter_sem_modelo_de_stt_nao_entra_na_cad
                 )),
                 &object::str_("transcrito"),
             ),
-            "unit/test_openrouter_stt.py:242",
+            "unit/test_openrouter_stt.py:249",
             None,
         );
         Object::None

@@ -30,7 +30,6 @@ fn __class__ItemAninhado() -> Object {
 
 fn r#_client(__args: Args) -> Object {
     let mut r#handler = __args.bind(0, "handler", None);
-    let mut r#kwargs = __args.rest_kw(&["handler"]);
     let mut r#http_client = Object::Unbound;
     r#http_client = object::call(
         &object::name("backend.llm.google.client.GoogleGenAIClient"),
@@ -65,8 +64,7 @@ fn r#_client(__args: Args) -> Object {
                 ("model", object::str_("gemini-test")),
                 ("client", object::local(&r#http_client, "http_client")),
             ],
-        )
-        .spread(None, Some(object::local(&r#kwargs, "kwargs"))),
+        ),
     );
     Object::None
 }
@@ -156,7 +154,7 @@ fn r#TestAgenerate__test_prompt_simples_devolve_conteudo(__args: Args) -> Object
                 ),
                 &object::str_("Olá do Gemini"),
             ),
-            "unit/test_google_chat_client.py:71",
+            "unit/test_google_chat_client.py:75",
             None,
         );
         object::assert_(
@@ -164,7 +162,7 @@ fn r#TestAgenerate__test_prompt_simples_devolve_conteudo(__args: Args) -> Object
                 &object::getattr(&object::local(&r#resultado, "resultado"), "role"),
                 &object::name("backend.vtypes.message.MessageRole.ASSISTANT"),
             ),
-            "unit/test_google_chat_client.py:72",
+            "unit/test_google_chat_client.py:76",
             None,
         );
         Object::None
@@ -352,44 +350,56 @@ fn r#TestConversaoDeMensagens__test_system_vira_systeminstruction_e_roles_traduz
         ));
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::getitem(
-                        &object::getitem(
-                            &object::getitem(
-                                &object::local(&r#capturado, "capturado"),
-                                &object::str_("systemInstruction"),
-                            ),
-                            &object::str_("parts"),
-                        ),
-                        &Object::Int(0),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#capturado, "capturado"),
+                            object::str_("systemInstruction"),
+                            object::str_("parts"),
+                            Object::Int(0),
+                            object::str_("text"),
+                        ],
+                        vec![],
                     ),
-                    &object::str_("text"),
                 ),
                 &object::str_("sistema"),
             ),
-            "unit/test_google_chat_client.py:100",
+            "unit/test_google_chat_client.py:104",
             None,
         );
         object::assert_(
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item3 in object::iter(&object::getitem(
-                        &object::local(&r#capturado, "capturado"),
-                        &object::str_("contents"),
+                    for __item3 in object::iter(&object::call(
+                        &object::name("tests.json_values.as_list"),
+                        Args::new(
+                            vec![object::call(
+                                &object::name("tests.json_values.dig"),
+                                Args::new(
+                                    vec![
+                                        object::local(&r#capturado, "capturado"),
+                                        object::str_("contents"),
+                                    ],
+                                    vec![],
+                                ),
+                            )],
+                            vec![],
+                        ),
                     )) {
                         let mut r#c = Object::Unbound;
                         r#c = __item3;
-                        __out.push(object::getitem(
-                            &object::local(&r#c, "c"),
-                            &object::str_("role"),
+                        __out.push(object::call(
+                            &object::name("tests.json_values.dig"),
+                            Args::new(vec![object::local(&r#c, "c"), object::str_("role")], vec![]),
                         ));
                     }
                     object::list(__out)
                 },
                 &object::list(vec![object::str_("user"), object::str_("model")]),
             ),
-            "unit/test_google_chat_client.py:101",
+            "unit/test_google_chat_client.py:105",
             None,
         );
         Object::None
@@ -486,48 +496,72 @@ fn r#TestConversaoDeMensagens__test_tool_message_vira_functionresponse_role_user
                 vec![],
             ),
         ));
-        r#tool_content = object::getitem(
-            &object::getitem(
-                &object::local(&r#capturado, "capturado"),
-                &object::str_("contents"),
+        r#tool_content = object::call(
+            &object::name("tests.json_values.dig"),
+            Args::new(
+                vec![
+                    object::local(&r#capturado, "capturado"),
+                    object::str_("contents"),
+                    object::neg(&Object::Int(1)),
+                ],
+                vec![],
             ),
-            &object::neg(&Object::Int(1)),
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::local(&r#tool_content, "tool_content"),
-                    &object::str_("role"),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#tool_content, "tool_content"),
+                            object::str_("role"),
+                        ],
+                        vec![],
+                    ),
                 ),
                 &object::str_("user"),
             ),
-            "unit/test_google_chat_client.py:123",
+            "unit/test_google_chat_client.py:130",
             None,
         );
-        r#fr = object::getitem(
-            &object::getitem(
-                &object::getitem(
-                    &object::local(&r#tool_content, "tool_content"),
-                    &object::str_("parts"),
-                ),
-                &Object::Int(0),
+        r#fr = object::call(
+            &object::name("tests.json_values.dig"),
+            Args::new(
+                vec![
+                    object::local(&r#tool_content, "tool_content"),
+                    object::str_("parts"),
+                    Object::Int(0),
+                    object::str_("functionResponse"),
+                ],
+                vec![],
             ),
-            &object::str_("functionResponse"),
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(&object::local(&r#fr, "fr"), &object::str_("name")),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![object::local(&r#fr, "fr"), object::str_("name")],
+                        vec![],
+                    ),
+                ),
                 &object::str_("somar"),
             ),
-            "unit/test_google_chat_client.py:125",
+            "unit/test_google_chat_client.py:132",
             None,
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(&object::local(&r#fr, "fr"), &object::str_("response")),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![object::local(&r#fr, "fr"), object::str_("response")],
+                        vec![],
+                    ),
+                ),
                 &object::dict(vec![(object::str_("result"), object::str_("42"))]),
             ),
-            "unit/test_google_chat_client.py:126",
+            "unit/test_google_chat_client.py:133",
             None,
         );
         Object::None
@@ -640,27 +674,41 @@ fn r#TestConversaoDeMensagens__test_assistant_com_tool_calls_vira_functioncall_p
                 vec![],
             ),
         ));
-        r#partes = object::getitem(
-            &object::getitem(
-                &object::getitem(
-                    &object::local(&r#capturado, "capturado"),
-                    &object::str_("contents"),
-                ),
-                &object::neg(&Object::Int(1)),
+        r#partes = object::call(
+            &object::name("tests.json_values.dig"),
+            Args::new(
+                vec![
+                    object::local(&r#capturado, "capturado"),
+                    object::str_("contents"),
+                    object::neg(&Object::Int(1)),
+                    object::str_("parts"),
+                ],
+                vec![],
             ),
-            &object::str_("parts"),
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(&object::local(&r#partes, "partes"), &Object::Int(0)),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![object::local(&r#partes, "partes"), Object::Int(0)],
+                        vec![],
+                    ),
+                ),
                 &object::dict(vec![(object::str_("text"), object::str_("vou somar"))]),
             ),
-            "unit/test_google_chat_client.py:146",
+            "unit/test_google_chat_client.py:153",
             None,
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(&object::local(&r#partes, "partes"), &Object::Int(1)),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![object::local(&r#partes, "partes"), Object::Int(1)],
+                        vec![],
+                    ),
+                ),
                 &object::dict(vec![(
                     object::str_("functionCall"),
                     object::dict(vec![
@@ -672,7 +720,7 @@ fn r#TestConversaoDeMensagens__test_assistant_com_tool_calls_vira_functioncall_p
                     ]),
                 )]),
             ),
-            "unit/test_google_chat_client.py:147",
+            "unit/test_google_chat_client.py:154",
             None,
         );
         Object::None
@@ -832,15 +880,17 @@ fn r#TestConversaoDeMensagens__test_bloco_de_imagem_nao_e_descartado(__args: Arg
                 vec![],
             ),
         ));
-        r#partes = object::getitem(
-            &object::getitem(
-                &object::getitem(
-                    &object::local(&r#capturado, "capturado"),
-                    &object::str_("contents"),
-                ),
-                &Object::Int(0),
+        r#partes = object::call(
+            &object::name("tests.json_values.dig"),
+            Args::new(
+                vec![
+                    object::local(&r#capturado, "capturado"),
+                    object::str_("contents"),
+                    Object::Int(0),
+                    object::str_("parts"),
+                ],
+                vec![],
             ),
-            &object::str_("parts"),
         );
         object::assert_(
             &object::in_(
@@ -848,9 +898,12 @@ fn r#TestConversaoDeMensagens__test_bloco_de_imagem_nao_e_descartado(__args: Arg
                     object::str_("text"),
                     object::str_("olha essa imagem"),
                 )]),
-                &object::local(&r#partes, "partes"),
+                &object::call(
+                    &object::name("tests.json_values.as_list"),
+                    Args::new(vec![object::local(&r#partes, "partes")], vec![]),
+                ),
             ),
-            "unit/test_google_chat_client.py:180",
+            "unit/test_google_chat_client.py:187",
             None,
         );
         object::assert_(
@@ -862,9 +915,12 @@ fn r#TestConversaoDeMensagens__test_bloco_de_imagem_nao_e_descartado(__args: Arg
                         (object::str_("data"), object::str_("abc")),
                     ]),
                 )]),
-                &object::local(&r#partes, "partes"),
+                &object::call(
+                    &object::name("tests.json_values.as_list"),
+                    Args::new(vec![object::local(&r#partes, "partes")], vec![]),
+                ),
             ),
-            "unit/test_google_chat_client.py:181",
+            "unit/test_google_chat_client.py:188",
             None,
         );
         Object::None
@@ -946,15 +1002,17 @@ fn r#TestConversaoDeMensagens__test_imagem_com_url_direta_vira_filedata(__args: 
                 vec![],
             ),
         ));
-        r#partes = object::getitem(
-            &object::getitem(
-                &object::getitem(
-                    &object::local(&r#capturado, "capturado"),
-                    &object::str_("contents"),
-                ),
-                &Object::Int(0),
+        r#partes = object::call(
+            &object::name("tests.json_values.dig"),
+            Args::new(
+                vec![
+                    object::local(&r#capturado, "capturado"),
+                    object::str_("contents"),
+                    Object::Int(0),
+                    object::str_("parts"),
+                ],
+                vec![],
             ),
-            &object::str_("parts"),
         );
         object::assert_(
             &object::in_(
@@ -965,9 +1023,12 @@ fn r#TestConversaoDeMensagens__test_imagem_com_url_direta_vira_filedata(__args: 
                         object::str_("https://exemplo.com/a.png"),
                     )]),
                 )]),
-                &object::local(&r#partes, "partes"),
+                &object::call(
+                    &object::name("tests.json_values.as_list"),
+                    Args::new(vec![object::local(&r#partes, "partes")], vec![]),
+                ),
             ),
-            "unit/test_google_chat_client.py:200",
+            "unit/test_google_chat_client.py:209",
             None,
         );
         Object::None
@@ -1057,7 +1118,7 @@ fn r#TestToolCalling__test_tool_spec_vira_functiondeclarations_sem_additionalpro
         );
         object::assert_(
             &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-            "unit/test_google_chat_client.py:225",
+            "unit/test_google_chat_client.py:234",
             None,
         );
         object::await_(object::call_method(
@@ -1080,42 +1141,58 @@ fn r#TestToolCalling__test_tool_spec_vira_functiondeclarations_sem_additionalpro
                 vec![("tools", object::list(vec![object::local(&r#spec, "spec")]))],
             ),
         ));
-        r#declaracoes = object::getitem(
-            &object::getitem(
-                &object::getitem(
-                    &object::local(&r#capturado, "capturado"),
-                    &object::str_("tools"),
-                ),
-                &Object::Int(0),
+        r#declaracoes = object::call(
+            &object::name("tests.json_values.dig"),
+            Args::new(
+                vec![
+                    object::local(&r#capturado, "capturado"),
+                    object::str_("tools"),
+                    Object::Int(0),
+                    object::str_("functionDeclarations"),
+                ],
+                vec![],
             ),
-            &object::str_("functionDeclarations"),
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::getitem(
-                        &object::local(&r#declaracoes, "declaracoes"),
-                        &Object::Int(0),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#declaracoes, "declaracoes"),
+                            Object::Int(0),
+                            object::str_("name"),
+                        ],
+                        vec![],
                     ),
-                    &object::str_("name"),
                 ),
                 &object::str_("buscar"),
             ),
-            "unit/test_google_chat_client.py:232",
+            "unit/test_google_chat_client.py:241",
             None,
         );
         object::assert_(
             &object::not_in(
                 &object::str_("additionalProperties"),
-                &object::getitem(
-                    &object::getitem(
-                        &object::local(&r#declaracoes, "declaracoes"),
-                        &Object::Int(0),
+                &object::call(
+                    &object::name("tests.json_values.as_container"),
+                    Args::new(
+                        vec![object::call(
+                            &object::name("tests.json_values.dig"),
+                            Args::new(
+                                vec![
+                                    object::local(&r#declaracoes, "declaracoes"),
+                                    Object::Int(0),
+                                    object::str_("parameters"),
+                                ],
+                                vec![],
+                            ),
+                        )],
+                        vec![],
                     ),
-                    &object::str_("parameters"),
                 ),
             ),
-            "unit/test_google_chat_client.py:233",
+            "unit/test_google_chat_client.py:242",
             None,
         );
         Object::None
@@ -1200,7 +1277,7 @@ fn r#TestToolCalling__test_tool_com_parametro_de_modelo_aninhado_inline_refs_em_
         );
         object::assert_(
             &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-            "unit/test_google_chat_client.py:262",
+            "unit/test_google_chat_client.py:273",
             None,
         );
         object::await_(object::call_method(
@@ -1223,80 +1300,90 @@ fn r#TestToolCalling__test_tool_com_parametro_de_modelo_aninhado_inline_refs_em_
                 vec![("tools", object::list(vec![object::local(&r#spec, "spec")]))],
             ),
         ));
-        r#parametros = object::getitem(
-            &object::getitem(
-                &object::getitem(
-                    &object::getitem(
-                        &object::getitem(
-                            &object::local(&r#capturado, "capturado"),
-                            &object::str_("tools"),
-                        ),
-                        &Object::Int(0),
-                    ),
-                    &object::str_("functionDeclarations"),
-                ),
-                &Object::Int(0),
+        r#parametros = object::call(
+            &object::name("tests.json_values.dig"),
+            Args::new(
+                vec![
+                    object::local(&r#capturado, "capturado"),
+                    object::str_("tools"),
+                    Object::Int(0),
+                    object::str_("functionDeclarations"),
+                    Object::Int(0),
+                    object::str_("parameters"),
+                ],
+                vec![],
             ),
-            &object::str_("parameters"),
         );
         object::assert_(
             &object::not_in(
                 &object::str_("$defs"),
-                &object::local(&r#parametros, "parametros"),
+                &object::call(
+                    &object::name("tests.json_values.as_container"),
+                    Args::new(vec![object::local(&r#parametros, "parametros")], vec![]),
+                ),
             ),
-            "unit/test_google_chat_client.py:269",
+            "unit/test_google_chat_client.py:280",
             None,
         );
-        r#item_schema = object::getitem(
-            &object::getitem(
-                &object::getitem(
-                    &object::local(&r#parametros, "parametros"),
-                    &object::str_("properties"),
-                ),
-                &object::str_("itens"),
+        r#item_schema = object::call(
+            &object::name("tests.json_values.dig"),
+            Args::new(
+                vec![
+                    object::local(&r#parametros, "parametros"),
+                    object::str_("properties"),
+                    object::str_("itens"),
+                    object::str_("items"),
+                ],
+                vec![],
             ),
-            &object::str_("items"),
         );
         object::assert_(
             &object::not_in(
                 &object::str_("$ref"),
-                &object::local(&r#item_schema, "item_schema"),
+                &object::call(
+                    &object::name("tests.json_values.as_container"),
+                    Args::new(vec![object::local(&r#item_schema, "item_schema")], vec![]),
+                ),
             ),
-            "unit/test_google_chat_client.py:271",
+            "unit/test_google_chat_client.py:282",
             None,
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::getitem(
-                        &object::getitem(
-                            &object::local(&r#item_schema, "item_schema"),
-                            &object::str_("properties"),
-                        ),
-                        &object::str_("nome"),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#item_schema, "item_schema"),
+                            object::str_("properties"),
+                            object::str_("nome"),
+                            object::str_("type"),
+                        ],
+                        vec![],
                     ),
-                    &object::str_("type"),
                 ),
                 &object::str_("string"),
             ),
-            "unit/test_google_chat_client.py:272",
+            "unit/test_google_chat_client.py:283",
             None,
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::getitem(
-                        &object::getitem(
-                            &object::local(&r#item_schema, "item_schema"),
-                            &object::str_("properties"),
-                        ),
-                        &object::str_("qtd"),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#item_schema, "item_schema"),
+                            object::str_("properties"),
+                            object::str_("qtd"),
+                            object::str_("type"),
+                        ],
+                        vec![],
                     ),
-                    &object::str_("type"),
                 ),
                 &object::str_("integer"),
             ),
-            "unit/test_google_chat_client.py:273",
+            "unit/test_google_chat_client.py:284",
             None,
         );
         Object::None
@@ -1391,7 +1478,7 @@ fn r#TestToolCalling__test_function_call_nao_streaming_volta_montada(__args: Arg
                     ),
                 )]),
             ),
-            "unit/test_google_chat_client.py:301",
+            "unit/test_google_chat_client.py:312",
             None,
         );
         object::assert_(
@@ -1399,7 +1486,7 @@ fn r#TestToolCalling__test_function_call_nao_streaming_volta_montada(__args: Arg
                 &object::getattr(&object::local(&r#resultado, "resultado"), "finish_reason"),
                 &object::str_("tool_calls"),
             ),
-            "unit/test_google_chat_client.py:304",
+            "unit/test_google_chat_client.py:315",
             None,
         );
         Object::None
@@ -1502,7 +1589,7 @@ fn r#TestStreaming__test_chunks_de_texto_concatenam_na_ordem(__args: Args) -> Ob
         );
         object::assert_(
             &object::cmp_eq(&object::local(&r#texto, "texto"), &object::str_("Oi mundo")),
-            "unit/test_google_chat_client.py:327",
+            "unit/test_google_chat_client.py:338",
             None,
         );
         Object::None
@@ -1658,7 +1745,7 @@ fn r#TestStreaming__test_stream_sem_nenhum_chunk_util_nao_trava(__args: Args) ->
         };
         object::assert_(
             &object::cmp_eq(&object::local(&r#chunks, "chunks"), &object::list(vec![])),
-            "unit/test_google_chat_client.py:361",
+            "unit/test_google_chat_client.py:372",
             None,
         );
         Object::None
@@ -1752,7 +1839,7 @@ fn r#TestStreamingToolCallsEUsage__test_function_call_sai_completa_num_unico_chu
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_google_chat_client.py:387",
+            "unit/test_google_chat_client.py:398",
             None,
         );
         r#tc = object::getitem(
@@ -1767,7 +1854,7 @@ fn r#TestStreamingToolCallsEUsage__test_function_call_sai_completa_num_unico_chu
                 &object::getattr(&object::local(&r#tc, "tc"), "name"),
                 &object::str_("file_read"),
             ),
-            "unit/test_google_chat_client.py:389",
+            "unit/test_google_chat_client.py:400",
             None,
         );
         object::assert_(
@@ -1784,7 +1871,7 @@ fn r#TestStreamingToolCallsEUsage__test_function_call_sai_completa_num_unico_chu
                 ),
                 &object::dict(vec![(object::str_("path"), object::str_("a.py"))]),
             ),
-            "unit/test_google_chat_client.py:390",
+            "unit/test_google_chat_client.py:401",
             None,
         );
         Object::None
@@ -1899,7 +1986,7 @@ fn r#TestStreamingToolCallsEUsage__test_usage_repetido_em_varios_chunks_nao_soma
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_google_chat_client.py:417",
+            "unit/test_google_chat_client.py:428",
             None,
         );
         object::assert_(
@@ -1914,7 +2001,7 @@ fn r#TestStreamingToolCallsEUsage__test_usage_repetido_em_varios_chunks_nao_soma
                     (object::str_("total_tokens"), Object::Int(13)),
                 ]),
             ),
-            "unit/test_google_chat_client.py:418",
+            "unit/test_google_chat_client.py:429",
             None,
         );
         Object::None

@@ -55,7 +55,7 @@ fn r#_parse(__args: Args) -> Object {
             "startswith",
             Args::new(vec![object::str_("data: ")], vec![]),
         ),
-        "unit/test_adapters_streaming.py:31",
+        "unit/test_adapters_streaming.py:36",
         None,
     );
     return object::call(
@@ -175,7 +175,7 @@ fn r#test_each_chunk_emits_one_token_in_order(__args: Args) -> Object {
                 ),
                 &object::str_("thread"),
             ),
-            "unit/test_adapters_streaming.py:57",
+            "unit/test_adapters_streaming.py:64",
             None,
         );
         object::assert_(
@@ -186,7 +186,7 @@ fn r#test_each_chunk_emits_one_token_in_order(__args: Args) -> Object {
                 ),
                 &object::str_("done"),
             ),
-            "unit/test_adapters_streaming.py:58",
+            "unit/test_adapters_streaming.py:65",
             None,
         );
         r#tokens = {
@@ -224,7 +224,7 @@ fn r#test_each_chunk_emits_one_token_in_order(__args: Args) -> Object {
                     object::str_("world"),
                 ]),
             ),
-            "unit/test_adapters_streaming.py:60",
+            "unit/test_adapters_streaming.py:67",
             None,
         );
         Object::None
@@ -344,7 +344,7 @@ fn r#test_explicit_cancel_stops_server_run_and_finishes_stream(__args: Args) -> 
                 &object::getitem(&object::local(&r#first, "first"), &object::str_("type")),
                 &object::str_("thread"),
             ),
-            "unit/test_adapters_streaming.py:81",
+            "unit/test_adapters_streaming.py:88",
             None,
         );
         r#drain = object::func("drain", {
@@ -393,7 +393,7 @@ fn r#test_explicit_cancel_stops_server_run_and_finishes_stream(__args: Args) -> 
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_adapters_streaming.py:89",
+            "unit/test_adapters_streaming.py:96",
             None,
         );
         object::assert_(
@@ -404,7 +404,7 @@ fn r#test_explicit_cancel_stops_server_run_and_finishes_stream(__args: Args) -> 
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_adapters_streaming.py:90",
+            "unit/test_adapters_streaming.py:97",
             None,
         );
         r#events = object::await_(object::local(&r#drain_task, "drain_task"));
@@ -414,7 +414,7 @@ fn r#test_explicit_cancel_stops_server_run_and_finishes_stream(__args: Args) -> 
                 "is_set",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_adapters_streaming.py:93",
+            "unit/test_adapters_streaming.py:100",
             None,
         );
         object::assert_(
@@ -428,7 +428,7 @@ fn r#test_explicit_cancel_stops_server_run_and_finishes_stream(__args: Args) -> 
                 ),
                 &object::str_("done"),
             ),
-            "unit/test_adapters_streaming.py:94",
+            "unit/test_adapters_streaming.py:101",
             None,
         );
         object::assert_(
@@ -439,7 +439,7 @@ fn r#test_explicit_cancel_stops_server_run_and_finishes_stream(__args: Args) -> 
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_adapters_streaming.py:95",
+            "unit/test_adapters_streaming.py:102",
             None,
         );
         Object::None
@@ -590,7 +590,7 @@ fn r#test_loop_cap_exceeded_persists_failed_terminal_outcome(__args: Args) -> Ob
         );
         object::assert_(
             &object::is_not(&object::local(&r#call, "call"), &Object::None),
-            "unit/test_adapters_streaming.py:122",
+            "unit/test_adapters_streaming.py:129",
             None,
         );
         object::assert_(
@@ -601,7 +601,7 @@ fn r#test_loop_cap_exceeded_persists_failed_terminal_outcome(__args: Args) -> Ob
                 ),
                 &object::str_("failed"),
             ),
-            "unit/test_adapters_streaming.py:123",
+            "unit/test_adapters_streaming.py:130",
             None,
         );
         Object::None
@@ -638,7 +638,7 @@ fn r#test_thread_event_carries_resolved_workspace_id(__args: Args) -> Object {
                 ),
                 &object::str_("thread"),
             ),
-            "unit/test_adapters_streaming.py:139",
+            "unit/test_adapters_streaming.py:146",
             None,
         );
         object::assert_(
@@ -649,7 +649,7 @@ fn r#test_thread_event_carries_resolved_workspace_id(__args: Args) -> Object {
                 ),
                 &object::str_("tid"),
             ),
-            "unit/test_adapters_streaming.py:140",
+            "unit/test_adapters_streaming.py:147",
             None,
         );
         object::assert_(
@@ -660,7 +660,7 @@ fn r#test_thread_event_carries_resolved_workspace_id(__args: Args) -> Object {
                 ),
                 &object::str_("ws-123"),
             ),
-            "unit/test_adapters_streaming.py:141",
+            "unit/test_adapters_streaming.py:148",
             None,
         );
         object::assert_(
@@ -668,7 +668,7 @@ fn r#test_thread_event_carries_resolved_workspace_id(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#out, "out"), &Object::Int(0)),
                 &object::str_("run_id"),
             ),
-            "unit/test_adapters_streaming.py:142",
+            "unit/test_adapters_streaming.py:149",
             None,
         );
         r#out_empty = {
@@ -694,7 +694,7 @@ fn r#test_thread_event_carries_resolved_workspace_id(__args: Args) -> Object {
                 ),
                 &object::str_(""),
             ),
-            "unit/test_adapters_streaming.py:147",
+            "unit/test_adapters_streaming.py:154",
             None,
         );
         Object::None
@@ -774,7 +774,7 @@ fn r#test_tokens_are_incremental_not_buffered(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#first, "first"), &object::str_("type")),
                 &object::str_("thread"),
             ),
-            "unit/test_adapters_streaming.py:164",
+            "unit/test_adapters_streaming.py:171",
             None,
         );
         r#tok1 = r#_parse(Args::new(
@@ -794,7 +794,7 @@ fn r#test_tokens_are_incremental_not_buffered(__args: Args) -> Object {
                     (object::str_("node"), object::str_("model")),
                 ]),
             ),
-            "unit/test_adapters_streaming.py:167",
+            "unit/test_adapters_streaming.py:174",
             None,
         );
         object::assert_(
@@ -802,7 +802,7 @@ fn r#test_tokens_are_incremental_not_buffered(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#tok1, "tok1"), &object::str_("seq")),
                 &Object::Int(2),
             ),
-            "unit/test_adapters_streaming.py:168",
+            "unit/test_adapters_streaming.py:175",
             None,
         );
         r#tok2 = r#_parse(Args::new(
@@ -818,7 +818,7 @@ fn r#test_tokens_are_incremental_not_buffered(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#tok2, "tok2"), &object::str_("content")),
                 &object::str_("dois"),
             ),
-            "unit/test_adapters_streaming.py:171",
+            "unit/test_adapters_streaming.py:178",
             None,
         );
         r#tok3 = r#_parse(Args::new(
@@ -834,7 +834,7 @@ fn r#test_tokens_are_incremental_not_buffered(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#tok3, "tok3"), &object::str_("content")),
                 &object::str_("tres"),
             ),
-            "unit/test_adapters_streaming.py:174",
+            "unit/test_adapters_streaming.py:181",
             None,
         );
         r#done = r#_parse(Args::new(
@@ -850,7 +850,7 @@ fn r#test_tokens_are_incremental_not_buffered(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#done, "done"), &object::str_("type")),
                 &object::str_("done"),
             ),
-            "unit/test_adapters_streaming.py:177",
+            "unit/test_adapters_streaming.py:184",
             None,
         );
         Object::None
@@ -916,7 +916,7 @@ fn r#test_empty_chunk_still_emits_token_event(__args: Args) -> Object {
                     (object::str_("node"), object::str_("model")),
                 ])]),
             ),
-            "unit/test_adapters_streaming.py:191",
+            "unit/test_adapters_streaming.py:198",
             None,
         );
         Object::None
@@ -1211,7 +1211,7 @@ fn r#test_stops_consuming_events_when_client_disconnects_mid_stream(__args: Args
                 },
                 &object::list(vec![object::str_("um")]),
             ),
-            "unit/test_adapters_streaming.py:280",
+            "unit/test_adapters_streaming.py:287",
             None,
         );
         object::assert_(
@@ -1222,7 +1222,7 @@ fn r#test_stops_consuming_events_when_client_disconnects_mid_stream(__args: Args
                 ),
                 &object::str_("done"),
             ),
-            "unit/test_adapters_streaming.py:281",
+            "unit/test_adapters_streaming.py:288",
             None,
         );
         object::assert_(
@@ -1233,7 +1233,7 @@ fn r#test_stops_consuming_events_when_client_disconnects_mid_stream(__args: Args
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_adapters_streaming.py:284",
+            "unit/test_adapters_streaming.py:291",
             None,
         );
         for __item26 in object::iter(&object::sub(
@@ -1458,7 +1458,7 @@ fn r#test_survives_false_positive_disconnect_reading(__args: Args) -> Object {
                 },
                 &object::list(vec![object::str_("um"), object::str_("dois")]),
             ),
-            "unit/test_adapters_streaming.py:327",
+            "unit/test_adapters_streaming.py:334",
             None,
         );
         object::assert_(
@@ -1469,7 +1469,7 @@ fn r#test_survives_false_positive_disconnect_reading(__args: Args) -> Object {
                 ),
                 &object::str_("done"),
             ),
-            "unit/test_adapters_streaming.py:328",
+            "unit/test_adapters_streaming.py:335",
             None,
         );
         object::assert_(
@@ -1480,7 +1480,7 @@ fn r#test_survives_false_positive_disconnect_reading(__args: Args) -> Object {
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_adapters_streaming.py:330",
+            "unit/test_adapters_streaming.py:337",
             None,
         );
         Object::None
@@ -1565,7 +1565,7 @@ fn r#test_provider_error_midstream_becomes_clean_rate_limit(__args: Args) -> Obj
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_adapters_streaming.py:346",
+            "unit/test_adapters_streaming.py:353",
             None,
         );
         object::assert_(
@@ -1576,29 +1576,41 @@ fn r#test_provider_error_midstream_becomes_clean_rate_limit(__args: Args) -> Obj
                 ),
                 &object::str_("RATE_LIMIT"),
             ),
-            "unit/test_adapters_streaming.py:347",
+            "unit/test_adapters_streaming.py:354",
             None,
         );
         object::assert_(
             &object::not_in(
                 &object::str_("RESOURCE_EXHAUSTED"),
-                &object::getitem(
-                    &object::getitem(&object::local(&r#errors, "errors"), &Object::Int(0)),
-                    &object::str_("message"),
+                &object::call(
+                    &object::name("tests.json_values.as_container"),
+                    Args::new(
+                        vec![object::getitem(
+                            &object::getitem(&object::local(&r#errors, "errors"), &Object::Int(0)),
+                            &object::str_("message"),
+                        )],
+                        vec![],
+                    ),
                 ),
             ),
-            "unit/test_adapters_streaming.py:348",
+            "unit/test_adapters_streaming.py:355",
             None,
         );
         object::assert_(
             &object::not_in(
                 &object::str_("429"),
-                &object::getitem(
-                    &object::getitem(&object::local(&r#errors, "errors"), &Object::Int(0)),
-                    &object::str_("message"),
+                &object::call(
+                    &object::name("tests.json_values.as_container"),
+                    Args::new(
+                        vec![object::getitem(
+                            &object::getitem(&object::local(&r#errors, "errors"), &Object::Int(0)),
+                            &object::str_("message"),
+                        )],
+                        vec![],
+                    ),
                 ),
             ),
-            "unit/test_adapters_streaming.py:349",
+            "unit/test_adapters_streaming.py:356",
             None,
         );
         Object::None
@@ -1704,7 +1716,7 @@ fn r#test_record_turn_checkpoint_nonexistent_directory_no_error(__args: Args) ->
         };
         object::assert_(
             &object::not(&object::local(&r#error_msgs, "error_msgs")),
-            "unit/test_adapters_streaming.py:385",
+            "unit/test_adapters_streaming.py:392",
             Some(object::fstring(vec![
                 object::str_("_record_turn_checkpoint logou ERROR para diretório inexistente: "),
                 object::format_value(&object::local(&r#error_msgs, "error_msgs"), "", ""),
@@ -2038,7 +2050,7 @@ fn r#_resume_stream_scenario(__args: Args) -> Object {
                 ),
                 &object::str_("um"),
             ),
-            "unit/test_adapters_streaming.py:455",
+            "unit/test_adapters_streaming.py:462",
             None,
         );
         r#log = object::call(
@@ -2057,7 +2069,7 @@ fn r#_resume_stream_scenario(__args: Args) -> Object {
                     __left
                 }
             },
-            "unit/test_adapters_streaming.py:458",
+            "unit/test_adapters_streaming.py:465",
             None,
         );
         object::assert_(
@@ -2065,7 +2077,7 @@ fn r#_resume_stream_scenario(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#log, "log"), "finished"),
                 &Object::Bool(false),
             ),
-            "unit/test_adapters_streaming.py:459",
+            "unit/test_adapters_streaming.py:466",
             None,
         );
         object::call_method(
@@ -2110,7 +2122,7 @@ fn r#_resume_stream_scenario(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#log, "log"), "finished"),
                 &Object::Bool(true),
             ),
-            "unit/test_adapters_streaming.py:466",
+            "unit/test_adapters_streaming.py:473",
             None,
         );
         r#replayed = {
@@ -2154,7 +2166,7 @@ fn r#_resume_stream_scenario(__args: Args) -> Object {
                 },
                 &object::list(vec![object::str_("dois"), object::str_("tres")]),
             ),
-            "unit/test_adapters_streaming.py:468",
+            "unit/test_adapters_streaming.py:475",
             None,
         );
         object::assert_(
@@ -2168,7 +2180,7 @@ fn r#_resume_stream_scenario(__args: Args) -> Object {
                 ),
                 &object::str_("done"),
             ),
-            "unit/test_adapters_streaming.py:469",
+            "unit/test_adapters_streaming.py:476",
             None,
         );
         object::assert_(
@@ -2223,7 +2235,7 @@ fn r#_resume_stream_scenario(__args: Args) -> Object {
                     ),
                 ),
             ),
-            "unit/test_adapters_streaming.py:470",
+            "unit/test_adapters_streaming.py:477",
             None,
         );
         Object::None

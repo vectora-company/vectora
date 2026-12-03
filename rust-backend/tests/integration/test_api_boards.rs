@@ -64,6 +64,7 @@ fn __const__SCHEMA() -> Object {
 
 fn r#_req(__args: Args) -> Object {
     let mut r#uid = __args.bind(0, "uid", Some(__const__UUID()));
+    let mut r#request = Object::Unbound;
     let mut r#user = Object::Unbound;
     r#user = if object::truthy(&object::is_not(
         &object::local(&r#uid, "uid"),
@@ -76,19 +77,22 @@ fn r#_req(__args: Args) -> Object {
     } else {
         Object::None
     };
-    return object::call(
-        &object::name("types.SimpleNamespace"),
+    r#request = object::call(
+        &object::name("unittest.mock.MagicMock"),
         Args::new(
             vec![],
-            vec![(
-                "state",
-                object::call(
-                    &object::name("types.SimpleNamespace"),
-                    Args::new(vec![], vec![("user", object::local(&r#user, "user"))]),
-                ),
-            )],
+            vec![("spec", object::name("starlette.requests.Request"))],
         ),
     );
+    object::setattr(
+        &object::local(&r#request, "request"),
+        "state",
+        object::call(
+            &object::name("types.SimpleNamespace"),
+            Args::new(vec![], vec![("user", object::local(&r#user, "user"))]),
+        ),
+    );
+    return object::local(&r#request, "request");
     Object::None
 }
 
@@ -130,44 +134,7 @@ fn r#db(__args: Args) -> Object {
                     object::setattr(
                         &object::local(&r#conn, "conn"),
                         "row_factory",
-                        object::func("<lambda>", {
-                            move |__args: Args| -> Object {
-                                let mut r#c = __args.bind(0, "c", None);
-                                let mut r#r = __args.bind(1, "r", None);
-                                object::call(
-                                    &object::name("builtins.dict"),
-                                    Args::new(
-                                        vec![object::call(
-                                            &object::name("builtins.zip"),
-                                            Args::new(
-                                                vec![
-                                                    {
-                                                        let mut __out = Vec::new();
-                                                        for __item1 in
-                                                            object::iter(&object::getattr(
-                                                                &object::local(&r#c, "c"),
-                                                                "description",
-                                                            ))
-                                                        {
-                                                            let mut r#col = Object::Unbound;
-                                                            r#col = __item1;
-                                                            __out.push(object::getitem(
-                                                                &object::local(&r#col, "col"),
-                                                                &Object::Int(0),
-                                                            ));
-                                                        }
-                                                        object::list(__out)
-                                                    },
-                                                    object::local(&r#r, "r"),
-                                                ],
-                                                vec![("strict", Object::Bool(false))],
-                                            ),
-                                        )],
-                                        vec![],
-                                    ),
-                                )
-                            }
-                        }),
+                        object::name("aiosqlite.Row"),
                     );
                     return object::local(&r#conn, "conn");
                     Object::None
@@ -232,7 +199,7 @@ fn r#test_post_board_cria_com_slug_derivado(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#board, "board"), "name"),
                 &object::str_("Board Alfa"),
             ),
-            "integration/test_api_boards.py:70",
+            "integration/test_api_boards.py:73",
             None,
         );
         object::assert_(
@@ -240,7 +207,7 @@ fn r#test_post_board_cria_com_slug_derivado(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#board, "board"), "slug"),
                 &object::str_("board-alfa"),
             ),
-            "integration/test_api_boards.py:71",
+            "integration/test_api_boards.py:74",
             None,
         );
         object::assert_(
@@ -248,7 +215,7 @@ fn r#test_post_board_cria_com_slug_derivado(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#board, "board"), "user_id"),
                 &__const__UUID(),
             ),
-            "integration/test_api_boards.py:72",
+            "integration/test_api_boards.py:75",
             None,
         );
         object::assert_(
@@ -256,7 +223,7 @@ fn r#test_post_board_cria_com_slug_derivado(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#board, "board"), "workspace_id"),
                 &Object::None,
             ),
-            "integration/test_api_boards.py:73",
+            "integration/test_api_boards.py:76",
             None,
         );
         Object::None
@@ -267,12 +234,12 @@ fn r#test_board_rejeita_chamada_sem_usuario(__args: Args) -> Object {
     let mut r#db = __args.bind(0, "db", None);
     object::coroutine(move || {
         let mut r#exc_info = Object::Unbound;
-        let __manager3 = object::call(
+        let __manager2 = object::call(
             &object::name("pytest.raises"),
             Args::new(vec![object::name("fastapi.HTTPException")], vec![]),
         );
-        let __flow = object::with(&__manager3, |__entered2| {
-            r#exc_info = __entered2;
+        let __flow = object::with(&__manager2, |__entered1| {
+            r#exc_info = __entered1;
             object::await_(object::call(
                 &object::name("backend.api.handlers.boards.get_boards"),
                 Args::new(
@@ -296,7 +263,7 @@ fn r#test_board_rejeita_chamada_sem_usuario(__args: Args) -> Object {
                 ),
                 &Object::Int(401),
             ),
-            "integration/test_api_boards.py:80",
+            "integration/test_api_boards.py:83",
             None,
         );
         Object::None
@@ -341,16 +308,16 @@ fn r#test_get_boards_so_lista_do_proprio_usuario(__args: Args) -> Object {
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item4 in object::iter(&object::local(&r#boards, "boards")) {
+                    for __item3 in object::iter(&object::local(&r#boards, "boards")) {
                         let mut r#b = Object::Unbound;
-                        r#b = __item4;
+                        r#b = __item3;
                         __out.push(object::getattr(&object::local(&r#b, "b"), "name"));
                     }
                     object::list(__out)
                 },
                 &object::list(vec![object::str_("Meu board")]),
             ),
-            "integration/test_api_boards.py:89",
+            "integration/test_api_boards.py:92",
             None,
         );
         Object::None
@@ -395,15 +362,15 @@ fn r#test_patch_board_atualiza_e_recusa_dono_errado(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#updated, "updated"), "name"),
                 &object::str_("Renomeado"),
             ),
-            "integration/test_api_boards.py:96",
+            "integration/test_api_boards.py:99",
             None,
         );
-        let __manager6 = object::call(
+        let __manager5 = object::call(
             &object::name("pytest.raises"),
             Args::new(vec![object::name("fastapi.HTTPException")], vec![]),
         );
-        let __flow = object::with(&__manager6, |__entered5| {
-            r#wrong_owner = __entered5;
+        let __flow = object::with(&__manager5, |__entered4| {
+            r#wrong_owner = __entered4;
             object::await_(object::call(
                 &object::name("backend.api.handlers.boards.patch_board"),
                 Args::new(
@@ -434,7 +401,7 @@ fn r#test_patch_board_atualiza_e_recusa_dono_errado(__args: Args) -> Object {
                 ),
                 &Object::Int(404),
             ),
-            "integration/test_api_boards.py:104",
+            "integration/test_api_boards.py:107",
             None,
         );
         Object::None
@@ -478,7 +445,7 @@ fn r#test_delete_board_vazio_e_recusa_board_com_tasks(__args: Args) -> Object {
                 )),
                 &object::list(vec![]),
             ),
-            "integration/test_api_boards.py:110",
+            "integration/test_api_boards.py:113",
             None,
         );
         r#com_tasks = object::await_(object::call(
@@ -523,12 +490,12 @@ fn r#test_delete_board_vazio_e_recusa_board_com_tasks(__args: Args) -> Object {
                 vec![],
             ),
         ));
-        let __manager8 = object::call(
+        let __manager7 = object::call(
             &object::name("pytest.raises"),
             Args::new(vec![object::name("fastapi.HTTPException")], vec![]),
         );
-        let __flow = object::with(&__manager8, |__entered7| {
-            r#conflito = __entered7;
+        let __flow = object::with(&__manager7, |__entered6| {
+            r#conflito = __entered6;
             object::await_(object::call(
                 &object::name("backend.api.handlers.boards.delete_board_endpoint"),
                 Args::new(
@@ -555,7 +522,7 @@ fn r#test_delete_board_vazio_e_recusa_board_com_tasks(__args: Args) -> Object {
                 ),
                 &Object::Int(409),
             ),
-            "integration/test_api_boards.py:130",
+            "integration/test_api_boards.py:133",
             None,
         );
         Object::None
@@ -580,12 +547,12 @@ fn r#test_delete_board_dono_errado_e_404(__args: Args) -> Object {
                 vec![],
             ),
         ));
-        let __manager10 = object::call(
+        let __manager9 = object::call(
             &object::name("pytest.raises"),
             Args::new(vec![object::name("fastapi.HTTPException")], vec![]),
         );
-        let __flow = object::with(&__manager10, |__entered9| {
-            r#wrong_owner = __entered9;
+        let __flow = object::with(&__manager9, |__entered8| {
+            r#wrong_owner = __entered8;
             object::await_(object::call(
                 &object::name("backend.api.handlers.boards.delete_board_endpoint"),
                 Args::new(
@@ -612,7 +579,7 @@ fn r#test_delete_board_dono_errado_e_404(__args: Args) -> Object {
                 ),
                 &Object::Int(404),
             ),
-            "integration/test_api_boards.py:138",
+            "integration/test_api_boards.py:141",
             None,
         );
         Object::None
@@ -670,7 +637,7 @@ fn r#test_post_task_com_board_id_associa_e_aparece_no_board_view(__args: Args) -
                 &object::getattr(&object::local(&r#task, "task"), "board_id"),
                 &object::getattr(&object::local(&r#board, "board"), "id"),
             ),
-            "integration/test_api_boards.py:155",
+            "integration/test_api_boards.py:158",
             None,
         );
         r#view = object::await_(object::call(
@@ -685,14 +652,14 @@ fn r#test_post_task_com_board_id_associa_e_aparece_no_board_view(__args: Args) -
         ));
         r#cartoes = {
             let mut __out = Vec::new();
-            for __item11 in
+            for __item10 in
                 object::iter(&object::getattr(&object::local(&r#view, "view"), "columns"))
             {
                 let mut r#c = Object::Unbound;
-                r#c = __item11;
-                for __item12 in object::iter(&object::getattr(&object::local(&r#c, "c"), "tasks")) {
+                r#c = __item10;
+                for __item11 in object::iter(&object::getattr(&object::local(&r#c, "c"), "tasks")) {
                     let mut r#t = Object::Unbound;
-                    r#t = __item12;
+                    r#t = __item11;
                     __out.push(object::getattr(&object::local(&r#t, "t"), "id"));
                 }
             }
@@ -703,7 +670,7 @@ fn r#test_post_task_com_board_id_associa_e_aparece_no_board_view(__args: Args) -
                 &object::getattr(&object::local(&r#task, "task"), "id"),
                 &object::local(&r#cartoes, "cartoes"),
             ),
-            "integration/test_api_boards.py:159",
+            "integration/test_api_boards.py:162",
             None,
         );
         Object::None
@@ -728,12 +695,12 @@ fn r#test_post_task_com_board_id_de_outro_usuario_e_404(__args: Args) -> Object 
                 vec![],
             ),
         ));
-        let __manager14 = object::call(
+        let __manager13 = object::call(
             &object::name("pytest.raises"),
             Args::new(vec![object::name("fastapi.HTTPException")], vec![]),
         );
-        let __flow = object::with(&__manager14, |__entered13| {
-            r#wrong_owner = __entered13;
+        let __flow = object::with(&__manager13, |__entered12| {
+            r#wrong_owner = __entered12;
             object::await_(object::call(
                 &object::name("backend.api.handlers.background.post_task"),
                 Args::new(
@@ -779,7 +746,7 @@ fn r#test_post_task_com_board_id_de_outro_usuario_e_404(__args: Args) -> Object 
                 ),
                 &Object::Int(404),
             ),
-            "integration/test_api_boards.py:179",
+            "integration/test_api_boards.py:182",
             None,
         );
         Object::None
@@ -857,11 +824,11 @@ fn r#test_get_board_view_agrupa_por_coluna_e_dono_errado_e_404(__args: Args) -> 
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item15 in
+                    for __item14 in
                         object::iter(&object::getattr(&object::local(&r#view, "view"), "columns"))
                     {
                         let mut r#c = Object::Unbound;
-                        r#c = __item15;
+                        r#c = __item14;
                         __out.push(object::getattr(&object::local(&r#c, "c"), "status"));
                     }
                     object::list(__out)
@@ -874,23 +841,23 @@ fn r#test_get_board_view_agrupa_por_coluna_e_dono_errado_e_404(__args: Args) -> 
                     ),
                 ),
             ),
-            "integration/test_api_boards.py:203",
+            "integration/test_api_boards.py:206",
             None,
         );
         r#by_status = {
             let mut __out = Vec::new();
-            for __item16 in
+            for __item15 in
                 object::iter(&object::getattr(&object::local(&r#view, "view"), "columns"))
             {
                 let mut r#c = Object::Unbound;
-                r#c = __item16;
+                r#c = __item15;
                 __out.push((object::getattr(&object::local(&r#c, "c"), "status"), {
                     let mut __out = Vec::new();
-                    for __item17 in
+                    for __item16 in
                         object::iter(&object::getattr(&object::local(&r#c, "c"), "tasks"))
                     {
                         let mut r#t = Object::Unbound;
-                        r#t = __item17;
+                        r#t = __item16;
                         __out.push(object::getattr(&object::local(&r#t, "t"), "id"));
                     }
                     object::list(__out)
@@ -906,15 +873,15 @@ fn r#test_get_board_view_agrupa_por_coluna_e_dono_errado_e_404(__args: Args) -> 
                 ),
                 &object::list(vec![object::getattr(&object::local(&r#todo, "todo"), "id")]),
             ),
-            "integration/test_api_boards.py:205",
+            "integration/test_api_boards.py:208",
             None,
         );
-        let __manager19 = object::call(
+        let __manager18 = object::call(
             &object::name("pytest.raises"),
             Args::new(vec![object::name("fastapi.HTTPException")], vec![]),
         );
-        let __flow = object::with(&__manager19, |__entered18| {
-            r#wrong_owner = __entered18;
+        let __flow = object::with(&__manager18, |__entered17| {
+            r#wrong_owner = __entered17;
             object::await_(object::call(
                 &object::name("backend.api.handlers.boards.get_board_view"),
                 Args::new(
@@ -941,7 +908,7 @@ fn r#test_get_board_view_agrupa_por_coluna_e_dono_errado_e_404(__args: Args) -> 
                 ),
                 &Object::Int(404),
             ),
-            "integration/test_api_boards.py:209",
+            "integration/test_api_boards.py:212",
             None,
         );
         Object::None
@@ -1030,8 +997,10 @@ fn r#test_board_batch_queries_treatem_ids_como_dados(__args: Args) -> Object {
             }
         });
         r#skip_legacy_upgrade = object::func("skip_legacy_upgrade", {
+            let r#RecordingConnection = r#RecordingConnection.clone();
             let r#skip_legacy_upgrade = r#skip_legacy_upgrade.clone();
             move |__args: Args| -> Object {
+                let r#RecordingConnection = r#RecordingConnection.clone();
                 let r#skip_legacy_upgrade = r#skip_legacy_upgrade.clone();
                 let mut r#_connection = __args.bind(0, "_connection", None);
                 object::coroutine(move || {
@@ -1074,7 +1043,7 @@ fn r#test_board_batch_queries_treatem_ids_como_dados(__args: Args) -> Object {
                         )),
                         &object::dict(vec![]),
                     ),
-                    "integration/test_api_boards.py:241",
+                    "integration/test_api_boards.py:248",
                     None,
                 );
                 object::assert_(
@@ -1085,7 +1054,7 @@ fn r#test_board_batch_queries_treatem_ids_como_dados(__args: Args) -> Object {
                         )),
                         &object::dict(vec![]),
                     ),
-                    "integration/test_api_boards.py:242",
+                    "integration/test_api_boards.py:249",
                     None,
                 );
                 object::assert_(
@@ -1099,7 +1068,7 @@ fn r#test_board_batch_queries_treatem_ids_como_dados(__args: Args) -> Object {
                             object::list(vec![]),
                         )]),
                     ),
-                    "integration/test_api_boards.py:243",
+                    "integration/test_api_boards.py:250",
                     None,
                 );
                 Flow::Normal
@@ -1138,19 +1107,19 @@ fn r#test_board_batch_queries_treatem_ids_como_dados(__args: Args) -> Object {
                 ),
                 &Object::Int(3),
             ),
-            "integration/test_api_boards.py:247",
+            "integration/test_api_boards.py:254",
             None,
         );
-        for __item20 in object::iter(&object::local(&r#queries, "queries")) {
-            let __values21 = object::unpack(&__item20, 2);
-            r#query = __values21[0].clone();
-            r#parameters = __values21[1].clone();
+        for __item19 in object::iter(&object::local(&r#queries, "queries")) {
+            let __values20 = object::unpack(&__item19, 2);
+            r#query = __values20[0].clone();
+            r#parameters = __values20[1].clone();
             object::assert_(
                 &object::in_(
                     &object::str_("json_each(?)"),
                     &object::local(&r#query, "query"),
                 ),
-                "integration/test_api_boards.py:249",
+                "integration/test_api_boards.py:256",
                 None,
             );
             object::assert_(
@@ -1161,7 +1130,7 @@ fn r#test_board_batch_queries_treatem_ids_como_dados(__args: Args) -> Object {
                         Args::new(vec![object::local(&r#ids, "ids")], vec![]),
                     )]),
                 ),
-                "integration/test_api_boards.py:250",
+                "integration/test_api_boards.py:257",
                 None,
             );
         }
@@ -1173,7 +1142,7 @@ fn r#test_board_batch_queries_treatem_ids_como_dados(__args: Args) -> Object {
                 )),
                 &object::list(vec![]),
             ),
-            "integration/test_api_boards.py:253",
+            "integration/test_api_boards.py:260",
             None,
         );
         Object::None
@@ -1199,7 +1168,7 @@ fn r#test_board_view_descarta_id_de_task_que_nao_seja_uuid_canonico(__args: Args
             ),
             &object::list(vec![object::local(&r#valid, "valid")]),
         ),
-        "integration/test_api_boards.py:263",
+        "integration/test_api_boards.py:270",
         None,
     );
     Object::None

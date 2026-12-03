@@ -279,7 +279,7 @@ fn r#test_get_skills_catalog_empty_is_not_error(__args: Args) -> Object {
                     (object::str_("total"), Object::Int(0)),
                 ]),
             ),
-            "unit/test_api_skills_catalog.py:100",
+            "unit/test_api_skills_catalog.py:102",
             None,
         );
         Object::None
@@ -360,7 +360,7 @@ fn r#test_get_skills_catalog_skips_non_object_entries(__args: Args) -> Object {
                 },
                 &object::list(vec![object::str_("valid")]),
             ),
-            "unit/test_api_skills_catalog.py:125",
+            "unit/test_api_skills_catalog.py:127",
             None,
         );
         Object::None
@@ -429,7 +429,7 @@ fn r#test_local_catalog_marks_entry_provenance(__args: Args) -> Object {
                 (object::str_("tags"), object::list(vec![])),
             ])]),
         ),
-        "unit/test_api_skills_catalog.py:141",
+        "unit/test_api_skills_catalog.py:143",
         None,
     );
     Object::None
@@ -481,7 +481,7 @@ fn r#TestSkillsCatalogQueryFilters__test_q_filtra_por_nome_ou_descricao(__args: 
                 },
                 &object::list(vec![object::str_("s1")]),
             ),
-            "unit/test_api_skills_catalog.py:190",
+            "unit/test_api_skills_catalog.py:194",
             None,
         );
         object::assert_(
@@ -489,7 +489,7 @@ fn r#TestSkillsCatalogQueryFilters__test_q_filtra_por_nome_ou_descricao(__args: 
                 &object::getattr(&object::local(&r#result, "result"), "total"),
                 &Object::Int(1),
             ),
-            "unit/test_api_skills_catalog.py:191",
+            "unit/test_api_skills_catalog.py:195",
             None,
         );
         Object::None
@@ -542,7 +542,7 @@ fn r#TestSkillsCatalogQueryFilters__test_category_filtra_exato(__args: Args) -> 
                 },
                 &object::list(vec![object::str_("s2")]),
             ),
-            "unit/test_api_skills_catalog.py:203",
+            "unit/test_api_skills_catalog.py:207",
             None,
         );
         Object::None
@@ -595,7 +595,7 @@ fn r#TestSkillsCatalogQueryFilters__test_tags_filtra_por_membro_da_lista(__args:
                 },
                 &object::list(vec![object::str_("s1")]),
             ),
-            "unit/test_api_skills_catalog.py:215",
+            "unit/test_api_skills_catalog.py:221",
             None,
         );
         Object::None
@@ -649,7 +649,7 @@ fn r#TestSkillsCatalogQueryFilters__test_sem_match_devolve_lista_vazia_nao_erro(
                     (object::str_("total"), Object::Int(0)),
                 ]),
             ),
-            "unit/test_api_skills_catalog.py:229",
+            "unit/test_api_skills_catalog.py:237",
             None,
         );
         Object::None
@@ -734,6 +734,7 @@ fn r#TestCatalogSkillInstall__test_instala_apenas_a_fonte_resolvida_pelo_catalog
                 let mut r#source = __args.bind(1, "source", None);
                 let mut r#scope = __args.bind(2, "scope", None);
                 let mut r#target = __args.bind(3, "target", None);
+                let mut r#_args = __args.rest(4);
                 let mut r#kwargs = __args.rest_kw(&["user_id", "source", "scope", "target"]);
                 let mut r#model_dump = Object::Unbound;
                 r#model_dump = object::func("model_dump", {
@@ -823,7 +824,7 @@ fn r#TestCatalogSkillInstall__test_instala_apenas_a_fonte_resolvida_pelo_catalog
                     ),
                 ]),
             ),
-            "unit/test_api_skills_catalog.py:278",
+            "unit/test_api_skills_catalog.py:287",
             None,
         );
         Object::None
@@ -940,7 +941,7 @@ fn r#TestCatalogSkillInstall__test_fonte_fora_do_catalogo_e_rejeitada(__args: Ar
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_api_skills_catalog.py:306",
+            "unit/test_api_skills_catalog.py:315",
             None,
         );
         Object::None
@@ -1028,6 +1029,7 @@ fn r#TestCatalogSkillInstall__test_instalacao_ignora_entradas_malformadas_e_reso
                 let mut r#source = __args.bind(1, "source", None);
                 let mut r#scope = __args.bind(2, "scope", None);
                 let mut r#target = __args.bind(3, "target", None);
+                let mut r#_args = __args.rest(4);
                 let mut r#kwargs = __args.rest_kw(&["user_id", "source", "scope", "target"]);
                 let mut r#model_dump = Object::Unbound;
                 r#model_dump = object::func("model_dump", {
@@ -1105,7 +1107,7 @@ fn r#TestCatalogSkillInstall__test_instalacao_ignora_entradas_malformadas_e_reso
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_api_skills_catalog.py:356",
+            "unit/test_api_skills_catalog.py:366",
             None,
         );
         object::assert_(
@@ -1116,7 +1118,7 @@ fn r#TestCatalogSkillInstall__test_instalacao_ignora_entradas_malformadas_e_reso
                 ),
                 &object::str_("https://github.com/user/valid"),
             ),
-            "unit/test_api_skills_catalog.py:357",
+            "unit/test_api_skills_catalog.py:367",
             None,
         );
         Object::None
@@ -1181,7 +1183,7 @@ fn r#TestCatalogSkillInstall__test_normaliza_identificadores_de_escopo_opcionais
             &object::getattr(&object::local(&r#body, "body"), "target"),
             &Object::None,
         ),
-        "unit/test_api_skills_catalog.py:376",
+        "unit/test_api_skills_catalog.py:386",
         None,
     );
     object::assert_(
@@ -1189,7 +1191,7 @@ fn r#TestCatalogSkillInstall__test_normaliza_identificadores_de_escopo_opcionais
             &object::getattr(&object::local(&r#body, "body"), "workspace_id"),
             &Object::None,
         ),
-        "unit/test_api_skills_catalog.py:377",
+        "unit/test_api_skills_catalog.py:387",
         None,
     );
     Object::None

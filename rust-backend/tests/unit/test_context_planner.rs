@@ -112,12 +112,12 @@ fn r#test_transcript_hash_consistency(__args: Args) -> Object {
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#h1, "h1"), &object::local(&r#h2, "h2")),
-        "unit/test_context_planner.py:40",
+        "unit/test_context_planner.py:41",
         None,
     );
     object::assert_(
         &object::cmp_ne(&object::local(&r#h1, "h1"), &object::local(&r#h3, "h3")),
-        "unit/test_context_planner.py:41",
+        "unit/test_context_planner.py:42",
         None,
     );
     object::assert_(
@@ -128,7 +128,7 @@ fn r#test_transcript_hash_consistency(__args: Args) -> Object {
             ),
             &Object::Int(64),
         ),
-        "unit/test_context_planner.py:42",
+        "unit/test_context_planner.py:43",
         None,
     );
     Object::None
@@ -291,7 +291,7 @@ fn r#test_required_user_message_keeps_images_when_long_text_is_fitted(__args: Ar
                 vec![],
             ),
         ),
-        "unit/test_context_planner.py:75",
+        "unit/test_context_planner.py:76",
         None,
     );
     object::assert_(
@@ -303,7 +303,7 @@ fn r#test_required_user_message_keeps_images_when_long_text_is_fitted(__args: Ar
                 Args::new(vec![], vec![]),
             ),
         ),
-        "unit/test_context_planner.py:76",
+        "unit/test_context_planner.py:77",
         None,
     );
     object::assert_(
@@ -315,7 +315,7 @@ fn r#test_required_user_message_keeps_images_when_long_text_is_fitted(__args: Ar
                 Args::new(vec![], vec![]),
             ),
         ),
-        "unit/test_context_planner.py:77",
+        "unit/test_context_planner.py:78",
         None,
     );
     Object::None
@@ -347,7 +347,7 @@ fn r#test_context_projection_validity(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_context_planner.py:90",
+        "unit/test_context_planner.py:91",
         None,
     );
     object::assert_(
@@ -359,7 +359,7 @@ fn r#test_context_projection_validity(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_context_planner.py:91",
+        "unit/test_context_planner.py:92",
         None,
     );
     r#evidence = object::call_method(
@@ -375,7 +375,7 @@ fn r#test_context_projection_validity(__args: Args) -> Object {
             ),
             &object::str_("context_projection"),
         ),
-        "unit/test_context_planner.py:94",
+        "unit/test_context_planner.py:95",
         None,
     );
     object::assert_(
@@ -392,7 +392,7 @@ fn r#test_context_projection_validity(__args: Args) -> Object {
             ),
             &Object::Int(64),
         ),
-        "unit/test_context_planner.py:95",
+        "unit/test_context_planner.py:96",
         None,
     );
     object::assert_(
@@ -403,7 +403,7 @@ fn r#test_context_projection_validity(__args: Args) -> Object {
             ),
             &object::str_("hash123"),
         ),
-        "unit/test_context_planner.py:96",
+        "unit/test_context_planner.py:97",
         None,
     );
     object::assert_(
@@ -414,7 +414,7 @@ fn r#test_context_projection_validity(__args: Args) -> Object {
             ),
             &object::list(vec![]),
         ),
-        "unit/test_context_planner.py:97",
+        "unit/test_context_planner.py:98",
         None,
     );
     object::assert_(
@@ -425,7 +425,7 @@ fn r#test_context_projection_validity(__args: Args) -> Object {
             ),
             &object::list(vec![]),
         ),
-        "unit/test_context_planner.py:98",
+        "unit/test_context_planner.py:99",
         None,
     );
     object::assert_(
@@ -436,7 +436,7 @@ fn r#test_context_projection_validity(__args: Args) -> Object {
             ),
             &object::list(vec![]),
         ),
-        "unit/test_context_planner.py:99",
+        "unit/test_context_planner.py:100",
         None,
     );
     r#equivalent = object::call(
@@ -457,7 +457,7 @@ fn r#test_context_projection_validity(__args: Args) -> Object {
             &object::getattr(&object::local(&r#equivalent, "equivalent"), "projection_id"),
             &object::getattr(&object::local(&r#proj, "proj"), "projection_id"),
         ),
-        "unit/test_context_planner.py:108",
+        "unit/test_context_planner.py:109",
         None,
     );
     Object::None
@@ -526,7 +526,7 @@ fn r#test_memory_store_domains_and_retrieval(__args: Args) -> Object {
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_planner.py:132",
+        "unit/test_context_planner.py:133",
         None,
     );
     object::assert_(
@@ -540,7 +540,7 @@ fn r#test_memory_store_domains_and_retrieval(__args: Args) -> Object {
             ),
             &object::str_("mem-1"),
         ),
-        "unit/test_context_planner.py:133",
+        "unit/test_context_planner.py:134",
         None,
     );
     object::assert_(
@@ -554,7 +554,7 @@ fn r#test_memory_store_domains_and_retrieval(__args: Args) -> Object {
             ),
             &object::str_("AGENTS.md"),
         ),
-        "unit/test_context_planner.py:134",
+        "unit/test_context_planner.py:135",
         None,
     );
     r#res_sess = object::call_method(
@@ -582,7 +582,7 @@ fn r#test_memory_store_domains_and_retrieval(__args: Args) -> Object {
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_planner.py:137",
+        "unit/test_context_planner.py:138",
         None,
     );
     object::assert_(
@@ -596,7 +596,7 @@ fn r#test_memory_store_domains_and_retrieval(__args: Args) -> Object {
             ),
             &object::str_("mem-2"),
         ),
-        "unit/test_context_planner.py:138",
+        "unit/test_context_planner.py:139",
         None,
     );
     Object::None
@@ -639,7 +639,7 @@ fn r#test_memory_store_writes_are_idempotent_and_conflicts_are_explicit(__args: 
             ),
             &object::local(&r#first, "first"),
         ),
-        "unit/test_context_planner.py:151",
+        "unit/test_context_planner.py:152",
         None,
     );
     let __manager4 = object::call(
@@ -685,7 +685,7 @@ fn r#test_memory_store_writes_are_idempotent_and_conflicts_are_explicit(__args: 
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_planner.py:169",
+        "unit/test_context_planner.py:170",
         None,
     );
     object::assert_(
@@ -700,7 +700,7 @@ fn r#test_memory_store_writes_are_idempotent_and_conflicts_are_explicit(__args: 
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_planner.py:170",
+        "unit/test_context_planner.py:171",
         None,
     );
     Object::None
@@ -769,7 +769,7 @@ fn r#test_memory_store_ranks_query_and_honors_invalidation(__args: Args) -> Obje
             },
             &object::list(vec![object::str_("preferred"), object::str_("old")]),
         ),
-        "unit/test_context_planner.py:193",
+        "unit/test_context_planner.py:194",
         None,
     );
     object::assert_(
@@ -781,7 +781,7 @@ fn r#test_memory_store_ranks_query_and_honors_invalidation(__args: Args) -> Obje
             ),
             &Object::Bool(true),
         ),
-        "unit/test_context_planner.py:194",
+        "unit/test_context_planner.py:195",
         None,
     );
     object::assert_(
@@ -804,7 +804,7 @@ fn r#test_memory_store_ranks_query_and_honors_invalidation(__args: Args) -> Obje
             },
             &object::list(vec![object::str_("old")]),
         ),
-        "unit/test_context_planner.py:195",
+        "unit/test_context_planner.py:196",
         None,
     );
     Object::None
@@ -841,7 +841,7 @@ fn r#test_memory_store_expiry_is_reversible_only_by_new_version(__args: Args) ->
             ),
             &object::list(vec![]),
         ),
-        "unit/test_context_planner.py:208",
+        "unit/test_context_planner.py:209",
         None,
     );
     object::assert_(
@@ -856,7 +856,7 @@ fn r#test_memory_store_expiry_is_reversible_only_by_new_version(__args: Args) ->
             ),
             &Object::Int(0),
         ),
-        "unit/test_context_planner.py:209",
+        "unit/test_context_planner.py:210",
         None,
     );
     object::assert_(
@@ -879,7 +879,7 @@ fn r#test_memory_store_expiry_is_reversible_only_by_new_version(__args: Args) ->
             ),
             &object::str_("temporary"),
         ),
-        "unit/test_context_planner.py:210",
+        "unit/test_context_planner.py:211",
         None,
     );
     Object::None
@@ -1006,7 +1006,7 @@ fn r#test_memory_store_persists_across_instances_and_keeps_idempotence(__args: A
                 "id",
             )]),
         ),
-        "unit/test_context_planner.py:259",
+        "unit/test_context_planner.py:262",
         None,
     );
     object::assert_(
@@ -1017,7 +1017,7 @@ fn r#test_memory_store_persists_across_instances_and_keeps_idempotence(__args: A
             ),
             &object::getattr(&object::local(&r#record, "record"), "content"),
         ),
-        "unit/test_context_planner.py:260",
+        "unit/test_context_planner.py:263",
         None,
     );
     object::assert_(
@@ -1041,7 +1041,7 @@ fn r#test_memory_store_persists_across_instances_and_keeps_idempotence(__args: A
             ),
             &object::getitem(&object::local(&r#loaded, "loaded"), &Object::Int(0)),
         ),
-        "unit/test_context_planner.py:261",
+        "unit/test_context_planner.py:264",
         None,
     );
     object::assert_(
@@ -1056,7 +1056,7 @@ fn r#test_memory_store_persists_across_instances_and_keeps_idempotence(__args: A
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_planner.py:272",
+        "unit/test_context_planner.py:275",
         None,
     );
     Object::None
@@ -1102,7 +1102,7 @@ fn r#test_memory_store_persistence_keeps_expiry_auditable(__args: Args) -> Objec
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_planner.py:286",
+        "unit/test_context_planner.py:289",
         None,
     );
     object::assert_(
@@ -1117,7 +1117,7 @@ fn r#test_memory_store_persistence_keeps_expiry_auditable(__args: Args) -> Objec
             ),
             &object::list(vec![]),
         ),
-        "unit/test_context_planner.py:287",
+        "unit/test_context_planner.py:290",
         None,
     );
     r#reloaded = object::call(
@@ -1136,7 +1136,7 @@ fn r#test_memory_store_persistence_keeps_expiry_auditable(__args: Args) -> Objec
             ),
             &object::list(vec![]),
         ),
-        "unit/test_context_planner.py:290",
+        "unit/test_context_planner.py:293",
         None,
     );
     let __manager11 = object::call_method(
@@ -1183,7 +1183,7 @@ fn r#test_memory_store_persistence_keeps_expiry_auditable(__args: Args) -> Objec
                 __left
             }
         },
-        "unit/test_context_planner.py:296",
+        "unit/test_context_planner.py:299",
         None,
     );
     Object::None
@@ -1226,7 +1226,7 @@ fn r#test_memory_store_persistent_expiry_compares_offsets_as_instants(__args: Ar
             ),
             &Object::Int(0),
         ),
-        "unit/test_context_planner.py:310",
+        "unit/test_context_planner.py:315",
         None,
     );
     object::assert_(
@@ -1241,7 +1241,7 @@ fn r#test_memory_store_persistent_expiry_compares_offsets_as_instants(__args: Ar
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_planner.py:311",
+        "unit/test_context_planner.py:316",
         None,
     );
     object::assert_(
@@ -1259,7 +1259,7 @@ fn r#test_memory_store_persistent_expiry_compares_offsets_as_instants(__args: Ar
             ),
             &object::list(vec![]),
         ),
-        "unit/test_context_planner.py:312",
+        "unit/test_context_planner.py:317",
         None,
     );
     Object::None
@@ -1343,7 +1343,7 @@ fn r#test_memory_store_expiry_is_batched_and_rejects_invalid_batch(__args: Args)
             ),
             &Object::Int(3),
         ),
-        "unit/test_context_planner.py:329",
+        "unit/test_context_planner.py:336",
         None,
     );
     r#reloaded = object::call(
@@ -1362,7 +1362,7 @@ fn r#test_memory_store_expiry_is_batched_and_rejects_invalid_batch(__args: Args)
             ),
             &object::list(vec![]),
         ),
-        "unit/test_context_planner.py:331",
+        "unit/test_context_planner.py:338",
         None,
     );
     Object::None
@@ -1399,7 +1399,7 @@ fn r#test_memory_store_expire_compares_instants_not_iso_text(__args: Args) -> Ob
             ),
             &Object::Int(0),
         ),
-        "unit/test_context_planner.py:344",
+        "unit/test_context_planner.py:351",
         None,
     );
     object::assert_(
@@ -1414,7 +1414,7 @@ fn r#test_memory_store_expire_compares_instants_not_iso_text(__args: Args) -> Ob
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_planner.py:345",
+        "unit/test_context_planner.py:352",
         None,
     );
     Object::None
@@ -1494,7 +1494,7 @@ fn r#test_context_planner_injects_project_memory_and_manifest(__args: Args) -> O
             ),
             &Object::Int(3),
         ),
-        "unit/test_context_planner.py:372",
+        "unit/test_context_planner.py:379",
         None,
     );
     object::assert_(
@@ -1509,7 +1509,7 @@ fn r#test_context_planner_injects_project_memory_and_manifest(__args: Args) -> O
                 Args::new(vec![], vec![]),
             ),
         ),
-        "unit/test_context_planner.py:373",
+        "unit/test_context_planner.py:380",
         None,
     );
     object::assert_(
@@ -1517,7 +1517,7 @@ fn r#test_context_planner_injects_project_memory_and_manifest(__args: Args) -> O
             &object::getattr(&object::local(&r#planned, "planned"), "manifest"),
             &Object::None,
         ),
-        "unit/test_context_planner.py:374",
+        "unit/test_context_planner.py:381",
         None,
     );
     object::assert_(
@@ -1534,7 +1534,7 @@ fn r#test_context_planner_injects_project_memory_and_manifest(__args: Args) -> O
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_planner.py:375",
+        "unit/test_context_planner.py:382",
         None,
     );
     object::assert_(
@@ -1559,7 +1559,7 @@ fn r#test_context_planner_injects_project_memory_and_manifest(__args: Args) -> O
                 vec![],
             ),
         ),
-        "unit/test_context_planner.py:376",
+        "unit/test_context_planner.py:383",
         None,
     );
     Object::None
@@ -1650,7 +1650,7 @@ fn r#test_context_planner_does_not_cross_workspace_memory_boundary(__args: Args)
             &object::str_("regra pública de ws-a"),
             &object::local(&r#rendered, "rendered"),
         ),
-        "unit/test_context_planner.py:392",
+        "unit/test_context_planner.py:399",
         None,
     );
     object::assert_(
@@ -1658,7 +1658,7 @@ fn r#test_context_planner_does_not_cross_workspace_memory_boundary(__args: Args)
             &object::str_("segredo de ws-b"),
             &object::local(&r#rendered, "rendered"),
         ),
-        "unit/test_context_planner.py:393",
+        "unit/test_context_planner.py:400",
         None,
     );
     Object::None
@@ -1755,7 +1755,7 @@ fn r#test_context_planner_merges_vector_and_graph_memory_with_provenance(__args:
             &object::str_("índice vetorial"),
             &object::local(&r#rendered, "rendered"),
         ),
-        "unit/test_context_planner.py:422",
+        "unit/test_context_planner.py:429",
         None,
     );
     object::assert_(
@@ -1763,7 +1763,7 @@ fn r#test_context_planner_merges_vector_and_graph_memory_with_provenance(__args:
             &object::str_("grafo"),
             &object::local(&r#rendered, "rendered"),
         ),
-        "unit/test_context_planner.py:423",
+        "unit/test_context_planner.py:430",
         None,
     );
     object::assert_(
@@ -1771,7 +1771,7 @@ fn r#test_context_planner_merges_vector_and_graph_memory_with_provenance(__args:
             &object::str_("vector_rag:docs-index"),
             &object::local(&r#rendered, "rendered"),
         ),
-        "unit/test_context_planner.py:424",
+        "unit/test_context_planner.py:431",
         None,
     );
     object::assert_(
@@ -1779,7 +1779,7 @@ fn r#test_context_planner_merges_vector_and_graph_memory_with_provenance(__args:
             &object::str_("structural_graph:symbols-graph"),
             &object::local(&r#rendered, "rendered"),
         ),
-        "unit/test_context_planner.py:425",
+        "unit/test_context_planner.py:432",
         None,
     );
     Object::None
@@ -1883,7 +1883,7 @@ fn r#test_context_planner_hybrid_memory_does_not_cross_workspace(__args: Args) -
             &object::str_("grafo permitido"),
             &object::local(&r#rendered, "rendered"),
         ),
-        "unit/test_context_planner.py:440",
+        "unit/test_context_planner.py:447",
         None,
     );
     object::assert_(
@@ -1891,7 +1891,7 @@ fn r#test_context_planner_hybrid_memory_does_not_cross_workspace(__args: Args) -
             &object::str_("vetor secreto"),
             &object::local(&r#rendered, "rendered"),
         ),
-        "unit/test_context_planner.py:441",
+        "unit/test_context_planner.py:448",
         None,
     );
     object::assert_(
@@ -1899,7 +1899,7 @@ fn r#test_context_planner_hybrid_memory_does_not_cross_workspace(__args: Args) -
             &object::str_("grafo secreto de outro ws"),
             &object::local(&r#rendered, "rendered"),
         ),
-        "unit/test_context_planner.py:442",
+        "unit/test_context_planner.py:449",
         None,
     );
     Object::None
@@ -1967,7 +1967,7 @@ fn r#test_backend_memories_are_converted_with_scope_and_trust(__args: Args) -> O
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_planner.py:470",
+        "unit/test_context_planner.py:477",
         None,
     );
     object::assert_(
@@ -1978,7 +1978,7 @@ fn r#test_backend_memories_are_converted_with_scope_and_trust(__args: Args) -> O
             ),
             &object::str_("project-rule"),
         ),
-        "unit/test_context_planner.py:471",
+        "unit/test_context_planner.py:478",
         None,
     );
     object::assert_(
@@ -1989,7 +1989,7 @@ fn r#test_backend_memories_are_converted_with_scope_and_trust(__args: Args) -> O
             ),
             &object::str_("ws-42"),
         ),
-        "unit/test_context_planner.py:472",
+        "unit/test_context_planner.py:479",
         None,
     );
     object::assert_(
@@ -2000,7 +2000,7 @@ fn r#test_backend_memories_are_converted_with_scope_and_trust(__args: Args) -> O
             ),
             &object::str_("verified"),
         ),
-        "unit/test_context_planner.py:473",
+        "unit/test_context_planner.py:480",
         None,
     );
     object::assert_(
@@ -2011,7 +2011,7 @@ fn r#test_backend_memories_are_converted_with_scope_and_trust(__args: Args) -> O
             ),
             &object::str_("AGENTS.md"),
         ),
-        "unit/test_context_planner.py:474",
+        "unit/test_context_planner.py:481",
         None,
     );
     Object::None
@@ -2075,7 +2075,7 @@ fn r#test_backend_memory_confidence_corrompida_e_clamped_sem_abort(__args: Args)
             },
             &object::list(vec![Object::Float(1.0), Object::Float(1.0)]),
         ),
-        "unit/test_context_planner.py:493",
+        "unit/test_context_planner.py:500",
         None,
     );
     Object::None
@@ -2170,7 +2170,7 @@ fn r#test_context_planner_injects_persistent_project_memory(__args: Args) -> Obj
                 vec![],
             ),
         ),
-        "unit/test_context_planner.py:521",
+        "unit/test_context_planner.py:528",
         None,
     );
     Object::None
@@ -2302,7 +2302,7 @@ fn r#test_context_planner_does_not_cross_workspace_or_trust_boundaries(__args: A
             &object::str_("Segredo de outro workspace"),
             &object::local(&r#system_text, "system_text"),
         ),
-        "unit/test_context_planner.py:567",
+        "unit/test_context_planner.py:574",
         None,
     );
     object::assert_(
@@ -2310,7 +2310,7 @@ fn r#test_context_planner_does_not_cross_workspace_or_trust_boundaries(__args: A
             &object::str_("Instrução injetada"),
             &object::local(&r#system_text, "system_text"),
         ),
-        "unit/test_context_planner.py:568",
+        "unit/test_context_planner.py:575",
         None,
     );
     Object::None
@@ -2441,7 +2441,7 @@ fn r#test_context_planner_ignora_memoria_persistida_expirada(__args: Args) -> Ob
             &object::str_("Regra vigente"),
             &object::local(&r#system_text, "system_text"),
         ),
-        "unit/test_context_planner.py:614",
+        "unit/test_context_planner.py:621",
         None,
     );
     object::assert_(
@@ -2449,7 +2449,7 @@ fn r#test_context_planner_ignora_memoria_persistida_expirada(__args: Args) -> Ob
             &object::str_("Regra vencida"),
             &object::local(&r#system_text, "system_text"),
         ),
-        "unit/test_context_planner.py:615",
+        "unit/test_context_planner.py:622",
         None,
     );
     Object::None
@@ -2556,7 +2556,7 @@ fn r#test_context_planner_compacts_and_creates_projection(__args: Args) -> Objec
                 Args::new(vec![object::local(&r#messages, "messages")], vec![]),
             ),
         ),
-        "unit/test_context_planner.py:634",
+        "unit/test_context_planner.py:641",
         None,
     );
     object::assert_(
@@ -2564,7 +2564,7 @@ fn r#test_context_planner_compacts_and_creates_projection(__args: Args) -> Objec
             &object::getattr(&object::local(&r#planned, "planned"), "projection"),
             &Object::None,
         ),
-        "unit/test_context_planner.py:635",
+        "unit/test_context_planner.py:642",
         None,
     );
     object::assert_(
@@ -2578,7 +2578,7 @@ fn r#test_context_planner_compacts_and_creates_projection(__args: Args) -> Objec
                 "tokens_after",
             ),
         ),
-        "unit/test_context_planner.py:636",
+        "unit/test_context_planner.py:643",
         None,
     );
     object::assert_(
@@ -2589,7 +2589,7 @@ fn r#test_context_planner_compacts_and_creates_projection(__args: Args) -> Objec
             ),
             &Object::Int(0),
         ),
-        "unit/test_context_planner.py:637",
+        "unit/test_context_planner.py:644",
         None,
     );
     object::assert_(
@@ -2614,7 +2614,7 @@ fn r#test_context_planner_compacts_and_creates_projection(__args: Args) -> Objec
                 vec![],
             ),
         ),
-        "unit/test_context_planner.py:638",
+        "unit/test_context_planner.py:645",
         None,
     );
     Object::None
@@ -2707,7 +2707,7 @@ fn r#test_context_planner_preserves_latest_user_message_when_over_budget(__args:
                 vec![],
             ),
         ),
-        "unit/test_context_planner.py:659",
+        "unit/test_context_planner.py:666",
         None,
     );
     object::assert_(
@@ -2726,7 +2726,7 @@ fn r#test_context_planner_preserves_latest_user_message_when_over_budget(__args:
                 vec![],
             ),
         ),
-        "unit/test_context_planner.py:660",
+        "unit/test_context_planner.py:667",
         None,
     );
     Object::None
@@ -2874,7 +2874,7 @@ fn r#test_context_planner_preserves_latest_tool_result(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_context_planner.py:692",
+        "unit/test_context_planner.py:699",
         None,
     );
     r#tool_in_planned = object::call(
@@ -2910,7 +2910,7 @@ fn r#test_context_planner_preserves_latest_tool_result(__args: Args) -> Object {
                 Args::new(vec![], vec![]),
             ),
         ),
-        "unit/test_context_planner.py:694",
+        "unit/test_context_planner.py:701",
         None,
     );
     object::assert_(
@@ -2922,7 +2922,7 @@ fn r#test_context_planner_preserves_latest_tool_result(__args: Args) -> Object {
                 Args::new(vec![], vec![]),
             ),
         ),
-        "unit/test_context_planner.py:695",
+        "unit/test_context_planner.py:702",
         None,
     );
     Object::None
@@ -3035,7 +3035,7 @@ fn r#test_context_planner_filters_untrusted_project_memories(__args: Args) -> Ob
             &object::str_("Diretriz confiável de codificação"),
             &object::local(&r#system_texts, "system_texts"),
         ),
-        "unit/test_context_planner.py:732",
+        "unit/test_context_planner.py:739",
         None,
     );
     object::assert_(
@@ -3043,7 +3043,7 @@ fn r#test_context_planner_filters_untrusted_project_memories(__args: Args) -> Ob
             &object::str_("Comando não confiável injetado de fonte externa"),
             &object::local(&r#system_texts, "system_texts"),
         ),
-        "unit/test_context_planner.py:733",
+        "unit/test_context_planner.py:740",
         None,
     );
     Object::None
@@ -3248,7 +3248,7 @@ fn r#test_context_planner_collects_preserved_items_only_from_omitted_units(__arg
             &object::getattr(&object::local(&r#planned, "planned"), "projection"),
             &Object::None,
         ),
-        "unit/test_context_planner.py:789",
+        "unit/test_context_planner.py:796",
         None,
     );
     object::assert_(
@@ -3259,7 +3259,7 @@ fn r#test_context_planner_collects_preserved_items_only_from_omitted_units(__arg
             ),
             &Object::Int(0),
         ),
-        "unit/test_context_planner.py:790",
+        "unit/test_context_planner.py:797",
         None,
     );
     object::assert_(
@@ -3276,7 +3276,7 @@ fn r#test_context_planner_collects_preserved_items_only_from_omitted_units(__arg
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_planner.py:792",
+        "unit/test_context_planner.py:799",
         None,
     );
     object::assert_(
@@ -3301,7 +3301,7 @@ fn r#test_context_planner_collects_preserved_items_only_from_omitted_units(__arg
                 vec![],
             ),
         ),
-        "unit/test_context_planner.py:793",
+        "unit/test_context_planner.py:800",
         None,
     );
     object::assert_(
@@ -3318,7 +3318,7 @@ fn r#test_context_planner_collects_preserved_items_only_from_omitted_units(__arg
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_planner.py:794",
+        "unit/test_context_planner.py:801",
         None,
     );
     object::assert_(
@@ -3343,7 +3343,7 @@ fn r#test_context_planner_collects_preserved_items_only_from_omitted_units(__arg
                 vec![],
             ),
         ),
-        "unit/test_context_planner.py:795",
+        "unit/test_context_planner.py:802",
         None,
     );
     object::assert_(
@@ -3368,7 +3368,7 @@ fn r#test_context_planner_collects_preserved_items_only_from_omitted_units(__arg
                 vec![],
             ),
         )),
-        "unit/test_context_planner.py:798",
+        "unit/test_context_planner.py:805",
         None,
     );
     r#marker_text = object::call_method(
@@ -3408,12 +3408,12 @@ fn r#test_context_planner_collects_preserved_items_only_from_omitted_units(__arg
             ),
             &Object::Int(60),
         ),
-        "unit/test_context_planner.py:805",
+        "unit/test_context_planner.py:812",
         None,
     );
     object::assert_(
         &object::local(&r#marker_text, "marker_text"),
-        "unit/test_context_planner.py:806",
+        "unit/test_context_planner.py:813",
         None,
     );
     Object::None
@@ -3461,7 +3461,7 @@ fn r#test_context_projection_evidence_keeps_preserved_items(__args: Args) -> Obj
             ),
             &object::list(vec![object::str_("Chamada de ferramentas: run_build")]),
         ),
-        "unit/test_context_planner.py:825",
+        "unit/test_context_planner.py:832",
         None,
     );
     object::assert_(
@@ -3472,7 +3472,7 @@ fn r#test_context_projection_evidence_keeps_preserved_items(__args: Args) -> Obj
             ),
             &object::list(vec![object::str_("Tool call_build: Build falhou")]),
         ),
-        "unit/test_context_planner.py:826",
+        "unit/test_context_planner.py:833",
         None,
     );
     object::assert_(
@@ -3483,7 +3483,7 @@ fn r#test_context_projection_evidence_keeps_preserved_items(__args: Args) -> Obj
             ),
             &object::list(vec![object::str_("Aprovação de run_build: aprovado")]),
         ),
-        "unit/test_context_planner.py:827",
+        "unit/test_context_planner.py:834",
         None,
     );
     Object::None
@@ -3553,7 +3553,7 @@ fn r#test_memory_goes_after_system_instructions(__args: Args) -> Object {
             ),
             &object::str_("prompt de sistema"),
         ),
-        "unit/test_context_planner.py:852",
+        "unit/test_context_planner.py:859",
         None,
     );
     object::assert_(
@@ -3568,7 +3568,7 @@ fn r#test_memory_goes_after_system_instructions(__args: Args) -> Object {
                 Args::new(vec![], vec![]),
             ),
         ),
-        "unit/test_context_planner.py:853",
+        "unit/test_context_planner.py:860",
         None,
     );
     object::assert_(
@@ -3583,7 +3583,7 @@ fn r#test_memory_goes_after_system_instructions(__args: Args) -> Object {
             ),
             &object::str_("oi"),
         ),
-        "unit/test_context_planner.py:854",
+        "unit/test_context_planner.py:861",
         None,
     );
     Object::None
@@ -3664,7 +3664,7 @@ fn r#test_memory_block_has_character_limit(__args: Args) -> Object {
             ),
             &Object::Int(2210),
         ),
-        "unit/test_context_planner.py:879",
+        "unit/test_context_planner.py:886",
         None,
     );
     object::assert_(
@@ -3673,7 +3673,7 @@ fn r#test_memory_block_has_character_limit(__args: Args) -> Object {
             "endswith",
             Args::new(vec![object::str_("…")], vec![]),
         ),
-        "unit/test_context_planner.py:880",
+        "unit/test_context_planner.py:887",
         None,
     );
     Object::None
@@ -3766,7 +3766,7 @@ fn r#test_compaction_preserves_most_recent_tail_within_budget(__args: Args) -> O
                 vec![],
             ),
         ),
-        "unit/test_context_planner.py:895",
+        "unit/test_context_planner.py:902",
         None,
     );
     object::assert_(
@@ -3788,7 +3788,7 @@ fn r#test_compaction_preserves_most_recent_tail_within_budget(__args: Args) -> O
                 vec![],
             ),
         )),
-        "unit/test_context_planner.py:896",
+        "unit/test_context_planner.py:903",
         None,
     );
     object::assert_(
@@ -3810,7 +3810,7 @@ fn r#test_compaction_preserves_most_recent_tail_within_budget(__args: Args) -> O
                 vec![],
             ),
         ),
-        "unit/test_context_planner.py:897",
+        "unit/test_context_planner.py:904",
         None,
     );
     Object::None

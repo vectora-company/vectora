@@ -124,7 +124,7 @@ fn r#TestResolveSeed__test_exact_id(__args: Args) -> Object {
             ),
             &object::str_("node.A"),
         ),
-        "unit/test_context_graph_affected.py:52",
+        "unit/test_context_graph_affected.py:54",
         None,
     );
     Object::None
@@ -145,7 +145,7 @@ fn r#TestResolveSeed__test_exact_label(__args: Args) -> Object {
             ),
             &object::str_("node.A"),
         ),
-        "unit/test_context_graph_affected.py:56",
+        "unit/test_context_graph_affected.py:58",
         None,
     );
     Object::None
@@ -163,7 +163,7 @@ fn r#TestResolveSeed__test_bare_name_strips_parens(__args: Args) -> Object {
             ),
             &object::str_("node.B"),
         ),
-        "unit/test_context_graph_affected.py:60",
+        "unit/test_context_graph_affected.py:62",
         None,
     );
     Object::None
@@ -184,7 +184,7 @@ fn r#TestResolveSeed__test_exact_source_file(__args: Args) -> Object {
             ),
             &object::str_("node.C"),
         ),
-        "unit/test_context_graph_affected.py:64",
+        "unit/test_context_graph_affected.py:66",
         None,
     );
     Object::None
@@ -202,7 +202,7 @@ fn r#TestResolveSeed__test_substring_unique(__args: Args) -> Object {
             ),
             &object::str_("node.C"),
         ),
-        "unit/test_context_graph_affected.py:68",
+        "unit/test_context_graph_affected.py:70",
         None,
     );
     Object::None
@@ -234,7 +234,7 @@ fn r#TestResolveSeed__test_ambiguous_returns_none(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/test_context_graph_affected.py:73",
+        "unit/test_context_graph_affected.py:75",
         None,
     );
     Object::None
@@ -255,7 +255,7 @@ fn r#TestResolveSeed__test_not_found_returns_none(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/test_context_graph_affected.py:77",
+        "unit/test_context_graph_affected.py:79",
         None,
     );
     Object::None
@@ -276,7 +276,7 @@ fn r#TestResolveSeed__test_case_insensitive_label(__args: Args) -> Object {
             ),
             &object::str_("node.A"),
         ),
-        "unit/test_context_graph_affected.py:81",
+        "unit/test_context_graph_affected.py:83",
         None,
     );
     Object::None
@@ -297,7 +297,7 @@ fn r#TestResolveSeed__test_bare_name_query_with_parens(__args: Args) -> Object {
             ),
             &object::str_("node.B"),
         ),
-        "unit/test_context_graph_affected.py:85",
+        "unit/test_context_graph_affected.py:87",
         None,
     );
     Object::None
@@ -326,7 +326,7 @@ fn r#TestResolveSeed__test_substring_ambiguous_returns_none(__args: Args) -> Obj
             ),
             &Object::None,
         ),
-        "unit/test_context_graph_affected.py:91",
+        "unit/test_context_graph_affected.py:93",
         None,
     );
     Object::None
@@ -344,7 +344,7 @@ fn r#TestResolveSeed__test_empty_query_returns_none(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/test_context_graph_affected.py:95",
+        "unit/test_context_graph_affected.py:97",
         None,
     );
     Object::None
@@ -373,7 +373,7 @@ fn r#TestResolveSeed__test_accented_label_nfc_normalized(__args: Args) -> Object
             ),
             &object::str_("node.cafe"),
         ),
-        "unit/test_context_graph_affected.py:100",
+        "unit/test_context_graph_affected.py:102",
         None,
     );
     Object::None
@@ -405,7 +405,7 @@ fn r#TestResolveSeed__test_source_file_ambiguous_returns_none(__args: Args) -> O
             ),
             &Object::None,
         ),
-        "unit/test_context_graph_affected.py:105",
+        "unit/test_context_graph_affected.py:107",
         None,
     );
     Object::None
@@ -520,7 +520,7 @@ fn r#TestPureHelpers__test_bare_name_strips_parens_and_casefolds(__args: Args) -
             ),
             &object::str_("foo"),
         ),
-        "unit/test_context_graph_affected.py:113",
+        "unit/test_context_graph_affected.py:115",
         None,
     );
     Object::None
@@ -536,7 +536,7 @@ fn r#TestPureHelpers__test_bare_name_no_parens(__args: Args) -> Object {
             ),
             &object::str_("bar"),
         ),
-        "unit/test_context_graph_affected.py:116",
+        "unit/test_context_graph_affected.py:118",
         None,
     );
     Object::None
@@ -552,7 +552,7 @@ fn r#TestPureHelpers__test_normalize_label_casefold(__args: Args) -> Object {
             ),
             &object::str_("alpha"),
         ),
-        "unit/test_context_graph_affected.py:119",
+        "unit/test_context_graph_affected.py:121",
         None,
     );
     Object::None
@@ -571,7 +571,7 @@ fn r#TestPureHelpers__test_normalize_label_nfc(__args: Args) -> Object {
                 Args::new(vec![object::str_("café")], vec![]),
             ),
         ),
-        "unit/test_context_graph_affected.py:123",
+        "unit/test_context_graph_affected.py:125",
         None,
     );
     Object::None
@@ -592,7 +592,7 @@ fn r#TestPureHelpers__test_node_label_returns_label(__args: Args) -> Object {
             ),
             &object::str_("Alpha"),
         ),
-        "unit/test_context_graph_affected.py:127",
+        "unit/test_context_graph_affected.py:129",
         None,
     );
     Object::None
@@ -618,7 +618,7 @@ fn r#TestPureHelpers__test_node_label_falls_back_to_id(__args: Args) -> Object {
             ),
             &object::str_("node.noLabel"),
         ),
-        "unit/test_context_graph_affected.py:132",
+        "unit/test_context_graph_affected.py:134",
         None,
     );
     Object::None
@@ -640,7 +640,7 @@ fn r#TestPureHelpers__test_format_location_with_source_location(__args: Args) ->
             ),
             &object::str_("a.py:L10"),
         ),
-        "unit/test_context_graph_affected.py:135",
+        "unit/test_context_graph_affected.py:137",
         None,
     );
     Object::None
@@ -662,7 +662,7 @@ fn r#TestPureHelpers__test_format_location_without_location(__args: Args) -> Obj
             ),
             &object::str_("a.py"),
         ),
-        "unit/test_context_graph_affected.py:141",
+        "unit/test_context_graph_affected.py:143",
         None,
     );
     Object::None
@@ -678,7 +678,7 @@ fn r#TestPureHelpers__test_format_location_missing_source(__args: Args) -> Objec
             ),
             &object::str_("-"),
         ),
-        "unit/test_context_graph_affected.py:144",
+        "unit/test_context_graph_affected.py:146",
         None,
     );
     Object::None
@@ -788,7 +788,7 @@ fn r#TestAffectedNodes__test_depth_1(__args: Args) -> Object {
             &object::str_("node.A"),
             &object::local(&r#hit_ids, "hit_ids"),
         ),
-        "unit/test_context_graph_affected.py:155",
+        "unit/test_context_graph_affected.py:157",
         None,
     );
     object::assert_(
@@ -796,7 +796,7 @@ fn r#TestAffectedNodes__test_depth_1(__args: Args) -> Object {
             &object::str_("node.D"),
             &object::local(&r#hit_ids, "hit_ids"),
         ),
-        "unit/test_context_graph_affected.py:156",
+        "unit/test_context_graph_affected.py:158",
         None,
     );
     object::assert_(
@@ -804,7 +804,7 @@ fn r#TestAffectedNodes__test_depth_1(__args: Args) -> Object {
             &object::str_("node.E"),
             &object::local(&r#hit_ids, "hit_ids"),
         ),
-        "unit/test_context_graph_affected.py:157",
+        "unit/test_context_graph_affected.py:159",
         None,
     );
     Object::None
@@ -856,7 +856,7 @@ fn r#TestAffectedNodes__test_depth_2_propagates_transitively(__args: Args) -> Ob
             &object::str_("node.A"),
             &object::local(&r#hit_ids, "hit_ids"),
         ),
-        "unit/test_context_graph_affected.py:165",
+        "unit/test_context_graph_affected.py:167",
         None,
     );
     object::assert_(
@@ -864,7 +864,7 @@ fn r#TestAffectedNodes__test_depth_2_propagates_transitively(__args: Args) -> Ob
             &object::str_("node.X"),
             &object::local(&r#hit_ids, "hit_ids"),
         ),
-        "unit/test_context_graph_affected.py:166",
+        "unit/test_context_graph_affected.py:168",
         None,
     );
     Object::None
@@ -897,7 +897,7 @@ fn r#TestAffectedNodes__test_unlisted_relation_not_propagated(__args: Args) -> O
             &object::str_("node.E"),
             &object::local(&r#hit_ids, "hit_ids"),
         ),
-        "unit/test_context_graph_affected.py:172",
+        "unit/test_context_graph_affected.py:174",
         None,
     );
     Object::None
@@ -925,7 +925,7 @@ fn r#TestAffectedNodes__test_empty_graph_returns_empty(__args: Args) -> Object {
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#hits, "hits"), &object::list(vec![])),
-        "unit/test_context_graph_affected.py:178",
+        "unit/test_context_graph_affected.py:180",
         None,
     );
     Object::None
@@ -969,7 +969,7 @@ fn r#TestAffectedNodes__test_returns_affected_hit_dataclass(__args: Args) -> Obj
                 vec![],
             ),
         ),
-        "unit/test_context_graph_affected.py:183",
+        "unit/test_context_graph_affected.py:185",
         None,
     );
     r#alpha_hit = object::call(
@@ -998,7 +998,7 @@ fn r#TestAffectedNodes__test_returns_affected_hit_dataclass(__args: Args) -> Obj
             &object::getattr(&object::local(&r#alpha_hit, "alpha_hit"), "depth"),
             &Object::Int(1),
         ),
-        "unit/test_context_graph_affected.py:185",
+        "unit/test_context_graph_affected.py:187",
         None,
     );
     object::assert_(
@@ -1006,7 +1006,7 @@ fn r#TestAffectedNodes__test_returns_affected_hit_dataclass(__args: Args) -> Obj
             &object::getattr(&object::local(&r#alpha_hit, "alpha_hit"), "via_relation"),
             &object::str_("calls"),
         ),
-        "unit/test_context_graph_affected.py:186",
+        "unit/test_context_graph_affected.py:188",
         None,
     );
     Object::None
@@ -1043,7 +1043,7 @@ fn r#TestAffectedNodes__test_seed_not_in_hits(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_context_graph_affected.py:191",
+        "unit/test_context_graph_affected.py:193",
         None,
     );
     Object::None
@@ -1056,7 +1056,7 @@ fn r#TestAffectedNodes__test_default_relations_tuple(__args: Args) -> Object {
             &object::str_("calls"),
             &object::name("backend.context_graph.affected.DEFAULT_AFFECTED_RELATIONS"),
         ),
-        "unit/test_context_graph_affected.py:194",
+        "unit/test_context_graph_affected.py:196",
         None,
     );
     object::assert_(
@@ -1064,7 +1064,7 @@ fn r#TestAffectedNodes__test_default_relations_tuple(__args: Args) -> Object {
             &object::str_("imports"),
             &object::name("backend.context_graph.affected.DEFAULT_AFFECTED_RELATIONS"),
         ),
-        "unit/test_context_graph_affected.py:195",
+        "unit/test_context_graph_affected.py:197",
         None,
     );
     object::assert_(
@@ -1072,7 +1072,7 @@ fn r#TestAffectedNodes__test_default_relations_tuple(__args: Args) -> Object {
             &object::str_("inherits"),
             &object::name("backend.context_graph.affected.DEFAULT_AFFECTED_RELATIONS"),
         ),
-        "unit/test_context_graph_affected.py:196",
+        "unit/test_context_graph_affected.py:198",
         None,
     );
     Object::None
@@ -1149,7 +1149,7 @@ fn r#TestFormatAffected__test_valid_seed_returns_formatted_text(__args: Args) ->
     );
     object::assert_(
         &object::in_(&object::str_("Beta"), &object::local(&r#text, "text")),
-        "unit/test_context_graph_affected.py:206",
+        "unit/test_context_graph_affected.py:208",
         None,
     );
     object::assert_(
@@ -1161,12 +1161,12 @@ fn r#TestFormatAffected__test_valid_seed_returns_formatted_text(__args: Args) ->
                 object::in_(&object::str_("node.A"), &object::local(&r#text, "text"))
             }
         },
-        "unit/test_context_graph_affected.py:207",
+        "unit/test_context_graph_affected.py:209",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("calls"), &object::local(&r#text, "text")),
-        "unit/test_context_graph_affected.py:208",
+        "unit/test_context_graph_affected.py:210",
         None,
     );
     Object::None
@@ -1234,7 +1234,7 @@ fn r#TestFormatAffected__test_invalid_seed_returns_no_match_message(__args: Args
                 )
             }
         },
-        "unit/test_context_graph_affected.py:213",
+        "unit/test_context_graph_affected.py:215",
         None,
     );
     Object::None
@@ -1268,7 +1268,7 @@ fn r#TestFormatAffected__test_no_affected_nodes_says_none_found(__args: Args) ->
             &object::str_("No affected nodes"),
             &object::local(&r#text, "text"),
         ),
-        "unit/test_context_graph_affected.py:224",
+        "unit/test_context_graph_affected.py:226",
         None,
     );
     Object::None
@@ -1295,12 +1295,12 @@ fn r#TestFormatAffected__test_custom_relations_only_imports(__args: Args) -> Obj
                 object::in_(&object::str_("node.D"), &object::local(&r#text, "text"))
             }
         },
-        "unit/test_context_graph_affected.py:229",
+        "unit/test_context_graph_affected.py:231",
         None,
     );
     object::assert_(
         &object::not_in(&object::str_("Alpha"), &object::local(&r#text, "text")),
-        "unit/test_context_graph_affected.py:230",
+        "unit/test_context_graph_affected.py:232",
         None,
     );
     Object::None
@@ -1320,7 +1320,7 @@ fn r#TestFormatAffected__test_custom_depth_appears_in_header(__args: Args) -> Ob
     );
     object::assert_(
         &object::in_(&object::str_("Depth: 3"), &object::local(&r#text, "text")),
-        "unit/test_context_graph_affected.py:235",
+        "unit/test_context_graph_affected.py:237",
         None,
     );
     Object::None
@@ -1367,7 +1367,7 @@ fn r#TestFormatAffected__test_lists_one_line_per_hit(__args: Args) -> Object {
             ),
             &Object::Int(2),
         ),
-        "unit/test_context_graph_affected.py:241",
+        "unit/test_context_graph_affected.py:243",
         None,
     );
     Object::None
@@ -1444,7 +1444,7 @@ fn r#TestAffectedNodesExtra__test_depth_0_returns_empty(__args: Args) -> Object 
             ),
             &object::list(vec![]),
         ),
-        "unit/test_context_graph_affected.py:250",
+        "unit/test_context_graph_affected.py:252",
         None,
     );
     Object::None
@@ -1499,7 +1499,7 @@ fn r#TestAffectedNodesExtra__test_undirected_graph_uses_target_match(__args: Arg
                 vec![],
             ),
         ),
-        "unit/test_context_graph_affected.py:260",
+        "unit/test_context_graph_affected.py:262",
         None,
     );
     Object::None
@@ -1544,7 +1544,7 @@ fn r#TestAffectedNodesExtra__test_undirected_graph_returns_list(__args: Args) ->
                 vec![],
             ),
         ),
-        "unit/test_context_graph_affected.py:267",
+        "unit/test_context_graph_affected.py:269",
         None,
     );
     Object::None
@@ -1580,7 +1580,7 @@ fn r#TestAffectedNodesExtra__test_custom_relations_filters(__args: Args) -> Obje
             &object::local(&r#ids, "ids"),
             &object::set(vec![object::str_("node.D")]),
         ),
-        "unit/test_context_graph_affected.py:273",
+        "unit/test_context_graph_affected.py:275",
         None,
     );
     Object::None
@@ -1625,7 +1625,7 @@ fn r#TestAffectedNodesExtra__test_via_relation_recorded(__args: Args) -> Object 
             &object::getattr(&object::local(&r#d_hit, "d_hit"), "via_relation"),
             &object::str_("imports"),
         ),
-        "unit/test_context_graph_affected.py:279",
+        "unit/test_context_graph_affected.py:281",
         None,
     );
     Object::None
@@ -1678,7 +1678,7 @@ fn r#TestAffectedNodesExtra__test_no_duplicate_hits(__args: Args) -> Object {
                 ),
             ),
         ),
-        "unit/test_context_graph_affected.py:286",
+        "unit/test_context_graph_affected.py:288",
         None,
     );
     Object::None
@@ -1804,7 +1804,7 @@ fn r#TestLoadGraph__test_roundtrip_nodes_and_edges(__args: Args) -> Object {
                 __left
             }
         },
-        "unit/test_context_graph_affected.py:304",
+        "unit/test_context_graph_affected.py:306",
         None,
     );
     object::assert_(
@@ -1813,7 +1813,7 @@ fn r#TestLoadGraph__test_roundtrip_nodes_and_edges(__args: Args) -> Object {
             "has_edge",
             Args::new(vec![object::str_("n1"), object::str_("n2")], vec![]),
         ),
-        "unit/test_context_graph_affected.py:305",
+        "unit/test_context_graph_affected.py:307",
         None,
     );
     Object::None
@@ -1861,7 +1861,7 @@ fn r#TestLoadGraph__test_returns_directed_graph(__args: Args) -> Object {
             "is_directed",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_context_graph_affected.py:315",
+        "unit/test_context_graph_affected.py:317",
         None,
     );
     Object::None

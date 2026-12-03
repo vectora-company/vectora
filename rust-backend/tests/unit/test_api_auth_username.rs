@@ -190,7 +190,7 @@ fn r#test_available_true_em_banco_vazio(__args: Args) -> Object {
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_auth_username.py:56",
+        "unit/test_api_auth_username.py:59",
         None,
     );
     object::assert_(
@@ -202,7 +202,7 @@ fn r#test_available_true_em_banco_vazio(__args: Args) -> Object {
                 (object::str_("suggestion"), object::str_("bruno")),
             ]),
         ),
-        "unit/test_api_auth_username.py:57",
+        "unit/test_api_auth_username.py:60",
         None,
     );
     Object::None
@@ -227,7 +227,7 @@ fn r#test_normaliza_a_consulta(__args: Args) -> Object {
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_auth_username.py:62",
+        "unit/test_api_auth_username.py:65",
         None,
     );
     object::assert_(
@@ -238,7 +238,7 @@ fn r#test_normaliza_a_consulta(__args: Args) -> Object {
             ),
             &object::str_("bruno"),
         ),
-        "unit/test_api_auth_username.py:63",
+        "unit/test_api_auth_username.py:66",
         None,
     );
     Object::None
@@ -268,7 +268,7 @@ fn r#test_available_false_com_sugestao_quando_em_uso(__args: Args) -> Object {
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_auth_username.py:72",
+        "unit/test_api_auth_username.py:75",
         None,
     );
     object::assert_(
@@ -286,7 +286,7 @@ fn r#test_available_false_com_sugestao_quando_em_uso(__args: Args) -> Object {
             ),
             &object::str_("bruno"),
         ),
-        "unit/test_api_auth_username.py:73",
+        "unit/test_api_auth_username.py:76",
         None,
     );
     r#r = object::call_method(
@@ -306,7 +306,7 @@ fn r#test_available_false_com_sugestao_quando_em_uso(__args: Args) -> Object {
             &object::getitem(&object::local(&r#body, "body"), &object::str_("available")),
             &Object::Bool(false),
         ),
-        "unit/test_api_auth_username.py:77",
+        "unit/test_api_auth_username.py:80",
         None,
     );
     object::assert_(
@@ -315,7 +315,7 @@ fn r#test_available_false_com_sugestao_quando_em_uso(__args: Args) -> Object {
             "startswith",
             Args::new(vec![object::str_("bruno#")], vec![]),
         ),
-        "unit/test_api_auth_username.py:78",
+        "unit/test_api_auth_username.py:81",
         None,
     );
     object::assert_(
@@ -331,7 +331,7 @@ fn r#test_available_false_com_sugestao_quando_em_uso(__args: Args) -> Object {
             "isdigit",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_api_auth_username.py:79",
+        "unit/test_api_auth_username.py:82",
         None,
     );
     Object::None
@@ -361,7 +361,7 @@ fn r#test_signup_persiste_username_explicito(__args: Args) -> Object {
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_auth_username.py:92",
+        "unit/test_api_auth_username.py:95",
         None,
     );
     object::assert_(
@@ -379,7 +379,7 @@ fn r#test_signup_persiste_username_explicito(__args: Args) -> Object {
             ),
             &object::str_("brunocoder"),
         ),
-        "unit/test_api_auth_username.py:93",
+        "unit/test_api_auth_username.py:96",
         None,
     );
     Object::None
@@ -426,7 +426,7 @@ fn r#test_signup_username_em_uso_retorna_409(__args: Args) -> Object {
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_auth_username.py:113",
+        "unit/test_api_auth_username.py:118",
         None,
     );
     r#r2 = object::call_method(
@@ -450,7 +450,7 @@ fn r#test_signup_username_em_uso_retorna_409(__args: Args) -> Object {
             &object::getattr(&object::local(&r#r2, "r2"), "status_code"),
             &Object::Int(409),
         ),
-        "unit/test_api_auth_username.py:124",
+        "unit/test_api_auth_username.py:129",
         None,
     );
     Object::None

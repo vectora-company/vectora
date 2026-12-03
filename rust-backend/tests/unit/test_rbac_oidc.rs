@@ -98,7 +98,7 @@ fn r#TestPKCE__test_gera_par_s256_valido(__args: Args) -> Object {
             ),
             &Object::Int(43),
         ),
-        "unit/test_rbac_oidc.py:44",
+        "unit/test_rbac_oidc.py:45",
         None,
     );
     r#expected = object::call_method(
@@ -135,7 +135,7 @@ fn r#TestPKCE__test_gera_par_s256_valido(__args: Args) -> Object {
             &object::local(&r#challenge, "challenge"),
             &object::local(&r#expected, "expected"),
         ),
-        "unit/test_rbac_oidc.py:52",
+        "unit/test_rbac_oidc.py:53",
         None,
     );
     let __values2 = object::unpack(
@@ -152,7 +152,7 @@ fn r#TestPKCE__test_gera_par_s256_valido(__args: Args) -> Object {
             &object::local(&r#verifier, "verifier"),
             &object::local(&r#verifier2, "verifier2"),
         ),
-        "unit/test_rbac_oidc.py:56",
+        "unit/test_rbac_oidc.py:57",
         None,
     );
     object::assert_(
@@ -160,7 +160,7 @@ fn r#TestPKCE__test_gera_par_s256_valido(__args: Args) -> Object {
             &object::local(&r#challenge, "challenge"),
             &object::local(&r#challenge2, "challenge2"),
         ),
-        "unit/test_rbac_oidc.py:57",
+        "unit/test_rbac_oidc.py:58",
         None,
     );
     Object::None
@@ -272,7 +272,7 @@ fn r#TestDiscover__test_descoberta_feliz_devolve_endpoints(__args: Args) -> Obje
                 ),
                 &object::getattr(&__const__DISCOVERY(), "authorization_endpoint"),
             ),
-            "unit/test_rbac_oidc.py:78",
+            "unit/test_rbac_oidc.py:79",
             None,
         );
         object::assert_(
@@ -280,7 +280,7 @@ fn r#TestDiscover__test_descoberta_feliz_devolve_endpoints(__args: Args) -> Obje
                 &object::getattr(&object::local(&r#result, "result"), "userinfo_endpoint"),
                 &object::str_("https://idp.example.com/userinfo"),
             ),
-            "unit/test_rbac_oidc.py:79",
+            "unit/test_rbac_oidc.py:80",
             None,
         );
         Object::None
@@ -515,7 +515,7 @@ fn r#TestVerifyIdToken__test_token_valido_devolve_claims(__args: Args) -> Object
             &object::local(&r#result, "result"),
             &object::local(&r#fake_claims, "fake_claims"),
         ),
-        "unit/test_rbac_oidc.py:125",
+        "unit/test_rbac_oidc.py:126",
         None,
     );
     object::call_method(
@@ -615,7 +615,7 @@ fn r#TestStartAndCompleteLogin__test_start_login_gera_url_e_guarda_state_pendent
                 vec![],
             ),
         ),
-        "unit/test_rbac_oidc.py:147",
+        "unit/test_rbac_oidc.py:148",
         None,
     );
     object::assert_(
@@ -623,7 +623,7 @@ fn r#TestStartAndCompleteLogin__test_start_login_gera_url_e_guarda_state_pendent
             &object::str_("code_challenge="),
             &object::local(&r#url, "url"),
         ),
-        "unit/test_rbac_oidc.py:148",
+        "unit/test_rbac_oidc.py:149",
         None,
     );
     object::assert_(
@@ -631,7 +631,7 @@ fn r#TestStartAndCompleteLogin__test_start_login_gera_url_e_guarda_state_pendent
             &object::str_("code_challenge_method=S256"),
             &object::local(&r#url, "url"),
         ),
-        "unit/test_rbac_oidc.py:149",
+        "unit/test_rbac_oidc.py:150",
         None,
     );
     object::assert_(
@@ -645,7 +645,7 @@ fn r#TestStartAndCompleteLogin__test_start_login_gera_url_e_guarda_state_pendent
             ),
             &Object::Int(1),
         ),
-        "unit/test_rbac_oidc.py:150",
+        "unit/test_rbac_oidc.py:151",
         None,
     );
     Object::None
@@ -772,7 +772,7 @@ fn r#TestStartAndCompleteLogin__test_complete_login_feliz_e_state_desconhecido_v
                 &object::local(&r#claims, "claims"),
                 &object::local(&r#fake_claims, "fake_claims"),
             ),
-            "unit/test_rbac_oidc.py:177",
+            "unit/test_rbac_oidc.py:178",
             None,
         );
         let __manager28 = object::call(
@@ -800,7 +800,7 @@ fn r#TestStartAndCompleteLogin__test_complete_login_feliz_e_state_desconhecido_v
         }
         object::assert_(
             &object::local(&r#url, "url"),
-            "unit/test_rbac_oidc.py:181",
+            "unit/test_rbac_oidc.py:182",
             None,
         );
         Object::None
@@ -940,7 +940,7 @@ fn r#TestStartAndCompleteLogin__test_state_expirado_e_limpo_e_tratado_como_desco
             &object::local(&r#state, "state"),
             &object::name("backend.rbac.oidc._pending_logins"),
         ),
-        "unit/test_rbac_oidc.py:204",
+        "unit/test_rbac_oidc.py:205",
         None,
     );
     Object::None

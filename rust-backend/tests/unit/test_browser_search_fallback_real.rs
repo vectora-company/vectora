@@ -58,7 +58,7 @@ fn r#_electron_cdp_available() -> bool {
     if object::truthy(&object::not(&object::local(&r#endpoint, "endpoint"))) {
         return convert::to::<bool>(
             &Object::Bool(false),
-            "unit/test_browser_search_fallback_real.py:24",
+            "unit/test_browser_search_fallback_real.py:25",
         );
     }
     let __flow = match object::catch(|| {
@@ -82,7 +82,7 @@ fn r#_electron_cdp_available() -> bool {
             if object::matches(&__raised, &object::name("builtins.Exception")) {
                 return convert::to::<bool>(
                     &Object::Bool(false),
-                    "unit/test_browser_search_fallback_real.py:28",
+                    "unit/test_browser_search_fallback_real.py:29",
                 );
                 Flow::Normal
             } else {
@@ -98,7 +98,7 @@ fn r#_electron_cdp_available() -> bool {
     }
     convert::to::<bool>(
         &Object::None,
-        "unit/test_browser_search_fallback_real.py:17",
+        "unit/test_browser_search_fallback_real.py:18",
     )
 }
 
@@ -136,24 +136,24 @@ fn r#test_search_fallback_retorna_resultados_reais_do_duckduckgo(__args: Args) -
             ),
             &Object::Int(0),
         ),
-        "unit/test_browser_search_fallback_real.py:55",
+        "unit/test_browser_search_fallback_real.py:56",
         None,
     );
     for __item1 in object::iter(&object::local(&r#results, "results")) {
         r#r = __item1;
         object::assert_(
             &object::getitem(&object::local(&r#r, "r"), &object::str_("title")),
-            "unit/test_browser_search_fallback_real.py:57",
-            None,
-        );
-        object::assert_(
-            &object::in_(&object::str_("url"), &object::local(&r#r, "r")),
             "unit/test_browser_search_fallback_real.py:58",
             None,
         );
         object::assert_(
-            &object::in_(&object::str_("content"), &object::local(&r#r, "r")),
+            &object::in_(&object::str_("url"), &object::local(&r#r, "r")),
             "unit/test_browser_search_fallback_real.py:59",
+            None,
+        );
+        object::assert_(
+            &object::in_(&object::str_("content"), &object::local(&r#r, "r")),
+            "unit/test_browser_search_fallback_real.py:60",
             None,
         );
     }
@@ -173,7 +173,7 @@ fn r#test_search_fallback_query_sem_instant_answer_retorna_lista_vazia_sem_lanca
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#results, "results"), &object::list(vec![])),
-        "unit/test_browser_search_fallback_real.py:70",
+        "unit/test_browser_search_fallback_real.py:71",
         None,
     );
     Object::None
@@ -190,7 +190,7 @@ fn r#test_fetch_fallback_extrai_texto_visivel_de_uma_pagina_real(__args: Args) -
             &object::str_("Example Domain"),
             &object::local(&r#text, "text"),
         ),
-        "unit/test_browser_search_fallback_real.py:81",
+        "unit/test_browser_search_fallback_real.py:82",
         None,
     );
     Object::None

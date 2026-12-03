@@ -50,12 +50,12 @@ fn r#test_state_is_random_and_not_derived_from_the_user(__args: Args) -> Object 
             &object::local(&r#first, "first"),
             &object::local(&r#second, "second"),
         ),
-        "unit/test_oauth_state.py:27",
+        "unit/test_oauth_state.py:28",
         None,
     );
     object::assert_(
         &object::not_in(&object::str_("user-1"), &object::local(&r#first, "first")),
-        "unit/test_oauth_state.py:28",
+        "unit/test_oauth_state.py:29",
         None,
     );
     object::assert_(
@@ -66,7 +66,7 @@ fn r#test_state_is_random_and_not_derived_from_the_user(__args: Args) -> Object 
             ),
             &Object::Int(32),
         ),
-        "unit/test_oauth_state.py:29",
+        "unit/test_oauth_state.py:30",
         None,
     );
     Object::None
@@ -127,7 +127,7 @@ fn r#test_challenge_is_the_s256_of_the_stored_verifier(__args: Args) -> Object {
             &object::local(&r#challenge, "challenge"),
             &object::local(&r#expected, "expected"),
         ),
-        "unit/test_oauth_state.py:41",
+        "unit/test_oauth_state.py:42",
         None,
     );
     object::assert_(
@@ -135,7 +135,7 @@ fn r#test_challenge_is_the_s256_of_the_stored_verifier(__args: Args) -> Object {
             &object::str_("="),
             &object::local(&r#challenge, "challenge"),
         ),
-        "unit/test_oauth_state.py:42",
+        "unit/test_oauth_state.py:43",
         None,
     );
     Object::None
@@ -166,7 +166,7 @@ fn r#test_consume_returns_the_owner_once(__args: Args) -> Object {
             &object::getattr(&object::local(&r#transaction, "transaction"), "user_id"),
             &object::str_("user-1"),
         ),
-        "unit/test_oauth_state.py:50",
+        "unit/test_oauth_state.py:51",
         None,
     );
     let __manager6 = object::call(
@@ -335,7 +335,7 @@ fn r#test_pending_transactions_are_bounded(__args: Args) -> Object {
             ),
             &object::name("backend.services.oauth_state._MAX_PENDING"),
         ),
-        "unit/test_oauth_state.py:77",
+        "unit/test_oauth_state.py:78",
         None,
     );
     Object::None
@@ -498,7 +498,7 @@ fn r#test_callback_with_the_user_id_as_state_is_refused(__args: Args) -> Object 
                 &object::str_("location"),
             ),
         ),
-        "unit/test_oauth_state.py:107",
+        "unit/test_oauth_state.py:108",
         None,
     );
     object::call_method(
@@ -653,7 +653,7 @@ fn r#test_state_cannot_be_replayed(__args: Args) -> Object {
                 &object::str_("location"),
             ),
         ),
-        "unit/test_oauth_state.py:129",
+        "unit/test_oauth_state.py:130",
         None,
     );
     object::assert_(
@@ -664,7 +664,7 @@ fn r#test_state_cannot_be_replayed(__args: Args) -> Object {
                 &object::str_("location"),
             ),
         ),
-        "unit/test_oauth_state.py:130",
+        "unit/test_oauth_state.py:131",
         None,
     );
     object::assert_(
@@ -672,7 +672,7 @@ fn r#test_state_cannot_be_replayed(__args: Args) -> Object {
             &object::getattr(&object::local(&r#save, "save"), "await_count"),
             &Object::Int(1),
         ),
-        "unit/test_oauth_state.py:131",
+        "unit/test_oauth_state.py:132",
         None,
     );
     Object::None
@@ -817,7 +817,7 @@ fn r#test_token_exchange_sends_the_pkce_verifier(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/test_oauth_state.py:152",
+        "unit/test_oauth_state.py:153",
         None,
     );
     object::assert_(
@@ -825,7 +825,7 @@ fn r#test_token_exchange_sends_the_pkce_verifier(__args: Args) -> Object {
             &object::getattr(&object::local(&r#save, "save"), "await_args"),
             &Object::None,
         ),
-        "unit/test_oauth_state.py:153",
+        "unit/test_oauth_state.py:154",
         None,
     );
     object::assert_(
@@ -845,7 +845,7 @@ fn r#test_token_exchange_sends_the_pkce_verifier(__args: Args) -> Object {
             ),
             &object::local(&r#verifier, "verifier"),
         ),
-        "unit/test_oauth_state.py:154",
+        "unit/test_oauth_state.py:155",
         None,
     );
     object::assert_(
@@ -859,7 +859,7 @@ fn r#test_token_exchange_sends_the_pkce_verifier(__args: Args) -> Object {
             ),
             &object::str_("user-123"),
         ),
-        "unit/test_oauth_state.py:155",
+        "unit/test_oauth_state.py:156",
         None,
     );
     Object::None
@@ -899,7 +899,7 @@ fn r#test_start_uses_an_opaque_state_and_s256(__args: Args) -> Object {
             &object::str_("state=user-123"),
             &object::local(&r#location, "location"),
         ),
-        "unit/test_oauth_state.py:163",
+        "unit/test_oauth_state.py:164",
         None,
     );
     object::assert_(
@@ -907,7 +907,7 @@ fn r#test_start_uses_an_opaque_state_and_s256(__args: Args) -> Object {
             &object::str_("code_challenge_method=S256"),
             &object::local(&r#location, "location"),
         ),
-        "unit/test_oauth_state.py:164",
+        "unit/test_oauth_state.py:165",
         None,
     );
     Object::None

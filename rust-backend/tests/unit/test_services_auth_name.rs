@@ -178,7 +178,7 @@ fn r#TestSignupWithName__test_name_defaults_to_empty(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#user, "user"), "name"),
                 &object::str_(""),
             ),
-            "unit/test_services_auth_name.py:67",
+            "unit/test_services_auth_name.py:70",
             None,
         );
         Object::None
@@ -211,7 +211,7 @@ fn r#TestSignupWithName__test_accepts_simple_name(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#user, "user"), "name"),
                 &object::str_("Bruno Soares"),
             ),
-            "unit/test_services_auth_name.py:76",
+            "unit/test_services_auth_name.py:79",
             None,
         );
         Object::None
@@ -244,7 +244,7 @@ fn r#TestSignupWithName__test_strips_whitespace(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#user, "user"), "name"),
                 &object::str_("Bruno"),
             ),
-            "unit/test_services_auth_name.py:85",
+            "unit/test_services_auth_name.py:88",
             None,
         );
         Object::None
@@ -277,7 +277,7 @@ fn r#TestSignupWithName__test_collapses_internal_whitespace(__args: Args) -> Obj
                 &object::getattr(&object::local(&r#user, "user"), "name"),
                 &object::str_("Bruno de Souza Soares"),
             ),
-            "unit/test_services_auth_name.py:97",
+            "unit/test_services_auth_name.py:100",
             None,
         );
         Object::None
@@ -318,7 +318,7 @@ fn r#TestSignupWithName__test_caps_at_100_chars(__args: Args) -> Object {
                 ),
                 &Object::Int(100),
             ),
-            "unit/test_services_auth_name.py:106",
+            "unit/test_services_auth_name.py:109",
             None,
         );
         object::assert_(
@@ -326,7 +326,7 @@ fn r#TestSignupWithName__test_caps_at_100_chars(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#user, "user"), "name"),
                 &object::mul(&object::str_("A"), &Object::Int(100)),
             ),
-            "unit/test_services_auth_name.py:107",
+            "unit/test_services_auth_name.py:110",
             None,
         );
         Object::None
@@ -373,7 +373,7 @@ fn r#TestSignupWithName__test_accepts_utf8_accents_and_special_chars(__args: Arg
                     &object::getattr(&object::local(&r#user, "user"), "name"),
                     &object::local(&r#name, "name"),
                 ),
-                "unit/test_services_auth_name.py:123",
+                "unit/test_services_auth_name.py:126",
                 Some(object::fstring(vec![
                     object::str_("falhou para "),
                     object::format_value(&object::local(&r#name, "name"), "r", ""),
@@ -420,7 +420,7 @@ fn r#TestSignupWithName__test_name_persists_across_signin(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#user, "user"), "name"),
                 &object::str_("Bruno Soares"),
             ),
-            "unit/test_services_auth_name.py:132",
+            "unit/test_services_auth_name.py:135",
             None,
         );
         Object::None
@@ -524,7 +524,7 @@ fn r#TestUpdateProfile__test_updates_name(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#updated, "updated"), "name"),
                 &object::str_("Novo Nome"),
             ),
-            "unit/test_services_auth_name.py:147",
+            "unit/test_services_auth_name.py:150",
             None,
         );
         object::assert_(
@@ -532,7 +532,7 @@ fn r#TestUpdateProfile__test_updates_name(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#updated, "updated"), "id"),
                 &object::getattr(&object::local(&r#user, "user"), "id"),
             ),
-            "unit/test_services_auth_name.py:148",
+            "unit/test_services_auth_name.py:151",
             None,
         );
         object::assert_(
@@ -540,7 +540,7 @@ fn r#TestUpdateProfile__test_updates_name(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#updated, "updated"), "email"),
                 &object::getattr(&object::local(&r#user, "user"), "email"),
             ),
-            "unit/test_services_auth_name.py:149",
+            "unit/test_services_auth_name.py:152",
             None,
         );
         Object::None
@@ -581,7 +581,7 @@ fn r#TestUpdateProfile__test_sanitizes_on_update(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#updated, "updated"), "name"),
                 &object::str_("Bruno Soares"),
             ),
-            "unit/test_services_auth_name.py:157",
+            "unit/test_services_auth_name.py:160",
             None,
         );
         Object::None
@@ -622,7 +622,7 @@ fn r#TestUpdateProfile__test_can_clear_name(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#updated, "updated"), "name"),
                 &object::str_(""),
             ),
-            "unit/test_services_auth_name.py:168",
+            "unit/test_services_auth_name.py:171",
             None,
         );
         Object::None
@@ -672,7 +672,7 @@ fn r#TestUpdateProfile__test_caps_at_100_chars_on_update(__args: Args) -> Object
                 ),
                 &Object::Int(100),
             ),
-            "unit/test_services_auth_name.py:176",
+            "unit/test_services_auth_name.py:179",
             None,
         );
         Object::None
@@ -744,7 +744,7 @@ fn r#TestUpdateProfile__test_persists_across_get_user_by_id(__args: Args) -> Obj
         ));
         object::assert_(
             &object::is_not(&object::local(&r#fetched, "fetched"), &Object::None),
-            "unit/test_services_auth_name.py:193",
+            "unit/test_services_auth_name.py:196",
             None,
         );
         object::assert_(
@@ -752,7 +752,7 @@ fn r#TestUpdateProfile__test_persists_across_get_user_by_id(__args: Args) -> Obj
                 &object::getattr(&object::local(&r#fetched, "fetched"), "name"),
                 &object::str_("Atual"),
             ),
-            "unit/test_services_auth_name.py:194",
+            "unit/test_services_auth_name.py:197",
             None,
         );
         Object::None
@@ -851,7 +851,7 @@ fn r#TestSchemaMigration__test_alter_table_is_idempotent(__args: Args) -> Object
                 &object::getattr(&object::local(&r#user, "user"), "name"),
                 &object::str_("OK"),
             ),
-            "unit/test_services_auth_name.py:217",
+            "unit/test_services_auth_name.py:220",
             None,
         );
         Object::None

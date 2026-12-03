@@ -47,7 +47,7 @@ fn r#TestLanceDBConnection__test_connection_returns_db(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#db, "db"), &Object::None),
-            "unit/test_storage_lancedb.py:36",
+            "unit/test_storage_lancedb.py:39",
             None,
         );
         Object::None
@@ -82,7 +82,7 @@ fn r#TestLanceDBConnection__test_connection_singleton(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is(&object::local(&r#db1, "db1"), &object::local(&r#db2, "db2")),
-            "unit/test_storage_lancedb.py:44",
+            "unit/test_storage_lancedb.py:47",
             None,
         );
         Object::None
@@ -117,7 +117,7 @@ fn r#TestLanceDBConnection__test_close_all_fecha_conexoes_de_verdade_e_esvazia_c
                 &object::getattr(&object::local(&r#cache, "cache"), "cached_paths"),
                 &object::list(vec![object::local(&r#tmp_path, "tmp_path")]),
             ),
-            "unit/test_storage_lancedb.py:57",
+            "unit/test_storage_lancedb.py:60",
             None,
         );
         object::await_(object::call_method(
@@ -130,7 +130,7 @@ fn r#TestLanceDBConnection__test_close_all_fecha_conexoes_de_verdade_e_esvazia_c
                 &object::getattr(&object::local(&r#cache, "cache"), "cached_paths"),
                 &object::list(vec![]),
             ),
-            "unit/test_storage_lancedb.py:61",
+            "unit/test_storage_lancedb.py:64",
             None,
         );
         let __manager2 = object::call(
@@ -196,7 +196,7 @@ fn r#TestLanceDBConnection__test_close_all_com_conexao_ja_fechada_nao_propaga(
                 &object::getattr(&object::local(&r#cache, "cache"), "cached_paths"),
                 &object::list(vec![]),
             ),
-            "unit/test_storage_lancedb.py:77",
+            "unit/test_storage_lancedb.py:82",
             None,
         );
         Object::None
@@ -234,7 +234,7 @@ fn r#TestGetVectorStore__test_returns_none_for_nonexistent(__args: Args) -> Obje
         ));
         object::assert_(
             &object::is(&object::local(&r#tbl, "tbl"), &Object::None),
-            "unit/test_storage_lancedb.py:89",
+            "unit/test_storage_lancedb.py:94",
             None,
         );
         Object::None
@@ -314,7 +314,7 @@ fn r#TestGetVectorStore__test_returns_table_when_exists(__args: Args) -> Object 
         ));
         object::assert_(
             &object::is_not(&object::local(&r#tbl, "tbl"), &Object::None),
-            "unit/test_storage_lancedb.py:107",
+            "unit/test_storage_lancedb.py:112",
             None,
         );
         Object::None
@@ -361,7 +361,7 @@ fn r#TestGetVectorStore__test_get_lancedb_connection_caches(__args: Args) -> Obj
         ));
         object::assert_(
             &object::is(&object::local(&r#db1, "db1"), &object::local(&r#db2, "db2")),
-            "unit/test_storage_lancedb.py:116",
+            "unit/test_storage_lancedb.py:121",
             None,
         );
         Object::None
@@ -451,7 +451,7 @@ fn r#TestGetVectorStore__test_tabela_existente_agenda_otimizacao_periodica_uma_v
                 &object::local(&r#cache_key, "cache_key"),
                 &object::name("backend.storage.factory._optimize_tasks"),
             ),
-            "unit/test_storage_lancedb.py:140",
+            "unit/test_storage_lancedb.py:145",
             None,
         );
         r#task = object::getitem(
@@ -464,7 +464,7 @@ fn r#TestGetVectorStore__test_tabela_existente_agenda_otimizacao_periodica_uma_v
                 "done",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_storage_lancedb.py:142",
+            "unit/test_storage_lancedb.py:147",
             None,
         );
         object::await_(object::call(
@@ -482,7 +482,7 @@ fn r#TestGetVectorStore__test_tabela_existente_agenda_otimizacao_periodica_uma_v
                 ),
                 &object::local(&r#task, "task"),
             ),
-            "unit/test_storage_lancedb.py:145",
+            "unit/test_storage_lancedb.py:150",
             None,
         );
         Object::None
@@ -514,7 +514,7 @@ fn r#TestGetVectorStore__test_tabela_inexistente_nao_agenda_otimizacao(__args: A
         ));
         object::assert_(
             &object::is(&object::local(&r#tbl, "tbl"), &Object::None),
-            "unit/test_storage_lancedb.py:157",
+            "unit/test_storage_lancedb.py:164",
             None,
         );
         object::assert_(
@@ -522,7 +522,7 @@ fn r#TestGetVectorStore__test_tabela_inexistente_nao_agenda_otimizacao(__args: A
                 &object::name("backend.storage.factory._optimize_tasks"),
                 &object::dict(vec![]),
             ),
-            "unit/test_storage_lancedb.py:158",
+            "unit/test_storage_lancedb.py:165",
             None,
         );
         Object::None

@@ -97,7 +97,7 @@ fn r#TestSettingField__test_registra_e_recupera(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#field, "field"), &Object::None),
-        "unit/test_config_registry.py:66",
+        "unit/test_config_registry.py:70",
         None,
     );
     object::assert_(
@@ -105,7 +105,7 @@ fn r#TestSettingField__test_registra_e_recupera(__args: Args) -> Object {
             &object::getattr(&object::local(&r#field, "field"), "category"),
             &object::str_("preferences"),
         ),
-        "unit/test_config_registry.py:67",
+        "unit/test_config_registry.py:71",
         None,
     );
     object::assert_(
@@ -113,7 +113,7 @@ fn r#TestSettingField__test_registra_e_recupera(__args: Args) -> Object {
             &object::getattr(&object::local(&r#field, "field"), "cli_flag"),
             &object::str_("--x"),
         ),
-        "unit/test_config_registry.py:68",
+        "unit/test_config_registry.py:72",
         None,
     );
     Object::None
@@ -184,7 +184,7 @@ fn r#TestSettingField__test_chave_inexistente_retorna_none(__args: Args) -> Obje
             ),
             &Object::None,
         ),
-        "unit/test_config_registry.py:88",
+        "unit/test_config_registry.py:92",
         None,
     );
     Object::None
@@ -288,7 +288,7 @@ fn r#TestSettingField__test_get_set_value_delegam_para_adapter(__args: Args) -> 
             ),
             &object::str_("value"),
         ),
-        "unit/test_config_registry.py:112",
+        "unit/test_config_registry.py:116",
         None,
     );
     object::assert_(
@@ -307,7 +307,7 @@ fn r#TestSettingField__test_get_set_value_delegam_para_adapter(__args: Args) -> 
                 ]),
             ]),
         ),
-        "unit/test_config_registry.py:113",
+        "unit/test_config_registry.py:117",
         None,
     );
     let __manager4 = object::call(
@@ -379,7 +379,7 @@ fn r#TestSettingField__test_fields_for_category_filtra_corretamente(__args: Args
             },
             &object::list(vec![object::str_("a")]),
         ),
-        "unit/test_config_registry.py:135",
+        "unit/test_config_registry.py:141",
         None,
     );
     object::assert_(
@@ -398,7 +398,7 @@ fn r#TestSettingField__test_fields_for_category_filtra_corretamente(__args: Args
             },
             &object::list(vec![object::str_("b")]),
         ),
-        "unit/test_config_registry.py:136",
+        "unit/test_config_registry.py:142",
         None,
     );
     object::assert_(
@@ -409,7 +409,7 @@ fn r#TestSettingField__test_fields_for_category_filtra_corretamente(__args: Args
             ),
             &object::list(vec![]),
         ),
-        "unit/test_config_registry.py:137",
+        "unit/test_config_registry.py:143",
         None,
     );
     Object::None
@@ -507,7 +507,7 @@ fn r#TestSettingField__test_get_set_delegam_pro_adapter(__args: Args) -> Object 
             ),
             &object::str_("valor"),
         ),
-        "unit/test_config_registry.py:157",
+        "unit/test_config_registry.py:163",
         None,
     );
     object::call_method(
@@ -523,7 +523,7 @@ fn r#TestSettingField__test_get_set_delegam_pro_adapter(__args: Args) -> Object 
                 object::tuple(vec![object::str_("set"), object::str_("novo")]),
             ]),
         ),
-        "unit/test_config_registry.py:159",
+        "unit/test_config_registry.py:165",
         None,
     );
     Object::None
@@ -597,12 +597,12 @@ fn r#TestFieldsRealmenteRegistrados__test_categorias_esperadas_existem(__args: A
             &object::str_("integrations"),
             &object::local(&r#cats, "cats"),
         ),
-        "unit/test_config_registry.py:170",
+        "unit/test_config_registry.py:176",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("connect"), &object::local(&r#cats, "cats")),
-        "unit/test_config_registry.py:171",
+        "unit/test_config_registry.py:177",
         None,
     );
     object::assert_(
@@ -610,7 +610,7 @@ fn r#TestFieldsRealmenteRegistrados__test_categorias_esperadas_existem(__args: A
             &object::str_("preferences"),
             &object::local(&r#cats, "cats"),
         ),
-        "unit/test_config_registry.py:172",
+        "unit/test_config_registry.py:178",
         None,
     );
     Object::None
@@ -625,7 +625,7 @@ fn r#TestFieldsRealmenteRegistrados__test_google_api_key_registrada(__args: Args
     );
     object::assert_(
         &object::is_not(&object::local(&r#field, "field"), &Object::None),
-        "unit/test_config_registry.py:176",
+        "unit/test_config_registry.py:182",
         None,
     );
     object::assert_(
@@ -633,7 +633,7 @@ fn r#TestFieldsRealmenteRegistrados__test_google_api_key_registrada(__args: Args
             &object::getattr(&object::local(&r#field, "field"), "category"),
             &object::str_("integrations"),
         ),
-        "unit/test_config_registry.py:177",
+        "unit/test_config_registry.py:183",
         None,
     );
     object::assert_(
@@ -641,7 +641,7 @@ fn r#TestFieldsRealmenteRegistrados__test_google_api_key_registrada(__args: Args
             &object::getattr(&object::local(&r#field, "field"), "secret"),
             &Object::Bool(true),
         ),
-        "unit/test_config_registry.py:178",
+        "unit/test_config_registry.py:184",
         None,
     );
     Object::None
@@ -798,7 +798,7 @@ fn r#TestEnvAdapter__test_set_delega_pra_apply_llm_env_key(__args: Args) -> Obje
             ),
             &object::str_("AIza-nova"),
         ),
-        "unit/test_config_registry.py:213",
+        "unit/test_config_registry.py:222",
         None,
     );
     Object::None
@@ -836,7 +836,7 @@ fn r#TestEnvAdapter__test_get_le_do_settings_singleton(__args: Args) -> Object {
                 ),
                 &object::str_("chave-atual"),
             ),
-            "unit/test_config_registry.py:223",
+            "unit/test_config_registry.py:234",
             None,
         );
         Flow::Normal
@@ -927,7 +927,7 @@ fn r#TestRuntimeSettingsAdapter__test_get_set_isolado_por_tmp_path(__args: Args)
             ),
             &object::str_("light"),
         ),
-        "unit/test_config_registry.py:236",
+        "unit/test_config_registry.py:249",
         None,
     );
     object::assert_(
@@ -939,7 +939,7 @@ fn r#TestRuntimeSettingsAdapter__test_get_set_isolado_por_tmp_path(__args: Args)
             ),
             &object::str_("light"),
         ),
-        "unit/test_config_registry.py:238",
+        "unit/test_config_registry.py:251",
         None,
     );
     Object::None
@@ -1002,7 +1002,7 @@ fn r#TestRuntimeSettingsAdapter__test_settings_key_diferente_da_chave_publica(
             ),
             &object::str_("America/Sao_Paulo"),
         ),
-        "unit/test_config_registry.py:251",
+        "unit/test_config_registry.py:264",
         None,
     );
     object::assert_(
@@ -1014,7 +1014,7 @@ fn r#TestRuntimeSettingsAdapter__test_settings_key_diferente_da_chave_publica(
             ),
             &object::str_("America/Sao_Paulo"),
         ),
-        "unit/test_config_registry.py:252",
+        "unit/test_config_registry.py:265",
         None,
     );
     Object::None
@@ -1094,7 +1094,7 @@ fn r#TestConfigTomlAdapter__test_set_chama_write_config_section_e_atualiza_setti
                 )]),
             ])]),
         ),
-        "unit/test_config_registry.py:271",
+        "unit/test_config_registry.py:284",
         None,
     );
     object::assert_(
@@ -1105,7 +1105,7 @@ fn r#TestConfigTomlAdapter__test_set_chama_write_config_section_e_atualiza_setti
             ),
             &object::str_("gemini-2.5-pro"),
         ),
-        "unit/test_config_registry.py:272",
+        "unit/test_config_registry.py:285",
         None,
     );
     Object::None
@@ -1237,7 +1237,7 @@ fn r#TestCliCategoryCommand__test_set_e_get_roundtrip(__args: Args) -> Object {
     );
     object::assert_(
         &object::in_(&object::str_("theme=light"), &object::local(&r#out, "out")),
-        "unit/test_config_registry.py:311",
+        "unit/test_config_registry.py:329",
         None,
     );
     object::call(
@@ -1267,7 +1267,7 @@ fn r#TestCliCategoryCommand__test_set_e_get_roundtrip(__args: Args) -> Object {
     );
     object::assert_(
         &object::in_(&object::str_("theme=light"), &object::local(&r#out, "out")),
-        "unit/test_config_registry.py:315",
+        "unit/test_config_registry.py:333",
         None,
     );
     Object::None
@@ -1320,7 +1320,7 @@ fn r#TestCliCategoryCommand__test_get_chave_de_outra_categoria_da_erro(__args: A
             ),
             &Object::Int(1),
         ),
-        "unit/test_config_registry.py:324",
+        "unit/test_config_registry.py:344",
         None,
     );
     r#out = object::getattr(
@@ -1336,7 +1336,7 @@ fn r#TestCliCategoryCommand__test_get_chave_de_outra_categoria_da_erro(__args: A
             &object::str_("não existe na categoria"),
             &object::local(&r#out, "out"),
         ),
-        "unit/test_config_registry.py:326",
+        "unit/test_config_registry.py:346",
         None,
     );
     Object::None
@@ -1384,7 +1384,7 @@ fn r#TestCliCategoryCommand__test_set_formato_invalido_da_erro(__args: Args) -> 
             ),
             &Object::Int(1),
         ),
-        "unit/test_config_registry.py:333",
+        "unit/test_config_registry.py:353",
         None,
     );
     Object::None
@@ -1423,7 +1423,7 @@ fn r#TestCliCategoryCommand__test_sem_get_nem_set_lista_campos_da_categoria(
             &object::str_("google_api_key"),
             &object::local(&r#out, "out"),
         ),
-        "unit/test_config_registry.py:340",
+        "unit/test_config_registry.py:362",
         None,
     );
     Object::None
@@ -1513,12 +1513,12 @@ fn r#TestCliCategoryCommand__test_secret_mascarado_na_listagem(__args: Args) -> 
                     &object::str_("AIzaSy-super-secreta-0000"),
                     &object::local(&r#out, "out"),
                 ),
-                "unit/test_config_registry.py:358",
+                "unit/test_config_registry.py:385",
                 None,
             );
             object::assert_(
                 &object::in_(&object::str_("0000"), &object::local(&r#out, "out")),
-                "unit/test_config_registry.py:359",
+                "unit/test_config_registry.py:386",
                 None,
             );
             Flow::Normal
@@ -1630,7 +1630,7 @@ fn r#TestCliCollectionCommand__test_sem_list_flag_da_erro(__args: Args) -> Objec
             ),
             &Object::Int(1),
         ),
-        "unit/test_config_registry.py:388",
+        "unit/test_config_registry.py:415",
         None,
     );
     r#out = object::getattr(
@@ -1643,7 +1643,7 @@ fn r#TestCliCollectionCommand__test_sem_list_flag_da_erro(__args: Args) -> Objec
     );
     object::assert_(
         &object::in_(&object::str_("--list"), &object::local(&r#out, "out")),
-        "unit/test_config_registry.py:390",
+        "unit/test_config_registry.py:417",
         None,
     );
     Object::None
@@ -1716,12 +1716,12 @@ fn r#TestCliCollectionCommand__test_provider_routing_lista_modelos_registrados(
             &object::str_("ollama_registered_models"),
             &object::local(&r#out, "out"),
         ),
-        "unit/test_config_registry.py:405",
+        "unit/test_config_registry.py:434",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("llama3"), &object::local(&r#out, "out")),
-        "unit/test_config_registry.py:406",
+        "unit/test_config_registry.py:435",
         None,
     );
     Object::None
@@ -1788,7 +1788,7 @@ fn r#TestCliCollectionCommand__test_provider_routing_sem_itens_nao_quebra(__args
             &object::str_("(nenhum item)"),
             &object::local(&r#out, "out"),
         ),
-        "unit/test_config_registry.py:419",
+        "unit/test_config_registry.py:450",
         None,
     );
     Object::None
@@ -1871,7 +1871,7 @@ fn r#TestCliCollectionCommand__test_memory_usa_user_id_local_por_default(__args:
             &object::local(&r#seen_user_ids, "seen_user_ids"),
             &object::list(vec![object::str_("local")]),
         ),
-        "unit/test_config_registry.py:435",
+        "unit/test_config_registry.py:468",
         None,
     );
     object::assert_(
@@ -1879,7 +1879,7 @@ fn r#TestCliCollectionCommand__test_memory_usa_user_id_local_por_default(__args:
             &object::str_("prefere respostas curtas"),
             &object::local(&r#out, "out"),
         ),
-        "unit/test_config_registry.py:436",
+        "unit/test_config_registry.py:469",
         None,
     );
     Object::None
@@ -1960,12 +1960,12 @@ fn r#TestCliCollectionCommand__test_account_respeita_user_id_explicito(__args: A
             &object::local(&r#seen_user_ids, "seen_user_ids"),
             &object::list(vec![object::str_("user-42")]),
         ),
-        "unit/test_config_registry.py:454",
+        "unit/test_config_registry.py:491",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("user-42"), &object::local(&r#out, "out")),
-        "unit/test_config_registry.py:455",
+        "unit/test_config_registry.py:492",
         None,
     );
     Object::None

@@ -34,7 +34,7 @@ fn r#TestCapabilityCheck__test_ok_check(__args: Args) -> Object {
             &object::getattr(&object::local(&r#c, "c"), "ok"),
             &Object::Bool(true),
         ),
-        "unit/test_context_graph_multigraph.py:15",
+        "unit/test_context_graph_multigraph.py:17",
         None,
     );
     Object::None
@@ -59,7 +59,7 @@ fn r#TestCapabilityCheck__test_failed_check(__args: Args) -> Object {
             &object::getattr(&object::local(&r#c, "c"), "ok"),
             &Object::Bool(false),
         ),
-        "unit/test_context_graph_multigraph.py:21",
+        "unit/test_context_graph_multigraph.py:23",
         None,
     );
     Object::None
@@ -131,7 +131,7 @@ fn r#TestMultigraphCapabilityResult__test_ok_when_all_checks_pass(__args: Args) 
             &object::getattr(&object::local(&r#r, "r"), "ok"),
             &Object::Bool(true),
         ),
-        "unit/test_context_graph_multigraph.py:39",
+        "unit/test_context_graph_multigraph.py:41",
         None,
     );
     object::assert_(
@@ -139,7 +139,7 @@ fn r#TestMultigraphCapabilityResult__test_ok_when_all_checks_pass(__args: Args) 
             &object::getattr(&object::local(&r#r, "r"), "failed"),
             &object::tuple(vec![]),
         ),
-        "unit/test_context_graph_multigraph.py:40",
+        "unit/test_context_graph_multigraph.py:42",
         None,
     );
     Object::None
@@ -190,7 +190,7 @@ fn r#TestMultigraphCapabilityResult__test_not_ok_when_any_check_fails(__args: Ar
             &object::getattr(&object::local(&r#r, "r"), "ok"),
             &Object::Bool(false),
         ),
-        "unit/test_context_graph_multigraph.py:56",
+        "unit/test_context_graph_multigraph.py:58",
         None,
     );
     object::assert_(
@@ -204,7 +204,7 @@ fn r#TestMultigraphCapabilityResult__test_not_ok_when_any_check_fails(__args: Ar
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_graph_multigraph.py:57",
+        "unit/test_context_graph_multigraph.py:59",
         None,
     );
     Object::None
@@ -241,7 +241,7 @@ fn r#TestMultigraphCapabilityResult__test_error_message_ok(__args: Args) -> Obje
     );
     object::assert_(
         &object::in_(&object::str_("passed"), &object::local(&r#msg, "msg")),
-        "unit/test_context_graph_multigraph.py:71",
+        "unit/test_context_graph_multigraph.py:73",
         None,
     );
     Object::None
@@ -289,12 +289,12 @@ fn r#TestMultigraphCapabilityResult__test_error_message_fail(__args: Args) -> Ob
                 Args::new(vec![], vec![]),
             ),
         ),
-        "unit/test_context_graph_multigraph.py:85",
+        "unit/test_context_graph_multigraph.py:87",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("badstuff"), &object::local(&r#msg, "msg")),
-        "unit/test_context_graph_multigraph.py:86",
+        "unit/test_context_graph_multigraph.py:88",
         None,
     );
     Object::None
@@ -362,7 +362,7 @@ fn r#TestCheckHelper__test_returns_ok_when_true(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "ok"),
             &Object::Bool(true),
         ),
-        "unit/test_context_graph_multigraph.py:94",
+        "unit/test_context_graph_multigraph.py:96",
         None,
     );
     Object::None
@@ -395,7 +395,7 @@ fn r#TestCheckHelper__test_returns_fail_on_exception(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "ok"),
             &Object::Bool(false),
         ),
-        "unit/test_context_graph_multigraph.py:103",
+        "unit/test_context_graph_multigraph.py:105",
         None,
     );
     object::assert_(
@@ -403,7 +403,7 @@ fn r#TestCheckHelper__test_returns_fail_on_exception(__args: Args) -> Object {
             &object::str_("oops"),
             &object::getattr(&object::local(&r#result, "result"), "detail"),
         ),
-        "unit/test_context_graph_multigraph.py:104",
+        "unit/test_context_graph_multigraph.py:106",
         None,
     );
     Object::None
@@ -429,7 +429,7 @@ fn r#TestCheckHelper__test_returns_fail_on_string(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "ok"),
             &Object::Bool(false),
         ),
-        "unit/test_context_graph_multigraph.py:110",
+        "unit/test_context_graph_multigraph.py:112",
         None,
     );
     object::assert_(
@@ -437,7 +437,7 @@ fn r#TestCheckHelper__test_returns_fail_on_string(__args: Args) -> Object {
             &object::str_("something went wrong"),
             &object::getattr(&object::local(&r#result, "result"), "detail"),
         ),
-        "unit/test_context_graph_multigraph.py:111",
+        "unit/test_context_graph_multigraph.py:113",
         None,
     );
     Object::None
@@ -462,7 +462,7 @@ fn r#TestCheckHelper__test_returns_fail_on_unexpected_result(__args: Args) -> Ob
             &object::getattr(&object::local(&r#c, "c"), "ok"),
             &Object::Bool(false),
         ),
-        "unit/test_context_graph_multigraph.py:118",
+        "unit/test_context_graph_multigraph.py:120",
         None,
     );
     Object::None
@@ -522,7 +522,7 @@ fn r#TestProbeIndividualFunctions__test_probe_keyed_parallel_edges_passes(__args
             ),
             &Object::Bool(true),
         ),
-        "unit/test_context_graph_multigraph.py:127",
+        "unit/test_context_graph_multigraph.py:129",
         None,
     );
     Object::None
@@ -540,7 +540,7 @@ fn r#TestProbeIndividualFunctions__test_probe_node_link_round_trip_passes(__args
             ),
             &Object::Bool(true),
         ),
-        "unit/test_context_graph_multigraph.py:134",
+        "unit/test_context_graph_multigraph.py:136",
         None,
     );
     Object::None
@@ -560,7 +560,7 @@ fn r#TestProbeIndividualFunctions__test_probe_duplicate_key_overwrite_semantics(
             ),
             &Object::Bool(true),
         ),
-        "unit/test_context_graph_multigraph.py:141",
+        "unit/test_context_graph_multigraph.py:143",
         None,
     );
     Object::None
@@ -578,7 +578,7 @@ fn r#TestProbeIndividualFunctions__test_probe_reserved_key_attr_rejected(__args:
             ),
             &Object::Bool(true),
         ),
-        "unit/test_context_graph_multigraph.py:148",
+        "unit/test_context_graph_multigraph.py:150",
         None,
     );
     Object::None
@@ -596,7 +596,7 @@ fn r#TestProbeIndividualFunctions__test_probe_remove_edges_from_two_tuple(__args
             ),
             &Object::Bool(true),
         ),
-        "unit/test_context_graph_multigraph.py:155",
+        "unit/test_context_graph_multigraph.py:157",
         None,
     );
     Object::None
@@ -616,7 +616,7 @@ fn r#TestProbeIndividualFunctions__test_probe_to_undirected_preserves_multigraph
             ),
             &Object::Bool(true),
         ),
-        "unit/test_context_graph_multigraph.py:162",
+        "unit/test_context_graph_multigraph.py:164",
         None,
     );
     Object::None
@@ -639,7 +639,7 @@ fn r#TestProbeMultigraphCapabilities__test_result_is_ok(__args: Args) -> Object 
             &object::getattr(&object::local(&r#result, "result"), "ok"),
             &Object::Bool(true),
         ),
-        "unit/test_context_graph_multigraph.py:172",
+        "unit/test_context_graph_multigraph.py:174",
         None,
     );
     Object::None
@@ -657,7 +657,7 @@ fn r#TestProbeMultigraphCapabilities__test_contains_python_and_nx_versions(__arg
             &object::str_("."),
             &object::getattr(&object::local(&r#result, "result"), "python_version"),
         ),
-        "unit/test_context_graph_multigraph.py:180",
+        "unit/test_context_graph_multigraph.py:182",
         None,
     );
     object::assert_(
@@ -665,7 +665,7 @@ fn r#TestProbeMultigraphCapabilities__test_contains_python_and_nx_versions(__arg
             &object::str_("."),
             &object::getattr(&object::local(&r#result, "result"), "networkx_version"),
         ),
-        "unit/test_context_graph_multigraph.py:181",
+        "unit/test_context_graph_multigraph.py:183",
         None,
     );
     Object::None
@@ -685,7 +685,7 @@ fn r#TestProbeMultigraphCapabilities__test_cached_result_same_object(__args: Arg
     );
     object::assert_(
         &object::is(&object::local(&r#r1, "r1"), &object::local(&r#r2, "r2")),
-        "unit/test_context_graph_multigraph.py:190",
+        "unit/test_context_graph_multigraph.py:192",
         None,
     );
     Object::None
@@ -740,7 +740,7 @@ fn r#TestRequireMultigraphCapabilities__test_does_not_raise_on_capable_runtime(
             &object::getattr(&object::local(&r#result, "result"), "ok"),
             &Object::Bool(true),
         ),
-        "unit/test_context_graph_multigraph.py:200",
+        "unit/test_context_graph_multigraph.py:202",
         None,
     );
     Object::None

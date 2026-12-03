@@ -247,7 +247,7 @@ fn r#test_reuses_same_worker_for_same_workspace(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is(&object::local(&r#w1, "w1"), &object::local(&r#w2, "w2")),
-            "unit/test_sandbox_workspace_jail.py:65",
+            "unit/test_sandbox_workspace_jail.py:70",
             None,
         );
         object::call_method(
@@ -443,7 +443,7 @@ fn r#test_request_writes_json_line_and_parses_response(__args: Args) -> Object {
                     (object::str_("exit_code"), Object::Int(0)),
                 ]),
             ),
-            "unit/test_sandbox_workspace_jail.py:97",
+            "unit/test_sandbox_workspace_jail.py:106",
             None,
         );
         r#sent = object::call(
@@ -474,7 +474,7 @@ fn r#test_request_writes_json_line_and_parses_response(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#sent, "sent"), &object::str_("op")),
                 &object::str_("exec"),
             ),
-            "unit/test_sandbox_workspace_jail.py:101",
+            "unit/test_sandbox_workspace_jail.py:110",
             None,
         );
         object::assert_(
@@ -482,7 +482,7 @@ fn r#test_request_writes_json_line_and_parses_response(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#sent, "sent"), &object::str_("command")),
                 &object::list(vec![object::str_("echo"), object::str_("ok")]),
             ),
-            "unit/test_sandbox_workspace_jail.py:102",
+            "unit/test_sandbox_workspace_jail.py:111",
             None,
         );
         object::assert_(
@@ -496,7 +496,7 @@ fn r#test_request_writes_json_line_and_parses_response(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_sandbox_workspace_jail.py:103",
+            "unit/test_sandbox_workspace_jail.py:112",
             None,
         );
         Object::None
@@ -677,7 +677,7 @@ fn r#test_close_idle_terminates_stale_workers_and_respawns(__args: Args) -> Obje
                 &object::getattr(&object::local(&r#spawn_mock, "spawn_mock"), "await_count"),
                 &Object::Int(2),
             ),
-            "unit/test_sandbox_workspace_jail.py:139",
+            "unit/test_sandbox_workspace_jail.py:150",
             None,
         );
         Object::None
@@ -843,7 +843,7 @@ fn r#test_spawn_aplica_seccomp_fd_quando_filtro_disponivel(__args: Args) -> Obje
                 &object::getattr(&object::local(&r#spawn_mock, "spawn_mock"), "await_args"),
                 &Object::None,
             ),
-            "unit/test_sandbox_workspace_jail.py:170",
+            "unit/test_sandbox_workspace_jail.py:183",
             None,
         );
         r#argv = object::getattr(
@@ -855,12 +855,12 @@ fn r#test_spawn_aplica_seccomp_fd_quando_filtro_disponivel(__args: Args) -> Obje
                 &object::getitem(&object::local(&r#argv, "argv"), &Object::Int(0)),
                 &object::str_("bwrap"),
             ),
-            "unit/test_sandbox_workspace_jail.py:172",
+            "unit/test_sandbox_workspace_jail.py:185",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("--seccomp"), &object::local(&r#argv, "argv")),
-            "unit/test_sandbox_workspace_jail.py:173",
+            "unit/test_sandbox_workspace_jail.py:186",
             None,
         );
         r#kwargs = object::getattr(
@@ -875,7 +875,7 @@ fn r#test_spawn_aplica_seccomp_fd_quando_filtro_disponivel(__args: Args) -> Obje
                 ),
                 &object::tuple(vec![]),
             ),
-            "unit/test_sandbox_workspace_jail.py:175",
+            "unit/test_sandbox_workspace_jail.py:188",
             None,
         );
         Object::None
@@ -952,7 +952,7 @@ fn r#test_spawn_degrada_sem_seccomp_quando_libseccomp_ausente(__args: Args) -> O
                 &object::getattr(&object::local(&r#spawn_mock, "spawn_mock"), "await_args"),
                 &Object::None,
             ),
-            "unit/test_sandbox_workspace_jail.py:190",
+            "unit/test_sandbox_workspace_jail.py:203",
             None,
         );
         r#argv = object::getattr(
@@ -961,7 +961,7 @@ fn r#test_spawn_degrada_sem_seccomp_quando_libseccomp_ausente(__args: Args) -> O
         );
         object::assert_(
             &object::not_in(&object::str_("--seccomp"), &object::local(&r#argv, "argv")),
-            "unit/test_sandbox_workspace_jail.py:192",
+            "unit/test_sandbox_workspace_jail.py:205",
             None,
         );
         r#kwargs = object::getattr(
@@ -976,7 +976,7 @@ fn r#test_spawn_degrada_sem_seccomp_quando_libseccomp_ausente(__args: Args) -> O
                 ),
                 &object::tuple(vec![]),
             ),
-            "unit/test_sandbox_workspace_jail.py:194",
+            "unit/test_sandbox_workspace_jail.py:207",
             None,
         );
         Object::None
@@ -1054,7 +1054,7 @@ fn r#test_is_alive_reflects_returncode(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#spawn_mock, "spawn_mock"), "await_count"),
                 &Object::Int(2),
             ),
-            "unit/test_sandbox_workspace_jail.py:209",
+            "unit/test_sandbox_workspace_jail.py:224",
             None,
         );
         Object::None
@@ -1070,7 +1070,7 @@ fn r#test_windows_path_to_wsl_traduz_drive_e_barras(__args: Args) -> Object {
             ),
             &object::str_("/mnt/c/Users/dev/meu projeto"),
         ),
-        "unit/test_sandbox_workspace_jail.py:213",
+        "unit/test_sandbox_workspace_jail.py:228",
         None,
     );
     Object::None
@@ -1085,7 +1085,7 @@ fn r#test_windows_path_to_wsl_raiz_do_drive_sem_barra_sobrando(__args: Args) -> 
             ),
             &object::str_("/mnt/d"),
         ),
-        "unit/test_sandbox_workspace_jail.py:219",
+        "unit/test_sandbox_workspace_jail.py:234",
         None,
     );
     Object::None
@@ -1193,7 +1193,7 @@ fn r#TestWsl2Spawn__test_roteia_via_wsl_exe_e_traduz_o_workspace_dir(__args: Arg
                 &object::getattr(&object::local(&r#spawn_mock, "spawn_mock"), "await_args"),
                 &Object::None,
             ),
-            "unit/test_sandbox_workspace_jail.py:247",
+            "unit/test_sandbox_workspace_jail.py:262",
             None,
         );
         r#argv = object::getattr(
@@ -1205,7 +1205,7 @@ fn r#TestWsl2Spawn__test_roteia_via_wsl_exe_e_traduz_o_workspace_dir(__args: Arg
                 &object::getitem(&object::local(&r#argv, "argv"), &Object::Int(0)),
                 &object::str_("wsl.exe"),
             ),
-            "unit/test_sandbox_workspace_jail.py:249",
+            "unit/test_sandbox_workspace_jail.py:264",
             None,
         );
         object::assert_(
@@ -1221,12 +1221,12 @@ fn r#TestWsl2Spawn__test_roteia_via_wsl_exe_e_traduz_o_workspace_dir(__args: Arg
                     object::str_("--"),
                 ]),
             ),
-            "unit/test_sandbox_workspace_jail.py:250",
+            "unit/test_sandbox_workspace_jail.py:265",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("bwrap"), &object::local(&r#argv, "argv")),
-            "unit/test_sandbox_workspace_jail.py:251",
+            "unit/test_sandbox_workspace_jail.py:266",
             None,
         );
         object::assert_(
@@ -1234,12 +1234,12 @@ fn r#TestWsl2Spawn__test_roteia_via_wsl_exe_e_traduz_o_workspace_dir(__args: Arg
                 &object::str_("/mnt/c/Users/dev/projeto"),
                 &object::local(&r#argv, "argv"),
             ),
-            "unit/test_sandbox_workspace_jail.py:252",
+            "unit/test_sandbox_workspace_jail.py:267",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("python3"), &object::local(&r#argv, "argv")),
-            "unit/test_sandbox_workspace_jail.py:253",
+            "unit/test_sandbox_workspace_jail.py:268",
             None,
         );
         object::assert_(
@@ -1247,7 +1247,7 @@ fn r#TestWsl2Spawn__test_roteia_via_wsl_exe_e_traduz_o_workspace_dir(__args: Arg
                 &object::name("backend.sandbox.workspace_jail.sys.executable"),
                 &object::local(&r#argv, "argv"),
             ),
-            "unit/test_sandbox_workspace_jail.py:255",
+            "unit/test_sandbox_workspace_jail.py:270",
             None,
         );
         Object::None
@@ -1346,7 +1346,7 @@ fn r#TestWsl2Spawn__test_sem_wsl2_faz_fallback_pro_sandbox_soft(__args: Args) ->
                 &object::getattr(&object::local(&r#spawn_mock, "spawn_mock"), "await_args"),
                 &Object::None,
             ),
-            "unit/test_sandbox_workspace_jail.py:276",
+            "unit/test_sandbox_workspace_jail.py:293",
             None,
         );
         r#argv = object::getattr(
@@ -1358,7 +1358,7 @@ fn r#TestWsl2Spawn__test_sem_wsl2_faz_fallback_pro_sandbox_soft(__args: Args) ->
                 &object::getitem(&object::local(&r#argv, "argv"), &Object::Int(0)),
                 &object::name("backend.sandbox.workspace_jail.sys.executable"),
             ),
-            "unit/test_sandbox_workspace_jail.py:278",
+            "unit/test_sandbox_workspace_jail.py:295",
             None,
         );
         object::assert_(
@@ -1373,12 +1373,12 @@ fn r#TestWsl2Spawn__test_sem_wsl2_faz_fallback_pro_sandbox_soft(__args: Args) ->
                     object::str_("backend.sandbox.worker"),
                 ]),
             ),
-            "unit/test_sandbox_workspace_jail.py:279",
+            "unit/test_sandbox_workspace_jail.py:296",
             None,
         );
         object::assert_(
             &object::not_in(&object::str_("bwrap"), &object::local(&r#argv, "argv")),
-            "unit/test_sandbox_workspace_jail.py:280",
+            "unit/test_sandbox_workspace_jail.py:297",
             None,
         );
         object::assert_(
@@ -1386,7 +1386,7 @@ fn r#TestWsl2Spawn__test_sem_wsl2_faz_fallback_pro_sandbox_soft(__args: Args) ->
                 &object::str_("--unshare-net"),
                 &object::local(&r#argv, "argv"),
             ),
-            "unit/test_sandbox_workspace_jail.py:281",
+            "unit/test_sandbox_workspace_jail.py:298",
             None,
         );
         r#kwargs = object::getattr(
@@ -1398,7 +1398,7 @@ fn r#TestWsl2Spawn__test_sem_wsl2_faz_fallback_pro_sandbox_soft(__args: Args) ->
                 &object::getitem(&object::local(&r#kwargs, "kwargs"), &object::str_("cwd")),
                 &object::str_("C:\\Users\\dev\\projeto"),
             ),
-            "unit/test_sandbox_workspace_jail.py:283",
+            "unit/test_sandbox_workspace_jail.py:300",
             None,
         );
         object::assert_(
@@ -1409,7 +1409,7 @@ fn r#TestWsl2Spawn__test_sem_wsl2_faz_fallback_pro_sandbox_soft(__args: Args) ->
                 ),
                 &object::str_("1"),
             ),
-            "unit/test_sandbox_workspace_jail.py:284",
+            "unit/test_sandbox_workspace_jail.py:301",
             None,
         );
         object::assert_(
@@ -1420,7 +1420,7 @@ fn r#TestWsl2Spawn__test_sem_wsl2_faz_fallback_pro_sandbox_soft(__args: Args) ->
                 ),
                 &object::str_("1"),
             ),
-            "unit/test_sandbox_workspace_jail.py:285",
+            "unit/test_sandbox_workspace_jail.py:302",
             None,
         );
         object::assert_(
@@ -1431,7 +1431,7 @@ fn r#TestWsl2Spawn__test_sem_wsl2_faz_fallback_pro_sandbox_soft(__args: Args) ->
                 ),
                 &object::tuple(vec![]),
             ),
-            "unit/test_sandbox_workspace_jail.py:286",
+            "unit/test_sandbox_workspace_jail.py:303",
             None,
         );
         object::assert_(
@@ -1439,7 +1439,7 @@ fn r#TestWsl2Spawn__test_sem_wsl2_faz_fallback_pro_sandbox_soft(__args: Args) ->
                 &object::getattr(&object::local(&r#worker, "worker"), "job_handle"),
                 &Object::Int(1234),
             ),
-            "unit/test_sandbox_workspace_jail.py:287",
+            "unit/test_sandbox_workspace_jail.py:304",
             None,
         );
         Object::None
@@ -1560,7 +1560,7 @@ fn r#TestWsl2Spawn__test_wsl2_sem_bwrap_dentro_da_distro_faz_fallback_pro_soft(
                 &object::getattr(&object::local(&r#policy, "policy"), "enabled"),
                 &Object::Bool(true),
             ),
-            "unit/test_sandbox_workspace_jail.py:308",
+            "unit/test_sandbox_workspace_jail.py:325",
             None,
         );
         object::assert_(
@@ -1568,7 +1568,7 @@ fn r#TestWsl2Spawn__test_wsl2_sem_bwrap_dentro_da_distro_faz_fallback_pro_soft(
                 &object::getattr(&object::local(&r#policy, "policy"), "backend"),
                 &object::str_("local"),
             ),
-            "unit/test_sandbox_workspace_jail.py:309",
+            "unit/test_sandbox_workspace_jail.py:326",
             None,
         );
         r#worker = object::await_(object::call_method(
@@ -1588,7 +1588,7 @@ fn r#TestWsl2Spawn__test_wsl2_sem_bwrap_dentro_da_distro_faz_fallback_pro_soft(
                 &object::getattr(&object::local(&r#spawn_mock, "spawn_mock"), "await_args"),
                 &Object::None,
             ),
-            "unit/test_sandbox_workspace_jail.py:312",
+            "unit/test_sandbox_workspace_jail.py:329",
             None,
         );
         r#argv = object::getattr(
@@ -1608,12 +1608,12 @@ fn r#TestWsl2Spawn__test_wsl2_sem_bwrap_dentro_da_distro_faz_fallback_pro_soft(
                     object::str_("backend.sandbox.worker"),
                 ]),
             ),
-            "unit/test_sandbox_workspace_jail.py:314",
+            "unit/test_sandbox_workspace_jail.py:331",
             None,
         );
         object::assert_(
             &object::not_in(&object::str_("bwrap"), &object::local(&r#argv, "argv")),
-            "unit/test_sandbox_workspace_jail.py:315",
+            "unit/test_sandbox_workspace_jail.py:332",
             None,
         );
         object::assert_(
@@ -1621,7 +1621,7 @@ fn r#TestWsl2Spawn__test_wsl2_sem_bwrap_dentro_da_distro_faz_fallback_pro_soft(
                 &object::str_("--unshare-net"),
                 &object::local(&r#argv, "argv"),
             ),
-            "unit/test_sandbox_workspace_jail.py:316",
+            "unit/test_sandbox_workspace_jail.py:333",
             None,
         );
         r#kwargs = object::getattr(
@@ -1636,7 +1636,7 @@ fn r#TestWsl2Spawn__test_wsl2_sem_bwrap_dentro_da_distro_faz_fallback_pro_soft(
                 ),
                 &object::str_("1"),
             ),
-            "unit/test_sandbox_workspace_jail.py:318",
+            "unit/test_sandbox_workspace_jail.py:335",
             None,
         );
         object::assert_(
@@ -1644,7 +1644,7 @@ fn r#TestWsl2Spawn__test_wsl2_sem_bwrap_dentro_da_distro_faz_fallback_pro_soft(
                 &object::getattr(&object::local(&r#worker, "worker"), "job_handle"),
                 &Object::Int(5678),
             ),
-            "unit/test_sandbox_workspace_jail.py:319",
+            "unit/test_sandbox_workspace_jail.py:336",
             None,
         );
         object::assert_(
@@ -1652,7 +1652,7 @@ fn r#TestWsl2Spawn__test_wsl2_sem_bwrap_dentro_da_distro_faz_fallback_pro_soft(
                 &object::getattr(&object::local(&r#worker, "worker"), "isolation_enforced"),
                 &Object::Bool(false),
             ),
-            "unit/test_sandbox_workspace_jail.py:320",
+            "unit/test_sandbox_workspace_jail.py:337",
             None,
         );
         object::assert_(
@@ -1664,7 +1664,7 @@ fn r#TestWsl2Spawn__test_wsl2_sem_bwrap_dentro_da_distro_faz_fallback_pro_soft(
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_sandbox_workspace_jail.py:321",
+            "unit/test_sandbox_workspace_jail.py:338",
             None,
         );
         object::call_method(
@@ -1746,7 +1746,7 @@ fn r#TestWsl2Spawn__test_wsl2_sem_bwrap_dentro_da_distro_faz_fallback_pro_soft(
                     ),
                     &Object::Bool(true),
                 ),
-                "unit/test_sandbox_workspace_jail.py:334",
+                "unit/test_sandbox_workspace_jail.py:351",
                 None,
             );
         }
@@ -1805,7 +1805,7 @@ fn r#test_request_normal_responde_sem_ser_afetado_por_timeout(__args: Args) -> O
                 &object::local(&r#result, "result"),
                 &object::dict(vec![(object::str_("ok"), Object::Bool(true))]),
             ),
-            "unit/test_sandbox_workspace_jail.py:346",
+            "unit/test_sandbox_workspace_jail.py:363",
             None,
         );
         object::call_method(
@@ -1920,7 +1920,7 @@ fn r#test_worker_travado_e_morto_no_timeout_e_respawna_depois(__args: Args) -> O
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_sandbox_workspace_jail.py:377",
+            "unit/test_sandbox_workspace_jail.py:394",
             None,
         );
         r#manager = object::call(
@@ -1974,7 +1974,7 @@ fn r#test_worker_travado_e_morto_no_timeout_e_respawna_depois(__args: Args) -> O
                 &object::local(&r#resultado, "resultado"),
                 &object::local(&r#worker, "worker"),
             ),
-            "unit/test_sandbox_workspace_jail.py:392",
+            "unit/test_sandbox_workspace_jail.py:409",
             None,
         );
         Object::None
@@ -2017,7 +2017,7 @@ fn r#test_hitl_native_proof_cannot_be_replaced_by_a_soft_worker(__args: Args) ->
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_sandbox_workspace_jail.py:402",
+            "unit/test_sandbox_workspace_jail.py:419",
             None,
         );
         object::await_(object::call_method(
@@ -2100,7 +2100,7 @@ fn r#test_hitl_native_proof_cannot_be_replaced_by_a_soft_worker(__args: Args) ->
                 &object::str_("ws-isolated"),
                 &object::getattr(&object::local(&r#manager, "manager"), "_workers"),
             ),
-            "unit/test_sandbox_workspace_jail.py:412",
+            "unit/test_sandbox_workspace_jail.py:429",
             None,
         );
         Object::None

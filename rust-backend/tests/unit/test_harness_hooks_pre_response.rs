@@ -32,95 +32,27 @@ fn __const_DENY_SEM_REVISADO() -> Object {
     VALUE.get_or_init(|| object::str_("import json, sys\ndata = json.load(sys.stdin)\nok = 'REVISADO' in data['response']\nprint(json.dumps({'decision': 'allow' if ok else 'deny', 'reason': 'falta o selo REVISADO'}))\n")).clone()
 }
 
-fn r#_Client____init__(__args: Args) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#turnos = __args.bind(1, "turnos", None);
-    object::setattr(
-        &object::local(&self__, "self"),
-        "_turnos",
-        object::local(&r#turnos, "turnos"),
+fn r#_client(__args: Args) -> Object {
+    let mut r#turnos = __args.bind(0, "turnos", None);
+    return object::call(
+        &object::name("tests.chat_fakes.ScriptedChatClient"),
+        Args::new(
+            vec![{
+                let mut __out = Vec::new();
+                for __item1 in object::iter(&object::local(&r#turnos, "turnos")) {
+                    let mut r#t = Object::Unbound;
+                    r#t = __item1;
+                    __out.push(object::list(vec![object::call(
+                        &object::name("tests.chat_fakes.texto_chunk"),
+                        Args::new(vec![object::local(&r#t, "t")], vec![]),
+                    )]));
+                }
+                object::list(__out)
+            }],
+            vec![("repeat", Object::Bool(true))],
+        ),
     );
-    object::setattr(&object::local(&self__, "self"), "chamadas", Object::Int(0));
     Object::None
-}
-
-fn r#_Client__astream(__args: Args) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#messages = __args.bind(1, "messages", None);
-    let mut r#tools = __args.bind(18446744073709551615, "tools", Some(Object::None));
-    let mut r#temperature = __args.bind(18446744073709551615, "temperature", Some(Object::None));
-    let mut r#max_tokens = __args.bind(18446744073709551615, "max_tokens", Some(Object::None));
-    object::generator(move |__yield| {
-        let mut r#texto = Object::Unbound;
-        r#texto = object::getitem(
-            &object::getattr(&object::local(&self__, "self"), "_turnos"),
-            &object::call(
-                &object::name("builtins.min"),
-                Args::new(
-                    vec![
-                        object::getattr(&object::local(&self__, "self"), "chamadas"),
-                        object::sub(
-                            &object::call(
-                                &object::name("builtins.len"),
-                                Args::new(
-                                    vec![object::getattr(
-                                        &object::local(&self__, "self"),
-                                        "_turnos",
-                                    )],
-                                    vec![],
-                                ),
-                            ),
-                            &Object::Int(1),
-                        ),
-                    ],
-                    vec![],
-                ),
-            ),
-        );
-        object::setattr(
-            &object::local(&self__, "self"),
-            "chamadas",
-            object::add(
-                &object::getattr(&object::local(&self__, "self"), "chamadas"),
-                &Object::Int(1),
-            ),
-        );
-        __yield.send(object::call(
-            &object::name("backend.vtypes.message.VMessageChunk"),
-            Args::new(
-                vec![],
-                vec![("delta_text", object::local(&r#texto, "texto"))],
-            ),
-        ));
-        Object::None
-    })
-}
-
-fn r#_Client__agenerate(__args: Args) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#args = __args.rest(1);
-    let mut r#kwargs = __args.rest_kw(&["self"]);
-    object::coroutine(move || {
-        object::raise(object::name("builtins.NotImplementedError"));
-        Object::None
-    })
-}
-
-fn __class__Client() -> Object {
-    static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
-    VALUE
-        .get_or_init(|| {
-            classes::class(
-                "_Client",
-                vec![],
-                vec![
-                    ("__init__", object::func("__init__", r#_Client____init__)),
-                    ("astream", object::func("astream", r#_Client__astream)),
-                    ("agenerate", object::func("agenerate", r#_Client__agenerate)),
-                ],
-            )
-        })
-        .clone()
 }
 
 fn r#session_store(__args: Args) -> Object {
@@ -264,7 +196,7 @@ fn r#workspace(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#config, "config"), &Object::None),
-        "unit/test_harness_hooks_pre_response.py:79",
+        "unit/test_harness_hooks_pre_response.py:69",
         None,
     );
     r#state = object::call(
@@ -425,17 +357,14 @@ fn r#test_resposta_negada_volta_ao_modelo_e_a_revisada_passa(__args: Args) -> Ob
         let mut r#outcomes = Object::Unbound;
         let mut r#result = Object::Unbound;
         let mut r#stored = Object::Unbound;
-        r#client = object::call(
-            &__class__Client(),
-            Args::new(
-                vec![object::list(vec![
-                    object::str_("rascunho"),
-                    object::str_("REVISADO: resposta final"),
-                ])],
-                vec![],
-            ),
-        );
-        let __values1 = object::unpack(
+        r#client = r#_client(Args::new(
+            vec![object::list(vec![
+                object::str_("rascunho"),
+                object::str_("REVISADO: resposta final"),
+            ])],
+            vec![],
+        ));
+        let __values2 = object::unpack(
             &object::await_(r#_run(Args::new(
                 vec![
                     object::local(&r#session_store, "session_store"),
@@ -446,14 +375,14 @@ fn r#test_resposta_negada_volta_ao_modelo_e_a_revisada_passa(__args: Args) -> Ob
             ))),
             2,
         );
-        r#result = __values1[0].clone();
-        r#events = __values1[1].clone();
+        r#result = __values2[0].clone();
+        r#events = __values2[1].clone();
         object::assert_(
             &object::cmp_eq(
                 &object::getattr(&object::local(&r#client, "client"), "chamadas"),
                 &Object::Int(2),
             ),
-            "unit/test_harness_hooks_pre_response.py:117",
+            "unit/test_harness_hooks_pre_response.py:109",
             None,
         );
         object::assert_(
@@ -461,7 +390,7 @@ fn r#test_resposta_negada_volta_ao_modelo_e_a_revisada_passa(__args: Args) -> Ob
                 &object::getattr(&object::local(&r#result, "result"), "stopped_reason"),
                 &object::str_("stop"),
             ),
-            "unit/test_harness_hooks_pre_response.py:118",
+            "unit/test_harness_hooks_pre_response.py:110",
             None,
         );
         object::assert_(
@@ -469,7 +398,7 @@ fn r#test_resposta_negada_volta_ao_modelo_e_a_revisada_passa(__args: Args) -> Ob
                 &object::getattr(&object::local(&r#result, "result"), "final_message"),
                 &Object::None,
             ),
-            "unit/test_harness_hooks_pre_response.py:119",
+            "unit/test_harness_hooks_pre_response.py:111",
             None,
         );
         object::assert_(
@@ -481,15 +410,15 @@ fn r#test_resposta_negada_volta_ao_modelo_e_a_revisada_passa(__args: Args) -> Ob
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_harness_hooks_pre_response.py:120",
+            "unit/test_harness_hooks_pre_response.py:112",
             None,
         );
         object::assert_(
             &object::not(&{
                 let mut __out = Vec::new();
-                for __item2 in object::iter(&object::local(&r#events, "events")) {
+                for __item3 in object::iter(&object::local(&r#events, "events")) {
                     let mut r#event = Object::Unbound;
-                    r#event = __item2;
+                    r#event = __item3;
                     if !object::truthy(&object::call(
                         &object::name("builtins.isinstance"),
                         Args::new(
@@ -506,7 +435,7 @@ fn r#test_resposta_negada_volta_ao_modelo_e_a_revisada_passa(__args: Args) -> Ob
                 }
                 object::list(__out)
             }),
-            "unit/test_harness_hooks_pre_response.py:121",
+            "unit/test_harness_hooks_pre_response.py:113",
             None,
         );
         r#history = object::await_(object::call_method(
@@ -516,9 +445,9 @@ fn r#test_resposta_negada_volta_ao_modelo_e_a_revisada_passa(__args: Args) -> Ob
         ));
         r#feedback = {
             let mut __out = Vec::new();
-            for __item3 in object::iter(&object::local(&r#history, "history")) {
+            for __item4 in object::iter(&object::local(&r#history, "history")) {
                 let mut r#m = Object::Unbound;
-                r#m = __item3;
+                r#m = __item4;
                 if !object::truthy(&object::in_(
                     &object::str_("[hook pre_response selo]"),
                     &object::call_method(
@@ -541,7 +470,7 @@ fn r#test_resposta_negada_volta_ao_modelo_e_a_revisada_passa(__args: Args) -> Ob
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_harness_hooks_pre_response.py:124",
+            "unit/test_harness_hooks_pre_response.py:116",
             None,
         );
         object::assert_(
@@ -553,7 +482,7 @@ fn r#test_resposta_negada_volta_ao_modelo_e_a_revisada_passa(__args: Args) -> Ob
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_harness_hooks_pre_response.py:125",
+            "unit/test_harness_hooks_pre_response.py:117",
             None,
         );
         r#stored = object::await_(object::call_method(
@@ -563,17 +492,17 @@ fn r#test_resposta_negada_volta_ao_modelo_e_a_revisada_passa(__args: Args) -> Ob
         ));
         object::assert_(
             &object::is_not(&object::local(&r#stored, "stored"), &Object::None),
-            "unit/test_harness_hooks_pre_response.py:127",
+            "unit/test_harness_hooks_pre_response.py:119",
             None,
         );
         r#outcomes = {
             let mut __out = Vec::new();
-            for __item4 in object::iter(&object::getattr(
+            for __item5 in object::iter(&object::getattr(
                 &object::local(&r#stored, "stored"),
                 "evidence",
             )) {
                 let mut r#item = Object::Unbound;
-                r#item = __item4;
+                r#item = __item5;
                 if !object::truthy(&object::cmp_eq(
                     &object::call_method(
                         &object::local(&r#item, "item"),
@@ -596,7 +525,7 @@ fn r#test_resposta_negada_volta_ao_modelo_e_a_revisada_passa(__args: Args) -> Ob
                 &object::local(&r#outcomes, "outcomes"),
                 &object::list(vec![object::str_("denied"), object::str_("allowed")]),
             ),
-            "unit/test_harness_hooks_pre_response.py:131",
+            "unit/test_harness_hooks_pre_response.py:123",
             None,
         );
         Object::None
@@ -611,14 +540,11 @@ fn r#test_negacao_persistente_para_no_limite_e_avisa(__args: Args) -> Object {
         let mut r#codes = Object::Unbound;
         let mut r#events = Object::Unbound;
         let mut r#result = Object::Unbound;
-        r#client = object::call(
-            &__class__Client(),
-            Args::new(
-                vec![object::list(vec![object::str_("sempre sem o selo")])],
-                vec![],
-            ),
-        );
-        let __values5 = object::unpack(
+        r#client = r#_client(Args::new(
+            vec![object::list(vec![object::str_("sempre sem o selo")])],
+            vec![],
+        ));
+        let __values6 = object::unpack(
             &object::await_(r#_run(Args::new(
                 vec![
                     object::local(&r#session_store, "session_store"),
@@ -629,8 +555,8 @@ fn r#test_negacao_persistente_para_no_limite_e_avisa(__args: Args) -> Object {
             ))),
             2,
         );
-        r#result = __values5[0].clone();
-        r#events = __values5[1].clone();
+        r#result = __values6[0].clone();
+        r#events = __values6[1].clone();
         object::assert_(
             &object::cmp_eq(
                 &object::getattr(&object::local(&r#client, "client"), "chamadas"),
@@ -639,7 +565,7 @@ fn r#test_negacao_persistente_para_no_limite_e_avisa(__args: Args) -> Object {
                     &object::name("backend.engine.hooks.MAX_RESPONSE_REVISIONS"),
                 ),
             ),
-            "unit/test_harness_hooks_pre_response.py:140",
+            "unit/test_harness_hooks_pre_response.py:132",
             None,
         );
         object::assert_(
@@ -647,14 +573,14 @@ fn r#test_negacao_persistente_para_no_limite_e_avisa(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "stopped_reason"),
                 &object::str_("stop"),
             ),
-            "unit/test_harness_hooks_pre_response.py:141",
+            "unit/test_harness_hooks_pre_response.py:133",
             None,
         );
         r#codes = {
             let mut __out = Vec::new();
-            for __item6 in object::iter(&object::local(&r#events, "events")) {
+            for __item7 in object::iter(&object::local(&r#events, "events")) {
                 let mut r#e = Object::Unbound;
-                r#e = __item6;
+                r#e = __item7;
                 if !object::truthy(&object::call(
                     &object::name("builtins.isinstance"),
                     Args::new(
@@ -676,7 +602,7 @@ fn r#test_negacao_persistente_para_no_limite_e_avisa(__args: Args) -> Object {
                 &object::local(&r#codes, "codes"),
                 &object::list(vec![object::str_("RESPONSE_HOOK_DENIED")]),
             ),
-            "unit/test_harness_hooks_pre_response.py:143",
+            "unit/test_harness_hooks_pre_response.py:135",
             None,
         );
         Object::None
@@ -707,14 +633,11 @@ fn r#test_sem_regra_pre_response_o_fluxo_nao_muda(__args: Args) -> Object {
                 vec![],
             ),
         );
-        r#client = object::call(
-            &__class__Client(),
-            Args::new(
-                vec![object::list(vec![object::str_("resposta qualquer")])],
-                vec![],
-            ),
-        );
-        let __values7 = object::unpack(
+        r#client = r#_client(Args::new(
+            vec![object::list(vec![object::str_("resposta qualquer")])],
+            vec![],
+        ));
+        let __values8 = object::unpack(
             &object::await_(r#_run(Args::new(
                 vec![
                     object::local(&r#session_store, "session_store"),
@@ -725,14 +648,14 @@ fn r#test_sem_regra_pre_response_o_fluxo_nao_muda(__args: Args) -> Object {
             ))),
             2,
         );
-        r#result = __values7[0].clone();
-        ___ = __values7[1].clone();
+        r#result = __values8[0].clone();
+        ___ = __values8[1].clone();
         object::assert_(
             &object::cmp_eq(
                 &object::getattr(&object::local(&r#client, "client"), "chamadas"),
                 &Object::Int(1),
             ),
-            "unit/test_harness_hooks_pre_response.py:152",
+            "unit/test_harness_hooks_pre_response.py:144",
             None,
         );
         object::assert_(
@@ -740,7 +663,7 @@ fn r#test_sem_regra_pre_response_o_fluxo_nao_muda(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "stopped_reason"),
                 &object::str_("stop"),
             ),
-            "unit/test_harness_hooks_pre_response.py:153",
+            "unit/test_harness_hooks_pre_response.py:145",
             None,
         );
         Object::None

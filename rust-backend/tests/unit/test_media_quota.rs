@@ -148,7 +148,7 @@ fn r#test_reserve_is_idempotent_and_summary_is_durable(__args: Args) -> Object {
                 &object::local(&r#first, "first"),
                 &object::local(&r#second, "second"),
             ),
-            "unit/test_media_quota.py:43",
+            "unit/test_media_quota.py:47",
             None,
         );
         object::assert_(
@@ -163,7 +163,7 @@ fn r#test_reserve_is_idempotent_and_summary_is_durable(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_media_quota.py:44",
+            "unit/test_media_quota.py:48",
             None,
         );
         Object::None
@@ -211,7 +211,7 @@ fn r#test_reserve_rejects_when_monthly_limit_is_exceeded(__args: Args) -> Object
                         ],
                     ),
                 )),
-                "unit/test_media_quota.py:52",
+                "unit/test_media_quota.py:56",
                 None,
             );
         }
@@ -231,7 +231,7 @@ fn r#test_reserve_rejects_when_monthly_limit_is_exceeded(__args: Args) -> Object
                 )),
                 &Object::None,
             ),
-            "unit/test_media_quota.py:58",
+            "unit/test_media_quota.py:62",
             None,
         );
         Object::None
@@ -322,7 +322,7 @@ fn r#test_reservas_concorrentes_nao_ultrapassam_o_limite(__args: Args) -> Object
                 ),
                 &object::local(&r#limit, "limit"),
             ),
-            "unit/test_media_quota.py:84",
+            "unit/test_media_quota.py:88",
             None,
         );
         object::assert_(
@@ -337,7 +337,7 @@ fn r#test_reservas_concorrentes_nao_ultrapassam_o_limite(__args: Args) -> Object
                 ),
                 &object::local(&r#limit, "limit"),
             ),
-            "unit/test_media_quota.py:85",
+            "unit/test_media_quota.py:89",
             None,
         );
         Object::None
@@ -371,7 +371,7 @@ fn r#test_retry_de_reserva_falha_reusa_a_mesma_debitacao(__args: Args) -> Object
         ));
         object::assert_(
             &object::is_not(&object::local(&r#first, "first"), &Object::None),
-            "unit/test_media_quota.py:94",
+            "unit/test_media_quota.py:98",
             None,
         );
         object::await_(object::call_method(
@@ -399,7 +399,7 @@ fn r#test_retry_de_reserva_falha_reusa_a_mesma_debitacao(__args: Args) -> Object
                 &object::local(&r#retry, "retry"),
                 &object::local(&r#first, "first"),
             ),
-            "unit/test_media_quota.py:100",
+            "unit/test_media_quota.py:104",
             None,
         );
         object::assert_(
@@ -414,7 +414,7 @@ fn r#test_retry_de_reserva_falha_reusa_a_mesma_debitacao(__args: Args) -> Object
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_media_quota.py:101",
+            "unit/test_media_quota.py:105",
             None,
         );
         Object::None
@@ -448,7 +448,7 @@ fn r#test_reserva_finalizada_preserva_estado_e_nao_reautoriza_operacao(__args: A
         ));
         object::assert_(
             &object::is_not(&object::local(&r#first, "first"), &Object::None),
-            "unit/test_media_quota.py:113",
+            "unit/test_media_quota.py:117",
             None,
         );
         object::await_(object::call_method(
@@ -473,7 +473,7 @@ fn r#test_reserva_finalizada_preserva_estado_e_nao_reautoriza_operacao(__args: A
         ));
         object::assert_(
             &object::is_not(&object::local(&r#repeated, "repeated"), &Object::None),
-            "unit/test_media_quota.py:120",
+            "unit/test_media_quota.py:124",
             None,
         );
         object::assert_(
@@ -481,7 +481,7 @@ fn r#test_reserva_finalizada_preserva_estado_e_nao_reautoriza_operacao(__args: A
                 &object::getattr(&object::local(&r#repeated, "repeated"), "state"),
                 &object::str_("finalized"),
             ),
-            "unit/test_media_quota.py:121",
+            "unit/test_media_quota.py:125",
             None,
         );
         object::assert_(
@@ -496,7 +496,7 @@ fn r#test_reserva_finalizada_preserva_estado_e_nao_reautoriza_operacao(__args: A
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_media_quota.py:122",
+            "unit/test_media_quota.py:126",
             None,
         );
         Object::None
@@ -532,7 +532,7 @@ fn r#test_finalize_usa_o_backend_da_reserva_mesmo_com_configuracao_trocada(__arg
         ));
         object::assert_(
             &object::is_not(&object::local(&r#reservation, "reservation"), &Object::None),
-            "unit/test_media_quota.py:134",
+            "unit/test_media_quota.py:138",
             None,
         );
         r#local_finalize = object::list(vec![]);
@@ -585,6 +585,7 @@ fn r#test_finalize_usa_o_backend_da_reserva_mesmo_com_configuracao_trocada(__arg
             move |__args: Args| -> Object {
                 let r#should_not_run = r#should_not_run.clone();
                 let mut r#_args = __args.rest(0);
+                let mut r#_kwargs = __args.rest_kw(&[]);
                 object::coroutine(move || {
                     object::call(
                         &object::name("pytest.fail"),
@@ -625,7 +626,7 @@ fn r#test_finalize_usa_o_backend_da_reserva_mesmo_com_configuracao_trocada(__arg
                     object::str_("finalized"),
                 ])]),
             ),
-            "unit/test_media_quota.py:150",
+            "unit/test_media_quota.py:154",
             None,
         );
         Object::None
@@ -755,7 +756,7 @@ fn r#test_tier_indisponivel_bloqueia_reserva_de_usuario_autenticado(__args: Args
                 )),
                 &Object::None,
             ),
-            "unit/test_media_quota.py:176",
+            "unit/test_media_quota.py:180",
             None,
         );
         Object::None
@@ -834,7 +835,7 @@ fn r#test_summary_postgres_usa_tier_do_store_de_entitlements(__args: Args) -> Ob
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("limit")),
                 &Object::Int(100),
             ),
-            "unit/test_media_quota.py:198",
+            "unit/test_media_quota.py:202",
             None,
         );
         object::assert_(
@@ -845,7 +846,7 @@ fn r#test_summary_postgres_usa_tier_do_store_de_entitlements(__args: Args) -> Ob
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_media_quota.py:199",
+            "unit/test_media_quota.py:203",
             None,
         );
         Object::None
@@ -1070,7 +1071,7 @@ fn r#test_reservas_postgres_concorrentes_mesma_chave_sao_idempotentes(__args: Ar
                         &object::getitem(&object::local(&r#results, "results"), &Object::Int(0)),
                         &Object::None,
                     ),
-                    "unit/test_media_quota.py:246",
+                    "unit/test_media_quota.py:250",
                     None,
                 );
                 object::assert_(
@@ -1078,7 +1079,7 @@ fn r#test_reservas_postgres_concorrentes_mesma_chave_sao_idempotentes(__args: Ar
                         &object::getitem(&object::local(&r#results, "results"), &Object::Int(0)),
                         &object::getitem(&object::local(&r#results, "results"), &Object::Int(1)),
                     ),
-                    "unit/test_media_quota.py:247",
+                    "unit/test_media_quota.py:251",
                     None,
                 );
                 let __manager12 = object::call_method(
@@ -1124,7 +1125,7 @@ fn r#test_reservas_postgres_concorrentes_mesma_chave_sao_idempotentes(__args: Ar
                 }
                 object::assert_(
                     &object::cmp_eq(&object::local(&r#usage, "usage"), &Object::Int(1)),
-                    "unit/test_media_quota.py:256",
+                    "unit/test_media_quota.py:260",
                     None,
                 );
                 object::assert_(
@@ -1132,7 +1133,7 @@ fn r#test_reservas_postgres_concorrentes_mesma_chave_sao_idempotentes(__args: Ar
                         &object::local(&r#reservations, "reservations"),
                         &Object::Int(1),
                     ),
-                    "unit/test_media_quota.py:257",
+                    "unit/test_media_quota.py:261",
                     None,
                 );
                 Flow::Normal
@@ -1219,6 +1220,7 @@ fn r#_FakeConnection__fetchrow(__args: Args) -> Object {
     let mut self__ = __args.bind(0, "self", None);
     let mut r#_query = __args.bind(1, "_query", None);
     let mut r#_args = __args.rest(2);
+    let mut r#_kwargs = __args.rest_kw(&["self", "_query"]);
     object::coroutine(move || {
         return object::getattr(&object::local(&self__, "self"), "row");
         Object::None
@@ -1268,7 +1270,9 @@ fn r#_FakeAcquire____aenter__(__args: Args) -> Object {
 
 fn r#_FakeAcquire____aexit__(__args: Args) -> Object {
     let mut self__ = __args.bind(0, "self", None);
-    let mut r#_args = __args.rest(1);
+    let mut r#_exc_type = __args.bind(1, "_exc_type", None);
+    let mut r#_exc = __args.bind(2, "_exc", None);
+    let mut r#_traceback = __args.bind(3, "_traceback", None);
     object::coroutine(move || {
         return Object::None;
         Object::None

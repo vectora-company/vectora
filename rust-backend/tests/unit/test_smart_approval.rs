@@ -78,7 +78,7 @@ fn r#TestAssinatura__test_hash_cobre_todos_os_argumentos(__args: Args) -> Object
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#a, "a"), &object::local(&r#b, "b")),
-        "unit/test_smart_approval.py:39",
+        "unit/test_smart_approval.py:44",
         None,
     );
     r#c = object::call(
@@ -96,7 +96,7 @@ fn r#TestAssinatura__test_hash_cobre_todos_os_argumentos(__args: Args) -> Object
     );
     object::assert_(
         &object::cmp_ne(&object::local(&r#a, "a"), &object::local(&r#c, "c")),
-        "unit/test_smart_approval.py:43",
+        "unit/test_smart_approval.py:48",
         None,
     );
     Object::None
@@ -135,7 +135,7 @@ fn r#TestAllowlist__test_grant_e_de_uso_unico_e_limitado_a_workspace_run_tool_ar
             ),
             &object::list(vec![]),
         ),
-        "unit/test_smart_approval.py:48",
+        "unit/test_smart_approval.py:53",
         None,
     );
     r#args = object::dict(vec![(object::str_("command"), object::str_("git status"))]);
@@ -158,7 +158,7 @@ fn r#TestAllowlist__test_grant_e_de_uso_unico_e_limitado_a_workspace_run_tool_ar
             ),
             &Object::Int(1),
         ),
-        "unit/test_smart_approval.py:52",
+        "unit/test_smart_approval.py:57",
         None,
     );
     object::assert_(
@@ -177,7 +177,7 @@ fn r#TestAllowlist__test_grant_e_de_uso_unico_e_limitado_a_workspace_run_tool_ar
             ),
             &Object::None,
         ),
-        "unit/test_smart_approval.py:53",
+        "unit/test_smart_approval.py:58",
         None,
     );
     object::assert_(
@@ -196,7 +196,7 @@ fn r#TestAllowlist__test_grant_e_de_uso_unico_e_limitado_a_workspace_run_tool_ar
             ),
             &Object::None,
         ),
-        "unit/test_smart_approval.py:54",
+        "unit/test_smart_approval.py:59",
         None,
     );
     object::assert_(
@@ -215,7 +215,7 @@ fn r#TestAllowlist__test_grant_e_de_uso_unico_e_limitado_a_workspace_run_tool_ar
             ),
             &Object::None,
         ),
-        "unit/test_smart_approval.py:55",
+        "unit/test_smart_approval.py:60",
         None,
     );
     object::assert_(
@@ -234,7 +234,7 @@ fn r#TestAllowlist__test_grant_e_de_uso_unico_e_limitado_a_workspace_run_tool_ar
             ),
             &Object::None,
         ),
-        "unit/test_smart_approval.py:56",
+        "unit/test_smart_approval.py:61",
         None,
     );
     object::assert_(
@@ -253,7 +253,7 @@ fn r#TestAllowlist__test_grant_e_de_uso_unico_e_limitado_a_workspace_run_tool_ar
             ),
             &object::getitem(&object::local(&r#grants, "grants"), &Object::Int(0)),
         ),
-        "unit/test_smart_approval.py:60",
+        "unit/test_smart_approval.py:65",
         None,
     );
     object::assert_(
@@ -272,7 +272,7 @@ fn r#TestAllowlist__test_grant_e_de_uso_unico_e_limitado_a_workspace_run_tool_ar
             ),
             &Object::None,
         ),
-        "unit/test_smart_approval.py:61",
+        "unit/test_smart_approval.py:66",
         None,
     );
     object::assert_(
@@ -283,7 +283,7 @@ fn r#TestAllowlist__test_grant_e_de_uso_unico_e_limitado_a_workspace_run_tool_ar
             ),
             &object::list(vec![]),
         ),
-        "unit/test_smart_approval.py:62",
+        "unit/test_smart_approval.py:67",
         None,
     );
     Object::None
@@ -379,7 +379,7 @@ fn r#TestAllowlist__test_grant_de_uso_unico_e_atomico_entre_instancias_sqlite(
                 ),
             ),
         ),
-        "unit/test_smart_approval.py:78",
+        "unit/test_smart_approval.py:83",
         None,
     );
     r#worker_settings = object::call(&object::name("threading.local"), Args::new(vec![], vec![]));
@@ -502,7 +502,7 @@ fn r#TestAllowlist__test_grant_de_uso_unico_e_atomico_entre_instancias_sqlite(
                     ),
                     &object::list(vec![Object::Bool(false), Object::Bool(true)]),
                 ),
-                "unit/test_smart_approval.py:95",
+                "unit/test_smart_approval.py:100",
                 None,
             );
             object::assert_(
@@ -533,7 +533,7 @@ fn r#TestAllowlist__test_grant_de_uso_unico_e_atomico_entre_instancias_sqlite(
                         &Object::Int(0),
                     ),
                 ),
-                "unit/test_smart_approval.py:96",
+                "unit/test_smart_approval.py:101",
                 None,
             );
             r#verificacao = object::call(
@@ -562,7 +562,7 @@ fn r#TestAllowlist__test_grant_de_uso_unico_e_atomico_entre_instancias_sqlite(
                             ),
                             &object::list(vec![]),
                         ),
-                        "unit/test_smart_approval.py:102",
+                        "unit/test_smart_approval.py:107",
                         None,
                     );
                     Flow::Normal
@@ -732,7 +732,7 @@ fn r#TestAllowlist__test_workspace_desconhecido_na_leitura_devolve_vazio_sem_lan
             ),
             &object::list(vec![]),
         ),
-        "unit/test_smart_approval.py:122",
+        "unit/test_smart_approval.py:127",
         None,
     );
     object::assert_(
@@ -750,7 +750,7 @@ fn r#TestAllowlist__test_workspace_desconhecido_na_leitura_devolve_vazio_sem_lan
             ),
             &Object::Bool(false),
         ),
-        "unit/test_smart_approval.py:123",
+        "unit/test_smart_approval.py:128",
         None,
     );
     Object::None
@@ -789,7 +789,7 @@ fn r#TestAllowlist__test_allowlists_de_workspaces_diferentes_nao_se_misturam(
             ),
             &Object::None,
         ),
-        "unit/test_smart_approval.py:129",
+        "unit/test_smart_approval.py:134",
         None,
     );
     object::assert_(
@@ -808,7 +808,7 @@ fn r#TestAllowlist__test_allowlists_de_workspaces_diferentes_nao_se_misturam(
             ),
             &Object::None,
         ),
-        "unit/test_smart_approval.py:130",
+        "unit/test_smart_approval.py:135",
         None,
     );
     Object::None
@@ -847,7 +847,7 @@ fn r#TestAllowlist__test_adicionar_duplicata_nao_duplica(__args: Args) -> Object
             ),
             &Object::Int(1),
         ),
-        "unit/test_smart_approval.py:137",
+        "unit/test_smart_approval.py:142",
         None,
     );
     Object::None
@@ -930,7 +930,7 @@ fn r#TestAllowlist__test_concessao_expirada_nao_e_consumida(__args: Args) -> Obj
             ),
             &Object::None,
         ),
-        "unit/test_smart_approval.py:149",
+        "unit/test_smart_approval.py:154",
         None,
     );
     Object::None
@@ -1007,7 +1007,7 @@ fn r#TestAllowlist__test_concessao_com_expiracao_sem_fuso_ou_invalida_e_descarta
             ),
             &object::list(vec![]),
         ),
-        "unit/test_smart_approval.py:163",
+        "unit/test_smart_approval.py:168",
         None,
     );
     object::assert_(
@@ -1026,7 +1026,7 @@ fn r#TestAllowlist__test_concessao_com_expiracao_sem_fuso_ou_invalida_e_descarta
             ),
             &Object::None,
         ),
-        "unit/test_smart_approval.py:164",
+        "unit/test_smart_approval.py:169",
         None,
     );
     Object::None
@@ -1052,8 +1052,8 @@ fn r#TestEvaluateCommand__test_concessao_nao_vira_anotacao_visual_de_avaliador(
             move |__args: Args| -> Object {
                 let r#_nunca = r#_nunca.clone();
                 let r#chamou = r#chamou.clone();
-                let mut r#_a = __args.rest(0);
-                let mut r#_k = __args.rest_kw(&[]);
+                let mut r#_tool_name = __args.bind(0, "_tool_name", None);
+                let mut r#_args = __args.bind(1, "_args", None);
                 object::coroutine(move || {
                     object::setitem(
                         &object::local(&r#chamou, "chamou"),
@@ -1094,7 +1094,7 @@ fn r#TestEvaluateCommand__test_concessao_nao_vira_anotacao_visual_de_avaliador(
                 &object::local(&r#resultado, "resultado"),
                 &Object::Bool(true),
             ),
-            "unit/test_smart_approval.py:187",
+            "unit/test_smart_approval.py:192",
             None,
         );
         object::assert_(
@@ -1102,7 +1102,7 @@ fn r#TestEvaluateCommand__test_concessao_nao_vira_anotacao_visual_de_avaliador(
                 &object::getitem(&object::local(&r#chamou, "chamou"), &object::str_("llm")),
                 &Object::Bool(true),
             ),
-            "unit/test_smart_approval.py:188",
+            "unit/test_smart_approval.py:193",
             None,
         );
         Object::None
@@ -1148,7 +1148,7 @@ fn r#TestEvaluateCommand__test_nao_allowlisted_consulta_o_avaliador_auxiliar(
                 &object::local(&r#resultado, "resultado"),
                 &Object::Bool(true),
             ),
-            "unit/test_smart_approval.py:202",
+            "unit/test_smart_approval.py:207",
             None,
         );
         r#_diz_revisar = object::func("_diz_revisar", {
@@ -1181,7 +1181,7 @@ fn r#TestEvaluateCommand__test_nao_allowlisted_consulta_o_avaliador_auxiliar(
                 &object::local(&r#recusado, "recusado"),
                 &Object::Bool(false),
             ),
-            "unit/test_smart_approval.py:213",
+            "unit/test_smart_approval.py:218",
             None,
         );
         Object::None
@@ -1228,7 +1228,7 @@ fn r#TestEvaluateCommand__test_falha_do_avaliador_degrada_pra_sem_pre_aprovacao(
                 &object::local(&r#resultado, "resultado"),
                 &Object::Bool(false),
             ),
-            "unit/test_smart_approval.py:231",
+            "unit/test_smart_approval.py:236",
             None,
         );
         Object::None
@@ -1248,7 +1248,7 @@ fn r#TestEvaluateCommand__test_anotacao_do_avaliador_nao_decide_o_gate(__args: A
                 &object::str_("smart_approval"),
                 &object::local(&r#fonte_hitl, "fonte_hitl"),
             ),
-            "unit/test_smart_approval.py:243",
+            "unit/test_smart_approval.py:248",
             None,
         );
         Object::None

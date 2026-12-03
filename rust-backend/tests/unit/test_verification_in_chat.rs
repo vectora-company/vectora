@@ -51,7 +51,7 @@ fn r#test_verification_event_becomes_sse_event(__args: Args) -> Object {
             &object::getitem(&object::local(&r#payload, "payload"), &object::str_("type")),
             &object::str_("verification"),
         ),
-        "unit/test_verification_in_chat.py:28",
+        "unit/test_verification_in_chat.py:31",
         None,
     );
     object::assert_(
@@ -62,7 +62,7 @@ fn r#test_verification_event_becomes_sse_event(__args: Args) -> Object {
             ),
             &object::str_("degraded"),
         ),
-        "unit/test_verification_in_chat.py:29",
+        "unit/test_verification_in_chat.py:32",
         None,
     );
     object::assert_(
@@ -73,7 +73,7 @@ fn r#test_verification_event_becomes_sse_event(__args: Args) -> Object {
             ),
             &object::str_("not_run"),
         ),
-        "unit/test_verification_in_chat.py:30",
+        "unit/test_verification_in_chat.py:33",
         None,
     );
     object::assert_(
@@ -84,7 +84,7 @@ fn r#test_verification_event_becomes_sse_event(__args: Args) -> Object {
             ),
             &object::str_("sem gates"),
         ),
-        "unit/test_verification_in_chat.py:31",
+        "unit/test_verification_in_chat.py:34",
         None,
     );
     Object::None
@@ -403,7 +403,7 @@ fn r#test_loop_emits_verification_when_a_gate_ran(__args: Args) -> Object {
                     object::str_("passed"),
                 ])]),
             ),
-            "unit/test_verification_in_chat.py:93",
+            "unit/test_verification_in_chat.py:114",
             None,
         );
         Object::None
@@ -438,7 +438,7 @@ fn r#test_loop_stays_quiet_for_a_plain_chat_turn(__args: Args) -> Object {
         )));
         object::assert_(
             &object::cmp_eq(&object::local(&r#emitted, "emitted"), &object::list(vec![])),
-            "unit/test_verification_in_chat.py:105",
+            "unit/test_verification_in_chat.py:126",
             None,
         );
         Object::None
@@ -565,7 +565,7 @@ fn r#test_history_verification_goes_on_the_turns_last_answer(__args: Args) -> Ob
                 ),
                 &object::set(vec![object::str_("42")]),
             ),
-            "unit/test_verification_in_chat.py:134",
+            "unit/test_verification_in_chat.py:157",
             None,
         );
         object::assert_(
@@ -579,7 +579,7 @@ fn r#test_history_verification_goes_on_the_turns_last_answer(__args: Args) -> Ob
                 ),
                 &object::str_("passed"),
             ),
-            "unit/test_verification_in_chat.py:135",
+            "unit/test_verification_in_chat.py:158",
             None,
         );
         object::assert_(
@@ -593,7 +593,7 @@ fn r#test_history_verification_goes_on_the_turns_last_answer(__args: Args) -> Ob
                 ),
                 &object::str_("passed"),
             ),
-            "unit/test_verification_in_chat.py:136",
+            "unit/test_verification_in_chat.py:159",
             None,
         );
         object::assert_(
@@ -607,7 +607,7 @@ fn r#test_history_verification_goes_on_the_turns_last_answer(__args: Args) -> Ob
                 ),
                 &object::str_("Verificação concluída com sucesso."),
             ),
-            "unit/test_verification_in_chat.py:137",
+            "unit/test_verification_in_chat.py:160",
             None,
         );
         Object::None
@@ -701,7 +701,7 @@ fn r#test_history_hides_not_verified_on_a_plain_chat_turn(__args: Args) -> Objec
                 )),
                 &object::dict(vec![]),
             ),
-            "unit/test_verification_in_chat.py:168",
+            "unit/test_verification_in_chat.py:193",
             None,
         );
         Object::None
@@ -794,7 +794,7 @@ fn r#test_history_keeps_not_verified_when_the_turn_touched_files(__args: Args) -
                 ),
                 &object::str_("not_run"),
             ),
-            "unit/test_verification_in_chat.py:190",
+            "unit/test_verification_in_chat.py:217",
             None,
         );
         object::assert_(
@@ -808,7 +808,7 @@ fn r#test_history_keeps_not_verified_when_the_turn_touched_files(__args: Args) -
                 ),
                 &object::str_("degraded"),
             ),
-            "unit/test_verification_in_chat.py:191",
+            "unit/test_verification_in_chat.py:218",
             None,
         );
         Object::None

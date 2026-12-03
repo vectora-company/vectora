@@ -334,7 +334,7 @@ fn r#TestReconcileRepovoaThreadAusente__test_subagent_interno_nunca_e_repovoado_
                 )),
                 &Object::Int(0),
             ),
-            "unit/test_threads_reconcile_vectora_sessions.py:107",
+            "unit/test_threads_reconcile_vectora_sessions.py:108",
             None,
         );
         let __manager3 = object::call_method(
@@ -359,7 +359,7 @@ fn r#TestReconcileRepovoaThreadAusente__test_subagent_interno_nunca_e_repovoado_
                     )),
                     &Object::None,
                 ),
-                "unit/test_threads_reconcile_vectora_sessions.py:112",
+                "unit/test_threads_reconcile_vectora_sessions.py:113",
                 None,
             );
             Flow::Normal
@@ -417,7 +417,7 @@ fn r#TestReconcileRepovoaThreadAusente__test_subagent_legado_com_mode_code_e_rem
                 )),
                 &Object::Int(0),
             ),
-            "unit/test_threads_reconcile_vectora_sessions.py:135",
+            "unit/test_threads_reconcile_vectora_sessions.py:136",
             None,
         );
         let __manager5 = object::call_method(
@@ -442,7 +442,7 @@ fn r#TestReconcileRepovoaThreadAusente__test_subagent_legado_com_mode_code_e_rem
                     )),
                     &Object::None,
                 ),
-                "unit/test_threads_reconcile_vectora_sessions.py:139",
+                "unit/test_threads_reconcile_vectora_sessions.py:140",
                 None,
             );
             Flow::Normal
@@ -481,7 +481,7 @@ fn r#TestReconcileRepovoaThreadAusente__test_thread_real_ausente_de_vectora_sess
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#reconciled, "reconciled"), &Object::Int(1)),
-            "unit/test_threads_reconcile_vectora_sessions.py:148",
+            "unit/test_threads_reconcile_vectora_sessions.py:149",
             None,
         );
         let __manager7 = object::call_method(
@@ -512,7 +512,7 @@ fn r#TestReconcileRepovoaThreadAusente__test_thread_real_ausente_de_vectora_sess
         }
         object::assert_(
             &object::is_not(&object::local(&r#row, "row"), &Object::None),
-            "unit/test_threads_reconcile_vectora_sessions.py:154",
+            "unit/test_threads_reconcile_vectora_sessions.py:155",
             None,
         );
         object::assert_(
@@ -520,7 +520,7 @@ fn r#TestReconcileRepovoaThreadAusente__test_thread_real_ausente_de_vectora_sess
                 &object::getitem(&object::local(&r#row, "row"), &Object::Int(0)),
                 &Object::Int(32),
             ),
-            "unit/test_threads_reconcile_vectora_sessions.py:155",
+            "unit/test_threads_reconcile_vectora_sessions.py:156",
             None,
         );
         Object::None
@@ -575,7 +575,7 @@ fn r#TestReconcileRepovoaThreadAusente__test_thread_repovoada_aparece_em_list_th
                 },
                 &object::list(vec![object::str_("thread-perdida")]),
             ),
-            "unit/test_threads_reconcile_vectora_sessions.py:167",
+            "unit/test_threads_reconcile_vectora_sessions.py:168",
             None,
         );
         Object::None
@@ -611,7 +611,7 @@ fn r#TestReconcileRepovoaThreadAusente__test_varias_threads_ausentes_todas_repov
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#reconciled, "reconciled"), &Object::Int(2)),
-            "unit/test_threads_reconcile_vectora_sessions.py:177",
+            "unit/test_threads_reconcile_vectora_sessions.py:178",
             None,
         );
         Object::None
@@ -674,7 +674,7 @@ fn r#TestReconcileCorrigeContagemDivergente__test_message_count_desatualizado_e_
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#reconciled, "reconciled"), &Object::Int(1)),
-            "unit/test_threads_reconcile_vectora_sessions.py:197",
+            "unit/test_threads_reconcile_vectora_sessions.py:198",
             None,
         );
         let __manager10 = object::call_method(
@@ -707,7 +707,7 @@ fn r#TestReconcileCorrigeContagemDivergente__test_message_count_desatualizado_e_
         }
         object::assert_(
             &object::is_not(&object::local(&r#row, "row"), &Object::None),
-            "unit/test_threads_reconcile_vectora_sessions.py:203",
+            "unit/test_threads_reconcile_vectora_sessions.py:204",
             None,
         );
         let __values11 = object::unpack(&object::local(&r#row, "row"), 2);
@@ -715,7 +715,7 @@ fn r#TestReconcileCorrigeContagemDivergente__test_message_count_desatualizado_e_
         r#extra_json = __values11[1].clone();
         object::assert_(
             &object::cmp_eq(&object::local(&r#count, "count"), &Object::Int(10)),
-            "unit/test_threads_reconcile_vectora_sessions.py:205",
+            "unit/test_threads_reconcile_vectora_sessions.py:206",
             None,
         );
         object::assert_(
@@ -729,7 +729,7 @@ fn r#TestReconcileCorrigeContagemDivergente__test_message_count_desatualizado_e_
                 ),
                 &object::str_("Titulo ja existente"),
             ),
-            "unit/test_threads_reconcile_vectora_sessions.py:206",
+            "unit/test_threads_reconcile_vectora_sessions.py:207",
             None,
         );
         Object::None
@@ -782,7 +782,7 @@ fn r#TestReconcileNaoMexeEmThreadJaSincronizada__test_thread_ja_sincronizada_nao
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#reconciled, "reconciled"), &Object::Int(0)),
-            "unit/test_threads_reconcile_vectora_sessions.py:222",
+            "unit/test_threads_reconcile_vectora_sessions.py:223",
             None,
         );
         Object::None
@@ -813,7 +813,7 @@ fn r#TestReconcileNaoMexeEmThreadJaSincronizada__test_thread_sem_nenhuma_mensage
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#reconciled, "reconciled"), &Object::Int(0)),
-            "unit/test_threads_reconcile_vectora_sessions.py:234",
+            "unit/test_threads_reconcile_vectora_sessions.py:235",
             None,
         );
         let __manager13 = object::call_method(
@@ -841,7 +841,7 @@ fn r#TestReconcileNaoMexeEmThreadJaSincronizada__test_thread_sem_nenhuma_mensage
         }
         object::assert_(
             &object::is_not(&object::local(&r#row, "row"), &Object::None),
-            "unit/test_threads_reconcile_vectora_sessions.py:239",
+            "unit/test_threads_reconcile_vectora_sessions.py:240",
             None,
         );
         object::assert_(
@@ -849,7 +849,7 @@ fn r#TestReconcileNaoMexeEmThreadJaSincronizada__test_thread_sem_nenhuma_mensage
                 &object::getitem(&object::local(&r#row, "row"), &Object::Int(0)),
                 &Object::Int(0),
             ),
-            "unit/test_threads_reconcile_vectora_sessions.py:240",
+            "unit/test_threads_reconcile_vectora_sessions.py:241",
             None,
         );
         Object::None
@@ -882,12 +882,12 @@ fn r#TestReconcileNaoMexeEmThreadJaSincronizada__test_rodar_duas_vezes_seguidas_
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#first, "first"), &Object::Int(1)),
-            "unit/test_threads_reconcile_vectora_sessions.py:250",
+            "unit/test_threads_reconcile_vectora_sessions.py:251",
             None,
         );
         object::assert_(
             &object::cmp_eq(&object::local(&r#second, "second"), &Object::Int(0)),
-            "unit/test_threads_reconcile_vectora_sessions.py:251",
+            "unit/test_threads_reconcile_vectora_sessions.py:252",
             None,
         );
         Object::None
@@ -948,7 +948,7 @@ fn r#TestReconcilePreservaWorkspaceId__test_thread_repovoada_recebe_workspace_id
         }
         object::assert_(
             &object::is_not(&object::local(&r#row, "row"), &Object::None),
-            "unit/test_threads_reconcile_vectora_sessions.py:272",
+            "unit/test_threads_reconcile_vectora_sessions.py:273",
             None,
         );
         object::assert_(
@@ -968,7 +968,7 @@ fn r#TestReconcilePreservaWorkspaceId__test_thread_repovoada_recebe_workspace_id
                 ),
                 &object::str_("ws-real"),
             ),
-            "unit/test_threads_reconcile_vectora_sessions.py:273",
+            "unit/test_threads_reconcile_vectora_sessions.py:274",
             None,
         );
         Object::None
@@ -1024,7 +1024,7 @@ fn r#TestReconcilePreservaWorkspaceId__test_thread_sem_workspace_id_nao_grava_ch
         }
         object::assert_(
             &object::is_not(&object::local(&r#row, "row"), &Object::None),
-            "unit/test_threads_reconcile_vectora_sessions.py:287",
+            "unit/test_threads_reconcile_vectora_sessions.py:288",
             None,
         );
         object::assert_(
@@ -1041,7 +1041,7 @@ fn r#TestReconcilePreservaWorkspaceId__test_thread_sem_workspace_id_nao_grava_ch
                     ),
                 ),
             ),
-            "unit/test_threads_reconcile_vectora_sessions.py:288",
+            "unit/test_threads_reconcile_vectora_sessions.py:289",
             None,
         );
         Object::None
@@ -1100,7 +1100,7 @@ fn r#TestReconcilePreservaWorkspaceId__test_repara_thread_ja_recuperada_sem_work
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#reconciled, "reconciled"), &Object::Int(1)),
-            "unit/test_threads_reconcile_vectora_sessions.py:308",
+            "unit/test_threads_reconcile_vectora_sessions.py:309",
             None,
         );
         let __manager19 = object::call_method(
@@ -1131,7 +1131,7 @@ fn r#TestReconcilePreservaWorkspaceId__test_repara_thread_ja_recuperada_sem_work
         }
         object::assert_(
             &object::is_not(&object::local(&r#row, "row"), &Object::None),
-            "unit/test_threads_reconcile_vectora_sessions.py:314",
+            "unit/test_threads_reconcile_vectora_sessions.py:315",
             None,
         );
         r#extra = object::call(
@@ -1152,7 +1152,7 @@ fn r#TestReconcilePreservaWorkspaceId__test_repara_thread_ja_recuperada_sem_work
                 ),
                 &object::str_("ws-real"),
             ),
-            "unit/test_threads_reconcile_vectora_sessions.py:316",
+            "unit/test_threads_reconcile_vectora_sessions.py:317",
             None,
         );
         object::assert_(
@@ -1160,7 +1160,7 @@ fn r#TestReconcilePreservaWorkspaceId__test_repara_thread_ja_recuperada_sem_work
                 &object::getitem(&object::local(&r#extra, "extra"), &object::str_("title")),
                 &object::str_("Ja titulada"),
             ),
-            "unit/test_threads_reconcile_vectora_sessions.py:317",
+            "unit/test_threads_reconcile_vectora_sessions.py:318",
             None,
         );
         Object::None
@@ -1219,7 +1219,7 @@ fn r#TestReconcilePreservaWorkspaceId__test_remove_workspace_id_obsoleto_quando_
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#reconciled, "reconciled"), &Object::Int(1)),
-            "unit/test_threads_reconcile_vectora_sessions.py:338",
+            "unit/test_threads_reconcile_vectora_sessions.py:339",
             None,
         );
         let __manager21 = object::call_method(
@@ -1250,7 +1250,7 @@ fn r#TestReconcilePreservaWorkspaceId__test_remove_workspace_id_obsoleto_quando_
         }
         object::assert_(
             &object::is_not(&object::local(&r#row, "row"), &Object::None),
-            "unit/test_threads_reconcile_vectora_sessions.py:344",
+            "unit/test_threads_reconcile_vectora_sessions.py:345",
             None,
         );
         r#extra = object::call(
@@ -1268,7 +1268,7 @@ fn r#TestReconcilePreservaWorkspaceId__test_remove_workspace_id_obsoleto_quando_
                 &object::str_("workspace_id"),
                 &object::local(&r#extra, "extra"),
             ),
-            "unit/test_threads_reconcile_vectora_sessions.py:346",
+            "unit/test_threads_reconcile_vectora_sessions.py:347",
             None,
         );
         object::assert_(
@@ -1276,7 +1276,7 @@ fn r#TestReconcilePreservaWorkspaceId__test_remove_workspace_id_obsoleto_quando_
                 &object::getitem(&object::local(&r#extra, "extra"), &object::str_("title")),
                 &object::str_("Titulo"),
             ),
-            "unit/test_threads_reconcile_vectora_sessions.py:347",
+            "unit/test_threads_reconcile_vectora_sessions.py:348",
             None,
         );
         Object::None
@@ -1324,7 +1324,7 @@ fn r#TestReconcilePreservaWorkspaceId__test_extra_json_corrompido_nao_derruba_a_
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#reconciled, "reconciled"), &Object::Int(1)),
-            "unit/test_threads_reconcile_vectora_sessions.py:364",
+            "unit/test_threads_reconcile_vectora_sessions.py:365",
             None,
         );
         let __manager23 = object::call_method(
@@ -1357,7 +1357,7 @@ fn r#TestReconcilePreservaWorkspaceId__test_extra_json_corrompido_nao_derruba_a_
         }
         object::assert_(
             &object::is_not(&object::local(&r#row, "row"), &Object::None),
-            "unit/test_threads_reconcile_vectora_sessions.py:370",
+            "unit/test_threads_reconcile_vectora_sessions.py:371",
             None,
         );
         let __values24 = object::unpack(&object::local(&r#row, "row"), 2);
@@ -1365,7 +1365,7 @@ fn r#TestReconcilePreservaWorkspaceId__test_extra_json_corrompido_nao_derruba_a_
         r#extra_json = __values24[1].clone();
         object::assert_(
             &object::cmp_eq(&object::local(&r#count, "count"), &Object::Int(3)),
-            "unit/test_threads_reconcile_vectora_sessions.py:372",
+            "unit/test_threads_reconcile_vectora_sessions.py:373",
             None,
         );
         object::assert_(
@@ -1379,7 +1379,7 @@ fn r#TestReconcilePreservaWorkspaceId__test_extra_json_corrompido_nao_derruba_a_
                 ),
                 &object::str_("ws-real"),
             ),
-            "unit/test_threads_reconcile_vectora_sessions.py:373",
+            "unit/test_threads_reconcile_vectora_sessions.py:374",
             None,
         );
         Object::None
@@ -1436,7 +1436,7 @@ fn r#TestReconcileRespeitaTombstoneDeExclusao__test_thread_com_tombstone_nunca_e
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#reconciled, "reconciled"), &Object::Int(0)),
-            "unit/test_threads_reconcile_vectora_sessions.py:400",
+            "unit/test_threads_reconcile_vectora_sessions.py:401",
             None,
         );
         let __manager26 = object::call_method(
@@ -1467,7 +1467,7 @@ fn r#TestReconcileRespeitaTombstoneDeExclusao__test_thread_com_tombstone_nunca_e
         }
         object::assert_(
             &object::is_not(&object::local(&r#row, "row"), &Object::None),
-            "unit/test_threads_reconcile_vectora_sessions.py:406",
+            "unit/test_threads_reconcile_vectora_sessions.py:407",
             None,
         );
         object::assert_(
@@ -1475,7 +1475,7 @@ fn r#TestReconcileRespeitaTombstoneDeExclusao__test_thread_com_tombstone_nunca_e
                 &object::getitem(&object::local(&r#row, "row"), &Object::Int(0)),
                 &Object::Int(0),
             ),
-            "unit/test_threads_reconcile_vectora_sessions.py:407",
+            "unit/test_threads_reconcile_vectora_sessions.py:408",
             None,
         );
         Object::None
@@ -1527,7 +1527,7 @@ fn r#TestReconcileRespeitaTombstoneDeExclusao__test_erro_borda_tombstone_de_thre
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#reconciled, "reconciled"), &Object::Int(1)),
-            "unit/test_threads_reconcile_vectora_sessions.py:424",
+            "unit/test_threads_reconcile_vectora_sessions.py:425",
             None,
         );
         let __manager28 = object::call_method(
@@ -1558,7 +1558,7 @@ fn r#TestReconcileRespeitaTombstoneDeExclusao__test_erro_borda_tombstone_de_thre
         }
         object::assert_(
             &object::is_not(&object::local(&r#row, "row"), &Object::None),
-            "unit/test_threads_reconcile_vectora_sessions.py:430",
+            "unit/test_threads_reconcile_vectora_sessions.py:431",
             None,
         );
         object::assert_(
@@ -1566,7 +1566,7 @@ fn r#TestReconcileRespeitaTombstoneDeExclusao__test_erro_borda_tombstone_de_thre
                 &object::getitem(&object::local(&r#row, "row"), &Object::Int(0)),
                 &Object::Int(1),
             ),
-            "unit/test_threads_reconcile_vectora_sessions.py:431",
+            "unit/test_threads_reconcile_vectora_sessions.py:432",
             None,
         );
         Object::None
@@ -1662,7 +1662,7 @@ fn r#TestReconcileRespeitaTombstoneDeExclusao__test_reconcile_e_delete_thread_co
         }
         object::assert_(
             &object::is_not(&object::local(&r#row, "row"), &Object::None),
-            "unit/test_threads_reconcile_vectora_sessions.py:466",
+            "unit/test_threads_reconcile_vectora_sessions.py:467",
             None,
         );
         object::assert_(
@@ -1670,7 +1670,7 @@ fn r#TestReconcileRespeitaTombstoneDeExclusao__test_reconcile_e_delete_thread_co
                 &object::getitem(&object::local(&r#row, "row"), &Object::Int(0)),
                 &Object::Int(0),
             ),
-            "unit/test_threads_reconcile_vectora_sessions.py:467",
+            "unit/test_threads_reconcile_vectora_sessions.py:468",
             None,
         );
         r#reconciled_depois = object::await_(object::call(
@@ -1682,7 +1682,7 @@ fn r#TestReconcileRespeitaTombstoneDeExclusao__test_reconcile_e_delete_thread_co
                 &object::local(&r#reconciled_depois, "reconciled_depois"),
                 &Object::Int(0),
             ),
-            "unit/test_threads_reconcile_vectora_sessions.py:473",
+            "unit/test_threads_reconcile_vectora_sessions.py:474",
             None,
         );
         let __manager32 = object::call_method(
@@ -1713,7 +1713,7 @@ fn r#TestReconcileRespeitaTombstoneDeExclusao__test_reconcile_e_delete_thread_co
         }
         object::assert_(
             &object::is_not(&object::local(&r#row, "row"), &Object::None),
-            "unit/test_threads_reconcile_vectora_sessions.py:479",
+            "unit/test_threads_reconcile_vectora_sessions.py:480",
             None,
         );
         object::assert_(
@@ -1721,7 +1721,7 @@ fn r#TestReconcileRespeitaTombstoneDeExclusao__test_reconcile_e_delete_thread_co
                 &object::getitem(&object::local(&r#row, "row"), &Object::Int(0)),
                 &Object::Int(0),
             ),
-            "unit/test_threads_reconcile_vectora_sessions.py:480",
+            "unit/test_threads_reconcile_vectora_sessions.py:481",
             None,
         );
         Object::None

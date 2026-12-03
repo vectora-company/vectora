@@ -143,11 +143,10 @@ fn r#_executable(path__arg: PathBuf) -> PathBuf {
         &object::local(&r#path, "path"),
         "write_text",
         Args::new(
-            vec![object::fstring(vec![
-                object::str_("#!"),
-                object::format_value(&object::name("sys.executable"), "", ""),
-                object::str_("\n"),
-            ])],
+            vec![object::call(
+                &object::name("tests.fake_programs.python_shebang"),
+                Args::new(vec![], vec![]),
+            )],
             vec![],
         ),
     );
@@ -171,15 +170,15 @@ fn r#_executable(path__arg: PathBuf) -> PathBuf {
     );
     return convert::to::<PathBuf>(
         &object::local(&r#path, "path"),
-        "unit/test_admin_transcription.py:46",
+        "unit/test_admin_transcription.py:47",
     );
-    convert::to::<PathBuf>(&Object::None, "unit/test_admin_transcription.py:43")
+    convert::to::<PathBuf>(&Object::None, "unit/test_admin_transcription.py:44")
 }
 
 fn r#_executable__call(__args: Args) -> Object {
     Object::from(r#_executable(convert::to::<PathBuf>(
         &__args.bind(0, "path", None),
-        "unit/test_admin_transcription.py:43",
+        "unit/test_admin_transcription.py:44",
     )))
 }
 
@@ -208,7 +207,7 @@ fn r#test_get_devolve_configuracao_motores_e_modelos(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("model")),
                 &object::str_("base"),
             ),
-            "unit/test_admin_transcription.py:53",
+            "unit/test_admin_transcription.py:54",
             None,
         );
         object::assert_(
@@ -216,7 +215,7 @@ fn r#test_get_devolve_configuracao_motores_e_modelos(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("language")),
                 &object::str_(""),
             ),
-            "unit/test_admin_transcription.py:54",
+            "unit/test_admin_transcription.py:55",
             None,
         );
         object::assert_(
@@ -246,7 +245,7 @@ fn r#test_get_devolve_configuracao_motores_e_modelos(__args: Args) -> Object {
                     ),
                 ),
             ),
-            "unit/test_admin_transcription.py:55",
+            "unit/test_admin_transcription.py:56",
             None,
         );
         object::assert_(
@@ -254,7 +253,7 @@ fn r#test_get_devolve_configuracao_motores_e_modelos(__args: Args) -> Object {
                 &object::str_("pt"),
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("languages")),
             ),
-            "unit/test_admin_transcription.py:56",
+            "unit/test_admin_transcription.py:57",
             None,
         );
         object::assert_(
@@ -276,7 +275,7 @@ fn r#test_get_devolve_configuracao_motores_e_modelos(__args: Args) -> Object {
                     object::str_("language"),
                 ]),
             ),
-            "unit/test_admin_transcription.py:57",
+            "unit/test_admin_transcription.py:58",
             None,
         );
         Object::None
@@ -356,7 +355,7 @@ fn r#test_patch_grava_e_devolve_o_estado_efetivo(__args: Args) -> Object {
                 ]),
                 &object::tuple(vec![object::str_("small"), object::str_("pt")]),
             ),
-            "unit/test_admin_transcription.py:76",
+            "unit/test_admin_transcription.py:77",
             None,
         );
         object::assert_(
@@ -370,7 +369,7 @@ fn r#test_patch_grava_e_devolve_o_estado_efetivo(__args: Args) -> Object {
                     Args::new(vec![object::local(&r#cli, "cli")], vec![]),
                 ),
             ),
-            "unit/test_admin_transcription.py:77",
+            "unit/test_admin_transcription.py:78",
             None,
         );
         object::assert_(
@@ -384,7 +383,7 @@ fn r#test_patch_grava_e_devolve_o_estado_efetivo(__args: Args) -> Object {
                     Args::new(vec![object::local(&r#ggml, "ggml")], vec![]),
                 ),
             ),
-            "unit/test_admin_transcription.py:78",
+            "unit/test_admin_transcription.py:79",
             None,
         );
         Object::None
@@ -429,7 +428,7 @@ fn r#test_campos_ausentes_nao_mudam_e_vazio_limpa(__args: Args) -> Object {
                     (object::str_("stt_local_model"), object::str_("tiny")),
                 ]),
             ),
-            "unit/test_admin_transcription.py:89",
+            "unit/test_admin_transcription.py:90",
             None,
         );
         object::await_(object::call(
@@ -462,7 +461,7 @@ fn r#test_campos_ausentes_nao_mudam_e_vazio_limpa(__args: Args) -> Object {
                 ),
                 &object::str_(""),
             ),
-            "unit/test_admin_transcription.py:94",
+            "unit/test_admin_transcription.py:95",
             None,
         );
         Object::None
@@ -519,12 +518,12 @@ fn r#test_valores_invalidos_sao_recusados_sem_gravar(__args: Args) -> Object {
                 ),
                 &Object::Int(422),
             ),
-            "unit/test_admin_transcription.py:115",
+            "unit/test_admin_transcription.py:116",
             None,
         );
         object::assert_(
             &object::cmp_eq(&object::local(&r#store, "store"), &object::dict(vec![])),
-            "unit/test_admin_transcription.py:116",
+            "unit/test_admin_transcription.py:117",
             None,
         );
         Object::None
@@ -580,7 +579,7 @@ fn r#test_modelos_em_cache_so_com_model_bin(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_admin_transcription.py:134",
+        "unit/test_admin_transcription.py:135",
         None,
     );
     object::call_method(
@@ -600,7 +599,7 @@ fn r#test_modelos_em_cache_so_com_model_bin(__args: Args) -> Object {
             &object::getitem(&object::local(&r#cached, "cached"), &object::str_("small")),
             &Object::Bool(true),
         ),
-        "unit/test_admin_transcription.py:137",
+        "unit/test_admin_transcription.py:138",
         None,
     );
     object::assert_(
@@ -608,7 +607,7 @@ fn r#test_modelos_em_cache_so_com_model_bin(__args: Args) -> Object {
             &object::getitem(&object::local(&r#cached, "cached"), &object::str_("base")),
             &Object::Bool(false),
         ),
-        "unit/test_admin_transcription.py:138",
+        "unit/test_admin_transcription.py:139",
         None,
     );
     Object::None
@@ -687,7 +686,7 @@ fn r#test_ditado_local_usa_o_idioma_configurado(__args: Args) -> Object {
             ),
             &object::str_("hola"),
         ),
-        "unit/test_admin_transcription.py:154",
+        "unit/test_admin_transcription.py:155",
         None,
     );
     object::assert_(
@@ -695,7 +694,7 @@ fn r#test_ditado_local_usa_o_idioma_configurado(__args: Args) -> Object {
             &object::local(&r#received, "received"),
             &object::list(vec![object::str_("es")]),
         ),
-        "unit/test_admin_transcription.py:155",
+        "unit/test_admin_transcription.py:156",
         None,
     );
     Object::None

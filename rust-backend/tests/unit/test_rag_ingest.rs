@@ -162,13 +162,13 @@ fn r#_make_tree(root__arg: PathBuf) -> () {
             vec![("encoding", object::str_("utf-8"))],
         ),
     );
-    convert::to::<()>(&Object::None, "unit/test_rag_ingest.py:49")
+    convert::to::<()>(&Object::None, "unit/test_rag_ingest.py:50")
 }
 
 fn r#_make_tree__call(__args: Args) -> Object {
     Object::from(r#_make_tree(convert::to::<PathBuf>(
         &__args.bind(0, "root", None),
-        "unit/test_rag_ingest.py:49",
+        "unit/test_rag_ingest.py:50",
     )))
 }
 
@@ -190,7 +190,7 @@ fn r#TestMatchesFileTypeCustomExtensions__test_custom_extension_list_filters_to_
                 vec![],
             ),
         ),
-        "unit/test_rag_ingest.py:57",
+        "unit/test_rag_ingest.py:58",
         None,
     );
     object::assert_(
@@ -207,7 +207,7 @@ fn r#TestMatchesFileTypeCustomExtensions__test_custom_extension_list_filters_to_
                 vec![],
             ),
         )),
-        "unit/test_rag_ingest.py:58",
+        "unit/test_rag_ingest.py:59",
         None,
     );
     Object::None
@@ -231,7 +231,7 @@ fn r#TestMatchesFileTypeCustomExtensions__test_custom_extension_ignores_leading_
                 vec![],
             ),
         ),
-        "unit/test_rag_ingest.py:61",
+        "unit/test_rag_ingest.py:62",
         None,
     );
     Object::None
@@ -255,7 +255,7 @@ fn r#TestMatchesFileTypeCustomExtensions__test_custom_extension_list_multiple_ex
                 vec![],
             ),
         ),
-        "unit/test_rag_ingest.py:64",
+        "unit/test_rag_ingest.py:65",
         None,
     );
     object::assert_(
@@ -272,7 +272,7 @@ fn r#TestMatchesFileTypeCustomExtensions__test_custom_extension_list_multiple_ex
                 vec![],
             ),
         ),
-        "unit/test_rag_ingest.py:65",
+        "unit/test_rag_ingest.py:66",
         None,
     );
     object::assert_(
@@ -289,7 +289,7 @@ fn r#TestMatchesFileTypeCustomExtensions__test_custom_extension_list_multiple_ex
                 vec![],
             ),
         )),
-        "unit/test_rag_ingest.py:66",
+        "unit/test_rag_ingest.py:67",
         None,
     );
     Object::None
@@ -313,7 +313,7 @@ fn r#TestMatchesFileTypeCustomExtensions__test_empty_list_matches_everything_lik
                 vec![],
             ),
         ),
-        "unit/test_rag_ingest.py:69",
+        "unit/test_rag_ingest.py:70",
         None,
     );
     object::assert_(
@@ -330,7 +330,7 @@ fn r#TestMatchesFileTypeCustomExtensions__test_empty_list_matches_everything_lik
                 vec![],
             ),
         ),
-        "unit/test_rag_ingest.py:70",
+        "unit/test_rag_ingest.py:71",
         None,
     );
     Object::None
@@ -354,7 +354,7 @@ fn r#TestMatchesFileTypeCustomExtensions__test_presets_still_work_as_plain_strin
                 vec![],
             ),
         ),
-        "unit/test_rag_ingest.py:73",
+        "unit/test_rag_ingest.py:74",
         None,
     );
     object::assert_(
@@ -371,7 +371,7 @@ fn r#TestMatchesFileTypeCustomExtensions__test_presets_still_work_as_plain_strin
                 vec![],
             ),
         )),
-        "unit/test_rag_ingest.py:74",
+        "unit/test_rag_ingest.py:75",
         None,
     );
     object::assert_(
@@ -388,7 +388,7 @@ fn r#TestMatchesFileTypeCustomExtensions__test_presets_still_work_as_plain_strin
                 vec![],
             ),
         ),
-        "unit/test_rag_ingest.py:75",
+        "unit/test_rag_ingest.py:76",
         None,
     );
     object::assert_(
@@ -405,7 +405,7 @@ fn r#TestMatchesFileTypeCustomExtensions__test_presets_still_work_as_plain_strin
                 vec![],
             ),
         ),
-        "unit/test_rag_ingest.py:76",
+        "unit/test_rag_ingest.py:77",
         None,
     );
     Object::None
@@ -429,7 +429,7 @@ fn r#TestMatchesFileTypeIncludeExclude__test_include_csv_restricts_formats(__arg
                 vec![("include_exts", object::str_("xml, tscn"))],
             ),
         ),
-        "unit/test_rag_ingest.py:81",
+        "unit/test_rag_ingest.py:82",
         None,
     );
     object::assert_(
@@ -443,7 +443,7 @@ fn r#TestMatchesFileTypeIncludeExclude__test_include_csv_restricts_formats(__arg
                 vec![("include_exts", object::str_("xml, tscn"))],
             ),
         ),
-        "unit/test_rag_ingest.py:82",
+        "unit/test_rag_ingest.py:83",
         None,
     );
     object::assert_(
@@ -457,7 +457,7 @@ fn r#TestMatchesFileTypeIncludeExclude__test_include_csv_restricts_formats(__arg
                 vec![("include_exts", object::str_("xml, tscn"))],
             ),
         )),
-        "unit/test_rag_ingest.py:85",
+        "unit/test_rag_ingest.py:86",
         None,
     );
     Object::None
@@ -476,7 +476,7 @@ fn r#TestMatchesFileTypeIncludeExclude__test_include_list_of_extensions(__args: 
                 vec![("include_exts", object::list(vec![object::str_("xml")]))],
             ),
         ),
-        "unit/test_rag_ingest.py:90",
+        "unit/test_rag_ingest.py:91",
         None,
     );
     object::assert_(
@@ -490,7 +490,7 @@ fn r#TestMatchesFileTypeIncludeExclude__test_include_list_of_extensions(__args: 
                 vec![("include_exts", object::list(vec![object::str_("xml")]))],
             ),
         )),
-        "unit/test_rag_ingest.py:91",
+        "unit/test_rag_ingest.py:92",
         None,
     );
     Object::None
@@ -509,7 +509,7 @@ fn r#TestMatchesFileTypeIncludeExclude__test_include_ignores_leading_dot(__args:
                 vec![("include_exts", object::str_(".xml"))],
             ),
         ),
-        "unit/test_rag_ingest.py:94",
+        "unit/test_rag_ingest.py:95",
         None,
     );
     Object::None
@@ -530,7 +530,7 @@ fn r#TestMatchesFileTypeIncludeExclude__test_exclude_removes_even_with_all_prese
                 vec![("exclude_exts", object::str_("md, lock"))],
             ),
         )),
-        "unit/test_rag_ingest.py:97",
+        "unit/test_rag_ingest.py:98",
         None,
     );
     object::assert_(
@@ -544,7 +544,7 @@ fn r#TestMatchesFileTypeIncludeExclude__test_exclude_removes_even_with_all_prese
                 vec![("exclude_exts", object::str_("lock"))],
             ),
         ),
-        "unit/test_rag_ingest.py:100",
+        "unit/test_rag_ingest.py:101",
         None,
     );
     Object::None
@@ -566,7 +566,7 @@ fn r#TestMatchesFileTypeIncludeExclude__test_include_and_exclude_combined(__args
                 ],
             ),
         ),
-        "unit/test_rag_ingest.py:104",
+        "unit/test_rag_ingest.py:105",
         None,
     );
     object::assert_(
@@ -583,7 +583,7 @@ fn r#TestMatchesFileTypeIncludeExclude__test_include_and_exclude_combined(__args
                 ],
             ),
         )),
-        "unit/test_rag_ingest.py:107",
+        "unit/test_rag_ingest.py:108",
         None,
     );
     Object::None
@@ -604,7 +604,7 @@ fn r#TestMatchesFileTypeIncludeExclude__test_exclude_folder_name_excludes_childr
                 vec![("exclude_exts", object::str_("node_modules"))],
             ),
         )),
-        "unit/test_rag_ingest.py:113",
+        "unit/test_rag_ingest.py:114",
         None,
     );
     object::assert_(
@@ -618,7 +618,7 @@ fn r#TestMatchesFileTypeIncludeExclude__test_exclude_folder_name_excludes_childr
                 vec![("exclude_exts", object::str_("node_modules"))],
             ),
         ),
-        "unit/test_rag_ingest.py:116",
+        "unit/test_rag_ingest.py:117",
         None,
     );
     Object::None
@@ -637,7 +637,7 @@ fn r#TestMatchesFileTypeIncludeExclude__test_exclude_glob_pattern_path(__args: A
                 vec![("exclude_exts", object::str_("**/*.min.js"))],
             ),
         )),
-        "unit/test_rag_ingest.py:122",
+        "unit/test_rag_ingest.py:123",
         None,
     );
     object::assert_(
@@ -651,7 +651,7 @@ fn r#TestMatchesFileTypeIncludeExclude__test_exclude_glob_pattern_path(__args: A
                 vec![("exclude_exts", object::str_("**/*.min.js"))],
             ),
         ),
-        "unit/test_rag_ingest.py:125",
+        "unit/test_rag_ingest.py:126",
         None,
     );
     Object::None
@@ -670,7 +670,7 @@ fn r#TestMatchesFileTypeIncludeExclude__test_exclude_nested_folder(__args: Args)
                 vec![("exclude_exts", object::str_("vendor"))],
             ),
         )),
-        "unit/test_rag_ingest.py:130",
+        "unit/test_rag_ingest.py:131",
         None,
     );
     object::assert_(
@@ -684,7 +684,7 @@ fn r#TestMatchesFileTypeIncludeExclude__test_exclude_nested_folder(__args: Args)
                 vec![("exclude_exts", object::str_("vendor"))],
             ),
         ),
-        "unit/test_rag_ingest.py:133",
+        "unit/test_rag_ingest.py:134",
         None,
     );
     Object::None
@@ -705,7 +705,7 @@ fn r#TestMatchesFileTypeIncludeExclude__test_include_folder_glob_only_that_folde
                 vec![("include_exts", object::str_("src/components"))],
             ),
         ),
-        "unit/test_rag_ingest.py:138",
+        "unit/test_rag_ingest.py:139",
         None,
     );
     object::assert_(
@@ -719,7 +719,7 @@ fn r#TestMatchesFileTypeIncludeExclude__test_include_folder_glob_only_that_folde
                 vec![("include_exts", object::str_("src/components"))],
             ),
         )),
-        "unit/test_rag_ingest.py:141",
+        "unit/test_rag_ingest.py:142",
         None,
     );
     Object::None
@@ -767,7 +767,7 @@ fn r#TestListMatchingFiles__test_simple_extension_matches_relative_name(__args: 
     r#total = __values1[1].clone();
     object::assert_(
         &object::cmp_eq(&object::local(&r#total, "total"), &Object::Int(1)),
-        "unit/test_rag_ingest.py:151",
+        "unit/test_rag_ingest.py:152",
         None,
     );
     object::assert_(
@@ -775,7 +775,7 @@ fn r#TestListMatchingFiles__test_simple_extension_matches_relative_name(__args: 
             &object::local(&r#files, "files"),
             &object::list(vec![object::str_("docs.xml")]),
         ),
-        "unit/test_rag_ingest.py:152",
+        "unit/test_rag_ingest.py:153",
         None,
     );
     Object::None
@@ -839,7 +839,7 @@ fn r#TestListMatchingFiles__test_path_glob_excludes_only_matching_files(__args: 
     r#total = __values2[1].clone();
     object::assert_(
         &object::cmp_eq(&object::local(&r#total, "total"), &Object::Int(1)),
-        "unit/test_rag_ingest.py:161",
+        "unit/test_rag_ingest.py:162",
         None,
     );
     object::assert_(
@@ -847,7 +847,7 @@ fn r#TestListMatchingFiles__test_path_glob_excludes_only_matching_files(__args: 
             &object::local(&r#files, "files"),
             &object::list(vec![object::str_("src/app.js")]),
         ),
-        "unit/test_rag_ingest.py:162",
+        "unit/test_rag_ingest.py:163",
         None,
     );
     Object::None
@@ -916,7 +916,7 @@ fn r#TestListMatchingFiles__test_exclude_folder_name_excludes_whole_subtree(
     r#total = __values3[1].clone();
     object::assert_(
         &object::cmp_eq(&object::local(&r#total, "total"), &Object::Int(1)),
-        "unit/test_rag_ingest.py:173",
+        "unit/test_rag_ingest.py:174",
         None,
     );
     object::assert_(
@@ -924,7 +924,7 @@ fn r#TestListMatchingFiles__test_exclude_folder_name_excludes_whole_subtree(
             &object::local(&r#files, "files"),
             &object::list(vec![object::str_("app.js")]),
         ),
-        "unit/test_rag_ingest.py:174",
+        "unit/test_rag_ingest.py:175",
         None,
     );
     Object::None
@@ -977,7 +977,7 @@ fn r#TestListMatchingFiles__test_exclude_takes_precedence_over_include(__args: A
     r#total = __values4[1].clone();
     object::assert_(
         &object::cmp_eq(&object::local(&r#total, "total"), &Object::Int(1)),
-        "unit/test_rag_ingest.py:182",
+        "unit/test_rag_ingest.py:183",
         None,
     );
     object::assert_(
@@ -985,7 +985,7 @@ fn r#TestListMatchingFiles__test_exclude_takes_precedence_over_include(__args: A
             &object::local(&r#files, "files"),
             &object::list(vec![object::str_("b.xml")]),
         ),
-        "unit/test_rag_ingest.py:183",
+        "unit/test_rag_ingest.py:184",
         None,
     );
     Object::None
@@ -1043,12 +1043,12 @@ fn r#TestListMatchingFiles__test_limit_truncates_list_but_total_reflects_full_co
             ),
             &Object::Int(200),
         ),
-        "unit/test_rag_ingest.py:191",
+        "unit/test_rag_ingest.py:192",
         None,
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#total, "total"), &Object::Int(250)),
-        "unit/test_rag_ingest.py:192",
+        "unit/test_rag_ingest.py:193",
         None,
     );
     Object::None
@@ -1200,7 +1200,7 @@ fn r#test_ingest_markdown_only(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("enqueued"),
             ),
-            "unit/test_rag_ingest.py:217",
+            "unit/test_rag_ingest.py:218",
             None,
         );
         object::assert_(
@@ -1211,7 +1211,7 @@ fn r#test_ingest_markdown_only(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_rag_ingest.py:218",
+            "unit/test_rag_ingest.py:219",
             None,
         );
         object::assert_(
@@ -1222,7 +1222,7 @@ fn r#test_ingest_markdown_only(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_rag_ingest.py:219",
+            "unit/test_rag_ingest.py:220",
             None,
         );
         r#job_ids = {
@@ -1248,7 +1248,7 @@ fn r#test_ingest_markdown_only(__args: Args) -> Object {
                     &object::str_("job_id"),
                 )]),
             ),
-            "unit/test_rag_ingest.py:222",
+            "unit/test_rag_ingest.py:223",
             None,
         );
         object::assert_(
@@ -1264,12 +1264,16 @@ fn r#test_ingest_markdown_only(__args: Args) -> Object {
                             let mut r#c = Object::Unbound;
                             r#c = __item12;
                             __out.push(object::cmp_eq(
-                                &object::getitem(
-                                    &object::getitem(
-                                        &object::local(&r#c, "c"),
-                                        &object::str_("metadata"),
+                                &object::call(
+                                    &object::name("tests.json_values.dig"),
+                                    Args::new(
+                                        vec![
+                                            object::local(&r#c, "c"),
+                                            object::str_("metadata"),
+                                            object::str_("workspace_id"),
+                                        ],
+                                        vec![],
                                     ),
-                                    &object::str_("workspace_id"),
                                 ),
                                 &object::str_("ws-1"),
                             ));
@@ -1279,7 +1283,7 @@ fn r#test_ingest_markdown_only(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_rag_ingest.py:223",
+            "unit/test_rag_ingest.py:224",
             None,
         );
         Object::None
@@ -1313,7 +1317,7 @@ fn r#test_ingest_code_only(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_rag_ingest.py:230",
+            "unit/test_rag_ingest.py:231",
             None,
         );
         object::assert_(
@@ -1324,7 +1328,7 @@ fn r#test_ingest_code_only(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_rag_ingest.py:231",
+            "unit/test_rag_ingest.py:232",
             None,
         );
         Object::None
@@ -1358,7 +1362,7 @@ fn r#test_ingest_all(__args: Args) -> Object {
                 ),
                 &Object::Int(3),
             ),
-            "unit/test_rag_ingest.py:238",
+            "unit/test_rag_ingest.py:239",
             None,
         );
         Object::None
@@ -1403,7 +1407,7 @@ fn r#test_ingest_custom_extension_only(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_rag_ingest.py:248",
+            "unit/test_rag_ingest.py:249",
             None,
         );
         Object::None
@@ -1550,8 +1554,10 @@ fn r#test_ingest_reports_enqueue_failure_without_hiding_already_queued_chunks(
                 let r#enqueue = r#enqueue.clone();
                 let r#original = r#original.clone();
                 let r#queue = r#queue.clone();
-                let mut r#args = __args.rest(0);
-                let mut r#kwargs = __args.rest_kw(&[]);
+                let mut r#text = __args.bind(0, "text", None);
+                let mut r#collection = __args.bind(1, "collection", Some(object::str_("articles")));
+                let mut r#metadata = __args.bind(2, "metadata", Some(Object::None));
+                let mut r#job_id = __args.bind(3, "job_id", Some(Object::None));
                 object::coroutine(move || {
                     if object::truthy(&object::getattr(&object::local(&r#queue, "queue"), "calls"))
                     {
@@ -1562,9 +1568,14 @@ fn r#test_ingest_reports_enqueue_failure_without_hiding_already_queued_chunks(
                     }
                     return object::await_(object::call(
                         &object::local(&r#original, "original"),
-                        Args::new(vec![], vec![]).spread(
-                            Some(object::local(&r#args, "args")),
-                            Some(object::local(&r#kwargs, "kwargs")),
+                        Args::new(
+                            vec![
+                                object::local(&r#text, "text"),
+                                object::local(&r#collection, "collection"),
+                                object::local(&r#metadata, "metadata"),
+                                object::local(&r#job_id, "job_id"),
+                            ],
+                            vec![],
                         ),
                     ));
                     Object::None
@@ -1662,7 +1673,7 @@ fn r#test_ingest_reports_enqueue_failure_without_hiding_already_queued_chunks(
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_rag_ingest.py:291",
+            "unit/test_rag_ingest.py:297",
             None,
         );
         Object::None

@@ -233,7 +233,7 @@ fn r#root_tokens(__args: Args) -> Object {
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &object::tuple(vec![Object::Int(200), Object::Int(201)]),
         ),
-        "unit/test_api_auth.py:110",
+        "unit/test_api_auth.py:117",
         None,
     );
     r#data = object::call_method(&object::local(&r#r, "r"), "json", Args::new(vec![], vec![]));
@@ -268,7 +268,7 @@ fn r#TestHasUsers__test_has_users_returns_bool(__args: Args) -> Object {
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_auth.py:123",
+        "unit/test_api_auth.py:130",
         None,
     );
     object::assert_(
@@ -276,7 +276,7 @@ fn r#TestHasUsers__test_has_users_returns_bool(__args: Args) -> Object {
             &object::str_("exists"),
             &object::call_method(&object::local(&r#r, "r"), "json", Args::new(vec![], vec![])),
         ),
-        "unit/test_api_auth.py:124",
+        "unit/test_api_auth.py:131",
         None,
     );
     Object::None
@@ -339,7 +339,7 @@ fn r#TestSignupEndpoint__test_first_user_signup_succeeds(__args: Args) -> Object
                 &object::getattr(&object::local(&r#r, "r"), "status_code"),
                 &Object::Int(403),
             ),
-            "unit/test_api_auth.py:141",
+            "unit/test_api_auth.py:148",
             None,
         );
         object::assert_(
@@ -358,7 +358,7 @@ fn r#TestSignupEndpoint__test_first_user_signup_succeeds(__args: Args) -> Object
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_api_auth.py:142",
+            "unit/test_api_auth.py:149",
             None,
         );
     } else {
@@ -381,7 +381,7 @@ fn r#TestSignupEndpoint__test_first_user_signup_succeeds(__args: Args) -> Object
                 &object::getattr(&object::local(&r#r, "r"), "status_code"),
                 &Object::Int(200),
             ),
-            "unit/test_api_auth.py:148",
+            "unit/test_api_auth.py:155",
             None,
         );
         r#data = object::call_method(&object::local(&r#r, "r"), "json", Args::new(vec![], vec![]));
@@ -390,7 +390,7 @@ fn r#TestSignupEndpoint__test_first_user_signup_succeeds(__args: Args) -> Object
                 &object::str_("access_token"),
                 &object::local(&r#data, "data"),
             ),
-            "unit/test_api_auth.py:150",
+            "unit/test_api_auth.py:157",
             None,
         );
         object::assert_(
@@ -401,7 +401,7 @@ fn r#TestSignupEndpoint__test_first_user_signup_succeeds(__args: Args) -> Object
                 ),
                 &object::str_("root"),
             ),
-            "unit/test_api_auth.py:151",
+            "unit/test_api_auth.py:158",
             None,
         );
     }
@@ -441,7 +441,7 @@ fn r#TestSignupEndpoint__test_signup_sets_cookies(__args: Args) -> Object {
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_auth.py:157",
+        "unit/test_api_auth.py:166",
         None,
     );
     Object::None
@@ -470,7 +470,7 @@ fn r#TestSignupEndpoint__test_signup_short_password_returns_400(__args: Args) ->
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &object::tuple(vec![Object::Int(400), Object::Int(403)]),
         ),
-        "unit/test_api_auth.py:165",
+        "unit/test_api_auth.py:174",
         None,
     );
     Object::None
@@ -536,7 +536,7 @@ fn r#TestSigninEndpoint__test_valid_signin_returns_tokens(__args: Args) -> Objec
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_auth.py:179",
+        "unit/test_api_auth.py:190",
         None,
     );
     r#data = object::call_method(&object::local(&r#r, "r"), "json", Args::new(vec![], vec![]));
@@ -545,7 +545,7 @@ fn r#TestSigninEndpoint__test_valid_signin_returns_tokens(__args: Args) -> Objec
             &object::str_("access_token"),
             &object::local(&r#data, "data"),
         ),
-        "unit/test_api_auth.py:181",
+        "unit/test_api_auth.py:192",
         None,
     );
     object::assert_(
@@ -553,7 +553,7 @@ fn r#TestSigninEndpoint__test_valid_signin_returns_tokens(__args: Args) -> Objec
             &object::str_("refresh_token"),
             &object::local(&r#data, "data"),
         ),
-        "unit/test_api_auth.py:182",
+        "unit/test_api_auth.py:193",
         None,
     );
     object::assert_(
@@ -564,7 +564,7 @@ fn r#TestSigninEndpoint__test_valid_signin_returns_tokens(__args: Args) -> Objec
             ),
             &object::str_("root@test.com"),
         ),
-        "unit/test_api_auth.py:183",
+        "unit/test_api_auth.py:194",
         None,
     );
     Object::None
@@ -594,7 +594,7 @@ fn r#TestSigninEndpoint__test_invalid_password_returns_401(__args: Args) -> Obje
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(401),
         ),
-        "unit/test_api_auth.py:190",
+        "unit/test_api_auth.py:203",
         None,
     );
     Object::None
@@ -623,7 +623,7 @@ fn r#TestSigninEndpoint__test_unknown_email_returns_401(__args: Args) -> Object 
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(401),
         ),
-        "unit/test_api_auth.py:197",
+        "unit/test_api_auth.py:210",
         None,
     );
     Object::None
@@ -653,7 +653,7 @@ fn r#TestSigninEndpoint__test_signin_sets_httponly_cookies(__args: Args) -> Obje
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_auth.py:204",
+        "unit/test_api_auth.py:219",
         None,
     );
     object::assert_(
@@ -661,7 +661,7 @@ fn r#TestSigninEndpoint__test_signin_sets_httponly_cookies(__args: Args) -> Obje
             &object::str_("vectora_access"),
             &object::getattr(&object::local(&r#r, "r"), "cookies"),
         ),
-        "unit/test_api_auth.py:205",
+        "unit/test_api_auth.py:220",
         None,
     );
     object::assert_(
@@ -669,7 +669,7 @@ fn r#TestSigninEndpoint__test_signin_sets_httponly_cookies(__args: Args) -> Obje
             &object::str_("vectora_refresh"),
             &object::getattr(&object::local(&r#r, "r"), "cookies"),
         ),
-        "unit/test_api_auth.py:206",
+        "unit/test_api_auth.py:221",
         None,
     );
     Object::None
@@ -750,7 +750,7 @@ fn r#TestMeEndpoint__test_me_with_valid_bearer_token(__args: Args) -> Object {
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_auth.py:218",
+        "unit/test_api_auth.py:235",
         None,
     );
     object::assert_(
@@ -761,7 +761,7 @@ fn r#TestMeEndpoint__test_me_with_valid_bearer_token(__args: Args) -> Object {
             ),
             &object::str_("root@test.com"),
         ),
-        "unit/test_api_auth.py:219",
+        "unit/test_api_auth.py:236",
         None,
     );
     Object::None
@@ -794,7 +794,7 @@ fn r#TestMeEndpoint__test_me_without_token_returns_401(__args: Args) -> Object {
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(401),
         ),
-        "unit/test_api_auth.py:227",
+        "unit/test_api_auth.py:246",
         None,
     );
     Object::None
@@ -836,7 +836,7 @@ fn r#TestMeEndpoint__test_me_with_invalid_token_returns_401(__args: Args) -> Obj
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(401),
         ),
-        "unit/test_api_auth.py:237",
+        "unit/test_api_auth.py:258",
         None,
     );
     Object::None
@@ -916,7 +916,7 @@ fn r#TestUpdateMeEndpoint__test_patch_name_updates_and_returns_new_value(__args:
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_auth.py:255",
+        "unit/test_api_auth.py:276",
         None,
     );
     object::assert_(
@@ -927,7 +927,7 @@ fn r#TestUpdateMeEndpoint__test_patch_name_updates_and_returns_new_value(__args:
             ),
             &object::str_("Bruno Soares"),
         ),
-        "unit/test_api_auth.py:256",
+        "unit/test_api_auth.py:277",
         None,
     );
     Object::None
@@ -989,7 +989,7 @@ fn r#TestUpdateMeEndpoint__test_patch_name_persists_visible_in_get_me(__args: Ar
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_auth.py:267",
+        "unit/test_api_auth.py:290",
         None,
     );
     object::assert_(
@@ -1000,7 +1000,7 @@ fn r#TestUpdateMeEndpoint__test_patch_name_persists_visible_in_get_me(__args: Ar
             ),
             &object::str_("Persistente"),
         ),
-        "unit/test_api_auth.py:268",
+        "unit/test_api_auth.py:291",
         None,
     );
     Object::None
@@ -1045,7 +1045,7 @@ fn r#TestUpdateMeEndpoint__test_patch_name_accepts_utf8(__args: Args) -> Object 
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_auth.py:278",
+        "unit/test_api_auth.py:303",
         None,
     );
     object::assert_(
@@ -1056,7 +1056,7 @@ fn r#TestUpdateMeEndpoint__test_patch_name_accepts_utf8(__args: Args) -> Object 
             ),
             &object::str_("João D'Ávila"),
         ),
-        "unit/test_api_auth.py:279",
+        "unit/test_api_auth.py:304",
         None,
     );
     Object::None
@@ -1104,7 +1104,7 @@ fn r#TestUpdateMeEndpoint__test_patch_name_sanitizes_whitespace(__args: Args) ->
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_auth.py:289",
+        "unit/test_api_auth.py:316",
         None,
     );
     object::assert_(
@@ -1115,7 +1115,7 @@ fn r#TestUpdateMeEndpoint__test_patch_name_sanitizes_whitespace(__args: Args) ->
             ),
             &object::str_("Bruno de Souza"),
         ),
-        "unit/test_api_auth.py:290",
+        "unit/test_api_auth.py:317",
         None,
     );
     Object::None
@@ -1163,7 +1163,7 @@ fn r#TestUpdateMeEndpoint__test_patch_name_caps_at_100(__args: Args) -> Object {
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_auth.py:299",
+        "unit/test_api_auth.py:328",
         None,
     );
     object::assert_(
@@ -1184,7 +1184,7 @@ fn r#TestUpdateMeEndpoint__test_patch_name_caps_at_100(__args: Args) -> Object {
             ),
             &Object::Int(100),
         ),
-        "unit/test_api_auth.py:300",
+        "unit/test_api_auth.py:329",
         None,
     );
     Object::None
@@ -1249,7 +1249,7 @@ fn r#TestUpdateMeEndpoint__test_patch_empty_body_does_nothing(__args: Args) -> O
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_auth.py:316",
+        "unit/test_api_auth.py:347",
         None,
     );
     object::assert_(
@@ -1260,7 +1260,7 @@ fn r#TestUpdateMeEndpoint__test_patch_empty_body_does_nothing(__args: Args) -> O
             ),
             &object::str_("Original"),
         ),
-        "unit/test_api_auth.py:317",
+        "unit/test_api_auth.py:348",
         None,
     );
     Object::None
@@ -1299,7 +1299,7 @@ fn r#TestUpdateMeEndpoint__test_patch_without_auth_returns_401(__args: Args) -> 
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(401),
         ),
-        "unit/test_api_auth.py:325",
+        "unit/test_api_auth.py:358",
         None,
     );
     Object::None
@@ -1403,7 +1403,7 @@ fn r#TestUsageEndpoint__test_usage_with_valid_token(__args: Args) -> Object {
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_auth.py:337",
+        "unit/test_api_auth.py:372",
         None,
     );
     r#body = object::call_method(&object::local(&r#r, "r"), "json", Args::new(vec![], vec![]));
@@ -1420,7 +1420,7 @@ fn r#TestUsageEndpoint__test_usage_with_valid_token(__args: Args) -> Object {
                 &object::local(&r#key, "key"),
                 &object::local(&r#body, "body"),
             ),
-            "unit/test_api_auth.py:340",
+            "unit/test_api_auth.py:375",
             None,
         );
     }
@@ -1454,7 +1454,7 @@ fn r#TestUsageEndpoint__test_usage_without_token_returns_401(__args: Args) -> Ob
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(401),
         ),
-        "unit/test_api_auth.py:348",
+        "unit/test_api_auth.py:385",
         None,
     );
     Object::None
@@ -1541,7 +1541,7 @@ fn r#TestToolsPolicy__test_get_and_put_policy(__args: Args) -> Object {
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_auth.py:367",
+        "unit/test_api_auth.py:408",
         None,
     );
     r#body = object::call_method(&object::local(&r#r, "r"), "json", Args::new(vec![], vec![]));
@@ -1550,7 +1550,7 @@ fn r#TestToolsPolicy__test_get_and_put_policy(__args: Args) -> Object {
             &object::getitem(&object::local(&r#body, "body"), &object::str_("disabled")),
             &object::list(vec![]),
         ),
-        "unit/test_api_auth.py:369",
+        "unit/test_api_auth.py:410",
         None,
     );
     object::assert_(
@@ -1558,7 +1558,7 @@ fn r#TestToolsPolicy__test_get_and_put_policy(__args: Args) -> Object {
             &object::str_("terminal"),
             &object::getitem(&object::local(&r#body, "body"), &object::str_("available")),
         ),
-        "unit/test_api_auth.py:370",
+        "unit/test_api_auth.py:411",
         None,
     );
     r#r = object::call_method(
@@ -1583,7 +1583,7 @@ fn r#TestToolsPolicy__test_get_and_put_policy(__args: Args) -> Object {
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_auth.py:375",
+        "unit/test_api_auth.py:416",
         None,
     );
     object::assert_(
@@ -1594,7 +1594,7 @@ fn r#TestToolsPolicy__test_get_and_put_policy(__args: Args) -> Object {
             ),
             &object::list(vec![object::str_("terminal")]),
         ),
-        "unit/test_api_auth.py:376",
+        "unit/test_api_auth.py:417",
         None,
     );
     r#r = object::call_method(
@@ -1613,7 +1613,7 @@ fn r#TestToolsPolicy__test_get_and_put_policy(__args: Args) -> Object {
             ),
             &object::list(vec![object::str_("terminal")]),
         ),
-        "unit/test_api_auth.py:379",
+        "unit/test_api_auth.py:420",
         None,
     );
     Object::None
@@ -1681,7 +1681,7 @@ fn r#TestToolsPolicy__test_put_unknown_tool_rejected(__args: Args) -> Object {
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(400),
         ),
-        "unit/test_api_auth.py:393",
+        "unit/test_api_auth.py:438",
         None,
     );
     Object::None
@@ -1715,7 +1715,7 @@ fn r#TestToolsPolicy__test_policy_without_token_returns_401(__args: Args) -> Obj
             ),
             &Object::Int(401),
         ),
-        "unit/test_api_auth.py:400",
+        "unit/test_api_auth.py:447",
         None,
     );
     Object::None
@@ -1804,7 +1804,7 @@ fn r#TestRefreshEndpoint__test_refresh_via_body_returns_new_tokens(__args: Args)
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_auth.py:417",
+        "unit/test_api_auth.py:464",
         None,
     );
     r#data = object::call_method(&object::local(&r#r, "r"), "json", Args::new(vec![], vec![]));
@@ -1816,7 +1816,7 @@ fn r#TestRefreshEndpoint__test_refresh_via_body_returns_new_tokens(__args: Args)
             ),
             &object::local(&r#old_refresh, "old_refresh"),
         ),
-        "unit/test_api_auth.py:419",
+        "unit/test_api_auth.py:466",
         None,
     );
     object::assert_(
@@ -1824,7 +1824,7 @@ fn r#TestRefreshEndpoint__test_refresh_via_body_returns_new_tokens(__args: Args)
             &object::str_("access_token"),
             &object::local(&r#data, "data"),
         ),
-        "unit/test_api_auth.py:420",
+        "unit/test_api_auth.py:467",
         None,
     );
     Object::None
@@ -1853,7 +1853,7 @@ fn r#TestRefreshEndpoint__test_refresh_with_invalid_token_returns_401(__args: Ar
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(401),
         ),
-        "unit/test_api_auth.py:424",
+        "unit/test_api_auth.py:471",
         None,
     );
     Object::None
@@ -1920,7 +1920,7 @@ fn r#TestRefreshEndpoint__test_double_refresh_with_same_token_returns_401(__args
             &object::getattr(&object::local(&r#r2, "r2"), "status_code"),
             &Object::Int(401),
         ),
-        "unit/test_api_auth.py:435",
+        "unit/test_api_auth.py:484",
         None,
     );
     Object::None
@@ -2008,7 +2008,7 @@ fn r#TestSignoutEndpoint__test_signout_clears_cookies(__args: Args) -> Object {
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_auth.py:452",
+        "unit/test_api_auth.py:501",
         None,
     );
     Object::None
@@ -2075,7 +2075,7 @@ fn r#TestSignoutEndpoint__test_after_signout_refresh_token_is_invalid(__args: Ar
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(401),
         ),
-        "unit/test_api_auth.py:463",
+        "unit/test_api_auth.py:512",
         None,
     );
     Object::None
@@ -2098,7 +2098,7 @@ fn r#TestSignoutEndpoint__test_signout_without_token_returns_200(__args: Args) -
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_auth.py:467",
+        "unit/test_api_auth.py:516",
         None,
     );
     Object::None
@@ -2184,7 +2184,7 @@ fn r#TestChangePasswordEndpoint__test_change_password_success(__args: Args) -> O
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &object::tuple(vec![Object::Int(200), Object::Int(400)]),
         ),
-        "unit/test_api_auth.py:484",
+        "unit/test_api_auth.py:535",
         None,
     );
     Object::None
@@ -2215,7 +2215,7 @@ fn r#TestChangePasswordEndpoint__test_change_password_without_auth_returns_401(
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(401),
         ),
-        "unit/test_api_auth.py:491",
+        "unit/test_api_auth.py:542",
         None,
     );
     Object::None
@@ -2253,7 +2253,7 @@ fn r#TestPasswordResetEndpoints__test_fluxo_completo_via_http(__args: Args) -> O
             &object::getattr(&object::local(&r#r_signup, "r_signup"), "status_code"),
             &object::tuple(vec![Object::Int(200), Object::Int(403)]),
         ),
-        "unit/test_api_auth.py:503",
+        "unit/test_api_auth.py:554",
         None,
     );
     if object::truthy(&object::cmp_eq(
@@ -2289,7 +2289,7 @@ fn r#TestPasswordResetEndpoints__test_fluxo_completo_via_http(__args: Args) -> O
             &object::getattr(&object::local(&r#r_request, "r_request"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_auth.py:510",
+        "unit/test_api_auth.py:561",
         None,
     );
     object::assert_(
@@ -2301,7 +2301,7 @@ fn r#TestPasswordResetEndpoints__test_fluxo_completo_via_http(__args: Args) -> O
             ),
             &object::dict(vec![(object::str_("ok"), Object::Bool(true))]),
         ),
-        "unit/test_api_auth.py:511",
+        "unit/test_api_auth.py:562",
         None,
     );
     r#token = object::call(
@@ -2316,7 +2316,7 @@ fn r#TestPasswordResetEndpoints__test_fluxo_completo_via_http(__args: Args) -> O
     );
     object::assert_(
         &object::is_not(&object::local(&r#token, "token"), &Object::None),
-        "unit/test_api_auth.py:518",
+        "unit/test_api_auth.py:569",
         None,
     );
     r#r_confirm = object::call_method(
@@ -2341,7 +2341,7 @@ fn r#TestPasswordResetEndpoints__test_fluxo_completo_via_http(__args: Args) -> O
             &object::getattr(&object::local(&r#r_confirm, "r_confirm"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_auth.py:524",
+        "unit/test_api_auth.py:575",
         None,
     );
     object::assert_(
@@ -2353,7 +2353,7 @@ fn r#TestPasswordResetEndpoints__test_fluxo_completo_via_http(__args: Args) -> O
             ),
             &object::dict(vec![(object::str_("ok"), Object::Bool(true))]),
         ),
-        "unit/test_api_auth.py:525",
+        "unit/test_api_auth.py:576",
         None,
     );
     r#r_signin = object::call_method(
@@ -2375,7 +2375,7 @@ fn r#TestPasswordResetEndpoints__test_fluxo_completo_via_http(__args: Args) -> O
             &object::getattr(&object::local(&r#r_signin, "r_signin"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_auth.py:531",
+        "unit/test_api_auth.py:582",
         None,
     );
     Object::None
@@ -2406,7 +2406,7 @@ fn r#TestPasswordResetEndpoints__test_email_inexistente_devolve_200_sem_revelar_
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_auth.py:540",
+        "unit/test_api_auth.py:593",
         None,
     );
     object::assert_(
@@ -2414,7 +2414,7 @@ fn r#TestPasswordResetEndpoints__test_email_inexistente_devolve_200_sem_revelar_
             &object::call_method(&object::local(&r#r, "r"), "json", Args::new(vec![], vec![])),
             &object::dict(vec![(object::str_("ok"), Object::Bool(true))]),
         ),
-        "unit/test_api_auth.py:541",
+        "unit/test_api_auth.py:594",
         None,
     );
     Object::None
@@ -2443,7 +2443,7 @@ fn r#TestPasswordResetEndpoints__test_token_invalido_devolve_400(__args: Args) -
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(400),
         ),
-        "unit/test_api_auth.py:548",
+        "unit/test_api_auth.py:601",
         None,
     );
     Object::None
@@ -2458,7 +2458,7 @@ fn r#TestEnvOverridesEndpoints___setup_root(__args: Args) -> Object {
     let mut self__ = __args.bind(0, "self", None);
     let mut r#root_tokens = __args.bind(1, "root_tokens", None);
     let mut ___ = Object::Unbound;
-    object::pending("unit/test_api_auth.py:560", "self._cached_access, *_");
+    object::pending("unit/test_api_auth.py:613", "self._cached_access, *_");
     Object::None
 }
 
@@ -2568,18 +2568,18 @@ fn r#TestEnvOverridesEndpoints__test_get_envs_empty_initially(__args: Args) -> O
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_auth.py:583",
+        "unit/test_api_auth.py:636",
         None,
     );
     r#data = object::call_method(&object::local(&r#r, "r"), "json", Args::new(vec![], vec![]));
     object::assert_(
         &object::in_(&object::str_("envs"), &object::local(&r#data, "data")),
-        "unit/test_api_auth.py:585",
+        "unit/test_api_auth.py:638",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("keys"), &object::local(&r#data, "data")),
-        "unit/test_api_auth.py:586",
+        "unit/test_api_auth.py:639",
         None,
     );
     Object::None
@@ -2626,7 +2626,7 @@ fn r#TestEnvOverridesEndpoints__test_set_and_get_env(__args: Args) -> Object {
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_auth.py:597",
+        "unit/test_api_auth.py:650",
         None,
     );
     r#r = object::call_method(
@@ -2643,7 +2643,7 @@ fn r#TestEnvOverridesEndpoints__test_set_and_get_env(__args: Args) -> Object {
             &object::str_("TEST_KEY"),
             &object::getitem(&object::local(&r#data, "data"), &object::str_("keys")),
         ),
-        "unit/test_api_auth.py:601",
+        "unit/test_api_auth.py:654",
         None,
     );
     object::assert_(
@@ -2654,7 +2654,7 @@ fn r#TestEnvOverridesEndpoints__test_set_and_get_env(__args: Args) -> Object {
             ),
             &object::str_("••••••••"),
         ),
-        "unit/test_api_auth.py:603",
+        "unit/test_api_auth.py:656",
         None,
     );
     Object::None
@@ -2708,7 +2708,7 @@ fn r#TestEnvOverridesEndpoints__test_delete_env(__args: Args) -> Object {
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_auth.py:615",
+        "unit/test_api_auth.py:668",
         None,
     );
     r#r = object::call_method(
@@ -2727,7 +2727,7 @@ fn r#TestEnvOverridesEndpoints__test_delete_env(__args: Args) -> Object {
                 &object::str_("keys"),
             ),
         ),
-        "unit/test_api_auth.py:618",
+        "unit/test_api_auth.py:671",
         None,
     );
     Object::None
@@ -2800,7 +2800,7 @@ fn r#TestEnvOverridesEndpoints__test_set_connect_key_without_pro_returns_402(
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(402),
         ),
-        "unit/test_api_auth.py:636",
+        "unit/test_api_auth.py:689",
         None,
     );
     Object::None
@@ -2869,7 +2869,7 @@ fn r#TestEnvOverridesEndpoints__test_set_connect_key_with_pro_succeeds(__args: A
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_auth.py:654",
+        "unit/test_api_auth.py:709",
         None,
     );
     Object::None
@@ -2970,7 +2970,7 @@ fn r#TestEnvOverridesEndpoints__test_delete_connect_key_never_gated(__args: Args
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_auth.py:679",
+        "unit/test_api_auth.py:734",
         None,
     );
     Object::None
@@ -3041,7 +3041,7 @@ fn r#TestEnvOverridesEndpoints__test_set_non_connect_key_never_gated(__args: Arg
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_auth.py:698",
+        "unit/test_api_auth.py:753",
         None,
     );
     Object::None
@@ -3141,7 +3141,7 @@ fn r#TestEnvOverridesEndpoints__test_set_env_llm_key_applies_to_os_environ_and_s
                     &object::getattr(&object::local(&r#r, "r"), "status_code"),
                     &Object::Int(200),
                 ),
-                "unit/test_api_auth.py:736",
+                "unit/test_api_auth.py:791",
                 None,
             );
             object::assert_(
@@ -3149,7 +3149,7 @@ fn r#TestEnvOverridesEndpoints__test_set_env_llm_key_applies_to_os_environ_and_s
                     &object::getitem(&object::name("os.environ"), &object::str_("GOOGLE_API_KEY")),
                     &object::str_("AIza-key-paga-nova"),
                 ),
-                "unit/test_api_auth.py:737",
+                "unit/test_api_auth.py:792",
                 None,
             );
             object::assert_(
@@ -3157,7 +3157,7 @@ fn r#TestEnvOverridesEndpoints__test_set_env_llm_key_applies_to_os_environ_and_s
                     &object::name("backend.settings.settings.google_api_key"),
                     &object::str_("AIza-key-paga-nova"),
                 ),
-                "unit/test_api_auth.py:738",
+                "unit/test_api_auth.py:793",
                 None,
             );
             object::assert_(
@@ -3176,7 +3176,7 @@ fn r#TestEnvOverridesEndpoints__test_set_env_llm_key_applies_to_os_environ_and_s
                     ),
                     &object::str_("GOOGLE_API_KEY=AIza-key-paga-nova"),
                 ),
-                "unit/test_api_auth.py:739",
+                "unit/test_api_auth.py:794",
                 None,
             );
             r#real_home_after = if object::truthy(&object::call_method(
@@ -3197,7 +3197,7 @@ fn r#TestEnvOverridesEndpoints__test_set_env_llm_key_applies_to_os_environ_and_s
                     &object::local(&r#real_home_after, "real_home_after"),
                     &object::local(&r#real_home_before, "real_home_before"),
                 ),
-                "unit/test_api_auth.py:747",
+                "unit/test_api_auth.py:802",
                 None,
             );
             Flow::Normal
@@ -3289,12 +3289,12 @@ fn r#TestEnvOverridesEndpoints__test_set_env_unknown_key_stays_override_only(
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_auth.py:766",
+        "unit/test_api_auth.py:823",
         None,
     );
     object::assert_(
         &object::not_in(&object::str_("GITHUB_TOKEN"), &object::name("os.environ")),
-        "unit/test_api_auth.py:767",
+        "unit/test_api_auth.py:824",
         None,
     );
     Object::None
@@ -3327,7 +3327,7 @@ fn r#TestEnvOverridesEndpoints__test_envs_without_auth_returns_401(__args: Args)
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(401),
         ),
-        "unit/test_api_auth.py:775",
+        "unit/test_api_auth.py:834",
         None,
     );
     Object::None
@@ -3342,7 +3342,7 @@ fn r#TestAdminEndpoints___setup_root(__args: Args) -> Object {
     let mut self__ = __args.bind(0, "self", None);
     let mut r#root_tokens = __args.bind(1, "root_tokens", None);
     let mut ___ = Object::Unbound;
-    object::pending("unit/test_api_auth.py:787", "self._cached_access, *_");
+    object::pending("unit/test_api_auth.py:846", "self._cached_access, *_");
     Object::None
 }
 
@@ -3450,13 +3450,13 @@ fn r#TestAdminEndpoints__test_list_users_as_root(__args: Args) -> Object {
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_auth.py:809",
+        "unit/test_api_auth.py:868",
         None,
     );
     r#data = object::call_method(&object::local(&r#r, "r"), "json", Args::new(vec![], vec![]));
     object::assert_(
         &object::in_(&object::str_("users"), &object::local(&r#data, "data")),
-        "unit/test_api_auth.py:811",
+        "unit/test_api_auth.py:870",
         None,
     );
     object::assert_(
@@ -3473,7 +3473,7 @@ fn r#TestAdminEndpoints__test_list_users_as_root(__args: Args) -> Object {
             ),
             &Object::Int(1),
         ),
-        "unit/test_api_auth.py:812",
+        "unit/test_api_auth.py:871",
         None,
     );
     Object::None
@@ -3506,7 +3506,7 @@ fn r#TestAdminEndpoints__test_list_users_without_auth_returns_4xx(__args: Args) 
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &object::tuple(vec![Object::Int(401), Object::Int(403)]),
         ),
-        "unit/test_api_auth.py:820",
+        "unit/test_api_auth.py:881",
         None,
     );
     Object::None
@@ -3544,7 +3544,7 @@ fn r#TestAdminEndpoints__test_get_audit_log_as_root(__args: Args) -> Object {
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_auth.py:825",
+        "unit/test_api_auth.py:886",
         None,
     );
     object::assert_(
@@ -3562,7 +3562,7 @@ fn r#TestAdminEndpoints__test_get_audit_log_as_root(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_api_auth.py:826",
+        "unit/test_api_auth.py:887",
         None,
     );
     Object::None
@@ -3601,7 +3601,7 @@ fn r#TestAdminEndpoints__test_audit_log_contains_signin_events(__args: Args) -> 
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_auth.py:834",
+        "unit/test_api_auth.py:895",
         None,
     );
     r#events = object::call_method(&object::local(&r#r, "r"), "json", Args::new(vec![], vec![]));
@@ -3624,7 +3624,7 @@ fn r#TestAdminEndpoints__test_audit_log_contains_signin_events(__args: Args) -> 
                 vec![],
             ),
         ),
-        "unit/test_api_auth.py:836",
+        "unit/test_api_auth.py:897",
         None,
     );
     Object::None

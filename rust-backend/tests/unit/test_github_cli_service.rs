@@ -254,7 +254,7 @@ fn r#test_run_gh_uses_safe_environment_and_redacts_credentials(__args: Args) -> 
                     ),
                 ]),
             ),
-            "unit/test_github_cli_service.py:61",
+            "unit/test_github_cli_service.py:66",
             None,
         );
         let __values1 = object::unpack(
@@ -272,7 +272,7 @@ fn r#test_run_gh_uses_safe_environment_and_redacts_credentials(__args: Args) -> 
                     vec![],
                 ),
             ),
-            "unit/test_github_cli_service.py:67",
+            "unit/test_github_cli_service.py:72",
             None,
         );
         object::assert_(
@@ -280,7 +280,7 @@ fn r#test_run_gh_uses_safe_environment_and_redacts_credentials(__args: Args) -> 
                 &object::getitem(&object::local(&r#env, "env"), &object::str_("GH_TOKEN")),
                 &object::str_("user-token"),
             ),
-            "unit/test_github_cli_service.py:68",
+            "unit/test_github_cli_service.py:73",
             None,
         );
         object::assert_(
@@ -288,7 +288,7 @@ fn r#test_run_gh_uses_safe_environment_and_redacts_credentials(__args: Args) -> 
                 &object::getitem(&object::local(&r#env, "env"), &object::str_("GH_PAGER")),
                 &object::str_(""),
             ),
-            "unit/test_github_cli_service.py:69",
+            "unit/test_github_cli_service.py:74",
             None,
         );
         object::assert_(
@@ -299,7 +299,7 @@ fn r#test_run_gh_uses_safe_environment_and_redacts_credentials(__args: Args) -> 
                 ),
                 &object::str_("1"),
             ),
-            "unit/test_github_cli_service.py:70",
+            "unit/test_github_cli_service.py:75",
             None,
         );
         object::assert_(
@@ -310,7 +310,7 @@ fn r#test_run_gh_uses_safe_environment_and_redacts_credentials(__args: Args) -> 
                 ),
                 &object::str_("1"),
             ),
-            "unit/test_github_cli_service.py:71",
+            "unit/test_github_cli_service.py:76",
             None,
         );
         object::assert_(
@@ -318,7 +318,7 @@ fn r#test_run_gh_uses_safe_environment_and_redacts_credentials(__args: Args) -> 
                 &object::getitem(&object::local(&r#env, "env"), &object::str_("NO_COLOR")),
                 &object::str_("1"),
             ),
-            "unit/test_github_cli_service.py:72",
+            "unit/test_github_cli_service.py:77",
             None,
         );
         object::assert_(
@@ -326,7 +326,7 @@ fn r#test_run_gh_uses_safe_environment_and_redacts_credentials(__args: Args) -> 
                 &object::str_("ghp_12345678901234567890"),
                 &object::getattr(&object::local(&r#caplog, "caplog"), "text"),
             ),
-            "unit/test_github_cli_service.py:73",
+            "unit/test_github_cli_service.py:78",
             None,
         );
         object::assert_(
@@ -334,7 +334,7 @@ fn r#test_run_gh_uses_safe_environment_and_redacts_credentials(__args: Args) -> 
                 &object::str_("github_pat_12345678901234567890"),
                 &object::getattr(&object::local(&r#caplog, "caplog"), "text"),
             ),
-            "unit/test_github_cli_service.py:74",
+            "unit/test_github_cli_service.py:79",
             None,
         );
         object::assert_(
@@ -342,7 +342,7 @@ fn r#test_run_gh_uses_safe_environment_and_redacts_credentials(__args: Args) -> 
                 &object::str_("user-token"),
                 &object::getattr(&object::local(&r#caplog, "caplog"), "text"),
             ),
-            "unit/test_github_cli_service.py:75",
+            "unit/test_github_cli_service.py:80",
             None,
         );
         Object::None
@@ -419,7 +419,7 @@ fn r#test_run_gh_sends_write_body_only_over_stdin(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_github_cli_service.py:97",
+            "unit/test_github_cli_service.py:104",
             None,
         );
         object::assert_(
@@ -431,7 +431,7 @@ fn r#test_run_gh_sends_write_body_only_over_stdin(__args: Args) -> Object {
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_github_cli_service.py:98",
+            "unit/test_github_cli_service.py:105",
             None,
         );
         Object::None
@@ -493,7 +493,7 @@ fn r#test_run_gh_rejects_body_in_argv(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_github_cli_service.py:111",
+            "unit/test_github_cli_service.py:118",
             None,
         );
         object::assert_(
@@ -501,7 +501,7 @@ fn r#test_run_gh_rejects_body_in_argv(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("code")),
                 &object::str_("gh_body_in_argv"),
             ),
-            "unit/test_github_cli_service.py:112",
+            "unit/test_github_cli_service.py:119",
             None,
         );
         object::call_method(
@@ -547,7 +547,7 @@ fn r#test_run_gh_classifies_missing_binary(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_github_cli_service.py:124",
+            "unit/test_github_cli_service.py:131",
             None,
         );
         object::assert_(
@@ -555,7 +555,7 @@ fn r#test_run_gh_classifies_missing_binary(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("code")),
                 &object::str_("gh_unavailable"),
             ),
-            "unit/test_github_cli_service.py:125",
+            "unit/test_github_cli_service.py:132",
             None,
         );
         Object::None
@@ -642,7 +642,7 @@ fn r#test_run_gh_classifies_unauthenticated_process(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_github_cli_service.py:144",
+            "unit/test_github_cli_service.py:153",
             None,
         );
         object::assert_(
@@ -650,7 +650,7 @@ fn r#test_run_gh_classifies_unauthenticated_process(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("code")),
                 &object::str_("gh_unauthenticated"),
             ),
-            "unit/test_github_cli_service.py:145",
+            "unit/test_github_cli_service.py:154",
             None,
         );
         Object::None
@@ -737,7 +737,7 @@ fn r#test_run_gh_redacts_credentials_from_process_errors(__args: Args) -> Object
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_github_cli_service.py:168",
+            "unit/test_github_cli_service.py:177",
             None,
         );
         object::assert_(
@@ -748,7 +748,7 @@ fn r#test_run_gh_redacts_credentials_from_process_errors(__args: Args) -> Object
                     &object::str_("message"),
                 ),
             ),
-            "unit/test_github_cli_service.py:169",
+            "unit/test_github_cli_service.py:178",
             None,
         );
         object::assert_(
@@ -759,7 +759,7 @@ fn r#test_run_gh_redacts_credentials_from_process_errors(__args: Args) -> Object
                     &object::str_("message"),
                 ),
             ),
-            "unit/test_github_cli_service.py:170",
+            "unit/test_github_cli_service.py:179",
             None,
         );
         object::assert_(
@@ -770,7 +770,7 @@ fn r#test_run_gh_redacts_credentials_from_process_errors(__args: Args) -> Object
                     &object::str_("message"),
                 ),
             ),
-            "unit/test_github_cli_service.py:171",
+            "unit/test_github_cli_service.py:180",
             None,
         );
         object::assert_(
@@ -781,7 +781,7 @@ fn r#test_run_gh_redacts_credentials_from_process_errors(__args: Args) -> Object
                     &object::str_("message"),
                 ),
             ),
-            "unit/test_github_cli_service.py:172",
+            "unit/test_github_cli_service.py:181",
             None,
         );
         Object::None
@@ -899,7 +899,7 @@ fn r#test_run_gh_uses_separate_read_and_write_timeouts(__args: Args) -> Object {
                 &object::local(&r#seen, "seen"),
                 &object::list(vec![Object::Float(30.0), Object::Float(120.0)]),
             ),
-            "unit/test_github_cli_service.py:199",
+            "unit/test_github_cli_service.py:212",
             None,
         );
         Object::None
@@ -994,12 +994,12 @@ fn r#test_run_gh_kills_process_after_timeout(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("code")),
                 &object::str_("gh_timeout"),
             ),
-            "unit/test_github_cli_service.py:222",
+            "unit/test_github_cli_service.py:239",
             None,
         );
         object::assert_(
             &object::getattr(&object::local(&r#process, "process"), "killed"),
-            "unit/test_github_cli_service.py:223",
+            "unit/test_github_cli_service.py:240",
             None,
         );
         Object::None
@@ -1085,7 +1085,7 @@ fn r#test_run_gh_exposes_only_etag_and_rate_headers(__args: Args) -> Object {
                 ),
                 &Object::Int(200),
             ),
-            "unit/test_github_cli_service.py:245",
+            "unit/test_github_cli_service.py:264",
             None,
         );
         object::assert_(
@@ -1093,7 +1093,7 @@ fn r#test_run_gh_exposes_only_etag_and_rate_headers(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("etag")),
                 &object::str_("\"etag-1\""),
             ),
-            "unit/test_github_cli_service.py:246",
+            "unit/test_github_cli_service.py:265",
             None,
         );
         object::assert_(
@@ -1104,7 +1104,7 @@ fn r#test_run_gh_exposes_only_etag_and_rate_headers(__args: Args) -> Object {
                 ),
                 &object::str_("9"),
             ),
-            "unit/test_github_cli_service.py:247",
+            "unit/test_github_cli_service.py:266",
             None,
         );
         object::assert_(
@@ -1112,7 +1112,7 @@ fn r#test_run_gh_exposes_only_etag_and_rate_headers(__args: Args) -> Object {
                 &object::str_("authorization"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_github_cli_service.py:248",
+            "unit/test_github_cli_service.py:267",
             None,
         );
         Object::None
@@ -1213,7 +1213,7 @@ fn r#test_run_gh_returns_rate_limit_reset_from_http_headers(__args: Args) -> Obj
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("code")),
                 &object::str_("rate_limited"),
             ),
-            "unit/test_github_cli_service.py:273",
+            "unit/test_github_cli_service.py:294",
             None,
         );
         object::assert_(
@@ -1224,7 +1224,7 @@ fn r#test_run_gh_returns_rate_limit_reset_from_http_headers(__args: Args) -> Obj
                 ),
                 &object::local(&r#reset_at, "reset_at"),
             ),
-            "unit/test_github_cli_service.py:274",
+            "unit/test_github_cli_service.py:295",
             None,
         );
         object::assert_(
@@ -1235,7 +1235,7 @@ fn r#test_run_gh_returns_rate_limit_reset_from_http_headers(__args: Args) -> Obj
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_github_cli_service.py:275",
+            "unit/test_github_cli_service.py:296",
             None,
         );
         Object::None
@@ -1292,7 +1292,7 @@ fn r#test_github_auth_epoch_is_a_non_reversible_token_digest(__args: Args) -> Ob
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_github_cli_service.py:290",
+            "unit/test_github_cli_service.py:313",
             None,
         );
         object::assert_(
@@ -1300,7 +1300,7 @@ fn r#test_github_auth_epoch_is_a_non_reversible_token_digest(__args: Args) -> Ob
                 &object::str_("private-token"),
                 &object::local(&r#epoch, "epoch"),
             ),
-            "unit/test_github_cli_service.py:291",
+            "unit/test_github_cli_service.py:314",
             None,
         );
         Object::None

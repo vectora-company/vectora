@@ -182,7 +182,7 @@ fn r#TestCredenciais__test_sem_credencial_avisa_e_nao_faz_chamada(__args: Args) 
         }
         object::assert_(
             &object::in_(&object::str_("error"), &object::local(&r#saida, "saida")),
-            "unit/test_tools_homeassistant.py:74",
+            "unit/test_tools_homeassistant.py:84",
             None,
         );
         object::assert_(
@@ -190,7 +190,7 @@ fn r#TestCredenciais__test_sem_credencial_avisa_e_nao_faz_chamada(__args: Args) 
                 &object::str_("HOME_ASSISTANT_TOKEN"),
                 &object::getitem(&object::local(&r#saida, "saida"), &object::str_("error")),
             ),
-            "unit/test_tools_homeassistant.py:75",
+            "unit/test_tools_homeassistant.py:85",
             None,
         );
         Object::None
@@ -248,7 +248,7 @@ fn r#TestCredenciais__test_token_rejeitado_diz_que_e_o_token(__args: Args) -> Ob
         }
         object::assert_(
             &object::in_(&object::str_("error"), &object::local(&r#saida, "saida")),
-            "unit/test_tools_homeassistant.py:88",
+            "unit/test_tools_homeassistant.py:98",
             None,
         );
         object::assert_(
@@ -260,7 +260,7 @@ fn r#TestCredenciais__test_token_rejeitado_diz_que_e_o_token(__args: Args) -> Ob
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_tools_homeassistant.py:89",
+            "unit/test_tools_homeassistant.py:99",
             None,
         );
         Object::None
@@ -314,7 +314,7 @@ fn r#TestListEntities__test_lista_e_filtra_por_dominio(__args: Args) -> Object {
                         ),
                         &object::str_("/api/states"),
                     ),
-                    "unit/test_tools_homeassistant.py:96",
+                    "unit/test_tools_homeassistant.py:106",
                     None,
                 );
                 object::assert_(
@@ -325,7 +325,7 @@ fn r#TestListEntities__test_lista_e_filtra_por_dominio(__args: Args) -> Object {
                         ),
                         &object::str_("Bearer tok"),
                     ),
-                    "unit/test_tools_homeassistant.py:97",
+                    "unit/test_tools_homeassistant.py:107",
                     None,
                 );
                 return object::call(
@@ -364,7 +364,7 @@ fn r#TestListEntities__test_lista_e_filtra_por_dominio(__args: Args) -> Object {
                     ),
                     &Object::Int(2),
                 ),
-                "unit/test_tools_homeassistant.py:102",
+                "unit/test_tools_homeassistant.py:112",
                 None,
             );
             r#so_luz = object::call(
@@ -396,7 +396,7 @@ fn r#TestListEntities__test_lista_e_filtra_por_dominio(__args: Args) -> Object {
                     },
                     &object::list(vec![object::str_("light.sala")]),
                 ),
-                "unit/test_tools_homeassistant.py:105",
+                "unit/test_tools_homeassistant.py:115",
                 None,
             );
             Flow::Normal
@@ -458,7 +458,7 @@ fn r#TestListEntities__test_dominio_sem_nenhuma_entidade_devolve_lista_vazia(
                 &object::getitem(&object::local(&r#saida, "saida"), &object::str_("entities")),
                 &object::list(vec![]),
             ),
-            "unit/test_tools_homeassistant.py:119",
+            "unit/test_tools_homeassistant.py:129",
             None,
         );
         object::assert_(
@@ -466,7 +466,7 @@ fn r#TestListEntities__test_dominio_sem_nenhuma_entidade_devolve_lista_vazia(
                 &object::str_("climate"),
                 &object::getitem(&object::local(&r#saida, "saida"), &object::str_("warning")),
             ),
-            "unit/test_tools_homeassistant.py:120",
+            "unit/test_tools_homeassistant.py:130",
             None,
         );
         Object::None
@@ -496,7 +496,7 @@ fn r#TestGetState__test_estado_de_entidade_existente(__args: Args) -> Object {
                         ),
                         &object::str_("/api/states/light.sala"),
                     ),
-                    "unit/test_tools_homeassistant.py:127",
+                    "unit/test_tools_homeassistant.py:137",
                     None,
                 );
                 return object::call(
@@ -540,7 +540,7 @@ fn r#TestGetState__test_estado_de_entidade_existente(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#saida, "saida"), &object::str_("state")),
                 &object::str_("on"),
             ),
-            "unit/test_tools_homeassistant.py:133",
+            "unit/test_tools_homeassistant.py:143",
             None,
         );
         Object::None
@@ -604,7 +604,7 @@ fn r#TestGetState__test_entidade_inexistente_nomeia_a_entidade(__args: Args) -> 
                 &object::str_("light.inexistente"),
                 &object::getitem(&object::local(&r#saida, "saida"), &object::str_("error")),
             ),
-            "unit/test_tools_homeassistant.py:145",
+            "unit/test_tools_homeassistant.py:155",
             None,
         );
         Object::None
@@ -720,7 +720,7 @@ fn r#TestListServices__test_servicos_do_dominio_pedido(__args: Args) -> Object {
                 ),
                 &object::list(vec![object::str_("turn_off"), object::str_("turn_on")]),
             ),
-            "unit/test_tools_homeassistant.py:163",
+            "unit/test_tools_homeassistant.py:173",
             None,
         );
         Object::None
@@ -772,7 +772,7 @@ fn r#TestListServices__test_corpo_fora_do_formato_vira_erro_tipado(__args: Args)
         }
         object::assert_(
             &object::in_(&object::str_("error"), &object::local(&r#saida, "saida")),
-            "unit/test_tools_homeassistant.py:176",
+            "unit/test_tools_homeassistant.py:186",
             None,
         );
         Object::None
@@ -825,7 +825,7 @@ fn r#TestCallService__test_chama_servico_e_devolve_o_que_mudou(__args: Args) -> 
                         ),
                         &object::str_("/api/services/light/turn_on"),
                     ),
-                    "unit/test_tools_homeassistant.py:183",
+                    "unit/test_tools_homeassistant.py:193",
                     None,
                 );
                 object::assert_(
@@ -842,7 +842,7 @@ fn r#TestCallService__test_chama_servico_e_devolve_o_que_mudou(__args: Args) -> 
                             (object::str_("brightness"), Object::Int(120)),
                         ]),
                     ),
-                    "unit/test_tools_homeassistant.py:184",
+                    "unit/test_tools_homeassistant.py:194",
                     None,
                 );
                 return object::call(
@@ -912,7 +912,7 @@ fn r#TestCallService__test_chama_servico_e_devolve_o_que_mudou(__args: Args) -> 
                 ),
                 &object::str_("light.sala"),
             ),
-            "unit/test_tools_homeassistant.py:200",
+            "unit/test_tools_homeassistant.py:210",
             None,
         );
         Object::None
@@ -978,12 +978,12 @@ fn r#TestCallService__test_servico_inexistente_nao_finge_sucesso(__args: Args) -
         }
         object::assert_(
             &object::in_(&object::str_("error"), &object::local(&r#saida, "saida")),
-            "unit/test_tools_homeassistant.py:220",
+            "unit/test_tools_homeassistant.py:230",
             None,
         );
         object::assert_(
             &object::not_in(&object::str_("changed"), &object::local(&r#saida, "saida")),
-            "unit/test_tools_homeassistant.py:221",
+            "unit/test_tools_homeassistant.py:231",
             None,
         );
         Object::None
@@ -1026,7 +1026,7 @@ fn r#TestAprovacaoHumana__test_so_a_tool_de_acao_exige_aprovacao(__args: Args) -
             &object::str_("ha_call_service"),
             &object::name("backend.engine.hitl.REQUIRE_APPROVAL"),
         ),
-        "unit/test_tools_homeassistant.py:233",
+        "unit/test_tools_homeassistant.py:243",
         None,
     );
     for __item24 in object::iter(&object::tuple(vec![
@@ -1040,7 +1040,7 @@ fn r#TestAprovacaoHumana__test_so_a_tool_de_acao_exige_aprovacao(__args: Args) -
                 &object::local(&r#leitura, "leitura"),
                 &object::name("backend.engine.hitl.REQUIRE_APPROVAL"),
             ),
-            "unit/test_tools_homeassistant.py:235",
+            "unit/test_tools_homeassistant.py:245",
             None,
         );
     }
@@ -1069,7 +1069,7 @@ fn r#TestAprovacaoHumana__test_as_quatro_tools_chegam_no_agente(__args: Args) ->
             ]),
             &object::local(&r#nomes, "nomes"),
         ),
-        "unit/test_tools_homeassistant.py:241",
+        "unit/test_tools_homeassistant.py:251",
         None,
     );
     Object::None
@@ -1118,7 +1118,7 @@ fn r#TestAprovacaoHumana__test_schema_das_quatro_tools_nunca_expoe_parametro_sem
             ),
             &Object::Int(4),
         ),
-        "unit/test_tools_homeassistant.py:262",
+        "unit/test_tools_homeassistant.py:272",
         None,
     );
     for __item27 in object::iter(&object::local(&r#tools, "tools")) {
@@ -1153,7 +1153,7 @@ fn r#TestAprovacaoHumana__test_schema_das_quatro_tools_nunca_expoe_parametro_sem
                 &object::str_("http_client"),
                 &object::local(&r#properties, "properties"),
             ),
-            "unit/test_tools_homeassistant.py:267",
+            "unit/test_tools_homeassistant.py:277",
             None,
         );
         for __item28 in object::iter(&object::call_method(
@@ -1192,7 +1192,7 @@ fn r#TestAprovacaoHumana__test_schema_das_quatro_tools_nunca_expoe_parametro_sem
                         object::local(&r#has_any_of, "has_any_of")
                     }
                 },
-                "unit/test_tools_homeassistant.py:272",
+                "unit/test_tools_homeassistant.py:282",
                 Some(object::fstring(vec![
                     object::format_value(
                         &object::getattr(&object::local(&r#tool, "tool"), "name"),
@@ -1248,7 +1248,7 @@ fn r#TestCatalogoDeIntegracao__test_home_assistant_aparece_com_os_dois_campos(
             &object::getitem(&object::local(&r#entrada, "entrada"), &object::str_("kind")),
             &object::str_("apikey"),
         ),
-        "unit/test_tools_homeassistant.py:285",
+        "unit/test_tools_homeassistant.py:295",
         None,
     );
     object::assert_(
@@ -1259,7 +1259,7 @@ fn r#TestCatalogoDeIntegracao__test_home_assistant_aparece_com_os_dois_campos(
             ),
             &object::str_("HOME_ASSISTANT_TOKEN"),
         ),
-        "unit/test_tools_homeassistant.py:286",
+        "unit/test_tools_homeassistant.py:296",
         None,
     );
     object::assert_(
@@ -1270,7 +1270,7 @@ fn r#TestCatalogoDeIntegracao__test_home_assistant_aparece_com_os_dois_campos(
                 &object::str_("extra_vars"),
             ),
         ),
-        "unit/test_tools_homeassistant.py:287",
+        "unit/test_tools_homeassistant.py:297",
         None,
     );
     Object::None
@@ -1285,7 +1285,7 @@ fn r#TestCatalogoDeIntegracao__test_credencial_salva_pela_ui_chega_no_processo(
             &object::str_("HOME_ASSISTANT_TOKEN"),
             &object::name("backend.services.env_keys.RUNTIME_ENV_KEYS"),
         ),
-        "unit/test_tools_homeassistant.py:294",
+        "unit/test_tools_homeassistant.py:304",
         None,
     );
     object::assert_(
@@ -1293,7 +1293,7 @@ fn r#TestCatalogoDeIntegracao__test_credencial_salva_pela_ui_chega_no_processo(
             &object::str_("HOME_ASSISTANT_URL"),
             &object::name("backend.services.env_keys.RUNTIME_ENV_KEYS"),
         ),
-        "unit/test_tools_homeassistant.py:295",
+        "unit/test_tools_homeassistant.py:305",
         None,
     );
     Object::None

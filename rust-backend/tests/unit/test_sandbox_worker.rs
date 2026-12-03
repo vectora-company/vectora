@@ -88,7 +88,7 @@ fn r#test_exec_returns_stdout_stderr_exit_code(__args: Args) -> Object {
                     (object::str_("exit_code"), Object::Int(0)),
                 ]),
             ),
-            "unit/test_sandbox_worker.py:26",
+            "unit/test_sandbox_worker.py:30",
             None,
         );
         Object::None
@@ -163,7 +163,7 @@ fn r#test_exec_nonzero_exit_code_propagated(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#resp, "resp"), &object::str_("exit_code")),
                 &Object::Int(2),
             ),
-            "unit/test_sandbox_worker.py:40",
+            "unit/test_sandbox_worker.py:46",
             None,
         );
         object::assert_(
@@ -171,7 +171,7 @@ fn r#test_exec_nonzero_exit_code_propagated(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#resp, "resp"), &object::str_("stderr")),
                 &object::str_("boom\n"),
             ),
-            "unit/test_sandbox_worker.py:41",
+            "unit/test_sandbox_worker.py:47",
             None,
         );
         Object::None
@@ -229,12 +229,12 @@ fn r#test_exec_command_not_found_returns_error_not_exception(__args: Args) -> Ob
                 &object::getitem(&object::local(&r#resp, "resp"), &object::str_("id")),
                 &Object::Int(3),
             ),
-            "unit/test_sandbox_worker.py:53",
+            "unit/test_sandbox_worker.py:61",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("error"), &object::local(&r#resp, "resp")),
-            "unit/test_sandbox_worker.py:54",
+            "unit/test_sandbox_worker.py:62",
             None,
         );
         Object::None
@@ -294,7 +294,7 @@ fn r#test_write_then_read_file_roundtrip(__args: Args) -> Object {
                     (object::str_("ok"), Object::Bool(true)),
                 ]),
             ),
-            "unit/test_sandbox_worker.py:68",
+            "unit/test_sandbox_worker.py:76",
             None,
         );
         object::assert_(
@@ -305,7 +305,7 @@ fn r#test_write_then_read_file_roundtrip(__args: Args) -> Object {
                     (object::str_("content"), object::str_("olá")),
                 ]),
             ),
-            "unit/test_sandbox_worker.py:69",
+            "unit/test_sandbox_worker.py:77",
             None,
         );
         Object::None
@@ -344,12 +344,12 @@ fn r#test_read_file_missing_returns_error_not_exception(__args: Args) -> Object 
                 &object::getitem(&object::local(&r#resp, "resp"), &object::str_("id")),
                 &Object::Int(6),
             ),
-            "unit/test_sandbox_worker.py:78",
+            "unit/test_sandbox_worker.py:86",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("error"), &object::local(&r#resp, "resp")),
-            "unit/test_sandbox_worker.py:79",
+            "unit/test_sandbox_worker.py:87",
             None,
         );
         Object::None
@@ -380,7 +380,7 @@ fn r#test_unknown_op_returns_error(__args: Args) -> Object {
                     ),
                 ]),
             ),
-            "unit/test_sandbox_worker.py:86",
+            "unit/test_sandbox_worker.py:94",
             None,
         );
         Object::None
@@ -790,7 +790,7 @@ fn r#test_main_repassa_allow_tcp_ports_pro_apply_landlock(__args: Args) -> Objec
                 &object::getitem(&object::local(&r#args, "args"), &Object::Int(2)),
                 &object::tuple(vec![Object::Int(443), Object::Int(8080)]),
             ),
-            "unit/test_sandbox_worker.py:176",
+            "unit/test_sandbox_worker.py:188",
             None,
         );
         Object::None
@@ -895,7 +895,7 @@ fn r#test_main_sem_allow_tcp_ports_repassa_tupla_vazia(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#args, "args"), &Object::Int(2)),
                 &object::tuple(vec![]),
             ),
-            "unit/test_sandbox_worker.py:198",
+            "unit/test_sandbox_worker.py:210",
             None,
         );
         Object::None
@@ -978,7 +978,7 @@ fn r#test_exec_com_env_substitui_o_ambiente_herdado(__args: Args) -> Object {
                 ),
                 &object::dict(vec![(object::str_("PATH"), object::str_("/usr/bin"))]),
             ),
-            "unit/test_sandbox_worker.py:213",
+            "unit/test_sandbox_worker.py:227",
             None,
         );
         Object::None

@@ -68,15 +68,15 @@ fn r#_pdf(pages__arg: i64) -> Vec<u8> {
             "getvalue",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_media_tools_options.py:42",
+        "unit/test_media_tools_options.py:45",
     );
-    convert::to::<Vec<u8>>(&Object::None, "unit/test_media_tools_options.py:34")
+    convert::to::<Vec<u8>>(&Object::None, "unit/test_media_tools_options.py:37")
 }
 
 fn r#_pdf__call(__args: Args) -> Object {
     Object::from(r#_pdf(convert::to::<i64>(
         &__args.bind(0, "pages", None),
-        "unit/test_media_tools_options.py:34",
+        "unit/test_media_tools_options.py:37",
     )))
 }
 
@@ -117,18 +117,18 @@ fn r#_make_video(path__arg: PathBuf, seconds__arg: i64) -> () {
             vec![("check", Object::Bool(true))],
         ),
     );
-    convert::to::<()>(&Object::None, "unit/test_media_tools_options.py:45")
+    convert::to::<()>(&Object::None, "unit/test_media_tools_options.py:48")
 }
 
 fn r#_make_video__call(__args: Args) -> Object {
     Object::from(r#_make_video(
         convert::to::<PathBuf>(
             &__args.bind(0, "path", None),
-            "unit/test_media_tools_options.py:45",
+            "unit/test_media_tools_options.py:48",
         ),
         convert::to::<i64>(
             &__args.bind(1, "seconds", None),
-            "unit/test_media_tools_options.py:45",
+            "unit/test_media_tools_options.py:48",
         ),
     ))
 }
@@ -217,7 +217,7 @@ fn r#TestLimites__test_padroes_sao_bem_maiores_que_antes(__args: Args) -> Object
             ]),
             &object::tuple(vec![Object::Int(20), Object::Int(12)]),
         ),
-        "unit/test_media_tools_options.py:85",
+        "unit/test_media_tools_options.py:88",
         None,
     );
     object::assert_(
@@ -229,7 +229,7 @@ fn r#TestLimites__test_padroes_sao_bem_maiores_que_antes(__args: Args) -> Object
             ]),
             &object::tuple(vec![Object::Int(1280), Object::Int(80), Object::Int(60)]),
         ),
-        "unit/test_media_tools_options.py:86",
+        "unit/test_media_tools_options.py:89",
         None,
     );
     Object::None
@@ -262,7 +262,7 @@ fn r#TestLimites__test_configuracao_vence_e_respeita_os_tetos(__args: Args) -> O
             &object::getattr(&object::local(&r#limits, "limits"), "pdf_pages"),
             &Object::Int(120),
         ),
-        "unit/test_media_tools_options.py:99",
+        "unit/test_media_tools_options.py:100",
         None,
     );
     object::assert_(
@@ -270,7 +270,7 @@ fn r#TestLimites__test_configuracao_vence_e_respeita_os_tetos(__args: Args) -> O
             &object::getattr(&object::local(&r#limits, "limits"), "video_frames"),
             &Object::Int(40),
         ),
-        "unit/test_media_tools_options.py:100",
+        "unit/test_media_tools_options.py:101",
         None,
     );
     object::assert_(
@@ -278,7 +278,7 @@ fn r#TestLimites__test_configuracao_vence_e_respeita_os_tetos(__args: Args) -> O
             &object::getattr(&object::local(&r#limits, "limits"), "max_side"),
             &Object::Int(4096),
         ),
-        "unit/test_media_tools_options.py:101",
+        "unit/test_media_tools_options.py:102",
         None,
     );
     object::assert_(
@@ -286,7 +286,7 @@ fn r#TestLimites__test_configuracao_vence_e_respeita_os_tetos(__args: Args) -> O
             &object::getattr(&object::local(&r#limits, "limits"), "quality"),
             &Object::Int(30),
         ),
-        "unit/test_media_tools_options.py:102",
+        "unit/test_media_tools_options.py:103",
         None,
     );
     object::assert_(
@@ -294,7 +294,7 @@ fn r#TestLimites__test_configuracao_vence_e_respeita_os_tetos(__args: Args) -> O
             &object::getattr(&object::local(&r#limits, "limits"), "max_images"),
             &Object::Int(60),
         ),
-        "unit/test_media_tools_options.py:103",
+        "unit/test_media_tools_options.py:104",
         None,
     );
     Object::None
@@ -323,7 +323,7 @@ fn r#TestLimites__test_opcoes_da_chamada_ficam_dentro_dos_tetos(__args: Args) ->
             ]),
             &object::tuple(vec![Object::Int(4096), Object::Int(30)]),
         ),
-        "unit/test_media_tools_options.py:109",
+        "unit/test_media_tools_options.py:108",
         None,
     );
     object::assert_(
@@ -331,7 +331,7 @@ fn r#TestLimites__test_opcoes_da_chamada_ficam_dentro_dos_tetos(__args: Args) ->
             &object::getattr(&object::local(&r#options, "options"), "image_format"),
             &object::str_("png"),
         ),
-        "unit/test_media_tools_options.py:110",
+        "unit/test_media_tools_options.py:109",
         None,
     );
     object::assert_(
@@ -345,7 +345,7 @@ fn r#TestLimites__test_opcoes_da_chamada_ficam_dentro_dos_tetos(__args: Args) ->
             ),
             &Object::Int(1280),
         ),
-        "unit/test_media_tools_options.py:111",
+        "unit/test_media_tools_options.py:110",
         None,
     );
     object::assert_(
@@ -359,7 +359,7 @@ fn r#TestLimites__test_opcoes_da_chamada_ficam_dentro_dos_tetos(__args: Args) ->
             ),
             &object::str_("jpeg"),
         ),
-        "unit/test_media_tools_options.py:112",
+        "unit/test_media_tools_options.py:111",
         None,
     );
     Object::None
@@ -417,7 +417,7 @@ fn r#TestInstantesDosQuadros__test_quadros_uniformes_no_centro_de_cada_fatia(
                 Object::Float(8.75),
             ]),
         ),
-        "unit/test_media_tools_options.py:117",
+        "unit/test_media_tools_options.py:116",
         None,
     );
     Object::None
@@ -447,7 +447,7 @@ fn r#TestInstantesDosQuadros__test_intervalo_em_ms_dentro_do_trecho(__args: Args
                 Object::Float(6.0),
             ]),
         ),
-        "unit/test_media_tools_options.py:123",
+        "unit/test_media_tools_options.py:122",
         None,
     );
     Object::None
@@ -473,7 +473,7 @@ fn r#TestInstantesDosQuadros__test_quantidade_maxima_corta_o_intervalo(__args: A
                 Object::Float(2.0),
             ]),
         ),
-        "unit/test_media_tools_options.py:126",
+        "unit/test_media_tools_options.py:125",
         None,
     );
     Object::None
@@ -496,7 +496,7 @@ fn r#TestInstantesDosQuadros__test_trecho_vazio_ou_fora_do_video(__args: Args) -
             ),
             &object::list(vec![]),
         ),
-        "unit/test_media_tools_options.py:129",
+        "unit/test_media_tools_options.py:128",
         None,
     );
     object::assert_(
@@ -510,7 +510,7 @@ fn r#TestInstantesDosQuadros__test_trecho_vazio_ou_fora_do_video(__args: Args) -
             ),
             &object::list(vec![]),
         ),
-        "unit/test_media_tools_options.py:130",
+        "unit/test_media_tools_options.py:129",
         None,
     );
     object::assert_(
@@ -521,7 +521,7 @@ fn r#TestInstantesDosQuadros__test_trecho_vazio_ou_fora_do_video(__args: Args) -
             ),
             &object::list(vec![]),
         ),
-        "unit/test_media_tools_options.py:131",
+        "unit/test_media_tools_options.py:130",
         None,
     );
     Object::None
@@ -544,7 +544,7 @@ fn r#TestPaginasDoPdf__test_faixa_de_paginas_e_contagem(__args: Args) -> Object 
             ),
             &Object::Int(5),
         ),
-        "unit/test_media_tools_options.py:137",
+        "unit/test_media_tools_options.py:136",
         None,
     );
     object::assert_(
@@ -564,7 +564,7 @@ fn r#TestPaginasDoPdf__test_faixa_de_paginas_e_contagem(__args: Args) -> Object 
             ),
             &Object::Int(2),
         ),
-        "unit/test_media_tools_options.py:138",
+        "unit/test_media_tools_options.py:137",
         None,
     );
     object::assert_(
@@ -584,7 +584,7 @@ fn r#TestPaginasDoPdf__test_faixa_de_paginas_e_contagem(__args: Args) -> Object 
             ),
             &Object::Int(2),
         ),
-        "unit/test_media_tools_options.py:139",
+        "unit/test_media_tools_options.py:138",
         None,
     );
     Object::None
@@ -654,7 +654,7 @@ fn r#TestPaginasDoPdf__test_resolucao_e_formato_pedidos(__args: Args) -> Object 
             ),
             &Object::Int(300),
         ),
-        "unit/test_media_tools_options.py:145",
+        "unit/test_media_tools_options.py:144",
         None,
     );
     object::assert_(
@@ -680,7 +680,7 @@ fn r#TestPaginasDoPdf__test_resolucao_e_formato_pedidos(__args: Args) -> Object 
             ),
             &Object::Int(1000),
         ),
-        "unit/test_media_tools_options.py:146",
+        "unit/test_media_tools_options.py:145",
         None,
     );
     let __values4 = object::unpack(
@@ -706,7 +706,7 @@ fn r#TestPaginasDoPdf__test_resolucao_e_formato_pedidos(__args: Args) -> Object 
             "startswith",
             Args::new(vec![object::bytes(&[137u8, 80u8, 78u8, 71u8])], vec![]),
         ),
-        "unit/test_media_tools_options.py:148",
+        "unit/test_media_tools_options.py:147",
         None,
     );
     Object::None
@@ -735,6 +735,26 @@ fn __class_TestPaginasDoPdf() -> Object {
                         ),
                     ),
                 ],
+            )
+        })
+        .clone()
+}
+
+fn __class__Item() -> Object {
+    static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
+    VALUE
+        .get_or_init(|| classes::class("_Item", vec![object::name("typing.TypedDict")], vec![]))
+        .clone()
+}
+
+fn __class__ToolResult() -> Object {
+    static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
+    VALUE
+        .get_or_init(|| {
+            classes::class(
+                "_ToolResult",
+                vec![object::name("typing.TypedDict")],
+                vec![],
             )
         })
         .clone()
@@ -829,7 +849,7 @@ fn r#TestFerramentaPdfToImages__test_padrao_vem_da_configuracao(__args: Args) ->
                 ]),
                 &object::tuple(vec![Object::Int(30), Object::Int(7)]),
             ),
-            "unit/test_media_tools_options.py:163",
+            "unit/test_media_tools_options.py:189",
             None,
         );
         object::assert_(
@@ -840,7 +860,7 @@ fn r#TestFerramentaPdfToImages__test_padrao_vem_da_configuracao(__args: Args) ->
                 ),
                 &Object::Int(8),
             ),
-            "unit/test_media_tools_options.py:164",
+            "unit/test_media_tools_options.py:190",
             None,
         );
         Object::None
@@ -888,7 +908,7 @@ fn r#TestFerramentaPdfToImages__test_faixa_resolucao_e_formato(__args: Args) -> 
                 },
                 &object::list(vec![Object::Int(3), Object::Int(4), Object::Int(5)]),
             ),
-            "unit/test_media_tools_options.py:177",
+            "unit/test_media_tools_options.py:203",
             None,
         );
         object::assert_(
@@ -899,7 +919,7 @@ fn r#TestFerramentaPdfToImages__test_faixa_resolucao_e_formato(__args: Args) -> 
                 ),
                 &Object::Int(6),
             ),
-            "unit/test_media_tools_options.py:178",
+            "unit/test_media_tools_options.py:204",
             None,
         );
         object::assert_(
@@ -916,7 +936,7 @@ fn r#TestFerramentaPdfToImages__test_faixa_resolucao_e_formato(__args: Args) -> 
                 ),
                 &Object::Int(3),
             ),
-            "unit/test_media_tools_options.py:179",
+            "unit/test_media_tools_options.py:205",
             None,
         );
         object::assert_(
@@ -944,7 +964,7 @@ fn r#TestFerramentaPdfToImages__test_faixa_resolucao_e_formato(__args: Args) -> 
                     vec![],
                 ),
             ),
-            "unit/test_media_tools_options.py:180",
+            "unit/test_media_tools_options.py:206",
             None,
         );
         Object::None
@@ -982,7 +1002,7 @@ fn r#TestFerramentaPdfToImages__test_teto_por_chamada_e_ultima_pagina(__args: Ar
                 ),
                 &Object::Int(8),
             ),
-            "unit/test_media_tools_options.py:187",
+            "unit/test_media_tools_options.py:213",
             None,
         );
         r#tail = object::await_(object::call_method(
@@ -1007,7 +1027,7 @@ fn r#TestFerramentaPdfToImages__test_teto_por_chamada_e_ultima_pagina(__args: Ar
                 ]),
                 &object::tuple(vec![Object::Int(2), Object::None]),
             ),
-            "unit/test_media_tools_options.py:189",
+            "unit/test_media_tools_options.py:215",
             None,
         );
         Object::None
@@ -1034,7 +1054,7 @@ fn r#TestFerramentaPdfToImages__test_erros(__args: Args) -> Object {
                     ),
                 )),
             ),
-            "unit/test_media_tools_options.py:192",
+            "unit/test_media_tools_options.py:218",
             None,
         );
         object::assert_(
@@ -1055,7 +1075,7 @@ fn r#TestFerramentaPdfToImages__test_erros(__args: Args) -> Object {
                     ),
                 )),
             ),
-            "unit/test_media_tools_options.py:193",
+            "unit/test_media_tools_options.py:219",
             None,
         );
         Object::None
@@ -1193,7 +1213,7 @@ fn r#TestFerramentaVideoToFrames__test_um_quadro_por_intervalo_em_ms(__args: Arg
                 },
                 &object::list(vec![Object::Int(0), Object::Int(1000), Object::Int(2000)]),
             ),
-            "unit/test_media_tools_options.py:210",
+            "unit/test_media_tools_options.py:236",
             None,
         );
         object::assert_(
@@ -1204,7 +1224,7 @@ fn r#TestFerramentaVideoToFrames__test_um_quadro_por_intervalo_em_ms(__args: Arg
                 ),
                 &Object::Int(2900),
             ),
-            "unit/test_media_tools_options.py:211",
+            "unit/test_media_tools_options.py:237",
             None,
         );
         object::assert_(
@@ -1215,7 +1235,7 @@ fn r#TestFerramentaVideoToFrames__test_um_quadro_por_intervalo_em_ms(__args: Arg
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_media_tools_options.py:212",
+            "unit/test_media_tools_options.py:238",
             None,
         );
         object::assert_(
@@ -1232,7 +1252,7 @@ fn r#TestFerramentaVideoToFrames__test_um_quadro_por_intervalo_em_ms(__args: Arg
                 ),
                 &Object::Int(3),
             ),
-            "unit/test_media_tools_options.py:213",
+            "unit/test_media_tools_options.py:239",
             None,
         );
         Object::None
@@ -1266,7 +1286,7 @@ fn r#TestFerramentaVideoToFrames__test_limite_de_quadros_avisa_onde_continuar(
                 ),
                 &Object::Int(3),
             ),
-            "unit/test_media_tools_options.py:219",
+            "unit/test_media_tools_options.py:245",
             None,
         );
         object::assert_(
@@ -1277,7 +1297,7 @@ fn r#TestFerramentaVideoToFrames__test_limite_de_quadros_avisa_onde_continuar(
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_media_tools_options.py:220",
+            "unit/test_media_tools_options.py:246",
             None,
         );
         object::assert_(
@@ -1288,7 +1308,7 @@ fn r#TestFerramentaVideoToFrames__test_limite_de_quadros_avisa_onde_continuar(
                 ),
                 &Object::Int(1500),
             ),
-            "unit/test_media_tools_options.py:221",
+            "unit/test_media_tools_options.py:247",
             None,
         );
         Object::None
@@ -1354,7 +1374,7 @@ fn r#TestFerramentaVideoToFrames__test_trecho_e_resolucao(__args: Args) -> Objec
                     vec![],
                 ),
             ),
-            "unit/test_media_tools_options.py:230",
+            "unit/test_media_tools_options.py:254",
             None,
         );
         object::assert_(
@@ -1365,7 +1385,7 @@ fn r#TestFerramentaVideoToFrames__test_trecho_e_resolucao(__args: Args) -> Objec
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_media_tools_options.py:231",
+            "unit/test_media_tools_options.py:255",
             None,
         );
         Object::None
@@ -1388,7 +1408,7 @@ fn r#TestFerramentaVideoToFrames__test_trecho_fora_do_video(__args: Args) -> Obj
         ));
         object::assert_(
             &object::in_(&object::str_("error"), &object::local(&r#result, "result")),
-            "unit/test_media_tools_options.py:237",
+            "unit/test_media_tools_options.py:259",
             None,
         );
         Object::None
@@ -1464,7 +1484,7 @@ fn r#test_anexo_respeita_os_limites_configurados(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#block, "block"), "media_preview_asset_ids"),
                 &Object::None,
             ),
-            "unit/test_media_tools_options.py:263",
+            "unit/test_media_tools_options.py:285",
             None,
         );
         object::assert_(
@@ -1481,7 +1501,7 @@ fn r#test_anexo_respeita_os_limites_configurados(__args: Args) -> Object {
                 ),
                 &Object::Int(3),
             ),
-            "unit/test_media_tools_options.py:264",
+            "unit/test_media_tools_options.py:286",
             None,
         );
         object::assert_(
@@ -1489,7 +1509,7 @@ fn r#test_anexo_respeita_os_limites_configurados(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#block, "block"), "media_preview_caption"),
                 &Object::None,
             ),
-            "unit/test_media_tools_options.py:265",
+            "unit/test_media_tools_options.py:287",
             None,
         );
         object::assert_(
@@ -1497,7 +1517,7 @@ fn r#test_anexo_respeita_os_limites_configurados(__args: Args) -> Object {
                 &object::str_("Páginas 1–3 de 9"),
                 &object::getattr(&object::local(&r#block, "block"), "media_preview_caption"),
             ),
-            "unit/test_media_tools_options.py:266",
+            "unit/test_media_tools_options.py:288",
             None,
         );
         object::assert_(
@@ -1505,7 +1525,7 @@ fn r#test_anexo_respeita_os_limites_configurados(__args: Args) -> Object {
                 &object::str_("pdf_to_images"),
                 &object::getattr(&object::local(&r#block, "block"), "media_preview_caption"),
             ),
-            "unit/test_media_tools_options.py:267",
+            "unit/test_media_tools_options.py:289",
             None,
         );
         Object::None

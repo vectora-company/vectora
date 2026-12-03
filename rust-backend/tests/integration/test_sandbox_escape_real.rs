@@ -21,14 +21,37 @@ fn r#test_leitura_dentro_do_workspace_funciona_fora_falha(__args: Args) -> Objec
         let mut r#dentro = Object::Unbound;
         let mut r#fora = Object::Unbound;
         let mut r#policy = Object::Unbound;
+        let mut r#segredo = Object::Unbound;
+        let mut r#workspace = Object::Unbound;
+        r#workspace = object::div(
+            &object::local(&r#tmp_path, "tmp_path"),
+            &object::str_("workspace"),
+        );
+        object::call_method(
+            &object::local(&r#workspace, "workspace"),
+            "mkdir",
+            Args::new(vec![], vec![]),
+        );
         object::call_method(
             &object::div(
-                &object::local(&r#tmp_path, "tmp_path"),
+                &object::local(&r#workspace, "workspace"),
                 &object::str_("dentro.txt"),
             ),
             "write_text",
             Args::new(
                 vec![object::str_("conteudo\n")],
+                vec![("encoding", object::str_("utf-8"))],
+            ),
+        );
+        r#segredo = object::div(
+            &object::local(&r#tmp_path, "tmp_path"),
+            &object::str_("fora.txt"),
+        );
+        object::call_method(
+            &object::local(&r#segredo, "segredo"),
+            "write_text",
+            Args::new(
+                vec![object::str_("segredo-do-host\n")],
                 vec![("encoding", object::str_("utf-8"))],
             ),
         );
@@ -42,7 +65,7 @@ fn r#test_leitura_dentro_do_workspace_funciona_fora_falha(__args: Args) -> Objec
                         "rw_paths",
                         object::tuple(vec![object::call(
                             &object::name("builtins.str"),
-                            Args::new(vec![object::local(&r#tmp_path, "tmp_path")], vec![]),
+                            Args::new(vec![object::local(&r#workspace, "workspace")], vec![]),
                         )]),
                     ),
                 ],
@@ -55,13 +78,13 @@ fn r#test_leitura_dentro_do_workspace_funciona_fora_falha(__args: Args) -> Objec
                     object::list(vec![
                         object::str_("cat"),
                         object::fstring(vec![
-                            object::format_value(&object::local(&r#tmp_path, "tmp_path"), "", ""),
+                            object::format_value(&object::local(&r#workspace, "workspace"), "", ""),
                             object::str_("/dentro.txt"),
                         ]),
                     ]),
                     object::call(
                         &object::name("builtins.str"),
-                        Args::new(vec![object::local(&r#tmp_path, "tmp_path")], vec![]),
+                        Args::new(vec![object::local(&r#workspace, "workspace")], vec![]),
                     ),
                     object::local(&r#policy, "policy"),
                 ],
@@ -73,7 +96,7 @@ fn r#test_leitura_dentro_do_workspace_funciona_fora_falha(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#dentro, "dentro"), "exit_code"),
                 &Object::Int(0),
             ),
-            "integration/test_sandbox_escape_real.py:47",
+            "integration/test_sandbox_escape_real.py:53",
             None,
         );
         object::assert_(
@@ -81,17 +104,23 @@ fn r#test_leitura_dentro_do_workspace_funciona_fora_falha(__args: Args) -> Objec
                 &object::str_("conteudo"),
                 &object::getattr(&object::local(&r#dentro, "dentro"), "stdout"),
             ),
-            "integration/test_sandbox_escape_real.py:48",
+            "integration/test_sandbox_escape_real.py:54",
             None,
         );
         r#fora = object::await_(object::call(
             &object::name("backend.sandbox.linux.run_local_sandboxed"),
             Args::new(
                 vec![
-                    object::list(vec![object::str_("cat"), object::str_("/etc/passwd")]),
+                    object::list(vec![
+                        object::str_("cat"),
+                        object::call(
+                            &object::name("builtins.str"),
+                            Args::new(vec![object::local(&r#segredo, "segredo")], vec![]),
+                        ),
+                    ]),
                     object::call(
                         &object::name("builtins.str"),
-                        Args::new(vec![object::local(&r#tmp_path, "tmp_path")], vec![]),
+                        Args::new(vec![object::local(&r#workspace, "workspace")], vec![]),
                     ),
                     object::local(&r#policy, "policy"),
                 ],
@@ -103,9 +132,9 @@ fn r#test_leitura_dentro_do_workspace_funciona_fora_falha(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#fora, "fora"), "exit_code"),
                 &Object::Int(0),
             ),
-            "integration/test_sandbox_escape_real.py:53",
+            "integration/test_sandbox_escape_real.py:59",
             Some(object::fstring(vec![
-                object::str_("/etc/passwd foi lido de dentro do jail: "),
+                object::str_("arquivo fora do workspace foi lido de dentro do jail: "),
                 object::format_value(
                     &object::slice(
                         &object::getattr(&object::local(&r#fora, "fora"), "stdout"),
@@ -119,10 +148,10 @@ fn r#test_leitura_dentro_do_workspace_funciona_fora_falha(__args: Args) -> Objec
         );
         object::assert_(
             &object::not_in(
-                &object::str_("root:"),
+                &object::str_("segredo-do-host"),
                 &object::getattr(&object::local(&r#fora, "fora"), "stdout"),
             ),
-            "integration/test_sandbox_escape_real.py:56",
+            "integration/test_sandbox_escape_real.py:62",
             None,
         );
         Object::None
@@ -178,7 +207,7 @@ fn r#test_escrita_fora_do_workspace_falha(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#dentro, "dentro"), "exit_code"),
                 &Object::Int(0),
             ),
-            "integration/test_sandbox_escape_real.py:71",
+            "integration/test_sandbox_escape_real.py:77",
             None,
         );
         r#fora = object::await_(object::call(
@@ -204,7 +233,7 @@ fn r#test_escrita_fora_do_workspace_falha(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#fora, "fora"), "exit_code"),
                 &Object::Int(0),
             ),
-            "integration/test_sandbox_escape_real.py:79",
+            "integration/test_sandbox_escape_real.py:85",
             None,
         );
         Object::None
@@ -263,7 +292,7 @@ fn r#test_fork_bomb_e_contida_sem_travar_o_processo_de_teste(__args: Args) -> Ob
                     object::getattr(&object::local(&r#result, "result"), "timed_out")
                 }
             },
-            "integration/test_sandbox_escape_real.py:95",
+            "integration/test_sandbox_escape_real.py:103",
             None,
         );
         Object::None

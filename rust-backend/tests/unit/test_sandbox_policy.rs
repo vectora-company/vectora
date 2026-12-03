@@ -33,7 +33,7 @@ fn r#test_missing_file_returns_disabled_policy(__args: Args) -> Object {
             &object::local(&r#result, "result"),
             &object::name("backend.sandbox.policy.DISABLED_POLICY"),
         ),
-        "unit/test_sandbox_policy.py:27",
+        "unit/test_sandbox_policy.py:29",
         None,
     );
     object::assert_(
@@ -41,7 +41,7 @@ fn r#test_missing_file_returns_disabled_policy(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "enabled"),
             &Object::Bool(false),
         ),
-        "unit/test_sandbox_policy.py:28",
+        "unit/test_sandbox_policy.py:30",
         None,
     );
     Object::None
@@ -94,7 +94,7 @@ fn r#test_file_without_sandbox_section_returns_disabled_policy(__args: Args) -> 
             &object::local(&r#result, "result"),
             &object::name("backend.sandbox.policy.DISABLED_POLICY"),
         ),
-        "unit/test_sandbox_policy.py:37",
+        "unit/test_sandbox_policy.py:39",
         None,
     );
     Object::None
@@ -127,7 +127,7 @@ fn r#test_valid_sandbox_section_parses_all_fields(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "enabled"),
             &Object::Bool(true),
         ),
-        "unit/test_sandbox_policy.py:58",
+        "unit/test_sandbox_policy.py:60",
         None,
     );
     object::assert_(
@@ -135,7 +135,7 @@ fn r#test_valid_sandbox_section_parses_all_fields(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "backend"),
             &object::str_("local"),
         ),
-        "unit/test_sandbox_policy.py:59",
+        "unit/test_sandbox_policy.py:61",
         None,
     );
     object::assert_(
@@ -143,7 +143,7 @@ fn r#test_valid_sandbox_section_parses_all_fields(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "rw_paths"),
             &object::tuple(vec![object::str_("/workspace")]),
         ),
-        "unit/test_sandbox_policy.py:60",
+        "unit/test_sandbox_policy.py:62",
         None,
     );
     object::assert_(
@@ -151,7 +151,7 @@ fn r#test_valid_sandbox_section_parses_all_fields(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "ro_paths"),
             &object::tuple(vec![object::str_("/opt/tools")]),
         ),
-        "unit/test_sandbox_policy.py:61",
+        "unit/test_sandbox_policy.py:63",
         None,
     );
     object::assert_(
@@ -159,7 +159,7 @@ fn r#test_valid_sandbox_section_parses_all_fields(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "mask"),
             &object::tuple(vec![object::str_(".env")]),
         ),
-        "unit/test_sandbox_policy.py:62",
+        "unit/test_sandbox_policy.py:64",
         None,
     );
     object::assert_(
@@ -167,7 +167,7 @@ fn r#test_valid_sandbox_section_parses_all_fields(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "no_gpu"),
             &Object::Bool(false),
         ),
-        "unit/test_sandbox_policy.py:63",
+        "unit/test_sandbox_policy.py:65",
         None,
     );
     object::assert_(
@@ -175,7 +175,7 @@ fn r#test_valid_sandbox_section_parses_all_fields(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "lockdown"),
             &Object::Bool(true),
         ),
-        "unit/test_sandbox_policy.py:64",
+        "unit/test_sandbox_policy.py:66",
         None,
     );
     Object::None
@@ -206,7 +206,7 @@ fn r#test_malformed_toml_fails_closed(__args: Args) -> Object {
             &object::local(&r#result, "result"),
             &object::name("backend.sandbox.policy.LOCKED_DOWN_POLICY"),
         ),
-        "unit/test_sandbox_policy.py:75",
+        "unit/test_sandbox_policy.py:77",
         None,
     );
     object::assert_(
@@ -214,7 +214,7 @@ fn r#test_malformed_toml_fails_closed(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "enabled"),
             &Object::Bool(true),
         ),
-        "unit/test_sandbox_policy.py:76",
+        "unit/test_sandbox_policy.py:78",
         None,
     );
     object::assert_(
@@ -222,7 +222,7 @@ fn r#test_malformed_toml_fails_closed(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "lockdown"),
             &Object::Bool(true),
         ),
-        "unit/test_sandbox_policy.py:77",
+        "unit/test_sandbox_policy.py:79",
         None,
     );
     Object::None
@@ -253,7 +253,7 @@ fn r#test_wrong_field_type_fails_closed(__args: Args) -> Object {
             &object::local(&r#result, "result"),
             &object::name("backend.sandbox.policy.LOCKED_DOWN_POLICY"),
         ),
-        "unit/test_sandbox_policy.py:87",
+        "unit/test_sandbox_policy.py:89",
         None,
     );
     Object::None
@@ -284,7 +284,7 @@ fn r#test_allow_tcp_ports_parses_int_list(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "allow_tcp_ports"),
             &object::tuple(vec![Object::Int(443), Object::Int(8080)]),
         ),
-        "unit/test_sandbox_policy.py:96",
+        "unit/test_sandbox_policy.py:98",
         None,
     );
     Object::None
@@ -315,7 +315,7 @@ fn r#test_allow_tcp_ports_omitted_defaults_to_empty(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "allow_tcp_ports"),
             &object::tuple(vec![]),
         ),
-        "unit/test_sandbox_policy.py:105",
+        "unit/test_sandbox_policy.py:107",
         None,
     );
     Object::None
@@ -348,7 +348,7 @@ fn r#test_allow_tcp_ports_non_numeric_value_fails_closed(__args: Args) -> Object
             &object::local(&r#result, "result"),
             &object::name("backend.sandbox.policy.LOCKED_DOWN_POLICY"),
         ),
-        "unit/test_sandbox_policy.py:118",
+        "unit/test_sandbox_policy.py:120",
         None,
     );
     Object::None
@@ -379,7 +379,7 @@ fn r#test_defaults_applied_when_fields_omitted(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "enabled"),
             &Object::Bool(true),
         ),
-        "unit/test_sandbox_policy.py:127",
+        "unit/test_sandbox_policy.py:129",
         None,
     );
     object::assert_(
@@ -387,7 +387,7 @@ fn r#test_defaults_applied_when_fields_omitted(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "backend"),
             &object::str_("local"),
         ),
-        "unit/test_sandbox_policy.py:128",
+        "unit/test_sandbox_policy.py:130",
         None,
     );
     object::assert_(
@@ -395,7 +395,7 @@ fn r#test_defaults_applied_when_fields_omitted(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "no_gpu"),
             &Object::Bool(true),
         ),
-        "unit/test_sandbox_policy.py:129",
+        "unit/test_sandbox_policy.py:131",
         None,
     );
     object::assert_(
@@ -403,7 +403,7 @@ fn r#test_defaults_applied_when_fields_omitted(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "lockdown"),
             &Object::Bool(false),
         ),
-        "unit/test_sandbox_policy.py:130",
+        "unit/test_sandbox_policy.py:132",
         None,
     );
     object::assert_(
@@ -411,7 +411,7 @@ fn r#test_defaults_applied_when_fields_omitted(__args: Args) -> Object {
             &object::str_(".env"),
             &object::getattr(&object::local(&r#result, "result"), "mask"),
         ),
-        "unit/test_sandbox_policy.py:131",
+        "unit/test_sandbox_policy.py:133",
         None,
     );
     Object::None
@@ -442,7 +442,7 @@ fn r#test_secao_sandbox_vazia_como_dict_usa_defaults(__args: Args) -> Object {
             &object::local(&r#result, "result"),
             &object::name("backend.sandbox.policy.DISABLED_POLICY"),
         ),
-        "unit/test_sandbox_policy.py:141",
+        "unit/test_sandbox_policy.py:143",
         None,
     );
     object::assert_(
@@ -450,7 +450,7 @@ fn r#test_secao_sandbox_vazia_como_dict_usa_defaults(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "rw_paths"),
             &object::tuple(vec![]),
         ),
-        "unit/test_sandbox_policy.py:142",
+        "unit/test_sandbox_policy.py:144",
         None,
     );
     object::assert_(
@@ -458,7 +458,7 @@ fn r#test_secao_sandbox_vazia_como_dict_usa_defaults(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "ro_paths"),
             &object::tuple(vec![]),
         ),
-        "unit/test_sandbox_policy.py:143",
+        "unit/test_sandbox_policy.py:145",
         None,
     );
     Object::None
@@ -489,7 +489,7 @@ fn r#test_sandbox_como_lista_em_vez_de_tabela_falha_fechado(__args: Args) -> Obj
             &object::local(&r#result, "result"),
             &object::name("backend.sandbox.policy.DISABLED_POLICY"),
         ),
-        "unit/test_sandbox_policy.py:154",
+        "unit/test_sandbox_policy.py:156",
         None,
     );
     Object::None
@@ -522,7 +522,7 @@ fn r#test_rw_paths_com_entradas_duplicadas_preserva_duplicatas(__args: Args) -> 
             &object::getattr(&object::local(&r#result, "result"), "rw_paths"),
             &object::tuple(vec![object::str_("/workspace"), object::str_("/workspace")]),
         ),
-        "unit/test_sandbox_policy.py:167",
+        "unit/test_sandbox_policy.py:169",
         None,
     );
     Object::None
@@ -555,7 +555,7 @@ fn r#test_rw_e_ro_paths_vazios_explicitos_nao_quebram(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "rw_paths"),
             &object::tuple(vec![]),
         ),
-        "unit/test_sandbox_policy.py:178",
+        "unit/test_sandbox_policy.py:180",
         None,
     );
     object::assert_(
@@ -563,7 +563,7 @@ fn r#test_rw_e_ro_paths_vazios_explicitos_nao_quebram(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "ro_paths"),
             &object::tuple(vec![]),
         ),
-        "unit/test_sandbox_policy.py:179",
+        "unit/test_sandbox_policy.py:181",
         None,
     );
     object::assert_(
@@ -571,7 +571,7 @@ fn r#test_rw_e_ro_paths_vazios_explicitos_nao_quebram(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "mask"),
             &object::tuple(vec![]),
         ),
-        "unit/test_sandbox_policy.py:180",
+        "unit/test_sandbox_policy.py:182",
         None,
     );
     Object::None
@@ -602,7 +602,7 @@ fn r#test_mask_customizado_substitui_default_por_completo(__args: Args) -> Objec
             &object::getattr(&object::local(&r#result, "result"), "mask"),
             &object::tuple(vec![object::str_("**/*.key")]),
         ),
-        "unit/test_sandbox_policy.py:190",
+        "unit/test_sandbox_policy.py:192",
         None,
     );
     object::assert_(
@@ -610,7 +610,7 @@ fn r#test_mask_customizado_substitui_default_por_completo(__args: Args) -> Objec
             &object::str_(".env"),
             &object::getattr(&object::local(&r#result, "result"), "mask"),
         ),
-        "unit/test_sandbox_policy.py:191",
+        "unit/test_sandbox_policy.py:193",
         None,
     );
     Object::None
@@ -641,7 +641,7 @@ fn r#test_docker_image_ausente_fica_none(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "docker_image"),
             &Object::None,
         ),
-        "unit/test_sandbox_policy.py:200",
+        "unit/test_sandbox_policy.py:202",
         None,
     );
     object::assert_(
@@ -649,7 +649,7 @@ fn r#test_docker_image_ausente_fica_none(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "remote_host"),
             &Object::None,
         ),
-        "unit/test_sandbox_policy.py:201",
+        "unit/test_sandbox_policy.py:203",
         None,
     );
     object::assert_(
@@ -657,7 +657,7 @@ fn r#test_docker_image_ausente_fica_none(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "ssh_key_id"),
             &Object::None,
         ),
-        "unit/test_sandbox_policy.py:202",
+        "unit/test_sandbox_policy.py:204",
         None,
     );
     Object::None
@@ -688,7 +688,7 @@ fn r#test_docker_image_com_tipo_numerico_e_coagido_para_string(__args: Args) -> 
             &object::getattr(&object::local(&r#result, "result"), "docker_image"),
             &object::str_("123"),
         ),
-        "unit/test_sandbox_policy.py:212",
+        "unit/test_sandbox_policy.py:214",
         None,
     );
     Object::None
@@ -721,7 +721,7 @@ fn r#test_backend_desconhecido_e_aceito_pelo_parser_mas_nao_pelo_dispatch(__args
             &object::getattr(&object::local(&r#result, "result"), "backend"),
             &object::str_("backend-inexistente"),
         ),
-        "unit/test_sandbox_policy.py:227",
+        "unit/test_sandbox_policy.py:229",
         None,
     );
     Object::None
@@ -752,7 +752,7 @@ fn r#test_arquivo_vazio_sem_nenhuma_secao_retorna_disabled(__args: Args) -> Obje
             &object::local(&r#result, "result"),
             &object::name("backend.sandbox.policy.DISABLED_POLICY"),
         ),
-        "unit/test_sandbox_policy.py:236",
+        "unit/test_sandbox_policy.py:238",
         None,
     );
     Object::None
@@ -786,7 +786,7 @@ fn r#test_encoding_invalido_falha_fechado(__args: Args) -> Object {
             &object::local(&r#result, "result"),
             &object::name("backend.sandbox.policy.LOCKED_DOWN_POLICY"),
         ),
-        "unit/test_sandbox_policy.py:247",
+        "unit/test_sandbox_policy.py:249",
         None,
     );
     Object::None
@@ -817,7 +817,7 @@ fn r#test_enabled_com_string_truthy_e_coagido_para_bool(__args: Args) -> Object 
             &object::getattr(&object::local(&r#result, "result"), "enabled"),
             &Object::Bool(true),
         ),
-        "unit/test_sandbox_policy.py:258",
+        "unit/test_sandbox_policy.py:260",
         None,
     );
     Object::None
@@ -850,7 +850,7 @@ fn r#test_lockdown_true_com_backend_custom_preserva_backend(__args: Args) -> Obj
             &object::getattr(&object::local(&r#result, "result"), "lockdown"),
             &Object::Bool(true),
         ),
-        "unit/test_sandbox_policy.py:269",
+        "unit/test_sandbox_policy.py:271",
         None,
     );
     object::assert_(
@@ -858,7 +858,7 @@ fn r#test_lockdown_true_com_backend_custom_preserva_backend(__args: Args) -> Obj
             &object::getattr(&object::local(&r#result, "result"), "backend"),
             &object::str_("docker"),
         ),
-        "unit/test_sandbox_policy.py:270",
+        "unit/test_sandbox_policy.py:272",
         None,
     );
     Object::None
@@ -889,7 +889,7 @@ fn r#test_empty_toml_file_returns_disabled_policy(__args: Args) -> Object {
             &object::local(&r#result, "result"),
             &object::name("backend.sandbox.policy.DISABLED_POLICY"),
         ),
-        "unit/test_sandbox_policy.py:280",
+        "unit/test_sandbox_policy.py:282",
         None,
     );
     Object::None
@@ -920,7 +920,7 @@ fn r#test_sandbox_section_not_a_table_returns_disabled_policy(__args: Args) -> O
             &object::local(&r#result, "result"),
             &object::name("backend.sandbox.policy.DISABLED_POLICY"),
         ),
-        "unit/test_sandbox_policy.py:290",
+        "unit/test_sandbox_policy.py:292",
         None,
     );
     Object::None
@@ -951,7 +951,7 @@ fn r#test_ro_paths_wrong_type_fails_closed(__args: Args) -> Object {
             &object::local(&r#result, "result"),
             &object::name("backend.sandbox.policy.LOCKED_DOWN_POLICY"),
         ),
-        "unit/test_sandbox_policy.py:299",
+        "unit/test_sandbox_policy.py:301",
         None,
     );
     Object::None
@@ -982,7 +982,7 @@ fn r#test_mask_wrong_type_fails_closed(__args: Args) -> Object {
             &object::local(&r#result, "result"),
             &object::name("backend.sandbox.policy.LOCKED_DOWN_POLICY"),
         ),
-        "unit/test_sandbox_policy.py:308",
+        "unit/test_sandbox_policy.py:310",
         None,
     );
     Object::None
@@ -1013,7 +1013,7 @@ fn r#test_duplicate_keys_in_toml_fails_closed(__args: Args) -> Object {
             &object::local(&r#result, "result"),
             &object::name("backend.sandbox.policy.LOCKED_DOWN_POLICY"),
         ),
-        "unit/test_sandbox_policy.py:320",
+        "unit/test_sandbox_policy.py:322",
         None,
     );
     Object::None
@@ -1046,7 +1046,7 @@ fn r#test_optional_backend_fields_parsed_when_present(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "docker_image"),
             &object::str_("node:20-slim"),
         ),
-        "unit/test_sandbox_policy.py:338",
+        "unit/test_sandbox_policy.py:340",
         None,
     );
     object::assert_(
@@ -1054,7 +1054,7 @@ fn r#test_optional_backend_fields_parsed_when_present(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "remote_host"),
             &object::str_("user@host"),
         ),
-        "unit/test_sandbox_policy.py:339",
+        "unit/test_sandbox_policy.py:341",
         None,
     );
     object::assert_(
@@ -1062,7 +1062,7 @@ fn r#test_optional_backend_fields_parsed_when_present(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "ssh_key_id"),
             &object::str_("key-123"),
         ),
-        "unit/test_sandbox_policy.py:340",
+        "unit/test_sandbox_policy.py:342",
         None,
     );
     Object::None
@@ -1093,7 +1093,7 @@ fn r#test_optional_backend_fields_default_to_none(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "docker_image"),
             &Object::None,
         ),
-        "unit/test_sandbox_policy.py:349",
+        "unit/test_sandbox_policy.py:351",
         None,
     );
     object::assert_(
@@ -1101,7 +1101,7 @@ fn r#test_optional_backend_fields_default_to_none(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "remote_host"),
             &Object::None,
         ),
-        "unit/test_sandbox_policy.py:350",
+        "unit/test_sandbox_policy.py:352",
         None,
     );
     object::assert_(
@@ -1109,7 +1109,7 @@ fn r#test_optional_backend_fields_default_to_none(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "ssh_key_id"),
             &Object::None,
         ),
-        "unit/test_sandbox_policy.py:351",
+        "unit/test_sandbox_policy.py:353",
         None,
     );
     Object::None
@@ -1140,7 +1140,7 @@ fn r#test_enabled_explicitly_false_is_respected(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "enabled"),
             &Object::Bool(false),
         ),
-        "unit/test_sandbox_policy.py:360",
+        "unit/test_sandbox_policy.py:362",
         None,
     );
     Object::None
@@ -1171,7 +1171,7 @@ fn r#test_unknown_backend_name_is_preserved_not_normalized(__args: Args) -> Obje
             &object::getattr(&object::local(&r#result, "result"), "backend"),
             &object::str_("singularity"),
         ),
-        "unit/test_sandbox_policy.py:371",
+        "unit/test_sandbox_policy.py:373",
         None,
     );
     object::assert_(
@@ -1179,7 +1179,7 @@ fn r#test_unknown_backend_name_is_preserved_not_normalized(__args: Args) -> Obje
             &object::getattr(&object::local(&r#result, "result"), "enabled"),
             &Object::Bool(true),
         ),
-        "unit/test_sandbox_policy.py:372",
+        "unit/test_sandbox_policy.py:374",
         None,
     );
     Object::None
@@ -1212,7 +1212,7 @@ fn r#test_rw_and_ro_paths_with_unicode_and_spaces(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "rw_paths"),
             &object::tuple(vec![object::str_("/home/usuário/meu projeto")]),
         ),
-        "unit/test_sandbox_policy.py:384",
+        "unit/test_sandbox_policy.py:386",
         None,
     );
     Object::None
@@ -1243,7 +1243,7 @@ fn r#test_empty_rw_and_ro_paths_lists_are_valid(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "rw_paths"),
             &object::tuple(vec![]),
         ),
-        "unit/test_sandbox_policy.py:393",
+        "unit/test_sandbox_policy.py:395",
         None,
     );
     object::assert_(
@@ -1251,7 +1251,7 @@ fn r#test_empty_rw_and_ro_paths_lists_are_valid(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "ro_paths"),
             &object::tuple(vec![]),
         ),
-        "unit/test_sandbox_policy.py:394",
+        "unit/test_sandbox_policy.py:396",
         None,
     );
     Object::None
@@ -1293,7 +1293,7 @@ fn r#TestAutoEnableSemVectoraToml__test_cache_unset_mantem_desabilitado(__args: 
             &object::local(&r#result, "result"),
             &object::name("backend.sandbox.policy.DISABLED_POLICY"),
         ),
-        "unit/test_sandbox_policy.py:415",
+        "unit/test_sandbox_policy.py:417",
         None,
     );
     Object::None
@@ -1325,7 +1325,7 @@ fn r#TestAutoEnableSemVectoraToml__test_cache_com_distro_elegivel_auto_habilita(
             &object::local(&r#result, "result"),
             &object::name("backend.sandbox.policy.AUTO_ENABLED_POLICY"),
         ),
-        "unit/test_sandbox_policy.py:422",
+        "unit/test_sandbox_policy.py:424",
         None,
     );
     object::assert_(
@@ -1333,7 +1333,7 @@ fn r#TestAutoEnableSemVectoraToml__test_cache_com_distro_elegivel_auto_habilita(
             &object::getattr(&object::local(&r#result, "result"), "enabled"),
             &Object::Bool(true),
         ),
-        "unit/test_sandbox_policy.py:423",
+        "unit/test_sandbox_policy.py:425",
         None,
     );
     Object::None
@@ -1363,7 +1363,7 @@ fn r#TestAutoEnableSemVectoraToml__test_cache_none_mantem_desabilitado(__args: A
             &object::local(&r#result, "result"),
             &object::name("backend.sandbox.policy.DISABLED_POLICY"),
         ),
-        "unit/test_sandbox_policy.py:433",
+        "unit/test_sandbox_policy.py:435",
         None,
     );
     Object::None
@@ -1402,7 +1402,7 @@ fn r#TestAutoEnableSemVectoraToml__test_warm_wsl2_cache_popula_o_cache_sincrono(
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_sandbox_policy.py:446",
+            "unit/test_sandbox_policy.py:450",
             None,
         );
         Object::None
@@ -1465,7 +1465,7 @@ fn r#TestAutoEnableNativoLinuxMacos__test_linux_com_bwrap_disponivel_auto_habili
             &object::local(&r#result, "result"),
             &object::name("backend.sandbox.policy.AUTO_ENABLED_POLICY"),
         ),
-        "unit/test_sandbox_policy.py:465",
+        "unit/test_sandbox_policy.py:469",
         None,
     );
     Object::None
@@ -1522,7 +1522,7 @@ fn r#TestAutoEnableNativoLinuxMacos__test_linux_sem_bwrap_mantem_desabilitado(
             &object::local(&r#result, "result"),
             &object::name("backend.sandbox.policy.DISABLED_POLICY"),
         ),
-        "unit/test_sandbox_policy.py:473",
+        "unit/test_sandbox_policy.py:479",
         None,
     );
     Object::None
@@ -1579,7 +1579,7 @@ fn r#TestAutoEnableNativoLinuxMacos__test_macos_com_sandbox_exec_disponivel_nao_
             &object::local(&r#result, "result"),
             &object::name("backend.sandbox.policy.DISABLED_POLICY"),
         ),
-        "unit/test_sandbox_policy.py:485",
+        "unit/test_sandbox_policy.py:491",
         None,
     );
     object::assert_(
@@ -1590,7 +1590,7 @@ fn r#TestAutoEnableNativoLinuxMacos__test_macos_com_sandbox_exec_disponivel_nao_
             ),
             &Object::Bool(false),
         ),
-        "unit/test_sandbox_policy.py:486",
+        "unit/test_sandbox_policy.py:492",
         None,
     );
     Object::None
@@ -1647,7 +1647,7 @@ fn r#TestAutoEnableNativoLinuxMacos__test_macos_sem_sandbox_exec_mantem_desabili
             &object::local(&r#result, "result"),
             &object::name("backend.sandbox.policy.DISABLED_POLICY"),
         ),
-        "unit/test_sandbox_policy.py:496",
+        "unit/test_sandbox_policy.py:502",
         None,
     );
     Object::None
@@ -1704,7 +1704,7 @@ fn r#TestAutoEnableNativoLinuxMacos__test_windows_sem_wsl2_nao_e_afetado_pela_ch
             &object::local(&r#result, "result"),
             &object::name("backend.sandbox.policy.DISABLED_POLICY"),
         ),
-        "unit/test_sandbox_policy.py:511",
+        "unit/test_sandbox_policy.py:517",
         None,
     );
     Object::None
@@ -1752,7 +1752,7 @@ fn r#TestAutoEnableNativoLinuxMacos__test_checagem_nativa_e_sincrona_sem_cache(
             ),
             &Object::Bool(false),
         ),
-        "unit/test_sandbox_policy.py:520",
+        "unit/test_sandbox_policy.py:528",
         None,
     );
     object::call_method(
@@ -1780,7 +1780,7 @@ fn r#TestAutoEnableNativoLinuxMacos__test_checagem_nativa_e_sincrona_sem_cache(
             ),
             &Object::Bool(true),
         ),
-        "unit/test_sandbox_policy.py:524",
+        "unit/test_sandbox_policy.py:532",
         None,
     );
     Object::None
@@ -1967,7 +1967,7 @@ fn r#test_detect_wsl2_retorna_a_distro_default_marcada_com_versao_2(__args: Args
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#result, "result"), &object::str_("Ubuntu")),
-            "unit/test_sandbox_policy.py:570",
+            "unit/test_sandbox_policy.py:580",
             None,
         );
         Object::None
@@ -2000,7 +2000,7 @@ fn r#test_detect_wsl2_sem_default_cai_pra_primeira_distro_versao_2(__args: Args)
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#result, "result"), &object::str_("Fedora")),
-            "unit/test_sandbox_policy.py:586",
+            "unit/test_sandbox_policy.py:596",
             None,
         );
         Object::None
@@ -2032,7 +2032,7 @@ fn r#test_detect_wsl2_sem_nenhuma_distro_versao_2_retorna_none(__args: Args) -> 
         ));
         object::assert_(
             &object::is(&object::local(&r#result, "result"), &Object::None),
-            "unit/test_sandbox_policy.py:602",
+            "unit/test_sandbox_policy.py:612",
             None,
         );
         Object::None
@@ -2077,7 +2077,7 @@ fn r#test_detect_wsl2_sem_wsl_exe_instalado_retorna_none_sem_lancar(__args: Args
         ));
         object::assert_(
             &object::is(&object::local(&r#result, "result"), &Object::None),
-            "unit/test_sandbox_policy.py:618",
+            "unit/test_sandbox_policy.py:628",
             None,
         );
         Object::None
@@ -2122,7 +2122,7 @@ fn r#test_detect_wsl2_com_codigo_de_saida_diferente_de_zero_retorna_none(__args:
         ));
         object::assert_(
             &object::is(&object::local(&r#result, "result"), &Object::None),
-            "unit/test_sandbox_policy.py:632",
+            "unit/test_sandbox_policy.py:642",
             None,
         );
         Object::None
@@ -2178,7 +2178,7 @@ fn r#test_detect_wsl2_resultado_e_cacheado_entre_chamadas(__args: Args) -> Objec
                         && object::truthy(&object::cmp_eq(&__c1, &__c2)),
                 )
             },
-            "unit/test_sandbox_policy.py:644",
+            "unit/test_sandbox_policy.py:656",
             None,
         );
         object::assert_(
@@ -2186,7 +2186,7 @@ fn r#test_detect_wsl2_resultado_e_cacheado_entre_chamadas(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#spawn_mock, "spawn_mock"), "call_count"),
                 &Object::Int(2),
             ),
-            "unit/test_sandbox_policy.py:647",
+            "unit/test_sandbox_policy.py:659",
             None,
         );
         Object::None
@@ -2219,7 +2219,7 @@ fn r#test_detect_wsl2_ignora_docker_desktop_mesmo_sendo_a_distro_default(__args:
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#result, "result"), &object::str_("Ubuntu")),
-            "unit/test_sandbox_policy.py:670",
+            "unit/test_sandbox_policy.py:682",
             None,
         );
         Object::None
@@ -2252,7 +2252,7 @@ fn r#test_detect_wsl2_so_com_docker_desktop_retorna_none(__args: Args) -> Object
         ));
         object::assert_(
             &object::is(&object::local(&r#result, "result"), &Object::None),
-            "unit/test_sandbox_policy.py:686",
+            "unit/test_sandbox_policy.py:700",
             None,
         );
         Object::None
@@ -2288,7 +2288,7 @@ fn r#test_detect_wsl2_distro_listada_sem_bin_sh_utilizavel_e_pulada(__args: Args
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#result, "result"), &object::str_("Ubuntu")),
-            "unit/test_sandbox_policy.py:708",
+            "unit/test_sandbox_policy.py:722",
             None,
         );
         Object::None
@@ -2326,7 +2326,7 @@ fn r#test_detect_wsl2_nenhuma_distro_com_shell_utilizavel_retorna_none(__args: A
         ));
         object::assert_(
             &object::is(&object::local(&r#result, "result"), &Object::None),
-            "unit/test_sandbox_policy.py:724",
+            "unit/test_sandbox_policy.py:738",
             None,
         );
         Object::None
@@ -2374,7 +2374,7 @@ fn r#test_wsl2_diagnostic_sem_wsl_instalado(__args: Args) -> Object {
                 &object::local(&r#result, "result"),
                 &object::str_("wsl_not_installed"),
             ),
-            "unit/test_sandbox_policy.py:736",
+            "unit/test_sandbox_policy.py:752",
             None,
         );
         Object::None
@@ -2410,7 +2410,7 @@ fn r#test_wsl2_diagnostic_so_docker_desktop_instalado(__args: Args) -> Object {
                 &object::local(&r#result, "result"),
                 &object::str_("no_general_purpose_distro"),
             ),
-            "unit/test_sandbox_policy.py:750",
+            "unit/test_sandbox_policy.py:768",
             None,
         );
         Object::None
@@ -2451,7 +2451,7 @@ fn r#test_wsl2_diagnostic_distro_sem_shell_utilizavel(__args: Args) -> Object {
                 &object::local(&r#result, "result"),
                 &object::str_("distro_missing_shell"),
             ),
-            "unit/test_sandbox_policy.py:764",
+            "unit/test_sandbox_policy.py:784",
             None,
         );
         Object::None
@@ -2537,7 +2537,7 @@ fn r#test_documented_auto_activation_and_explicit_policy(__args: Args) -> Object
             ),
             &object::local(&r#expected, "expected"),
         ),
-        "unit/test_sandbox_policy.py:794",
+        "unit/test_sandbox_policy.py:814",
         None,
     );
     Object::None

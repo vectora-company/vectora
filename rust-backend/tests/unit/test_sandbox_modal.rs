@@ -63,7 +63,7 @@ fn r#test_missing_modal_sdk_degrades_with_clear_message(__args: Args) -> Object 
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(127),
             ),
-            "unit/test_sandbox_modal.py:30",
+            "unit/test_sandbox_modal.py:33",
             None,
         );
         object::assert_(
@@ -71,7 +71,7 @@ fn r#test_missing_modal_sdk_degrades_with_clear_message(__args: Args) -> Object 
                 &object::str_("pip install modal"),
                 &object::getattr(&object::local(&r#result, "result"), "stderr"),
             ),
-            "unit/test_sandbox_modal.py:31",
+            "unit/test_sandbox_modal.py:34",
             None,
         );
         Object::None
@@ -188,7 +188,7 @@ fn r#test_successful_run_returns_sandbox_output(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_modal.py:59",
+            "unit/test_sandbox_modal.py:64",
             None,
         );
         object::assert_(
@@ -196,7 +196,7 @@ fn r#test_successful_run_returns_sandbox_output(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "stdout"),
                 &object::str_("hello\n"),
             ),
-            "unit/test_sandbox_modal.py:60",
+            "unit/test_sandbox_modal.py:65",
             None,
         );
         object::call_method(
@@ -275,7 +275,7 @@ fn r#test_sdk_failure_returns_clear_error_offering_other_backends(__args: Args) 
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(125),
             ),
-            "unit/test_sandbox_modal.py:78",
+            "unit/test_sandbox_modal.py:83",
             None,
         );
         object::assert_(
@@ -283,7 +283,7 @@ fn r#test_sdk_failure_returns_clear_error_offering_other_backends(__args: Args) 
                 &object::str_("outro backend"),
                 &object::getattr(&object::local(&r#result, "result"), "stderr"),
             ),
-            "unit/test_sandbox_modal.py:79",
+            "unit/test_sandbox_modal.py:84",
             None,
         );
         Object::None
@@ -456,7 +456,7 @@ fn r#test_timeout_no_modal_cloud_devolve_timed_out(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "timed_out"),
                 &Object::Bool(true),
             ),
-            "unit/test_sandbox_modal.py:122",
+            "unit/test_sandbox_modal.py:131",
             None,
         );
         object::assert_(
@@ -464,7 +464,7 @@ fn r#test_timeout_no_modal_cloud_devolve_timed_out(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(124),
             ),
-            "unit/test_sandbox_modal.py:123",
+            "unit/test_sandbox_modal.py:132",
             None,
         );
         Object::None
@@ -521,7 +521,7 @@ fn r#test_sandbox_terminate_e_chamado_mesmo_quando_exec_falha(__args: Args) -> O
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(125),
             ),
-            "unit/test_sandbox_modal.py:139",
+            "unit/test_sandbox_modal.py:150",
             None,
         );
         object::call_method(
@@ -575,7 +575,7 @@ fn r#test_comando_com_lista_vazia_ainda_chama_sandbox_exec(__args: Args) -> Obje
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_modal.py:152",
+            "unit/test_sandbox_modal.py:165",
             None,
         );
         object::call_method(
@@ -640,7 +640,7 @@ fn r#test_exit_code_diferente_de_zero_e_preservado(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(7),
             ),
-            "unit/test_sandbox_modal.py:166",
+            "unit/test_sandbox_modal.py:181",
             None,
         );
         object::assert_(
@@ -648,7 +648,7 @@ fn r#test_exit_code_diferente_de_zero_e_preservado(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "stderr"),
                 &object::str_("falhou no remoto\n"),
             ),
-            "unit/test_sandbox_modal.py:167",
+            "unit/test_sandbox_modal.py:182",
             None,
         );
         Object::None
@@ -774,7 +774,7 @@ fn r#test_workspace_dir_nao_afeta_o_exec_do_backend_modal(__args: Args) -> Objec
                         && object::truthy(&object::cmp_eq(&__c1, &__c2)),
                 )
             },
-            "unit/test_sandbox_modal.py:201",
+            "unit/test_sandbox_modal.py:220",
             None,
         );
         Object::None
@@ -816,7 +816,7 @@ fn r#test_import_error_message_offers_other_backends(__args: Args) -> Object {
                 &object::str_("local"),
                 &object::getattr(&object::local(&r#result, "result"), "stderr"),
             ),
-            "unit/test_sandbox_modal.py:212",
+            "unit/test_sandbox_modal.py:233",
             None,
         );
         object::assert_(
@@ -824,7 +824,7 @@ fn r#test_import_error_message_offers_other_backends(__args: Args) -> Object {
                 &object::str_("docker"),
                 &object::getattr(&object::local(&r#result, "result"), "stderr"),
             ),
-            "unit/test_sandbox_modal.py:213",
+            "unit/test_sandbox_modal.py:234",
             None,
         );
         object::assert_(
@@ -832,7 +832,7 @@ fn r#test_import_error_message_offers_other_backends(__args: Args) -> Object {
                 &object::str_("ssh"),
                 &object::getattr(&object::local(&r#result, "result"), "stderr"),
             ),
-            "unit/test_sandbox_modal.py:214",
+            "unit/test_sandbox_modal.py:235",
             None,
         );
         Object::None
@@ -926,7 +926,7 @@ fn r#test_sandbox_terminate_called_even_when_exec_raises(__args: Args) -> Object
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(125),
             ),
-            "unit/test_sandbox_modal.py:235",
+            "unit/test_sandbox_modal.py:258",
             None,
         );
         object::call_method(
@@ -1048,7 +1048,7 @@ fn r#test_nonzero_exit_code_from_sandbox_process_is_propagated(__args: Args) -> 
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(3),
             ),
-            "unit/test_sandbox_modal.py:264",
+            "unit/test_sandbox_modal.py:287",
             None,
         );
         object::assert_(
@@ -1056,7 +1056,7 @@ fn r#test_nonzero_exit_code_from_sandbox_process_is_propagated(__args: Args) -> 
                 &object::getattr(&object::local(&r#result, "result"), "stderr"),
                 &object::str_("erro remoto\n"),
             ),
-            "unit/test_sandbox_modal.py:265",
+            "unit/test_sandbox_modal.py:288",
             None,
         );
         object::call_method(
@@ -1149,7 +1149,7 @@ fn r#test_timeout_returns_clear_error_without_raising(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(124),
             ),
-            "unit/test_sandbox_modal.py:291",
+            "unit/test_sandbox_modal.py:316",
             None,
         );
         object::assert_(
@@ -1157,7 +1157,7 @@ fn r#test_timeout_returns_clear_error_without_raising(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "timed_out"),
                 &Object::Bool(true),
             ),
-            "unit/test_sandbox_modal.py:292",
+            "unit/test_sandbox_modal.py:317",
             None,
         );
         Object::None
@@ -1217,7 +1217,7 @@ fn r#test_sandbox_recebe_teto_de_cpu_e_memoria_por_perfil(__args: Args) -> Objec
                 &object::getitem(&object::local(&r#normal, "normal"), &object::str_("cpu")),
                 &Object::Int(2),
             ),
-            "unit/test_sandbox_modal.py:306",
+            "unit/test_sandbox_modal.py:333",
             None,
         );
         object::assert_(
@@ -1225,7 +1225,7 @@ fn r#test_sandbox_recebe_teto_de_cpu_e_memoria_por_perfil(__args: Args) -> Objec
                 &object::getitem(&object::local(&r#normal, "normal"), &object::str_("memory")),
                 &Object::Int(2048),
             ),
-            "unit/test_sandbox_modal.py:307",
+            "unit/test_sandbox_modal.py:334",
             None,
         );
         object::await_(object::call(
@@ -1263,7 +1263,7 @@ fn r#test_sandbox_recebe_teto_de_cpu_e_memoria_por_perfil(__args: Args) -> Objec
                 &object::getitem(&object::local(&r#locked, "locked"), &object::str_("cpu")),
                 &Object::Int(1),
             ),
-            "unit/test_sandbox_modal.py:315",
+            "unit/test_sandbox_modal.py:342",
             None,
         );
         object::assert_(
@@ -1271,7 +1271,7 @@ fn r#test_sandbox_recebe_teto_de_cpu_e_memoria_por_perfil(__args: Args) -> Objec
                 &object::getitem(&object::local(&r#locked, "locked"), &object::str_("memory")),
                 &Object::Int(1024),
             ),
-            "unit/test_sandbox_modal.py:316",
+            "unit/test_sandbox_modal.py:343",
             None,
         );
         object::assert_(
@@ -1279,7 +1279,7 @@ fn r#test_sandbox_recebe_teto_de_cpu_e_memoria_por_perfil(__args: Args) -> Objec
                 &object::getitem(&object::local(&r#locked, "locked"), &object::str_("cpu")),
                 &object::getitem(&object::local(&r#normal, "normal"), &object::str_("cpu")),
             ),
-            "unit/test_sandbox_modal.py:317",
+            "unit/test_sandbox_modal.py:344",
             None,
         );
         object::assert_(
@@ -1287,7 +1287,7 @@ fn r#test_sandbox_recebe_teto_de_cpu_e_memoria_por_perfil(__args: Args) -> Objec
                 &object::getitem(&object::local(&r#locked, "locked"), &object::str_("memory")),
                 &object::getitem(&object::local(&r#normal, "normal"), &object::str_("memory")),
             ),
-            "unit/test_sandbox_modal.py:318",
+            "unit/test_sandbox_modal.py:345",
             None,
         );
         Object::None

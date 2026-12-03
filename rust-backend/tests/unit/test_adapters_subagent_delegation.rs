@@ -28,7 +28,7 @@ fn r#_parse(__args: Args) -> Object {
             "startswith",
             Args::new(vec![object::str_("data: ")], vec![]),
         ),
-        "unit/test_adapters_subagent_delegation.py:28",
+        "unit/test_adapters_subagent_delegation.py:35",
         None,
     );
     return object::call(
@@ -232,7 +232,7 @@ fn r#test_delegation_recorded_with_user_id(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#mock_record, "mock_record"), "await_args"),
                 &Object::None,
             ),
-            "unit/test_adapters_subagent_delegation.py:93",
+            "unit/test_adapters_subagent_delegation.py:102",
             None,
         );
         r#kwargs = object::getattr(
@@ -247,7 +247,7 @@ fn r#test_delegation_recorded_with_user_id(__args: Args) -> Object {
                 ),
                 &object::str_("tid"),
             ),
-            "unit/test_adapters_subagent_delegation.py:95",
+            "unit/test_adapters_subagent_delegation.py:104",
             None,
         );
         object::assert_(
@@ -258,7 +258,7 @@ fn r#test_delegation_recorded_with_user_id(__args: Args) -> Object {
                 ),
                 &object::str_("u1"),
             ),
-            "unit/test_adapters_subagent_delegation.py:96",
+            "unit/test_adapters_subagent_delegation.py:105",
             None,
         );
         object::assert_(
@@ -269,7 +269,7 @@ fn r#test_delegation_recorded_with_user_id(__args: Args) -> Object {
                 ),
                 &object::str_("coder"),
             ),
-            "unit/test_adapters_subagent_delegation.py:97",
+            "unit/test_adapters_subagent_delegation.py:106",
             None,
         );
         object::assert_(
@@ -280,7 +280,7 @@ fn r#test_delegation_recorded_with_user_id(__args: Args) -> Object {
                 ),
                 &object::str_("Crie um arquivo X"),
             ),
-            "unit/test_adapters_subagent_delegation.py:98",
+            "unit/test_adapters_subagent_delegation.py:107",
             None,
         );
         object::assert_(
@@ -288,7 +288,7 @@ fn r#test_delegation_recorded_with_user_id(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#kwargs, "kwargs"), &object::str_("status")),
                 &object::str_("done"),
             ),
-            "unit/test_adapters_subagent_delegation.py:99",
+            "unit/test_adapters_subagent_delegation.py:108",
             None,
         );
         Object::None
@@ -370,7 +370,7 @@ fn r#test_delegation_marks_error_status_on_failure(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#mock_record, "mock_record"), "await_args"),
                 &Object::None,
             ),
-            "unit/test_adapters_subagent_delegation.py:119",
+            "unit/test_adapters_subagent_delegation.py:130",
             None,
         );
         r#kwargs = object::getattr(
@@ -382,7 +382,7 @@ fn r#test_delegation_marks_error_status_on_failure(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#kwargs, "kwargs"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_adapters_subagent_delegation.py:121",
+            "unit/test_adapters_subagent_delegation.py:132",
             None,
         );
         Object::None
@@ -503,7 +503,7 @@ fn r#test_delegation_failure_never_breaks_the_stream(__args: Args) -> Object {
         };
         object::assert_(
             &object::in_(&object::str_("done"), &object::local(&r#types, "types")),
-            "unit/test_adapters_subagent_delegation.py:154",
+            "unit/test_adapters_subagent_delegation.py:169",
             None,
         );
         Object::None

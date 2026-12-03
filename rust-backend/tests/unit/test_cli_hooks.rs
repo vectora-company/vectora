@@ -96,15 +96,21 @@ fn r#_run(__args: Args) -> Object {
             "code",
         ),
         object::call(
-            &object::name("json.loads"),
+            &object::name("tests.json_values.as_object"),
             Args::new(
-                vec![object::getattr(
-                    &object::call_method(
-                        &object::local(&r#capsys, "capsys"),
-                        "readouterr",
-                        Args::new(vec![], vec![]),
+                vec![object::call(
+                    &object::name("json.loads"),
+                    Args::new(
+                        vec![object::getattr(
+                            &object::call_method(
+                                &object::local(&r#capsys, "capsys"),
+                                "readouterr",
+                                Args::new(vec![], vec![]),
+                            ),
+                            "out",
+                        )],
+                        vec![],
                     ),
-                    "out",
                 )],
                 vec![],
             ),
@@ -181,7 +187,7 @@ fn r#test_list_mostra_as_regras_e_a_aprovacao(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#config, "config"), &Object::None),
-        "unit/test_cli_hooks.py:65",
+        "unit/test_cli_hooks.py:71",
         None,
     );
     r#ws = object::call(
@@ -245,32 +251,55 @@ fn r#test_list_mostra_as_regras_e_a_aprovacao(__args: Args) -> Object {
     r#out = __values3[1].clone();
     object::assert_(
         &object::cmp_eq(&object::local(&r#code, "code"), &Object::Int(0)),
-        "unit/test_cli_hooks.py:73",
+        "unit/test_cli_hooks.py:79",
         None,
     );
     object::assert_(
         &object::cmp_eq(
-            &object::getitem(
-                &object::getitem(&object::local(&r#out, "out"), &object::str_("data")),
-                &object::str_("approval"),
+            &object::call(
+                &object::name("tests.json_values.dig"),
+                Args::new(
+                    vec![
+                        object::local(&r#out, "out"),
+                        object::str_("data"),
+                        object::str_("approval"),
+                    ],
+                    vec![],
+                ),
             ),
             &object::str_("approved"),
         ),
-        "unit/test_cli_hooks.py:74",
+        "unit/test_cli_hooks.py:80",
         None,
     );
     object::assert_(
         &object::cmp_eq(
             &{
                 let mut __out = Vec::new();
-                for __item4 in object::iter(&object::getitem(
-                    &object::getitem(&object::local(&r#out, "out"), &object::str_("data")),
-                    &object::str_("rules"),
+                for __item4 in object::iter(&object::call(
+                    &object::name("tests.json_values.as_list"),
+                    Args::new(
+                        vec![object::call(
+                            &object::name("tests.json_values.dig"),
+                            Args::new(
+                                vec![
+                                    object::local(&r#out, "out"),
+                                    object::str_("data"),
+                                    object::str_("rules"),
+                                ],
+                                vec![],
+                            ),
+                        )],
+                        vec![],
+                    ),
                 )) {
                     let mut r#rule = Object::Unbound;
                     r#rule = __item4;
                     __out.push(object::getitem(
-                        &object::local(&r#rule, "rule"),
+                        &object::call(
+                            &object::name("tests.json_values.as_object"),
+                            Args::new(vec![object::local(&r#rule, "rule")], vec![]),
+                        ),
                         &object::str_("id"),
                     ));
                 }
@@ -278,7 +307,7 @@ fn r#test_list_mostra_as_regras_e_a_aprovacao(__args: Args) -> Object {
             },
             &object::list(vec![object::str_("sem-rm")]),
         ),
-        "unit/test_cli_hooks.py:75",
+        "unit/test_cli_hooks.py:81",
         None,
     );
     object::setattr(
@@ -300,13 +329,20 @@ fn r#test_list_mostra_as_regras_e_a_aprovacao(__args: Args) -> Object {
     r#out = __values5[1].clone();
     object::assert_(
         &object::cmp_eq(
-            &object::getitem(
-                &object::getitem(&object::local(&r#out, "out"), &object::str_("data")),
-                &object::str_("approval"),
+            &object::call(
+                &object::name("tests.json_values.dig"),
+                Args::new(
+                    vec![
+                        object::local(&r#out, "out"),
+                        object::str_("data"),
+                        object::str_("approval"),
+                    ],
+                    vec![],
+                ),
             ),
             &object::str_("pending"),
         ),
-        "unit/test_cli_hooks.py:79",
+        "unit/test_cli_hooks.py:87",
         None,
     );
     Object::None
@@ -346,13 +382,20 @@ fn r#test_list_sem_workspace_registrado_ou_sem_regras(__args: Args) -> Object {
     r#out = __values6[1].clone();
     object::assert_(
         &object::cmp_eq(
-            &object::getitem(
-                &object::getitem(&object::local(&r#out, "out"), &object::str_("data")),
-                &object::str_("approval"),
+            &object::call(
+                &object::name("tests.json_values.dig"),
+                Args::new(
+                    vec![
+                        object::local(&r#out, "out"),
+                        object::str_("data"),
+                        object::str_("approval"),
+                    ],
+                    vec![],
+                ),
             ),
             &object::str_("unregistered"),
         ),
-        "unit/test_cli_hooks.py:87",
+        "unit/test_cli_hooks.py:98",
         None,
     );
     r#empty = object::div(
@@ -378,24 +421,38 @@ fn r#test_list_sem_workspace_registrado_ou_sem_regras(__args: Args) -> Object {
     r#out = __values7[1].clone();
     object::assert_(
         &object::cmp_eq(
-            &object::getitem(
-                &object::getitem(&object::local(&r#out, "out"), &object::str_("data")),
-                &object::str_("approval"),
+            &object::call(
+                &object::name("tests.json_values.dig"),
+                Args::new(
+                    vec![
+                        object::local(&r#out, "out"),
+                        object::str_("data"),
+                        object::str_("approval"),
+                    ],
+                    vec![],
+                ),
             ),
             &object::str_("no_rules"),
         ),
-        "unit/test_cli_hooks.py:91",
+        "unit/test_cli_hooks.py:102",
         None,
     );
     object::assert_(
         &object::cmp_eq(
-            &object::getitem(
-                &object::getitem(&object::local(&r#out, "out"), &object::str_("data")),
-                &object::str_("rules"),
+            &object::call(
+                &object::name("tests.json_values.dig"),
+                Args::new(
+                    vec![
+                        object::local(&r#out, "out"),
+                        object::str_("data"),
+                        object::str_("rules"),
+                    ],
+                    vec![],
+                ),
             ),
             &object::list(vec![]),
         ),
-        "unit/test_cli_hooks.py:92",
+        "unit/test_cli_hooks.py:103",
         None,
     );
     Object::None
@@ -424,29 +481,43 @@ fn r#test_test_executa_a_regra_e_mostra_a_decisao(__args: Args) -> Object {
     r#out = __values8[1].clone();
     object::assert_(
         &object::cmp_eq(&object::local(&r#code, "code"), &Object::Int(0)),
-        "unit/test_cli_hooks.py:101",
+        "unit/test_cli_hooks.py:112",
         None,
     );
     object::assert_(
         &object::cmp_eq(
-            &object::getitem(
-                &object::getitem(&object::local(&r#out, "out"), &object::str_("data")),
-                &object::str_("outcome"),
+            &object::call(
+                &object::name("tests.json_values.dig"),
+                Args::new(
+                    vec![
+                        object::local(&r#out, "out"),
+                        object::str_("data"),
+                        object::str_("outcome"),
+                    ],
+                    vec![],
+                ),
             ),
             &object::str_("allowed"),
         ),
-        "unit/test_cli_hooks.py:102",
+        "unit/test_cli_hooks.py:113",
         None,
     );
     object::assert_(
         &object::is(
-            &object::getitem(
-                &object::getitem(&object::local(&r#out, "out"), &object::str_("data")),
-                &object::str_("blocked"),
+            &object::call(
+                &object::name("tests.json_values.dig"),
+                Args::new(
+                    vec![
+                        object::local(&r#out, "out"),
+                        object::str_("data"),
+                        object::str_("blocked"),
+                    ],
+                    vec![],
+                ),
             ),
             &Object::Bool(false),
         ),
-        "unit/test_cli_hooks.py:103",
+        "unit/test_cli_hooks.py:114",
         None,
     );
     let __values9 = object::unpack(
@@ -467,40 +538,61 @@ fn r#test_test_executa_a_regra_e_mostra_a_decisao(__args: Args) -> Object {
     r#out = __values9[1].clone();
     object::assert_(
         &object::cmp_eq(&object::local(&r#code, "code"), &Object::Int(0)),
-        "unit/test_cli_hooks.py:108",
+        "unit/test_cli_hooks.py:119",
         None,
     );
     object::assert_(
         &object::cmp_eq(
-            &object::getitem(
-                &object::getitem(&object::local(&r#out, "out"), &object::str_("data")),
-                &object::str_("outcome"),
+            &object::call(
+                &object::name("tests.json_values.dig"),
+                Args::new(
+                    vec![
+                        object::local(&r#out, "out"),
+                        object::str_("data"),
+                        object::str_("outcome"),
+                    ],
+                    vec![],
+                ),
             ),
             &object::str_("denied"),
         ),
-        "unit/test_cli_hooks.py:109",
+        "unit/test_cli_hooks.py:120",
         None,
     );
     object::assert_(
         &object::is(
-            &object::getitem(
-                &object::getitem(&object::local(&r#out, "out"), &object::str_("data")),
-                &object::str_("blocked"),
+            &object::call(
+                &object::name("tests.json_values.dig"),
+                Args::new(
+                    vec![
+                        object::local(&r#out, "out"),
+                        object::str_("data"),
+                        object::str_("blocked"),
+                    ],
+                    vec![],
+                ),
             ),
             &Object::Bool(true),
         ),
-        "unit/test_cli_hooks.py:110",
+        "unit/test_cli_hooks.py:121",
         None,
     );
     object::assert_(
         &object::cmp_eq(
-            &object::getitem(
-                &object::getitem(&object::local(&r#out, "out"), &object::str_("data")),
-                &object::str_("reason"),
+            &object::call(
+                &object::name("tests.json_values.dig"),
+                Args::new(
+                    vec![
+                        object::local(&r#out, "out"),
+                        object::str_("data"),
+                        object::str_("reason"),
+                    ],
+                    vec![],
+                ),
             ),
             &object::str_("comando proibido"),
         ),
-        "unit/test_cli_hooks.py:111",
+        "unit/test_cli_hooks.py:122",
         None,
     );
     Object::None
@@ -528,15 +620,24 @@ fn r#test_test_com_regra_inexistente_ou_args_invalidos_falha(__args: Args) -> Ob
     r#out = __values10[1].clone();
     object::assert_(
         &object::cmp_eq(&object::local(&r#code, "code"), &Object::Int(1)),
-        "unit/test_cli_hooks.py:118",
+        "unit/test_cli_hooks.py:129",
         None,
     );
     object::assert_(
         &object::in_(
             &object::str_("regra não encontrada"),
-            &object::getitem(&object::local(&r#out, "out"), &object::str_("error")),
+            &object::call(
+                &object::name("tests.json_values.as_str"),
+                Args::new(
+                    vec![object::getitem(
+                        &object::local(&r#out, "out"),
+                        &object::str_("error"),
+                    )],
+                    vec![],
+                ),
+            ),
         ),
-        "unit/test_cli_hooks.py:119",
+        "unit/test_cli_hooks.py:130",
         None,
     );
     let __values11 = object::unpack(
@@ -557,15 +658,24 @@ fn r#test_test_com_regra_inexistente_ou_args_invalidos_falha(__args: Args) -> Ob
     r#out = __values11[1].clone();
     object::assert_(
         &object::cmp_eq(&object::local(&r#code, "code"), &Object::Int(1)),
-        "unit/test_cli_hooks.py:121",
+        "unit/test_cli_hooks.py:132",
         None,
     );
     object::assert_(
         &object::in_(
             &object::str_("objeto JSON"),
-            &object::getitem(&object::local(&r#out, "out"), &object::str_("error")),
+            &object::call(
+                &object::name("tests.json_values.as_str"),
+                Args::new(
+                    vec![object::getitem(
+                        &object::local(&r#out, "out"),
+                        &object::str_("error"),
+                    )],
+                    vec![],
+                ),
+            ),
         ),
-        "unit/test_cli_hooks.py:122",
+        "unit/test_cli_hooks.py:133",
         None,
     );
     Object::None

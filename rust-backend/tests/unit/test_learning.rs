@@ -113,7 +113,7 @@ fn r#test_distill_transcript_empty_input_returns_empty_result_without_llm_call(
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_learning.py:46",
+            "unit/test_learning.py:50",
             None,
         );
         object::call_method(
@@ -232,7 +232,7 @@ fn r#test_distill_transcript_happy_path_returns_skills_and_facts(__args: Args) -
                 &object::local(&r#result, "result"),
                 &object::local(&r#expected, "expected"),
             ),
-            "unit/test_learning.py:81",
+            "unit/test_learning.py:85",
             None,
         );
         Object::None
@@ -291,7 +291,7 @@ fn r#test_distill_transcript_llm_failure_degrades_to_empty_result(__args: Args) 
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_learning.py:96",
+            "unit/test_learning.py:100",
             None,
         );
         Object::None
@@ -348,7 +348,7 @@ fn r#test_dedupe_skill_drafts_removes_names_already_installed(__args: Args) -> O
             },
             &object::list(vec![object::str_("Nova skill")]),
         ),
-        "unit/test_learning.py:107",
+        "unit/test_learning.py:111",
         None,
     );
     Object::None
@@ -383,7 +383,7 @@ fn r#test_dedupe_skill_drafts_no_existing_names_keeps_all_drafts(__args: Args) -
             &object::local(&r#result, "result"),
             &object::local(&r#drafts, "drafts"),
         ),
-        "unit/test_learning.py:115",
+        "unit/test_learning.py:119",
         None,
     );
     Object::None
@@ -403,7 +403,7 @@ fn r#test_dedupe_skill_drafts_empty_drafts_list_returns_empty(__args: Args) -> O
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#result, "result"), &object::list(vec![])),
-        "unit/test_learning.py:121",
+        "unit/test_learning.py:125",
         None,
     );
     Object::None
@@ -435,7 +435,7 @@ fn r#test_dedupe_skill_drafts_matches_case_and_whitespace_insensitively(__args: 
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#result, "result"), &object::list(vec![])),
-        "unit/test_learning.py:133",
+        "unit/test_learning.py:137",
         None,
     );
     Object::None
@@ -480,7 +480,7 @@ fn r#test_dedupe_skill_drafts_duplicate_names_within_input_both_removed(__args: 
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#result, "result"), &object::list(vec![])),
-        "unit/test_learning.py:144",
+        "unit/test_learning.py:148",
         None,
     );
     Object::None
@@ -547,7 +547,7 @@ fn r#test_dedupe_skill_drafts_preserves_order_of_kept_drafts(__args: Args) -> Ob
             },
             &object::list(vec![object::str_("Mantida 1"), object::str_("Mantida 2")]),
         ),
-        "unit/test_learning.py:156",
+        "unit/test_learning.py:160",
         None,
     );
     Object::None
@@ -585,7 +585,7 @@ fn r#test_distill_transcript_whitespace_only_never_touches_llm(__args: Args) -> 
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_learning.py:170",
+            "unit/test_learning.py:174",
             None,
         );
         object::call_method(
@@ -638,7 +638,7 @@ fn r#test_distill_transcript_llm_returns_no_reusable_pattern_yields_empty_lists(
                 &object::getattr(&object::local(&r#result, "result"), "skills"),
                 &object::list(vec![]),
             ),
-            "unit/test_learning.py:187",
+            "unit/test_learning.py:191",
             None,
         );
         object::assert_(
@@ -646,7 +646,7 @@ fn r#test_distill_transcript_llm_returns_no_reusable_pattern_yields_empty_lists(
                 &object::getattr(&object::local(&r#result, "result"), "facts"),
                 &object::list(vec![]),
             ),
-            "unit/test_learning.py:188",
+            "unit/test_learning.py:192",
             None,
         );
         Object::None
@@ -710,7 +710,7 @@ fn r#test_distill_transcript_llm_returns_dict_is_validated_into_result(__args: A
                 ),
                 &object::str_("X"),
             ),
-            "unit/test_learning.py:208",
+            "unit/test_learning.py:212",
             None,
         );
         object::assert_(
@@ -718,7 +718,7 @@ fn r#test_distill_transcript_llm_returns_dict_is_validated_into_result(__args: A
                 &object::getattr(&object::local(&r#result, "result"), "facts"),
                 &object::list(vec![object::str_("fato")]),
             ),
-            "unit/test_learning.py:209",
+            "unit/test_learning.py:213",
             None,
         );
         Object::None
@@ -766,7 +766,7 @@ fn r#test_distill_transcript_llm_returns_malformed_payload_degrades_to_empty(
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_learning.py:225",
+            "unit/test_learning.py:229",
             None,
         );
         Object::None
@@ -794,6 +794,7 @@ fn r#test_distill_transcript_truncates_input_beyond_20000_chars(__args: Args) ->
                 let r#_fake_agenerate = r#_fake_agenerate.clone();
                 let r#captured_messages = r#captured_messages.clone();
                 let mut r#messages = __args.bind(0, "messages", None);
+                let mut r#_args = __args.rest(1);
                 let mut r#_kwargs = __args.rest_kw(&["messages"]);
                 object::coroutine(move || {
                     object::call_method(
@@ -854,7 +855,7 @@ fn r#test_distill_transcript_truncates_input_beyond_20000_chars(__args: Args) ->
                 ),
                 &object::mul(&object::str_("a"), &Object::Int(20000)),
             ),
-            "unit/test_learning.py:249",
+            "unit/test_learning.py:255",
             None,
         );
         Object::None
@@ -913,7 +914,7 @@ fn r#test_distill_transcript_llm_timeout_degrades_to_empty_result(__args: Args) 
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_learning.py:264",
+            "unit/test_learning.py:270",
             None,
         );
         Object::None
@@ -957,7 +958,7 @@ fn r#test_dedupe_skill_drafts_nome_com_espacos_internos_nao_e_colapsado(__args: 
             },
             &object::list(vec![object::str_("Debug  Streaming")]),
         ),
-        "unit/test_learning.py:274",
+        "unit/test_learning.py:280",
         None,
     );
     Object::None
@@ -991,7 +992,7 @@ fn r#test_dedupe_skill_drafts_existing_names_tambem_normalizado_com_espacos_nas_
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#result, "result"), &object::list(vec![])),
-        "unit/test_learning.py:286",
+        "unit/test_learning.py:292",
         None,
     );
     Object::None
@@ -1060,7 +1061,7 @@ fn r#test_dedupe_skill_drafts_muitos_drafts_e_muitos_existentes_ordem_trocada(
             },
             &object::list(vec![object::str_("Z")]),
         ),
-        "unit/test_learning.py:300",
+        "unit/test_learning.py:306",
         None,
     );
     Object::None
@@ -1129,7 +1130,7 @@ fn r#test_dedupe_fact_drafts_removes_facts_already_saved(__args: Args) -> Object
             &object::local(&r#result, "result"),
             &object::list(vec![object::str_("Fato novo")]),
         ),
-        "unit/test_learning.py:332",
+        "unit/test_learning.py:338",
         None,
     );
     Object::None
@@ -1151,7 +1152,7 @@ fn r#test_dedupe_fact_drafts_no_existing_facts_keeps_all_drafts(__args: Args) ->
             &object::local(&r#result, "result"),
             &object::local(&r#facts, "facts"),
         ),
-        "unit/test_learning.py:340",
+        "unit/test_learning.py:346",
         None,
     );
     Object::None
@@ -1171,7 +1172,7 @@ fn r#test_dedupe_fact_drafts_empty_drafts_list_returns_empty(__args: Args) -> Ob
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#result, "result"), &object::list(vec![])),
-        "unit/test_learning.py:346",
+        "unit/test_learning.py:352",
         None,
     );
     Object::None
@@ -1195,7 +1196,7 @@ fn r#test_dedupe_fact_drafts_matches_case_and_edge_whitespace_insensitively(
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#result, "result"), &object::list(vec![])),
-        "unit/test_learning.py:356",
+        "unit/test_learning.py:362",
         None,
     );
     Object::None
@@ -1220,7 +1221,7 @@ fn r#test_dedupe_fact_drafts_internal_double_spaces_not_collapsed(__args: Args) 
             &object::local(&r#result, "result"),
             &object::list(vec![object::str_("Prefere  dark mode")]),
         ),
-        "unit/test_learning.py:364",
+        "unit/test_learning.py:370",
         None,
     );
     Object::None
@@ -1242,7 +1243,7 @@ fn r#test_dedupe_fact_drafts_duplicate_facts_within_input_both_removed(__args: A
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#result, "result"), &object::list(vec![])),
-        "unit/test_learning.py:372",
+        "unit/test_learning.py:378",
         None,
     );
     Object::None
@@ -1271,7 +1272,7 @@ fn r#test_dedupe_fact_drafts_preserves_order_of_kept_facts(__args: Args) -> Obje
             &object::local(&r#result, "result"),
             &object::list(vec![object::str_("Mantido 1"), object::str_("Mantido 2")]),
         ),
-        "unit/test_learning.py:380",
+        "unit/test_learning.py:386",
         None,
     );
     Object::None
@@ -1295,7 +1296,7 @@ fn r#test_dedupe_fact_drafts_existing_facts_also_normalized_with_edge_whitespace
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#result, "result"), &object::list(vec![])),
-        "unit/test_learning.py:390",
+        "unit/test_learning.py:396",
         None,
     );
     Object::None

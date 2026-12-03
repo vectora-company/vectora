@@ -276,7 +276,7 @@ fn r#TestPutGet__test_purge_expired_pagina_por_chave_acima_de_um_lote(__args: Ar
                 )),
                 &Object::Int(120),
             ),
-            "unit/test_persistence_native_store.py:69",
+            "unit/test_persistence_native_store.py:72",
             None,
         );
         r#remaining = object::await_(object::call_method(
@@ -295,7 +295,7 @@ fn r#TestPutGet__test_purge_expired_pagina_por_chave_acima_de_um_lote(__args: Ar
                 ),
                 &Object::Int(120),
             ),
-            "unit/test_persistence_native_store.py:71",
+            "unit/test_persistence_native_store.py:74",
             None,
         );
         object::assert_(
@@ -333,7 +333,7 @@ fn r#TestPutGet__test_purge_expired_pagina_por_chave_acima_de_um_lote(__args: Ar
                     vec![],
                 ),
             ),
-            "unit/test_persistence_native_store.py:72",
+            "unit/test_persistence_native_store.py:75",
             None,
         );
         Object::None
@@ -391,7 +391,7 @@ fn r#TestPutGet__test_purge_expired_remove_registros_fisicamente(__args: Args) -
                 )),
                 &Object::Int(1),
             ),
-            "unit/test_persistence_native_store.py:85",
+            "unit/test_persistence_native_store.py:88",
             None,
         );
         object::assert_(
@@ -413,7 +413,7 @@ fn r#TestPutGet__test_purge_expired_remove_registros_fisicamente(__args: Args) -
                 )),
                 &Object::None,
             ),
-            "unit/test_persistence_native_store.py:86",
+            "unit/test_persistence_native_store.py:89",
             None,
         );
         object::assert_(
@@ -435,7 +435,7 @@ fn r#TestPutGet__test_purge_expired_remove_registros_fisicamente(__args: Args) -
                 )),
                 &Object::None,
             ),
-            "unit/test_persistence_native_store.py:87",
+            "unit/test_persistence_native_store.py:90",
             None,
         );
         Object::None
@@ -487,7 +487,7 @@ fn r#TestPutGet__test_item_expirado_nao_e_reprojetado(__args: Args) -> Object {
                 )),
                 &Object::None,
             ),
-            "unit/test_persistence_native_store.py:97",
+            "unit/test_persistence_native_store.py:100",
             None,
         );
         object::assert_(
@@ -506,7 +506,7 @@ fn r#TestPutGet__test_item_expirado_nao_e_reprojetado(__args: Args) -> Object {
                 )),
                 &object::list(vec![]),
             ),
-            "unit/test_persistence_native_store.py:98",
+            "unit/test_persistence_native_store.py:101",
             None,
         );
         Object::None
@@ -575,7 +575,7 @@ fn r#TestPutGet__test_timestamp_sem_fuso_nao_interrompe_leitura(__args: Args) ->
                 )),
                 &Object::None,
             ),
-            "unit/test_persistence_native_store.py:111",
+            "unit/test_persistence_native_store.py:114",
             None,
         );
         r#results = object::await_(object::call_method(
@@ -603,7 +603,7 @@ fn r#TestPutGet__test_timestamp_sem_fuso_nao_interrompe_leitura(__args: Args) ->
                 },
                 &object::list(vec![object::str_("live")]),
             ),
-            "unit/test_persistence_native_store.py:113",
+            "unit/test_persistence_native_store.py:116",
             None,
         );
         Object::None
@@ -648,7 +648,7 @@ fn r#TestPutGet__test_round_trip_grava_e_le_um_item(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#result, "result"), &Object::None),
-            "unit/test_persistence_native_store.py:121",
+            "unit/test_persistence_native_store.py:124",
             None,
         );
         object::assert_(
@@ -656,7 +656,7 @@ fn r#TestPutGet__test_round_trip_grava_e_le_um_item(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "value"),
                 &object::dict(vec![(object::str_("fact"), object::str_("gosta de café"))]),
             ),
-            "unit/test_persistence_native_store.py:122",
+            "unit/test_persistence_native_store.py:125",
             None,
         );
         Object::None
@@ -685,7 +685,7 @@ fn r#TestPutGet__test_chave_inexistente_retorna_none(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is(&object::local(&r#result, "result"), &Object::None),
-            "unit/test_persistence_native_store.py:128",
+            "unit/test_persistence_native_store.py:131",
             None,
         );
         Object::None
@@ -745,7 +745,7 @@ fn r#TestPutGet__test_delete_remove_o_item(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is(&object::local(&r#result, "result"), &Object::None),
-            "unit/test_persistence_native_store.py:136",
+            "unit/test_persistence_native_store.py:139",
             None,
         );
         Object::None
@@ -829,7 +829,7 @@ fn r#TestPutGet__test_isolamento_entre_namespaces_de_usuarios_diferentes(__args:
         ));
         object::assert_(
             &object::is_not(&object::local(&r#alice_item, "alice_item"), &Object::None),
-            "unit/test_persistence_native_store.py:152",
+            "unit/test_persistence_native_store.py:155",
             None,
         );
         object::assert_(
@@ -837,7 +837,7 @@ fn r#TestPutGet__test_isolamento_entre_namespaces_de_usuarios_diferentes(__args:
                 &object::getattr(&object::local(&r#alice_item, "alice_item"), "value"),
                 &object::dict(vec![(object::str_("fact"), object::str_("a"))]),
             ),
-            "unit/test_persistence_native_store.py:153",
+            "unit/test_persistence_native_store.py:156",
             None,
         );
         Object::None
@@ -978,7 +978,7 @@ fn r#TestSearch__test_search_filtra_por_prefixo_de_namespace(__args: Args) -> Ob
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_persistence_native_store.py:166",
+            "unit/test_persistence_native_store.py:169",
             None,
         );
         object::assert_(
@@ -989,7 +989,7 @@ fn r#TestSearch__test_search_filtra_por_prefixo_de_namespace(__args: Args) -> Ob
                 ),
                 &object::dict(vec![(object::str_("fact"), object::str_("x"))]),
             ),
-            "unit/test_persistence_native_store.py:167",
+            "unit/test_persistence_native_store.py:170",
             None,
         );
         Object::None
@@ -1015,7 +1015,7 @@ fn r#TestSearch__test_search_sem_resultado_devolve_lista_vazia(__args: Args) -> 
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#results, "results"), &object::list(vec![])),
-            "unit/test_persistence_native_store.py:175",
+            "unit/test_persistence_native_store.py:178",
             None,
         );
         Object::None
@@ -1082,7 +1082,7 @@ fn r#TestSearch__test_search_filtra_por_valor(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_persistence_native_store.py:186",
+            "unit/test_persistence_native_store.py:189",
             None,
         );
         object::assert_(
@@ -1093,7 +1093,7 @@ fn r#TestSearch__test_search_filtra_por_valor(__args: Args) -> Object {
                 ),
                 &object::str_("k1"),
             ),
-            "unit/test_persistence_native_store.py:187",
+            "unit/test_persistence_native_store.py:190",
             None,
         );
         Object::None
@@ -1157,7 +1157,7 @@ fn r#TestSearch__test_search_semantico_ordena_por_similaridade(__args: Args) -> 
                 ),
                 &object::str_("longo"),
             ),
-            "unit/test_persistence_native_store.py:202",
+            "unit/test_persistence_native_store.py:205",
             None,
         );
         object::assert_(
@@ -1168,7 +1168,7 @@ fn r#TestSearch__test_search_semantico_ordena_por_similaridade(__args: Args) -> 
                 ),
                 &Object::None,
             ),
-            "unit/test_persistence_native_store.py:203",
+            "unit/test_persistence_native_store.py:206",
             None,
         );
         Object::None

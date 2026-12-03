@@ -76,7 +76,7 @@ fn r#TestEmbeddingQueue__test_enqueue_returns_id(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_services_queue.py:31",
+            "unit/test_services_queue.py:33",
             None,
         );
         object::assert_(
@@ -87,7 +87,7 @@ fn r#TestEmbeddingQueue__test_enqueue_returns_id(__args: Args) -> Object {
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_services_queue.py:32",
+            "unit/test_services_queue.py:34",
             None,
         );
         Object::None
@@ -125,7 +125,7 @@ fn r#TestEmbeddingQueue__test_get_pending_after_enqueue(__args: Args) -> Object 
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_services_queue.py:38",
+            "unit/test_services_queue.py:40",
             None,
         );
         r#texts = {
@@ -142,7 +142,7 @@ fn r#TestEmbeddingQueue__test_get_pending_after_enqueue(__args: Args) -> Object 
                 &object::str_("texto pendente"),
                 &object::local(&r#texts, "texts"),
             ),
-            "unit/test_services_queue.py:40",
+            "unit/test_services_queue.py:42",
             None,
         );
         Object::None
@@ -194,7 +194,7 @@ fn r#TestEmbeddingQueue__test_mark_processing_then_success(__args: Args) -> Obje
         };
         object::assert_(
             &object::not_in(&object::local(&r#qid, "qid"), &object::local(&r#ids, "ids")),
-            "unit/test_services_queue.py:49",
+            "unit/test_services_queue.py:51",
             None,
         );
         Object::None
@@ -249,7 +249,7 @@ fn r#TestEmbeddingQueue__test_mark_failed(__args: Args) -> Object {
         };
         object::assert_(
             &object::not_in(&object::local(&r#qid, "qid"), &object::local(&r#ids, "ids")),
-            "unit/test_services_queue.py:58",
+            "unit/test_services_queue.py:60",
             None,
         );
         Object::None
@@ -277,7 +277,7 @@ fn r#TestEmbeddingQueue__test_get_stats(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_services_queue.py:63",
+            "unit/test_services_queue.py:65",
             None,
         );
         Object::None
@@ -305,12 +305,12 @@ fn r#TestEmbeddingQueue__test_count_pending(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_services_queue.py:68",
+            "unit/test_services_queue.py:70",
             None,
         );
         object::assert_(
             &object::ge(&object::local(&r#count, "count"), &Object::Int(0)),
-            "unit/test_services_queue.py:69",
+            "unit/test_services_queue.py:71",
             None,
         );
         Object::None
@@ -371,7 +371,7 @@ fn r#TestEmbeddingQueue__test_mark_dlq(__args: Args) -> Object {
                 &object::local(&r#qid, "qid"),
                 &object::local(&r#q_ids, "q_ids"),
             ),
-            "unit/test_services_queue.py:78",
+            "unit/test_services_queue.py:80",
             None,
         );
         Object::None
@@ -455,7 +455,7 @@ fn r#TestEmbeddingQueue__test_get_failed_returns_failed_and_dlq(__args: Args) ->
                 &object::local(&r#qid_f, "qid_f"),
                 &object::local(&r#q_ids, "q_ids"),
             ),
-            "unit/test_services_queue.py:90",
+            "unit/test_services_queue.py:94",
             None,
         );
         object::assert_(
@@ -463,7 +463,7 @@ fn r#TestEmbeddingQueue__test_get_failed_returns_failed_and_dlq(__args: Args) ->
                 &object::local(&r#qid_d, "qid_d"),
                 &object::local(&r#q_ids, "q_ids"),
             ),
-            "unit/test_services_queue.py:91",
+            "unit/test_services_queue.py:95",
             None,
         );
         Object::None
@@ -514,7 +514,7 @@ fn r#TestEmbeddingQueue__test_reconcile_runs_without_error(__args: Args) -> Obje
                     vec![],
                 ),
             ),
-            "unit/test_services_queue.py:101",
+            "unit/test_services_queue.py:105",
             None,
         );
         Object::None
@@ -563,7 +563,7 @@ fn r#TestEmbeddingQueue__test_get_stats_has_all_statuses(__args: Args) -> Object
                     &object::local(&r#key, "key"),
                     &object::local(&r#stats, "stats"),
                 ),
-                "unit/test_services_queue.py:113",
+                "unit/test_services_queue.py:117",
                 None,
             );
         }
@@ -619,7 +619,7 @@ fn r#TestEmbeddingQueue__test_archive_pending_moves_to_dlq(__args: Args) -> Obje
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#archived, "archived"), &Object::Int(2)),
-            "unit/test_services_queue.py:124",
+            "unit/test_services_queue.py:128",
             None,
         );
         object::assert_(
@@ -631,7 +631,7 @@ fn r#TestEmbeddingQueue__test_archive_pending_moves_to_dlq(__args: Args) -> Obje
                 )),
                 &object::list(vec![]),
             ),
-            "unit/test_services_queue.py:126",
+            "unit/test_services_queue.py:130",
             None,
         );
         r#failed = object::await_(object::call_method(
@@ -656,7 +656,7 @@ fn r#TestEmbeddingQueue__test_archive_pending_moves_to_dlq(__args: Args) -> Obje
                 ]),
                 &object::local(&r#q_ids, "q_ids"),
             ),
-            "unit/test_services_queue.py:129",
+            "unit/test_services_queue.py:133",
             None,
         );
         object::assert_(
@@ -678,7 +678,7 @@ fn r#TestEmbeddingQueue__test_archive_pending_moves_to_dlq(__args: Args) -> Obje
                     vec![],
                 ),
             ),
-            "unit/test_services_queue.py:130",
+            "unit/test_services_queue.py:134",
             None,
         );
         Object::None
@@ -698,7 +698,7 @@ fn r#TestEmbeddingQueue__test_archive_pending_empty_returns_zero(__args: Args) -
                 )),
                 &Object::Int(0),
             ),
-            "unit/test_services_queue.py:134",
+            "unit/test_services_queue.py:140",
             None,
         );
         Object::None
@@ -747,7 +747,7 @@ fn r#TestEmbeddingQueue__test_get_embedding_queue_singleton(__args: Args) -> Obj
         ));
         object::assert_(
             &object::is(&object::local(&r#q1, "q1"), &object::local(&r#q2, "q2")),
-            "unit/test_services_queue.py:145",
+            "unit/test_services_queue.py:151",
             None,
         );
         Object::None

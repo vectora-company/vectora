@@ -45,7 +45,7 @@ fn r#test_sends_account_token_only_to_official_services_host(__args: Args) -> Ob
                 object::str_("Bearer vectora-account-token"),
             )]),
         ),
-        "unit/test_service_auth.py:11",
+        "unit/test_service_auth.py:15",
         None,
     );
     object::assert_(
@@ -59,7 +59,7 @@ fn r#test_sends_account_token_only_to_official_services_host(__args: Args) -> Ob
             ),
             &object::dict(vec![]),
         ),
-        "unit/test_service_auth.py:14",
+        "unit/test_service_auth.py:18",
         None,
     );
     object::assert_(
@@ -73,7 +73,7 @@ fn r#test_sends_account_token_only_to_official_services_host(__args: Args) -> Ob
             ),
             &object::dict(vec![]),
         ),
-        "unit/test_service_auth.py:15",
+        "unit/test_service_auth.py:19",
         None,
     );
     Object::None
@@ -106,7 +106,7 @@ fn r#test_does_not_create_authorization_header_without_account_token(__args: Arg
             ),
             &object::dict(vec![]),
         ),
-        "unit/test_service_auth.py:28",
+        "unit/test_service_auth.py:32",
         None,
     );
     Object::None

@@ -39,7 +39,7 @@ fn r#TestVectoraContext__test_decision_preferences_come_from_the_authenticated_u
                             &object::local(&r#user_id, "user_id"),
                             &object::str_("alice"),
                         ),
-                        "unit/test_e_b_parity.py:34",
+                        "unit/test_e_b_parity.py:38",
                         None,
                     );
                     object::assert_(
@@ -47,7 +47,7 @@ fn r#TestVectoraContext__test_decision_preferences_come_from_the_authenticated_u
                             &object::local(&r#workspace_id, "workspace_id"),
                             &Object::None,
                         ),
-                        "unit/test_e_b_parity.py:35",
+                        "unit/test_e_b_parity.py:39",
                         None,
                     );
                     return object::dict(vec![
@@ -117,7 +117,7 @@ fn r#TestVectoraContext__test_decision_preferences_come_from_the_authenticated_u
                 ),
             ]),
         ),
-        "unit/test_e_b_parity.py:53",
+        "unit/test_e_b_parity.py:57",
         None,
     );
     Object::None
@@ -190,7 +190,7 @@ fn r#TestVectoraContext__test_decision_preferences_fail_closed_with_shared_empty
                 (object::str_("surfaces"), object::dict(vec![])),
             ]),
         ),
-        "unit/test_e_b_parity.py:77",
+        "unit/test_e_b_parity.py:81",
         None,
     );
     Object::None
@@ -221,7 +221,7 @@ fn r#TestVectoraContext__test_ctx_from_config_full(__args: Args) -> Object {
             &object::getattr(&object::local(&r#ctx, "ctx"), "user_id"),
             &object::str_("u1"),
         ),
-        "unit/test_e_b_parity.py:99",
+        "unit/test_e_b_parity.py:103",
         None,
     );
     object::assert_(
@@ -229,7 +229,7 @@ fn r#TestVectoraContext__test_ctx_from_config_full(__args: Args) -> Object {
             &object::getattr(&object::local(&r#ctx, "ctx"), "workspace_id"),
             &object::str_("ws1"),
         ),
-        "unit/test_e_b_parity.py:100",
+        "unit/test_e_b_parity.py:104",
         None,
     );
     object::assert_(
@@ -237,7 +237,7 @@ fn r#TestVectoraContext__test_ctx_from_config_full(__args: Args) -> Object {
             &object::getattr(&object::local(&r#ctx, "ctx"), "permission_mode"),
             &object::str_("ask"),
         ),
-        "unit/test_e_b_parity.py:101",
+        "unit/test_e_b_parity.py:105",
         None,
     );
     object::assert_(
@@ -245,7 +245,7 @@ fn r#TestVectoraContext__test_ctx_from_config_full(__args: Args) -> Object {
             &object::getattr(&object::local(&r#ctx, "ctx"), "org_id"),
             &object::str_("org1"),
         ),
-        "unit/test_e_b_parity.py:102",
+        "unit/test_e_b_parity.py:106",
         None,
     );
     object::assert_(
@@ -253,7 +253,7 @@ fn r#TestVectoraContext__test_ctx_from_config_full(__args: Args) -> Object {
             &object::getattr(&object::local(&r#ctx, "ctx"), "locale"),
             &object::str_("pt-BR"),
         ),
-        "unit/test_e_b_parity.py:103",
+        "unit/test_e_b_parity.py:107",
         None,
     );
     object::assert_(
@@ -261,7 +261,7 @@ fn r#TestVectoraContext__test_ctx_from_config_full(__args: Args) -> Object {
             &object::getattr(&object::local(&r#ctx, "ctx"), "model"),
             &object::str_("claude-3-5-sonnet"),
         ),
-        "unit/test_e_b_parity.py:104",
+        "unit/test_e_b_parity.py:108",
         None,
     );
     object::assert_(
@@ -269,7 +269,7 @@ fn r#TestVectoraContext__test_ctx_from_config_full(__args: Args) -> Object {
             &object::getattr(&object::local(&r#ctx, "ctx"), "thread_id"),
             &object::str_("t1"),
         ),
-        "unit/test_e_b_parity.py:105",
+        "unit/test_e_b_parity.py:109",
         None,
     );
     Object::None
@@ -287,7 +287,7 @@ fn r#TestVectoraContext__test_ctx_from_config_empty(__args: Args) -> Object {
             &object::getattr(&object::local(&r#ctx, "ctx"), "user_id"),
             &object::str_("local"),
         ),
-        "unit/test_e_b_parity.py:112",
+        "unit/test_e_b_parity.py:116",
         None,
     );
     object::assert_(
@@ -295,7 +295,7 @@ fn r#TestVectoraContext__test_ctx_from_config_empty(__args: Args) -> Object {
             &object::getattr(&object::local(&r#ctx, "ctx"), "workspace_id"),
             &object::str_(""),
         ),
-        "unit/test_e_b_parity.py:113",
+        "unit/test_e_b_parity.py:117",
         None,
     );
     object::assert_(
@@ -303,7 +303,7 @@ fn r#TestVectoraContext__test_ctx_from_config_empty(__args: Args) -> Object {
             &object::getattr(&object::local(&r#ctx, "ctx"), "permission_mode"),
             &object::str_("ask"),
         ),
-        "unit/test_e_b_parity.py:114",
+        "unit/test_e_b_parity.py:118",
         None,
     );
     Object::None
@@ -327,7 +327,7 @@ fn r#TestVectoraContext__test_ctx_from_config_partial(__args: Args) -> Object {
             &object::getattr(&object::local(&r#ctx, "ctx"), "user_id"),
             &object::str_("u2"),
         ),
-        "unit/test_e_b_parity.py:121",
+        "unit/test_e_b_parity.py:125",
         None,
     );
     object::assert_(
@@ -335,7 +335,7 @@ fn r#TestVectoraContext__test_ctx_from_config_partial(__args: Args) -> Object {
             &object::getattr(&object::local(&r#ctx, "ctx"), "permission_mode"),
             &object::str_("ask"),
         ),
-        "unit/test_e_b_parity.py:122",
+        "unit/test_e_b_parity.py:126",
         None,
     );
     object::assert_(
@@ -343,7 +343,7 @@ fn r#TestVectoraContext__test_ctx_from_config_partial(__args: Args) -> Object {
             &object::getattr(&object::local(&r#ctx, "ctx"), "locale"),
             &object::str_(""),
         ),
-        "unit/test_e_b_parity.py:123",
+        "unit/test_e_b_parity.py:127",
         None,
     );
     Object::None
@@ -367,7 +367,7 @@ fn r#TestVectoraContext__test_ctx_locale_fallback(__args: Args) -> Object {
             &object::getattr(&object::local(&r#ctx, "ctx"), "locale"),
             &object::str_("en-US"),
         ),
-        "unit/test_e_b_parity.py:130",
+        "unit/test_e_b_parity.py:134",
         None,
     );
     Object::None
@@ -388,7 +388,7 @@ fn r#TestFilesystemPermission__test_deny_env_file(__args: Args) -> Object {
             ),
             &object::str_("deny"),
         ),
-        "unit/test_e_b_parity.py:143",
+        "unit/test_e_b_parity.py:147",
         None,
     );
     object::assert_(
@@ -399,7 +399,7 @@ fn r#TestFilesystemPermission__test_deny_env_file(__args: Args) -> Object {
             ),
             &object::str_("deny"),
         ),
-        "unit/test_e_b_parity.py:144",
+        "unit/test_e_b_parity.py:148",
         None,
     );
     object::assert_(
@@ -413,7 +413,7 @@ fn r#TestFilesystemPermission__test_deny_env_file(__args: Args) -> Object {
             ),
             &object::str_("deny"),
         ),
-        "unit/test_e_b_parity.py:145",
+        "unit/test_e_b_parity.py:149",
         None,
     );
     Object::None
@@ -429,7 +429,7 @@ fn r#TestFilesystemPermission__test_deny_ssh_key(__args: Args) -> Object {
             ),
             &object::str_("deny"),
         ),
-        "unit/test_e_b_parity.py:151",
+        "unit/test_e_b_parity.py:155",
         None,
     );
     object::assert_(
@@ -446,7 +446,7 @@ fn r#TestFilesystemPermission__test_deny_ssh_key(__args: Args) -> Object {
             ),
             &object::str_("deny"),
         ),
-        "unit/test_e_b_parity.py:152",
+        "unit/test_e_b_parity.py:156",
         None,
     );
     Object::None
@@ -465,7 +465,7 @@ fn r#TestFilesystemPermission__test_allow_workspace(__args: Args) -> Object {
             ),
             &object::str_("allow"),
         ),
-        "unit/test_e_b_parity.py:158",
+        "unit/test_e_b_parity.py:162",
         None,
     );
     object::assert_(
@@ -482,7 +482,7 @@ fn r#TestFilesystemPermission__test_allow_workspace(__args: Args) -> Object {
             ),
             &object::str_("allow"),
         ),
-        "unit/test_e_b_parity.py:159",
+        "unit/test_e_b_parity.py:163",
         None,
     );
     Object::None
@@ -501,7 +501,7 @@ fn r#TestFilesystemPermission__test_allow_memories_read(__args: Args) -> Object 
             ),
             &object::str_("allow"),
         ),
-        "unit/test_e_b_parity.py:165",
+        "unit/test_e_b_parity.py:169",
         None,
     );
     Object::None
@@ -523,7 +523,7 @@ fn r#TestFilesystemPermission__test_deny_skills_write(__args: Args) -> Object {
             ),
             &object::str_("deny"),
         ),
-        "unit/test_e_b_parity.py:171",
+        "unit/test_e_b_parity.py:175",
         None,
     );
     Object::None
@@ -545,7 +545,7 @@ fn r#TestFilesystemPermission__test_allow_skills_read(__args: Args) -> Object {
             ),
             &object::str_("allow"),
         ),
-        "unit/test_e_b_parity.py:179",
+        "unit/test_e_b_parity.py:183",
         None,
     );
     Object::None
@@ -564,7 +564,7 @@ fn r#TestFilesystemPermission__test_interrupt_external_write(__args: Args) -> Ob
             ),
             &object::str_("interrupt"),
         ),
-        "unit/test_e_b_parity.py:187",
+        "unit/test_e_b_parity.py:191",
         None,
     );
     object::assert_(
@@ -578,7 +578,7 @@ fn r#TestFilesystemPermission__test_interrupt_external_write(__args: Args) -> Ob
             ),
             &object::str_("interrupt"),
         ),
-        "unit/test_e_b_parity.py:188",
+        "unit/test_e_b_parity.py:192",
         None,
     );
     Object::None
@@ -596,7 +596,7 @@ fn r#TestFilesystemPermission__test_allow_external_read(__args: Args) -> Object 
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#result, "result"), &object::str_("allow")),
-        "unit/test_e_b_parity.py:195",
+        "unit/test_e_b_parity.py:199",
         None,
     );
     Object::None
@@ -615,7 +615,7 @@ fn r#TestFilesystemPermission__test_is_allowed_helper(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_e_b_parity.py:201",
+        "unit/test_e_b_parity.py:205",
         None,
     );
     object::assert_(
@@ -626,7 +626,7 @@ fn r#TestFilesystemPermission__test_is_allowed_helper(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_e_b_parity.py:202",
+        "unit/test_e_b_parity.py:206",
         None,
     );
     Object::None
@@ -645,7 +645,7 @@ fn r#TestFilesystemPermission__test_requires_interrupt_helper(__args: Args) -> O
             ),
             &Object::Bool(true),
         ),
-        "unit/test_e_b_parity.py:208",
+        "unit/test_e_b_parity.py:212",
         None,
     );
     object::assert_(
@@ -659,7 +659,7 @@ fn r#TestFilesystemPermission__test_requires_interrupt_helper(__args: Args) -> O
             ),
             &Object::Bool(false),
         ),
-        "unit/test_e_b_parity.py:209",
+        "unit/test_e_b_parity.py:213",
         None,
     );
     Object::None
@@ -764,7 +764,7 @@ fn r#TestMemoryToolsNamespace__test_user_id_from_ctx_authenticated(__args: Args)
             ),
             &object::str_("abc123"),
         ),
-        "unit/test_e_b_parity.py:224",
+        "unit/test_e_b_parity.py:228",
         None,
     );
     Object::None
@@ -785,7 +785,7 @@ fn r#TestMemoryToolsNamespace__test_user_id_from_ctx_workspace(__args: Args) -> 
             ),
             &object::str_("workspace_ws1"),
         ),
-        "unit/test_e_b_parity.py:232",
+        "unit/test_e_b_parity.py:236",
         None,
     );
     Object::None
@@ -806,7 +806,7 @@ fn r#TestMemoryToolsNamespace__test_user_id_from_ctx_thread_fallback(__args: Arg
             ),
             &object::str_("session_t42"),
         ),
-        "unit/test_e_b_parity.py:240",
+        "unit/test_e_b_parity.py:244",
         None,
     );
     Object::None
@@ -828,7 +828,7 @@ fn r#TestMemoryToolsNamespace__test_user_id_from_ctx_bare(__args: Args) -> Objec
             ),
             &object::str_("local"),
         ),
-        "unit/test_e_b_parity.py:247",
+        "unit/test_e_b_parity.py:251",
         None,
     );
     Object::None
@@ -855,7 +855,7 @@ fn r#TestMemoryToolsNamespace__test_memory_namespace_structure(__args: Args) -> 
                 object::str_("memories"),
             ]),
         ),
-        "unit/test_e_b_parity.py:256",
+        "unit/test_e_b_parity.py:260",
         None,
     );
     object::assert_(
@@ -866,7 +866,7 @@ fn r#TestMemoryToolsNamespace__test_memory_namespace_structure(__args: Args) -> 
                 vec![],
             ),
         ),
-        "unit/test_e_b_parity.py:257",
+        "unit/test_e_b_parity.py:261",
         None,
     );
     object::assert_(
@@ -877,7 +877,7 @@ fn r#TestMemoryToolsNamespace__test_memory_namespace_structure(__args: Args) -> 
             ),
             &Object::Int(3),
         ),
-        "unit/test_e_b_parity.py:258",
+        "unit/test_e_b_parity.py:262",
         None,
     );
     Object::None
@@ -967,7 +967,7 @@ fn r#TestBuildStore__test_build_store_returns_vectora_store(__args: Args) -> Obj
                     vec![],
                 ),
             ),
-            "unit/test_e_b_parity.py:277",
+            "unit/test_e_b_parity.py:281",
             None,
         );
         let __manager4 = object::call(
@@ -1017,7 +1017,7 @@ fn r#TestBuildStore__test_build_store_no_index_when_no_key(__args: Args) -> Obje
     }
     object::assert_(
         &object::is(&object::local(&r#result, "result"), &Object::None),
-        "unit/test_e_b_parity.py:290",
+        "unit/test_e_b_parity.py:294",
         None,
     );
     Object::None
@@ -1087,7 +1087,7 @@ fn r#TestBuildStore__test_build_store_index_uses_lc_embeddings_fallback(__args: 
         }
         object::assert_(
             &object::is_not(&object::local(&r#result, "result"), &Object::None),
-            "unit/test_e_b_parity.py:307",
+            "unit/test_e_b_parity.py:311",
             None,
         );
         object::assert_(
@@ -1095,7 +1095,7 @@ fn r#TestBuildStore__test_build_store_index_uses_lc_embeddings_fallback(__args: 
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("dims")),
                 &Object::Int(1024),
             ),
-            "unit/test_e_b_parity.py:308",
+            "unit/test_e_b_parity.py:312",
             None,
         );
         object::assert_(
@@ -1103,7 +1103,7 @@ fn r#TestBuildStore__test_build_store_index_uses_lc_embeddings_fallback(__args: 
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("fields")),
                 &object::list(vec![object::str_("content")]),
             ),
-            "unit/test_e_b_parity.py:309",
+            "unit/test_e_b_parity.py:313",
             None,
         );
         r#vetores = object::await_(object::call(
@@ -1118,7 +1118,7 @@ fn r#TestBuildStore__test_build_store_index_uses_lc_embeddings_fallback(__args: 
                     &Object::Int(1024),
                 )]),
             ),
-            "unit/test_e_b_parity.py:311",
+            "unit/test_e_b_parity.py:315",
             None,
         );
         Object::None
@@ -1222,7 +1222,7 @@ fn r#TestAgentsMdPaths__test_returns_none_when_no_file(__args: Args) -> Object {
     }
     object::assert_(
         &object::is(&object::local(&r#result, "result"), &Object::None),
-        "unit/test_e_b_parity.py:331",
+        "unit/test_e_b_parity.py:335",
         None,
     );
     Object::None
@@ -1306,7 +1306,7 @@ fn r#TestAgentsMdPaths__test_returns_list_when_file_exists(__args: Args) -> Obje
                 vec![],
             ),
         ),
-        "unit/test_e_b_parity.py:345",
+        "unit/test_e_b_parity.py:349",
         None,
     );
     object::assert_(
@@ -1317,7 +1317,7 @@ fn r#TestAgentsMdPaths__test_returns_list_when_file_exists(__args: Args) -> Obje
             ),
             &Object::Int(1),
         ),
-        "unit/test_e_b_parity.py:346",
+        "unit/test_e_b_parity.py:350",
         None,
     );
     Object::None

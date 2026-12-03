@@ -133,7 +133,7 @@ fn r#TestLifespan__test_lifespan_starts_embedding_worker(__args: Args) -> Object
             &object::local(&r#started, "started"),
             &object::str_("value"),
         ),
-        "unit/test_api_server.py:79",
+        "unit/test_api_server.py:83",
         Some(object::str_(
             "_lifespan não iniciou o BackgroundEmbeddingWorker — chunks enfileirados ficariam pending e o RAG não recuperaria nada.",
         )),
@@ -247,7 +247,7 @@ fn r#TestLifespan__test_lifespan_runs_thread_cleanup_immediately_at_boot(__args:
             ),
             &object::list(vec![object::str_("reconcile"), object::str_("cleanup")]),
         ),
-        "unit/test_api_server.py:122",
+        "unit/test_api_server.py:126",
         Some(object::fstring(vec![
             object::str_(
                 "reconcile_vectora_sessions precisa rodar ANTES de cleanup_empty_threads no boot — ordem real observada: ",
@@ -263,7 +263,7 @@ fn r#TestLifespan__test_lifespan_runs_thread_cleanup_immediately_at_boot(__args:
             ),
             &Object::Int(1),
         ),
-        "unit/test_api_server.py:127",
+        "unit/test_api_server.py:131",
         Some(object::str_(
             "cleanup_empty_threads não rodou no boot — o loop só chama após o primeiro asyncio.sleep(3600), deixando threads fantasma visíveis por até 1h a cada restart.",
         )),
@@ -290,7 +290,7 @@ fn r#TestLifespan__test_gateway_forwards_to_configured_backend_port(__args: Args
             ),
             &object::str_("http://localhost:49152"),
         ),
-        "unit/test_api_server.py:139",
+        "unit/test_api_server.py:145",
         None,
     );
     object::call_method(
@@ -312,7 +312,7 @@ fn r#TestLifespan__test_gateway_forwards_to_configured_backend_port(__args: Args
             ),
             &object::str_("http://backend.internal:49152"),
         ),
-        "unit/test_api_server.py:142",
+        "unit/test_api_server.py:148",
         None,
     );
     object::call_method(
@@ -339,7 +339,7 @@ fn r#TestLifespan__test_gateway_forwards_to_configured_backend_port(__args: Args
             ),
             &object::str_("http://localhost:8080"),
         ),
-        "unit/test_api_server.py:146",
+        "unit/test_api_server.py:152",
         None,
     );
     Object::None
@@ -395,7 +395,7 @@ fn r#TestHealth__test_health_ok(__args: Args) -> Object {
             &object::getattr(&object::local(&r#response, "response"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_server.py:153",
+        "unit/test_api_server.py:159",
         None,
     );
     r#body = object::call_method(
@@ -408,12 +408,12 @@ fn r#TestHealth__test_health_ok(__args: Args) -> Object {
             &object::getitem(&object::local(&r#body, "body"), &object::str_("status")),
             &object::str_("ok"),
         ),
-        "unit/test_api_server.py:155",
+        "unit/test_api_server.py:161",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("version"), &object::local(&r#body, "body")),
-        "unit/test_api_server.py:156",
+        "unit/test_api_server.py:162",
         None,
     );
     Object::None
@@ -440,7 +440,7 @@ fn r#TestHealth__test_health_version_non_empty(__args: Args) -> Object {
             ),
             &object::str_(""),
         ),
-        "unit/test_api_server.py:161",
+        "unit/test_api_server.py:167",
         None,
     );
     Object::None
@@ -486,7 +486,7 @@ fn r#TestUpdateChangelog__test_returns_latest_packaged_release_notes(__args: Arg
             &object::getattr(&object::local(&r#response, "response"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_server.py:168",
+        "unit/test_api_server.py:174",
         None,
     );
     r#body = object::call_method(
@@ -496,7 +496,7 @@ fn r#TestUpdateChangelog__test_returns_latest_packaged_release_notes(__args: Arg
     );
     object::assert_(
         &object::getitem(&object::local(&r#body, "body"), &object::str_("version")),
-        "unit/test_api_server.py:170",
+        "unit/test_api_server.py:176",
         None,
     );
     object::assert_(
@@ -505,7 +505,7 @@ fn r#TestUpdateChangelog__test_returns_latest_packaged_release_notes(__args: Arg
             "startswith",
             Args::new(vec![object::str_("## ")], vec![]),
         ),
-        "unit/test_api_server.py:171",
+        "unit/test_api_server.py:177",
         None,
     );
     Object::None
@@ -544,7 +544,7 @@ fn r#TestMetrics__test_metrics_returns_list(__args: Args) -> Object {
             &object::getattr(&object::local(&r#response, "response"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_server.py:183",
+        "unit/test_api_server.py:189",
         None,
     );
     object::assert_(
@@ -562,7 +562,7 @@ fn r#TestMetrics__test_metrics_returns_list(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_api_server.py:184",
+        "unit/test_api_server.py:190",
         None,
     );
     Object::None
@@ -589,33 +589,32 @@ fn __class_TestMetrics() -> Object {
 
 fn r#_collect_route_paths(__args: Args) -> Object {
     let mut r#routes = __args.bind(0, "routes", None);
+    let mut r#nested = Object::Unbound;
     let mut r#orig = Object::Unbound;
+    let mut r#path = Object::Unbound;
     let mut r#paths = Object::Unbound;
     let mut r#r = Object::Unbound;
     r#paths = object::list(vec![]);
     for __item5 in object::iter(&object::local(&r#routes, "routes")) {
         r#r = __item5;
-        if object::truthy(&{
-            let __left = object::call(
-                &object::name("builtins.hasattr"),
-                Args::new(vec![object::local(&r#r, "r"), object::str_("path")], vec![]),
-            );
-            if object::truthy(&__left) {
-                object::is_not(
-                    &object::getattr(&object::local(&r#r, "r"), "path"),
-                    &Object::None,
-                )
-            } else {
-                __left
-            }
-        }) {
+        r#path = object::call(
+            &object::name("builtins.getattr"),
+            Args::new(
+                vec![object::local(&r#r, "r"), object::str_("path"), Object::None],
+                vec![],
+            ),
+        );
+        if object::truthy(&object::call(
+            &object::name("builtins.isinstance"),
+            Args::new(
+                vec![object::local(&r#path, "path"), object::name("builtins.str")],
+                vec![],
+            ),
+        )) {
             object::call_method(
                 &object::local(&r#paths, "paths"),
                 "append",
-                Args::new(
-                    vec![object::getattr(&object::local(&r#r, "r"), "path")],
-                    vec![],
-                ),
+                Args::new(vec![object::local(&r#path, "path")], vec![]),
             );
         }
         r#orig = object::call(
@@ -629,20 +628,27 @@ fn r#_collect_route_paths(__args: Args) -> Object {
                 vec![],
             ),
         );
-        if object::truthy(&{
-            let __left = object::is_not(&object::local(&r#orig, "orig"), &Object::None);
-            if object::truthy(&__left) {
-                object::call(
-                    &object::name("builtins.hasattr"),
-                    Args::new(
-                        vec![object::local(&r#orig, "orig"), object::str_("routes")],
-                        vec![],
-                    ),
-                )
-            } else {
-                __left
-            }
-        }) {
+        r#nested = object::call(
+            &object::name("builtins.getattr"),
+            Args::new(
+                vec![
+                    object::local(&r#r, "r"),
+                    object::str_("routes"),
+                    Object::None,
+                ],
+                vec![],
+            ),
+        );
+        if object::truthy(&object::call(
+            &object::name("builtins.isinstance"),
+            Args::new(
+                vec![
+                    object::local(&r#orig, "orig"),
+                    object::name("fastapi.APIRouter"),
+                ],
+                vec![],
+            ),
+        )) {
             object::call_method(
                 &object::local(&r#paths, "paths"),
                 "extend",
@@ -654,26 +660,22 @@ fn r#_collect_route_paths(__args: Args) -> Object {
                     vec![],
                 ),
             );
-        } else if object::truthy(&{
-            let __left = object::call(
-                &object::name("builtins.hasattr"),
-                Args::new(
-                    vec![object::local(&r#r, "r"), object::str_("routes")],
-                    vec![],
-                ),
-            );
-            if object::truthy(&__left) {
-                object::getattr(&object::local(&r#r, "r"), "routes")
-            } else {
-                __left
-            }
-        }) {
+        } else if object::truthy(&object::call(
+            &object::name("builtins.isinstance"),
+            Args::new(
+                vec![
+                    object::local(&r#nested, "nested"),
+                    object::name("builtins.list"),
+                ],
+                vec![],
+            ),
+        )) {
             object::call_method(
                 &object::local(&r#paths, "paths"),
                 "extend",
                 Args::new(
                     vec![r#_collect_route_paths(Args::new(
-                        vec![object::getattr(&object::local(&r#r, "r"), "routes")],
+                        vec![object::local(&r#nested, "nested")],
                         vec![],
                     ))],
                     vec![],
@@ -709,7 +711,7 @@ fn r#TestRoutes__test_stream_chat_route_exists(__args: Args) -> Object {
             &object::str_("/vectora.chat.v1.ChatService/StreamChat"),
             &object::local(&r#paths, "paths"),
         ),
-        "unit/test_api_server.py:214",
+        "unit/test_api_server.py:222",
         None,
     );
     Object::None
@@ -729,7 +731,7 @@ fn r#TestRoutes__test_resume_chat_route_exists(__args: Args) -> Object {
             &object::str_("/vectora.chat.v1.ChatService/ResumeChat"),
             &object::local(&r#paths, "paths"),
         ),
-        "unit/test_api_server.py:219",
+        "unit/test_api_server.py:227",
         None,
     );
     Object::None
@@ -749,7 +751,7 @@ fn r#TestRoutes__test_get_tools_route_exists(__args: Args) -> Object {
             &object::str_("/vectora.chat.v1.ChatService/GetTools"),
             &object::local(&r#paths, "paths"),
         ),
-        "unit/test_api_server.py:224",
+        "unit/test_api_server.py:232",
         None,
     );
     Object::None
@@ -791,7 +793,7 @@ fn r#TestRoutes__test_cors_exposes_chat_persistence_header(__args: Args) -> Obje
                 &object::str_("expose_headers"),
             ),
         ),
-        "unit/test_api_server.py:233",
+        "unit/test_api_server.py:241",
         None,
     );
     object::assert_(
@@ -802,7 +804,7 @@ fn r#TestRoutes__test_cors_exposes_chat_persistence_header(__args: Args) -> Obje
                 &object::str_("allow_headers"),
             ),
         ),
-        "unit/test_api_server.py:234",
+        "unit/test_api_server.py:242",
         None,
     );
     Object::None
@@ -822,7 +824,7 @@ fn r#TestRoutes__test_workspaces_active_route_exists(__args: Args) -> Object {
             &object::str_("/workspaces/active"),
             &object::local(&r#paths, "paths"),
         ),
-        "unit/test_api_server.py:239",
+        "unit/test_api_server.py:247",
         Some(object::str_(
             "GET /workspaces/active ausente — GitStatusBadge chama esse endpoint a cada 5 s; sem a rota o proxy encaminha para o Vite e falha com 502.",
         )),
@@ -853,7 +855,7 @@ fn r#TestRoutes__test_thread_routes_exist(__args: Args) -> Object {
                 &object::local(&r#route, "route"),
                 &object::local(&r#paths, "paths"),
             ),
-            "unit/test_api_server.py:255",
+            "unit/test_api_server.py:263",
             Some(object::fstring(vec![
                 object::str_("Rota ausente: "),
                 object::format_value(&object::local(&r#route, "route"), "", ""),
@@ -877,7 +879,7 @@ fn r#TestRoutes__test_share_routes_exist(__args: Args) -> Object {
             &object::str_("/threads/share"),
             &object::local(&r#paths, "paths"),
         ),
-        "unit/test_api_server.py:260",
+        "unit/test_api_server.py:268",
         None,
     );
     object::assert_(
@@ -885,7 +887,7 @@ fn r#TestRoutes__test_share_routes_exist(__args: Args) -> Object {
             &object::str_("/threads/share/{token}"),
             &object::local(&r#paths, "paths"),
         ),
-        "unit/test_api_server.py:261",
+        "unit/test_api_server.py:269",
         None,
     );
     Object::None
@@ -972,7 +974,7 @@ fn r#TestWorkspacesActive__test_returns_200(__args: Args) -> Object {
             &object::getattr(&object::local(&r#res, "res"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_server.py:273",
+        "unit/test_api_server.py:281",
         None,
     );
     Object::None
@@ -993,7 +995,7 @@ fn r#TestWorkspacesActive__test_response_has_workspace_key(__args: Args) -> Obje
     );
     object::assert_(
         &object::in_(&object::str_("workspace"), &object::local(&r#body, "body")),
-        "unit/test_api_server.py:278",
+        "unit/test_api_server.py:286",
         Some(object::str_(
             "Resposta não tem campo 'workspace' — GitStatusBadge acessa 'data.workspace?.git_current_branch'.",
         )),
@@ -1019,7 +1021,7 @@ fn r#TestWorkspacesActive__test_workspace_is_none_or_object(__args: Args) -> Obj
     if object::truthy(&object::is_not(&object::local(&r#ws, "ws"), &Object::None)) {
         object::assert_(
             &object::in_(&object::str_("id"), &object::local(&r#ws, "ws")),
-            "unit/test_api_server.py:288",
+            "unit/test_api_server.py:296",
             None,
         );
         object::assert_(
@@ -1041,7 +1043,7 @@ fn r#TestWorkspacesActive__test_workspace_is_none_or_object(__args: Args) -> Obj
                     )
                 }
             },
-            "unit/test_api_server.py:289",
+            "unit/test_api_server.py:297",
             None,
         );
     }
@@ -1096,7 +1098,7 @@ fn r#TestApiToolsSchema__test_api_tools_schema_route_exists(__args: Args) -> Obj
             &object::str_("/api/tools/schema"),
             &object::local(&r#paths, "paths"),
         ),
-        "unit/test_api_server.py:301",
+        "unit/test_api_server.py:309",
         None,
     );
     Object::None
@@ -1138,7 +1140,7 @@ fn r#TestGetTools__test_get_tools_returns_200(__args: Args) -> Object {
             &object::getattr(&object::local(&r#response, "response"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_server.py:313",
+        "unit/test_api_server.py:321",
         None,
     );
     Object::None
@@ -1164,7 +1166,7 @@ fn r#TestGetTools__test_get_tools_has_tools_key(__args: Args) -> Object {
     );
     object::assert_(
         &object::in_(&object::str_("tools"), &object::local(&r#body, "body")),
-        "unit/test_api_server.py:319",
+        "unit/test_api_server.py:327",
         None,
     );
     object::assert_(
@@ -1178,7 +1180,7 @@ fn r#TestGetTools__test_get_tools_has_tools_key(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_api_server.py:320",
+        "unit/test_api_server.py:328",
         None,
     );
     Object::None
@@ -1211,12 +1213,12 @@ fn r#TestGetTools__test_get_tools_each_has_name(__args: Args) -> Object {
             r#t = __item8;
             object::assert_(
                 &object::in_(&object::str_("name"), &object::local(&r#t, "t")),
-                "unit/test_api_server.py:328",
+                "unit/test_api_server.py:336",
                 None,
             );
             object::assert_(
                 &object::in_(&object::str_("render_hint"), &object::local(&r#t, "t")),
-                "unit/test_api_server.py:329",
+                "unit/test_api_server.py:337",
                 None,
             );
         }
@@ -1285,7 +1287,7 @@ fn r#TestChatModeWithoutStaticDir__test_chat_mode_with_frontend_proxy(__args: Ar
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_server.py:345",
+        "unit/test_api_server.py:353",
         None,
     );
     Object::None
@@ -1394,7 +1396,7 @@ fn r#TestChatModeWithStaticDir__test_root_serves_the_spa_entrypoint(__args: Args
             &object::getattr(&object::local(&r#response, "response"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_server.py:369",
+        "unit/test_api_server.py:377",
         None,
     );
     object::assert_(
@@ -1406,7 +1408,7 @@ fn r#TestChatModeWithStaticDir__test_root_serves_the_spa_entrypoint(__args: Args
             "startswith",
             Args::new(vec![object::str_("text/html")], vec![]),
         ),
-        "unit/test_api_server.py:370",
+        "unit/test_api_server.py:378",
         None,
     );
     object::assert_(
@@ -1414,7 +1416,7 @@ fn r#TestChatModeWithStaticDir__test_root_serves_the_spa_entrypoint(__args: Args
             &object::str_("<div id=\"root\"></div>"),
             &object::getattr(&object::local(&r#response, "response"), "text"),
         ),
-        "unit/test_api_server.py:371",
+        "unit/test_api_server.py:379",
         None,
     );
     object::assert_(
@@ -1425,7 +1427,7 @@ fn r#TestChatModeWithStaticDir__test_root_serves_the_spa_entrypoint(__args: Args
             ),
             &Object::Int(200),
         ),
-        "unit/test_api_server.py:372",
+        "unit/test_api_server.py:380",
         None,
     );
     object::assert_(
@@ -1436,7 +1438,7 @@ fn r#TestChatModeWithStaticDir__test_root_serves_the_spa_entrypoint(__args: Args
                 "text",
             ),
         ),
-        "unit/test_api_server.py:373",
+        "unit/test_api_server.py:381",
         None,
     );
     Object::None

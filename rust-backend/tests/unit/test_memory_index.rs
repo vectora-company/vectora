@@ -182,7 +182,7 @@ fn r#TestSearchUnifiedMemoryHappyPath__test_returns_fact_skill_and_bucket(__args
                     object::str_("rag_bucket"),
                 ]),
             ),
-            "unit/test_memory_index.py:80",
+            "unit/test_memory_index.py:83",
             None,
         );
         object::assert_(
@@ -204,7 +204,7 @@ fn r#TestSearchUnifiedMemoryHappyPath__test_returns_fact_skill_and_bucket(__args
                     vec![],
                 ),
             ),
-            "unit/test_memory_index.py:81",
+            "unit/test_memory_index.py:84",
             None,
         );
         object::assert_(
@@ -226,7 +226,7 @@ fn r#TestSearchUnifiedMemoryHappyPath__test_returns_fact_skill_and_bucket(__args
                     vec![],
                 ),
             ),
-            "unit/test_memory_index.py:82",
+            "unit/test_memory_index.py:85",
             None,
         );
         object::assert_(
@@ -248,7 +248,7 @@ fn r#TestSearchUnifiedMemoryHappyPath__test_returns_fact_skill_and_bucket(__args
                     vec![],
                 ),
             ),
-            "unit/test_memory_index.py:83",
+            "unit/test_memory_index.py:86",
             None,
         );
         Object::None
@@ -342,7 +342,7 @@ fn r#TestSearchUnifiedMemoryEmptyUser__test_empty_user_returns_empty_list(__args
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#hits, "hits"), &object::list(vec![])),
-            "unit/test_memory_index.py:103",
+            "unit/test_memory_index.py:108",
             None,
         );
         Object::None
@@ -402,7 +402,7 @@ fn r#TestSearchUnifiedMemoryEmptyUser__test_no_workspace_id_skips_bucket_search_
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#hits, "hits"), &object::list(vec![])),
-            "unit/test_memory_index.py:117",
+            "unit/test_memory_index.py:122",
             None,
         );
         Object::None
@@ -534,12 +534,12 @@ fn r#TestSearchUnifiedMemoryIsolatesFailures__test_corrupted_skills_index_does_n
         };
         object::assert_(
             &object::not_in(&object::str_("skill"), &object::local(&r#types, "types")),
-            "unit/test_memory_index.py:153",
+            "unit/test_memory_index.py:158",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("fact"), &object::local(&r#types, "types")),
-            "unit/test_memory_index.py:154",
+            "unit/test_memory_index.py:159",
             None,
         );
         object::assert_(
@@ -547,7 +547,7 @@ fn r#TestSearchUnifiedMemoryIsolatesFailures__test_corrupted_skills_index_does_n
                 &object::str_("rag_bucket"),
                 &object::local(&r#types, "types"),
             ),
-            "unit/test_memory_index.py:155",
+            "unit/test_memory_index.py:160",
             None,
         );
         Object::None
@@ -639,12 +639,12 @@ fn r#TestSearchUnifiedMemoryIsolatesFailures__test_broken_store_does_not_break_s
         };
         object::assert_(
             &object::not_in(&object::str_("fact"), &object::local(&r#types, "types")),
-            "unit/test_memory_index.py:178",
+            "unit/test_memory_index.py:183",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("skill"), &object::local(&r#types, "types")),
-            "unit/test_memory_index.py:179",
+            "unit/test_memory_index.py:184",
             None,
         );
         Object::None
@@ -780,7 +780,7 @@ fn r#TestSearchUnifiedMemoryTypesFilter__test_types_filter_skips_untargeted_stor
                     vec![],
                 ),
             ),
-            "unit/test_memory_index.py:216",
+            "unit/test_memory_index.py:221",
             None,
         );
         object::assert_(
@@ -788,7 +788,7 @@ fn r#TestSearchUnifiedMemoryTypesFilter__test_types_filter_skips_untargeted_stor
                 &object::cell_get(&r#skills_called, "skills_called"),
                 &Object::Bool(false),
             ),
-            "unit/test_memory_index.py:217",
+            "unit/test_memory_index.py:222",
             None,
         );
         Object::None
@@ -883,7 +883,7 @@ fn r#TestSearchFactsSubstringFallback__test_sem_score_aplica_filtro_substring(
                 },
                 &object::list(vec![object::str_("f1")]),
             ),
-            "unit/test_memory_index.py:242",
+            "unit/test_memory_index.py:249",
             None,
         );
         Object::None
@@ -1009,7 +1009,7 @@ fn r#TestSearchFactsSubstringFallback__test_com_score_nao_reaplica_filtro(__args
                 },
                 &object::list(vec![object::str_("f1")]),
             ),
-            "unit/test_memory_index.py:268",
+            "unit/test_memory_index.py:279",
             None,
         );
         Object::None
@@ -1097,7 +1097,7 @@ fn r#TestSearchFactsSubstringFallback__test_query_vazia_nao_filtra(__args: Args)
                 },
                 &object::set(vec![object::str_("f1"), object::str_("f2")]),
             ),
-            "unit/test_memory_index.py:287",
+            "unit/test_memory_index.py:300",
             None,
         );
         Object::None

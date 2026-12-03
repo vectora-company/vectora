@@ -182,7 +182,7 @@ fn r#test_anthropic_tool_result_leva_imagem(__args: Args) -> Object {
             ),
             &object::str_("tool_result"),
         ),
-        "unit/test_tool_images_to_model.py:61",
+        "unit/test_tool_images_to_model.py:63",
         None,
     );
     object::assert_(
@@ -203,7 +203,7 @@ fn r#test_anthropic_tool_result_leva_imagem(__args: Args) -> Object {
                 (object::str_("text"), object::str_("{\"status\": \"ok\"}")),
             ]),
         ),
-        "unit/test_tool_images_to_model.py:62",
+        "unit/test_tool_images_to_model.py:64",
         None,
     );
     object::assert_(
@@ -222,7 +222,7 @@ fn r#test_anthropic_tool_result_leva_imagem(__args: Args) -> Object {
             ),
             &object::str_("image"),
         ),
-        "unit/test_tool_images_to_model.py:63",
+        "unit/test_tool_images_to_model.py:65",
         None,
     );
     object::assert_(
@@ -242,7 +242,7 @@ fn r#test_anthropic_tool_result_leva_imagem(__args: Args) -> Object {
             ),
             &object::str_("image/png"),
         ),
-        "unit/test_tool_images_to_model.py:64",
+        "unit/test_tool_images_to_model.py:66",
         None,
     );
     Object::None
@@ -288,16 +288,23 @@ fn r#test_openai_function_call_output_leva_input_image(__args: Args) -> Object {
     );
     object::assert_(
         &object::cmp_eq(
-            &object::getitem(
-                &object::getitem(&object::local(&r#output, "output"), &object::str_("output")),
-                &Object::Int(1),
+            &object::call(
+                &object::name("tests.json_values.dig"),
+                Args::new(
+                    vec![
+                        object::local(&r#output, "output"),
+                        object::str_("output"),
+                        Object::Int(1),
+                    ],
+                    vec![],
+                ),
             ),
             &object::dict(vec![
                 (object::str_("type"), object::str_("input_image")),
                 (object::str_("image_url"), __const_PNG_URL()),
             ]),
         ),
-        "unit/test_tool_images_to_model.py:72",
+        "unit/test_tool_images_to_model.py:74",
         None,
     );
     Object::None
@@ -332,23 +339,40 @@ fn r#test_gemini_function_response_com_parte_inline(__args: Args) -> Object {
     object::assert_(
         &object::in_(
             &object::str_("functionResponse"),
-            &object::getitem(&object::local(&r#parts, "parts"), &Object::Int(0)),
+            &object::call(
+                &object::name("tests.json_values.as_container"),
+                Args::new(
+                    vec![object::call(
+                        &object::name("tests.json_values.dig"),
+                        Args::new(
+                            vec![object::local(&r#parts, "parts"), Object::Int(0)],
+                            vec![],
+                        ),
+                    )],
+                    vec![],
+                ),
+            ),
         ),
-        "unit/test_tool_images_to_model.py:80",
+        "unit/test_tool_images_to_model.py:82",
         None,
     );
     object::assert_(
         &object::cmp_eq(
-            &object::getitem(
-                &object::getitem(
-                    &object::getitem(&object::local(&r#parts, "parts"), &Object::Int(1)),
-                    &object::str_("inlineData"),
+            &object::call(
+                &object::name("tests.json_values.dig"),
+                Args::new(
+                    vec![
+                        object::local(&r#parts, "parts"),
+                        Object::Int(1),
+                        object::str_("inlineData"),
+                        object::str_("mimeType"),
+                    ],
+                    vec![],
                 ),
-                &object::str_("mimeType"),
             ),
             &object::str_("image/png"),
         ),
-        "unit/test_tool_images_to_model.py:81",
+        "unit/test_tool_images_to_model.py:83",
         None,
     );
     Object::None
@@ -397,7 +421,7 @@ fn r#test_openrouter_imagem_vai_em_mensagem_de_usuario_depois_das_tools(__args: 
                 object::str_("user"),
             ]),
         ),
-        "unit/test_tool_images_to_model.py:91",
+        "unit/test_tool_images_to_model.py:93",
         None,
     );
     object::assert_(
@@ -408,7 +432,7 @@ fn r#test_openrouter_imagem_vai_em_mensagem_de_usuario_depois_das_tools(__args: 
             ),
             &object::str_("{\"status\": \"ok\"}"),
         ),
-        "unit/test_tool_images_to_model.py:92",
+        "unit/test_tool_images_to_model.py:94",
         None,
     );
     r#images = {
@@ -455,7 +479,7 @@ fn r#test_openrouter_imagem_vai_em_mensagem_de_usuario_depois_das_tools(__args: 
             ),
             &Object::Int(2),
         ),
-        "unit/test_tool_images_to_model.py:98",
+        "unit/test_tool_images_to_model.py:100",
         None,
     );
     Object::None
@@ -550,7 +574,7 @@ fn r#test_so_as_imagens_de_ferramenta_mais_recentes_sao_carregadas(__args: Args)
             }
             object::list(__out)
         }),
-        "unit/test_tool_images_to_model.py:113",
+        "unit/test_tool_images_to_model.py:115",
         None,
     );
     object::assert_(
@@ -567,7 +591,7 @@ fn r#test_so_as_imagens_de_ferramenta_mais_recentes_sao_carregadas(__args: Args)
             ),
             &object::str_("text"),
         ),
-        "unit/test_tool_images_to_model.py:114",
+        "unit/test_tool_images_to_model.py:116",
         None,
     );
     object::assert_(
@@ -588,7 +612,7 @@ fn r#test_so_as_imagens_de_ferramenta_mais_recentes_sao_carregadas(__args: Args)
                 object::str_("")
             }
         }),
-        "unit/test_tool_images_to_model.py:115",
+        "unit/test_tool_images_to_model.py:117",
         None,
     );
     object::assert_(
@@ -608,7 +632,7 @@ fn r#test_so_as_imagens_de_ferramenta_mais_recentes_sao_carregadas(__args: Args)
             ),
             &__const_PNG_URL(),
         ),
-        "unit/test_tool_images_to_model.py:116",
+        "unit/test_tool_images_to_model.py:118",
         None,
     );
     Object::None
@@ -626,7 +650,7 @@ fn r#test_downgrade_troca_imagem_de_ferramenta_por_nota(__args: Args) -> Object 
             &object::name("backend.llm.media_parts.has_native_media"),
             Args::new(vec![object::local(&r#messages, "messages")], vec![]),
         ),
-        "unit/test_tool_images_to_model.py:121",
+        "unit/test_tool_images_to_model.py:123",
         None,
     );
     r#downgraded = object::call(
@@ -638,7 +662,7 @@ fn r#test_downgrade_troca_imagem_de_ferramenta_por_nota(__args: Args) -> Object 
             &object::name("backend.llm.media_parts.has_native_media"),
             Args::new(vec![object::local(&r#downgraded, "downgraded")], vec![]),
         )),
-        "unit/test_tool_images_to_model.py:123",
+        "unit/test_tool_images_to_model.py:125",
         None,
     );
     object::assert_(
@@ -658,7 +682,7 @@ fn r#test_downgrade_troca_imagem_de_ferramenta_por_nota(__args: Args) -> Object 
             ),
             &object::str_("text"),
         ),
-        "unit/test_tool_images_to_model.py:124",
+        "unit/test_tool_images_to_model.py:126",
         None,
     );
     object::assert_(
@@ -682,7 +706,7 @@ fn r#test_downgrade_troca_imagem_de_ferramenta_por_nota(__args: Args) -> Object 
                 object::str_("")
             }
         }),
-        "unit/test_tool_images_to_model.py:125",
+        "unit/test_tool_images_to_model.py:127",
         None,
     );
     Object::None
@@ -708,6 +732,7 @@ fn r#test_provider_que_recusa_imagem_de_ferramenta_recebe_o_turno_sem_ela(__args
                         move |__args: Args| -> Object {
                             let mut self__ = __args.bind(0, "self", None);
                             let mut r#messages = __args.bind(1, "messages", None);
+                            let mut r#_args = __args.rest(2);
                             let mut r#_kwargs = __args.rest_kw(&["self", "messages"]);
                             object::coroutine(move || {
                                 object::raise(object::name("builtins.NotImplementedError"));
@@ -869,7 +894,7 @@ fn r#test_provider_que_recusa_imagem_de_ferramenta_recebe_o_turno_sem_ela(__args
                 },
                 &object::list(vec![object::str_("ok")]),
             ),
-            "unit/test_tool_images_to_model.py:162",
+            "unit/test_tool_images_to_model.py:171",
             None,
         );
         object::assert_(
@@ -877,7 +902,7 @@ fn r#test_provider_que_recusa_imagem_de_ferramenta_recebe_o_turno_sem_ela(__args
                 &object::getattr(&object::local(&r#client, "client"), "last_media_downgraded"),
                 &Object::Bool(true),
             ),
-            "unit/test_tool_images_to_model.py:163",
+            "unit/test_tool_images_to_model.py:172",
             None,
         );
         object::assert_(
@@ -900,7 +925,7 @@ fn r#test_provider_que_recusa_imagem_de_ferramenta_recebe_o_turno_sem_ela(__args
                 ),
                 &object::str_("text"),
             ),
-            "unit/test_tool_images_to_model.py:164",
+            "unit/test_tool_images_to_model.py:173",
             None,
         );
         Object::None
@@ -1013,7 +1038,7 @@ fn r#test_tool_batch_anexa_imagem_pedida_pelo_resultado(__args: Args) -> Object 
                 },
                 &object::list(vec![object::str_("text"), object::str_("image_url")]),
             ),
-            "unit/test_tool_images_to_model.py:201",
+            "unit/test_tool_images_to_model.py:210",
             None,
         );
         object::assert_(
@@ -1027,7 +1052,7 @@ fn r#test_tool_batch_anexa_imagem_pedida_pelo_resultado(__args: Args) -> Object 
                 ),
                 &object::str_("x"),
             ),
-            "unit/test_tool_images_to_model.py:202",
+            "unit/test_tool_images_to_model.py:211",
             None,
         );
         object::assert_(
@@ -1041,7 +1066,7 @@ fn r#test_tool_batch_anexa_imagem_pedida_pelo_resultado(__args: Args) -> Object 
                 ),
                 &Object::None,
             ),
-            "unit/test_tool_images_to_model.py:203",
+            "unit/test_tool_images_to_model.py:212",
             None,
         );
         Object::None

@@ -15,19 +15,12 @@ static LOCAL: Table = Table {
     capabilities: &[],
 };
 
-fn r#_make_app() -> Object {
-    return convert::to::<Object>(
-        &object::call(
-            &object::name("backend.api.server.create_app"),
-            Args::new(vec![], vec![]),
-        ),
-        "unit/test_api_threads_history.py:27",
+fn r#_make_app(__args: Args) -> Object {
+    return object::call(
+        &object::name("backend.api.server.create_app"),
+        Args::new(vec![], vec![]),
     );
-    convert::to::<Object>(&Object::None, "unit/test_api_threads_history.py:24")
-}
-
-fn r#_make_app__call(__args: Args) -> Object {
-    Object::from(r#_make_app())
+    Object::None
 }
 
 fn r#_fake_thread(__args: Args) -> Object {
@@ -357,7 +350,7 @@ fn r#test_history_retorna_todas_quando_menos_de_200(__args: Args) -> Object {
                 ),
             );
             let __flow = object::with(&__manager7, |__entered6| {
-                r#app = r#_make_app__call(Args::new(vec![], vec![]));
+                r#app = r#_make_app(Args::new(vec![], vec![]));
                 r#client = object::call(
                     &object::name("fastapi.testclient.TestClient"),
                     Args::new(vec![object::local(&r#app, "app")], vec![]),
@@ -388,7 +381,7 @@ fn r#test_history_retorna_todas_quando_menos_de_200(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
                 &Object::Int(200),
             ),
-            "unit/test_api_threads_history.py:145",
+            "unit/test_api_threads_history.py:153",
             None,
         );
         r#data = object::call_method(
@@ -410,7 +403,7 @@ fn r#test_history_retorna_todas_quando_menos_de_200(__args: Args) -> Object {
                 ),
                 &Object::Int(10),
             ),
-            "unit/test_api_threads_history.py:147",
+            "unit/test_api_threads_history.py:155",
             None,
         );
         object::assert_(
@@ -418,7 +411,7 @@ fn r#test_history_retorna_todas_quando_menos_de_200(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("has_more")),
                 &Object::Bool(false),
             ),
-            "unit/test_api_threads_history.py:148",
+            "unit/test_api_threads_history.py:156",
             None,
         );
         object::assert_(
@@ -429,7 +422,7 @@ fn r#test_history_retorna_todas_quando_menos_de_200(__args: Args) -> Object {
                 ),
                 &Object::Int(10),
             ),
-            "unit/test_api_threads_history.py:149",
+            "unit/test_api_threads_history.py:157",
             None,
         );
         Object::None
@@ -465,7 +458,7 @@ fn r#test_history_limita_a_limit_quando_especificado(__args: Args) -> Object {
                 ),
             );
             let __flow = object::with(&__manager11, |__entered10| {
-                r#app = r#_make_app__call(Args::new(vec![], vec![]));
+                r#app = r#_make_app(Args::new(vec![], vec![]));
                 r#client = object::call(
                     &object::name("fastapi.testclient.TestClient"),
                     Args::new(vec![object::local(&r#app, "app")], vec![]),
@@ -496,7 +489,7 @@ fn r#test_history_limita_a_limit_quando_especificado(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
                 &Object::Int(200),
             ),
-            "unit/test_api_threads_history.py:168",
+            "unit/test_api_threads_history.py:176",
             None,
         );
         r#data = object::call_method(
@@ -518,7 +511,7 @@ fn r#test_history_limita_a_limit_quando_especificado(__args: Args) -> Object {
                 ),
                 &Object::Int(5),
             ),
-            "unit/test_api_threads_history.py:170",
+            "unit/test_api_threads_history.py:178",
             None,
         );
         object::assert_(
@@ -526,7 +519,7 @@ fn r#test_history_limita_a_limit_quando_especificado(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("has_more")),
                 &Object::Bool(true),
             ),
-            "unit/test_api_threads_history.py:171",
+            "unit/test_api_threads_history.py:179",
             None,
         );
         object::assert_(
@@ -537,7 +530,7 @@ fn r#test_history_limita_a_limit_quando_especificado(__args: Args) -> Object {
                 ),
                 &Object::Int(20),
             ),
-            "unit/test_api_threads_history.py:172",
+            "unit/test_api_threads_history.py:180",
             None,
         );
         Object::None
@@ -573,7 +566,7 @@ fn r#test_history_offset_pula_mensagens_recentes(__args: Args) -> Object {
                 ),
             );
             let __flow = object::with(&__manager15, |__entered14| {
-                r#app = r#_make_app__call(Args::new(vec![], vec![]));
+                r#app = r#_make_app(Args::new(vec![], vec![]));
                 r#client = object::call(
                     &object::name("fastapi.testclient.TestClient"),
                     Args::new(vec![object::local(&r#app, "app")], vec![]),
@@ -607,7 +600,7 @@ fn r#test_history_offset_pula_mensagens_recentes(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
                 &Object::Int(200),
             ),
-            "unit/test_api_threads_history.py:191",
+            "unit/test_api_threads_history.py:199",
             None,
         );
         r#data = object::call_method(
@@ -629,7 +622,7 @@ fn r#test_history_offset_pula_mensagens_recentes(__args: Args) -> Object {
                 ),
                 &Object::Int(5),
             ),
-            "unit/test_api_threads_history.py:193",
+            "unit/test_api_threads_history.py:201",
             None,
         );
         object::assert_(
@@ -637,7 +630,7 @@ fn r#test_history_offset_pula_mensagens_recentes(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("has_more")),
                 &Object::Bool(true),
             ),
-            "unit/test_api_threads_history.py:195",
+            "unit/test_api_threads_history.py:203",
             None,
         );
         object::assert_(
@@ -648,7 +641,7 @@ fn r#test_history_offset_pula_mensagens_recentes(__args: Args) -> Object {
                 ),
                 &Object::Int(20),
             ),
-            "unit/test_api_threads_history.py:196",
+            "unit/test_api_threads_history.py:204",
             None,
         );
         Object::None
@@ -684,7 +677,7 @@ fn r#test_history_cap_200_quando_sem_limit(__args: Args) -> Object {
                 ),
             );
             let __flow = object::with(&__manager19, |__entered18| {
-                r#app = r#_make_app__call(Args::new(vec![], vec![]));
+                r#app = r#_make_app(Args::new(vec![], vec![]));
                 r#client = object::call(
                     &object::name("fastapi.testclient.TestClient"),
                     Args::new(vec![object::local(&r#app, "app")], vec![]),
@@ -715,7 +708,7 @@ fn r#test_history_cap_200_quando_sem_limit(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
                 &Object::Int(200),
             ),
-            "unit/test_api_threads_history.py:215",
+            "unit/test_api_threads_history.py:223",
             None,
         );
         r#data = object::call_method(
@@ -737,7 +730,7 @@ fn r#test_history_cap_200_quando_sem_limit(__args: Args) -> Object {
                 ),
                 &Object::Int(200),
             ),
-            "unit/test_api_threads_history.py:217",
+            "unit/test_api_threads_history.py:225",
             None,
         );
         object::assert_(
@@ -745,7 +738,7 @@ fn r#test_history_cap_200_quando_sem_limit(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("has_more")),
                 &Object::Bool(true),
             ),
-            "unit/test_api_threads_history.py:218",
+            "unit/test_api_threads_history.py:226",
             None,
         );
         object::assert_(
@@ -756,7 +749,7 @@ fn r#test_history_cap_200_quando_sem_limit(__args: Args) -> Object {
                 ),
                 &Object::Int(250),
             ),
-            "unit/test_api_threads_history.py:219",
+            "unit/test_api_threads_history.py:227",
             None,
         );
         Object::None
@@ -784,7 +777,7 @@ fn r#test_history_thread_sem_mensagens_retorna_vazio(__args: Args) -> Object {
                 ),
             );
             let __flow = object::with(&__manager23, |__entered22| {
-                r#app = r#_make_app__call(Args::new(vec![], vec![]));
+                r#app = r#_make_app(Args::new(vec![], vec![]));
                 r#client = object::call(
                     &object::name("fastapi.testclient.TestClient"),
                     Args::new(vec![object::local(&r#app, "app")], vec![]),
@@ -815,7 +808,7 @@ fn r#test_history_thread_sem_mensagens_retorna_vazio(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
                 &Object::Int(200),
             ),
-            "unit/test_api_threads_history.py:237",
+            "unit/test_api_threads_history.py:245",
             None,
         );
         r#data = object::call_method(
@@ -828,7 +821,7 @@ fn r#test_history_thread_sem_mensagens_retorna_vazio(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("messages")),
                 &object::list(vec![]),
             ),
-            "unit/test_api_threads_history.py:239",
+            "unit/test_api_threads_history.py:247",
             None,
         );
         object::assert_(
@@ -836,7 +829,7 @@ fn r#test_history_thread_sem_mensagens_retorna_vazio(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("has_more")),
                 &Object::Bool(false),
             ),
-            "unit/test_api_threads_history.py:240",
+            "unit/test_api_threads_history.py:248",
             None,
         );
         object::assert_(
@@ -847,7 +840,7 @@ fn r#test_history_thread_sem_mensagens_retorna_vazio(__args: Args) -> Object {
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_api_threads_history.py:241",
+            "unit/test_api_threads_history.py:249",
             None,
         );
         Object::None
@@ -1003,7 +996,7 @@ fn r#test_history_cursor_capturado_antes_da_leitura_nao_pula_mensagem(__args: Ar
                 &object::getattr(&object::local(&r#response, "response"), "last_seq"),
                 &Object::Int(1),
             ),
-            "unit/test_api_threads_history.py:285",
+            "unit/test_api_threads_history.py:293",
             None,
         );
         object::assert_(
@@ -1025,7 +1018,7 @@ fn r#test_history_cursor_capturado_antes_da_leitura_nao_pula_mensagem(__args: Ar
                 },
                 &object::list(vec![Object::Int(1)]),
             ),
-            "unit/test_api_threads_history.py:286",
+            "unit/test_api_threads_history.py:294",
             None,
         );
         Object::None
@@ -1210,7 +1203,7 @@ fn r#test_history_cursor_nunca_avanca_alem_da_mensagem_lida(__args: Args) -> Obj
                 &object::getattr(&object::local(&r#response, "response"), "last_seq"),
                 &Object::Int(3),
             ),
-            "unit/test_api_threads_history.py:329",
+            "unit/test_api_threads_history.py:337",
             None,
         );
         object::call_method(
@@ -1349,16 +1342,7 @@ fn r#test_history_interleaving_preserva_evento_para_replay_sse(__args: Args) -> 
                             vec![],
                         ),
                     );
-                    return object::call(
-                        &object::name("typing.cast"),
-                        Args::new(
-                            vec![
-                                object::str_("list[object]"),
-                                object::local(&r#messages, "messages"),
-                            ],
-                            vec![],
-                        ),
-                    );
+                    return object::local(&r#messages, "messages");
                     Object::None
                 })
             }
@@ -1490,7 +1474,7 @@ fn r#test_history_interleaving_preserva_evento_para_replay_sse(__args: Args) -> 
                 &object::getattr(&object::local(&r#response, "response"), "last_seq"),
                 &Object::Int(1),
             ),
-            "unit/test_api_threads_history.py:386",
+            "unit/test_api_threads_history.py:396",
             None,
         );
         object::assert_(
@@ -1501,7 +1485,7 @@ fn r#test_history_interleaving_preserva_evento_para_replay_sse(__args: Args) -> 
                     (object::str_("kind"), object::str_("message_created")),
                 ])]),
             ),
-            "unit/test_api_threads_history.py:387",
+            "unit/test_api_threads_history.py:397",
             None,
         );
         Object::None
@@ -1615,7 +1599,7 @@ fn r#test_get_history_preserva_404_de_thread_de_outro_usuario(__args: Args) -> O
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_api_threads_history.py:416",
+            "unit/test_api_threads_history.py:426",
             None,
         );
         object::call_method(
@@ -1626,7 +1610,7 @@ fn r#test_get_history_preserva_404_de_thread_de_outro_usuario(__args: Args) -> O
         r#call = object::getattr(&object::local(&r#load_thread, "load_thread"), "await_args");
         object::assert_(
             &object::is_not(&object::local(&r#call, "call"), &Object::None),
-            "unit/test_api_threads_history.py:419",
+            "unit/test_api_threads_history.py:429",
             None,
         );
         object::assert_(
@@ -1646,7 +1630,7 @@ fn r#test_get_history_preserva_404_de_thread_de_outro_usuario(__args: Args) -> O
                 ),
                 &object::str_("alice"),
             ),
-            "unit/test_api_threads_history.py:420",
+            "unit/test_api_threads_history.py:430",
             None,
         );
         object::call_method(
@@ -1828,7 +1812,7 @@ fn r#test_get_history_isola_resumo_para_usuario_autenticado(__args: Args) -> Obj
                 &object::getattr(&object::local(&r#response, "response"), "run_status"),
                 &object::str_("running"),
             ),
-            "unit/test_api_threads_history.py:467",
+            "unit/test_api_threads_history.py:477",
             None,
         );
         object::assert_(
@@ -1836,7 +1820,7 @@ fn r#test_get_history_isola_resumo_para_usuario_autenticado(__args: Args) -> Obj
                 &object::getattr(&object::local(&r#response, "response"), "last_seq"),
                 &Object::Int(3),
             ),
-            "unit/test_api_threads_history.py:468",
+            "unit/test_api_threads_history.py:478",
             None,
         );
         object::assert_(
@@ -1858,7 +1842,7 @@ fn r#test_get_history_isola_resumo_para_usuario_autenticado(__args: Args) -> Obj
                 },
                 &object::list(vec![Object::Int(3)]),
             ),
-            "unit/test_api_threads_history.py:469",
+            "unit/test_api_threads_history.py:479",
             None,
         );
         object::call_method(
@@ -2046,7 +2030,7 @@ fn r#test_get_history_preserva_mensagens_se_resumo_falhar(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#response, "response"), "run_status"),
                 &object::str_("idle"),
             ),
-            "unit/test_api_threads_history.py:517",
+            "unit/test_api_threads_history.py:527",
             None,
         );
         object::assert_(
@@ -2054,7 +2038,7 @@ fn r#test_get_history_preserva_mensagens_se_resumo_falhar(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#response, "response"), "last_seq"),
                 &Object::Int(0),
             ),
-            "unit/test_api_threads_history.py:518",
+            "unit/test_api_threads_history.py:528",
             None,
         );
         object::assert_(
@@ -2076,7 +2060,7 @@ fn r#test_get_history_preserva_mensagens_se_resumo_falhar(__args: Args) -> Objec
                 },
                 &object::list(vec![Object::Int(1)]),
             ),
-            "unit/test_api_threads_history.py:519",
+            "unit/test_api_threads_history.py:529",
             None,
         );
         Object::None
@@ -2230,7 +2214,7 @@ fn r#test_get_history_preserva_mensagens_se_store_nao_puder_ser_resolvido(__args
                 &object::getattr(&object::local(&r#response, "response"), "run_status"),
                 &object::str_("idle"),
             ),
-            "unit/test_api_threads_history.py:562",
+            "unit/test_api_threads_history.py:572",
             None,
         );
         object::assert_(
@@ -2238,7 +2222,7 @@ fn r#test_get_history_preserva_mensagens_se_store_nao_puder_ser_resolvido(__args
                 &object::getattr(&object::local(&r#response, "response"), "last_seq"),
                 &Object::Int(0),
             ),
-            "unit/test_api_threads_history.py:563",
+            "unit/test_api_threads_history.py:573",
             None,
         );
         object::assert_(
@@ -2260,7 +2244,7 @@ fn r#test_get_history_preserva_mensagens_se_store_nao_puder_ser_resolvido(__args
                 },
                 &object::list(vec![Object::Int(1)]),
             ),
-            "unit/test_api_threads_history.py:564",
+            "unit/test_api_threads_history.py:574",
             None,
         );
         Object::None
@@ -2456,7 +2440,7 @@ fn r#test_historico_paginado_projeta_run_failed_apos_falha_terminal(__args: Args
                 &object::getattr(&object::local(&r#response, "response"), "run_status"),
                 &object::str_("failed"),
             ),
-            "unit/test_api_threads_history.py:610",
+            "unit/test_api_threads_history.py:620",
             None,
         );
         object::assert_(
@@ -2464,7 +2448,7 @@ fn r#test_historico_paginado_projeta_run_failed_apos_falha_terminal(__args: Args
                 &object::getattr(&object::local(&r#response, "response"), "last_seq"),
                 &Object::Int(2),
             ),
-            "unit/test_api_threads_history.py:611",
+            "unit/test_api_threads_history.py:621",
             None,
         );
         object::assert_(
@@ -2486,7 +2470,7 @@ fn r#test_historico_paginado_projeta_run_failed_apos_falha_terminal(__args: Args
                 },
                 &object::list(vec![Object::Int(2)]),
             ),
-            "unit/test_api_threads_history.py:612",
+            "unit/test_api_threads_history.py:622",
             None,
         );
         object::assert_(
@@ -2500,7 +2484,7 @@ fn r#test_historico_paginado_projeta_run_failed_apos_falha_terminal(__args: Args
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_api_threads_history.py:613",
+            "unit/test_api_threads_history.py:623",
             None,
         );
         let __manager99 = object::call(
@@ -2626,7 +2610,7 @@ fn r#test_historico_paginado_projeta_run_failed_apos_falha_terminal(__args: Args
                 &object::getattr(&object::local(&r#empty_page, "empty_page"), "messages"),
                 &object::list(vec![]),
             ),
-            "unit/test_api_threads_history.py:633",
+            "unit/test_api_threads_history.py:643",
             None,
         );
         Object::None
@@ -2806,7 +2790,7 @@ fn r#test_get_history_projeta_run_failed_apos_falha_terminal(__args: Args) -> Ob
                 &object::getattr(&object::local(&r#response, "response"), "run_status"),
                 &object::str_("failed"),
             ),
-            "unit/test_api_threads_history.py:679",
+            "unit/test_api_threads_history.py:689",
             None,
         );
         object::assert_(
@@ -2814,7 +2798,7 @@ fn r#test_get_history_projeta_run_failed_apos_falha_terminal(__args: Args) -> Ob
                 &object::getattr(&object::local(&r#response, "response"), "last_seq"),
                 &Object::Int(2),
             ),
-            "unit/test_api_threads_history.py:680",
+            "unit/test_api_threads_history.py:690",
             None,
         );
         object::assert_(
@@ -2828,7 +2812,7 @@ fn r#test_get_history_projeta_run_failed_apos_falha_terminal(__args: Args) -> Ob
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_api_threads_history.py:681",
+            "unit/test_api_threads_history.py:691",
             None,
         );
         Object::None
@@ -3015,7 +2999,7 @@ fn r#test_historico_paginado_nao_avanca_cursor_alem_da_pagina(__args: Args) -> O
                 &object::getattr(&object::local(&r#response, "response"), "last_seq"),
                 &Object::Int(3),
             ),
-            "unit/test_api_threads_history.py:720",
+            "unit/test_api_threads_history.py:730",
             None,
         );
         object::call_method(
@@ -3219,7 +3203,7 @@ fn r#test_historico_paginado_preserva_mensagens_se_resumo_falhar(__args: Args) -
                 },
                 &object::list(vec![object::str_("mensagem preservada")]),
             ),
-            "unit/test_api_threads_history.py:762",
+            "unit/test_api_threads_history.py:772",
             None,
         );
         object::assert_(
@@ -3227,7 +3211,7 @@ fn r#test_historico_paginado_preserva_mensagens_se_resumo_falhar(__args: Args) -
                 &object::getattr(&object::local(&r#response, "response"), "total_count"),
                 &Object::Int(1),
             ),
-            "unit/test_api_threads_history.py:763",
+            "unit/test_api_threads_history.py:773",
             None,
         );
         object::assert_(
@@ -3235,7 +3219,7 @@ fn r#test_historico_paginado_preserva_mensagens_se_resumo_falhar(__args: Args) -
                 &object::getattr(&object::local(&r#response, "response"), "last_seq"),
                 &Object::Int(0),
             ),
-            "unit/test_api_threads_history.py:764",
+            "unit/test_api_threads_history.py:774",
             None,
         );
         Object::None
@@ -3410,7 +3394,7 @@ fn r#test_historico_paginado_preserva_mensagens_se_store_nao_puder_ser_resolvido
                 },
                 &object::list(vec![object::str_("mensagem preservada sem store")]),
             ),
-            "unit/test_api_threads_history.py:803",
+            "unit/test_api_threads_history.py:813",
             None,
         );
         object::assert_(
@@ -3418,7 +3402,7 @@ fn r#test_historico_paginado_preserva_mensagens_se_store_nao_puder_ser_resolvido
                 &object::getattr(&object::local(&r#response, "response"), "total_count"),
                 &Object::Int(1),
             ),
-            "unit/test_api_threads_history.py:806",
+            "unit/test_api_threads_history.py:816",
             None,
         );
         Object::None
@@ -3474,7 +3458,7 @@ fn r#test_history_mensagens_na_ordem_cronologica(__args: Args) -> Object {
                 ),
             );
             let __flow = object::with(&__manager136, |__entered135| {
-                r#app = r#_make_app__call(Args::new(vec![], vec![]));
+                r#app = r#_make_app(Args::new(vec![], vec![]));
                 r#client = object::call(
                     &object::name("fastapi.testclient.TestClient"),
                     Args::new(vec![object::local(&r#app, "app")], vec![]),
@@ -3529,7 +3513,7 @@ fn r#test_history_mensagens_na_ordem_cronologica(__args: Args) -> Object {
                     object::str_("third"),
                 ]),
             ),
-            "unit/test_api_threads_history.py:831",
+            "unit/test_api_threads_history.py:841",
             None,
         );
         Object::None
@@ -3628,7 +3612,7 @@ fn r#test_history_exige_posse_para_usuario_autenticado(__args: Args) -> Object {
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_api_threads_history.py:856",
+            "unit/test_api_threads_history.py:866",
             None,
         );
         object::call_method(
@@ -3730,7 +3714,7 @@ fn r#test_history_propaga_404_de_thread_inexistente(__args: Args) -> Object {
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_api_threads_history.py:877",
+            "unit/test_api_threads_history.py:887",
             None,
         );
         Object::None
@@ -3770,7 +3754,7 @@ fn r#test_branches_lista_compara_e_seleciona_ponta(__args: Args) -> Object {
             let __flow = object::with(&__manager153, |__entered152| {
                 r#client = object::call(
                     &object::name("fastapi.testclient.TestClient"),
-                    Args::new(vec![r#_make_app__call(Args::new(vec![], vec![]))], vec![]),
+                    Args::new(vec![r#_make_app(Args::new(vec![], vec![]))], vec![]),
                 );
                 r#listed = object::call_method(
                     &object::local(&r#client, "client"),
@@ -3814,7 +3798,7 @@ fn r#test_branches_lista_compara_e_seleciona_ponta(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#listed, "listed"), "status_code"),
                 &Object::Int(200),
             ),
-            "unit/test_api_threads_history.py:901",
+            "unit/test_api_threads_history.py:911",
             None,
         );
         object::assert_(
@@ -3829,7 +3813,7 @@ fn r#test_branches_lista_compara_e_seleciona_ponta(__args: Args) -> Object {
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_api_threads_history.py:902",
+            "unit/test_api_threads_history.py:912",
             None,
         );
         object::assert_(
@@ -3837,7 +3821,7 @@ fn r#test_branches_lista_compara_e_seleciona_ponta(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#compared, "compared"), "status_code"),
                 &Object::Int(200),
             ),
-            "unit/test_api_threads_history.py:903",
+            "unit/test_api_threads_history.py:913",
             None,
         );
         object::assert_(
@@ -3852,7 +3836,7 @@ fn r#test_branches_lista_compara_e_seleciona_ponta(__args: Args) -> Object {
                 ),
                 &Object::Int(3),
             ),
-            "unit/test_api_threads_history.py:904",
+            "unit/test_api_threads_history.py:914",
             None,
         );
         object::assert_(
@@ -3860,7 +3844,7 @@ fn r#test_branches_lista_compara_e_seleciona_ponta(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#selected, "selected"), "status_code"),
                 &Object::Int(200),
             ),
-            "unit/test_api_threads_history.py:905",
+            "unit/test_api_threads_history.py:915",
             None,
         );
         object::assert_(
@@ -3875,7 +3859,7 @@ fn r#test_branches_lista_compara_e_seleciona_ponta(__args: Args) -> Object {
                 ),
                 &Object::Int(3),
             ),
-            "unit/test_api_threads_history.py:906",
+            "unit/test_api_threads_history.py:916",
             None,
         );
         object::call_method(
@@ -3940,7 +3924,7 @@ fn r#test_branches_rejeita_ponta_inexistente_com_404(__args: Args) -> Object {
             let __flow = object::with(&__manager157, |__entered156| {
                 r#client = object::call(
                     &object::name("fastapi.testclient.TestClient"),
-                    Args::new(vec![r#_make_app__call(Args::new(vec![], vec![]))], vec![]),
+                    Args::new(vec![r#_make_app(Args::new(vec![], vec![]))], vec![]),
                 );
                 r#compared = object::call_method(
                     &object::local(&r#client, "client"),
@@ -3982,7 +3966,7 @@ fn r#test_branches_rejeita_ponta_inexistente_com_404(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#compared, "compared"), "status_code"),
                 &Object::Int(404),
             ),
-            "unit/test_api_threads_history.py:934",
+            "unit/test_api_threads_history.py:944",
             None,
         );
         object::assert_(
@@ -3990,7 +3974,7 @@ fn r#test_branches_rejeita_ponta_inexistente_com_404(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#selected, "selected"), "status_code"),
                 &Object::Int(404),
             ),
-            "unit/test_api_threads_history.py:935",
+            "unit/test_api_threads_history.py:945",
             None,
         );
         Object::None
@@ -4050,7 +4034,7 @@ fn r#test_safe_history_cursor_uses_latest_available_sequence(__args: Args) -> Ob
                 )),
                 &object::local(&r#expected_cursor, "expected_cursor"),
             ),
-            "unit/test_api_threads_history.py:965",
+            "unit/test_api_threads_history.py:975",
             None,
         );
         object::assert_(
@@ -4084,7 +4068,7 @@ fn r#test_safe_history_cursor_uses_latest_available_sequence(__args: Args) -> Ob
                     object::list(__out)
                 },
             ),
-            "unit/test_api_threads_history.py:966",
+            "unit/test_api_threads_history.py:976",
             None,
         );
         Object::None
@@ -4126,7 +4110,7 @@ fn r#test_safe_history_cursor_without_message_ids_or_lookup(__args: Args) -> Obj
                 )),
                 &Object::Int(0),
             ),
-            "unit/test_api_threads_history.py:976",
+            "unit/test_api_threads_history.py:986",
             None,
         );
         object::call_method(
@@ -4153,7 +4137,7 @@ fn r#test_safe_history_cursor_without_message_ids_or_lookup(__args: Args) -> Obj
                 )),
                 &Object::Int(99),
             ),
-            "unit/test_api_threads_history.py:978",
+            "unit/test_api_threads_history.py:988",
             None,
         );
         Object::None
@@ -4337,7 +4321,7 @@ fn r#test_timeline_encaminha_limit_e_offset_e_rejeita_valores_invalidos(__args: 
             ),
             &Object::Int(200),
         ),
-        "unit/test_api_threads_history.py:1022",
+        "unit/test_api_threads_history.py:1032",
         None,
     );
     object::assert_(
@@ -4355,7 +4339,7 @@ fn r#test_timeline_encaminha_limit_e_offset_e_rejeita_valores_invalidos(__args: 
             ),
             &Object::Int(200),
         ),
-        "unit/test_api_threads_history.py:1023",
+        "unit/test_api_threads_history.py:1033",
         None,
     );
     object::assert_(
@@ -4374,7 +4358,7 @@ fn r#test_timeline_encaminha_limit_e_offset_e_rejeita_valores_invalidos(__args: 
                 ]),
             ]),
         ),
-        "unit/test_api_threads_history.py:1024",
+        "unit/test_api_threads_history.py:1034",
         None,
     );
     for __item161 in object::iter(&object::tuple(vec![
@@ -4402,7 +4386,7 @@ fn r#test_timeline_encaminha_limit_e_offset_e_rejeita_valores_invalidos(__args: 
                 ),
                 &Object::Int(422),
             ),
-            "unit/test_api_threads_history.py:1030",
+            "unit/test_api_threads_history.py:1040",
             None,
         );
     }
@@ -4417,7 +4401,7 @@ fn r#test_timeline_encaminha_limit_e_offset_e_rejeita_valores_invalidos(__args: 
             ),
             &Object::Int(2),
         ),
-        "unit/test_api_threads_history.py:1031",
+        "unit/test_api_threads_history.py:1041",
         None,
     );
     Object::None
@@ -4492,7 +4476,7 @@ fn r#test_openapi_declara_limit_e_offset_da_timeline(__args: Args) -> Object {
                 __left
             }
         },
-        "unit/test_api_threads_history.py:1040",
+        "unit/test_api_threads_history.py:1050",
         None,
     );
     object::assert_(
@@ -4506,7 +4490,7 @@ fn r#test_openapi_declara_limit_e_offset_da_timeline(__args: Args) -> Object {
             ),
             &Object::Int(0),
         ),
-        "unit/test_api_threads_history.py:1041",
+        "unit/test_api_threads_history.py:1051",
         None,
     );
     object::assert_(
@@ -4524,7 +4508,7 @@ fn r#test_openapi_declara_limit_e_offset_da_timeline(__args: Args) -> Object {
             ),
             &Object::Int(500),
         ),
-        "unit/test_api_threads_history.py:1042",
+        "unit/test_api_threads_history.py:1052",
         None,
     );
     Object::None

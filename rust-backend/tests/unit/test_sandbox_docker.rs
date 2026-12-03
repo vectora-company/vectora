@@ -45,12 +45,12 @@ fn r#test_build_docker_command_uses_default_image_and_mounts_workspace(__args: A
                 object::str_("--rm"),
             ]),
         ),
-        "unit/test_sandbox_docker.py:17",
+        "unit/test_sandbox_docker.py:19",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("-v"), &object::local(&r#argv, "argv")),
-        "unit/test_sandbox_docker.py:18",
+        "unit/test_sandbox_docker.py:20",
         None,
     );
     r#v_idx = object::call_method(
@@ -66,7 +66,7 @@ fn r#test_build_docker_command_uses_default_image_and_mounts_workspace(__args: A
             ),
             &object::str_("/ws:/ws"),
         ),
-        "unit/test_sandbox_docker.py:20",
+        "unit/test_sandbox_docker.py:22",
         None,
     );
     object::assert_(
@@ -78,7 +78,7 @@ fn r#test_build_docker_command_uses_default_image_and_mounts_workspace(__args: A
             ),
             &object::list(vec![object::str_("python:3.13-slim"), object::str_("ls")]),
         ),
-        "unit/test_sandbox_docker.py:21",
+        "unit/test_sandbox_docker.py:23",
         None,
     );
     Object::None
@@ -111,7 +111,7 @@ fn r#test_build_docker_command_uses_configured_image(__args: Args) -> Object {
             &object::str_("node:20-slim"),
             &object::local(&r#argv, "argv"),
         ),
-        "unit/test_sandbox_docker.py:29",
+        "unit/test_sandbox_docker.py:31",
         None,
     );
     Object::None
@@ -141,7 +141,7 @@ fn r#test_build_docker_command_lockdown_disables_network(__args: Args) -> Object
     );
     object::assert_(
         &object::in_(&object::str_("--network"), &object::local(&r#argv, "argv")),
-        "unit/test_sandbox_docker.py:37",
+        "unit/test_sandbox_docker.py:39",
         None,
     );
     object::assert_(
@@ -159,7 +159,7 @@ fn r#test_build_docker_command_lockdown_disables_network(__args: Args) -> Object
             ),
             &object::str_("none"),
         ),
-        "unit/test_sandbox_docker.py:38",
+        "unit/test_sandbox_docker.py:40",
         None,
     );
     Object::None
@@ -219,7 +219,7 @@ fn r#test_missing_docker_binary_returns_clear_error(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(127),
             ),
-            "unit/test_sandbox_docker.py:54",
+            "unit/test_sandbox_docker.py:58",
             None,
         );
         object::assert_(
@@ -231,7 +231,7 @@ fn r#test_missing_docker_binary_returns_clear_error(__args: Args) -> Object {
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_sandbox_docker.py:55",
+            "unit/test_sandbox_docker.py:59",
             None,
         );
         Object::None
@@ -309,7 +309,7 @@ fn r#test_successful_run_returns_output(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_docker.py:72",
+            "unit/test_sandbox_docker.py:78",
             None,
         );
         object::assert_(
@@ -317,7 +317,7 @@ fn r#test_successful_run_returns_output(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "stdout"),
                 &object::str_("hi\n"),
             ),
-            "unit/test_sandbox_docker.py:73",
+            "unit/test_sandbox_docker.py:79",
             None,
         );
         Object::None
@@ -378,7 +378,7 @@ fn r#test_permission_denied_returns_clear_error_not_exception(__args: Args) -> O
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(126),
             ),
-            "unit/test_sandbox_docker.py:92",
+            "unit/test_sandbox_docker.py:98",
             None,
         );
         object::assert_(
@@ -390,7 +390,7 @@ fn r#test_permission_denied_returns_clear_error_not_exception(__args: Args) -> O
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_sandbox_docker.py:93",
+            "unit/test_sandbox_docker.py:99",
             None,
         );
         Object::None
@@ -483,7 +483,7 @@ fn r#test_timeout_kills_container_process_and_reports_timed_out(__args: Args) ->
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(124),
             ),
-            "unit/test_sandbox_docker.py:119",
+            "unit/test_sandbox_docker.py:125",
             None,
         );
         object::assert_(
@@ -491,7 +491,7 @@ fn r#test_timeout_kills_container_process_and_reports_timed_out(__args: Args) ->
                 &object::getattr(&object::local(&r#result, "result"), "timed_out"),
                 &Object::Bool(true),
             ),
-            "unit/test_sandbox_docker.py:120",
+            "unit/test_sandbox_docker.py:126",
             None,
         );
         object::call_method(
@@ -577,7 +577,7 @@ fn r#test_nonzero_exit_code_from_container_is_propagated(__args: Args) -> Object
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(1),
             ),
-            "unit/test_sandbox_docker.py:140",
+            "unit/test_sandbox_docker.py:146",
             None,
         );
         object::assert_(
@@ -585,7 +585,7 @@ fn r#test_nonzero_exit_code_from_container_is_propagated(__args: Args) -> Object
                 &object::getattr(&object::local(&r#result, "result"), "stderr"),
                 &object::str_("comando falhou\n"),
             ),
-            "unit/test_sandbox_docker.py:141",
+            "unit/test_sandbox_docker.py:147",
             None,
         );
         Object::None
@@ -618,7 +618,7 @@ fn r#test_build_docker_command_with_empty_command_list_still_ends_with_image(
             ),
             &object::str_("python:3.13-slim"),
         ),
-        "unit/test_sandbox_docker.py:147",
+        "unit/test_sandbox_docker.py:153",
         None,
     );
     Object::None
@@ -648,7 +648,7 @@ fn r#test_build_docker_command_lockdown_false_omits_network_flag(__args: Args) -
     );
     object::assert_(
         &object::not_in(&object::str_("--network"), &object::local(&r#argv, "argv")),
-        "unit/test_sandbox_docker.py:155",
+        "unit/test_sandbox_docker.py:161",
         None,
     );
     Object::None
@@ -684,7 +684,7 @@ fn r#test_build_docker_command_workspace_with_spaces_and_unicode(__args: Args) -
             ),
             &object::str_("/home/usuário/meu projeto:/home/usuário/meu projeto"),
         ),
-        "unit/test_sandbox_docker.py:164",
+        "unit/test_sandbox_docker.py:170",
         None,
     );
     Object::None
@@ -735,7 +735,7 @@ fn r#test_build_docker_command_sempre_aplica_flags_de_seguranca(__args: Args) ->
             ),
             &object::str_("ALL"),
         ),
-        "unit/test_sandbox_docker.py:176",
+        "unit/test_sandbox_docker.py:184",
         None,
     );
     object::assert_(
@@ -753,22 +753,22 @@ fn r#test_build_docker_command_sempre_aplica_flags_de_seguranca(__args: Args) ->
             ),
             &object::str_("no-new-privileges"),
         ),
-        "unit/test_sandbox_docker.py:177",
+        "unit/test_sandbox_docker.py:185",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("--tmpfs"), &object::local(&r#argv, "argv")),
-        "unit/test_sandbox_docker.py:178",
+        "unit/test_sandbox_docker.py:186",
         None,
     );
     object::assert_(
         &object::not_in(&object::str_("--memory"), &object::local(&r#argv, "argv")),
-        "unit/test_sandbox_docker.py:181",
+        "unit/test_sandbox_docker.py:189",
         None,
     );
     object::assert_(
         &object::not_in(&object::str_("--cpus"), &object::local(&r#argv, "argv")),
-        "unit/test_sandbox_docker.py:182",
+        "unit/test_sandbox_docker.py:190",
         None,
     );
     object::assert_(
@@ -776,7 +776,7 @@ fn r#test_build_docker_command_sempre_aplica_flags_de_seguranca(__args: Args) ->
             &object::str_("--pids-limit"),
             &object::local(&r#argv, "argv"),
         ),
-        "unit/test_sandbox_docker.py:183",
+        "unit/test_sandbox_docker.py:191",
         None,
     );
     Object::None
@@ -805,7 +805,7 @@ fn r#test_build_docker_command_nunca_monta_o_socket_do_docker_do_host(__args: Ar
                 Args::new(vec![object::local(&r#argv, "argv")], vec![]),
             ),
         ),
-        "unit/test_sandbox_docker.py:201",
+        "unit/test_sandbox_docker.py:211",
         None,
     );
     object::assert_(
@@ -827,7 +827,7 @@ fn r#test_build_docker_command_nunca_monta_o_socket_do_docker_do_host(__args: Ar
                 vec![],
             ),
         )),
-        "unit/test_sandbox_docker.py:202",
+        "unit/test_sandbox_docker.py:212",
         None,
     );
     Object::None
@@ -879,7 +879,7 @@ fn r#test_build_docker_command_limites_de_recurso_por_perfil(__args: Args) -> Ob
             ),
             &object::str_("1g"),
         ),
-        "unit/test_sandbox_docker.py:209",
+        "unit/test_sandbox_docker.py:221",
         None,
     );
     object::assert_(
@@ -897,7 +897,7 @@ fn r#test_build_docker_command_limites_de_recurso_por_perfil(__args: Args) -> Ob
             ),
             &object::str_("2"),
         ),
-        "unit/test_sandbox_docker.py:210",
+        "unit/test_sandbox_docker.py:222",
         None,
     );
     object::assert_(
@@ -915,7 +915,7 @@ fn r#test_build_docker_command_limites_de_recurso_por_perfil(__args: Args) -> Ob
             ),
             &object::str_("512"),
         ),
-        "unit/test_sandbox_docker.py:211",
+        "unit/test_sandbox_docker.py:223",
         None,
     );
     object::assert_(
@@ -923,7 +923,7 @@ fn r#test_build_docker_command_limites_de_recurso_por_perfil(__args: Args) -> Ob
             &object::str_("--read-only"),
             &object::local(&r#normal, "normal"),
         ),
-        "unit/test_sandbox_docker.py:212",
+        "unit/test_sandbox_docker.py:224",
         None,
     );
     r#locked = object::call(
@@ -961,7 +961,7 @@ fn r#test_build_docker_command_limites_de_recurso_por_perfil(__args: Args) -> Ob
             ),
             &object::str_("512m"),
         ),
-        "unit/test_sandbox_docker.py:219",
+        "unit/test_sandbox_docker.py:231",
         None,
     );
     object::assert_(
@@ -979,7 +979,7 @@ fn r#test_build_docker_command_limites_de_recurso_por_perfil(__args: Args) -> Ob
             ),
             &object::str_("1"),
         ),
-        "unit/test_sandbox_docker.py:220",
+        "unit/test_sandbox_docker.py:232",
         None,
     );
     object::assert_(
@@ -997,7 +997,7 @@ fn r#test_build_docker_command_limites_de_recurso_por_perfil(__args: Args) -> Ob
             ),
             &object::str_("256"),
         ),
-        "unit/test_sandbox_docker.py:221",
+        "unit/test_sandbox_docker.py:233",
         None,
     );
     object::assert_(
@@ -1005,7 +1005,7 @@ fn r#test_build_docker_command_limites_de_recurso_por_perfil(__args: Args) -> Ob
             &object::str_("--read-only"),
             &object::local(&r#locked, "locked"),
         ),
-        "unit/test_sandbox_docker.py:222",
+        "unit/test_sandbox_docker.py:234",
         None,
     );
     Object::None

@@ -153,13 +153,24 @@ fn r#isolate_db(__args: Args) -> Object {
 }
 
 fn r#_signup(__args: Args) -> Object {
-    let mut r#kw = __args.rest_kw(&[]);
+    let mut r#email = __args.bind(18446744073709551615, "email", None);
+    let mut r#password = __args.bind(18446744073709551615, "password", None);
+    let mut r#name = __args.bind(18446744073709551615, "name", None);
+    let mut r#username = __args.bind(18446744073709551615, "username", Some(Object::None));
     return object::call(
         &object::name("asyncio.run"),
         Args::new(
             vec![object::call(
                 &object::name("backend.rbac.auth.signup"),
-                Args::new(vec![], vec![]).spread(None, Some(object::local(&r#kw, "kw"))),
+                Args::new(
+                    vec![],
+                    vec![
+                        ("email", object::local(&r#email, "email")),
+                        ("password", object::local(&r#password, "password")),
+                        ("name", object::local(&r#name, "name")),
+                        ("username", object::local(&r#username, "username")),
+                    ],
+                ),
             )],
             vec![],
         ),
@@ -189,7 +200,7 @@ fn r#test_signup_deriva_username_do_nome(__args: Args) -> Object {
             &object::getattr(&object::local(&r#user, "user"), "username"),
             &object::str_("brunosoares"),
         ),
-        "unit/test_services_auth_username.py:56",
+        "unit/test_services_auth_username.py:65",
         None,
     );
     Object::None
@@ -226,7 +237,7 @@ fn r#test_segundo_mesmo_nome_recebe_sufixo_de_colisao(__args: Args) -> Object {
             &object::getattr(&object::local(&r#user2, "user2"), "username"),
             &object::str_("bruno"),
         ),
-        "unit/test_services_auth_username.py:62",
+        "unit/test_services_auth_username.py:71",
         None,
     );
     object::assert_(
@@ -235,7 +246,7 @@ fn r#test_segundo_mesmo_nome_recebe_sufixo_de_colisao(__args: Args) -> Object {
             "startswith",
             Args::new(vec![object::str_("bruno#")], vec![]),
         ),
-        "unit/test_services_auth_username.py:64",
+        "unit/test_services_auth_username.py:73",
         None,
     );
     r#suffix = object::getitem(
@@ -265,7 +276,7 @@ fn r#test_segundo_mesmo_nome_recebe_sufixo_de_colisao(__args: Args) -> Object {
                 __left
             }
         },
-        "unit/test_services_auth_username.py:66",
+        "unit/test_services_auth_username.py:75",
         None,
     );
     Object::None
@@ -294,7 +305,7 @@ fn r#test_signup_com_username_explicito_persiste(__args: Args) -> Object {
             &object::getattr(&object::local(&r#user, "user"), "username"),
             &object::str_("brunocoder"),
         ),
-        "unit/test_services_auth_username.py:73",
+        "unit/test_services_auth_username.py:82",
         None,
     );
     Object::None
@@ -353,7 +364,7 @@ fn r#test_username_taken_reflete_estado_do_banco(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_services_auth_username.py:89",
+        "unit/test_services_auth_username.py:98",
         None,
     );
     r#_signup(Args::new(
@@ -378,7 +389,7 @@ fn r#test_username_taken_reflete_estado_do_banco(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_services_auth_username.py:91",
+        "unit/test_services_auth_username.py:100",
         None,
     );
     object::assert_(
@@ -395,7 +406,7 @@ fn r#test_username_taken_reflete_estado_do_banco(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_services_auth_username.py:93",
+        "unit/test_services_auth_username.py:102",
         None,
     );
     Object::None
@@ -417,7 +428,7 @@ fn r#test_suggest_username_devolve_variacao_livre(__args: Args) -> Object {
             ),
             &object::str_("bruno"),
         ),
-        "unit/test_services_auth_username.py:99",
+        "unit/test_services_auth_username.py:108",
         None,
     );
     r#_signup(Args::new(
@@ -462,7 +473,7 @@ fn r#test_suggest_username_devolve_variacao_livre(__args: Args) -> Object {
                 __left
             }
         },
-        "unit/test_services_auth_username.py:102",
+        "unit/test_services_auth_username.py:111",
         None,
     );
     Object::None
@@ -503,7 +514,7 @@ fn r#test_signin_carrega_username_gravado(__args: Args) -> Object {
             &object::getattr(&object::local(&r#user, "user"), "username"),
             &object::str_("brunosoares"),
         ),
-        "unit/test_services_auth_username.py:110",
+        "unit/test_services_auth_username.py:119",
         None,
     );
     Object::None
@@ -542,7 +553,7 @@ fn r#test_get_user_by_id_carrega_username_gravado(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#fetched, "fetched"), &Object::None),
-        "unit/test_services_auth_username.py:118",
+        "unit/test_services_auth_username.py:127",
         None,
     );
     object::assert_(
@@ -550,7 +561,7 @@ fn r#test_get_user_by_id_carrega_username_gravado(__args: Args) -> Object {
             &object::getattr(&object::local(&r#fetched, "fetched"), "username"),
             &object::str_("brunosoares"),
         ),
-        "unit/test_services_auth_username.py:119",
+        "unit/test_services_auth_username.py:128",
         None,
     );
     Object::None
@@ -628,7 +639,7 @@ fn r#test_backfill_gera_username_para_row_legada(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#user, "user"), &Object::None),
-        "unit/test_services_auth_username.py:141",
+        "unit/test_services_auth_username.py:150",
         None,
     );
     object::assert_(
@@ -636,7 +647,7 @@ fn r#test_backfill_gera_username_para_row_legada(__args: Args) -> Object {
             &object::getattr(&object::local(&r#user, "user"), "username"),
             &object::str_("mariaantiga"),
         ),
-        "unit/test_services_auth_username.py:142",
+        "unit/test_services_auth_username.py:151",
         None,
     );
     Object::None

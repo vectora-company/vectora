@@ -25,7 +25,7 @@ fn r#TestLoadVectoraignoreSpec__test_returns_none_when_no_file(__args: Args) -> 
     );
     object::assert_(
         &object::is(&object::local(&r#spec, "spec"), &Object::None),
-        "unit/test_services_ignore.py:23",
+        "unit/test_services_ignore.py:24",
         None,
     );
     Object::None
@@ -49,7 +49,7 @@ fn r#TestLoadVectoraignoreSpec__test_loads_simple_pattern(__args: Args) -> Objec
     );
     object::assert_(
         &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-        "unit/test_services_ignore.py:30",
+        "unit/test_services_ignore.py:31",
         None,
     );
     object::assert_(
@@ -58,7 +58,7 @@ fn r#TestLoadVectoraignoreSpec__test_loads_simple_pattern(__args: Args) -> Objec
             "match_file",
             Args::new(vec![object::str_("error.log")], vec![]),
         ),
-        "unit/test_services_ignore.py:31",
+        "unit/test_services_ignore.py:32",
         None,
     );
     object::assert_(
@@ -67,7 +67,7 @@ fn r#TestLoadVectoraignoreSpec__test_loads_simple_pattern(__args: Args) -> Objec
             "match_file",
             Args::new(vec![object::str_("main.py")], vec![]),
         )),
-        "unit/test_services_ignore.py:32",
+        "unit/test_services_ignore.py:33",
         None,
     );
     Object::None
@@ -91,7 +91,7 @@ fn r#TestLoadVectoraignoreSpec__test_loads_directory_pattern(__args: Args) -> Ob
     );
     object::assert_(
         &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-        "unit/test_services_ignore.py:39",
+        "unit/test_services_ignore.py:40",
         None,
     );
     object::assert_(
@@ -100,7 +100,7 @@ fn r#TestLoadVectoraignoreSpec__test_loads_directory_pattern(__args: Args) -> Ob
             "match_file",
             Args::new(vec![object::str_("tests/fixtures/data.json")], vec![]),
         ),
-        "unit/test_services_ignore.py:40",
+        "unit/test_services_ignore.py:41",
         None,
     );
     object::assert_(
@@ -109,7 +109,7 @@ fn r#TestLoadVectoraignoreSpec__test_loads_directory_pattern(__args: Args) -> Ob
             "match_file",
             Args::new(vec![object::str_("src/main.py")], vec![]),
         )),
-        "unit/test_services_ignore.py:41",
+        "unit/test_services_ignore.py:42",
         None,
     );
     Object::None
@@ -133,7 +133,7 @@ fn r#TestLoadVectoraignoreSpec__test_ignores_comment_lines(__args: Args) -> Obje
     );
     object::assert_(
         &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-        "unit/test_services_ignore.py:48",
+        "unit/test_services_ignore.py:49",
         None,
     );
     object::assert_(
@@ -142,7 +142,7 @@ fn r#TestLoadVectoraignoreSpec__test_ignores_comment_lines(__args: Args) -> Obje
             "match_file",
             Args::new(vec![object::str_("schema.generated.py")], vec![]),
         ),
-        "unit/test_services_ignore.py:49",
+        "unit/test_services_ignore.py:50",
         None,
     );
     object::assert_(
@@ -151,7 +151,7 @@ fn r#TestLoadVectoraignoreSpec__test_ignores_comment_lines(__args: Args) -> Obje
             "match_file",
             Args::new(vec![object::str_("models.py")], vec![]),
         )),
-        "unit/test_services_ignore.py:50",
+        "unit/test_services_ignore.py:51",
         None,
     );
     Object::None
@@ -188,7 +188,7 @@ fn r#TestLoadVectoraignoreSpec__test_searches_up_to_parent(__args: Args) -> Obje
     );
     object::assert_(
         &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-        "unit/test_services_ignore.py:60",
+        "unit/test_services_ignore.py:61",
         None,
     );
     object::assert_(
@@ -197,7 +197,7 @@ fn r#TestLoadVectoraignoreSpec__test_searches_up_to_parent(__args: Args) -> Obje
             "match_file",
             Args::new(vec![object::str_("credentials.secret")], vec![]),
         ),
-        "unit/test_services_ignore.py:61",
+        "unit/test_services_ignore.py:62",
         None,
     );
     Object::None
@@ -239,7 +239,7 @@ fn r#TestLoadVectoraignoreSpec__test_uses_closest_vectoraignore(__args: Args) ->
     );
     object::assert_(
         &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-        "unit/test_services_ignore.py:73",
+        "unit/test_services_ignore.py:74",
         None,
     );
     object::assert_(
@@ -248,7 +248,7 @@ fn r#TestLoadVectoraignoreSpec__test_uses_closest_vectoraignore(__args: Args) ->
             "match_file",
             Args::new(vec![object::str_("a.child")], vec![]),
         ),
-        "unit/test_services_ignore.py:75",
+        "unit/test_services_ignore.py:76",
         None,
     );
     object::assert_(
@@ -257,7 +257,7 @@ fn r#TestLoadVectoraignoreSpec__test_uses_closest_vectoraignore(__args: Args) ->
             "match_file",
             Args::new(vec![object::str_("a.parent")], vec![]),
         )),
-        "unit/test_services_ignore.py:77",
+        "unit/test_services_ignore.py:78",
         None,
     );
     Object::None
@@ -329,7 +329,7 @@ fn r#TestLoadIgnoreSpec__test_returns_none_when_neither_exists(__args: Args) -> 
     );
     object::assert_(
         &object::is(&object::local(&r#spec, "spec"), &Object::None),
-        "unit/test_services_ignore.py:87",
+        "unit/test_services_ignore.py:88",
         None,
     );
     Object::None
@@ -353,7 +353,7 @@ fn r#TestLoadIgnoreSpec__test_uses_gitignore_when_only_that_exists(__args: Args)
     );
     object::assert_(
         &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-        "unit/test_services_ignore.py:94",
+        "unit/test_services_ignore.py:95",
         None,
     );
     object::assert_(
@@ -362,7 +362,7 @@ fn r#TestLoadIgnoreSpec__test_uses_gitignore_when_only_that_exists(__args: Args)
             "match_file",
             Args::new(vec![object::str_("main.pyc")], vec![]),
         ),
-        "unit/test_services_ignore.py:95",
+        "unit/test_services_ignore.py:96",
         None,
     );
     object::assert_(
@@ -371,7 +371,7 @@ fn r#TestLoadIgnoreSpec__test_uses_gitignore_when_only_that_exists(__args: Args)
             "match_file",
             Args::new(vec![object::str_("main.py")], vec![]),
         )),
-        "unit/test_services_ignore.py:96",
+        "unit/test_services_ignore.py:97",
         None,
     );
     Object::None
@@ -395,7 +395,7 @@ fn r#TestLoadIgnoreSpec__test_uses_vectoraignore_when_only_that_exists(__args: A
     );
     object::assert_(
         &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-        "unit/test_services_ignore.py:103",
+        "unit/test_services_ignore.py:104",
         None,
     );
     object::assert_(
@@ -404,7 +404,7 @@ fn r#TestLoadIgnoreSpec__test_uses_vectoraignore_when_only_that_exists(__args: A
             "match_file",
             Args::new(vec![object::str_("data/dump.json")], vec![]),
         ),
-        "unit/test_services_ignore.py:104",
+        "unit/test_services_ignore.py:105",
         None,
     );
     object::assert_(
@@ -413,7 +413,7 @@ fn r#TestLoadIgnoreSpec__test_uses_vectoraignore_when_only_that_exists(__args: A
             "match_file",
             Args::new(vec![object::str_("src/model.py")], vec![]),
         )),
-        "unit/test_services_ignore.py:105",
+        "unit/test_services_ignore.py:106",
         None,
     );
     Object::None
@@ -448,7 +448,7 @@ fn r#TestLoadIgnoreSpec__test_combines_both_specs(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-        "unit/test_services_ignore.py:113",
+        "unit/test_services_ignore.py:114",
         None,
     );
     object::assert_(
@@ -457,7 +457,7 @@ fn r#TestLoadIgnoreSpec__test_combines_both_specs(__args: Args) -> Object {
             "match_file",
             Args::new(vec![object::str_("foo.pyc")], vec![]),
         ),
-        "unit/test_services_ignore.py:116",
+        "unit/test_services_ignore.py:117",
         None,
     );
     object::assert_(
@@ -466,7 +466,7 @@ fn r#TestLoadIgnoreSpec__test_combines_both_specs(__args: Args) -> Object {
             "match_file",
             Args::new(vec![object::str_("dist/bundle.js")], vec![]),
         ),
-        "unit/test_services_ignore.py:117",
+        "unit/test_services_ignore.py:118",
         None,
     );
     object::assert_(
@@ -475,7 +475,7 @@ fn r#TestLoadIgnoreSpec__test_combines_both_specs(__args: Args) -> Object {
             "match_file",
             Args::new(vec![object::str_("tests/fixtures/data.json")], vec![]),
         ),
-        "unit/test_services_ignore.py:120",
+        "unit/test_services_ignore.py:121",
         None,
     );
     object::assert_(
@@ -484,7 +484,7 @@ fn r#TestLoadIgnoreSpec__test_combines_both_specs(__args: Args) -> Object {
             "match_file",
             Args::new(vec![object::str_("schema.generated.py")], vec![]),
         ),
-        "unit/test_services_ignore.py:121",
+        "unit/test_services_ignore.py:122",
         None,
     );
     object::assert_(
@@ -493,7 +493,7 @@ fn r#TestLoadIgnoreSpec__test_combines_both_specs(__args: Args) -> Object {
             "match_file",
             Args::new(vec![object::str_("src/core/models.py")], vec![]),
         )),
-        "unit/test_services_ignore.py:124",
+        "unit/test_services_ignore.py:125",
         None,
     );
     Object::None
@@ -544,7 +544,7 @@ fn r#TestLoadIgnoreSpec__test_gitignore_and_vectoraignore_independent_search(
     );
     object::assert_(
         &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-        "unit/test_services_ignore.py:140",
+        "unit/test_services_ignore.py:143",
         None,
     );
     object::assert_(
@@ -553,7 +553,7 @@ fn r#TestLoadIgnoreSpec__test_gitignore_and_vectoraignore_independent_search(
             "match_file",
             Args::new(vec![object::str_("error.log")], vec![]),
         ),
-        "unit/test_services_ignore.py:141",
+        "unit/test_services_ignore.py:144",
         None,
     );
     object::assert_(
@@ -562,7 +562,7 @@ fn r#TestLoadIgnoreSpec__test_gitignore_and_vectoraignore_independent_search(
             "match_file",
             Args::new(vec![object::str_("key.secret")], vec![]),
         ),
-        "unit/test_services_ignore.py:142",
+        "unit/test_services_ignore.py:145",
         None,
     );
     Object::None
@@ -606,7 +606,7 @@ fn r#TestIsIgnoredWithCombinedSpec__test_file_ignored_by_vectoraignore(__args: A
                 vec![],
             ),
         ),
-        "unit/test_services_ignore.py:155",
+        "unit/test_services_ignore.py:158",
         None,
     );
     Object::None
@@ -645,7 +645,7 @@ fn r#TestIsIgnoredWithCombinedSpec__test_file_not_ignored(__args: Args) -> Objec
                 vec![],
             ),
         )),
-        "unit/test_services_ignore.py:164",
+        "unit/test_services_ignore.py:167",
         None,
     );
     Object::None
@@ -677,7 +677,7 @@ fn r#TestIsIgnoredWithCombinedSpec__test_always_skip_dirs_still_apply(__args: Ar
                 vec![],
             ),
         ),
-        "unit/test_services_ignore.py:171",
+        "unit/test_services_ignore.py:174",
         None,
     );
     Object::None
@@ -766,17 +766,16 @@ fn r#TestWalkFilesPruning__test_never_descends_into_always_skip_dirs(__args: Arg
             let r#spy_walk = r#spy_walk.clone();
             let r#visited = r#visited.clone();
             let mut r#top = __args.bind(0, "top", None);
-            let mut r#args = __args.rest(1);
-            let mut r#kwargs = __args.rest_kw(&["top"]);
+            let mut r#topdown = __args.bind(1, "topdown", Some(Object::Bool(true)));
             object::generator(move |__yield| {
                 let mut r#dirnames = Object::Unbound;
                 let mut r#dirpath = Object::Unbound;
                 let mut r#filenames = Object::Unbound;
                 for __item1 in object::iter(&object::call(
                     &object::local(&r#original_walk, "original_walk"),
-                    Args::new(vec![object::local(&r#top, "top")], vec![]).spread(
-                        Some(object::local(&r#args, "args")),
-                        Some(object::local(&r#kwargs, "kwargs")),
+                    Args::new(
+                        vec![object::local(&r#top, "top")],
+                        vec![("topdown", object::local(&r#topdown, "topdown"))],
                     ),
                 )) {
                     let __values2 = object::unpack(&__item1, 3);
@@ -827,7 +826,7 @@ fn r#TestWalkFilesPruning__test_never_descends_into_always_skip_dirs(__args: Arg
                 &object::str_("main.py"),
             )]),
         ),
-        "unit/test_services_ignore.py:205",
+        "unit/test_services_ignore.py:212",
         None,
     );
     object::assert_(
@@ -849,7 +848,7 @@ fn r#TestWalkFilesPruning__test_never_descends_into_always_skip_dirs(__args: Arg
                 vec![],
             ),
         )),
-        "unit/test_services_ignore.py:206",
+        "unit/test_services_ignore.py:213",
         Some(object::str_(
             "walk desceu em node_modules — poda não está funcionando",
         )),
@@ -911,17 +910,16 @@ fn r#TestWalkFilesPruning__test_never_descends_into_gitignored_dirs(__args: Args
             let r#spy_walk = r#spy_walk.clone();
             let r#visited = r#visited.clone();
             let mut r#top = __args.bind(0, "top", None);
-            let mut r#args = __args.rest(1);
-            let mut r#kwargs = __args.rest_kw(&["top"]);
+            let mut r#topdown = __args.bind(1, "topdown", Some(Object::Bool(true)));
             object::generator(move |__yield| {
                 let mut r#dirnames = Object::Unbound;
                 let mut r#dirpath = Object::Unbound;
                 let mut r#filenames = Object::Unbound;
                 for __item4 in object::iter(&object::call(
                     &object::local(&r#original_walk, "original_walk"),
-                    Args::new(vec![object::local(&r#top, "top")], vec![]).spread(
-                        Some(object::local(&r#args, "args")),
-                        Some(object::local(&r#kwargs, "kwargs")),
+                    Args::new(
+                        vec![object::local(&r#top, "top")],
+                        vec![("topdown", object::local(&r#topdown, "topdown"))],
                     ),
                 )) {
                     let __values5 = object::unpack(&__item4, 3);
@@ -983,7 +981,7 @@ fn r#TestWalkFilesPruning__test_never_descends_into_gitignored_dirs(__args: Args
                 &object::str_("doc.md"),
             )]),
         ),
-        "unit/test_services_ignore.py:234",
+        "unit/test_services_ignore.py:245",
         None,
     );
     object::assert_(
@@ -1005,7 +1003,7 @@ fn r#TestWalkFilesPruning__test_never_descends_into_gitignored_dirs(__args: Args
                 vec![],
             ),
         )),
-        "unit/test_services_ignore.py:235",
+        "unit/test_services_ignore.py:246",
         Some(object::str_(
             "walk desceu em dir do .gitignore — poda não está funcionando",
         )),
@@ -1098,12 +1096,12 @@ fn r#TestWalkFilesPruning__test_skipped_count_includes_pruned_dirs_and_ignored_f
                 ),
             ]),
         ),
-        "unit/test_services_ignore.py:254",
+        "unit/test_services_ignore.py:265",
         None,
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#skipped, "skipped"), &Object::Int(3)),
-        "unit/test_services_ignore.py:255",
+        "unit/test_services_ignore.py:266",
         None,
     );
     Object::None
@@ -1165,7 +1163,7 @@ fn r#TestWalkFilesPruning__test_include_dirs_lists_kept_directories(__args: Args
             ),
             &object::local(&r#entries, "entries"),
         ),
-        "unit/test_services_ignore.py:266",
+        "unit/test_services_ignore.py:277",
         None,
     );
     object::assert_(
@@ -1179,7 +1177,7 @@ fn r#TestWalkFilesPruning__test_include_dirs_lists_kept_directories(__args: Args
             ),
             &object::local(&r#entries, "entries"),
         ),
-        "unit/test_services_ignore.py:267",
+        "unit/test_services_ignore.py:278",
         None,
     );
     object::assert_(
@@ -1190,7 +1188,7 @@ fn r#TestWalkFilesPruning__test_include_dirs_lists_kept_directories(__args: Args
             ),
             &object::local(&r#entries, "entries"),
         ),
-        "unit/test_services_ignore.py:268",
+        "unit/test_services_ignore.py:279",
         None,
     );
     Object::None
@@ -1241,7 +1239,7 @@ fn r#TestWalkFilesPruning__test_glob_pattern_filters_files_only(__args: Args) ->
                 &object::str_("a.py"),
             )]),
         ),
-        "unit/test_services_ignore.py:278",
+        "unit/test_services_ignore.py:289",
         None,
     );
     Object::None
@@ -1296,7 +1294,7 @@ fn r#TestVectoraStateDirExemption__test_is_ignored_false_mesmo_com_gitignore_lis
             ),
             &Object::Bool(false),
         ),
-        "unit/test_services_ignore.py:295",
+        "unit/test_services_ignore.py:306",
         None,
     );
     Object::None
@@ -1331,7 +1329,7 @@ fn r#TestVectoraStateDirExemption__test_is_ignored_false_sem_spec_tambem(__args:
             ),
             &Object::Bool(false),
         ),
-        "unit/test_services_ignore.py:302",
+        "unit/test_services_ignore.py:313",
         None,
     );
     Object::None
@@ -1396,17 +1394,16 @@ fn r#TestVectoraStateDirExemption__test_walk_desce_em_vectora_mesmo_gitignorada(
             let r#spy_walk = r#spy_walk.clone();
             let r#visited = r#visited.clone();
             let mut r#top = __args.bind(0, "top", None);
-            let mut r#args = __args.rest(1);
-            let mut r#kwargs = __args.rest_kw(&["top"]);
+            let mut r#topdown = __args.bind(1, "topdown", Some(Object::Bool(true)));
             object::generator(move |__yield| {
                 let mut r#dirnames = Object::Unbound;
                 let mut r#dirpath = Object::Unbound;
                 let mut r#filenames = Object::Unbound;
                 for __item10 in object::iter(&object::call(
                     &object::local(&r#original_walk, "original_walk"),
-                    Args::new(vec![object::local(&r#top, "top")], vec![]).spread(
-                        Some(object::local(&r#args, "args")),
-                        Some(object::local(&r#kwargs, "kwargs")),
+                    Args::new(
+                        vec![object::local(&r#top, "top")],
+                        vec![("topdown", object::local(&r#topdown, "topdown"))],
                     ),
                 )) {
                     let __values11 = object::unpack(&__item10, 3);
@@ -1468,7 +1465,7 @@ fn r#TestVectoraStateDirExemption__test_walk_desce_em_vectora_mesmo_gitignorada(
             ),
             &object::local(&r#files, "files"),
         ),
-        "unit/test_services_ignore.py:331",
+        "unit/test_services_ignore.py:344",
         None,
     );
     object::assert_(
@@ -1479,7 +1476,7 @@ fn r#TestVectoraStateDirExemption__test_walk_desce_em_vectora_mesmo_gitignorada(
             ),
             &object::local(&r#files, "files"),
         ),
-        "unit/test_services_ignore.py:332",
+        "unit/test_services_ignore.py:345",
         None,
     );
     object::assert_(
@@ -1501,7 +1498,7 @@ fn r#TestVectoraStateDirExemption__test_walk_desce_em_vectora_mesmo_gitignorada(
                 vec![],
             ),
         ),
-        "unit/test_services_ignore.py:333",
+        "unit/test_services_ignore.py:346",
         Some(object::str_(
             "walk não desceu em .vectora — exceção de estado não aplicada",
         )),
@@ -1548,7 +1545,7 @@ fn r#TestVectoraStateDirExemption__test_outro_dir_gitignorado_continua_sendo_pod
             ),
             &Object::Bool(true),
         ),
-        "unit/test_services_ignore.py:345",
+        "unit/test_services_ignore.py:358",
         None,
     );
     Object::None

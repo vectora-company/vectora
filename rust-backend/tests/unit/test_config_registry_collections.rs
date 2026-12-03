@@ -94,7 +94,7 @@ fn r#TestCollectionRegistry__test_registra_e_recupera(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#field, "field"), &Object::None),
-        "unit/test_config_registry_collections.py:54",
+        "unit/test_config_registry_collections.py:58",
         None,
     );
     object::assert_(
@@ -102,7 +102,7 @@ fn r#TestCollectionRegistry__test_registra_e_recupera(__args: Args) -> Object {
             &object::getattr(&object::local(&r#field, "field"), "category"),
             &object::str_("provider_routing"),
         ),
-        "unit/test_config_registry_collections.py:55",
+        "unit/test_config_registry_collections.py:59",
         None,
     );
     object::assert_(
@@ -116,7 +116,7 @@ fn r#TestCollectionRegistry__test_registra_e_recupera(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_config_registry_collections.py:56",
+        "unit/test_config_registry_collections.py:60",
         None,
     );
     Object::None
@@ -241,7 +241,7 @@ fn r#TestCollectionRegistry__test_lista_por_categoria(__args: Args) -> Object {
                 object::str_("openrouter_registered_models"),
             ]),
         ),
-        "unit/test_config_registry_collections.py:93",
+        "unit/test_config_registry_collections.py:97",
         None,
     );
     Object::None
@@ -342,12 +342,12 @@ fn r#TestRegisteredModelsTableAdapter__test_add_list_remove(__args: Args) -> Obj
                 &object::getitem(&object::local(&r#model, "model"), &object::str_("tag")),
                 &object::str_("llama3:8b"),
             ),
-            "unit/test_config_registry_collections.py:125",
+            "unit/test_config_registry_collections.py:131",
             None,
         );
         object::assert_(
             &object::getitem(&object::local(&r#model, "model"), &object::str_("id")),
-            "unit/test_config_registry_collections.py:126",
+            "unit/test_config_registry_collections.py:132",
             None,
         );
         r#items = object::await_(object::call_method(
@@ -363,7 +363,7 @@ fn r#TestRegisteredModelsTableAdapter__test_add_list_remove(__args: Args) -> Obj
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_config_registry_collections.py:129",
+            "unit/test_config_registry_collections.py:135",
             None,
         );
         object::assert_(
@@ -374,7 +374,7 @@ fn r#TestRegisteredModelsTableAdapter__test_add_list_remove(__args: Args) -> Obj
                 ),
                 &object::str_("llama3:8b"),
             ),
-            "unit/test_config_registry_collections.py:130",
+            "unit/test_config_registry_collections.py:136",
             None,
         );
         object::await_(object::call_method(
@@ -403,7 +403,7 @@ fn r#TestRegisteredModelsTableAdapter__test_add_list_remove(__args: Args) -> Obj
                 )),
                 &object::list(vec![]),
             ),
-            "unit/test_config_registry_collections.py:133",
+            "unit/test_config_registry_collections.py:139",
             None,
         );
         Object::None
@@ -522,7 +522,7 @@ fn r#TestRegisteredModelsTableAdapter__test_add_tag_duplicada_levanta_erro(__arg
                     )
                 }
             },
-            "unit/test_config_registry_collections.py:152",
+            "unit/test_config_registry_collections.py:160",
             None,
         );
         Object::None
@@ -687,7 +687,7 @@ fn r#TestUserRowAdapter__test_get_set_delete_por_usuario(__args: Args) -> Object
                 )),
                 &Object::None,
             ),
-            "unit/test_config_registry_collections.py:188",
+            "unit/test_config_registry_collections.py:198",
             None,
         );
         object::await_(object::call_method(
@@ -704,7 +704,7 @@ fn r#TestUserRowAdapter__test_get_set_delete_por_usuario(__args: Args) -> Object
                 )),
                 &object::str_("secret"),
             ),
-            "unit/test_config_registry_collections.py:190",
+            "unit/test_config_registry_collections.py:200",
             None,
         );
         object::assert_(
@@ -716,7 +716,7 @@ fn r#TestUserRowAdapter__test_get_set_delete_por_usuario(__args: Args) -> Object
                 )),
                 &Object::None,
             ),
-            "unit/test_config_registry_collections.py:192",
+            "unit/test_config_registry_collections.py:202",
             None,
         );
         object::await_(object::call_method(
@@ -733,7 +733,7 @@ fn r#TestUserRowAdapter__test_get_set_delete_por_usuario(__args: Args) -> Object
                 )),
                 &Object::None,
             ),
-            "unit/test_config_registry_collections.py:194",
+            "unit/test_config_registry_collections.py:204",
             None,
         );
         Object::None
@@ -785,7 +785,7 @@ fn r#TestUserRowAdapter__test_user_local_delega_ao_rbac_auth(__args: Args) -> Ob
                 )),
                 &object::str_("local-val"),
             ),
-            "unit/test_config_registry_collections.py:207",
+            "unit/test_config_registry_collections.py:219",
             None,
         );
         Object::None

@@ -87,7 +87,7 @@ fn r#test_retry_failed_makes_exhausted_item_available_again(__args: Args) -> Obj
                         )),
                         &object::list(vec![]),
                     ),
-                    "unit/test_embedding_queue_retry.py:20",
+                    "unit/test_embedding_queue_retry.py:21",
                     None,
                 );
                 object::assert_(
@@ -99,7 +99,7 @@ fn r#test_retry_failed_makes_exhausted_item_available_again(__args: Args) -> Obj
                         )),
                         &Object::Int(1),
                     ),
-                    "unit/test_embedding_queue_retry.py:21",
+                    "unit/test_embedding_queue_retry.py:22",
                     None,
                 );
                 r#pending = object::await_(object::call_method(
@@ -123,7 +123,7 @@ fn r#test_retry_failed_makes_exhausted_item_available_again(__args: Args) -> Obj
                         },
                         &object::list(vec![object::local(&r#item, "item")]),
                     ),
-                    "unit/test_embedding_queue_retry.py:23",
+                    "unit/test_embedding_queue_retry.py:24",
                     None,
                 );
                 object::assert_(
@@ -137,7 +137,7 @@ fn r#test_retry_failed_makes_exhausted_item_available_again(__args: Args) -> Obj
                         ),
                         &object::str_("provider unavailable"),
                     ),
-                    "unit/test_embedding_queue_retry.py:24",
+                    "unit/test_embedding_queue_retry.py:25",
                     None,
                 );
                 Flow::Normal
@@ -259,7 +259,7 @@ fn r#test_retry_failed_respects_limit_and_leaves_success_untouched(__args: Args)
                         )),
                         &Object::Int(1),
                     ),
-                    "unit/test_embedding_queue_retry.py:43",
+                    "unit/test_embedding_queue_retry.py:44",
                     None,
                 );
                 object::assert_(
@@ -277,7 +277,7 @@ fn r#test_retry_failed_respects_limit_and_leaves_success_untouched(__args: Args)
                         ),
                         &Object::Int(1),
                     ),
-                    "unit/test_embedding_queue_retry.py:44",
+                    "unit/test_embedding_queue_retry.py:45",
                     None,
                 );
                 object::assert_(
@@ -295,7 +295,7 @@ fn r#test_retry_failed_respects_limit_and_leaves_success_untouched(__args: Args)
                         ),
                         &Object::Int(1),
                     ),
-                    "unit/test_embedding_queue_retry.py:45",
+                    "unit/test_embedding_queue_retry.py:46",
                     None,
                 );
                 object::assert_(
@@ -307,7 +307,7 @@ fn r#test_retry_failed_respects_limit_and_leaves_success_untouched(__args: Args)
                         )),
                         &Object::Int(1),
                     ),
-                    "unit/test_embedding_queue_retry.py:46",
+                    "unit/test_embedding_queue_retry.py:47",
                     None,
                 );
                 object::assert_(
@@ -333,7 +333,7 @@ fn r#test_retry_failed_respects_limit_and_leaves_success_untouched(__args: Args)
                             object::local(&r#second, "second"),
                         ]),
                     ),
-                    "unit/test_embedding_queue_retry.py:47",
+                    "unit/test_embedding_queue_retry.py:48",
                     None,
                 );
                 object::assert_(
@@ -345,7 +345,7 @@ fn r#test_retry_failed_respects_limit_and_leaves_success_untouched(__args: Args)
                         )),
                         &Object::Int(0),
                     ),
-                    "unit/test_embedding_queue_retry.py:51",
+                    "unit/test_embedding_queue_retry.py:52",
                     None,
                 );
                 Flow::Normal
@@ -431,7 +431,7 @@ fn r#test_worker_does_not_invoke_provider_when_queue_rejects_claim(__args: Args)
                         &object::getattr(&object::local(&r#queue, "queue"), "engine"),
                         &Object::None,
                     ),
-                    "unit/test_embedding_queue_retry.py:71",
+                    "unit/test_embedding_queue_retry.py:72",
                     None,
                 );
                 let __manager5 = object::call_method(
@@ -513,7 +513,7 @@ fn r#test_worker_does_not_invoke_provider_when_queue_rejects_claim(__args: Args)
                         ),
                         &Object::Int(0),
                     ),
-                    "unit/test_embedding_queue_retry.py:84",
+                    "unit/test_embedding_queue_retry.py:85",
                     None,
                 );
                 object::assert_(
@@ -531,7 +531,7 @@ fn r#test_worker_does_not_invoke_provider_when_queue_rejects_claim(__args: Args)
                         ),
                         &object::getattr(&object::local(&r#record, "record"), "queue_id"),
                     ),
-                    "unit/test_embedding_queue_retry.py:85",
+                    "unit/test_embedding_queue_retry.py:86",
                     None,
                 );
                 Flow::Normal
@@ -703,7 +703,7 @@ fn r#test_worker_failure_remains_retryable_when_dlq_write_fails(__args: Args) ->
                         ),
                         &Object::Int(1),
                     ),
-                    "unit/test_embedding_queue_retry.py:117",
+                    "unit/test_embedding_queue_retry.py:118",
                     None,
                 );
                 object::assert_(
@@ -717,7 +717,7 @@ fn r#test_worker_failure_remains_retryable_when_dlq_write_fails(__args: Args) ->
                         ),
                         &object::str_("failed"),
                     ),
-                    "unit/test_embedding_queue_retry.py:118",
+                    "unit/test_embedding_queue_retry.py:119",
                     None,
                 );
                 object::assert_(
@@ -732,7 +732,7 @@ fn r#test_worker_failure_remains_retryable_when_dlq_write_fails(__args: Args) ->
                         "startswith",
                         Args::new(vec![object::str_("falhou")], vec![]),
                     ),
-                    "unit/test_embedding_queue_retry.py:119",
+                    "unit/test_embedding_queue_retry.py:120",
                     None,
                 );
                 object::assert_(
@@ -744,7 +744,7 @@ fn r#test_worker_failure_remains_retryable_when_dlq_write_fails(__args: Args) ->
                         )),
                         &Object::Int(1),
                     ),
-                    "unit/test_embedding_queue_retry.py:120",
+                    "unit/test_embedding_queue_retry.py:121",
                     None,
                 );
                 object::assert_(
@@ -770,7 +770,7 @@ fn r#test_worker_failure_remains_retryable_when_dlq_write_fails(__args: Args) ->
                             "queue_id",
                         )]),
                     ),
-                    "unit/test_embedding_queue_retry.py:121",
+                    "unit/test_embedding_queue_retry.py:122",
                     None,
                 );
                 Flow::Normal
@@ -876,7 +876,7 @@ fn r#test_retry_job_only_requeues_the_requested_job(__args: Args) -> Object {
                         )),
                         &Object::Int(1),
                     ),
-                    "unit/test_embedding_queue_retry.py:137",
+                    "unit/test_embedding_queue_retry.py:138",
                     None,
                 );
                 object::assert_(
@@ -899,7 +899,7 @@ fn r#test_retry_job_only_requeues_the_requested_job(__args: Args) -> Object {
                         },
                         &object::list(vec![object::local(&r#first, "first")]),
                     ),
-                    "unit/test_embedding_queue_retry.py:138",
+                    "unit/test_embedding_queue_retry.py:139",
                     None,
                 );
                 object::assert_(
@@ -914,7 +914,7 @@ fn r#test_retry_job_only_requeues_the_requested_job(__args: Args) -> Object {
                         ),
                         &Object::Int(1),
                     ),
-                    "unit/test_embedding_queue_retry.py:139",
+                    "unit/test_embedding_queue_retry.py:140",
                     None,
                 );
                 object::assert_(
@@ -926,7 +926,7 @@ fn r#test_retry_job_only_requeues_the_requested_job(__args: Args) -> Object {
                         )),
                         &Object::Int(0),
                     ),
-                    "unit/test_embedding_queue_retry.py:140",
+                    "unit/test_embedding_queue_retry.py:141",
                     None,
                 );
                 Flow::Normal
@@ -1092,7 +1092,7 @@ fn r#test_ingestion_jobs_survive_reopening_and_keep_workspace_ownership(__args: 
                         )),
                         &object::list(vec![]),
                     ),
-                    "unit/test_embedding_queue_retry.py:165",
+                    "unit/test_embedding_queue_retry.py:166",
                     None,
                 );
                 object::assert_(
@@ -1111,7 +1111,7 @@ fn r#test_ingestion_jobs_survive_reopening_and_keep_workspace_ownership(__args: 
                             (object::str_("enqueue_error"), Object::None),
                         ])]),
                     ),
-                    "unit/test_embedding_queue_retry.py:166",
+                    "unit/test_embedding_queue_retry.py:167",
                     None,
                 );
                 Flow::Normal
@@ -1250,7 +1250,7 @@ fn r#test_success_cannot_overwrite_archived_or_missing_item(__args: Args) -> Obj
                         ),
                         &Object::Int(1),
                     ),
-                    "unit/test_embedding_queue_retry.py:194",
+                    "unit/test_embedding_queue_retry.py:195",
                     None,
                 );
                 Flow::Normal
@@ -1378,7 +1378,7 @@ fn r#test_two_workers_cannot_claim_same_sqlite_item(__args: Args) -> Object {
                         ),
                         &Object::Int(1),
                     ),
-                    "unit/test_embedding_queue_retry.py:214",
+                    "unit/test_embedding_queue_retry.py:215",
                     None,
                 );
                 object::assert_(
@@ -1411,7 +1411,7 @@ fn r#test_two_workers_cannot_claim_same_sqlite_item(__args: Args) -> Object {
                         ),
                         &Object::Int(1),
                     ),
-                    "unit/test_embedding_queue_retry.py:215",
+                    "unit/test_embedding_queue_retry.py:216",
                     None,
                 );
                 Flow::Normal
@@ -1558,7 +1558,7 @@ fn r#test_list_failures_summarizes_failed_and_dlq_items(__args: Args) -> Object 
                             object::local(&r#dead, "dead"),
                         ]),
                     ),
-                    "unit/test_embedding_queue_retry.py:236",
+                    "unit/test_embedding_queue_retry.py:237",
                     None,
                 );
                 r#by_id = {
@@ -1587,7 +1587,7 @@ fn r#test_list_failures_summarizes_failed_and_dlq_items(__args: Args) -> Object 
                         ),
                         &object::str_("falhou"),
                     ),
-                    "unit/test_embedding_queue_retry.py:238",
+                    "unit/test_embedding_queue_retry.py:239",
                     None,
                 );
                 object::assert_(
@@ -1601,7 +1601,7 @@ fn r#test_list_failures_summarizes_failed_and_dlq_items(__args: Args) -> Object 
                         ),
                         &object::str_("sem provider"),
                     ),
-                    "unit/test_embedding_queue_retry.py:239",
+                    "unit/test_embedding_queue_retry.py:240",
                     None,
                 );
                 object::assert_(
@@ -1615,7 +1615,7 @@ fn r#test_list_failures_summarizes_failed_and_dlq_items(__args: Args) -> Object 
                         ),
                         &object::str_("docs"),
                     ),
-                    "unit/test_embedding_queue_retry.py:240",
+                    "unit/test_embedding_queue_retry.py:241",
                     None,
                 );
                 object::assert_(
@@ -1627,7 +1627,7 @@ fn r#test_list_failures_summarizes_failed_and_dlq_items(__args: Args) -> Object 
                         )),
                         &Object::Int(0),
                     ),
-                    "unit/test_embedding_queue_retry.py:241",
+                    "unit/test_embedding_queue_retry.py:242",
                     None,
                 );
                 Flow::Normal

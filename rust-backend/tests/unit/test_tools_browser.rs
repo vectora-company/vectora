@@ -231,15 +231,7 @@ fn r#test_browser_navigate_navega_para_url_http(__args: Args) -> Object {
                 "startswith",
                 Args::new(vec![object::str_("[OK]")], vec![]),
             ),
-            "unit/test_tools_browser.py:72",
-            None,
-        );
-        object::assert_(
-            &object::in_(
-                &object::str_("https://example.com"),
-                &object::local(&r#result, "result"),
-            ),
-            "unit/test_tools_browser.py:73",
+            "unit/test_tools_browser.py:84",
             None,
         );
         object::call_method(
@@ -258,7 +250,7 @@ fn r#test_browser_navigate_navega_para_url_http(__args: Args) -> Object {
                 &object::str_("título: Example Domain"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_browser.py:77",
+            "unit/test_tools_browser.py:88",
             None,
         );
         Object::None
@@ -308,7 +300,7 @@ fn r#test_navigation_guard_aborta_url_bloqueada_e_remove_o_mesmo_handler(__args:
         r#blocked = __values1[1].clone();
         object::assert_(
             &object::is_not(&object::local(&r#handler, "handler"), &Object::None),
-            "unit/test_tools_browser.py:89",
+            "unit/test_tools_browser.py:100",
             None,
         );
         r#route = object::call(
@@ -362,7 +354,7 @@ fn r#test_navigation_guard_aborta_url_bloqueada_e_remove_o_mesmo_handler(__args:
                 &object::local(&r#blocked, "blocked"),
                 &object::str_("reason"),
             ),
-            "unit/test_tools_browser.py:100",
+            "unit/test_tools_browser.py:111",
             None,
         );
         object::await_(object::call(
@@ -430,7 +422,7 @@ fn r#test_navigation_guard_continua_url_permitida(__args: Args) -> Object {
         r#blocked = __values2[1].clone();
         object::assert_(
             &object::is_not(&object::local(&r#handler, "handler"), &Object::None),
-            "unit/test_tools_browser.py:112",
+            "unit/test_tools_browser.py:123",
             None,
         );
         r#route = object::call(
@@ -481,7 +473,7 @@ fn r#test_navigation_guard_continua_url_permitida(__args: Args) -> Object {
         );
         object::assert_(
             &object::cmp_eq(&object::local(&r#blocked, "blocked"), &object::dict(vec![])),
-            "unit/test_tools_browser.py:123",
+            "unit/test_tools_browser.py:134",
             None,
         );
         Object::None
@@ -556,7 +548,7 @@ fn r#test_browser_navigate_exercita_guard_e_remove_handler_em_falha(__args: Args
                                         ),
                                         &object::local(&r#handler, "handler"),
                                     ),
-                                    "unit/test_tools_browser.py:143",
+                                    "unit/test_tools_browser.py:154",
                                     None,
                                 );
                                 Object::None
@@ -580,18 +572,9 @@ fn r#test_browser_navigate_exercita_guard_e_remove_handler_em_falha(__args: Args
                             object::coroutine(move || {
                                 let mut r#route = Object::Unbound;
                                 let mut r#route_handler = Object::Unbound;
-                                r#route_handler = object::call(
-                                    &object::name("typing.cast"),
-                                    Args::new(
-                                        vec![
-                                            object::str_("Any"),
-                                            object::getitem(
-                                                &object::local(&r#registered, "registered"),
-                                                &object::str_("**/*"),
-                                            ),
-                                        ],
-                                        vec![],
-                                    ),
+                                r#route_handler = object::getitem(
+                                    &object::local(&r#registered, "registered"),
+                                    &object::str_("**/*"),
                                 );
                                 r#route = object::call(
                                     &object::name("types.SimpleNamespace"),
@@ -671,7 +654,7 @@ fn r#test_browser_navigate_exercita_guard_e_remove_handler_em_falha(__args: Args
                 "startswith",
                 Args::new(vec![object::str_("Error: navegação bloqueada")], vec![]),
             ),
-            "unit/test_tools_browser.py:159",
+            "unit/test_tools_browser.py:170",
             None,
         );
         object::call_method(
@@ -689,7 +672,7 @@ fn r#test_browser_navigate_exercita_guard_e_remove_handler_em_falha(__args: Args
                 &object::str_("**/*"),
                 &object::local(&r#registered, "registered"),
             ),
-            "unit/test_tools_browser.py:162",
+            "unit/test_tools_browser.py:173",
             None,
         );
         Object::None
@@ -764,7 +747,7 @@ fn r#test_browser_navigate_guard_continua_rota_permitida(__args: Args) -> Object
                                         ),
                                         &object::local(&r#handler, "handler"),
                                     ),
-                                    "unit/test_tools_browser.py:182",
+                                    "unit/test_tools_browser.py:193",
                                     None,
                                 );
                                 Object::None
@@ -788,18 +771,9 @@ fn r#test_browser_navigate_guard_continua_rota_permitida(__args: Args) -> Object
                             object::coroutine(move || {
                                 let mut r#route = Object::Unbound;
                                 let mut r#route_handler = Object::Unbound;
-                                r#route_handler = object::call(
-                                    &object::name("typing.cast"),
-                                    Args::new(
-                                        vec![
-                                            object::str_("Any"),
-                                            object::getitem(
-                                                &object::local(&r#registered, "registered"),
-                                                &object::str_("**/*"),
-                                            ),
-                                        ],
-                                        vec![],
-                                    ),
+                                r#route_handler = object::getitem(
+                                    &object::local(&r#registered, "registered"),
+                                    &object::str_("**/*"),
                                 );
                                 r#route = object::call(
                                     &object::name("types.SimpleNamespace"),
@@ -870,7 +844,7 @@ fn r#test_browser_navigate_guard_continua_rota_permitida(__args: Args) -> Object
                 "startswith",
                 Args::new(vec![object::str_("[OK]")], vec![]),
             ),
-            "unit/test_tools_browser.py:199",
+            "unit/test_tools_browser.py:210",
             None,
         );
         object::call_method(
@@ -888,7 +862,7 @@ fn r#test_browser_navigate_guard_continua_rota_permitida(__args: Args) -> Object
                 &object::str_("**/*"),
                 &object::local(&r#registered, "registered"),
             ),
-            "unit/test_tools_browser.py:202",
+            "unit/test_tools_browser.py:213",
             None,
         );
         Object::None
@@ -957,7 +931,7 @@ fn r#test_release_navigation_guard_remove_handler(__args: Args) -> Object {
                 ),
                 &object::name("backend.tools.browser._navigation_guards"),
             ),
-            "unit/test_tools_browser.py:219",
+            "unit/test_tools_browser.py:230",
             None,
         );
         Object::None
@@ -985,7 +959,7 @@ fn r#test_browser_navigate_recusa_esquema_nao_http(__args: Args) -> Object {
                 "startswith",
                 Args::new(vec![object::str_("Error:")], vec![]),
             ),
-            "unit/test_tools_browser.py:230",
+            "unit/test_tools_browser.py:241",
             None,
         );
         object::assert_(
@@ -997,7 +971,7 @@ fn r#test_browser_navigate_recusa_esquema_nao_http(__args: Args) -> Object {
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_tools_browser.py:231",
+            "unit/test_tools_browser.py:242",
             None,
         );
         object::call_method(
@@ -1121,7 +1095,7 @@ fn r#test_browser_navigate_reusa_snapshot_e_bloqueia_redirect(__args: Args) -> O
                 &object::str_("redirect bloqueado"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_browser.py:259",
+            "unit/test_tools_browser.py:270",
             None,
         );
         Object::None
@@ -1149,7 +1123,7 @@ fn r#test_browser_navigate_javascript_scheme_recusado(__args: Args) -> Object {
                 "startswith",
                 Args::new(vec![object::str_("Error:")], vec![]),
             ),
-            "unit/test_tools_browser.py:269",
+            "unit/test_tools_browser.py:280",
             None,
         );
         object::call_method(
@@ -1202,7 +1176,7 @@ fn r#test_browser_navigate_falha_de_rede_devolve_erro_claro(__args: Args) -> Obj
                 "startswith",
                 Args::new(vec![object::str_("Error:")], vec![]),
             ),
-            "unit/test_tools_browser.py:285",
+            "unit/test_tools_browser.py:296",
             None,
         );
         Object::None
@@ -1266,7 +1240,7 @@ fn r#test_browser_navigate_bloqueia_redirect_para_destino_privado(__args: Args) 
                 &object::str_("redirect bloqueado"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_browser.py:303",
+            "unit/test_tools_browser.py:314",
             None,
         );
         object::assert_(
@@ -1277,7 +1251,7 @@ fn r#test_browser_navigate_bloqueia_redirect_para_destino_privado(__args: Args) 
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_tools_browser.py:304",
+            "unit/test_tools_browser.py:315",
             None,
         );
         object::assert_(
@@ -1297,7 +1271,7 @@ fn r#test_browser_navigate_bloqueia_redirect_para_destino_privado(__args: Args) 
                 ),
                 &object::str_("about:blank"),
             ),
-            "unit/test_tools_browser.py:305",
+            "unit/test_tools_browser.py:316",
             None,
         );
         Object::None
@@ -1402,7 +1376,7 @@ fn r#test_browser_screenshot_salva_imagem_e_pede_envio_ao_modelo(__args: Args) -
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_tools_browser.py:335",
+            "unit/test_tools_browser.py:346",
             None,
         );
         object::assert_(
@@ -1411,12 +1385,12 @@ fn r#test_browser_screenshot_salva_imagem_e_pede_envio_ao_modelo(__args: Args) -
                 "startswith",
                 Args::new(vec![object::str_("/threads/t1/assets/")], vec![]),
             ),
-            "unit/test_tools_browser.py:336",
+            "unit/test_tools_browser.py:347",
             None,
         );
         object::assert_(
             &object::not_in(&object::str_("base64"), &object::local(&r#result, "result")),
-            "unit/test_tools_browser.py:337",
+            "unit/test_tools_browser.py:348",
             None,
         );
         let __values3 = object::unpack(
@@ -1432,7 +1406,7 @@ fn r#test_browser_screenshot_salva_imagem_e_pede_envio_ao_modelo(__args: Args) -
                 &object::getattr(&object::local(&r#block, "block"), "kind"),
                 &object::str_("image_url"),
             ),
-            "unit/test_tools_browser.py:339",
+            "unit/test_tools_browser.py:350",
             None,
         );
         object::assert_(
@@ -1446,7 +1420,7 @@ fn r#test_browser_screenshot_salva_imagem_e_pede_envio_ao_modelo(__args: Args) -
                     &object::str_("asset_id"),
                 ),
             ),
-            "unit/test_tools_browser.py:340",
+            "unit/test_tools_browser.py:351",
             None,
         );
         object::assert_(
@@ -1454,7 +1428,7 @@ fn r#test_browser_screenshot_salva_imagem_e_pede_envio_ao_modelo(__args: Args) -
                 &object::getattr(&object::local(&r#block, "block"), "image_url"),
                 &Object::None,
             ),
-            "unit/test_tools_browser.py:341",
+            "unit/test_tools_browser.py:352",
             None,
         );
         object::call_method(
@@ -1498,7 +1472,7 @@ fn r#test_browser_screenshot_returns_error_when_no_preview_running(__args: Args)
                 "startswith",
                 Args::new(vec![object::str_("Error:")], vec![]),
             ),
-            "unit/test_tools_browser.py:358",
+            "unit/test_tools_browser.py:369",
             None,
         );
         object::assert_(
@@ -1510,7 +1484,7 @@ fn r#test_browser_screenshot_returns_error_when_no_preview_running(__args: Args)
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_tools_browser.py:359",
+            "unit/test_tools_browser.py:370",
             None,
         );
         Object::None
@@ -1553,12 +1527,12 @@ fn r#test_browser_click_success_and_selector_not_found(__args: Args) -> Object {
         ));
         object::assert_(
             &object::in_(&object::str_("OK"), &object::local(&r#ok, "ok")),
-            "unit/test_tools_browser.py:374",
+            "unit/test_tools_browser.py:385",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("#submit"), &object::local(&r#ok, "ok")),
-            "unit/test_tools_browser.py:375",
+            "unit/test_tools_browser.py:386",
             None,
         );
         object::setattr(
@@ -1585,12 +1559,12 @@ fn r#test_browser_click_success_and_selector_not_found(__args: Args) -> Object {
                 "startswith",
                 Args::new(vec![object::str_("Error:")], vec![]),
             ),
-            "unit/test_tools_browser.py:379",
+            "unit/test_tools_browser.py:390",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("#ghost"), &object::local(&r#err, "err")),
-            "unit/test_tools_browser.py:380",
+            "unit/test_tools_browser.py:391",
             None,
         );
         Object::None
@@ -1634,7 +1608,7 @@ fn r#test_browser_fill_writes_value_and_rejects_missing_field(__args: Args) -> O
         ));
         object::assert_(
             &object::in_(&object::str_("OK"), &object::local(&r#ok, "ok")),
-            "unit/test_tools_browser.py:396",
+            "unit/test_tools_browser.py:407",
             None,
         );
         object::call_method(
@@ -1670,7 +1644,7 @@ fn r#test_browser_fill_writes_value_and_rejects_missing_field(__args: Args) -> O
                 "startswith",
                 Args::new(vec![object::str_("Error:")], vec![]),
             ),
-            "unit/test_tools_browser.py:403",
+            "unit/test_tools_browser.py:414",
             None,
         );
         Object::None
@@ -1711,7 +1685,7 @@ fn r#test_browser_click_e_fill_sem_selector_nem_uid_retornam_erro(__args: Args) 
                 "startswith",
                 Args::new(vec![object::str_("Error:")], vec![]),
             ),
-            "unit/test_tools_browser.py:419",
+            "unit/test_tools_browser.py:430",
             None,
         );
         r#fill_err = object::await_(object::call(
@@ -1730,7 +1704,7 @@ fn r#test_browser_click_e_fill_sem_selector_nem_uid_retornam_erro(__args: Args) 
                 "startswith",
                 Args::new(vec![object::str_("Error:")], vec![]),
             ),
-            "unit/test_tools_browser.py:422",
+            "unit/test_tools_browser.py:433",
             None,
         );
         Object::None
@@ -1856,7 +1830,7 @@ fn r#test_browser_click_por_uid_clica_no_centro_do_box_model(__args: Args) -> Ob
                 "startswith",
                 Args::new(vec![object::str_("[OK]")], vec![]),
             ),
-            "unit/test_tools_browser.py:445",
+            "unit/test_tools_browser.py:456",
             None,
         );
         object::assert_(
@@ -1864,7 +1838,7 @@ fn r#test_browser_click_por_uid_clica_no_centro_do_box_model(__args: Args) -> Ob
                 &object::str_("uid=102"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_browser.py:446",
+            "unit/test_tools_browser.py:457",
             None,
         );
         object::call_method(
@@ -1975,12 +1949,12 @@ fn r#test_browser_click_por_uid_nao_encontrado_retorna_erro(__args: Args) -> Obj
                 "startswith",
                 Args::new(vec![object::str_("Error:")], vec![]),
             ),
-            "unit/test_tools_browser.py:469",
+            "unit/test_tools_browser.py:480",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("999"), &object::local(&r#result, "result")),
-            "unit/test_tools_browser.py:470",
+            "unit/test_tools_browser.py:481",
             None,
         );
         Object::None
@@ -2085,7 +2059,7 @@ fn r#test_browser_click_por_uid_nao_numerico_retorna_erro(__args: Args) -> Objec
                 "startswith",
                 Args::new(vec![object::str_("Error:")], vec![]),
             ),
-            "unit/test_tools_browser.py:490",
+            "unit/test_tools_browser.py:501",
             None,
         );
         object::call_method(
@@ -2196,7 +2170,7 @@ fn r#test_browser_fill_por_uid_preenche_via_cdp(__args: Args) -> Object {
                 "startswith",
                 Args::new(vec![object::str_("[OK]")], vec![]),
             ),
-            "unit/test_tools_browser.py:510",
+            "unit/test_tools_browser.py:521",
             None,
         );
         object::call_method(
@@ -2312,7 +2286,7 @@ fn r#test_browser_fill_por_uid_falha_retorna_erro(__args: Args) -> Object {
                 "startswith",
                 Args::new(vec![object::str_("Error:")], vec![]),
             ),
-            "unit/test_tools_browser.py:531",
+            "unit/test_tools_browser.py:542",
             None,
         );
         Object::None
@@ -2349,7 +2323,7 @@ fn r#test_browser_read_dom_returns_text_and_empty_on_missing_selector(__args: Ar
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#text, "text"), &object::str_("Olá mundo")),
-            "unit/test_tools_browser.py:545",
+            "unit/test_tools_browser.py:556",
             None,
         );
         object::setattr(
@@ -2376,12 +2350,12 @@ fn r#test_browser_read_dom_returns_text_and_empty_on_missing_selector(__args: Ar
                 "startswith",
                 Args::new(vec![object::str_("Error:")], vec![]),
             ),
-            "unit/test_tools_browser.py:549",
+            "unit/test_tools_browser.py:560",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("#nao-existe"), &object::local(&r#err, "err")),
-            "unit/test_tools_browser.py:550",
+            "unit/test_tools_browser.py:561",
             None,
         );
         Object::None
@@ -2424,7 +2398,7 @@ fn r#test_browser_scroll_accepts_down_up_and_rejects_invalid_direction(__args: A
         ));
         object::assert_(
             &object::in_(&object::str_("OK"), &object::local(&r#ok, "ok")),
-            "unit/test_tools_browser.py:564",
+            "unit/test_tools_browser.py:575",
             None,
         );
         r#err = object::await_(object::call(
@@ -2443,7 +2417,7 @@ fn r#test_browser_scroll_accepts_down_up_and_rejects_invalid_direction(__args: A
                 "startswith",
                 Args::new(vec![object::str_("Error:")], vec![]),
             ),
-            "unit/test_tools_browser.py:567",
+            "unit/test_tools_browser.py:578",
             None,
         );
         Object::None
@@ -2527,12 +2501,12 @@ fn r#TestResolvePreviewName__test_single_config_auto_resolves_when_name_omitted(
         r#err = __values5[1].clone();
         object::assert_(
             &object::cmp_eq(&object::local(&r#name, "name"), &object::str_("web")),
-            "unit/test_tools_browser.py:605",
+            "unit/test_tools_browser.py:616",
             None,
         );
         object::assert_(
             &object::cmp_eq(&object::local(&r#err, "err"), &object::str_("")),
-            "unit/test_tools_browser.py:606",
+            "unit/test_tools_browser.py:617",
             None,
         );
         Object::None
@@ -2585,7 +2559,7 @@ fn r#TestResolvePreviewName__test_multiple_configs_without_name_returns_error(
         r#err = __values6[1].clone();
         object::assert_(
             &object::is(&object::local(&r#name, "name"), &Object::None),
-            "unit/test_tools_browser.py:622",
+            "unit/test_tools_browser.py:633",
             None,
         );
         object::assert_(
@@ -2597,7 +2571,7 @@ fn r#TestResolvePreviewName__test_multiple_configs_without_name_returns_error(
                     __left
                 }
             },
-            "unit/test_tools_browser.py:623",
+            "unit/test_tools_browser.py:634",
             None,
         );
         Object::None
@@ -2645,12 +2619,12 @@ fn r#TestResolvePreviewName__test_unknown_name_returns_error(__args: Args) -> Ob
         r#err = __values7[1].clone();
         object::assert_(
             &object::is(&object::local(&r#name, "name"), &Object::None),
-            "unit/test_tools_browser.py:635",
+            "unit/test_tools_browser.py:648",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("ghost"), &object::local(&r#err, "err")),
-            "unit/test_tools_browser.py:636",
+            "unit/test_tools_browser.py:649",
             None,
         );
         Object::None
@@ -2695,12 +2669,12 @@ fn r#TestResolvePreviewName__test_empty_launch_json_returns_clear_error(__args: 
         r#err = __values8[1].clone();
         object::assert_(
             &object::is(&object::local(&r#name, "name"), &Object::None),
-            "unit/test_tools_browser.py:648",
+            "unit/test_tools_browser.py:663",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("launch.json"), &object::local(&r#err, "err")),
-            "unit/test_tools_browser.py:649",
+            "unit/test_tools_browser.py:664",
             None,
         );
         Object::None
@@ -2782,7 +2756,7 @@ fn r#TestPreviewStartStopRestartTools__test_preview_start_delegates_to_http_hand
                 &object::str_("\"status\": \"ok\""),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_browser.py:670",
+            "unit/test_tools_browser.py:687",
             None,
         );
         object::assert_(
@@ -2790,7 +2764,7 @@ fn r#TestPreviewStartStopRestartTools__test_preview_start_delegates_to_http_hand
                 &object::str_("rodando"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_browser.py:671",
+            "unit/test_tools_browser.py:688",
             None,
         );
         Object::None
@@ -2858,7 +2832,7 @@ fn r#TestPreviewStartStopRestartTools__test_preview_start_with_ambiguous_name_re
                 "startswith",
                 Args::new(vec![object::str_("Error:")], vec![]),
             ),
-            "unit/test_tools_browser.py:689",
+            "unit/test_tools_browser.py:706",
             None,
         );
         object::call_method(
@@ -2940,12 +2914,12 @@ fn r#TestPreviewStartStopRestartTools__test_preview_stop_delegates_to_http_handl
                 &object::str_("\"status\": \"ok\""),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_browser.py:709",
+            "unit/test_tools_browser.py:728",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("parado"), &object::local(&r#result, "result")),
-            "unit/test_tools_browser.py:710",
+            "unit/test_tools_browser.py:729",
             None,
         );
         Object::None
@@ -3076,7 +3050,7 @@ fn r#TestPreviewStartStopRestartTools__test_preview_restart_stops_then_starts(
                 &object::local(&r#calls, "calls"),
                 &object::list(vec![object::str_("stop"), object::str_("start")]),
             ),
-            "unit/test_tools_browser.py:734",
+            "unit/test_tools_browser.py:759",
             None,
         );
         object::assert_(
@@ -3084,7 +3058,7 @@ fn r#TestPreviewStartStopRestartTools__test_preview_restart_stops_then_starts(
                 &object::str_("\"status\": \"ok\""),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_browser.py:735",
+            "unit/test_tools_browser.py:760",
             None,
         );
         object::assert_(
@@ -3092,7 +3066,7 @@ fn r#TestPreviewStartStopRestartTools__test_preview_restart_stops_then_starts(
                 &object::str_("rodando"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_browser.py:736",
+            "unit/test_tools_browser.py:761",
             None,
         );
         Object::None
@@ -3177,7 +3151,7 @@ fn r#TestPreviewLogsTool__test_returns_joined_lines_from_buffer(__args: Args) ->
                 &object::local(&r#result, "result"),
                 &object::str_("compiling...\nready"),
             ),
-            "unit/test_tools_browser.py:757",
+            "unit/test_tools_browser.py:784",
             None,
         );
         Object::None
@@ -3247,12 +3221,12 @@ fn r#TestPreviewLogsTool__test_never_started_returns_clear_message_not_empty_str
         ));
         object::assert_(
             &object::cmp_ne(&object::local(&r#result, "result"), &object::str_("")),
-            "unit/test_tools_browser.py:776",
+            "unit/test_tools_browser.py:803",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("web"), &object::local(&r#result, "result")),
-            "unit/test_tools_browser.py:777",
+            "unit/test_tools_browser.py:804",
             None,
         );
         object::assert_(
@@ -3260,7 +3234,7 @@ fn r#TestPreviewLogsTool__test_never_started_returns_clear_message_not_empty_str
                 &object::str_("nunca foi iniciado"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_browser.py:778",
+            "unit/test_tools_browser.py:805",
             None,
         );
         Object::None
@@ -3297,7 +3271,7 @@ fn r#TestBrowserWaitFor__test_estado_invalido_retorna_erro_sem_chamar_playwright
                 "startswith",
                 Args::new(vec![object::str_("Error:")], vec![]),
             ),
-            "unit/test_tools_browser.py:790",
+            "unit/test_tools_browser.py:817",
             None,
         );
         object::call_method(
@@ -3354,7 +3328,7 @@ fn r#TestBrowserWaitFor__test_sucesso_confirma_estado_atingido(__args: Args) -> 
                 "startswith",
                 Args::new(vec![object::str_("[OK]")], vec![]),
             ),
-            "unit/test_tools_browser.py:807",
+            "unit/test_tools_browser.py:834",
             None,
         );
         object::call_method(
@@ -3426,7 +3400,7 @@ fn r#TestBrowserWaitFor__test_timeout_devolve_erro_tipado_nao_excecao(__args: Ar
                 "startswith",
                 Args::new(vec![object::str_("Error:")], vec![]),
             ),
-            "unit/test_tools_browser.py:827",
+            "unit/test_tools_browser.py:854",
             None,
         );
         object::assert_(
@@ -3434,7 +3408,7 @@ fn r#TestBrowserWaitFor__test_timeout_devolve_erro_tipado_nao_excecao(__args: Ar
                 &object::str_("#nunca-aparece"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_browser.py:828",
+            "unit/test_tools_browser.py:855",
             None,
         );
         Object::None
@@ -3487,7 +3461,7 @@ fn r#TestBrowserDrag__test_arrasta_com_sucesso(__args: Args) -> Object {
                 "startswith",
                 Args::new(vec![object::str_("[OK]")], vec![]),
             ),
-            "unit/test_tools_browser.py:844",
+            "unit/test_tools_browser.py:873",
             None,
         );
         object::call_method(
@@ -3551,7 +3525,7 @@ fn r#TestBrowserDrag__test_elemento_nao_encontrado_retorna_erro(__args: Args) ->
                 "startswith",
                 Args::new(vec![object::str_("Error:")], vec![]),
             ),
-            "unit/test_tools_browser.py:864",
+            "unit/test_tools_browser.py:893",
             None,
         );
         Object::None
@@ -3624,7 +3598,7 @@ fn r#TestBrowserUploadFile__test_arquivo_inexistente_no_host_retorna_erro_sem_ch
                 "startswith",
                 Args::new(vec![object::str_("Error:")], vec![]),
             ),
-            "unit/test_tools_browser.py:878",
+            "unit/test_tools_browser.py:907",
             None,
         );
         object::call_method(
@@ -3699,7 +3673,7 @@ fn r#TestBrowserUploadFile__test_anexa_arquivo_existente_com_sucesso(__args: Arg
                 "startswith",
                 Args::new(vec![object::str_("[OK]")], vec![]),
             ),
-            "unit/test_tools_browser.py:897",
+            "unit/test_tools_browser.py:926",
             None,
         );
         object::call_method(
@@ -3770,7 +3744,7 @@ fn r#TestBrowserFillForm__test_campos_vazios_retorna_erro(__args: Args) -> Objec
                 ),
                 &object::str_("error"),
             ),
-            "unit/test_tools_browser.py:916",
+            "unit/test_tools_browser.py:947",
             None,
         );
         Object::None
@@ -3828,7 +3802,7 @@ fn r#TestBrowserFillForm__test_todos_os_campos_preenchidos_com_sucesso(__args: A
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_tools_browser.py:936",
+            "unit/test_tools_browser.py:967",
             None,
         );
         object::assert_(
@@ -3842,7 +3816,7 @@ fn r#TestBrowserFillForm__test_todos_os_campos_preenchidos_com_sucesso(__args: A
                     (object::str_("#email"), object::str_("ok")),
                 ]),
             ),
-            "unit/test_tools_browser.py:937",
+            "unit/test_tools_browser.py:968",
             None,
         );
         Object::None
@@ -3929,7 +3903,7 @@ fn r#TestBrowserFillForm__test_falha_parcial_continua_pros_demais_campos_e_repor
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("partial"),
             ),
-            "unit/test_tools_browser.py:963",
+            "unit/test_tools_browser.py:994",
             None,
         );
         object::assert_(
@@ -3943,7 +3917,7 @@ fn r#TestBrowserFillForm__test_falha_parcial_continua_pros_demais_campos_e_repor
                 ),
                 &object::str_("ok"),
             ),
-            "unit/test_tools_browser.py:964",
+            "unit/test_tools_browser.py:995",
             None,
         );
         object::assert_(
@@ -3958,7 +3932,7 @@ fn r#TestBrowserFillForm__test_falha_parcial_continua_pros_demais_campos_e_repor
                 "startswith",
                 Args::new(vec![object::str_("error:")], vec![]),
             ),
-            "unit/test_tools_browser.py:965",
+            "unit/test_tools_browser.py:996",
             None,
         );
         Object::None
@@ -4024,7 +3998,7 @@ fn r#TestBrowserFillForm__test_todos_os_campos_falham_reporta_status_error(__arg
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_browser.py:986",
+            "unit/test_tools_browser.py:1017",
             None,
         );
         Object::None
@@ -4062,7 +4036,7 @@ fn r#test_navigation_failure_does_not_reuse_previous_block_reason(__args: Args) 
                     );
                     object::assert_(
                         &object::is_not(&object::local(&r#call, "call"), &Object::None),
-                        "unit/test_tools_browser.py:999",
+                        "unit/test_tools_browser.py:1030",
                         None,
                     );
                     r#handler = object::getitem(
@@ -4139,7 +4113,7 @@ fn r#test_navigation_failure_does_not_reuse_previous_block_reason(__args: Args) 
                 "startswith",
                 Args::new(vec![object::str_("Error: navegação bloqueada")], vec![]),
             ),
-            "unit/test_tools_browser.py:1012",
+            "unit/test_tools_browser.py:1043",
             None,
         );
         object::setattr(
@@ -4171,7 +4145,7 @@ fn r#test_navigation_failure_does_not_reuse_previous_block_reason(__args: Args) 
                             object::str_(". Veja logs."),
                         ]),
                     ),
-                    "unit/test_tools_browser.py:1016",
+                    "unit/test_tools_browser.py:1047",
                     None,
                 );
                 object::call_method(

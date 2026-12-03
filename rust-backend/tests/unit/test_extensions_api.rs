@@ -37,16 +37,13 @@ fn r#_Client__connect(__args: Args) -> Object {
 
 fn r#_Client__tools(__args: Args) -> Object {
     let mut self__ = __args.bind(0, "self", None);
-    return object::dict(vec![(
-        object::str_("echo"),
-        object::call(&object::name("builtins.object"), Args::new(vec![], vec![])),
-    )]);
+    return object::list(vec![object::str_("echo")]);
     Object::None
 }
 
 fn r#_Client__call_tool(__args: Args) -> Object {
     let mut self__ = __args.bind(0, "self", None);
-    let mut r#name = __args.bind(1, "name", None);
+    let mut r#tool_name = __args.bind(1, "tool_name", None);
     let mut r#arguments = __args.bind(2, "arguments", None);
     let mut r#ctx = __args.bind(3, "ctx", Some(Object::None));
     object::coroutine(move || {
@@ -55,7 +52,7 @@ fn r#_Client__call_tool(__args: Args) -> Object {
             "append",
             Args::new(
                 vec![object::tuple(vec![
-                    object::local(&r#name, "name"),
+                    object::local(&r#tool_name, "tool_name"),
                     object::local(&r#arguments, "arguments"),
                 ])],
                 vec![],
@@ -129,8 +126,9 @@ fn r#host(__args: Args) -> Object {
     Object::None
 }
 
-fn r#_request(role__arg: Option<String>) -> Object {
-    let mut r#role = Object::from(role__arg);
+fn r#_request(__args: Args) -> Object {
+    let mut r#role = __args.bind(0, "role", None);
+    let mut r#request = Object::Unbound;
     let mut r#user = Object::Unbound;
     r#user = if object::truthy(&object::is(&object::local(&r#role, "role"), &Object::None)) {
         Object::None
@@ -146,30 +144,23 @@ fn r#_request(role__arg: Option<String>) -> Object {
             ),
         )
     };
-    return convert::to::<Object>(
-        &object::call(
-            &object::name("types.SimpleNamespace"),
-            Args::new(
-                vec![],
-                vec![(
-                    "state",
-                    object::call(
-                        &object::name("types.SimpleNamespace"),
-                        Args::new(vec![], vec![("user", object::local(&r#user, "user"))]),
-                    ),
-                )],
-            ),
+    r#request = object::call(
+        &object::name("unittest.mock.MagicMock"),
+        Args::new(
+            vec![],
+            vec![("spec", object::name("starlette.requests.Request"))],
         ),
-        "unit/test_extensions_api.py:59",
     );
-    convert::to::<Object>(&Object::None, "unit/test_extensions_api.py:57")
-}
-
-fn r#_request__call(__args: Args) -> Object {
-    Object::from(r#_request(convert::to::<Option<String>>(
-        &__args.bind(0, "role", None),
-        "unit/test_extensions_api.py:57",
-    )))
+    object::setattr(
+        &object::local(&r#request, "request"),
+        "state",
+        object::call(
+            &object::name("types.SimpleNamespace"),
+            Args::new(vec![], vec![("user", object::local(&r#user, "user"))]),
+        ),
+    );
+    return object::local(&r#request, "request");
+    Object::None
 }
 
 fn r#_install_body(__args: Args) -> Object {
@@ -296,7 +287,7 @@ fn r#test_summary_never_exposes_paths_or_commands(__args: Args) -> Object {
             &object::name("backend.api.handlers.extensions.install_extension"),
             Args::new(
                 vec![
-                    r#_request__call(Args::new(vec![object::str_("admin")], vec![])),
+                    r#_request(Args::new(vec![object::str_("admin")], vec![])),
                     r#_install_body(Args::new(vec![object::local(&r#host, "host")], vec![])),
                 ],
                 vec![],
@@ -306,10 +297,7 @@ fn r#test_summary_never_exposes_paths_or_commands(__args: Args) -> Object {
             &object::await_(object::call(
                 &object::name("backend.api.handlers.extensions.list_extensions"),
                 Args::new(
-                    vec![r#_request__call(Args::new(
-                        vec![object::str_("user")],
-                        vec![],
-                    ))],
+                    vec![r#_request(Args::new(vec![object::str_("user")], vec![]))],
                     vec![],
                 ),
             )),
@@ -326,7 +314,7 @@ fn r#test_summary_never_exposes_paths_or_commands(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#summary, "summary"), "id"),
                 &object::str_("demo"),
             ),
-            "unit/test_extensions_api.py:113",
+            "unit/test_extensions_api.py:122",
             None,
         );
         object::assert_(
@@ -334,7 +322,7 @@ fn r#test_summary_never_exposes_paths_or_commands(__args: Args) -> Object {
                 &object::str_("install_path"),
                 &object::local(&r#dumped, "dumped"),
             ),
-            "unit/test_extensions_api.py:114",
+            "unit/test_extensions_api.py:123",
             None,
         );
         object::assert_(
@@ -351,12 +339,12 @@ fn r#test_summary_never_exposes_paths_or_commands(__args: Args) -> Object {
                 ),
                 &object::local(&r#dumped, "dumped"),
             ),
-            "unit/test_extensions_api.py:115",
+            "unit/test_extensions_api.py:124",
             None,
         );
         object::assert_(
             &object::not_in(&object::str_("node"), &object::local(&r#dumped, "dumped")),
-            "unit/test_extensions_api.py:116",
+            "unit/test_extensions_api.py:125",
             None,
         );
         Object::None
@@ -378,7 +366,7 @@ fn r#test_mutations_require_admin(__args: Args) -> Object {
                 &object::name("backend.api.handlers.extensions.install_extension"),
                 Args::new(
                     vec![
-                        r#_request__call(Args::new(vec![object::local(&r#role, "role")], vec![])),
+                        r#_request(Args::new(vec![object::local(&r#role, "role")], vec![])),
                         r#_install_body(Args::new(vec![object::local(&r#host, "host")], vec![])),
                     ],
                     vec![],
@@ -400,7 +388,7 @@ fn r#test_mutations_require_admin(__args: Args) -> Object {
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_extensions_api.py:124",
+            "unit/test_extensions_api.py:133",
             None,
         );
         object::assert_(
@@ -412,7 +400,7 @@ fn r#test_mutations_require_admin(__args: Args) -> Object {
                 ),
                 &object::list(vec![]),
             ),
-            "unit/test_extensions_api.py:125",
+            "unit/test_extensions_api.py:134",
             None,
         );
         Object::None
@@ -433,7 +421,7 @@ fn r#test_unauthenticated_requests_are_rejected(__args: Args) -> Object {
             object::await_(object::call(
                 &object::name("backend.api.handlers.extensions.list_extensions"),
                 Args::new(
-                    vec![r#_request__call(Args::new(vec![Object::None], vec![]))],
+                    vec![r#_request(Args::new(vec![Object::None], vec![]))],
                     vec![],
                 ),
             ));
@@ -455,7 +443,7 @@ fn r#test_unauthenticated_requests_are_rejected(__args: Args) -> Object {
                 &object::name("backend.api.handlers.extensions.extension_audit"),
                 Args::new(
                     vec![
-                        r#_request__call(Args::new(vec![Object::None], vec![])),
+                        r#_request(Args::new(vec![Object::None], vec![])),
                         object::str_("demo"),
                     ],
                     vec![],
@@ -477,7 +465,7 @@ fn r#test_unauthenticated_requests_are_rejected(__args: Args) -> Object {
                 ),
                 &Object::Int(401),
             ),
-            "unit/test_extensions_api.py:134",
+            "unit/test_extensions_api.py:143",
             None,
         );
         object::assert_(
@@ -488,7 +476,7 @@ fn r#test_unauthenticated_requests_are_rejected(__args: Args) -> Object {
                 ),
                 &Object::Int(401),
             ),
-            "unit/test_extensions_api.py:135",
+            "unit/test_extensions_api.py:144",
             None,
         );
         Object::None
@@ -511,7 +499,7 @@ fn r#test_domain_errors_map_to_http_status(__args: Args) -> Object {
                 &object::name("backend.api.handlers.extensions.get_extension"),
                 Args::new(
                     vec![
-                        r#_request__call(Args::new(vec![object::str_("user")], vec![])),
+                        r#_request(Args::new(vec![object::str_("user")], vec![])),
                         object::str_("nao-existe"),
                     ],
                     vec![],
@@ -541,7 +529,7 @@ fn r#test_domain_errors_map_to_http_status(__args: Args) -> Object {
                 &object::name("backend.api.handlers.extensions.install_extension"),
                 Args::new(
                     vec![
-                        r#_request__call(Args::new(vec![object::str_("admin")], vec![])),
+                        r#_request(Args::new(vec![object::str_("admin")], vec![])),
                         object::local(&r#body, "body"),
                     ],
                     vec![],
@@ -563,7 +551,7 @@ fn r#test_domain_errors_map_to_http_status(__args: Args) -> Object {
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_extensions_api.py:146",
+            "unit/test_extensions_api.py:155",
             None,
         );
         object::assert_(
@@ -574,7 +562,7 @@ fn r#test_domain_errors_map_to_http_status(__args: Args) -> Object {
                 ),
                 &Object::Int(422),
             ),
-            "unit/test_extensions_api.py:147",
+            "unit/test_extensions_api.py:156",
             None,
         );
         Object::None
@@ -589,7 +577,7 @@ fn r#test_full_lifecycle_and_contributions_through_the_api(__args: Args) -> Obje
         let mut r#contributions = Object::Unbound;
         let mut r#removed = Object::Unbound;
         let mut r#revoked = Object::Unbound;
-        r#admin = r#_request__call(Args::new(vec![object::str_("admin")], vec![]));
+        r#admin = r#_request(Args::new(vec![object::str_("admin")], vec![]));
         object::await_(object::call(
             &object::name("backend.api.handlers.extensions.install_extension"),
             Args::new(
@@ -605,16 +593,13 @@ fn r#test_full_lifecycle_and_contributions_through_the_api(__args: Args) -> Obje
                 &object::await_(object::call(
                     &object::name("backend.api.handlers.extensions.list_contributions"),
                     Args::new(
-                        vec![r#_request__call(Args::new(
-                            vec![object::str_("user")],
-                            vec![],
-                        ))],
+                        vec![r#_request(Args::new(vec![object::str_("user")], vec![]))],
                         vec![],
                     ),
                 )),
                 &object::list(vec![]),
             ),
-            "unit/test_extensions_api.py:155",
+            "unit/test_extensions_api.py:164",
             None,
         );
         object::await_(object::call(
@@ -647,10 +632,7 @@ fn r#test_full_lifecycle_and_contributions_through_the_api(__args: Args) -> Obje
         r#contributions = object::await_(object::call(
             &object::name("backend.api.handlers.extensions.list_contributions"),
             Args::new(
-                vec![r#_request__call(Args::new(
-                    vec![object::str_("user")],
-                    vec![],
-                ))],
+                vec![r#_request(Args::new(vec![object::str_("user")], vec![]))],
                 vec![],
             ),
         ));
@@ -680,7 +662,7 @@ fn r#test_full_lifecycle_and_contributions_through_the_api(__args: Args) -> Obje
                 &object::getattr(&object::local(&r#active, "active"), "state"),
                 &object::str_("active"),
             ),
-            "unit/test_extensions_api.py:165",
+            "unit/test_extensions_api.py:174",
             None,
         );
         object::assert_(
@@ -700,7 +682,7 @@ fn r#test_full_lifecycle_and_contributions_through_the_api(__args: Args) -> Obje
                 },
                 &object::list(vec![object::str_("demo.mode.studio")]),
             ),
-            "unit/test_extensions_api.py:166",
+            "unit/test_extensions_api.py:175",
             None,
         );
         object::assert_(
@@ -708,7 +690,7 @@ fn r#test_full_lifecycle_and_contributions_through_the_api(__args: Args) -> Obje
                 &object::getattr(&object::local(&r#revoked, "revoked"), "state"),
                 &object::str_("revoked"),
             ),
-            "unit/test_extensions_api.py:167",
+            "unit/test_extensions_api.py:176",
             None,
         );
         object::assert_(
@@ -719,7 +701,7 @@ fn r#test_full_lifecycle_and_contributions_through_the_api(__args: Args) -> Obje
                     (object::str_("extension_id"), object::str_("demo")),
                 ]),
             ),
-            "unit/test_extensions_api.py:168",
+            "unit/test_extensions_api.py:177",
             None,
         );
         Object::None
@@ -735,7 +717,7 @@ fn r#test_audit_is_admin_only_and_records_actor(__args: Args) -> Object {
             &object::name("backend.api.handlers.extensions.install_extension"),
             Args::new(
                 vec![
-                    r#_request__call(Args::new(vec![object::str_("admin")], vec![])),
+                    r#_request(Args::new(vec![object::str_("admin")], vec![])),
                     r#_install_body(Args::new(vec![object::local(&r#host, "host")], vec![])),
                 ],
                 vec![],
@@ -751,7 +733,7 @@ fn r#test_audit_is_admin_only_and_records_actor(__args: Args) -> Object {
                 &object::name("backend.api.handlers.extensions.extension_audit"),
                 Args::new(
                     vec![
-                        r#_request__call(Args::new(vec![object::str_("user")], vec![])),
+                        r#_request(Args::new(vec![object::str_("user")], vec![])),
                         object::str_("demo"),
                     ],
                     vec![],
@@ -769,7 +751,7 @@ fn r#test_audit_is_admin_only_and_records_actor(__args: Args) -> Object {
             &object::name("backend.api.handlers.extensions.extension_audit"),
             Args::new(
                 vec![
-                    r#_request__call(Args::new(vec![object::str_("admin")], vec![])),
+                    r#_request(Args::new(vec![object::str_("admin")], vec![])),
                     object::str_("demo"),
                 ],
                 vec![],
@@ -783,7 +765,7 @@ fn r#test_audit_is_admin_only_and_records_actor(__args: Args) -> Object {
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_extensions_api.py:178",
+            "unit/test_extensions_api.py:187",
             None,
         );
         object::assert_(
@@ -794,7 +776,7 @@ fn r#test_audit_is_admin_only_and_records_actor(__args: Args) -> Object {
                 ),
                 &object::str_("u1"),
             ),
-            "unit/test_extensions_api.py:179",
+            "unit/test_extensions_api.py:188",
             None,
         );
         object::assert_(
@@ -805,7 +787,7 @@ fn r#test_audit_is_admin_only_and_records_actor(__args: Args) -> Object {
                 ),
                 &object::str_("install"),
             ),
-            "unit/test_extensions_api.py:180",
+            "unit/test_extensions_api.py:189",
             None,
         );
         Object::None
@@ -816,7 +798,7 @@ fn r#_ready(__args: Args) -> Object {
     let mut r#host = __args.bind(0, "host", None);
     object::coroutine(move || {
         let mut r#admin = Object::Unbound;
-        r#admin = r#_request__call(Args::new(vec![object::str_("admin")], vec![]));
+        r#admin = r#_request(Args::new(vec![object::str_("admin")], vec![]));
         object::await_(object::call(
             &object::name("backend.api.handlers.extensions.install_extension"),
             Args::new(
@@ -894,7 +876,7 @@ fn r#test_harness_tool_forwards_only_the_arguments(__args: Args) -> Object {
                 &object::local(&r#result, "result"),
                 &object::str_("resposta"),
             ),
-            "unit/test_extensions_api.py:198",
+            "unit/test_extensions_api.py:207",
             None,
         );
         Object::None
@@ -961,7 +943,7 @@ fn r#test_harness_tool_reports_denial_as_text(__args: Args) -> Object {
                     __left
                 }
             },
-            "unit/test_extensions_api.py:208",
+            "unit/test_extensions_api.py:217",
             None,
         );
         object::assert_(
@@ -970,7 +952,7 @@ fn r#test_harness_tool_reports_denial_as_text(__args: Args) -> Object {
                 "startswith",
                 Args::new(vec![object::str_("Erro:")], vec![]),
             ),
-            "unit/test_extensions_api.py:209",
+            "unit/test_extensions_api.py:218",
             None,
         );
         Object::None
@@ -1008,7 +990,7 @@ fn r#test_harness_tool_rejects_invalid_arguments(__args: Args) -> Object {
                 "startswith",
                 Args::new(vec![object::str_("Erro:")], vec![]),
             ),
-            "unit/test_extensions_api.py:215",
+            "unit/test_extensions_api.py:224",
             None,
         );
         object::assert_(
@@ -1028,7 +1010,7 @@ fn r#test_harness_tool_rejects_invalid_arguments(__args: Args) -> Object {
                 "startswith",
                 Args::new(vec![object::str_("Erro:")], vec![]),
             ),
-            "unit/test_extensions_api.py:216",
+            "unit/test_extensions_api.py:225",
             None,
         );
         Object::None
@@ -1074,7 +1056,7 @@ fn r#test_extension_tool_requires_approval_like_mcp(__args: Args) -> Object {
             &object::str_("call_extension_tool"),
             &object::local(&r#names, "names"),
         ),
-        "unit/test_extensions_api.py:228",
+        "unit/test_extensions_api.py:237",
         None,
     );
     Object::None
@@ -1122,7 +1104,7 @@ fn r#test_ui_file_is_served_with_a_restrictive_policy(__args: Args) -> Object {
                 ),
             ),
         );
-        r#admin = r#_request__call(Args::new(vec![object::str_("admin")], vec![]));
+        r#admin = r#_request(Args::new(vec![object::str_("admin")], vec![]));
         object::await_(object::call(
             &object::name("backend.api.handlers.extensions.install_extension"),
             Args::new(
@@ -1144,7 +1126,7 @@ fn r#test_ui_file_is_served_with_a_restrictive_policy(__args: Args) -> Object {
             &object::name("backend.api.handlers.extensions.extension_ui_file"),
             Args::new(
                 vec![
-                    r#_request__call(Args::new(vec![object::str_("user")], vec![])),
+                    r#_request(Args::new(vec![object::str_("user")], vec![])),
                     object::str_("demo"),
                     object::str_("studio.html"),
                 ],
@@ -1156,7 +1138,7 @@ fn r#test_ui_file_is_served_with_a_restrictive_policy(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#response, "response"), "media_type"),
                 &object::str_("text/html; charset=utf-8"),
             ),
-            "unit/test_extensions_api.py:243",
+            "unit/test_extensions_api.py:252",
             None,
         );
         object::assert_(
@@ -1167,7 +1149,7 @@ fn r#test_ui_file_is_served_with_a_restrictive_policy(__args: Args) -> Object {
                     &object::str_("content-security-policy"),
                 ),
             ),
-            "unit/test_extensions_api.py:244",
+            "unit/test_extensions_api.py:253",
             None,
         );
         object::assert_(
@@ -1178,7 +1160,7 @@ fn r#test_ui_file_is_served_with_a_restrictive_policy(__args: Args) -> Object {
                 ),
                 &object::str_("nosniff"),
             ),
-            "unit/test_extensions_api.py:245",
+            "unit/test_extensions_api.py:254",
             None,
         );
         Object::None
@@ -1218,7 +1200,7 @@ fn r#test_ui_file_never_leaves_the_ui_directory(__args: Args) -> Object {
                 ),
             ),
         );
-        r#admin = r#_request__call(Args::new(vec![object::str_("admin")], vec![]));
+        r#admin = r#_request(Args::new(vec![object::str_("admin")], vec![]));
         object::await_(object::call(
             &object::name("backend.api.handlers.extensions.install_extension"),
             Args::new(
@@ -1246,7 +1228,7 @@ fn r#test_ui_file_never_leaves_the_ui_directory(__args: Args) -> Object {
                 &object::name("backend.api.handlers.extensions.extension_ui_file"),
                 Args::new(
                     vec![
-                        r#_request__call(Args::new(vec![object::str_("user")], vec![])),
+                        r#_request(Args::new(vec![object::str_("user")], vec![])),
                         object::str_("demo"),
                         object::local(&r#path, "path"),
                     ],
@@ -1269,7 +1251,7 @@ fn r#test_ui_file_never_leaves_the_ui_directory(__args: Args) -> Object {
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_extensions_api.py:262",
+            "unit/test_extensions_api.py:271",
             None,
         );
         Object::None
@@ -1284,7 +1266,7 @@ fn r#test_ui_file_requires_an_active_extension(__args: Args) -> Object {
             &object::name("backend.api.handlers.extensions.install_extension"),
             Args::new(
                 vec![
-                    r#_request__call(Args::new(vec![object::str_("admin")], vec![])),
+                    r#_request(Args::new(vec![object::str_("admin")], vec![])),
                     r#_install_body(Args::new(vec![object::local(&r#host, "host")], vec![])),
                 ],
                 vec![],
@@ -1300,7 +1282,7 @@ fn r#test_ui_file_requires_an_active_extension(__args: Args) -> Object {
                 &object::name("backend.api.handlers.extensions.extension_ui_file"),
                 Args::new(
                     vec![
-                        r#_request__call(Args::new(vec![object::str_("user")], vec![])),
+                        r#_request(Args::new(vec![object::str_("user")], vec![])),
                         object::str_("demo"),
                         object::str_("studio.html"),
                     ],
@@ -1323,7 +1305,7 @@ fn r#test_ui_file_requires_an_active_extension(__args: Args) -> Object {
                 ),
                 &Object::Int(409),
             ),
-            "unit/test_extensions_api.py:271",
+            "unit/test_extensions_api.py:280",
             None,
         );
         Object::None
@@ -1372,7 +1354,7 @@ fn r#test_ui_file_refuses_unlisted_media_types(__args: Args) -> Object {
                 ),
             ),
         );
-        r#admin = r#_request__call(Args::new(vec![object::str_("admin")], vec![]));
+        r#admin = r#_request(Args::new(vec![object::str_("admin")], vec![]));
         object::await_(object::call(
             &object::name("backend.api.handlers.extensions.install_extension"),
             Args::new(
@@ -1400,7 +1382,7 @@ fn r#test_ui_file_refuses_unlisted_media_types(__args: Args) -> Object {
                 &object::name("backend.api.handlers.extensions.extension_ui_file"),
                 Args::new(
                     vec![
-                        r#_request__call(Args::new(vec![object::str_("user")], vec![])),
+                        r#_request(Args::new(vec![object::str_("user")], vec![])),
                         object::str_("demo"),
                         object::str_("run.sh"),
                     ],
@@ -1423,7 +1405,7 @@ fn r#test_ui_file_refuses_unlisted_media_types(__args: Args) -> Object {
                 ),
                 &Object::Int(415),
             ),
-            "unit/test_extensions_api.py:287",
+            "unit/test_extensions_api.py:296",
             None,
         );
         Object::None

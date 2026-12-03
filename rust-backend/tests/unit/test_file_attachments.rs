@@ -33,15 +33,15 @@ fn r#_b64(text__arg: String) -> String {
             "decode",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_file_attachments.py:36",
+        "unit/test_file_attachments.py:40",
     );
-    convert::to::<String>(&Object::None, "unit/test_file_attachments.py:34")
+    convert::to::<String>(&Object::None, "unit/test_file_attachments.py:38")
 }
 
 fn r#_b64__call(__args: Args) -> Object {
     Object::from(r#_b64(convert::to::<String>(
         &__args.bind(0, "text", None),
-        "unit/test_file_attachments.py:34",
+        "unit/test_file_attachments.py:38",
     )))
 }
 
@@ -56,15 +56,15 @@ fn r#_b64_bytes(data__arg: Vec<u8>) -> String {
             "decode",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_file_attachments.py:40",
+        "unit/test_file_attachments.py:44",
     );
-    convert::to::<String>(&Object::None, "unit/test_file_attachments.py:39")
+    convert::to::<String>(&Object::None, "unit/test_file_attachments.py:43")
 }
 
 fn r#_b64_bytes__call(__args: Args) -> Object {
     Object::from(r#_b64_bytes(convert::to::<Vec<u8>>(
         &__args.bind(0, "data", None),
-        "unit/test_file_attachments.py:39",
+        "unit/test_file_attachments.py:43",
     )))
 }
 
@@ -99,7 +99,7 @@ fn r#TestAttachmentSchema__test_image_attachment_valid(__args: Args) -> Object {
             &object::getattr(&object::local(&r#att, "att"), "kind"),
             &object::name("backend.api.schemas.AttachmentKind.IMAGE"),
         ),
-        "unit/test_file_attachments.py:56",
+        "unit/test_file_attachments.py:60",
         None,
     );
     object::assert_(
@@ -107,7 +107,7 @@ fn r#TestAttachmentSchema__test_image_attachment_valid(__args: Args) -> Object {
             &object::getattr(&object::local(&r#att, "att"), "name"),
             &object::str_("photo.png"),
         ),
-        "unit/test_file_attachments.py:57",
+        "unit/test_file_attachments.py:61",
         None,
     );
     Object::None
@@ -139,7 +139,7 @@ fn r#TestAttachmentSchema__test_code_attachment_valid(__args: Args) -> Object {
             &object::getattr(&object::local(&r#att, "att"), "kind"),
             &object::name("backend.api.schemas.AttachmentKind.CODE"),
         ),
-        "unit/test_file_attachments.py:66",
+        "unit/test_file_attachments.py:70",
         None,
     );
     Object::None
@@ -171,7 +171,7 @@ fn r#TestAttachmentSchema__test_pdf_attachment_valid(__args: Args) -> Object {
             &object::getattr(&object::local(&r#att, "att"), "kind"),
             &object::name("backend.api.schemas.AttachmentKind.PDF"),
         ),
-        "unit/test_file_attachments.py:75",
+        "unit/test_file_attachments.py:79",
         None,
     );
     Object::None
@@ -203,7 +203,7 @@ fn r#TestAttachmentSchema__test_text_attachment_valid(__args: Args) -> Object {
             &object::getattr(&object::local(&r#att, "att"), "kind"),
             &object::name("backend.api.schemas.AttachmentKind.TEXT"),
         ),
-        "unit/test_file_attachments.py:84",
+        "unit/test_file_attachments.py:88",
         None,
     );
     Object::None
@@ -329,7 +329,7 @@ fn r#TestAttachmentContentValidation__test_base64_within_default_limit_validates
             &object::getattr(&object::local(&r#ok, "ok"), "name"),
             &object::str_("script.py"),
         ),
-        "unit/test_file_attachments.py:111",
+        "unit/test_file_attachments.py:115",
         None,
     );
     r#too_big = r#_b64_bytes__call(Args::new(
@@ -417,7 +417,7 @@ fn r#TestAttachmentContentValidation__test_audio_uses_25mb_tier_instead_of_defau
             &object::getattr(&object::local(&r#ok, "ok"), "kind"),
             &object::name("backend.api.schemas.AttachmentKind.AUDIO"),
         ),
-        "unit/test_file_attachments.py:129",
+        "unit/test_file_attachments.py:133",
         None,
     );
     r#too_big = r#_b64_bytes__call(Args::new(
@@ -505,7 +505,7 @@ fn r#TestAttachmentContentValidation__test_har_uses_50mb_tier_by_extension_regar
             &object::getattr(&object::local(&r#ok, "ok"), "name"),
             &object::str_("capture.har"),
         ),
-        "unit/test_file_attachments.py:147",
+        "unit/test_file_attachments.py:151",
         None,
     );
     r#too_big = r#_b64_bytes__call(Args::new(
@@ -588,7 +588,7 @@ fn r#TestAttachmentContentValidation__test_any_file_type_is_accepted_and_limited
             &object::getattr(&object::local(&r#binary, "binary"), "name"),
             &object::str_("ferramenta.exe"),
         ),
-        "unit/test_file_attachments.py:167",
+        "unit/test_file_attachments.py:171",
         None,
     );
     r#ok = object::call(
@@ -614,7 +614,7 @@ fn r#TestAttachmentContentValidation__test_any_file_type_is_accepted_and_limited
             &object::getattr(&object::local(&r#ok, "ok"), "name"),
             &object::str_("config.yaml"),
         ),
-        "unit/test_file_attachments.py:175",
+        "unit/test_file_attachments.py:179",
         None,
     );
     r#too_big_binary = r#_b64_bytes__call(Args::new(
@@ -720,7 +720,7 @@ fn r#TestStreamChatRequestAttachments__test_default_empty_attachments(__args: Ar
             &object::getattr(&object::local(&r#req, "req"), "attachments"),
             &object::list(vec![]),
         ),
-        "unit/test_file_attachments.py:204",
+        "unit/test_file_attachments.py:208",
         None,
     );
     Object::None
@@ -780,7 +780,7 @@ fn r#TestStreamChatRequestAttachments__test_request_with_single_attachment(__arg
             ),
             &Object::Int(1),
         ),
-        "unit/test_file_attachments.py:214",
+        "unit/test_file_attachments.py:218",
         None,
     );
     object::assert_(
@@ -794,7 +794,7 @@ fn r#TestStreamChatRequestAttachments__test_request_with_single_attachment(__arg
             ),
             &object::name("backend.api.schemas.AttachmentKind.IMAGE"),
         ),
-        "unit/test_file_attachments.py:215",
+        "unit/test_file_attachments.py:219",
         None,
     );
     Object::None
@@ -857,7 +857,7 @@ fn r#TestStreamChatRequestAttachments__test_request_json_roundtrip(__args: Args)
             ),
             &object::str_("main.py"),
         ),
-        "unit/test_file_attachments.py:227",
+        "unit/test_file_attachments.py:231",
         None,
     );
     object::assert_(
@@ -871,7 +871,7 @@ fn r#TestStreamChatRequestAttachments__test_request_json_roundtrip(__args: Args)
             ),
             &object::name("backend.api.schemas.AttachmentKind.CODE"),
         ),
-        "unit/test_file_attachments.py:228",
+        "unit/test_file_attachments.py:232",
         None,
     );
     Object::None
@@ -957,7 +957,7 @@ fn r#TestBuildUserVMessage__test_no_attachments_returns_single_text_block(__args
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_file_attachments.py:253",
+            "unit/test_file_attachments.py:257",
             None,
         );
         object::assert_(
@@ -971,7 +971,7 @@ fn r#TestBuildUserVMessage__test_no_attachments_returns_single_text_block(__args
                 ),
                 &object::str_("text"),
             ),
-            "unit/test_file_attachments.py:254",
+            "unit/test_file_attachments.py:258",
             None,
         );
         object::assert_(
@@ -985,7 +985,7 @@ fn r#TestBuildUserVMessage__test_no_attachments_returns_single_text_block(__args
                 ),
                 &object::str_("olá"),
             ),
-            "unit/test_file_attachments.py:255",
+            "unit/test_file_attachments.py:259",
             None,
         );
         Object::None
@@ -1018,7 +1018,7 @@ fn r#TestBuildUserVMessage__test_empty_list_returns_single_text_block(__args: Ar
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_file_attachments.py:262",
+            "unit/test_file_attachments.py:266",
             None,
         );
         object::assert_(
@@ -1032,7 +1032,7 @@ fn r#TestBuildUserVMessage__test_empty_list_returns_single_text_block(__args: Ar
                 ),
                 &object::str_("text"),
             ),
-            "unit/test_file_attachments.py:263",
+            "unit/test_file_attachments.py:267",
             None,
         );
         object::assert_(
@@ -1046,7 +1046,7 @@ fn r#TestBuildUserVMessage__test_empty_list_returns_single_text_block(__args: Ar
                 ),
                 &object::str_("teste"),
             ),
-            "unit/test_file_attachments.py:264",
+            "unit/test_file_attachments.py:268",
             None,
         );
         Object::None
@@ -1103,7 +1103,7 @@ fn r#TestBuildUserVMessage__test_image_attachment_produces_multimodal(__args: Ar
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_file_attachments.py:279",
+            "unit/test_file_attachments.py:283",
             None,
         );
         object::assert_(
@@ -1117,7 +1117,7 @@ fn r#TestBuildUserVMessage__test_image_attachment_produces_multimodal(__args: Ar
                 ),
                 &object::str_("text"),
             ),
-            "unit/test_file_attachments.py:280",
+            "unit/test_file_attachments.py:284",
             None,
         );
         object::assert_(
@@ -1131,7 +1131,7 @@ fn r#TestBuildUserVMessage__test_image_attachment_produces_multimodal(__args: Ar
                 ),
                 &object::str_("veja isso"),
             ),
-            "unit/test_file_attachments.py:281",
+            "unit/test_file_attachments.py:285",
             None,
         );
         object::assert_(
@@ -1145,7 +1145,7 @@ fn r#TestBuildUserVMessage__test_image_attachment_produces_multimodal(__args: Ar
                 ),
                 &object::str_("image_url"),
             ),
-            "unit/test_file_attachments.py:282",
+            "unit/test_file_attachments.py:286",
             None,
         );
         object::assert_(
@@ -1159,7 +1159,7 @@ fn r#TestBuildUserVMessage__test_image_attachment_produces_multimodal(__args: Ar
                 ),
                 &Object::None,
             ),
-            "unit/test_file_attachments.py:283",
+            "unit/test_file_attachments.py:287",
             None,
         );
         object::assert_(
@@ -1173,7 +1173,7 @@ fn r#TestBuildUserVMessage__test_image_attachment_produces_multimodal(__args: Ar
                     "image_url",
                 ),
             ),
-            "unit/test_file_attachments.py:284",
+            "unit/test_file_attachments.py:288",
             None,
         );
         object::assert_(
@@ -1187,7 +1187,7 @@ fn r#TestBuildUserVMessage__test_image_attachment_produces_multimodal(__args: Ar
                     "image_url",
                 ),
             ),
-            "unit/test_file_attachments.py:285",
+            "unit/test_file_attachments.py:289",
             None,
         );
         Object::None
@@ -1266,7 +1266,7 @@ fn r#TestBuildUserVMessage__test_image_attachment_e_persistida_em_disco_pra_sobr
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_file_attachments.py:309",
+            "unit/test_file_attachments.py:313",
             None,
         );
         object::assert_(
@@ -1275,7 +1275,7 @@ fn r#TestBuildUserVMessage__test_image_attachment_e_persistida_em_disco_pra_sobr
                 "is_file",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_file_attachments.py:310",
+            "unit/test_file_attachments.py:314",
             None,
         );
         object::assert_(
@@ -1287,7 +1287,7 @@ fn r#TestBuildUserVMessage__test_image_attachment_e_persistida_em_disco_pra_sobr
                 ),
                 &object::local(&r#raw_bytes, "raw_bytes"),
             ),
-            "unit/test_file_attachments.py:311",
+            "unit/test_file_attachments.py:315",
             None,
         );
         Object::None
@@ -1312,6 +1312,7 @@ fn r#TestBuildUserVMessage__test_falha_ao_criar_asset_remove_arquivo_persistido(
             move |__args: Args| -> Object {
                 let r#called = r#called.clone();
                 let r#fail_create = r#fail_create.clone();
+                let mut r#_args = __args.rest(0);
                 let mut r#_kwargs = __args.rest_kw(&[]);
                 object::cell_set(&r#called, Object::Bool(true));
                 object::raise(object::call(
@@ -1371,7 +1372,7 @@ fn r#TestBuildUserVMessage__test_falha_ao_criar_asset_remove_arquivo_persistido(
         ));
         object::assert_(
             &object::is(&object::cell_get(&r#called, "called"), &Object::Bool(true)),
-            "unit/test_file_attachments.py:336",
+            "unit/test_file_attachments.py:340",
             None,
         );
         object::assert_(
@@ -1385,7 +1386,7 @@ fn r#TestBuildUserVMessage__test_falha_ao_criar_asset_remove_arquivo_persistido(
                 ),
                 &Object::None,
             ),
-            "unit/test_file_attachments.py:337",
+            "unit/test_file_attachments.py:341",
             None,
         );
         object::assert_(
@@ -1399,7 +1400,7 @@ fn r#TestBuildUserVMessage__test_falha_ao_criar_asset_remove_arquivo_persistido(
                 ),
                 &Object::None,
             ),
-            "unit/test_file_attachments.py:338",
+            "unit/test_file_attachments.py:342",
             None,
         );
         object::assert_(
@@ -1426,7 +1427,7 @@ fn r#TestBuildUserVMessage__test_falha_ao_criar_asset_remove_arquivo_persistido(
                 }
                 object::list(__out)
             }),
-            "unit/test_file_attachments.py:341",
+            "unit/test_file_attachments.py:345",
             None,
         );
         Object::None
@@ -1482,7 +1483,7 @@ fn r#TestBuildUserVMessage__test_mime_invalido_nao_grava_arquivo(__args: Args) -
                 ),
                 &Object::None,
             ),
-            "unit/test_file_attachments.py:362",
+            "unit/test_file_attachments.py:366",
             None,
         );
         Object::None
@@ -1532,7 +1533,7 @@ fn r#TestBuildUserVMessage__test_assinatura_invalida_nao_grava_asset(__args: Arg
                 ),
                 &Object::None,
             ),
-            "unit/test_file_attachments.py:375",
+            "unit/test_file_attachments.py:379",
             None,
         );
         Object::None
@@ -1585,7 +1586,7 @@ fn r#TestBuildUserVMessage__test_base64_invalido_nao_gera_bloco_de_imagem(__args
                 },
                 &object::list(vec![object::str_("text")]),
             ),
-            "unit/test_file_attachments.py:389",
+            "unit/test_file_attachments.py:393",
             None,
         );
         Object::None
@@ -1657,7 +1658,7 @@ fn r#TestBuildUserVMessage__test_falha_ao_persistir_nao_aborta_o_turno(__args: A
         );
         object::assert_(
             &object::is(&object::local(&r#url, "url"), &Object::None),
-            "unit/test_file_attachments.py:417",
+            "unit/test_file_attachments.py:423",
             None,
         );
         Object::None
@@ -1711,7 +1712,7 @@ fn r#TestBuildUserVMessage__test_code_attachment_injects_code_block(__args: Args
                 &object::str_("hello.py"),
                 &object::local(&r#all_text, "all_text"),
             ),
-            "unit/test_file_attachments.py:433",
+            "unit/test_file_attachments.py:439",
             None,
         );
         object::assert_(
@@ -1719,7 +1720,7 @@ fn r#TestBuildUserVMessage__test_code_attachment_injects_code_block(__args: Args
                 &object::str_("python"),
                 &object::local(&r#all_text, "all_text"),
             ),
-            "unit/test_file_attachments.py:434",
+            "unit/test_file_attachments.py:440",
             None,
         );
         object::assert_(
@@ -1727,7 +1728,7 @@ fn r#TestBuildUserVMessage__test_code_attachment_injects_code_block(__args: Args
                 &object::local(&r#code, "code"),
                 &object::local(&r#all_text, "all_text"),
             ),
-            "unit/test_file_attachments.py:435",
+            "unit/test_file_attachments.py:441",
             None,
         );
         Object::None
@@ -1784,7 +1785,7 @@ fn r#TestBuildUserVMessage__test_pdf_attachment_injects_decoded_text(__args: Arg
                 &object::str_("relatorio.pdf"),
                 &object::local(&r#all_text, "all_text"),
             ),
-            "unit/test_file_attachments.py:451",
+            "unit/test_file_attachments.py:457",
             None,
         );
         object::assert_(
@@ -1792,7 +1793,7 @@ fn r#TestBuildUserVMessage__test_pdf_attachment_injects_decoded_text(__args: Arg
                 &object::local(&r#content, "content"),
                 &object::local(&r#all_text, "all_text"),
             ),
-            "unit/test_file_attachments.py:452",
+            "unit/test_file_attachments.py:458",
             None,
         );
         Object::None
@@ -1849,7 +1850,7 @@ fn r#TestBuildUserVMessage__test_text_attachment_decoded_utf8(__args: Args) -> O
                 &object::local(&r#content, "content"),
                 &object::local(&r#all_text, "all_text"),
             ),
-            "unit/test_file_attachments.py:468",
+            "unit/test_file_attachments.py:474",
             None,
         );
         Object::None
@@ -1930,7 +1931,7 @@ fn r#TestBuildUserVMessage__test_mixed_attachments_correct_parts_count(__args: A
                 ),
                 &Object::Int(3),
             ),
-            "unit/test_file_attachments.py:488",
+            "unit/test_file_attachments.py:494",
             None,
         );
         r#kinds = {
@@ -1952,7 +1953,7 @@ fn r#TestBuildUserVMessage__test_mixed_attachments_correct_parts_count(__args: A
                     object::str_("media"),
                 ]),
             ),
-            "unit/test_file_attachments.py:490",
+            "unit/test_file_attachments.py:496",
             None,
         );
         object::assert_(
@@ -1966,7 +1967,7 @@ fn r#TestBuildUserVMessage__test_mixed_attachments_correct_parts_count(__args: A
                 ),
                 &object::str_("text"),
             ),
-            "unit/test_file_attachments.py:491",
+            "unit/test_file_attachments.py:497",
             None,
         );
         Object::None
@@ -2051,7 +2052,7 @@ fn r#TestBuildUserVMessage__test_multiple_images(__args: Args) -> Object {
                 ),
                 &Object::Int(3),
             ),
-            "unit/test_file_attachments.py:511",
+            "unit/test_file_attachments.py:517",
             None,
         );
         object::assert_(
@@ -2065,7 +2066,7 @@ fn r#TestBuildUserVMessage__test_multiple_images(__args: Args) -> Object {
                 ),
                 &object::str_("image_url"),
             ),
-            "unit/test_file_attachments.py:512",
+            "unit/test_file_attachments.py:518",
             None,
         );
         object::assert_(
@@ -2079,7 +2080,7 @@ fn r#TestBuildUserVMessage__test_multiple_images(__args: Args) -> Object {
                 ),
                 &object::str_("image_url"),
             ),
-            "unit/test_file_attachments.py:513",
+            "unit/test_file_attachments.py:519",
             None,
         );
         object::assert_(
@@ -2093,7 +2094,7 @@ fn r#TestBuildUserVMessage__test_multiple_images(__args: Args) -> Object {
                 ),
                 &Object::None,
             ),
-            "unit/test_file_attachments.py:514",
+            "unit/test_file_attachments.py:520",
             None,
         );
         object::assert_(
@@ -2107,7 +2108,7 @@ fn r#TestBuildUserVMessage__test_multiple_images(__args: Args) -> Object {
                     "image_url",
                 ),
             ),
-            "unit/test_file_attachments.py:515",
+            "unit/test_file_attachments.py:521",
             None,
         );
         Object::None
@@ -2223,7 +2224,7 @@ fn r#TestBuildUserVMessage__test_audio_attachment_transcribed_and_injected(__arg
                 &object::str_("memo.mp3"),
                 &object::local(&r#all_text, "all_text"),
             ),
-            "unit/test_file_attachments.py:543",
+            "unit/test_file_attachments.py:549",
             None,
         );
         object::assert_(
@@ -2231,7 +2232,7 @@ fn r#TestBuildUserVMessage__test_audio_attachment_transcribed_and_injected(__arg
                 &object::str_("fale sobre o projeto"),
                 &object::local(&r#all_text, "all_text"),
             ),
-            "unit/test_file_attachments.py:544",
+            "unit/test_file_attachments.py:550",
             None,
         );
         Object::None
@@ -2360,7 +2361,7 @@ fn r#TestBuildUserVMessage__test_audio_attachment_transcription_failure_injects_
                 &object::str_("memo.wav"),
                 &object::local(&r#all_text, "all_text"),
             ),
-            "unit/test_file_attachments.py:574",
+            "unit/test_file_attachments.py:580",
             None,
         );
         object::assert_(
@@ -2368,7 +2369,7 @@ fn r#TestBuildUserVMessage__test_audio_attachment_transcription_failure_injects_
                 &object::str_("falha ao transcrever"),
                 &object::local(&r#all_text, "all_text"),
             ),
-            "unit/test_file_attachments.py:575",
+            "unit/test_file_attachments.py:581",
             None,
         );
         Object::None
@@ -2390,7 +2391,7 @@ fn r#TestMimeToLang__test_python_by_extension(__args: Args) -> Object {
             ),
             &object::str_("python"),
         ),
-        "unit/test_file_attachments.py:586",
+        "unit/test_file_attachments.py:592",
         None,
     );
     Object::None
@@ -2406,7 +2407,7 @@ fn r#TestMimeToLang__test_typescript_by_extension(__args: Args) -> Object {
             ),
             &object::str_("typescript"),
         ),
-        "unit/test_file_attachments.py:591",
+        "unit/test_file_attachments.py:597",
         None,
     );
     Object::None
@@ -2422,7 +2423,7 @@ fn r#TestMimeToLang__test_tsx_by_extension(__args: Args) -> Object {
             ),
             &object::str_("typescript"),
         ),
-        "unit/test_file_attachments.py:596",
+        "unit/test_file_attachments.py:602",
         None,
     );
     Object::None
@@ -2438,7 +2439,7 @@ fn r#TestMimeToLang__test_json_by_extension(__args: Args) -> Object {
             ),
             &object::str_("json"),
         ),
-        "unit/test_file_attachments.py:601",
+        "unit/test_file_attachments.py:607",
         None,
     );
     Object::None
@@ -2454,7 +2455,7 @@ fn r#TestMimeToLang__test_pdf_returns_empty_string(__args: Args) -> Object {
             ),
             &object::str_(""),
         ),
-        "unit/test_file_attachments.py:606",
+        "unit/test_file_attachments.py:612",
         None,
     );
     Object::None
@@ -2470,7 +2471,7 @@ fn r#TestMimeToLang__test_unknown_extension_returns_empty(__args: Args) -> Objec
             ),
             &object::str_(""),
         ),
-        "unit/test_file_attachments.py:611",
+        "unit/test_file_attachments.py:617",
         None,
     );
     Object::None
@@ -2486,7 +2487,7 @@ fn r#TestMimeToLang__test_shell_script(__args: Args) -> Object {
             ),
             &object::str_("bash"),
         ),
-        "unit/test_file_attachments.py:616",
+        "unit/test_file_attachments.py:622",
         None,
     );
     Object::None
@@ -2605,18 +2606,21 @@ fn r#_collect_sse_body(__args: Args) -> Object {
                                 Args::new(
                                     vec![
                                         object::local(&r#chunk, "chunk"),
-                                        object::name("builtins.bytes"),
+                                        object::name("builtins.str"),
                                     ],
                                     vec![],
                                 ),
                             )) {
+                                object::local(&r#chunk, "chunk")
+                            } else {
                                 object::call_method(
-                                    &object::local(&r#chunk, "chunk"),
+                                    &object::call(
+                                        &object::name("builtins.bytes"),
+                                        Args::new(vec![object::local(&r#chunk, "chunk")], vec![]),
+                                    ),
                                     "decode",
                                     Args::new(vec![], vec![]),
                                 )
-                            } else {
-                                object::local(&r#chunk, "chunk")
                             },
                         );
                     }
@@ -2629,7 +2633,7 @@ fn r#_collect_sse_body(__args: Args) -> Object {
     })
 }
 
-fn r#_native_dispatch_patches() -> Vec<Object> {
+fn r#_native_dispatch_patches(__args: Args) -> Object {
     let mut r#fake_agent = Object::Unbound;
     let mut r#session_store = Object::Unbound;
     r#fake_agent = object::call(
@@ -2685,119 +2689,110 @@ fn r#_native_dispatch_patches() -> Vec<Object> {
             Args::new(vec![], vec![]),
         ),
     );
-    return convert::to::<Vec<Object>>(
-        &object::list(vec![
-            object::call(
-                &object::name("unittest.mock.patch"),
-                Args::new(
-                    vec![object::str_(
-                        "backend.services.agent_factory.get_native_agent",
-                    )],
-                    vec![(
-                        "new",
-                        object::call(
-                            &object::name("unittest.mock.AsyncMock"),
-                            Args::new(
-                                vec![],
-                                vec![("return_value", object::local(&r#fake_agent, "fake_agent"))],
-                            ),
+    return object::list(vec![
+        object::call(
+            &object::name("unittest.mock.patch"),
+            Args::new(
+                vec![object::str_(
+                    "backend.services.agent_factory.get_native_agent",
+                )],
+                vec![(
+                    "new",
+                    object::call(
+                        &object::name("unittest.mock.AsyncMock"),
+                        Args::new(
+                            vec![],
+                            vec![("return_value", object::local(&r#fake_agent, "fake_agent"))],
                         ),
-                    )],
-                ),
+                    ),
+                )],
             ),
-            object::call(
-                &object::name("unittest.mock.patch"),
-                Args::new(
-                    vec![object::str_(
-                        "backend.services.agent_factory.get_session_store",
-                    )],
-                    vec![(
-                        "new",
-                        object::call(
-                            &object::name("unittest.mock.AsyncMock"),
-                            Args::new(
-                                vec![],
-                                vec![(
-                                    "return_value",
-                                    object::local(&r#session_store, "session_store"),
-                                )],
-                            ),
+        ),
+        object::call(
+            &object::name("unittest.mock.patch"),
+            Args::new(
+                vec![object::str_(
+                    "backend.services.agent_factory.get_session_store",
+                )],
+                vec![(
+                    "new",
+                    object::call(
+                        &object::name("unittest.mock.AsyncMock"),
+                        Args::new(
+                            vec![],
+                            vec![(
+                                "return_value",
+                                object::local(&r#session_store, "session_store"),
+                            )],
                         ),
-                    )],
-                ),
+                    ),
+                )],
             ),
-            object::call(
-                &object::name("unittest.mock.patch"),
-                Args::new(
-                    vec![object::str_(
-                        "backend.services.agent_factory.get_approval_gate",
-                    )],
-                    vec![(
-                        "new",
-                        object::call(
-                            &object::name("unittest.mock.AsyncMock"),
-                            Args::new(
-                                vec![],
-                                vec![(
-                                    "return_value",
-                                    object::call(
-                                        &object::name("unittest.mock.AsyncMock"),
-                                        Args::new(vec![], vec![]),
+        ),
+        object::call(
+            &object::name("unittest.mock.patch"),
+            Args::new(
+                vec![object::str_(
+                    "backend.services.agent_factory.get_approval_gate",
+                )],
+                vec![(
+                    "new",
+                    object::call(
+                        &object::name("unittest.mock.AsyncMock"),
+                        Args::new(
+                            vec![],
+                            vec![(
+                                "return_value",
+                                object::call(
+                                    &object::name("unittest.mock.AsyncMock"),
+                                    Args::new(vec![], vec![]),
+                                ),
+                            )],
+                        ),
+                    ),
+                )],
+            ),
+        ),
+        object::call(
+            &object::name("unittest.mock.patch"),
+            Args::new(
+                vec![object::str_("backend.services.agent_factory.get_store")],
+                vec![(
+                    "new",
+                    object::call(
+                        &object::name("unittest.mock.AsyncMock"),
+                        Args::new(vec![], vec![("return_value", Object::None)]),
+                    ),
+                )],
+            ),
+        ),
+        object::call(
+            &object::name("unittest.mock.patch"),
+            Args::new(
+                vec![object::str_("backend.api.handlers.chat.run_conversation")],
+                vec![(
+                    "new",
+                    object::call(
+                        &object::name("unittest.mock.AsyncMock"),
+                        Args::new(
+                            vec![],
+                            vec![(
+                                "return_value",
+                                object::call(
+                                    &object::name("backend.engine.conversation_loop.LoopResult"),
+                                    Args::new(
+                                        vec![],
+                                        vec![("stopped_reason", object::str_("stop"))],
                                     ),
-                                )],
-                            ),
+                                ),
+                            )],
                         ),
-                    )],
-                ),
+                    ),
+                )],
             ),
-            object::call(
-                &object::name("unittest.mock.patch"),
-                Args::new(
-                    vec![object::str_("backend.services.agent_factory.get_store")],
-                    vec![(
-                        "new",
-                        object::call(
-                            &object::name("unittest.mock.AsyncMock"),
-                            Args::new(vec![], vec![("return_value", Object::None)]),
-                        ),
-                    )],
-                ),
-            ),
-            object::call(
-                &object::name("unittest.mock.patch"),
-                Args::new(
-                    vec![object::str_("backend.api.handlers.chat.run_conversation")],
-                    vec![(
-                        "new",
-                        object::call(
-                            &object::name("unittest.mock.AsyncMock"),
-                            Args::new(
-                                vec![],
-                                vec![(
-                                    "return_value",
-                                    object::call(
-                                        &object::name(
-                                            "backend.engine.conversation_loop.LoopResult",
-                                        ),
-                                        Args::new(
-                                            vec![],
-                                            vec![("stopped_reason", object::str_("stop"))],
-                                        ),
-                                    ),
-                                )],
-                            ),
-                        ),
-                    )],
-                ),
-            ),
-        ]),
-        "unit/test_file_attachments.py:659",
-    );
-    convert::to::<Vec<Object>>(&Object::None, "unit/test_file_attachments.py:640")
-}
-
-fn r#_native_dispatch_patches__call(__args: Args) -> Object {
-    Object::from(r#_native_dispatch_patches())
+        ),
+    ]);
+    Object::None
 }
 
 fn r#TestStreamChatBlocksImageForNonVisionProvider___isolated_vectora_home(__args: Args) -> Object {
@@ -2914,7 +2909,7 @@ fn r#TestStreamChatBlocksImageForNonVisionProvider__test_cohere_with_image_retur
                 &object::str_("\"code\": \"MODEL_NO_VISION\""),
                 &object::local(&r#body, "body"),
             ),
-            "unit/test_file_attachments.py:718",
+            "unit/test_file_attachments.py:726",
             None,
         );
         object::assert_(
@@ -2922,7 +2917,7 @@ fn r#TestStreamChatBlocksImageForNonVisionProvider__test_cohere_with_image_retur
                 &object::str_("X-Vectora-Chat-Persisted"),
                 &object::getattr(&object::local(&r#response, "response"), "headers"),
             ),
-            "unit/test_file_attachments.py:719",
+            "unit/test_file_attachments.py:727",
             None,
         );
         object::call_method(
@@ -2951,9 +2946,7 @@ fn r#TestStreamChatBlocksImageForNonVisionProvider__test_gemini_with_image_is_no
         );
         let __flow = object::with(&__manager30, |__entered28| {
             r#stack = __entered28;
-            for __item29 in
-                object::iter(&r#_native_dispatch_patches__call(Args::new(vec![], vec![])))
-            {
+            for __item29 in object::iter(&r#_native_dispatch_patches(Args::new(vec![], vec![]))) {
                 r#p = __item29;
                 object::call_method(
                     &object::local(&r#stack, "stack"),
@@ -3043,7 +3036,7 @@ fn r#TestStreamChatBlocksImageForNonVisionProvider__test_gemini_with_image_is_no
                 &object::str_("MODEL_NO_VISION"),
                 &object::local(&r#body, "body"),
             ),
-            "unit/test_file_attachments.py:747",
+            "unit/test_file_attachments.py:755",
             None,
         );
         object::assert_(
@@ -3054,7 +3047,7 @@ fn r#TestStreamChatBlocksImageForNonVisionProvider__test_gemini_with_image_is_no
                 ),
                 &object::str_("1"),
             ),
-            "unit/test_file_attachments.py:748",
+            "unit/test_file_attachments.py:756",
             None,
         );
         Object::None
@@ -3189,7 +3182,7 @@ fn r#TestStreamChatBlocksImageForNonVisionProvider__test_openrouter_model_withou
                 &object::str_("\"code\": \"MODEL_NO_VISION\""),
                 &object::local(&r#body, "body"),
             ),
-            "unit/test_file_attachments.py:777",
+            "unit/test_file_attachments.py:785",
             None,
         );
         object::call_method(
@@ -3218,9 +3211,7 @@ fn r#TestStreamChatBlocksImageForNonVisionProvider__test_openrouter_model_with_v
         );
         let __flow = object::with(&__manager37, |__entered35| {
             r#stack = __entered35;
-            for __item36 in
-                object::iter(&r#_native_dispatch_patches__call(Args::new(vec![], vec![])))
-            {
+            for __item36 in object::iter(&r#_native_dispatch_patches(Args::new(vec![], vec![]))) {
                 r#p = __item36;
                 object::call_method(
                     &object::local(&r#stack, "stack"),
@@ -3340,7 +3331,7 @@ fn r#TestStreamChatBlocksImageForNonVisionProvider__test_openrouter_model_with_v
                 &object::str_("MODEL_NO_VISION"),
                 &object::local(&r#body, "body"),
             ),
-            "unit/test_file_attachments.py:812",
+            "unit/test_file_attachments.py:820",
             None,
         );
         Object::None
@@ -3368,9 +3359,7 @@ fn r#TestStreamChatBlocksImageForNonVisionProvider__test_openrouter_model_with_u
         );
         let __flow = object::with(&__manager40, |__entered38| {
             r#stack = __entered38;
-            for __item39 in
-                object::iter(&r#_native_dispatch_patches__call(Args::new(vec![], vec![])))
-            {
+            for __item39 in object::iter(&r#_native_dispatch_patches(Args::new(vec![], vec![]))) {
                 r#p = __item39;
                 r#entered = object::call_method(
                     &object::local(&r#stack, "stack"),
@@ -3484,7 +3473,7 @@ fn r#TestStreamChatBlocksImageForNonVisionProvider__test_openrouter_model_with_u
                 &object::str_("\"code\": \"MODEL_NO_VISION\""),
                 &object::local(&r#body, "body"),
             ),
-            "unit/test_file_attachments.py:845",
+            "unit/test_file_attachments.py:853",
             None,
         );
         object::assert_(
@@ -3492,7 +3481,7 @@ fn r#TestStreamChatBlocksImageForNonVisionProvider__test_openrouter_model_with_u
                 &object::local(&r#native_agent, "native_agent"),
                 &Object::None,
             ),
-            "unit/test_file_attachments.py:846",
+            "unit/test_file_attachments.py:854",
             None,
         );
         object::call_method(
@@ -3578,7 +3567,7 @@ fn r#TestStreamChatBlocksImageForNonVisionProvider__test_ignora_fallback_persist
                 )),
                 &Object::None,
             ),
-            "unit/test_file_attachments.py:870",
+            "unit/test_file_attachments.py:878",
             None,
         );
         Object::None
@@ -3660,7 +3649,7 @@ fn r#TestStreamChatBlocksImageForNonVisionProvider__test_ignora_fallback_persist
                 )),
                 &Object::None,
             ),
-            "unit/test_file_attachments.py:895",
+            "unit/test_file_attachments.py:903",
             None,
         );
         Object::None
@@ -3758,7 +3747,7 @@ fn r#TestStreamChatBlocksToolIncompatibleModelInCodeMode__test_code_mode_returns
                 &object::str_("\"code\": \"MODEL_NO_TOOL_CALLING\""),
                 &object::local(&r#body, "body"),
             ),
-            "unit/test_file_attachments.py:924",
+            "unit/test_file_attachments.py:932",
             None,
         );
         object::assert_(
@@ -3766,7 +3755,7 @@ fn r#TestStreamChatBlocksToolIncompatibleModelInCodeMode__test_code_mode_returns
                 &object::str_("X-Vectora-Chat-Persisted"),
                 &object::getattr(&object::local(&r#response, "response"), "headers"),
             ),
-            "unit/test_file_attachments.py:925",
+            "unit/test_file_attachments.py:933",
             None,
         );
         object::call_method(
@@ -3795,9 +3784,7 @@ fn r#TestStreamChatBlocksToolIncompatibleModelInCodeMode__test_chat_mode_is_not_
         );
         let __flow = object::with(&__manager45, |__entered43| {
             r#stack = __entered43;
-            for __item44 in
-                object::iter(&r#_native_dispatch_patches__call(Args::new(vec![], vec![])))
-            {
+            for __item44 in object::iter(&r#_native_dispatch_patches(Args::new(vec![], vec![]))) {
                 r#p = __item44;
                 object::call_method(
                     &object::local(&r#stack, "stack"),
@@ -3886,7 +3873,7 @@ fn r#TestStreamChatBlocksToolIncompatibleModelInCodeMode__test_chat_mode_is_not_
                 &object::str_("MODEL_NO_TOOL_CALLING"),
                 &object::local(&r#body, "body"),
             ),
-            "unit/test_file_attachments.py:954",
+            "unit/test_file_attachments.py:962",
             None,
         );
         Object::None
@@ -4056,7 +4043,7 @@ fn r#TestStreamChatEnforcesAllowedModels__test_model_outside_allowed_models_is_r
                 &object::str_("\"code\": \"MODEL_NOT_ALLOWED\""),
                 &object::local(&r#body, "body"),
             ),
-            "unit/test_file_attachments.py:999",
+            "unit/test_file_attachments.py:1007",
             None,
         );
         object::call_method(
@@ -4090,9 +4077,7 @@ fn r#TestStreamChatEnforcesAllowedModels__test_model_inside_allowed_models_is_ac
         );
         let __flow = object::with(&__manager54, |__entered52| {
             r#stack = __entered52;
-            for __item53 in
-                object::iter(&r#_native_dispatch_patches__call(Args::new(vec![], vec![])))
-            {
+            for __item53 in object::iter(&r#_native_dispatch_patches(Args::new(vec![], vec![]))) {
                 r#p = __item53;
                 object::call_method(
                     &object::local(&r#stack, "stack"),
@@ -4244,7 +4229,7 @@ fn r#TestStreamChatEnforcesAllowedModels__test_model_inside_allowed_models_is_ac
                 &object::str_("MODEL_NOT_ALLOWED"),
                 &object::local(&r#body, "body"),
             ),
-            "unit/test_file_attachments.py:1047",
+            "unit/test_file_attachments.py:1055",
             None,
         );
         Object::None
@@ -4273,9 +4258,7 @@ fn r#TestStreamChatEnforcesAllowedModels__test_workspace_without_allowed_models_
         );
         let __flow = object::with(&__manager57, |__entered55| {
             r#stack = __entered55;
-            for __item56 in
-                object::iter(&r#_native_dispatch_patches__call(Args::new(vec![], vec![])))
-            {
+            for __item56 in object::iter(&r#_native_dispatch_patches(Args::new(vec![], vec![]))) {
                 r#p = __item56;
                 object::call_method(
                     &object::local(&r#stack, "stack"),
@@ -4397,7 +4380,7 @@ fn r#TestStreamChatEnforcesAllowedModels__test_workspace_without_allowed_models_
                 &object::str_("MODEL_NOT_ALLOWED"),
                 &object::local(&r#body, "body"),
             ),
-            "unit/test_file_attachments.py:1091",
+            "unit/test_file_attachments.py:1099",
             None,
         );
         Object::None

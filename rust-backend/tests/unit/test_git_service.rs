@@ -26,7 +26,7 @@ fn r#test_classify_git_error_returns_stable_codes(__args: Args) -> Object {
             ),
             &object::local(&r#expected, "expected"),
         ),
-        "unit/test_git_service.py:32",
+        "unit/test_git_service.py:33",
         None,
     );
     Object::None
@@ -95,7 +95,7 @@ fn r#test_status_snapshot_is_available_without_tools_dependency(__args: Args) ->
             &object::getattr(&object::local(&r#result, "result"), "status"),
             &object::str_("ok"),
         ),
-        "unit/test_git_service.py:49",
+        "unit/test_git_service.py:50",
         None,
     );
     object::assert_(
@@ -103,7 +103,7 @@ fn r#test_status_snapshot_is_available_without_tools_dependency(__args: Args) ->
             &object::getattr(&object::local(&r#result, "result"), "clean"),
             &Object::Bool(false),
         ),
-        "unit/test_git_service.py:50",
+        "unit/test_git_service.py:51",
         None,
     );
     object::assert_(
@@ -111,7 +111,7 @@ fn r#test_status_snapshot_is_available_without_tools_dependency(__args: Args) ->
             &object::getattr(&object::local(&r#result, "result"), "modified"),
             &object::list(vec![object::str_("README.md")]),
         ),
-        "unit/test_git_service.py:51",
+        "unit/test_git_service.py:52",
         None,
     );
     Object::None
@@ -234,7 +234,7 @@ fn r#test_operations_same_repository_are_serialized(__args: Args) -> Object {
         ));
         object::assert_(
             &object::cmp_eq(&object::cell_get(&r#maximum, "maximum"), &Object::Int(1)),
-            "unit/test_git_service.py:76",
+            "unit/test_git_service.py:77",
             None,
         );
         Object::None
@@ -350,7 +350,7 @@ fn r#test_lock_timeout_is_typed(__args: Args) -> Object {
                 ),
                 &object::str_("git_lock_timeout"),
             ),
-            "unit/test_git_service.py:94",
+            "unit/test_git_service.py:95",
             None,
         );
         Object::None
@@ -376,7 +376,7 @@ fn r#test_git_timeout_defaults_are_configurable(__args: Args) -> Object {
             &object::getattr(&object::local(&r#settings, "settings"), "git_lock_timeout"),
             &Object::Float(7.0),
         ),
-        "unit/test_git_service.py:107",
+        "unit/test_git_service.py:108",
         None,
     );
     object::assert_(
@@ -387,7 +387,7 @@ fn r#test_git_timeout_defaults_are_configurable(__args: Args) -> Object {
             ),
             &Object::Float(11.0),
         ),
-        "unit/test_git_service.py:108",
+        "unit/test_git_service.py:109",
         None,
     );
     object::assert_(
@@ -395,7 +395,7 @@ fn r#test_git_timeout_defaults_are_configurable(__args: Args) -> Object {
             &object::getattr(&object::local(&r#settings, "settings"), "git_cli_timeout"),
             &Object::Float(13.0),
         ),
-        "unit/test_git_service.py:109",
+        "unit/test_git_service.py:110",
         None,
     );
     Object::None
@@ -416,7 +416,7 @@ fn r#test_redact_git_output_masks_url_credentials_and_parameters(__args: Args) -
             &object::str_("***@example.com"),
             &object::local(&r#result, "result"),
         ),
-        "unit/test_git_service.py:119",
+        "unit/test_git_service.py:120",
         None,
     );
     object::assert_(
@@ -424,7 +424,7 @@ fn r#test_redact_git_output_masks_url_credentials_and_parameters(__args: Args) -
             &object::str_("token=***"),
             &object::local(&r#result, "result"),
         ),
-        "unit/test_git_service.py:120",
+        "unit/test_git_service.py:121",
         None,
     );
     object::assert_(
@@ -432,7 +432,7 @@ fn r#test_redact_git_output_masks_url_credentials_and_parameters(__args: Args) -
             &object::str_("authorization=***"),
             &object::local(&r#result, "result"),
         ),
-        "unit/test_git_service.py:121",
+        "unit/test_git_service.py:122",
         None,
     );
     object::assert_(
@@ -440,7 +440,7 @@ fn r#test_redact_git_output_masks_url_credentials_and_parameters(__args: Args) -
             &object::str_("Authorization: ***"),
             &object::local(&r#result, "result"),
         ),
-        "unit/test_git_service.py:122",
+        "unit/test_git_service.py:123",
         None,
     );
     object::assert_(
@@ -448,7 +448,7 @@ fn r#test_redact_git_output_masks_url_credentials_and_parameters(__args: Args) -
             &object::str_("bearer-secret"),
             &object::local(&r#result, "result"),
         ),
-        "unit/test_git_service.py:123",
+        "unit/test_git_service.py:124",
         None,
     );
     object::assert_(
@@ -456,7 +456,7 @@ fn r#test_redact_git_output_masks_url_credentials_and_parameters(__args: Args) -
             &object::str_("colon-secret"),
             &object::local(&r#result, "result"),
         ),
-        "unit/test_git_service.py:124",
+        "unit/test_git_service.py:125",
         None,
     );
     object::assert_(
@@ -464,7 +464,7 @@ fn r#test_redact_git_output_masks_url_credentials_and_parameters(__args: Args) -
             &object::str_("basic-secret"),
             &object::local(&r#result, "result"),
         ),
-        "unit/test_git_service.py:125",
+        "unit/test_git_service.py:126",
         None,
     );
     Object::None
@@ -481,7 +481,7 @@ fn r#test_redact_git_output_masks_token_only_url_userinfo(__args: Args) -> Objec
     );
     object::assert_(
         &object::not_in(&object::str_("TOKEN"), &object::local(&r#result, "result")),
-        "unit/test_git_service.py:131",
+        "unit/test_git_service.py:132",
         None,
     );
     object::assert_(
@@ -489,7 +489,7 @@ fn r#test_redact_git_output_masks_token_only_url_userinfo(__args: Args) -> Objec
             &object::str_("https://***@host.example/repo.git"),
             &object::local(&r#result, "result"),
         ),
-        "unit/test_git_service.py:132",
+        "unit/test_git_service.py:133",
         None,
     );
     Object::None
@@ -550,7 +550,7 @@ fn r#test_latest_and_history_retain_recent_operations(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#latest, "latest"), &Object::None),
-            "unit/test_git_service.py:145",
+            "unit/test_git_service.py:146",
             None,
         );
         object::assert_(
@@ -558,7 +558,7 @@ fn r#test_latest_and_history_retain_recent_operations(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#latest, "latest"), "operation"),
                 &object::str_("pull"),
             ),
-            "unit/test_git_service.py:146",
+            "unit/test_git_service.py:147",
             None,
         );
         r#history = object::await_(object::call_method(
@@ -582,7 +582,7 @@ fn r#test_latest_and_history_retain_recent_operations(__args: Args) -> Object {
                 },
                 &object::list(vec![object::str_("pull"), object::str_("fetch")]),
             ),
-            "unit/test_git_service.py:148",
+            "unit/test_git_service.py:149",
             None,
         );
         Object::None
@@ -629,7 +629,7 @@ fn r#test_history_empty_workspace_returns_empty_list(__args: Args) -> Object {
                 )),
                 &object::list(vec![]),
             ),
-            "unit/test_git_service.py:157",
+            "unit/test_git_service.py:158",
             None,
         );
         Object::None
@@ -707,7 +707,7 @@ fn r#test_history_limit_is_bounded_and_failure_is_retained(__args: Args) -> Obje
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_git_service.py:172",
+            "unit/test_git_service.py:173",
             None,
         );
         object::assert_(
@@ -718,7 +718,7 @@ fn r#test_history_limit_is_bounded_and_failure_is_retained(__args: Args) -> Obje
                 ),
                 &object::str_("failed"),
             ),
-            "unit/test_git_service.py:173",
+            "unit/test_git_service.py:174",
             None,
         );
         object::assert_(
@@ -735,7 +735,7 @@ fn r#test_history_limit_is_bounded_and_failure_is_retained(__args: Args) -> Obje
                     ),
                 ),
             ),
-            "unit/test_git_service.py:174",
+            "unit/test_git_service.py:175",
             None,
         );
         Object::None
@@ -832,7 +832,7 @@ fn r#test_status_exposes_operation_in_progress_for_reconnection(__args: Args) ->
                 );
                 object::assert_(
                     &object::is_not(&object::local(&r#operation, "operation"), &Object::None),
-                    "unit/test_git_service.py:195",
+                    "unit/test_git_service.py:196",
                     None,
                 );
                 object::assert_(
@@ -840,7 +840,7 @@ fn r#test_status_exposes_operation_in_progress_for_reconnection(__args: Args) ->
                         &object::getattr(&object::local(&r#operation, "operation"), "state"),
                         &object::str_("running"),
                     ),
-                    "unit/test_git_service.py:196",
+                    "unit/test_git_service.py:197",
                     None,
                 );
                 object::assert_(
@@ -848,7 +848,7 @@ fn r#test_status_exposes_operation_in_progress_for_reconnection(__args: Args) ->
                         &object::getattr(&object::local(&r#operation, "operation"), "operation"),
                         &object::str_("fetch"),
                     ),
-                    "unit/test_git_service.py:197",
+                    "unit/test_git_service.py:198",
                     None,
                 );
                 Flow::Normal
@@ -946,7 +946,7 @@ fn r#test_generic_callback_failure_is_terminal(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#latest, "latest"), &Object::None),
-            "unit/test_git_service.py:216",
+            "unit/test_git_service.py:217",
             None,
         );
         object::assert_(
@@ -954,7 +954,7 @@ fn r#test_generic_callback_failure_is_terminal(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#latest, "latest"), "state"),
                 &object::str_("failed"),
             ),
-            "unit/test_git_service.py:217",
+            "unit/test_git_service.py:218",
             None,
         );
         object::assert_(
@@ -962,7 +962,7 @@ fn r#test_generic_callback_failure_is_terminal(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#latest, "latest"), "error_code"),
                 &object::str_("git_operation_failed"),
             ),
-            "unit/test_git_service.py:218",
+            "unit/test_git_service.py:219",
             None,
         );
         object::assert_(
@@ -970,7 +970,7 @@ fn r#test_generic_callback_failure_is_terminal(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#latest, "latest"), "error"),
                 &object::str_("token=***"),
             ),
-            "unit/test_git_service.py:219",
+            "unit/test_git_service.py:220",
             None,
         );
         Object::None
@@ -1043,7 +1043,7 @@ fn r#test_error_result_is_recorded_as_failed_operation(__args: Args) -> Object {
                 ),
                 &object::str_("git_branch_diverged"),
             ),
-            "unit/test_git_service.py:235",
+            "unit/test_git_service.py:236",
             None,
         );
         r#latest = object::await_(object::call_method(
@@ -1053,7 +1053,7 @@ fn r#test_error_result_is_recorded_as_failed_operation(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#latest, "latest"), &Object::None),
-            "unit/test_git_service.py:237",
+            "unit/test_git_service.py:238",
             None,
         );
         object::assert_(
@@ -1061,7 +1061,7 @@ fn r#test_error_result_is_recorded_as_failed_operation(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#latest, "latest"), "state"),
                 &object::str_("failed"),
             ),
-            "unit/test_git_service.py:238",
+            "unit/test_git_service.py:239",
             None,
         );
         object::assert_(
@@ -1069,7 +1069,7 @@ fn r#test_error_result_is_recorded_as_failed_operation(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#latest, "latest"), "error_code"),
                 &object::str_("git_branch_diverged"),
             ),
-            "unit/test_git_service.py:239",
+            "unit/test_git_service.py:240",
             None,
         );
         Object::None
@@ -1162,7 +1162,7 @@ fn r#test_timeout_waits_for_callback_before_releasing_lock(__args: Args) -> Obje
                         "done",
                         Args::new(vec![], vec![]),
                     )),
-                    "unit/test_git_service.py:260",
+                    "unit/test_git_service.py:261",
                     None,
                 );
                 let __manager11 = object::call(
@@ -1205,7 +1205,7 @@ fn r#test_timeout_waits_for_callback_before_releasing_lock(__args: Args) -> Obje
                         ),
                         &object::str_("git_lock_timeout"),
                     ),
-                    "unit/test_git_service.py:269",
+                    "unit/test_git_service.py:270",
                     None,
                 );
                 Flow::Normal
@@ -1354,7 +1354,7 @@ fn r#test_cancellation_waits_for_callback_before_releasing_lock(__args: Args) ->
                 "is_set",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_git_service.py:299",
+            "unit/test_git_service.py:300",
             None,
         );
         object::call_method(
@@ -1382,7 +1382,7 @@ fn r#test_cancellation_waits_for_callback_before_releasing_lock(__args: Args) ->
                 "is_set",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_git_service.py:304",
+            "unit/test_git_service.py:305",
             None,
         );
         object::await_(object::call_method(

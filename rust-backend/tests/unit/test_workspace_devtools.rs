@@ -32,7 +32,7 @@ fn r#TestDevtoolsTabs__test_lista_abas_da_sessao_do_agente(__args: Args) -> Obje
                             &object::local(&r#workspace_id, "workspace_id"),
                             &object::str_("ws1"),
                         ),
-                        "unit/test_workspace_devtools.py:20",
+                        "unit/test_workspace_devtools.py:23",
                         None,
                     );
                     return object::list(vec![object::dict(vec![
@@ -70,7 +70,7 @@ fn r#TestDevtoolsTabs__test_lista_abas_da_sessao_do_agente(__args: Args) -> Obje
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_workspace_devtools.py:27",
+            "unit/test_workspace_devtools.py:30",
             None,
         );
         object::assert_(
@@ -84,7 +84,7 @@ fn r#TestDevtoolsTabs__test_lista_abas_da_sessao_do_agente(__args: Args) -> Obje
                 ),
                 &object::str_("t1"),
             ),
-            "unit/test_workspace_devtools.py:28",
+            "unit/test_workspace_devtools.py:31",
             None,
         );
         object::assert_(
@@ -98,7 +98,7 @@ fn r#TestDevtoolsTabs__test_lista_abas_da_sessao_do_agente(__args: Args) -> Obje
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_workspace_devtools.py:29",
+            "unit/test_workspace_devtools.py:32",
             None,
         );
         Object::None
@@ -142,7 +142,7 @@ fn r#TestDevtoolsTabs__test_sem_sessao_devolve_lista_vazia(__args: Args) -> Obje
                 &object::getattr(&object::local(&r#result, "result"), "tabs"),
                 &object::list(vec![]),
             ),
-            "unit/test_workspace_devtools.py:40",
+            "unit/test_workspace_devtools.py:45",
             None,
         );
         Object::None
@@ -240,7 +240,7 @@ fn r#TestDevtoolsConsole__test_lista_mensagens_de_console(__args: Args) -> Objec
                 },
                 &object::list(vec![object::str_("hello"), object::str_("boom")]),
             ),
-            "unit/test_workspace_devtools.py:57",
+            "unit/test_workspace_devtools.py:64",
             None,
         );
         Object::None
@@ -281,7 +281,7 @@ fn r#TestDevtoolsConsole__test_sem_aba_devolve_lista_vazia_nao_erro(__args: Args
                 &object::getattr(&object::local(&r#result, "result"), "messages"),
                 &object::list(vec![]),
             ),
-            "unit/test_workspace_devtools.py:67",
+            "unit/test_workspace_devtools.py:76",
             None,
         );
         Object::None
@@ -342,7 +342,7 @@ fn r#TestDevtoolsConsole__test_limpar_console(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "status"),
                 &object::str_("ok"),
             ),
-            "unit/test_workspace_devtools.py:80",
+            "unit/test_workspace_devtools.py:89",
             None,
         );
         Object::None
@@ -380,7 +380,7 @@ fn r#TestDevtoolsConsole__test_limpar_console_sem_aba_retorna_erro_tipado(__args
                 &object::getattr(&object::local(&r#result, "result"), "status"),
                 &object::str_("error"),
             ),
-            "unit/test_workspace_devtools.py:92",
+            "unit/test_workspace_devtools.py:101",
             None,
         );
         Object::None
@@ -501,7 +501,7 @@ fn r#TestDevtoolsNetwork__test_lista_requisicoes_filtrando_por_resource_type(
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_workspace_devtools.py:123",
+            "unit/test_workspace_devtools.py:132",
             None,
         );
         object::assert_(
@@ -515,7 +515,7 @@ fn r#TestDevtoolsNetwork__test_lista_requisicoes_filtrando_por_resource_type(
                 ),
                 &object::str_("2"),
             ),
-            "unit/test_workspace_devtools.py:124",
+            "unit/test_workspace_devtools.py:133",
             None,
         );
         Object::None
@@ -553,7 +553,7 @@ fn r#TestDevtoolsNetwork__test_sem_aba_devolve_lista_vazia(__args: Args) -> Obje
                 &object::getattr(&object::local(&r#result, "result"), "requests"),
                 &object::list(vec![]),
             ),
-            "unit/test_workspace_devtools.py:134",
+            "unit/test_workspace_devtools.py:145",
             None,
         );
         Object::None
@@ -620,7 +620,7 @@ fn r#TestDevtoolsEvaluate__test_avalia_script_com_sucesso(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#result, "result"), "status"),
                 &object::str_("ok"),
             ),
-            "unit/test_workspace_devtools.py:150",
+            "unit/test_workspace_devtools.py:163",
             None,
         );
         object::assert_(
@@ -628,7 +628,7 @@ fn r#TestDevtoolsEvaluate__test_avalia_script_com_sucesso(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#result, "result"), "result"),
                 &Object::Int(42),
             ),
-            "unit/test_workspace_devtools.py:151",
+            "unit/test_workspace_devtools.py:164",
             None,
         );
         Object::None
@@ -699,7 +699,7 @@ fn r#TestDevtoolsEvaluate__test_script_com_excecao_nao_propaga(__args: Args) -> 
                 &object::getattr(&object::local(&r#result, "result"), "status"),
                 &object::str_("error"),
             ),
-            "unit/test_workspace_devtools.py:165",
+            "unit/test_workspace_devtools.py:180",
             None,
         );
         object::assert_(
@@ -707,7 +707,7 @@ fn r#TestDevtoolsEvaluate__test_script_com_excecao_nao_propaga(__args: Args) -> 
                 &object::getattr(&object::local(&r#result, "result"), "error"),
                 &Object::None,
             ),
-            "unit/test_workspace_devtools.py:166",
+            "unit/test_workspace_devtools.py:181",
             None,
         );
         object::assert_(
@@ -715,7 +715,7 @@ fn r#TestDevtoolsEvaluate__test_script_com_excecao_nao_propaga(__args: Args) -> 
                 &object::str_("SyntaxError"),
                 &object::getattr(&object::local(&r#result, "result"), "error"),
             ),
-            "unit/test_workspace_devtools.py:167",
+            "unit/test_workspace_devtools.py:182",
             None,
         );
         Object::None
@@ -762,7 +762,7 @@ fn r#TestDevtoolsEvaluate__test_sem_aba_devolve_erro_tipado(__args: Args) -> Obj
                 &object::getattr(&object::local(&r#result, "result"), "status"),
                 &object::str_("error"),
             ),
-            "unit/test_workspace_devtools.py:179",
+            "unit/test_workspace_devtools.py:196",
             None,
         );
         object::assert_(
@@ -770,7 +770,7 @@ fn r#TestDevtoolsEvaluate__test_sem_aba_devolve_erro_tipado(__args: Args) -> Obj
                 &object::getattr(&object::local(&r#result, "result"), "result"),
                 &Object::None,
             ),
-            "unit/test_workspace_devtools.py:180",
+            "unit/test_workspace_devtools.py:197",
             None,
         );
         Object::None

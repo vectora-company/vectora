@@ -65,7 +65,7 @@ fn r#test_persisted_same_key_is_idempotent_across_store_instances(__args: Args) 
             ),
             &Object::Int(1),
         ),
-        "unit/test_memory_store.py:29",
+        "unit/test_memory_store.py:33",
         None,
     );
     object::assert_(
@@ -88,7 +88,7 @@ fn r#test_persisted_same_key_is_idempotent_across_store_instances(__args: Args) 
             },
             &object::list(vec![object::str_("shared-key")]),
         ),
-        "unit/test_memory_store.py:30",
+        "unit/test_memory_store.py:34",
         None,
     );
     Object::None
@@ -147,7 +147,7 @@ fn r#test_persisted_same_key_with_different_payload_is_conflict(__args: Args) ->
             ),
             &Object::Int(1),
         ),
-        "unit/test_memory_store.py:45",
+        "unit/test_memory_store.py:49",
         None,
     );
     r#result = object::call_method(
@@ -166,7 +166,7 @@ fn r#test_persisted_same_key_with_different_payload_is_conflict(__args: Args) ->
             ),
             &object::str_("fato"),
         ),
-        "unit/test_memory_store.py:47",
+        "unit/test_memory_store.py:51",
         None,
     );
     Object::None
@@ -223,7 +223,7 @@ fn r#test_expire_then_purge_invalidated_respects_retention_and_batch(__args: Arg
             ),
             &Object::Int(1),
         ),
-        "unit/test_memory_store.py:61",
+        "unit/test_memory_store.py:67",
         None,
     );
     object::assert_(
@@ -241,7 +241,7 @@ fn r#test_expire_then_purge_invalidated_respects_retention_and_batch(__args: Arg
             ),
             &Object::Int(1),
         ),
-        "unit/test_memory_store.py:62",
+        "unit/test_memory_store.py:68",
         None,
     );
     object::assert_(
@@ -264,7 +264,7 @@ fn r#test_expire_then_purge_invalidated_respects_retention_and_batch(__args: Arg
             },
             &object::list(vec![object::str_("current")]),
         ),
-        "unit/test_memory_store.py:65",
+        "unit/test_memory_store.py:71",
         None,
     );
     Object::None
@@ -381,7 +381,7 @@ fn r#test_memory_authorization_isolates_scopes_and_global_records(__args: Args) 
             },
             &object::set(vec![object::str_("a")]),
         ),
-        "unit/test_memory_store.py:84",
+        "unit/test_memory_store.py:90",
         None,
     );
     let __manager9 = object::call(
@@ -430,7 +430,7 @@ fn r#test_memory_authorization_isolates_scopes_and_global_records(__args: Args) 
             },
             &object::set(vec![object::str_("a")]),
         ),
-        "unit/test_memory_store.py:89",
+        "unit/test_memory_store.py:95",
         None,
     );
     object::assert_(
@@ -465,7 +465,7 @@ fn r#test_memory_authorization_isolates_scopes_and_global_records(__args: Args) 
             },
             &object::set(vec![object::str_("a"), object::str_("g")]),
         ),
-        "unit/test_memory_store.py:90",
+        "unit/test_memory_store.py:96",
         None,
     );
     Object::None

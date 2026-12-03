@@ -133,7 +133,7 @@ fn r#test_setup_local_exige_ausencia_de_usuarios(__args: Args) -> Object {
             ),
             &Object::Int(409),
         ),
-        "unit/test_api_auth_setup_local.py:42",
+        "unit/test_api_auth_setup_local.py:45",
         None,
     );
     Object::None
@@ -202,7 +202,7 @@ fn r#test_setup_local_nome_obrigatorio(__args: Args) -> Object {
             ),
             &Object::Int(422),
         ),
-        "unit/test_api_auth_setup_local.py:49",
+        "unit/test_api_auth_setup_local.py:52",
         None,
     );
     Object::None
@@ -261,7 +261,7 @@ fn r#test_setup_local_persiste_e_desabilita_auth(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "ok"),
             &Object::Bool(true),
         ),
-        "unit/test_api_auth_setup_local.py:58",
+        "unit/test_api_auth_setup_local.py:63",
         None,
     );
     object::assert_(
@@ -272,7 +272,7 @@ fn r#test_setup_local_persiste_e_desabilita_auth(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_api_auth_setup_local.py:59",
+        "unit/test_api_auth_setup_local.py:64",
         None,
     );
     object::assert_(
@@ -283,7 +283,7 @@ fn r#test_setup_local_persiste_e_desabilita_auth(__args: Args) -> Object {
             ),
             &object::str_("Bruno"),
         ),
-        "unit/test_api_auth_setup_local.py:60",
+        "unit/test_api_auth_setup_local.py:65",
         None,
     );
     object::assert_(
@@ -294,7 +294,7 @@ fn r#test_setup_local_persiste_e_desabilita_auth(__args: Args) -> Object {
             ),
             &object::str_("Vectora"),
         ),
-        "unit/test_api_auth_setup_local.py:61",
+        "unit/test_api_auth_setup_local.py:66",
         None,
     );
     Object::None
@@ -353,7 +353,7 @@ fn r#test_setup_local_nao_toca_env_file(__args: Args) -> Object {
             "exists",
             Args::new(vec![], vec![]),
         )),
-        "unit/test_api_auth_setup_local.py:71",
+        "unit/test_api_auth_setup_local.py:76",
         None,
     );
     Object::None
@@ -406,7 +406,7 @@ fn r#test_setup_local_empresa_opcional_vai_pro_store(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "ok"),
             &Object::Bool(true),
         ),
-        "unit/test_api_auth_setup_local.py:78",
+        "unit/test_api_auth_setup_local.py:85",
         None,
     );
     object::assert_(
@@ -417,7 +417,7 @@ fn r#test_setup_local_empresa_opcional_vai_pro_store(__args: Args) -> Object {
             ),
             &object::str_("Bruno"),
         ),
-        "unit/test_api_auth_setup_local.py:79",
+        "unit/test_api_auth_setup_local.py:86",
         None,
     );
     object::assert_(
@@ -428,7 +428,7 @@ fn r#test_setup_local_empresa_opcional_vai_pro_store(__args: Args) -> Object {
             ),
             &object::str_(""),
         ),
-        "unit/test_api_auth_setup_local.py:80",
+        "unit/test_api_auth_setup_local.py:87",
         None,
     );
     Object::None
@@ -487,7 +487,7 @@ fn r#test_setup_local_persiste_username_normalizado(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "ok"),
             &Object::Bool(true),
         ),
-        "unit/test_api_auth_setup_local.py:91",
+        "unit/test_api_auth_setup_local.py:100",
         None,
     );
     object::assert_(
@@ -498,7 +498,7 @@ fn r#test_setup_local_persiste_username_normalizado(__args: Args) -> Object {
             ),
             &object::str_("brunosoares"),
         ),
-        "unit/test_api_auth_setup_local.py:92",
+        "unit/test_api_auth_setup_local.py:101",
         None,
     );
     Object::None
@@ -551,7 +551,7 @@ fn r#test_setup_local_username_ausente_nao_quebra(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "ok"),
             &Object::Bool(true),
         ),
-        "unit/test_api_auth_setup_local.py:100",
+        "unit/test_api_auth_setup_local.py:111",
         None,
     );
     object::assert_(
@@ -562,7 +562,7 @@ fn r#test_setup_local_username_ausente_nao_quebra(__args: Args) -> Object {
             ),
             &object::str_(""),
         ),
-        "unit/test_api_auth_setup_local.py:101",
+        "unit/test_api_auth_setup_local.py:112",
         None,
     );
     Object::None
@@ -598,7 +598,7 @@ fn r#test_setup_complete_falso_em_instalacao_virgem(__args: Args) -> Object {
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_api_auth_setup_local.py:114",
+            "unit/test_api_auth_setup_local.py:125",
             None,
         );
         Flow::Normal
@@ -665,7 +665,7 @@ fn r#test_setup_complete_verdadeiro_apos_setup_local(__args: Args) -> Object {
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_api_auth_setup_local.py:128",
+            "unit/test_api_auth_setup_local.py:141",
             None,
         );
         Flow::Normal
@@ -709,7 +709,7 @@ fn r#test_setup_complete_verdadeiro_com_usuarios_cadastrados(__args: Args) -> Ob
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_api_auth_setup_local.py:136",
+            "unit/test_api_auth_setup_local.py:149",
             None,
         );
         Flow::Normal
@@ -759,7 +759,7 @@ fn r#test_setup_complete_ignora_perfil_local_vazio(__args: Args) -> Object {
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_api_auth_setup_local.py:146",
+            "unit/test_api_auth_setup_local.py:161",
             None,
         );
         Flow::Normal

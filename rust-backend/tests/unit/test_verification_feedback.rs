@@ -175,7 +175,7 @@ fn r#test_evidence_entry_carries_a_capped_failure_feedback(__args: Args) -> Obje
                 vec![],
             ),
         ),
-        "unit/test_verification_feedback.py:69",
+        "unit/test_verification_feedback.py:72",
         None,
     );
     object::assert_(
@@ -186,7 +186,7 @@ fn r#test_evidence_entry_carries_a_capped_failure_feedback(__args: Args) -> Obje
             ),
             &object::name("backend.services.verification.engine.FEEDBACK_MAX_CHARS"),
         ),
-        "unit/test_verification_feedback.py:70",
+        "unit/test_verification_feedback.py:73",
         None,
     );
     Object::None
@@ -218,7 +218,7 @@ fn r#test_failed_previous_run_produces_a_note(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#note, "note"), &Object::None),
-            "unit/test_verification_feedback.py:78",
+            "unit/test_verification_feedback.py:81",
             None,
         );
         object::assert_(
@@ -226,7 +226,7 @@ fn r#test_failed_previous_run_produces_a_note(__args: Args) -> Object {
                 &object::str_("pytest: 2 testes falharam"),
                 &object::local(&r#note, "note"),
             ),
-            "unit/test_verification_feedback.py:79",
+            "unit/test_verification_feedback.py:82",
             None,
         );
         object::assert_(
@@ -234,7 +234,7 @@ fn r#test_failed_previous_run_produces_a_note(__args: Args) -> Object {
                 &object::str_("verificação do turno anterior falhou"),
                 &object::local(&r#note, "note"),
             ),
-            "unit/test_verification_feedback.py:80",
+            "unit/test_verification_feedback.py:83",
             None,
         );
         Object::None
@@ -268,7 +268,7 @@ fn r#test_passed_previous_run_produces_no_note(__args: Args) -> Object {
                 )),
                 &Object::None,
             ),
-            "unit/test_verification_feedback.py:86",
+            "unit/test_verification_feedback.py:91",
             None,
         );
         Object::None
@@ -302,7 +302,7 @@ fn r#test_the_current_run_is_never_its_own_previous(__args: Args) -> Object {
                 )),
                 &Object::None,
             ),
-            "unit/test_verification_feedback.py:92",
+            "unit/test_verification_feedback.py:99",
             None,
         );
         Object::None
@@ -365,7 +365,7 @@ fn r#test_note_goes_after_the_leading_system_messages(__args: Args) -> Object {
                 object::str_("oi"),
             ]),
         ),
-        "unit/test_verification_feedback.py:103",
+        "unit/test_verification_feedback.py:110",
         None,
     );
     object::assert_(
@@ -379,7 +379,7 @@ fn r#test_note_goes_after_the_leading_system_messages(__args: Args) -> Object {
             ),
             &object::local(&r#history, "history"),
         ),
-        "unit/test_verification_feedback.py:104",
+        "unit/test_verification_feedback.py:111",
         None,
     );
     Object::None
@@ -600,7 +600,7 @@ fn r#test_next_turn_sends_the_failure_to_the_model(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_verification_feedback.py:148",
+            "unit/test_verification_feedback.py:169",
             None,
         );
         Object::None

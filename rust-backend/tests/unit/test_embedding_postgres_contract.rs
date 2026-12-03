@@ -36,7 +36,9 @@ fn r#_ConnectionContext____aenter__(__args: Args) -> Object {
 
 fn r#_ConnectionContext____aexit__(__args: Args) -> Object {
     let mut self__ = __args.bind(0, "self", None);
-    let mut r#_args = __args.rest(1);
+    let mut r#_exc_type = __args.bind(1, "_exc_type", None);
+    let mut r#_exc = __args.bind(2, "_exc", None);
+    let mut r#_traceback = __args.bind(3, "_traceback", None);
     object::coroutine(move || Object::None)
 }
 
@@ -174,7 +176,7 @@ fn r#test_postgres_enqueue_preserves_job_and_metadata(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#args, "args"), &Object::Int(1)),
                 &object::local(&r#queue_id, "queue_id"),
             ),
-            "unit/test_embedding_postgres_contract.py:44",
+            "unit/test_embedding_postgres_contract.py:49",
             None,
         );
         r#task = object::call(
@@ -192,7 +194,7 @@ fn r#test_postgres_enqueue_preserves_job_and_metadata(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#task, "task"), &object::str_("text")),
                 &object::str_("conteúdo"),
             ),
-            "unit/test_embedding_postgres_contract.py:46",
+            "unit/test_embedding_postgres_contract.py:51",
             None,
         );
         object::assert_(
@@ -200,7 +202,7 @@ fn r#test_postgres_enqueue_preserves_job_and_metadata(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#task, "task"), &object::str_("collection")),
                 &object::str_("docs"),
             ),
-            "unit/test_embedding_postgres_contract.py:47",
+            "unit/test_embedding_postgres_contract.py:52",
             None,
         );
         object::assert_(
@@ -217,7 +219,7 @@ fn r#test_postgres_enqueue_preserves_job_and_metadata(__args: Args) -> Object {
                 ),
                 &object::dict(vec![(object::str_("workspace_id"), object::str_("w"))]),
             ),
-            "unit/test_embedding_postgres_contract.py:48",
+            "unit/test_embedding_postgres_contract.py:53",
             None,
         );
         object::assert_(
@@ -225,7 +227,7 @@ fn r#test_postgres_enqueue_preserves_job_and_metadata(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#task, "task"), &object::str_("job_id")),
                 &object::str_("job"),
             ),
-            "unit/test_embedding_postgres_contract.py:49",
+            "unit/test_embedding_postgres_contract.py:54",
             None,
         );
         Object::None
@@ -301,7 +303,7 @@ fn r#test_postgres_job_stats_count_only_requested_job(__args: Args) -> Object {
                     (object::str_("total"), Object::Int(3)),
                 ]),
             ),
-            "unit/test_embedding_postgres_contract.py:67",
+            "unit/test_embedding_postgres_contract.py:72",
             None,
         );
         object::assert_(
@@ -318,7 +320,7 @@ fn r#test_postgres_job_stats_count_only_requested_job(__args: Args) -> Object {
                 ),
                 &object::str_("job-1"),
             ),
-            "unit/test_embedding_postgres_contract.py:75",
+            "unit/test_embedding_postgres_contract.py:80",
             None,
         );
         Object::None
@@ -371,7 +373,7 @@ fn r#test_postgres_pending_exposes_job_id(__args: Args) -> Object {
                 ),
                 &object::str_("job"),
             ),
-            "unit/test_embedding_postgres_contract.py:87",
+            "unit/test_embedding_postgres_contract.py:92",
             None,
         );
         Object::None

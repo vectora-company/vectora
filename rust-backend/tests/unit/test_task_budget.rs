@@ -181,12 +181,12 @@ fn r#TestRastreioDeCusto__test_usage_metadata_vira_custo_estimado(__args: Args) 
     );
     object::assert_(
         &object::is_not(&object::local(&r#custo, "custo"), &Object::None),
-        "unit/test_task_budget.py:105",
+        "unit/test_task_budget.py:116",
         None,
     );
     object::assert_(
         &object::gt(&object::local(&r#custo, "custo"), &Object::Int(0)),
-        "unit/test_task_budget.py:106",
+        "unit/test_task_budget.py:117",
         None,
     );
     Object::None
@@ -202,7 +202,7 @@ fn r#TestRastreioDeCusto__test_sem_usage_metadata_devolve_none_e_nao_zero(__args
             ),
             &Object::None,
         ),
-        "unit/test_task_budget.py:113",
+        "unit/test_task_budget.py:124",
         None,
     );
     object::assert_(
@@ -216,7 +216,7 @@ fn r#TestRastreioDeCusto__test_sem_usage_metadata_devolve_none_e_nao_zero(__args
             ),
             &Object::None,
         ),
-        "unit/test_task_budget.py:114",
+        "unit/test_task_budget.py:125",
         None,
     );
     Object::None
@@ -241,7 +241,7 @@ fn r#TestRastreioDeCusto__test_modelo_sem_tabela_de_preco_devolve_none(__args: A
             ),
             &Object::None,
         ),
-        "unit/test_task_budget.py:121",
+        "unit/test_task_budget.py:132",
         None,
     );
     Object::None
@@ -302,11 +302,16 @@ fn r#TestRastreioDeCusto__test_custo_e_persistido_na_run(__args: Args) -> Object
             Flow::Normal => {}
         }
         object::assert_(
+            &object::is_not(&object::local(&r#row, "row"), &Object::None),
+            "unit/test_task_budget.py:153",
+            None,
+        );
+        object::assert_(
             &object::cmp_eq(
                 &object::getitem(&object::local(&r#row, "row"), &object::str_("tokens_used")),
                 &Object::Int(1500),
             ),
-            "unit/test_task_budget.py:142",
+            "unit/test_task_budget.py:154",
             None,
         );
         object::assert_(
@@ -320,7 +325,7 @@ fn r#TestRastreioDeCusto__test_custo_e_persistido_na_run(__args: Args) -> Object
                     Args::new(vec![Object::Float(2.5)], vec![]),
                 ),
             ),
-            "unit/test_task_budget.py:143",
+            "unit/test_task_budget.py:155",
             None,
         );
         Object::None
@@ -383,11 +388,16 @@ fn r#TestRastreioDeCusto__test_liveness_e_persistido_junto_do_custo(__args: Args
             Flow::Normal => {}
         }
         object::assert_(
+            &object::is_not(&object::local(&r#row, "row"), &Object::None),
+            "unit/test_task_budget.py:176",
+            None,
+        );
+        object::assert_(
             &object::cmp_eq(
                 &object::getitem(&object::local(&r#row, "row"), &object::str_("liveness")),
                 &object::str_("planning_only"),
             ),
-            "unit/test_task_budget.py:162",
+            "unit/test_task_budget.py:177",
             None,
         );
         Object::None
@@ -449,11 +459,16 @@ fn r#TestRastreioDeCusto__test_liveness_ausente_por_padrao(__args: Args) -> Obje
             Flow::Normal => {}
         }
         object::assert_(
+            &object::is_not(&object::local(&r#row, "row"), &Object::None),
+            "unit/test_task_budget.py:194",
+            None,
+        );
+        object::assert_(
             &object::is(
                 &object::getitem(&object::local(&r#row, "row"), &object::str_("liveness")),
                 &Object::None,
             ),
-            "unit/test_task_budget.py:179",
+            "unit/test_task_budget.py:195",
             None,
         );
         Object::None
@@ -540,7 +555,7 @@ fn r#TestCorteAutomatico__test_task_sem_budget_nunca_e_barrada(__args: Args) -> 
                 )),
                 &Object::Bool(true),
             ),
-            "unit/test_task_budget.py:192",
+            "unit/test_task_budget.py:208",
             None,
         );
         Object::None
@@ -579,7 +594,7 @@ fn r#TestCorteAutomatico__test_task_sem_budget_herda_do_perfil(__args: Args) -> 
                             &object::local(&r#profile_id, "profile_id"),
                             &object::str_("prof-1"),
                         ),
-                        "unit/test_task_budget.py:207",
+                        "unit/test_task_budget.py:225",
                         None,
                     );
                     return object::call(
@@ -609,7 +624,7 @@ fn r#TestCorteAutomatico__test_task_sem_budget_herda_do_perfil(__args: Args) -> 
                 )),
                 &Object::Bool(false),
             ),
-            "unit/test_task_budget.py:214",
+            "unit/test_task_budget.py:232",
             None,
         );
         Object::None
@@ -675,7 +690,7 @@ fn r#TestCorteAutomatico__test_budget_proprio_da_task_nao_e_sobrescrito_pelo_per
                 )),
                 &Object::Bool(true),
             ),
-            "unit/test_task_budget.py:235",
+            "unit/test_task_budget.py:253",
             None,
         );
         Object::None
@@ -738,7 +753,7 @@ fn r#TestCorteAutomatico__test_falha_ao_carregar_perfil_degrada_para_sem_limite(
                 )),
                 &Object::Bool(true),
             ),
-            "unit/test_task_budget.py:255",
+            "unit/test_task_budget.py:273",
             None,
         );
         Object::None
@@ -777,7 +792,7 @@ fn r#TestCorteAutomatico__test_dentro_do_budget_libera(__args: Args) -> Object {
                 )),
                 &Object::Bool(true),
             ),
-            "unit/test_task_budget.py:265",
+            "unit/test_task_budget.py:283",
             None,
         );
         Object::None
@@ -816,7 +831,7 @@ fn r#TestCorteAutomatico__test_budget_estourado_barra_a_proxima_run(__args: Args
                 )),
                 &Object::Bool(false),
             ),
-            "unit/test_task_budget.py:275",
+            "unit/test_task_budget.py:293",
             None,
         );
         Object::None
@@ -853,7 +868,7 @@ fn r#TestCorteAutomatico__test_task_barrada_vira_blocked_com_capability(__args: 
                 &object::getitem(&object::local(&r#estado, "estado"), &object::str_("status")),
                 &object::str_("blocked"),
             ),
-            "unit/test_task_budget.py:290",
+            "unit/test_task_budget.py:310",
             None,
         );
         object::assert_(
@@ -864,7 +879,7 @@ fn r#TestCorteAutomatico__test_task_barrada_vira_blocked_com_capability(__args: 
                 ),
                 &object::str_("capability"),
             ),
-            "unit/test_task_budget.py:291",
+            "unit/test_task_budget.py:311",
             None,
         );
         object::assert_(
@@ -892,7 +907,7 @@ fn r#TestCorteAutomatico__test_task_barrada_vira_blocked_com_capability(__args: 
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_task_budget.py:292",
+            "unit/test_task_budget.py:312",
             None,
         );
         Object::None
@@ -942,7 +957,7 @@ fn r#TestCorteAutomatico__test_run_sem_custo_conhecido_nao_conta_como_zero(__arg
                     Args::new(vec![Object::Float(40.0)], vec![]),
                 ),
             ),
-            "unit/test_task_budget.py:305",
+            "unit/test_task_budget.py:327",
             None,
         );
         object::assert_(
@@ -950,7 +965,7 @@ fn r#TestCorteAutomatico__test_run_sem_custo_conhecido_nao_conta_como_zero(__arg
                 &object::local(&r#desconhecidas, "desconhecidas"),
                 &Object::Int(1),
             ),
-            "unit/test_task_budget.py:306",
+            "unit/test_task_budget.py:328",
             None,
         );
         Object::None
@@ -973,7 +988,7 @@ fn r#TestCorteAutomatico__test_budget_zero_barra_de_cara(__args: Args) -> Object
                 )),
                 &Object::Bool(false),
             ),
-            "unit/test_task_budget.py:316",
+            "unit/test_task_budget.py:338",
             None,
         );
         Object::None
@@ -1013,7 +1028,7 @@ fn r#TestWarnPercent__test_cruzar_warn_percent_nao_bloqueia_mas_sinaliza(__args:
                 )),
                 &Object::Bool(true),
             ),
-            "unit/test_task_budget.py:330",
+            "unit/test_task_budget.py:354",
             None,
         );
         r#status = object::await_(object::call(
@@ -1025,7 +1040,7 @@ fn r#TestWarnPercent__test_cruzar_warn_percent_nao_bloqueia_mas_sinaliza(__args:
                 &object::getitem(&object::local(&r#status, "status"), &object::str_("warn")),
                 &Object::Bool(true),
             ),
-            "unit/test_task_budget.py:332",
+            "unit/test_task_budget.py:356",
             None,
         );
         object::assert_(
@@ -1033,7 +1048,7 @@ fn r#TestWarnPercent__test_cruzar_warn_percent_nao_bloqueia_mas_sinaliza(__args:
                 &object::getitem(&object::local(&r#status, "status"), &object::str_("over")),
                 &Object::Bool(false),
             ),
-            "unit/test_task_budget.py:333",
+            "unit/test_task_budget.py:357",
             None,
         );
         Object::None
@@ -1068,7 +1083,7 @@ fn r#TestWarnPercent__test_sem_warn_percent_configurado_nao_quebra(__args: Args)
                 )),
                 &Object::Bool(true),
             ),
-            "unit/test_task_budget.py:345",
+            "unit/test_task_budget.py:371",
             None,
         );
         r#status = object::await_(object::call(
@@ -1080,7 +1095,7 @@ fn r#TestWarnPercent__test_sem_warn_percent_configurado_nao_quebra(__args: Args)
                 &object::getitem(&object::local(&r#status, "status"), &object::str_("warn")),
                 &Object::Bool(false),
             ),
-            "unit/test_task_budget.py:347",
+            "unit/test_task_budget.py:373",
             None,
         );
         Object::None
@@ -1116,7 +1131,7 @@ fn r#TestWarnPercent__test_estourar_o_teto_marca_warn_e_over_juntos(__args: Args
                 &object::getitem(&object::local(&r#status, "status"), &object::str_("warn")),
                 &Object::Bool(true),
             ),
-            "unit/test_task_budget.py:357",
+            "unit/test_task_budget.py:385",
             None,
         );
         object::assert_(
@@ -1124,7 +1139,7 @@ fn r#TestWarnPercent__test_estourar_o_teto_marca_warn_e_over_juntos(__args: Args
                 &object::getitem(&object::local(&r#status, "status"), &object::str_("over")),
                 &Object::Bool(true),
             ),
-            "unit/test_task_budget.py:358",
+            "unit/test_task_budget.py:386",
             None,
         );
         Object::None
@@ -1148,7 +1163,7 @@ fn r#TestWarnPercent__test_task_inexistente_devolve_status_neutro(__args: Args) 
                 ),
                 &Object::None,
             ),
-            "unit/test_task_budget.py:369",
+            "unit/test_task_budget.py:397",
             None,
         );
         object::assert_(
@@ -1156,7 +1171,7 @@ fn r#TestWarnPercent__test_task_inexistente_devolve_status_neutro(__args: Args) 
                 &object::getitem(&object::local(&r#status, "status"), &object::str_("warn")),
                 &Object::Bool(false),
             ),
-            "unit/test_task_budget.py:370",
+            "unit/test_task_budget.py:398",
             None,
         );
         object::assert_(
@@ -1164,7 +1179,7 @@ fn r#TestWarnPercent__test_task_inexistente_devolve_status_neutro(__args: Args) 
                 &object::getitem(&object::local(&r#status, "status"), &object::str_("over")),
                 &Object::Bool(false),
             ),
-            "unit/test_task_budget.py:371",
+            "unit/test_task_budget.py:399",
             None,
         );
         Object::None
@@ -1218,6 +1233,7 @@ fn r#TestRunEmAndamento__test_estourar_no_meio_nao_aborta_a_run_atual(__args: Ar
     let mut r#db = __args.bind(1, "db", None);
     object::coroutine(move || {
         let mut r#cur = Object::Unbound;
+        let mut r#row = Object::Unbound;
         object::await_(r#_task(Args::new(
             vec![object::local(&r#db, "db"), object::str_("t1")],
             vec![("budget_cents", Object::Int(50))],
@@ -1252,19 +1268,22 @@ fn r#TestRunEmAndamento__test_estourar_no_meio_nao_aborta_a_run_atual(__args: Ar
         );
         let __flow = object::with(&__manager9, |__entered8| {
             r#cur = __entered8;
+            r#row = object::await_(object::call_method(
+                &object::local(&r#cur, "cur"),
+                "fetchone",
+                Args::new(vec![], vec![]),
+            ));
+            object::assert_(
+                &object::is_not(&object::local(&r#row, "row"), &Object::None),
+                "unit/test_task_budget.py:422",
+                None,
+            );
             object::assert_(
                 &object::cmp_eq(
-                    &object::getitem(
-                        &object::await_(object::call_method(
-                            &object::local(&r#cur, "cur"),
-                            "fetchone",
-                            Args::new(vec![], vec![]),
-                        )),
-                        &object::str_("status"),
-                    ),
+                    &object::getitem(&object::local(&r#row, "row"), &object::str_("status")),
                     &object::str_("done"),
                 ),
-                "unit/test_task_budget.py:391",
+                "unit/test_task_budget.py:423",
                 None,
             );
             Flow::Normal
@@ -1283,7 +1302,7 @@ fn r#TestRunEmAndamento__test_estourar_no_meio_nao_aborta_a_run_atual(__args: Ar
                 )),
                 &Object::Bool(false),
             ),
-            "unit/test_task_budget.py:394",
+            "unit/test_task_budget.py:426",
             None,
         );
         Object::None

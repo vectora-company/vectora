@@ -102,7 +102,7 @@ fn r#test_start_cache_sync_registra_subscribers(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_cache_sync.py:35",
+            "unit/test_cache_sync.py:36",
             None,
         );
         object::assert_(
@@ -110,7 +110,7 @@ fn r#test_start_cache_sync_registra_subscribers(__args: Args) -> Object {
                 &object::name("backend.embedding.cache_sync.CHANNEL_TOOLS"),
                 &object::getattr(&object::local(&r#kv, "kv"), "_subs"),
             ),
-            "unit/test_cache_sync.py:36",
+            "unit/test_cache_sync.py:37",
             None,
         );
         object::assert_(
@@ -118,7 +118,7 @@ fn r#test_start_cache_sync_registra_subscribers(__args: Args) -> Object {
                 &object::name("backend.embedding.cache_sync.CHANNEL_POLICY"),
                 &object::getattr(&object::local(&r#kv, "kv"), "_subs"),
             ),
-            "unit/test_cache_sync.py:37",
+            "unit/test_cache_sync.py:38",
             None,
         );
         object::assert_(
@@ -126,7 +126,7 @@ fn r#test_start_cache_sync_registra_subscribers(__args: Args) -> Object {
                 &object::name("backend.embedding.cache_sync.CHANNEL_WS_ACTIVE"),
                 &object::getattr(&object::local(&r#kv, "kv"), "_subs"),
             ),
-            "unit/test_cache_sync.py:38",
+            "unit/test_cache_sync.py:39",
             None,
         );
         Object::None
@@ -172,7 +172,7 @@ fn r#test_start_cache_sync_registra_bridge_sse(__args: Args) -> Object {
                 &object::name("backend.api.handlers.webhooks.CHANNEL_SSE"),
                 &object::getattr(&object::local(&r#kv, "kv"), "_subs"),
             ),
-            "unit/test_cache_sync.py:51",
+            "unit/test_cache_sync.py:52",
             None,
         );
         Object::None
@@ -187,7 +187,13 @@ fn r#test_tools_changed_avanca_versao_e_dropa_cache(__args: Args) -> Object {
         ));
         object::setitem(
             &object::name("backend.workspace.plugins._mcp_tools_cache"),
-            &object::tuple(vec![object::str_("u1"), Object::None]),
+            &object::tuple(vec![
+                object::str_("u1"),
+                Object::None,
+                Object::None,
+                Object::None,
+                Object::None,
+            ]),
             object::tuple(vec![
                 Object::Int(0),
                 Object::Int(0),
@@ -234,15 +240,21 @@ fn r#test_tools_changed_avanca_versao_e_dropa_cache(__args: Args) -> Object {
                 ),
                 &Object::Int(5),
             ),
-            "unit/test_cache_sync.py:66",
+            "unit/test_cache_sync.py:67",
             None,
         );
         object::assert_(
             &object::not_in(
-                &object::tuple(vec![object::str_("u1"), Object::None]),
+                &object::tuple(vec![
+                    object::str_("u1"),
+                    Object::None,
+                    Object::None,
+                    Object::None,
+                    Object::None,
+                ]),
                 &object::name("backend.workspace.plugins._mcp_tools_cache"),
             ),
-            "unit/test_cache_sync.py:67",
+            "unit/test_cache_sync.py:68",
             None,
         );
         Object::None
@@ -262,7 +274,13 @@ fn r#test_tools_changed_versao_antiga_e_noop(__args: Args) -> Object {
         );
         object::setitem(
             &object::name("backend.workspace.plugins._mcp_tools_cache"),
-            &object::tuple(vec![object::str_("u1"), Object::None]),
+            &object::tuple(vec![
+                object::str_("u1"),
+                Object::None,
+                Object::None,
+                Object::None,
+                Object::None,
+            ]),
             object::tuple(vec![
                 Object::Int(10),
                 Object::Int(0),
@@ -309,15 +327,21 @@ fn r#test_tools_changed_versao_antiga_e_noop(__args: Args) -> Object {
                 ),
                 &Object::Int(10),
             ),
-            "unit/test_cache_sync.py:84",
+            "unit/test_cache_sync.py:85",
             None,
         );
         object::assert_(
             &object::in_(
-                &object::tuple(vec![object::str_("u1"), Object::None]),
+                &object::tuple(vec![
+                    object::str_("u1"),
+                    Object::None,
+                    Object::None,
+                    Object::None,
+                    Object::None,
+                ]),
                 &object::name("backend.workspace.plugins._mcp_tools_cache"),
             ),
-            "unit/test_cache_sync.py:85",
+            "unit/test_cache_sync.py:86",
             None,
         );
         Object::None
@@ -394,7 +418,7 @@ fn r#test_tools_changed_scoped_invalida_cache_mesmo_com_versao_antiga(__args: Ar
                 ),
                 &Object::Int(10),
             ),
-            "unit/test_cache_sync.py:111",
+            "unit/test_cache_sync.py:112",
             None,
         );
         object::assert_(
@@ -402,7 +426,7 @@ fn r#test_tools_changed_scoped_invalida_cache_mesmo_com_versao_antiga(__args: Ar
                 &object::local(&r#scoped_key, "scoped_key"),
                 &object::name("backend.workspace.plugins._mcp_tools_cache"),
             ),
-            "unit/test_cache_sync.py:112",
+            "unit/test_cache_sync.py:113",
             None,
         );
         Object::None
@@ -446,7 +470,7 @@ fn r#test_policy_changed_avanca_versao(__args: Args) -> Object {
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_cache_sync.py:121",
+            "unit/test_cache_sync.py:122",
             None,
         );
         Object::None
@@ -523,7 +547,7 @@ fn r#test_ws_active_changed_aplica_no_registry(__args: Args) -> Object {
                     object::str_("u3"),
                 ])]),
             ),
-            "unit/test_cache_sync.py:141",
+            "unit/test_cache_sync.py:142",
             None,
         );
         Object::None
@@ -590,7 +614,7 @@ fn r#TestStopCacheSyncSemInicializar__test_nao_inicializa_kv_quando_nunca_foi_us
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_cache_sync.py:159",
+            "unit/test_cache_sync.py:160",
             None,
         );
         object::await_(object::call(
@@ -605,7 +629,7 @@ fn r#TestStopCacheSyncSemInicializar__test_nao_inicializa_kv_quando_nunca_foi_us
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_cache_sync.py:163",
+            "unit/test_cache_sync.py:164",
             None,
         );
         Object::None
@@ -629,7 +653,7 @@ fn r#TestStopCacheSyncSemInicializar__test_fecha_o_kv_quando_ja_estava_inicializ
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_cache_sync.py:168",
+            "unit/test_cache_sync.py:169",
             None,
         );
         object::await_(object::call(
@@ -644,7 +668,7 @@ fn r#TestStopCacheSyncSemInicializar__test_fecha_o_kv_quando_ja_estava_inicializ
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_cache_sync.py:174",
+            "unit/test_cache_sync.py:175",
             None,
         );
         Object::None

@@ -35,7 +35,7 @@ fn r#TestUserIdFromCtx__test_returns_user_namespace_when_user_id_present(__args:
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#result, "result"), &object::str_("abc123")),
-        "unit/test_memory.py:37",
+        "unit/test_memory.py:39",
         None,
     );
     Object::None
@@ -64,7 +64,7 @@ fn r#TestUserIdFromCtx__test_returns_workspace_namespace_when_no_user_id(__args:
             &object::local(&r#result, "result"),
             &object::str_("workspace_ws1"),
         ),
-        "unit/test_memory.py:45",
+        "unit/test_memory.py:47",
         None,
     );
     Object::None
@@ -95,7 +95,7 @@ fn r#TestUserIdFromCtx__test_workspace_takes_precedence_over_thread_when_no_user
             &object::local(&r#result, "result"),
             &object::str_("workspace_ws1"),
         ),
-        "unit/test_memory.py:53",
+        "unit/test_memory.py:55",
         None,
     );
     Object::None
@@ -125,7 +125,7 @@ fn r#TestUserIdFromCtx__test_user_id_takes_precedence_over_workspace(__args: Arg
             &object::local(&r#result, "result"),
             &object::str_("user_abc"),
         ),
-        "unit/test_memory.py:61",
+        "unit/test_memory.py:63",
         None,
     );
     Object::None
@@ -148,7 +148,7 @@ fn r#TestUserIdFromCtx__test_returns_session_namespace_when_only_thread_id(__arg
             &object::local(&r#result, "result"),
             &object::str_("session_thread-xyz"),
         ),
-        "unit/test_memory.py:69",
+        "unit/test_memory.py:71",
         None,
     );
     Object::None
@@ -169,7 +169,7 @@ fn r#TestUserIdFromCtx__test_returns_default_when_ctx_is_bare(__args: Args) -> O
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#result, "result"), &object::str_("local")),
-        "unit/test_memory.py:76",
+        "unit/test_memory.py:78",
         None,
     );
     Object::None
@@ -190,7 +190,7 @@ fn r#TestUserIdFromCtx__test_user_namespace_format(__args: Args) -> Object {
             ),
             &object::str_("user-99"),
         ),
-        "unit/test_memory.py:84",
+        "unit/test_memory.py:86",
         None,
     );
     object::assert_(
@@ -205,7 +205,7 @@ fn r#TestUserIdFromCtx__test_user_namespace_format(__args: Args) -> Object {
                 object::str_("memories"),
             ]),
         ),
-        "unit/test_memory.py:85",
+        "unit/test_memory.py:87",
         None,
     );
     Object::None
@@ -282,7 +282,7 @@ fn r#TestUserIdFromCtx__test_memory_namespace_isolated_by_org_and_workspace(
                 object::str_("memories"),
             ]),
         ),
-        "unit/test_memory.py:101",
+        "unit/test_memory.py:103",
         None,
     );
     object::assert_(
@@ -290,7 +290,7 @@ fn r#TestUserIdFromCtx__test_memory_namespace_isolated_by_org_and_workspace(
             &object::local(&r#first, "first"),
             &object::local(&r#second, "second"),
         ),
-        "unit/test_memory.py:110",
+        "unit/test_memory.py:112",
         None,
     );
     object::assert_(
@@ -298,7 +298,7 @@ fn r#TestUserIdFromCtx__test_memory_namespace_isolated_by_org_and_workspace(
             &object::local(&r#first, "first"),
             &object::local(&r#other_org, "other_org"),
         ),
-        "unit/test_memory.py:111",
+        "unit/test_memory.py:113",
         None,
     );
     Object::None
@@ -313,7 +313,7 @@ fn r#TestMemoryHandlerExists__test_memory_handler_module_exists(__args: Args) ->
     let mut self__ = __args.bind(0, "self", None);
     object::assert_(
         &object::is_not(&object::name("backend.api.handlers.memory"), &Object::None),
-        "unit/test_memory.py:126",
+        "unit/test_memory.py:128",
         None,
     );
     Object::None
@@ -326,7 +326,7 @@ fn r#TestMemoryHandlerExists__test_router_exists(__args: Args) -> Object {
             &object::name("backend.api.handlers.memory.router"),
             &Object::None,
         ),
-        "unit/test_memory.py:132",
+        "unit/test_memory.py:134",
         None,
     );
     Object::None
@@ -363,7 +363,7 @@ fn r#TestMemoryHandlerExists__test_list_memories_route_registered(__args: Args) 
                 vec![],
             ),
         ),
-        "unit/test_memory.py:139",
+        "unit/test_memory.py:141",
         None,
     );
     Object::None
@@ -400,7 +400,7 @@ fn r#TestMemoryHandlerExists__test_delete_memory_route_registered(__args: Args) 
                 vec![],
             ),
         ),
-        "unit/test_memory.py:146",
+        "unit/test_memory.py:148",
         None,
     );
     Object::None
@@ -485,7 +485,7 @@ fn r#TestNamespaceIsolation__test_user_namespace_not_equal_to_session_namespace(
             &object::local(&r#user_ns, "user_ns"),
             &object::local(&r#session_ns, "session_ns"),
         ),
-        "unit/test_memory.py:164",
+        "unit/test_memory.py:166",
         None,
     );
     Object::None
@@ -528,7 +528,7 @@ fn r#TestNamespaceIsolation__test_user_namespace_not_equal_to_workspace_namespac
             &object::local(&r#user_ns, "user_ns"),
             &object::local(&r#workspace_ns, "workspace_ns"),
         ),
-        "unit/test_memory.py:173",
+        "unit/test_memory.py:175",
         None,
     );
     Object::None
@@ -565,7 +565,7 @@ fn r#TestNamespaceIsolation__test_different_users_have_different_namespaces(
             &object::local(&r#ns_a, "ns_a"),
             &object::local(&r#ns_b, "ns_b"),
         ),
-        "unit/test_memory.py:182",
+        "unit/test_memory.py:184",
         None,
     );
     Object::None
@@ -601,7 +601,7 @@ fn r#TestGetStore__test_usa_ctx_store_quando_presente(__args: Args) -> Object {
             &object::local(&r#result, "result"),
             &object::local(&r#injected_store, "injected_store"),
         ),
-        "unit/test_memory.py:200",
+        "unit/test_memory.py:202",
         None,
     );
     Object::None
@@ -774,21 +774,27 @@ fn r#TestSaveMemoryCategory__test_proveniencia_nao_pode_ser_promovida_por_metada
         ));
         object::assert_(
             &object::is_not(&object::local(&r#item, "item"), &Object::None),
-            "unit/test_memory.py:249",
+            "unit/test_memory.py:251",
             None,
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::getitem(
-                        &object::getattr(&object::local(&r#item, "item"), "value"),
-                        &object::str_("metadata"),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::getitem(
+                                &object::getattr(&object::local(&r#item, "item"), "value"),
+                                &object::str_("metadata"),
+                            ),
+                            object::str_("trust_level"),
+                        ],
+                        vec![],
                     ),
-                    &object::str_("trust_level"),
                 ),
                 &object::str_("untrusted"),
             ),
-            "unit/test_memory.py:250",
+            "unit/test_memory.py:252",
             None,
         );
         Object::None
@@ -863,21 +869,27 @@ fn r#TestSaveMemoryCategory__test_contexto_sem_marcador_persiste_trusted_mesmo_c
             ));
             object::assert_(
                 &object::is_not(&object::local(&r#item, "item"), &Object::None),
-                "unit/test_memory.py:268",
+                "unit/test_memory.py:270",
                 None,
             );
             object::assert_(
                 &object::cmp_eq(
-                    &object::getitem(
-                        &object::getitem(
-                            &object::getattr(&object::local(&r#item, "item"), "value"),
-                            &object::str_("metadata"),
+                    &object::call(
+                        &object::name("tests.json_values.dig"),
+                        Args::new(
+                            vec![
+                                object::getitem(
+                                    &object::getattr(&object::local(&r#item, "item"), "value"),
+                                    &object::str_("metadata"),
+                                ),
+                                object::str_("trust_level"),
+                            ],
+                            vec![],
                         ),
-                        &object::str_("trust_level"),
                     ),
                     &object::str_("trusted"),
                 ),
-                "unit/test_memory.py:269",
+                "unit/test_memory.py:271",
                 None,
             );
         }
@@ -921,7 +933,7 @@ fn r#TestSaveMemoryCategory__test_ttl_persiste_valid_until_e_rejeita_valor_inval
                 &object::getitem(&object::local(&r#saved, "saved"), &object::str_("status")),
                 &object::str_("saved"),
             ),
-            "unit/test_memory.py:281",
+            "unit/test_memory.py:283",
             None,
         );
         r#item = object::await_(object::call_method(
@@ -941,7 +953,7 @@ fn r#TestSaveMemoryCategory__test_ttl_persiste_valid_until_e_rejeita_valor_inval
         ));
         object::assert_(
             &object::is_not(&object::local(&r#item, "item"), &Object::None),
-            "unit/test_memory.py:283",
+            "unit/test_memory.py:285",
             None,
         );
         object::assert_(
@@ -949,7 +961,7 @@ fn r#TestSaveMemoryCategory__test_ttl_persiste_valid_until_e_rejeita_valor_inval
                 &object::str_("valid_until"),
                 &object::getattr(&object::local(&r#item, "item"), "value"),
             ),
-            "unit/test_memory.py:284",
+            "unit/test_memory.py:286",
             None,
         );
         object::assert_(
@@ -977,7 +989,7 @@ fn r#TestSaveMemoryCategory__test_ttl_persiste_valid_until_e_rejeita_valor_inval
                 ),
                 &object::str_("failed"),
             ),
-            "unit/test_memory.py:285",
+            "unit/test_memory.py:287",
             None,
         );
         object::assert_(
@@ -1003,7 +1015,7 @@ fn r#TestSaveMemoryCategory__test_ttl_persiste_valid_until_e_rejeita_valor_inval
                 ),
                 &object::str_("found"),
             ),
-            "unit/test_memory.py:292",
+            "unit/test_memory.py:294",
             None,
         );
         Object::None
@@ -1066,7 +1078,7 @@ fn r#TestSaveMemoryCategory__test_memoria_expirada_nao_aparece_e_e_removida(
                 ),
                 &object::str_("not_found"),
             ),
-            "unit/test_memory.py:307",
+            "unit/test_memory.py:311",
             None,
         );
         object::assert_(
@@ -1088,7 +1100,7 @@ fn r#TestSaveMemoryCategory__test_memoria_expirada_nao_aparece_e_e_removida(
                 )),
                 &Object::None,
             ),
-            "unit/test_memory.py:311",
+            "unit/test_memory.py:315",
             None,
         );
         Object::None
@@ -1138,7 +1150,7 @@ fn r#TestSaveMemoryCategory__test_category_e_persistida_e_volta_no_get(__args: A
                 &object::getitem(&object::local(&r#out, "out"), &object::str_("category")),
                 &object::str_("preference"),
             ),
-            "unit/test_memory.py:324",
+            "unit/test_memory.py:330",
             None,
         );
         Object::None
@@ -1187,7 +1199,7 @@ fn r#TestSaveMemoryCategory__test_sem_category_fica_none_retrocompativel(__args:
                 &object::getitem(&object::local(&r#out, "out"), &object::str_("category")),
                 &Object::None,
             ),
-            "unit/test_memory.py:336",
+            "unit/test_memory.py:344",
             None,
         );
         Object::None
@@ -1214,7 +1226,7 @@ fn r#TestSaveMemoryCategory__test_category_invalida_e_rejeitada_sem_persistir(
         );
         object::assert_(
             &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-            "unit/test_memory.py:350",
+            "unit/test_memory.py:360",
             None,
         );
         r#result = object::await_(object::call_method(
@@ -1234,7 +1246,7 @@ fn r#TestSaveMemoryCategory__test_category_invalida_e_rejeitada_sem_persistir(
                 &object::str_("argumentos inválidos"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_memory.py:357",
+            "unit/test_memory.py:367",
             None,
         );
         r#item = object::await_(object::call_method(
@@ -1254,7 +1266,7 @@ fn r#TestSaveMemoryCategory__test_category_invalida_e_rejeitada_sem_persistir(
         ));
         object::assert_(
             &object::is(&object::local(&r#item, "item"), &Object::None),
-            "unit/test_memory.py:359",
+            "unit/test_memory.py:369",
             None,
         );
         Object::None
@@ -1328,7 +1340,7 @@ fn r#TestSaveMemoryCategory__test_listar_todas_inclui_category_de_cada_uma(__arg
                     (object::str_("b"), Object::None),
                 ]),
             ),
-            "unit/test_memory.py:372",
+            "unit/test_memory.py:384",
             None,
         );
         Object::None
@@ -1386,7 +1398,7 @@ fn r#TestListFactContents__test_retorna_conteudo_de_todos_os_fatos_do_usuario(
                 ),
                 &object::list(vec![object::str_("Fato A"), object::str_("Fato B")]),
             ),
-            "unit/test_memory.py:393",
+            "unit/test_memory.py:407",
             None,
         );
         Object::None
@@ -1406,7 +1418,7 @@ fn r#TestListFactContents__test_usuario_sem_nenhum_fato_retorna_lista_vazia(
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#result, "result"), &object::list(vec![])),
-            "unit/test_memory.py:401",
+            "unit/test_memory.py:417",
             None,
         );
         Object::None
@@ -1466,7 +1478,7 @@ fn r#TestListFactContents__test_nao_retorna_fatos_expirados(__args: Args) -> Obj
                 )),
                 &object::list(vec![object::str_("Fato vigente")]),
             ),
-            "unit/test_memory.py:416",
+            "unit/test_memory.py:434",
             None,
         );
         Object::None
@@ -1562,7 +1574,7 @@ fn r#TestListFactContents__test_funciona_fora_do_contexto_de_execucao_do_grafo(
                 &object::local(&r#result, "result"),
                 &object::list(vec![object::str_("Fato C")]),
             ),
-            "unit/test_memory.py:448",
+            "unit/test_memory.py:466",
             None,
         );
         Object::None

@@ -455,7 +455,7 @@ fn r#test_default_registry_contains_all_12_canonical_patterns(__args: Args) -> O
             &object::local(&r#ids, "ids"),
             &object::local(&r#expected, "expected"),
         ),
-        "unit/llm/systemone/test_harness_and_consumers.py:183",
+        "unit/llm/systemone/test_harness_and_consumers.py:199",
         None,
     );
     for __item5 in object::iter(&object::local(&r#patterns, "patterns")) {
@@ -465,7 +465,7 @@ fn r#test_default_registry_contains_all_12_canonical_patterns(__args: Args) -> O
                 &object::getattr(&object::local(&r#spec, "spec"), "evaluation_spec"),
                 "dataset_id",
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:185",
+            "unit/llm/systemone/test_harness_and_consumers.py:201",
             None,
         );
         object::assert_(
@@ -476,7 +476,7 @@ fn r#test_default_registry_contains_all_12_canonical_patterns(__args: Args) -> O
                 ),
                 &object::str_("uncalibrated-v1"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:186",
+            "unit/llm/systemone/test_harness_and_consumers.py:202",
             None,
         );
         object::assert_(
@@ -498,7 +498,7 @@ fn r#test_default_registry_contains_all_12_canonical_patterns(__args: Args) -> O
                 ),
                 &object::str_("v1"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:187",
+            "unit/llm/systemone/test_harness_and_consumers.py:203",
             None,
         );
     }
@@ -623,7 +623,7 @@ fn r#test_harness_separates_recommendation_from_authorization(__args: Args) -> O
                 &object::getattr(&object::local(&r#shadow_res, "shadow_res"), "mode"),
                 &object::str_("shadow"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:218",
+            "unit/llm/systemone/test_harness_and_consumers.py:234",
             None,
         );
         object::assert_(
@@ -634,7 +634,7 @@ fn r#test_harness_separates_recommendation_from_authorization(__args: Args) -> O
                 ),
                 &object::str_("accepted"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:219",
+            "unit/llm/systemone/test_harness_and_consumers.py:235",
             None,
         );
         object::assert_(
@@ -645,7 +645,7 @@ fn r#test_harness_separates_recommendation_from_authorization(__args: Args) -> O
                 ),
                 &Object::Bool(false),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:220",
+            "unit/llm/systemone/test_harness_and_consumers.py:236",
             None,
         );
         object::assert_(
@@ -656,7 +656,7 @@ fn r#test_harness_separates_recommendation_from_authorization(__args: Args) -> O
                 ),
                 &Object::Bool(false),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:221",
+            "unit/llm/systemone/test_harness_and_consumers.py:237",
             None,
         );
         object::assert_(
@@ -664,7 +664,7 @@ fn r#test_harness_separates_recommendation_from_authorization(__args: Args) -> O
                 &object::str_("shadow_mode_observation_only"),
                 &object::getattr(&object::local(&r#shadow_res, "shadow_res"), "reason_codes"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:222",
+            "unit/llm/systemone/test_harness_and_consumers.py:238",
             None,
         );
         object::call_method(
@@ -698,7 +698,7 @@ fn r#test_harness_separates_recommendation_from_authorization(__args: Args) -> O
                 &object::getattr(&object::local(&r#enforced_res, "enforced_res"), "mode"),
                 &object::str_("enforced"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:231",
+            "unit/llm/systemone/test_harness_and_consumers.py:247",
             None,
         );
         object::assert_(
@@ -709,7 +709,7 @@ fn r#test_harness_separates_recommendation_from_authorization(__args: Args) -> O
                 ),
                 &Object::Bool(true),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:232",
+            "unit/llm/systemone/test_harness_and_consumers.py:248",
             None,
         );
         object::assert_(
@@ -720,7 +720,7 @@ fn r#test_harness_separates_recommendation_from_authorization(__args: Args) -> O
                 ),
                 &Object::Bool(false),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:233",
+            "unit/llm/systemone/test_harness_and_consumers.py:249",
             None,
         );
         Object::None
@@ -781,7 +781,7 @@ fn r#test_harness_cache_isolation_and_policy_reapplication(__args: Args) -> Obje
                 &object::getattr(&object::local(&r#res_ws_a, "res_ws_a"), "from_cache"),
                 &Object::Bool(false),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:249",
+            "unit/llm/systemone/test_harness_and_consumers.py:265",
             None,
         );
         object::assert_(
@@ -798,7 +798,7 @@ fn r#test_harness_cache_isolation_and_policy_reapplication(__args: Args) -> Obje
                 ),
                 &Object::Int(1),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:250",
+            "unit/llm/systemone/test_harness_and_consumers.py:266",
             None,
         );
         r#res_ws_a_cached = object::await_(object::call_method(
@@ -821,7 +821,7 @@ fn r#test_harness_cache_isolation_and_policy_reapplication(__args: Args) -> Obje
                 ),
                 &Object::Bool(true),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:258",
+            "unit/llm/systemone/test_harness_and_consumers.py:274",
             None,
         );
         object::assert_(
@@ -838,7 +838,7 @@ fn r#test_harness_cache_isolation_and_policy_reapplication(__args: Args) -> Obje
                 ),
                 &Object::Int(1),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:259",
+            "unit/llm/systemone/test_harness_and_consumers.py:275",
             None,
         );
         r#res_ws_b = object::await_(object::call_method(
@@ -858,7 +858,7 @@ fn r#test_harness_cache_isolation_and_policy_reapplication(__args: Args) -> Obje
                 &object::getattr(&object::local(&r#res_ws_b, "res_ws_b"), "from_cache"),
                 &Object::Bool(false),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:267",
+            "unit/llm/systemone/test_harness_and_consumers.py:283",
             None,
         );
         object::assert_(
@@ -875,7 +875,7 @@ fn r#test_harness_cache_isolation_and_policy_reapplication(__args: Args) -> Obje
                 ),
                 &Object::Int(2),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:268",
+            "unit/llm/systemone/test_harness_and_consumers.py:284",
             None,
         );
         Object::None
@@ -954,7 +954,7 @@ fn r#test_workspace_budget_isolation_and_unknown_cost_accounting(__args: Args) -
                 ),
                 &object::str_("accepted"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:288",
+            "unit/llm/systemone/test_harness_and_consumers.py:304",
             None,
         );
         object::assert_(
@@ -966,7 +966,7 @@ fn r#test_workspace_budget_isolation_and_unknown_cost_accounting(__args: Args) -
                 ),
                 &Object::Int(0),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:289",
+            "unit/llm/systemone/test_harness_and_consumers.py:305",
             None,
         );
         r#res2 = object::await_(object::call_method(
@@ -989,7 +989,7 @@ fn r#test_workspace_budget_isolation_and_unknown_cost_accounting(__args: Args) -
                 ),
                 &object::str_("requires_hitl"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:297",
+            "unit/llm/systemone/test_harness_and_consumers.py:313",
             None,
         );
         object::assert_(
@@ -997,7 +997,7 @@ fn r#test_workspace_budget_isolation_and_unknown_cost_accounting(__args: Args) -
                 &object::str_("workspace_budget_exhausted"),
                 &object::getattr(&object::local(&r#res2, "res2"), "reason_codes"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:298",
+            "unit/llm/systemone/test_harness_and_consumers.py:314",
             None,
         );
         r#res_other = object::await_(object::call_method(
@@ -1020,7 +1020,7 @@ fn r#test_workspace_budget_isolation_and_unknown_cost_accounting(__args: Args) -
                 ),
                 &object::str_("accepted"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:306",
+            "unit/llm/systemone/test_harness_and_consumers.py:322",
             None,
         );
         Object::None
@@ -1134,7 +1134,7 @@ fn r#test_circuit_breaker_and_retry_after_within_deadline(__args: Args) -> Objec
                 ),
                 &object::str_("requires_hitl"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:344",
+            "unit/llm/systemone/test_harness_and_consumers.py:360",
             None,
         );
         object::assert_(
@@ -1151,7 +1151,7 @@ fn r#test_circuit_breaker_and_retry_after_within_deadline(__args: Args) -> Objec
                 ),
                 &Object::Int(2),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:345",
+            "unit/llm/systemone/test_harness_and_consumers.py:361",
             None,
         );
         r#res2 = object::await_(object::call_method(
@@ -1171,7 +1171,7 @@ fn r#test_circuit_breaker_and_retry_after_within_deadline(__args: Args) -> Objec
                 &object::str_("circuit_breaker_open"),
                 &object::getattr(&object::local(&r#res2, "res2"), "reason_codes"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:353",
+            "unit/llm/systemone/test_harness_and_consumers.py:369",
             None,
         );
         object::assert_(
@@ -1188,7 +1188,7 @@ fn r#test_circuit_breaker_and_retry_after_within_deadline(__args: Args) -> Objec
                 ),
                 &Object::Int(2),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:354",
+            "unit/llm/systemone/test_harness_and_consumers.py:370",
             None,
         );
         object::setitem(
@@ -1224,7 +1224,7 @@ fn r#test_circuit_breaker_and_retry_after_within_deadline(__args: Args) -> Objec
                 ),
                 &object::str_("accepted"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:364",
+            "unit/llm/systemone/test_harness_and_consumers.py:380",
             None,
         );
         Object::None
@@ -1300,7 +1300,7 @@ fn r#test_retry_after_exceeding_deadline_fails_fast(__args: Args) -> Object {
                 ),
                 &object::str_("requires_hitl"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:386",
+            "unit/llm/systemone/test_harness_and_consumers.py:402",
             None,
         );
         object::assert_(
@@ -1317,7 +1317,7 @@ fn r#test_retry_after_exceeding_deadline_fails_fast(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:387",
+            "unit/llm/systemone/test_harness_and_consumers.py:403",
             None,
         );
         Object::None
@@ -1410,7 +1410,7 @@ fn r#test_remote_privacy_and_fallback_model_reconstruction(__args: Args) -> Obje
                 ),
                 &object::str_("requires_hitl"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:418",
+            "unit/llm/systemone/test_harness_and_consumers.py:434",
             None,
         );
         object::assert_(
@@ -1427,7 +1427,7 @@ fn r#test_remote_privacy_and_fallback_model_reconstruction(__args: Args) -> Obje
                 ),
                 &Object::Int(0),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:419",
+            "unit/llm/systemone/test_harness_and_consumers.py:435",
             None,
         );
         r#res_allowed = object::await_(object::call_method(
@@ -1458,7 +1458,7 @@ fn r#test_remote_privacy_and_fallback_model_reconstruction(__args: Args) -> Obje
                 ),
                 &Object::Bool(true),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:428",
+            "unit/llm/systemone/test_harness_and_consumers.py:444",
             None,
         );
         object::assert_(
@@ -1472,7 +1472,7 @@ fn r#test_remote_privacy_and_fallback_model_reconstruction(__args: Args) -> Obje
                 ),
                 &object::str_("accepted"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:429",
+            "unit/llm/systemone/test_harness_and_consumers.py:445",
             None,
         );
         object::assert_(
@@ -1489,7 +1489,7 @@ fn r#test_remote_privacy_and_fallback_model_reconstruction(__args: Args) -> Obje
                 ),
                 &Object::Int(1),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:430",
+            "unit/llm/systemone/test_harness_and_consumers.py:446",
             None,
         );
         object::assert_(
@@ -1506,7 +1506,7 @@ fn r#test_remote_privacy_and_fallback_model_reconstruction(__args: Args) -> Obje
                 ),
                 &object::str_("@cf/cloudflare/clef-flash"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:431",
+            "unit/llm/systemone/test_harness_and_consumers.py:447",
             None,
         );
         Object::None
@@ -1600,7 +1600,7 @@ fn r#test_remote_override_does_not_enable_disabled_fallback(__args: Args) -> Obj
                 &object::getattr(&object::local(&r#result, "result"), "used_fallback"),
                 &Object::Bool(false),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:458",
+            "unit/llm/systemone/test_harness_and_consumers.py:474",
             None,
         );
         object::assert_(
@@ -1611,12 +1611,12 @@ fn r#test_remote_override_does_not_enable_disabled_fallback(__args: Args) -> Obj
                 ),
                 &object::str_("requires_hitl"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:459",
+            "unit/llm/systemone/test_harness_and_consumers.py:475",
             None,
         );
         object::assert_(
             &object::getattr(&object::local(&r#primary, "primary"), "calls"),
-            "unit/llm/systemone/test_harness_and_consumers.py:460",
+            "unit/llm/systemone/test_harness_and_consumers.py:476",
             None,
         );
         object::assert_(
@@ -1641,7 +1641,7 @@ fn r#test_remote_override_does_not_enable_disabled_fallback(__args: Args) -> Obj
                     vec![],
                 ),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:461",
+            "unit/llm/systemone/test_harness_and_consumers.py:477",
             None,
         );
         object::assert_(
@@ -1652,7 +1652,7 @@ fn r#test_remote_override_does_not_enable_disabled_fallback(__args: Args) -> Obj
                 ),
                 &object::list(vec![]),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:462",
+            "unit/llm/systemone/test_harness_and_consumers.py:478",
             None,
         );
         Object::None
@@ -1793,7 +1793,7 @@ fn r#test_hitl_risk_override_respects_disabled_remote_fallback(__args: Args) -> 
         );
         object::assert_(
             &object::is(&object::local(&r#elevated, "elevated"), &Object::Bool(true)),
-            "unit/llm/systemone/test_harness_and_consumers.py:516",
+            "unit/llm/systemone/test_harness_and_consumers.py:532",
             None,
         );
         object::assert_(
@@ -1804,7 +1804,7 @@ fn r#test_hitl_risk_override_respects_disabled_remote_fallback(__args: Args) -> 
                 ),
                 &object::str_("requires_human"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:517",
+            "unit/llm/systemone/test_harness_and_consumers.py:533",
             None,
         );
         object::assert_(
@@ -1815,12 +1815,12 @@ fn r#test_hitl_risk_override_respects_disabled_remote_fallback(__args: Args) -> 
                 ),
                 &object::str_("decision_model_empty_response"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:518",
+            "unit/llm/systemone/test_harness_and_consumers.py:534",
             None,
         );
         object::assert_(
             &object::getattr(&object::local(&r#primary, "primary"), "calls"),
-            "unit/llm/systemone/test_harness_and_consumers.py:519",
+            "unit/llm/systemone/test_harness_and_consumers.py:535",
             None,
         );
         object::assert_(
@@ -1845,7 +1845,7 @@ fn r#test_hitl_risk_override_respects_disabled_remote_fallback(__args: Args) -> 
                     vec![],
                 ),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:520",
+            "unit/llm/systemone/test_harness_and_consumers.py:536",
             None,
         );
         object::assert_(
@@ -1856,7 +1856,7 @@ fn r#test_hitl_risk_override_respects_disabled_remote_fallback(__args: Args) -> 
                 ),
                 &object::list(vec![]),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:521",
+            "unit/llm/systemone/test_harness_and_consumers.py:537",
             None,
         );
         Object::None
@@ -1940,7 +1940,7 @@ fn r#test_queue_full_and_cancellation_release_budget(__args: Args) -> Object {
                 &object::str_("harness_queue_full"),
                 &object::getattr(&object::local(&r#res_full, "res_full"), "reason_codes"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:554",
+            "unit/llm/systemone/test_harness_and_consumers.py:570",
             None,
         );
         object::call_method(
@@ -1971,7 +1971,7 @@ fn r#test_queue_full_and_cancellation_release_budget(__args: Args) -> Object {
                 ),
                 &Object::Int(0),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:560",
+            "unit/llm/systemone/test_harness_and_consumers.py:576",
             None,
         );
         Object::None
@@ -2093,7 +2093,7 @@ fn r#test_goal_mode_never_marks_completed_when_quality_gate_fails(__args: Args) 
                 &object::local(&r#disposition, "disposition"),
                 &object::str_("not_completed"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:590",
+            "unit/llm/systemone/test_harness_and_consumers.py:606",
             None,
         );
         object::assert_(
@@ -2101,7 +2101,7 @@ fn r#test_goal_mode_never_marks_completed_when_quality_gate_fails(__args: Args) 
                 &object::local(&r#completed, "completed"),
                 &Object::Bool(false),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:591",
+            "unit/llm/systemone/test_harness_and_consumers.py:607",
             None,
         );
         object::assert_(
@@ -2109,7 +2109,7 @@ fn r#test_goal_mode_never_marks_completed_when_quality_gate_fails(__args: Args) 
                 &object::local(&r#reason, "reason"),
                 &object::str_("quality_gate_failed"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:592",
+            "unit/llm/systemone/test_harness_and_consumers.py:608",
             None,
         );
         r#passed_gates = object::list(vec![object::call(
@@ -2150,7 +2150,7 @@ fn r#test_goal_mode_never_marks_completed_when_quality_gate_fails(__args: Args) 
                 &object::local(&r#disposition_ok, "disposition_ok"),
                 &object::str_("completed"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:609",
+            "unit/llm/systemone/test_harness_and_consumers.py:625",
             None,
         );
         object::assert_(
@@ -2158,7 +2158,7 @@ fn r#test_goal_mode_never_marks_completed_when_quality_gate_fails(__args: Args) 
                 &object::local(&r#completed_ok, "completed_ok"),
                 &Object::Bool(true),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:610",
+            "unit/llm/systemone/test_harness_and_consumers.py:626",
             None,
         );
         Object::None
@@ -2211,7 +2211,7 @@ fn r#test_kanban_proposal_respects_card_version_and_manual_transitions(__args: A
                             &object::local(&r#task_id, "task_id"),
                             &object::str_("card-1"),
                         ),
-                        "unit/llm/systemone/test_harness_and_consumers.py:633",
+                        "unit/llm/systemone/test_harness_and_consumers.py:649",
                         None,
                     );
                     return object::call(
@@ -2353,7 +2353,7 @@ fn r#test_kanban_proposal_respects_card_version_and_manual_transitions(__args: A
                 ),
                 &object::str_("ready"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:668",
+            "unit/llm/systemone/test_harness_and_consumers.py:684",
             None,
         );
         object::assert_(
@@ -2364,7 +2364,7 @@ fn r#test_kanban_proposal_respects_card_version_and_manual_transitions(__args: A
                 ),
                 &Object::Bool(true),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:669",
+            "unit/llm/systemone/test_harness_and_consumers.py:685",
             None,
         );
         object::setitem(
@@ -2400,7 +2400,7 @@ fn r#test_kanban_proposal_respects_card_version_and_manual_transitions(__args: A
         }
         object::assert_(
             &object::cmp_eq(&object::local(&r#applied, "applied"), &object::list(vec![])),
-            "unit/llm/systemone/test_harness_and_consumers.py:679",
+            "unit/llm/systemone/test_harness_and_consumers.py:695",
             None,
         );
         object::setitem(
@@ -2657,7 +2657,7 @@ fn r#test_rag_systemone_reranker_deterministic_order_and_fallback_on_failure(
                     object::str_("doc-a"),
                 ]),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:730",
+            "unit/llm/systemone/test_harness_and_consumers.py:746",
             None,
         );
         object::call_method(
@@ -2697,7 +2697,7 @@ fn r#test_rag_systemone_reranker_deterministic_order_and_fallback_on_failure(
                     object::str_("doc-c"),
                 ]),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:735",
+            "unit/llm/systemone/test_harness_and_consumers.py:751",
             None,
         );
         object::assert_(
@@ -2705,7 +2705,7 @@ fn r#test_rag_systemone_reranker_deterministic_order_and_fallback_on_failure(
                 &object::getattr(&object::local(&r#reranker, "reranker"), "last_status"),
                 &object::str_("fallback"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:736",
+            "unit/llm/systemone/test_harness_and_consumers.py:752",
             None,
         );
         Object::None
@@ -2808,7 +2808,7 @@ fn r#test_hitl_risk_assessment_only_elevates_and_never_reduces_approval(__args: 
                 ),
                 &Object::Bool(false),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:763",
+            "unit/llm/systemone/test_harness_and_consumers.py:779",
             None,
         );
         r#elevated = object::await_(object::call(
@@ -2827,7 +2827,7 @@ fn r#test_hitl_risk_assessment_only_elevates_and_never_reduces_approval(__args: 
         ));
         object::assert_(
             &object::is(&object::local(&r#elevated, "elevated"), &Object::Bool(true)),
-            "unit/llm/systemone/test_harness_and_consumers.py:772",
+            "unit/llm/systemone/test_harness_and_consumers.py:788",
             None,
         );
         object::assert_(
@@ -2846,7 +2846,7 @@ fn r#test_hitl_risk_assessment_only_elevates_and_never_reduces_approval(__args: 
                 ),
                 &Object::Bool(true),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:773",
+            "unit/llm/systemone/test_harness_and_consumers.py:789",
             None,
         );
         object::setattr(
@@ -2909,7 +2909,7 @@ fn r#test_hitl_risk_assessment_only_elevates_and_never_reduces_approval(__args: 
                 ),
                 &Object::Bool(true),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:792",
+            "unit/llm/systemone/test_harness_and_consumers.py:808",
             None,
         );
         r#rec = object::call(
@@ -2931,7 +2931,7 @@ fn r#test_hitl_risk_assessment_only_elevates_and_never_reduces_approval(__args: 
                 &object::getitem(&object::local(&r#rec, "rec"), &object::str_("status")),
                 &object::str_("pending_review"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:806",
+            "unit/llm/systemone/test_harness_and_consumers.py:822",
             None,
         );
         object::assert_(
@@ -2959,7 +2959,7 @@ fn r#test_hitl_risk_assessment_only_elevates_and_never_reduces_approval(__args: 
                     vec![],
                 ),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:807",
+            "unit/llm/systemone/test_harness_and_consumers.py:823",
             None,
         );
         Object::None
@@ -3061,7 +3061,7 @@ fn r#test_revoked_decision_model_requires_human_without_provider_call(__args: Ar
                     ],
                 ),
             )),
-            "unit/llm/systemone/test_harness_and_consumers.py:838",
+            "unit/llm/systemone/test_harness_and_consumers.py:854",
             None,
         );
         object::assert_(
@@ -3089,7 +3089,7 @@ fn r#test_revoked_decision_model_requires_human_without_provider_call(__args: Ar
                     (object::str_("thread_id"), object::str_("t-revoked")),
                 ]),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:843",
+            "unit/llm/systemone/test_harness_and_consumers.py:859",
             None,
         );
         Object::None
@@ -3199,7 +3199,7 @@ fn r#test_high_confidence_risk_is_a_veto_not_a_human_approval(__args: Args) -> O
                 &object::local(&r#elevated, "elevated"),
                 &Object::Bool(false),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:888",
+            "unit/llm/systemone/test_harness_and_consumers.py:904",
             None,
         );
         object::assert_(
@@ -3210,7 +3210,7 @@ fn r#test_high_confidence_risk_is_a_veto_not_a_human_approval(__args: Args) -> O
                 ),
                 &object::str_("deny"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:889",
+            "unit/llm/systemone/test_harness_and_consumers.py:905",
             None,
         );
         object::assert_(
@@ -3229,7 +3229,7 @@ fn r#test_high_confidence_risk_is_a_veto_not_a_human_approval(__args: Args) -> O
                 ),
                 &Object::Bool(false),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:890",
+            "unit/llm/systemone/test_harness_and_consumers.py:906",
             None,
         );
         Object::None
@@ -3250,6 +3250,7 @@ fn r#test_disabled_hitl_surface_does_not_call_decision_provider(__args: Args) ->
                 object::func("assess_tool_risk", {
                     move |__args: Args| -> Object {
                         let mut self__ = __args.bind(0, "self", None);
+                        let mut r#_args = __args.rest(1);
                         let mut r#_kwargs = __args.rest_kw(&["self"]);
                         object::coroutine(move || {
                             object::raise(object::call(
@@ -3318,7 +3319,7 @@ fn r#test_disabled_hitl_surface_does_not_call_decision_provider(__args: Args) ->
         ));
         object::assert_(
             &object::is(&object::local(&r#result, "result"), &Object::Bool(false)),
-            "unit/llm/systemone/test_harness_and_consumers.py:921",
+            "unit/llm/systemone/test_harness_and_consumers.py:939",
             None,
         );
         r#decision = object::call(
@@ -3349,7 +3350,7 @@ fn r#test_disabled_hitl_surface_does_not_call_decision_provider(__args: Args) ->
                 ),
                 &object::str_("unavailable"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:923",
+            "unit/llm/systemone/test_harness_and_consumers.py:941",
             None,
         );
         object::assert_(
@@ -3360,7 +3361,7 @@ fn r#test_disabled_hitl_surface_does_not_call_decision_provider(__args: Args) ->
                 ),
                 &object::str_("decision_model_surface_disabled"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:924",
+            "unit/llm/systemone/test_harness_and_consumers.py:942",
             None,
         );
         Object::None
@@ -3453,7 +3454,7 @@ fn r#test_missing_risk_score_requires_human_instead_of_implicit_allow(__args: Ar
         );
         object::assert_(
             &object::is(&object::local(&r#elevated, "elevated"), &Object::Bool(true)),
-            "unit/llm/systemone/test_harness_and_consumers.py:957",
+            "unit/llm/systemone/test_harness_and_consumers.py:975",
             None,
         );
         object::assert_(
@@ -3464,7 +3465,7 @@ fn r#test_missing_risk_score_requires_human_instead_of_implicit_allow(__args: Ar
                 ),
                 &object::str_("requires_human"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:958",
+            "unit/llm/systemone/test_harness_and_consumers.py:976",
             None,
         );
         object::assert_(
@@ -3475,7 +3476,7 @@ fn r#test_missing_risk_score_requires_human_instead_of_implicit_allow(__args: Ar
                 ),
                 &object::str_("systemone_empty_answers"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:959",
+            "unit/llm/systemone/test_harness_and_consumers.py:977",
             None,
         );
         Object::None
@@ -3571,7 +3572,7 @@ fn r#test_subagent_surface_uses_its_own_preference_flag(__args: Args) -> Object 
         ));
         object::assert_(
             &object::is(&object::local(&r#elevated, "elevated"), &Object::Bool(true)),
-            "unit/llm/systemone/test_harness_and_consumers.py:992",
+            "unit/llm/systemone/test_harness_and_consumers.py:1010",
             None,
         );
         object::assert_(
@@ -3579,7 +3580,7 @@ fn r#test_subagent_surface_uses_its_own_preference_flag(__args: Args) -> Object 
                 &object::str_("systemone_decisions"),
                 &object::getattr(&object::local(&r#ctx, "ctx"), "_extra"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:993",
+            "unit/llm/systemone/test_harness_and_consumers.py:1011",
             None,
         );
         Object::None
@@ -3670,7 +3671,7 @@ fn r#test_plan_mode_uses_its_own_flag_without_bypassing_approval(__args: Args) -
                 &object::local(&r#plan_surface, "plan_surface"),
                 &object::tuple(vec![object::str_("plan_mode")]),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:1022",
+            "unit/llm/systemone/test_harness_and_consumers.py:1040",
             None,
         );
         object::assert_(
@@ -3689,7 +3690,7 @@ fn r#test_plan_mode_uses_its_own_flag_without_bypassing_approval(__args: Args) -
                 ),
                 &object::tuple(vec![object::str_("plan_mode"), object::str_("browser")]),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:1023",
+            "unit/llm/systemone/test_harness_and_consumers.py:1041",
             None,
         );
         object::assert_(
@@ -3706,7 +3707,7 @@ fn r#test_plan_mode_uses_its_own_flag_without_bypassing_approval(__args: Args) -
                 ),
                 &Object::Bool(false),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:1027",
+            "unit/llm/systemone/test_harness_and_consumers.py:1045",
             None,
         );
         r#elevated = object::await_(object::call(
@@ -3726,7 +3727,7 @@ fn r#test_plan_mode_uses_its_own_flag_without_bypassing_approval(__args: Args) -
         ));
         object::assert_(
             &object::is(&object::local(&r#elevated, "elevated"), &Object::Bool(true)),
-            "unit/llm/systemone/test_harness_and_consumers.py:1036",
+            "unit/llm/systemone/test_harness_and_consumers.py:1054",
             None,
         );
         object::assert_(
@@ -3745,16 +3746,28 @@ fn r#test_plan_mode_uses_its_own_flag_without_bypassing_approval(__args: Args) -
                 ),
                 &Object::Bool(true),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:1037",
+            "unit/llm/systemone/test_harness_and_consumers.py:1055",
             None,
         );
         object::setitem(
-            &object::getitem(
-                &object::getitem(
-                    &object::getattr(&object::local(&r#ctx, "ctx"), "_extra"),
-                    &object::str_("decision_model_preferences"),
+            &object::call(
+                &object::name("tests.json_values.as_object"),
+                Args::new(
+                    vec![object::call(
+                        &object::name("tests.json_values.dig"),
+                        Args::new(
+                            vec![
+                                object::getitem(
+                                    &object::getattr(&object::local(&r#ctx, "ctx"), "_extra"),
+                                    &object::str_("decision_model_preferences"),
+                                ),
+                                object::str_("surfaces"),
+                            ],
+                            vec![],
+                        ),
+                    )],
+                    vec![],
                 ),
-                &object::str_("surfaces"),
             ),
             &object::str_("plan_mode"),
             Object::Bool(false),
@@ -3781,7 +3794,7 @@ fn r#test_plan_mode_uses_its_own_flag_without_bypassing_approval(__args: Args) -
                 )),
                 &Object::Bool(false),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:1040",
+            "unit/llm/systemone/test_harness_and_consumers.py:1060",
             None,
         );
         r#decision = object::call(
@@ -3812,7 +3825,7 @@ fn r#test_plan_mode_uses_its_own_flag_without_bypassing_approval(__args: Args) -
                 ),
                 &object::str_("unavailable"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:1051",
+            "unit/llm/systemone/test_harness_and_consumers.py:1071",
             None,
         );
         object::assert_(
@@ -3823,7 +3836,7 @@ fn r#test_plan_mode_uses_its_own_flag_without_bypassing_approval(__args: Args) -
                 ),
                 &object::str_("decision_model_surface_disabled"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:1052",
+            "unit/llm/systemone/test_harness_and_consumers.py:1072",
             None,
         );
         Object::None
@@ -3858,7 +3871,10 @@ fn r#test_decision_model_requires_provenance_and_capability_flags(__args: Args) 
                                 (object::str_("enabled"), Object::Bool(true)),
                                 (
                                     object::str_("surfaces"),
-                                    object::local(&r#surfaces, "surfaces"),
+                                    object::dict_spread(vec![Err(object::local(
+                                        &r#surfaces,
+                                        "surfaces",
+                                    ))]),
                                 ),
                             ]),
                         ),
@@ -3882,7 +3898,7 @@ fn r#test_decision_model_requires_provenance_and_capability_flags(__args: Args) 
             &object::getitem(&object::local(&r#applicable, "applicable"), &Object::Int(0)),
             &object::str_("subagents"),
         ),
-        "unit/llm/systemone/test_harness_and_consumers.py:1098",
+        "unit/llm/systemone/test_harness_and_consumers.py:1121",
         None,
     );
     object::assert_(
@@ -3899,7 +3915,7 @@ fn r#test_decision_model_requires_provenance_and_capability_flags(__args: Args) 
             ),
             &object::local(&r#enabled, "enabled"),
         ),
-        "unit/llm/systemone/test_harness_and_consumers.py:1099",
+        "unit/llm/systemone/test_harness_and_consumers.py:1122",
         None,
     );
     Object::None
@@ -3968,7 +3984,10 @@ fn r#test_disabled_decision_surface_combination_never_probes_provider(__args: Ar
                                     (object::str_("provider"), object::str_("clef-local")),
                                     (
                                         object::str_("surfaces"),
-                                        object::local(&r#surfaces, "surfaces"),
+                                        object::dict_spread(vec![Err(object::local(
+                                            &r#surfaces,
+                                            "surfaces",
+                                        ))]),
                                     ),
                                 ]),
                             )),
@@ -3993,7 +4012,7 @@ fn r#test_disabled_decision_surface_combination_never_probes_provider(__args: Ar
         );
         object::assert_(
             &object::local(&r#applicable_surfaces, "applicable_surfaces"),
-            "unit/llm/systemone/test_harness_and_consumers.py:1191",
+            "unit/llm/systemone/test_harness_and_consumers.py:1214",
             None,
         );
         object::assert_(
@@ -4007,7 +4026,7 @@ fn r#test_disabled_decision_surface_combination_never_probes_provider(__args: Ar
                     vec![],
                 ),
             )),
-            "unit/llm/systemone/test_harness_and_consumers.py:1192",
+            "unit/llm/systemone/test_harness_and_consumers.py:1215",
             None,
         );
         r#elevated = object::await_(object::call(
@@ -4042,7 +4061,7 @@ fn r#test_disabled_decision_surface_combination_never_probes_provider(__args: Ar
                 &object::local(&r#elevated, "elevated"),
                 &Object::Bool(false),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:1202",
+            "unit/llm/systemone/test_harness_and_consumers.py:1225",
             None,
         );
         object::assert_(
@@ -4077,7 +4096,7 @@ fn r#test_disabled_decision_surface_combination_never_probes_provider(__args: Ar
                     ),
                 ]),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:1203",
+            "unit/llm/systemone/test_harness_and_consumers.py:1226",
             None,
         );
         Object::None
@@ -4126,7 +4145,7 @@ fn r#test_kanban_decisions_use_the_kanban_surface_flag(__args: Args) -> Object {
             ),
             &object::tuple(vec![object::str_("kanban")]),
         ),
-        "unit/llm/systemone/test_harness_and_consumers.py:1224",
+        "unit/llm/systemone/test_harness_and_consumers.py:1247",
         None,
     );
     object::assert_(
@@ -4140,7 +4159,7 @@ fn r#test_kanban_decisions_use_the_kanban_surface_flag(__args: Args) -> Object {
             ),
             &object::tuple(vec![object::str_("kanban")]),
         ),
-        "unit/llm/systemone/test_harness_and_consumers.py:1225",
+        "unit/llm/systemone/test_harness_and_consumers.py:1248",
         None,
     );
     object::assert_(
@@ -4168,7 +4187,7 @@ fn r#test_kanban_decisions_use_the_kanban_surface_flag(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/llm/systemone/test_harness_and_consumers.py:1226",
+        "unit/llm/systemone/test_harness_and_consumers.py:1249",
         None,
     );
     Object::None
@@ -4218,7 +4237,7 @@ fn r#test_connector_decisions_require_the_connector_surface_flag(__args: Args) -
             &object::local(&r#surface, "surface"),
             &object::tuple(vec![object::str_("connectors"), object::str_("hitl")]),
         ),
-        "unit/llm/systemone/test_harness_and_consumers.py:1247",
+        "unit/llm/systemone/test_harness_and_consumers.py:1270",
         None,
     );
     object::assert_(
@@ -4235,16 +4254,28 @@ fn r#test_connector_decisions_require_the_connector_surface_flag(__args: Args) -
             ),
             &Object::Bool(false),
         ),
-        "unit/llm/systemone/test_harness_and_consumers.py:1248",
+        "unit/llm/systemone/test_harness_and_consumers.py:1271",
         None,
     );
     object::setitem(
-        &object::getitem(
-            &object::getitem(
-                &object::getattr(&object::local(&r#ctx, "ctx"), "_extra"),
-                &object::str_("decision_model_preferences"),
+        &object::call(
+            &object::name("tests.json_values.as_object"),
+            Args::new(
+                vec![object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::getitem(
+                                &object::getattr(&object::local(&r#ctx, "ctx"), "_extra"),
+                                &object::str_("decision_model_preferences"),
+                            ),
+                            object::str_("surfaces"),
+                        ],
+                        vec![],
+                    ),
+                )],
+                vec![],
             ),
-            &object::str_("surfaces"),
         ),
         &object::str_("connectors"),
         Object::Bool(true),
@@ -4263,7 +4294,7 @@ fn r#test_connector_decisions_require_the_connector_surface_flag(__args: Args) -
             ),
             &Object::Bool(true),
         ),
-        "unit/llm/systemone/test_harness_and_consumers.py:1251",
+        "unit/llm/systemone/test_harness_and_consumers.py:1276",
         None,
     );
     Object::None
@@ -4309,7 +4340,7 @@ fn r#test_systemone_tools_enforce_registered_patterns_and_authenticated_context(
                 ),
                 &object::str_("error"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:1261",
+            "unit/llm/systemone/test_harness_and_consumers.py:1286",
             None,
         );
         r#settings = object::call(
@@ -4374,7 +4405,7 @@ fn r#test_systemone_tools_enforce_registered_patterns_and_authenticated_context(
                 ),
                 &object::str_("ok"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:1275",
+            "unit/llm/systemone/test_harness_and_consumers.py:1300",
             None,
         );
         object::assert_(
@@ -4391,7 +4422,7 @@ fn r#test_systemone_tools_enforce_registered_patterns_and_authenticated_context(
                 ),
                 &Object::Int(12),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:1276",
+            "unit/llm/systemone/test_harness_and_consumers.py:1301",
             None,
         );
         r#raw_unknown = object::await_(object::call(
@@ -4418,7 +4449,7 @@ fn r#test_systemone_tools_enforce_registered_patterns_and_authenticated_context(
                 ),
                 &object::str_("error"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:1284",
+            "unit/llm/systemone/test_harness_and_consumers.py:1309",
             None,
         );
         r#raw_eval = object::await_(object::call(
@@ -4449,7 +4480,7 @@ fn r#test_systemone_tools_enforce_registered_patterns_and_authenticated_context(
                 ),
                 &object::str_("ok"),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:1293",
+            "unit/llm/systemone/test_harness_and_consumers.py:1318",
             None,
         );
         object::assert_(
@@ -4460,7 +4491,7 @@ fn r#test_systemone_tools_enforce_registered_patterns_and_authenticated_context(
                 ),
                 &Object::Bool(false),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:1294",
+            "unit/llm/systemone/test_harness_and_consumers.py:1319",
             None,
         );
         object::assert_(
@@ -4471,7 +4502,7 @@ fn r#test_systemone_tools_enforce_registered_patterns_and_authenticated_context(
                 ),
                 &Object::Bool(true),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:1295",
+            "unit/llm/systemone/test_harness_and_consumers.py:1320",
             None,
         );
         Object::None
@@ -4499,8 +4530,8 @@ fn r#test_kanban_decision_tool_respects_surface_preference(__args: Args) -> Obje
                             (
                                 object::str_("systemone_harness"),
                                 object::call(
-                                    &object::name("builtins.object"),
-                                    Args::new(vec![], vec![]),
+                                    &object::name("unittest.mock.Mock"),
+                                    Args::new(vec![], vec![("spec", object::list(vec![]))]),
                                 ),
                             ),
                             (
@@ -4582,12 +4613,12 @@ fn r#test_kanban_decision_tool_respects_surface_preference(__args: Args) -> Obje
                     ),
                 ]),
             ),
-            "unit/llm/systemone/test_harness_and_consumers.py:1324",
+            "unit/llm/systemone/test_harness_and_consumers.py:1353",
             None,
         );
         object::assert_(
             &object::is(&object::cell_get(&r#unused, "unused"), &Object::Bool(false)),
-            "unit/llm/systemone/test_harness_and_consumers.py:1328",
+            "unit/llm/systemone/test_harness_and_consumers.py:1357",
             None,
         );
         Object::None
@@ -4634,7 +4665,7 @@ fn r#test_default_harness_uses_and_caches_configured_risk_timeout(__args: Args) 
             ),
             &Object::Float(2.5),
         ),
-        "unit/llm/systemone/test_harness_and_consumers.py:1344",
+        "unit/llm/systemone/test_harness_and_consumers.py:1373",
         None,
     );
     object::call_method(
@@ -4658,7 +4689,7 @@ fn r#test_default_harness_uses_and_caches_configured_risk_timeout(__args: Args) 
             &object::local(&r#second, "second"),
             &object::local(&r#first, "first"),
         ),
-        "unit/llm/systemone/test_harness_and_consumers.py:1348",
+        "unit/llm/systemone/test_harness_and_consumers.py:1377",
         None,
     );
     object::assert_(
@@ -4669,7 +4700,7 @@ fn r#test_default_harness_uses_and_caches_configured_risk_timeout(__args: Args) 
             ),
             &Object::Float(4.0),
         ),
-        "unit/llm/systemone/test_harness_and_consumers.py:1349",
+        "unit/llm/systemone/test_harness_and_consumers.py:1378",
         None,
     );
     Object::None

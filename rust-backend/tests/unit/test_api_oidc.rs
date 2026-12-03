@@ -180,7 +180,7 @@ fn r#TestOidcStatus__test_desabilitado_sem_config(__args: Args) -> Object {
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_oidc.py:70",
+        "unit/test_api_oidc.py:76",
         None,
     );
     object::assert_(
@@ -188,7 +188,7 @@ fn r#TestOidcStatus__test_desabilitado_sem_config(__args: Args) -> Object {
             &object::call_method(&object::local(&r#r, "r"), "json", Args::new(vec![], vec![])),
             &object::dict(vec![(object::str_("enabled"), Object::Bool(false))]),
         ),
-        "unit/test_api_oidc.py:71",
+        "unit/test_api_oidc.py:77",
         None,
     );
     Object::None
@@ -239,7 +239,7 @@ fn r#TestOidcStatus__test_habilitado_com_config_completa(__args: Args) -> Object
             &object::call_method(&object::local(&r#r, "r"), "json", Args::new(vec![], vec![])),
             &object::dict(vec![(object::str_("enabled"), Object::Bool(true))]),
         ),
-        "unit/test_api_oidc.py:82",
+        "unit/test_api_oidc.py:88",
         None,
     );
     Object::None
@@ -290,7 +290,7 @@ fn r#TestOidcLogin__test_sem_config_devolve_404(__args: Args) -> Object {
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(404),
         ),
-        "unit/test_api_oidc.py:88",
+        "unit/test_api_oidc.py:94",
         None,
     );
     Object::None
@@ -375,7 +375,7 @@ fn r#TestOidcLogin__test_idp_fora_do_ar_na_descoberta_vira_502(__args: Args) -> 
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(502),
         ),
-        "unit/test_api_oidc.py:105",
+        "unit/test_api_oidc.py:111",
         None,
     );
     Object::None
@@ -473,7 +473,7 @@ fn r#TestOidcLogin__test_feliz_redireciona_pro_idp_com_pkce(__args: Args) -> Obj
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(302),
         ),
-        "unit/test_api_oidc.py:127",
+        "unit/test_api_oidc.py:133",
         None,
     );
     r#location = object::getitem(
@@ -486,7 +486,7 @@ fn r#TestOidcLogin__test_feliz_redireciona_pro_idp_com_pkce(__args: Args) -> Obj
             "startswith",
             Args::new(vec![object::str_("https://idp.test/authorize")], vec![]),
         ),
-        "unit/test_api_oidc.py:129",
+        "unit/test_api_oidc.py:135",
         None,
     );
     object::assert_(
@@ -494,7 +494,7 @@ fn r#TestOidcLogin__test_feliz_redireciona_pro_idp_com_pkce(__args: Args) -> Obj
             &object::str_("code_challenge="),
             &object::local(&r#location, "location"),
         ),
-        "unit/test_api_oidc.py:130",
+        "unit/test_api_oidc.py:136",
         None,
     );
     object::assert_(
@@ -502,7 +502,7 @@ fn r#TestOidcLogin__test_feliz_redireciona_pro_idp_com_pkce(__args: Args) -> Obj
             &object::str_("state="),
             &object::local(&r#location, "location"),
         ),
-        "unit/test_api_oidc.py:131",
+        "unit/test_api_oidc.py:137",
         None,
     );
     Object::None
@@ -566,7 +566,7 @@ fn r#TestOidcCallback__test_erro_do_idp_no_query_vira_401(__args: Args) -> Objec
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(401),
         ),
-        "unit/test_api_oidc.py:141",
+        "unit/test_api_oidc.py:147",
         None,
     );
     Object::None
@@ -589,7 +589,7 @@ fn r#TestOidcCallback__test_sem_code_ou_state_vira_400(__args: Args) -> Object {
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(400),
         ),
-        "unit/test_api_oidc.py:145",
+        "unit/test_api_oidc.py:151",
         None,
     );
     Object::None
@@ -621,7 +621,7 @@ fn r#TestOidcCallback__test_sem_config_devolve_404(__args: Args) -> Object {
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(404),
         ),
-        "unit/test_api_oidc.py:153",
+        "unit/test_api_oidc.py:159",
         None,
     );
     Object::None
@@ -755,7 +755,7 @@ fn r#TestOidcCallback__test_id_token_sem_claim_email_vira_401(__args: Args) -> O
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(401),
         ),
-        "unit/test_api_oidc.py:182",
+        "unit/test_api_oidc.py:188",
         None,
     );
     Object::None
@@ -895,7 +895,7 @@ fn r#TestOidcCallback__test_feliz_provisiona_usuario_e_grava_cookies(__args: Arg
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(302),
         ),
-        "unit/test_api_oidc.py:219",
+        "unit/test_api_oidc.py:225",
         None,
     );
     object::assert_(
@@ -906,7 +906,7 @@ fn r#TestOidcCallback__test_feliz_provisiona_usuario_e_grava_cookies(__args: Arg
             ),
             &object::str_("/"),
         ),
-        "unit/test_api_oidc.py:220",
+        "unit/test_api_oidc.py:226",
         None,
     );
     object::assert_(
@@ -914,7 +914,7 @@ fn r#TestOidcCallback__test_feliz_provisiona_usuario_e_grava_cookies(__args: Arg
             &object::str_("vectora_access"),
             &object::getattr(&object::local(&r#r, "r"), "cookies"),
         ),
-        "unit/test_api_oidc.py:221",
+        "unit/test_api_oidc.py:227",
         None,
     );
     object::assert_(
@@ -922,7 +922,7 @@ fn r#TestOidcCallback__test_feliz_provisiona_usuario_e_grava_cookies(__args: Arg
             &object::str_("vectora_refresh"),
             &object::getattr(&object::local(&r#r, "r"), "cookies"),
         ),
-        "unit/test_api_oidc.py:222",
+        "unit/test_api_oidc.py:228",
         None,
     );
     object::call_method(
@@ -943,7 +943,7 @@ fn r#TestOidcCallback__test_feliz_provisiona_usuario_e_grava_cookies(__args: Arg
             &object::getattr(&object::local(&r#me, "me"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_oidc.py:226",
+        "unit/test_api_oidc.py:232",
         None,
     );
     object::assert_(
@@ -958,7 +958,7 @@ fn r#TestOidcCallback__test_feliz_provisiona_usuario_e_grava_cookies(__args: Arg
             ),
             &object::str_("sso@example.com"),
         ),
-        "unit/test_api_oidc.py:227",
+        "unit/test_api_oidc.py:233",
         None,
     );
     Object::None
@@ -1127,7 +1127,7 @@ fn r#TestOidcCallback__test_email_nao_verificado_rejeita_e_nao_provisiona(__args
             &object::getattr(&object::local(&r#response, "response"), "status_code"),
             &Object::Int(401),
         ),
-        "unit/test_api_oidc.py:269",
+        "unit/test_api_oidc.py:275",
         None,
     );
     object::call_method(

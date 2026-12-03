@@ -58,7 +58,7 @@ fn r#test_safe_endpoint_redacts_credentials_path_and_query(__args: Args) -> Obje
             ),
             &object::str_("https://omnirouter.example:8443"),
         ),
-        "unit/test_openrouter_client.py:33",
+        "unit/test_openrouter_client.py:37",
         None,
     );
     Object::None
@@ -135,7 +135,7 @@ fn r#TestAuthEHeaders__test_manda_bearer_e_headers_de_atribuicao(__args: Args) -
                 ),
                 &object::str_("Bearer sk-or-test"),
             ),
-            "unit/test_openrouter_client.py:53",
+            "unit/test_openrouter_client.py:57",
             None,
         );
         object::assert_(
@@ -143,7 +143,7 @@ fn r#TestAuthEHeaders__test_manda_bearer_e_headers_de_atribuicao(__args: Args) -
                 &object::local(&r#capturado, "capturado"),
                 &object::str_("http-referer"),
             ),
-            "unit/test_openrouter_client.py:56",
+            "unit/test_openrouter_client.py:60",
             None,
         );
         object::assert_(
@@ -151,7 +151,7 @@ fn r#TestAuthEHeaders__test_manda_bearer_e_headers_de_atribuicao(__args: Args) -
                 &object::local(&r#capturado, "capturado"),
                 &object::str_("x-title"),
             ),
-            "unit/test_openrouter_client.py:57",
+            "unit/test_openrouter_client.py:61",
             None,
         );
         Object::None
@@ -280,7 +280,7 @@ fn r#TestAuthEHeaders__test_chave_opcional_omite_autorizacao_e_atribuicao(__args
                 &object::str_("authorization"),
                 &object::local(&r#capturado, "capturado"),
             ),
-            "unit/test_openrouter_client.py:83",
+            "unit/test_openrouter_client.py:87",
             None,
         );
         object::assert_(
@@ -288,7 +288,7 @@ fn r#TestAuthEHeaders__test_chave_opcional_omite_autorizacao_e_atribuicao(__args
                 &object::str_("http-referer"),
                 &object::local(&r#capturado, "capturado"),
             ),
-            "unit/test_openrouter_client.py:84",
+            "unit/test_openrouter_client.py:88",
             None,
         );
         object::assert_(
@@ -296,7 +296,7 @@ fn r#TestAuthEHeaders__test_chave_opcional_omite_autorizacao_e_atribuicao(__args
                 &object::str_("x-title"),
                 &object::local(&r#capturado, "capturado"),
             ),
-            "unit/test_openrouter_client.py:85",
+            "unit/test_openrouter_client.py:89",
             None,
         );
         Object::None
@@ -646,25 +646,25 @@ fn r#TestStreamNdjsonSse__test_stream_sse_entrega_um_evento_por_data(__args: Arg
                     for __item22 in object::iter(&object::local(&r#eventos, "eventos")) {
                         let mut r#e = Object::Unbound;
                         r#e = __item22;
-                        __out.push(object::getitem(
-                            &object::getitem(
-                                &object::getitem(
-                                    &object::getitem(
-                                        &object::local(&r#e, "e"),
-                                        &object::str_("choices"),
-                                    ),
-                                    &Object::Int(0),
-                                ),
-                                &object::str_("delta"),
+                        __out.push(object::call(
+                            &object::name("tests.json_values.dig"),
+                            Args::new(
+                                vec![
+                                    object::local(&r#e, "e"),
+                                    object::str_("choices"),
+                                    Object::Int(0),
+                                    object::str_("delta"),
+                                    object::str_("content"),
+                                ],
+                                vec![],
                             ),
-                            &object::str_("content"),
                         ));
                     }
                     object::list(__out)
                 },
                 &object::list(vec![object::str_("Oi"), object::str_(" mundo")]),
             ),
-            "unit/test_openrouter_client.py:152",
+            "unit/test_openrouter_client.py:158",
             None,
         );
         Object::None
@@ -756,25 +756,25 @@ fn r#TestStreamNdjsonSse__test_linha_malformada_no_meio_do_stream_nao_derruba_o_
                     for __item26 in object::iter(&object::local(&r#eventos, "eventos")) {
                         let mut r#e = Object::Unbound;
                         r#e = __item26;
-                        __out.push(object::getitem(
-                            &object::getitem(
-                                &object::getitem(
-                                    &object::getitem(
-                                        &object::local(&r#e, "e"),
-                                        &object::str_("choices"),
-                                    ),
-                                    &Object::Int(0),
-                                ),
-                                &object::str_("delta"),
+                        __out.push(object::call(
+                            &object::name("tests.json_values.dig"),
+                            Args::new(
+                                vec![
+                                    object::local(&r#e, "e"),
+                                    object::str_("choices"),
+                                    Object::Int(0),
+                                    object::str_("delta"),
+                                    object::str_("content"),
+                                ],
+                                vec![],
                             ),
-                            &object::str_("content"),
                         ));
                     }
                     object::list(__out)
                 },
                 &object::list(vec![object::str_("antes"), object::str_("depois")]),
             ),
-            "unit/test_openrouter_client.py:176",
+            "unit/test_openrouter_client.py:182",
             None,
         );
         Object::None
@@ -893,7 +893,7 @@ fn r#TestStreamSseRetryDeConexao__test_connecterror_transitorio_reteta_e_entrega
                 ),
                 &Object::Int(3),
             ),
-            "unit/test_openrouter_client.py:215",
+            "unit/test_openrouter_client.py:221",
             None,
         );
         object::assert_(
@@ -916,7 +916,7 @@ fn r#TestStreamSseRetryDeConexao__test_connecterror_transitorio_reteta_e_entrega
                 ),
                 &object::str_("ok"),
             ),
-            "unit/test_openrouter_client.py:216",
+            "unit/test_openrouter_client.py:222",
             None,
         );
         Object::None
@@ -1008,7 +1008,7 @@ fn r#TestStreamSseRetryDeConexao__test_erro_persistente_esgota_as_tentativas_e_p
                         && object::truthy(&object::le(&__c1, &__c2)),
                 )
             },
-            "unit/test_openrouter_client.py:237",
+            "unit/test_openrouter_client.py:243",
             None,
         );
         Object::None
@@ -1120,7 +1120,7 @@ fn r#TestStreamSseRetryDeConexao__test_erro_apos_stream_ja_comecado_nao_reteta(
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_openrouter_client.py:267",
+            "unit/test_openrouter_client.py:273",
             None,
         );
         object::assert_(
@@ -1143,7 +1143,7 @@ fn r#TestStreamSseRetryDeConexao__test_erro_apos_stream_ja_comecado_nao_reteta(
                 ),
                 &object::str_("parcial"),
             ),
-            "unit/test_openrouter_client.py:268",
+            "unit/test_openrouter_client.py:274",
             None,
         );
         Object::None

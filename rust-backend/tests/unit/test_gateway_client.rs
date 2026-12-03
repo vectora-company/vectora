@@ -57,7 +57,7 @@ fn r#TestGatewayTokenPersistence__test_carrega_token_existente(__args: Args) -> 
             ),
             &object::str_("abc123"),
         ),
-        "unit/test_gateway_client.py:38",
+        "unit/test_gateway_client.py:48",
         None,
     );
     Object::None
@@ -77,7 +77,7 @@ fn r#TestGatewayTokenPersistence__test_retorna_none_sem_arquivo(__args: Args) ->
             ),
             &Object::None,
         ),
-        "unit/test_gateway_client.py:43",
+        "unit/test_gateway_client.py:53",
         None,
     );
     Object::None
@@ -105,7 +105,7 @@ fn r#TestGatewayTokenPersistence__test_salva_token(__args: Args) -> Object {
             ),
             &object::str_("xyz789"),
         ),
-        "unit/test_gateway_client.py:49",
+        "unit/test_gateway_client.py:59",
         None,
     );
     Object::None
@@ -138,7 +138,7 @@ fn r#TestGatewayTokenPersistence__test_token_salvo_tem_permissao_restrita(__args
             &object::local(&r#mode, "mode"),
             &object::name("stat.S_IROTH"),
         )),
-        "unit/test_gateway_client.py:63",
+        "unit/test_gateway_client.py:73",
         None,
     );
     Object::None
@@ -332,7 +332,7 @@ fn r#TestGatewayClientBackoff__test_backoff_dobra_a_cada_falha(__args: Args) -> 
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_gateway_client.py:97",
+            "unit/test_gateway_client.py:107",
             None,
         );
         object::assert_(
@@ -343,7 +343,7 @@ fn r#TestGatewayClientBackoff__test_backoff_dobra_a_cada_falha(__args: Args) -> 
                     &Object::Int(2),
                 ),
             ),
-            "unit/test_gateway_client.py:98",
+            "unit/test_gateway_client.py:108",
             None,
         );
         Object::None
@@ -504,7 +504,7 @@ fn r#TestGatewayClientBackoff__test_backoff_nao_ultrapassa_60s(__args: Args) -> 
                     vec![],
                 ),
             ),
-            "unit/test_gateway_client.py:127",
+            "unit/test_gateway_client.py:137",
             None,
         );
         object::assert_(
@@ -515,7 +515,7 @@ fn r#TestGatewayClientBackoff__test_backoff_nao_ultrapassa_60s(__args: Args) -> 
                 ),
                 &Object::Float(60.0),
             ),
-            "unit/test_gateway_client.py:128",
+            "unit/test_gateway_client.py:138",
             None,
         );
         Object::None
@@ -666,7 +666,7 @@ fn r#TestGatewayClientBackoff__test_jitter_faz_delays_variarem_mesmo_com_backoff
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_gateway_client.py:163",
+            "unit/test_gateway_client.py:173",
             Some(object::str_("delays no teto deveriam variar (jitter real)")),
         );
         object::assert_(
@@ -693,7 +693,7 @@ fn r#TestGatewayClientBackoff__test_jitter_faz_delays_variarem_mesmo_com_backoff
                     vec![],
                 ),
             ),
-            "unit/test_gateway_client.py:164",
+            "unit/test_gateway_client.py:174",
             None,
         );
         Object::None
@@ -703,6 +703,25 @@ fn r#TestGatewayClientBackoff__test_jitter_faz_delays_variarem_mesmo_com_backoff
 fn __class_TestGatewayClientBackoff() -> Object {
     static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
     VALUE.get_or_init(|| classes::class("TestGatewayClientBackoff", vec![], vec![("test_backoff_dobra_a_cada_falha", object::func("test_backoff_dobra_a_cada_falha", r#TestGatewayClientBackoff__test_backoff_dobra_a_cada_falha)), ("test_backoff_nao_ultrapassa_60s", object::func("test_backoff_nao_ultrapassa_60s", r#TestGatewayClientBackoff__test_backoff_nao_ultrapassa_60s)), ("test_jitter_faz_delays_variarem_mesmo_com_backoff_estavel", object::func("test_jitter_faz_delays_variarem_mesmo_com_backoff_estavel", r#TestGatewayClientBackoff__test_jitter_faz_delays_variarem_mesmo_com_backoff_estavel))])).clone()
+}
+
+fn r#TestGatewayClientRegister___conta_pro(__args: Args) -> Object {
+    let mut self__ = __args.bind(0, "self", None);
+    let mut r#monkeypatch = __args.bind(1, "monkeypatch", None);
+    object::call_method(
+        &object::local(&r#monkeypatch, "monkeypatch"),
+        "setattr",
+        Args::new(
+            vec![
+                object::str_("backend.services.gateway.get_license_token"),
+                object::func("<lambda>", {
+                    move |__args: Args| -> Object { object::str_("vectora-account-token") }
+                }),
+            ],
+            vec![],
+        ),
+    );
+    Object::None
 }
 
 fn r#TestGatewayClientRegister__test_register_autentica_com_token_de_licenca_e_fingerprint(
@@ -889,7 +908,7 @@ fn r#TestGatewayClientRegister__test_register_autentica_com_token_de_licenca_e_f
         }
         object::assert_(
             &object::cmp_eq(&object::local(&r#token, "token"), &object::str_("abc123")),
-            "unit/test_gateway_client.py:212",
+            "unit/test_gateway_client.py:230",
             None,
         );
         object::assert_(
@@ -897,7 +916,7 @@ fn r#TestGatewayClientRegister__test_register_autentica_com_token_de_licenca_e_f
                 &object::local(&r#secret, "secret"),
                 &object::str_("sec-abc123"),
             ),
-            "unit/test_gateway_client.py:213",
+            "unit/test_gateway_client.py:231",
             None,
         );
         object::assert_(
@@ -909,7 +928,7 @@ fn r#TestGatewayClientRegister__test_register_autentica_com_token_de_licenca_e_f
                 ),
                 &object::str_("abc123"),
             ),
-            "unit/test_gateway_client.py:214",
+            "unit/test_gateway_client.py:232",
             None,
         );
         object::assert_(
@@ -921,7 +940,7 @@ fn r#TestGatewayClientRegister__test_register_autentica_com_token_de_licenca_e_f
                 ),
                 &object::str_("sec-abc123"),
             ),
-            "unit/test_gateway_client.py:215",
+            "unit/test_gateway_client.py:233",
             None,
         );
         let __values36 = object::unpack(
@@ -938,7 +957,7 @@ fn r#TestGatewayClientRegister__test_register_autentica_com_token_de_licenca_e_f
                 &object::str_("headers"),
                 &object::local(&r#call_kwargs, "call_kwargs"),
             ),
-            "unit/test_gateway_client.py:217",
+            "unit/test_gateway_client.py:235",
             None,
         );
         object::assert_(
@@ -955,7 +974,7 @@ fn r#TestGatewayClientRegister__test_register_autentica_com_token_de_licenca_e_f
                     ),
                 ]),
             ),
-            "unit/test_gateway_client.py:218",
+            "unit/test_gateway_client.py:236",
             None,
         );
         Object::None
@@ -1166,7 +1185,7 @@ fn r#TestGatewayClientRegister__test_duas_instalacoes_fingerprints_diferentes(
                     &object::local(&r#token, "token"),
                     &object::local(&r#expected_token, "expected_token"),
                 ),
-                "unit/test_gateway_client.py:264",
+                "unit/test_gateway_client.py:282",
                 None,
             );
             object::assert_(
@@ -1181,7 +1200,7 @@ fn r#TestGatewayClientRegister__test_duas_instalacoes_fingerprints_diferentes(
                         ),
                     ]),
                 ),
-                "unit/test_gateway_client.py:265",
+                "unit/test_gateway_client.py:283",
                 None,
             );
             let __values42 = object::unpack(
@@ -1198,7 +1217,7 @@ fn r#TestGatewayClientRegister__test_duas_instalacoes_fingerprints_diferentes(
                     &object::str_("headers"),
                     &object::local(&r#call_kwargs, "call_kwargs"),
                 ),
-                "unit/test_gateway_client.py:267",
+                "unit/test_gateway_client.py:285",
                 None,
             );
             object::assert_(
@@ -1212,7 +1231,7 @@ fn r#TestGatewayClientRegister__test_duas_instalacoes_fingerprints_diferentes(
                     ),
                     &object::local(&r#fp, "fp"),
                 ),
-                "unit/test_gateway_client.py:268",
+                "unit/test_gateway_client.py:286",
                 None,
             );
         }
@@ -1393,7 +1412,7 @@ fn r#TestGatewayClientRegister__test_register_reutiliza_token_e_secret_existente
         }
         object::assert_(
             &object::cmp_eq(&object::local(&r#token, "token"), &object::str_("existing")),
-            "unit/test_gateway_client.py:305",
+            "unit/test_gateway_client.py:323",
             None,
         );
         object::assert_(
@@ -1401,7 +1420,7 @@ fn r#TestGatewayClientRegister__test_register_reutiliza_token_e_secret_existente
                 &object::local(&r#secret, "secret"),
                 &object::str_("existing-secret"),
             ),
-            "unit/test_gateway_client.py:306",
+            "unit/test_gateway_client.py:324",
             None,
         );
         let __values48 = object::unpack(
@@ -1431,7 +1450,7 @@ fn r#TestGatewayClientRegister__test_register_reutiliza_token_e_secret_existente
                     (object::str_("token"), object::str_("existing")),
                 ]),
             ),
-            "unit/test_gateway_client.py:308",
+            "unit/test_gateway_client.py:326",
             None,
         );
         Object::None
@@ -1462,7 +1481,7 @@ fn r#TestGatewayClientRegister__test_erro_borda_token_sem_secret_reregistra_migr
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_gateway_client.py:327",
+            "unit/test_gateway_client.py:345",
             None,
         );
         r#mock_response = object::call(
@@ -1621,7 +1640,7 @@ fn r#TestGatewayClientRegister__test_erro_borda_token_sem_secret_reregistra_migr
         }
         object::assert_(
             &object::cmp_eq(&object::local(&r#token, "token"), &object::str_("existing")),
-            "unit/test_gateway_client.py:358",
+            "unit/test_gateway_client.py:376",
             None,
         );
         object::assert_(
@@ -1629,7 +1648,7 @@ fn r#TestGatewayClientRegister__test_erro_borda_token_sem_secret_reregistra_migr
                 &object::local(&r#secret, "secret"),
                 &object::str_("novo-secret"),
             ),
-            "unit/test_gateway_client.py:359",
+            "unit/test_gateway_client.py:377",
             None,
         );
         object::assert_(
@@ -1641,7 +1660,7 @@ fn r#TestGatewayClientRegister__test_erro_borda_token_sem_secret_reregistra_migr
                 ),
                 &object::str_("novo-secret"),
             ),
-            "unit/test_gateway_client.py:360",
+            "unit/test_gateway_client.py:378",
             None,
         );
         object::call_method(
@@ -1655,7 +1674,7 @@ fn r#TestGatewayClientRegister__test_erro_borda_token_sem_secret_reregistra_migr
 
 fn __class_TestGatewayClientRegister() -> Object {
     static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
-    VALUE.get_or_init(|| classes::class("TestGatewayClientRegister", vec![], vec![("test_register_autentica_com_token_de_licenca_e_fingerprint", object::func("test_register_autentica_com_token_de_licenca_e_fingerprint", r#TestGatewayClientRegister__test_register_autentica_com_token_de_licenca_e_fingerprint)), ("test_duas_instalacoes_fingerprints_diferentes", object::func("test_duas_instalacoes_fingerprints_diferentes", r#TestGatewayClientRegister__test_duas_instalacoes_fingerprints_diferentes)), ("test_register_reutiliza_token_e_secret_existentes", object::func("test_register_reutiliza_token_e_secret_existentes", r#TestGatewayClientRegister__test_register_reutiliza_token_e_secret_existentes)), ("test_erro_borda_token_sem_secret_reregistra_migracao_transparente", object::func("test_erro_borda_token_sem_secret_reregistra_migracao_transparente", r#TestGatewayClientRegister__test_erro_borda_token_sem_secret_reregistra_migracao_transparente))])).clone()
+    VALUE.get_or_init(|| classes::class("TestGatewayClientRegister", vec![], vec![("_conta_pro", object::func("_conta_pro", r#TestGatewayClientRegister___conta_pro)), ("test_register_autentica_com_token_de_licenca_e_fingerprint", object::func("test_register_autentica_com_token_de_licenca_e_fingerprint", r#TestGatewayClientRegister__test_register_autentica_com_token_de_licenca_e_fingerprint)), ("test_duas_instalacoes_fingerprints_diferentes", object::func("test_duas_instalacoes_fingerprints_diferentes", r#TestGatewayClientRegister__test_duas_instalacoes_fingerprints_diferentes)), ("test_register_reutiliza_token_e_secret_existentes", object::func("test_register_reutiliza_token_e_secret_existentes", r#TestGatewayClientRegister__test_register_reutiliza_token_e_secret_existentes)), ("test_erro_borda_token_sem_secret_reregistra_migracao_transparente", object::func("test_erro_borda_token_sem_secret_reregistra_migracao_transparente", r#TestGatewayClientRegister__test_erro_borda_token_sem_secret_reregistra_migracao_transparente))])).clone()
 }
 
 fn r#TestGatewayClientStop__test_stop_cancela_task(__args: Args) -> Object {
@@ -1711,7 +1730,7 @@ fn r#TestGatewayClientStop__test_stop_cancela_task(__args: Args) -> Object {
                 "cancelled",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_gateway_client.py:381",
+            "unit/test_gateway_client.py:399",
             None,
         );
         Object::None
@@ -1787,7 +1806,9 @@ fn r#_AsyncCtx____aenter__(__args: Args) -> Object {
 
 fn r#_AsyncCtx____aexit__(__args: Args) -> Object {
     let mut self__ = __args.bind(0, "self", None);
-    let mut r#exc_info = __args.rest(1);
+    let mut r#exc_type = __args.bind(1, "exc_type", None);
+    let mut r#exc = __args.bind(2, "exc", None);
+    let mut r#tb = __args.bind(3, "tb", None);
     object::coroutine(move || {
         return Object::None;
         Object::None
@@ -1943,7 +1964,7 @@ fn r#TestGatewayClientConnectOnce__test_abre_websocket_com_o_connector_secret_no
                 &object::getitem(&object::local(&r#call_args, "call_args"), &Object::Int(0)),
                 &object::str_("wss://gateway.vectora.chat/ws/tok123"),
             ),
-            "unit/test_gateway_client.py:436",
+            "unit/test_gateway_client.py:459",
             None,
         );
         object::assert_(
@@ -1957,7 +1978,7 @@ fn r#TestGatewayClientConnectOnce__test_abre_websocket_com_o_connector_secret_no
                     object::str_("Bearer meu-secret-de-conector"),
                 )]),
             ),
-            "unit/test_gateway_client.py:437",
+            "unit/test_gateway_client.py:460",
             None,
         );
         Object::None
@@ -2096,7 +2117,7 @@ fn r#TestGatewayClientConnectOnce__test_fechamento_limpo_do_servidor_loga_warnin
                     vec![],
                 ),
             ),
-            "unit/test_gateway_client.py:463",
+            "unit/test_gateway_client.py:486",
             None,
         );
         Object::None
@@ -2257,7 +2278,7 @@ fn r#TestGatewayClientConnectOnce__test_conexao_com_erro_nao_loga_o_warning_de_f
                     vec![],
                 ),
             )),
-            "unit/test_gateway_client.py:492",
+            "unit/test_gateway_client.py:515",
             None,
         );
         Object::None
@@ -2411,7 +2432,7 @@ fn r#TestGatewayClientConnectOnce__test_local_session_tem_timeout_explicito_nao_
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_gateway_client.py:525",
+            "unit/test_gateway_client.py:552",
             None,
         );
         let __values77 = object::unpack(
@@ -2436,13 +2457,13 @@ fn r#TestGatewayClientConnectOnce__test_local_session_tem_timeout_explicito_nao_
                     vec![],
                 ),
             ),
-            "unit/test_gateway_client.py:528",
+            "unit/test_gateway_client.py:555",
             None,
         );
         r#total = object::getattr(&object::local(&r#timeout, "timeout"), "total");
         object::assert_(
             &object::is_not(&object::local(&r#total, "total"), &Object::None),
-            "unit/test_gateway_client.py:530",
+            "unit/test_gateway_client.py:557",
             None,
         );
         object::assert_(
@@ -2450,12 +2471,12 @@ fn r#TestGatewayClientConnectOnce__test_local_session_tem_timeout_explicito_nao_
                 &object::local(&r#total, "total"),
                 &object::name("backend.services.gateway._LOCAL_FORWARD_TIMEOUT_S"),
             ),
-            "unit/test_gateway_client.py:531",
+            "unit/test_gateway_client.py:558",
             None,
         );
         object::assert_(
             &object::lt(&object::local(&r#total, "total"), &Object::Int(300)),
-            "unit/test_gateway_client.py:532",
+            "unit/test_gateway_client.py:559",
             None,
         );
         Object::None
@@ -2530,8 +2551,10 @@ fn r#TestGatewayClientConnectOnce__test_reusa_a_mesma_local_session_entre_varios
                 (
                     "__init__",
                     object::func("__init__", {
+                        let r#_FakeMsg = r#_FakeMsg.clone();
                         let self__ = self__.clone();
                         move |__args: Args| -> Object {
+                            let r#_FakeMsg = r#_FakeMsg.clone();
                             let self__ = self__.clone();
                             let mut self__ = __args.bind(0, "self", None);
                             let mut r#messages = __args.bind(1, "messages", None);
@@ -2562,8 +2585,10 @@ fn r#TestGatewayClientConnectOnce__test_reusa_a_mesma_local_session_entre_varios
                 (
                     "__anext__",
                     object::func("__anext__", {
+                        let r#_FakeMsg = r#_FakeMsg.clone();
                         let self__ = self__.clone();
                         move |__args: Args| -> Object {
+                            let r#_FakeMsg = r#_FakeMsg.clone();
                             let self__ = self__.clone();
                             let mut self__ = __args.bind(0, "self", None);
                             object::coroutine(move || {
@@ -2706,9 +2731,11 @@ fn r#TestGatewayClientConnectOnce__test_reusa_a_mesma_local_session_entre_varios
         });
         r#sessions_seen = object::list(vec![]);
         r#fake_forward = object::func("fake_forward", {
+            let r#_FakeWS = r#_FakeWS.clone();
             let r#fake_forward = r#fake_forward.clone();
             let r#sessions_seen = r#sessions_seen.clone();
             move |__args: Args| -> Object {
+                let r#_FakeWS = r#_FakeWS.clone();
                 let r#fake_forward = r#fake_forward.clone();
                 let r#sessions_seen = r#sessions_seen.clone();
                 let mut r#_ws = __args.bind(0, "_ws", None);
@@ -2777,7 +2804,7 @@ fn r#TestGatewayClientConnectOnce__test_reusa_a_mesma_local_session_entre_varios
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_gateway_client.py:616",
+            "unit/test_gateway_client.py:647",
             Some(object::str_(
                 "1 sessão pro WS + 1 reusada — não 1 por forward",
             )),
@@ -2790,7 +2817,7 @@ fn r#TestGatewayClientConnectOnce__test_reusa_a_mesma_local_session_entre_varios
                     object::local(&r#local_session_marker, "local_session_marker"),
                 ]),
             ),
-            "unit/test_gateway_client.py:617",
+            "unit/test_gateway_client.py:648",
             None,
         );
         Object::None
@@ -2887,7 +2914,7 @@ fn r#TestGatewayClientDispatch__test_ping_envia_pong(__args: Args) -> Object {
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_gateway_client.py:641",
+            "unit/test_gateway_client.py:672",
             None,
         );
         Object::None
@@ -2983,7 +3010,7 @@ fn r#TestGatewayClientDispatch__test_queued_enfileira_todos_itens_sem_rodar_forw
                     ),
                     &Object::Int(2),
                 ),
-                "unit/test_gateway_client.py:660",
+                "unit/test_gateway_client.py:691",
                 None,
             );
             object::call_method(
@@ -3018,7 +3045,7 @@ fn r#TestGatewayClientDispatch__test_queued_enfileira_todos_itens_sem_rodar_forw
                     object::getitem(&object::local(&r#items, "items"), &Object::Int(0)),
                 ]),
             ),
-            "unit/test_gateway_client.py:665",
+            "unit/test_gateway_client.py:696",
             None,
         );
         object::assert_(
@@ -3030,7 +3057,7 @@ fn r#TestGatewayClientDispatch__test_queued_enfileira_todos_itens_sem_rodar_forw
                     object::getitem(&object::local(&r#items, "items"), &Object::Int(1)),
                 ]),
             ),
-            "unit/test_gateway_client.py:666",
+            "unit/test_gateway_client.py:697",
             None,
         );
         Object::None
@@ -3094,7 +3121,7 @@ fn r#TestGatewayClientDispatch__test_request_enfileira_o_proprio_job(__args: Arg
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_gateway_client.py:684",
+            "unit/test_gateway_client.py:715",
             None,
         );
         r#job = object::call_method(
@@ -3111,7 +3138,7 @@ fn r#TestGatewayClientDispatch__test_request_enfileira_o_proprio_job(__args: Arg
                     object::local(&r#req, "req"),
                 ]),
             ),
-            "unit/test_gateway_client.py:686",
+            "unit/test_gateway_client.py:717",
             None,
         );
         Object::None
@@ -3165,7 +3192,7 @@ fn r#TestGatewayClientDispatch__test_tipo_desconhecido_ignorado(__args: Args) ->
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_gateway_client.py:697",
+            "unit/test_gateway_client.py:728",
             None,
         );
         Object::None
@@ -3273,7 +3300,7 @@ fn r#TestGatewayClientDispatch__test_erro_borda_fila_cheia_bloqueia_dispatch_ate
                 "done",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_gateway_client.py:738",
+            "unit/test_gateway_client.py:769",
             Some(object::str_("dispatch deveria bloquear com fila cheia")),
         );
         object::call_method(
@@ -3297,7 +3324,7 @@ fn r#TestGatewayClientDispatch__test_erro_borda_fila_cheia_bloqueia_dispatch_ate
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_gateway_client.py:742",
+            "unit/test_gateway_client.py:773",
             None,
         );
         Object::None
@@ -3324,7 +3351,7 @@ fn r#TestGatewayClientForward__test_default_local_url_matches_web_backend(__args
             &object::getattr(&object::local(&r#client, "client"), "_local_url"),
             &object::str_("http://localhost:8080"),
         ),
-        "unit/test_gateway_client.py:753",
+        "unit/test_gateway_client.py:784",
         None,
     );
     Object::None
@@ -3488,7 +3515,7 @@ fn r#TestGatewayClientForward__test_forward_sucesso_envia_response(__args: Args)
                 ),
                 &object::str_("response"),
             ),
-            "unit/test_gateway_client.py:794",
+            "unit/test_gateway_client.py:825",
             None,
         );
         object::assert_(
@@ -3499,7 +3526,7 @@ fn r#TestGatewayClientForward__test_forward_sucesso_envia_response(__args: Args)
                 ),
                 &object::str_("req-1"),
             ),
-            "unit/test_gateway_client.py:795",
+            "unit/test_gateway_client.py:826",
             None,
         );
         object::assert_(
@@ -3510,7 +3537,7 @@ fn r#TestGatewayClientForward__test_forward_sucesso_envia_response(__args: Args)
                 ),
                 &Object::Int(200),
             ),
-            "unit/test_gateway_client.py:796",
+            "unit/test_gateway_client.py:827",
             None,
         );
         object::assert_(
@@ -3527,7 +3554,7 @@ fn r#TestGatewayClientForward__test_forward_sucesso_envia_response(__args: Args)
                 ),
                 &object::local(&r#resp_body, "resp_body"),
             ),
-            "unit/test_gateway_client.py:797",
+            "unit/test_gateway_client.py:828",
             None,
         );
         Object::None
@@ -3607,7 +3634,7 @@ fn r#TestGatewayClientForward__test_forward_erro_de_rede_envia_502(__args: Args)
                 ),
                 &Object::Int(502),
             ),
-            "unit/test_gateway_client.py:819",
+            "unit/test_gateway_client.py:850",
             None,
         );
         object::assert_(
@@ -3618,7 +3645,7 @@ fn r#TestGatewayClientForward__test_forward_erro_de_rede_envia_502(__args: Args)
                 ),
                 &object::str_("req-2"),
             ),
-            "unit/test_gateway_client.py:820",
+            "unit/test_gateway_client.py:851",
             None,
         );
         Object::None
@@ -3744,7 +3771,7 @@ fn r#TestGatewayClientForward__test_erro_de_rede_nao_loga_headers_nem_body(__arg
                 ),
                 &object::str_("POST"),
             ),
-            "unit/test_gateway_client.py:850",
+            "unit/test_gateway_client.py:881",
             None,
         );
         object::assert_(
@@ -3762,7 +3789,7 @@ fn r#TestGatewayClientForward__test_erro_de_rede_nao_loga_headers_nem_body(__arg
                 ),
                 &object::str_("/webhook/github"),
             ),
-            "unit/test_gateway_client.py:851",
+            "unit/test_gateway_client.py:882",
             None,
         );
         object::assert_(
@@ -3773,7 +3800,7 @@ fn r#TestGatewayClientForward__test_erro_de_rede_nao_loga_headers_nem_body(__arg
                     vec![],
                 ),
             )),
-            "unit/test_gateway_client.py:852",
+            "unit/test_gateway_client.py:883",
             None,
         );
         object::assert_(
@@ -3784,7 +3811,7 @@ fn r#TestGatewayClientForward__test_erro_de_rede_nao_loga_headers_nem_body(__arg
                     vec![],
                 ),
             )),
-            "unit/test_gateway_client.py:853",
+            "unit/test_gateway_client.py:884",
             None,
         );
         object::assert_(
@@ -3795,7 +3822,7 @@ fn r#TestGatewayClientForward__test_erro_de_rede_nao_loga_headers_nem_body(__arg
                     vec![],
                 ),
             )),
-            "unit/test_gateway_client.py:854",
+            "unit/test_gateway_client.py:885",
             None,
         );
         r#rendered = object::call_method(
@@ -3808,7 +3835,7 @@ fn r#TestGatewayClientForward__test_erro_de_rede_nao_loga_headers_nem_body(__arg
                 &object::str_("super-secret-token"),
                 &object::local(&r#rendered, "rendered"),
             ),
-            "unit/test_gateway_client.py:856",
+            "unit/test_gateway_client.py:887",
             None,
         );
         object::assert_(
@@ -3816,7 +3843,7 @@ fn r#TestGatewayClientForward__test_erro_de_rede_nao_loga_headers_nem_body(__arg
                 &object::str_("codigo_oauth_sigiloso"),
                 &object::local(&r#rendered, "rendered"),
             ),
-            "unit/test_gateway_client.py:857",
+            "unit/test_gateway_client.py:888",
             None,
         );
         Object::None
@@ -4012,7 +4039,7 @@ fn r#TestGatewayClientForwardWorker__test_worker_processa_um_job_e_continua_espe
                     "done",
                     Args::new(vec![], vec![]),
                 )),
-                "unit/test_gateway_client.py:916",
+                "unit/test_gateway_client.py:947",
                 Some(object::str_("worker deve seguir vivo, esperando o próximo")),
             );
             object::await_(object::call_method(
@@ -4241,7 +4268,7 @@ fn r#TestGatewayClientForwardWorker__test_erro_borda_job_que_falha_nao_mata_o_wo
                     "done",
                     Args::new(vec![], vec![]),
                 )),
-                "unit/test_gateway_client.py:976",
+                "unit/test_gateway_client.py:1009",
                 Some(object::str_("worker sobrevive ao job que falhou")),
             );
             object::assert_(
@@ -4249,7 +4276,7 @@ fn r#TestGatewayClientForwardWorker__test_erro_borda_job_que_falha_nao_mata_o_wo
                     &object::local(&r#processed, "processed"),
                     &object::list(vec![object::str_("good")]),
                 ),
-                "unit/test_gateway_client.py:977",
+                "unit/test_gateway_client.py:1010",
                 None,
             );
             object::await_(object::call_method(
@@ -4352,16 +4379,22 @@ fn r#TestGatewayClientConcurrency__test_segunda_request_nao_espera_a_primeira_le
                             &object::local(&r#session_arg, "session_arg"),
                             &object::local(&r#session, "session"),
                         ),
-                        "unit/test_gateway_client.py:1012",
+                        "unit/test_gateway_client.py:1047",
                         None,
                     );
                     object::call_method(
                         &object::local(&r#started, "started"),
                         "append",
                         Args::new(
-                            vec![object::getitem(
-                                &object::local(&r#req, "req"),
-                                &object::str_("id"),
+                            vec![object::call(
+                                &object::name("tests.json_values.as_str"),
+                                Args::new(
+                                    vec![object::getitem(
+                                        &object::local(&r#req, "req"),
+                                        &object::str_("id"),
+                                    )],
+                                    vec![],
+                                ),
                             )],
                             vec![],
                         ),
@@ -4380,9 +4413,15 @@ fn r#TestGatewayClientConcurrency__test_segunda_request_nao_espera_a_primeira_le
                         &object::local(&r#finished, "finished"),
                         "append",
                         Args::new(
-                            vec![object::getitem(
-                                &object::local(&r#req, "req"),
-                                &object::str_("id"),
+                            vec![object::call(
+                                &object::name("tests.json_values.as_str"),
+                                Args::new(
+                                    vec![object::getitem(
+                                        &object::local(&r#req, "req"),
+                                        &object::str_("id"),
+                                    )],
+                                    vec![],
+                                ),
                             )],
                             vec![],
                         ),
@@ -4485,7 +4524,7 @@ fn r#TestGatewayClientConcurrency__test_segunda_request_nao_espera_a_primeira_le
                     &object::str_("fast"),
                     &object::local(&r#finished, "finished"),
                 ),
-                "unit/test_gateway_client.py:1055",
+                "unit/test_gateway_client.py:1090",
                 None,
             );
             object::assert_(
@@ -4493,7 +4532,7 @@ fn r#TestGatewayClientConcurrency__test_segunda_request_nao_espera_a_primeira_le
                     &object::str_("slow"),
                     &object::local(&r#finished, "finished"),
                 ),
-                "unit/test_gateway_client.py:1056",
+                "unit/test_gateway_client.py:1091",
                 None,
             );
             object::call_method(
@@ -4532,7 +4571,7 @@ fn r#TestGatewayClientConcurrency__test_segunda_request_nao_espera_a_primeira_le
                 ),
                 &object::set(vec![object::str_("slow"), object::str_("fast")]),
             ),
-            "unit/test_gateway_client.py:1065",
+            "unit/test_gateway_client.py:1100",
             None,
         );
         object::assert_(
@@ -4540,7 +4579,7 @@ fn r#TestGatewayClientConcurrency__test_segunda_request_nao_espera_a_primeira_le
                 &object::local(&r#started, "started"),
                 &object::list(vec![object::str_("slow"), object::str_("fast")]),
             ),
-            "unit/test_gateway_client.py:1066",
+            "unit/test_gateway_client.py:1101",
             None,
         );
         Object::None
@@ -4591,11 +4630,13 @@ fn r#TestGatewayClientConcurrency__test_no_maximo_max_concurrent_forwards_worker
                 (
                     "__aenter__",
                     object::func("__aenter__", {
+                        let r#_FakeResp = r#_FakeResp.clone();
                         let r#in_flight = r#in_flight.clone();
                         let r#max_in_flight = r#max_in_flight.clone();
                         let r#release = r#release.clone();
                         let self__ = self__.clone();
                         move |__args: Args| -> Object {
+                            let r#_FakeResp = r#_FakeResp.clone();
                             let r#in_flight = r#in_flight.clone();
                             let r#max_in_flight = r#max_in_flight.clone();
                             let r#release = r#release.clone();
@@ -4642,7 +4683,9 @@ fn r#TestGatewayClientConcurrency__test_no_maximo_max_concurrent_forwards_worker
                             let r#in_flight = r#in_flight.clone();
                             let self__ = self__.clone();
                             let mut self__ = __args.bind(0, "self", None);
-                            let mut r#exc_info = __args.rest(1);
+                            let mut r#_exc_type = __args.bind(1, "_exc_type", None);
+                            let mut r#_exc = __args.bind(2, "_exc", None);
+                            let mut r#_traceback = __args.bind(3, "_traceback", None);
                             object::coroutine(move || {
                                 object::cell_set(
                                     &r#in_flight,
@@ -4678,6 +4721,7 @@ fn r#TestGatewayClientConcurrency__test_no_maximo_max_concurrent_forwards_worker
             move |__args: Args| -> Object {
                 let r#_FakeResp = r#_FakeResp.clone();
                 let r#response_factory = r#response_factory.clone();
+                let mut r#_args = __args.rest(0);
                 let mut r#_kwargs = __args.rest_kw(&[]);
                 return object::call(
                     &object::local(&r#_FakeResp, "_FakeResp"),
@@ -4829,7 +4873,7 @@ fn r#TestGatewayClientConcurrency__test_no_maximo_max_concurrent_forwards_worker
                 &object::cell_get(&r#in_flight, "in_flight"),
                 &object::name("backend.services.gateway._MAX_CONCURRENT_FORWARDS"),
             ),
-            "unit/test_gateway_client.py:1145",
+            "unit/test_gateway_client.py:1187",
             None,
         );
         object::assert_(
@@ -4838,7 +4882,7 @@ fn r#TestGatewayClientConcurrency__test_no_maximo_max_concurrent_forwards_worker
                 "done",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_gateway_client.py:1149",
+            "unit/test_gateway_client.py:1191",
             None,
         );
         object::call_method(
@@ -4873,7 +4917,7 @@ fn r#TestGatewayClientConcurrency__test_no_maximo_max_concurrent_forwards_worker
                 &object::cell_get(&r#max_in_flight, "max_in_flight"),
                 &object::name("backend.services.gateway._MAX_CONCURRENT_FORWARDS"),
             ),
-            "unit/test_gateway_client.py:1157",
+            "unit/test_gateway_client.py:1199",
             None,
         );
         Object::None
@@ -4900,7 +4944,7 @@ fn r#TestMachineFingerprint__test_retorna_string_hex_de_32_chars(__args: Args) -
                 vec![],
             ),
         ),
-        "unit/test_gateway_client.py:1165",
+        "unit/test_gateway_client.py:1207",
         None,
     );
     object::assert_(
@@ -4911,7 +4955,7 @@ fn r#TestMachineFingerprint__test_retorna_string_hex_de_32_chars(__args: Args) -
             ),
             &Object::Int(32),
         ),
-        "unit/test_gateway_client.py:1166",
+        "unit/test_gateway_client.py:1208",
         None,
     );
     object::assert_(
@@ -4920,7 +4964,7 @@ fn r#TestMachineFingerprint__test_retorna_string_hex_de_32_chars(__args: Args) -
             "isalnum",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_gateway_client.py:1167",
+        "unit/test_gateway_client.py:1209",
         None,
     );
     Object::None
@@ -4999,7 +5043,7 @@ fn r#TestMachineFingerprint__test_usa_machine_id_linux(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_gateway_client.py:1185",
+        "unit/test_gateway_client.py:1227",
         None,
     );
     object::assert_(
@@ -5010,7 +5054,7 @@ fn r#TestMachineFingerprint__test_usa_machine_id_linux(__args: Args) -> Object {
             ),
             &Object::Int(32),
         ),
-        "unit/test_gateway_client.py:1186",
+        "unit/test_gateway_client.py:1228",
         None,
     );
     Object::None
@@ -5093,7 +5137,7 @@ fn r#TestMachineFingerprint__test_usa_hostname_como_fallback(__args: Args) -> Ob
                 vec![],
             ),
         ),
-        "unit/test_gateway_client.py:1203",
+        "unit/test_gateway_client.py:1245",
         None,
     );
     object::assert_(
@@ -5104,7 +5148,7 @@ fn r#TestMachineFingerprint__test_usa_hostname_como_fallback(__args: Args) -> Ob
             ),
             &Object::Int(32),
         ),
-        "unit/test_gateway_client.py:1204",
+        "unit/test_gateway_client.py:1246",
         None,
     );
     Object::None
@@ -5592,6 +5636,16 @@ mod cases {
             &[&vectora_test_support::TABLE, &LOCAL],
             "unit/test_gateway_client.py::TestGatewayClientRegister.test_register_autentica_com_token_de_licenca_e_fingerprint",
             || {
+                let __fixture_monkeypatch = doubles::monkeypatch_fixture();
+                let __fixture__conta_pro =
+                    object::fixture(r#TestGatewayClientRegister___conta_pro(Args::new(
+                        vec![object::call(
+                            &__class_TestGatewayClientRegister(),
+                            Args::none(),
+                        )],
+                        vec![("monkeypatch", __fixture_monkeypatch.clone())],
+                    )));
+                let _ = __fixture__conta_pro.clone();
                 let __fixture_tmp_path = doubles::tmp_path_fixture();
                 let __fixture_gateway_token_file = object::fixture(r#gateway_token_file(
                     Args::new(vec![], vec![("tmp_path", __fixture_tmp_path.clone())]),
@@ -5610,6 +5664,16 @@ mod cases {
             &[&vectora_test_support::TABLE, &LOCAL],
             "unit/test_gateway_client.py::TestGatewayClientRegister.test_duas_instalacoes_fingerprints_diferentes",
             || {
+                let __fixture_monkeypatch = doubles::monkeypatch_fixture();
+                let __fixture__conta_pro =
+                    object::fixture(r#TestGatewayClientRegister___conta_pro(Args::new(
+                        vec![object::call(
+                            &__class_TestGatewayClientRegister(),
+                            Args::none(),
+                        )],
+                        vec![("monkeypatch", __fixture_monkeypatch.clone())],
+                    )));
+                let _ = __fixture__conta_pro.clone();
                 let __fixture_tmp_path = doubles::tmp_path_fixture();
                 r#TestGatewayClientRegister__test_duas_instalacoes_fingerprints_diferentes(
                     Args::new(
@@ -5630,6 +5694,16 @@ mod cases {
             &[&vectora_test_support::TABLE, &LOCAL],
             "unit/test_gateway_client.py::TestGatewayClientRegister.test_register_reutiliza_token_e_secret_existentes",
             || {
+                let __fixture_monkeypatch = doubles::monkeypatch_fixture();
+                let __fixture__conta_pro =
+                    object::fixture(r#TestGatewayClientRegister___conta_pro(Args::new(
+                        vec![object::call(
+                            &__class_TestGatewayClientRegister(),
+                            Args::none(),
+                        )],
+                        vec![("monkeypatch", __fixture_monkeypatch.clone())],
+                    )));
+                let _ = __fixture__conta_pro.clone();
                 let __fixture_tmp_path = doubles::tmp_path_fixture();
                 let __fixture_gateway_token_file = object::fixture(r#gateway_token_file(
                     Args::new(vec![], vec![("tmp_path", __fixture_tmp_path.clone())]),
@@ -5660,6 +5734,16 @@ mod cases {
             &[&vectora_test_support::TABLE, &LOCAL],
             "unit/test_gateway_client.py::TestGatewayClientRegister.test_erro_borda_token_sem_secret_reregistra_migracao_transparente",
             || {
+                let __fixture_monkeypatch = doubles::monkeypatch_fixture();
+                let __fixture__conta_pro =
+                    object::fixture(r#TestGatewayClientRegister___conta_pro(Args::new(
+                        vec![object::call(
+                            &__class_TestGatewayClientRegister(),
+                            Args::none(),
+                        )],
+                        vec![("monkeypatch", __fixture_monkeypatch.clone())],
+                    )));
+                let _ = __fixture__conta_pro.clone();
                 let __fixture_tmp_path = doubles::tmp_path_fixture();
                 let __fixture_gateway_token_file = object::fixture(r#gateway_token_file(
                     Args::new(vec![], vec![("tmp_path", __fixture_tmp_path.clone())]),

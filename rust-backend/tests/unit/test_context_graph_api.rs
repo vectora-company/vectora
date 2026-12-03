@@ -178,7 +178,7 @@ fn r#TestGraphDir__test_workspace_not_found_returns_none(__args: Args) -> Object
                 ),
                 &Object::None,
             ),
-            "unit/test_context_graph_api.py:63",
+            "unit/test_context_graph_api.py:70",
             None,
         );
         Flow::Normal
@@ -241,7 +241,7 @@ fn r#TestGraphDir__test_workspace_found_returns_expected_path(__args: Args) -> O
                 &object::str_("context-graph"),
             ),
         ),
-        "unit/test_context_graph_api.py:71",
+        "unit/test_context_graph_api.py:78",
         None,
     );
     Object::None
@@ -299,7 +299,7 @@ fn r#TestReadStatusFile__test_returns_none_when_file_absent(__args: Args) -> Obj
             ),
             &Object::None,
         ),
-        "unit/test_context_graph_api.py:85",
+        "unit/test_context_graph_api.py:92",
         None,
     );
     Object::None
@@ -338,7 +338,7 @@ fn r#TestReadStatusFile__test_reads_done_status_with_counts(__args: Args) -> Obj
     );
     object::assert_(
         &object::is_not(&object::local(&r#s, "s"), &Object::None),
-        "unit/test_context_graph_api.py:94",
+        "unit/test_context_graph_api.py:101",
         None,
     );
     object::assert_(
@@ -346,7 +346,7 @@ fn r#TestReadStatusFile__test_reads_done_status_with_counts(__args: Args) -> Obj
             &object::getattr(&object::local(&r#s, "s"), "status"),
             &object::str_("done"),
         ),
-        "unit/test_context_graph_api.py:95",
+        "unit/test_context_graph_api.py:102",
         None,
     );
     object::assert_(
@@ -354,7 +354,7 @@ fn r#TestReadStatusFile__test_reads_done_status_with_counts(__args: Args) -> Obj
             &object::getattr(&object::local(&r#s, "s"), "node_count"),
             &Object::Int(5),
         ),
-        "unit/test_context_graph_api.py:96",
+        "unit/test_context_graph_api.py:103",
         None,
     );
     object::assert_(
@@ -362,7 +362,7 @@ fn r#TestReadStatusFile__test_reads_done_status_with_counts(__args: Args) -> Obj
             &object::getattr(&object::local(&r#s, "s"), "edge_count"),
             &Object::Int(12),
         ),
-        "unit/test_context_graph_api.py:97",
+        "unit/test_context_graph_api.py:104",
         None,
     );
     Object::None
@@ -398,7 +398,7 @@ fn r#TestReadStatusFile__test_reads_running_status(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#s, "s"), &Object::None),
-        "unit/test_context_graph_api.py:106",
+        "unit/test_context_graph_api.py:113",
         None,
     );
     object::assert_(
@@ -406,7 +406,7 @@ fn r#TestReadStatusFile__test_reads_running_status(__args: Args) -> Object {
             &object::getattr(&object::local(&r#s, "s"), "status"),
             &object::str_("running"),
         ),
-        "unit/test_context_graph_api.py:107",
+        "unit/test_context_graph_api.py:114",
         None,
     );
     Object::None
@@ -442,7 +442,7 @@ fn r#TestReadStatusFile__test_reads_error_status(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#s, "s"), &Object::None),
-        "unit/test_context_graph_api.py:116",
+        "unit/test_context_graph_api.py:123",
         None,
     );
     object::assert_(
@@ -450,7 +450,7 @@ fn r#TestReadStatusFile__test_reads_error_status(__args: Args) -> Object {
             &object::getattr(&object::local(&r#s, "s"), "status"),
             &object::str_("error"),
         ),
-        "unit/test_context_graph_api.py:117",
+        "unit/test_context_graph_api.py:124",
         None,
     );
     object::assert_(
@@ -462,7 +462,7 @@ fn r#TestReadStatusFile__test_reads_error_status(__args: Args) -> Object {
                 object::str_("")
             }
         }),
-        "unit/test_context_graph_api.py:118",
+        "unit/test_context_graph_api.py:125",
         None,
     );
     Object::None
@@ -508,7 +508,7 @@ fn r#TestReadStatusFile__test_reads_running_with_step_info(__args: Args) -> Obje
     );
     object::assert_(
         &object::is_not(&object::local(&r#s, "s"), &Object::None),
-        "unit/test_context_graph_api.py:136",
+        "unit/test_context_graph_api.py:143",
         None,
     );
     object::assert_(
@@ -516,7 +516,7 @@ fn r#TestReadStatusFile__test_reads_running_with_step_info(__args: Args) -> Obje
             &object::getattr(&object::local(&r#s, "s"), "step"),
             &Object::Int(2),
         ),
-        "unit/test_context_graph_api.py:137",
+        "unit/test_context_graph_api.py:144",
         None,
     );
     object::assert_(
@@ -524,7 +524,7 @@ fn r#TestReadStatusFile__test_reads_running_with_step_info(__args: Args) -> Obje
             &object::getattr(&object::local(&r#s, "s"), "step_total"),
             &Object::Int(9),
         ),
-        "unit/test_context_graph_api.py:138",
+        "unit/test_context_graph_api.py:145",
         None,
     );
     object::assert_(
@@ -532,7 +532,7 @@ fn r#TestReadStatusFile__test_reads_running_with_step_info(__args: Args) -> Obje
             &object::getattr(&object::local(&r#s, "s"), "step_label"),
             &object::str_("Extraindo AST..."),
         ),
-        "unit/test_context_graph_api.py:139",
+        "unit/test_context_graph_api.py:146",
         None,
     );
     object::assert_(
@@ -540,7 +540,7 @@ fn r#TestReadStatusFile__test_reads_running_with_step_info(__args: Args) -> Obje
             &object::getattr(&object::local(&r#s, "s"), "files_total"),
             &Object::Int(10),
         ),
-        "unit/test_context_graph_api.py:140",
+        "unit/test_context_graph_api.py:147",
         None,
     );
     object::assert_(
@@ -548,7 +548,7 @@ fn r#TestReadStatusFile__test_reads_running_with_step_info(__args: Args) -> Obje
             &object::getattr(&object::local(&r#s, "s"), "files_done"),
             &Object::Int(3),
         ),
-        "unit/test_context_graph_api.py:141",
+        "unit/test_context_graph_api.py:148",
         None,
     );
     object::assert_(
@@ -556,7 +556,7 @@ fn r#TestReadStatusFile__test_reads_running_with_step_info(__args: Args) -> Obje
             &object::getattr(&object::local(&r#s, "s"), "files_list"),
             &object::list(vec![object::str_("src/a.py"), object::str_("src/b.py")]),
         ),
-        "unit/test_context_graph_api.py:142",
+        "unit/test_context_graph_api.py:149",
         None,
     );
     Object::None
@@ -671,7 +671,7 @@ fn r#TestRequireGraphJson__test_raises_404_when_file_missing(__args: Args) -> Ob
             ),
             &Object::Int(404),
         ),
-        "unit/test_context_graph_api.py:160",
+        "unit/test_context_graph_api.py:167",
         None,
     );
     Object::None
@@ -757,7 +757,7 @@ fn r#TestRequireGraphJson__test_returns_parsed_data(__args: Args) -> Object {
             ),
             &object::str_("x"),
         ),
-        "unit/test_context_graph_api.py:169",
+        "unit/test_context_graph_api.py:176",
         None,
     );
     Object::None
@@ -878,7 +878,7 @@ fn r#TestGetStatus__test_running_from_status_file(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#s, "s"), "status"),
                 &object::str_("running"),
             ),
-            "unit/test_context_graph_api.py:192",
+            "unit/test_context_graph_api.py:199",
             None,
         );
         Object::None
@@ -953,7 +953,7 @@ fn r#TestGetStatus__test_stale_running_without_active_task_returns_not_built(
                 &object::getattr(&object::local(&r#s, "s"), "status"),
                 &object::str_("not_built"),
             ),
-            "unit/test_context_graph_api.py:208",
+            "unit/test_context_graph_api.py:215",
             None,
         );
         Object::None
@@ -1037,7 +1037,7 @@ fn r#TestGetStatus__test_stale_running_with_checkpoint_returns_paused(__args: Ar
                 &object::getattr(&object::local(&r#s, "s"), "status"),
                 &object::str_("paused"),
             ),
-            "unit/test_context_graph_api.py:223",
+            "unit/test_context_graph_api.py:232",
             None,
         );
         Object::None
@@ -1106,7 +1106,7 @@ fn r#TestGetStatus__test_error_from_status_file(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#s, "s"), "status"),
                 &object::str_("error"),
             ),
-            "unit/test_context_graph_api.py:234",
+            "unit/test_context_graph_api.py:243",
             None,
         );
         object::assert_(
@@ -1118,7 +1118,7 @@ fn r#TestGetStatus__test_error_from_status_file(__args: Args) -> Object {
                     object::str_("")
                 }
             }),
-            "unit/test_context_graph_api.py:235",
+            "unit/test_context_graph_api.py:244",
             None,
         );
         Object::None
@@ -1190,7 +1190,7 @@ fn r#TestGetStatus__test_done_from_status_file(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#s, "s"), "status"),
                 &object::str_("done"),
             ),
-            "unit/test_context_graph_api.py:246",
+            "unit/test_context_graph_api.py:255",
             None,
         );
         object::assert_(
@@ -1198,7 +1198,7 @@ fn r#TestGetStatus__test_done_from_status_file(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#s, "s"), "node_count"),
                 &Object::Int(10),
             ),
-            "unit/test_context_graph_api.py:247",
+            "unit/test_context_graph_api.py:256",
             None,
         );
         object::assert_(
@@ -1206,7 +1206,7 @@ fn r#TestGetStatus__test_done_from_status_file(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#s, "s"), "edge_count"),
                 &Object::Int(25),
             ),
-            "unit/test_context_graph_api.py:248",
+            "unit/test_context_graph_api.py:257",
             None,
         );
         Object::None
@@ -1279,7 +1279,7 @@ fn r#TestGetStatus__test_falls_back_to_graph_json_when_no_status_file(__args: Ar
                 &object::getattr(&object::local(&r#s, "s"), "status"),
                 &object::str_("done"),
             ),
-            "unit/test_context_graph_api.py:258",
+            "unit/test_context_graph_api.py:269",
             None,
         );
         Object::None
@@ -1336,7 +1336,7 @@ fn r#TestGetStatus__test_not_built_when_no_files(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#s, "s"), "status"),
                 &object::str_("not_built"),
             ),
-            "unit/test_context_graph_api.py:267",
+            "unit/test_context_graph_api.py:278",
             None,
         );
         Object::None
@@ -1472,7 +1472,7 @@ fn r#TestPostQuery__test_matches_by_label(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_context_graph_api.py:309",
+            "unit/test_context_graph_api.py:320",
             None,
         );
         object::assert_(
@@ -1480,7 +1480,7 @@ fn r#TestPostQuery__test_matches_by_label(__args: Args) -> Object {
                 &object::str_("1"),
                 &object::getattr(&object::local(&r#resp, "resp"), "answer"),
             ),
-            "unit/test_context_graph_api.py:310",
+            "unit/test_context_graph_api.py:321",
             None,
         );
         Object::None
@@ -1551,7 +1551,7 @@ fn r#TestPostQuery__test_no_match_returns_empty(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "nodes"),
                 &object::list(vec![]),
             ),
-            "unit/test_context_graph_api.py:322",
+            "unit/test_context_graph_api.py:333",
             None,
         );
         Object::None
@@ -1631,7 +1631,7 @@ fn r#TestPostQuery__test_includes_neighborhood_edges(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_context_graph_api.py:334",
+            "unit/test_context_graph_api.py:345",
             None,
         );
         Object::None
@@ -1745,12 +1745,12 @@ fn r#TestPostExplain__test_returns_node_and_neighbors(__args: Args) -> Object {
         };
         object::assert_(
             &object::in_(&object::str_("n_auth"), &object::local(&r#ids, "ids")),
-            "unit/test_context_graph_api.py:354",
+            "unit/test_context_graph_api.py:365",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("n_login"), &object::local(&r#ids, "ids")),
-            "unit/test_context_graph_api.py:355",
+            "unit/test_context_graph_api.py:366",
             None,
         );
         Object::None
@@ -1835,7 +1835,7 @@ fn r#TestPostExplain__test_raises_404_for_unknown_node(__args: Args) -> Object {
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_context_graph_api.py:370",
+            "unit/test_context_graph_api.py:381",
             None,
         );
         Object::None
@@ -1948,12 +1948,12 @@ fn r#TestPostPath__test_returns_path_between_nodes(__args: Args) -> Object {
         };
         object::assert_(
             &object::in_(&object::str_("n_auth"), &object::local(&r#ids, "ids")),
-            "unit/test_context_graph_api.py:390",
+            "unit/test_context_graph_api.py:401",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("n_token"), &object::local(&r#ids, "ids")),
-            "unit/test_context_graph_api.py:391",
+            "unit/test_context_graph_api.py:402",
             None,
         );
         object::assert_(
@@ -1961,7 +1961,7 @@ fn r#TestPostPath__test_returns_path_between_nodes(__args: Args) -> Object {
                 &object::str_("n_auth"),
                 &object::getattr(&object::local(&r#resp, "resp"), "answer"),
             ),
-            "unit/test_context_graph_api.py:392",
+            "unit/test_context_graph_api.py:403",
             None,
         );
         Object::None
@@ -2069,7 +2069,7 @@ fn r#TestPostPath__test_raises_404_when_no_path(__args: Args) -> Object {
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_context_graph_api.py:416",
+            "unit/test_context_graph_api.py:427",
             None,
         );
         Object::None
@@ -2160,7 +2160,7 @@ fn r#TestPostPath__test_raises_404_for_unknown_source(__args: Args) -> Object {
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_context_graph_api.py:431",
+            "unit/test_context_graph_api.py:442",
             None,
         );
         Object::None
@@ -2269,7 +2269,7 @@ fn r#TestPostAffected__test_seed_found_returns_answer(__args: Args) -> Object {
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_context_graph_api.py:450",
+            "unit/test_context_graph_api.py:461",
             None,
         );
         Object::None
@@ -2347,7 +2347,7 @@ fn r#TestPostAffected__test_no_graph_raises_404(__args: Args) -> Object {
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_context_graph_api.py:464",
+            "unit/test_context_graph_api.py:475",
             None,
         );
         Object::None
@@ -2475,7 +2475,7 @@ fn r#TestPostCluster__test_returns_community_members_without_persisting_them(
                     ),
                 ),
             ),
-            "unit/test_context_graph_api.py:483",
+            "unit/test_context_graph_api.py:494",
             None,
         );
         object::assert_(
@@ -2494,7 +2494,7 @@ fn r#TestPostCluster__test_returns_community_members_without_persisting_them(
                 },
                 &object::list(vec![Object::Int(0), Object::Int(1)]),
             ),
-            "unit/test_context_graph_api.py:484",
+            "unit/test_context_graph_api.py:495",
             None,
         );
         object::assert_(
@@ -2508,7 +2508,7 @@ fn r#TestPostCluster__test_returns_community_members_without_persisting_them(
                 ),
                 &object::list(vec![object::str_("n_auth"), object::str_("n_login")]),
             ),
-            "unit/test_context_graph_api.py:485",
+            "unit/test_context_graph_api.py:496",
             None,
         );
         r#persisted = object::call(
@@ -2553,7 +2553,7 @@ fn r#TestPostCluster__test_returns_community_members_without_persisting_them(
                     vec![],
                 ),
             ),
-            "unit/test_context_graph_api.py:489",
+            "unit/test_context_graph_api.py:500",
             None,
         );
         Object::None
@@ -2663,7 +2663,7 @@ fn r#TestPostResolveSymbol__test_returns_exact_candidates_and_rejects_bad_query(
                     &object::getattr(&object::local(&r#result, "result"), "status"),
                     &object::str_("ambiguous"),
                 ),
-                "unit/test_context_graph_api.py:528",
+                "unit/test_context_graph_api.py:539",
                 None,
             );
             object::assert_(
@@ -2682,7 +2682,7 @@ fn r#TestPostResolveSymbol__test_returns_exact_candidates_and_rejects_bad_query(
                     },
                     &object::list(vec![object::str_("two"), object::str_("one")]),
                 ),
-                "unit/test_context_graph_api.py:529",
+                "unit/test_context_graph_api.py:540",
                 None,
             );
             let __manager89 = object::call(
@@ -2731,7 +2731,7 @@ fn r#TestPostResolveSymbol__test_returns_exact_candidates_and_rejects_bad_query(
                 ),
                 &Object::Int(422),
             ),
-            "unit/test_context_graph_api.py:534",
+            "unit/test_context_graph_api.py:545",
             None,
         );
         Object::None
@@ -2791,7 +2791,7 @@ fn r#TestPostResolveSymbol__test_requires_authentication_and_graph(__args: Args)
                 ),
                 &Object::Int(401),
             ),
-            "unit/test_context_graph_api.py:551",
+            "unit/test_context_graph_api.py:562",
             None,
         );
         let __values93 = object::unpack(
@@ -2860,7 +2860,7 @@ fn r#TestPostResolveSymbol__test_requires_authentication_and_graph(__args: Args)
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_context_graph_api.py:559",
+            "unit/test_context_graph_api.py:570",
             None,
         );
         Object::None
@@ -2963,7 +2963,7 @@ fn r#TestPostResolveSymbol__test_rejects_graph_over_the_processing_limit(__args:
                 ),
                 &Object::Int(413),
             ),
-            "unit/test_context_graph_api.py:573",
+            "unit/test_context_graph_api.py:586",
             None,
         );
         Object::None
@@ -3055,7 +3055,7 @@ fn r#TestPostResolveSymbol__test_keeps_isolated_nodes_as_singleton_communities(
                     object::list(vec![object::str_("n2")]),
                 ]),
             ),
-            "unit/test_context_graph_api.py:586",
+            "unit/test_context_graph_api.py:599",
             None,
         );
         Object::None
@@ -3158,7 +3158,7 @@ fn r#TestPostResolveSymbol__test_sanitizes_detector_failure(__args: Args) -> Obj
                 ),
                 &Object::Int(500),
             ),
-            "unit/test_context_graph_api.py:609",
+            "unit/test_context_graph_api.py:622",
             None,
         );
         object::assert_(
@@ -3169,7 +3169,7 @@ fn r#TestPostResolveSymbol__test_sanitizes_detector_failure(__args: Args) -> Obj
                 ),
                 &object::str_("Não foi possível agrupar este grafo"),
             ),
-            "unit/test_context_graph_api.py:610",
+            "unit/test_context_graph_api.py:623",
             None,
         );
         Object::None
@@ -3258,7 +3258,7 @@ fn r#TestPostResolveSymbol__test_rejects_a_second_concurrent_cluster_request(
                         ),
                         &Object::Int(429),
                     ),
-                    "unit/test_context_graph_api.py:626",
+                    "unit/test_context_graph_api.py:641",
                     None,
                 );
                 Flow::Normal
@@ -3359,7 +3359,7 @@ fn r#TestPostResolveSymbol__test_missing_graph_returns_404(__args: Args) -> Obje
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_context_graph_api.py:640",
+            "unit/test_context_graph_api.py:655",
             None,
         );
         Object::None
@@ -3456,7 +3456,7 @@ fn r#TestPostBuild__test_enfileira_build_e_retorna_queued(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#resp, "resp"), "status"),
                 &object::str_("queued"),
             ),
-            "unit/test_context_graph_api.py:664",
+            "unit/test_context_graph_api.py:679",
             None,
         );
         object::call_method(
@@ -3545,7 +3545,7 @@ fn r#TestPostBuild__test_build_ja_em_andamento_retorna_running(__args: Args) -> 
                 &object::getattr(&object::local(&r#resp, "resp"), "status"),
                 &object::str_("running"),
             ),
-            "unit/test_context_graph_api.py:679",
+            "unit/test_context_graph_api.py:694",
             None,
         );
         Object::None
@@ -3624,7 +3624,7 @@ fn r#TestPostBuild__test_workspace_nao_encontrado_levanta_404(__args: Args) -> O
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_context_graph_api.py:693",
+            "unit/test_context_graph_api.py:708",
             None,
         );
         Object::None
@@ -3654,9 +3654,7 @@ fn r#TestPostBuild__test_resume_repassa_flag_ao_pipeline(__args: Args) -> Object
             move |__args: Args| -> Object {
                 let r#pipeline_ok = r#pipeline_ok.clone();
                 let mut r#_a = __args.rest(0);
-                let mut r#resume =
-                    __args.bind(18446744073709551615, "resume", Some(Object::Bool(false)));
-                let mut r#_k = __args.rest_kw(&["resume"]);
+                let mut r#_k = __args.rest_kw(&[]);
                 object::coroutine(move || {
                     return object::call(
                         &object::name("unittest.mock.MagicMock"),
@@ -3738,7 +3736,7 @@ fn r#TestPostBuild__test_resume_repassa_flag_ao_pipeline(__args: Args) -> Object
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_context_graph_api.py:715",
+            "unit/test_context_graph_api.py:730",
             None,
         );
         let __values142 = object::unpack(
@@ -3759,7 +3757,7 @@ fn r#TestPostBuild__test_resume_repassa_flag_ao_pipeline(__args: Args) -> Object
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_context_graph_api.py:717",
+            "unit/test_context_graph_api.py:732",
             None,
         );
         Object::None
@@ -3912,7 +3910,7 @@ fn r#TestPostBuild__test_file_types_repassa_ao_pipeline(__args: Args) -> Object 
                 ),
                 &object::list(vec![object::str_("document")]),
             ),
-            "unit/test_context_graph_api.py:742",
+            "unit/test_context_graph_api.py:757",
             None,
         );
         object::assert_(
@@ -3924,7 +3922,7 @@ fn r#TestPostBuild__test_file_types_repassa_ao_pipeline(__args: Args) -> Object 
                 ),
                 &Object::None,
             ),
-            "unit/test_context_graph_api.py:743",
+            "unit/test_context_graph_api.py:758",
             None,
         );
         Object::None
@@ -4101,7 +4099,7 @@ fn r#TestDeleteBuild__test_cancela_task_ativa(__args: Args) -> Object {
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_context_graph_api.py:767",
+            "unit/test_context_graph_api.py:782",
             None,
         );
         Object::None
@@ -4407,7 +4405,7 @@ fn r#TestRunBuildStatus__test_quota_exhausted_writes_paused(__args: Args) -> Obj
         ));
         object::assert_(
             &object::is_not(&object::local(&r#s, "s"), &Object::None),
-            "unit/test_context_graph_api.py:825",
+            "unit/test_context_graph_api.py:842",
             None,
         );
         object::assert_(
@@ -4415,7 +4413,7 @@ fn r#TestRunBuildStatus__test_quota_exhausted_writes_paused(__args: Args) -> Obj
                 &object::getattr(&object::local(&r#s, "s"), "status"),
                 &object::str_("paused"),
             ),
-            "unit/test_context_graph_api.py:826",
+            "unit/test_context_graph_api.py:843",
             None,
         );
         object::assert_(
@@ -4427,7 +4425,7 @@ fn r#TestRunBuildStatus__test_quota_exhausted_writes_paused(__args: Args) -> Obj
                     object::str_("")
                 }
             }),
-            "unit/test_context_graph_api.py:827",
+            "unit/test_context_graph_api.py:844",
             None,
         );
         Object::None
@@ -4468,7 +4466,7 @@ fn r#TestRunBuildStatus__test_generic_error_writes_error(__args: Args) -> Object
         ));
         object::assert_(
             &object::is_not(&object::local(&r#s, "s"), &Object::None),
-            "unit/test_context_graph_api.py:835",
+            "unit/test_context_graph_api.py:852",
             None,
         );
         object::assert_(
@@ -4476,7 +4474,7 @@ fn r#TestRunBuildStatus__test_generic_error_writes_error(__args: Args) -> Object
                 &object::getattr(&object::local(&r#s, "s"), "status"),
                 &object::str_("error"),
             ),
-            "unit/test_context_graph_api.py:836",
+            "unit/test_context_graph_api.py:853",
             None,
         );
         Object::None
@@ -4517,7 +4515,7 @@ fn r#TestRunBuildStatus__test_quota_not_classified_as_error(__args: Args) -> Obj
         ));
         object::assert_(
             &object::is_not(&object::local(&r#s, "s"), &Object::None),
-            "unit/test_context_graph_api.py:846",
+            "unit/test_context_graph_api.py:863",
             None,
         );
         object::assert_(
@@ -4525,7 +4523,7 @@ fn r#TestRunBuildStatus__test_quota_not_classified_as_error(__args: Args) -> Obj
                 &object::getattr(&object::local(&r#s, "s"), "status"),
                 &object::str_("error"),
             ),
-            "unit/test_context_graph_api.py:847",
+            "unit/test_context_graph_api.py:864",
             None,
         );
         Object::None
@@ -4581,7 +4579,7 @@ fn r#TestRunBuildStatus__test_success_writes_done_with_counts(__args: Args) -> O
         ));
         object::assert_(
             &object::is_not(&object::local(&r#s, "s"), &Object::None),
-            "unit/test_context_graph_api.py:860",
+            "unit/test_context_graph_api.py:877",
             None,
         );
         object::assert_(
@@ -4589,7 +4587,7 @@ fn r#TestRunBuildStatus__test_success_writes_done_with_counts(__args: Args) -> O
                 &object::getattr(&object::local(&r#s, "s"), "status"),
                 &object::str_("done"),
             ),
-            "unit/test_context_graph_api.py:861",
+            "unit/test_context_graph_api.py:878",
             None,
         );
         object::assert_(
@@ -4597,7 +4595,7 @@ fn r#TestRunBuildStatus__test_success_writes_done_with_counts(__args: Args) -> O
                 &object::getattr(&object::local(&r#s, "s"), "node_count"),
                 &Object::Int(7),
             ),
-            "unit/test_context_graph_api.py:862",
+            "unit/test_context_graph_api.py:879",
             None,
         );
         object::assert_(
@@ -4605,7 +4603,7 @@ fn r#TestRunBuildStatus__test_success_writes_done_with_counts(__args: Args) -> O
                 &object::getattr(&object::local(&r#s, "s"), "edge_count"),
                 &Object::Int(9),
             ),
-            "unit/test_context_graph_api.py:863",
+            "unit/test_context_graph_api.py:880",
             None,
         );
         Object::None
@@ -4655,7 +4653,7 @@ fn r#TestRunBuildStatus__test_result_error_writes_error(__args: Args) -> Object 
         ));
         object::assert_(
             &object::is_not(&object::local(&r#s, "s"), &Object::None),
-            "unit/test_context_graph_api.py:874",
+            "unit/test_context_graph_api.py:891",
             None,
         );
         object::assert_(
@@ -4663,7 +4661,7 @@ fn r#TestRunBuildStatus__test_result_error_writes_error(__args: Args) -> Object 
                 &object::getattr(&object::local(&r#s, "s"), "status"),
                 &object::str_("error"),
             ),
-            "unit/test_context_graph_api.py:875",
+            "unit/test_context_graph_api.py:892",
             None,
         );
         object::assert_(
@@ -4671,7 +4669,7 @@ fn r#TestRunBuildStatus__test_result_error_writes_error(__args: Args) -> Object 
                 &object::getattr(&object::local(&r#s, "s"), "error"),
                 &object::str_("extração falhou"),
             ),
-            "unit/test_context_graph_api.py:876",
+            "unit/test_context_graph_api.py:893",
             None,
         );
         Object::None
@@ -4795,7 +4793,7 @@ fn r#TestRunBuildStatus__test_paused_preserva_step_do_ultimo_on_progress(__args:
         );
         object::assert_(
             &object::is_not(&object::local(&r#s, "s"), &Object::None),
-            "unit/test_context_graph_api.py:904",
+            "unit/test_context_graph_api.py:927",
             None,
         );
         object::assert_(
@@ -4803,7 +4801,7 @@ fn r#TestRunBuildStatus__test_paused_preserva_step_do_ultimo_on_progress(__args:
                 &object::getattr(&object::local(&r#s, "s"), "status"),
                 &object::str_("paused"),
             ),
-            "unit/test_context_graph_api.py:905",
+            "unit/test_context_graph_api.py:928",
             None,
         );
         object::assert_(
@@ -4811,7 +4809,7 @@ fn r#TestRunBuildStatus__test_paused_preserva_step_do_ultimo_on_progress(__args:
                 &object::getattr(&object::local(&r#s, "s"), "step"),
                 &Object::Int(3),
             ),
-            "unit/test_context_graph_api.py:906",
+            "unit/test_context_graph_api.py:929",
             None,
         );
         object::assert_(
@@ -4819,7 +4817,7 @@ fn r#TestRunBuildStatus__test_paused_preserva_step_do_ultimo_on_progress(__args:
                 &object::getattr(&object::local(&r#s, "s"), "step_total"),
                 &Object::Int(9),
             ),
-            "unit/test_context_graph_api.py:907",
+            "unit/test_context_graph_api.py:930",
             None,
         );
         object::assert_(
@@ -4827,7 +4825,7 @@ fn r#TestRunBuildStatus__test_paused_preserva_step_do_ultimo_on_progress(__args:
                 &object::getattr(&object::local(&r#s, "s"), "partial"),
                 &Object::Bool(true),
             ),
-            "unit/test_context_graph_api.py:908",
+            "unit/test_context_graph_api.py:931",
             None,
         );
         Object::None
@@ -4868,7 +4866,7 @@ fn r#TestRunBuildStatus__test_paused_sem_on_progress_nao_tem_step(__args: Args) 
         ));
         object::assert_(
             &object::is_not(&object::local(&r#s, "s"), &Object::None),
-            "unit/test_context_graph_api.py:919",
+            "unit/test_context_graph_api.py:942",
             None,
         );
         object::assert_(
@@ -4876,7 +4874,7 @@ fn r#TestRunBuildStatus__test_paused_sem_on_progress_nao_tem_step(__args: Args) 
                 &object::getattr(&object::local(&r#s, "s"), "status"),
                 &object::str_("paused"),
             ),
-            "unit/test_context_graph_api.py:920",
+            "unit/test_context_graph_api.py:943",
             None,
         );
         object::assert_(
@@ -4884,7 +4882,7 @@ fn r#TestRunBuildStatus__test_paused_sem_on_progress_nao_tem_step(__args: Args) 
                 &object::getattr(&object::local(&r#s, "s"), "step"),
                 &Object::None,
             ),
-            "unit/test_context_graph_api.py:921",
+            "unit/test_context_graph_api.py:944",
             None,
         );
         object::assert_(
@@ -4892,7 +4890,7 @@ fn r#TestRunBuildStatus__test_paused_sem_on_progress_nao_tem_step(__args: Args) 
                 &object::getattr(&object::local(&r#s, "s"), "partial"),
                 &Object::Bool(true),
             ),
-            "unit/test_context_graph_api.py:922",
+            "unit/test_context_graph_api.py:945",
             None,
         );
         Object::None
@@ -5060,7 +5058,7 @@ fn r#TestCheckWorkspaceAccess__test_raises_403_for_other_users_workspace(__args:
             ),
             &Object::Int(403),
         ),
-        "unit/test_context_graph_api.py:953",
+        "unit/test_context_graph_api.py:976",
         None,
     );
     Object::None
@@ -5445,7 +5443,7 @@ fn r#TestGraphExport__test_exports_workspace_graph_to_download(__args: Args) -> 
             );
             object::assert_(
                 &object::local(&r#output, "output"),
-                "unit/test_context_graph_api.py:1032",
+                "unit/test_context_graph_api.py:1059",
                 None,
             );
             r#filename = if object::truthy(&object::cmp_eq(
@@ -5475,7 +5473,7 @@ fn r#TestGraphExport__test_exports_workspace_graph_to_download(__args: Args) -> 
                         vec![],
                     ),
                 ),
-                "unit/test_context_graph_api.py:1038",
+                "unit/test_context_graph_api.py:1065",
                 None,
             );
             if object::truthy(&object::cmp_eq(
@@ -5487,7 +5485,7 @@ fn r#TestGraphExport__test_exports_workspace_graph_to_download(__args: Args) -> 
                         &object::bytes(&[60u8, 103u8, 114u8, 97u8, 112u8, 104u8, 109u8, 108u8]),
                         &object::local(&r#output, "output"),
                     ),
-                    "unit/test_context_graph_api.py:1042",
+                    "unit/test_context_graph_api.py:1069",
                     None,
                 );
             } else if object::truthy(&object::cmp_eq(
@@ -5499,7 +5497,7 @@ fn r#TestGraphExport__test_exports_workspace_graph_to_download(__args: Args) -> 
                         &object::bytes(&[77u8, 69u8, 82u8, 71u8, 69u8]),
                         &object::local(&r#output, "output"),
                     ),
-                    "unit/test_context_graph_api.py:1044",
+                    "unit/test_context_graph_api.py:1071",
                     None,
                 );
             } else if object::truthy(&object::cmp_eq(
@@ -5515,7 +5513,7 @@ fn r#TestGraphExport__test_exports_workspace_graph_to_download(__args: Args) -> 
                         &object::local(&r#exported, "exported"),
                         &object::str_("nodes"),
                     ),
-                    "unit/test_context_graph_api.py:1047",
+                    "unit/test_context_graph_api.py:1074",
                     None,
                 );
             } else if object::truthy(&object::cmp_eq(
@@ -5527,7 +5525,7 @@ fn r#TestGraphExport__test_exports_workspace_graph_to_download(__args: Args) -> 
                         &object::bytes(&[60u8, 115u8, 118u8, 103u8]),
                         &object::local(&r#output, "output"),
                     ),
-                    "unit/test_context_graph_api.py:1049",
+                    "unit/test_context_graph_api.py:1076",
                     None,
                 );
             } else if object::truthy(&object::cmp_eq(
@@ -5555,7 +5553,7 @@ fn r#TestGraphExport__test_exports_workspace_graph_to_download(__args: Args) -> 
                                 Args::new(vec![], vec![]),
                             ),
                         ),
-                        "unit/test_context_graph_api.py:1054",
+                        "unit/test_context_graph_api.py:1081",
                         None,
                     );
                     object::assert_(
@@ -5571,7 +5569,7 @@ fn r#TestGraphExport__test_exports_workspace_graph_to_download(__args: Args) -> 
                                 Args::new(vec![], vec![]),
                             ),
                         ),
-                        "unit/test_context_graph_api.py:1055",
+                        "unit/test_context_graph_api.py:1082",
                         None,
                     );
                     Flow::Normal
@@ -5637,7 +5635,7 @@ fn r#TestGraphExport__test_exports_workspace_graph_to_download(__args: Args) -> 
             "exists",
             Args::new(vec![], vec![]),
         )),
-        "unit/test_context_graph_api.py:1061",
+        "unit/test_context_graph_api.py:1088",
         None,
     );
     Object::None
@@ -5783,7 +5781,7 @@ fn r#TestFalkorDBDestination__test_configuration_keeps_credentials_out_of_runtim
                     __left
                 }
             },
-            "unit/test_context_graph_api.py:1096",
+            "unit/test_context_graph_api.py:1123",
             None,
         );
         r#stored = object::getitem(
@@ -5807,7 +5805,7 @@ fn r#TestFalkorDBDestination__test_configuration_keeps_credentials_out_of_runtim
                     (object::str_("has_password"), Object::Bool(true)),
                 ]),
             ),
-            "unit/test_context_graph_api.py:1098",
+            "unit/test_context_graph_api.py:1125",
             None,
         );
         object::assert_(
@@ -5818,7 +5816,7 @@ fn r#TestFalkorDBDestination__test_configuration_keeps_credentials_out_of_runtim
                     Args::new(vec![object::local(&r#stored, "stored")], vec![]),
                 ),
             ),
-            "unit/test_context_graph_api.py:1105",
+            "unit/test_context_graph_api.py:1132",
             None,
         );
         object::call_method(
@@ -5956,7 +5954,7 @@ fn r#TestFalkorDBDestination__test_rejects_destination_before_saving_credentials
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_context_graph_api.py:1137",
+            "unit/test_context_graph_api.py:1164",
             None,
         );
         object::call_method(
@@ -6008,7 +6006,7 @@ fn r#TestFalkorDBDestination__test_push_requires_explicit_confirmation(__args: A
                 ),
                 &Object::Int(400),
             ),
-            "unit/test_context_graph_api.py:1152",
+            "unit/test_context_graph_api.py:1179",
             None,
         );
         Object::None
@@ -6271,7 +6269,7 @@ fn r#TestFalkorDBDestination__test_push_uses_validated_destination_and_returns_c
                     __left
                 }
             },
-            "unit/test_context_graph_api.py:1196",
+            "unit/test_context_graph_api.py:1223",
             None,
         );
         r#args = object::getattr(
@@ -6283,7 +6281,7 @@ fn r#TestFalkorDBDestination__test_push_uses_validated_destination_and_returns_c
                 &object::getitem(&object::local(&r#args, "args"), &Object::Int(1)),
                 &object::str_("redis://graph.example.com:6380"),
             ),
-            "unit/test_context_graph_api.py:1198",
+            "unit/test_context_graph_api.py:1225",
             None,
         );
         object::assert_(
@@ -6294,7 +6292,7 @@ fn r#TestFalkorDBDestination__test_push_uses_validated_destination_and_returns_c
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_context_graph_api.py:1199",
+            "unit/test_context_graph_api.py:1226",
             None,
         );
         object::assert_(
@@ -6308,7 +6306,7 @@ fn r#TestFalkorDBDestination__test_push_uses_validated_destination_and_returns_c
                 ),
                 &object::str_("203.0.113.8"),
             ),
-            "unit/test_context_graph_api.py:1200",
+            "unit/test_context_graph_api.py:1227",
             None,
         );
         Object::None
@@ -6480,7 +6478,7 @@ fn r#TestFalkorDBDestination__test_push_fails_closed_when_vault_is_locked(__args
                 ),
                 &Object::Int(503),
             ),
-            "unit/test_context_graph_api.py:1232",
+            "unit/test_context_graph_api.py:1259",
             None,
         );
         object::assert_(
@@ -6497,7 +6495,7 @@ fn r#TestFalkorDBDestination__test_push_fails_closed_when_vault_is_locked(__args
                     ),
                 ),
             ),
-            "unit/test_context_graph_api.py:1233",
+            "unit/test_context_graph_api.py:1260",
             None,
         );
         object::call_method(
@@ -6785,7 +6783,7 @@ fn r#TestFalkorDBDestination__test_push_sanitizes_remote_authentication_failure(
                 ),
                 &Object::Int(502),
             ),
-            "unit/test_context_graph_api.py:1281",
+            "unit/test_context_graph_api.py:1308",
             None,
         );
         object::assert_(
@@ -6802,7 +6800,7 @@ fn r#TestFalkorDBDestination__test_push_sanitizes_remote_authentication_failure(
                     ),
                 ),
             ),
-            "unit/test_context_graph_api.py:1282",
+            "unit/test_context_graph_api.py:1309",
             None,
         );
         object::assert_(
@@ -6810,7 +6808,7 @@ fn r#TestFalkorDBDestination__test_push_sanitizes_remote_authentication_failure(
                 &object::str_("remote-secret"),
                 &object::getattr(&object::local(&r#caplog, "caplog"), "text"),
             ),
-            "unit/test_context_graph_api.py:1283",
+            "unit/test_context_graph_api.py:1310",
             None,
         );
         Object::None
@@ -6894,9 +6892,11 @@ fn r#TestFalkorDBDestination__test_exporter_pins_socket_and_keeps_tls_hostname(
         vec![(
             "__init__",
             object::func("__init__", {
+                let r#FakeSSLConnection = r#FakeSSLConnection.clone();
                 let r#connections = r#connections.clone();
                 let self__ = self__.clone();
                 move |__args: Args| -> Object {
+                    let r#FakeSSLConnection = r#FakeSSLConnection.clone();
                     let r#connections = r#connections.clone();
                     let self__ = self__.clone();
                     let mut self__ = __args.bind(0, "self", None);
@@ -6948,8 +6948,10 @@ fn r#TestFalkorDBDestination__test_exporter_pins_socket_and_keeps_tls_hostname(
             (
                 "__init__",
                 object::func("__init__", {
+                    let r#FakeConnectionPool = r#FakeConnectionPool.clone();
                     let self__ = self__.clone();
                     move |__args: Args| -> Object {
+                        let r#FakeConnectionPool = r#FakeConnectionPool.clone();
                         let self__ = self__.clone();
                         let mut self__ = __args.bind(0, "self", None);
                         let mut r#connection_pool =
@@ -7114,7 +7116,7 @@ fn r#TestFalkorDBDestination__test_exporter_pins_socket_and_keeps_tls_hostname(
                     &object::getitem(&object::local(&r#pool, "pool"), &object::str_("host")),
                     &object::str_("graph.example.com"),
                 ),
-                "unit/test_context_graph_api.py:1354",
+                "unit/test_context_graph_api.py:1381",
                 None,
             );
             object::assert_(
@@ -7125,7 +7127,7 @@ fn r#TestFalkorDBDestination__test_exporter_pins_socket_and_keeps_tls_hostname(
                     ),
                     &Object::Bool(true),
                 ),
-                "unit/test_context_graph_api.py:1355",
+                "unit/test_context_graph_api.py:1382",
                 None,
             );
             r#connection = object::call(
@@ -7162,7 +7164,7 @@ fn r#TestFalkorDBDestination__test_exporter_pins_socket_and_keeps_tls_hostname(
                         object::str_("graph.example.com"),
                     ]),
                 ),
-                "unit/test_context_graph_api.py:1363",
+                "unit/test_context_graph_api.py:1390",
                 None,
             );
             object::call_method(
@@ -7201,7 +7203,7 @@ fn r#TestFalkorDBDestination__test_exporter_pins_socket_and_keeps_tls_hostname(
             ),
             &object::str_("graph.example.com"),
         ),
-        "unit/test_context_graph_api.py:1365",
+        "unit/test_context_graph_api.py:1392",
         None,
     );
     object::assert_(
@@ -7212,7 +7214,7 @@ fn r#TestFalkorDBDestination__test_exporter_pins_socket_and_keeps_tls_hostname(
             ),
             &Object::Bool(true),
         ),
-        "unit/test_context_graph_api.py:1366",
+        "unit/test_context_graph_api.py:1393",
         None,
     );
     object::assert_(
@@ -7223,7 +7225,7 @@ fn r#TestFalkorDBDestination__test_exporter_pins_socket_and_keeps_tls_hostname(
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_graph_api.py:1367",
+        "unit/test_context_graph_api.py:1394",
         None,
     );
     object::assert_(
@@ -7234,7 +7236,7 @@ fn r#TestFalkorDBDestination__test_exporter_pins_socket_and_keeps_tls_hostname(
                 (object::str_("edges"), Object::Int(0)),
             ]),
         ),
-        "unit/test_context_graph_api.py:1368",
+        "unit/test_context_graph_api.py:1395",
         None,
     );
     Object::None
@@ -7292,7 +7294,7 @@ fn r#TestGraphExportRemaining__test_rejects_unknown_export_format(__args: Args) 
             ),
             &Object::Int(422),
         ),
-        "unit/test_context_graph_api.py:1387",
+        "unit/test_context_graph_api.py:1416",
         None,
     );
     Object::None
@@ -7365,7 +7367,7 @@ fn r#TestGraphExportRemaining__test_export_requires_existing_graph(__args: Args)
             ),
             &Object::Int(404),
         ),
-        "unit/test_context_graph_api.py:1400",
+        "unit/test_context_graph_api.py:1429",
         None,
     );
     Object::None
@@ -7476,7 +7478,7 @@ fn r#TestGraphExportRemaining__test_svg_reports_missing_optional_renderer(__args
             ),
             &Object::Int(501),
         ),
-        "unit/test_context_graph_api.py:1418",
+        "unit/test_context_graph_api.py:1447",
         None,
     );
     Object::None
@@ -7576,7 +7578,7 @@ fn r#TestGraphExportRemaining__test_svg_rejects_graph_over_layout_limit(__args: 
             ),
             &Object::Int(413),
         ),
-        "unit/test_context_graph_api.py:1435",
+        "unit/test_context_graph_api.py:1464",
         None,
     );
     Object::None

@@ -28,7 +28,7 @@ fn r#_parse(__args: Args) -> Object {
             "startswith",
             Args::new(vec![object::str_("data: ")], vec![]),
         ),
-        "unit/test_adapters_tool_activity.py:30",
+        "unit/test_adapters_tool_activity.py:37",
         None,
     );
     return object::call(
@@ -330,7 +330,7 @@ fn r#test_tool_activity_emitted_on_tool_start(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_adapters_tool_activity.py:89",
+            "unit/test_adapters_tool_activity.py:98",
             Some(object::str_(
                 "deve emitir exatamente 1 tool_activity no start",
             )),
@@ -341,7 +341,7 @@ fn r#test_tool_activity_emitted_on_tool_start(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#ev, "ev"), &object::str_("tool_name")),
                 &object::str_("file_edit"),
             ),
-            "unit/test_adapters_tool_activity.py:91",
+            "unit/test_adapters_tool_activity.py:100",
             None,
         );
         object::assert_(
@@ -349,7 +349,7 @@ fn r#test_tool_activity_emitted_on_tool_start(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#ev, "ev"), &object::str_("elapsed_ms")),
                 &Object::None,
             ),
-            "unit/test_adapters_tool_activity.py:92",
+            "unit/test_adapters_tool_activity.py:101",
             None,
         );
         Object::None
@@ -425,7 +425,7 @@ fn r#test_tool_activity_emitted_on_tool_end_with_elapsed(__args: Args) -> Object
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_adapters_tool_activity.py:106",
+            "unit/test_adapters_tool_activity.py:115",
             Some(object::fstring(vec![
                 object::str_("esperado 2 tool_activity, got "),
                 object::format_value(
@@ -449,7 +449,7 @@ fn r#test_tool_activity_emitted_on_tool_end_with_elapsed(__args: Args) -> Object
                 ),
                 &object::str_("file_edit"),
             ),
-            "unit/test_adapters_tool_activity.py:110",
+            "unit/test_adapters_tool_activity.py:119",
             None,
         );
         object::assert_(
@@ -466,7 +466,7 @@ fn r#test_tool_activity_emitted_on_tool_end_with_elapsed(__args: Args) -> Object
                     vec![],
                 ),
             ),
-            "unit/test_adapters_tool_activity.py:111",
+            "unit/test_adapters_tool_activity.py:120",
             None,
         );
         object::assert_(
@@ -477,7 +477,7 @@ fn r#test_tool_activity_emitted_on_tool_end_with_elapsed(__args: Args) -> Object
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_adapters_tool_activity.py:112",
+            "unit/test_adapters_tool_activity.py:121",
             None,
         );
         Object::None
@@ -523,7 +523,7 @@ fn r#test_tool_activity_and_tool_call_both_emitted_on_start(__args: Args) -> Obj
                 &object::str_("tool_activity"),
                 &object::local(&r#types, "types"),
             ),
-            "unit/test_adapters_tool_activity.py:128",
+            "unit/test_adapters_tool_activity.py:137",
             None,
         );
         object::assert_(
@@ -531,7 +531,7 @@ fn r#test_tool_activity_and_tool_call_both_emitted_on_start(__args: Args) -> Obj
                 &object::str_("tool_call"),
                 &object::local(&r#types, "types"),
             ),
-            "unit/test_adapters_tool_activity.py:129",
+            "unit/test_adapters_tool_activity.py:138",
             None,
         );
         object::assert_(
@@ -547,7 +547,7 @@ fn r#test_tool_activity_and_tool_call_both_emitted_on_start(__args: Args) -> Obj
                     Args::new(vec![object::str_("tool_activity")], vec![]),
                 ),
             ),
-            "unit/test_adapters_tool_activity.py:130",
+            "unit/test_adapters_tool_activity.py:139",
             None,
         );
         Object::None
@@ -624,7 +624,7 @@ fn r#test_tool_activity_on_end_after_tool_result(__args: Args) -> Object {
                 ),
                 &object::local(&r#result_index, "result_index"),
             ),
-            "unit/test_adapters_tool_activity.py:147",
+            "unit/test_adapters_tool_activity.py:156",
             None,
         );
         Object::None
@@ -674,7 +674,7 @@ fn r#test_multiple_tools_activity_tracked_independently(__args: Args) -> Object 
                 ),
                 &Object::Int(4),
             ),
-            "unit/test_adapters_tool_activity.py:159",
+            "unit/test_adapters_tool_activity.py:168",
             None,
         );
         r#names = {
@@ -699,7 +699,7 @@ fn r#test_multiple_tools_activity_tracked_independently(__args: Args) -> Object 
                     object::str_("web_search"),
                 ]),
             ),
-            "unit/test_adapters_tool_activity.py:161",
+            "unit/test_adapters_tool_activity.py:170",
             None,
         );
         Object::None

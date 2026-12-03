@@ -324,6 +324,7 @@ fn r#test_revoke_propagates_falha_de_persistencia(__args: Args) -> Object {
                         move |__args: Args| -> Object {
                             let mut self__ = __args.bind(0, "self", None);
                             let mut r#_args = __args.rest(1);
+                            let mut r#_kwargs = __args.rest_kw(&["self"]);
                             object::coroutine(move || {
                                 object::raise(object::call(
                                     &object::name("builtins.RuntimeError"),

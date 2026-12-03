@@ -108,7 +108,7 @@ fn r#TestGatewayStatusSemToken__test_retorna_desconectado_sem_token(__args: Args
             &object::getattr(&object::local(&r#res, "res"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_gateway_handler.py:37",
+        "unit/test_gateway_handler.py:42",
         None,
     );
     r#data = object::call_method(
@@ -121,7 +121,7 @@ fn r#TestGatewayStatusSemToken__test_retorna_desconectado_sem_token(__args: Args
             &object::getitem(&object::local(&r#data, "data"), &object::str_("connected")),
             &Object::Bool(false),
         ),
-        "unit/test_gateway_handler.py:39",
+        "unit/test_gateway_handler.py:44",
         None,
     );
     object::assert_(
@@ -129,7 +129,7 @@ fn r#TestGatewayStatusSemToken__test_retorna_desconectado_sem_token(__args: Args
             &object::getitem(&object::local(&r#data, "data"), &object::str_("state")),
             &object::str_("never_connected"),
         ),
-        "unit/test_gateway_handler.py:40",
+        "unit/test_gateway_handler.py:45",
         None,
     );
     object::assert_(
@@ -137,7 +137,7 @@ fn r#TestGatewayStatusSemToken__test_retorna_desconectado_sem_token(__args: Args
             &object::getitem(&object::local(&r#data, "data"), &object::str_("detail")),
             &Object::None,
         ),
-        "unit/test_gateway_handler.py:41",
+        "unit/test_gateway_handler.py:46",
         None,
     );
     object::assert_(
@@ -152,7 +152,7 @@ fn r#TestGatewayStatusSemToken__test_retorna_desconectado_sem_token(__args: Args
                 object::str_("detail"),
             ]),
         ),
-        "unit/test_gateway_handler.py:42",
+        "unit/test_gateway_handler.py:47",
         None,
     );
     Object::None
@@ -190,7 +190,7 @@ fn r#TestGatewayStatusSemToken__test_retorna_401_sem_autenticacao(__args: Args) 
             &object::getattr(&object::local(&r#res, "res"), "status_code"),
             &Object::Int(401),
         ),
-        "unit/test_gateway_handler.py:53",
+        "unit/test_gateway_handler.py:58",
         None,
     );
     Object::None
@@ -441,7 +441,7 @@ fn r#TestGatewayStatusComToken__test_retorna_status_do_worker(__args: Args) -> O
             &object::getattr(&object::local(&r#res, "res"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_gateway_handler.py:100",
+        "unit/test_gateway_handler.py:107",
         None,
     );
     r#data = object::call_method(
@@ -454,7 +454,7 @@ fn r#TestGatewayStatusComToken__test_retorna_status_do_worker(__args: Args) -> O
             &object::getitem(&object::local(&r#data, "data"), &object::str_("connected")),
             &Object::Bool(true),
         ),
-        "unit/test_gateway_handler.py:102",
+        "unit/test_gateway_handler.py:109",
         None,
     );
     object::assert_(
@@ -462,7 +462,7 @@ fn r#TestGatewayStatusComToken__test_retorna_status_do_worker(__args: Args) -> O
             &object::getitem(&object::local(&r#data, "data"), &object::str_("state")),
             &object::str_("connected"),
         ),
-        "unit/test_gateway_handler.py:103",
+        "unit/test_gateway_handler.py:110",
         None,
     );
     object::assert_(
@@ -470,7 +470,7 @@ fn r#TestGatewayStatusComToken__test_retorna_status_do_worker(__args: Args) -> O
             &object::getitem(&object::local(&r#data, "data"), &object::str_("detail")),
             &Object::None,
         ),
-        "unit/test_gateway_handler.py:104",
+        "unit/test_gateway_handler.py:111",
         None,
     );
     object::assert_(
@@ -485,7 +485,7 @@ fn r#TestGatewayStatusComToken__test_retorna_status_do_worker(__args: Args) -> O
                 object::str_("detail"),
             ]),
         ),
-        "unit/test_gateway_handler.py:105",
+        "unit/test_gateway_handler.py:112",
         None,
     );
     Object::None
@@ -563,7 +563,7 @@ fn r#TestGatewayStatusComToken__test_retorna_erro_real_se_worker_offline(__args:
             &object::getattr(&object::local(&r#res, "res"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_gateway_handler.py:121",
+        "unit/test_gateway_handler.py:128",
         None,
     );
     r#data = object::call_method(
@@ -576,7 +576,7 @@ fn r#TestGatewayStatusComToken__test_retorna_erro_real_se_worker_offline(__args:
             &object::getitem(&object::local(&r#data, "data"), &object::str_("connected")),
             &Object::Bool(false),
         ),
-        "unit/test_gateway_handler.py:123",
+        "unit/test_gateway_handler.py:130",
         None,
     );
     object::assert_(
@@ -584,7 +584,7 @@ fn r#TestGatewayStatusComToken__test_retorna_erro_real_se_worker_offline(__args:
             &object::getitem(&object::local(&r#data, "data"), &object::str_("state")),
             &object::str_("error"),
         ),
-        "unit/test_gateway_handler.py:124",
+        "unit/test_gateway_handler.py:131",
         None,
     );
     object::assert_(
@@ -592,7 +592,7 @@ fn r#TestGatewayStatusComToken__test_retorna_erro_real_se_worker_offline(__args:
             &object::getitem(&object::local(&r#data, "data"), &object::str_("detail")),
             &object::str_("network error"),
         ),
-        "unit/test_gateway_handler.py:125",
+        "unit/test_gateway_handler.py:132",
         None,
     );
     Object::None
@@ -757,7 +757,7 @@ fn r#TestGatewayStatusComToken__test_nao_tenta_decodificar_resposta_html_do_work
             ),
             &object::str_("Gateway respondeu conteúdo não-JSON"),
         ),
-        "unit/test_gateway_handler.py:152",
+        "unit/test_gateway_handler.py:159",
         None,
     );
     Object::None
@@ -860,7 +860,7 @@ fn r#TestGatewayRevoke__test_retorna_404_sem_token(__args: Args) -> Object {
             &object::getattr(&object::local(&r#res, "res"), "status_code"),
             &Object::Int(404),
         ),
-        "unit/test_gateway_handler.py:180",
+        "unit/test_gateway_handler.py:189",
         None,
     );
     Object::None
@@ -1011,7 +1011,7 @@ fn r#TestGatewayRevoke__test_revoga_e_deleta_arquivo(__args: Args) -> Object {
             &object::getattr(&object::local(&r#res, "res"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_gateway_handler.py:204",
+        "unit/test_gateway_handler.py:213",
         None,
     );
     object::assert_(
@@ -1026,7 +1026,7 @@ fn r#TestGatewayRevoke__test_revoga_e_deleta_arquivo(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_gateway_handler.py:205",
+        "unit/test_gateway_handler.py:214",
         None,
     );
     object::assert_(
@@ -1035,7 +1035,7 @@ fn r#TestGatewayRevoke__test_revoga_e_deleta_arquivo(__args: Args) -> Object {
             "exists",
             Args::new(vec![], vec![]),
         )),
-        "unit/test_gateway_handler.py:206",
+        "unit/test_gateway_handler.py:215",
         None,
     );
     Object::None
@@ -1112,7 +1112,7 @@ fn r#TestGatewayRevoke__test_revoga_mesmo_se_worker_falhar(__args: Args) -> Obje
             &object::getattr(&object::local(&r#res, "res"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_gateway_handler.py:219",
+        "unit/test_gateway_handler.py:228",
         None,
     );
     object::assert_(
@@ -1121,7 +1121,7 @@ fn r#TestGatewayRevoke__test_revoga_mesmo_se_worker_falhar(__args: Args) -> Obje
             "exists",
             Args::new(vec![], vec![]),
         )),
-        "unit/test_gateway_handler.py:220",
+        "unit/test_gateway_handler.py:229",
         None,
     );
     Object::None

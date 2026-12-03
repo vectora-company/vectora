@@ -107,7 +107,7 @@ fn r#test_perfil_normal_aplica_valores_esperados(__args: Args) -> Object {
                 object::name("backend.sandbox.rlimits.NORMAL_PROFILE.nproc"),
             ]),
         ),
-        "unit/test_sandbox_rlimits.py:29",
+        "unit/test_sandbox_rlimits.py:31",
         None,
     );
     object::assert_(
@@ -121,7 +121,7 @@ fn r#test_perfil_normal_aplica_valores_esperados(__args: Args) -> Object {
                 object::name("backend.sandbox.rlimits.NORMAL_PROFILE.nofile"),
             ]),
         ),
-        "unit/test_sandbox_rlimits.py:33",
+        "unit/test_sandbox_rlimits.py:35",
         None,
     );
     object::assert_(
@@ -132,7 +132,7 @@ fn r#test_perfil_normal_aplica_valores_esperados(__args: Args) -> Object {
             ),
             &object::tuple(vec![Object::Int(0), Object::Int(0)]),
         ),
-        "unit/test_sandbox_rlimits.py:37",
+        "unit/test_sandbox_rlimits.py:39",
         None,
     );
     Object::None
@@ -197,7 +197,7 @@ fn r#test_perfil_lockdown_usa_valores_mais_restritos(__args: Args) -> Object {
                 object::name("backend.sandbox.rlimits.LOCKDOWN_PROFILE.nproc"),
             ]),
         ),
-        "unit/test_sandbox_rlimits.py:47",
+        "unit/test_sandbox_rlimits.py:51",
         None,
     );
     object::assert_(
@@ -205,7 +205,7 @@ fn r#test_perfil_lockdown_usa_valores_mais_restritos(__args: Args) -> Object {
             &object::name("backend.sandbox.rlimits.LOCKDOWN_PROFILE.nproc"),
             &object::name("backend.sandbox.rlimits.NORMAL_PROFILE.nproc"),
         ),
-        "unit/test_sandbox_rlimits.py:51",
+        "unit/test_sandbox_rlimits.py:55",
         None,
     );
     object::assert_(
@@ -213,7 +213,7 @@ fn r#test_perfil_lockdown_usa_valores_mais_restritos(__args: Args) -> Object {
             &object::name("backend.sandbox.rlimits.LOCKDOWN_PROFILE.nofile"),
             &object::name("backend.sandbox.rlimits.NORMAL_PROFILE.nofile"),
         ),
-        "unit/test_sandbox_rlimits.py:52",
+        "unit/test_sandbox_rlimits.py:56",
         None,
     );
     Object::None
@@ -315,7 +315,7 @@ fn r#test_todos_os_tres_limites_sao_configurados(__args: Args) -> Object {
             ),
             &Object::Int(3),
         ),
-        "unit/test_sandbox_rlimits.py:82",
+        "unit/test_sandbox_rlimits.py:90",
         None,
     );
     Object::None
@@ -380,7 +380,7 @@ fn r#test_max_file_mb_limita_o_tamanho_de_cada_arquivo(__args: Args) -> Object {
                 &Object::Int(1024),
             ),
         ),
-        "unit/test_sandbox_rlimits.py:115",
+        "unit/test_sandbox_rlimits.py:123",
         None,
     );
     Object::None
@@ -400,7 +400,7 @@ fn r#test_memory_limit_mb_limita_o_espaco_de_enderecamento(__args: Args) -> Obje
                 &Object::Int(1024),
             ),
         ),
-        "unit/test_sandbox_rlimits.py:121",
+        "unit/test_sandbox_rlimits.py:129",
         None,
     );
     Object::None
@@ -417,7 +417,7 @@ fn r#test_sem_declarar_nao_limita_arquivo_nem_memoria(__args: Args) -> Object {
             ),
             &object::name("resource.RLIM_INFINITY"),
         ),
-        "unit/test_sandbox_rlimits.py:129",
+        "unit/test_sandbox_rlimits.py:137",
         None,
     );
     object::assert_(
@@ -425,7 +425,7 @@ fn r#test_sem_declarar_nao_limita_arquivo_nem_memoria(__args: Args) -> Object {
             &object::getitem(&object::local(&r#limites, "limites"), &object::str_("as")),
             &object::name("resource.RLIM_INFINITY"),
         ),
-        "unit/test_sandbox_rlimits.py:130",
+        "unit/test_sandbox_rlimits.py:138",
         None,
     );
     Object::None
@@ -460,7 +460,7 @@ fn r#test_limits_from_environment_le_so_inteiros_positivos(__args: Args) -> Obje
             ),
             &object::tuple(vec![Object::Int(512), Object::None]),
         ),
-        "unit/test_sandbox_rlimits.py:138",
+        "unit/test_sandbox_rlimits.py:148",
         None,
     );
     object::call_method(
@@ -493,7 +493,7 @@ fn r#test_limits_from_environment_le_so_inteiros_positivos(__args: Args) -> Obje
             ),
             &object::tuple(vec![Object::None, Object::None]),
         ),
-        "unit/test_sandbox_rlimits.py:142",
+        "unit/test_sandbox_rlimits.py:152",
         None,
     );
     object::call_method(
@@ -514,7 +514,7 @@ fn r#test_limits_from_environment_le_so_inteiros_positivos(__args: Args) -> Obje
             ),
             &object::tuple(vec![Object::None, Object::None]),
         ),
-        "unit/test_sandbox_rlimits.py:146",
+        "unit/test_sandbox_rlimits.py:156",
         None,
     );
     Object::None

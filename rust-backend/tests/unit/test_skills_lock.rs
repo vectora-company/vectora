@@ -41,7 +41,7 @@ fn r#test_resolves_transitive_dependencies_deterministically(__args: Args) -> Ob
             ),
             &object::list(vec![object::str_("base"), object::str_("app")]),
         ),
-        "unit/test_skills_lock.py:20",
+        "unit/test_skills_lock.py:23",
         None,
     );
     r#lock = object::div(
@@ -90,7 +90,7 @@ fn r#test_resolves_transitive_dependencies_deterministically(__args: Args) -> Ob
             ),
             &Object::Int(1),
         ),
-        "unit/test_skills_lock.py:29",
+        "unit/test_skills_lock.py:32",
         None,
     );
     Object::None
@@ -199,7 +199,7 @@ fn r#test_semver_constraints_are_strict(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_skills_lock.py:44",
+        "unit/test_skills_lock.py:47",
         None,
     );
     object::assert_(
@@ -216,7 +216,7 @@ fn r#test_semver_constraints_are_strict(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_skills_lock.py:45",
+        "unit/test_skills_lock.py:48",
         None,
     );
     object::assert_(
@@ -233,7 +233,7 @@ fn r#test_semver_constraints_are_strict(__args: Args) -> Object {
                 vec![],
             ),
         )),
-        "unit/test_skills_lock.py:46",
+        "unit/test_skills_lock.py:49",
         None,
     );
     object::assert_(
@@ -247,7 +247,7 @@ fn r#test_semver_constraints_are_strict(__args: Args) -> Object {
                 Args::new(vec![object::str_("1.0.0")], vec![]),
             ),
         ),
-        "unit/test_skills_lock.py:47",
+        "unit/test_skills_lock.py:50",
         None,
     );
     object::assert_(
@@ -261,7 +261,7 @@ fn r#test_semver_constraints_are_strict(__args: Args) -> Object {
                 Args::new(vec![object::str_("1.0.0")], vec![]),
             ),
         ),
-        "unit/test_skills_lock.py:48",
+        "unit/test_skills_lock.py:51",
         None,
     );
     Object::None
@@ -350,7 +350,7 @@ fn r#test_resolve_seleciona_maior_candidato_que_satisfaz_todas_as_constraints(
             ),
             &object::list(vec![object::str_("base"), object::str_("app")]),
         ),
-        "unit/test_skills_lock.py:70",
+        "unit/test_skills_lock.py:73",
         None,
     );
     Object::None
@@ -699,7 +699,7 @@ fn r#test_escritores_concorrentes_publicam_lockfile_valido(__args: Args) -> Obje
             ),
             &Object::Int(1),
         ),
-        "unit/test_skills_lock.py:150",
+        "unit/test_skills_lock.py:153",
         None,
     );
     object::assert_(
@@ -716,7 +716,7 @@ fn r#test_escritores_concorrentes_publicam_lockfile_valido(__args: Args) -> Obje
                 vec![],
             ),
         ),
-        "unit/test_skills_lock.py:151",
+        "unit/test_skills_lock.py:154",
         None,
     );
     Object::None

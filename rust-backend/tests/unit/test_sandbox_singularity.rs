@@ -56,12 +56,12 @@ fn r#test_build_command_uses_default_image_and_binds_workspace(__args: Args) -> 
             ),
             &object::list(vec![object::str_("singularity"), object::str_("exec")]),
         ),
-        "unit/test_sandbox_singularity.py:32",
+        "unit/test_sandbox_singularity.py:35",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("--bind"), &object::local(&r#argv, "argv")),
-        "unit/test_sandbox_singularity.py:33",
+        "unit/test_sandbox_singularity.py:36",
         None,
     );
     r#bind_idx = object::call_method(
@@ -77,7 +77,7 @@ fn r#test_build_command_uses_default_image_and_binds_workspace(__args: Args) -> 
             ),
             &object::str_("/ws:/ws"),
         ),
-        "unit/test_sandbox_singularity.py:35",
+        "unit/test_sandbox_singularity.py:38",
         None,
     );
     object::assert_(
@@ -92,7 +92,7 @@ fn r#test_build_command_uses_default_image_and_binds_workspace(__args: Args) -> 
                 object::str_("ls"),
             ]),
         ),
-        "unit/test_sandbox_singularity.py:36",
+        "unit/test_sandbox_singularity.py:39",
         None,
     );
     Object::None
@@ -125,7 +125,7 @@ fn r#test_build_command_uses_configured_image(__args: Args) -> Object {
             &object::getitem(&object::local(&r#argv, "argv"), &Object::Int(0)),
             &object::str_("apptainer"),
         ),
-        "unit/test_sandbox_singularity.py:47",
+        "unit/test_sandbox_singularity.py:50",
         None,
     );
     object::assert_(
@@ -133,7 +133,7 @@ fn r#test_build_command_uses_configured_image(__args: Args) -> Object {
             &object::str_("docker://node:20-slim"),
             &object::local(&r#argv, "argv"),
         ),
-        "unit/test_sandbox_singularity.py:48",
+        "unit/test_sandbox_singularity.py:51",
         None,
     );
     Object::None
@@ -160,12 +160,12 @@ fn r#test_build_command_always_applies_hardening_flags(__args: Args) -> Object {
             &object::str_("--containall"),
             &object::local(&r#argv, "argv"),
         ),
-        "unit/test_sandbox_singularity.py:56",
+        "unit/test_sandbox_singularity.py:59",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("--no-home"), &object::local(&r#argv, "argv")),
-        "unit/test_sandbox_singularity.py:57",
+        "unit/test_sandbox_singularity.py:60",
         None,
     );
     object::assert_(
@@ -173,7 +173,7 @@ fn r#test_build_command_always_applies_hardening_flags(__args: Args) -> Object {
             &object::str_("--writable-tmpfs"),
             &object::local(&r#argv, "argv"),
         ),
-        "unit/test_sandbox_singularity.py:58",
+        "unit/test_sandbox_singularity.py:61",
         None,
     );
     Object::None
@@ -203,7 +203,7 @@ fn r#test_build_command_lockdown_adds_net_isolation(__args: Args) -> Object {
     );
     object::assert_(
         &object::in_(&object::str_("--net"), &object::local(&r#argv, "argv")),
-        "unit/test_sandbox_singularity.py:69",
+        "unit/test_sandbox_singularity.py:72",
         None,
     );
     Object::None
@@ -233,7 +233,7 @@ fn r#test_build_command_lockdown_false_omits_net_flag(__args: Args) -> Object {
     );
     object::assert_(
         &object::not_in(&object::str_("--net"), &object::local(&r#argv, "argv")),
-        "unit/test_sandbox_singularity.py:80",
+        "unit/test_sandbox_singularity.py:83",
         None,
     );
     Object::None
@@ -270,7 +270,7 @@ fn r#TestResolveBinary__test_prefers_singularity_over_apptainer(__args: Args) ->
             ),
             &object::str_("singularity"),
         ),
-        "unit/test_sandbox_singularity.py:88",
+        "unit/test_sandbox_singularity.py:93",
         None,
     );
     Object::None
@@ -311,7 +311,7 @@ fn r#TestResolveBinary__test_falls_back_to_apptainer(__args: Args) -> Object {
             ),
             &object::str_("apptainer"),
         ),
-        "unit/test_sandbox_singularity.py:96",
+        "unit/test_sandbox_singularity.py:101",
         None,
     );
     Object::None
@@ -345,7 +345,7 @@ fn r#TestResolveBinary__test_none_when_neither_installed(__args: Args) -> Object
             ),
             &Object::None,
         ),
-        "unit/test_sandbox_singularity.py:100",
+        "unit/test_sandbox_singularity.py:105",
         None,
     );
     Object::None
@@ -400,7 +400,7 @@ fn r#TestResolveBinary__test_result_is_cached(__args: Args) -> Object {
             ),
             &object::str_("singularity"),
         ),
-        "unit/test_sandbox_singularity.py:110",
+        "unit/test_sandbox_singularity.py:115",
         None,
     );
     object::assert_(
@@ -411,7 +411,7 @@ fn r#TestResolveBinary__test_result_is_cached(__args: Args) -> Object {
             ),
             &object::str_("singularity"),
         ),
-        "unit/test_sandbox_singularity.py:111",
+        "unit/test_sandbox_singularity.py:116",
         None,
     );
     object::assert_(
@@ -419,7 +419,7 @@ fn r#TestResolveBinary__test_result_is_cached(__args: Args) -> Object {
             &object::local(&r#calls, "calls"),
             &object::list(vec![object::str_("singularity")]),
         ),
-        "unit/test_sandbox_singularity.py:113",
+        "unit/test_sandbox_singularity.py:118",
         None,
     );
     Object::None
@@ -511,7 +511,7 @@ fn r#test_neither_binary_installed_returns_clear_error(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(127),
             ),
-            "unit/test_sandbox_singularity.py:126",
+            "unit/test_sandbox_singularity.py:131",
             None,
         );
         object::assert_(
@@ -537,7 +537,7 @@ fn r#test_neither_binary_installed_returns_clear_error(__args: Args) -> Object {
                     )
                 }
             },
-            "unit/test_sandbox_singularity.py:127",
+            "unit/test_sandbox_singularity.py:132",
             None,
         );
         Object::None
@@ -639,7 +639,7 @@ fn r#test_successful_run_returns_output(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_singularity.py:151",
+            "unit/test_sandbox_singularity.py:158",
             None,
         );
         object::assert_(
@@ -647,7 +647,7 @@ fn r#test_successful_run_returns_output(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "stdout"),
                 &object::str_("hi\n"),
             ),
-            "unit/test_sandbox_singularity.py:152",
+            "unit/test_sandbox_singularity.py:159",
             None,
         );
         Object::None
@@ -764,7 +764,7 @@ fn r#test_timeout_kills_process_and_reports_timed_out(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(124),
             ),
-            "unit/test_sandbox_singularity.py:183",
+            "unit/test_sandbox_singularity.py:190",
             None,
         );
         object::assert_(
@@ -772,7 +772,7 @@ fn r#test_timeout_kills_process_and_reports_timed_out(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "timed_out"),
                 &Object::Bool(true),
             ),
-            "unit/test_sandbox_singularity.py:184",
+            "unit/test_sandbox_singularity.py:191",
             None,
         );
         object::call_method(
@@ -862,7 +862,7 @@ fn r#test_permission_denied_returns_clear_error_not_exception(__args: Args) -> O
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(126),
             ),
-            "unit/test_sandbox_singularity.py:210",
+            "unit/test_sandbox_singularity.py:217",
             None,
         );
         object::assert_(
@@ -874,7 +874,7 @@ fn r#test_permission_denied_returns_clear_error_not_exception(__args: Args) -> O
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_sandbox_singularity.py:211",
+            "unit/test_sandbox_singularity.py:218",
             None,
         );
         Object::None

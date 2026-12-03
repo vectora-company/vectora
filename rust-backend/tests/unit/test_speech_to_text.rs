@@ -113,13 +113,15 @@ fn r#_fake_whisper_cpp(directory__arg: PathBuf) -> PathBuf {
         &object::local(&r#script, "script"),
         "write_text",
         Args::new(
-            vec![object::fstring(vec![
-                object::str_("#!"),
-                object::format_value(&object::name("sys.executable"), "", ""),
-                object::str_(
-                    "\nimport sys\nargs = sys.argv[1:]\nprefix = args[args.index('-of') + 1]\nlang = args[args.index('-l') + 1]\nopen(prefix + '.txt', 'w').write(f'transcrito pelo sistema ({lang})')\n",
+            vec![object::add(
+                &object::call(
+                    &object::name("tests.fake_programs.python_shebang"),
+                    Args::new(vec![], vec![]),
                 ),
-            ])],
+                &object::str_(
+                    "import sys\nargs = sys.argv[1:]\nprefix = args[args.index('-of') + 1]\nlang = args[args.index('-l') + 1]\nopen(prefix + '.txt', 'w').write(f'transcrito pelo sistema ({lang})')\n",
+                ),
+            )],
             vec![],
         ),
     );
@@ -143,15 +145,15 @@ fn r#_fake_whisper_cpp(directory__arg: PathBuf) -> PathBuf {
     );
     return convert::to::<PathBuf>(
         &object::local(&r#script, "script"),
-        "unit/test_speech_to_text.py:54",
+        "unit/test_speech_to_text.py:56",
     );
-    convert::to::<PathBuf>(&Object::None, "unit/test_speech_to_text.py:42")
+    convert::to::<PathBuf>(&Object::None, "unit/test_speech_to_text.py:45")
 }
 
 fn r#_fake_whisper_cpp__call(__args: Args) -> Object {
     Object::from(r#_fake_whisper_cpp(convert::to::<PathBuf>(
         &__args.bind(0, "directory", None),
-        "unit/test_speech_to_text.py:42",
+        "unit/test_speech_to_text.py:45",
     )))
 }
 
@@ -196,7 +198,7 @@ fn r#test_modelo_local_padrao_e_configuravel(__args: Args) -> Object {
             ),
             &object::str_("base"),
         ),
-        "unit/test_speech_to_text.py:65",
+        "unit/test_speech_to_text.py:67",
         None,
     );
     object::setitem(
@@ -212,7 +214,7 @@ fn r#test_modelo_local_padrao_e_configuravel(__args: Args) -> Object {
             ),
             &object::str_("small"),
         ),
-        "unit/test_speech_to_text.py:67",
+        "unit/test_speech_to_text.py:69",
         None,
     );
     object::setitem(
@@ -228,7 +230,7 @@ fn r#test_modelo_local_padrao_e_configuravel(__args: Args) -> Object {
             ),
             &object::str_("base"),
         ),
-        "unit/test_speech_to_text.py:69",
+        "unit/test_speech_to_text.py:71",
         None,
     );
     Object::None
@@ -302,7 +304,7 @@ fn r#test_detecta_whisper_cpp_com_modelo(__args: Args) -> Object {
                 ),
             ),
         ),
-        "unit/test_speech_to_text.py:82",
+        "unit/test_speech_to_text.py:84",
         None,
     );
     Object::None
@@ -350,7 +352,7 @@ fn r#test_whisper_cpp_sem_modelo_nao_e_usado(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/test_speech_to_text.py:91",
+        "unit/test_speech_to_text.py:93",
         None,
     );
     Object::None
@@ -454,7 +456,7 @@ fn r#test_sem_motor_embutido_usa_whisper_do_sistema(__args: Args) -> Object {
                     ),
                 ),
             ),
-            "unit/test_speech_to_text.py:109",
+            "unit/test_speech_to_text.py:111",
             None,
         );
         Object::None
@@ -544,7 +546,7 @@ fn r#test_motor_embutido_tem_prioridade(__args: Args) -> Object {
                     ),
                 ),
             ),
-            "unit/test_speech_to_text.py:124",
+            "unit/test_speech_to_text.py:126",
             None,
         );
         Object::None
@@ -630,7 +632,7 @@ fn r#test_sem_motor_local_cai_no_provider(__args: Args) -> Object {
                 ]),
                 &object::tuple(vec![object::str_("remoto"), object::str_("provider")]),
             ),
-            "unit/test_speech_to_text.py:138",
+            "unit/test_speech_to_text.py:140",
             None,
         );
         Object::None
@@ -665,7 +667,7 @@ fn r#test_audio_do_video_detectado_e_convertido(__args: Args) -> Object {
                         vec![],
                     ),
                 )),
-                "unit/test_speech_to_text.py:147",
+                "unit/test_speech_to_text.py:149",
                 None,
             );
             object::assert_(
@@ -681,7 +683,7 @@ fn r#test_audio_do_video_detectado_e_convertido(__args: Args) -> Object {
                     ),
                     &object::bytes(&[82u8, 73u8, 70u8, 70u8]),
                 ),
-                "unit/test_speech_to_text.py:148",
+                "unit/test_speech_to_text.py:150",
                 None,
             );
         }
@@ -707,7 +709,7 @@ fn r#test_audio_do_video_detectado_e_convertido(__args: Args) -> Object {
                 )),
                 &Object::Bool(false),
             ),
-            "unit/test_speech_to_text.py:151",
+            "unit/test_speech_to_text.py:153",
             None,
         );
         Object::None
@@ -829,7 +831,7 @@ fn r#test_video_anexado_ganha_transcricao_do_audio(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#block, "block"), "text"),
                 &Object::None,
             ),
-            "unit/test_speech_to_text.py:191",
+            "unit/test_speech_to_text.py:193",
             None,
         );
         object::assert_(
@@ -837,7 +839,7 @@ fn r#test_video_anexado_ganha_transcricao_do_audio(__args: Args) -> Object {
                 &object::str_("Transcrição do áudio do vídeo, idioma: pt"),
                 &object::getattr(&object::local(&r#block, "block"), "text"),
             ),
-            "unit/test_speech_to_text.py:192",
+            "unit/test_speech_to_text.py:194",
             None,
         );
         object::assert_(
@@ -845,12 +847,12 @@ fn r#test_video_anexado_ganha_transcricao_do_audio(__args: Args) -> Object {
                 &object::str_("bom dia equipe"),
                 &object::getattr(&object::local(&r#block, "block"), "text"),
             ),
-            "unit/test_speech_to_text.py:193",
+            "unit/test_speech_to_text.py:195",
             None,
         );
         object::assert_(
             &object::getattr(&object::local(&r#block, "block"), "media_preview_asset_ids"),
-            "unit/test_speech_to_text.py:194",
+            "unit/test_speech_to_text.py:196",
             None,
         );
         Object::None
@@ -986,7 +988,7 @@ fn r#test_pdf_to_images_mostra_paginas_ao_modelo(__args: Args) -> Object {
                 ),
                 &Object::Int(5),
             ),
-            "unit/test_speech_to_text.py:225",
+            "unit/test_speech_to_text.py:227",
             None,
         );
         object::assert_(
@@ -1008,7 +1010,7 @@ fn r#test_pdf_to_images_mostra_paginas_ao_modelo(__args: Args) -> Object {
                 },
                 &object::list(vec![Object::Int(2), Object::Int(3), Object::Int(4)]),
             ),
-            "unit/test_speech_to_text.py:226",
+            "unit/test_speech_to_text.py:228",
             None,
         );
         object::assert_(
@@ -1025,7 +1027,7 @@ fn r#test_pdf_to_images_mostra_paginas_ao_modelo(__args: Args) -> Object {
                 ),
                 &Object::Int(3),
             ),
-            "unit/test_speech_to_text.py:227",
+            "unit/test_speech_to_text.py:229",
             None,
         );
         let __manager10 = object::call(
@@ -1066,7 +1068,7 @@ fn r#test_pdf_to_images_mostra_paginas_ao_modelo(__args: Args) -> Object {
         }
         object::assert_(
             &object::in_(&object::str_("error"), &object::local(&r#beyond, "beyond")),
-            "unit/test_speech_to_text.py:231",
+            "unit/test_speech_to_text.py:233",
             None,
         );
         Object::None
@@ -1179,7 +1181,7 @@ fn r#test_whisper_embutido_recebe_audio_decodificado_pelo_ffmpeg(__args: Args) -
             &object::getitem(&object::local(&r#result, "result"), &object::str_("text")),
             &object::str_("olá"),
         ),
-        "unit/test_speech_to_text.py:264",
+        "unit/test_speech_to_text.py:268",
         None,
     );
     object::assert_(
@@ -1193,7 +1195,7 @@ fn r#test_whisper_embutido_recebe_audio_decodificado_pelo_ffmpeg(__args: Args) -
                 vec![],
             ),
         ),
-        "unit/test_speech_to_text.py:265",
+        "unit/test_speech_to_text.py:269",
         None,
     );
     object::assert_(
@@ -1204,7 +1206,7 @@ fn r#test_whisper_embutido_recebe_audio_decodificado_pelo_ffmpeg(__args: Args) -
             ),
             &object::name("numpy.float32"),
         ),
-        "unit/test_speech_to_text.py:266",
+        "unit/test_speech_to_text.py:270",
         None,
     );
     Object::None
@@ -1230,15 +1232,19 @@ fn r#_fake_apple_helper(__args: Args) -> Object {
         &object::local(&r#helper, "helper"),
         "write_text",
         Args::new(
-            vec![object::fstring(vec![
-                object::str_("#!"),
-                object::format_value(&object::name("sys.executable"), "", ""),
-                object::str_(
-                    "\nimport json, sys\nargs = sys.argv[1:]\nassert args[0] == 'transcribe'\nlocale = args[args.index('--locale') + 1] if '--locale' in args else ''\n",
+            vec![object::add(
+                &object::call(
+                    &object::name("tests.fake_programs.python_shebang"),
+                    Args::new(vec![], vec![]),
                 ),
-                object::format_value(&object::local(&r#body, "body"), "", ""),
-                object::str_("\nprint(json.dumps(out))\nsys.exit(0 if out['ok'] else 1)\n"),
-            ])],
+                &object::fstring(vec![
+                    object::str_(
+                        "import json, sys\nargs = sys.argv[1:]\nassert args[0] == 'transcribe'\nlocale = args[args.index('--locale') + 1] if '--locale' in args else ''\n",
+                    ),
+                    object::format_value(&object::local(&r#body, "body"), "", ""),
+                    object::str_("\nprint(json.dumps(out))\nsys.exit(0 if out['ok'] else 1)\n"),
+                ]),
+            )],
             vec![],
         ),
     );
@@ -1273,7 +1279,7 @@ fn r#test_locale_da_apple_a_partir_do_idioma(__args: Args) -> Object {
             ),
             &object::str_(""),
         ),
-        "unit/test_speech_to_text.py:293",
+        "unit/test_speech_to_text.py:296",
         None,
     );
     object::assert_(
@@ -1284,7 +1290,7 @@ fn r#test_locale_da_apple_a_partir_do_idioma(__args: Args) -> Object {
             ),
             &object::str_("pt-BR"),
         ),
-        "unit/test_speech_to_text.py:294",
+        "unit/test_speech_to_text.py:297",
         None,
     );
     object::assert_(
@@ -1295,7 +1301,7 @@ fn r#test_locale_da_apple_a_partir_do_idioma(__args: Args) -> Object {
             ),
             &object::str_("en-US"),
         ),
-        "unit/test_speech_to_text.py:295",
+        "unit/test_speech_to_text.py:298",
         None,
     );
     object::assert_(
@@ -1306,7 +1312,7 @@ fn r#test_locale_da_apple_a_partir_do_idioma(__args: Args) -> Object {
             ),
             &object::str_("pt-PT"),
         ),
-        "unit/test_speech_to_text.py:296",
+        "unit/test_speech_to_text.py:299",
         None,
     );
     object::assert_(
@@ -1317,7 +1323,7 @@ fn r#test_locale_da_apple_a_partir_do_idioma(__args: Args) -> Object {
             ),
             &object::str_("sv"),
         ),
-        "unit/test_speech_to_text.py:297",
+        "unit/test_speech_to_text.py:300",
         None,
     );
     Object::None
@@ -1381,7 +1387,7 @@ fn r#test_helper_da_apple_so_no_macos(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/test_speech_to_text.py:309",
+        "unit/test_speech_to_text.py:312",
         None,
     );
     object::call_method(
@@ -1407,7 +1413,7 @@ fn r#test_helper_da_apple_so_no_macos(__args: Args) -> Object {
                 Args::new(vec![object::local(&r#helper, "helper")], vec![]),
             ),
         ),
-        "unit/test_speech_to_text.py:311",
+        "unit/test_speech_to_text.py:314",
         None,
     );
     Object::None
@@ -1505,7 +1511,7 @@ fn r#test_no_macos_usa_reconhecimento_nativo_antes_do_whisper_do_sistema(__args:
                     ),
                 ),
             ),
-            "unit/test_speech_to_text.py:327",
+            "unit/test_speech_to_text.py:330",
             None,
         );
         Object::None
@@ -1631,7 +1637,7 @@ fn r#test_falha_do_macos_cai_no_whisper_do_sistema(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#transcript, "transcript"), "text"),
                 &object::str_("transcrito pelo sistema (auto)"),
             ),
-            "unit/test_speech_to_text.py:348",
+            "unit/test_speech_to_text.py:351",
             None,
         );
         Object::None

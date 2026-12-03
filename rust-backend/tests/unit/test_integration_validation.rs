@@ -21,7 +21,7 @@ fn r#test_no_provider_is_announced_before_it_is_validated(__args: Args) -> Objec
             &object::name("backend.services.integration_validation.VALIDATED_OAUTH"),
             &object::dict(vec![]),
         ),
-        "unit/test_integration_validation.py:18",
+        "unit/test_integration_validation.py:22",
         None,
     );
     object::assert_(
@@ -29,7 +29,7 @@ fn r#test_no_provider_is_announced_before_it_is_validated(__args: Args) -> Objec
             &object::name("backend.services.integration_validation.is_oauth_validated"),
             Args::new(vec![object::str_("github")], vec![]),
         )),
-        "unit/test_integration_validation.py:19",
+        "unit/test_integration_validation.py:23",
         None,
     );
     Object::None
@@ -67,7 +67,7 @@ fn r#test_every_recorded_validation_names_a_registered_provider_and_evidence(
                 &object::local(&r#provider, "provider"),
                 &object::local(&r#registered, "registered"),
             ),
-            "unit/test_integration_validation.py:25",
+            "unit/test_integration_validation.py:29",
             None,
         );
         object::assert_(
@@ -76,7 +76,7 @@ fn r#test_every_recorded_validation_names_a_registered_provider_and_evidence(
                 "strip",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_integration_validation.py:26",
+            "unit/test_integration_validation.py:30",
             None,
         );
     }
@@ -117,7 +117,7 @@ fn r#test_validated_provider_is_reported_as_validated(__args: Args) -> Object {
             &object::name("backend.services.integration_validation.is_oauth_validated"),
             Args::new(vec![object::str_("github")], vec![]),
         ),
-        "unit/test_integration_validation.py:40",
+        "unit/test_integration_validation.py:44",
         None,
     );
     Object::None
@@ -221,14 +221,32 @@ fn r#test_listing_marks_oauth_providers_as_unvalidated_by_default(__args: Args) 
     }
     r#by_id = {
         let mut __out = Vec::new();
-        for __item8 in object::iter(&object::getitem(
-            &object::local(&r#result, "result"),
-            &object::str_("integrations"),
+        for __item8 in object::iter(&object::call(
+            &object::name("tests.json_values.as_list"),
+            Args::new(
+                vec![object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#result, "result"),
+                            object::str_("integrations"),
+                        ],
+                        vec![],
+                    ),
+                )],
+                vec![],
+            ),
         )) {
             let mut r#item = Object::Unbound;
             r#item = __item8;
             __out.push((
-                object::getitem(&object::local(&r#item, "item"), &object::str_("id")),
+                object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![object::local(&r#item, "item"), object::str_("id")],
+                        vec![],
+                    ),
+                ),
                 object::local(&r#item, "item"),
             ));
         }
@@ -236,24 +254,36 @@ fn r#test_listing_marks_oauth_providers_as_unvalidated_by_default(__args: Args) 
     };
     object::assert_(
         &object::is(
-            &object::getitem(
-                &object::getitem(&object::local(&r#by_id, "by_id"), &object::str_("github")),
-                &object::str_("oauth_configured"),
+            &object::call(
+                &object::name("tests.json_values.dig"),
+                Args::new(
+                    vec![
+                        object::getitem(&object::local(&r#by_id, "by_id"), &object::str_("github")),
+                        object::str_("oauth_configured"),
+                    ],
+                    vec![],
+                ),
             ),
             &Object::Bool(true),
         ),
-        "unit/test_integration_validation.py:54",
+        "unit/test_integration_validation.py:58",
         None,
     );
     object::assert_(
         &object::is(
-            &object::getitem(
-                &object::getitem(&object::local(&r#by_id, "by_id"), &object::str_("github")),
-                &object::str_("oauth_validated"),
+            &object::call(
+                &object::name("tests.json_values.dig"),
+                Args::new(
+                    vec![
+                        object::getitem(&object::local(&r#by_id, "by_id"), &object::str_("github")),
+                        object::str_("oauth_validated"),
+                    ],
+                    vec![],
+                ),
             ),
             &Object::Bool(false),
         ),
-        "unit/test_integration_validation.py:55",
+        "unit/test_integration_validation.py:59",
         None,
     );
     r#api_key = object::call(
@@ -261,14 +291,29 @@ fn r#test_listing_marks_oauth_providers_as_unvalidated_by_default(__args: Args) 
         Args::new(
             vec![{
                 let mut __out = Vec::new();
-                for __item9 in object::iter(&object::getitem(
-                    &object::local(&r#result, "result"),
-                    &object::str_("integrations"),
+                for __item9 in object::iter(&object::call(
+                    &object::name("tests.json_values.as_list"),
+                    Args::new(
+                        vec![object::call(
+                            &object::name("tests.json_values.dig"),
+                            Args::new(
+                                vec![
+                                    object::local(&r#result, "result"),
+                                    object::str_("integrations"),
+                                ],
+                                vec![],
+                            ),
+                        )],
+                        vec![],
+                    ),
                 )) {
                     let mut r#i = Object::Unbound;
                     r#i = __item9;
                     if !object::truthy(&object::cmp_eq(
-                        &object::getitem(&object::local(&r#i, "i"), &object::str_("kind")),
+                        &object::call(
+                            &object::name("tests.json_values.dig"),
+                            Args::new(vec![object::local(&r#i, "i"), object::str_("kind")], vec![]),
+                        ),
                         &object::str_("apikey"),
                     )) {
                         continue;
@@ -282,13 +327,19 @@ fn r#test_listing_marks_oauth_providers_as_unvalidated_by_default(__args: Args) 
     );
     object::assert_(
         &object::is(
-            &object::getitem(
-                &object::local(&r#api_key, "api_key"),
-                &object::str_("oauth_validated"),
+            &object::call(
+                &object::name("tests.json_values.dig"),
+                Args::new(
+                    vec![
+                        object::local(&r#api_key, "api_key"),
+                        object::str_("oauth_validated"),
+                    ],
+                    vec![],
+                ),
             ),
             &Object::Bool(false),
         ),
-        "unit/test_integration_validation.py:57",
+        "unit/test_integration_validation.py:63",
         None,
     );
     Object::None

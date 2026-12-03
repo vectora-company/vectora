@@ -428,7 +428,7 @@ fn r#test_objetivo_cumprido_em_n_turnos_par_com_turn_budget_esgotado(__args: Arg
                 &object::getattr(&object::local(&r#outcome, "outcome"), "status"),
                 &object::str_("done"),
             ),
-            "unit/test_goal_mode.py:132",
+            "unit/test_goal_mode.py:146",
             None,
         );
         object::assert_(
@@ -436,7 +436,7 @@ fn r#test_objetivo_cumprido_em_n_turnos_par_com_turn_budget_esgotado(__args: Arg
                 &object::getattr(&object::local(&r#outcome, "outcome"), "turns_used"),
                 &Object::Int(2),
             ),
-            "unit/test_goal_mode.py:133",
+            "unit/test_goal_mode.py:147",
             None,
         );
         object::assert_(
@@ -444,7 +444,7 @@ fn r#test_objetivo_cumprido_em_n_turnos_par_com_turn_budget_esgotado(__args: Arg
                 &object::getattr(&object::local(&r#chat_client, "chat_client"), "turn_calls"),
                 &Object::Int(2),
             ),
-            "unit/test_goal_mode.py:134",
+            "unit/test_goal_mode.py:148",
             None,
         );
         object::assert_(
@@ -452,7 +452,7 @@ fn r#test_objetivo_cumprido_em_n_turnos_par_com_turn_budget_esgotado(__args: Arg
                 &object::getattr(&object::local(&r#chat_client, "chat_client"), "judge_calls"),
                 &Object::Int(2),
             ),
-            "unit/test_goal_mode.py:135",
+            "unit/test_goal_mode.py:149",
             None,
         );
         object::assert_(
@@ -460,7 +460,7 @@ fn r#test_objetivo_cumprido_em_n_turnos_par_com_turn_budget_esgotado(__args: Arg
                 &object::getattr(&object::local(&r#outcome, "outcome"), "reason"),
                 &object::str_("objetivo cumprido de fato"),
             ),
-            "unit/test_goal_mode.py:136",
+            "unit/test_goal_mode.py:150",
             None,
         );
         r#thread_id_erro = object::str_("goal-turn-budget");
@@ -561,7 +561,7 @@ fn r#test_objetivo_cumprido_em_n_turnos_par_com_turn_budget_esgotado(__args: Arg
                 &object::getattr(&object::local(&r#outcome_erro, "outcome_erro"), "status"),
                 &object::str_("error"),
             ),
-            "unit/test_goal_mode.py:160",
+            "unit/test_goal_mode.py:174",
             None,
         );
         object::assert_(
@@ -569,7 +569,7 @@ fn r#test_objetivo_cumprido_em_n_turnos_par_com_turn_budget_esgotado(__args: Arg
                 &object::str_("turn budget esgotado"),
                 &object::getattr(&object::local(&r#outcome_erro, "outcome_erro"), "reason"),
             ),
-            "unit/test_goal_mode.py:161",
+            "unit/test_goal_mode.py:175",
             None,
         );
         object::assert_(
@@ -580,7 +580,7 @@ fn r#test_objetivo_cumprido_em_n_turnos_par_com_turn_budget_esgotado(__args: Arg
                 ),
                 &Object::Int(3),
             ),
-            "unit/test_goal_mode.py:162",
+            "unit/test_goal_mode.py:176",
             None,
         );
         object::assert_(
@@ -591,7 +591,7 @@ fn r#test_objetivo_cumprido_em_n_turnos_par_com_turn_budget_esgotado(__args: Arg
                 ),
                 &Object::Int(3),
             ),
-            "unit/test_goal_mode.py:163",
+            "unit/test_goal_mode.py:177",
             None,
         );
         Object::None
@@ -698,7 +698,7 @@ fn r#test_falhas_consecutivas_do_judge_disparam_auto_pause(__args: Args) -> Obje
                 &object::getattr(&object::local(&r#outcome, "outcome"), "status"),
                 &object::str_("error"),
             ),
-            "unit/test_goal_mode.py:196",
+            "unit/test_goal_mode.py:212",
             None,
         );
         object::assert_(
@@ -706,7 +706,7 @@ fn r#test_falhas_consecutivas_do_judge_disparam_auto_pause(__args: Args) -> Obje
                 &object::str_("judge falhou"),
                 &object::getattr(&object::local(&r#outcome, "outcome"), "reason"),
             ),
-            "unit/test_goal_mode.py:197",
+            "unit/test_goal_mode.py:213",
             None,
         );
         object::assert_(
@@ -714,7 +714,7 @@ fn r#test_falhas_consecutivas_do_judge_disparam_auto_pause(__args: Args) -> Obje
                 &object::str_("turn budget esgotado"),
                 &object::getattr(&object::local(&r#outcome, "outcome"), "reason"),
             ),
-            "unit/test_goal_mode.py:198",
+            "unit/test_goal_mode.py:214",
             None,
         );
         object::assert_(
@@ -722,7 +722,7 @@ fn r#test_falhas_consecutivas_do_judge_disparam_auto_pause(__args: Args) -> Obje
                 &object::getattr(&object::local(&r#outcome, "outcome"), "turns_used"),
                 &Object::Int(3),
             ),
-            "unit/test_goal_mode.py:199",
+            "unit/test_goal_mode.py:215",
             None,
         );
         object::assert_(
@@ -730,7 +730,7 @@ fn r#test_falhas_consecutivas_do_judge_disparam_auto_pause(__args: Args) -> Obje
                 &object::getattr(&object::local(&r#chat_client, "chat_client"), "judge_calls"),
                 &Object::Int(3),
             ),
-            "unit/test_goal_mode.py:200",
+            "unit/test_goal_mode.py:216",
             None,
         );
         Object::None
@@ -786,6 +786,7 @@ fn r#test_plan_mode_respeita_flag_de_decision_model(__args: Args) -> Object {
                 let r#evaluate = r#evaluate.clone();
                 let r#model_calls = r#model_calls.clone();
                 let mut r#harness = __args.bind(0, "harness", None);
+                let mut r#_args = __args.rest(1);
                 let mut r#kwargs = __args.rest_kw(&["harness"]);
                 object::coroutine(move || {
                     object::call_method(
@@ -878,7 +879,7 @@ fn r#test_plan_mode_respeita_flag_de_decision_model(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "status"),
                 &object::str_("done"),
             ),
-            "unit/test_goal_mode.py:241",
+            "unit/test_goal_mode.py:259",
             None,
         );
         object::assert_(
@@ -886,7 +887,7 @@ fn r#test_plan_mode_respeita_flag_de_decision_model(__args: Args) -> Object {
                 &object::local(&r#model_calls, "model_calls"),
                 &object::list(vec![]),
             ),
-            "unit/test_goal_mode.py:242",
+            "unit/test_goal_mode.py:260",
             None,
         );
         object::assert_(
@@ -894,7 +895,7 @@ fn r#test_plan_mode_respeita_flag_de_decision_model(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#chat_client, "chat_client"), "judge_calls"),
                 &Object::Int(1),
             ),
-            "unit/test_goal_mode.py:243",
+            "unit/test_goal_mode.py:261",
             None,
         );
         Object::None
@@ -1014,7 +1015,7 @@ fn r#test_mesmo_gate_falhando_repetidamente_dispara_auto_pause_antes_do_turn_bud
                 &object::getattr(&object::local(&r#outcome, "outcome"), "status"),
                 &object::str_("error"),
             ),
-            "unit/test_goal_mode.py:276",
+            "unit/test_goal_mode.py:294",
             None,
         );
         object::assert_(
@@ -1022,7 +1023,7 @@ fn r#test_mesmo_gate_falhando_repetidamente_dispara_auto_pause_antes_do_turn_bud
                 &object::str_("gate de qualidade"),
                 &object::getattr(&object::local(&r#outcome, "outcome"), "reason"),
             ),
-            "unit/test_goal_mode.py:277",
+            "unit/test_goal_mode.py:295",
             None,
         );
         object::assert_(
@@ -1030,7 +1031,7 @@ fn r#test_mesmo_gate_falhando_repetidamente_dispara_auto_pause_antes_do_turn_bud
                 &object::str_("turn budget esgotado"),
                 &object::getattr(&object::local(&r#outcome, "outcome"), "reason"),
             ),
-            "unit/test_goal_mode.py:278",
+            "unit/test_goal_mode.py:296",
             None,
         );
         object::assert_(
@@ -1038,7 +1039,7 @@ fn r#test_mesmo_gate_falhando_repetidamente_dispara_auto_pause_antes_do_turn_bud
                 &object::getattr(&object::local(&r#outcome, "outcome"), "turns_used"),
                 &Object::Int(20),
             ),
-            "unit/test_goal_mode.py:280",
+            "unit/test_goal_mode.py:298",
             None,
         );
         Object::None
@@ -1148,7 +1149,7 @@ fn r#test_gate_e_judge_sao_criterios_independentes_nunca_marca_done_sozinho(
                 &object::getattr(&object::local(&r#outcome_1, "outcome_1"), "turns_used"),
                 &Object::Int(2),
             ),
-            "unit/test_goal_mode.py:316",
+            "unit/test_goal_mode.py:334",
             None,
         );
         object::assert_(
@@ -1156,7 +1157,7 @@ fn r#test_gate_e_judge_sao_criterios_independentes_nunca_marca_done_sozinho(
                 &object::getattr(&object::local(&r#outcome_1, "outcome_1"), "status"),
                 &object::str_("done"),
             ),
-            "unit/test_goal_mode.py:317",
+            "unit/test_goal_mode.py:335",
             None,
         );
         r#contador_path = object::div(
@@ -1275,7 +1276,7 @@ fn r#test_gate_e_judge_sao_criterios_independentes_nunca_marca_done_sozinho(
                 &object::getattr(&object::local(&r#outcome_2, "outcome_2"), "status"),
                 &object::str_("done"),
             ),
-            "unit/test_goal_mode.py:355",
+            "unit/test_goal_mode.py:373",
             None,
         );
         object::assert_(
@@ -1283,7 +1284,7 @@ fn r#test_gate_e_judge_sao_criterios_independentes_nunca_marca_done_sozinho(
                 &object::getattr(&object::local(&r#outcome_2, "outcome_2"), "turns_used"),
                 &Object::Int(2),
             ),
-            "unit/test_goal_mode.py:356",
+            "unit/test_goal_mode.py:374",
             None,
         );
         object::assert_(
@@ -1295,7 +1296,7 @@ fn r#test_gate_e_judge_sao_criterios_independentes_nunca_marca_done_sozinho(
                 ),
                 &object::str_("2"),
             ),
-            "unit/test_goal_mode.py:357",
+            "unit/test_goal_mode.py:375",
             None,
         );
         Object::None
@@ -1338,7 +1339,7 @@ fn r#test_run_quality_gates_executa_comandos_reais_sequencial_e_trunca_saida(
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_goal_mode.py:371",
+            "unit/test_goal_mode.py:389",
             None,
         );
         object::assert_(
@@ -1349,7 +1350,7 @@ fn r#test_run_quality_gates_executa_comandos_reais_sequencial_e_trunca_saida(
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_goal_mode.py:372",
+            "unit/test_goal_mode.py:390",
             None,
         );
         object::assert_(
@@ -1360,7 +1361,7 @@ fn r#test_run_quality_gates_executa_comandos_reais_sequencial_e_trunca_saida(
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_goal_mode.py:373",
+            "unit/test_goal_mode.py:391",
             None,
         );
         object::assert_(
@@ -1371,7 +1372,7 @@ fn r#test_run_quality_gates_executa_comandos_reais_sequencial_e_trunca_saida(
                     "output",
                 ),
             ),
-            "unit/test_goal_mode.py:374",
+            "unit/test_goal_mode.py:392",
             None,
         );
         object::assert_(
@@ -1382,7 +1383,7 @@ fn r#test_run_quality_gates_executa_comandos_reais_sequencial_e_trunca_saida(
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_goal_mode.py:375",
+            "unit/test_goal_mode.py:393",
             None,
         );
         object::assert_(
@@ -1393,7 +1394,7 @@ fn r#test_run_quality_gates_executa_comandos_reais_sequencial_e_trunca_saida(
                 ),
                 &Object::Int(3),
             ),
-            "unit/test_goal_mode.py:376",
+            "unit/test_goal_mode.py:394",
             None,
         );
         object::assert_(
@@ -1404,7 +1405,7 @@ fn r#test_run_quality_gates_executa_comandos_reais_sequencial_e_trunca_saida(
                     "output",
                 ),
             ),
-            "unit/test_goal_mode.py:377",
+            "unit/test_goal_mode.py:395",
             None,
         );
         Object::None
@@ -1472,7 +1473,7 @@ fn r#test_resume_goal_sem_pendencia_real_devolve_erro_idempotente(__args: Args) 
                 &object::getattr(&object::local(&r#outcome, "outcome"), "status"),
                 &object::str_("error"),
             ),
-            "unit/test_goal_mode.py:401",
+            "unit/test_goal_mode.py:419",
             None,
         );
         object::assert_(
@@ -1480,7 +1481,7 @@ fn r#test_resume_goal_sem_pendencia_real_devolve_erro_idempotente(__args: Args) 
                 &object::str_("pendente"),
                 &object::getattr(&object::local(&r#outcome, "outcome"), "reason"),
             ),
-            "unit/test_goal_mode.py:402",
+            "unit/test_goal_mode.py:420",
             None,
         );
         Object::None

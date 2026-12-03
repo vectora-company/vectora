@@ -328,7 +328,7 @@ fn r#TestDetectSystemLanguage__test_returns_lc_all_when_set(__args: Args) -> Obj
             ),
             &object::str_("pt_BR"),
         ),
-        "unit/test_agents_identity.py:93",
+        "unit/test_agents_identity.py:95",
         None,
     );
     Object::None
@@ -353,7 +353,7 @@ fn r#TestDetectSystemLanguage__test_returns_lang_when_lc_all_absent(__args: Args
             ),
             &object::str_("en_US"),
         ),
-        "unit/test_agents_identity.py:97",
+        "unit/test_agents_identity.py:101",
         None,
     );
     Object::None
@@ -386,7 +386,7 @@ fn r#TestDetectSystemLanguage__test_lc_all_has_priority_over_lang(__args: Args) 
             ),
             &object::str_("es_ES"),
         ),
-        "unit/test_agents_identity.py:103",
+        "unit/test_agents_identity.py:109",
         None,
     );
     Object::None
@@ -419,7 +419,7 @@ fn r#TestDetectSystemLanguage__test_lc_messages_between_lc_all_and_lang(__args: 
             ),
             &object::str_("fr_FR"),
         ),
-        "unit/test_agents_identity.py:109",
+        "unit/test_agents_identity.py:117",
         None,
     );
     Object::None
@@ -444,7 +444,7 @@ fn r#TestDetectSystemLanguage__test_drops_encoding_suffix(__args: Args) -> Objec
             ),
             &object::str_("pt_BR"),
         ),
-        "unit/test_agents_identity.py:114",
+        "unit/test_agents_identity.py:122",
         None,
     );
     object::call_method(
@@ -468,7 +468,7 @@ fn r#TestDetectSystemLanguage__test_drops_encoding_suffix(__args: Args) -> Objec
             ),
             &object::str_("es_AR"),
         ),
-        "unit/test_agents_identity.py:118",
+        "unit/test_agents_identity.py:126",
         None,
     );
     Object::None
@@ -490,7 +490,7 @@ fn r#TestDetectSystemLanguage__test_no_normalization_of_format(__args: Args) -> 
             ),
             &object::str_("es-419"),
         ),
-        "unit/test_agents_identity.py:123",
+        "unit/test_agents_identity.py:133",
         None,
     );
     object::call_method(
@@ -511,7 +511,7 @@ fn r#TestDetectSystemLanguage__test_no_normalization_of_format(__args: Args) -> 
             ),
             &object::str_("pt-br"),
         ),
-        "unit/test_agents_identity.py:127",
+        "unit/test_agents_identity.py:137",
         None,
     );
     Object::None
@@ -579,7 +579,7 @@ fn r#TestDetectSystemLanguage__test_ignores_c_and_posix_locales(__args: Args) ->
             ),
             &object::str_(""),
         ),
-        "unit/test_agents_identity.py:144",
+        "unit/test_agents_identity.py:156",
         None,
     );
     object::call_method(
@@ -595,7 +595,7 @@ fn r#TestDetectSystemLanguage__test_ignores_c_and_posix_locales(__args: Args) ->
             ),
             &object::str_(""),
         ),
-        "unit/test_agents_identity.py:147",
+        "unit/test_agents_identity.py:159",
         None,
     );
     Object::None
@@ -648,7 +648,7 @@ fn r#TestDetectSystemLanguage__test_returns_empty_when_nothing_set_and_locale_em
             ),
             &object::str_(""),
         ),
-        "unit/test_agents_identity.py:157",
+        "unit/test_agents_identity.py:169",
         None,
     );
     Object::None
@@ -681,7 +681,7 @@ fn r#TestDetectSystemLanguage__test_falls_back_to_getdefaultlocale(__args: Args)
             ),
             &object::str_("pt_BR"),
         ),
-        "unit/test_agents_identity.py:166",
+        "unit/test_agents_identity.py:180",
         None,
     );
     Object::None
@@ -735,7 +735,7 @@ fn r#TestDetectSystemLanguage__test_accepts_windows_style_locale(__args: Args) -
             ),
             &object::str_("Portuguese_Brazil"),
         ),
-        "unit/test_agents_identity.py:176",
+        "unit/test_agents_identity.py:192",
         None,
     );
     Object::None

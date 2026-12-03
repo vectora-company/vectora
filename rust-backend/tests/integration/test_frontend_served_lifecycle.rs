@@ -65,11 +65,11 @@ fn r#_frontend_dist_available() -> bool {
             "is_file",
             Args::new(vec![], vec![]),
         ),
-        "integration/test_frontend_served_lifecycle.py:31",
+        "integration/test_frontend_served_lifecycle.py:32",
     );
     convert::to::<bool>(
         &Object::None,
-        "integration/test_frontend_served_lifecycle.py:30",
+        "integration/test_frontend_served_lifecycle.py:31",
     )
 }
 
@@ -120,7 +120,7 @@ fn r#_free_port() -> i64 {
     }
     convert::to::<i64>(
         &Object::None,
-        "integration/test_frontend_served_lifecycle.py:43",
+        "integration/test_frontend_served_lifecycle.py:44",
     )
 }
 
@@ -411,6 +411,11 @@ fn r#_spawn_backend(__args: Args) -> Object {
         );
         object::setitem(
             &object::local(&r#env, "env"),
+            &object::str_("VECTORA_HEADLESS"),
+            object::str_("1"),
+        );
+        object::setitem(
+            &object::local(&r#env, "env"),
             &object::str_("VECTORA_UVICORN_LOG_LEVEL"),
             object::str_("warning"),
         );
@@ -622,7 +627,7 @@ fn r#test_backend_spawnado_serve_a_spa_real_e_responde_health(__args: Args) -> O
                     &object::getattr(&object::local(&r#health, "health"), "status_code"),
                     &Object::Int(200),
                 ),
-                "integration/test_frontend_served_lifecycle.py:163",
+                "integration/test_frontend_served_lifecycle.py:167",
                 None,
             );
             object::assert_(
@@ -637,7 +642,7 @@ fn r#test_backend_spawnado_serve_a_spa_real_e_responde_health(__args: Args) -> O
                     ),
                     &object::str_("ok"),
                 ),
-                "integration/test_frontend_served_lifecycle.py:164",
+                "integration/test_frontend_served_lifecycle.py:168",
                 None,
             );
             r#index = object::await_(object::call_method(
@@ -650,7 +655,7 @@ fn r#test_backend_spawnado_serve_a_spa_real_e_responde_health(__args: Args) -> O
                     &object::getattr(&object::local(&r#index, "index"), "status_code"),
                     &Object::Int(200),
                 ),
-                "integration/test_frontend_served_lifecycle.py:167",
+                "integration/test_frontend_served_lifecycle.py:171",
                 None,
             );
             object::assert_(
@@ -662,7 +667,7 @@ fn r#test_backend_spawnado_serve_a_spa_real_e_responde_health(__args: Args) -> O
                         Args::new(vec![], vec![]),
                     ),
                 ),
-                "integration/test_frontend_served_lifecycle.py:168",
+                "integration/test_frontend_served_lifecycle.py:172",
                 None,
             );
             r#missing = object::await_(object::call_method(
@@ -678,7 +683,7 @@ fn r#test_backend_spawnado_serve_a_spa_real_e_responde_health(__args: Args) -> O
                     &object::getattr(&object::local(&r#missing, "missing"), "status_code"),
                     &Object::Int(200),
                 ),
-                "integration/test_frontend_served_lifecycle.py:174",
+                "integration/test_frontend_served_lifecycle.py:178",
                 None,
             );
             object::assert_(
@@ -686,7 +691,7 @@ fn r#test_backend_spawnado_serve_a_spa_real_e_responde_health(__args: Args) -> O
                     &object::getattr(&object::local(&r#missing, "missing"), "text"),
                     &object::getattr(&object::local(&r#index, "index"), "text"),
                 ),
-                "integration/test_frontend_served_lifecycle.py:175",
+                "integration/test_frontend_served_lifecycle.py:179",
                 None,
             );
             Flow::Normal
@@ -730,7 +735,7 @@ fn r#test_encerrar_o_processo_libera_a_porta_de_verdade(__args: Args) -> Object 
                 &object::getattr(&object::local(&r#proc, "proc"), "returncode"),
                 &Object::None,
             ),
-            "integration/test_frontend_served_lifecycle.py:184",
+            "integration/test_frontend_served_lifecycle.py:190",
             None,
         );
         object::await_(r#_wait_port_closed(Args::new(

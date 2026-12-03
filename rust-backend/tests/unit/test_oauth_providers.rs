@@ -108,15 +108,15 @@ fn r#_begin_state(provider__arg: String) -> String {
     r#_challenge = __values1[1].clone();
     return convert::to::<String>(
         &object::local(&r#state, "state"),
-        "unit/test_oauth_providers.py:43",
+        "unit/test_oauth_providers.py:45",
     );
-    convert::to::<String>(&Object::None, "unit/test_oauth_providers.py:38")
+    convert::to::<String>(&Object::None, "unit/test_oauth_providers.py:40")
 }
 
 fn r#_begin_state__call(__args: Args) -> Object {
     Object::from(r#_begin_state(convert::to::<String>(
         &__args.bind(0, "provider", None),
-        "unit/test_oauth_providers.py:38",
+        "unit/test_oauth_providers.py:40",
     )))
 }
 
@@ -170,7 +170,7 @@ fn r#TestGitLabOAuth__test_start_redirect(__args: Args) -> Object {
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(302),
         ),
-        "unit/test_oauth_providers.py:67",
+        "unit/test_oauth_providers.py:69",
         None,
     );
     r#loc = object::getitem(
@@ -182,12 +182,12 @@ fn r#TestGitLabOAuth__test_start_redirect(__args: Args) -> Object {
             &object::str_("gitlab.com/oauth/authorize"),
             &object::local(&r#loc, "loc"),
         ),
-        "unit/test_oauth_providers.py:69",
+        "unit/test_oauth_providers.py:71",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("gl-client-id"), &object::local(&r#loc, "loc")),
-        "unit/test_oauth_providers.py:70",
+        "unit/test_oauth_providers.py:72",
         None,
     );
     object::assert_(
@@ -195,12 +195,12 @@ fn r#TestGitLabOAuth__test_start_redirect(__args: Args) -> Object {
             &object::str_("code_challenge_method=S256"),
             &object::local(&r#loc, "loc"),
         ),
-        "unit/test_oauth_providers.py:71",
+        "unit/test_oauth_providers.py:73",
         None,
     );
     object::assert_(
         &object::not_in(&object::str_("user-123"), &object::local(&r#loc, "loc")),
-        "unit/test_oauth_providers.py:72",
+        "unit/test_oauth_providers.py:74",
         None,
     );
     Object::None
@@ -239,7 +239,7 @@ fn r#TestGitLabOAuth__test_callback_sem_code(__args: Args) -> Object {
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(400),
         ),
-        "unit/test_oauth_providers.py:77",
+        "unit/test_oauth_providers.py:79",
         None,
     );
     Object::None
@@ -363,7 +363,7 @@ fn r#TestGitLabOAuth__test_callback_token_salvo(__args: Args) -> Object {
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &object::set(vec![Object::Int(302), Object::Int(307)]),
         ),
-        "unit/test_oauth_providers.py:100",
+        "unit/test_oauth_providers.py:102",
         None,
     );
     object::assert_(
@@ -375,7 +375,7 @@ fn r#TestGitLabOAuth__test_callback_token_salvo(__args: Args) -> Object {
                 Args::new(vec![object::str_("location"), object::str_("")], vec![]),
             ),
         ),
-        "unit/test_oauth_providers.py:101",
+        "unit/test_oauth_providers.py:103",
         None,
     );
     Object::None
@@ -451,7 +451,7 @@ fn r#TestGitLabOAuth__test_status_sem_token(__args: Args) -> Object {
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_oauth_providers.py:115",
+        "unit/test_oauth_providers.py:117",
         None,
     );
     object::assert_(
@@ -462,7 +462,7 @@ fn r#TestGitLabOAuth__test_status_sem_token(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_oauth_providers.py:116",
+        "unit/test_oauth_providers.py:118",
         None,
     );
     Object::None
@@ -486,7 +486,7 @@ fn r#TestGitLabOAuth__test_disconnect(__args: Args) -> Object {
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_oauth_providers.py:121",
+        "unit/test_oauth_providers.py:123",
         None,
     );
     object::assert_(
@@ -497,7 +497,7 @@ fn r#TestGitLabOAuth__test_disconnect(__args: Args) -> Object {
             ),
             &object::str_("disconnected"),
         ),
-        "unit/test_oauth_providers.py:122",
+        "unit/test_oauth_providers.py:124",
         None,
     );
     Object::None
@@ -600,7 +600,7 @@ fn r#TestGoogleOAuth__test_start_redirect(__args: Args) -> Object {
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(302),
         ),
-        "unit/test_oauth_providers.py:139",
+        "unit/test_oauth_providers.py:141",
         None,
     );
     r#loc = object::getitem(
@@ -608,11 +608,17 @@ fn r#TestGoogleOAuth__test_start_redirect(__args: Args) -> Object {
         &object::str_("location"),
     );
     object::assert_(
-        &object::in_(
+        &object::cmp_eq(
+            &object::getattr(
+                &object::call(
+                    &object::name("urllib.parse.urlsplit"),
+                    Args::new(vec![object::local(&r#loc, "loc")], vec![]),
+                ),
+                "hostname",
+            ),
             &object::str_("accounts.google.com"),
-            &object::local(&r#loc, "loc"),
         ),
-        "unit/test_oauth_providers.py:141",
+        "unit/test_oauth_providers.py:143",
         None,
     );
     object::assert_(
@@ -620,7 +626,7 @@ fn r#TestGoogleOAuth__test_start_redirect(__args: Args) -> Object {
             &object::str_("drive.readonly"),
             &object::local(&r#loc, "loc"),
         ),
-        "unit/test_oauth_providers.py:142",
+        "unit/test_oauth_providers.py:144",
         None,
     );
     object::assert_(
@@ -628,7 +634,7 @@ fn r#TestGoogleOAuth__test_start_redirect(__args: Args) -> Object {
             &object::str_("gmail.readonly"),
             &object::local(&r#loc, "loc"),
         ),
-        "unit/test_oauth_providers.py:143",
+        "unit/test_oauth_providers.py:145",
         None,
     );
     Object::None
@@ -667,7 +673,7 @@ fn r#TestGoogleOAuth__test_callback_sem_code(__args: Args) -> Object {
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(400),
         ),
-        "unit/test_oauth_providers.py:148",
+        "unit/test_oauth_providers.py:150",
         None,
     );
     Object::None
@@ -792,7 +798,7 @@ fn r#TestGoogleOAuth__test_callback_salva_access_e_refresh(__args: Args) -> Obje
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &object::set(vec![Object::Int(302), Object::Int(307)]),
         ),
-        "unit/test_oauth_providers.py:174",
+        "unit/test_oauth_providers.py:176",
         None,
     );
     object::assert_(
@@ -804,7 +810,7 @@ fn r#TestGoogleOAuth__test_callback_salva_access_e_refresh(__args: Args) -> Obje
                 Args::new(vec![object::str_("location"), object::str_("")], vec![]),
             ),
         ),
-        "unit/test_oauth_providers.py:175",
+        "unit/test_oauth_providers.py:177",
         None,
     );
     r#calls = {
@@ -841,7 +847,7 @@ fn r#TestGoogleOAuth__test_callback_salva_access_e_refresh(__args: Args) -> Obje
                 vec![],
             ),
         ),
-        "unit/test_oauth_providers.py:177",
+        "unit/test_oauth_providers.py:179",
         None,
     );
     object::assert_(
@@ -863,7 +869,7 @@ fn r#TestGoogleOAuth__test_callback_salva_access_e_refresh(__args: Args) -> Obje
                 vec![],
             ),
         ),
-        "unit/test_oauth_providers.py:178",
+        "unit/test_oauth_providers.py:180",
         None,
     );
     Object::None
@@ -905,7 +911,7 @@ fn r#TestGoogleOAuth__test_status_sem_token(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_oauth_providers.py:187",
+        "unit/test_oauth_providers.py:189",
         None,
     );
     Object::None
@@ -929,7 +935,7 @@ fn r#TestGoogleOAuth__test_disconnect_remove_ambos_tokens(__args: Args) -> Objec
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_oauth_providers.py:194",
+        "unit/test_oauth_providers.py:196",
         None,
     );
     object::assert_(
@@ -937,7 +943,7 @@ fn r#TestGoogleOAuth__test_disconnect_remove_ambos_tokens(__args: Args) -> Objec
             &object::getattr(&object::local(&r#mock_del, "mock_del"), "await_count"),
             &Object::Int(2),
         ),
-        "unit/test_oauth_providers.py:195",
+        "unit/test_oauth_providers.py:197",
         None,
     );
     Object::None
@@ -1045,7 +1051,7 @@ fn r#TestIntegrationsRegistry__test_novos_providers_presentes(__args: Args) -> O
     );
     object::assert_(
         &object::not(&object::local(&r#missing, "missing")),
-        "unit/test_oauth_providers.py:224",
+        "unit/test_oauth_providers.py:226",
         Some(object::fstring(vec![
             object::str_("Providers faltando no registry: "),
             object::format_value(&object::local(&r#missing, "missing"), "", ""),
@@ -1063,7 +1069,7 @@ fn r#TestIntegrationsRegistry__test_todos_tem_env_var(__args: Args) -> Object {
         r#integ = __item30;
         object::assert_(
             &object::in_(&object::str_("env_var"), &object::local(&r#integ, "integ")),
-            "unit/test_oauth_providers.py:230",
+            "unit/test_oauth_providers.py:232",
             Some(object::fstring(vec![
                 object::format_value(
                     &object::getitem(&object::local(&r#integ, "integ"), &object::str_("id")),
@@ -1105,7 +1111,7 @@ fn r#TestIntegrationsRegistry__test_oauth_providers_tem_scopes(__args: Args) -> 
                         )
                     }
                 },
-                "unit/test_oauth_providers.py:240",
+                "unit/test_oauth_providers.py:242",
                 Some(object::fstring(vec![
                     object::format_value(
                         &object::getitem(&object::local(&r#integ, "integ"), &object::str_("id")),
@@ -1131,7 +1137,7 @@ fn r#TestIntegrationsRegistry__test_oauth_providers_tem_scopes(__args: Args) -> 
                     "get",
                     Args::new(vec![object::str_("oauth_scopes")], vec![]),
                 )),
-                "unit/test_oauth_providers.py:248",
+                "unit/test_oauth_providers.py:250",
                 Some(object::fstring(vec![
                     object::format_value(
                         &object::getitem(&object::local(&r#integ, "integ"), &object::str_("id")),
@@ -1267,7 +1273,7 @@ fn r#TestOauthConfiguredFlag__test_sem_client_id_secret_oauth_configured_false(
             ),
             &Object::Bool(false),
         ),
-        "unit/test_oauth_providers.py:272",
+        "unit/test_oauth_providers.py:274",
         None,
     );
     Object::None
@@ -1363,7 +1369,7 @@ fn r#TestOauthConfiguredFlag__test_com_client_id_e_secret_oauth_configured_true(
             ),
             &Object::Bool(true),
         ),
-        "unit/test_oauth_providers.py:282",
+        "unit/test_oauth_providers.py:284",
         None,
     );
     Object::None
@@ -1459,7 +1465,7 @@ fn r#TestOauthConfiguredFlag__test_provider_filho_herda_configuracao_do_pai(
             ),
             &Object::Bool(true),
         ),
-        "unit/test_oauth_providers.py:296",
+        "unit/test_oauth_providers.py:298",
         None,
     );
     Object::None
@@ -1535,7 +1541,7 @@ fn r#TestOauthConfiguredFlag__test_provider_apikey_nunca_tem_oauth_configured(
             ),
             &Object::Bool(false),
         ),
-        "unit/test_oauth_providers.py:304",
+        "unit/test_oauth_providers.py:306",
         None,
     );
     Object::None
@@ -1605,7 +1611,7 @@ fn r#TestListIntegrationsAlias__test_github_connected_via_alias_sem_env_var_prin
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_oauth_providers.py:318",
+        "unit/test_oauth_providers.py:320",
         None,
     );
     r#github = object::call(
@@ -1644,7 +1650,7 @@ fn r#TestListIntegrationsAlias__test_github_connected_via_alias_sem_env_var_prin
             ),
             &Object::Bool(true),
         ),
-        "unit/test_oauth_providers.py:320",
+        "unit/test_oauth_providers.py:322",
         None,
     );
     Object::None
@@ -1698,7 +1704,7 @@ fn r#TestListIntegrationsAlias__test_gemini_desconectado_sem_google_api_key(
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_oauth_providers.py:328",
+        "unit/test_oauth_providers.py:330",
         None,
     );
     r#gemini = object::call(
@@ -1737,7 +1743,7 @@ fn r#TestListIntegrationsAlias__test_gemini_desconectado_sem_google_api_key(
             ),
             &Object::Bool(false),
         ),
-        "unit/test_oauth_providers.py:330",
+        "unit/test_oauth_providers.py:332",
         None,
     );
     Object::None
@@ -1789,7 +1795,7 @@ fn r#TestListIntegrationsAlias__test_gemini_conectado_com_google_api_key(__args:
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_oauth_providers.py:338",
+        "unit/test_oauth_providers.py:340",
         None,
     );
     r#gemini = object::call(
@@ -1828,7 +1834,7 @@ fn r#TestListIntegrationsAlias__test_gemini_conectado_com_google_api_key(__args:
             ),
             &Object::Bool(true),
         ),
-        "unit/test_oauth_providers.py:340",
+        "unit/test_oauth_providers.py:342",
         None,
     );
     Object::None
@@ -1927,7 +1933,7 @@ fn r#TestOauthConnectedFlag__test_token_colado_manualmente_fica_connected_mas_na
             ),
             &Object::Bool(true),
         ),
-        "unit/test_oauth_providers.py:359",
+        "unit/test_oauth_providers.py:361",
         None,
     );
     object::assert_(
@@ -1938,7 +1944,7 @@ fn r#TestOauthConnectedFlag__test_token_colado_manualmente_fica_connected_mas_na
             ),
             &Object::Bool(false),
         ),
-        "unit/test_oauth_providers.py:360",
+        "unit/test_oauth_providers.py:362",
         None,
     );
     Object::None
@@ -2035,7 +2041,7 @@ fn r#TestOauthConnectedFlag__test_token_via_callback_oauth_fica_connected_e_oaut
             ),
             &Object::Bool(true),
         ),
-        "unit/test_oauth_providers.py:377",
+        "unit/test_oauth_providers.py:379",
         None,
     );
     object::assert_(
@@ -2046,7 +2052,7 @@ fn r#TestOauthConnectedFlag__test_token_via_callback_oauth_fica_connected_e_oaut
             ),
             &Object::Bool(true),
         ),
-        "unit/test_oauth_providers.py:378",
+        "unit/test_oauth_providers.py:380",
         None,
     );
     Object::None
@@ -2139,7 +2145,7 @@ fn r#TestOauthConnectedFlag__test_sem_nenhum_override_fica_desconectado_nos_dois
             ),
             &Object::Bool(false),
         ),
-        "unit/test_oauth_providers.py:388",
+        "unit/test_oauth_providers.py:390",
         None,
     );
     object::assert_(
@@ -2150,7 +2156,7 @@ fn r#TestOauthConnectedFlag__test_sem_nenhum_override_fica_desconectado_nos_dois
             ),
             &Object::Bool(false),
         ),
-        "unit/test_oauth_providers.py:389",
+        "unit/test_oauth_providers.py:391",
         None,
     );
     Object::None
@@ -2211,7 +2217,7 @@ fn r#TestSetupHint__test_plataformas_de_connect_tem_setup_hint(__args: Args) -> 
                     __left
                 }
             },
-            "unit/test_oauth_providers.py:403",
+            "unit/test_oauth_providers.py:405",
             Some(object::fstring(vec![
                 object::format_value(&object::local(&r#plat, "plat"), "", ""),
                 object::str_(" sem setup_hint utilizável"),
@@ -2235,7 +2241,7 @@ fn r#TestSetupHint__test_plataformas_de_connect_tem_setup_hint(__args: Args) -> 
                     "strip",
                     Args::new(vec![], vec![]),
                 ),
-                "unit/test_oauth_providers.py:410",
+                "unit/test_oauth_providers.py:412",
                 Some(object::fstring(vec![
                     object::format_value(
                         &object::getitem(&object::local(&r#integ, "integ"), &object::str_("id")),
@@ -2265,7 +2271,7 @@ fn r#TestSetupHint__test_setup_hint_chega_na_resposta_de_integrations(__args: Ar
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_oauth_providers.py:418",
+        "unit/test_oauth_providers.py:420",
         None,
     );
     r#items = {
@@ -2296,7 +2302,7 @@ fn r#TestSetupHint__test_setup_hint_chega_na_resposta_de_integrations(__args: Ar
             "startswith",
             Args::new(vec![object::str_("No Telegram")], vec![]),
         ),
-        "unit/test_oauth_providers.py:420",
+        "unit/test_oauth_providers.py:422",
         None,
     );
     object::assert_(
@@ -2304,7 +2310,7 @@ fn r#TestSetupHint__test_setup_hint_chega_na_resposta_de_integrations(__args: Ar
             &object::str_("setup_hint"),
             &object::getitem(&object::local(&r#items, "items"), &object::str_("gemini")),
         ),
-        "unit/test_oauth_providers.py:423",
+        "unit/test_oauth_providers.py:425",
         None,
     );
     Object::None

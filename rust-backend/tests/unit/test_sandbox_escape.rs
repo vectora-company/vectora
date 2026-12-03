@@ -39,7 +39,7 @@ fn __const_real_bwrap() -> Object {
 fn __const__KILLED_BY_SIGSYS() -> Object {
     static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
     VALUE
-        .get_or_init(|| object::set(vec![Object::Int(159), Object::Int(31)]))
+        .get_or_init(|| object::set(vec![object::neg(&Object::Int(31)), Object::Int(159)]))
         .clone()
 }
 
@@ -98,15 +98,15 @@ fn r#_py(code__arg: String) -> String {
                 "",
             ),
         ]),
-        "unit/test_sandbox_escape.py:35",
+        "unit/test_sandbox_escape.py:39",
     );
-    convert::to::<String>(&Object::None, "unit/test_sandbox_escape.py:34")
+    convert::to::<String>(&Object::None, "unit/test_sandbox_escape.py:38")
 }
 
 fn r#_py__call(__args: Args) -> Object {
     Object::from(r#_py(convert::to::<String>(
         &__args.bind(0, "code", None),
-        "unit/test_sandbox_escape.py:34",
+        "unit/test_sandbox_escape.py:38",
     )))
 }
 
@@ -333,7 +333,7 @@ fn r#test_syscalls_perigosas_matam_o_processo(__args: Args) -> Object {
                     ),
                     &__const__KILLED_BY_SIGSYS(),
                 ),
-                "unit/test_sandbox_escape.py:69",
+                "unit/test_sandbox_escape.py:75",
                 Some(object::tuple(vec![
                     object::local(&r#nome, "nome"),
                     object::local(&r#resultado, "resultado"),
@@ -398,7 +398,16 @@ fn r#test_clone_que_cria_namespace_e_morto_e_thread_comum_segue(__args: Args) ->
                 if object::truthy(&__left) {
                     object::cmp_eq(
                         &object::call_method(
-                            &object::getitem(&object::local(&r#ok, "ok"), &object::str_("stdout")),
+                            &object::call(
+                                &object::name("tests.json_values.as_str"),
+                                Args::new(
+                                    vec![object::getitem(
+                                        &object::local(&r#ok, "ok"),
+                                        &object::str_("stdout"),
+                                    )],
+                                    vec![],
+                                ),
+                            ),
                             "strip",
                             Args::new(vec![], vec![]),
                         ),
@@ -408,7 +417,7 @@ fn r#test_clone_que_cria_namespace_e_morto_e_thread_comum_segue(__args: Args) ->
                     __left
                 }
             },
-            "unit/test_sandbox_escape.py:89",
+            "unit/test_sandbox_escape.py:97",
             None,
         );
         object::assert_(
@@ -419,7 +428,7 @@ fn r#test_clone_que_cria_namespace_e_morto_e_thread_comum_segue(__args: Args) ->
                 ),
                 &__const__KILLED_BY_SIGSYS(),
             ),
-            "unit/test_sandbox_escape.py:90",
+            "unit/test_sandbox_escape.py:98",
             None,
         );
         Object::None
@@ -453,16 +462,22 @@ fn r#test_tiocsti_e_negado_com_eperm(__args: Args) -> Object {
         object::assert_(
             &object::cmp_eq(
                 &object::call_method(
-                    &object::getitem(
-                        &object::local(&r#resultado, "resultado"),
-                        &object::str_("stdout"),
+                    &object::call(
+                        &object::name("tests.json_values.as_str"),
+                        Args::new(
+                            vec![object::getitem(
+                                &object::local(&r#resultado, "resultado"),
+                                &object::str_("stdout"),
+                            )],
+                            vec![],
+                        ),
                     ),
                     "strip",
                     Args::new(vec![], vec![]),
                 ),
                 &object::str_("True"),
             ),
-            "unit/test_sandbox_escape.py:108",
+            "unit/test_sandbox_escape.py:116",
             None,
         );
         Object::None
@@ -491,7 +506,16 @@ fn r#test_sem_privilegios_e_sem_novas_capacidades(__args: Args) -> Object {
             &object::cmp_eq(
                 &object::getitem(
                     &object::call_method(
-                        &object::getitem(&object::local(&r#cap, "cap"), &object::str_("stdout")),
+                        &object::call(
+                            &object::name("tests.json_values.as_str"),
+                            Args::new(
+                                vec![object::getitem(
+                                    &object::local(&r#cap, "cap"),
+                                    &object::str_("stdout"),
+                                )],
+                                vec![],
+                            ),
+                        ),
                         "split",
                         Args::new(vec![], vec![]),
                     ),
@@ -499,14 +523,23 @@ fn r#test_sem_privilegios_e_sem_novas_capacidades(__args: Args) -> Object {
                 ),
                 &object::mul(&object::str_("0"), &Object::Int(16)),
             ),
-            "unit/test_sandbox_escape.py:120",
+            "unit/test_sandbox_escape.py:128",
             None,
         );
         object::assert_(
             &object::cmp_eq(
                 &object::getitem(
                     &object::call_method(
-                        &object::getitem(&object::local(&r#nnp, "nnp"), &object::str_("stdout")),
+                        &object::call(
+                            &object::name("tests.json_values.as_str"),
+                            Args::new(
+                                vec![object::getitem(
+                                    &object::local(&r#nnp, "nnp"),
+                                    &object::str_("stdout"),
+                                )],
+                                vec![],
+                            ),
+                        ),
                         "split",
                         Args::new(vec![], vec![]),
                     ),
@@ -514,7 +547,7 @@ fn r#test_sem_privilegios_e_sem_novas_capacidades(__args: Args) -> Object {
                 ),
                 &object::str_("1"),
             ),
-            "unit/test_sandbox_escape.py:121",
+            "unit/test_sandbox_escape.py:129",
             None,
         );
         Object::None
@@ -550,7 +583,7 @@ fn r#test_sistema_e_somente_leitura_e_o_home_real_nao_existe(__args: Args) -> Ob
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_escape.py:134",
+            "unit/test_sandbox_escape.py:144",
             None,
         );
         object::assert_(
@@ -561,15 +594,24 @@ fn r#test_sistema_e_somente_leitura_e_o_home_real_nao_existe(__args: Args) -> Ob
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_escape.py:135",
+            "unit/test_sandbox_escape.py:145",
             None,
         );
         object::assert_(
             &object::not_in(
                 &object::str_("arquivo-do-agente"),
-                &object::getitem(&object::local(&r#home, "home"), &object::str_("stdout")),
+                &object::call(
+                    &object::name("tests.json_values.as_str"),
+                    Args::new(
+                        vec![object::getitem(
+                            &object::local(&r#home, "home"),
+                            &object::str_("stdout"),
+                        )],
+                        vec![],
+                    ),
+                ),
             ),
-            "unit/test_sandbox_escape.py:136",
+            "unit/test_sandbox_escape.py:146",
             None,
         );
         Object::None
@@ -602,15 +644,24 @@ fn r#test_nao_ha_docker_sock_no_jail(__args: Args) -> Object {
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_escape.py:148",
+            "unit/test_sandbox_escape.py:158",
             None,
         );
         object::assert_(
             &object::not_in(
                 &object::str_("docker.sock"),
-                &object::getitem(&object::local(&r#run, "run"), &object::str_("stdout")),
+                &object::call(
+                    &object::name("tests.json_values.as_str"),
+                    Args::new(
+                        vec![object::getitem(
+                            &object::local(&r#run, "run"),
+                            &object::str_("stdout"),
+                        )],
+                        vec![],
+                    ),
+                ),
             ),
-            "unit/test_sandbox_escape.py:149",
+            "unit/test_sandbox_escape.py:159",
             None,
         );
         Object::None
@@ -699,12 +750,12 @@ fn r#test_comando_do_bwrap_nunca_monta_o_docker_sock(__args: Args) -> Object {
                     vec![],
                 ),
             )),
-            "unit/test_sandbox_escape.py:163",
+            "unit/test_sandbox_escape.py:173",
             None,
         );
         object::assert_(
             &object::not_in(&object::str_("/var/run"), &object::local(&r#argv, "argv")),
-            "unit/test_sandbox_escape.py:164",
+            "unit/test_sandbox_escape.py:174",
             None,
         );
         object::assert_(
@@ -716,7 +767,7 @@ fn r#test_comando_do_bwrap_nunca_monta_o_docker_sock(__args: Args) -> Object {
                     Args::new(vec![object::local(&r#argv, "argv")], vec![]),
                 ),
             ),
-            "unit/test_sandbox_escape.py:165",
+            "unit/test_sandbox_escape.py:175",
             None,
         );
     }
@@ -744,9 +795,15 @@ fn r#test_processo_do_jail_nao_enxerga_os_do_host(__args: Args) -> Object {
                     &object::name("builtins.int"),
                     Args::new(
                         vec![object::call_method(
-                            &object::getitem(
-                                &object::local(&r#resultado, "resultado"),
-                                &object::str_("stdout"),
+                            &object::call(
+                                &object::name("tests.json_values.as_str"),
+                                Args::new(
+                                    vec![object::getitem(
+                                        &object::local(&r#resultado, "resultado"),
+                                        &object::str_("stdout"),
+                                    )],
+                                    vec![],
+                                ),
                             ),
                             "strip",
                             Args::new(vec![], vec![]),
@@ -756,7 +813,7 @@ fn r#test_processo_do_jail_nao_enxerga_os_do_host(__args: Args) -> Object {
                 ),
                 &Object::Int(20),
             ),
-            "unit/test_sandbox_escape.py:173",
+            "unit/test_sandbox_escape.py:183",
             None,
         );
         Object::None
@@ -807,17 +864,35 @@ fn r#test_segredos_do_backend_e_chaves_ssh_nao_aparecem(__args: Args) -> Object 
         object::assert_(
             &object::not_in(
                 &object::str_("sk-ant-segredo"),
-                &object::getitem(&object::local(&r#env, "env"), &object::str_("stdout")),
+                &object::call(
+                    &object::name("tests.json_values.as_str"),
+                    Args::new(
+                        vec![object::getitem(
+                            &object::local(&r#env, "env"),
+                            &object::str_("stdout"),
+                        )],
+                        vec![],
+                    ),
+                ),
             ),
-            "unit/test_sandbox_escape.py:186",
+            "unit/test_sandbox_escape.py:198",
             None,
         );
         object::assert_(
             &object::not_in(
                 &object::str_("SSH_AUTH_SOCK"),
-                &object::getitem(&object::local(&r#env, "env"), &object::str_("stdout")),
+                &object::call(
+                    &object::name("tests.json_values.as_str"),
+                    Args::new(
+                        vec![object::getitem(
+                            &object::local(&r#env, "env"),
+                            &object::str_("stdout"),
+                        )],
+                        vec![],
+                    ),
+                ),
             ),
-            "unit/test_sandbox_escape.py:187",
+            "unit/test_sandbox_escape.py:199",
             None,
         );
         object::assert_(
@@ -825,7 +900,7 @@ fn r#test_segredos_do_backend_e_chaves_ssh_nao_aparecem(__args: Args) -> Object 
                 &object::getitem(&object::local(&r#sock, "sock"), &object::str_("exit_code")),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_escape.py:188",
+            "unit/test_sandbox_escape.py:200",
             None,
         );
         Object::None

@@ -2390,7 +2390,7 @@ fn r#test_graph_resolve_symbol_handles_missing_and_bad_input(__args: Args) -> Ob
                 &object::str_("Nenhum símbolo"),
                 &object::local(&r#missing, "missing"),
             ),
-            "unit/test_context_graph_tools.py:594",
+            "unit/test_context_graph_tools.py:596",
             None,
         );
         object::assert_(
@@ -2398,7 +2398,7 @@ fn r#test_graph_resolve_symbol_handles_missing_and_bad_input(__args: Args) -> Ob
                 &object::str_("Erro:"),
                 &object::local(&r#invalid, "invalid"),
             ),
-            "unit/test_context_graph_tools.py:595",
+            "unit/test_context_graph_tools.py:597",
             None,
         );
         Object::None
@@ -2519,7 +2519,7 @@ fn r#test_graph_cancel_build_cancela_task_ativa(__args: Args) -> Object {
                             Args::new(vec![], vec![]),
                         ),
                     ),
-                    "unit/test_context_graph_tools.py:620",
+                    "unit/test_context_graph_tools.py:622",
                     None,
                 );
                 object::assert_(
@@ -2539,7 +2539,7 @@ fn r#test_graph_cancel_build_cancela_task_ativa(__args: Args) -> Object {
                             )
                         }
                     },
-                    "unit/test_context_graph_tools.py:621",
+                    "unit/test_context_graph_tools.py:623",
                     None,
                 );
                 object::assert_(
@@ -2548,7 +2548,7 @@ fn r#test_graph_cancel_build_cancela_task_ativa(__args: Args) -> Object {
                         "exists",
                         Args::new(vec![], vec![]),
                     )),
-                    "unit/test_context_graph_tools.py:622",
+                    "unit/test_context_graph_tools.py:624",
                     None,
                 );
                 Flow::Normal
@@ -2649,7 +2649,7 @@ fn r#test_graph_cancel_build_task_ja_concluida_nao_conta_como_ativa(__args: Args
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_context_graph_tools.py:642",
+            "unit/test_context_graph_tools.py:644",
             None,
         );
         Object::None

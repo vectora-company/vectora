@@ -188,7 +188,7 @@ fn r#test_commit_amend_via_rest(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "status"),
                 &object::str_("ok"),
             ),
-            "unit/test_workspaces_git_rest.py:69",
+            "unit/test_workspaces_git_rest.py:70",
             None,
         );
         object::assert_(
@@ -202,7 +202,7 @@ fn r#test_commit_amend_via_rest(__args: Args) -> Object {
                 ),
                 &object::local(&r#original_head, "original_head"),
             ),
-            "unit/test_workspaces_git_rest.py:70",
+            "unit/test_workspaces_git_rest.py:71",
             None,
         );
         object::assert_(
@@ -226,7 +226,7 @@ fn r#test_commit_amend_via_rest(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_workspaces_git_rest.py:71",
+            "unit/test_workspaces_git_rest.py:72",
             None,
         );
         Object::None
@@ -279,7 +279,7 @@ fn r#test_commit_body_via_rest(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "status"),
                 &object::str_("ok"),
             ),
-            "unit/test_workspaces_git_rest.py:84",
+            "unit/test_workspaces_git_rest.py:85",
             None,
         );
         object::assert_(
@@ -297,7 +297,7 @@ fn r#test_commit_body_via_rest(__args: Args) -> Object {
                 ),
                 &object::str_("feat: b\n\ndescricao longa"),
             ),
-            "unit/test_workspaces_git_rest.py:85",
+            "unit/test_workspaces_git_rest.py:86",
             None,
         );
         Object::None
@@ -350,7 +350,7 @@ fn r#test_commit_signoff_via_rest(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "status"),
                 &object::str_("ok"),
             ),
-            "unit/test_workspaces_git_rest.py:98",
+            "unit/test_workspaces_git_rest.py:99",
             None,
         );
         object::assert_(
@@ -364,7 +364,7 @@ fn r#test_commit_signoff_via_rest(__args: Args) -> Object {
                     "message",
                 ),
             ),
-            "unit/test_workspaces_git_rest.py:99",
+            "unit/test_workspaces_git_rest.py:100",
             None,
         );
         Object::None
@@ -416,7 +416,7 @@ fn r#test_commit_suggestion_uses_staged_files(__args: Args) -> Object {
                 &object::str_("b.txt"),
                 &object::getattr(&object::local(&r#result, "result"), "title"),
             ),
-            "unit/test_workspaces_git_rest.py:114",
+            "unit/test_workspaces_git_rest.py:115",
             None,
         );
         object::assert_(
@@ -424,7 +424,7 @@ fn r#test_commit_suggestion_uses_staged_files(__args: Args) -> Object {
                 &object::str_("Atualiza 2 arquivos"),
                 &object::getattr(&object::local(&r#result, "result"), "title"),
             ),
-            "unit/test_workspaces_git_rest.py:115",
+            "unit/test_workspaces_git_rest.py:116",
             None,
         );
         object::assert_(
@@ -432,7 +432,7 @@ fn r#test_commit_suggestion_uses_staged_files(__args: Args) -> Object {
                 &object::str_("- b.txt"),
                 &object::getattr(&object::local(&r#result, "result"), "description"),
             ),
-            "unit/test_workspaces_git_rest.py:116",
+            "unit/test_workspaces_git_rest.py:117",
             None,
         );
         object::assert_(
@@ -440,7 +440,7 @@ fn r#test_commit_suggestion_uses_staged_files(__args: Args) -> Object {
                 &object::str_("- c.txt"),
                 &object::getattr(&object::local(&r#result, "result"), "description"),
             ),
-            "unit/test_workspaces_git_rest.py:117",
+            "unit/test_workspaces_git_rest.py:118",
             None,
         );
         Object::None
@@ -504,7 +504,7 @@ fn r#test_commit_suggestion_only_for_chosen_paths(__args: Args) -> Object {
                 &object::str_("c.txt"),
                 &object::getattr(&object::local(&r#result, "result"), "description"),
             ),
-            "unit/test_workspaces_git_rest.py:138",
+            "unit/test_workspaces_git_rest.py:139",
             None,
         );
         object::assert_(
@@ -512,7 +512,7 @@ fn r#test_commit_suggestion_only_for_chosen_paths(__args: Args) -> Object {
                 &object::str_("b.txt"),
                 &object::getattr(&object::local(&r#result, "result"), "description"),
             ),
-            "unit/test_workspaces_git_rest.py:139",
+            "unit/test_workspaces_git_rest.py:140",
             None,
         );
         object::assert_(
@@ -520,7 +520,7 @@ fn r#test_commit_suggestion_only_for_chosen_paths(__args: Args) -> Object {
                 &object::str_("b.txt"),
                 &object::getattr(&object::local(&r#result, "result"), "title"),
             ),
-            "unit/test_workspaces_git_rest.py:140",
+            "unit/test_workspaces_git_rest.py:141",
             None,
         );
         Object::None
@@ -540,7 +540,7 @@ fn r#test_commit_suggestion_empty_when_nothing_staged(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "title"),
                 &object::str_(""),
             ),
-            "unit/test_workspaces_git_rest.py:149",
+            "unit/test_workspaces_git_rest.py:150",
             None,
         );
         object::assert_(
@@ -548,7 +548,7 @@ fn r#test_commit_suggestion_empty_when_nothing_staged(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "description"),
                 &object::str_(""),
             ),
-            "unit/test_workspaces_git_rest.py:150",
+            "unit/test_workspaces_git_rest.py:151",
             None,
         );
         Object::None
@@ -607,20 +607,7 @@ fn r#test_pr_list_propagates_authenticated_user_to_gh(__args: Args) -> Object {
                     object::setitem(
                         &object::local(&r#captured, "captured"),
                         &object::str_("user_id"),
-                        if object::truthy(&object::call(
-                            &object::name("builtins.isinstance"),
-                            Args::new(
-                                vec![
-                                    object::local(&r#value, "value"),
-                                    object::name("builtins.str"),
-                                ],
-                                vec![],
-                            ),
-                        )) {
-                            object::local(&r#value, "value")
-                        } else {
-                            Object::None
-                        },
+                        object::local(&r#value, "value"),
                     );
                     return object::dict(vec![
                         (object::str_("status"), object::str_("ok")),
@@ -657,7 +644,7 @@ fn r#test_pr_list_propagates_authenticated_user_to_gh(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "available"),
                 &Object::Bool(true),
             ),
-            "unit/test_workspaces_git_rest.py:175",
+            "unit/test_workspaces_git_rest.py:176",
             None,
         );
         object::assert_(
@@ -668,7 +655,7 @@ fn r#test_pr_list_propagates_authenticated_user_to_gh(__args: Args) -> Object {
                 ),
                 &object::str_("user-42"),
             ),
-            "unit/test_workspaces_git_rest.py:176",
+            "unit/test_workspaces_git_rest.py:177",
             None,
         );
         Object::None
@@ -701,20 +688,7 @@ fn r#test_pr_create_propagates_authenticated_user_to_gh(__args: Args) -> Object 
                     object::setitem(
                         &object::local(&r#captured, "captured"),
                         &object::str_("user_id"),
-                        if object::truthy(&object::call(
-                            &object::name("builtins.isinstance"),
-                            Args::new(
-                                vec![
-                                    object::local(&r#value, "value"),
-                                    object::name("builtins.str"),
-                                ],
-                                vec![],
-                            ),
-                        )) {
-                            object::local(&r#value, "value")
-                        } else {
-                            Object::None
-                        },
+                        object::local(&r#value, "value"),
                     );
                     return object::dict(vec![
                         (object::str_("status"), object::str_("ok")),
@@ -758,7 +732,7 @@ fn r#test_pr_create_propagates_authenticated_user_to_gh(__args: Args) -> Object 
                 &object::getattr(&object::local(&r#result, "result"), "status"),
                 &object::str_("ok"),
             ),
-            "unit/test_workspaces_git_rest.py:199",
+            "unit/test_workspaces_git_rest.py:200",
             None,
         );
         object::assert_(
@@ -769,7 +743,7 @@ fn r#test_pr_create_propagates_authenticated_user_to_gh(__args: Args) -> Object 
                 ),
                 &object::str_("user-42"),
             ),
-            "unit/test_workspaces_git_rest.py:200",
+            "unit/test_workspaces_git_rest.py:201",
             None,
         );
         Object::None
@@ -815,7 +789,7 @@ fn r#test_commit_sem_workspace_devolve_erro(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "status"),
                 &object::str_("error"),
             ),
-            "unit/test_workspaces_git_rest.py:213",
+            "unit/test_workspaces_git_rest.py:214",
             None,
         );
         Object::None
@@ -899,7 +873,7 @@ fn r#test_squash_via_rest(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "status"),
                 &object::str_("ok"),
             ),
-            "unit/test_workspaces_git_rest.py:231",
+            "unit/test_workspaces_git_rest.py:232",
             None,
         );
         object::assert_(
@@ -923,7 +897,7 @@ fn r#test_squash_via_rest(__args: Args) -> Object {
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_workspaces_git_rest.py:232",
+            "unit/test_workspaces_git_rest.py:233",
             None,
         );
         Object::None
@@ -958,7 +932,7 @@ fn r#test_squash_base_ref_invalida_devolve_erro(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "status"),
                 &object::str_("error"),
             ),
-            "unit/test_workspaces_git_rest.py:243",
+            "unit/test_workspaces_git_rest.py:244",
             None,
         );
         Object::None
@@ -1046,7 +1020,7 @@ fn r#test_reorder_via_rest(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "status"),
                 &object::str_("ok"),
             ),
-            "unit/test_workspaces_git_rest.py:260",
+            "unit/test_workspaces_git_rest.py:261",
             None,
         );
         r#messages = {
@@ -1071,7 +1045,7 @@ fn r#test_reorder_via_rest(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#messages, "messages"), &Object::Int(0)),
                 &object::str_("add b"),
             ),
-            "unit/test_workspaces_git_rest.py:262",
+            "unit/test_workspaces_git_rest.py:263",
             None,
         );
         object::assert_(
@@ -1079,7 +1053,7 @@ fn r#test_reorder_via_rest(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#messages, "messages"), &Object::Int(1)),
                 &object::str_("add c"),
             ),
-            "unit/test_workspaces_git_rest.py:263",
+            "unit/test_workspaces_git_rest.py:264",
             None,
         );
         Object::None
@@ -1108,7 +1082,7 @@ fn r#test_reorder_lista_vazia_devolve_erro(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "status"),
                 &object::str_("error"),
             ),
-            "unit/test_workspaces_git_rest.py:271",
+            "unit/test_workspaces_git_rest.py:272",
             None,
         );
         Object::None
@@ -1174,7 +1148,7 @@ fn r#test_cherry_pick_via_rest(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "status"),
                 &object::str_("ok"),
             ),
-            "unit/test_workspaces_git_rest.py:285",
+            "unit/test_workspaces_git_rest.py:286",
             None,
         );
         object::assert_(
@@ -1186,7 +1160,7 @@ fn r#test_cherry_pick_via_rest(__args: Args) -> Object {
                 "exists",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_workspaces_git_rest.py:286",
+            "unit/test_workspaces_git_rest.py:287",
             None,
         );
         Object::None
@@ -1215,7 +1189,7 @@ fn r#test_cherry_pick_sha_invalido_devolve_erro(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "status"),
                 &object::str_("error"),
             ),
-            "unit/test_workspaces_git_rest.py:294",
+            "unit/test_workspaces_git_rest.py:297",
             None,
         );
         Object::None

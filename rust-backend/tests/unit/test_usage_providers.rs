@@ -66,7 +66,7 @@ fn r#TestAgregador__test_sem_credencial_nenhuma_lista_vem_vazia(__args: Args) ->
                 )),
                 &object::list(vec![]),
             ),
-            "unit/test_usage_providers.py:43",
+            "unit/test_usage_providers.py:48",
             None,
         );
         Object::None
@@ -166,7 +166,7 @@ fn r#TestAgregador__test_tavily_configurado_aparece_com_o_consumo(__args: Args) 
                 &object::getitem(&object::local(&r#tavily, "tavily"), &object::str_("used")),
                 &Object::Int(120),
             ),
-            "unit/test_usage_providers.py:64",
+            "unit/test_usage_providers.py:71",
             None,
         );
         object::assert_(
@@ -174,7 +174,7 @@ fn r#TestAgregador__test_tavily_configurado_aparece_com_o_consumo(__args: Args) 
                 &object::getitem(&object::local(&r#tavily, "tavily"), &object::str_("limit")),
                 &Object::Int(1000),
             ),
-            "unit/test_usage_providers.py:65",
+            "unit/test_usage_providers.py:72",
             None,
         );
         object::assert_(
@@ -182,7 +182,7 @@ fn r#TestAgregador__test_tavily_configurado_aparece_com_o_consumo(__args: Args) 
                 &object::getitem(&object::local(&r#tavily, "tavily"), &object::str_("plan")),
                 &object::str_("researcher"),
             ),
-            "unit/test_usage_providers.py:66",
+            "unit/test_usage_providers.py:73",
             None,
         );
         object::assert_(
@@ -190,7 +190,7 @@ fn r#TestAgregador__test_tavily_configurado_aparece_com_o_consumo(__args: Args) 
                 &object::getitem(&object::local(&r#tavily, "tavily"), &object::str_("error")),
                 &Object::None,
             ),
-            "unit/test_usage_providers.py:67",
+            "unit/test_usage_providers.py:74",
             None,
         );
         Object::None
@@ -301,7 +301,7 @@ fn r#TestAgregador__test_openrouter_junta_credits_e_key(__args: Args) -> Object 
                     Args::new(vec![Object::Float(12.5)], vec![]),
                 ),
             ),
-            "unit/test_usage_providers.py:89",
+            "unit/test_usage_providers.py:100",
             None,
         );
         object::assert_(
@@ -315,7 +315,7 @@ fn r#TestAgregador__test_openrouter_junta_credits_e_key(__args: Args) -> Object 
                     Args::new(vec![Object::Float(50.0)], vec![]),
                 ),
             ),
-            "unit/test_usage_providers.py:90",
+            "unit/test_usage_providers.py:101",
             None,
         );
         object::assert_(
@@ -329,7 +329,7 @@ fn r#TestAgregador__test_openrouter_junta_credits_e_key(__args: Args) -> Object 
                     Args::new(vec![Object::Float(37.5)], vec![]),
                 ),
             ),
-            "unit/test_usage_providers.py:91",
+            "unit/test_usage_providers.py:102",
             None,
         );
         Object::None
@@ -417,7 +417,7 @@ fn r#TestAgregador__test_provider_que_falha_vem_com_erro_e_nao_zerado(__args: Ar
                 &object::getitem(&object::local(&r#tavily, "tavily"), &object::str_("error")),
                 &object::str_("rede fora"),
             ),
-            "unit/test_usage_providers.py:111",
+            "unit/test_usage_providers.py:122",
             None,
         );
         object::assert_(
@@ -425,7 +425,7 @@ fn r#TestAgregador__test_provider_que_falha_vem_com_erro_e_nao_zerado(__args: Ar
                 &object::getitem(&object::local(&r#tavily, "tavily"), &object::str_("used")),
                 &Object::None,
             ),
-            "unit/test_usage_providers.py:112",
+            "unit/test_usage_providers.py:123",
             Some(object::str_("zerou o consumo em vez de sinalizar a falha")),
         );
         Object::None
@@ -566,7 +566,7 @@ fn r#TestAgregador__test_falha_de_um_nao_derruba_o_outro(__args: Args) -> Object
                 ),
                 &object::str_("tavily fora"),
             ),
-            "unit/test_usage_providers.py:139",
+            "unit/test_usage_providers.py:154",
             None,
         );
         object::assert_(
@@ -580,7 +580,7 @@ fn r#TestAgregador__test_falha_de_um_nao_derruba_o_outro(__args: Args) -> Object
                 ),
                 &Object::None,
             ),
-            "unit/test_usage_providers.py:140",
+            "unit/test_usage_providers.py:155",
             None,
         );
         object::assert_(
@@ -597,7 +597,7 @@ fn r#TestAgregador__test_falha_de_um_nao_derruba_o_outro(__args: Args) -> Object
                     Args::new(vec![Object::Float(1.0)], vec![]),
                 ),
             ),
-            "unit/test_usage_providers.py:141",
+            "unit/test_usage_providers.py:156",
             None,
         );
         Object::None
@@ -728,7 +728,7 @@ fn r#TestCache__test_consulta_repetida_usa_o_cache(__args: Args) -> Object {
         }
         object::assert_(
             &object::cmp_eq(&object::cell_get(&r#chamadas, "chamadas"), &Object::Int(1)),
-            "unit/test_usage_providers.py:166",
+            "unit/test_usage_providers.py:183",
             None,
         );
         Object::None
@@ -807,7 +807,7 @@ fn r#TestCache__test_cache_nao_guarda_resultado_com_erro(__args: Args) -> Object
         }
         object::assert_(
             &object::cmp_eq(&object::cell_get(&r#chamadas, "chamadas"), &Object::Int(2)),
-            "unit/test_usage_providers.py:189",
+            "unit/test_usage_providers.py:208",
             Some(object::str_("cacheou a falha e não tentou de novo")),
         );
         Object::None

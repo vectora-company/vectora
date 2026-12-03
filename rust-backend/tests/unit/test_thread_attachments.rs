@@ -53,6 +53,7 @@ fn r#test_history_paginated_propaga_attachments(__args: Args) -> Object {
             move |__args: Args| -> Object {
                 let r#_fake_get_thread = r#_fake_get_thread.clone();
                 let mut r#request = __args.bind(0, "request", None);
+                let mut r#_args = __args.rest(1);
                 let mut r#_kwargs = __args.rest_kw(&["request"]);
                 object::coroutine(move || {
                     return object::call(
@@ -153,7 +154,7 @@ fn r#test_history_paginated_propaga_attachments(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_thread_attachments.py:79",
+            "unit/test_thread_attachments.py:83",
             None,
         );
         object::assert_(
@@ -167,7 +168,7 @@ fn r#test_history_paginated_propaga_attachments(__args: Args) -> Object {
                 ),
                 &object::local(&r#attachments_meta, "attachments_meta"),
             ),
-            "unit/test_thread_attachments.py:80",
+            "unit/test_thread_attachments.py:84",
             None,
         );
         Object::None
@@ -184,6 +185,7 @@ fn r#test_history_paginated_mensagem_sem_attachments_fica_vazia(__args: Args) ->
             move |__args: Args| -> Object {
                 let r#_fake_get_thread = r#_fake_get_thread.clone();
                 let mut r#request = __args.bind(0, "request", None);
+                let mut r#_args = __args.rest(1);
                 let mut r#_kwargs = __args.rest_kw(&["request"]);
                 object::coroutine(move || {
                     return object::call(
@@ -267,7 +269,7 @@ fn r#test_history_paginated_mensagem_sem_attachments_fica_vazia(__args: Args) ->
                 ),
                 &object::list(vec![]),
             ),
-            "unit/test_thread_attachments.py:104",
+            "unit/test_thread_attachments.py:110",
             None,
         );
         Object::None
@@ -393,7 +395,7 @@ fn r#test_reidrata_metadados_completos_do_anexo(__args: Args) -> Object {
                     (object::str_("attachment_name"), object::str_("foto.png")),
                 ]),
             ),
-            "unit/test_thread_attachments.py:140",
+            "unit/test_thread_attachments.py:146",
             None,
         );
         Object::None
@@ -526,7 +528,7 @@ fn r#TestGetThreadAttachment__test_serve_arquivo_existente(__args: Args) -> Obje
                     116u8, 101u8, 115u8,
                 ]),
             ),
-            "unit/test_thread_attachments.py:185",
+            "unit/test_thread_attachments.py:191",
             None,
         );
         object::assert_(
@@ -537,7 +539,7 @@ fn r#TestGetThreadAttachment__test_serve_arquivo_existente(__args: Args) -> Obje
                 ),
                 &object::str_("no-store"),
             ),
-            "unit/test_thread_attachments.py:186",
+            "unit/test_thread_attachments.py:192",
             None,
         );
         Object::None
@@ -614,7 +616,7 @@ fn r#TestGetThreadAttachment__test_arquivo_inexistente_retorna_404(__args: Args)
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_thread_attachments.py:205",
+            "unit/test_thread_attachments.py:211",
             None,
         );
         Object::None
@@ -756,7 +758,7 @@ fn r#TestGetThreadAttachment__test_rejeita_symlink_dentro_da_pasta_da_thread(
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_thread_attachments.py:231",
+            "unit/test_thread_attachments.py:237",
             None,
         );
         Object::None
@@ -845,7 +847,7 @@ fn r#TestGetThreadAttachment__test_path_traversal_no_thread_id_e_sanitizado(
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_thread_attachments.py:255",
+            "unit/test_thread_attachments.py:261",
             None,
         );
         Object::None
@@ -932,7 +934,7 @@ fn r#TestGetThreadAttachment__test_path_traversal_no_filename_e_sanitizado(__arg
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_thread_attachments.py:275",
+            "unit/test_thread_attachments.py:281",
             None,
         );
         Object::None
@@ -1069,7 +1071,7 @@ fn r#TestGetThreadAttachment__test_rejeita_anexo_que_seja_symlink(__args: Args) 
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_thread_attachments.py:301",
+            "unit/test_thread_attachments.py:307",
             None,
         );
         Object::None
@@ -1152,7 +1154,7 @@ fn r#TestGetThreadAttachment__test_rejeita_usuario_sem_posse(__args: Args) -> Ob
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_thread_attachments.py:315",
+            "unit/test_thread_attachments.py:321",
             None,
         );
         Object::None
@@ -1245,7 +1247,7 @@ fn r#TestGetThreadAttachment__test_rejeita_anexo_sem_sessao_registrada(__args: A
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_thread_attachments.py:335",
+            "unit/test_thread_attachments.py:341",
             None,
         );
         object::assert_(
@@ -1256,7 +1258,7 @@ fn r#TestGetThreadAttachment__test_rejeita_anexo_sem_sessao_registrada(__args: A
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_thread_attachments.py:337",
+            "unit/test_thread_attachments.py:343",
             None,
         );
         Object::None

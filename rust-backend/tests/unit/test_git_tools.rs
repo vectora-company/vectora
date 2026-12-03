@@ -158,7 +158,7 @@ fn r#TestCommitAmendBody__test_amend_substitui_o_ultimo_commit(__args: Args) -> 
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("ok"),
         ),
-        "unit/test_git_tools.py:62",
+        "unit/test_git_tools.py:64",
         None,
     );
     object::assert_(
@@ -169,7 +169,7 @@ fn r#TestCommitAmendBody__test_amend_substitui_o_ultimo_commit(__args: Args) -> 
             ),
             &Object::Bool(true),
         ),
-        "unit/test_git_tools.py:63",
+        "unit/test_git_tools.py:65",
         None,
     );
     object::assert_(
@@ -192,7 +192,7 @@ fn r#TestCommitAmendBody__test_amend_substitui_o_ultimo_commit(__args: Args) -> 
             ),
             &Object::Int(0),
         ),
-        "unit/test_git_tools.py:64",
+        "unit/test_git_tools.py:66",
         None,
     );
     object::assert_(
@@ -206,7 +206,7 @@ fn r#TestCommitAmendBody__test_amend_substitui_o_ultimo_commit(__args: Args) -> 
             ),
             &object::local(&r#original_hash, "original_hash"),
         ),
-        "unit/test_git_tools.py:65",
+        "unit/test_git_tools.py:67",
         None,
     );
     Object::None
@@ -278,7 +278,7 @@ fn r#TestCommitAmendBody__test_amend_sem_commit_anterior_falha_com_mensagem_clar
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("error"),
         ),
-        "unit/test_git_tools.py:74",
+        "unit/test_git_tools.py:78",
         None,
     );
     object::assert_(
@@ -299,7 +299,7 @@ fn r#TestCommitAmendBody__test_amend_sem_commit_anterior_falha_com_mensagem_clar
                 Args::new(vec![], vec![]),
             ),
         ),
-        "unit/test_git_tools.py:75",
+        "unit/test_git_tools.py:79",
         None,
     );
     Object::None
@@ -382,7 +382,7 @@ fn r#TestCommitAmendBody__test_body_concatena_title_e_body(__args: Args) -> Obje
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("ok"),
         ),
-        "unit/test_git_tools.py:86",
+        "unit/test_git_tools.py:90",
         None,
     );
     object::assert_(
@@ -393,7 +393,7 @@ fn r#TestCommitAmendBody__test_body_concatena_title_e_body(__args: Args) -> Obje
             ),
             &object::str_("feat: a\n\ndetalhes aqui"),
         ),
-        "unit/test_git_tools.py:87",
+        "unit/test_git_tools.py:91",
         None,
     );
     Object::None
@@ -473,7 +473,7 @@ fn r#TestCommitAmendBody__test_sem_body_continua_funcionando(__args: Args) -> Ob
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("ok"),
         ),
-        "unit/test_git_tools.py:98",
+        "unit/test_git_tools.py:102",
         None,
     );
     object::assert_(
@@ -484,7 +484,7 @@ fn r#TestCommitAmendBody__test_sem_body_continua_funcionando(__args: Args) -> Ob
             ),
             &object::str_("feat: a"),
         ),
-        "unit/test_git_tools.py:99",
+        "unit/test_git_tools.py:103",
         None,
     );
     Object::None
@@ -543,7 +543,7 @@ fn r#TestSquash__test_squasha_multiplos_commits_numa_mensagem_so(__args: Args) -
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("ok"),
         ),
-        "unit/test_git_tools.py:118",
+        "unit/test_git_tools.py:122",
         None,
     );
     object::assert_(
@@ -567,7 +567,7 @@ fn r#TestSquash__test_squasha_multiplos_commits_numa_mensagem_so(__args: Args) -
             ),
             &Object::Int(2),
         ),
-        "unit/test_git_tools.py:119",
+        "unit/test_git_tools.py:123",
         None,
     );
     object::assert_(
@@ -579,7 +579,7 @@ fn r#TestSquash__test_squasha_multiplos_commits_numa_mensagem_so(__args: Args) -
             "exists",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_git_tools.py:120",
+        "unit/test_git_tools.py:124",
         None,
     );
     object::assert_(
@@ -591,7 +591,7 @@ fn r#TestSquash__test_squasha_multiplos_commits_numa_mensagem_so(__args: Args) -
             "exists",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_git_tools.py:121",
+        "unit/test_git_tools.py:125",
         None,
     );
     Object::None
@@ -627,7 +627,7 @@ fn r#TestSquash__test_base_ref_invalida_falha_sem_alterar_o_repo(__args: Args) -
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("error"),
         ),
-        "unit/test_git_tools.py:131",
+        "unit/test_git_tools.py:135",
         None,
     );
     object::assert_(
@@ -641,7 +641,7 @@ fn r#TestSquash__test_base_ref_invalida_falha_sem_alterar_o_repo(__args: Args) -
             ),
             &object::local(&r#head_before, "head_before"),
         ),
-        "unit/test_git_tools.py:132",
+        "unit/test_git_tools.py:136",
         None,
     );
     Object::None
@@ -676,7 +676,7 @@ fn r#TestSquash__test_base_ref_igual_ao_head_nao_squasha_nada(__args: Args) -> O
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("error"),
         ),
-        "unit/test_git_tools.py:140",
+        "unit/test_git_tools.py:146",
         None,
     );
     Object::None
@@ -763,7 +763,7 @@ fn r#TestReorder__test_reordena_dois_commits_locais(__args: Args) -> Object {
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("ok"),
         ),
-        "unit/test_git_tools.py:156",
+        "unit/test_git_tools.py:164",
         None,
     );
     r#messages = {
@@ -788,7 +788,7 @@ fn r#TestReorder__test_reordena_dois_commits_locais(__args: Args) -> Object {
             &object::getitem(&object::local(&r#messages, "messages"), &Object::Int(0)),
             &object::str_("add b.txt"),
         ),
-        "unit/test_git_tools.py:159",
+        "unit/test_git_tools.py:167",
         None,
     );
     object::assert_(
@@ -796,7 +796,7 @@ fn r#TestReorder__test_reordena_dois_commits_locais(__args: Args) -> Object {
             &object::getitem(&object::local(&r#messages, "messages"), &Object::Int(1)),
             &object::str_("add c.txt"),
         ),
-        "unit/test_git_tools.py:160",
+        "unit/test_git_tools.py:168",
         None,
     );
     Object::None
@@ -818,7 +818,7 @@ fn r#TestReorder__test_lista_vazia_falha(__args: Args) -> Object {
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("error"),
         ),
-        "unit/test_git_tools.py:164",
+        "unit/test_git_tools.py:172",
         None,
     );
     Object::None
@@ -853,7 +853,7 @@ fn r#TestReorder__test_commit_raiz_sem_parent_falha_com_mensagem_clara(__args: A
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("error"),
         ),
-        "unit/test_git_tools.py:174",
+        "unit/test_git_tools.py:182",
         None,
     );
     object::assert_(
@@ -874,7 +874,7 @@ fn r#TestReorder__test_commit_raiz_sem_parent_falha_com_mensagem_clara(__args: A
                 Args::new(vec![], vec![]),
             ),
         ),
-        "unit/test_git_tools.py:175",
+        "unit/test_git_tools.py:183",
         None,
     );
     Object::None
@@ -957,7 +957,7 @@ fn r#TestReorder__test_conflito_aborta_e_restaura_head_original(__args: Args) ->
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("error"),
         ),
-        "unit/test_git_tools.py:193",
+        "unit/test_git_tools.py:201",
         None,
     );
     object::assert_(
@@ -971,7 +971,7 @@ fn r#TestReorder__test_conflito_aborta_e_restaura_head_original(__args: Args) ->
             ),
             &object::local(&r#original_head, "original_head"),
         ),
-        "unit/test_git_tools.py:194",
+        "unit/test_git_tools.py:202",
         None,
     );
     Object::None
@@ -1058,7 +1058,7 @@ fn r#TestCherryPick__test_cherry_pick_aplica_commit_de_outra_branch(__args: Args
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("ok"),
         ),
-        "unit/test_git_tools.py:213",
+        "unit/test_git_tools.py:221",
         None,
     );
     object::assert_(
@@ -1070,7 +1070,7 @@ fn r#TestCherryPick__test_cherry_pick_aplica_commit_de_outra_branch(__args: Args
             "exists",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_git_tools.py:214",
+        "unit/test_git_tools.py:222",
         None,
     );
     Object::None
@@ -1142,7 +1142,7 @@ fn r#TestCherryPick__test_cherry_pick_ja_aplicado_e_idempotente_nao_duplica(
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("error"),
         ),
-        "unit/test_git_tools.py:228",
+        "unit/test_git_tools.py:236",
         None,
     );
     object::assert_(
@@ -1166,7 +1166,7 @@ fn r#TestCherryPick__test_cherry_pick_ja_aplicado_e_idempotente_nao_duplica(
             ),
             &object::local(&r#count_before, "count_before"),
         ),
-        "unit/test_git_tools.py:229",
+        "unit/test_git_tools.py:237",
         None,
     );
     Object::None
@@ -1232,7 +1232,7 @@ fn r#TestCherryPick__test_no_commit_so_stageia_sem_criar_commit(__args: Args) ->
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("ok"),
         ),
-        "unit/test_git_tools.py:242",
+        "unit/test_git_tools.py:250",
         None,
     );
     object::assert_(
@@ -1256,7 +1256,7 @@ fn r#TestCherryPick__test_no_commit_so_stageia_sem_criar_commit(__args: Args) ->
             ),
             &object::local(&r#count_before, "count_before"),
         ),
-        "unit/test_git_tools.py:243",
+        "unit/test_git_tools.py:251",
         None,
     );
     object::assert_(
@@ -1265,7 +1265,7 @@ fn r#TestCherryPick__test_no_commit_so_stageia_sem_criar_commit(__args: Args) ->
             "is_dirty",
             Args::new(vec![], vec![("index", Object::Bool(true))]),
         ),
-        "unit/test_git_tools.py:244",
+        "unit/test_git_tools.py:252",
         None,
     );
     Object::None
@@ -1294,7 +1294,7 @@ fn r#TestFetchMergeRevertCompare__test_fetch_remote_inexistente_falha_com_mensag
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("error"),
         ),
-        "unit/test_git_tools.py:257",
+        "unit/test_git_tools.py:265",
         None,
     );
     Object::None
@@ -1338,7 +1338,7 @@ fn r#TestFetchMergeRevertCompare__test_merge_fast_forward(__args: Args) -> Objec
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("ok"),
         ),
-        "unit/test_git_tools.py:267",
+        "unit/test_git_tools.py:277",
         None,
     );
     object::assert_(
@@ -1350,7 +1350,7 @@ fn r#TestFetchMergeRevertCompare__test_merge_fast_forward(__args: Args) -> Objec
             "exists",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_git_tools.py:268",
+        "unit/test_git_tools.py:278",
         None,
     );
     Object::None
@@ -1423,7 +1423,7 @@ fn r#TestFetchMergeRevertCompare__test_merge_com_conflito_devolve_arquivos_confl
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("conflict"),
         ),
-        "unit/test_git_tools.py:285",
+        "unit/test_git_tools.py:295",
         None,
     );
     object::assert_(
@@ -1440,7 +1440,7 @@ fn r#TestFetchMergeRevertCompare__test_merge_com_conflito_devolve_arquivos_confl
                 ),
             ),
         ),
-        "unit/test_git_tools.py:286",
+        "unit/test_git_tools.py:296",
         None,
     );
     Object::None
@@ -1475,7 +1475,7 @@ fn r#TestFetchMergeRevertCompare__test_revert_cria_commit_inverso(__args: Args) 
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("ok"),
         ),
-        "unit/test_git_tools.py:294",
+        "unit/test_git_tools.py:306",
         None,
     );
     object::assert_(
@@ -1487,7 +1487,7 @@ fn r#TestFetchMergeRevertCompare__test_revert_cria_commit_inverso(__args: Args) 
             "exists",
             Args::new(vec![], vec![]),
         )),
-        "unit/test_git_tools.py:295",
+        "unit/test_git_tools.py:307",
         None,
     );
     Object::None
@@ -1543,7 +1543,7 @@ fn r#TestFetchMergeRevertCompare__test_revert_no_commit_so_stageia(__args: Args)
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("ok"),
         ),
-        "unit/test_git_tools.py:304",
+        "unit/test_git_tools.py:318",
         None,
     );
     object::assert_(
@@ -1567,7 +1567,7 @@ fn r#TestFetchMergeRevertCompare__test_revert_no_commit_so_stageia(__args: Args)
             ),
             &object::local(&r#count_before, "count_before"),
         ),
-        "unit/test_git_tools.py:305",
+        "unit/test_git_tools.py:319",
         None,
     );
     Object::None
@@ -1623,7 +1623,7 @@ fn r#TestFetchMergeRevertCompare__test_compare_lista_arquivos_alterados_entre_do
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("ok"),
         ),
-        "unit/test_git_tools.py:317",
+        "unit/test_git_tools.py:331",
         None,
     );
     r#paths = {
@@ -1652,7 +1652,7 @@ fn r#TestFetchMergeRevertCompare__test_compare_lista_arquivos_alterados_entre_do
     };
     object::assert_(
         &object::in_(&object::str_("b.txt"), &object::local(&r#paths, "paths")),
-        "unit/test_git_tools.py:319",
+        "unit/test_git_tools.py:333",
         None,
     );
     Object::None
@@ -1690,7 +1690,7 @@ fn r#TestFetchMergeRevertCompare__test_compare_sem_diferenca_devolve_lista_vazia
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("ok"),
         ),
-        "unit/test_git_tools.py:324",
+        "unit/test_git_tools.py:340",
         None,
     );
     object::assert_(
@@ -1698,7 +1698,7 @@ fn r#TestFetchMergeRevertCompare__test_compare_sem_diferenca_devolve_lista_vazia
             &object::getitem(&object::local(&r#result, "result"), &object::str_("files")),
             &object::list(vec![]),
         ),
-        "unit/test_git_tools.py:325",
+        "unit/test_git_tools.py:341",
         None,
     );
     Object::None
@@ -1773,7 +1773,7 @@ fn r#TestFetchMergeRevertCompare__test_resolve_conflict_ours(__args: Args) -> Ob
             ),
             &object::str_("conflict"),
         ),
-        "unit/test_git_tools.py:338",
+        "unit/test_git_tools.py:356",
         None,
     );
     r#result = object::call(
@@ -1791,7 +1791,7 @@ fn r#TestFetchMergeRevertCompare__test_resolve_conflict_ours(__args: Args) -> Ob
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("ok"),
         ),
-        "unit/test_git_tools.py:342",
+        "unit/test_git_tools.py:360",
         None,
     );
     object::assert_(
@@ -1806,7 +1806,7 @@ fn r#TestFetchMergeRevertCompare__test_resolve_conflict_ours(__args: Args) -> Ob
             ),
             &object::str_("versao-master\n"),
         ),
-        "unit/test_git_tools.py:343",
+        "unit/test_git_tools.py:361",
         None,
     );
     Object::None
@@ -1833,7 +1833,7 @@ fn r#TestFetchMergeRevertCompare__test_resolve_conflict_strategy_invalida_falha(
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("error"),
         ),
-        "unit/test_git_tools.py:349",
+        "unit/test_git_tools.py:369",
         None,
     );
     Object::None
@@ -1863,7 +1863,7 @@ fn r#TestCheckoutCreate__test_create_true_cria_e_troca_para_branch_nova(__args: 
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("ok"),
         ),
-        "unit/test_git_tools.py:361",
+        "unit/test_git_tools.py:383",
         None,
     );
     object::assert_(
@@ -1871,7 +1871,7 @@ fn r#TestCheckoutCreate__test_create_true_cria_e_troca_para_branch_nova(__args: 
             &object::getitem(&object::local(&r#result, "result"), &object::str_("branch")),
             &object::str_("nova-branch"),
         ),
-        "unit/test_git_tools.py:362",
+        "unit/test_git_tools.py:384",
         None,
     );
     object::assert_(
@@ -1885,7 +1885,7 @@ fn r#TestCheckoutCreate__test_create_true_cria_e_troca_para_branch_nova(__args: 
             ),
             &object::str_("nova-branch"),
         ),
-        "unit/test_git_tools.py:363",
+        "unit/test_git_tools.py:385",
         None,
     );
     Object::None
@@ -1912,7 +1912,7 @@ fn r#TestCheckoutCreate__test_create_false_mantem_comportamento_atual(__args: Ar
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("ok"),
         ),
-        "unit/test_git_tools.py:368",
+        "unit/test_git_tools.py:392",
         None,
     );
     object::assert_(
@@ -1920,7 +1920,7 @@ fn r#TestCheckoutCreate__test_create_false_mantem_comportamento_atual(__args: Ar
             &object::getitem(&object::local(&r#result, "result"), &object::str_("branch")),
             &object::str_("existente"),
         ),
-        "unit/test_git_tools.py:369",
+        "unit/test_git_tools.py:393",
         None,
     );
     Object::None
@@ -1970,7 +1970,7 @@ fn r#TestCheckHooks__test_sem_hook_configurado_passa(__args: Args) -> Object {
             &object::getitem(&object::local(&r#result, "result"), &object::str_("passed")),
             &Object::Bool(true),
         ),
-        "unit/test_git_tools.py:380",
+        "unit/test_git_tools.py:404",
         None,
     );
     Object::None
@@ -2163,7 +2163,7 @@ fn r#test_agent_git_writes_use_repository_lock(__args: Args) -> Object {
         ));
         object::assert_(
             &object::cmp_eq(&object::cell_get(&r#maximum, "maximum"), &Object::Int(1)),
-            "unit/test_git_tools.py:420",
+            "unit/test_git_tools.py:444",
             None,
         );
         object::assert_(
@@ -2188,7 +2188,7 @@ fn r#test_agent_git_writes_use_repository_lock(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_git_tools.py:421",
+            "unit/test_git_tools.py:445",
             None,
         );
         Object::None

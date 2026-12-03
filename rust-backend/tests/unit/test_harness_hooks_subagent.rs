@@ -27,90 +27,6 @@ fn __const_PY() -> Object {
         .clone()
 }
 
-fn r#_ScriptedChatClient____init__(__args: Args) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#turnos = __args.bind(1, "turnos", None);
-    object::setattr(
-        &object::local(&self__, "self"),
-        "_turnos",
-        object::local(&r#turnos, "turnos"),
-    );
-    object::setattr(&object::local(&self__, "self"), "chamadas", Object::Int(0));
-    Object::None
-}
-
-fn r#_ScriptedChatClient__astream(__args: Args) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#messages = __args.bind(1, "messages", None);
-    let mut r#tools = __args.bind(18446744073709551615, "tools", Some(Object::None));
-    let mut r#temperature = __args.bind(18446744073709551615, "temperature", Some(Object::None));
-    let mut r#max_tokens = __args.bind(18446744073709551615, "max_tokens", Some(Object::None));
-    object::generator(move |__yield| {
-        let mut r#chunk = Object::Unbound;
-        let mut r#turno = Object::Unbound;
-        r#turno = object::getitem(
-            &object::getattr(&object::local(&self__, "self"), "_turnos"),
-            &object::getattr(&object::local(&self__, "self"), "chamadas"),
-        );
-        object::setattr(
-            &object::local(&self__, "self"),
-            "chamadas",
-            object::add(
-                &object::getattr(&object::local(&self__, "self"), "chamadas"),
-                &Object::Int(1),
-            ),
-        );
-        for __item1 in object::iter(&object::local(&r#turno, "turno")) {
-            r#chunk = __item1;
-            __yield.send(object::local(&r#chunk, "chunk"));
-        }
-        Object::None
-    })
-}
-
-fn r#_ScriptedChatClient__agenerate(__args: Args) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#messages = __args.bind(1, "messages", None);
-    let mut r#tools = __args.bind(18446744073709551615, "tools", Some(Object::None));
-    let mut r#temperature = __args.bind(18446744073709551615, "temperature", Some(Object::None));
-    let mut r#max_tokens = __args.bind(18446744073709551615, "max_tokens", Some(Object::None));
-    object::coroutine(move || {
-        let mut r#msg = Object::Unbound;
-        r#msg = object::str_("não usado (astream-only)");
-        object::raise(object::call(
-            &object::name("builtins.NotImplementedError"),
-            Args::new(vec![object::local(&r#msg, "msg")], vec![]),
-        ));
-        Object::None
-    })
-}
-
-fn __class__ScriptedChatClient() -> Object {
-    static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
-    VALUE
-        .get_or_init(|| {
-            classes::class(
-                "_ScriptedChatClient",
-                vec![],
-                vec![
-                    (
-                        "__init__",
-                        object::func("__init__", r#_ScriptedChatClient____init__),
-                    ),
-                    (
-                        "astream",
-                        object::func("astream", r#_ScriptedChatClient__astream),
-                    ),
-                    (
-                        "agenerate",
-                        object::func("agenerate", r#_ScriptedChatClient__agenerate),
-                    ),
-                ],
-            )
-        })
-        .clone()
-}
-
 fn r#_chamada_da_tool(__args: Args) -> Object {
     return object::list(vec![object::call(
         &object::name("backend.vtypes.message.VMessageChunk"),
@@ -277,7 +193,7 @@ fn r#_workspace(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#config, "config"), &Object::None),
-        "unit/test_harness_hooks_subagent.py:84",
+        "unit/test_harness_hooks_subagent.py:68",
         None,
     );
     r#state = object::call(
@@ -404,7 +320,7 @@ fn r#_delega(__args: Args) -> Object {
         let mut r#client = Object::Unbound;
         let mut r#ctx = Object::Unbound;
         r#client = object::call(
-            &__class__ScriptedChatClient(),
+            &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
                 vec![object::list(vec![
                     r#_chamada_da_tool(Args::new(vec![], vec![])),
@@ -501,7 +417,7 @@ fn r#test_hook_bloqueante_impede_a_tool_do_subagent(__args: Args) -> Object {
                 &object::local(&r#executadas, "executadas"),
                 &object::list(vec![]),
             ),
-            "unit/test_harness_hooks_subagent.py:149",
+            "unit/test_harness_hooks_subagent.py:133",
             None,
         );
         object::assert_(
@@ -509,7 +425,7 @@ fn r#test_hook_bloqueante_impede_a_tool_do_subagent(__args: Args) -> Object {
                 &object::local(&r#resultado, "resultado"),
                 &object::str_("pronto"),
             ),
-            "unit/test_harness_hooks_subagent.py:150",
+            "unit/test_harness_hooks_subagent.py:134",
             None,
         );
         r#historico = object::await_(object::call_method(
@@ -523,9 +439,9 @@ fn r#test_hook_bloqueante_impede_a_tool_do_subagent(__args: Args) -> Object {
             Args::new(
                 vec![{
                     let mut __out = Vec::new();
-                    for __item2 in object::iter(&object::local(&r#historico, "historico")) {
+                    for __item1 in object::iter(&object::local(&r#historico, "historico")) {
                         let mut r#m = Object::Unbound;
-                        r#m = __item2;
+                        r#m = __item1;
                         __out.push(object::call_method(
                             &object::local(&r#m, "m"),
                             "text",
@@ -542,7 +458,7 @@ fn r#test_hook_bloqueante_impede_a_tool_do_subagent(__args: Args) -> Object {
                 &object::str_("hook_denied: guarda: fora da política"),
                 &object::local(&r#textos, "textos"),
             ),
-            "unit/test_harness_hooks_subagent.py:153",
+            "unit/test_harness_hooks_subagent.py:137",
             None,
         );
         Object::None
@@ -579,7 +495,7 @@ fn r#test_hook_que_permite_deixa_a_tool_do_subagent_rodar(__args: Args) -> Objec
                 &object::local(&r#executadas, "executadas"),
                 &object::list(vec![Object::Bool(true)]),
             ),
-            "unit/test_harness_hooks_subagent.py:164",
+            "unit/test_harness_hooks_subagent.py:148",
             None,
         );
         Object::None

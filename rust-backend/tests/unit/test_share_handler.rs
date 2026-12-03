@@ -53,7 +53,7 @@ fn r#TestShareGetNotFound__test_unknown_token_returns_404(__args: Args) -> Objec
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(404),
         ),
-        "unit/test_share_handler.py:37",
+        "unit/test_share_handler.py:41",
         None,
     );
     Object::None
@@ -79,7 +79,7 @@ fn r#TestShareGetNotFound__test_404_body_has_detail(__args: Args) -> Object {
     );
     object::assert_(
         &object::in_(&object::str_("detail"), &object::local(&r#body, "body")),
-        "unit/test_share_handler.py:42",
+        "unit/test_share_handler.py:46",
         None,
     );
     Object::None
@@ -100,7 +100,7 @@ fn r#TestShareGetNotFound__test_sanitizes_bearer_and_named_secrets(__args: Args)
             &object::str_("abc def"),
             &object::local(&r#sanitized, "sanitized"),
         ),
-        "unit/test_share_handler.py:47",
+        "unit/test_share_handler.py:51",
         None,
     );
     object::assert_(
@@ -108,7 +108,7 @@ fn r#TestShareGetNotFound__test_sanitizes_bearer_and_named_secrets(__args: Args)
             &object::str_("def"),
             &object::local(&r#sanitized, "sanitized"),
         ),
-        "unit/test_share_handler.py:48",
+        "unit/test_share_handler.py:52",
         None,
     );
     object::assert_(
@@ -116,7 +116,7 @@ fn r#TestShareGetNotFound__test_sanitizes_bearer_and_named_secrets(__args: Args)
             &object::str_("xyz"),
             &object::local(&r#sanitized, "sanitized"),
         ),
-        "unit/test_share_handler.py:49",
+        "unit/test_share_handler.py:53",
         None,
     );
     object::assert_(
@@ -124,7 +124,7 @@ fn r#TestShareGetNotFound__test_sanitizes_bearer_and_named_secrets(__args: Args)
             &object::str_("p@ss"),
             &object::local(&r#sanitized, "sanitized"),
         ),
-        "unit/test_share_handler.py:50",
+        "unit/test_share_handler.py:54",
         None,
     );
     object::assert_(
@@ -136,7 +136,7 @@ fn r#TestShareGetNotFound__test_sanitizes_bearer_and_named_secrets(__args: Args)
                 Args::new(vec![], vec![]),
             ),
         ),
-        "unit/test_share_handler.py:51",
+        "unit/test_share_handler.py:55",
         None,
     );
     r#quoted = object::call(
@@ -148,7 +148,7 @@ fn r#TestShareGetNotFound__test_sanitizes_bearer_and_named_secrets(__args: Args)
     );
     object::assert_(
         &object::not_in(&object::str_("abc"), &object::local(&r#quoted, "quoted")),
-        "unit/test_share_handler.py:53",
+        "unit/test_share_handler.py:57",
         None,
     );
     object::assert_(
@@ -156,7 +156,7 @@ fn r#TestShareGetNotFound__test_sanitizes_bearer_and_named_secrets(__args: Args)
             &object::str_("abc def"),
             &object::local(&r#quoted, "quoted"),
         ),
-        "unit/test_share_handler.py:54",
+        "unit/test_share_handler.py:58",
         None,
     );
     Object::None
@@ -181,7 +181,7 @@ fn r#TestShareGetNotFound__test_sanitizes_quoted_keys_and_values_with_spaces(
             &object::str_("abc def"),
             &object::local(&r#sanitized, "sanitized"),
         ),
-        "unit/test_share_handler.py:58",
+        "unit/test_share_handler.py:62",
         None,
     );
     object::assert_(
@@ -189,7 +189,7 @@ fn r#TestShareGetNotFound__test_sanitizes_quoted_keys_and_values_with_spaces(
             &object::str_("key with spaces"),
             &object::local(&r#sanitized, "sanitized"),
         ),
-        "unit/test_share_handler.py:59",
+        "unit/test_share_handler.py:63",
         None,
     );
     Object::None
@@ -280,7 +280,7 @@ fn r#TestShareCreate__test_create_share_returns_token_and_url(__args: Args) -> O
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(404),
         ),
-        "unit/test_share_handler.py:78",
+        "unit/test_share_handler.py:82",
         None,
     );
     object::assert_(
@@ -288,7 +288,7 @@ fn r#TestShareCreate__test_create_share_returns_token_and_url(__args: Args) -> O
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(405),
         ),
-        "unit/test_share_handler.py:79",
+        "unit/test_share_handler.py:83",
         None,
     );
     Object::None
@@ -327,17 +327,17 @@ fn r#TestShareCreate__test_create_share_response_schema(__args: Args) -> Object 
         );
         object::assert_(
             &object::in_(&object::str_("token"), &object::local(&r#body, "body")),
-            "unit/test_share_handler.py:88",
+            "unit/test_share_handler.py:92",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("url"), &object::local(&r#body, "body")),
-            "unit/test_share_handler.py:89",
+            "unit/test_share_handler.py:93",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("expires_at"), &object::local(&r#body, "body")),
-            "unit/test_share_handler.py:90",
+            "unit/test_share_handler.py:94",
             None,
         );
     }
@@ -366,6 +366,7 @@ fn r#TestShareCreate__test_create_share_returns_complete_schema_for_owned_sessio
                             let self__ = self__.clone();
                             let mut self__ = __args.bind(0, "self", None);
                             let mut r#_args = __args.rest(1);
+                            let mut r#_kwargs = __args.rest_kw(&["self"]);
                             object::coroutine(move || {
                                 return Object::None;
                                 Object::None
@@ -541,7 +542,7 @@ fn r#TestShareCreate__test_create_share_returns_complete_schema_for_owned_sessio
         ));
         object::assert_(
             &object::getattr(&object::local(&r#result, "result"), "token"),
-            "unit/test_share_handler.py:132",
+            "unit/test_share_handler.py:136",
             None,
         );
         object::assert_(
@@ -560,12 +561,12 @@ fn r#TestShareCreate__test_create_share_returns_complete_schema_for_owned_sessio
                     vec![],
                 ),
             ),
-            "unit/test_share_handler.py:133",
+            "unit/test_share_handler.py:137",
             None,
         );
         object::assert_(
             &object::getattr(&object::local(&r#result, "result"), "expires_at"),
-            "unit/test_share_handler.py:134",
+            "unit/test_share_handler.py:138",
             None,
         );
         object::assert_(
@@ -573,7 +574,7 @@ fn r#TestShareCreate__test_create_share_returns_complete_schema_for_owned_sessio
                 &object::getattr(&object::local(&r#result, "result"), "permission"),
                 &object::str_("read"),
             ),
-            "unit/test_share_handler.py:135",
+            "unit/test_share_handler.py:139",
             None,
         );
         Object::None
@@ -599,6 +600,7 @@ fn r#TestShareCreate__test_criacao_falha_se_auditoria_obrigatoria_falhar(__args:
                             let self__ = self__.clone();
                             let mut self__ = __args.bind(0, "self", None);
                             let mut r#_args = __args.rest(1);
+                            let mut r#_kwargs = __args.rest_kw(&["self"]);
                             object::coroutine(move || {
                                 return Object::None;
                                 Object::None
@@ -981,7 +983,7 @@ fn r#TestShareDelete__test_revoga_pelo_criador_e_persiste_auditoria(__args: Args
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#result, "result"), &object::dict(vec![])),
-            "unit/test_share_handler.py:235",
+            "unit/test_share_handler.py:241",
             None,
         );
         let __manager6 = object::call_method(
@@ -1011,7 +1013,7 @@ fn r#TestShareDelete__test_revoga_pelo_criador_e_persiste_auditoria(__args: Args
         }
         object::assert_(
             &object::is_not(&object::local(&r#audit_row, "audit_row"), &Object::None),
-            "unit/test_share_handler.py:240",
+            "unit/test_share_handler.py:246",
             None,
         );
         object::assert_(
@@ -1023,7 +1025,7 @@ fn r#TestShareDelete__test_revoga_pelo_criador_e_persiste_auditoria(__args: Args
                 ),
                 &object::tuple(vec![object::str_("owner-1"), object::str_("share_revoke")]),
             ),
-            "unit/test_share_handler.py:241",
+            "unit/test_share_handler.py:247",
             None,
         );
         object::assert_(
@@ -1031,7 +1033,7 @@ fn r#TestShareDelete__test_revoga_pelo_criador_e_persiste_auditoria(__args: Args
                 &object::str_("\"token\": \"[REDACTED]\""),
                 &object::getitem(&object::local(&r#audit_row, "audit_row"), &Object::Int(2)),
             ),
-            "unit/test_share_handler.py:242",
+            "unit/test_share_handler.py:248",
             None,
         );
         let __manager8 = object::call_method(
@@ -1056,7 +1058,7 @@ fn r#TestShareDelete__test_revoga_pelo_criador_e_persiste_auditoria(__args: Args
                     )),
                     &Object::None,
                 ),
-                "unit/test_share_handler.py:246",
+                "unit/test_share_handler.py:252",
                 None,
             );
             Flow::Normal
@@ -1169,7 +1171,7 @@ fn r#TestShareDelete__test_rejeita_usuario_que_nao_criou_o_link(__args: Args) ->
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_share_handler.py:259",
+            "unit/test_share_handler.py:267",
             None,
         );
         let __manager12 = object::call(
@@ -1211,7 +1213,7 @@ fn r#TestShareDelete__test_rejeita_usuario_que_nao_criou_o_link(__args: Args) ->
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_share_handler.py:263",
+            "unit/test_share_handler.py:271",
             None,
         );
         object::await_(object::call_method(
@@ -1309,7 +1311,7 @@ fn r#TestShareDelete__test_sem_usuario_revoga_o_link_criado_como_local(__args: A
                 )),
                 &object::dict(vec![]),
             ),
-            "unit/test_share_handler.py:278",
+            "unit/test_share_handler.py:286",
             None,
         );
         let __manager14 = object::call_method(
@@ -1328,7 +1330,7 @@ fn r#TestShareDelete__test_sem_usuario_revoga_o_link_criado_como_local(__args: A
                     )),
                     &Object::None,
                 ),
-                "unit/test_share_handler.py:280",
+                "unit/test_share_handler.py:288",
                 None,
             );
             Flow::Normal
@@ -1467,7 +1469,7 @@ fn r#TestShareDelete__test_restaura_link_se_auditoria_falhar(__args: Args) -> Ob
                     )),
                     &object::tuple(vec![object::str_("owner-1"), object::str_("read")]),
                 ),
-                "unit/test_share_handler.py:300",
+                "unit/test_share_handler.py:310",
                 None,
             );
             Flow::Normal
@@ -1856,7 +1858,7 @@ fn r#TestShareList__test_lista_so_os_links_validos_da_conversa_do_mais_novo_ao_m
                 },
                 &object::list(vec![object::str_("novo"), object::str_("velho")]),
             ),
-            "unit/test_share_handler.py:408",
+            "unit/test_share_handler.py:420",
             None,
         );
         object::assert_(
@@ -1870,7 +1872,7 @@ fn r#TestShareList__test_lista_so_os_links_validos_da_conversa_do_mais_novo_ao_m
                 ),
                 &object::str_("http://test/share/novo"),
             ),
-            "unit/test_share_handler.py:409",
+            "unit/test_share_handler.py:421",
             None,
         );
         object::assert_(
@@ -1884,7 +1886,7 @@ fn r#TestShareList__test_lista_so_os_links_validos_da_conversa_do_mais_novo_ao_m
                 ),
                 &object::str_("2031-02-01T00:00:00+00:00"),
             ),
-            "unit/test_share_handler.py:410",
+            "unit/test_share_handler.py:422",
             None,
         );
         object::assert_(
@@ -1898,7 +1900,7 @@ fn r#TestShareList__test_lista_so_os_links_validos_da_conversa_do_mais_novo_ao_m
                 ),
                 &object::str_("read"),
             ),
-            "unit/test_share_handler.py:411",
+            "unit/test_share_handler.py:423",
             None,
         );
         object::await_(object::call_method(
@@ -1978,7 +1980,7 @@ fn r#TestShareList__test_conversa_sem_links_devolve_lista_vazia(__args: Args) ->
                 &object::getattr(&object::local(&r#result, "result"), "shares"),
                 &object::list(vec![]),
             ),
-            "unit/test_share_handler.py:425",
+            "unit/test_share_handler.py:439",
             None,
         );
         object::await_(object::call_method(
@@ -2052,7 +2054,7 @@ fn r#TestShareList__test_admin_lista_links_de_conversa_alheia(__args: Args) -> O
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_share_handler.py:437",
+            "unit/test_share_handler.py:453",
             None,
         );
         object::await_(object::call_method(
@@ -2137,7 +2139,7 @@ fn r#TestShareList__test_outro_usuario_nao_lista_os_links_da_conversa(__args: Ar
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_share_handler.py:452",
+            "unit/test_share_handler.py:468",
             None,
         );
         object::await_(object::call_method(
@@ -2222,7 +2224,7 @@ fn r#TestShareList__test_conversa_inexistente_responde_404(__args: Args) -> Obje
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_share_handler.py:465",
+            "unit/test_share_handler.py:483",
             None,
         );
         object::await_(object::call_method(
@@ -2285,7 +2287,7 @@ fn r#TestShareList__test_sem_usuario_lista_so_conversa_do_usuario_local(__args: 
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_share_handler.py:476",
+            "unit/test_share_handler.py:494",
             None,
         );
         object::call_method(
@@ -2338,7 +2340,7 @@ fn r#TestShareList__test_sem_usuario_lista_so_conversa_do_usuario_local(__args: 
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_share_handler.py:481",
+            "unit/test_share_handler.py:499",
             None,
         );
         object::await_(object::call_method(

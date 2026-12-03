@@ -18,15 +18,17 @@ static LOCAL: Table = Table {
 fn r#_collect(__args: Args) -> Object {
     let mut r#client = __args.bind(0, "client", None);
     let mut r#messages = __args.bind(1, "messages", None);
-    let mut r#kwargs = __args.rest_kw(&["client", "messages"]);
+    let mut r#tools = __args.bind(18446744073709551615, "tools", Some(Object::None));
     object::coroutine(move || {
         return {
             let mut __out = Vec::new();
             for __item1 in object::iter(&object::call_method(
                 &object::local(&r#client, "client"),
                 "astream",
-                Args::new(vec![object::local(&r#messages, "messages")], vec![])
-                    .spread(None, Some(object::local(&r#kwargs, "kwargs"))),
+                Args::new(
+                    vec![object::local(&r#messages, "messages")],
+                    vec![("tools", object::local(&r#tools, "tools"))],
+                ),
             )) {
                 let mut r#chunk = Object::Unbound;
                 r#chunk = __item1;
@@ -84,7 +86,7 @@ fn r#TestAstream__test_devolve_o_proximo_turno_roteirizado_a_cada_chamada(__args
                 },
                 &object::list(vec![object::str_("um")]),
             ),
-            "unit/test_testing_mocks.py:23",
+            "unit/test_testing_mocks.py:30",
             None,
         );
         object::assert_(
@@ -100,7 +102,7 @@ fn r#TestAstream__test_devolve_o_proximo_turno_roteirizado_a_cada_chamada(__args
                 },
                 &object::list(vec![object::str_("dois")]),
             ),
-            "unit/test_testing_mocks.py:24",
+            "unit/test_testing_mocks.py:31",
             None,
         );
         object::assert_(
@@ -108,7 +110,7 @@ fn r#TestAstream__test_devolve_o_proximo_turno_roteirizado_a_cada_chamada(__args
                 &object::getattr(&object::local(&r#client, "client"), "stream_calls"),
                 &Object::Int(2),
             ),
-            "unit/test_testing_mocks.py:25",
+            "unit/test_testing_mocks.py:32",
             None,
         );
         Object::None
@@ -170,7 +172,7 @@ fn r#TestAstream__test_tool_call_chunk_roteirizavel(__args: Args) -> Object {
                 ),
                 &object::str_("buscar"),
             ),
-            "unit/test_testing_mocks.py:39",
+            "unit/test_testing_mocks.py:46",
             None,
         );
         Object::None
@@ -220,7 +222,7 @@ fn r#TestAstream__test_registra_mensagens_e_tools_recebidas(__args: Args) -> Obj
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_testing_mocks.py:47",
+            "unit/test_testing_mocks.py:54",
             None,
         );
         object::assert_(
@@ -234,7 +236,7 @@ fn r#TestAstream__test_registra_mensagens_e_tools_recebidas(__args: Args) -> Obj
                 ),
                 &object::str_("astream"),
             ),
-            "unit/test_testing_mocks.py:48",
+            "unit/test_testing_mocks.py:55",
             None,
         );
         object::assert_(
@@ -248,7 +250,7 @@ fn r#TestAstream__test_registra_mensagens_e_tools_recebidas(__args: Args) -> Obj
                 ),
                 &object::local(&r#msgs, "msgs"),
             ),
-            "unit/test_testing_mocks.py:49",
+            "unit/test_testing_mocks.py:56",
             None,
         );
         Object::None
@@ -374,7 +376,7 @@ fn r#TestAgenerate__test_devolve_a_proxima_resposta_roteirizada(__args: Args) ->
                 ),
                 &object::str_("primeira"),
             ),
-            "unit/test_testing_mocks.py:65",
+            "unit/test_testing_mocks.py:72",
             None,
         );
         object::assert_(
@@ -382,7 +384,7 @@ fn r#TestAgenerate__test_devolve_a_proxima_resposta_roteirizada(__args: Args) ->
                 &object::getattr(&object::local(&r#resultado, "resultado"), "role"),
                 &object::name("backend.vtypes.message.MessageRole.ASSISTANT"),
             ),
-            "unit/test_testing_mocks.py:66",
+            "unit/test_testing_mocks.py:73",
             None,
         );
         object::assert_(
@@ -390,7 +392,7 @@ fn r#TestAgenerate__test_devolve_a_proxima_resposta_roteirizada(__args: Args) ->
                 &object::getattr(&object::local(&r#client, "client"), "generate_calls"),
                 &Object::Int(1),
             ),
-            "unit/test_testing_mocks.py:67",
+            "unit/test_testing_mocks.py:74",
             None,
         );
         Object::None
@@ -454,7 +456,7 @@ fn r#TestAgenerate__test_resposta_com_tool_calls(__args: Args) -> Object {
                 ),
                 &object::str_("somar"),
             ),
-            "unit/test_testing_mocks.py:76",
+            "unit/test_testing_mocks.py:83",
             None,
         );
         Object::None

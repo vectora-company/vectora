@@ -120,7 +120,7 @@ fn r#test_planned_study_keeps_external_claim_as_unverified(__args: Args) -> Obje
             &object::getattr(&object::local(&r#study, "study"), "state"),
             &object::str_("planned"),
         ),
-        "unit/test_eval_studies.py:51",
+        "unit/test_eval_studies.py:52",
         None,
     );
     object::assert_(
@@ -128,7 +128,7 @@ fn r#test_planned_study_keeps_external_claim_as_unverified(__args: Args) -> Obje
             &object::getattr(&object::local(&r#study, "study"), "conclusion"),
             &object::str_("not_run"),
         ),
-        "unit/test_eval_studies.py:52",
+        "unit/test_eval_studies.py:53",
         None,
     );
     object::assert_(
@@ -142,7 +142,7 @@ fn r#test_planned_study_keeps_external_claim_as_unverified(__args: Args) -> Obje
             ),
             &object::str_("external_claim"),
         ),
-        "unit/test_eval_studies.py:53",
+        "unit/test_eval_studies.py:54",
         None,
     );
     Object::None
@@ -218,7 +218,7 @@ fn r#test_completed_study_requires_observed_results_and_direct_evidence(__args: 
             ),
             &object::str_("supported"),
         ),
-        "unit/test_eval_studies.py:76",
+        "unit/test_eval_studies.py:77",
         None,
     );
     Object::None
@@ -227,6 +227,7 @@ fn r#test_completed_study_requires_observed_results_and_direct_evidence(__args: 
 fn r#test_study_cannot_conclude_before_running_or_duplicate_evidence_ids(__args: Args) -> Object {
     let mut r#duplicate_evidence = Object::Unbound;
     let mut r#duplicated = Object::Unbound;
+    let mut r#evidence = Object::Unbound;
     let __manager4 = object::call(
         &object::name("pytest.raises"),
         Args::new(
@@ -271,19 +272,17 @@ fn r#test_study_cannot_conclude_before_running_or_duplicate_evidence_ids(__args:
             )]),
         ),
     ]);
+    r#evidence = object::list(vec![
+        object::local(&r#duplicate_evidence, "duplicate_evidence"),
+        object::call_method(
+            &object::local(&r#duplicate_evidence, "duplicate_evidence"),
+            "copy",
+            Args::new(vec![], vec![]),
+        ),
+    ]);
     r#duplicated = r#_study(Args::new(
         vec![],
-        vec![(
-            "evidence",
-            object::list(vec![
-                object::local(&r#duplicate_evidence, "duplicate_evidence"),
-                object::call_method(
-                    &object::local(&r#duplicate_evidence, "duplicate_evidence"),
-                    "copy",
-                    Args::new(vec![], vec![]),
-                ),
-            ]),
-        )],
+        vec![("evidence", object::local(&r#evidence, "evidence"))],
     ));
     let __manager6 = object::call(
         &object::name("pytest.raises"),
@@ -361,7 +360,7 @@ fn r#test_cli_validates_a_study_without_claiming_it_was_executed(__args: Args) -
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#result, "result"), &Object::Int(0)),
-        "unit/test_eval_studies.py:104",
+        "unit/test_eval_studies.py:106",
         None,
     );
     object::assert_(
@@ -369,7 +368,7 @@ fn r#test_cli_validates_a_study_without_claiming_it_was_executed(__args: Args) -
             &object::str_("estado=planned, conclusão=not_run"),
             &object::local(&r#output, "output"),
         ),
-        "unit/test_eval_studies.py:105",
+        "unit/test_eval_studies.py:107",
         None,
     );
     object::assert_(
@@ -377,7 +376,7 @@ fn r#test_cli_validates_a_study_without_claiming_it_was_executed(__args: Args) -
             &object::str_("não executa o experimento"),
             &object::local(&r#output, "output"),
         ),
-        "unit/test_eval_studies.py:106",
+        "unit/test_eval_studies.py:108",
         None,
     );
     Object::None
@@ -409,7 +408,7 @@ fn r#test_template_is_valid_as_a_plan(__args: Args) -> Object {
             &object::getattr(&object::local(&r#study, "study"), "state"),
             &object::str_("planned"),
         ),
-        "unit/test_eval_studies.py:114",
+        "unit/test_eval_studies.py:116",
         None,
     );
     object::assert_(
@@ -417,7 +416,7 @@ fn r#test_template_is_valid_as_a_plan(__args: Args) -> Object {
             &object::getattr(&object::local(&r#study, "study"), "conclusion"),
             &object::str_("not_run"),
         ),
-        "unit/test_eval_studies.py:115",
+        "unit/test_eval_studies.py:117",
         None,
     );
     Object::None

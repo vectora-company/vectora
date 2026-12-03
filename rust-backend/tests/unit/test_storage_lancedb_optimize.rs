@@ -151,7 +151,7 @@ fn r#TestOptimizeTable__test_chama_optimize_unificado_e_retorna_true(__args: Arg
         ));
         object::assert_(
             &object::is(&object::local(&r#ok, "ok"), &Object::Bool(true)),
-            "unit/test_storage_lancedb_optimize.py:57",
+            "unit/test_storage_lancedb_optimize.py:59",
             None,
         );
         object::assert_(
@@ -168,7 +168,7 @@ fn r#TestOptimizeTable__test_chama_optimize_unificado_e_retorna_true(__args: Arg
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_storage_lancedb_optimize.py:58",
+            "unit/test_storage_lancedb_optimize.py:60",
             None,
         );
         object::assert_(
@@ -185,7 +185,7 @@ fn r#TestOptimizeTable__test_chama_optimize_unificado_e_retorna_true(__args: Arg
                     Args::new(vec![], vec![("seconds", Object::Int(3600))]),
                 ),
             ),
-            "unit/test_storage_lancedb_optimize.py:59",
+            "unit/test_storage_lancedb_optimize.py:61",
             None,
         );
         object::assert_(
@@ -199,7 +199,7 @@ fn r#TestOptimizeTable__test_chama_optimize_unificado_e_retorna_true(__args: Arg
                     vec![],
                 ),
             )),
-            "unit/test_storage_lancedb_optimize.py:63",
+            "unit/test_storage_lancedb_optimize.py:65",
             None,
         );
         Object::None
@@ -223,7 +223,7 @@ fn r#TestOptimizeTable__test_falha_no_optimize_retorna_false_sem_propagar(__args
         ));
         object::assert_(
             &object::is(&object::local(&r#ok, "ok"), &Object::Bool(false)),
-            "unit/test_storage_lancedb_optimize.py:71",
+            "unit/test_storage_lancedb_optimize.py:73",
             None,
         );
         Object::None
@@ -298,7 +298,7 @@ fn r#TestScheduleOptimize__test_loop_roda_optimize_apos_o_intervalo(__args: Args
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_storage_lancedb_optimize.py:85",
+            "unit/test_storage_lancedb_optimize.py:87",
             None,
         );
         Object::None
@@ -333,7 +333,7 @@ fn r#TestScheduleOptimize__test_erro_inesperado_no_loop_nao_encerra_a_task(__arg
                 "done",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_storage_lancedb_optimize.py:97",
+            "unit/test_storage_lancedb_optimize.py:99",
             None,
         );
         object::call_method(

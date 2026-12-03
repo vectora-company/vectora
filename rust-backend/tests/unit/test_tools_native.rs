@@ -34,12 +34,12 @@ fn r#TestTimeNow__test_returns_iso_string_utc(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_tools_native.py:29",
+            "unit/test_tools_native.py:31",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("T"), &object::local(&r#result, "result")),
-            "unit/test_tools_native.py:30",
+            "unit/test_tools_native.py:32",
             None,
         );
         Object::None
@@ -56,7 +56,7 @@ fn r#TestTimeNow__test_default_timezone_is_utc(__args: Args) -> Object {
         ));
         object::assert_(
             &object::in_(&object::str_("T"), &object::local(&r#result, "result")),
-            "unit/test_tools_native.py:37",
+            "unit/test_tools_native.py:39",
             None,
         );
         Object::None
@@ -77,7 +77,7 @@ fn r#TestTimeNow__test_invalid_timezone_returns_error(__args: Args) -> Object {
                 "startswith",
                 Args::new(vec![object::str_("error:")], vec![]),
             ),
-            "unit/test_tools_native.py:44",
+            "unit/test_tools_native.py:46",
             None,
         );
         Object::None
@@ -132,7 +132,7 @@ fn r#TestTimeParse__test_iso_date_parses(__args: Args) -> Object {
         ));
         object::assert_(
             &object::in_(&object::str_("2024"), &object::local(&r#result, "result")),
-            "unit/test_tools_native.py:58",
+            "unit/test_tools_native.py:60",
             None,
         );
         object::assert_(
@@ -144,7 +144,7 @@ fn r#TestTimeParse__test_iso_date_parses(__args: Args) -> Object {
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_tools_native.py:59",
+            "unit/test_tools_native.py:61",
             None,
         );
         Object::None
@@ -161,7 +161,7 @@ fn r#TestTimeParse__test_date_only_parses(__args: Args) -> Object {
         ));
         object::assert_(
             &object::in_(&object::str_("2024"), &object::local(&r#result, "result")),
-            "unit/test_tools_native.py:66",
+            "unit/test_tools_native.py:68",
             None,
         );
         Object::None
@@ -185,7 +185,7 @@ fn r#TestTimeParse__test_invalid_date_returns_error(__args: Args) -> Object {
                 "startswith",
                 Args::new(vec![object::str_("error:")], vec![]),
             ),
-            "unit/test_tools_native.py:73",
+            "unit/test_tools_native.py:75",
             None,
         );
         Object::None
@@ -258,7 +258,7 @@ fn r#TestHashText__test_sha256_hash(__args: Args) -> Object {
                 &object::local(&r#result, "result"),
                 &object::local(&r#expected, "expected"),
             ),
-            "unit/test_tools_native.py:88",
+            "unit/test_tools_native.py:90",
             None,
         );
         Object::None
@@ -296,7 +296,7 @@ fn r#TestHashText__test_md5_hash(__args: Args) -> Object {
                 &object::local(&r#result, "result"),
                 &object::local(&r#expected, "expected"),
             ),
-            "unit/test_tools_native.py:96",
+            "unit/test_tools_native.py:98",
             None,
         );
         Object::None
@@ -325,7 +325,7 @@ fn r#TestHashText__test_sha512_hash(__args: Args) -> Object {
                 ),
                 &Object::Int(128),
             ),
-            "unit/test_tools_native.py:103",
+            "unit/test_tools_native.py:105",
             None,
         );
         Object::None
@@ -352,7 +352,7 @@ fn r#TestHashText__test_invalid_algorithm_returns_error(__args: Args) -> Object 
                 "startswith",
                 Args::new(vec![object::str_("error:")], vec![]),
             ),
-            "unit/test_tools_native.py:110",
+            "unit/test_tools_native.py:112",
             None,
         );
         Object::None
@@ -415,7 +415,7 @@ fn r#TestBase64__test_encode(__args: Args) -> Object {
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_tools_native.py:126",
+            "unit/test_tools_native.py:128",
             None,
         );
         Object::None
@@ -447,7 +447,7 @@ fn r#TestBase64__test_decode(__args: Args) -> Object {
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#result, "result"), &object::str_("world")),
-            "unit/test_tools_native.py:136",
+            "unit/test_tools_native.py:138",
             None,
         );
         Object::None
@@ -471,7 +471,7 @@ fn r#TestBase64__test_invalid_decode_returns_error(__args: Args) -> Object {
                 "startswith",
                 Args::new(vec![object::str_("error:")], vec![]),
             ),
-            "unit/test_tools_native.py:143",
+            "unit/test_tools_native.py:145",
             None,
         );
         Object::None
@@ -523,7 +523,7 @@ fn r#TestRegexTest__test_match_found(__args: Args) -> Object {
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#result, "result"), &object::str_("match")),
-            "unit/test_tools_native.py:157",
+            "unit/test_tools_native.py:159",
             None,
         );
         Object::None
@@ -549,7 +549,7 @@ fn r#TestRegexTest__test_no_match(__args: Args) -> Object {
                 &object::local(&r#result, "result"),
                 &object::str_("no match"),
             ),
-            "unit/test_tools_native.py:164",
+            "unit/test_tools_native.py:166",
             None,
         );
         Object::None
@@ -576,7 +576,7 @@ fn r#TestRegexTest__test_invalid_pattern_returns_error(__args: Args) -> Object {
                 "startswith",
                 Args::new(vec![object::str_("error:")], vec![]),
             ),
-            "unit/test_tools_native.py:171",
+            "unit/test_tools_native.py:173",
             None,
         );
         Object::None
@@ -639,7 +639,7 @@ fn r#TestJsonQuery__test_simple_key(__args: Args) -> Object {
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#result, "result"), &object::str_("Alice")),
-            "unit/test_tools_native.py:186",
+            "unit/test_tools_native.py:188",
             None,
         );
         Object::None
@@ -676,7 +676,7 @@ fn r#TestJsonQuery__test_nested_key(__args: Args) -> Object {
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#result, "result"), &object::str_("42")),
-            "unit/test_tools_native.py:194",
+            "unit/test_tools_native.py:196",
             None,
         );
         Object::None
@@ -710,7 +710,7 @@ fn r#TestJsonQuery__test_array_index(__args: Args) -> Object {
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#result, "result"), &object::str_("20")),
-            "unit/test_tools_native.py:202",
+            "unit/test_tools_native.py:204",
             None,
         );
         Object::None
@@ -737,7 +737,7 @@ fn r#TestJsonQuery__test_invalid_json_returns_error(__args: Args) -> Object {
                 "startswith",
                 Args::new(vec![object::str_("error:")], vec![]),
             ),
-            "unit/test_tools_native.py:209",
+            "unit/test_tools_native.py:211",
             None,
         );
         Object::None
@@ -772,7 +772,7 @@ fn r#TestJsonQuery__test_missing_key_returns_error(__args: Args) -> Object {
                 "startswith",
                 Args::new(vec![object::str_("error:")], vec![]),
             ),
-            "unit/test_tools_native.py:217",
+            "unit/test_tools_native.py:219",
             None,
         );
         Object::None
@@ -855,7 +855,7 @@ fn r#TestJwtDecode__test_decode_hs256_payload(__args: Args) -> Object {
                 ),
                 &object::str_("user1"),
             ),
-            "unit/test_tools_native.py:237",
+            "unit/test_tools_native.py:239",
             None,
         );
         object::assert_(
@@ -867,7 +867,7 @@ fn r#TestJwtDecode__test_decode_hs256_payload(__args: Args) -> Object {
                 ),
                 &object::str_("admin"),
             ),
-            "unit/test_tools_native.py:238",
+            "unit/test_tools_native.py:240",
             None,
         );
         Object::None
@@ -888,7 +888,7 @@ fn r#TestJwtDecode__test_malformed_token_returns_error(__args: Args) -> Object {
                 "startswith",
                 Args::new(vec![object::str_("error:")], vec![]),
             ),
-            "unit/test_tools_native.py:245",
+            "unit/test_tools_native.py:247",
             None,
         );
         Object::None
@@ -962,7 +962,9 @@ fn r#TestHttpRequest__test_get_returns_body_text(__args: Args) -> Object {
                         move |__args: Args| -> Object {
                             let self__ = self__.clone();
                             let mut self__ = __args.bind(0, "self", None);
-                            let mut ___ = __args.rest(1);
+                            let mut r#_exc_type = __args.bind(1, "_exc_type", None);
+                            let mut r#_exc = __args.bind(2, "_exc", None);
+                            let mut r#_traceback = __args.bind(3, "_traceback", None);
                             object::coroutine(move || Object::None)
                         }
                     }),
@@ -1027,7 +1029,7 @@ fn r#TestHttpRequest__test_get_returns_body_text(__args: Args) -> Object {
                 &object::local(&r#result, "result"),
                 &object::str_("{\"ok\": true}"),
             ),
-            "unit/test_tools_native.py:275",
+            "unit/test_tools_native.py:282",
             None,
         );
         Object::None
@@ -1067,7 +1069,9 @@ fn r#TestHttpRequest__test_connection_error_returns_error(__args: Args) -> Objec
                         move |__args: Args| -> Object {
                             let self__ = self__.clone();
                             let mut self__ = __args.bind(0, "self", None);
-                            let mut ___ = __args.rest(1);
+                            let mut r#_exc_type = __args.bind(1, "_exc_type", None);
+                            let mut r#_exc = __args.bind(2, "_exc", None);
+                            let mut r#_traceback = __args.bind(3, "_traceback", None);
                             object::coroutine(move || Object::None)
                         }
                     }),
@@ -1131,7 +1135,7 @@ fn r#TestHttpRequest__test_connection_error_returns_error(__args: Args) -> Objec
                 "startswith",
                 Args::new(vec![object::str_("error:")], vec![]),
             ),
-            "unit/test_tools_native.py:295",
+            "unit/test_tools_native.py:309",
             None,
         );
         Object::None
@@ -1178,7 +1182,7 @@ fn r#TestNativeToolsRegisteredByName__test_tool_registrada_com_nome_estavel(
     );
     object::assert_(
         &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-        "unit/test_tools_native.py:326",
+        "unit/test_tools_native.py:340",
         Some(object::fstring(vec![
             object::str_("tool "),
             object::format_value(&object::local(&r#name, "name"), "r", ""),
@@ -1190,7 +1194,7 @@ fn r#TestNativeToolsRegisteredByName__test_tool_registrada_com_nome_estavel(
             &object::getattr(&object::local(&r#spec, "spec"), "name"),
             &object::local(&r#name, "name"),
         ),
-        "unit/test_tools_native.py:327",
+        "unit/test_tools_native.py:341",
         None,
     );
     Object::None
@@ -1209,7 +1213,7 @@ fn r#TestNativeToolsRegisteredByName__test_ainvoke_via_registry_devolve_string(
         );
         object::assert_(
             &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-            "unit/test_tools_native.py:335",
+            "unit/test_tools_native.py:349",
             None,
         );
         r#result = object::await_(object::call_method(
@@ -1241,7 +1245,7 @@ fn r#TestNativeToolsRegisteredByName__test_ainvoke_via_registry_devolve_string(
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_tools_native.py:340",
+            "unit/test_tools_native.py:354",
             None,
         );
         Object::None
@@ -1261,7 +1265,7 @@ fn r#TestNativeToolsRegisteredByName__test_ainvoke_via_registry_argumento_invali
         );
         object::assert_(
             &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-            "unit/test_tools_native.py:351",
+            "unit/test_tools_native.py:365",
             None,
         );
         r#result = object::await_(object::call_method(
@@ -1287,7 +1291,7 @@ fn r#TestNativeToolsRegisteredByName__test_ainvoke_via_registry_argumento_invali
                 "startswith",
                 Args::new(vec![object::str_("error:")], vec![]),
             ),
-            "unit/test_tools_native.py:356",
+            "unit/test_tools_native.py:370",
             None,
         );
         Object::None

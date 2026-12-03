@@ -106,7 +106,7 @@ fn r#TestOptIn__test_sem_secao_computer_use_recusa_sem_tocar_na_tela(__args: Arg
                     (object::str_("code"), object::str_("opt_in_required")),
                 ]),
             ),
-            "unit/test_tools_computer_use.py:59",
+            "unit/test_tools_computer_use.py:63",
             None,
         );
         object::assert_(
@@ -117,7 +117,7 @@ fn r#TestOptIn__test_sem_secao_computer_use_recusa_sem_tocar_na_tela(__args: Arg
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_tools_computer_use.py:60",
+            "unit/test_tools_computer_use.py:64",
             None,
         );
         Object::None
@@ -187,7 +187,7 @@ fn r#TestOptIn__test_com_secao_habilitada_a_tool_executa(__args: Args) -> Object
                     (object::str_("code"), object::str_("window_unavailable")),
                 ]),
             ),
-            "unit/test_tools_computer_use.py:70",
+            "unit/test_tools_computer_use.py:74",
             None,
         );
         Object::None
@@ -224,7 +224,7 @@ fn r#TestOptIn__test_le_o_toml_de_verdade_via_load_workspace_config(__args: Args
             ),
             &Object::Bool(true),
         ),
-        "unit/test_tools_computer_use.py:80",
+        "unit/test_tools_computer_use.py:84",
         None,
     );
     r#outro = object::div(
@@ -261,7 +261,7 @@ fn r#TestOptIn__test_le_o_toml_de_verdade_via_load_workspace_config(__args: Args
             ),
             &Object::Bool(false),
         ),
-        "unit/test_tools_computer_use.py:89",
+        "unit/test_tools_computer_use.py:93",
         None,
     );
     r#vazio = object::div(
@@ -287,7 +287,7 @@ fn r#TestOptIn__test_le_o_toml_de_verdade_via_load_workspace_config(__args: Args
             ),
             &Object::Bool(false),
         ),
-        "unit/test_tools_computer_use.py:94",
+        "unit/test_tools_computer_use.py:98",
         None,
     );
     Object::None
@@ -492,7 +492,7 @@ fn r#TestAcoes__test_screenshot_devolve_path_do_arquivo_gerado(__args: Args) -> 
                 "endswith",
                 Args::new(vec![object::str_(".png")], vec![]),
             ),
-            "unit/test_tools_computer_use.py:122",
+            "unit/test_tools_computer_use.py:126",
             None,
         );
         object::assert_(
@@ -510,7 +510,7 @@ fn r#TestAcoes__test_screenshot_devolve_path_do_arquivo_gerado(__args: Args) -> 
                 "is_absolute",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_tools_computer_use.py:123",
+            "unit/test_tools_computer_use.py:127",
             None,
         );
         Object::None
@@ -581,7 +581,7 @@ fn r#TestAcoes__test_click_exige_coordenadas_e_falha_de_biblioteca_vira_erro_tip
                 &object::getitem(&object::local(&r#saida, "saida"), &object::str_("action")),
                 &object::str_("click"),
             ),
-            "unit/test_tools_computer_use.py:136",
+            "unit/test_tools_computer_use.py:140",
             None,
         );
         object::assert_(
@@ -592,7 +592,7 @@ fn r#TestAcoes__test_click_exige_coordenadas_e_falha_de_biblioteca_vira_erro_tip
                     Object::Int(200),
                 ])]),
             ),
-            "unit/test_tools_computer_use.py:137",
+            "unit/test_tools_computer_use.py:141",
             None,
         );
         object::call_method(
@@ -624,7 +624,7 @@ fn r#TestAcoes__test_click_exige_coordenadas_e_falha_de_biblioteca_vira_erro_tip
                     (object::str_("code"), object::str_("invalid_coordinates")),
                 ]),
             ),
-            "unit/test_tools_computer_use.py:144",
+            "unit/test_tools_computer_use.py:148",
             None,
         );
         object::assert_(
@@ -632,7 +632,7 @@ fn r#TestAcoes__test_click_exige_coordenadas_e_falha_de_biblioteca_vira_erro_tip
                 &object::local(&r#chamadas, "chamadas"),
                 &object::list(vec![]),
             ),
-            "unit/test_tools_computer_use.py:145",
+            "unit/test_tools_computer_use.py:149",
             None,
         );
         Object::None
@@ -693,7 +693,7 @@ fn r#TestAcoes__test_type_text_digita_e_texto_vazio_e_recusado(__args: Args) -> 
                 &object::getitem(&object::local(&r#saida, "saida"), &object::str_("action")),
                 &object::str_("type_text"),
             ),
-            "unit/test_tools_computer_use.py:158",
+            "unit/test_tools_computer_use.py:162",
             None,
         );
         object::assert_(
@@ -701,7 +701,7 @@ fn r#TestAcoes__test_type_text_digita_e_texto_vazio_e_recusado(__args: Args) -> 
                 &object::local(&r#digitado, "digitado"),
                 &object::list(vec![object::str_("oi")]),
             ),
-            "unit/test_tools_computer_use.py:159",
+            "unit/test_tools_computer_use.py:163",
             None,
         );
         object::call_method(
@@ -734,7 +734,7 @@ fn r#TestAcoes__test_type_text_digita_e_texto_vazio_e_recusado(__args: Args) -> 
                     (object::str_("code"), object::str_("text_required")),
                 ]),
             ),
-            "unit/test_tools_computer_use.py:165",
+            "unit/test_tools_computer_use.py:169",
             None,
         );
         object::assert_(
@@ -742,7 +742,7 @@ fn r#TestAcoes__test_type_text_digita_e_texto_vazio_e_recusado(__args: Args) -> 
                 &object::local(&r#digitado, "digitado"),
                 &object::list(vec![]),
             ),
-            "unit/test_tools_computer_use.py:166",
+            "unit/test_tools_computer_use.py:170",
             None,
         );
         Object::None
@@ -806,7 +806,7 @@ fn r#TestAcoes__test_falha_da_biblioteca_de_automacao_nunca_propaga(__args: Args
                     (object::str_("code"), object::str_("platform_failure")),
                 ]),
             ),
-            "unit/test_tools_computer_use.py:180",
+            "unit/test_tools_computer_use.py:184",
             None,
         );
         Object::None
@@ -841,7 +841,7 @@ fn r#TestAcoes__test_acao_desconhecida_e_recusada(__args: Args) -> Object {
                     (object::str_("code"), object::str_("invalid_action")),
                 ]),
             ),
-            "unit/test_tools_computer_use.py:184",
+            "unit/test_tools_computer_use.py:188",
             None,
         );
         object::assert_(
@@ -849,7 +849,7 @@ fn r#TestAcoes__test_acao_desconhecida_e_recusada(__args: Args) -> Object {
                 &object::str_("explodir_tudo"),
                 &object::local(&r#saida, "saida"),
             ),
-            "unit/test_tools_computer_use.py:185",
+            "unit/test_tools_computer_use.py:189",
             None,
         );
         Object::None
@@ -1007,7 +1007,7 @@ fn r#TestApisWindowsSimuladas__test_clique_converte_coordenadas_e_publica_na_hwn
                 ]),
             ]),
         ),
-        "unit/test_tools_computer_use.py:208",
+        "unit/test_tools_computer_use.py:212",
         None,
     );
     Object::None
@@ -1107,7 +1107,7 @@ fn r#TestApisWindowsSimuladas__test_texto_publica_cada_caractere_somente_na_hwnd
                 ]),
             ]),
         ),
-        "unit/test_tools_computer_use.py:223",
+        "unit/test_tools_computer_use.py:227",
         None,
     );
     Object::None
@@ -1187,7 +1187,7 @@ fn r#TestApisWindowsSimuladas__test_captura_passes_a_hwnd_validada_ao_imagegrab(
                             ),
                             &object::str_("PNG"),
                         ),
-                        "unit/test_tools_computer_use.py:237",
+                        "unit/test_tools_computer_use.py:241",
                         None,
                     );
                     Object::None
@@ -1277,7 +1277,7 @@ fn r#TestApisWindowsSimuladas__test_captura_passes_a_hwnd_validada_ao_imagegrab(
                 (object::str_("window"), Object::Int(99)),
             ])]),
         ),
-        "unit/test_tools_computer_use.py:248",
+        "unit/test_tools_computer_use.py:252",
         None,
     );
     Object::None
@@ -1316,7 +1316,7 @@ fn r#TestAprovacaoSempreObrigatoria__test_computer_use_pausa_mesmo_em_bypass(
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_tools_computer_use.py:259",
+            "unit/test_tools_computer_use.py:263",
             None,
         );
         object::assert_(
@@ -1334,7 +1334,7 @@ fn r#TestAprovacaoSempreObrigatoria__test_computer_use_pausa_mesmo_em_bypass(
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_tools_computer_use.py:260",
+            "unit/test_tools_computer_use.py:264",
             None,
         );
         object::assert_(
@@ -1352,7 +1352,7 @@ fn r#TestAprovacaoSempreObrigatoria__test_computer_use_pausa_mesmo_em_bypass(
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_tools_computer_use.py:261",
+            "unit/test_tools_computer_use.py:265",
             None,
         );
     }
@@ -1366,7 +1366,7 @@ fn r#TestAprovacaoSempreObrigatoria__test_esta_em_require_approval(__args: Args)
             &object::str_("computer_use"),
             &object::name("backend.engine.hitl.REQUIRE_APPROVAL"),
         ),
-        "unit/test_tools_computer_use.py:266",
+        "unit/test_tools_computer_use.py:270",
         None,
     );
     object::assert_(
@@ -1374,7 +1374,7 @@ fn r#TestAprovacaoSempreObrigatoria__test_esta_em_require_approval(__args: Args)
             &object::str_("select_desktop_window"),
             &object::name("backend.engine.hitl.REQUIRE_APPROVAL"),
         ),
-        "unit/test_tools_computer_use.py:267",
+        "unit/test_tools_computer_use.py:271",
         None,
     );
     object::assert_(
@@ -1382,7 +1382,7 @@ fn r#TestAprovacaoSempreObrigatoria__test_esta_em_require_approval(__args: Args)
             &object::str_("focus_desktop_window"),
             &object::name("backend.engine.hitl.REQUIRE_APPROVAL"),
         ),
-        "unit/test_tools_computer_use.py:268",
+        "unit/test_tools_computer_use.py:272",
         None,
     );
     Object::None
@@ -1400,7 +1400,7 @@ fn r#TestAprovacaoSempreObrigatoria__test_registrada_em_all_tools(__args: Args) 
             }
             object::set(__out)
         }),
-        "unit/test_tools_computer_use.py:273",
+        "unit/test_tools_computer_use.py:277",
         None,
     );
     Object::None
@@ -1537,7 +1537,7 @@ fn r#TestJanelaSelecionada__test_listagem_e_selecao_sao_limitadas_ao_contexto(
                     (object::str_("visible"), Object::Bool(true)),
                 ])]),
             ),
-            "unit/test_tools_computer_use.py:291",
+            "unit/test_tools_computer_use.py:295",
             None,
         );
         object::assert_(
@@ -1548,7 +1548,7 @@ fn r#TestJanelaSelecionada__test_listagem_e_selecao_sao_limitadas_ao_contexto(
                 ),
                 &object::str_("selected"),
             ),
-            "unit/test_tools_computer_use.py:299",
+            "unit/test_tools_computer_use.py:303",
             None,
         );
         Object::None
@@ -1707,12 +1707,12 @@ fn r#TestJanelaSelecionada__test_click_fora_da_janela_e_bloqueado(__args: Args) 
                     (object::str_("code"), object::str_("invalid_coordinates")),
                 ]),
             ),
-            "unit/test_tools_computer_use.py:322",
+            "unit/test_tools_computer_use.py:326",
             None,
         );
         object::assert_(
             &object::cmp_eq(&object::local(&r#clicked, "clicked"), &object::list(vec![])),
-            "unit/test_tools_computer_use.py:323",
+            "unit/test_tools_computer_use.py:327",
             None,
         );
         Object::None
@@ -1864,7 +1864,7 @@ fn r#TestJanelaSelecionada__test_perda_de_foco_bloqueia_entrada_e_audita_sem_dad
                 let mut r#args = __args.rest(0);
                 let mut r#kwargs = __args.rest_kw(&[]);
                 object::coroutine(move || {
-                    object::pending("unit/test_tools_computer_use.py:347", "args");
+                    object::pending("unit/test_tools_computer_use.py:353", "args");
                     object::call_method(
                         &object::local(&r#auditorias, "auditorias"),
                         "append",
@@ -1936,12 +1936,12 @@ fn r#TestJanelaSelecionada__test_perda_de_foco_bloqueia_entrada_e_audita_sem_dad
                     (object::str_("code"), object::str_("focus_lost")),
                 ]),
             ),
-            "unit/test_tools_computer_use.py:356",
+            "unit/test_tools_computer_use.py:362",
             None,
         );
         object::assert_(
             &object::cmp_eq(&object::local(&r#entrada, "entrada"), &object::list(vec![])),
-            "unit/test_tools_computer_use.py:357",
+            "unit/test_tools_computer_use.py:363",
             None,
         );
         object::assert_(
@@ -1952,7 +1952,7 @@ fn r#TestJanelaSelecionada__test_perda_de_foco_bloqueia_entrada_e_audita_sem_dad
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_tools_computer_use.py:358",
+            "unit/test_tools_computer_use.py:364",
             None,
         );
         object::assert_(
@@ -1960,7 +1960,7 @@ fn r#TestJanelaSelecionada__test_perda_de_foco_bloqueia_entrada_e_audita_sem_dad
                 &object::str_("window_id"),
                 &object::getitem(&object::local(&r#auditorias, "auditorias"), &Object::Int(0)),
             ),
-            "unit/test_tools_computer_use.py:359",
+            "unit/test_tools_computer_use.py:365",
             None,
         );
         Object::None
@@ -2009,7 +2009,7 @@ fn r#test_desktop_registry_invalidate_e_rate_limit_atomico(__args: Args) -> Obje
             ),
             &Object::Int(30),
         ),
-        "unit/test_tools_computer_use.py:366",
+        "unit/test_tools_computer_use.py:372",
         None,
     );
     object::call_method(
@@ -2026,7 +2026,7 @@ fn r#test_desktop_registry_invalidate_e_rate_limit_atomico(__args: Args) -> Obje
             ),
             &Object::Bool(true),
         ),
-        "unit/test_tools_computer_use.py:368",
+        "unit/test_tools_computer_use.py:374",
         None,
     );
     Object::None
@@ -2178,7 +2178,7 @@ fn r#test_desktop_registry_expira_selecao_e_isola_contextos(__args: Args) -> Obj
             ]),
             &object::getattr(&object::local(&r#registry, "registry"), "_selections"),
         ),
-        "unit/test_tools_computer_use.py:401",
+        "unit/test_tools_computer_use.py:407",
         None,
     );
     object::assert_(
@@ -2190,7 +2190,7 @@ fn r#test_desktop_registry_expira_selecao_e_isola_contextos(__args: Args) -> Obj
             ]),
             &object::getattr(&object::local(&r#registry, "registry"), "_selections"),
         ),
-        "unit/test_tools_computer_use.py:402",
+        "unit/test_tools_computer_use.py:408",
         None,
     );
     Object::None

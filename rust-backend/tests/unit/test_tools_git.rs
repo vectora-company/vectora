@@ -68,9 +68,9 @@ fn r#mock_ws(__args: Args) -> Object {
     Object::None
 }
 
-fn r#_make_config(ws_id__arg: String) -> Object {
+fn r#_make_config(ws_id__arg: String) -> BTreeMap<String, BTreeMap<String, String>> {
     let mut r#ws_id = Object::from(ws_id__arg);
-    return convert::to::<Object>(
+    return convert::to::<BTreeMap<String, BTreeMap<String, String>>>(
         &object::dict(vec![(
             object::str_("configurable"),
             object::dict(vec![
@@ -81,15 +81,18 @@ fn r#_make_config(ws_id__arg: String) -> Object {
                 (object::str_("thread_id"), object::str_("t1")),
             ]),
         )]),
-        "unit/test_tools_git.py:46",
+        "unit/test_tools_git.py:53",
     );
-    convert::to::<Object>(&Object::None, "unit/test_tools_git.py:45")
+    convert::to::<BTreeMap<String, BTreeMap<String, String>>>(
+        &Object::None,
+        "unit/test_tools_git.py:52",
+    )
 }
 
 fn r#_make_config__call(__args: Args) -> Object {
     Object::from(r#_make_config(convert::to::<String>(
         &__args.bind(0, "ws_id", None),
-        "unit/test_tools_git.py:45",
+        "unit/test_tools_git.py:52",
     )))
 }
 
@@ -102,7 +105,7 @@ fn r#_tool_extras(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-        "unit/test_tools_git.py:51",
+        "unit/test_tools_git.py:58",
         Some(object::fstring(vec![
             object::str_("tool "),
             object::format_value(&object::local(&r#name, "name"), "r", ""),
@@ -177,7 +180,7 @@ fn r#test_git_stage_ok(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_tools_git.py:71",
+            "unit/test_tools_git.py:78",
             None,
         );
         object::assert_(
@@ -185,7 +188,7 @@ fn r#test_git_stage_ok(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("action")),
                 &object::str_("stage"),
             ),
-            "unit/test_tools_git.py:72",
+            "unit/test_tools_git.py:79",
             None,
         );
         object::assert_(
@@ -193,7 +196,7 @@ fn r#test_git_stage_ok(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("path")),
                 &object::str_("src/main.py"),
             ),
-            "unit/test_tools_git.py:73",
+            "unit/test_tools_git.py:80",
             None,
         );
         object::call_method(
@@ -275,7 +278,7 @@ fn r#test_git_stage_path_vazio(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_git.py:88",
+            "unit/test_tools_git.py:95",
             None,
         );
         object::call_method(
@@ -365,7 +368,7 @@ fn r#test_git_stage_git_error(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_git.py:106",
+            "unit/test_tools_git.py:113",
             None,
         );
         object::assert_(
@@ -373,7 +376,7 @@ fn r#test_git_stage_git_error(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("code")),
                 &object::str_("git_command_failed"),
             ),
-            "unit/test_tools_git.py:107",
+            "unit/test_tools_git.py:114",
             None,
         );
         Object::None
@@ -444,7 +447,7 @@ fn r#test_git_unstage_ok(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_tools_git.py:126",
+            "unit/test_tools_git.py:133",
             None,
         );
         object::assert_(
@@ -452,7 +455,7 @@ fn r#test_git_unstage_ok(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("action")),
                 &object::str_("unstage"),
             ),
-            "unit/test_tools_git.py:127",
+            "unit/test_tools_git.py:134",
             None,
         );
         object::call_method(
@@ -538,7 +541,7 @@ fn r#test_git_unstage_path_vazio(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_git.py:142",
+            "unit/test_tools_git.py:149",
             None,
         );
         object::call_method(
@@ -628,7 +631,7 @@ fn r#test_git_unstage_git_error(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_git.py:160",
+            "unit/test_tools_git.py:167",
             None,
         );
         object::assert_(
@@ -636,7 +639,7 @@ fn r#test_git_unstage_git_error(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("code")),
                 &object::str_("git_command_failed"),
             ),
-            "unit/test_tools_git.py:161",
+            "unit/test_tools_git.py:168",
             None,
         );
         Object::None
@@ -822,7 +825,7 @@ fn r#test_git_stage_real_repo_adds_to_index(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_tools_git.py:214",
+            "unit/test_tools_git.py:225",
             None,
         );
         r#staged_paths = {
@@ -845,7 +848,7 @@ fn r#test_git_stage_real_repo_adds_to_index(__args: Args) -> Object {
                 &object::str_("novo.py"),
                 &object::local(&r#staged_paths, "staged_paths"),
             ),
-            "unit/test_tools_git.py:216",
+            "unit/test_tools_git.py:227",
             None,
         );
         Object::None
@@ -893,7 +896,7 @@ fn r#test_git_unstage_real_repo_removes_from_index(__args: Args) -> Object {
                 }
                 object::set(__out)
             }),
-            "unit/test_tools_git.py:224",
+            "unit/test_tools_git.py:237",
             None,
         );
         r#result_raw = object::await_(object::call(
@@ -931,7 +934,7 @@ fn r#test_git_unstage_real_repo_removes_from_index(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_tools_git.py:231",
+            "unit/test_tools_git.py:244",
             None,
         );
         object::assert_(
@@ -940,7 +943,7 @@ fn r#test_git_unstage_real_repo_removes_from_index(__args: Args) -> Object {
                 "is_dirty",
                 Args::new(vec![], vec![("untracked_files", Object::Bool(true))]),
             ),
-            "unit/test_tools_git.py:233",
+            "unit/test_tools_git.py:246",
             None,
         );
         Object::None
@@ -975,7 +978,7 @@ fn r#test_git_discard_real_repo_reverte_mudanca_nao_staged(__args: Args) -> Obje
                 "is_dirty",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_tools_git.py:246",
+            "unit/test_tools_git.py:261",
             None,
         );
         r#result_raw = object::await_(object::call(
@@ -1013,7 +1016,7 @@ fn r#test_git_discard_real_repo_reverte_mudanca_nao_staged(__args: Args) -> Obje
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_tools_git.py:253",
+            "unit/test_tools_git.py:268",
             None,
         );
         object::assert_(
@@ -1025,7 +1028,7 @@ fn r#test_git_discard_real_repo_reverte_mudanca_nao_staged(__args: Args) -> Obje
                 ),
                 &object::str_("# repo\n"),
             ),
-            "unit/test_tools_git.py:254",
+            "unit/test_tools_git.py:269",
             None,
         );
         Object::None
@@ -1096,7 +1099,7 @@ fn r#test_git_discard_path_vazio(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_git.py:267",
+            "unit/test_tools_git.py:282",
             None,
         );
         Object::None
@@ -1150,7 +1153,7 @@ fn r#test_git_discard_arquivo_sem_mudanca_nao_lanca(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_tools_git.py:279",
+            "unit/test_tools_git.py:296",
             None,
         );
         Object::None
@@ -1165,7 +1168,7 @@ fn r#test_git_discard_e_destructive(__args: Args) -> Object {
             &object::getattr(&object::local(&r#meta, "meta"), "destructive"),
             &Object::Bool(true),
         ),
-        "unit/test_tools_git.py:284",
+        "unit/test_tools_git.py:301",
         None,
     );
     Object::None
@@ -1203,7 +1206,7 @@ fn r#test_git_stash_apply_aplica_sem_remover(__args: Args) -> Object {
                 "is_dirty",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_tools_git.py:297",
+            "unit/test_tools_git.py:316",
             None,
         );
         r#result_raw = object::await_(object::call(
@@ -1241,7 +1244,7 @@ fn r#test_git_stash_apply_aplica_sem_remover(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_tools_git.py:304",
+            "unit/test_tools_git.py:323",
             None,
         );
         object::assert_(
@@ -1249,7 +1252,7 @@ fn r#test_git_stash_apply_aplica_sem_remover(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("action")),
                 &object::str_("apply"),
             ),
-            "unit/test_tools_git.py:305",
+            "unit/test_tools_git.py:324",
             None,
         );
         object::assert_(
@@ -1258,7 +1261,7 @@ fn r#test_git_stash_apply_aplica_sem_remover(__args: Args) -> Object {
                 "is_dirty",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_tools_git.py:306",
+            "unit/test_tools_git.py:325",
             None,
         );
         r#stash_list = object::call_method(
@@ -1275,7 +1278,7 @@ fn r#test_git_stash_apply_aplica_sem_remover(__args: Args) -> Object {
                 ),
                 &object::str_(""),
             ),
-            "unit/test_tools_git.py:309",
+            "unit/test_tools_git.py:328",
             None,
         );
         Object::None
@@ -1342,7 +1345,7 @@ fn r#test_git_stash_pop_ainda_remove_do_stash_regressao(__args: Args) -> Object 
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_tools_git.py:323",
+            "unit/test_tools_git.py:344",
             None,
         );
         object::assert_(
@@ -1358,7 +1361,7 @@ fn r#test_git_stash_pop_ainda_remove_do_stash_regressao(__args: Args) -> Object 
                 ),
                 &object::str_(""),
             ),
-            "unit/test_tools_git.py:324",
+            "unit/test_tools_git.py:345",
             None,
         );
         Object::None
@@ -1436,7 +1439,7 @@ fn r#test_git_compare_sem_file_path_mantem_lista_de_arquivos_regressao(__args: A
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_tools_git.py:350",
+            "unit/test_tools_git.py:371",
             None,
         );
         object::assert_(
@@ -1461,12 +1464,12 @@ fn r#test_git_compare_sem_file_path_mantem_lista_de_arquivos_regressao(__args: A
                     vec![],
                 ),
             ),
-            "unit/test_tools_git.py:351",
+            "unit/test_tools_git.py:372",
             None,
         );
         object::assert_(
             &object::not_in(&object::str_("patch"), &object::local(&r#result, "result")),
-            "unit/test_tools_git.py:352",
+            "unit/test_tools_git.py:373",
             None,
         );
         Object::None
@@ -1545,7 +1548,7 @@ fn r#test_git_compare_com_file_path_devolve_hunks_do_arquivo(__args: Args) -> Ob
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_tools_git.py:372",
+            "unit/test_tools_git.py:395",
             None,
         );
         object::assert_(
@@ -1553,7 +1556,7 @@ fn r#test_git_compare_com_file_path_devolve_hunks_do_arquivo(__args: Args) -> Ob
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("path")),
                 &object::str_("README.md"),
             ),
-            "unit/test_tools_git.py:373",
+            "unit/test_tools_git.py:396",
             None,
         );
         object::assert_(
@@ -1561,7 +1564,7 @@ fn r#test_git_compare_com_file_path_devolve_hunks_do_arquivo(__args: Args) -> Ob
                 &object::str_("linha nova"),
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("patch")),
             ),
-            "unit/test_tools_git.py:374",
+            "unit/test_tools_git.py:397",
             None,
         );
         Object::None
@@ -1576,7 +1579,7 @@ fn r#test_git_stage_tem_invalidates_git(__args: Args) -> Object {
             &object::str_("git"),
             &object::getattr(&object::local(&r#meta, "meta"), "invalidates"),
         ),
-        "unit/test_tools_git.py:384",
+        "unit/test_tools_git.py:407",
         None,
     );
     Object::None
@@ -1590,7 +1593,7 @@ fn r#test_git_unstage_tem_invalidates_git(__args: Args) -> Object {
             &object::str_("git"),
             &object::getattr(&object::local(&r#meta, "meta"), "invalidates"),
         ),
-        "unit/test_tools_git.py:389",
+        "unit/test_tools_git.py:412",
         None,
     );
     Object::None
@@ -1604,7 +1607,7 @@ fn r#test_git_commit_tem_invalidates_git(__args: Args) -> Object {
             &object::str_("git"),
             &object::getattr(&object::local(&r#meta, "meta"), "invalidates"),
         ),
-        "unit/test_tools_git.py:394",
+        "unit/test_tools_git.py:417",
         None,
     );
     Object::None
@@ -1618,7 +1621,7 @@ fn r#test_git_checkout_tem_invalidates_files_e_git(__args: Args) -> Object {
             &object::str_("git"),
             &object::getattr(&object::local(&r#meta, "meta"), "invalidates"),
         ),
-        "unit/test_tools_git.py:399",
+        "unit/test_tools_git.py:422",
         None,
     );
     object::assert_(
@@ -1626,7 +1629,7 @@ fn r#test_git_checkout_tem_invalidates_files_e_git(__args: Args) -> Object {
             &object::str_("files"),
             &object::getattr(&object::local(&r#meta, "meta"), "invalidates"),
         ),
-        "unit/test_tools_git.py:400",
+        "unit/test_tools_git.py:423",
         None,
     );
     Object::None
@@ -1640,7 +1643,7 @@ fn r#test_git_pull_tem_invalidates_files_e_git(__args: Args) -> Object {
             &object::str_("git"),
             &object::getattr(&object::local(&r#meta, "meta"), "invalidates"),
         ),
-        "unit/test_tools_git.py:405",
+        "unit/test_tools_git.py:428",
         None,
     );
     object::assert_(
@@ -1648,7 +1651,7 @@ fn r#test_git_pull_tem_invalidates_files_e_git(__args: Args) -> Object {
             &object::str_("files"),
             &object::getattr(&object::local(&r#meta, "meta"), "invalidates"),
         ),
-        "unit/test_tools_git.py:406",
+        "unit/test_tools_git.py:429",
         None,
     );
     Object::None
@@ -1740,7 +1743,7 @@ fn r#TestGitCommandNotFound__test_git_diff_com_git_nao_instalado_nao_propaga(
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("git_not_found"),
             ),
-            "unit/test_tools_git.py:436",
+            "unit/test_tools_git.py:461",
             None,
         );
         Object::None
@@ -1830,7 +1833,7 @@ fn r#TestGitCommandNotFound__test_git_log_com_git_nao_instalado_nao_propaga(
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("git_not_found"),
             ),
-            "unit/test_tools_git.py:454",
+            "unit/test_tools_git.py:481",
             None,
         );
         Object::None
@@ -1870,7 +1873,7 @@ fn r#TestGitCommandNotFound__test_safe_call_converte_git_command_not_found(__arg
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("git_not_found"),
         ),
-        "unit/test_tools_git.py:465",
+        "unit/test_tools_git.py:492",
         None,
     );
     Object::None
@@ -1900,7 +1903,7 @@ fn r#TestGitCommandNotFound__test_safe_call_converte_excecao_generica(__args: Ar
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("error"),
         ),
-        "unit/test_tools_git.py:474",
+        "unit/test_tools_git.py:501",
         None,
     );
     object::assert_(
@@ -1917,7 +1920,7 @@ fn r#TestGitCommandNotFound__test_safe_call_converte_excecao_generica(__args: Ar
                 ),
             ),
         ),
-        "unit/test_tools_git.py:475",
+        "unit/test_tools_git.py:502",
         None,
     );
     Object::None
@@ -1948,7 +1951,7 @@ fn r#TestGitCommandNotFound__test_safe_call_repassa_resultado_de_sucesso(__args:
                 (object::str_("value"), Object::Int(42)),
             ]),
         ),
-        "unit/test_tools_git.py:481",
+        "unit/test_tools_git.py:508",
         None,
     );
     Object::None

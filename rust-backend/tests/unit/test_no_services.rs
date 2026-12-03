@@ -35,7 +35,7 @@ fn r#test_cli_accepts_no_services(__args: Args) -> Object {
             ),
             "no_services",
         ),
-        "unit/test_no_services.py:12",
+        "unit/test_no_services.py:15",
         None,
     );
     object::assert_(
@@ -53,7 +53,7 @@ fn r#test_cli_accepts_no_services(__args: Args) -> Object {
             ),
             "no_services",
         )),
-        "unit/test_no_services.py:13",
+        "unit/test_no_services.py:16",
         None,
     );
     Object::None
@@ -168,7 +168,7 @@ fn r#test_no_services_never_validates_or_overwrites_license(__args: Args) -> Obj
                 &object::getattr(&object::local(&r#result, "result"), "tier"),
                 &object::str_("free"),
             ),
-            "unit/test_no_services.py:29",
+            "unit/test_no_services.py:34",
             None,
         );
         object::call_method(
@@ -220,7 +220,7 @@ fn r#test_gateway_does_not_schedule_connection(__args: Args) -> Object {
             &object::getattr(&object::local(&r#client, "client"), "_task"),
             &Object::None,
         ),
-        "unit/test_no_services.py:40",
+        "unit/test_no_services.py:47",
         None,
     );
     Object::None
@@ -286,7 +286,7 @@ fn r#test_hosted_catalogs_do_not_construct_http_client(__args: Args) -> Object {
                 )),
                 &object::list(vec![]),
             ),
-            "unit/test_no_services.py:54",
+            "unit/test_no_services.py:63",
             None,
         );
         object::assert_(
@@ -300,7 +300,7 @@ fn r#test_hosted_catalogs_do_not_construct_http_client(__args: Args) -> Object {
                 ),
                 &object::str_("unavailable"),
             ),
-            "unit/test_no_services.py:55",
+            "unit/test_no_services.py:64",
             None,
         );
         Object::None
@@ -344,7 +344,7 @@ fn r#test_oauth_broker_is_disabled_despite_configured_credentials(__args: Args) 
             &object::name("backend.api.handlers.oauth._broker_enabled"),
             Args::new(vec![], vec![]),
         )),
-        "unit/test_no_services.py:66",
+        "unit/test_no_services.py:77",
         None,
     );
     Object::None

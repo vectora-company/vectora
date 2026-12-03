@@ -163,7 +163,7 @@ fn r#TestPasswordHashing__test_hash_is_not_plaintext(__args: Args) -> Object {
     );
     object::assert_(
         &object::cmp_ne(&object::local(&r#h, "h"), &object::str_("senhasegura123")),
-        "unit/test_services_auth.py:80",
+        "unit/test_services_auth.py:85",
         None,
     );
     object::assert_(
@@ -174,7 +174,7 @@ fn r#TestPasswordHashing__test_hash_is_not_plaintext(__args: Args) -> Object {
             ),
             &Object::Int(20),
         ),
-        "unit/test_services_auth.py:81",
+        "unit/test_services_auth.py:86",
         None,
     );
     Object::None
@@ -198,7 +198,7 @@ fn r#TestPasswordHashing__test_verify_correct_password(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_services_auth.py:87",
+        "unit/test_services_auth.py:92",
         None,
     );
     Object::None
@@ -222,7 +222,7 @@ fn r#TestPasswordHashing__test_verify_wrong_password(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_services_auth.py:93",
+        "unit/test_services_auth.py:98",
         None,
     );
     Object::None
@@ -242,7 +242,7 @@ fn r#TestPasswordHashing__test_two_hashes_of_same_password_differ(__args: Args) 
     );
     object::assert_(
         &object::cmp_ne(&object::local(&r#h1, "h1"), &object::local(&r#h2, "h2")),
-        "unit/test_services_auth.py:100",
+        "unit/test_services_auth.py:105",
         None,
     );
     Object::None
@@ -320,7 +320,7 @@ fn r#TestJWT__test_create_and_decode_access_token(__args: Args) -> Object {
             &object::getitem(&object::local(&r#payload, "payload"), &object::str_("sub")),
             &object::str_("u-1"),
         ),
-        "unit/test_services_auth.py:121",
+        "unit/test_services_auth.py:126",
         None,
     );
     object::assert_(
@@ -331,7 +331,7 @@ fn r#TestJWT__test_create_and_decode_access_token(__args: Args) -> Object {
             ),
             &object::str_("test@example.com"),
         ),
-        "unit/test_services_auth.py:122",
+        "unit/test_services_auth.py:127",
         None,
     );
     object::assert_(
@@ -339,7 +339,7 @@ fn r#TestJWT__test_create_and_decode_access_token(__args: Args) -> Object {
             &object::getitem(&object::local(&r#payload, "payload"), &object::str_("role")),
             &object::str_("member"),
         ),
-        "unit/test_services_auth.py:123",
+        "unit/test_services_auth.py:128",
         None,
     );
     Object::None
@@ -502,7 +502,7 @@ fn r#TestHasUsers__test_empty_db_has_no_users(__args: Args) -> Object {
                 )),
                 &Object::Bool(false),
             ),
-            "unit/test_services_auth.py:177",
+            "unit/test_services_auth.py:182",
             None,
         );
         Object::None
@@ -530,7 +530,7 @@ fn r#TestHasUsers__test_after_signup_has_users(__args: Args) -> Object {
                 )),
                 &Object::Bool(true),
             ),
-            "unit/test_services_auth.py:184",
+            "unit/test_services_auth.py:189",
             None,
         );
         Object::None
@@ -592,7 +592,7 @@ fn r#TestSignup__test_first_user_is_root(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#user, "user"), "role"),
                 &object::str_("root"),
             ),
-            "unit/test_services_auth.py:200",
+            "unit/test_services_auth.py:205",
             None,
         );
         object::assert_(
@@ -600,17 +600,17 @@ fn r#TestSignup__test_first_user_is_root(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#user, "user"), "email"),
                 &object::str_("root@example.com"),
             ),
-            "unit/test_services_auth.py:201",
+            "unit/test_services_auth.py:206",
             None,
         );
         object::assert_(
             &object::local(&r#access_token, "access_token"),
-            "unit/test_services_auth.py:202",
+            "unit/test_services_auth.py:207",
             None,
         );
         object::assert_(
             &object::local(&r#refresh_token, "refresh_token"),
-            "unit/test_services_auth.py:203",
+            "unit/test_services_auth.py:208",
             None,
         );
         Object::None
@@ -653,7 +653,7 @@ fn r#TestSignup__test_second_user_is_member(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#user, "user"), "role"),
                 &object::str_("member"),
             ),
-            "unit/test_services_auth.py:211",
+            "unit/test_services_auth.py:216",
             None,
         );
         Object::None
@@ -759,7 +759,7 @@ fn r#TestSignup__test_email_stored_lowercase(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#user, "user"), "email"),
                 &object::str_("upper@example.com"),
             ),
-            "unit/test_services_auth.py:233",
+            "unit/test_services_auth.py:238",
             None,
         );
         Object::None
@@ -841,7 +841,7 @@ fn r#TestProvisionOrLoginSSO__test_usuario_novo_e_provisionado_como_root_primeir
                 &object::getattr(&object::local(&r#user, "user"), "role"),
                 &object::str_("root"),
             ),
-            "unit/test_services_auth.py:250",
+            "unit/test_services_auth.py:255",
             None,
         );
         object::assert_(
@@ -849,17 +849,17 @@ fn r#TestProvisionOrLoginSSO__test_usuario_novo_e_provisionado_como_root_primeir
                 &object::getattr(&object::local(&r#user, "user"), "email"),
                 &object::str_("dev@example.com"),
             ),
-            "unit/test_services_auth.py:251",
+            "unit/test_services_auth.py:256",
             None,
         );
         object::assert_(
             &object::local(&r#access_token, "access_token"),
-            "unit/test_services_auth.py:252",
+            "unit/test_services_auth.py:257",
             None,
         );
         object::assert_(
             &object::local(&r#refresh_token, "refresh_token"),
-            "unit/test_services_auth.py:253",
+            "unit/test_services_auth.py:258",
             None,
         );
         object::assert_(
@@ -873,7 +873,7 @@ fn r#TestProvisionOrLoginSSO__test_usuario_novo_e_provisionado_como_root_primeir
                 )),
                 &Object::None,
             ),
-            "unit/test_services_auth.py:254",
+            "unit/test_services_auth.py:259",
             None,
         );
         Object::None
@@ -915,17 +915,17 @@ fn r#TestProvisionOrLoginSSO__test_usuario_existente_faz_login_sem_criar_conta_d
                 &object::getattr(&object::local(&r#segundo, "segundo"), "id"),
                 &object::getattr(&object::local(&r#primeiro, "primeiro"), "id"),
             ),
-            "unit/test_services_auth.py:267",
+            "unit/test_services_auth.py:272",
             None,
         );
         object::assert_(
             &object::local(&r#access_token2, "access_token2"),
-            "unit/test_services_auth.py:268",
+            "unit/test_services_auth.py:273",
             None,
         );
         object::assert_(
             &object::local(&r#refresh_token2, "refresh_token2"),
-            "unit/test_services_auth.py:269",
+            "unit/test_services_auth.py:274",
             None,
         );
         object::assert_(
@@ -942,7 +942,7 @@ fn r#TestProvisionOrLoginSSO__test_usuario_existente_faz_login_sem_criar_conta_d
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_services_auth.py:270",
+            "unit/test_services_auth.py:275",
             None,
         );
         Object::None
@@ -971,7 +971,7 @@ fn r#TestProvisionOrLoginSSO__test_email_e_normalizado_como_no_signup_local(
                 &object::getattr(&object::local(&r#user, "user"), "email"),
                 &object::str_("dev@example.com"),
             ),
-            "unit/test_services_auth.py:277",
+            "unit/test_services_auth.py:282",
             None,
         );
         Object::None
@@ -1020,17 +1020,17 @@ fn r#TestSignin__test_valid_credentials(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#user, "user"), "email"),
                 &object::str_("user@example.com"),
             ),
-            "unit/test_services_auth.py:294",
+            "unit/test_services_auth.py:299",
             None,
         );
         object::assert_(
             &object::local(&r#access_token, "access_token"),
-            "unit/test_services_auth.py:295",
+            "unit/test_services_auth.py:300",
             None,
         );
         object::assert_(
             &object::local(&r#refresh_token, "refresh_token"),
-            "unit/test_services_auth.py:296",
+            "unit/test_services_auth.py:301",
             None,
         );
         Object::None
@@ -1149,7 +1149,7 @@ fn r#TestSignin__test_case_insensitive_email(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#user, "user"), "email"),
                 &object::str_("case@example.com"),
             ),
-            "unit/test_services_auth.py:319",
+            "unit/test_services_auth.py:324",
             None,
         );
         Object::None
@@ -1186,7 +1186,7 @@ fn r#TestSignin__test_signin_updates_last_login_at(__args: Args) -> Object {
                 ),
                 &Object::None,
             ),
-            "unit/test_services_auth.py:326",
+            "unit/test_services_auth.py:331",
             None,
         );
         let __values23 = object::unpack(
@@ -1213,7 +1213,7 @@ fn r#TestSignin__test_signin_updates_last_login_at(__args: Args) -> Object {
                 ),
                 &Object::None,
             ),
-            "unit/test_services_auth.py:328",
+            "unit/test_services_auth.py:333",
             None,
         );
         Object::None
@@ -1310,7 +1310,7 @@ fn r#TestRefreshTokens__test_refresh_issues_new_pair(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#user, "user"), "email"),
                 &object::str_("refresh@example.com"),
             ),
-            "unit/test_services_auth.py:346",
+            "unit/test_services_auth.py:351",
             None,
         );
         object::assert_(
@@ -1318,7 +1318,7 @@ fn r#TestRefreshTokens__test_refresh_issues_new_pair(__args: Args) -> Object {
                 &object::local(&r#new_refresh, "new_refresh"),
                 &object::local(&r#old_refresh, "old_refresh"),
             ),
-            "unit/test_services_auth.py:348",
+            "unit/test_services_auth.py:353",
             None,
         );
         r#payload = object::call(
@@ -1333,7 +1333,7 @@ fn r#TestRefreshTokens__test_refresh_issues_new_pair(__args: Args) -> Object {
                 ),
                 &object::str_("refresh@example.com"),
             ),
-            "unit/test_services_auth.py:351",
+            "unit/test_services_auth.py:356",
             None,
         );
         Object::None
@@ -1680,7 +1680,7 @@ fn r#TestGetUserById__test_returns_user(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#found, "found"), &Object::None),
-            "unit/test_services_auth.py:429",
+            "unit/test_services_auth.py:434",
             None,
         );
         object::assert_(
@@ -1688,7 +1688,7 @@ fn r#TestGetUserById__test_returns_user(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#found, "found"), "email"),
                 &object::str_("find@example.com"),
             ),
-            "unit/test_services_auth.py:430",
+            "unit/test_services_auth.py:435",
             None,
         );
         Object::None
@@ -1705,7 +1705,7 @@ fn r#TestGetUserById__test_returns_none_for_unknown_id(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is(&object::local(&r#result, "result"), &Object::None),
-            "unit/test_services_auth.py:437",
+            "unit/test_services_auth.py:442",
             None,
         );
         Object::None
@@ -1791,7 +1791,7 @@ fn r#TestChangePassword__test_changes_password_successfully(__args: Args) -> Obj
                 &object::getattr(&object::local(&r#u2, "u2"), "email"),
                 &object::str_("chpwd@example.com"),
             ),
-            "unit/test_services_auth.py:455",
+            "unit/test_services_auth.py:460",
             None,
         );
         Object::None
@@ -2014,7 +2014,7 @@ fn r#TestEnvOverrides__test_set_and_get_override(__args: Args) -> Object {
                 ),
                 &object::str_("ghp_test123"),
             ),
-            "unit/test_services_auth.py:498",
+            "unit/test_services_auth.py:503",
             None,
         );
         Object::None
@@ -2076,7 +2076,7 @@ fn r#TestEnvOverrides__test_delete_override(__args: Args) -> Object {
                 &object::str_("MY_KEY"),
                 &object::local(&r#overrides, "overrides"),
             ),
-            "unit/test_services_auth.py:514",
+            "unit/test_services_auth.py:519",
             None,
         );
         Object::None
@@ -2145,7 +2145,7 @@ fn r#TestEnvOverrides__test_override_does_not_affect_other_users(__args: Args) -
                 &object::str_("PRIVATE_KEY"),
                 &object::local(&r#overrides2, "overrides2"),
             ),
-            "unit/test_services_auth.py:525",
+            "unit/test_services_auth.py:530",
             None,
         );
         Object::None
@@ -2186,7 +2186,7 @@ fn r#TestEnvOverrides__test_empty_overrides_for_new_user(__args: Args) -> Object
                 &object::local(&r#overrides, "overrides"),
                 &object::dict(vec![]),
             ),
-            "unit/test_services_auth.py:533",
+            "unit/test_services_auth.py:538",
             None,
         );
         Object::None
@@ -2247,7 +2247,7 @@ fn r#TestEnvOverrides__test_source_oauth_marca_is_oauth_sourced(__args: Args) ->
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_services_auth.py:548",
+            "unit/test_services_auth.py:553",
             None,
         );
         Object::None
@@ -2310,7 +2310,7 @@ fn r#TestEnvOverrides__test_source_manual_default_nao_marca_is_oauth_sourced(
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_services_auth.py:563",
+            "unit/test_services_auth.py:568",
             None,
         );
         Object::None
@@ -2378,7 +2378,7 @@ fn r#TestEnvOverrides__test_resetar_override_via_source_manual_apaga_marca_oauth
                 ),
                 &object::str_("ghp_colado_por_cima"),
             ),
-            "unit/test_services_auth.py:585",
+            "unit/test_services_auth.py:590",
             None,
         );
         object::assert_(
@@ -2395,7 +2395,7 @@ fn r#TestEnvOverrides__test_resetar_override_via_source_manual_apaga_marca_oauth
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_services_auth.py:586",
+            "unit/test_services_auth.py:591",
             None,
         );
         Object::None
@@ -2511,7 +2511,7 @@ fn r#TestEnvOverrides__test_delete_override_remove_tambem_a_marca_oauth(__args: 
                 &object::str_("GITHUB_TOKEN"),
                 &object::local(&r#overrides, "overrides"),
             ),
-            "unit/test_services_auth.py:616",
+            "unit/test_services_auth.py:621",
             None,
         );
         object::assert_(
@@ -2528,7 +2528,7 @@ fn r#TestEnvOverrides__test_delete_override_remove_tambem_a_marca_oauth(__args: 
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_services_auth.py:617",
+            "unit/test_services_auth.py:622",
             None,
         );
         Object::None
@@ -2601,7 +2601,7 @@ fn r#TestEnvOverridesLocalUser__test_set_and_get_override_local_user(__args: Arg
                 ),
                 &object::str_("AIza-local"),
             ),
-            "unit/test_services_auth.py:640",
+            "unit/test_services_auth.py:647",
             None,
         );
         Object::None
@@ -2636,7 +2636,7 @@ fn r#TestEnvOverridesLocalUser__test_delete_override_local_user(__args: Args) ->
                 &object::str_("MY_KEY"),
                 &object::local(&r#overrides, "overrides"),
             ),
-            "unit/test_services_auth.py:654",
+            "unit/test_services_auth.py:661",
             None,
         );
         Object::None
@@ -2658,7 +2658,7 @@ fn r#TestEnvOverridesLocalUser__test_empty_overrides_for_local_user_by_default(
                 &object::local(&r#overrides, "overrides"),
                 &object::dict(vec![]),
             ),
-            "unit/test_services_auth.py:661",
+            "unit/test_services_auth.py:668",
             None,
         );
         Object::None
@@ -2710,7 +2710,7 @@ fn r#TestEnvOverridesLocalUser__test_real_account_user_still_uses_users_table_re
                 &object::str_("REAL_KEY"),
                 &object::local(&r#local_overrides, "local_overrides"),
             ),
-            "unit/test_services_auth.py:673",
+            "unit/test_services_auth.py:680",
             None,
         );
         r#real_overrides = object::await_(object::call(
@@ -2728,7 +2728,7 @@ fn r#TestEnvOverridesLocalUser__test_real_account_user_still_uses_users_table_re
                 ),
                 &object::str_("real-value"),
             ),
-            "unit/test_services_auth.py:676",
+            "unit/test_services_auth.py:683",
             None,
         );
         Object::None
@@ -2778,12 +2778,12 @@ fn r#TestInvites__test_create_and_validate_invite(__args: Args) -> Object {
         r#expires_at = __values63[1].clone();
         object::assert_(
             &object::local(&r#token, "token"),
-            "unit/test_services_auth.py:691",
+            "unit/test_services_auth.py:698",
             None,
         );
         object::assert_(
             &object::local(&r#expires_at, "expires_at"),
-            "unit/test_services_auth.py:692",
+            "unit/test_services_auth.py:699",
             None,
         );
         r#info = object::await_(object::call(
@@ -2792,7 +2792,7 @@ fn r#TestInvites__test_create_and_validate_invite(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#info, "info"), &Object::None),
-            "unit/test_services_auth.py:695",
+            "unit/test_services_auth.py:702",
             None,
         );
         object::assert_(
@@ -2800,7 +2800,7 @@ fn r#TestInvites__test_create_and_validate_invite(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#info, "info"), &object::str_("role")),
                 &object::str_("member"),
             ),
-            "unit/test_services_auth.py:696",
+            "unit/test_services_auth.py:703",
             None,
         );
         Object::None
@@ -2849,7 +2849,7 @@ fn r#TestInvites__test_signup_with_invite_uses_invite_role(__args: Args) -> Obje
         ));
         object::assert_(
             &object::is_not(&object::local(&r#info, "info"), &Object::None),
-            "unit/test_services_auth.py:705",
+            "unit/test_services_auth.py:712",
             None,
         );
         let __values66 = object::unpack(
@@ -2876,7 +2876,7 @@ fn r#TestInvites__test_signup_with_invite_uses_invite_role(__args: Args) -> Obje
                 &object::getattr(&object::local(&r#user, "user"), "role"),
                 &object::str_("admin"),
             ),
-            "unit/test_services_auth.py:710",
+            "unit/test_services_auth.py:717",
             None,
         );
         Object::None
@@ -2952,7 +2952,7 @@ fn r#TestInvites__test_consume_invalidates_invite(__args: Args) -> Object {
                 )),
                 &Object::None,
             ),
-            "unit/test_services_auth.py:726",
+            "unit/test_services_auth.py:733",
             None,
         );
         Object::None
@@ -2970,7 +2970,7 @@ fn r#TestInvites__test_unknown_token_is_invalid(__args: Args) -> Object {
                 )),
                 &Object::None,
             ),
-            "unit/test_services_auth.py:732",
+            "unit/test_services_auth.py:739",
             None,
         );
         Object::None
@@ -3061,7 +3061,7 @@ fn r#TestInvites__test_expired_invite_is_invalid(__args: Args) -> Object {
                 )),
                 &Object::None,
             ),
-            "unit/test_services_auth.py:757",
+            "unit/test_services_auth.py:764",
             None,
         );
         Object::None
@@ -3110,7 +3110,7 @@ fn r#TestInvites__test_list_and_revoke_invite(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_services_auth.py:772",
+            "unit/test_services_auth.py:779",
             None,
         );
         r#token_hash = object::getitem(
@@ -3125,7 +3125,7 @@ fn r#TestInvites__test_list_and_revoke_invite(__args: Args) -> Object {
                 )),
                 &Object::Bool(true),
             ),
-            "unit/test_services_auth.py:775",
+            "unit/test_services_auth.py:782",
             None,
         );
         object::assert_(
@@ -3136,7 +3136,7 @@ fn r#TestInvites__test_list_and_revoke_invite(__args: Args) -> Object {
                 )),
                 &object::list(vec![]),
             ),
-            "unit/test_services_auth.py:776",
+            "unit/test_services_auth.py:783",
             None,
         );
         Object::None
@@ -3169,7 +3169,7 @@ fn r#TestInvites__test_first_user_ignores_invite_role(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#user, "user"), "role"),
                 &object::str_("root"),
             ),
-            "unit/test_services_auth.py:784",
+            "unit/test_services_auth.py:791",
             None,
         );
         Object::None
@@ -3291,7 +3291,7 @@ fn r#TestAuditRedaction__test_campo_comum_passa_intacto(__args: Args) -> Object 
         }
         object::assert_(
             &object::is_not(&object::local(&r#row, "row"), &Object::None),
-            "unit/test_services_auth.py:806",
+            "unit/test_services_auth.py:813",
             None,
         );
         object::assert_(
@@ -3308,7 +3308,7 @@ fn r#TestAuditRedaction__test_campo_comum_passa_intacto(__args: Args) -> Object 
                 ),
                 &object::dict(vec![(object::str_("ip"), object::str_("1.2.3.4"))]),
             ),
-            "unit/test_services_auth.py:807",
+            "unit/test_services_auth.py:814",
             None,
         );
         Object::None
@@ -3374,7 +3374,7 @@ fn r#TestAuditRedaction__test_campo_sensivel_sempre_redigido_mesmo_tentando_grav
         }
         object::assert_(
             &object::is_not(&object::local(&r#row, "row"), &Object::None),
-            "unit/test_services_auth.py:835",
+            "unit/test_services_auth.py:842",
             None,
         );
         r#salvo = object::call(
@@ -3392,7 +3392,7 @@ fn r#TestAuditRedaction__test_campo_sensivel_sempre_redigido_mesmo_tentando_grav
                 &object::getitem(&object::local(&r#salvo, "salvo"), &object::str_("password")),
                 &object::str_("[REDACTED]"),
             ),
-            "unit/test_services_auth.py:837",
+            "unit/test_services_auth.py:844",
             None,
         );
         object::assert_(
@@ -3400,7 +3400,7 @@ fn r#TestAuditRedaction__test_campo_sensivel_sempre_redigido_mesmo_tentando_grav
                 &object::getitem(&object::local(&r#salvo, "salvo"), &object::str_("Token")),
                 &object::str_("[REDACTED]"),
             ),
-            "unit/test_services_auth.py:838",
+            "unit/test_services_auth.py:845",
             None,
         );
         object::assert_(
@@ -3408,7 +3408,7 @@ fn r#TestAuditRedaction__test_campo_sensivel_sempre_redigido_mesmo_tentando_grav
                 &object::getitem(&object::local(&r#salvo, "salvo"), &object::str_("ip")),
                 &object::str_("1.2.3.4"),
             ),
-            "unit/test_services_auth.py:839",
+            "unit/test_services_auth.py:846",
             None,
         );
         Object::None
@@ -3442,7 +3442,7 @@ fn r#TestPasswordReset__test_fluxo_completo_feliz(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#token, "token"), &Object::None),
-            "unit/test_services_auth.py:860",
+            "unit/test_services_auth.py:867",
             None,
         );
         object::await_(object::call(
@@ -3502,7 +3502,7 @@ fn r#TestPasswordReset__test_fluxo_completo_feliz(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#user, "user"), "email"),
                 &object::str_("reset@example.com"),
             ),
-            "unit/test_services_auth.py:868",
+            "unit/test_services_auth.py:875",
             None,
         );
         Object::None
@@ -3520,7 +3520,7 @@ fn r#TestPasswordReset__test_email_inexistente_nao_lanca_e_devolve_none(__args: 
                 )),
                 &Object::None,
             ),
-            "unit/test_services_auth.py:876",
+            "unit/test_services_auth.py:883",
             None,
         );
         Object::None
@@ -3575,7 +3575,7 @@ fn r#TestPasswordReset__test_token_invalido_expirado_ou_reusado_e_rejeitado(
         ));
         object::assert_(
             &object::is_not(&object::local(&r#token, "token"), &Object::None),
-            "unit/test_services_auth.py:893",
+            "unit/test_services_auth.py:900",
             None,
         );
         object::await_(object::call(
@@ -3638,7 +3638,7 @@ fn r#TestPasswordReset__test_senha_curta_e_rejeitada(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#token, "token"), &Object::None),
-            "unit/test_services_auth.py:909",
+            "unit/test_services_auth.py:916",
             None,
         );
         let __manager86 = object::call(
@@ -3696,7 +3696,7 @@ fn r#TestPasswordReset__test_reset_revoga_refresh_tokens_existentes(__args: Args
         ));
         object::assert_(
             &object::is_not(&object::local(&r#token, "token"), &Object::None),
-            "unit/test_services_auth.py:926",
+            "unit/test_services_auth.py:933",
             None,
         );
         object::await_(object::call(

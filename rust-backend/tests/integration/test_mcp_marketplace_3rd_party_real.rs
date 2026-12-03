@@ -184,7 +184,7 @@ fn r#test_filesystem_mcp_3rd_party_lista_tools_reais(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "integration/test_mcp_marketplace_3rd_party_real.py:59",
+            "integration/test_mcp_marketplace_3rd_party_real.py:60",
             Some(object::fstring(vec![
                 object::str_("tools inesperadas do servidor filesystem: "),
                 object::format_value(

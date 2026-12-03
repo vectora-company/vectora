@@ -19,29 +19,50 @@ fn r#TestUserProfileAdapter__test_pega_nome_do_usuario(__args: Args) -> Object {
     let mut self__ = __args.bind(0, "self", None);
     let mut r#monkeypatch = __args.bind(1, "monkeypatch", None);
     object::coroutine(move || {
+        let mut r#_U = Object::Unbound;
         let mut r#adapter = Object::Unbound;
         let mut r#fake_get = Object::Unbound;
         let mut r#profile = Object::Unbound;
+        r#_U = classes::class(
+            "_U",
+            vec![],
+            vec![
+                (
+                    "__init__",
+                    object::func("__init__", {
+                        let self__ = self__.clone();
+                        move |__args: Args| -> Object {
+                            let self__ = self__.clone();
+                            let mut self__ = __args.bind(0, "self", None);
+                            let mut r#user_id = __args.bind(1, "user_id", None);
+                            object::setattr(
+                                &object::local(&self__, "self"),
+                                "id",
+                                object::local(&r#user_id, "user_id"),
+                            );
+                            Object::None
+                        }
+                    }),
+                ),
+                ("username", object::str_("bruno")),
+                ("email", object::str_("u@x.com")),
+                ("name", object::str_("Bruno")),
+                ("role", object::str_("root")),
+                ("created_at", object::str_("2026-01-01T00:00:00")),
+            ],
+        );
         r#fake_get = object::func("fake_get", {
+            let r#_U = r#_U.clone();
             let r#fake_get = r#fake_get.clone();
             move |__args: Args| -> Object {
+                let r#_U = r#_U.clone();
                 let r#fake_get = r#fake_get.clone();
                 let mut r#user_id = __args.bind(0, "user_id", None);
                 object::coroutine(move || {
-                    let mut r#_U = Object::Unbound;
-                    r#_U = classes::class(
-                        "_U",
-                        vec![],
-                        vec![
-                            ("id", object::local(&r#user_id, "user_id")),
-                            ("username", object::str_("bruno")),
-                            ("email", object::str_("u@x.com")),
-                            ("name", object::str_("Bruno")),
-                            ("role", object::str_("root")),
-                            ("created_at", object::str_("2026-01-01T00:00:00")),
-                        ],
+                    return object::call(
+                        &object::local(&r#_U, "_U"),
+                        Args::new(vec![object::local(&r#user_id, "user_id")], vec![]),
                     );
-                    return object::call(&object::local(&r#_U, "_U"), Args::new(vec![], vec![]));
                     Object::None
                 })
             }
@@ -85,7 +106,7 @@ fn r#TestUserProfileAdapter__test_pega_nome_do_usuario(__args: Args) -> Object {
                     __left
                 }
             },
-            "unit/test_config_registry_user_scoped.py:37",
+            "unit/test_config_registry_user_scoped.py:44",
             None,
         );
         object::assert_(
@@ -96,7 +117,7 @@ fn r#TestUserProfileAdapter__test_pega_nome_do_usuario(__args: Args) -> Object {
                 ),
                 &object::str_("root"),
             ),
-            "unit/test_config_registry_user_scoped.py:38",
+            "unit/test_config_registry_user_scoped.py:45",
             None,
         );
         Object::None
@@ -145,7 +166,7 @@ fn r#TestUserProfileAdapter__test_retorna_vazio_quando_usuario_inexistente(__arg
                 )),
                 &object::list(vec![]),
             ),
-            "unit/test_config_registry_user_scoped.py:50",
+            "unit/test_config_registry_user_scoped.py:59",
             None,
         );
         Object::None
@@ -156,31 +177,52 @@ fn r#TestUserProfileAdapter__test_atualiza_nome_delega_ao_servico(__args: Args) 
     let mut self__ = __args.bind(0, "self", None);
     let mut r#monkeypatch = __args.bind(1, "monkeypatch", None);
     object::coroutine(move || {
+        let mut r#_U = Object::Unbound;
         let mut r#adapter = Object::Unbound;
         let mut r#calls = Object::Unbound;
         let mut r#fake_get = Object::Unbound;
         let mut r#fake_update = Object::Unbound;
         r#calls = object::list(vec![]);
+        r#_U = classes::class(
+            "_U",
+            vec![],
+            vec![
+                (
+                    "__init__",
+                    object::func("__init__", {
+                        let self__ = self__.clone();
+                        move |__args: Args| -> Object {
+                            let self__ = self__.clone();
+                            let mut self__ = __args.bind(0, "self", None);
+                            let mut r#user_id = __args.bind(1, "user_id", None);
+                            object::setattr(
+                                &object::local(&self__, "self"),
+                                "id",
+                                object::local(&r#user_id, "user_id"),
+                            );
+                            Object::None
+                        }
+                    }),
+                ),
+                ("username", object::str_("bruno")),
+                ("email", object::str_("u@x.com")),
+                ("name", object::str_("Novo Nome")),
+                ("role", object::str_("root")),
+                ("created_at", object::str_("2026-01-01T00:00:00")),
+            ],
+        );
         r#fake_get = object::func("fake_get", {
+            let r#_U = r#_U.clone();
             let r#fake_get = r#fake_get.clone();
             move |__args: Args| -> Object {
+                let r#_U = r#_U.clone();
                 let r#fake_get = r#fake_get.clone();
                 let mut r#user_id = __args.bind(0, "user_id", None);
                 object::coroutine(move || {
-                    let mut r#_U = Object::Unbound;
-                    r#_U = classes::class(
-                        "_U",
-                        vec![],
-                        vec![
-                            ("id", object::local(&r#user_id, "user_id")),
-                            ("username", object::str_("bruno")),
-                            ("email", object::str_("u@x.com")),
-                            ("name", object::str_("Novo Nome")),
-                            ("role", object::str_("root")),
-                            ("created_at", object::str_("2026-01-01T00:00:00")),
-                        ],
+                    return object::call(
+                        &object::local(&r#_U, "_U"),
+                        Args::new(vec![object::local(&r#user_id, "user_id")], vec![]),
                     );
-                    return object::call(&object::local(&r#_U, "_U"), Args::new(vec![], vec![]));
                     Object::None
                 })
             }
@@ -256,7 +298,7 @@ fn r#TestUserProfileAdapter__test_atualiza_nome_delega_ao_servico(__args: Args) 
                     object::str_("Novo Nome"),
                 ])]),
             ),
-            "unit/test_config_registry_user_scoped.py:77",
+            "unit/test_config_registry_user_scoped.py:91",
             None,
         );
         Object::None
@@ -460,7 +502,7 @@ fn r#TestMemoryAdapter__test_lista_memorias_do_usuario(__args: Args) -> Object {
                 },
                 &object::set(vec![object::str_("k1"), object::str_("k2")]),
             ),
-            "unit/test_config_registry_user_scoped.py:103",
+            "unit/test_config_registry_user_scoped.py:125",
             None,
         );
         object::assert_(
@@ -479,7 +521,7 @@ fn r#TestMemoryAdapter__test_lista_memorias_do_usuario(__args: Args) -> Object {
                 },
                 &object::set(vec![object::str_("prefere dark"), object::str_("scoped")]),
             ),
-            "unit/test_config_registry_user_scoped.py:104",
+            "unit/test_config_registry_user_scoped.py:126",
             None,
         );
         Object::None
@@ -584,12 +626,12 @@ fn r#TestMemoryAdapter__test_salva_delega_aput_no_store(__args: Args) -> Object 
                     (object::str_("content"), object::str_("v")),
                 ]),
             ),
-            "unit/test_config_registry_user_scoped.py:120",
+            "unit/test_config_registry_user_scoped.py:146",
             None,
         );
         object::assert_(
             &object::local(&r#calls, "calls"),
-            "unit/test_config_registry_user_scoped.py:121",
+            "unit/test_config_registry_user_scoped.py:147",
             None,
         );
         let __values5 = object::unpack(
@@ -601,7 +643,7 @@ fn r#TestMemoryAdapter__test_salva_delega_aput_no_store(__args: Args) -> Object 
         r#value = __values5[2].clone();
         object::assert_(
             &object::cmp_eq(&object::local(&r#key, "key"), &object::str_("k")),
-            "unit/test_config_registry_user_scoped.py:123",
+            "unit/test_config_registry_user_scoped.py:149",
             None,
         );
         object::assert_(
@@ -609,7 +651,7 @@ fn r#TestMemoryAdapter__test_salva_delega_aput_no_store(__args: Args) -> Object 
                 &object::getitem(&object::local(&r#value, "value"), &object::str_("content")),
                 &object::str_("v"),
             ),
-            "unit/test_config_registry_user_scoped.py:124",
+            "unit/test_config_registry_user_scoped.py:150",
             None,
         );
         object::assert_(
@@ -621,7 +663,7 @@ fn r#TestMemoryAdapter__test_salva_delega_aput_no_store(__args: Args) -> Object 
                     object::str_("memories"),
                 ]),
             ),
-            "unit/test_config_registry_user_scoped.py:126",
+            "unit/test_config_registry_user_scoped.py:152",
             None,
         );
         Object::None

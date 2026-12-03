@@ -28,7 +28,7 @@ fn r#_parse(__args: Args) -> Object {
             "startswith",
             Args::new(vec![object::str_("data: ")], vec![]),
         ),
-        "unit/test_adapters_terminal_streaming.py:29",
+        "unit/test_adapters_terminal_streaming.py:31",
         None,
     );
     return object::call(
@@ -312,7 +312,7 @@ fn r#test_terminal_lines_emitted_while_engine_is_idle(__args: Args) -> Object {
                     object::str_("audited 100 packages"),
                 ]),
             ),
-            "unit/test_adapters_terminal_streaming.py:97",
+            "unit/test_adapters_terminal_streaming.py:99",
             None,
         );
         object::assert_(
@@ -337,7 +337,7 @@ fn r#test_terminal_lines_emitted_while_engine_is_idle(__args: Args) -> Object {
                     Args::new(vec![object::str_("tool_result")], vec![]),
                 ),
             ),
-            "unit/test_adapters_terminal_streaming.py:103",
+            "unit/test_adapters_terminal_streaming.py:105",
             None,
         );
         object::assert_(
@@ -362,7 +362,7 @@ fn r#test_terminal_lines_emitted_while_engine_is_idle(__args: Args) -> Object {
                     Args::new(vec![object::str_("tool_result")], vec![]),
                 ),
             ),
-            "unit/test_adapters_terminal_streaming.py:104",
+            "unit/test_adapters_terminal_streaming.py:106",
             None,
         );
         Object::None
@@ -424,7 +424,7 @@ fn r#test_no_terminal_lines_when_none_emitted(__args: Args) -> Object {
                 }
                 object::list(__out)
             }),
-            "unit/test_adapters_terminal_streaming.py:113",
+            "unit/test_adapters_terminal_streaming.py:115",
             None,
         );
         Object::None
@@ -474,7 +474,7 @@ fn r#test_terminal_callback_unregistered_after_stream_ends(__args: Args) -> Obje
                 }
                 object::list(__out)
             }),
-            "unit/test_adapters_terminal_streaming.py:128",
+            "unit/test_adapters_terminal_streaming.py:130",
             None,
         );
         Object::None

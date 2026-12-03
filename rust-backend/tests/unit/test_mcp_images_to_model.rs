@@ -193,7 +193,7 @@ fn r#test_imagens_viram_assets_e_nao_entram_em_base64(__args: Args) -> Object {
             "startswith",
             Args::new(vec![object::str_("duas capturas")], vec![]),
         ),
-        "unit/test_mcp_images_to_model.py:56",
+        "unit/test_mcp_images_to_model.py:57",
         None,
     );
     object::assert_(
@@ -202,7 +202,7 @@ fn r#test_imagens_viram_assets_e_nao_entram_em_base64(__args: Args) -> Object {
             "startswith",
             Args::new(vec![object::str_("/threads/t1/assets/")], vec![]),
         ),
-        "unit/test_mcp_images_to_model.py:57",
+        "unit/test_mcp_images_to_model.py:58",
         None,
     );
     object::assert_(
@@ -217,7 +217,7 @@ fn r#test_imagens_viram_assets_e_nao_entram_em_base64(__args: Args) -> Object {
             ),
             &object::local(&r#rendered, "rendered"),
         ),
-        "unit/test_mcp_images_to_model.py:58",
+        "unit/test_mcp_images_to_model.py:59",
         None,
     );
     r#blocks = object::call(
@@ -232,7 +232,7 @@ fn r#test_imagens_viram_assets_e_nao_entram_em_base64(__args: Args) -> Object {
             ),
             &Object::Int(2),
         ),
-        "unit/test_mcp_images_to_model.py:60",
+        "unit/test_mcp_images_to_model.py:61",
         None,
     );
     object::assert_(
@@ -261,7 +261,7 @@ fn r#test_imagens_viram_assets_e_nao_entram_em_base64(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_mcp_images_to_model.py:61",
+        "unit/test_mcp_images_to_model.py:62",
         None,
     );
     Object::None
@@ -327,7 +327,7 @@ fn r#test_sem_contexto_audio_e_recurso_viram_nota(__args: Args) -> Object {
             &object::str_("AAAA"),
             &object::local(&r#rendered, "rendered"),
         ),
-        "unit/test_mcp_images_to_model.py:77",
+        "unit/test_mcp_images_to_model.py:78",
         None,
     );
     object::assert_(
@@ -335,7 +335,7 @@ fn r#test_sem_contexto_audio_e_recurso_viram_nota(__args: Args) -> Object {
             &object::str_("não pôde ser salva"),
             &object::local(&r#rendered, "rendered"),
         ),
-        "unit/test_mcp_images_to_model.py:78",
+        "unit/test_mcp_images_to_model.py:79",
         None,
     );
     object::assert_(
@@ -343,7 +343,7 @@ fn r#test_sem_contexto_audio_e_recurso_viram_nota(__args: Args) -> Object {
             &object::str_("áudio retornado"),
             &object::local(&r#rendered, "rendered"),
         ),
-        "unit/test_mcp_images_to_model.py:79",
+        "unit/test_mcp_images_to_model.py:80",
         None,
     );
     object::assert_(
@@ -351,7 +351,7 @@ fn r#test_sem_contexto_audio_e_recurso_viram_nota(__args: Args) -> Object {
             &object::str_("recurso binário: file:///x.bin"),
             &object::local(&r#rendered, "rendered"),
         ),
-        "unit/test_mcp_images_to_model.py:80",
+        "unit/test_mcp_images_to_model.py:81",
         None,
     );
     object::assert_(
@@ -362,7 +362,7 @@ fn r#test_sem_contexto_audio_e_recurso_viram_nota(__args: Args) -> Object {
             ),
             &object::list(vec![]),
         ),
-        "unit/test_mcp_images_to_model.py:81",
+        "unit/test_mcp_images_to_model.py:82",
         None,
     );
     Object::None
@@ -401,7 +401,7 @@ fn r#test_erro_da_tool_nao_anexa_imagem(__args: Args) -> Object {
             "startswith",
             Args::new(vec![object::str_("Erro da tool MCP:")], vec![]),
         ),
-        "unit/test_mcp_images_to_model.py:87",
+        "unit/test_mcp_images_to_model.py:88",
         None,
     );
     object::assert_(
@@ -412,7 +412,7 @@ fn r#test_erro_da_tool_nao_anexa_imagem(__args: Args) -> Object {
             ),
             &object::list(vec![]),
         ),
-        "unit/test_mcp_images_to_model.py:88",
+        "unit/test_mcp_images_to_model.py:89",
         None,
     );
     Object::None
@@ -498,7 +498,7 @@ fn r#test_servidor_mcp_real_com_image_content(__args: Args) -> Object {
                 &object::str_("captura pronta"),
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("text")),
             ),
-            "unit/test_mcp_images_to_model.py:108",
+            "unit/test_mcp_images_to_model.py:109",
             None,
         );
         let __values2 = object::unpack(
@@ -514,7 +514,7 @@ fn r#test_servidor_mcp_real_com_image_content(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#block, "block"), "attachment_mime_type"),
                 &object::str_("image/png"),
             ),
-            "unit/test_mcp_images_to_model.py:110",
+            "unit/test_mcp_images_to_model.py:111",
             None,
         );
         object::assert_(
@@ -538,7 +538,7 @@ fn r#test_servidor_mcp_real_com_image_content(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_mcp_images_to_model.py:111",
+            "unit/test_mcp_images_to_model.py:112",
             None,
         );
         Object::None
@@ -721,7 +721,7 @@ fn r#test_tool_de_plugin_repassa_o_contexto(__args: Args) -> Object {
                 )),
                 &object::str_("ok"),
             ),
-            "unit/test_mcp_images_to_model.py:144",
+            "unit/test_mcp_images_to_model.py:154",
             None,
         );
         object::assert_(
@@ -733,7 +733,7 @@ fn r#test_tool_de_plugin_repassa_o_contexto(__args: Args) -> Object {
                     object::local(&r#ctx, "ctx"),
                 ])]),
             ),
-            "unit/test_mcp_images_to_model.py:145",
+            "unit/test_mcp_images_to_model.py:155",
             None,
         );
         r#parameters = object::getitem(
@@ -765,7 +765,7 @@ fn r#test_tool_de_plugin_repassa_o_contexto(__args: Args) -> Object {
                     ),
                 ),
             ),
-            "unit/test_mcp_images_to_model.py:147",
+            "unit/test_mcp_images_to_model.py:157",
             None,
         );
         Object::None

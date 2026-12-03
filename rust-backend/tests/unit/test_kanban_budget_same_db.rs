@@ -145,7 +145,7 @@ fn r#test_kanban_e_budget_convergem_pro_banco_de_background_tasks(__args: Args) 
                 )),
                 &Object::Bool(true),
             ),
-            "unit/test_kanban_budget_same_db.py:73",
+            "unit/test_kanban_budget_same_db.py:75",
             None,
         );
         object::assert_(
@@ -162,7 +162,7 @@ fn r#test_kanban_e_budget_convergem_pro_banco_de_background_tasks(__args: Args) 
                 ),
                 &object::str_("running"),
             ),
-            "unit/test_kanban_budget_same_db.py:74",
+            "unit/test_kanban_budget_same_db.py:76",
             None,
         );
         let __values1 = object::unpack(
@@ -185,7 +185,7 @@ fn r#test_kanban_e_budget_convergem_pro_banco_de_background_tasks(__args: Args) 
                 ]),
                 &object::tuple(vec![Object::Float(0.0), Object::Int(0)]),
             ),
-            "unit/test_kanban_budget_same_db.py:78",
+            "unit/test_kanban_budget_same_db.py:80",
             None,
         );
         Object::None
@@ -226,44 +226,7 @@ fn r#test_kanban_no_checkpoints_db_falharia_com_tabela_ausente(__args: Args) -> 
                     object::setattr(
                         &object::local(&r#conn, "conn"),
                         "row_factory",
-                        object::func("<lambda>", {
-                            move |__args: Args| -> Object {
-                                let mut r#c = __args.bind(0, "c", None);
-                                let mut r#r = __args.bind(1, "r", None);
-                                object::call(
-                                    &object::name("builtins.dict"),
-                                    Args::new(
-                                        vec![object::call(
-                                            &object::name("builtins.zip"),
-                                            Args::new(
-                                                vec![
-                                                    {
-                                                        let mut __out = Vec::new();
-                                                        for __item2 in
-                                                            object::iter(&object::getattr(
-                                                                &object::local(&r#c, "c"),
-                                                                "description",
-                                                            ))
-                                                        {
-                                                            let mut r#col = Object::Unbound;
-                                                            r#col = __item2;
-                                                            __out.push(object::getitem(
-                                                                &object::local(&r#col, "col"),
-                                                                &Object::Int(0),
-                                                            ));
-                                                        }
-                                                        object::list(__out)
-                                                    },
-                                                    object::local(&r#r, "r"),
-                                                ],
-                                                vec![("strict", Object::Bool(false))],
-                                            ),
-                                        )],
-                                        vec![],
-                                    ),
-                                )
-                            }
-                        }),
+                        object::name("aiosqlite.Row"),
                     );
                     return object::local(&r#conn, "conn");
                     Object::None
@@ -282,14 +245,14 @@ fn r#test_kanban_no_checkpoints_db_falharia_com_tabela_ausente(__args: Args) -> 
                 vec![],
             ),
         );
-        let __manager4 = object::call(
+        let __manager3 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name("builtins.Exception")],
                 vec![("match", object::str_("no such table"))],
             ),
         );
-        let __flow = object::with(&__manager4, |__entered3| {
+        let __flow = object::with(&__manager3, |__entered2| {
             object::await_(object::call(
                 &object::name("backend.scheduling.kanban.claim_task"),
                 Args::new(

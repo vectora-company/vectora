@@ -1128,7 +1128,7 @@ fn r#test_criacao_concorrente_de_dois_worktrees_para_tasks_diferentes_nao_colide
                                 &object::str_("task-a"),
                             ),
                         ),
-                        "unit/test_delegate.py:240",
+                        "unit/test_delegate.py:242",
                         None,
                     );
                     object::assert_(
@@ -1139,7 +1139,7 @@ fn r#test_criacao_concorrente_de_dois_worktrees_para_tasks_diferentes_nao_colide
                                 &object::str_("task-b"),
                             ),
                         ),
-                        "unit/test_delegate.py:241",
+                        "unit/test_delegate.py:243",
                         None,
                     );
                     object::assert_(
@@ -1147,7 +1147,7 @@ fn r#test_criacao_concorrente_de_dois_worktrees_para_tasks_diferentes_nao_colide
                             &object::local(&r#path_a, "path_a"),
                             &object::local(&r#path_b, "path_b"),
                         ),
-                        "unit/test_delegate.py:242",
+                        "unit/test_delegate.py:244",
                         None,
                     );
                     Flow::Normal
@@ -1248,7 +1248,7 @@ fn r#test_remove_task_worktree_com_task_id_vazio_ainda_chama_impl(__args: Args) 
                             ),
                             &object::str_(""),
                         ),
-                        "unit/test_delegate.py:258",
+                        "unit/test_delegate.py:260",
                         None,
                     );
                     Flow::Normal
@@ -1376,7 +1376,7 @@ fn r#test_delegacao_sincrona_nunca_cria_worktree_so_background_cria(__args: Args
                 &object::local(&r#ws_id, "ws_id"),
                 &object::str_("ws-efemero"),
             ),
-            "unit/test_delegate.py:293",
+            "unit/test_delegate.py:295",
             None,
         );
         object::assert_(
@@ -1387,7 +1387,7 @@ fn r#test_delegacao_sincrona_nunca_cria_worktree_so_background_cria(__args: Args
                     object::str_("task-bg"),
                 ])]),
             ),
-            "unit/test_delegate.py:294",
+            "unit/test_delegate.py:296",
             None,
         );
         object::assert_(
@@ -1398,7 +1398,7 @@ fn r#test_delegacao_sincrona_nunca_cria_worktree_so_background_cria(__args: Args
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_delegate.py:298",
+            "unit/test_delegate.py:300",
             None,
         );
         Object::None

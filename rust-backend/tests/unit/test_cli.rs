@@ -58,7 +58,7 @@ fn r#test_parser_sem_subcomando_nao_define_command(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/test_cli.py:35",
+        "unit/test_cli.py:37",
         None,
     );
     Object::None
@@ -79,7 +79,7 @@ fn r#test_parser_aceita_modo_de_testes_da_instalacao(__args: Args) -> Object {
             &object::getattr(&object::local(&r#args, "args"), "tests"),
             &Object::Bool(true),
         ),
-        "unit/test_cli.py:40",
+        "unit/test_cli.py:42",
         None,
     );
     Object::None
@@ -135,7 +135,7 @@ fn r#test_modo_de_testes_delega_para_runner_e_propaga_exit_code(__args: Args) ->
             ),
             &Object::Int(7),
         ),
-        "unit/test_cli.py:54",
+        "unit/test_cli.py:56",
         None,
     );
     Object::None
@@ -198,17 +198,17 @@ fn r#test_sem_subcomando_e_help_imprimem_ajuda_sem_subir_servidor(__args: Args) 
             "startswith",
             Args::new(vec![object::str_("usage: vectora")], vec![]),
         ),
-        "unit/test_cli.py:72",
+        "unit/test_cli.py:74",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("start"), &object::local(&r#out, "out")),
-        "unit/test_cli.py:73",
+        "unit/test_cli.py:75",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("web"), &object::local(&r#out, "out")),
-        "unit/test_cli.py:74",
+        "unit/test_cli.py:76",
         None,
     );
     Object::None
@@ -257,7 +257,7 @@ fn r#test_help_de_subcomando_e_topico_invalido(__args: Args) -> Object {
             ),
             &Object::Int(0),
         ),
-        "unit/test_cli.py:85",
+        "unit/test_cli.py:87",
         None,
     );
     object::assert_(
@@ -272,7 +272,7 @@ fn r#test_help_de_subcomando_e_topico_invalido(__args: Args) -> Object {
                 "out",
             ),
         ),
-        "unit/test_cli.py:86",
+        "unit/test_cli.py:88",
         None,
     );
     object::call_method(
@@ -313,7 +313,7 @@ fn r#test_help_de_subcomando_e_topico_invalido(__args: Args) -> Object {
             ),
             &Object::Int(2),
         ),
-        "unit/test_cli.py:91",
+        "unit/test_cli.py:93",
         None,
     );
     object::assert_(
@@ -328,7 +328,7 @@ fn r#test_help_de_subcomando_e_topico_invalido(__args: Args) -> Object {
                 "err",
             ),
         ),
-        "unit/test_cli.py:92",
+        "unit/test_cli.py:94",
         None,
     );
     Object::None
@@ -438,7 +438,7 @@ fn r#test_parser_nao_expoe_o_antigo_comando_run(__args: Args) -> Object {
             ),
             &Object::Int(2),
         ),
-        "unit/test_cli.py:109",
+        "unit/test_cli.py:111",
         None,
     );
     Object::None
@@ -469,7 +469,7 @@ fn r#test_parser_start_headless_e_porta(__args: Args) -> Object {
             &object::getattr(&object::local(&r#args, "args"), "command"),
             &object::str_("start"),
         ),
-        "unit/test_cli.py:115",
+        "unit/test_cli.py:117",
         None,
     );
     object::assert_(
@@ -477,7 +477,7 @@ fn r#test_parser_start_headless_e_porta(__args: Args) -> Object {
             &object::getattr(&object::local(&r#args, "args"), "headless"),
             &Object::Bool(true),
         ),
-        "unit/test_cli.py:116",
+        "unit/test_cli.py:118",
         None,
     );
     object::assert_(
@@ -485,7 +485,7 @@ fn r#test_parser_start_headless_e_porta(__args: Args) -> Object {
             &object::getattr(&object::local(&r#args, "args"), "port"),
             &Object::Int(9000),
         ),
-        "unit/test_cli.py:117",
+        "unit/test_cli.py:119",
         None,
     );
     Object::None
@@ -518,7 +518,7 @@ fn r#test_parser_config_keys_docker_qdrant_redis(__args: Args) -> Object {
             ),
             &object::str_("keys"),
         ),
-        "unit/test_cli.py:122",
+        "unit/test_cli.py:124",
         None,
     );
     r#docker = object::call_method(
@@ -538,7 +538,7 @@ fn r#test_parser_config_keys_docker_qdrant_redis(__args: Args) -> Object {
             &object::getattr(&object::local(&r#docker, "docker"), "config_action"),
             &object::str_("docker"),
         ),
-        "unit/test_cli.py:125",
+        "unit/test_cli.py:127",
         None,
     );
     object::assert_(
@@ -546,7 +546,7 @@ fn r#test_parser_config_keys_docker_qdrant_redis(__args: Args) -> Object {
             &object::getattr(&object::local(&r#docker, "docker"), "config_arg"),
             &object::str_("up"),
         ),
-        "unit/test_cli.py:126",
+        "unit/test_cli.py:128",
         None,
     );
     r#qdrant = object::call_method(
@@ -568,7 +568,7 @@ fn r#test_parser_config_keys_docker_qdrant_redis(__args: Args) -> Object {
             &object::getattr(&object::local(&r#qdrant, "qdrant"), "config_action"),
             &object::str_("qdrant"),
         ),
-        "unit/test_cli.py:131",
+        "unit/test_cli.py:133",
         None,
     );
     object::assert_(
@@ -576,7 +576,7 @@ fn r#test_parser_config_keys_docker_qdrant_redis(__args: Args) -> Object {
             &object::getattr(&object::local(&r#qdrant, "qdrant"), "config_arg"),
             &object::str_("https://q.example"),
         ),
-        "unit/test_cli.py:132",
+        "unit/test_cli.py:134",
         None,
     );
     object::assert_(
@@ -584,7 +584,7 @@ fn r#test_parser_config_keys_docker_qdrant_redis(__args: Args) -> Object {
             &object::getattr(&object::local(&r#qdrant, "qdrant"), "api_key"),
             &object::str_("k"),
         ),
-        "unit/test_cli.py:133",
+        "unit/test_cli.py:135",
         None,
     );
     r#redis = object::call_method(
@@ -604,7 +604,7 @@ fn r#test_parser_config_keys_docker_qdrant_redis(__args: Args) -> Object {
             &object::getattr(&object::local(&r#redis, "redis"), "config_action"),
             &object::str_("redis"),
         ),
-        "unit/test_cli.py:136",
+        "unit/test_cli.py:138",
         None,
     );
     object::assert_(
@@ -612,7 +612,7 @@ fn r#test_parser_config_keys_docker_qdrant_redis(__args: Args) -> Object {
             &object::getattr(&object::local(&r#redis, "redis"), "config_arg"),
             &object::str_("redis://localhost:6379/0"),
         ),
-        "unit/test_cli.py:137",
+        "unit/test_cli.py:139",
         None,
     );
     Object::None
@@ -642,7 +642,7 @@ fn r#test_parser_config_sem_acao_aceita_set(__args: Args) -> Object {
             &object::getattr(&object::local(&r#args, "args"), "config_action"),
             &Object::None,
         ),
-        "unit/test_cli.py:143",
+        "unit/test_cli.py:145",
         None,
     );
     object::assert_(
@@ -650,7 +650,7 @@ fn r#test_parser_config_sem_acao_aceita_set(__args: Args) -> Object {
             &object::getattr(&object::local(&r#args, "args"), "set_values"),
             &object::list(vec![object::str_("verbosity=2")]),
         ),
-        "unit/test_cli.py:144",
+        "unit/test_cli.py:146",
         None,
     );
     Object::None
@@ -682,7 +682,7 @@ fn r#test_parser_marketplace_define_matriz_de_comandos(__args: Args) -> Object {
             ),
             &object::str_("json"),
         ),
-        "unit/test_cli.py:149",
+        "unit/test_cli.py:151",
         None,
     );
     object::assert_(
@@ -704,7 +704,7 @@ fn r#test_parser_marketplace_define_matriz_de_comandos(__args: Args) -> Object {
             ),
             &object::str_("github"),
         ),
-        "unit/test_cli.py:150",
+        "unit/test_cli.py:152",
         None,
     );
     object::assert_(
@@ -726,7 +726,7 @@ fn r#test_parser_marketplace_define_matriz_de_comandos(__args: Args) -> Object {
             ),
             &object::str_("rag"),
         ),
-        "unit/test_cli.py:151",
+        "unit/test_cli.py:153",
         None,
     );
     object::assert_(
@@ -748,7 +748,7 @@ fn r#test_parser_marketplace_define_matriz_de_comandos(__args: Args) -> Object {
             ),
             &object::str_("pdf-extract"),
         ),
-        "unit/test_cli.py:152",
+        "unit/test_cli.py:154",
         None,
     );
     let __manager14 = object::call(
@@ -815,7 +815,7 @@ fn r#test_marketplace_json_envelope_nao_vaza_caminho(__args: Args) -> Object {
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#code, "code"), &Object::Int(0)),
-        "unit/test_cli.py:169",
+        "unit/test_cli.py:171",
         None,
     );
     r#payload = object::call(
@@ -840,7 +840,7 @@ fn r#test_marketplace_json_envelope_nao_vaza_caminho(__args: Args) -> Object {
             ),
             &object::str_("1"),
         ),
-        "unit/test_cli.py:171",
+        "unit/test_cli.py:173",
         None,
     );
     object::assert_(
@@ -848,7 +848,7 @@ fn r#test_marketplace_json_envelope_nao_vaza_caminho(__args: Args) -> Object {
             &object::str_("path"),
             &object::getitem(&object::local(&r#payload, "payload"), &object::str_("data")),
         ),
-        "unit/test_cli.py:172",
+        "unit/test_cli.py:174",
         None,
     );
     Object::None
@@ -1004,7 +1004,7 @@ fn r#test_mcp_install_remove_reutiliza_handlers(__args: Args) -> Object {
             ),
             &object::str_("ok"),
         ),
-        "unit/test_cli.py:198",
+        "unit/test_cli.py:200",
         None,
     );
     object::assert_(
@@ -1024,7 +1024,7 @@ fn r#test_mcp_install_remove_reutiliza_handlers(__args: Args) -> Object {
             ),
             &object::str_("ok"),
         ),
-        "unit/test_cli.py:199",
+        "unit/test_cli.py:201",
         None,
     );
     object::assert_(
@@ -1035,7 +1035,7 @@ fn r#test_mcp_install_remove_reutiliza_handlers(__args: Args) -> Object {
                 object::str_("remove:local"),
             ]),
         ),
-        "unit/test_cli.py:200",
+        "unit/test_cli.py:202",
         None,
     );
     Object::None
@@ -1069,7 +1069,7 @@ fn r#test_upsert_env_key_insere_e_atualiza(__args: Args) -> Object {
                 Args::new(vec![], vec![("encoding", object::str_("utf-8"))]),
             ),
         ),
-        "unit/test_cli.py:212",
+        "unit/test_cli.py:214",
         None,
     );
     object::call(
@@ -1090,12 +1090,12 @@ fn r#test_upsert_env_key_insere_e_atualiza(__args: Args) -> Object {
     );
     object::assert_(
         &object::in_(&object::str_("FOO=1"), &object::local(&r#body, "body")),
-        "unit/test_cli.py:216",
+        "unit/test_cli.py:218",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("BAR=2"), &object::local(&r#body, "body")),
-        "unit/test_cli.py:217",
+        "unit/test_cli.py:219",
         None,
     );
     object::call(
@@ -1116,12 +1116,12 @@ fn r#test_upsert_env_key_insere_e_atualiza(__args: Args) -> Object {
     );
     object::assert_(
         &object::in_(&object::str_("FOO=9"), &object::local(&r#body, "body")),
-        "unit/test_cli.py:222",
+        "unit/test_cli.py:224",
         None,
     );
     object::assert_(
         &object::not_in(&object::str_("FOO=1"), &object::local(&r#body, "body")),
-        "unit/test_cli.py:223",
+        "unit/test_cli.py:225",
         None,
     );
     object::assert_(
@@ -1133,7 +1133,7 @@ fn r#test_upsert_env_key_insere_e_atualiza(__args: Args) -> Object {
             ),
             &Object::Int(1),
         ),
-        "unit/test_cli.py:224",
+        "unit/test_cli.py:226",
         None,
     );
     Object::None
@@ -1187,7 +1187,7 @@ fn r#test_run_docker_status_ok(__args: Args) -> Object {
                 "out",
             ),
         ),
-        "unit/test_cli.py:240",
+        "unit/test_cli.py:244",
         None,
     );
     Object::None
@@ -1351,7 +1351,7 @@ fn r#test_run_qdrant_ok_persiste_env(__args: Args) -> Object {
             &object::str_("QDRANT_URL=https://q.example"),
             &object::local(&r#env, "env"),
         ),
-        "unit/test_cli.py:279",
+        "unit/test_cli.py:283",
         None,
     );
     object::assert_(
@@ -1359,7 +1359,7 @@ fn r#test_run_qdrant_ok_persiste_env(__args: Args) -> Object {
             &object::str_("QDRANT_API_KEY=secret"),
             &object::local(&r#env, "env"),
         ),
-        "unit/test_cli.py:280",
+        "unit/test_cli.py:284",
         None,
     );
     object::assert_(
@@ -1367,7 +1367,7 @@ fn r#test_run_qdrant_ok_persiste_env(__args: Args) -> Object {
             &object::getattr(&object::local(&r#fresh, "fresh"), "storage_mode"),
             &object::str_("complete"),
         ),
-        "unit/test_cli.py:282",
+        "unit/test_cli.py:286",
         None,
     );
     Object::None

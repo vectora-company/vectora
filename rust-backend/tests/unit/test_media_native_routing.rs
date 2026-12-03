@@ -142,7 +142,7 @@ fn r#TestPrepareContent__test_pdf_nativo_para_anthropic_gemini_e_openai(__args: 
                 ),
                 &object::str_("media"),
             ),
-            "unit/test_media_native_routing.py:47",
+            "unit/test_media_native_routing.py:52",
             Some(object::local(&r#provider, "provider")),
         );
     }
@@ -190,7 +190,7 @@ fn r#TestPrepareContent__test_gateway_e_local_recebem_texto(__args: Args) -> Obj
                     ),
                 ),
             ),
-            "unit/test_media_native_routing.py:52",
+            "unit/test_media_native_routing.py:57",
             None,
         );
     }
@@ -231,7 +231,7 @@ fn r#TestPrepareContent__test_sem_arquivo_carregado_ou_acima_do_limite_vira_text
             ),
             &object::str_("text"),
         ),
-        "unit/test_media_native_routing.py:57",
+        "unit/test_media_native_routing.py:62",
         None,
     );
     r#huge = r#_pdf_block(Args::new(
@@ -270,7 +270,7 @@ fn r#TestPrepareContent__test_sem_arquivo_carregado_ou_acima_do_limite_vira_text
             ),
             &object::str_("text"),
         ),
-        "unit/test_media_native_routing.py:64",
+        "unit/test_media_native_routing.py:69",
         None,
     );
     Object::None
@@ -316,7 +316,7 @@ fn r#TestPrepareContent__test_audio_e_video_so_no_gemini(__args: Args) -> Object
             ),
             &object::str_("media"),
         ),
-        "unit/test_media_native_routing.py:75",
+        "unit/test_media_native_routing.py:80",
         None,
     );
     object::assert_(
@@ -339,7 +339,7 @@ fn r#TestPrepareContent__test_audio_e_video_so_no_gemini(__args: Args) -> Object
             ),
             &object::str_("text"),
         ),
-        "unit/test_media_native_routing.py:76",
+        "unit/test_media_native_routing.py:81",
         None,
     );
     object::assert_(
@@ -362,7 +362,7 @@ fn r#TestPrepareContent__test_audio_e_video_so_no_gemini(__args: Args) -> Object
             ),
             &object::str_("text"),
         ),
-        "unit/test_media_native_routing.py:77",
+        "unit/test_media_native_routing.py:82",
         None,
     );
     Object::None
@@ -394,7 +394,7 @@ fn r#TestPrepareContent__test_evidencia_explica_o_modo(__args: Args) -> Object {
             ),
             &object::str_("text"),
         ),
-        "unit/test_media_native_routing.py:83",
+        "unit/test_media_native_routing.py:88",
         None,
     );
     object::assert_(
@@ -405,7 +405,7 @@ fn r#TestPrepareContent__test_evidencia_explica_o_modo(__args: Args) -> Object {
             ),
             &object::str_(""),
         ),
-        "unit/test_media_native_routing.py:84",
+        "unit/test_media_native_routing.py:89",
         None,
     );
     r#native = object::call(
@@ -430,7 +430,7 @@ fn r#TestPrepareContent__test_evidencia_explica_o_modo(__args: Args) -> Object {
             ),
             &object::str_("native"),
         ),
-        "unit/test_media_native_routing.py:88",
+        "unit/test_media_native_routing.py:93",
         None,
     );
     Object::None
@@ -464,7 +464,7 @@ fn r#TestPrepareContent__test_downgrade_remove_o_arquivo(__args: Args) -> Object
             ),
             &Object::None,
         ),
-        "unit/test_media_native_routing.py:92",
+        "unit/test_media_native_routing.py:97",
         None,
     );
     object::assert_(
@@ -487,7 +487,7 @@ fn r#TestPrepareContent__test_downgrade_remove_o_arquivo(__args: Args) -> Object
             ),
             &object::str_("text"),
         ),
-        "unit/test_media_native_routing.py:93",
+        "unit/test_media_native_routing.py:98",
         None,
     );
     Object::None
@@ -540,7 +540,7 @@ fn r#TestProviderPayloads__test_anthropic_document_block(__args: Args) -> Object
             ),
             &object::str_("document"),
         ),
-        "unit/test_media_native_routing.py:102",
+        "unit/test_media_native_routing.py:107",
         None,
     );
     object::assert_(
@@ -571,7 +571,7 @@ fn r#TestProviderPayloads__test_anthropic_document_block(__args: Args) -> Object
                 ),
             ]),
         ),
-        "unit/test_media_native_routing.py:103",
+        "unit/test_media_native_routing.py:108",
         None,
     );
     object::assert_(
@@ -588,7 +588,7 @@ fn r#TestProviderPayloads__test_anthropic_document_block(__args: Args) -> Object
             ),
             &object::str_("r.pdf"),
         ),
-        "unit/test_media_native_routing.py:108",
+        "unit/test_media_native_routing.py:113",
         None,
     );
     Object::None
@@ -631,7 +631,7 @@ fn r#TestProviderPayloads__test_gemini_inline_data(__args: Args) -> Object {
                 ]),
             )]),
         ),
-        "unit/test_media_native_routing.py:114",
+        "unit/test_media_native_routing.py:119",
         None,
     );
     Object::None
@@ -656,9 +656,16 @@ fn r#TestProviderPayloads__test_openai_input_file(__args: Args) -> Object {
     r#item = __values5[0].clone();
     object::assert_(
         &object::cmp_eq(
-            &object::getitem(
-                &object::getitem(&object::local(&r#item, "item"), &object::str_("content")),
-                &Object::Int(1),
+            &object::call(
+                &object::name("tests.json_values.dig"),
+                Args::new(
+                    vec![
+                        object::local(&r#item, "item"),
+                        object::str_("content"),
+                        Object::Int(1),
+                    ],
+                    vec![],
+                ),
             ),
             &object::dict(vec![
                 (object::str_("type"), object::str_("input_file")),
@@ -666,7 +673,7 @@ fn r#TestProviderPayloads__test_openai_input_file(__args: Args) -> Object {
                 (object::str_("file_data"), __const_PDF_URL()),
             ]),
         ),
-        "unit/test_media_native_routing.py:125",
+        "unit/test_media_native_routing.py:130",
         None,
     );
     Object::None
@@ -693,7 +700,7 @@ fn r#TestProviderPayloads__test_openrouter_recebe_a_forma_textual(__args: Args) 
             ),
             &object::str_("resuma[Documento: r.pdf]\ntexto extraído"),
         ),
-        "unit/test_media_native_routing.py:135",
+        "unit/test_media_native_routing.py:140",
         None,
     );
     Object::None
@@ -723,12 +730,12 @@ fn r#TestProviderPayloads__test_ollama_recebe_a_forma_textual(__args: Args) -> O
             &object::str_("texto extraído"),
             &object::local(&r#text, "text"),
         ),
-        "unit/test_media_native_routing.py:141",
+        "unit/test_media_native_routing.py:146",
         None,
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#images, "images"), &object::list(vec![])),
-        "unit/test_media_native_routing.py:142",
+        "unit/test_media_native_routing.py:147",
         None,
     );
     Object::None
@@ -851,7 +858,7 @@ fn r#TestHydration__test_so_a_mensagem_mais_recente_carrega_o_arquivo(__args: Ar
             ),
             &Object::None,
         ),
-        "unit/test_media_native_routing.py:162",
+        "unit/test_media_native_routing.py:167",
         None,
     );
     object::assert_(
@@ -868,7 +875,7 @@ fn r#TestHydration__test_so_a_mensagem_mais_recente_carrega_o_arquivo(__args: Ar
             ),
             &__const_PDF_URL(),
         ),
-        "unit/test_media_native_routing.py:163",
+        "unit/test_media_native_routing.py:168",
         None,
     );
     object::assert_(
@@ -876,7 +883,7 @@ fn r#TestHydration__test_so_a_mensagem_mais_recente_carrega_o_arquivo(__args: Ar
             &object::local(&r#reads, "reads"),
             &object::list(vec![object::str_("asset-pdf")]),
         ),
-        "unit/test_media_native_routing.py:164",
+        "unit/test_media_native_routing.py:169",
         None,
     );
     Object::None
@@ -947,7 +954,7 @@ fn r#TestHydration__test_tipo_sem_provider_nativo_nao_e_carregado(__args: Args) 
             ),
             &Object::None,
         ),
-        "unit/test_media_native_routing.py:182",
+        "unit/test_media_native_routing.py:187",
         None,
     );
     Object::None
@@ -1197,7 +1204,7 @@ fn r#test_recusa_do_arquivo_repete_com_texto_no_mesmo_modelo(__args: Args) -> Ob
                 },
                 &object::list(vec![object::str_("ok")]),
             ),
-            "unit/test_media_native_routing.py:224",
+            "unit/test_media_native_routing.py:243",
             None,
         );
         object::assert_(
@@ -1205,7 +1212,7 @@ fn r#test_recusa_do_arquivo_repete_com_texto_no_mesmo_modelo(__args: Args) -> Ob
                 &object::getattr(&object::local(&r#client, "client"), "last_media_downgraded"),
                 &Object::Bool(true),
             ),
-            "unit/test_media_native_routing.py:225",
+            "unit/test_media_native_routing.py:244",
             None,
         );
         object::assert_(
@@ -1231,7 +1238,7 @@ fn r#test_recusa_do_arquivo_repete_com_texto_no_mesmo_modelo(__args: Args) -> Ob
                 ),
                 &__const_PDF_URL(),
             ),
-            "unit/test_media_native_routing.py:226",
+            "unit/test_media_native_routing.py:245",
             None,
         );
         object::assert_(
@@ -1257,7 +1264,7 @@ fn r#test_recusa_do_arquivo_repete_com_texto_no_mesmo_modelo(__args: Args) -> Ob
                 ),
                 &Object::None,
             ),
-            "unit/test_media_native_routing.py:227",
+            "unit/test_media_native_routing.py:246",
             None,
         );
         Object::None
@@ -1365,7 +1372,7 @@ fn r#test_erro_sem_relacao_com_anexo_nao_repete(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_media_native_routing.py:247",
+            "unit/test_media_native_routing.py:266",
             None,
         );
         Object::None
@@ -1479,7 +1486,21 @@ fn r#test_loop_registra_e_emite_o_envio_dos_anexos(__args: Args) -> Object {
                                 move |__args: Args| -> Object {
                                     let mut self__ = __args.bind(0, "self", None);
                                     let mut r#messages = __args.bind(1, "messages", None);
-                                    let mut r#_kwargs = __args.rest_kw(&["self", "messages"]);
+                                    let mut r#tools = __args.bind(
+                                        18446744073709551615,
+                                        "tools",
+                                        Some(Object::None),
+                                    );
+                                    let mut r#temperature = __args.bind(
+                                        18446744073709551615,
+                                        "temperature",
+                                        Some(Object::None),
+                                    );
+                                    let mut r#max_tokens = __args.bind(
+                                        18446744073709551615,
+                                        "max_tokens",
+                                        Some(Object::None),
+                                    );
                                     object::coroutine(move || {
                                         object::raise(object::name("builtins.NotImplementedError"));
                                         Object::None
@@ -1653,7 +1674,7 @@ fn r#test_loop_registra_e_emite_o_envio_dos_anexos(__args: Args) -> Object {
                 ),
                 &__const_PDF_URL(),
             ),
-            "unit/test_media_native_routing.py:302",
+            "unit/test_media_native_routing.py:333",
             None,
         );
         let __values13 = object::unpack(
@@ -1705,7 +1726,7 @@ fn r#test_loop_registra_e_emite_o_envio_dos_anexos(__args: Args) -> Object {
                     object::str_("anthropic:claude"),
                 ])]),
             ),
-            "unit/test_media_native_routing.py:304",
+            "unit/test_media_native_routing.py:335",
             None,
         );
         object::assert_(
@@ -1740,7 +1761,7 @@ fn r#test_loop_registra_e_emite_o_envio_dos_anexos(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_media_native_routing.py:308",
+            "unit/test_media_native_routing.py:339",
             None,
         );
         Object::None
@@ -1867,7 +1888,7 @@ fn r#test_evento_sse_media_routed(__args: Args) -> Object {
             &object::getitem(&object::local(&r#data, "data"), &object::str_("type")),
             &object::str_("media_routed"),
         ),
-        "unit/test_media_native_routing.py:349",
+        "unit/test_media_native_routing.py:380",
         None,
     );
     object::assert_(
@@ -1881,7 +1902,7 @@ fn r#test_evento_sse_media_routed(__args: Args) -> Object {
             ),
             &object::str_("native"),
         ),
-        "unit/test_media_native_routing.py:350",
+        "unit/test_media_native_routing.py:381",
         None,
     );
     Object::None

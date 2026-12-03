@@ -56,7 +56,7 @@ fn r#_free_port() -> i64 {
         Flow::Continue => {}
         Flow::Normal => {}
     }
-    convert::to::<i64>(&Object::None, "unit/test_electron_sidecar_real.py:33")
+    convert::to::<i64>(&Object::None, "unit/test_electron_sidecar_real.py:41")
 }
 
 fn r#_free_port__call(__args: Args) -> Object {
@@ -103,7 +103,7 @@ fn r#test_ensure_electron_sidecar_sobe_processo_real(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#proc, "proc"), &Object::None),
-            "unit/test_electron_sidecar_real.py:59",
+            "unit/test_electron_sidecar_real.py:67",
             None,
         );
         object::assert_(
@@ -111,7 +111,7 @@ fn r#test_ensure_electron_sidecar_sobe_processo_real(__args: Args) -> Object {
                 &object::name("backend.services.electron_sidecar._proc"),
                 &object::local(&r#proc, "proc"),
             ),
-            "unit/test_electron_sidecar_real.py:60",
+            "unit/test_electron_sidecar_real.py:68",
             None,
         );
         object::assert_(
@@ -119,7 +119,7 @@ fn r#test_ensure_electron_sidecar_sobe_processo_real(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#proc, "proc"), "returncode"),
                 &Object::None,
             ),
-            "unit/test_electron_sidecar_real.py:61",
+            "unit/test_electron_sidecar_real.py:69",
             Some(object::str_("processo deveria seguir vivo")),
         );
         object::await_(object::call(
@@ -172,7 +172,7 @@ fn r#test_ensure_electron_sidecar_reusa_processo_ja_rodando_de_verdade(__args: A
         ));
         object::assert_(
             &object::is_not(&object::local(&r#first, "first"), &Object::None),
-            "unit/test_electron_sidecar_real.py:76",
+            "unit/test_electron_sidecar_real.py:84",
             None,
         );
         r#first_pid = object::getattr(&object::local(&r#first, "first"), "pid");
@@ -182,7 +182,7 @@ fn r#test_ensure_electron_sidecar_reusa_processo_ja_rodando_de_verdade(__args: A
         ));
         object::assert_(
             &object::is_not(&object::local(&r#second, "second"), &Object::None),
-            "unit/test_electron_sidecar_real.py:80",
+            "unit/test_electron_sidecar_real.py:88",
             None,
         );
         object::assert_(
@@ -190,7 +190,7 @@ fn r#test_ensure_electron_sidecar_reusa_processo_ja_rodando_de_verdade(__args: A
                 &object::getattr(&object::local(&r#second, "second"), "pid"),
                 &object::local(&r#first_pid, "first_pid"),
             ),
-            "unit/test_electron_sidecar_real.py:82",
+            "unit/test_electron_sidecar_real.py:90",
             None,
         );
         Object::None
@@ -216,7 +216,7 @@ fn r#test_stop_electron_sidecar_e_idempotente_com_processo_real(__args: Args) ->
                 &object::name("backend.services.electron_sidecar._proc"),
                 &Object::None,
             ),
-            "unit/test_electron_sidecar_real.py:92",
+            "unit/test_electron_sidecar_real.py:100",
             None,
         );
         Object::None
@@ -256,7 +256,7 @@ fn r#test_ensure_electron_sidecar_chamado_concorrentemente_nao_duplica_processo(
         r#proc_b = __values5[1].clone();
         object::assert_(
             &object::is_not(&object::local(&r#proc_a, "proc_a"), &Object::None),
-            "unit/test_electron_sidecar_real.py:107",
+            "unit/test_electron_sidecar_real.py:115",
             None,
         );
         object::assert_(
@@ -264,7 +264,7 @@ fn r#test_ensure_electron_sidecar_chamado_concorrentemente_nao_duplica_processo(
                 &object::local(&r#proc_a, "proc_a"),
                 &object::local(&r#proc_b, "proc_b"),
             ),
-            "unit/test_electron_sidecar_real.py:108",
+            "unit/test_electron_sidecar_real.py:116",
             None,
         );
         Object::None

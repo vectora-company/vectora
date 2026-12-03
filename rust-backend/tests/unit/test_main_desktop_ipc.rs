@@ -35,7 +35,7 @@ fn r#test_pipe_name_contains_pid(__args: Args) -> Object {
             ),
             &object::local(&r#name, "name"),
         ),
-        "unit/test_main_desktop_ipc.py:32",
+        "unit/test_main_desktop_ipc.py:34",
         None,
     );
     Object::None
@@ -53,7 +53,7 @@ fn r#test_pipe_name_windows_format(__args: Args) -> Object {
             "startswith",
             Args::new(vec![object::str_("\\\\.\\pipe\\vectora-")], vec![]),
         ),
-        "unit/test_main_desktop_ipc.py:40",
+        "unit/test_main_desktop_ipc.py:42",
         None,
     );
     Object::None
@@ -65,7 +65,7 @@ fn r#test_pipe_env_var_constant(__args: Args) -> Object {
             &object::name("backend.services.ipc_pipe_win.PIPE_ENV_VAR"),
             &object::str_("VECTORA_IPC_PIPE"),
         ),
-        "unit/test_main_desktop_ipc.py:47",
+        "unit/test_main_desktop_ipc.py:49",
         None,
     );
     Object::None
@@ -110,6 +110,7 @@ fn r#test_desktop_uds_config_not_tcp(__args: Args) -> Object {
                     move |__args: Args| -> Object {
                         let mut self__ = __args.bind(0, "self", None);
                         let mut ___ = __args.rest(1);
+                        let mut r#_kwargs = __args.rest_kw(&["self"]);
                         Object::None
                     }
                 }),
@@ -283,19 +284,25 @@ fn r#test_desktop_uds_config_not_tcp(__args: Args) -> Object {
             &object::str_("uds"),
             &object::local(&r#captured_config_kwargs, "captured_config_kwargs"),
         ),
-        "unit/test_main_desktop_ipc.py:94",
+        "unit/test_main_desktop_ipc.py:96",
         Some(object::str_("uvicorn.Config deveria receber uds=")),
     );
     object::assert_(
         &object::call_method(
-            &object::getitem(
-                &object::local(&r#captured_config_kwargs, "captured_config_kwargs"),
-                &object::str_("uds"),
+            &object::call(
+                &object::name("builtins.str"),
+                Args::new(
+                    vec![object::getitem(
+                        &object::local(&r#captured_config_kwargs, "captured_config_kwargs"),
+                        &object::str_("uds"),
+                    )],
+                    vec![],
+                ),
             ),
             "endswith",
             Args::new(vec![object::str_("vectora.sock")], vec![]),
         ),
-        "unit/test_main_desktop_ipc.py:95",
+        "unit/test_main_desktop_ipc.py:97",
         None,
     );
     object::assert_(
@@ -303,7 +310,7 @@ fn r#test_desktop_uds_config_not_tcp(__args: Args) -> Object {
             &object::str_("host"),
             &object::local(&r#captured_config_kwargs, "captured_config_kwargs"),
         ),
-        "unit/test_main_desktop_ipc.py:96",
+        "unit/test_main_desktop_ipc.py:98",
         Some(object::str_("Não deve abrir porta TCP no desktop")),
     );
     Object::None
@@ -347,9 +354,15 @@ fn r#test_desktop_uds_path_under_home_vectora(__args: Args) -> Object {
                         object::setitem(
                             &object::local(&r#captured, "captured"),
                             &object::str_("uds"),
-                            object::getitem(
-                                &object::local(&r#kwargs, "kwargs"),
-                                &object::str_("uds"),
+                            object::call(
+                                &object::name("builtins.str"),
+                                Args::new(
+                                    vec![object::getitem(
+                                        &object::local(&r#kwargs, "kwargs"),
+                                        &object::str_("uds"),
+                                    )],
+                                    vec![],
+                                ),
                             ),
                         );
                     }
@@ -529,7 +542,7 @@ fn r#test_desktop_uds_path_under_home_vectora(__args: Args) -> Object {
             ),
             &object::local(&r#expected, "expected"),
         ),
-        "unit/test_main_desktop_ipc.py:140",
+        "unit/test_main_desktop_ipc.py:142",
         None,
     );
     Object::None
@@ -809,7 +822,7 @@ fn r#test_non_desktop_uses_tcp_host(__args: Args) -> Object {
             ),
             &object::str_("0.0.0.0"),
         ),
-        "unit/test_main_desktop_ipc.py:198",
+        "unit/test_main_desktop_ipc.py:200",
         None,
     );
     object::assert_(
@@ -817,7 +830,7 @@ fn r#test_non_desktop_uses_tcp_host(__args: Args) -> Object {
             &object::str_("uds"),
             &object::local(&r#captured_config_kwargs, "captured_config_kwargs"),
         ),
-        "unit/test_main_desktop_ipc.py:199",
+        "unit/test_main_desktop_ipc.py:201",
         None,
     );
     object::assert_(
@@ -825,7 +838,7 @@ fn r#test_non_desktop_uses_tcp_host(__args: Args) -> Object {
             &object::str_("VECTORA_DESKTOP"),
             &object::name("os.environ"),
         ),
-        "unit/test_main_desktop_ipc.py:200",
+        "unit/test_main_desktop_ipc.py:202",
         None,
     );
     Object::None
@@ -981,7 +994,7 @@ fn r#test_desktop_windows_sets_pipe_env(__args: Args) -> Object {
                                         &object::str_("VECTORA_IPC_PIPE"),
                                         &object::name("os.environ"),
                                     ),
-                                    "unit/test_main_desktop_ipc.py:243",
+                                    "unit/test_main_desktop_ipc.py:245",
                                     None,
                                 );
                                 object::call_method(
@@ -1061,7 +1074,7 @@ fn r#test_desktop_windows_sets_pipe_env(__args: Args) -> Object {
             "startswith",
             Args::new(vec![object::str_("\\\\.\\pipe\\vectora-")], vec![]),
         ),
-        "unit/test_main_desktop_ipc.py:247",
+        "unit/test_main_desktop_ipc.py:249",
         None,
     );
     object::assert_(
@@ -1078,7 +1091,7 @@ fn r#test_desktop_windows_sets_pipe_env(__args: Args) -> Object {
             ),
             &object::local(&r#pipe_val, "pipe_val"),
         ),
-        "unit/test_main_desktop_ipc.py:248",
+        "unit/test_main_desktop_ipc.py:250",
         None,
     );
     r#captured = object::call_method(
@@ -1091,7 +1104,7 @@ fn r#test_desktop_windows_sets_pipe_env(__args: Args) -> Object {
             &object::str_("VECTORA_IPC_PIPE="),
             &object::getattr(&object::local(&r#captured, "captured"), "out"),
         ),
-        "unit/test_main_desktop_ipc.py:251",
+        "unit/test_main_desktop_ipc.py:253",
         None,
     );
     Object::None
@@ -1304,7 +1317,7 @@ fn r#test_desktop_windows_no_tcp_host(__args: Args) -> Object {
             &object::str_("uds"),
             &object::local(&r#captured_config_kwargs, "captured_config_kwargs"),
         ),
-        "unit/test_main_desktop_ipc.py:290",
+        "unit/test_main_desktop_ipc.py:292",
         None,
     );
     object::assert_(
@@ -1315,7 +1328,7 @@ fn r#test_desktop_windows_no_tcp_host(__args: Args) -> Object {
             ),
             &object::str_("127.0.0.1"),
         ),
-        "unit/test_main_desktop_ipc.py:291",
+        "unit/test_main_desktop_ipc.py:293",
         Some(object::str_("desktop não expõe a LAN")),
     );
     Object::None
@@ -1683,7 +1696,7 @@ fn r#test_autoeleicao_sinaliza_env_vars_pro_sidecar_quando_deve_spawnar(__args: 
                                                 ),
                                                 &object::str_("1"),
                                             ),
-                                            "unit/test_main_desktop_ipc.py:385",
+                                            "unit/test_main_desktop_ipc.py:387",
                                             None,
                                         );
                                         object::assert_(
@@ -1702,7 +1715,7 @@ fn r#test_autoeleicao_sinaliza_env_vars_pro_sidecar_quando_deve_spawnar(__args: 
                                                 ),
                                                 &object::str_("1"),
                                             ),
-                                            "unit/test_main_desktop_ipc.py:386",
+                                            "unit/test_main_desktop_ipc.py:388",
                                             None,
                                         );
                                         object::assert_(
@@ -1719,7 +1732,7 @@ fn r#test_autoeleicao_sinaliza_env_vars_pro_sidecar_quando_deve_spawnar(__args: 
                                                 ),
                                                 &object::str_("8080"),
                                             ),
-                                            "unit/test_main_desktop_ipc.py:387",
+                                            "unit/test_main_desktop_ipc.py:389",
                                             None,
                                         );
                                         Flow::Normal
@@ -2005,7 +2018,7 @@ fn r#test_autoeleicao_nao_sinaliza_quando_should_spawn_electron_diz_nao(__args: 
             &object::str_("VECTORA_DESKTOP"),
             &object::name("os.environ"),
         ),
-        "unit/test_main_desktop_ipc.py:419",
+        "unit/test_main_desktop_ipc.py:421",
         None,
     );
     object::assert_(
@@ -2013,7 +2026,7 @@ fn r#test_autoeleicao_nao_sinaliza_quando_should_spawn_electron_diz_nao(__args: 
             &object::str_("VECTORA_SPAWN_ELECTRON"),
             &object::name("os.environ"),
         ),
-        "unit/test_main_desktop_ipc.py:420",
+        "unit/test_main_desktop_ipc.py:422",
         None,
     );
     Object::None
@@ -2142,7 +2155,7 @@ fn r#test_start_sem_build_do_electron_falha_antes_de_abrir_porta(__args: Args) -
                                         ),
                                         &Object::Int(1),
                                     ),
-                                    "unit/test_main_desktop_ipc.py:449",
+                                    "unit/test_main_desktop_ipc.py:451",
                                     None,
                                 );
                                 object::call_method(
@@ -2162,7 +2175,7 @@ fn r#test_start_sem_build_do_electron_falha_antes_de_abrir_porta(__args: Args) -
                                             "out",
                                         ),
                                     ),
-                                    "unit/test_main_desktop_ipc.py:451",
+                                    "unit/test_main_desktop_ipc.py:453",
                                     None,
                                 );
                                 object::call(

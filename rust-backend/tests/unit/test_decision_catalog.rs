@@ -39,7 +39,7 @@ fn r#test_todas_as_familias_pedidas_estao_no_catalogo(__args: Args) -> Object {
             ]),
             &object::local(&r#families, "families"),
         ),
-        "unit/test_decision_catalog.py:15",
+        "unit/test_decision_catalog.py:18",
         None,
     );
     Object::None
@@ -91,7 +91,7 @@ fn r#test_jev_lista_api_oficial_e_openrouter(__args: Args) -> Object {
             &object::getitem(&object::local(&r#ids, "ids"), &object::str_("typesafe-api")),
             "supported",
         ),
-        "unit/test_decision_catalog.py:21",
+        "unit/test_decision_catalog.py:24",
         None,
     );
     object::assert_(
@@ -102,7 +102,7 @@ fn r#test_jev_lista_api_oficial_e_openrouter(__args: Args) -> Object {
             ),
             &object::str_("jev-latest"),
         ),
-        "unit/test_decision_catalog.py:22",
+        "unit/test_decision_catalog.py:25",
         None,
     );
     object::assert_(
@@ -110,7 +110,7 @@ fn r#test_jev_lista_api_oficial_e_openrouter(__args: Args) -> Object {
             &object::getitem(&object::local(&r#ids, "ids"), &object::str_("openrouter")),
             "supported",
         ),
-        "unit/test_decision_catalog.py:23",
+        "unit/test_decision_catalog.py:26",
         None,
     );
     object::assert_(
@@ -121,7 +121,7 @@ fn r#test_jev_lista_api_oficial_e_openrouter(__args: Args) -> Object {
             ),
             &object::str_("openrouter-api"),
         ),
-        "unit/test_decision_catalog.py:24",
+        "unit/test_decision_catalog.py:27",
         None,
     );
     object::assert_(
@@ -132,7 +132,7 @@ fn r#test_jev_lista_api_oficial_e_openrouter(__args: Args) -> Object {
             ),
             &object::str_("~typesafe/jev-latest"),
         ),
-        "unit/test_decision_catalog.py:25",
+        "unit/test_decision_catalog.py:28",
         None,
     );
     Object::None
@@ -187,7 +187,7 @@ fn r#test_clef_aceita_api_local_e_roteadores(__args: Args) -> Object {
             ]),
             &object::local(&r#ids, "ids"),
         ),
-        "unit/test_decision_catalog.py:31",
+        "unit/test_decision_catalog.py:34",
         None,
     );
     Object::None
@@ -242,7 +242,7 @@ fn r#test_apis_proprias_sem_adaptador_nao_sao_selecionaveis(__args: Args) -> Obj
             ),
             "supported",
         )),
-        "unit/test_decision_catalog.py:43",
+        "unit/test_decision_catalog.py:46",
         None,
     );
     object::assert_(
@@ -253,7 +253,7 @@ fn r#test_apis_proprias_sem_adaptador_nao_sao_selecionaveis(__args: Args) -> Obj
             ),
             "supported",
         ),
-        "unit/test_decision_catalog.py:44",
+        "unit/test_decision_catalog.py:47",
         None,
     );
     object::assert_(
@@ -267,7 +267,7 @@ fn r#test_apis_proprias_sem_adaptador_nao_sao_selecionaveis(__args: Args) -> Obj
             ),
             &object::str_("google/gemini-decision-1"),
         ),
-        "unit/test_decision_catalog.py:45",
+        "unit/test_decision_catalog.py:48",
         None,
     );
     Object::None
@@ -307,7 +307,7 @@ fn r#test_catalogo_inclui_modelos_so_do_openrouter(__args: Args) -> Object {
             ]),
             &object::local(&r#slugs, "slugs"),
         ),
-        "unit/test_decision_catalog.py:55",
+        "unit/test_decision_catalog.py:58",
         None,
     );
     Object::None
@@ -410,7 +410,9 @@ fn r#test_lista_ao_vivo_acrescenta_modelos_novos_e_cai_no_estatico(__args: Args)
                     object::func("__aexit__", {
                         move |__args: Args| -> Object {
                             let mut self__ = __args.bind(0, "self", None);
-                            let mut r#_a = __args.rest(1);
+                            let mut r#_exc_type = __args.bind(1, "_exc_type", None);
+                            let mut r#_exc = __args.bind(2, "_exc", None);
+                            let mut r#_traceback = __args.bind(3, "_traceback", None);
                             object::coroutine(move || {
                                 Object::None;
                                 Object::None
@@ -470,7 +472,7 @@ fn r#test_lista_ao_vivo_acrescenta_modelos_novos_e_cai_no_estatico(__args: Args)
                 &object::str_("novo/decider-9"),
                 &object::local(&r#ids, "ids"),
             ),
-            "unit/test_decision_catalog.py:96",
+            "unit/test_decision_catalog.py:104",
             None,
         );
         object::assert_(
@@ -482,12 +484,12 @@ fn r#test_lista_ao_vivo_acrescenta_modelos_novos_e_cai_no_estatico(__args: Args)
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_decision_catalog.py:97",
+            "unit/test_decision_catalog.py:105",
             None,
         );
         object::assert_(
             &object::not_in(&object::str_("~novo/latest"), &object::local(&r#ids, "ids")),
-            "unit/test_decision_catalog.py:98",
+            "unit/test_decision_catalog.py:106",
             None,
         );
         r#novo = object::call(
@@ -518,7 +520,7 @@ fn r#test_lista_ao_vivo_acrescenta_modelos_novos_e_cai_no_estatico(__args: Args)
                 &object::getattr(&object::local(&r#novo, "novo"), "label"),
                 &object::str_("Decider 9"),
             ),
-            "unit/test_decision_catalog.py:100",
+            "unit/test_decision_catalog.py:108",
             None,
         );
         object::assert_(
@@ -532,7 +534,7 @@ fn r#test_lista_ao_vivo_acrescenta_modelos_novos_e_cai_no_estatico(__args: Args)
                 ),
                 &object::str_("openrouter-api"),
             ),
-            "unit/test_decision_catalog.py:101",
+            "unit/test_decision_catalog.py:109",
             None,
         );
         object::call_method(
@@ -611,7 +613,7 @@ fn r#test_lista_ao_vivo_acrescenta_modelos_novos_e_cai_no_estatico(__args: Args)
                     object::list(__out)
                 },
             ),
-            "unit/test_decision_catalog.py:111",
+            "unit/test_decision_catalog.py:119",
             None,
         );
         Object::None
@@ -644,7 +646,7 @@ fn r#test_todo_modelo_tem_ao_menos_um_provider(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_decision_catalog.py:115",
+        "unit/test_decision_catalog.py:123",
         None,
     );
     Object::None

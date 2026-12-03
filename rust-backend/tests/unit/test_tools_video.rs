@@ -160,7 +160,7 @@ fn r#test_capacidade_video_so_existe_onde_ha_geracao_de_verdade(__args: Args) ->
             ),
             &Object::Bool(true),
         ),
-        "unit/test_tools_video.py:66",
+        "unit/test_tools_video.py:67",
         None,
     );
     object::assert_(
@@ -171,7 +171,7 @@ fn r#test_capacidade_video_so_existe_onde_ha_geracao_de_verdade(__args: Args) ->
             ),
             &Object::Bool(false),
         ),
-        "unit/test_tools_video.py:70",
+        "unit/test_tools_video.py:71",
         None,
     );
     object::assert_(
@@ -185,7 +185,7 @@ fn r#test_capacidade_video_so_existe_onde_ha_geracao_de_verdade(__args: Args) ->
             ),
             &Object::Bool(false),
         ),
-        "unit/test_tools_video.py:71",
+        "unit/test_tools_video.py:72",
         None,
     );
     object::assert_(
@@ -196,7 +196,7 @@ fn r#test_capacidade_video_so_existe_onde_ha_geracao_de_verdade(__args: Args) ->
             ),
             &Object::Bool(false),
         ),
-        "unit/test_tools_video.py:72",
+        "unit/test_tools_video.py:73",
         None,
     );
     Object::None
@@ -227,7 +227,7 @@ fn r#test_capacidade_video_em_gateway_depende_do_modelo_configurado(__args: Args
             ),
             &Object::Bool(false),
         ),
-        "unit/test_tools_video.py:80",
+        "unit/test_tools_video.py:83",
         None,
     );
     object::call_method(
@@ -253,7 +253,7 @@ fn r#test_capacidade_video_em_gateway_depende_do_modelo_configurado(__args: Args
             ),
             &Object::Bool(true),
         ),
-        "unit/test_tools_video.py:85",
+        "unit/test_tools_video.py:88",
         None,
     );
     Object::None
@@ -265,7 +265,7 @@ fn r#test_analise_de_video_e_mais_restrita_que_visao(__args: Args) -> Object {
             &object::str_("google-genai"),
             &object::name("backend.settings.VIDEO_INPUT_PROVIDERS"),
         ),
-        "unit/test_tools_video.py:93",
+        "unit/test_tools_video.py:96",
         None,
     );
     object::assert_(
@@ -273,7 +273,7 @@ fn r#test_analise_de_video_e_mais_restrita_que_visao(__args: Args) -> Object {
             &object::name("backend.settings.VIDEO_INPUT_PROVIDERS"),
             &object::name("backend.settings.VISION_CAPABLE_PROVIDERS"),
         ),
-        "unit/test_tools_video.py:94",
+        "unit/test_tools_video.py:97",
         None,
     );
     object::assert_(
@@ -281,7 +281,7 @@ fn r#test_analise_de_video_e_mais_restrita_que_visao(__args: Args) -> Object {
             &object::str_("anthropic"),
             &object::name("backend.settings.VIDEO_INPUT_PROVIDERS"),
         ),
-        "unit/test_tools_video.py:95",
+        "unit/test_tools_video.py:98",
         None,
     );
     object::assert_(
@@ -289,7 +289,7 @@ fn r#test_analise_de_video_e_mais_restrita_que_visao(__args: Args) -> Object {
             &object::str_("openai"),
             &object::name("backend.settings.VIDEO_INPUT_PROVIDERS"),
         ),
-        "unit/test_tools_video.py:96",
+        "unit/test_tools_video.py:99",
         None,
     );
     Object::None
@@ -357,7 +357,7 @@ fn r#test_generate_video_provider_sem_suporte_avisa_sem_chamar_sdk(__args: Args)
         );
         object::assert_(
             &object::in_(&object::str_("error"), &object::local(&r#saida, "saida")),
-            "unit/test_tools_video.py:122",
+            "unit/test_tools_video.py:125",
             None,
         );
         object::assert_(
@@ -365,7 +365,7 @@ fn r#test_generate_video_provider_sem_suporte_avisa_sem_chamar_sdk(__args: Args)
                 &object::str_("vídeo"),
                 &object::getitem(&object::local(&r#saida, "saida"), &object::str_("error")),
             ),
-            "unit/test_tools_video.py:123",
+            "unit/test_tools_video.py:126",
             None,
         );
         object::assert_(
@@ -373,7 +373,7 @@ fn r#test_generate_video_provider_sem_suporte_avisa_sem_chamar_sdk(__args: Args)
                 &object::getitem(&object::local(&r#chamou, "chamou"), &object::str_("sdk")),
                 &Object::Bool(false),
             ),
-            "unit/test_tools_video.py:124",
+            "unit/test_tools_video.py:127",
             None,
         );
         Object::None
@@ -473,7 +473,7 @@ fn r#test_generate_video_grava_mp4_e_prompt_vazio_e_recusado(__args: Args) -> Ob
                 &object::getattr(&object::local(&r#caminho, "caminho"), "suffix"),
                 &object::str_(".mp4"),
             ),
-            "unit/test_tools_video.py:144",
+            "unit/test_tools_video.py:147",
             None,
         );
         object::assert_(
@@ -491,7 +491,7 @@ fn r#test_generate_video_grava_mp4_e_prompt_vazio_e_recusado(__args: Args) -> Ob
                     vec![],
                 ),
             ),
-            "unit/test_tools_video.py:145",
+            "unit/test_tools_video.py:148",
             None,
         );
         object::assert_(
@@ -502,7 +502,7 @@ fn r#test_generate_video_grava_mp4_e_prompt_vazio_e_recusado(__args: Args) -> Ob
                     &object::str_("media"),
                 ),
             ),
-            "unit/test_tools_video.py:148",
+            "unit/test_tools_video.py:151",
             None,
         );
         r#vazio = object::call(
@@ -529,7 +529,7 @@ fn r#test_generate_video_grava_mp4_e_prompt_vazio_e_recusado(__args: Args) -> Ob
         );
         object::assert_(
             &object::in_(&object::str_("error"), &object::local(&r#vazio, "vazio")),
-            "unit/test_tools_video.py:157",
+            "unit/test_tools_video.py:160",
             None,
         );
         Object::None
@@ -612,7 +612,7 @@ fn r#test_generate_video_vazio_nao_grava_arquivo_de_zero_byte(__args: Args) -> O
         );
         object::assert_(
             &object::in_(&object::str_("error"), &object::local(&r#saida, "saida")),
-            "unit/test_tools_video.py:179",
+            "unit/test_tools_video.py:182",
             None,
         );
         object::assert_(
@@ -624,7 +624,7 @@ fn r#test_generate_video_vazio_nao_grava_arquivo_de_zero_byte(__args: Args) -> O
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_tools_video.py:180",
+            "unit/test_tools_video.py:183",
             None,
         );
         Object::None
@@ -715,7 +715,7 @@ fn r#test_generate_video_timeout_vira_erro_legivel(__args: Args) -> Object {
         );
         object::assert_(
             &object::in_(&object::str_("error"), &object::local(&r#saida, "saida")),
-            "unit/test_tools_video.py:202",
+            "unit/test_tools_video.py:207",
             None,
         );
         object::assert_(
@@ -723,7 +723,7 @@ fn r#test_generate_video_timeout_vira_erro_legivel(__args: Args) -> Object {
                 &object::str_("seguir rodando"),
                 &object::getitem(&object::local(&r#saida, "saida"), &object::str_("error")),
             ),
-            "unit/test_tools_video.py:203",
+            "unit/test_tools_video.py:208",
             None,
         );
         object::assert_(
@@ -735,7 +735,7 @@ fn r#test_generate_video_timeout_vira_erro_legivel(__args: Args) -> Object {
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_tools_video.py:204",
+            "unit/test_tools_video.py:209",
             None,
         );
         Object::None
@@ -1028,7 +1028,7 @@ fn r#test_polling_do_veo_devolve_bytes_quando_conclui(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_tools_video.py:273",
+            "unit/test_tools_video.py:278",
             None,
         );
         object::assert_(
@@ -1036,7 +1036,7 @@ fn r#test_polling_do_veo_devolve_bytes_quando_conclui(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#cliente, "cliente"), "consultas"),
                 &Object::Int(2),
             ),
-            "unit/test_tools_video.py:274",
+            "unit/test_tools_video.py:279",
             None,
         );
         Object::None
@@ -1176,7 +1176,7 @@ fn r#test_analyze_video_provider_sem_entrada_de_video_avisa(__args: Args) -> Obj
         );
         object::assert_(
             &object::in_(&object::str_("error"), &object::local(&r#saida, "saida")),
-            "unit/test_tools_video.py:322",
+            "unit/test_tools_video.py:327",
             None,
         );
         object::assert_(
@@ -1184,7 +1184,7 @@ fn r#test_analyze_video_provider_sem_entrada_de_video_avisa(__args: Args) -> Obj
                 &object::getitem(&object::local(&r#chamou, "chamou"), &object::str_("sdk")),
                 &Object::Bool(false),
             ),
-            "unit/test_tools_video.py:323",
+            "unit/test_tools_video.py:328",
             None,
         );
         Object::None
@@ -1314,7 +1314,7 @@ fn r#test_analyze_video_responde_e_arquivo_inexistente_e_recusado(__args: Args) 
                 &object::str_("v.mp4"),
                 &object::getitem(&object::local(&r#saida, "saida"), &object::str_("answer")),
             ),
-            "unit/test_tools_video.py:349",
+            "unit/test_tools_video.py:354",
             None,
         );
         r#faltando = object::call(
@@ -1357,7 +1357,7 @@ fn r#test_analyze_video_responde_e_arquivo_inexistente_e_recusado(__args: Args) 
                 &object::str_("error"),
                 &object::local(&r#faltando, "faltando"),
             ),
-            "unit/test_tools_video.py:359",
+            "unit/test_tools_video.py:364",
             None,
         );
         Object::None
@@ -1472,7 +1472,7 @@ fn r#test_analyze_video_falha_do_sdk_vira_erro_tipado(__args: Args) -> Object {
                 &object::str_("quota estourada"),
                 &object::getitem(&object::local(&r#saida, "saida"), &object::str_("error")),
             ),
-            "unit/test_tools_video.py:387",
+            "unit/test_tools_video.py:392",
             None,
         );
         Object::None

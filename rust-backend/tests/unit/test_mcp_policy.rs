@@ -51,7 +51,7 @@ fn r#test_workspace_rule_overrides_instance_and_empty_blocks(__args: Args) -> Ob
             ),
             "allowed",
         ),
-        "unit/test_mcp_policy.py:15",
+        "unit/test_mcp_policy.py:17",
         None,
     );
     object::call(
@@ -72,7 +72,7 @@ fn r#test_workspace_rule_overrides_instance_and_empty_blocks(__args: Args) -> Ob
             ),
             "allowed",
         ),
-        "unit/test_mcp_policy.py:17",
+        "unit/test_mcp_policy.py:19",
         None,
     );
     object::assert_(
@@ -83,7 +83,7 @@ fn r#test_workspace_rule_overrides_instance_and_empty_blocks(__args: Args) -> Ob
             ),
             "allowed",
         )),
-        "unit/test_mcp_policy.py:18",
+        "unit/test_mcp_policy.py:20",
         None,
     );
     object::call(
@@ -104,7 +104,7 @@ fn r#test_workspace_rule_overrides_instance_and_empty_blocks(__args: Args) -> Ob
             ),
             "allowed",
         )),
-        "unit/test_mcp_policy.py:20",
+        "unit/test_mcp_policy.py:22",
         None,
     );
     object::assert_(
@@ -115,7 +115,7 @@ fn r#test_workspace_rule_overrides_instance_and_empty_blocks(__args: Args) -> Ob
             ),
             "allowed",
         ),
-        "unit/test_mcp_policy.py:21",
+        "unit/test_mcp_policy.py:23",
         None,
     );
     Object::None
@@ -173,7 +173,7 @@ fn r#test_policy_round_trips_version_and_rules(__args: Args) -> Object {
             ),
             &Object::Int(1),
         ),
-        "unit/test_mcp_policy.py:31",
+        "unit/test_mcp_policy.py:35",
         None,
     );
     object::assert_(
@@ -190,7 +190,7 @@ fn r#test_policy_round_trips_version_and_rules(__args: Args) -> Object {
             ),
             &object::list(vec![object::str_("brave-search")]),
         ),
-        "unit/test_mcp_policy.py:32",
+        "unit/test_mcp_policy.py:36",
         None,
     );
     Object::None
@@ -341,7 +341,7 @@ fn r#test_remote_snapshot_replaces_isolated_replica_before_cache_invalidation(
             ),
             "allowed",
         ),
-        "unit/test_mcp_policy.py:57",
+        "unit/test_mcp_policy.py:61",
         None,
     );
     r#invalidations = object::list(vec![]);
@@ -394,7 +394,7 @@ fn r#test_remote_snapshot_replaces_isolated_replica_before_cache_invalidation(
             ),
             "allowed",
         )),
-        "unit/test_mcp_policy.py:68",
+        "unit/test_mcp_policy.py:72",
         None,
     );
     object::assert_(
@@ -405,7 +405,7 @@ fn r#test_remote_snapshot_replaces_isolated_replica_before_cache_invalidation(
             ),
             "allowed",
         ),
-        "unit/test_mcp_policy.py:69",
+        "unit/test_mcp_policy.py:73",
         None,
     );
     object::assert_(
@@ -413,7 +413,7 @@ fn r#test_remote_snapshot_replaces_isolated_replica_before_cache_invalidation(
             &object::local(&r#invalidations, "invalidations"),
             &object::list(vec![Object::Bool(true)]),
         ),
-        "unit/test_mcp_policy.py:70",
+        "unit/test_mcp_policy.py:74",
         None,
     );
     object::call(
@@ -444,7 +444,7 @@ fn r#test_remote_snapshot_replaces_isolated_replica_before_cache_invalidation(
             ),
             &object::str_("receiver"),
         ),
-        "unit/test_mcp_policy.py:74",
+        "unit/test_mcp_policy.py:78",
         None,
     );
     object::call(
@@ -459,7 +459,7 @@ fn r#test_remote_snapshot_replaces_isolated_replica_before_cache_invalidation(
             ),
             "allowed",
         )),
-        "unit/test_mcp_policy.py:77",
+        "unit/test_mcp_policy.py:81",
         None,
     );
     object::assert_(
@@ -473,7 +473,7 @@ fn r#test_remote_snapshot_replaces_isolated_replica_before_cache_invalidation(
                 &object::str_("version"),
             ),
         ),
-        "unit/test_mcp_policy.py:78",
+        "unit/test_mcp_policy.py:82",
         None,
     );
     Object::None

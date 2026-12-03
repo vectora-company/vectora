@@ -1019,7 +1019,7 @@ fn r#test_vectora_context_carries_correlation(__args: Args) -> Object {
             &object::getattr(&object::local(&r#ctx, "ctx"), "thread_id"),
             &object::str_("t-123"),
         ),
-        "unit/contracts/test_http_contracts.py:229",
+        "unit/contracts/test_http_contracts.py:231",
         None,
     );
     object::assert_(
@@ -1027,7 +1027,7 @@ fn r#test_vectora_context_carries_correlation(__args: Args) -> Object {
             &object::getattr(&object::local(&r#ctx, "ctx"), "correlation_id"),
             &object::str_("corr-456"),
         ),
-        "unit/contracts/test_http_contracts.py:230",
+        "unit/contracts/test_http_contracts.py:232",
         None,
     );
     object::assert_(
@@ -1035,7 +1035,7 @@ fn r#test_vectora_context_carries_correlation(__args: Args) -> Object {
             &object::getattr(&object::local(&r#ctx, "ctx"), "request_id"),
             &object::str_("req-789"),
         ),
-        "unit/contracts/test_http_contracts.py:231",
+        "unit/contracts/test_http_contracts.py:233",
         None,
     );
     Object::None

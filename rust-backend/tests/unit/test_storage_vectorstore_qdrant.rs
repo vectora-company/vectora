@@ -135,7 +135,7 @@ fn r#TestQdrantBackendSearch__test_search_converte_score_em_distancia_e_parseia_
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_storage_vectorstore_qdrant.py:60",
+            "unit/test_storage_vectorstore_qdrant.py:61",
             None,
         );
         object::assert_(
@@ -146,7 +146,7 @@ fn r#TestQdrantBackendSearch__test_search_converte_score_em_distancia_e_parseia_
                 ),
                 &object::str_("p1"),
             ),
-            "unit/test_storage_vectorstore_qdrant.py:61",
+            "unit/test_storage_vectorstore_qdrant.py:62",
             None,
         );
         object::assert_(
@@ -163,7 +163,7 @@ fn r#TestQdrantBackendSearch__test_search_converte_score_em_distancia_e_parseia_
                     ),
                 ),
             ),
-            "unit/test_storage_vectorstore_qdrant.py:62",
+            "unit/test_storage_vectorstore_qdrant.py:63",
             None,
         );
         object::assert_(
@@ -174,7 +174,7 @@ fn r#TestQdrantBackendSearch__test_search_converte_score_em_distancia_e_parseia_
                 ),
                 &object::str_("conteúdo"),
             ),
-            "unit/test_storage_vectorstore_qdrant.py:63",
+            "unit/test_storage_vectorstore_qdrant.py:64",
             None,
         );
         object::assert_(
@@ -185,7 +185,7 @@ fn r#TestQdrantBackendSearch__test_search_converte_score_em_distancia_e_parseia_
                 ),
                 &object::dict(vec![(object::str_("workspace_id"), object::str_("w1"))]),
             ),
-            "unit/test_storage_vectorstore_qdrant.py:64",
+            "unit/test_storage_vectorstore_qdrant.py:65",
             None,
         );
         Object::None
@@ -221,7 +221,7 @@ fn r#TestQdrantBackendSearch__test_search_colecao_inexistente_retorna_vazio_sem_
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#hits, "hits"), &object::list(vec![])),
-            "unit/test_storage_vectorstore_qdrant.py:75",
+            "unit/test_storage_vectorstore_qdrant.py:76",
             None,
         );
         object::call_method(
@@ -325,7 +325,7 @@ fn r#TestQdrantBackendSearchText__test_search_text_rankeia_por_overlap_de_termos
                 },
                 &object::list(vec![object::str_("p-forte"), object::str_("p-fraco")]),
             ),
-            "unit/test_storage_vectorstore_qdrant.py:105",
+            "unit/test_storage_vectorstore_qdrant.py:106",
             None,
         );
         object::assert_(
@@ -339,7 +339,7 @@ fn r#TestQdrantBackendSearchText__test_search_text_rankeia_por_overlap_de_termos
                     "score",
                 ),
             ),
-            "unit/test_storage_vectorstore_qdrant.py:106",
+            "unit/test_storage_vectorstore_qdrant.py:107",
             None,
         );
         Object::None
@@ -372,7 +372,7 @@ fn r#TestQdrantBackendSearchText__test_search_text_colecao_inexistente_retorna_v
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#hits, "hits"), &object::list(vec![])),
-            "unit/test_storage_vectorstore_qdrant.py:117",
+            "unit/test_storage_vectorstore_qdrant.py:118",
             None,
         );
         object::call_method(
@@ -418,7 +418,7 @@ fn r#TestQdrantBackendSearchText__test_search_text_erro_no_scroll_retorna_vazio_
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#hits, "hits"), &object::list(vec![])),
-            "unit/test_storage_vectorstore_qdrant.py:130",
+            "unit/test_storage_vectorstore_qdrant.py:131",
             None,
         );
         Object::None
@@ -491,7 +491,7 @@ fn r#TestQdrantBackendSearchText__test_search_text_create_index_falhando_nao_imp
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_storage_vectorstore_qdrant.py:146",
+            "unit/test_storage_vectorstore_qdrant.py:147",
             None,
         );
         object::assert_(
@@ -502,7 +502,7 @@ fn r#TestQdrantBackendSearchText__test_search_text_create_index_falhando_nao_imp
                 ),
                 &object::str_("p1"),
             ),
-            "unit/test_storage_vectorstore_qdrant.py:147",
+            "unit/test_storage_vectorstore_qdrant.py:148",
             None,
         );
         Object::None
@@ -587,7 +587,7 @@ fn r#TestQdrantBackendUpsert__test_upsert_cria_colecao_e_envia_pontos(__args: Ar
                 ),
                 &object::str_("articles"),
             ),
-            "unit/test_storage_vectorstore_qdrant.py:166",
+            "unit/test_storage_vectorstore_qdrant.py:167",
             None,
         );
         object::assert_(
@@ -607,7 +607,7 @@ fn r#TestQdrantBackendUpsert__test_upsert_cria_colecao_e_envia_pontos(__args: Ar
                     Args::new(vec![object::str_("articles"), object::str_("p1")], vec![]),
                 ),
             ),
-            "unit/test_storage_vectorstore_qdrant.py:167",
+            "unit/test_storage_vectorstore_qdrant.py:168",
             None,
         );
         Object::None
@@ -756,7 +756,7 @@ fn r#TestQdrantBackendListRows__test_list_rows_pagina_via_scroll_ate_offset_none
                 },
                 &object::list(vec![object::str_("p1"), object::str_("p2")]),
             ),
-            "unit/test_storage_vectorstore_qdrant.py:205",
+            "unit/test_storage_vectorstore_qdrant.py:206",
             None,
         );
         object::assert_(
@@ -767,7 +767,7 @@ fn r#TestQdrantBackendListRows__test_list_rows_pagina_via_scroll_ate_offset_none
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_storage_vectorstore_qdrant.py:206",
+            "unit/test_storage_vectorstore_qdrant.py:207",
             None,
         );
         Object::None
@@ -797,7 +797,7 @@ fn r#TestQdrantBackendListRows__test_list_rows_colecao_inexistente_retorna_vazio
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#rows, "rows"), &object::list(vec![])),
-            "unit/test_storage_vectorstore_qdrant.py:217",
+            "unit/test_storage_vectorstore_qdrant.py:218",
             None,
         );
         object::call_method(
@@ -844,7 +844,7 @@ fn r#TestQdrantBackendDelete__test_delete_envia_point_ids_list(__args: Args) -> 
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#count, "count"), &Object::Int(2)),
-            "unit/test_storage_vectorstore_qdrant.py:228",
+            "unit/test_storage_vectorstore_qdrant.py:231",
             None,
         );
         r#count_kwargs = object::getattr(
@@ -862,7 +862,7 @@ fn r#TestQdrantBackendDelete__test_delete_envia_point_ids_list(__args: Args) -> 
                 ),
                 &object::str_("articles"),
             ),
-            "unit/test_storage_vectorstore_qdrant.py:230",
+            "unit/test_storage_vectorstore_qdrant.py:233",
             None,
         );
         object::assert_(
@@ -873,7 +873,7 @@ fn r#TestQdrantBackendDelete__test_delete_envia_point_ids_list(__args: Args) -> 
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_storage_vectorstore_qdrant.py:231",
+            "unit/test_storage_vectorstore_qdrant.py:234",
             None,
         );
         object::assert_(
@@ -902,7 +902,7 @@ fn r#TestQdrantBackendDelete__test_delete_envia_point_ids_list(__args: Args) -> 
                     ),
                 ]),
             ),
-            "unit/test_storage_vectorstore_qdrant.py:232",
+            "unit/test_storage_vectorstore_qdrant.py:235",
             None,
         );
         let __values6 = object::unpack(
@@ -922,7 +922,7 @@ fn r#TestQdrantBackendDelete__test_delete_envia_point_ids_list(__args: Args) -> 
                 ),
                 &object::str_("articles"),
             ),
-            "unit/test_storage_vectorstore_qdrant.py:238",
+            "unit/test_storage_vectorstore_qdrant.py:241",
             None,
         );
         object::assert_(
@@ -945,7 +945,7 @@ fn r#TestQdrantBackendDelete__test_delete_envia_point_ids_list(__args: Args) -> 
                     ),
                 ]),
             ),
-            "unit/test_storage_vectorstore_qdrant.py:239",
+            "unit/test_storage_vectorstore_qdrant.py:242",
             None,
         );
         object::assert_(
@@ -953,7 +953,7 @@ fn r#TestQdrantBackendDelete__test_delete_envia_point_ids_list(__args: Args) -> 
                 &object::getitem(&object::local(&r#kwargs, "kwargs"), &object::str_("wait")),
                 &Object::Bool(true),
             ),
-            "unit/test_storage_vectorstore_qdrant.py:243",
+            "unit/test_storage_vectorstore_qdrant.py:246",
             None,
         );
         Object::None
@@ -1120,7 +1120,7 @@ fn r#TestQdrantBackendDelete__test_delete_concorrente_coordena_exclusoes(__args:
                 &object::cell_get(&r#max_active_counts, "max_active_counts"),
                 &Object::Int(1),
             ),
-            "unit/test_storage_vectorstore_qdrant.py:277",
+            "unit/test_storage_vectorstore_qdrant.py:280",
             None,
         );
         object::assert_(
@@ -1131,7 +1131,7 @@ fn r#TestQdrantBackendDelete__test_delete_concorrente_coordena_exclusoes(__args:
                 ),
                 &object::list(vec![Object::Int(0), Object::Int(1)]),
             ),
-            "unit/test_storage_vectorstore_qdrant.py:278",
+            "unit/test_storage_vectorstore_qdrant.py:281",
             None,
         );
         object::call_method(
@@ -1156,7 +1156,7 @@ fn r#TestQdrantBackendDelete__test_delete_lista_vazia_nao_chama_cliente(__args: 
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#count, "count"), &Object::Int(0)),
-            "unit/test_storage_vectorstore_qdrant.py:288",
+            "unit/test_storage_vectorstore_qdrant.py:291",
             None,
         );
         object::call_method(
@@ -1245,7 +1245,7 @@ fn r#TestQdrantBackendCollections__test_list_collections_extrai_nomes(__args: Ar
                 &object::local(&r#names, "names"),
                 &object::list(vec![object::str_("articles"), object::str_("notes")]),
             ),
-            "unit/test_storage_vectorstore_qdrant.py:305",
+            "unit/test_storage_vectorstore_qdrant.py:310",
             None,
         );
         Object::None
@@ -1278,7 +1278,7 @@ fn r#TestQdrantBackendCollections__test_list_collections_erro_retorna_vazio_sem_
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#names, "names"), &object::list(vec![])),
-            "unit/test_storage_vectorstore_qdrant.py:316",
+            "unit/test_storage_vectorstore_qdrant.py:321",
             None,
         );
         Object::None
@@ -1313,7 +1313,7 @@ fn r#TestQdrantBackendCount__test_count_retorna_valor_exato(__args: Args) -> Obj
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#result, "result"), &Object::Int(42)),
-            "unit/test_storage_vectorstore_qdrant.py:327",
+            "unit/test_storage_vectorstore_qdrant.py:334",
             None,
         );
         let __values7 = object::unpack(
@@ -1330,7 +1330,7 @@ fn r#TestQdrantBackendCount__test_count_retorna_valor_exato(__args: Args) -> Obj
                 &object::getitem(&object::local(&r#kwargs, "kwargs"), &object::str_("exact")),
                 &Object::Bool(true),
             ),
-            "unit/test_storage_vectorstore_qdrant.py:329",
+            "unit/test_storage_vectorstore_qdrant.py:336",
             None,
         );
         Object::None
@@ -1358,7 +1358,7 @@ fn r#TestQdrantBackendCount__test_count_erro_retorna_none_sem_propagar(__args: A
         ));
         object::assert_(
             &object::is(&object::local(&r#result, "result"), &Object::None),
-            "unit/test_storage_vectorstore_qdrant.py:340",
+            "unit/test_storage_vectorstore_qdrant.py:347",
             None,
         );
         Object::None

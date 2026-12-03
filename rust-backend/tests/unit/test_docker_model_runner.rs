@@ -85,7 +85,7 @@ fn r#test_docker_executable_prefers_absolute_path_entry(__args: Args) -> Object 
                 ),
             ),
         ),
-        "unit/test_docker_model_runner.py:31",
+        "unit/test_docker_model_runner.py:32",
         None,
     );
     Object::None
@@ -273,7 +273,7 @@ fn r#test_docker_executable_discovers_windows_installation(__args: Args) -> Obje
                 ),
             ),
         ),
-        "unit/test_docker_model_runner.py:58",
+        "unit/test_docker_model_runner.py:59",
         None,
     );
     Object::None
@@ -502,7 +502,7 @@ fn r#test_validate_model_reference_rejects_command_injection(__args: Args) -> Ob
             ),
             &object::str_("hf.co/Qwen/Qwen3-0.6B"),
         ),
-        "unit/test_docker_model_runner.py:96",
+        "unit/test_docker_model_runner.py:97",
         None,
     );
     let __manager8 = object::call(
@@ -551,7 +551,7 @@ fn r#test_normalize_base_url_rejects_non_http(__args: Args) -> Object {
             ),
             &object::str_("http://127.0.0.1:12434"),
         ),
-        "unit/test_docker_model_runner.py:107",
+        "unit/test_docker_model_runner.py:108",
         None,
     );
     let __manager12 = object::call(
@@ -653,7 +653,7 @@ fn r#test_docker_host_info_reports_runtime_and_gpu_capabilities(__args: Args) ->
                                 object::str_("{{json .}}"),
                             ]),
                         ),
-                        "unit/test_docker_model_runner.py:141",
+                        "unit/test_docker_model_runner.py:142",
                         None,
                     );
                     object::assert_(
@@ -665,7 +665,7 @@ fn r#test_docker_host_info_reports_runtime_and_gpu_capabilities(__args: Args) ->
                             ),
                             &Object::None,
                         ),
-                        "unit/test_docker_model_runner.py:142",
+                        "unit/test_docker_model_runner.py:143",
                         None,
                     );
                     return object::call(
@@ -714,7 +714,7 @@ fn r#test_docker_host_info_reports_runtime_and_gpu_capabilities(__args: Args) ->
                 ),
                 &object::str_("aarch64"),
             ),
-            "unit/test_docker_model_runner.py:149",
+            "unit/test_docker_model_runner.py:150",
             None,
         );
         object::assert_(
@@ -722,7 +722,7 @@ fn r#test_docker_host_info_reports_runtime_and_gpu_capabilities(__args: Args) ->
                 &object::getitem(&object::local(&r#info, "info"), &object::str_("cpus")),
                 &Object::Int(8),
             ),
-            "unit/test_docker_model_runner.py:150",
+            "unit/test_docker_model_runner.py:151",
             None,
         );
         object::assert_(
@@ -733,7 +733,7 @@ fn r#test_docker_host_info_reports_runtime_and_gpu_capabilities(__args: Args) ->
                 ),
                 &object::list(vec![object::str_("nvidia")]),
             ),
-            "unit/test_docker_model_runner.py:151",
+            "unit/test_docker_model_runner.py:152",
             None,
         );
         object::assert_(
@@ -741,7 +741,7 @@ fn r#test_docker_host_info_reports_runtime_and_gpu_capabilities(__args: Args) ->
                 &object::getitem(&object::local(&r#info, "info"), &object::str_("warnings")),
                 &object::list(vec![object::str_("example")]),
             ),
-            "unit/test_docker_model_runner.py:152",
+            "unit/test_docker_model_runner.py:153",
             None,
         );
         Object::None
@@ -805,7 +805,7 @@ fn r#test_probe_prefers_openai_contract(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "reachable"),
                 &Object::Bool(true),
             ),
-            "unit/test_docker_model_runner.py:170",
+            "unit/test_docker_model_runner.py:171",
             None,
         );
         object::assert_(
@@ -813,7 +813,7 @@ fn r#test_probe_prefers_openai_contract(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "contract"),
                 &object::str_("openai"),
             ),
-            "unit/test_docker_model_runner.py:171",
+            "unit/test_docker_model_runner.py:172",
             None,
         );
         object::assert_(
@@ -821,7 +821,7 @@ fn r#test_probe_prefers_openai_contract(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "models"),
                 &object::tuple(vec![object::str_("hf.co/Qwen/Qwen3-0.6B")]),
             ),
-            "unit/test_docker_model_runner.py:172",
+            "unit/test_docker_model_runner.py:173",
             None,
         );
         Object::None
@@ -868,7 +868,7 @@ fn r#test_probe_preserves_http_failure_status_for_diagnostics(__args: Args) -> O
                 &object::getattr(&object::local(&r#result, "result"), "reachable"),
                 &Object::Bool(false),
             ),
-            "unit/test_docker_model_runner.py:185",
+            "unit/test_docker_model_runner.py:186",
             None,
         );
         object::assert_(
@@ -876,7 +876,7 @@ fn r#test_probe_preserves_http_failure_status_for_diagnostics(__args: Args) -> O
                 &object::getattr(&object::local(&r#result, "result"), "status_code"),
                 &Object::Int(502),
             ),
-            "unit/test_docker_model_runner.py:186",
+            "unit/test_docker_model_runner.py:187",
             None,
         );
         object::assert_(
@@ -884,7 +884,7 @@ fn r#test_probe_preserves_http_failure_status_for_diagnostics(__args: Args) -> O
                 &object::getattr(&object::local(&r#result, "result"), "detail"),
                 &object::str_("Docker Model Runner respondeu HTTP 502"),
             ),
-            "unit/test_docker_model_runner.py:187",
+            "unit/test_docker_model_runner.py:188",
             None,
         );
         Object::None
@@ -913,7 +913,7 @@ fn r#test_docker_model_available_rejects_cli_with_unreachable_server(__args: Arg
                             &object::local(&r#args, "args"),
                             &object::tuple(vec![object::str_("version")]),
                         ),
-                        "unit/test_docker_model_runner.py:198",
+                        "unit/test_docker_model_runner.py:199",
                         None,
                     );
                     object::assert_(
@@ -921,7 +921,7 @@ fn r#test_docker_model_available_rejects_cli_with_unreachable_server(__args: Arg
                             &object::local(&r#command_timeout, "command_timeout"),
                             &Object::Int(10),
                         ),
-                        "unit/test_docker_model_runner.py:199",
+                        "unit/test_docker_model_runner.py:200",
                         None,
                     );
                     return object::str_("Client Version v1.2.6\nServer Version (not reachable)");
@@ -955,7 +955,7 @@ fn r#test_docker_model_available_rejects_cli_with_unreachable_server(__args: Arg
                 &object::local(&r#available, "available"),
                 &Object::Bool(false),
             ),
-            "unit/test_docker_model_runner.py:204",
+            "unit/test_docker_model_runner.py:205",
             None,
         );
         object::assert_(
@@ -970,7 +970,7 @@ fn r#test_docker_model_available_rejects_cli_with_unreachable_server(__args: Arg
                     __left
                 }
             },
-            "unit/test_docker_model_runner.py:205",
+            "unit/test_docker_model_runner.py:206",
             None,
         );
         Object::None
@@ -1058,7 +1058,7 @@ fn r#test_probe_dmr_inference_supports_openai_and_ollama_contracts(__args: Args)
                     vec![("transport", object::local(&r#transport, "transport"))],
                 ),
             )),
-            "unit/test_docker_model_runner.py:221",
+            "unit/test_docker_model_runner.py:222",
             None,
         );
         object::assert_(
@@ -1073,7 +1073,7 @@ fn r#test_probe_dmr_inference_supports_openai_and_ollama_contracts(__args: Args)
                     vec![("transport", object::local(&r#transport, "transport"))],
                 ),
             )),
-            "unit/test_docker_model_runner.py:224",
+            "unit/test_docker_model_runner.py:225",
             None,
         );
         Object::None
@@ -1204,7 +1204,7 @@ fn r#test_provider_status_probes_default_endpoint_without_saved_config(__args: A
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_docker_model_runner.py:273",
+            "unit/test_docker_model_runner.py:274",
             None,
         );
         object::assert_(
@@ -1215,7 +1215,7 @@ fn r#test_provider_status_probes_default_endpoint_without_saved_config(__args: A
                 ),
                 &object::name("backend.services.docker_model_runner.DEFAULT_DMR_BASE_URL"),
             ),
-            "unit/test_docker_model_runner.py:274",
+            "unit/test_docker_model_runner.py:275",
             None,
         );
         object::assert_(
@@ -1226,7 +1226,7 @@ fn r#test_provider_status_probes_default_endpoint_without_saved_config(__args: A
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_docker_model_runner.py:275",
+            "unit/test_docker_model_runner.py:276",
             None,
         );
         object::assert_(
@@ -1234,7 +1234,7 @@ fn r#test_provider_status_probes_default_endpoint_without_saved_config(__args: A
                 &object::getitem(&object::local(&r#status, "status"), &object::str_("models")),
                 &object::list(vec![object::str_("hf.co/Qwen/Qwen3-0.6B")]),
             ),
-            "unit/test_docker_model_runner.py:276",
+            "unit/test_docker_model_runner.py:277",
             None,
         );
         object::assert_(
@@ -1242,7 +1242,7 @@ fn r#test_provider_status_probes_default_endpoint_without_saved_config(__args: A
                 &object::getitem(&object::local(&r#status, "status"), &object::str_("state")),
                 &object::str_("ready"),
             ),
-            "unit/test_docker_model_runner.py:277",
+            "unit/test_docker_model_runner.py:278",
             None,
         );
         object::assert_(
@@ -1250,7 +1250,7 @@ fn r#test_provider_status_probes_default_endpoint_without_saved_config(__args: A
                 &object::local(&r#status, "status"),
                 &object::str_("architecture"),
             ),
-            "unit/test_docker_model_runner.py:278",
+            "unit/test_docker_model_runner.py:279",
             None,
         );
         object::assert_(
@@ -1261,7 +1261,7 @@ fn r#test_provider_status_probes_default_endpoint_without_saved_config(__args: A
                 ),
                 &object::str_("nvidia"),
             ),
-            "unit/test_docker_model_runner.py:279",
+            "unit/test_docker_model_runner.py:280",
             None,
         );
         r#capabilities = object::getitem(
@@ -1279,7 +1279,7 @@ fn r#test_provider_status_probes_default_endpoint_without_saved_config(__args: A
                     vec![],
                 ),
             ),
-            "unit/test_docker_model_runner.py:281",
+            "unit/test_docker_model_runner.py:282",
             None,
         );
         object::assert_(
@@ -1290,7 +1290,7 @@ fn r#test_provider_status_probes_default_endpoint_without_saved_config(__args: A
                 ),
                 &Object::Int(8),
             ),
-            "unit/test_docker_model_runner.py:282",
+            "unit/test_docker_model_runner.py:283",
             None,
         );
         Object::None
@@ -1395,7 +1395,7 @@ fn r#test_provider_http_status_does_not_require_docker_cli(__args: Args) -> Obje
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_docker_model_runner.py:308",
+            "unit/test_docker_model_runner.py:309",
             None,
         );
         object::assert_(
@@ -1406,7 +1406,7 @@ fn r#test_provider_http_status_does_not_require_docker_cli(__args: Args) -> Obje
                 ),
                 &object::str_("openai"),
             ),
-            "unit/test_docker_model_runner.py:309",
+            "unit/test_docker_model_runner.py:310",
             None,
         );
         object::assert_(
@@ -1414,7 +1414,7 @@ fn r#test_provider_http_status_does_not_require_docker_cli(__args: Args) -> Obje
                 &object::getitem(&object::local(&r#status, "status"), &object::str_("models")),
                 &object::list(vec![object::str_("hf.co/Qwen/Qwen3-0.6B")]),
             ),
-            "unit/test_docker_model_runner.py:310",
+            "unit/test_docker_model_runner.py:311",
             None,
         );
         Object::None
@@ -1488,7 +1488,7 @@ fn r#test_dmr_connection_test_probes_unsaved_endpoint_without_docker(__args: Arg
                 &object::local(&r#seen, "seen"),
                 &object::list(vec![object::str_("http://127.0.0.1:12434/v1")]),
             ),
-            "unit/test_docker_model_runner.py:332",
+            "unit/test_docker_model_runner.py:333",
             None,
         );
         object::assert_(
@@ -1499,7 +1499,7 @@ fn r#test_dmr_connection_test_probes_unsaved_endpoint_without_docker(__args: Arg
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_docker_model_runner.py:333",
+            "unit/test_docker_model_runner.py:334",
             None,
         );
         object::assert_(
@@ -1507,7 +1507,7 @@ fn r#test_dmr_connection_test_probes_unsaved_endpoint_without_docker(__args: Arg
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("models")),
                 &object::list(vec![object::str_("hf.co/Qwen/Qwen3-0.6B")]),
             ),
-            "unit/test_docker_model_runner.py:334",
+            "unit/test_docker_model_runner.py:335",
             None,
         );
         Object::None
@@ -1599,7 +1599,7 @@ fn r#test_provider_status_distinguishes_missing_model_runner_plugin(__args: Args
                 &object::getitem(&object::local(&r#status, "status"), &object::str_("state")),
                 &object::str_("plugin_unavailable"),
             ),
-            "unit/test_docker_model_runner.py:365",
+            "unit/test_docker_model_runner.py:366",
             None,
         );
         Object::None
@@ -1723,7 +1723,7 @@ fn r#test_run_docker_model_uses_exec_without_shell(__args: Args) -> Object {
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#output, "output"), &object::str_("ok\n")),
-            "unit/test_docker_model_runner.py:394",
+            "unit/test_docker_model_runner.py:395",
             None,
         );
         object::assert_(
@@ -1739,7 +1739,7 @@ fn r#test_run_docker_model_uses_exec_without_shell(__args: Args) -> Object {
                     Object::Bool(false),
                 ])]),
             ),
-            "unit/test_docker_model_runner.py:395",
+            "unit/test_docker_model_runner.py:396",
             None,
         );
         Object::None
@@ -1795,7 +1795,7 @@ fn r#test_run_model_preloads_in_detached_mode(__args: Args) -> Object {
                 )),
                 &object::str_("started"),
             ),
-            "unit/test_docker_model_runner.py:412",
+            "unit/test_docker_model_runner.py:413",
             None,
         );
         object::assert_(
@@ -1807,7 +1807,7 @@ fn r#test_run_model_preloads_in_detached_mode(__args: Args) -> Object {
                     object::str_("hf.co/Qwen/Qwen3-0.6B"),
                 ])]),
             ),
-            "unit/test_docker_model_runner.py:413",
+            "unit/test_docker_model_runner.py:414",
             None,
         );
         Object::None
@@ -1866,7 +1866,7 @@ fn r#test_run_model_configures_context_before_detached_start(__args: Args) -> Ob
                 )),
                 &object::str_("ok"),
             ),
-            "unit/test_docker_model_runner.py:430",
+            "unit/test_docker_model_runner.py:431",
             None,
         );
         object::assert_(
@@ -1886,7 +1886,7 @@ fn r#test_run_model_configures_context_before_detached_start(__args: Args) -> Ob
                     ]),
                 ]),
             ),
-            "unit/test_docker_model_runner.py:431",
+            "unit/test_docker_model_runner.py:432",
             None,
         );
         Object::None
@@ -2038,7 +2038,7 @@ fn r#test_model_job_reports_completion_and_keeps_output(__args: Args) -> Object 
                 &object::getattr(&object::local(&r#job, "job"), "status"),
                 &object::str_("completed"),
             ),
-            "unit/test_docker_model_runner.py:470",
+            "unit/test_docker_model_runner.py:471",
             None,
         );
         object::assert_(
@@ -2046,7 +2046,7 @@ fn r#test_model_job_reports_completion_and_keeps_output(__args: Args) -> Object 
                 &object::getattr(&object::local(&r#job, "job"), "output"),
                 &object::str_("ok\nok"),
             ),
-            "unit/test_docker_model_runner.py:471",
+            "unit/test_docker_model_runner.py:472",
             None,
         );
         object::assert_(
@@ -2068,7 +2068,7 @@ fn r#test_model_job_reports_completion_and_keeps_output(__args: Args) -> Object 
                     ]),
                 ]),
             ),
-            "unit/test_docker_model_runner.py:472",
+            "unit/test_docker_model_runner.py:473",
             None,
         );
         Object::None
@@ -2226,7 +2226,7 @@ fn r#test_model_job_fails_when_readiness_inference_fails(__args: Args) -> Object
                 &object::getattr(&object::local(&r#job, "job"), "status"),
                 &object::str_("failed"),
             ),
-            "unit/test_docker_model_runner.py:510",
+            "unit/test_docker_model_runner.py:511",
             None,
         );
         object::assert_(
@@ -2238,7 +2238,7 @@ fn r#test_model_job_fails_when_readiness_inference_fails(__args: Args) -> Object
                     object::str_("")
                 }
             }),
-            "unit/test_docker_model_runner.py:511",
+            "unit/test_docker_model_runner.py:512",
             None,
         );
         object::call_method(
@@ -2312,7 +2312,7 @@ fn r#test_model_jobs_are_recovered_as_interrupted_after_restart(__args: Args) ->
         );
         object::assert_(
             &object::is_not(&object::local(&r#job, "job"), &Object::None),
-            "unit/test_docker_model_runner.py:538",
+            "unit/test_docker_model_runner.py:539",
             None,
         );
         object::assert_(
@@ -2320,7 +2320,7 @@ fn r#test_model_jobs_are_recovered_as_interrupted_after_restart(__args: Args) ->
                 &object::getattr(&object::local(&r#job, "job"), "status"),
                 &object::str_("interrupted"),
             ),
-            "unit/test_docker_model_runner.py:539",
+            "unit/test_docker_model_runner.py:540",
             None,
         );
         object::assert_(
@@ -2332,7 +2332,7 @@ fn r#test_model_jobs_are_recovered_as_interrupted_after_restart(__args: Args) ->
                     object::str_("")
                 }
             }),
-            "unit/test_docker_model_runner.py:540",
+            "unit/test_docker_model_runner.py:541",
             None,
         );
         r#persisted = object::call_method(
@@ -2348,7 +2348,7 @@ fn r#test_model_jobs_are_recovered_as_interrupted_after_restart(__args: Args) ->
                 &object::str_("\"status\":\"interrupted\""),
                 &object::local(&r#persisted, "persisted"),
             ),
-            "unit/test_docker_model_runner.py:543",
+            "unit/test_docker_model_runner.py:544",
             None,
         );
         Object::None
@@ -2462,7 +2462,7 @@ fn r#test_persist_jobs_keeps_active_and_only_recent_terminal_jobs(__args: Args) 
                 &object::getattr(&object::local(&r#active, "active"), "id"),
                 &object::name("backend.services.docker_model_runner._jobs"),
             ),
-            "unit/test_docker_model_runner.py:581",
+            "unit/test_docker_model_runner.py:582",
             None,
         );
         r#terminal = {
@@ -2491,7 +2491,7 @@ fn r#test_persist_jobs_keeps_active_and_only_recent_terminal_jobs(__args: Args) 
                 ),
                 &object::name("backend.services.docker_model_runner.MAX_PERSISTED_JOBS"),
             ),
-            "unit/test_docker_model_runner.py:583",
+            "unit/test_docker_model_runner.py:584",
             None,
         );
         Object::None
@@ -2551,7 +2551,7 @@ fn r#test_dmr_live_pull_run_and_infer_when_explicitly_enabled(__args: Args) -> O
         r#detail = __values18[1].clone();
         object::assert_(
             &object::local(&r#available, "available"),
-            "unit/test_docker_model_runner.py:600",
+            "unit/test_docker_model_runner.py:601",
             Some(object::local(&r#detail, "detail")),
         );
         object::await_(object::call(
@@ -2570,7 +2570,7 @@ fn r#test_dmr_live_pull_run_and_infer_when_explicitly_enabled(__args: Args) -> O
                 ));
                 object::assert_(
                     &object::getattr(&object::local(&r#result, "result"), "reachable"),
-                    "unit/test_docker_model_runner.py:605",
+                    "unit/test_docker_model_runner.py:606",
                     Some(object::getattr(
                         &object::local(&r#result, "result"),
                         "detail",
@@ -2581,7 +2581,7 @@ fn r#test_dmr_live_pull_run_and_infer_when_explicitly_enabled(__args: Args) -> O
                         &object::getattr(&object::local(&r#result, "result"), "contract"),
                         &object::set(vec![object::str_("openai"), object::str_("ollama")]),
                     ),
-                    "unit/test_docker_model_runner.py:606",
+                    "unit/test_docker_model_runner.py:607",
                     None,
                 );
                 r#candidates = object::call(
@@ -2668,7 +2668,7 @@ fn r#test_dmr_live_pull_run_and_infer_when_explicitly_enabled(__args: Args) -> O
                 );
                 object::assert_(
                     &object::is_not(&object::local(&r#model, "model"), &Object::None),
-                    "unit/test_docker_model_runner.py:621",
+                    "unit/test_docker_model_runner.py:622",
                     Some(object::getattr(
                         &object::local(&r#result, "result"),
                         "models",
@@ -2686,7 +2686,7 @@ fn r#test_dmr_live_pull_run_and_infer_when_explicitly_enabled(__args: Args) -> O
                             vec![],
                         ),
                     )),
-                    "unit/test_docker_model_runner.py:622",
+                    "unit/test_docker_model_runner.py:623",
                     Some(object::str_("DMR não concluiu uma inferência real")),
                 );
                 Flow::Normal

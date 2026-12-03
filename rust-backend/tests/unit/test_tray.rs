@@ -37,7 +37,7 @@ fn r#test_has_display_windows_sempre_true(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_tray.py:26",
+        "unit/test_tray.py:25",
         None,
     );
     Object::None
@@ -65,7 +65,7 @@ fn r#test_has_display_darwin_sempre_true(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_tray.py:33",
+        "unit/test_tray.py:32",
         None,
     );
     Object::None
@@ -109,7 +109,7 @@ fn r#test_has_display_linux_sem_env_false(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_tray.py:42",
+        "unit/test_tray.py:41",
         None,
     );
     Object::None
@@ -150,7 +150,7 @@ fn r#test_has_display_linux_com_display_true(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_tray.py:51",
+        "unit/test_tray.py:50",
         None,
     );
     Object::None
@@ -194,7 +194,7 @@ fn r#test_has_display_linux_com_wayland_true(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_tray.py:60",
+        "unit/test_tray.py:59",
         None,
     );
     Object::None
@@ -280,7 +280,7 @@ fn r#test_build_icon_image_carrega_png_real(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "size"),
             &object::tuple(vec![Object::Int(64), Object::Int(64)]),
         ),
-        "unit/test_tray.py:84",
+        "unit/test_tray.py:83",
         None,
     );
     object::assert_(
@@ -288,7 +288,7 @@ fn r#test_build_icon_image_carrega_png_real(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "mode"),
             &object::str_("RGBA"),
         ),
-        "unit/test_tray.py:85",
+        "unit/test_tray.py:84",
         None,
     );
     Object::None
@@ -351,7 +351,7 @@ fn r#test_build_icon_image_fallback_sem_arquivo(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "size"),
             &object::tuple(vec![Object::Int(64), Object::Int(64)]),
         ),
-        "unit/test_tray.py:98",
+        "unit/test_tray.py:97",
         None,
     );
     object::assert_(
@@ -359,7 +359,7 @@ fn r#test_build_icon_image_fallback_sem_arquivo(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "mode"),
             &object::str_("RGBA"),
         ),
-        "unit/test_tray.py:99",
+        "unit/test_tray.py:98",
         None,
     );
     r#pixel = object::call_method(
@@ -381,7 +381,7 @@ fn r#test_build_icon_image_fallback_sem_arquivo(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_tray.py:102",
+        "unit/test_tray.py:101",
         None,
     );
     object::assert_(
@@ -389,7 +389,7 @@ fn r#test_build_icon_image_fallback_sem_arquivo(__args: Args) -> Object {
             &object::getitem(&object::local(&r#pixel, "pixel"), &Object::Int(3)),
             &Object::Int(0),
         ),
-        "unit/test_tray.py:103",
+        "unit/test_tray.py:102",
         None,
     );
     Object::None
@@ -464,7 +464,7 @@ fn r#test_build_icon_image_fallback_arquivo_corrompido(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "size"),
             &object::tuple(vec![Object::Int(64), Object::Int(64)]),
         ),
-        "unit/test_tray.py:119",
+        "unit/test_tray.py:118",
         None,
     );
     Object::None
@@ -609,7 +609,7 @@ fn r#test_enable_dark_mode_delegates_to_windows_module(__args: Args) -> Object {
     Object::None
 }
 
-fn r#_fake_server() -> Object {
+fn r#_fake_server(__args: Args) -> Object {
     let mut r#srv = Object::Unbound;
     r#srv = object::call(
         &object::name("unittest.mock.MagicMock"),
@@ -628,12 +628,8 @@ fn r#_fake_server() -> Object {
             Args::new(vec![], vec![]),
         ),
     );
-    return convert::to::<Object>(&object::local(&r#srv, "srv"), "unit/test_tray.py:175");
-    convert::to::<Object>(&Object::None, "unit/test_tray.py:171")
-}
-
-fn r#_fake_server__call(__args: Args) -> Object {
-    Object::from(r#_fake_server())
+    return object::local(&r#srv, "srv");
+    Object::None
 }
 
 fn r#test_run_server_modo_electron(__args: Args) -> Object {
@@ -647,7 +643,7 @@ fn r#test_run_server_modo_electron(__args: Args) -> Object {
             vec![],
         ),
     );
-    r#srv = r#_fake_server__call(Args::new(vec![], vec![]));
+    r#srv = r#_fake_server(Args::new(vec![], vec![]));
     object::call(
         &object::name("backend.services.tray.run_server_with_tray"),
         Args::new(
@@ -705,7 +701,7 @@ fn r#test_run_server_sem_display(__args: Args) -> Object {
             vec![("raising", Object::Bool(false))],
         ),
     );
-    r#srv = r#_fake_server__call(Args::new(vec![], vec![]));
+    r#srv = r#_fake_server(Args::new(vec![], vec![]));
     object::call(
         &object::name("backend.services.tray.run_server_with_tray"),
         Args::new(
@@ -752,7 +748,7 @@ fn r#test_run_server_sem_pystray(__args: Args) -> Object {
         "setenv",
         Args::new(vec![object::str_("DISPLAY"), object::str_(":0")], vec![]),
     );
-    r#srv = r#_fake_server__call(Args::new(vec![], vec![]));
+    r#srv = r#_fake_server(Args::new(vec![], vec![]));
     let __manager20 = object::call(
         &object::name("unittest.mock.patch.dict"),
         Args::new(
@@ -823,7 +819,7 @@ fn r#test_run_server_sem_pillow(__args: Args) -> Object {
         "setenv",
         Args::new(vec![object::str_("DISPLAY"), object::str_(":0")], vec![]),
     );
-    r#srv = r#_fake_server__call(Args::new(vec![], vec![]));
+    r#srv = r#_fake_server(Args::new(vec![], vec![]));
     r#fake_pystray = object::call(
         &object::name("unittest.mock.MagicMock"),
         Args::new(vec![], vec![]),
@@ -909,7 +905,7 @@ fn r#test_run_server_com_tray_fullstack(__args: Args) -> Object {
         "setenv",
         Args::new(vec![object::str_("DISPLAY"), object::str_(":0")], vec![]),
     );
-    r#srv = r#_fake_server__call(Args::new(vec![], vec![]));
+    r#srv = r#_fake_server(Args::new(vec![], vec![]));
     r#server_started = object::call(&object::name("threading.Event"), Args::new(vec![], vec![]));
     r#_fake_run = object::func("_fake_run", {
         let r#_fake_run = r#_fake_run.clone();

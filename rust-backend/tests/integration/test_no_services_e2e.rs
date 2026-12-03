@@ -65,7 +65,7 @@ fn r#_free_port() -> i64 {
         Flow::Continue => {}
         Flow::Normal => {}
     }
-    convert::to::<i64>(&Object::None, "integration/test_no_services_e2e.py:55")
+    convert::to::<i64>(&Object::None, "integration/test_no_services_e2e.py:58")
 }
 
 fn r#_free_port__call(__args: Args) -> Object {
@@ -286,24 +286,24 @@ fn r#_env(
     );
     return convert::to::<BTreeMap<String, String>>(
         &object::local(&r#env, "env"),
-        "integration/test_no_services_e2e.py:92",
+        "integration/test_no_services_e2e.py:95",
     );
-    convert::to::<BTreeMap<String, String>>(&Object::None, "integration/test_no_services_e2e.py:81")
+    convert::to::<BTreeMap<String, String>>(&Object::None, "integration/test_no_services_e2e.py:84")
 }
 
 fn r#_env__call(__args: Args) -> Object {
     Object::from(r#_env(
         convert::to::<PathBuf>(
             &__args.bind(0, "recorder_dir", None),
-            "integration/test_no_services_e2e.py:81",
+            "integration/test_no_services_e2e.py:84",
         ),
         convert::to::<PathBuf>(
             &__args.bind(1, "home", None),
-            "integration/test_no_services_e2e.py:81",
+            "integration/test_no_services_e2e.py:84",
         ),
         convert::to::<PathBuf>(
             &__args.bind(2, "log", None),
-            "integration/test_no_services_e2e.py:81",
+            "integration/test_no_services_e2e.py:84",
         ),
     ))
 }
@@ -328,15 +328,15 @@ fn r#_lines(log__arg: PathBuf) -> Vec<String> {
         } else {
             object::list(vec![])
         },
-        "integration/test_no_services_e2e.py:96",
+        "integration/test_no_services_e2e.py:99",
     );
-    convert::to::<Vec<String>>(&Object::None, "integration/test_no_services_e2e.py:95")
+    convert::to::<Vec<String>>(&Object::None, "integration/test_no_services_e2e.py:98")
 }
 
 fn r#_lines__call(__args: Args) -> Object {
     Object::from(r#_lines(convert::to::<PathBuf>(
         &__args.bind(0, "log", None),
-        "integration/test_no_services_e2e.py:95",
+        "integration/test_no_services_e2e.py:98",
     )))
 }
 
@@ -383,7 +383,7 @@ fn r#test_o_registrador_enxerga_uma_consulta_de_dns(__args: Args) -> Object {
             &object::str_("dns services.vectora.company"),
             &r#_lines__call(Args::new(vec![object::local(&r#log, "log")], vec![])),
         ),
-        "integration/test_no_services_e2e.py:119",
+        "integration/test_no_services_e2e.py:124",
         None,
     );
     Object::None
@@ -675,7 +675,7 @@ fn r#test_start_sem_services_nao_consulta_nenhum_destino_do_vectora(__args: Args
                 __left
             }
         },
-        "integration/test_no_services_e2e.py:171",
+        "integration/test_no_services_e2e.py:176",
         None,
     );
     object::assert_(
@@ -690,7 +690,7 @@ fn r#test_start_sem_services_nao_consulta_nenhum_destino_do_vectora(__args: Args
                 ]),
             ]),
         ),
-        "integration/test_no_services_e2e.py:172",
+        "integration/test_no_services_e2e.py:177",
         None,
     );
     object::assert_(
@@ -702,16 +702,25 @@ fn r#test_start_sem_services_nao_consulta_nenhum_destino_do_vectora(__args: Args
             if object::truthy(&__left) {
                 object::in_(
                     &object::str_("--no-services"),
-                    &object::getitem(
-                        &object::getitem(&object::local(&r#portal, "portal"), &Object::Int(1)),
-                        &object::str_("detail"),
+                    &object::call(
+                        &object::name("tests.json_values.as_container"),
+                        Args::new(
+                            vec![object::getitem(
+                                &object::getitem(
+                                    &object::local(&r#portal, "portal"),
+                                    &Object::Int(1),
+                                ),
+                                &object::str_("detail"),
+                            )],
+                            vec![],
+                        ),
                     ),
                 )
             } else {
                 __left
             }
         },
-        "integration/test_no_services_e2e.py:176",
+        "integration/test_no_services_e2e.py:181",
         None,
     );
     object::assert_(
@@ -719,7 +728,7 @@ fn r#test_start_sem_services_nao_consulta_nenhum_destino_do_vectora(__args: Args
             &object::getitem(&object::local(&r#conta, "conta"), &Object::Int(0)),
             &Object::Int(503),
         ),
-        "integration/test_no_services_e2e.py:177",
+        "integration/test_no_services_e2e.py:182",
         None,
     );
     r#destinos = {
@@ -792,7 +801,7 @@ fn r#test_start_sem_services_nao_consulta_nenhum_destino_do_vectora(__args: Args
             &object::local(&r#do_vectora, "do_vectora"),
             &object::list(vec![]),
         ),
-        "integration/test_no_services_e2e.py:185",
+        "integration/test_no_services_e2e.py:190",
         Some(object::fstring(vec![
             object::str_("consultou o Services: "),
             object::format_value(&object::local(&r#do_vectora, "do_vectora"), "", ""),

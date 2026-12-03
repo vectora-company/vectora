@@ -80,7 +80,10 @@ fn r#_HangingChatClient__astream(__args: Args) -> Object {
             &object::name("asyncio.sleep"),
             Args::new(vec![Object::Int(3600)], vec![]),
         ));
-        __yield.send(Object::None);
+        __yield.send(object::call(
+            &object::name("backend.vtypes.message.VMessageChunk"),
+            Args::new(vec![], vec![]),
+        ));
         Object::None
     })
 }
@@ -122,131 +125,6 @@ fn __class__HangingChatClient() -> Object {
             )
         })
         .clone()
-}
-
-fn r#_ScriptedChatClient____init__(__args: Args) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#turnos = __args.bind(1, "turnos", None);
-    object::setattr(
-        &object::local(&self__, "self"),
-        "_turnos",
-        object::local(&r#turnos, "turnos"),
-    );
-    object::setattr(&object::local(&self__, "self"), "chamadas", Object::Int(0));
-    Object::None
-}
-
-fn r#_ScriptedChatClient__astream(__args: Args) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#messages = __args.bind(1, "messages", None);
-    let mut r#tools = __args.bind(18446744073709551615, "tools", Some(Object::None));
-    let mut r#temperature = __args.bind(18446744073709551615, "temperature", Some(Object::None));
-    let mut r#max_tokens = __args.bind(18446744073709551615, "max_tokens", Some(Object::None));
-    object::generator(move |__yield| {
-        let mut r#chunk = Object::Unbound;
-        let mut r#turno = Object::Unbound;
-        r#turno = object::getitem(
-            &object::getattr(&object::local(&self__, "self"), "_turnos"),
-            &object::getattr(&object::local(&self__, "self"), "chamadas"),
-        );
-        object::setattr(
-            &object::local(&self__, "self"),
-            "chamadas",
-            object::add(
-                &object::getattr(&object::local(&self__, "self"), "chamadas"),
-                &Object::Int(1),
-            ),
-        );
-        for __item1 in object::iter(&object::local(&r#turno, "turno")) {
-            r#chunk = __item1;
-            __yield.send(object::local(&r#chunk, "chunk"));
-        }
-        Object::None
-    })
-}
-
-fn r#_ScriptedChatClient__agenerate(__args: Args) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#messages = __args.bind(1, "messages", None);
-    let mut r#tools = __args.bind(18446744073709551615, "tools", Some(Object::None));
-    let mut r#temperature = __args.bind(18446744073709551615, "temperature", Some(Object::None));
-    let mut r#max_tokens = __args.bind(18446744073709551615, "max_tokens", Some(Object::None));
-    object::coroutine(move || {
-        let mut r#msg = Object::Unbound;
-        r#msg = object::str_("não usado (astream-only)");
-        object::raise(object::call(
-            &object::name("builtins.NotImplementedError"),
-            Args::new(vec![object::local(&r#msg, "msg")], vec![]),
-        ));
-        Object::None
-    })
-}
-
-fn __class__ScriptedChatClient() -> Object {
-    static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
-    VALUE
-        .get_or_init(|| {
-            classes::class(
-                "_ScriptedChatClient",
-                vec![],
-                vec![
-                    (
-                        "__init__",
-                        object::func("__init__", r#_ScriptedChatClient____init__),
-                    ),
-                    (
-                        "astream",
-                        object::func("astream", r#_ScriptedChatClient__astream),
-                    ),
-                    (
-                        "agenerate",
-                        object::func("agenerate", r#_ScriptedChatClient__agenerate),
-                    ),
-                ],
-            )
-        })
-        .clone()
-}
-
-fn r#_texto_chunk(__args: Args) -> Object {
-    let mut r#texto = __args.bind(0, "texto", None);
-    return object::call(
-        &object::name("backend.vtypes.message.VMessageChunk"),
-        Args::new(
-            vec![],
-            vec![("delta_text", object::local(&r#texto, "texto"))],
-        ),
-    );
-    Object::None
-}
-
-fn r#_tool_call_chunk(__args: Args) -> Object {
-    let mut r#index = __args.bind(18446744073709551615, "index", None);
-    let mut r#id = __args.bind(18446744073709551615, "id", None);
-    let mut r#name = __args.bind(18446744073709551615, "name", None);
-    let mut r#args = __args.bind(18446744073709551615, "args", None);
-    return object::call(
-        &object::name("backend.vtypes.message.VMessageChunk"),
-        Args::new(
-            vec![],
-            vec![(
-                "tool_call_chunks",
-                object::list(vec![object::call(
-                    &object::name("backend.vtypes.message.ToolCallChunk"),
-                    Args::new(
-                        vec![],
-                        vec![
-                            ("index", object::local(&r#index, "index")),
-                            ("id", object::local(&r#id, "id")),
-                            ("name", object::local(&r#name, "name")),
-                            ("args_fragment", object::local(&r#args, "args")),
-                        ],
-                    ),
-                )]),
-            )],
-        ),
-    );
-    Object::None
 }
 
 fn r#session_store(__args: Args) -> Object {
@@ -376,9 +254,10 @@ fn r#TestRunSubagentSincrono__test_devolve_o_texto_final_do_subagente(__args: Ar
         let mut r#client = Object::Unbound;
         let mut r#resultado = Object::Unbound;
         r#client = object::call(
-            &__class__ScriptedChatClient(),
+            &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
-                vec![object::list(vec![object::list(vec![r#_texto_chunk(
+                vec![object::list(vec![object::list(vec![object::call(
+                    &object::name("tests.chat_fakes.texto_chunk"),
                     Args::new(vec![object::str_("resultado do subagente")], vec![]),
                 )])])],
                 vec![],
@@ -408,7 +287,7 @@ fn r#TestRunSubagentSincrono__test_devolve_o_texto_final_do_subagente(__args: Ar
                 &object::local(&r#resultado, "resultado"),
                 &object::str_("resultado do subagente"),
             ),
-            "unit/test_engine_subagents.py:140",
+            "unit/test_engine_subagents.py:136",
             None,
         );
         Object::None
@@ -507,7 +386,7 @@ fn r#TestRunSubagentSincrono__test_contexto_da_subthread_preserva_sessao_raiz_do
                     (
                         "chat_client",
                         object::call(
-                            &__class__ScriptedChatClient(),
+                            &object::name("tests.chat_fakes.ScriptedChatClient"),
                             Args::new(vec![object::list(vec![])], vec![]),
                         ),
                     ),
@@ -528,7 +407,7 @@ fn r#TestRunSubagentSincrono__test_contexto_da_subthread_preserva_sessao_raiz_do
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_engine_subagents.py:171",
+            "unit/test_engine_subagents.py:172",
             None,
         );
         object::assert_(
@@ -543,7 +422,7 @@ fn r#TestRunSubagentSincrono__test_contexto_da_subthread_preserva_sessao_raiz_do
                 "startswith",
                 Args::new(vec![object::str_("thread-pai:planner:")], vec![]),
             ),
-            "unit/test_engine_subagents.py:172",
+            "unit/test_engine_subagents.py:173",
             None,
         );
         object::assert_(
@@ -557,7 +436,7 @@ fn r#TestRunSubagentSincrono__test_contexto_da_subthread_preserva_sessao_raiz_do
                 ),
                 &object::str_("thread-raiz"),
             ),
-            "unit/test_engine_subagents.py:173",
+            "unit/test_engine_subagents.py:174",
             None,
         );
         Object::None
@@ -579,9 +458,10 @@ fn r#TestRunSubagentSincrono__test_sub_thread_isolada_com_parent_thread_id_grava
         let mut r#row = Object::Unbound;
         let mut r#thread_id = Object::Unbound;
         r#client = object::call(
-            &__class__ScriptedChatClient(),
+            &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
-                vec![object::list(vec![object::list(vec![r#_texto_chunk(
+                vec![object::list(vec![object::list(vec![object::call(
+                    &object::name("tests.chat_fakes.texto_chunk"),
                     Args::new(vec![object::str_("ok")], vec![]),
                 )])])],
                 vec![],
@@ -606,13 +486,13 @@ fn r#TestRunSubagentSincrono__test_sub_thread_isolada_com_parent_thread_id_grava
                 ],
             ),
         ));
-        let __manager3 = object::call_method(
+        let __manager2 = object::call_method(
             &object::getattr(&object::local(&r#session_store, "session_store"), "_pool"),
             "acquire",
             Args::new(vec![], vec![]),
         );
-        let __flow = object::with(&__manager3, |__entered2| {
-            r#conn = __entered2;
+        let __flow = object::with(&__manager2, |__entered1| {
+            r#conn = __entered1;
             r#cur = object::await_(object::call_method(
                 &object::local(&r#conn, "conn"),
                 "execute",
@@ -641,24 +521,24 @@ fn r#TestRunSubagentSincrono__test_sub_thread_isolada_com_parent_thread_id_grava
         }
         object::assert_(
             &object::is_not(&object::local(&r#row, "row"), &Object::None),
-            "unit/test_engine_subagents.py:198",
+            "unit/test_engine_subagents.py:199",
             None,
         );
-        let __values4 = object::unpack(&object::local(&r#row, "row"), 3);
-        r#thread_id = __values4[0].clone();
-        r#parent_thread_id = __values4[1].clone();
-        r#mode = __values4[2].clone();
+        let __values3 = object::unpack(&object::local(&r#row, "row"), 3);
+        r#thread_id = __values3[0].clone();
+        r#parent_thread_id = __values3[1].clone();
+        r#mode = __values3[2].clone();
         object::assert_(
             &object::cmp_eq(
                 &object::local(&r#parent_thread_id, "parent_thread_id"),
                 &object::str_("thread-pai"),
             ),
-            "unit/test_engine_subagents.py:200",
+            "unit/test_engine_subagents.py:201",
             None,
         );
         object::assert_(
             &object::cmp_eq(&object::local(&r#mode, "mode"), &object::str_("subagent")),
-            "unit/test_engine_subagents.py:201",
+            "unit/test_engine_subagents.py:202",
             None,
         );
         object::assert_(
@@ -667,7 +547,7 @@ fn r#TestRunSubagentSincrono__test_sub_thread_isolada_com_parent_thread_id_grava
                 "startswith",
                 Args::new(vec![object::str_("thread-pai:search:")], vec![]),
             ),
-            "unit/test_engine_subagents.py:202",
+            "unit/test_engine_subagents.py:203",
             None,
         );
         object::assert_(
@@ -675,7 +555,7 @@ fn r#TestRunSubagentSincrono__test_sub_thread_isolada_com_parent_thread_id_grava
                 &object::local(&r#thread_id, "thread_id"),
                 &object::str_("thread-pai"),
             ),
-            "unit/test_engine_subagents.py:203",
+            "unit/test_engine_subagents.py:204",
             None,
         );
         Object::None
@@ -712,9 +592,10 @@ fn r#TestRunSubagentSincrono__test_historico_do_subagente_nao_herda_o_do_pai(
             ),
         ));
         r#client = object::call(
-            &__class__ScriptedChatClient(),
+            &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
-                vec![object::list(vec![object::list(vec![r#_texto_chunk(
+                vec![object::list(vec![object::list(vec![object::call(
+                    &object::name("tests.chat_fakes.texto_chunk"),
                     Args::new(vec![object::str_("resposta isolada")], vec![]),
                 )])])],
                 vec![],
@@ -748,9 +629,9 @@ fn r#TestRunSubagentSincrono__test_historico_do_subagente_nao_herda_o_do_pai(
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item5 in object::iter(&object::local(&r#historico_pai, "historico_pai")) {
+                    for __item4 in object::iter(&object::local(&r#historico_pai, "historico_pai")) {
                         let mut r#m = Object::Unbound;
-                        r#m = __item5;
+                        r#m = __item4;
                         __out.push(object::call_method(
                             &object::local(&r#m, "m"),
                             "text",
@@ -761,7 +642,7 @@ fn r#TestRunSubagentSincrono__test_historico_do_subagente_nao_herda_o_do_pai(
                 },
                 &object::list(vec![object::str_("mensagem do pai")]),
             ),
-            "unit/test_engine_subagents.py:227",
+            "unit/test_engine_subagents.py:228",
             None,
         );
         Object::None
@@ -779,9 +660,10 @@ fn r#TestRunSubagentSincrono__test_emite_subagent_output_running_e_complete(
         let mut r#eventos = Object::Unbound;
         let mut r#on_event = Object::Unbound;
         r#client = object::call(
-            &__class__ScriptedChatClient(),
+            &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
-                vec![object::list(vec![object::list(vec![r#_texto_chunk(
+                vec![object::list(vec![object::list(vec![object::call(
+                    &object::name("tests.chat_fakes.texto_chunk"),
                     Args::new(vec![object::str_("feito")], vec![]),
                 )])])],
                 vec![],
@@ -840,9 +722,9 @@ fn r#TestRunSubagentSincrono__test_emite_subagent_output_running_e_complete(
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item6 in object::iter(&object::local(&r#eventos, "eventos")) {
+                    for __item5 in object::iter(&object::local(&r#eventos, "eventos")) {
                         let mut r#e = Object::Unbound;
-                        r#e = __item6;
+                        r#e = __item5;
                         __out.push(object::getattr(&object::local(&r#e, "e"), "status"));
                     }
                     object::list(__out)
@@ -853,7 +735,7 @@ fn r#TestRunSubagentSincrono__test_emite_subagent_output_running_e_complete(
                     object::str_("complete"),
                 ]),
             ),
-            "unit/test_engine_subagents.py:250",
+            "unit/test_engine_subagents.py:251",
             None,
         );
         object::assert_(
@@ -864,7 +746,7 @@ fn r#TestRunSubagentSincrono__test_emite_subagent_output_running_e_complete(
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_engine_subagents.py:251",
+            "unit/test_engine_subagents.py:252",
             None,
         );
         object::assert_(
@@ -875,7 +757,7 @@ fn r#TestRunSubagentSincrono__test_emite_subagent_output_running_e_complete(
                 ),
                 &object::str_("feito"),
             ),
-            "unit/test_engine_subagents.py:252",
+            "unit/test_engine_subagents.py:253",
             None,
         );
         object::assert_(
@@ -889,16 +771,16 @@ fn r#TestRunSubagentSincrono__test_emite_subagent_output_running_e_complete(
                 ),
                 &object::str_("feito"),
             ),
-            "unit/test_engine_subagents.py:253",
+            "unit/test_engine_subagents.py:254",
             None,
         );
         object::assert_(
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item7 in object::iter(&object::local(&r#eventos, "eventos")) {
+                    for __item6 in object::iter(&object::local(&r#eventos, "eventos")) {
                         let mut r#e = Object::Unbound;
-                        r#e = __item7;
+                        r#e = __item6;
                         __out.push(object::getattr(&object::local(&r#e, "e"), "tool_call_id"));
                     }
                     object::list(__out)
@@ -909,7 +791,7 @@ fn r#TestRunSubagentSincrono__test_emite_subagent_output_running_e_complete(
                     object::str_("call-1"),
                 ]),
             ),
-            "unit/test_engine_subagents.py:254",
+            "unit/test_engine_subagents.py:255",
             None,
         );
         Object::None
@@ -966,13 +848,14 @@ fn r#TestRunSubagentSincrono__test_hitl_dentro_do_subagente_pausa_sem_emitir_com
         );
         object::assert_(
             &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-            "unit/test_engine_subagents.py:265",
+            "unit/test_engine_subagents.py:266",
             None,
         );
         r#client = object::call(
-            &__class__ScriptedChatClient(),
+            &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
-                vec![object::list(vec![object::list(vec![r#_tool_call_chunk(
+                vec![object::list(vec![object::list(vec![object::call(
+                    &object::name("tests.chat_fakes.tool_call_chunk"),
                     Args::new(
                         vec![],
                         vec![
@@ -1048,23 +931,23 @@ fn r#TestRunSubagentSincrono__test_hitl_dentro_do_subagente_pausa_sem_emitir_com
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#resultado, "resultado"), &object::str_("")),
-            "unit/test_engine_subagents.py:296",
+            "unit/test_engine_subagents.py:297",
             None,
         );
         object::assert_(
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item8 in object::iter(&object::local(&r#eventos, "eventos")) {
+                    for __item7 in object::iter(&object::local(&r#eventos, "eventos")) {
                         let mut r#e = Object::Unbound;
-                        r#e = __item8;
+                        r#e = __item7;
                         __out.push(object::getattr(&object::local(&r#e, "e"), "status"));
                     }
                     object::list(__out)
                 },
                 &object::list(vec![object::str_("running")]),
             ),
-            "unit/test_engine_subagents.py:297",
+            "unit/test_engine_subagents.py:298",
             None,
         );
         Object::None
@@ -1087,9 +970,10 @@ fn r#TestSpawnSubagentBackground__test_roda_em_background_e_pode_ser_esperada_de
         let mut r#resultado = Object::Unbound;
         let mut r#task = Object::Unbound;
         r#client = object::call(
-            &__class__ScriptedChatClient(),
+            &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
-                vec![object::list(vec![object::list(vec![r#_texto_chunk(
+                vec![object::list(vec![object::list(vec![object::call(
+                    &object::name("tests.chat_fakes.texto_chunk"),
                     Args::new(vec![object::str_("resultado em background")], vec![]),
                 )])])],
                 vec![],
@@ -1122,7 +1006,7 @@ fn r#TestSpawnSubagentBackground__test_roda_em_background_e_pode_ser_esperada_de
                     vec![],
                 ),
             ),
-            "unit/test_engine_subagents.py:316",
+            "unit/test_engine_subagents.py:317",
             None,
         );
         r#resultado = object::await_(object::local(&r#task, "task"));
@@ -1131,7 +1015,7 @@ fn r#TestSpawnSubagentBackground__test_roda_em_background_e_pode_ser_esperada_de
                 &object::local(&r#resultado, "resultado"),
                 &object::str_("resultado em background"),
             ),
-            "unit/test_engine_subagents.py:318",
+            "unit/test_engine_subagents.py:319",
             None,
         );
         Object::None
@@ -1170,9 +1054,10 @@ fn r#TestTurnBudgetDoTurnoPai__test_spawn_recusado_quando_teto_do_turno_pai_ja_e
             ),
         );
         r#client = object::call(
-            &__class__ScriptedChatClient(),
+            &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
-                vec![object::list(vec![object::list(vec![r#_texto_chunk(
+                vec![object::list(vec![object::list(vec![object::call(
+                    &object::name("tests.chat_fakes.texto_chunk"),
                     Args::new(vec![object::str_("nunca deveria rodar")], vec![]),
                 )])])],
                 vec![],
@@ -1203,7 +1088,7 @@ fn r#TestTurnBudgetDoTurnoPai__test_spawn_recusado_quando_teto_do_turno_pai_ja_e
                 &object::str_("não foi disparado"),
                 &object::local(&r#resultado, "resultado"),
             ),
-            "unit/test_engine_subagents.py:343",
+            "unit/test_engine_subagents.py:344",
             None,
         );
         object::assert_(
@@ -1211,7 +1096,7 @@ fn r#TestTurnBudgetDoTurnoPai__test_spawn_recusado_quando_teto_do_turno_pai_ja_e
                 &object::getattr(&object::local(&r#client, "client"), "chamadas"),
                 &Object::Int(0),
             ),
-            "unit/test_engine_subagents.py:344",
+            "unit/test_engine_subagents.py:345",
             None,
         );
         object::assert_(
@@ -1219,7 +1104,7 @@ fn r#TestTurnBudgetDoTurnoPai__test_spawn_recusado_quando_teto_do_turno_pai_ja_e
                 &object::getattr(&object::local(&r#budget, "budget"), "subagent_spawns"),
                 &Object::Int(0),
             ),
-            "unit/test_engine_subagents.py:345",
+            "unit/test_engine_subagents.py:346",
             None,
         );
         Object::None
@@ -1253,9 +1138,10 @@ fn r#TestTurnBudgetDoTurnoPai__test_spawn_dentro_do_teto_incrementa_o_budget_do_
             ),
         );
         r#client = object::call(
-            &__class__ScriptedChatClient(),
+            &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
-                vec![object::list(vec![object::list(vec![r#_texto_chunk(
+                vec![object::list(vec![object::list(vec![object::call(
+                    &object::name("tests.chat_fakes.texto_chunk"),
                     Args::new(vec![object::str_("ok")], vec![]),
                 )])])],
                 vec![],
@@ -1286,7 +1172,7 @@ fn r#TestTurnBudgetDoTurnoPai__test_spawn_dentro_do_teto_incrementa_o_budget_do_
                 &object::local(&r#resultado, "resultado"),
                 &object::str_("ok"),
             ),
-            "unit/test_engine_subagents.py:364",
+            "unit/test_engine_subagents.py:365",
             None,
         );
         object::assert_(
@@ -1294,7 +1180,7 @@ fn r#TestTurnBudgetDoTurnoPai__test_spawn_dentro_do_teto_incrementa_o_budget_do_
                 &object::getattr(&object::local(&r#budget, "budget"), "subagent_spawns"),
                 &Object::Int(1),
             ),
-            "unit/test_engine_subagents.py:365",
+            "unit/test_engine_subagents.py:366",
             None,
         );
         object::assert_(
@@ -1302,7 +1188,7 @@ fn r#TestTurnBudgetDoTurnoPai__test_spawn_dentro_do_teto_incrementa_o_budget_do_
                 &object::getattr(&object::local(&r#budget, "budget"), "exceeded"),
                 &Object::None,
             ),
-            "unit/test_engine_subagents.py:366",
+            "unit/test_engine_subagents.py:367",
             None,
         );
         Object::None
@@ -1324,9 +1210,10 @@ fn r#TestLivenessAtiva__test_sem_liveness_config_roda_ate_completar_normalmente(
         let mut r#client = Object::Unbound;
         let mut r#resultado = Object::Unbound;
         r#client = object::call(
-            &__class__ScriptedChatClient(),
+            &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
-                vec![object::list(vec![object::list(vec![r#_texto_chunk(
+                vec![object::list(vec![object::list(vec![object::call(
+                    &object::name("tests.chat_fakes.texto_chunk"),
                     Args::new(vec![object::str_("completou sem watchdog")], vec![]),
                 )])])],
                 vec![],
@@ -1356,7 +1243,7 @@ fn r#TestLivenessAtiva__test_sem_liveness_config_roda_ate_completar_normalmente(
                 &object::local(&r#resultado, "resultado"),
                 &object::str_("completou sem watchdog"),
             ),
-            "unit/test_engine_subagents.py:385",
+            "unit/test_engine_subagents.py:386",
             None,
         );
         Object::None
@@ -1373,9 +1260,10 @@ fn r#TestLivenessAtiva__test_subagente_progredindo_nao_dispara_cancelamento(
         let mut r#client = Object::Unbound;
         let mut r#resultado = Object::Unbound;
         r#client = object::call(
-            &__class__ScriptedChatClient(),
+            &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
-                vec![object::list(vec![object::list(vec![r#_texto_chunk(
+                vec![object::list(vec![object::list(vec![object::call(
+                    &object::name("tests.chat_fakes.texto_chunk"),
                     Args::new(vec![object::str_("terminei rápido")], vec![]),
                 )])])],
                 vec![],
@@ -1418,7 +1306,7 @@ fn r#TestLivenessAtiva__test_subagente_progredindo_nao_dispara_cancelamento(
                 &object::local(&r#resultado, "resultado"),
                 &object::str_("terminei rápido"),
             ),
-            "unit/test_engine_subagents.py:405",
+            "unit/test_engine_subagents.py:406",
             None,
         );
         Object::None
@@ -1504,7 +1392,7 @@ fn r#TestLivenessAtiva__test_subagente_sem_progresso_e_cancelado_pelo_watchdog(
                 &object::str_("cancelado por inatividade"),
                 &object::local(&r#resultado, "resultado"),
             ),
-            "unit/test_engine_subagents.py:434",
+            "unit/test_engine_subagents.py:435",
             None,
         );
         object::assert_(
@@ -1518,7 +1406,7 @@ fn r#TestLivenessAtiva__test_subagente_sem_progresso_e_cancelado_pelo_watchdog(
                 ),
                 &object::str_("cancelled"),
             ),
-            "unit/test_engine_subagents.py:435",
+            "unit/test_engine_subagents.py:436",
             None,
         );
         Object::None
@@ -1579,7 +1467,7 @@ fn r#TestEscopoRBACDoSubagente__test_soul_com_toolset_dentro_do_escopo_delega_no
         );
         object::assert_(
             &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-            "unit/test_engine_subagents.py:450",
+            "unit/test_engine_subagents.py:454",
             None,
         );
         object::call_method(
@@ -1600,9 +1488,10 @@ fn r#TestEscopoRBACDoSubagente__test_soul_com_toolset_dentro_do_escopo_delega_no
             ),
         );
         r#client = object::call(
-            &__class__ScriptedChatClient(),
+            &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
-                vec![object::list(vec![object::list(vec![r#_texto_chunk(
+                vec![object::list(vec![object::list(vec![object::call(
+                    &object::name("tests.chat_fakes.texto_chunk"),
                     Args::new(vec![object::str_("delegado")], vec![]),
                 )])])],
                 vec![],
@@ -1635,7 +1524,7 @@ fn r#TestEscopoRBACDoSubagente__test_soul_com_toolset_dentro_do_escopo_delega_no
                 &object::local(&r#resultado, "resultado"),
                 &object::str_("delegado"),
             ),
-            "unit/test_engine_subagents.py:465",
+            "unit/test_engine_subagents.py:469",
             None,
         );
         Object::None
@@ -1691,7 +1580,7 @@ fn r#TestEscopoRBACDoSubagente__test_soul_pedindo_tool_fora_do_escopo_e_rejeitad
         );
         object::assert_(
             &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-            "unit/test_engine_subagents.py:481",
+            "unit/test_engine_subagents.py:488",
             None,
         );
         object::call_method(
@@ -1712,9 +1601,10 @@ fn r#TestEscopoRBACDoSubagente__test_soul_pedindo_tool_fora_do_escopo_e_rejeitad
             ),
         );
         r#client = object::call(
-            &__class__ScriptedChatClient(),
+            &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
-                vec![object::list(vec![object::list(vec![r#_texto_chunk(
+                vec![object::list(vec![object::list(vec![object::call(
+                    &object::name("tests.chat_fakes.texto_chunk"),
                     Args::new(vec![object::str_("nunca deveria rodar")], vec![]),
                 )])])],
                 vec![],
@@ -1747,7 +1637,7 @@ fn r#TestEscopoRBACDoSubagente__test_soul_pedindo_tool_fora_do_escopo_e_rejeitad
                 &object::str_("fora do escopo RBAC"),
                 &object::local(&r#resultado, "resultado"),
             ),
-            "unit/test_engine_subagents.py:498",
+            "unit/test_engine_subagents.py:505",
             None,
         );
         object::assert_(
@@ -1755,7 +1645,7 @@ fn r#TestEscopoRBACDoSubagente__test_soul_pedindo_tool_fora_do_escopo_e_rejeitad
                 &object::str_("tool_fora_do_escopo"),
                 &object::local(&r#resultado, "resultado"),
             ),
-            "unit/test_engine_subagents.py:499",
+            "unit/test_engine_subagents.py:506",
             None,
         );
         object::assert_(
@@ -1763,7 +1653,7 @@ fn r#TestEscopoRBACDoSubagente__test_soul_pedindo_tool_fora_do_escopo_e_rejeitad
                 &object::getattr(&object::local(&r#client, "client"), "chamadas"),
                 &Object::Int(0),
             ),
-            "unit/test_engine_subagents.py:500",
+            "unit/test_engine_subagents.py:507",
             None,
         );
         Object::None
@@ -1786,9 +1676,10 @@ fn r#TestDedupPorCorrelationId__test_correlation_id_duplicado_reaproveita_a_dele
         let mut r#resultados = Object::Unbound;
         let mut r#spec = Object::Unbound;
         r#client = object::call(
-            &__class__ScriptedChatClient(),
+            &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
-                vec![object::list(vec![object::list(vec![r#_texto_chunk(
+                vec![object::list(vec![object::list(vec![object::call(
+                    &object::name("tests.chat_fakes.texto_chunk"),
                     Args::new(vec![object::str_("resultado único")], vec![]),
                 )])])],
                 vec![],
@@ -1858,7 +1749,7 @@ fn r#TestDedupPorCorrelationId__test_correlation_id_duplicado_reaproveita_a_dele
                     object::str_("resultado único"),
                 ]),
             ),
-            "unit/test_engine_subagents.py:536",
+            "unit/test_engine_subagents.py:543",
             None,
         );
         object::assert_(
@@ -1866,7 +1757,7 @@ fn r#TestDedupPorCorrelationId__test_correlation_id_duplicado_reaproveita_a_dele
                 &object::getattr(&object::local(&r#client, "client"), "chamadas"),
                 &Object::Int(1),
             ),
-            "unit/test_engine_subagents.py:537",
+            "unit/test_engine_subagents.py:544",
             None,
         );
         Object::None
@@ -1885,17 +1776,17 @@ fn r#TestDedupPorCorrelationId__test_correlation_id_reaproveita_so_dentro_da_mes
         let mut r#resultados = Object::Unbound;
         let mut r#spec = Object::Unbound;
         r#client = object::call(
-            &__class__ScriptedChatClient(),
+            &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
                 vec![object::list(vec![
-                    object::list(vec![r#_texto_chunk(Args::new(
-                        vec![object::str_("para alice")],
-                        vec![],
-                    ))]),
-                    object::list(vec![r#_texto_chunk(Args::new(
-                        vec![object::str_("para bob")],
-                        vec![],
-                    ))]),
+                    object::list(vec![object::call(
+                        &object::name("tests.chat_fakes.texto_chunk"),
+                        Args::new(vec![object::str_("para alice")], vec![]),
+                    )]),
+                    object::list(vec![object::call(
+                        &object::name("tests.chat_fakes.texto_chunk"),
+                        Args::new(vec![object::str_("para bob")], vec![]),
+                    )]),
                 ])],
                 vec![],
             ),
@@ -1979,7 +1870,7 @@ fn r#TestDedupPorCorrelationId__test_correlation_id_reaproveita_so_dentro_da_mes
                 ),
                 &object::list(vec![object::str_("para alice"), object::str_("para bob")]),
             ),
-            "unit/test_engine_subagents.py:577",
+            "unit/test_engine_subagents.py:584",
             None,
         );
         object::assert_(
@@ -1987,7 +1878,7 @@ fn r#TestDedupPorCorrelationId__test_correlation_id_reaproveita_so_dentro_da_mes
                 &object::getattr(&object::local(&r#client, "client"), "chamadas"),
                 &Object::Int(2),
             ),
-            "unit/test_engine_subagents.py:578",
+            "unit/test_engine_subagents.py:585",
             None,
         );
         Object::None
@@ -2007,17 +1898,17 @@ fn r#TestDedupPorCorrelationId__test_correlation_id_diferente_roda_delegacoes_in
         let mut r#spec_a = Object::Unbound;
         let mut r#spec_b = Object::Unbound;
         r#client = object::call(
-            &__class__ScriptedChatClient(),
+            &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
                 vec![object::list(vec![
-                    object::list(vec![r#_texto_chunk(Args::new(
-                        vec![object::str_("resultado 1")],
-                        vec![],
-                    ))]),
-                    object::list(vec![r#_texto_chunk(Args::new(
-                        vec![object::str_("resultado 2")],
-                        vec![],
-                    ))]),
+                    object::list(vec![object::call(
+                        &object::name("tests.chat_fakes.texto_chunk"),
+                        Args::new(vec![object::str_("resultado 1")], vec![]),
+                    )]),
+                    object::list(vec![object::call(
+                        &object::name("tests.chat_fakes.texto_chunk"),
+                        Args::new(vec![object::str_("resultado 2")], vec![]),
+                    )]),
                 ])],
                 vec![],
             ),
@@ -2085,7 +1976,7 @@ fn r#TestDedupPorCorrelationId__test_correlation_id_diferente_roda_delegacoes_in
                 &object::local(&r#resultado_a, "resultado_a"),
                 &object::str_("resultado 1"),
             ),
-            "unit/test_engine_subagents.py:610",
+            "unit/test_engine_subagents.py:617",
             None,
         );
         object::assert_(
@@ -2093,7 +1984,7 @@ fn r#TestDedupPorCorrelationId__test_correlation_id_diferente_roda_delegacoes_in
                 &object::local(&r#resultado_b, "resultado_b"),
                 &object::str_("resultado 2"),
             ),
-            "unit/test_engine_subagents.py:611",
+            "unit/test_engine_subagents.py:618",
             None,
         );
         object::assert_(
@@ -2101,7 +1992,7 @@ fn r#TestDedupPorCorrelationId__test_correlation_id_diferente_roda_delegacoes_in
                 &object::getattr(&object::local(&r#client, "client"), "chamadas"),
                 &Object::Int(2),
             ),
-            "unit/test_engine_subagents.py:612",
+            "unit/test_engine_subagents.py:619",
             None,
         );
         Object::None
@@ -2189,7 +2080,7 @@ fn r#TestHardInterruptRealNaoPassivo__test_token_valido_cancela_a_task_de_verdad
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_engine_subagents.py:643",
+            "unit/test_engine_subagents.py:650",
             None,
         );
         object::assert_(
@@ -2198,7 +2089,7 @@ fn r#TestHardInterruptRealNaoPassivo__test_token_valido_cancela_a_task_de_verdad
                 "cancelled",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_engine_subagents.py:649",
+            "unit/test_engine_subagents.py:656",
             None,
         );
         object::assert_(
@@ -2207,7 +2098,7 @@ fn r#TestHardInterruptRealNaoPassivo__test_token_valido_cancela_a_task_de_verdad
                 "done",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_engine_subagents.py:650",
+            "unit/test_engine_subagents.py:657",
             None,
         );
         r#token_valido = object::call(
@@ -2237,7 +2128,7 @@ fn r#TestHardInterruptRealNaoPassivo__test_token_valido_cancela_a_task_de_verdad
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_engine_subagents.py:653",
+            "unit/test_engine_subagents.py:660",
             None,
         );
         r#resultado = object::await_(object::local(&r#task, "task"));
@@ -2247,7 +2138,7 @@ fn r#TestHardInterruptRealNaoPassivo__test_token_valido_cancela_a_task_de_verdad
                 "cancelled",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_engine_subagents.py:659",
+            "unit/test_engine_subagents.py:666",
             None,
         );
         object::assert_(
@@ -2255,7 +2146,7 @@ fn r#TestHardInterruptRealNaoPassivo__test_token_valido_cancela_a_task_de_verdad
                 &object::str_("pedido explícito"),
                 &object::local(&r#resultado, "resultado"),
             ),
-            "unit/test_engine_subagents.py:660",
+            "unit/test_engine_subagents.py:667",
             None,
         );
         Object::None
@@ -2297,7 +2188,7 @@ fn r#TestHardInterruptRealNaoPassivo__test_sem_task_em_execucao_devolve_false_me
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_engine_subagents.py:669",
+            "unit/test_engine_subagents.py:676",
             None,
         );
         Object::None
@@ -2318,22 +2209,23 @@ fn r#TestShouldRequireApprovalObrigatorio__test_run_subagent_sem_should_require_
     object::coroutine(move || {
         let mut r#client = Object::Unbound;
         r#client = object::call(
-            &__class__ScriptedChatClient(),
+            &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
-                vec![object::list(vec![object::list(vec![r#_texto_chunk(
+                vec![object::list(vec![object::list(vec![object::call(
+                    &object::name("tests.chat_fakes.texto_chunk"),
                     Args::new(vec![object::str_("nunca deveria rodar")], vec![]),
                 )])])],
                 vec![],
             ),
         );
-        let __manager10 = object::call(
+        let __manager9 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name("builtins.TypeError")],
                 vec![("match", object::str_("should_require_approval"))],
             ),
         );
-        let __flow = object::with(&__manager10, |__entered9| {
+        let __flow = object::with(&__manager9, |__entered8| {
             object::await_(object::call(
                 &object::name("backend.engine.subagents.run_subagent"),
                 Args::new(

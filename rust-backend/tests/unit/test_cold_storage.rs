@@ -62,7 +62,7 @@ fn r#test_cold_archive_round_trip_is_hashed_and_rehydratable(__args: Args) -> Ob
             "exists",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_cold_storage.py:19",
+        "unit/test_cold_storage.py:25",
         None,
     );
     object::assert_(
@@ -70,7 +70,7 @@ fn r#test_cold_archive_round_trip_is_hashed_and_rehydratable(__args: Args) -> Ob
             &object::getattr(&object::local(&r#archive, "archive"), "record_count"),
             &Object::Int(3),
         ),
-        "unit/test_cold_storage.py:20",
+        "unit/test_cold_storage.py:26",
         None,
     );
     r#records = object::call(
@@ -97,7 +97,7 @@ fn r#test_cold_archive_round_trip_is_hashed_and_rehydratable(__args: Args) -> Ob
             ),
             &object::str_("metadata"),
         ),
-        "unit/test_cold_storage.py:24",
+        "unit/test_cold_storage.py:30",
         None,
     );
     r#value = object::getitem(
@@ -115,7 +115,7 @@ fn r#test_cold_archive_round_trip_is_hashed_and_rehydratable(__args: Args) -> Ob
                 vec![],
             ),
         ),
-        "unit/test_cold_storage.py:26",
+        "unit/test_cold_storage.py:32",
         None,
     );
     object::assert_(
@@ -123,7 +123,7 @@ fn r#test_cold_archive_round_trip_is_hashed_and_rehydratable(__args: Args) -> Ob
             &object::getitem(&object::local(&r#value, "value"), &object::str_("sequence")),
             &Object::Int(1),
         ),
-        "unit/test_cold_storage.py:27",
+        "unit/test_cold_storage.py:33",
         None,
     );
     Object::None
@@ -385,7 +385,7 @@ fn r#test_cold_archive_concurrent_exports_do_not_share_staging_files(__args: Arg
     }
     object::assert_(
         &object::local(&r#valid_archives, "valid_archives"),
-        "unit/test_cold_storage.py:87",
+        "unit/test_cold_storage.py:93",
         None,
     );
     let __values10 = object::unpack(
@@ -405,7 +405,7 @@ fn r#test_cold_archive_concurrent_exports_do_not_share_staging_files(__args: Arg
             ),
             &object::getattr(&object::local(&r#archive, "archive"), "record_count"),
         ),
-        "unit/test_cold_storage.py:89",
+        "unit/test_cold_storage.py:95",
         None,
     );
     Object::None

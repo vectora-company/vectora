@@ -61,7 +61,7 @@ fn r#TestExtractVideoId__test_reconhece_as_formas_comuns_de_url_e_rejeita_o_que_
                 ),
                 &object::local(&r#expected, "expected"),
             ),
-            "unit/test_tools_youtube.py:47",
+            "unit/test_tools_youtube.py:48",
             Some(object::local(&r#url, "url")),
         );
     }
@@ -76,7 +76,7 @@ fn r#TestExtractVideoId__test_reconhece_as_formas_comuns_de_url_e_rejeita_o_que_
             ),
             &Object::None,
         ),
-        "unit/test_tools_youtube.py:51",
+        "unit/test_tools_youtube.py:52",
         None,
     );
     object::assert_(
@@ -87,7 +87,7 @@ fn r#TestExtractVideoId__test_reconhece_as_formas_comuns_de_url_e_rejeita_o_que_
             ),
             &Object::None,
         ),
-        "unit/test_tools_youtube.py:52",
+        "unit/test_tools_youtube.py:53",
         None,
     );
     object::assert_(
@@ -98,7 +98,7 @@ fn r#TestExtractVideoId__test_reconhece_as_formas_comuns_de_url_e_rejeita_o_que_
             ),
             &Object::None,
         ),
-        "unit/test_tools_youtube.py:53",
+        "unit/test_tools_youtube.py:54",
         None,
     );
     Object::None
@@ -141,7 +141,7 @@ fn r#TestFormatTranscript__test_formata_com_timestamps_mmss_e_ignora_entradas_va
             &object::local(&r#result, "result"),
             &object::str_("[00:01] primeiro\n[01:01] depois de um minuto"),
         ),
-        "unit/test_tools_youtube.py:71",
+        "unit/test_tools_youtube.py:72",
         None,
     );
     object::assert_(
@@ -152,7 +152,7 @@ fn r#TestFormatTranscript__test_formata_com_timestamps_mmss_e_ignora_entradas_va
             ),
             &object::str_(""),
         ),
-        "unit/test_tools_youtube.py:74",
+        "unit/test_tools_youtube.py:75",
         None,
     );
     Object::None
@@ -176,7 +176,7 @@ fn r#TestGetTranscript__test_fallback_preserva_extensao_aceita_pelo_stt(__args: 
                 ),
                 &object::local(&r#expected_suffix, "expected_suffix"),
             ),
-            "unit/test_tools_youtube.py:93",
+            "unit/test_tools_youtube.py:94",
             None,
         );
         Object::None
@@ -199,7 +199,7 @@ fn r#TestGetTranscript__test_url_invalida_devolve_erro_sem_tocar_em_rede(__args:
         );
         object::assert_(
             &object::in_(&object::str_("error"), &object::local(&r#result, "result")),
-            "unit/test_tools_youtube.py:97",
+            "unit/test_tools_youtube.py:98",
             None,
         );
         Object::None
@@ -285,7 +285,7 @@ fn r#TestGetTranscript__test_com_captions_publicas_usa_o_caminho_leve(__args: Ar
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("source")),
                 &object::str_("captions"),
             ),
-            "unit/test_tools_youtube.py:122",
+            "unit/test_tools_youtube.py:125",
             None,
         );
         object::assert_(
@@ -296,7 +296,7 @@ fn r#TestGetTranscript__test_com_captions_publicas_usa_o_caminho_leve(__args: Ar
                 ),
                 &object::str_("jNQXAC9IVRw"),
             ),
-            "unit/test_tools_youtube.py:123",
+            "unit/test_tools_youtube.py:126",
             None,
         );
         object::assert_(
@@ -307,7 +307,7 @@ fn r#TestGetTranscript__test_com_captions_publicas_usa_o_caminho_leve(__args: Ar
                     &object::str_("transcript"),
                 ),
             ),
-            "unit/test_tools_youtube.py:124",
+            "unit/test_tools_youtube.py:127",
             None,
         );
         object::assert_(
@@ -318,7 +318,7 @@ fn r#TestGetTranscript__test_com_captions_publicas_usa_o_caminho_leve(__args: Ar
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_tools_youtube.py:125",
+            "unit/test_tools_youtube.py:128",
             None,
         );
         Object::None
@@ -430,7 +430,7 @@ fn r#TestGetTranscript__test_sem_captions_cai_pro_fallback_de_audio_sem_baixar_v
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("source")),
                 &object::str_("audio_fallback"),
             ),
-            "unit/test_tools_youtube.py:151",
+            "unit/test_tools_youtube.py:154",
             None,
         );
         object::assert_(
@@ -441,7 +441,7 @@ fn r#TestGetTranscript__test_sem_captions_cai_pro_fallback_de_audio_sem_baixar_v
                 ),
                 &object::str_("transcrito via LLM"),
             ),
-            "unit/test_tools_youtube.py:152",
+            "unit/test_tools_youtube.py:155",
             None,
         );
         object::call_method(
@@ -463,7 +463,7 @@ fn r#TestGetTranscript__test_sem_captions_cai_pro_fallback_de_audio_sem_baixar_v
                     97u8, 117u8, 100u8, 105u8, 111u8, 45u8, 98u8, 121u8, 116u8, 101u8, 115u8,
                 ]),
             ),
-            "unit/test_tools_youtube.py:156",
+            "unit/test_tools_youtube.py:159",
             None,
         );
         object::assert_(
@@ -474,7 +474,7 @@ fn r#TestGetTranscript__test_sem_captions_cai_pro_fallback_de_audio_sem_baixar_v
                 ),
                 &object::str_("audio/webm"),
             ),
-            "unit/test_tools_youtube.py:157",
+            "unit/test_tools_youtube.py:160",
             None,
         );
         Object::None
@@ -574,7 +574,7 @@ fn r#TestGetTranscript__test_falha_nos_dois_caminhos_vira_erro_tipado(__args: Ar
         );
         object::assert_(
             &object::in_(&object::str_("error"), &object::local(&r#result, "result")),
-            "unit/test_tools_youtube.py:179",
+            "unit/test_tools_youtube.py:184",
             None,
         );
         Object::None
@@ -618,7 +618,7 @@ fn r#TestYoutubeFrameAt__test_timestamp_negativo_e_erro_sem_tocar_em_rede(__args
         );
         object::assert_(
             &object::in_(&object::str_("error"), &object::local(&r#result, "result")),
-            "unit/test_tools_youtube.py:197",
+            "unit/test_tools_youtube.py:202",
             None,
         );
         Object::None
@@ -654,7 +654,7 @@ fn r#TestYoutubeFrameAt__test_url_invalida_e_erro_sem_tocar_em_rede(__args: Args
         );
         object::assert_(
             &object::in_(&object::str_("error"), &object::local(&r#result, "result")),
-            "unit/test_tools_youtube.py:207",
+            "unit/test_tools_youtube.py:212",
             None,
         );
         Object::None
@@ -726,7 +726,7 @@ fn r#TestYoutubeFrameAt__test_baixa_so_um_trecho_curto_e_extrai_o_frame(__args: 
                                 Args::new(vec![object::local(&r#clip_path, "clip_path")], vec![]),
                             ),
                         ),
-                        "unit/test_tools_youtube.py:221",
+                        "unit/test_tools_youtube.py:228",
                         None,
                     );
                     object::call_method(
@@ -850,7 +850,7 @@ fn r#TestYoutubeFrameAt__test_baixa_so_um_trecho_curto_e_extrai_o_frame(__args: 
         );
         object::assert_(
             &object::not_in(&object::str_("error"), &object::local(&r#result, "result")),
-            "unit/test_tools_youtube.py:253",
+            "unit/test_tools_youtube.py:260",
             None,
         );
         object::assert_(
@@ -859,7 +859,7 @@ fn r#TestYoutubeFrameAt__test_baixa_so_um_trecho_curto_e_extrai_o_frame(__args: 
                 "startswith",
                 Args::new(vec![object::str_("/artifacts/t-frame/media/")], vec![]),
             ),
-            "unit/test_tools_youtube.py:254",
+            "unit/test_tools_youtube.py:261",
             None,
         );
         object::assert_(
@@ -873,7 +873,7 @@ fn r#TestYoutubeFrameAt__test_baixa_so_um_trecho_curto_e_extrai_o_frame(__args: 
                     97u8, 109u8, 101u8,
                 ]),
             ),
-            "unit/test_tools_youtube.py:255",
+            "unit/test_tools_youtube.py:262",
             None,
         );
         object::assert_(
@@ -882,7 +882,7 @@ fn r#TestYoutubeFrameAt__test_baixa_so_um_trecho_curto_e_extrai_o_frame(__args: 
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_tools_youtube.py:257",
+            "unit/test_tools_youtube.py:264",
             None,
         );
         Object::None
@@ -954,7 +954,7 @@ fn r#TestYoutubeFrameAt__test_aceita_url_de_outra_plataforma_suportada_pelo_ytdl
                                 Args::new(vec![object::local(&r#clip_path, "clip_path")], vec![]),
                             ),
                         ),
-                        "unit/test_tools_youtube.py:274",
+                        "unit/test_tools_youtube.py:283",
                         None,
                     );
                     object::call_method(
@@ -1059,7 +1059,7 @@ fn r#TestYoutubeFrameAt__test_aceita_url_de_outra_plataforma_suportada_pelo_ytdl
         );
         object::assert_(
             &object::not_in(&object::str_("error"), &object::local(&r#result, "result")),
-            "unit/test_tools_youtube.py:297",
+            "unit/test_tools_youtube.py:306",
             None,
         );
         Object::None
@@ -1137,7 +1137,7 @@ fn r#TestYoutubeFrameAt__test_falha_no_download_do_clipe_vira_erro_tipado(__args
         );
         object::assert_(
             &object::in_(&object::str_("error"), &object::local(&r#result, "result")),
-            "unit/test_tools_youtube.py:322",
+            "unit/test_tools_youtube.py:331",
             None,
         );
         Object::None
@@ -1176,7 +1176,7 @@ fn r#test_get_transcript_video_publico_real_via_captions(__args: Args) -> Object
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("source")),
                 &object::str_("captions"),
             ),
-            "unit/test_tools_youtube.py:342",
+            "unit/test_tools_youtube.py:351",
             None,
         );
         object::assert_(
@@ -1187,7 +1187,7 @@ fn r#test_get_transcript_video_publico_real_via_captions(__args: Args) -> Object
                 ),
                 &object::str_("jNQXAC9IVRw"),
             ),
-            "unit/test_tools_youtube.py:343",
+            "unit/test_tools_youtube.py:352",
             None,
         );
         object::assert_(
@@ -1202,7 +1202,7 @@ fn r#test_get_transcript_video_publico_real_via_captions(__args: Args) -> Object
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_tools_youtube.py:344",
+            "unit/test_tools_youtube.py:353",
             None,
         );
         object::assert_(
@@ -1214,7 +1214,7 @@ fn r#test_get_transcript_video_publico_real_via_captions(__args: Args) -> Object
                 "startswith",
                 Args::new(vec![object::str_("[00:")], vec![]),
             ),
-            "unit/test_tools_youtube.py:345",
+            "unit/test_tools_youtube.py:354",
             None,
         );
         Object::None
@@ -1256,7 +1256,7 @@ fn r#test_youtube_frame_at_video_publico_real_extrai_frame_de_verdade(__args: Ar
         );
         object::assert_(
             &object::not_in(&object::str_("error"), &object::local(&r#result, "result")),
-            "unit/test_tools_youtube.py:362",
+            "unit/test_tools_youtube.py:371",
             None,
         );
         object::assert_(
@@ -1267,7 +1267,7 @@ fn r#test_youtube_frame_at_video_publico_real_extrai_frame_de_verdade(__args: Ar
                 ),
                 &object::str_("jNQXAC9IVRw"),
             ),
-            "unit/test_tools_youtube.py:363",
+            "unit/test_tools_youtube.py:372",
             None,
         );
         r#frame_path = object::call(
@@ -1286,7 +1286,7 @@ fn r#test_youtube_frame_at_video_publico_real_extrai_frame_de_verdade(__args: Ar
                 "is_file",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_tools_youtube.py:365",
+            "unit/test_tools_youtube.py:374",
             None,
         );
         object::assert_(
@@ -1302,7 +1302,7 @@ fn r#test_youtube_frame_at_video_publico_real_extrai_frame_de_verdade(__args: Ar
                 ),
                 &object::bytes(&[137u8, 80u8, 78u8, 71u8, 13u8, 10u8, 26u8, 10u8]),
             ),
-            "unit/test_tools_youtube.py:366",
+            "unit/test_tools_youtube.py:375",
             None,
         );
         object::call_method(
@@ -1354,7 +1354,7 @@ fn r#test_youtube_frame_at_video_youtube_ultracurto_menos_de_15s(__args: Args) -
         );
         object::assert_(
             &object::not_in(&object::str_("error"), &object::local(&r#result, "result")),
-            "unit/test_tools_youtube.py:385",
+            "unit/test_tools_youtube.py:394",
             None,
         );
         object::assert_(
@@ -1365,7 +1365,7 @@ fn r#test_youtube_frame_at_video_youtube_ultracurto_menos_de_15s(__args: Args) -
                 ),
                 &object::str_("tPEE9ZwTmy0"),
             ),
-            "unit/test_tools_youtube.py:386",
+            "unit/test_tools_youtube.py:395",
             None,
         );
         r#frame_path = object::call(
@@ -1384,7 +1384,7 @@ fn r#test_youtube_frame_at_video_youtube_ultracurto_menos_de_15s(__args: Args) -
                 "is_file",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_tools_youtube.py:388",
+            "unit/test_tools_youtube.py:397",
             None,
         );
         object::assert_(
@@ -1400,7 +1400,7 @@ fn r#test_youtube_frame_at_video_youtube_ultracurto_menos_de_15s(__args: Args) -
                 ),
                 &object::bytes(&[137u8, 80u8, 78u8, 71u8, 13u8, 10u8, 26u8, 10u8]),
             ),
-            "unit/test_tools_youtube.py:389",
+            "unit/test_tools_youtube.py:398",
             None,
         );
         object::call_method(
@@ -1454,7 +1454,7 @@ fn r#test_youtube_frame_at_plataforma_nao_youtube_archive_org(__args: Args) -> O
         );
         object::assert_(
             &object::not_in(&object::str_("error"), &object::local(&r#result, "result")),
-            "unit/test_tools_youtube.py:413",
+            "unit/test_tools_youtube.py:422",
             None,
         );
         r#frame_path = object::call(
@@ -1473,7 +1473,7 @@ fn r#test_youtube_frame_at_plataforma_nao_youtube_archive_org(__args: Args) -> O
                 "is_file",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_tools_youtube.py:415",
+            "unit/test_tools_youtube.py:424",
             None,
         );
         object::assert_(
@@ -1489,7 +1489,7 @@ fn r#test_youtube_frame_at_plataforma_nao_youtube_archive_org(__args: Args) -> O
                 ),
                 &object::bytes(&[137u8, 80u8, 78u8, 71u8, 13u8, 10u8, 26u8, 10u8]),
             ),
-            "unit/test_tools_youtube.py:416",
+            "unit/test_tools_youtube.py:425",
             None,
         );
         object::call_method(

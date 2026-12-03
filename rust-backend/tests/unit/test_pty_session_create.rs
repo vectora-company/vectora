@@ -135,7 +135,7 @@ fn r#test_sem_policy_spawna_shell_padrao_sem_bwrap(__args: Args) -> Object {
             &object::getitem(&object::local(&r#cmd, "cmd"), &Object::Int(0)),
             &object::str_("bwrap"),
         ),
-        "unit/test_pty_session_create.py:41",
+        "unit/test_pty_session_create.py:44",
         None,
     );
     object::assert_(
@@ -149,7 +149,7 @@ fn r#test_sem_policy_spawna_shell_padrao_sem_bwrap(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_pty_session_create.py:42",
+        "unit/test_pty_session_create.py:45",
         None,
     );
     Object::None
@@ -208,7 +208,7 @@ fn r#test_shell_configurado_inexistente_usa_shell_posix_disponivel(__args: Args)
             ),
             &object::list(vec![object::str_("/bin/sh")]),
         ),
-        "unit/test_pty_session_create.py:55",
+        "unit/test_pty_session_create.py:60",
         None,
     );
     Object::None
@@ -258,7 +258,7 @@ fn r#test_policy_desabilitada_nao_envolve_com_bwrap(__args: Args) -> Object {
             &object::getitem(&object::local(&r#cmd, "cmd"), &Object::Int(0)),
             &object::str_("bwrap"),
         ),
-        "unit/test_pty_session_create.py:68",
+        "unit/test_pty_session_create.py:75",
         None,
     );
     Object::None
@@ -343,7 +343,7 @@ fn r#test_policy_habilitada_backend_local_com_bwrap_disponivel_envolve_argv(
                 object::str_("--"),
             ]),
         ),
-        "unit/test_pty_session_create.py:89",
+        "unit/test_pty_session_create.py:96",
         None,
     );
     object::assert_(
@@ -351,7 +351,7 @@ fn r#test_policy_habilitada_backend_local_com_bwrap_disponivel_envolve_argv(
             &object::getitem(&object::local(&r#cmd, "cmd"), &Object::Int(4)),
             &object::str_("bwrap"),
         ),
-        "unit/test_pty_session_create.py:90",
+        "unit/test_pty_session_create.py:97",
         None,
     );
     object::assert_(
@@ -362,12 +362,12 @@ fn r#test_policy_habilitada_backend_local_com_bwrap_disponivel_envolve_argv(
             ),
             &object::local(&r#cmd, "cmd"),
         ),
-        "unit/test_pty_session_create.py:91",
+        "unit/test_pty_session_create.py:98",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("--harden"), &object::local(&r#cmd, "cmd")),
-        "unit/test_pty_session_create.py:92",
+        "unit/test_pty_session_create.py:99",
         None,
     );
     Object::None
@@ -503,6 +503,89 @@ fn r#test_policy_habilitada_backend_nao_local_falha_com_mensagem_clara(__args: A
         &object::local(&r#_fake_backend, "_fake_backend"),
         "assert_not_called",
         Args::new(vec![], vec![]),
+    );
+    Object::None
+}
+
+fn r#test_isolamento_exigido_faz_o_terminal_exigir_o_seccomp(__args: Args) -> Object {
+    let mut r#_fake_backend = __args.bind(0, "_fake_backend", None);
+    let mut r#tmp_path = __args.bind(1, "tmp_path", None);
+    let mut r#monkeypatch = __args.bind(2, "monkeypatch", None);
+    let mut r#cmd = Object::Unbound;
+    object::call_method(
+        &object::local(&r#monkeypatch, "monkeypatch"),
+        "setattr",
+        Args::new(
+            vec![
+                object::name("shutil"),
+                object::str_("which"),
+                object::func("<lambda>", {
+                    move |__args: Args| -> Object {
+                        let mut r#_name = __args.bind(0, "_name", None);
+                        object::str_("/usr/bin/bwrap")
+                    }
+                }),
+            ],
+            vec![],
+        ),
+    );
+    object::call(
+        &object::name("backend.services.pty_session.PtySession.create"),
+        Args::new(
+            vec![],
+            vec![
+                ("terminal_id", object::str_("t1")),
+                ("workspace_id", object::str_("ws-1")),
+                ("thread_id", object::str_("th-1")),
+                (
+                    "cwd",
+                    object::call(
+                        &object::name("builtins.str"),
+                        Args::new(vec![object::local(&r#tmp_path, "tmp_path")], vec![]),
+                    ),
+                ),
+                (
+                    "policy",
+                    object::call(
+                        &object::name("backend.sandbox.policy.SandboxPolicy"),
+                        Args::new(
+                            vec![],
+                            vec![
+                                ("enabled", Object::Bool(true)),
+                                ("backend", object::str_("local")),
+                                ("require_full_isolation", Object::Bool(true)),
+                            ],
+                        ),
+                    ),
+                ),
+            ],
+        ),
+    );
+    r#cmd = object::getitem(
+        &object::getitem(
+            &object::getattr(
+                &object::local(&r#_fake_backend, "_fake_backend"),
+                "call_args",
+            ),
+            &Object::Int(0),
+        ),
+        &Object::Int(0),
+    );
+    object::assert_(
+        &object::cmp_eq(
+            &object::slice(
+                &object::local(&r#cmd, "cmd"),
+                &Object::Int(3),
+                &Object::Int(6),
+            ),
+            &object::list(vec![
+                object::str_("--require-seccomp"),
+                object::str_("--"),
+                object::str_("bwrap"),
+            ]),
+        ),
+        "unit/test_pty_session_create.py:154",
+        None,
     );
     Object::None
 }
@@ -647,6 +730,31 @@ mod cases {
                     vec![
                         ("_fake_backend", __fixture__fake_backend.clone()),
                         ("tmp_path", __fixture_tmp_path.clone()),
+                    ],
+                ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_test_isolamento_exigido_faz_o_terminal_exigir_o_seccomp() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_pty_session_create.py::test_isolamento_exigido_faz_o_terminal_exigir_o_seccomp",
+            || {
+                let __fixture_monkeypatch = doubles::monkeypatch_fixture();
+                let __fixture__fake_backend = object::fixture(r#_fake_backend(Args::new(
+                    vec![],
+                    vec![("monkeypatch", __fixture_monkeypatch.clone())],
+                )));
+                let _ = __fixture__fake_backend.clone();
+                let __fixture_tmp_path = doubles::tmp_path_fixture();
+                r#test_isolamento_exigido_faz_o_terminal_exigir_o_seccomp(Args::new(
+                    vec![],
+                    vec![
+                        ("_fake_backend", __fixture__fake_backend.clone()),
+                        ("tmp_path", __fixture_tmp_path.clone()),
+                        ("monkeypatch", __fixture_monkeypatch.clone()),
                     ],
                 ))
             },

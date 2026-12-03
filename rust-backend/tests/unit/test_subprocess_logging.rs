@@ -139,7 +139,7 @@ fn r#test_pipe_to_logger_forwards_each_line_with_prefix(__args: Args) -> Object 
                 &object::str_("preview:web: line one"),
                 &object::local(&r#messages, "messages"),
             ),
-            "unit/test_subprocess_logging.py:34",
+            "unit/test_subprocess_logging.py:36",
             None,
         );
         object::assert_(
@@ -147,7 +147,7 @@ fn r#test_pipe_to_logger_forwards_each_line_with_prefix(__args: Args) -> Object 
                 &object::str_("preview:web: line two"),
                 &object::local(&r#messages, "messages"),
             ),
-            "unit/test_subprocess_logging.py:35",
+            "unit/test_subprocess_logging.py:37",
             None,
         );
         Object::None
@@ -291,7 +291,7 @@ fn r#test_pipe_to_logger_skips_blank_lines(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_subprocess_logging.py:64",
+            "unit/test_subprocess_logging.py:68",
             None,
         );
         object::assert_(
@@ -299,7 +299,7 @@ fn r#test_pipe_to_logger_skips_blank_lines(__args: Args) -> Object {
                 &object::str_("real content"),
                 &object::getitem(&object::local(&r#messages, "messages"), &Object::Int(0)),
             ),
-            "unit/test_subprocess_logging.py:65",
+            "unit/test_subprocess_logging.py:69",
             None,
         );
         Object::None
@@ -347,7 +347,7 @@ fn r#test_pipe_to_logger_calls_on_line_for_each_line(__args: Args) -> Object {
                 &object::local(&r#seen, "seen"),
                 &object::list(vec![object::str_("first"), object::str_("second")]),
             ),
-            "unit/test_subprocess_logging.py:76",
+            "unit/test_subprocess_logging.py:80",
             None,
         );
         Object::None
@@ -395,7 +395,7 @@ fn r#test_pipe_to_logger_on_line_not_called_for_blank_lines(__args: Args) -> Obj
                 &object::local(&r#seen, "seen"),
                 &object::list(vec![object::str_("content")]),
             ),
-            "unit/test_subprocess_logging.py:88",
+            "unit/test_subprocess_logging.py:92",
             None,
         );
         Object::None

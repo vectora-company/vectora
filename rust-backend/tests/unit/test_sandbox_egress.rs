@@ -90,7 +90,7 @@ fn r#_process_memory_contains(pid__arg: i64, needle__arg: Vec<u8>) -> bool {
             )) {
                 r#line = __item1;
                 object::pending(
-                    "unit/test_sandbox_egress.py:50",
+                    "unit/test_sandbox_egress.py:54",
                     "address_range, permissions, *_",
                 );
                 if object::truthy(&object::not_in(
@@ -230,19 +230,19 @@ fn r#_process_memory_contains(pid__arg: i64, needle__arg: Vec<u8>) -> bool {
         Flow::Continue => {}
         Flow::Normal => {}
     }
-    return convert::to::<bool>(&Object::Bool(false), "unit/test_sandbox_egress.py:71");
-    convert::to::<bool>(&Object::None, "unit/test_sandbox_egress.py:44")
+    return convert::to::<bool>(&Object::Bool(false), "unit/test_sandbox_egress.py:75");
+    convert::to::<bool>(&Object::None, "unit/test_sandbox_egress.py:48")
 }
 
 fn r#_process_memory_contains__call(__args: Args) -> Object {
     Object::from(r#_process_memory_contains(
         convert::to::<i64>(
             &__args.bind(0, "pid", None),
-            "unit/test_sandbox_egress.py:44",
+            "unit/test_sandbox_egress.py:48",
         ),
         convert::to::<Vec<u8>>(
             &__args.bind(1, "needle", None),
-            "unit/test_sandbox_egress.py:44",
+            "unit/test_sandbox_egress.py:48",
         ),
     ))
 }
@@ -299,15 +299,15 @@ fn r#_setenv(argv__arg: Vec<String>) -> BTreeMap<String, String> {
             }
             object::dict(__out)
         },
-        "unit/test_sandbox_egress.py:82",
+        "unit/test_sandbox_egress.py:86",
     );
-    convert::to::<BTreeMap<String, String>>(&Object::None, "unit/test_sandbox_egress.py:81")
+    convert::to::<BTreeMap<String, String>>(&Object::None, "unit/test_sandbox_egress.py:85")
 }
 
 fn r#_setenv__call(__args: Args) -> Object {
     Object::from(r#_setenv(convert::to::<Vec<String>>(
         &__args.bind(0, "argv", None),
-        "unit/test_sandbox_egress.py:81",
+        "unit/test_sandbox_egress.py:85",
     )))
 }
 
@@ -323,7 +323,7 @@ fn r#test_o_padrao_e_rede_filtrada(__args: Args) -> Object {
             ),
             &object::str_("filtered"),
         ),
-        "unit/test_sandbox_egress.py:91",
+        "unit/test_sandbox_egress.py:95",
         None,
     );
     Object::None
@@ -350,7 +350,7 @@ fn r#test_lockdown_sempre_corta_a_rede(__args: Args) -> Object {
             ),
             &object::str_("off"),
         ),
-        "unit/test_sandbox_egress.py:95",
+        "unit/test_sandbox_egress.py:99",
         None,
     );
     object::assert_(
@@ -374,7 +374,7 @@ fn r#test_lockdown_sempre_corta_a_rede(__args: Args) -> Object {
             ),
             &object::str_("off"),
         ),
-        "unit/test_sandbox_egress.py:96",
+        "unit/test_sandbox_egress.py:100",
         None,
     );
     Object::None
@@ -417,15 +417,18 @@ fn r#test_destinos_permitidos_somam_registries_e_extras_sem_repetir(__args: Args
                 Args::new(vec![object::local(&r#hosts, "hosts")], vec![]),
             ),
         ),
-        "unit/test_sandbox_egress.py:107",
+        "unit/test_sandbox_egress.py:111",
         None,
     );
     object::assert_(
-        &object::in_(
-            &object::str_("api.exemplo.com"),
-            &object::local(&r#hosts, "hosts"),
+        &object::le(
+            &object::set(vec![object::str_("api.exemplo.com")]),
+            &object::call(
+                &object::name("builtins.set"),
+                Args::new(vec![object::local(&r#hosts, "hosts")], vec![]),
+            ),
         ),
-        "unit/test_sandbox_egress.py:108",
+        "unit/test_sandbox_egress.py:112",
         None,
     );
     object::assert_(
@@ -437,7 +440,7 @@ fn r#test_destinos_permitidos_somam_registries_e_extras_sem_repetir(__args: Args
             ),
             &Object::Int(1),
         ),
-        "unit/test_sandbox_egress.py:109",
+        "unit/test_sandbox_egress.py:113",
         None,
     );
     Object::None
@@ -464,7 +467,7 @@ fn r#test_sem_registries_so_os_destinos_declarados(__args: Args) -> Object {
             ),
             &object::tuple(vec![object::str_("a.com")]),
         ),
-        "unit/test_sandbox_egress.py:115",
+        "unit/test_sandbox_egress.py:119",
         None,
     );
     Object::None
@@ -505,7 +508,7 @@ fn r#test_parse_le_rede_e_destinos(__args: Args) -> Object {
                 Object::Bool(false),
             ]),
         ),
-        "unit/test_sandbox_egress.py:126",
+        "unit/test_sandbox_egress.py:130",
         None,
     );
     Object::None
@@ -536,7 +539,7 @@ fn r#test_modo_de_rede_desconhecido_falha_fechado(__args: Args) -> Object {
             &object::getattr(&object::local(&r#policy, "policy"), "lockdown"),
             &Object::Bool(true),
         ),
-        "unit/test_sandbox_egress.py:139",
+        "unit/test_sandbox_egress.py:143",
         None,
     );
     Object::None
@@ -565,7 +568,7 @@ fn r#test_repositorio_nao_abre_a_rede(__args: Args) -> Object {
             &object::getattr(&object::local(&r#policy, "policy"), "network"),
             &object::str_("filtered"),
         ),
-        "unit/test_sandbox_egress.py:147",
+        "unit/test_sandbox_egress.py:151",
         None,
     );
     object::assert_(
@@ -573,7 +576,7 @@ fn r#test_repositorio_nao_abre_a_rede(__args: Args) -> Object {
             &object::str_("network"),
             &object::getattr(&object::local(&r#policy, "policy"), "ignored_repo_keys"),
         ),
-        "unit/test_sandbox_egress.py:148",
+        "unit/test_sandbox_egress.py:152",
         None,
     );
     Object::None
@@ -600,7 +603,7 @@ fn r#test_repositorio_pode_cortar_a_rede(__args: Args) -> Object {
             ),
             &object::str_("off"),
         ),
-        "unit/test_sandbox_egress.py:154",
+        "unit/test_sandbox_egress.py:158",
         None,
     );
     Object::None
@@ -642,7 +645,7 @@ fn r#test_repositorio_nao_amplia_destinos(__args: Args) -> Object {
             &object::getattr(&object::local(&r#policy, "policy"), "allow_hosts"),
             &object::tuple(vec![object::str_("a.com")]),
         ),
-        "unit/test_sandbox_egress.py:165",
+        "unit/test_sandbox_egress.py:169",
         None,
     );
     object::assert_(
@@ -650,7 +653,7 @@ fn r#test_repositorio_nao_amplia_destinos(__args: Args) -> Object {
             &object::str_("allow_hosts"),
             &object::getattr(&object::local(&r#policy, "policy"), "ignored_repo_keys"),
         ),
-        "unit/test_sandbox_egress.py:166",
+        "unit/test_sandbox_egress.py:170",
         None,
     );
     Object::None
@@ -684,7 +687,7 @@ fn r#test_politica_recusa_binding_com_variavel_de_ambiente_reservada(__args: Arg
             ),
             &Object::Bool(true),
         ),
-        "unit/test_sandbox_egress.py:176",
+        "unit/test_sandbox_egress.py:182",
         None,
     );
     Object::None
@@ -725,7 +728,7 @@ fn r#test_repositorio_pode_tirar_os_registries(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_sandbox_egress.py:183",
+        "unit/test_sandbox_egress.py:189",
         None,
     );
     Object::None
@@ -758,7 +761,7 @@ fn r#test_rede_aberta_herda_a_do_host(__args: Args) -> Object {
             &object::str_("--unshare-net"),
             &object::local(&r#argv, "argv"),
         ),
-        "unit/test_sandbox_egress.py:194",
+        "unit/test_sandbox_egress.py:200",
         None,
     );
     object::assert_(
@@ -766,7 +769,7 @@ fn r#test_rede_aberta_herda_a_do_host(__args: Args) -> Object {
             &object::str_("HTTPS_PROXY"),
             &r#_setenv__call(Args::new(vec![object::local(&r#argv, "argv")], vec![])),
         ),
-        "unit/test_sandbox_egress.py:195",
+        "unit/test_sandbox_egress.py:201",
         None,
     );
     Object::None
@@ -799,7 +802,7 @@ fn r#test_sem_rede_corta_e_nao_liga_ponte(__args: Args) -> Object {
             &object::str_("--unshare-net"),
             &object::local(&r#argv, "argv"),
         ),
-        "unit/test_sandbox_egress.py:203",
+        "unit/test_sandbox_egress.py:209",
         None,
     );
     object::assert_(
@@ -807,7 +810,7 @@ fn r#test_sem_rede_corta_e_nao_liga_ponte(__args: Args) -> Object {
             &object::str_("backend.sandbox.egress_bridge"),
             &object::local(&r#argv, "argv"),
         ),
-        "unit/test_sandbox_egress.py:204",
+        "unit/test_sandbox_egress.py:210",
         None,
     );
     Object::None
@@ -834,7 +837,7 @@ fn r#test_filtrada_sem_proxy_nunca_abre_por_omissao(__args: Args) -> Object {
             &object::str_("--unshare-net"),
             &object::local(&r#argv, "argv"),
         ),
-        "unit/test_sandbox_egress.py:210",
+        "unit/test_sandbox_egress.py:216",
         None,
     );
     object::assert_(
@@ -842,7 +845,7 @@ fn r#test_filtrada_sem_proxy_nunca_abre_por_omissao(__args: Args) -> Object {
             &object::str_("backend.sandbox.egress_bridge"),
             &object::local(&r#argv, "argv"),
         ),
-        "unit/test_sandbox_egress.py:211",
+        "unit/test_sandbox_egress.py:217",
         None,
     );
     Object::None
@@ -882,7 +885,7 @@ fn r#test_filtrada_com_proxy_monta_o_socket_aponta_o_ambiente_e_liga_a_ponte(
             &object::str_("--unshare-net"),
             &object::local(&r#argv, "argv"),
         ),
-        "unit/test_sandbox_egress.py:222",
+        "unit/test_sandbox_egress.py:228",
         None,
     );
     r#bind = object::call_method(
@@ -909,7 +912,7 @@ fn r#test_filtrada_com_proxy_monta_o_socket_aponta_o_ambiente_e_liga_a_ponte(
                 object::name("backend.sandbox.egress_proxy.JAIL_SOCKET_DIR"),
             ]),
         ),
-        "unit/test_sandbox_egress.py:224",
+        "unit/test_sandbox_egress.py:230",
         None,
     );
     object::assert_(
@@ -924,7 +927,7 @@ fn r#test_filtrada_com_proxy_monta_o_socket_aponta_o_ambiente_e_liga_a_ponte(
                 ),
             ]),
         ),
-        "unit/test_sandbox_egress.py:225",
+        "unit/test_sandbox_egress.py:231",
         None,
     );
     object::assert_(
@@ -932,7 +935,7 @@ fn r#test_filtrada_com_proxy_monta_o_socket_aponta_o_ambiente_e_liga_a_ponte(
             &object::getitem(&object::local(&r#env, "env"), &object::str_("https_proxy")),
             &object::getitem(&object::local(&r#env, "env"), &object::str_("HTTPS_PROXY")),
         ),
-        "unit/test_sandbox_egress.py:226",
+        "unit/test_sandbox_egress.py:232",
         None,
     );
     object::assert_(
@@ -940,7 +943,7 @@ fn r#test_filtrada_com_proxy_monta_o_socket_aponta_o_ambiente_e_liga_a_ponte(
             &object::str_("127.0.0.1"),
             &object::getitem(&object::local(&r#env, "env"), &object::str_("NO_PROXY")),
         ),
-        "unit/test_sandbox_egress.py:227",
+        "unit/test_sandbox_egress.py:233",
         None,
     );
     r#tail = object::slice(
@@ -978,7 +981,7 @@ fn r#test_filtrada_com_proxy_monta_o_socket_aponta_o_ambiente_e_liga_a_ponte(
                 object::str_("backend.sandbox.egress_bridge"),
             ]),
         ),
-        "unit/test_sandbox_egress.py:229",
+        "unit/test_sandbox_egress.py:235",
         None,
     );
     object::assert_(
@@ -994,7 +997,7 @@ fn r#test_filtrada_com_proxy_monta_o_socket_aponta_o_ambiente_e_liga_a_ponte(
                 object::str_("oi"),
             ]),
         ),
-        "unit/test_sandbox_egress.py:230",
+        "unit/test_sandbox_egress.py:236",
         None,
     );
     object::assert_(
@@ -1014,7 +1017,7 @@ fn r#test_filtrada_com_proxy_monta_o_socket_aponta_o_ambiente_e_liga_a_ponte(
             ]),
             &object::local(&r#tail, "tail"),
         ),
-        "unit/test_sandbox_egress.py:231",
+        "unit/test_sandbox_egress.py:237",
         None,
     );
     Object::None
@@ -1182,7 +1185,7 @@ fn r#test_connect_para_destino_fora_da_allowlist_e_bloqueado_e_registrado(__args
                     vec![],
                 ),
             ),
-            "unit/test_sandbox_egress.py:262",
+            "unit/test_sandbox_egress.py:268",
             None,
         );
         object::assert_(
@@ -1194,7 +1197,7 @@ fn r#test_connect_para_destino_fora_da_allowlist_e_bloqueado_e_registrado(__args
                 ]),
                 &object::local(&r#resposta, "resposta"),
             ),
-            "unit/test_sandbox_egress.py:263",
+            "unit/test_sandbox_egress.py:269",
             None,
         );
         let __values6 = object::unpack(
@@ -1215,7 +1218,7 @@ fn r#test_connect_para_destino_fora_da_allowlist_e_bloqueado_e_registrado(__args
                     Object::Bool(false),
                 ]),
             ),
-            "unit/test_sandbox_egress.py:265",
+            "unit/test_sandbox_egress.py:271",
             None,
         );
         object::assert_(
@@ -1223,7 +1226,7 @@ fn r#test_connect_para_destino_fora_da_allowlist_e_bloqueado_e_registrado(__args
                 &object::str_("allowlist"),
                 &object::getattr(&object::local(&r#decisao, "decisao"), "reason"),
             ),
-            "unit/test_sandbox_egress.py:270",
+            "unit/test_sandbox_egress.py:276",
             None,
         );
         Object::None
@@ -1318,7 +1321,7 @@ fn r#test_connect_para_ip_privado_ou_de_metadados_e_bloqueado(__args: Args) -> O
                     vec![],
                 ),
             ),
-            "unit/test_sandbox_egress.py:289",
+            "unit/test_sandbox_egress.py:297",
             None,
         );
         object::assert_(
@@ -1329,7 +1332,7 @@ fn r#test_connect_para_ip_privado_ou_de_metadados_e_bloqueado(__args: Args) -> O
                 ),
                 "allowed",
             )),
-            "unit/test_sandbox_egress.py:290",
+            "unit/test_sandbox_egress.py:298",
             None,
         );
         Object::None
@@ -1408,7 +1411,7 @@ fn r#test_porta_fora_de_80_e_443_e_bloqueada(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_sandbox_egress.py:302",
+            "unit/test_sandbox_egress.py:310",
             None,
         );
         object::assert_(
@@ -1422,7 +1425,7 @@ fn r#test_porta_fora_de_80_e_443_e_bloqueada(__args: Args) -> Object {
                     "reason",
                 ),
             ),
-            "unit/test_sandbox_egress.py:303",
+            "unit/test_sandbox_egress.py:311",
             None,
         );
         Object::None
@@ -1502,7 +1505,7 @@ fn r#test_so_aceita_connect_bem_formado(__args: Args) -> Object {
                     object::bytes(&[52u8, 48u8, 51u8]),
                 ]),
             ),
-            "unit/test_sandbox_egress.py:324",
+            "unit/test_sandbox_egress.py:332",
             None,
         );
         object::assert_(
@@ -1523,7 +1526,7 @@ fn r#test_so_aceita_connect_bem_formado(__args: Args) -> Object {
                     ))
                 }
             },
-            "unit/test_sandbox_egress.py:325",
+            "unit/test_sandbox_egress.py:333",
             None,
         );
         Object::None
@@ -1785,7 +1788,7 @@ fn r#test_destino_permitido_abre_o_tunel_ate_o_ip_validado(__args: Args) -> Obje
                     vec![],
                 ),
             ),
-            "unit/test_sandbox_egress.py:360",
+            "unit/test_sandbox_egress.py:372",
             None,
         );
         object::assert_(
@@ -1793,7 +1796,7 @@ fn r#test_destino_permitido_abre_o_tunel_ate_o_ip_validado(__args: Args) -> Obje
                 &object::local(&r#dados, "dados"),
                 &object::bytes(&[101u8, 99u8, 111u8, 58u8, 111u8, 108u8, 97u8]),
             ),
-            "unit/test_sandbox_egress.py:361",
+            "unit/test_sandbox_egress.py:373",
             None,
         );
         object::assert_(
@@ -1807,7 +1810,7 @@ fn r#test_destino_permitido_abre_o_tunel_ate_o_ip_validado(__args: Args) -> Obje
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_sandbox_egress.py:362",
+            "unit/test_sandbox_egress.py:374",
             None,
         );
         Object::None
@@ -1962,8 +1965,9 @@ fn r#test_credencial_so_e_injetada_no_host_vinculado(__args: Args) -> Object {
                 let r#upstream_server = r#upstream_server.clone();
                 let mut r#host = __args.bind(0, "host", Some(Object::None));
                 let mut r#port = __args.bind(1, "port", Some(Object::None));
-                let mut r#args = __args.rest(2);
-                let mut r#kwargs = __args.rest_kw(&["host", "port"]);
+                let mut r#ssl = __args.bind(18446744073709551615, "ssl", Some(Object::None));
+                let mut r#server_hostname =
+                    __args.bind(18446744073709551615, "server_hostname", Some(Object::None));
                 object::coroutine(move || {
                     if object::truthy(&{
                         let __left = object::cmp_eq(
@@ -1998,11 +2002,13 @@ fn r#test_credencial_so_e_injetada_no_host_vinculado(__args: Args) -> Object {
                                 object::local(&r#host, "host"),
                                 object::local(&r#port, "port"),
                             ],
-                            vec![],
-                        )
-                        .spread(
-                            Some(object::local(&r#args, "args")),
-                            Some(object::local(&r#kwargs, "kwargs")),
+                            vec![
+                                ("ssl", object::local(&r#ssl, "ssl")),
+                                (
+                                    "server_hostname",
+                                    object::local(&r#server_hostname, "server_hostname"),
+                                ),
+                            ],
                         ),
                     ));
                     Object::None
@@ -2031,7 +2037,7 @@ fn r#test_credencial_so_e_injetada_no_host_vinculado(__args: Args) -> Object {
                                         object::str_("sandbox:ws:API_TOKEN"),
                                     ]),
                                 ),
-                                "unit/test_sandbox_egress.py:401",
+                                "unit/test_sandbox_egress.py:423",
                                 None,
                             );
                             return object::str_("top-secret-value");
@@ -2207,7 +2213,7 @@ fn r#test_credencial_so_e_injetada_no_host_vinculado(__args: Args) -> Object {
                             vec![],
                         ),
                     ),
-                    "unit/test_sandbox_egress.py:428",
+                    "unit/test_sandbox_egress.py:450",
                     None,
                 );
                 r#client_context = object::call(
@@ -2297,7 +2303,7 @@ fn r#test_credencial_so_e_injetada_no_host_vinculado(__args: Args) -> Object {
                         "done",
                         Args::new(vec![], vec![]),
                     ),
-                    "unit/test_sandbox_egress.py:442",
+                    "unit/test_sandbox_egress.py:464",
                     Some(object::local(&r#response, "response")),
                 );
                 r#forwarded = object::await_(object::call(
@@ -2366,7 +2372,7 @@ fn r#test_credencial_so_e_injetada_no_host_vinculado(__args: Args) -> Object {
                 ]),
                 &object::local(&r#response, "response"),
             ),
-            "unit/test_sandbox_egress.py:451",
+            "unit/test_sandbox_egress.py:473",
             None,
         );
         object::assert_(
@@ -2379,7 +2385,7 @@ fn r#test_credencial_so_e_injetada_no_host_vinculado(__args: Args) -> Object {
                 ]),
                 &object::local(&r#forwarded, "forwarded"),
             ),
-            "unit/test_sandbox_egress.py:452",
+            "unit/test_sandbox_egress.py:474",
             None,
         );
         object::assert_(
@@ -2390,7 +2396,7 @@ fn r#test_credencial_so_e_injetada_no_host_vinculado(__args: Args) -> Object {
                 ]),
                 &object::local(&r#forwarded, "forwarded"),
             ),
-            "unit/test_sandbox_egress.py:453",
+            "unit/test_sandbox_egress.py:475",
             None,
         );
         object::assert_(
@@ -2401,7 +2407,7 @@ fn r#test_credencial_so_e_injetada_no_host_vinculado(__args: Args) -> Object {
                 ]),
                 &object::local(&r#response, "response"),
             ),
-            "unit/test_sandbox_egress.py:454",
+            "unit/test_sandbox_egress.py:476",
             None,
         );
         Object::None
@@ -2533,8 +2539,9 @@ fn r#test_host_sem_binding_permanece_tunel_tls_sem_credencial(__args: Args) -> O
                 let r#upstream_port = r#upstream_port.clone();
                 let mut r#host = __args.bind(0, "host", Some(Object::None));
                 let mut r#port = __args.bind(1, "port", Some(Object::None));
-                let mut r#args = __args.rest(2);
-                let mut r#kwargs = __args.rest_kw(&["host", "port"]);
+                let mut r#ssl = __args.bind(18446744073709551615, "ssl", Some(Object::None));
+                let mut r#server_hostname =
+                    __args.bind(18446744073709551615, "server_hostname", Some(Object::None));
                 object::coroutine(move || {
                     if object::truthy(&{
                         let __left = object::cmp_eq(
@@ -2556,11 +2563,13 @@ fn r#test_host_sem_binding_permanece_tunel_tls_sem_credencial(__args: Args) -> O
                                 object::local(&r#host, "host"),
                                 object::local(&r#port, "port"),
                             ],
-                            vec![],
-                        )
-                        .spread(
-                            Some(object::local(&r#args, "args")),
-                            Some(object::local(&r#kwargs, "kwargs")),
+                            vec![
+                                ("ssl", object::local(&r#ssl, "ssl")),
+                                (
+                                    "server_hostname",
+                                    object::local(&r#server_hostname, "server_hostname"),
+                                ),
+                            ],
                         ),
                     ));
                     Object::None
@@ -2712,7 +2721,7 @@ fn r#test_host_sem_binding_permanece_tunel_tls_sem_credencial(__args: Args) -> O
                             vec![],
                         ),
                     ),
-                    "unit/test_sandbox_egress.py:509",
+                    "unit/test_sandbox_egress.py:541",
                     None,
                 );
                 r#context = object::call(
@@ -2842,7 +2851,7 @@ fn r#test_host_sem_binding_permanece_tunel_tls_sem_credencial(__args: Args) -> O
                 ]),
                 &object::local(&r#response, "response"),
             ),
-            "unit/test_sandbox_egress.py:525",
+            "unit/test_sandbox_egress.py:557",
             None,
         );
         object::assert_(
@@ -2853,7 +2862,7 @@ fn r#test_host_sem_binding_permanece_tunel_tls_sem_credencial(__args: Args) -> O
                 ]),
                 &object::local(&r#forwarded, "forwarded"),
             ),
-            "unit/test_sandbox_egress.py:526",
+            "unit/test_sandbox_egress.py:558",
             None,
         );
         object::assert_(
@@ -2861,7 +2870,7 @@ fn r#test_host_sem_binding_permanece_tunel_tls_sem_credencial(__args: Args) -> O
                 &object::bytes(&[66u8, 101u8, 97u8, 114u8, 101u8, 114u8, 32u8]),
                 &object::local(&r#forwarded, "forwarded"),
             ),
-            "unit/test_sandbox_egress.py:527",
+            "unit/test_sandbox_egress.py:559",
             None,
         );
         Object::None
@@ -3034,8 +3043,9 @@ fn r#test_jail_real_usa_placeholder_e_proxy_injeta_segredo_no_destino(__args: Ar
                 let r#upstream_port = r#upstream_port.clone();
                 let mut r#host = __args.bind(0, "host", Some(Object::None));
                 let mut r#port = __args.bind(1, "port", Some(Object::None));
-                let mut r#args = __args.rest(2);
-                let mut r#kwargs = __args.rest_kw(&["host", "port"]);
+                let mut r#ssl = __args.bind(18446744073709551615, "ssl", Some(Object::None));
+                let mut r#server_hostname =
+                    __args.bind(18446744073709551615, "server_hostname", Some(Object::None));
                 object::coroutine(move || {
                     if object::truthy(&{
                         let __left = object::cmp_eq(
@@ -3057,11 +3067,13 @@ fn r#test_jail_real_usa_placeholder_e_proxy_injeta_segredo_no_destino(__args: Ar
                                 object::local(&r#host, "host"),
                                 object::local(&r#port, "port"),
                             ],
-                            vec![],
-                        )
-                        .spread(
-                            Some(object::local(&r#args, "args")),
-                            Some(object::local(&r#kwargs, "kwargs")),
+                            vec![
+                                ("ssl", object::local(&r#ssl, "ssl")),
+                                (
+                                    "server_hostname",
+                                    object::local(&r#server_hostname, "server_hostname"),
+                                ),
+                            ],
                         ),
                     ));
                     Object::None
@@ -3108,7 +3120,7 @@ fn r#test_jail_real_usa_placeholder_e_proxy_injeta_segredo_no_destino(__args: Ar
                                         object::str_("sandbox:ws-credential:API_TOKEN"),
                                     ]),
                                 ),
-                                "unit/test_sandbox_egress.py:580",
+                                "unit/test_sandbox_egress.py:624",
                                 None,
                             );
                             return object::str_("server-only-secret");
@@ -3216,7 +3228,14 @@ fn r#test_jail_real_usa_placeholder_e_proxy_injeta_segredo_no_destino(__args: Ar
                 ));
                 r#command = object::add(
                     &object::fstring(vec![
-                        object::format_value(&object::name("sys.executable"), "", ""),
+                        object::format_value(
+                            &object::call(
+                                &object::name("shlex.quote"),
+                                Args::new(vec![object::name("sys.executable")], vec![]),
+                            ),
+                            "",
+                            "",
+                        ),
                         object::str_(" -c "),
                     ]),
                     &object::call(
@@ -3247,7 +3266,7 @@ fn r#test_jail_real_usa_placeholder_e_proxy_injeta_segredo_no_destino(__args: Ar
                         ),
                         &Object::Int(0),
                     ),
-                    "unit/test_sandbox_egress.py:608",
+                    "unit/test_sandbox_egress.py:652",
                     Some(object::local(&r#result, "result")),
                 );
                 r#received = object::await_(object::call(
@@ -3271,7 +3290,7 @@ fn r#test_jail_real_usa_placeholder_e_proxy_injeta_segredo_no_destino(__args: Ar
                         ],
                         vec![],
                     ))),
-                    "unit/test_sandbox_egress.py:610",
+                    "unit/test_sandbox_egress.py:654",
                     None,
                 );
                 object::assert_(
@@ -3323,7 +3342,7 @@ fn r#test_jail_real_usa_placeholder_e_proxy_injeta_segredo_no_destino(__args: Ar
                             vec![],
                         ),
                     ),
-                    "unit/test_sandbox_egress.py:611",
+                    "unit/test_sandbox_egress.py:655",
                     None,
                 );
                 Flow::Normal
@@ -3377,13 +3396,22 @@ fn r#test_jail_real_usa_placeholder_e_proxy_injeta_segredo_no_destino(__args: Ar
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_egress.py:622",
+            "unit/test_sandbox_egress.py:666",
             None,
         );
         object::assert_(
             &object::cmp_eq(
                 &object::call_method(
-                    &object::getitem(&object::local(&r#result, "result"), &object::str_("stdout")),
+                    &object::call(
+                        &object::name("tests.json_values.as_str"),
+                        Args::new(
+                            vec![object::getitem(
+                                &object::local(&r#result, "result"),
+                                &object::str_("stdout"),
+                            )],
+                            vec![],
+                        ),
+                    ),
                     "splitlines",
                     Args::new(vec![], vec![]),
                 ),
@@ -3392,7 +3420,7 @@ fn r#test_jail_real_usa_placeholder_e_proxy_injeta_segredo_no_destino(__args: Ar
                     object::str_("ok"),
                 ]),
             ),
-            "unit/test_sandbox_egress.py:623",
+            "unit/test_sandbox_egress.py:667",
             None,
         );
         object::assert_(
@@ -3405,15 +3433,24 @@ fn r#test_jail_real_usa_placeholder_e_proxy_injeta_segredo_no_destino(__args: Ar
                 ]),
                 &object::local(&r#received, "received"),
             ),
-            "unit/test_sandbox_egress.py:627",
+            "unit/test_sandbox_egress.py:671",
             None,
         );
         object::assert_(
             &object::not_in(
                 &object::str_("server-only-secret"),
-                &object::getitem(&object::local(&r#result, "result"), &object::str_("stdout")),
+                &object::call(
+                    &object::name("tests.json_values.as_container"),
+                    Args::new(
+                        vec![object::getitem(
+                            &object::local(&r#result, "result"),
+                            &object::str_("stdout"),
+                        )],
+                        vec![],
+                    ),
+                ),
             ),
-            "unit/test_sandbox_egress.py:628",
+            "unit/test_sandbox_egress.py:672",
             None,
         );
         Object::None
@@ -3499,7 +3536,7 @@ fn r#test_decisoes_chegam_ao_callback_de_auditoria(__args: Args) -> Object {
                 },
                 &object::list(vec![object::str_("evil.example.org")]),
             ),
-            "unit/test_sandbox_egress.py:641",
+            "unit/test_sandbox_egress.py:685",
             None,
         );
         Object::None
@@ -3552,7 +3589,7 @@ fn r#test_pasta_do_socket_e_privada_e_some_ao_parar(__args: Args) -> Object {
                 ),
                 &object::str_("0o700"),
             ),
-            "unit/test_sandbox_egress.py:649",
+            "unit/test_sandbox_egress.py:693",
             None,
         );
         object::assert_(
@@ -3585,7 +3622,7 @@ fn r#test_pasta_do_socket_e_privada_e_some_ao_parar(__args: Args) -> Object {
                 ),
                 &object::str_("0o600"),
             ),
-            "unit/test_sandbox_egress.py:650",
+            "unit/test_sandbox_egress.py:694",
             None,
         );
         object::await_(object::call_method(
@@ -3602,7 +3639,7 @@ fn r#test_pasta_do_socket_e_privada_e_some_ao_parar(__args: Args) -> Object {
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_sandbox_egress.py:652",
+            "unit/test_sandbox_egress.py:696",
             None,
         );
         Object::None
@@ -3692,12 +3729,12 @@ fn r#test_registry_reusa_o_proxy_e_recria_quando_a_rede_muda(__args: Args) -> Ob
         }
         object::assert_(
             &object::is(&object::local(&r#a, "a"), &object::local(&r#b, "b")),
-            "unit/test_sandbox_egress.py:668",
+            "unit/test_sandbox_egress.py:712",
             None,
         );
         object::assert_(
             &object::is_not(&object::local(&r#c, "c"), &object::local(&r#a, "a")),
-            "unit/test_sandbox_egress.py:669",
+            "unit/test_sandbox_egress.py:713",
             None,
         );
         object::assert_(
@@ -3709,7 +3746,7 @@ fn r#test_registry_reusa_o_proxy_e_recria_quando_a_rede_muda(__args: Args) -> Ob
                 ),
                 &Object::None,
             ),
-            "unit/test_sandbox_egress.py:670",
+            "unit/test_sandbox_egress.py:714",
             None,
         );
         Object::None
@@ -3737,7 +3774,7 @@ fn r#test_egress_dir_for_so_para_jail_local_com_rede_filtrada(__args: Args) -> O
                         )),
                         &Object::None,
                     ),
-                    "unit/test_sandbox_egress.py:676",
+                    "unit/test_sandbox_egress.py:720",
                     None,
                 );
                 object::assert_(
@@ -3763,7 +3800,7 @@ fn r#test_egress_dir_for_so_para_jail_local_com_rede_filtrada(__args: Args) -> O
                         )),
                         &Object::None,
                     ),
-                    "unit/test_sandbox_egress.py:677",
+                    "unit/test_sandbox_egress.py:721",
                     None,
                 );
                 object::assert_(
@@ -3789,7 +3826,7 @@ fn r#test_egress_dir_for_so_para_jail_local_com_rede_filtrada(__args: Args) -> O
                         )),
                         &Object::None,
                     ),
-                    "unit/test_sandbox_egress.py:681",
+                    "unit/test_sandbox_egress.py:725",
                     None,
                 );
                 object::assert_(
@@ -3815,7 +3852,7 @@ fn r#test_egress_dir_for_so_para_jail_local_com_rede_filtrada(__args: Args) -> O
                         )),
                         &Object::None,
                     ),
-                    "unit/test_sandbox_egress.py:685",
+                    "unit/test_sandbox_egress.py:729",
                     None,
                 );
                 object::assert_(
@@ -3832,7 +3869,7 @@ fn r#test_egress_dir_for_so_para_jail_local_com_rede_filtrada(__args: Args) -> O
                             vec![],
                         ),
                     )),
-                    "unit/test_sandbox_egress.py:689",
+                    "unit/test_sandbox_egress.py:733",
                     None,
                 );
                 Flow::Normal
@@ -3875,7 +3912,7 @@ fn r#test_authority_de_connect(__args: Args) -> Object {
             ),
             &object::tuple(vec![object::str_("pypi.org"), Object::Int(443)]),
         ),
-        "unit/test_sandbox_egress.py:695",
+        "unit/test_sandbox_egress.py:739",
         None,
     );
     object::assert_(
@@ -3886,7 +3923,7 @@ fn r#test_authority_de_connect(__args: Args) -> Object {
             ),
             &object::tuple(vec![object::str_("::1"), Object::Int(8443)]),
         ),
-        "unit/test_sandbox_egress.py:696",
+        "unit/test_sandbox_egress.py:740",
         None,
     );
     object::assert_(
@@ -3897,7 +3934,7 @@ fn r#test_authority_de_connect(__args: Args) -> Object {
             ),
             &object::tuple(vec![Object::None, Object::None]),
         ),
-        "unit/test_sandbox_egress.py:697",
+        "unit/test_sandbox_egress.py:741",
         None,
     );
     object::assert_(
@@ -3908,7 +3945,7 @@ fn r#test_authority_de_connect(__args: Args) -> Object {
             ),
             &object::tuple(vec![Object::None, Object::None]),
         ),
-        "unit/test_sandbox_egress.py:698",
+        "unit/test_sandbox_egress.py:742",
         None,
     );
     object::assert_(
@@ -3919,7 +3956,7 @@ fn r#test_authority_de_connect(__args: Args) -> Object {
             ),
             &object::tuple(vec![Object::None, Object::None]),
         ),
-        "unit/test_sandbox_egress.py:699",
+        "unit/test_sandbox_egress.py:743",
         None,
     );
     Object::None
@@ -4154,7 +4191,7 @@ fn r#test_ponte_liga_o_loopback_ao_socket_unix(__args: Args) -> Object {
                 &object::local(&r#dados, "dados"),
                 &object::bytes(&[117u8, 110u8, 105u8, 120u8, 58u8, 111u8, 105u8]),
             ),
-            "unit/test_sandbox_egress.py:734",
+            "unit/test_sandbox_egress.py:778",
             None,
         );
         Object::None
@@ -4328,7 +4365,13 @@ fn r#test_jail_real_so_alcanca_a_rede_pelo_proxy(__args: Args) -> Object {
                                 &object::add(
                                     &object::fstring(vec![
                                         object::format_value(
-                                            &object::name("sys.executable"),
+                                            &object::call(
+                                                &object::name("shlex.quote"),
+                                                Args::new(
+                                                    vec![object::name("sys.executable")],
+                                                    vec![],
+                                                ),
+                                            ),
                                             "",
                                             "",
                                         ),
@@ -4364,7 +4407,14 @@ fn r#test_jail_real_so_alcanca_a_rede_pelo_proxy(__args: Args) -> Object {
                         vec![
                             object::local(&r#worker, "worker"),
                             object::fstring(vec![
-                                object::format_value(&object::name("sys.executable"), "", ""),
+                                object::format_value(
+                                    &object::call(
+                                        &object::name("shlex.quote"),
+                                        Args::new(vec![object::name("sys.executable")], vec![]),
+                                    ),
+                                    "",
+                                    "",
+                                ),
                                 object::str_(
                                     " -c \"import socket;socket.create_connection(('1.1.1.1',443),timeout=3)\"",
                                 ),
@@ -4382,7 +4432,13 @@ fn r#test_jail_real_so_alcanca_a_rede_pelo_proxy(__args: Args) -> Object {
                                 &object::add(
                                     &object::fstring(vec![
                                         object::format_value(
-                                            &object::name("sys.executable"),
+                                            &object::call(
+                                                &object::name("shlex.quote"),
+                                                Args::new(
+                                                    vec![object::name("sys.executable")],
+                                                    vec![],
+                                                ),
+                                            ),
                                             "",
                                             "",
                                         ),
@@ -4469,14 +4525,20 @@ fn r#test_jail_real_so_alcanca_a_rede_pelo_proxy(__args: Args) -> Object {
         }
         object::assert_(
             &object::call_method(
-                &object::getitem(
-                    &object::local(&r#bloqueado, "bloqueado"),
-                    &object::str_("stdout"),
+                &object::call(
+                    &object::name("tests.json_values.as_str"),
+                    Args::new(
+                        vec![object::getitem(
+                            &object::local(&r#bloqueado, "bloqueado"),
+                            &object::str_("stdout"),
+                        )],
+                        vec![],
+                    ),
                 ),
                 "startswith",
                 Args::new(vec![object::str_("HTTP/1.1 403")], vec![]),
             ),
-            "unit/test_sandbox_egress.py:801",
+            "unit/test_sandbox_egress.py:849",
             None,
         );
         object::assert_(
@@ -4487,13 +4549,22 @@ fn r#test_jail_real_so_alcanca_a_rede_pelo_proxy(__args: Args) -> Object {
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_egress.py:802",
+            "unit/test_sandbox_egress.py:850",
             None,
         );
         object::assert_(
             &object::cmp_eq(
                 &object::call_method(
-                    &object::getitem(&object::local(&r#tunel, "tunel"), &object::str_("stdout")),
+                    &object::call(
+                        &object::name("tests.json_values.as_str"),
+                        Args::new(
+                            vec![object::getitem(
+                                &object::local(&r#tunel, "tunel"),
+                                &object::str_("stdout"),
+                            )],
+                            vec![],
+                        ),
+                    ),
                     "splitlines",
                     Args::new(vec![], vec![]),
                 ),
@@ -4502,7 +4573,7 @@ fn r#test_jail_real_so_alcanca_a_rede_pelo_proxy(__args: Args) -> Object {
                     object::str_("eco:oi"),
                 ]),
             ),
-            "unit/test_sandbox_egress.py:805",
+            "unit/test_sandbox_egress.py:853",
             None,
         );
         Object::None

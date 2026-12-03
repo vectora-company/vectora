@@ -120,7 +120,7 @@ fn r#TestBootstrapVectoraHome__test_respeita_vectora_home_quando_setado(__args: 
             ),
             &object::local(&r#tmp_path, "tmp_path"),
         ),
-        "unit/test_services_license.py:41",
+        "unit/test_services_license.py:43",
         None,
     );
     Object::None
@@ -151,7 +151,7 @@ fn r#TestBootstrapVectoraHome__test_cai_pro_home_real_sem_vectora_home(__args: A
                 &object::str_(".vectora"),
             ),
         ),
-        "unit/test_services_license.py:47",
+        "unit/test_services_license.py:49",
         None,
     );
     Object::None
@@ -193,7 +193,7 @@ fn r#TestBootstrapVectoraHome__test_expande_home_e_respeita_perfil(__args: Args)
                 &object::str_(".vectora-preview"),
             ),
         ),
-        "unit/test_services_license.py:54",
+        "unit/test_services_license.py:56",
         None,
     );
     object::call_method(
@@ -221,7 +221,7 @@ fn r#TestBootstrapVectoraHome__test_expande_home_e_respeita_perfil(__args: Args)
                 &object::str_("vectora-license"),
             ),
         ),
-        "unit/test_services_license.py:57",
+        "unit/test_services_license.py:59",
         None,
     );
     Object::None
@@ -282,7 +282,7 @@ fn r#test_bypass_returns_active_pro(__args: Args) -> Object {
             &object::getattr(&object::local(&r#info, "info"), "tier"),
             &object::str_("pro"),
         ),
-        "unit/test_services_license.py:63",
+        "unit/test_services_license.py:65",
         None,
     );
     object::assert_(
@@ -290,7 +290,7 @@ fn r#test_bypass_returns_active_pro(__args: Args) -> Object {
             &object::getattr(&object::local(&r#info, "info"), "status"),
             &object::str_("active"),
         ),
-        "unit/test_services_license.py:64",
+        "unit/test_services_license.py:66",
         None,
     );
     object::assert_(
@@ -298,7 +298,7 @@ fn r#test_bypass_returns_active_pro(__args: Args) -> Object {
             &object::getattr(&object::local(&r#info, "info"), "days_remaining"),
             &Object::Int(300),
         ),
-        "unit/test_services_license.py:65",
+        "unit/test_services_license.py:67",
         None,
     );
     Object::None
@@ -315,7 +315,7 @@ fn r#test_missing_token_returns_free_tier(__args: Args) -> Object {
             &object::getattr(&object::local(&r#info, "info"), "tier"),
             &object::str_("free"),
         ),
-        "unit/test_services_license.py:71",
+        "unit/test_services_license.py:73",
         None,
     );
     object::assert_(
@@ -323,7 +323,7 @@ fn r#test_missing_token_returns_free_tier(__args: Args) -> Object {
             &object::getattr(&object::local(&r#info, "info"), "status"),
             &object::str_("active"),
         ),
-        "unit/test_services_license.py:72",
+        "unit/test_services_license.py:74",
         None,
     );
     object::assert_(
@@ -331,7 +331,7 @@ fn r#test_missing_token_returns_free_tier(__args: Args) -> Object {
             &object::getattr(&object::local(&r#info, "info"), "cached"),
             &Object::Bool(false),
         ),
-        "unit/test_services_license.py:73",
+        "unit/test_services_license.py:75",
         None,
     );
     Object::None
@@ -344,7 +344,7 @@ fn r#test_missing_token_writes_cache(__args: Args) -> Object {
             &object::name("backend.services.license.CACHE_PATH.exists"),
             Args::new(vec![], vec![]),
         )),
-        "unit/test_services_license.py:80",
+        "unit/test_services_license.py:82",
         None,
     );
     object::call(
@@ -356,7 +356,7 @@ fn r#test_missing_token_writes_cache(__args: Args) -> Object {
             &object::name("backend.services.license.CACHE_PATH.exists"),
             Args::new(vec![], vec![]),
         ),
-        "unit/test_services_license.py:82",
+        "unit/test_services_license.py:84",
         None,
     );
     r#cached = object::call(
@@ -365,7 +365,7 @@ fn r#test_missing_token_writes_cache(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#cached, "cached"), &Object::None),
-        "unit/test_services_license.py:84",
+        "unit/test_services_license.py:86",
         None,
     );
     object::assert_(
@@ -373,7 +373,7 @@ fn r#test_missing_token_writes_cache(__args: Args) -> Object {
             &object::getattr(&object::local(&r#cached, "cached"), "tier"),
             &object::str_("free"),
         ),
-        "unit/test_services_license.py:85",
+        "unit/test_services_license.py:87",
         None,
     );
     Object::None
@@ -419,7 +419,7 @@ fn r#test_cache_fresh_returns_cached(__args: Args) -> Object {
             &object::getattr(&object::local(&r#info, "info"), "cached"),
             &Object::Bool(true),
         ),
-        "unit/test_services_license.py:100",
+        "unit/test_services_license.py:102",
         None,
     );
     object::assert_(
@@ -427,7 +427,7 @@ fn r#test_cache_fresh_returns_cached(__args: Args) -> Object {
             &object::getattr(&object::local(&r#info, "info"), "tier"),
             &object::str_("free"),
         ),
-        "unit/test_services_license.py:101",
+        "unit/test_services_license.py:103",
         None,
     );
     object::assert_(
@@ -435,7 +435,7 @@ fn r#test_cache_fresh_returns_cached(__args: Args) -> Object {
             &object::getattr(&object::local(&r#info, "info"), "days_remaining"),
             &Object::Int(25),
         ),
-        "unit/test_services_license.py:102",
+        "unit/test_services_license.py:104",
         None,
     );
     Object::None
@@ -500,7 +500,7 @@ fn r#test_cache_stale_offline_within_48h(__args: Args) -> Object {
             &object::getattr(&object::local(&r#info, "info"), "cached"),
             &Object::Bool(true),
         ),
-        "unit/test_services_license.py:120",
+        "unit/test_services_license.py:122",
         None,
     );
     object::assert_(
@@ -508,7 +508,7 @@ fn r#test_cache_stale_offline_within_48h(__args: Args) -> Object {
             &object::getattr(&object::local(&r#info, "info"), "status"),
             &object::str_("active"),
         ),
-        "unit/test_services_license.py:121",
+        "unit/test_services_license.py:123",
         None,
     );
     Object::None
@@ -624,7 +624,9 @@ fn r#_patch_remote(__args: Args) -> Object {
                 object::func("__aexit__", {
                     move |__args: Args| -> Object {
                         let mut self__ = __args.bind(0, "self", None);
-                        let mut r#exc = __args.rest(1);
+                        let mut r#_exc_type = __args.bind(1, "_exc_type", None);
+                        let mut r#_exc = __args.bind(2, "_exc", None);
+                        let mut r#_traceback = __args.bind(3, "_traceback", None);
                         object::coroutine(move || {
                             Object::None;
                             Object::None
@@ -796,7 +798,7 @@ fn r#test_remote_valid_true_parses_fields(__args: Args) -> Object {
             &object::getattr(&object::local(&r#info, "info"), "tier"),
             &object::str_("pro"),
         ),
-        "unit/test_services_license.py:185",
+        "unit/test_services_license.py:192",
         None,
     );
     object::assert_(
@@ -804,7 +806,7 @@ fn r#test_remote_valid_true_parses_fields(__args: Args) -> Object {
             &object::getattr(&object::local(&r#info, "info"), "status"),
             &object::str_("trial"),
         ),
-        "unit/test_services_license.py:186",
+        "unit/test_services_license.py:193",
         None,
     );
     object::assert_(
@@ -812,7 +814,7 @@ fn r#test_remote_valid_true_parses_fields(__args: Args) -> Object {
             &object::getattr(&object::local(&r#info, "info"), "days_remaining"),
             &Object::Int(12),
         ),
-        "unit/test_services_license.py:187",
+        "unit/test_services_license.py:194",
         None,
     );
     object::assert_(
@@ -820,7 +822,7 @@ fn r#test_remote_valid_true_parses_fields(__args: Args) -> Object {
             &object::getattr(&object::local(&r#info, "info"), "cached"),
             &Object::Bool(false),
         ),
-        "unit/test_services_license.py:188",
+        "unit/test_services_license.py:195",
         None,
     );
     Object::None
@@ -883,7 +885,7 @@ fn r#test_force_skips_fresh_cache(__args: Args) -> Object {
             &object::getattr(&object::local(&r#info, "info"), "cached"),
             &Object::Bool(false),
         ),
-        "unit/test_services_license.py:207",
+        "unit/test_services_license.py:214",
         None,
     );
     object::assert_(
@@ -891,7 +893,7 @@ fn r#test_force_skips_fresh_cache(__args: Args) -> Object {
             &object::getattr(&object::local(&r#info, "info"), "tier"),
             &object::str_("pro"),
         ),
-        "unit/test_services_license.py:208",
+        "unit/test_services_license.py:215",
         None,
     );
     Object::None
@@ -913,7 +915,7 @@ fn r#test_get_token_falls_back_to_config(__args: Args) -> Object {
             ),
             &object::str_("tok_do_toml"),
         ),
-        "unit/test_services_license.py:214",
+        "unit/test_services_license.py:221",
         None,
     );
     object::assert_(
@@ -921,7 +923,7 @@ fn r#test_get_token_falls_back_to_config(__args: Args) -> Object {
             &object::getitem(&object::name("os.environ"), &object::str_("VECTORA_TOKEN")),
             &object::str_("tok_do_toml"),
         ),
-        "unit/test_services_license.py:215",
+        "unit/test_services_license.py:222",
         None,
     );
     Object::None
@@ -936,7 +938,7 @@ fn r#test_read_cached_status_returns_none_when_no_cache(__args: Args) -> Object 
             ),
             &Object::None,
         ),
-        "unit/test_services_license.py:219",
+        "unit/test_services_license.py:226",
         None,
     );
     Object::None
@@ -970,7 +972,7 @@ fn r#test_read_cached_status_returns_info(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#info, "info"), &Object::None),
-        "unit/test_services_license.py:233",
+        "unit/test_services_license.py:240",
         None,
     );
     object::assert_(
@@ -978,7 +980,7 @@ fn r#test_read_cached_status_returns_info(__args: Args) -> Object {
             &object::getattr(&object::local(&r#info, "info"), "tier"),
             &object::str_("pro"),
         ),
-        "unit/test_services_license.py:234",
+        "unit/test_services_license.py:241",
         None,
     );
     object::assert_(
@@ -986,7 +988,7 @@ fn r#test_read_cached_status_returns_info(__args: Args) -> Object {
             &object::getattr(&object::local(&r#info, "info"), "status"),
             &object::str_("trial"),
         ),
-        "unit/test_services_license.py:235",
+        "unit/test_services_license.py:242",
         None,
     );
     object::assert_(
@@ -994,7 +996,7 @@ fn r#test_read_cached_status_returns_info(__args: Args) -> Object {
             &object::getattr(&object::local(&r#info, "info"), "days_remaining"),
             &Object::Int(5),
         ),
-        "unit/test_services_license.py:236",
+        "unit/test_services_license.py:243",
         None,
     );
     Object::None

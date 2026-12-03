@@ -119,7 +119,7 @@ fn r#TestCreateAndVerify__test_token_criado_verifica_com_sucesso(__args: Args) -
                 "startswith",
                 Args::new(vec![object::str_("vst_")], vec![]),
             ),
-            "unit/test_rbac_token_auth.py:48",
+            "unit/test_rbac_token_auth.py:53",
             None,
         );
         object::assert_(
@@ -127,7 +127,7 @@ fn r#TestCreateAndVerify__test_token_criado_verifica_com_sucesso(__args: Args) -
                 &object::getattr(&object::local(&r#token_obj, "token_obj"), "name"),
                 &object::str_("ci-bot"),
             ),
-            "unit/test_rbac_token_auth.py:49",
+            "unit/test_rbac_token_auth.py:54",
             None,
         );
         object::assert_(
@@ -135,7 +135,7 @@ fn r#TestCreateAndVerify__test_token_criado_verifica_com_sucesso(__args: Args) -
                 &object::getattr(&object::local(&r#token_obj, "token_obj"), "scopes"),
                 &object::list(vec![object::str_("webhook:trigger")]),
             ),
-            "unit/test_rbac_token_auth.py:50",
+            "unit/test_rbac_token_auth.py:55",
             None,
         );
         r#verificado = object::await_(object::call(
@@ -150,7 +150,7 @@ fn r#TestCreateAndVerify__test_token_criado_verifica_com_sucesso(__args: Args) -
         ));
         object::assert_(
             &object::is_not(&object::local(&r#verificado, "verificado"), &Object::None),
-            "unit/test_rbac_token_auth.py:53",
+            "unit/test_rbac_token_auth.py:58",
             None,
         );
         object::assert_(
@@ -158,7 +158,7 @@ fn r#TestCreateAndVerify__test_token_criado_verifica_com_sucesso(__args: Args) -
                 &object::getattr(&object::local(&r#verificado, "verificado"), "id"),
                 &object::getattr(&object::local(&r#token_obj, "token_obj"), "id"),
             ),
-            "unit/test_rbac_token_auth.py:54",
+            "unit/test_rbac_token_auth.py:59",
             None,
         );
         Object::None
@@ -184,7 +184,7 @@ fn r#TestCreateAndVerify__test_token_invalido_ou_ausente_nunca_autentica_sem_lan
                 )),
                 &Object::None,
             ),
-            "unit/test_rbac_token_auth.py:62",
+            "unit/test_rbac_token_auth.py:67",
             None,
         );
         object::assert_(
@@ -195,7 +195,7 @@ fn r#TestCreateAndVerify__test_token_invalido_ou_ausente_nunca_autentica_sem_lan
                 )),
                 &Object::None,
             ),
-            "unit/test_rbac_token_auth.py:63",
+            "unit/test_rbac_token_auth.py:68",
             None,
         );
         let __values2 = object::unpack(
@@ -238,7 +238,7 @@ fn r#TestCreateAndVerify__test_token_invalido_ou_ausente_nunca_autentica_sem_lan
                 )),
                 &Object::None,
             ),
-            "unit/test_rbac_token_auth.py:67",
+            "unit/test_rbac_token_auth.py:72",
             None,
         );
         Object::None
@@ -286,7 +286,7 @@ fn r#TestRevoke__test_revoga_e_segunda_chamada_e_idempotente(__args: Args) -> Ob
                 )),
                 &Object::Bool(true),
             ),
-            "unit/test_rbac_token_auth.py:75",
+            "unit/test_rbac_token_auth.py:80",
             None,
         );
         object::assert_(
@@ -303,7 +303,7 @@ fn r#TestRevoke__test_revoga_e_segunda_chamada_e_idempotente(__args: Args) -> Ob
                 )),
                 &Object::Bool(false),
             ),
-            "unit/test_rbac_token_auth.py:77",
+            "unit/test_rbac_token_auth.py:82",
             None,
         );
         Object::None
@@ -325,7 +325,7 @@ fn r#TestRevoke__test_revogar_id_inexistente_retorna_false_sem_lancar(__args: Ar
                 )),
                 &Object::Bool(false),
             ),
-            "unit/test_rbac_token_auth.py:81",
+            "unit/test_rbac_token_auth.py:88",
             None,
         );
         Object::None
@@ -434,7 +434,7 @@ fn r#TestListServiceTokens__test_lista_inclui_revogados_sem_token_cru(__args: Ar
                 ]),
                 &object::local(&r#ids, "ids"),
             ),
-            "unit/test_rbac_token_auth.py:94",
+            "unit/test_rbac_token_auth.py:101",
             None,
         );
         r#revogado = object::call(
@@ -463,7 +463,7 @@ fn r#TestListServiceTokens__test_lista_inclui_revogados_sem_token_cru(__args: Ar
                 &object::getattr(&object::local(&r#revogado, "revogado"), "revoked_at"),
                 &Object::None,
             ),
-            "unit/test_rbac_token_auth.py:96",
+            "unit/test_rbac_token_auth.py:103",
             None,
         );
         for __item8 in object::iter(&object::local(&r#tokens, "tokens")) {
@@ -476,7 +476,7 @@ fn r#TestListServiceTokens__test_lista_inclui_revogados_sem_token_cru(__args: Ar
                         vec![],
                     ),
                 )),
-                "unit/test_rbac_token_auth.py:98",
+                "unit/test_rbac_token_auth.py:105",
                 None,
             );
         }
@@ -496,7 +496,7 @@ fn r#TestListServiceTokens__test_banco_vazio_retorna_lista_vazia_sem_erro(__args
                 )),
                 &object::list(vec![]),
             ),
-            "unit/test_rbac_token_auth.py:102",
+            "unit/test_rbac_token_auth.py:111",
             None,
         );
         Object::None
@@ -561,7 +561,7 @@ fn r#TestHasScope__test_escopo_explicito_e_coringa(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_rbac_token_auth.py:110",
+        "unit/test_rbac_token_auth.py:119",
         None,
     );
     r#admin = object::call(
@@ -590,7 +590,7 @@ fn r#TestHasScope__test_escopo_explicito_e_coringa(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_rbac_token_auth.py:115",
+        "unit/test_rbac_token_auth.py:124",
         None,
     );
     Object::None
@@ -622,7 +622,7 @@ fn r#TestHasScope__test_escopo_ausente_e_negado(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_rbac_token_auth.py:120",
+        "unit/test_rbac_token_auth.py:129",
         None,
     );
     Object::None

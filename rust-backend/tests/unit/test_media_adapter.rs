@@ -66,7 +66,7 @@ fn r#test_media_specs_hides_tools_blocked_for_principal(__args: Args) -> Object 
             },
             &object::list(vec![object::str_("generate_image")]),
         ),
-        "unit/test_media_adapter.py:22",
+        "unit/test_media_adapter.py:24",
         None,
     );
     Object::None
@@ -93,7 +93,7 @@ fn r#test_invoke_media_applies_byok_before_media_tool(__args: Args) -> Object {
                             &object::local(&r#user_id, "user_id"),
                             &object::str_("user-1"),
                         ),
-                        "unit/test_media_adapter.py:33",
+                        "unit/test_media_adapter.py:35",
                         None,
                     );
                     return object::dict(vec![(
@@ -145,12 +145,12 @@ fn r#test_invoke_media_applies_byok_before_media_tool(__args: Args) -> Object {
                     r#error = __values2[1].clone();
                     object::assert_(
                         &object::is(&object::local(&r#reservation, "reservation"), &Object::None),
-                        "unit/test_media_adapter.py:39",
+                        "unit/test_media_adapter.py:41",
                         None,
                     );
                     object::assert_(
                         &object::is(&object::local(&r#error, "error"), &Object::None),
-                        "unit/test_media_adapter.py:40",
+                        "unit/test_media_adapter.py:42",
                         None,
                     );
                     return object::str_("ok");

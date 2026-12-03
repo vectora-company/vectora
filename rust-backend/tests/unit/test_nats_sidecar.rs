@@ -141,7 +141,7 @@ fn r#test_ensure_nats_sidecar_returns_none_when_binary_not_found(__args: Args) -
         }
         object::assert_(
             &object::is(&object::local(&r#url, "url"), &Object::None),
-            "unit/test_nats_sidecar.py:65",
+            "unit/test_nats_sidecar.py:69",
             None,
         );
         object::assert_(
@@ -149,7 +149,7 @@ fn r#test_ensure_nats_sidecar_returns_none_when_binary_not_found(__args: Args) -
                 &object::name("backend.scheduling.nats_sidecar._proc"),
                 &Object::None,
             ),
-            "unit/test_nats_sidecar.py:66",
+            "unit/test_nats_sidecar.py:70",
             None,
         );
         Object::None
@@ -211,7 +211,7 @@ fn r#test_resolve_binary_honra_override_env(__args: Args) -> Object {
                 Args::new(vec![object::local(&r#fake, "fake")], vec![]),
             ),
         ),
-        "unit/test_nats_sidecar.py:78",
+        "unit/test_nats_sidecar.py:84",
         None,
     );
     object::call_method(
@@ -242,7 +242,7 @@ fn r#test_resolve_binary_honra_override_env(__args: Args) -> Object {
             ),
             &object::str_("/usr/bin/nats-server"),
         ),
-        "unit/test_nats_sidecar.py:83",
+        "unit/test_nats_sidecar.py:89",
         None,
     );
     Object::None
@@ -325,7 +325,7 @@ fn r#test_resolve_binary_usa_bundle_pyinstaller_antes_do_path(__args: Args) -> O
                 Args::new(vec![object::local(&r#bundled, "bundled")], vec![]),
             ),
         ),
-        "unit/test_nats_sidecar.py:102",
+        "unit/test_nats_sidecar.py:108",
         None,
     );
     Object::None
@@ -382,7 +382,7 @@ fn r#test_resolve_binary_meipass_sem_arquivo_cai_no_path(__args: Args) -> Object
             ),
             &object::str_("/usr/bin/nats-server"),
         ),
-        "unit/test_nats_sidecar.py:112",
+        "unit/test_nats_sidecar.py:120",
         None,
     );
     Object::None
@@ -490,7 +490,7 @@ fn r#test_ensure_nats_sidecar_spawns_and_returns_url_when_ready(__args: Args) ->
         }
         object::assert_(
             &object::is_not(&object::local(&r#url, "url"), &Object::None),
-            "unit/test_nats_sidecar.py:147",
+            "unit/test_nats_sidecar.py:155",
             None,
         );
         object::assert_(
@@ -499,7 +499,7 @@ fn r#test_ensure_nats_sidecar_spawns_and_returns_url_when_ready(__args: Args) ->
                 "startswith",
                 Args::new(vec![object::str_("nats://127.0.0.1:")], vec![]),
             ),
-            "unit/test_nats_sidecar.py:148",
+            "unit/test_nats_sidecar.py:156",
             None,
         );
         object::assert_(
@@ -507,7 +507,7 @@ fn r#test_ensure_nats_sidecar_spawns_and_returns_url_when_ready(__args: Args) ->
                 &object::name("backend.scheduling.nats_sidecar._proc"),
                 &object::local(&r#fake_proc, "fake_proc"),
             ),
-            "unit/test_nats_sidecar.py:149",
+            "unit/test_nats_sidecar.py:157",
             None,
         );
         object::assert_(
@@ -515,7 +515,7 @@ fn r#test_ensure_nats_sidecar_spawns_and_returns_url_when_ready(__args: Args) ->
                 &object::getattr(&object::local(&r#spawn_mock, "spawn_mock"), "await_args"),
                 &Object::None,
             ),
-            "unit/test_nats_sidecar.py:150",
+            "unit/test_nats_sidecar.py:158",
             None,
         );
         if object::truthy(&object::cmp_eq(
@@ -536,7 +536,7 @@ fn r#test_ensure_nats_sidecar_spawns_and_returns_url_when_ready(__args: Args) ->
                     ),
                     &Object::Int(0),
                 ),
-                "unit/test_nats_sidecar.py:152",
+                "unit/test_nats_sidecar.py:160",
                 None,
             );
         } else {
@@ -554,7 +554,7 @@ fn r#test_ensure_nats_sidecar_spawns_and_returns_url_when_ready(__args: Args) ->
                     ),
                     &Object::Bool(true),
                 ),
-                "unit/test_nats_sidecar.py:154",
+                "unit/test_nats_sidecar.py:162",
                 None,
             );
         }
@@ -644,7 +644,7 @@ fn r#test_ensure_nats_sidecar_kills_process_and_returns_none_when_not_ready(
         }
         object::assert_(
             &object::is(&object::local(&r#url, "url"), &Object::None),
-            "unit/test_nats_sidecar.py:177",
+            "unit/test_nats_sidecar.py:185",
             None,
         );
         object::call_method(
@@ -707,7 +707,7 @@ fn r#test_ensure_nats_sidecar_reuses_running_process(__args: Args) -> Object {
                 &object::local(&r#url, "url"),
                 &object::str_("nats://127.0.0.1:4222"),
             ),
-            "unit/test_nats_sidecar.py:190",
+            "unit/test_nats_sidecar.py:198",
             None,
         );
         object::call_method(
@@ -784,7 +784,7 @@ fn r#test_stop_nats_sidecar_terminates_and_clears_state(__args: Args) -> Object 
         );
         object::assert_(
             &object::is_not(&object::local(&r#call, "call"), &Object::None),
-            "unit/test_nats_sidecar.py:207",
+            "unit/test_nats_sidecar.py:215",
             None,
         );
         object::assert_(
@@ -792,7 +792,7 @@ fn r#test_stop_nats_sidecar_terminates_and_clears_state(__args: Args) -> Object 
                 &object::getattr(&object::local(&r#call, "call"), "args"),
                 &object::tuple(vec![object::local(&r#fake_proc, "fake_proc")]),
             ),
-            "unit/test_nats_sidecar.py:208",
+            "unit/test_nats_sidecar.py:216",
             None,
         );
         object::assert_(
@@ -800,7 +800,7 @@ fn r#test_stop_nats_sidecar_terminates_and_clears_state(__args: Args) -> Object 
                 &object::name("backend.scheduling.nats_sidecar._proc"),
                 &Object::None,
             ),
-            "unit/test_nats_sidecar.py:209",
+            "unit/test_nats_sidecar.py:217",
             None,
         );
         object::assert_(
@@ -811,7 +811,7 @@ fn r#test_stop_nats_sidecar_terminates_and_clears_state(__args: Args) -> Object 
                 ),
                 &Object::None,
             ),
-            "unit/test_nats_sidecar.py:210",
+            "unit/test_nats_sidecar.py:218",
             None,
         );
         Object::None
@@ -829,7 +829,7 @@ fn r#test_stop_nats_sidecar_without_running_process_is_noop(__args: Args) -> Obj
                 &object::name("backend.scheduling.nats_sidecar._proc"),
                 &Object::None,
             ),
-            "unit/test_nats_sidecar.py:216",
+            "unit/test_nats_sidecar.py:224",
             None,
         );
         Object::None
@@ -850,7 +850,7 @@ fn r#TestOrphanPidFile__test_pid_file_path_fica_dentro_do_store_dir(__args: Args
                 &object::str_("sidecar.pid"),
             ),
         ),
-        "unit/test_nats_sidecar.py:230",
+        "unit/test_nats_sidecar.py:238",
         None,
     );
     Object::None
@@ -877,7 +877,7 @@ fn r#TestOrphanPidFile__test_write_e_read_pid_list_roundtrip(__args: Args) -> Ob
             ),
             &object::list(vec![Object::Int(4242), Object::Int(5353)]),
         ),
-        "unit/test_nats_sidecar.py:234",
+        "unit/test_nats_sidecar.py:242",
         None,
     );
     Object::None
@@ -896,7 +896,7 @@ fn r#TestOrphanPidFile__test_read_stale_pids_sem_arquivo_retorna_lista_vazia(
             ),
             &object::list(vec![]),
         ),
-        "unit/test_nats_sidecar.py:237",
+        "unit/test_nats_sidecar.py:247",
         None,
     );
     Object::None
@@ -926,7 +926,7 @@ fn r#TestOrphanPidFile__test_read_stale_pids_arquivo_corrompido_retorna_lista_va
             ),
             &object::list(vec![]),
         ),
-        "unit/test_nats_sidecar.py:246",
+        "unit/test_nats_sidecar.py:256",
         None,
     );
     Object::None
@@ -962,7 +962,7 @@ fn r#TestOrphanPidFile__test_read_stale_pids_aceita_formato_legado_pid_unico(
             ),
             &object::list(vec![Object::Int(7777)]),
         ),
-        "unit/test_nats_sidecar.py:254",
+        "unit/test_nats_sidecar.py:266",
         None,
     );
     Object::None
@@ -1006,7 +1006,7 @@ fn r#TestOrphanPidFile__test_write_pid_list_respeita_o_cap(__args: Args) -> Obje
             ),
             &object::name("backend.scheduling.nats_sidecar._PID_LIST_CAP"),
         ),
-        "unit/test_nats_sidecar.py:259",
+        "unit/test_nats_sidecar.py:271",
         None,
     );
     Object::None
@@ -1038,7 +1038,7 @@ fn r#TestOrphanPidFile__test_clear_pid_file_remove_e_e_idempotente(__args: Args)
             "is_file",
             Args::new(vec![], vec![]),
         )),
-        "unit/test_nats_sidecar.py:266",
+        "unit/test_nats_sidecar.py:278",
         None,
     );
     object::call(
@@ -1076,7 +1076,7 @@ fn r#TestOrphanPidFile__test_remove_pid_preserva_os_demais(__args: Args) -> Obje
             ),
             &object::list(vec![Object::Int(111), Object::Int(333)]),
         ),
-        "unit/test_nats_sidecar.py:272",
+        "unit/test_nats_sidecar.py:284",
         None,
     );
     Object::None
@@ -1111,7 +1111,7 @@ fn r#TestOrphanPidFile__test_remove_pid_ultimo_da_lista_limpa_o_arquivo(__args: 
             "is_file",
             Args::new(vec![], vec![]),
         )),
-        "unit/test_nats_sidecar.py:277",
+        "unit/test_nats_sidecar.py:289",
         None,
     );
     Object::None
@@ -1266,7 +1266,7 @@ fn r#TestOrphanPidFile__test_ensure_nats_sidecar_mata_orfao_registrado_antes_de_
         );
         object::assert_(
             &object::is_not(&object::local(&r#url, "url"), &Object::None),
-            "unit/test_nats_sidecar.py:305",
+            "unit/test_nats_sidecar.py:317",
             None,
         );
         object::assert_(
@@ -1277,7 +1277,7 @@ fn r#TestOrphanPidFile__test_ensure_nats_sidecar_mata_orfao_registrado_antes_de_
                 ),
                 &object::list(vec![Object::Int(12345)]),
             ),
-            "unit/test_nats_sidecar.py:307",
+            "unit/test_nats_sidecar.py:319",
             None,
         );
         Object::None
@@ -1430,7 +1430,7 @@ fn r#TestOrphanPidFile__test_flatpak_reuses_nats_from_url_without_trusting_names
                 &object::local(&r#url, "url"),
                 &object::local(&r#registered_url, "registered_url"),
             ),
-            "unit/test_nats_sidecar.py:335",
+            "unit/test_nats_sidecar.py:347",
             None,
         );
         object::call_method(
@@ -1629,7 +1629,7 @@ fn r#TestOrphanPidFile__test_flatpak_never_kills_a_stale_pid_from_another_namesp
         );
         object::assert_(
             &object::is_not(&object::local(&r#url, "url"), &Object::None),
-            "unit/test_nats_sidecar.py:370",
+            "unit/test_nats_sidecar.py:382",
             None,
         );
         object::assert_(
@@ -1640,7 +1640,7 @@ fn r#TestOrphanPidFile__test_flatpak_never_kills_a_stale_pid_from_another_namesp
                 ),
                 &object::list(vec![Object::Int(12345)]),
             ),
-            "unit/test_nats_sidecar.py:371",
+            "unit/test_nats_sidecar.py:383",
             None,
         );
         Object::None
@@ -1698,7 +1698,7 @@ fn r#TestOrphanPidFile__test_stop_without_owned_sidecar_keeps_registered_pid_fil
                 ),
                 &object::list(vec![Object::Int(4242)]),
             ),
-            "unit/test_nats_sidecar.py:384",
+            "unit/test_nats_sidecar.py:396",
             None,
         );
         Object::None
@@ -2015,12 +2015,12 @@ fn r#TestOrphanPidFile__test_ensure_nats_sidecar_varre_multiplos_orfaos_isolando
                 &object::getattr(&object::local(&r#kill_mock, "kill_mock"), "call_count"),
                 &Object::Int(3),
             ),
-            "unit/test_nats_sidecar.py:442",
+            "unit/test_nats_sidecar.py:454",
             None,
         );
         object::assert_(
             &object::is_not(&object::local(&r#url, "url"), &Object::None),
-            "unit/test_nats_sidecar.py:443",
+            "unit/test_nats_sidecar.py:455",
             None,
         );
         object::assert_(
@@ -2031,7 +2031,7 @@ fn r#TestOrphanPidFile__test_ensure_nats_sidecar_varre_multiplos_orfaos_isolando
                 ),
                 &object::list(vec![Object::Int(999)]),
             ),
-            "unit/test_nats_sidecar.py:444",
+            "unit/test_nats_sidecar.py:456",
             None,
         );
         Object::None
@@ -2166,7 +2166,7 @@ fn r#TestOrphanPidFile__test_ensure_nats_sidecar_pid_is_alive_lancando_nao_abort
         }
         object::assert_(
             &object::is_not(&object::local(&r#url, "url"), &Object::None),
-            "unit/test_nats_sidecar.py:475",
+            "unit/test_nats_sidecar.py:487",
             None,
         );
         object::assert_(
@@ -2177,7 +2177,7 @@ fn r#TestOrphanPidFile__test_ensure_nats_sidecar_pid_is_alive_lancando_nao_abort
                 ),
                 &object::list(vec![Object::Int(12345)]),
             ),
-            "unit/test_nats_sidecar.py:476",
+            "unit/test_nats_sidecar.py:488",
             None,
         );
         Object::None
@@ -2261,7 +2261,7 @@ fn r#TestOrphanPidFile__test_stop_nats_sidecar_limpa_o_pid_file(__args: Args) ->
                 ),
                 &object::list(vec![]),
             ),
-            "unit/test_nats_sidecar.py:495",
+            "unit/test_nats_sidecar.py:507",
             None,
         );
         Object::None
@@ -2347,7 +2347,7 @@ fn r#TestOrphanPidFile__test_stop_nats_sidecar_preserva_orfaos_nao_relacionados(
                 ),
                 &object::list(vec![Object::Int(8888)]),
             ),
-            "unit/test_nats_sidecar.py:517",
+            "unit/test_nats_sidecar.py:529",
             None,
         );
         Object::None
@@ -2466,7 +2466,7 @@ fn r#TestJobObjectIntegration__test_nao_chama_job_object_fora_do_windows(__args:
         }
         object::assert_(
             &object::is_not(&object::local(&r#url, "url"), &Object::None),
-            "unit/test_nats_sidecar.py:547",
+            "unit/test_nats_sidecar.py:559",
             None,
         );
         object::call_method(
@@ -2607,7 +2607,7 @@ fn r#TestJobObjectIntegration__test_associa_processo_a_job_object_no_windows(
         }
         object::assert_(
             &object::is_not(&object::local(&r#url, "url"), &Object::None),
-            "unit/test_nats_sidecar.py:577",
+            "unit/test_nats_sidecar.py:589",
             None,
         );
         object::call_method(
@@ -2625,7 +2625,7 @@ fn r#TestJobObjectIntegration__test_associa_processo_a_job_object_no_windows(
                 &object::name("backend.scheduling.nats_sidecar._job_handle"),
                 &Object::Int(99),
             ),
-            "unit/test_nats_sidecar.py:580",
+            "unit/test_nats_sidecar.py:592",
             None,
         );
         Object::None
@@ -2745,7 +2745,7 @@ fn r#TestJobObjectIntegration__test_job_object_falhando_nao_impede_sidecar_de_su
         }
         object::assert_(
             &object::is_not(&object::local(&r#url, "url"), &Object::None),
-            "unit/test_nats_sidecar.py:608",
+            "unit/test_nats_sidecar.py:620",
             None,
         );
         Object::None

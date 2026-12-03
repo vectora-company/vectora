@@ -152,7 +152,7 @@ fn r#test_run_starts_codespace_before_running_command(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(0),
             ),
-            "unit/test_transport_codespace_start.py:42",
+            "unit/test_transport_codespace_start.py:46",
             None,
         );
         object::assert_(
@@ -160,7 +160,7 @@ fn r#test_run_starts_codespace_before_running_command(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "stdout"),
                 &object::str_("ready\n"),
             ),
-            "unit/test_transport_codespace_start.py:43",
+            "unit/test_transport_codespace_start.py:47",
             None,
         );
         object::assert_(
@@ -191,7 +191,7 @@ fn r#test_run_starts_codespace_before_running_command(__args: Args) -> Object {
                     ]),
                 ]),
             ),
-            "unit/test_transport_codespace_start.py:44",
+            "unit/test_transport_codespace_start.py:48",
             None,
         );
         object::assert_(
@@ -202,7 +202,7 @@ fn r#test_run_starts_codespace_before_running_command(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_transport_codespace_start.py:48",
+            "unit/test_transport_codespace_start.py:52",
             None,
         );
         Object::None
@@ -290,7 +290,7 @@ fn r#test_run_does_not_open_ssh_when_codespace_start_times_out(__args: Args) -> 
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(1),
             ),
-            "unit/test_transport_codespace_start.py:67",
+            "unit/test_transport_codespace_start.py:71",
             None,
         );
         object::assert_(
@@ -298,7 +298,7 @@ fn r#test_run_does_not_open_ssh_when_codespace_start_times_out(__args: Args) -> 
                 &object::str_("Não foi possível iniciar"),
                 &object::getattr(&object::local(&r#result, "result"), "stderr"),
             ),
-            "unit/test_transport_codespace_start.py:68",
+            "unit/test_transport_codespace_start.py:72",
             None,
         );
         object::call_method(
@@ -386,7 +386,7 @@ fn r#test_run_reports_missing_gh_without_running_remote_command(__args: Args) ->
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(127),
             ),
-            "unit/test_transport_codespace_start.py:87",
+            "unit/test_transport_codespace_start.py:91",
             None,
         );
         object::assert_(
@@ -394,7 +394,7 @@ fn r#test_run_reports_missing_gh_without_running_remote_command(__args: Args) ->
                 &object::str_("GitHub CLI (gh) não encontrado"),
                 &object::getattr(&object::local(&r#result, "result"), "stderr"),
             ),
-            "unit/test_transport_codespace_start.py:88",
+            "unit/test_transport_codespace_start.py:92",
             None,
         );
         object::call_method(
@@ -470,7 +470,7 @@ fn r#test_ensure_started_timeout_terminates_start_process(__args: Args) -> Objec
                 &object::name("backend.transport.codespace.ensure_started"),
                 Args::new(vec![object::str_("example")], vec![]),
             ))),
-            "unit/test_transport_codespace_start.py:103",
+            "unit/test_transport_codespace_start.py:109",
             None,
         );
         object::call_method(

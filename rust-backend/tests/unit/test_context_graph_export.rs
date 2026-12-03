@@ -70,7 +70,7 @@ fn r#TestObsidianTag__test_plain_name(__args: Args) -> Object {
             ),
             &object::str_("MyTag"),
         ),
-        "unit/test_context_graph_export.py:37",
+        "unit/test_context_graph_export.py:40",
         None,
     );
     Object::None
@@ -86,7 +86,7 @@ fn r#TestObsidianTag__test_spaces_to_underscore(__args: Args) -> Object {
             ),
             &object::str_("My_Tag"),
         ),
-        "unit/test_context_graph_export.py:42",
+        "unit/test_context_graph_export.py:45",
         None,
     );
     Object::None
@@ -101,12 +101,12 @@ fn r#TestObsidianTag__test_strips_invalid_chars(__args: Args) -> Object {
     );
     object::assert_(
         &object::not_in(&object::str_("*"), &object::local(&r#result, "result")),
-        "unit/test_context_graph_export.py:48",
+        "unit/test_context_graph_export.py:51",
         None,
     );
     object::assert_(
         &object::not_in(&object::str_("!"), &object::local(&r#result, "result")),
-        "unit/test_context_graph_export.py:49",
+        "unit/test_context_graph_export.py:52",
         None,
     );
     Object::None
@@ -121,12 +121,12 @@ fn r#TestObsidianTag__test_allows_hyphens_and_slashes(__args: Args) -> Object {
     );
     object::assert_(
         &object::in_(&object::str_("auth"), &object::local(&r#result, "result")),
-        "unit/test_context_graph_export.py:55",
+        "unit/test_context_graph_export.py:58",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("-"), &object::local(&r#result, "result")),
-        "unit/test_context_graph_export.py:56",
+        "unit/test_context_graph_export.py:59",
         None,
     );
     Object::None
@@ -142,7 +142,7 @@ fn r#TestObsidianTag__test_empty_string(__args: Args) -> Object {
             ),
             &object::str_(""),
         ),
-        "unit/test_context_graph_export.py:61",
+        "unit/test_context_graph_export.py:64",
         None,
     );
     Object::None
@@ -201,7 +201,7 @@ fn r#TestStripDiacritics__test_removes_accents(__args: Args) -> Object {
             ),
             &object::str_("cafe"),
         ),
-        "unit/test_context_graph_export.py:68",
+        "unit/test_context_graph_export.py:71",
         None,
     );
     Object::None
@@ -217,7 +217,7 @@ fn r#TestStripDiacritics__test_plain_ascii_unchanged(__args: Args) -> Object {
             ),
             &object::str_("hello"),
         ),
-        "unit/test_context_graph_export.py:73",
+        "unit/test_context_graph_export.py:76",
         None,
     );
     Object::None
@@ -233,7 +233,7 @@ fn r#TestStripDiacritics__test_none_returns_empty(__args: Args) -> Object {
             ),
             &object::str_(""),
         ),
-        "unit/test_context_graph_export.py:78",
+        "unit/test_context_graph_export.py:81",
         None,
     );
     Object::None
@@ -257,7 +257,7 @@ fn r#TestStripDiacritics__test_unicode_string(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_context_graph_export.py:84",
+        "unit/test_context_graph_export.py:87",
         None,
     );
     Object::None
@@ -315,7 +315,7 @@ fn r#TestYamlStr__test_plain_text(__args: Args) -> Object {
             ),
             &object::str_("hello"),
         ),
-        "unit/test_context_graph_export.py:91",
+        "unit/test_context_graph_export.py:94",
         None,
     );
     Object::None
@@ -331,7 +331,7 @@ fn r#TestYamlStr__test_escapes_backslash(__args: Args) -> Object {
             ),
             &object::str_("a\\\\b"),
         ),
-        "unit/test_context_graph_export.py:96",
+        "unit/test_context_graph_export.py:99",
         None,
     );
     Object::None
@@ -347,7 +347,7 @@ fn r#TestYamlStr__test_escapes_double_quote(__args: Args) -> Object {
             ),
             &object::str_("say \\\"hi\\\""),
         ),
-        "unit/test_context_graph_export.py:101",
+        "unit/test_context_graph_export.py:104",
         None,
     );
     Object::None
@@ -363,7 +363,7 @@ fn r#TestYamlStr__test_escapes_newline(__args: Args) -> Object {
             ),
             &object::str_("line1\\nline2"),
         ),
-        "unit/test_context_graph_export.py:106",
+        "unit/test_context_graph_export.py:109",
         None,
     );
     Object::None
@@ -379,7 +379,7 @@ fn r#TestYamlStr__test_escapes_carriage_return(__args: Args) -> Object {
             ),
             &object::str_("a\\rb"),
         ),
-        "unit/test_context_graph_export.py:111",
+        "unit/test_context_graph_export.py:114",
         None,
     );
     Object::None
@@ -395,7 +395,7 @@ fn r#TestYamlStr__test_nul_escaped(__args: Args) -> Object {
             ),
             &object::str_("a\\0b"),
         ),
-        "unit/test_context_graph_export.py:116",
+        "unit/test_context_graph_export.py:119",
         None,
     );
     Object::None
@@ -411,7 +411,7 @@ fn r#TestYamlStr__test_line_separator_escaped(__args: Args) -> Object {
             ),
             &object::str_("a\\Lb"),
         ),
-        "unit/test_context_graph_export.py:121",
+        "unit/test_context_graph_export.py:124",
         None,
     );
     Object::None
@@ -426,7 +426,7 @@ fn r#TestYamlStr__test_control_char_hex_escaped(__args: Args) -> Object {
     );
     object::assert_(
         &object::in_(&object::str_("\\x01"), &object::local(&r#result, "result")),
-        "unit/test_context_graph_export.py:127",
+        "unit/test_context_graph_export.py:130",
         None,
     );
     Object::None
@@ -512,7 +512,7 @@ fn r#TestBackupIfProtected__test_no_graph_json_no_backup(__args: Args) -> Object
     );
     object::assert_(
         &object::is(&object::local(&r#result, "result"), &Object::None),
-        "unit/test_context_graph_export.py:138",
+        "unit/test_context_graph_export.py:141",
         None,
     );
     Object::None
@@ -535,7 +535,7 @@ fn r#TestBackupIfProtected__test_env_var_disables_backup(__args: Args) -> Object
             );
             object::assert_(
                 &object::is(&object::local(&r#result, "result"), &Object::None),
-                "unit/test_context_graph_export.py:146",
+                "unit/test_context_graph_export.py:149",
                 None,
             );
             Flow::Normal
@@ -598,7 +598,7 @@ fn r#TestBackupIfProtected__test_non_semantic_non_curated_no_backup(__args: Args
     );
     object::assert_(
         &object::is(&object::local(&r#result, "result"), &Object::None),
-        "unit/test_context_graph_export.py:158",
+        "unit/test_context_graph_export.py:161",
         None,
     );
     Object::None
@@ -645,7 +645,7 @@ fn r#TestBackupIfProtected__test_semantic_marker_triggers_backup(__args: Args) -
     );
     object::assert_(
         &object::is_not(&object::local(&r#result, "result"), &Object::None),
-        "unit/test_context_graph_export.py:169",
+        "unit/test_context_graph_export.py:172",
         None,
     );
     object::assert_(
@@ -654,7 +654,7 @@ fn r#TestBackupIfProtected__test_semantic_marker_triggers_backup(__args: Args) -
             "exists",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_context_graph_export.py:170",
+        "unit/test_context_graph_export.py:173",
         None,
     );
     Object::None
@@ -709,7 +709,7 @@ fn r#TestBackupIfProtected__test_curated_labels_trigger_backup(__args: Args) -> 
     );
     object::assert_(
         &object::is_not(&object::local(&r#result, "result"), &Object::None),
-        "unit/test_context_graph_export.py:184",
+        "unit/test_context_graph_export.py:187",
         None,
     );
     Object::None
@@ -764,7 +764,7 @@ fn r#TestBackupIfProtected__test_default_labels_no_backup(__args: Args) -> Objec
     );
     object::assert_(
         &object::is(&object::local(&r#result, "result"), &Object::None),
-        "unit/test_context_graph_export.py:198",
+        "unit/test_context_graph_export.py:201",
         None,
     );
     Object::None
@@ -819,7 +819,7 @@ fn r#TestBackupIfProtected__test_identical_backup_not_duplicated(__args: Args) -
             &object::local(&r#backup1, "backup1"),
             &object::local(&r#backup2, "backup2"),
         ),
-        "unit/test_context_graph_export.py:210",
+        "unit/test_context_graph_export.py:213",
         None,
     );
     Object::None
@@ -926,7 +926,7 @@ fn r#TestPruneDanglingEdges__test_removes_dangling_edges(__args: Args) -> Object
     r#count = __values1[1].clone();
     object::assert_(
         &object::cmp_eq(&object::local(&r#count, "count"), &Object::Int(1)),
-        "unit/test_context_graph_export.py:225",
+        "unit/test_context_graph_export.py:228",
         None,
     );
     object::assert_(
@@ -935,25 +935,37 @@ fn r#TestPruneDanglingEdges__test_removes_dangling_edges(__args: Args) -> Object
             Args::new(
                 vec![{
                     let mut __out = Vec::new();
-                    for __item2 in object::iter(&object::getitem(
-                        &object::local(&r#result, "result"),
-                        &object::str_("links"),
+                    for __item2 in object::iter(&object::call(
+                        &object::name("tests.json_values.as_list"),
+                        Args::new(
+                            vec![object::getitem(
+                                &object::local(&r#result, "result"),
+                                &object::str_("links"),
+                            )],
+                            vec![],
+                        ),
                     )) {
                         let mut r#e = Object::Unbound;
                         r#e = __item2;
                         __out.push({
                             let __left = object::in_(
-                                &object::getitem(
-                                    &object::local(&r#e, "e"),
-                                    &object::str_("source"),
+                                &object::call(
+                                    &object::name("tests.json_values.dig"),
+                                    Args::new(
+                                        vec![object::local(&r#e, "e"), object::str_("source")],
+                                        vec![],
+                                    ),
                                 ),
                                 &object::set(vec![object::str_("a"), object::str_("b")]),
                             );
                             if object::truthy(&__left) {
                                 object::in_(
-                                    &object::getitem(
-                                        &object::local(&r#e, "e"),
-                                        &object::str_("target"),
+                                    &object::call(
+                                        &object::name("tests.json_values.dig"),
+                                        Args::new(
+                                            vec![object::local(&r#e, "e"), object::str_("target")],
+                                            vec![],
+                                        ),
                                     ),
                                     &object::set(vec![object::str_("a"), object::str_("b")]),
                                 )
@@ -967,7 +979,7 @@ fn r#TestPruneDanglingEdges__test_removes_dangling_edges(__args: Args) -> Object
                 vec![],
             ),
         ),
-        "unit/test_context_graph_export.py:226",
+        "unit/test_context_graph_export.py:229",
         None,
     );
     Object::None
@@ -1005,7 +1017,7 @@ fn r#TestPruneDanglingEdges__test_no_dangling_no_pruning(__args: Args) -> Object
     r#count = __values3[1].clone();
     object::assert_(
         &object::cmp_eq(&object::local(&r#count, "count"), &Object::Int(0)),
-        "unit/test_context_graph_export.py:239",
+        "unit/test_context_graph_export.py:242",
         None,
     );
     object::assert_(
@@ -1013,16 +1025,22 @@ fn r#TestPruneDanglingEdges__test_no_dangling_no_pruning(__args: Args) -> Object
             &object::call(
                 &object::name("builtins.len"),
                 Args::new(
-                    vec![object::getitem(
-                        &object::local(&r#result, "result"),
-                        &object::str_("links"),
+                    vec![object::call(
+                        &object::name("tests.json_values.as_list"),
+                        Args::new(
+                            vec![object::getitem(
+                                &object::local(&r#result, "result"),
+                                &object::str_("links"),
+                            )],
+                            vec![],
+                        ),
                     )],
                     vec![],
                 ),
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_graph_export.py:240",
+        "unit/test_context_graph_export.py:243",
         None,
     );
     Object::None
@@ -1048,7 +1066,7 @@ fn r#TestPruneDanglingEdges__test_empty_graph(__args: Args) -> Object {
     r#count = __values4[1].clone();
     object::assert_(
         &object::cmp_eq(&object::local(&r#count, "count"), &Object::Int(0)),
-        "unit/test_context_graph_export.py:247",
+        "unit/test_context_graph_export.py:250",
         None,
     );
     Object::None
@@ -1137,7 +1155,7 @@ fn r#TestToJson__test_creates_json_file(__args: Args) -> Object {
             "exists",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_context_graph_export.py:260",
+        "unit/test_context_graph_export.py:263",
         None,
     );
     Object::None
@@ -1199,7 +1217,7 @@ fn r#TestToJson__test_json_has_nodes_and_links(__args: Args) -> Object {
     );
     object::assert_(
         &object::in_(&object::str_("nodes"), &object::local(&r#data, "data")),
-        "unit/test_context_graph_export.py:272",
+        "unit/test_context_graph_export.py:275",
         None,
     );
     object::assert_(
@@ -1211,7 +1229,7 @@ fn r#TestToJson__test_json_has_nodes_and_links(__args: Args) -> Object {
                 object::in_(&object::str_("edges"), &object::local(&r#data, "data"))
             }
         },
-        "unit/test_context_graph_export.py:273",
+        "unit/test_context_graph_export.py:276",
         None,
     );
     Object::None
@@ -1301,7 +1319,7 @@ fn r#TestToJson__test_no_overwrite_when_existing_graph_is_larger(__args: Args) -
     );
     object::assert_(
         &object::is(&object::local(&r#result, "result"), &Object::Bool(false)),
-        "unit/test_context_graph_export.py:291",
+        "unit/test_context_graph_export.py:294",
         None,
     );
     Object::None
@@ -1374,7 +1392,7 @@ fn r#TestToJson__test_overwrite_when_force_true(__args: Args) -> Object {
             &object::str_("original"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_context_graph_export.py:304",
+        "unit/test_context_graph_export.py:307",
         None,
     );
     Object::None
@@ -1432,7 +1450,7 @@ fn r#TestCypherHelpers__test_cypher_escape_plain(__args: Args) -> Object {
             ),
             &object::str_("hello"),
         ),
-        "unit/test_context_graph_export.py:311",
+        "unit/test_context_graph_export.py:314",
         None,
     );
     Object::None
@@ -1447,7 +1465,7 @@ fn r#TestCypherHelpers__test_cypher_escape_backslash(__args: Args) -> Object {
     );
     object::assert_(
         &object::in_(&object::str_("\\\\"), &object::local(&r#result, "result")),
-        "unit/test_context_graph_export.py:317",
+        "unit/test_context_graph_export.py:320",
         None,
     );
     Object::None
@@ -1469,7 +1487,7 @@ fn r#TestCypherHelpers__test_cypher_escape_single_quote(__args: Args) -> Object 
                 object::in_(&object::str_("\""), &object::local(&r#result, "result"))
             }
         },
-        "unit/test_context_graph_export.py:323",
+        "unit/test_context_graph_export.py:326",
         None,
     );
     Object::None
@@ -1490,7 +1508,7 @@ fn r#TestCypherHelpers__test_cypher_label_plain(__args: Args) -> Object {
             &object::str_("AuthService"),
             &object::local(&r#result, "result"),
         ),
-        "unit/test_context_graph_export.py:329",
+        "unit/test_context_graph_export.py:332",
         None,
     );
     Object::None
@@ -1508,7 +1526,7 @@ fn r#TestCypherHelpers__test_cypher_label_fallback_when_empty(__args: Args) -> O
             &object::str_("Fallback"),
             &object::local(&r#result, "result"),
         ),
-        "unit/test_context_graph_export.py:335",
+        "unit/test_context_graph_export.py:338",
         None,
     );
     Object::None
@@ -1526,7 +1544,7 @@ fn r#TestCypherHelpers__test_cypher_label_strips_invalid(__args: Args) -> Object
     );
     object::assert_(
         &object::not_in(&object::str_(" "), &object::local(&r#result, "result")),
-        "unit/test_context_graph_export.py:341",
+        "unit/test_context_graph_export.py:344",
         None,
     );
     Object::None
@@ -1642,7 +1660,7 @@ fn r#TestToHtml__test_creates_html_file(__args: Args) -> Object {
             "exists",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_context_graph_export.py:355",
+        "unit/test_context_graph_export.py:358",
         None,
     );
     r#content = object::call_method(
@@ -1676,7 +1694,7 @@ fn r#TestToHtml__test_creates_html_file(__args: Args) -> Object {
                 )
             }
         },
-        "unit/test_context_graph_export.py:357",
+        "unit/test_context_graph_export.py:360",
         None,
     );
     Object::None
@@ -1748,7 +1766,7 @@ fn r#TestToHtml__test_html_contains_node_label(__args: Args) -> Object {
                 )
             }
         },
-        "unit/test_context_graph_export.py:369",
+        "unit/test_context_graph_export.py:372",
         None,
     );
     Object::None

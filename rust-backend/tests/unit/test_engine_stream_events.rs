@@ -23,7 +23,7 @@ fn r#_parse(__args: Args) -> Object {
             "startswith",
             Args::new(vec![object::str_("data: ")], vec![]),
         ),
-        "unit/test_engine_stream_events.py:41",
+        "unit/test_engine_stream_events.py:42",
         None,
     );
     object::assert_(
@@ -32,7 +32,7 @@ fn r#_parse(__args: Args) -> Object {
             "endswith",
             Args::new(vec![object::str_("\n\n")], vec![]),
         ),
-        "unit/test_engine_stream_events.py:42",
+        "unit/test_engine_stream_events.py:43",
         None,
     );
     return object::call(
@@ -93,7 +93,7 @@ fn r#TestParidadeComOSchemaPydantic__test_thread_started(__args: Args) -> Object
             &object::local(&r#nativo, "nativo"),
             &object::local(&r#pydantic, "pydantic"),
         ),
-        "unit/test_engine_stream_events.py:55",
+        "unit/test_engine_stream_events.py:56",
         None,
     );
     object::assert_(
@@ -104,7 +104,7 @@ fn r#TestParidadeComOSchemaPydantic__test_thread_started(__args: Args) -> Object
             ),
             &object::str_("thread"),
         ),
-        "unit/test_engine_stream_events.py:56",
+        "unit/test_engine_stream_events.py:57",
         None,
     );
     Object::None
@@ -151,7 +151,7 @@ fn r#TestParidadeComOSchemaPydantic__test_message_chunk(__args: Args) -> Object 
             &object::local(&r#nativo, "nativo"),
             &object::local(&r#pydantic, "pydantic"),
         ),
-        "unit/test_engine_stream_events.py:61",
+        "unit/test_engine_stream_events.py:62",
         None,
     );
     object::assert_(
@@ -162,7 +162,7 @@ fn r#TestParidadeComOSchemaPydantic__test_message_chunk(__args: Args) -> Object 
             ),
             &object::str_("token"),
         ),
-        "unit/test_engine_stream_events.py:62",
+        "unit/test_engine_stream_events.py:63",
         None,
     );
     Object::None
@@ -197,7 +197,7 @@ fn r#TestParidadeComOSchemaPydantic__test_message_break(__args: Args) -> Object 
             &object::local(&r#nativo, "nativo"),
             &object::local(&r#pydantic, "pydantic"),
         ),
-        "unit/test_engine_stream_events.py:67",
+        "unit/test_engine_stream_events.py:68",
         None,
     );
     object::assert_(
@@ -208,7 +208,7 @@ fn r#TestParidadeComOSchemaPydantic__test_message_break(__args: Args) -> Object 
             ),
             &object::str_("message_break"),
         ),
-        "unit/test_engine_stream_events.py:68",
+        "unit/test_engine_stream_events.py:69",
         None,
     );
     Object::None
@@ -259,7 +259,7 @@ fn r#TestParidadeComOSchemaPydantic__test_tool_call_started(__args: Args) -> Obj
             &object::local(&r#nativo, "nativo"),
             &object::local(&r#pydantic, "pydantic"),
         ),
-        "unit/test_engine_stream_events.py:87",
+        "unit/test_engine_stream_events.py:88",
         None,
     );
     object::assert_(
@@ -270,7 +270,7 @@ fn r#TestParidadeComOSchemaPydantic__test_tool_call_started(__args: Args) -> Obj
             ),
             &object::str_("tool_call"),
         ),
-        "unit/test_engine_stream_events.py:88",
+        "unit/test_engine_stream_events.py:89",
         None,
     );
     Object::None
@@ -316,7 +316,7 @@ fn r#TestParidadeComOSchemaPydantic__test_tool_call_started_carries_redacted_dec
             ),
             &object::str_("requires_human"),
         ),
-        "unit/test_engine_stream_events.py:102",
+        "unit/test_engine_stream_events.py:103",
         None,
     );
     object::assert_(
@@ -327,7 +327,7 @@ fn r#TestParidadeComOSchemaPydantic__test_tool_call_started_carries_redacted_dec
             ),
             &object::str_("decision_model_risk_threshold"),
         ),
-        "unit/test_engine_stream_events.py:103",
+        "unit/test_engine_stream_events.py:104",
         None,
     );
     object::assert_(
@@ -338,7 +338,7 @@ fn r#TestParidadeComOSchemaPydantic__test_tool_call_started_carries_redacted_dec
             ),
             &object::str_("clef-api"),
         ),
-        "unit/test_engine_stream_events.py:104",
+        "unit/test_engine_stream_events.py:105",
         None,
     );
     object::assert_(
@@ -349,7 +349,7 @@ fn r#TestParidadeComOSchemaPydantic__test_tool_call_started_carries_redacted_dec
             ),
             &object::str_("clef-flash"),
         ),
-        "unit/test_engine_stream_events.py:105",
+        "unit/test_engine_stream_events.py:106",
         None,
     );
     object::assert_(
@@ -360,7 +360,7 @@ fn r#TestParidadeComOSchemaPydantic__test_tool_call_started_carries_redacted_dec
             ),
             &Object::Float(0.82),
         ),
-        "unit/test_engine_stream_events.py:106",
+        "unit/test_engine_stream_events.py:107",
         None,
     );
     object::assert_(
@@ -368,7 +368,7 @@ fn r#TestParidadeComOSchemaPydantic__test_tool_call_started_carries_redacted_dec
             &object::str_("raw_response"),
             &object::local(&r#payload, "payload"),
         ),
-        "unit/test_engine_stream_events.py:107",
+        "unit/test_engine_stream_events.py:108",
         None,
     );
     Object::None
@@ -417,7 +417,7 @@ fn r#TestParidadeComOSchemaPydantic__test_tool_result(__args: Args) -> Object {
             &object::local(&r#nativo, "nativo"),
             &object::local(&r#pydantic, "pydantic"),
         ),
-        "unit/test_engine_stream_events.py:118",
+        "unit/test_engine_stream_events.py:119",
         None,
     );
     object::assert_(
@@ -428,7 +428,7 @@ fn r#TestParidadeComOSchemaPydantic__test_tool_result(__args: Args) -> Object {
             ),
             &object::str_("tool_result"),
         ),
-        "unit/test_engine_stream_events.py:119",
+        "unit/test_engine_stream_events.py:120",
         None,
     );
     Object::None
@@ -477,7 +477,7 @@ fn r#TestParidadeComOSchemaPydantic__test_tool_activity(__args: Args) -> Object 
             &object::local(&r#nativo, "nativo"),
             &object::local(&r#pydantic, "pydantic"),
         ),
-        "unit/test_engine_stream_events.py:130",
+        "unit/test_engine_stream_events.py:131",
         None,
     );
     object::assert_(
@@ -488,7 +488,7 @@ fn r#TestParidadeComOSchemaPydantic__test_tool_activity(__args: Args) -> Object 
             ),
             &object::str_("tool_activity"),
         ),
-        "unit/test_engine_stream_events.py:131",
+        "unit/test_engine_stream_events.py:132",
         None,
     );
     Object::None
@@ -523,7 +523,7 @@ fn r#TestParidadeComOSchemaPydantic__test_terminal_line(__args: Args) -> Object 
             &object::local(&r#nativo, "nativo"),
             &object::local(&r#pydantic, "pydantic"),
         ),
-        "unit/test_engine_stream_events.py:136",
+        "unit/test_engine_stream_events.py:137",
         None,
     );
     object::assert_(
@@ -534,7 +534,7 @@ fn r#TestParidadeComOSchemaPydantic__test_terminal_line(__args: Args) -> Object 
             ),
             &object::str_("terminal_line"),
         ),
-        "unit/test_engine_stream_events.py:137",
+        "unit/test_engine_stream_events.py:138",
         None,
     );
     Object::None
@@ -583,7 +583,7 @@ fn r#TestParidadeComOSchemaPydantic__test_subagent_output(__args: Args) -> Objec
             &object::local(&r#nativo, "nativo"),
             &object::local(&r#pydantic, "pydantic"),
         ),
-        "unit/test_engine_stream_events.py:148",
+        "unit/test_engine_stream_events.py:149",
         None,
     );
     object::assert_(
@@ -594,7 +594,7 @@ fn r#TestParidadeComOSchemaPydantic__test_subagent_output(__args: Args) -> Objec
             ),
             &object::str_("subagent_output"),
         ),
-        "unit/test_engine_stream_events.py:149",
+        "unit/test_engine_stream_events.py:150",
         None,
     );
     Object::None
@@ -643,7 +643,7 @@ fn r#TestParidadeComOSchemaPydantic__test_node_status(__args: Args) -> Object {
             &object::local(&r#nativo, "nativo"),
             &object::local(&r#pydantic, "pydantic"),
         ),
-        "unit/test_engine_stream_events.py:158",
+        "unit/test_engine_stream_events.py:159",
         None,
     );
     object::assert_(
@@ -654,7 +654,7 @@ fn r#TestParidadeComOSchemaPydantic__test_node_status(__args: Args) -> Object {
             ),
             &object::str_("node"),
         ),
-        "unit/test_engine_stream_events.py:159",
+        "unit/test_engine_stream_events.py:160",
         None,
     );
     Object::None
@@ -721,7 +721,7 @@ fn r#TestParidadeComOSchemaPydantic__test_rag_citations(__args: Args) -> Object 
             &object::local(&r#nativo, "nativo"),
             &object::local(&r#pydantic, "pydantic"),
         ),
-        "unit/test_engine_stream_events.py:174",
+        "unit/test_engine_stream_events.py:175",
         None,
     );
     object::assert_(
@@ -732,7 +732,7 @@ fn r#TestParidadeComOSchemaPydantic__test_rag_citations(__args: Args) -> Object 
             ),
             &object::str_("rag_citations"),
         ),
-        "unit/test_engine_stream_events.py:175",
+        "unit/test_engine_stream_events.py:176",
         None,
     );
     Object::None
@@ -787,7 +787,7 @@ fn r#TestParidadeComOSchemaPydantic__test_hitl_requested(__args: Args) -> Object
             &object::local(&r#nativo, "nativo"),
             &object::local(&r#pydantic, "pydantic"),
         ),
-        "unit/test_engine_stream_events.py:198",
+        "unit/test_engine_stream_events.py:199",
         None,
     );
     object::assert_(
@@ -798,7 +798,7 @@ fn r#TestParidadeComOSchemaPydantic__test_hitl_requested(__args: Args) -> Object
             ),
             &object::str_("hitl"),
         ),
-        "unit/test_engine_stream_events.py:199",
+        "unit/test_engine_stream_events.py:200",
         None,
     );
     Object::None
@@ -845,7 +845,7 @@ fn r#TestParidadeComOSchemaPydantic__test_workbench_invalidate(__args: Args) -> 
             &object::local(&r#nativo, "nativo"),
             &object::local(&r#pydantic, "pydantic"),
         ),
-        "unit/test_engine_stream_events.py:206",
+        "unit/test_engine_stream_events.py:207",
         None,
     );
     object::assert_(
@@ -856,7 +856,7 @@ fn r#TestParidadeComOSchemaPydantic__test_workbench_invalidate(__args: Args) -> 
             ),
             &object::str_("workbench_invalidate"),
         ),
-        "unit/test_engine_stream_events.py:207",
+        "unit/test_engine_stream_events.py:208",
         None,
     );
     Object::None
@@ -917,7 +917,7 @@ fn r#TestParidadeComOSchemaPydantic__test_structured_question_requested(__args: 
             &object::local(&r#nativo, "nativo"),
             &object::local(&r#pydantic, "pydantic"),
         ),
-        "unit/test_engine_stream_events.py:230",
+        "unit/test_engine_stream_events.py:231",
         None,
     );
     object::assert_(
@@ -928,7 +928,7 @@ fn r#TestParidadeComOSchemaPydantic__test_structured_question_requested(__args: 
             ),
             &object::str_("structured_question"),
         ),
-        "unit/test_engine_stream_events.py:231",
+        "unit/test_engine_stream_events.py:232",
         None,
     );
     Object::None
@@ -993,7 +993,7 @@ fn r#TestParidadeComOSchemaPydantic__test_todos_updated(__args: Args) -> Object 
             &object::local(&r#nativo, "nativo"),
             &object::local(&r#pydantic, "pydantic"),
         ),
-        "unit/test_engine_stream_events.py:242",
+        "unit/test_engine_stream_events.py:243",
         None,
     );
     object::assert_(
@@ -1004,7 +1004,7 @@ fn r#TestParidadeComOSchemaPydantic__test_todos_updated(__args: Args) -> Object 
             ),
             &object::str_("todos_updated"),
         ),
-        "unit/test_engine_stream_events.py:243",
+        "unit/test_engine_stream_events.py:244",
         None,
     );
     Object::None
@@ -1051,7 +1051,7 @@ fn r#TestParidadeComOSchemaPydantic__test_model_switched(__args: Args) -> Object
             &object::local(&r#nativo, "nativo"),
             &object::local(&r#pydantic, "pydantic"),
         ),
-        "unit/test_engine_stream_events.py:254",
+        "unit/test_engine_stream_events.py:255",
         None,
     );
     object::assert_(
@@ -1062,7 +1062,7 @@ fn r#TestParidadeComOSchemaPydantic__test_model_switched(__args: Args) -> Object
             ),
             &object::str_("model_switched"),
         ),
-        "unit/test_engine_stream_events.py:255",
+        "unit/test_engine_stream_events.py:256",
         None,
     );
     Object::None
@@ -1115,7 +1115,7 @@ fn r#TestParidadeComOSchemaPydantic__test_ui_metrics(__args: Args) -> Object {
             &object::local(&r#nativo, "nativo"),
             &object::local(&r#pydantic, "pydantic"),
         ),
-        "unit/test_engine_stream_events.py:262",
+        "unit/test_engine_stream_events.py:263",
         None,
     );
     object::assert_(
@@ -1126,7 +1126,7 @@ fn r#TestParidadeComOSchemaPydantic__test_ui_metrics(__args: Args) -> Object {
             ),
             &object::str_("ui_metrics"),
         ),
-        "unit/test_engine_stream_events.py:263",
+        "unit/test_engine_stream_events.py:264",
         None,
     );
     Object::None
@@ -1179,7 +1179,7 @@ fn r#TestParidadeComOSchemaPydantic__test_error_signal(__args: Args) -> Object {
                 Args::new(vec![object::str_(" "), object::str_("")], vec![]),
             ),
         ),
-        "unit/test_engine_stream_events.py:272",
+        "unit/test_engine_stream_events.py:273",
         None,
     );
     r#pydantic = object::call(
@@ -1203,7 +1203,7 @@ fn r#TestParidadeComOSchemaPydantic__test_error_signal(__args: Args) -> Object {
             &object::local(&r#nativo, "nativo"),
             &object::local(&r#pydantic, "pydantic"),
         ),
-        "unit/test_engine_stream_events.py:276",
+        "unit/test_engine_stream_events.py:277",
         None,
     );
     object::assert_(
@@ -1214,7 +1214,7 @@ fn r#TestParidadeComOSchemaPydantic__test_error_signal(__args: Args) -> Object {
             ),
             &object::str_("error"),
         ),
-        "unit/test_engine_stream_events.py:277",
+        "unit/test_engine_stream_events.py:278",
         None,
     );
     Object::None
@@ -1261,7 +1261,7 @@ fn r#TestParidadeComOSchemaPydantic__test_done(__args: Args) -> Object {
             &object::local(&r#nativo, "nativo"),
             &object::local(&r#pydantic, "pydantic"),
         ),
-        "unit/test_engine_stream_events.py:284",
+        "unit/test_engine_stream_events.py:285",
         None,
     );
     object::assert_(
@@ -1272,7 +1272,7 @@ fn r#TestParidadeComOSchemaPydantic__test_done(__args: Args) -> Object {
             ),
             &object::str_("done"),
         ),
-        "unit/test_engine_stream_events.py:285",
+        "unit/test_engine_stream_events.py:286",
         None,
     );
     Object::None

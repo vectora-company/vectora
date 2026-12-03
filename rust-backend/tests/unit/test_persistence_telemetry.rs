@@ -183,7 +183,7 @@ fn r#TestRecordToolCall__test_retrieval_registra_hash_sem_persistir_consulta(
                 )),
                 &object::str_("retrieval"),
             ),
-            "unit/test_persistence_telemetry.py:77",
+            "unit/test_persistence_telemetry.py:78",
             None,
         );
         object::assert_(
@@ -194,7 +194,7 @@ fn r#TestRecordToolCall__test_retrieval_registra_hash_sem_persistir_consulta(
                 ],
                 vec![],
             )),
-            "unit/test_persistence_telemetry.py:78",
+            "unit/test_persistence_telemetry.py:79",
             None,
         );
         object::assert_(
@@ -208,7 +208,7 @@ fn r#TestRecordToolCall__test_retrieval_registra_hash_sem_persistir_consulta(
                 )),
                 &object::str_("segredo de usuário"),
             ),
-            "unit/test_persistence_telemetry.py:79",
+            "unit/test_persistence_telemetry.py:80",
             None,
         );
         object::assert_(
@@ -222,7 +222,7 @@ fn r#TestRecordToolCall__test_retrieval_registra_hash_sem_persistir_consulta(
                 )),
                 &Object::Int(1),
             ),
-            "unit/test_persistence_telemetry.py:80",
+            "unit/test_persistence_telemetry.py:81",
             None,
         );
         object::assert_(
@@ -236,7 +236,7 @@ fn r#TestRecordToolCall__test_retrieval_registra_hash_sem_persistir_consulta(
                 )),
                 &Object::Int(2),
             ),
-            "unit/test_persistence_telemetry.py:81",
+            "unit/test_persistence_telemetry.py:82",
             None,
         );
         object::assert_(
@@ -250,7 +250,7 @@ fn r#TestRecordToolCall__test_retrieval_registra_hash_sem_persistir_consulta(
                 )),
                 &object::str_("hybrid_rrf"),
             ),
-            "unit/test_persistence_telemetry.py:82",
+            "unit/test_persistence_telemetry.py:83",
             None,
         );
         object::assert_(
@@ -261,7 +261,7 @@ fn r#TestRecordToolCall__test_retrieval_registra_hash_sem_persistir_consulta(
                 )),
                 &object::str_("CohereRerank"),
             ),
-            "unit/test_persistence_telemetry.py:83",
+            "unit/test_persistence_telemetry.py:84",
             None,
         );
         object::assert_(
@@ -272,7 +272,7 @@ fn r#TestRecordToolCall__test_retrieval_registra_hash_sem_persistir_consulta(
                     vec![],
                 ),
             )),
-            "unit/test_persistence_telemetry.py:84",
+            "unit/test_persistence_telemetry.py:85",
             None,
         );
         object::assert_(
@@ -286,7 +286,7 @@ fn r#TestRecordToolCall__test_retrieval_registra_hash_sem_persistir_consulta(
                 )),
                 &object::str_("applied"),
             ),
-            "unit/test_persistence_telemetry.py:85",
+            "unit/test_persistence_telemetry.py:86",
             None,
         );
         Object::None
@@ -341,7 +341,7 @@ fn r#TestRecordToolCall__test_storage_operation_registra_custo_sem_namespace_pla
                 )),
                 &object::str_("storage_operation"),
             ),
-            "unit/test_persistence_telemetry.py:103",
+            "unit/test_persistence_telemetry.py:104",
             None,
         );
         object::assert_(
@@ -355,7 +355,7 @@ fn r#TestRecordToolCall__test_storage_operation_registra_custo_sem_namespace_pla
                 )),
                 &object::str_("sqlite"),
             ),
-            "unit/test_persistence_telemetry.py:104",
+            "unit/test_persistence_telemetry.py:105",
             None,
         );
         object::assert_(
@@ -369,7 +369,7 @@ fn r#TestRecordToolCall__test_storage_operation_registra_custo_sem_namespace_pla
                 )),
                 &object::str_("put"),
             ),
-            "unit/test_persistence_telemetry.py:105",
+            "unit/test_persistence_telemetry.py:106",
             None,
         );
         object::assert_(
@@ -383,7 +383,7 @@ fn r#TestRecordToolCall__test_storage_operation_registra_custo_sem_namespace_pla
                 )),
                 &Object::Int(128),
             ),
-            "unit/test_persistence_telemetry.py:106",
+            "unit/test_persistence_telemetry.py:107",
             None,
         );
         object::assert_(
@@ -397,7 +397,7 @@ fn r#TestRecordToolCall__test_storage_operation_registra_custo_sem_namespace_pla
                 )),
                 &Object::Int(1),
             ),
-            "unit/test_persistence_telemetry.py:107",
+            "unit/test_persistence_telemetry.py:108",
             None,
         );
         object::assert_(
@@ -408,7 +408,7 @@ fn r#TestRecordToolCall__test_storage_operation_registra_custo_sem_namespace_pla
                 ],
                 vec![],
             )),
-            "unit/test_persistence_telemetry.py:108",
+            "unit/test_persistence_telemetry.py:109",
             None,
         );
         object::assert_(
@@ -420,7 +420,7 @@ fn r#TestRecordToolCall__test_storage_operation_registra_custo_sem_namespace_pla
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_persistence_telemetry.py:109",
+            "unit/test_persistence_telemetry.py:110",
             None,
         );
         Object::None
@@ -466,7 +466,7 @@ fn r#TestRecordToolCall__test_record_media_quota_descarta_payload_sensivel(__arg
             )),
             &object::str_("media_quota.hitl_decision"),
         ),
-        "unit/test_persistence_telemetry.py:128",
+        "unit/test_persistence_telemetry.py:129",
         None,
     );
     object::assert_(
@@ -477,7 +477,7 @@ fn r#TestRecordToolCall__test_record_media_quota_descarta_payload_sensivel(__arg
                 vec![],
             ),
         )),
-        "unit/test_persistence_telemetry.py:129",
+        "unit/test_persistence_telemetry.py:130",
         None,
     );
     object::assert_(
@@ -488,7 +488,7 @@ fn r#TestRecordToolCall__test_record_media_quota_descarta_payload_sensivel(__arg
                 vec![],
             ),
         )),
-        "unit/test_persistence_telemetry.py:130",
+        "unit/test_persistence_telemetry.py:131",
         None,
     );
     object::assert_(
@@ -499,7 +499,7 @@ fn r#TestRecordToolCall__test_record_media_quota_descarta_payload_sensivel(__arg
                 vec![],
             ),
         )),
-        "unit/test_persistence_telemetry.py:131",
+        "unit/test_persistence_telemetry.py:132",
         None,
     );
     object::assert_(
@@ -513,7 +513,7 @@ fn r#TestRecordToolCall__test_record_media_quota_descarta_payload_sensivel(__arg
                 vec![],
             ),
         )),
-        "unit/test_persistence_telemetry.py:132",
+        "unit/test_persistence_telemetry.py:133",
         None,
     );
     Object::None
@@ -611,7 +611,7 @@ fn r#TestRecordToolCall__test_success_and_error_events_never_raise(__args: Args)
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_persistence_telemetry.py:164",
+            "unit/test_persistence_telemetry.py:165",
             None,
         );
         let __values1 = object::unpack(
@@ -631,7 +631,7 @@ fn r#TestRecordToolCall__test_success_and_error_events_never_raise(__args: Args)
                 )),
                 &object::str_("tool_call"),
             ),
-            "unit/test_persistence_telemetry.py:167",
+            "unit/test_persistence_telemetry.py:168",
             None,
         );
         object::assert_(
@@ -645,7 +645,7 @@ fn r#TestRecordToolCall__test_success_and_error_events_never_raise(__args: Args)
                 )),
                 &object::str_("web_search"),
             ),
-            "unit/test_persistence_telemetry.py:168",
+            "unit/test_persistence_telemetry.py:169",
             None,
         );
         object::assert_(
@@ -659,7 +659,7 @@ fn r#TestRecordToolCall__test_success_and_error_events_never_raise(__args: Args)
                 )),
                 &Object::Bool(true),
             ),
-            "unit/test_persistence_telemetry.py:169",
+            "unit/test_persistence_telemetry.py:170",
             None,
         );
         object::assert_(
@@ -676,7 +676,7 @@ fn r#TestRecordToolCall__test_success_and_error_events_never_raise(__args: Args)
                     object::str_("vectora telemetry"),
                 )]),
             ),
-            "unit/test_persistence_telemetry.py:170",
+            "unit/test_persistence_telemetry.py:171",
             None,
         );
         object::assert_(
@@ -690,7 +690,7 @@ fn r#TestRecordToolCall__test_success_and_error_events_never_raise(__args: Args)
                     vec![],
                 ),
             )),
-            "unit/test_persistence_telemetry.py:171",
+            "unit/test_persistence_telemetry.py:172",
             None,
         );
         object::assert_(
@@ -704,7 +704,7 @@ fn r#TestRecordToolCall__test_success_and_error_events_never_raise(__args: Args)
                 )),
                 &object::str_("tool_call"),
             ),
-            "unit/test_persistence_telemetry.py:173",
+            "unit/test_persistence_telemetry.py:174",
             None,
         );
         object::assert_(
@@ -718,7 +718,7 @@ fn r#TestRecordToolCall__test_success_and_error_events_never_raise(__args: Args)
                 )),
                 &object::str_("fetch_url"),
             ),
-            "unit/test_persistence_telemetry.py:174",
+            "unit/test_persistence_telemetry.py:175",
             None,
         );
         object::assert_(
@@ -732,7 +732,7 @@ fn r#TestRecordToolCall__test_success_and_error_events_never_raise(__args: Args)
                 )),
                 &Object::Bool(false),
             ),
-            "unit/test_persistence_telemetry.py:175",
+            "unit/test_persistence_telemetry.py:176",
             None,
         );
         object::assert_(
@@ -746,21 +746,27 @@ fn r#TestRecordToolCall__test_success_and_error_events_never_raise(__args: Args)
                 )),
                 &object::str_("ValueError"),
             ),
-            "unit/test_persistence_telemetry.py:176",
+            "unit/test_persistence_telemetry.py:177",
             None,
         );
         object::assert_(
             &object::in_(
                 &object::str_("timeout"),
-                &r#_field(Args::new(
-                    vec![
-                        object::local(&r#err_record, "err_record"),
-                        object::str_("error_message"),
-                    ],
-                    vec![],
-                )),
+                &object::call(
+                    &object::name("tests.json_values.as_str"),
+                    Args::new(
+                        vec![r#_field(Args::new(
+                            vec![
+                                object::local(&r#err_record, "err_record"),
+                                object::str_("error_message"),
+                            ],
+                            vec![],
+                        ))],
+                        vec![],
+                    ),
+                ),
             ),
-            "unit/test_persistence_telemetry.py:177",
+            "unit/test_persistence_telemetry.py:178",
             None,
         );
         Object::None
@@ -815,7 +821,7 @@ fn r#TestRecordToolCall__test_disabled_telemetry_is_noop(__args: Args) -> Object
                 &object::getattr(&object::local(&r#captured, "captured"), "records"),
                 &object::list(vec![]),
             ),
-            "unit/test_persistence_telemetry.py:189",
+            "unit/test_persistence_telemetry.py:190",
             None,
         );
         Object::None
@@ -885,7 +891,7 @@ fn r#TestRecordToolCall__test_record_error_does_not_raise(__args: Args) -> Objec
             ),
             &Object::Int(1),
         ),
-        "unit/test_persistence_telemetry.py:203",
+        "unit/test_persistence_telemetry.py:204",
         None,
     );
     object::assert_(
@@ -902,7 +908,7 @@ fn r#TestRecordToolCall__test_record_error_does_not_raise(__args: Args) -> Objec
             )),
             &object::str_("unhandled_error"),
         ),
-        "unit/test_persistence_telemetry.py:204",
+        "unit/test_persistence_telemetry.py:205",
         None,
     );
     object::assert_(
@@ -919,7 +925,7 @@ fn r#TestRecordToolCall__test_record_error_does_not_raise(__args: Args) -> Objec
             )),
             &object::str_("agent_turn"),
         ),
-        "unit/test_persistence_telemetry.py:205",
+        "unit/test_persistence_telemetry.py:206",
         None,
     );
     object::assert_(
@@ -936,7 +942,7 @@ fn r#TestRecordToolCall__test_record_error_does_not_raise(__args: Args) -> Objec
             )),
             &object::str_("RuntimeError"),
         ),
-        "unit/test_persistence_telemetry.py:206",
+        "unit/test_persistence_telemetry.py:207",
         None,
     );
     Object::None
@@ -996,7 +1002,7 @@ fn r#TestTurnEvents__test_turn_start_and_end_record_status_and_duration(__args: 
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_persistence_telemetry.py:221",
+            "unit/test_persistence_telemetry.py:222",
             None,
         );
         let __values4 = object::unpack(
@@ -1016,7 +1022,7 @@ fn r#TestTurnEvents__test_turn_start_and_end_record_status_and_duration(__args: 
                 )),
                 &object::str_("turn_start"),
             ),
-            "unit/test_persistence_telemetry.py:223",
+            "unit/test_persistence_telemetry.py:224",
             None,
         );
         object::assert_(
@@ -1027,7 +1033,7 @@ fn r#TestTurnEvents__test_turn_start_and_end_record_status_and_duration(__args: 
                 )),
                 &Object::Int(7),
             ),
-            "unit/test_persistence_telemetry.py:224",
+            "unit/test_persistence_telemetry.py:225",
             None,
         );
         object::assert_(
@@ -1041,7 +1047,7 @@ fn r#TestTurnEvents__test_turn_start_and_end_record_status_and_duration(__args: 
                 )),
                 &object::str_("turn_end"),
             ),
-            "unit/test_persistence_telemetry.py:225",
+            "unit/test_persistence_telemetry.py:226",
             None,
         );
         object::assert_(
@@ -1052,7 +1058,7 @@ fn r#TestTurnEvents__test_turn_start_and_end_record_status_and_duration(__args: 
                 )),
                 &object::str_("ok"),
             ),
-            "unit/test_persistence_telemetry.py:226",
+            "unit/test_persistence_telemetry.py:227",
             None,
         );
         object::assert_(
@@ -1063,7 +1069,7 @@ fn r#TestTurnEvents__test_turn_start_and_end_record_status_and_duration(__args: 
                 )),
                 &Object::Float(980.12),
             ),
-            "unit/test_persistence_telemetry.py:227",
+            "unit/test_persistence_telemetry.py:228",
             None,
         );
         Object::None
@@ -1166,7 +1172,7 @@ fn r#TestServerStartupWiresTelemetry__test_lifespan_calls_telemetry_configure(
     }
     object::assert_(
         &object::getitem(&object::local(&r#called, "called"), &object::str_("value")),
-        "unit/test_persistence_telemetry.py:255",
+        "unit/test_persistence_telemetry.py:256",
         Some(object::str_(
             "_lifespan não chamou telemetry.configure() — a telemetria nativa não seria habilitada no startup do backend.",
         )),
@@ -1208,7 +1214,7 @@ fn r#TestTruncate__test_short_text_kept_as_is_long_text_gets_ellipsis(__args: Ar
             ),
             &object::local(&r#short, "short"),
         ),
-        "unit/test_persistence_telemetry.py:268",
+        "unit/test_persistence_telemetry.py:269",
         None,
     );
     r#truncated = object::call(
@@ -1223,7 +1229,7 @@ fn r#TestTruncate__test_short_text_kept_as_is_long_text_gets_ellipsis(__args: Ar
                 &object::str_("…"),
             ),
         ),
-        "unit/test_persistence_telemetry.py:270",
+        "unit/test_persistence_telemetry.py:271",
         None,
     );
     object::assert_(
@@ -1234,7 +1240,7 @@ fn r#TestTruncate__test_short_text_kept_as_is_long_text_gets_ellipsis(__args: Ar
             ),
             &Object::Int(201),
         ),
-        "unit/test_persistence_telemetry.py:271",
+        "unit/test_persistence_telemetry.py:272",
         None,
     );
     Object::None
@@ -1269,7 +1275,7 @@ fn r#TestSummarizeArgs__test_empty_and_none_args_return_empty_dict(__args: Args)
             ),
             &object::dict(vec![]),
         ),
-        "unit/test_persistence_telemetry.py:277",
+        "unit/test_persistence_telemetry.py:278",
         None,
     );
     object::assert_(
@@ -1280,7 +1286,7 @@ fn r#TestSummarizeArgs__test_empty_and_none_args_return_empty_dict(__args: Args)
             ),
             &object::dict(vec![]),
         ),
-        "unit/test_persistence_telemetry.py:278",
+        "unit/test_persistence_telemetry.py:279",
         None,
     );
     Object::None
@@ -1332,7 +1338,7 @@ fn r#TestSummarizeArgs__test_values_are_stringified_and_truncated(__args: Args) 
             &object::getitem(&object::local(&r#result, "result"), &object::str_("query")),
             &object::str_("vectora"),
         ),
-        "unit/test_persistence_telemetry.py:299",
+        "unit/test_persistence_telemetry.py:300",
         None,
     );
     object::assert_(
@@ -1346,7 +1352,7 @@ fn r#TestSummarizeArgs__test_values_are_stringified_and_truncated(__args: Args) 
                 &object::str_("…"),
             ),
         ),
-        "unit/test_persistence_telemetry.py:300",
+        "unit/test_persistence_telemetry.py:301",
         None,
     );
     object::assert_(
@@ -1354,7 +1360,7 @@ fn r#TestSummarizeArgs__test_values_are_stringified_and_truncated(__args: Args) 
             &object::getitem(&object::local(&r#result, "result"), &object::str_("broken")),
             &object::str_("<unrepr>"),
         ),
-        "unit/test_persistence_telemetry.py:301",
+        "unit/test_persistence_telemetry.py:302",
         None,
     );
     object::assert_(
@@ -1362,7 +1368,7 @@ fn r#TestSummarizeArgs__test_values_are_stringified_and_truncated(__args: Args) 
             &object::getitem(&object::local(&r#result, "result"), &object::str_("n")),
             &object::str_("42"),
         ),
-        "unit/test_persistence_telemetry.py:302",
+        "unit/test_persistence_telemetry.py:303",
         None,
     );
     Object::None
@@ -1459,7 +1465,7 @@ fn r#TestTelemetryJSONFormatter__test_format_produces_valid_json_with_present_fi
             ),
             &object::str_("tool_call"),
         ),
-        "unit/test_persistence_telemetry.py:325",
+        "unit/test_persistence_telemetry.py:326",
         None,
     );
     object::assert_(
@@ -1470,7 +1476,7 @@ fn r#TestTelemetryJSONFormatter__test_format_produces_valid_json_with_present_fi
             ),
             &object::str_("web_search"),
         ),
-        "unit/test_persistence_telemetry.py:326",
+        "unit/test_persistence_telemetry.py:327",
         None,
     );
     object::assert_(
@@ -1481,7 +1487,7 @@ fn r#TestTelemetryJSONFormatter__test_format_produces_valid_json_with_present_fi
             ),
             &Object::Bool(true),
         ),
-        "unit/test_persistence_telemetry.py:327",
+        "unit/test_persistence_telemetry.py:328",
         None,
     );
     object::assert_(
@@ -1489,7 +1495,7 @@ fn r#TestTelemetryJSONFormatter__test_format_produces_valid_json_with_present_fi
             &object::str_("duration_ms"),
             &object::local(&r#payload, "payload"),
         ),
-        "unit/test_persistence_telemetry.py:328",
+        "unit/test_persistence_telemetry.py:329",
         None,
     );
     object::assert_(
@@ -1497,7 +1503,7 @@ fn r#TestTelemetryJSONFormatter__test_format_produces_valid_json_with_present_fi
             &object::str_("error_type"),
             &object::local(&r#payload, "payload"),
         ),
-        "unit/test_persistence_telemetry.py:329",
+        "unit/test_persistence_telemetry.py:330",
         None,
     );
     Object::None
@@ -1552,7 +1558,7 @@ fn r#TestTelemetryJSONFormatter__test_format_falls_back_to_message_when_no_telem
             ),
             &object::str_("mensagem crua"),
         ),
-        "unit/test_persistence_telemetry.py:343",
+        "unit/test_persistence_telemetry.py:344",
         None,
     );
     Object::None
@@ -1598,7 +1604,7 @@ fn r#TestConfigure__test_disabled_sets_logger_disabled_and_returns_false(__args:
     }
     object::assert_(
         &object::is(&object::local(&r#enabled, "enabled"), &Object::Bool(false)),
-        "unit/test_persistence_telemetry.py:354",
+        "unit/test_persistence_telemetry.py:355",
         None,
     );
     object::assert_(
@@ -1609,7 +1615,7 @@ fn r#TestConfigure__test_disabled_sets_logger_disabled_and_returns_false(__args:
             ),
             &Object::Bool(true),
         ),
-        "unit/test_persistence_telemetry.py:355",
+        "unit/test_persistence_telemetry.py:356",
         None,
     );
     Object::None
@@ -1657,7 +1663,7 @@ fn r#TestConfigure__test_enabled_without_output_path_propagates_to_root_logger(
     }
     object::assert_(
         &object::is(&object::local(&r#enabled, "enabled"), &Object::Bool(true)),
-        "unit/test_persistence_telemetry.py:365",
+        "unit/test_persistence_telemetry.py:366",
         None,
     );
     object::assert_(
@@ -1668,7 +1674,7 @@ fn r#TestConfigure__test_enabled_without_output_path_propagates_to_root_logger(
             ),
             &Object::Bool(false),
         ),
-        "unit/test_persistence_telemetry.py:366",
+        "unit/test_persistence_telemetry.py:367",
         None,
     );
     object::assert_(
@@ -1679,7 +1685,7 @@ fn r#TestConfigure__test_enabled_without_output_path_propagates_to_root_logger(
             ),
             &Object::Bool(true),
         ),
-        "unit/test_persistence_telemetry.py:367",
+        "unit/test_persistence_telemetry.py:368",
         None,
     );
     Object::None
@@ -1741,7 +1747,7 @@ fn r#TestConfigure__test_output_path_creates_dedicated_file_handler(__args: Args
             "is_dir",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_persistence_telemetry.py:378",
+        "unit/test_persistence_telemetry.py:379",
         None,
     );
     object::assert_(
@@ -1758,7 +1764,7 @@ fn r#TestConfigure__test_output_path_creates_dedicated_file_handler(__args: Args
             ),
             &Object::Int(1),
         ),
-        "unit/test_persistence_telemetry.py:379",
+        "unit/test_persistence_telemetry.py:380",
         None,
     );
     object::assert_(
@@ -1778,7 +1784,7 @@ fn r#TestConfigure__test_output_path_creates_dedicated_file_handler(__args: Args
                 vec![],
             ),
         ),
-        "unit/test_persistence_telemetry.py:380",
+        "unit/test_persistence_telemetry.py:381",
         None,
     );
     object::assert_(
@@ -1789,7 +1795,7 @@ fn r#TestConfigure__test_output_path_creates_dedicated_file_handler(__args: Args
             ),
             &Object::Bool(false),
         ),
-        "unit/test_persistence_telemetry.py:381",
+        "unit/test_persistence_telemetry.py:382",
         None,
     );
     for __item15 in object::iter(&object::call(
@@ -1890,7 +1896,7 @@ fn r#TestConfigure__test_repeated_configure_with_same_path_does_not_duplicate_ha
             ),
             &Object::Int(1),
         ),
-        "unit/test_persistence_telemetry.py:402",
+        "unit/test_persistence_telemetry.py:403",
         None,
     );
     for __item18 in object::iter(&object::call(
@@ -1952,7 +1958,7 @@ fn r#TestConfigure__test_settings_unavailable_falls_back_to_enabled_true(__args:
     }
     object::assert_(
         &object::is(&object::local(&r#enabled, "enabled"), &Object::Bool(true)),
-        "unit/test_persistence_telemetry.py:415",
+        "unit/test_persistence_telemetry.py:416",
         None,
     );
     Object::None
@@ -1997,7 +2003,7 @@ fn r#TestRecordToolCallEdgeCases__test_none_args_produce_empty_summary(__args: A
                 )),
                 &object::dict(vec![]),
             ),
-            "unit/test_persistence_telemetry.py:425",
+            "unit/test_persistence_telemetry.py:426",
             None,
         );
         Object::None
@@ -2039,7 +2045,7 @@ fn r#TestRecordToolCallEdgeCases__test_failure_without_explicit_error_object_sti
                 &object::getattr(&object::local(&r#record, "record"), "levelno"),
                 &object::name("logging.ERROR"),
             ),
-            "unit/test_persistence_telemetry.py:439",
+            "unit/test_persistence_telemetry.py:440",
             None,
         );
         object::assert_(
@@ -2053,7 +2059,7 @@ fn r#TestRecordToolCallEdgeCases__test_failure_without_explicit_error_object_sti
                     vec![],
                 ),
             )),
-            "unit/test_persistence_telemetry.py:440",
+            "unit/test_persistence_telemetry.py:441",
             None,
         );
         Object::None
@@ -2099,7 +2105,7 @@ fn r#TestRecordToolCallEdgeCases__test_session_id_defaults_to_none_when_not_prov
                 )),
                 &Object::None,
             ),
-            "unit/test_persistence_telemetry.py:450",
+            "unit/test_persistence_telemetry.py:451",
             None,
         );
         Object::None
@@ -2146,21 +2152,27 @@ fn r#TestRecordErrorEdgeCases__test_extra_fields_are_included_in_the_event(__arg
             )),
             &object::str_("turn-9"),
         ),
-        "unit/test_persistence_telemetry.py:464",
+        "unit/test_persistence_telemetry.py:465",
         None,
     );
     object::assert_(
         &object::in_(
             &object::str_("payload"),
-            &r#_field(Args::new(
-                vec![
-                    object::local(&r#record, "record"),
-                    object::str_("error_message"),
-                ],
-                vec![],
-            )),
+            &object::call(
+                &object::name("tests.json_values.as_str"),
+                Args::new(
+                    vec![r#_field(Args::new(
+                        vec![
+                            object::local(&r#record, "record"),
+                            object::str_("error_message"),
+                        ],
+                        vec![],
+                    ))],
+                    vec![],
+                ),
+            ),
         ),
-        "unit/test_persistence_telemetry.py:465",
+        "unit/test_persistence_telemetry.py:466",
         None,
     );
     Object::None
@@ -2192,16 +2204,22 @@ fn r#TestRecordErrorEdgeCases__test_long_error_message_is_truncated(__args: Args
             vec![],
         ),
     );
-    r#message = r#_field(Args::new(
-        vec![
-            object::getitem(
-                &object::getattr(&object::local(&r#captured, "captured"), "records"),
-                &Object::Int(0),
-            ),
-            object::str_("error_message"),
-        ],
-        vec![],
-    ));
+    r#message = object::call(
+        &object::name("tests.json_values.as_str"),
+        Args::new(
+            vec![r#_field(Args::new(
+                vec![
+                    object::getitem(
+                        &object::getattr(&object::local(&r#captured, "captured"), "records"),
+                        &Object::Int(0),
+                    ),
+                    object::str_("error_message"),
+                ],
+                vec![],
+            ))],
+            vec![],
+        ),
+    );
     object::assert_(
         &object::cmp_eq(
             &object::call(
@@ -2210,7 +2228,7 @@ fn r#TestRecordErrorEdgeCases__test_long_error_message_is_truncated(__args: Args
             ),
             &Object::Int(201),
         ),
-        "unit/test_persistence_telemetry.py:473",
+        "unit/test_persistence_telemetry.py:474",
         None,
     );
     object::assert_(
@@ -2219,7 +2237,7 @@ fn r#TestRecordErrorEdgeCases__test_long_error_message_is_truncated(__args: Args
             "endswith",
             Args::new(vec![object::str_("…")], vec![]),
         ),
-        "unit/test_persistence_telemetry.py:474",
+        "unit/test_persistence_telemetry.py:475",
         None,
     );
     Object::None
@@ -2267,7 +2285,7 @@ fn r#TestEmitNeverRaises__test_internal_logging_failure_is_swallowed(__args: Arg
                 &object::getattr(&object::local(&r#captured, "captured"), "records"),
                 &object::list(vec![]),
             ),
-            "unit/test_persistence_telemetry.py:485",
+            "unit/test_persistence_telemetry.py:486",
             None,
         );
         let __manager22 = object::call(
@@ -2369,7 +2387,7 @@ fn r#TestSingleton__test_module_level_telemetry_is_a_vectora_telemetry_instance(
                 vec![],
             ),
         ),
-        "unit/test_persistence_telemetry.py:498",
+        "unit/test_persistence_telemetry.py:499",
         None,
     );
     Object::None

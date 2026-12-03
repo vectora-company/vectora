@@ -15,37 +15,41 @@ static LOCAL: Table = Table {
     capabilities: &[],
 };
 
+fn r#_User____init__(__args: Args) -> Object {
+    let mut self__ = __args.bind(0, "self", None);
+    let mut r#id_ = __args.bind(1, "id_", None);
+    let mut r#role_ = __args.bind(2, "role_", None);
+    object::setattr(
+        &object::local(&self__, "self"),
+        "id",
+        object::local(&r#id_, "id_"),
+    );
+    object::setattr(
+        &object::local(&self__, "self"),
+        "role",
+        object::local(&r#role_, "role_"),
+    );
+    Object::None
+}
+
+fn __class__User() -> Object {
+    static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
+    VALUE
+        .get_or_init(|| {
+            classes::class(
+                "_User",
+                vec![],
+                vec![("__init__", object::func("__init__", r#_User____init__))],
+            )
+        })
+        .clone()
+}
+
 fn r#make_user(__args: Args) -> Object {
     let mut r#role = __args.bind(0, "role", None);
     let mut r#uid = __args.bind(1, "uid", Some(object::str_("u-1")));
-    let mut r#_User = Object::Unbound;
-    r#_User = classes::class(
-        "_User",
-        vec![],
-        vec![(
-            "__init__",
-            object::func("__init__", {
-                move |__args: Args| -> Object {
-                    let mut self__ = __args.bind(0, "self", None);
-                    let mut r#id_ = __args.bind(1, "id_", None);
-                    let mut r#role_ = __args.bind(2, "role_", None);
-                    object::setattr(
-                        &object::local(&self__, "self"),
-                        "id",
-                        object::local(&r#id_, "id_"),
-                    );
-                    object::setattr(
-                        &object::local(&self__, "self"),
-                        "role",
-                        object::local(&r#role_, "role_"),
-                    );
-                    Object::None
-                }
-            }),
-        )],
-    );
     return object::call(
-        &object::local(&r#_User, "_User"),
+        &__class__User(),
         Args::new(
             vec![object::local(&r#uid, "uid"), object::local(&r#role, "role")],
             vec![],
@@ -67,7 +71,7 @@ fn r#TestRoleLevel__test_hierarchy_order(__args: Args) -> Object {
                 Args::new(vec![object::str_("member")], vec![]),
             ),
         ),
-        "unit/test_services_permissions.py:42",
+        "unit/test_services_permissions.py:44",
         None,
     );
     object::assert_(
@@ -81,7 +85,7 @@ fn r#TestRoleLevel__test_hierarchy_order(__args: Args) -> Object {
                 Args::new(vec![object::str_("admin")], vec![]),
             ),
         ),
-        "unit/test_services_permissions.py:43",
+        "unit/test_services_permissions.py:45",
         None,
     );
     object::assert_(
@@ -95,7 +99,7 @@ fn r#TestRoleLevel__test_hierarchy_order(__args: Args) -> Object {
                 Args::new(vec![object::str_("root")], vec![]),
             ),
         ),
-        "unit/test_services_permissions.py:44",
+        "unit/test_services_permissions.py:46",
         None,
     );
     Object::None
@@ -111,7 +115,7 @@ fn r#TestRoleLevel__test_unknown_role_returns_negative(__args: Args) -> Object {
             ),
             &Object::Int(0),
         ),
-        "unit/test_services_permissions.py:49",
+        "unit/test_services_permissions.py:51",
         None,
     );
     Object::None
@@ -169,7 +173,7 @@ fn r#TestHasMinRole__test_role_comparisons(__args: Args) -> Object {
             ),
             &object::local(&r#expected, "expected"),
         ),
-        "unit/test_services_permissions.py:79",
+        "unit/test_services_permissions.py:83",
         None,
     );
     Object::None
@@ -185,7 +189,7 @@ fn r#TestHasMinRole__test_none_user_returns_false(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_services_permissions.py:84",
+        "unit/test_services_permissions.py:88",
         None,
     );
     Object::None
@@ -267,7 +271,7 @@ fn r#TestRequireMinRole__test_insufficient_role_raises_403(__args: Args) -> Obje
             ),
             &Object::Int(403),
         ),
-        "unit/test_services_permissions.py:105",
+        "unit/test_services_permissions.py:109",
         None,
     );
     Object::None
@@ -302,7 +306,7 @@ fn r#TestRequireMinRole__test_none_user_raises_403(__args: Args) -> Object {
             ),
             &Object::Int(403),
         ),
-        "unit/test_services_permissions.py:112",
+        "unit/test_services_permissions.py:116",
         None,
     );
     Object::None
@@ -364,7 +368,7 @@ fn r#TestCanAccessThread__test_root_accesses_any_thread(__args: Args) -> Object 
             ),
             &Object::Bool(true),
         ),
-        "unit/test_services_permissions.py:125",
+        "unit/test_services_permissions.py:129",
         None,
     );
     Object::None
@@ -391,7 +395,7 @@ fn r#TestCanAccessThread__test_admin_accesses_any_thread(__args: Args) -> Object
             ),
             &Object::Bool(true),
         ),
-        "unit/test_services_permissions.py:131",
+        "unit/test_services_permissions.py:135",
         None,
     );
     Object::None
@@ -418,7 +422,7 @@ fn r#TestCanAccessThread__test_member_accesses_own_thread(__args: Args) -> Objec
             ),
             &Object::Bool(true),
         ),
-        "unit/test_services_permissions.py:137",
+        "unit/test_services_permissions.py:141",
         None,
     );
     Object::None
@@ -442,7 +446,7 @@ fn r#TestCanAccessThread__test_member_cannot_access_other_thread(__args: Args) -
             ),
             &Object::Bool(false),
         ),
-        "unit/test_services_permissions.py:143",
+        "unit/test_services_permissions.py:147",
         None,
     );
     Object::None
@@ -466,7 +470,7 @@ fn r#TestCanAccessThread__test_member_accesses_unowned_thread(__args: Args) -> O
             ),
             &Object::Bool(true),
         ),
-        "unit/test_services_permissions.py:149",
+        "unit/test_services_permissions.py:153",
         None,
     );
     Object::None
@@ -482,7 +486,7 @@ fn r#TestCanAccessThread__test_none_user_returns_false(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_services_permissions.py:154",
+        "unit/test_services_permissions.py:158",
         None,
     );
     Object::None
@@ -562,7 +566,7 @@ fn r#TestCanDeleteThread__test_admin_deletes_any(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_services_permissions.py:167",
+        "unit/test_services_permissions.py:171",
         None,
     );
     Object::None
@@ -586,7 +590,7 @@ fn r#TestCanDeleteThread__test_member_deletes_own(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_services_permissions.py:173",
+        "unit/test_services_permissions.py:177",
         None,
     );
     Object::None
@@ -610,7 +614,7 @@ fn r#TestCanDeleteThread__test_member_cannot_delete_other(__args: Args) -> Objec
             ),
             &Object::Bool(false),
         ),
-        "unit/test_services_permissions.py:179",
+        "unit/test_services_permissions.py:183",
         None,
     );
     Object::None
@@ -672,7 +676,7 @@ fn r#TestCanRunTerminal__test_root_runs_anywhere(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_services_permissions.py:192",
+        "unit/test_services_permissions.py:196",
         None,
     );
     Object::None
@@ -699,7 +703,7 @@ fn r#TestCanRunTerminal__test_admin_runs_anywhere(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_services_permissions.py:198",
+        "unit/test_services_permissions.py:202",
         None,
     );
     Object::None
@@ -723,7 +727,7 @@ fn r#TestCanRunTerminal__test_member_runs_own_workspace(__args: Args) -> Object 
             ),
             &Object::Bool(true),
         ),
-        "unit/test_services_permissions.py:204",
+        "unit/test_services_permissions.py:208",
         None,
     );
     Object::None
@@ -747,7 +751,7 @@ fn r#TestCanRunTerminal__test_member_cannot_run_other_workspace(__args: Args) ->
             ),
             &Object::Bool(false),
         ),
-        "unit/test_services_permissions.py:210",
+        "unit/test_services_permissions.py:214",
         None,
     );
     Object::None
@@ -771,7 +775,7 @@ fn r#TestCanRunTerminal__test_viewer_never_runs_terminal(__args: Args) -> Object
             ),
             &Object::Bool(false),
         ),
-        "unit/test_services_permissions.py:216",
+        "unit/test_services_permissions.py:220",
         None,
     );
     object::assert_(
@@ -785,7 +789,7 @@ fn r#TestCanRunTerminal__test_viewer_never_runs_terminal(__args: Args) -> Object
             ),
             &Object::Bool(false),
         ),
-        "unit/test_services_permissions.py:217",
+        "unit/test_services_permissions.py:221",
         None,
     );
     Object::None
@@ -801,7 +805,7 @@ fn r#TestCanRunTerminal__test_none_user_returns_false(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_services_permissions.py:222",
+        "unit/test_services_permissions.py:226",
         None,
     );
     Object::None
@@ -877,7 +881,7 @@ fn r#TestAuditAndUserManagement__test_can_read_audit(__args: Args) -> Object {
             ),
             &object::local(&r#expected, "expected"),
         ),
-        "unit/test_services_permissions.py:244",
+        "unit/test_services_permissions.py:248",
         None,
     );
     Object::None
@@ -897,7 +901,7 @@ fn r#TestAuditAndUserManagement__test_can_manage_users(__args: Args) -> Object {
             ),
             &object::local(&r#expected, "expected"),
         ),
-        "unit/test_services_permissions.py:259",
+        "unit/test_services_permissions.py:263",
         None,
     );
     Object::None

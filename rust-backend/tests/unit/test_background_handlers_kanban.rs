@@ -80,44 +80,7 @@ fn r#db(__args: Args) -> Object {
                     object::setattr(
                         &object::local(&r#conn, "conn"),
                         "row_factory",
-                        object::func("<lambda>", {
-                            move |__args: Args| -> Object {
-                                let mut r#c = __args.bind(0, "c", None);
-                                let mut r#r = __args.bind(1, "r", None);
-                                object::call(
-                                    &object::name("builtins.dict"),
-                                    Args::new(
-                                        vec![object::call(
-                                            &object::name("builtins.zip"),
-                                            Args::new(
-                                                vec![
-                                                    {
-                                                        let mut __out = Vec::new();
-                                                        for __item1 in
-                                                            object::iter(&object::getattr(
-                                                                &object::local(&r#c, "c"),
-                                                                "description",
-                                                            ))
-                                                        {
-                                                            let mut r#col = Object::Unbound;
-                                                            r#col = __item1;
-                                                            __out.push(object::getitem(
-                                                                &object::local(&r#col, "col"),
-                                                                &Object::Int(0),
-                                                            ));
-                                                        }
-                                                        object::list(__out)
-                                                    },
-                                                    object::local(&r#r, "r"),
-                                                ],
-                                                vec![("strict", Object::Bool(false))],
-                                            ),
-                                        )],
-                                        vec![],
-                                    ),
-                                )
-                            }
-                        }),
+                        object::name("aiosqlite.Row"),
                     );
                     return object::local(&r#conn, "conn");
                     Object::None
@@ -250,7 +213,7 @@ fn r#test_get_tasks_devolve_status_do_kanban(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_background_handlers_kanban.py:72",
+            "unit/test_background_handlers_kanban.py:73",
             None,
         );
         object::assert_(
@@ -261,7 +224,7 @@ fn r#test_get_tasks_devolve_status_do_kanban(__args: Args) -> Object {
                 ),
                 &object::getattr(&object::local(&r#task, "task"), "id"),
             ),
-            "unit/test_background_handlers_kanban.py:73",
+            "unit/test_background_handlers_kanban.py:74",
             None,
         );
         object::assert_(
@@ -272,7 +235,7 @@ fn r#test_get_tasks_devolve_status_do_kanban(__args: Args) -> Object {
                 ),
                 &object::str_("scheduled"),
             ),
-            "unit/test_background_handlers_kanban.py:77",
+            "unit/test_background_handlers_kanban.py:78",
             None,
         );
         object::assert_(
@@ -283,7 +246,7 @@ fn r#test_get_tasks_devolve_status_do_kanban(__args: Args) -> Object {
                 ),
                 &Object::None,
             ),
-            "unit/test_background_handlers_kanban.py:78",
+            "unit/test_background_handlers_kanban.py:79",
             None,
         );
         Object::None
@@ -329,7 +292,7 @@ fn r#test_get_tasks_devolve_priority_e_agent_profile_id(__args: Args) -> Object 
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_background_handlers_kanban.py:99",
+            "unit/test_background_handlers_kanban.py:100",
             None,
         );
         object::assert_(
@@ -340,7 +303,7 @@ fn r#test_get_tasks_devolve_priority_e_agent_profile_id(__args: Args) -> Object 
                 ),
                 &object::str_("ws-1"),
             ),
-            "unit/test_background_handlers_kanban.py:100",
+            "unit/test_background_handlers_kanban.py:101",
             None,
         );
         object::assert_(
@@ -351,7 +314,7 @@ fn r#test_get_tasks_devolve_priority_e_agent_profile_id(__args: Args) -> Object 
                 ),
                 &object::str_("profile-x"),
             ),
-            "unit/test_background_handlers_kanban.py:101",
+            "unit/test_background_handlers_kanban.py:102",
             None,
         );
         object::assert_(
@@ -362,7 +325,7 @@ fn r#test_get_tasks_devolve_priority_e_agent_profile_id(__args: Args) -> Object 
                 ),
                 &object::str_("high"),
             ),
-            "unit/test_background_handlers_kanban.py:102",
+            "unit/test_background_handlers_kanban.py:103",
             None,
         );
         Object::None
@@ -402,7 +365,7 @@ fn r#test_post_task_aceita_priority_e_patch_atualiza(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#criada, "criada"), "priority"),
                 &object::str_("urgent"),
             ),
-            "unit/test_background_handlers_kanban.py:118",
+            "unit/test_background_handlers_kanban.py:119",
             None,
         );
         r#atualizada = object::await_(object::call(
@@ -425,7 +388,7 @@ fn r#test_post_task_aceita_priority_e_patch_atualiza(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#atualizada, "atualizada"), "priority"),
                 &object::str_("low"),
             ),
-            "unit/test_background_handlers_kanban.py:126",
+            "unit/test_background_handlers_kanban.py:127",
             None,
         );
         Object::None
@@ -479,7 +442,7 @@ fn r#test_unblock_endpoint_devolve_pra_ready_e_limpa_o_motivo(__args: Args) -> O
                 &object::getattr(&object::local(&r#saida, "saida"), "status"),
                 &object::str_("ready"),
             ),
-            "unit/test_background_handlers_kanban.py:144",
+            "unit/test_background_handlers_kanban.py:145",
             None,
         );
         object::assert_(
@@ -487,7 +450,7 @@ fn r#test_unblock_endpoint_devolve_pra_ready_e_limpa_o_motivo(__args: Args) -> O
                 &object::getattr(&object::local(&r#saida, "saida"), "block_kind"),
                 &Object::None,
             ),
-            "unit/test_background_handlers_kanban.py:145",
+            "unit/test_background_handlers_kanban.py:146",
             None,
         );
         object::assert_(
@@ -495,7 +458,7 @@ fn r#test_unblock_endpoint_devolve_pra_ready_e_limpa_o_motivo(__args: Args) -> O
                 &object::getattr(&object::local(&r#saida, "saida"), "block_reason"),
                 &Object::None,
             ),
-            "unit/test_background_handlers_kanban.py:146",
+            "unit/test_background_handlers_kanban.py:147",
             None,
         );
         Object::None
@@ -522,12 +485,12 @@ fn r#test_unblock_endpoint_com_task_de_outra_session_e_404(__args: Args) -> Obje
                 ],
             ),
         ));
-        let __manager3 = object::call(
+        let __manager2 = object::call(
             &object::name("pytest.raises"),
             Args::new(vec![object::name("fastapi.HTTPException")], vec![]),
         );
-        let __flow = object::with(&__manager3, |__entered2| {
-            r#exc_info = __entered2;
+        let __flow = object::with(&__manager2, |__entered1| {
+            r#exc_info = __entered1;
             object::await_(object::call(
                 &object::name("backend.api.handlers.background.unblock_task_endpoint"),
                 Args::new(
@@ -555,7 +518,7 @@ fn r#test_unblock_endpoint_com_task_de_outra_session_e_404(__args: Args) -> Obje
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_background_handlers_kanban.py:166",
+            "unit/test_background_handlers_kanban.py:167",
             None,
         );
         Object::None
@@ -574,12 +537,12 @@ fn r#test_bulk_archive_processa_cada_item_isoladamente(__args: Args) -> Object {
         let mut r#tasks = Object::Unbound;
         r#tasks = {
             let mut __out = Vec::new();
-            for __item4 in object::iter(&object::call(
+            for __item3 in object::iter(&object::call(
                 &object::name("builtins.range"),
                 Args::new(vec![Object::Int(3)], vec![]),
             )) {
                 let mut r#i = Object::Unbound;
-                r#i = __item4;
+                r#i = __item3;
                 __out.push(object::await_(object::call(
                     &object::name("backend.scheduling.background_tasks.create_task"),
                     Args::new(
@@ -606,9 +569,9 @@ fn r#test_bulk_archive_processa_cada_item_isoladamente(__args: Args) -> Object {
         };
         r#task_ids = {
             let mut __out = Vec::new();
-            for __item5 in object::iter(&object::local(&r#tasks, "tasks")) {
+            for __item4 in object::iter(&object::local(&r#tasks, "tasks")) {
                 let mut r#t = Object::Unbound;
-                r#t = __item5;
+                r#t = __item4;
                 __out.push(object::getattr(&object::local(&r#t, "t"), "id"));
             }
             object::list(__out)
@@ -647,14 +610,14 @@ fn r#test_bulk_archive_processa_cada_item_isoladamente(__args: Args) -> Object {
                 ),
                 &Object::Int(4),
             ),
-            "unit/test_background_handlers_kanban.py:193",
+            "unit/test_background_handlers_kanban.py:194",
             None,
         );
         r#por_id = {
             let mut __out = Vec::new();
-            for __item6 in object::iter(&object::local(&r#saida, "saida")) {
+            for __item5 in object::iter(&object::local(&r#saida, "saida")) {
                 let mut r#r = Object::Unbound;
-                r#r = __item6;
+                r#r = __item5;
                 __out.push((
                     object::getattr(&object::local(&r#r, "r"), "task_id"),
                     object::local(&r#r, "r"),
@@ -662,8 +625,8 @@ fn r#test_bulk_archive_processa_cada_item_isoladamente(__args: Args) -> Object {
             }
             object::dict(__out)
         };
-        for __item7 in object::iter(&object::local(&r#task_ids, "task_ids")) {
-            r#task_id = __item7;
+        for __item6 in object::iter(&object::local(&r#task_ids, "task_ids")) {
+            r#task_id = __item6;
             object::assert_(
                 &object::is(
                     &object::getattr(
@@ -675,7 +638,7 @@ fn r#test_bulk_archive_processa_cada_item_isoladamente(__args: Args) -> Object {
                     ),
                     &Object::Bool(true),
                 ),
-                "unit/test_background_handlers_kanban.py:196",
+                "unit/test_background_handlers_kanban.py:197",
                 None,
             );
             object::assert_(
@@ -689,7 +652,7 @@ fn r#test_bulk_archive_processa_cada_item_isoladamente(__args: Args) -> Object {
                     ),
                     &Object::None,
                 ),
-                "unit/test_background_handlers_kanban.py:197",
+                "unit/test_background_handlers_kanban.py:198",
                 None,
             );
             r#atualizado = object::await_(object::call(
@@ -698,7 +661,7 @@ fn r#test_bulk_archive_processa_cada_item_isoladamente(__args: Args) -> Object {
             ));
             object::assert_(
                 &object::is_not(&object::local(&r#atualizado, "atualizado"), &Object::None),
-                "unit/test_background_handlers_kanban.py:199",
+                "unit/test_background_handlers_kanban.py:200",
                 None,
             );
             object::assert_(
@@ -706,7 +669,7 @@ fn r#test_bulk_archive_processa_cada_item_isoladamente(__args: Args) -> Object {
                     &object::getattr(&object::local(&r#atualizado, "atualizado"), "status"),
                     &object::str_("archived"),
                 ),
-                "unit/test_background_handlers_kanban.py:200",
+                "unit/test_background_handlers_kanban.py:201",
                 None,
             );
         }
@@ -721,7 +684,7 @@ fn r#test_bulk_archive_processa_cada_item_isoladamente(__args: Args) -> Object {
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_background_handlers_kanban.py:201",
+            "unit/test_background_handlers_kanban.py:202",
             None,
         );
         object::assert_(
@@ -735,7 +698,7 @@ fn r#test_bulk_archive_processa_cada_item_isoladamente(__args: Args) -> Object {
                 ),
                 &Object::None,
             ),
-            "unit/test_background_handlers_kanban.py:202",
+            "unit/test_background_handlers_kanban.py:203",
             None,
         );
         Object::None
@@ -776,12 +739,12 @@ fn r#test_bulk_com_acao_desconhecida_e_recusado(__args: Args) -> Object {
                 ],
             ),
         );
-        let __manager9 = object::call(
+        let __manager8 = object::call(
             &object::name("pytest.raises"),
             Args::new(vec![object::name("fastapi.HTTPException")], vec![]),
         );
-        let __flow = object::with(&__manager9, |__entered8| {
-            r#exc_info = __entered8;
+        let __flow = object::with(&__manager8, |__entered7| {
+            r#exc_info = __entered7;
             object::await_(object::call(
                 &object::name("backend.api.handlers.background.bulk_tasks_endpoint"),
                 Args::new(
@@ -809,7 +772,7 @@ fn r#test_bulk_com_acao_desconhecida_e_recusado(__args: Args) -> Object {
                 ),
                 &Object::Int(400),
             ),
-            "unit/test_background_handlers_kanban.py:223",
+            "unit/test_background_handlers_kanban.py:224",
             None,
         );
         Object::None
@@ -915,9 +878,9 @@ fn r#test_get_tasks_devolve_dependencies_com_contador_nm(__args: Args) -> Object
             Args::new(
                 vec![{
                     let mut __out = Vec::new();
-                    for __item10 in object::iter(&object::local(&r#saida, "saida")) {
+                    for __item9 in object::iter(&object::local(&r#saida, "saida")) {
                         let mut r#t = Object::Unbound;
-                        r#t = __item10;
+                        r#t = __item9;
                         if !object::truthy(&object::cmp_eq(
                             &object::getattr(&object::local(&r#t, "t"), "id"),
                             &object::getattr(&object::local(&r#filho, "filho"), "id"),
@@ -945,17 +908,17 @@ fn r#test_get_tasks_devolve_dependencies_com_contador_nm(__args: Args) -> Object
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_background_handlers_kanban.py:264",
+            "unit/test_background_handlers_kanban.py:265",
             None,
         );
         r#concluidas = {
             let mut __out = Vec::new();
-            for __item11 in object::iter(&object::getattr(
+            for __item10 in object::iter(&object::getattr(
                 &object::local(&r#filho_out, "filho_out"),
                 "dependencies",
             )) {
                 let mut r#d = Object::Unbound;
-                r#d = __item11;
+                r#d = __item10;
                 if !object::truthy(&object::cmp_eq(
                     &object::getattr(&object::local(&r#d, "d"), "status"),
                     &object::str_("done"),
@@ -974,19 +937,19 @@ fn r#test_get_tasks_devolve_dependencies_com_contador_nm(__args: Args) -> Object
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_background_handlers_kanban.py:266",
+            "unit/test_background_handlers_kanban.py:267",
             None,
         );
         object::assert_(
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item12 in object::iter(&object::getattr(
+                    for __item11 in object::iter(&object::getattr(
                         &object::local(&r#filho_out, "filho_out"),
                         "dependencies",
                     )) {
                         let mut r#d = Object::Unbound;
-                        r#d = __item12;
+                        r#d = __item11;
                         __out.push(object::getattr(&object::local(&r#d, "d"), "id"));
                     }
                     object::set(__out)
@@ -996,7 +959,7 @@ fn r#test_get_tasks_devolve_dependencies_com_contador_nm(__args: Args) -> Object
                     object::getattr(&object::local(&r#pai_pendente, "pai_pendente"), "id"),
                 ]),
             ),
-            "unit/test_background_handlers_kanban.py:267",
+            "unit/test_background_handlers_kanban.py:268",
             None,
         );
         Object::None
@@ -1040,7 +1003,7 @@ fn r#test_get_tasks_sem_dependencia_devolve_lista_vazia(__args: Args) -> Object 
                 ),
                 &object::list(vec![]),
             ),
-            "unit/test_background_handlers_kanban.py:286",
+            "unit/test_background_handlers_kanban.py:287",
             None,
         );
         Object::None
@@ -1090,7 +1053,7 @@ fn r#test_get_task_runs_filtra_por_task_nao_por_session(__args: Args) -> Object 
             &object::name("backend.scheduling.background_tasks._get_db"),
             Args::new(vec![], vec![]),
         ));
-        for __item13 in object::iter(&object::tuple(vec![
+        for __item12 in object::iter(&object::tuple(vec![
             object::tuple(vec![
                 object::local(&r#task_a, "task_a"),
                 object::str_("run-a"),
@@ -1100,9 +1063,9 @@ fn r#test_get_task_runs_filtra_por_task_nao_por_session(__args: Args) -> Object 
                 object::str_("run-b"),
             ]),
         ])) {
-            let __values14 = object::unpack(&__item13, 2);
-            r#task = __values14[0].clone();
-            r#label = __values14[1].clone();
+            let __values13 = object::unpack(&__item12, 2);
+            r#task = __values13[0].clone();
+            r#label = __values13[1].clone();
             object::await_(object::call_method(
                 &object::local(&r#conn, "conn"),
                 "execute",
@@ -1150,7 +1113,7 @@ fn r#test_get_task_runs_filtra_por_task_nao_por_session(__args: Args) -> Object 
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_background_handlers_kanban.py:324",
+            "unit/test_background_handlers_kanban.py:325",
             None,
         );
         object::assert_(
@@ -1161,7 +1124,7 @@ fn r#test_get_task_runs_filtra_por_task_nao_por_session(__args: Args) -> Object 
                 ),
                 &object::str_("run-a"),
             ),
-            "unit/test_background_handlers_kanban.py:325",
+            "unit/test_background_handlers_kanban.py:326",
             None,
         );
         object::assert_(
@@ -1172,7 +1135,7 @@ fn r#test_get_task_runs_filtra_por_task_nao_por_session(__args: Args) -> Object 
                 ),
                 &object::getattr(&object::local(&r#task_a, "task_a"), "id"),
             ),
-            "unit/test_background_handlers_kanban.py:326",
+            "unit/test_background_handlers_kanban.py:327",
             None,
         );
         Object::None
@@ -1199,12 +1162,12 @@ fn r#test_get_task_runs_task_de_outra_session_e_404(__args: Args) -> Object {
                 ],
             ),
         ));
-        let __manager16 = object::call(
+        let __manager15 = object::call(
             &object::name("pytest.raises"),
             Args::new(vec![object::name("fastapi.HTTPException")], vec![]),
         );
-        let __flow = object::with(&__manager16, |__entered15| {
-            r#exc_info = __entered15;
+        let __flow = object::with(&__manager15, |__entered14| {
+            r#exc_info = __entered14;
             object::await_(object::call(
                 &object::name("backend.api.handlers.background.get_task_runs"),
                 Args::new(
@@ -1232,7 +1195,7 @@ fn r#test_get_task_runs_task_de_outra_session_e_404(__args: Args) -> Object {
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_background_handlers_kanban.py:346",
+            "unit/test_background_handlers_kanban.py:347",
             None,
         );
         Object::None
@@ -1292,7 +1255,7 @@ fn r#test_post_comment_aparece_na_listagem_e_corpo_vazio_e_400(__args: Args) -> 
                 &object::getattr(&object::local(&r#criado, "criado"), "body"),
                 &object::str_("oi"),
             ),
-            "unit/test_background_handlers_kanban.py:366",
+            "unit/test_background_handlers_kanban.py:367",
             None,
         );
         object::assert_(
@@ -1300,7 +1263,7 @@ fn r#test_post_comment_aparece_na_listagem_e_corpo_vazio_e_400(__args: Args) -> 
                 &object::getattr(&object::local(&r#criado, "criado"), "user_id"),
                 &object::str_("u1"),
             ),
-            "unit/test_background_handlers_kanban.py:367",
+            "unit/test_background_handlers_kanban.py:368",
             None,
         );
         object::assert_(
@@ -1311,7 +1274,7 @@ fn r#test_post_comment_aparece_na_listagem_e_corpo_vazio_e_400(__args: Args) -> 
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_background_handlers_kanban.py:368",
+            "unit/test_background_handlers_kanban.py:369",
             None,
         );
         object::assert_(
@@ -1322,15 +1285,15 @@ fn r#test_post_comment_aparece_na_listagem_e_corpo_vazio_e_400(__args: Args) -> 
                 ),
                 &object::getattr(&object::local(&r#criado, "criado"), "id"),
             ),
-            "unit/test_background_handlers_kanban.py:369",
+            "unit/test_background_handlers_kanban.py:370",
             None,
         );
-        let __manager18 = object::call(
+        let __manager17 = object::call(
             &object::name("pytest.raises"),
             Args::new(vec![object::name("fastapi.HTTPException")], vec![]),
         );
-        let __flow = object::with(&__manager18, |__entered17| {
-            r#exc_info = __entered17;
+        let __flow = object::with(&__manager17, |__entered16| {
+            r#exc_info = __entered16;
             object::await_(object::call(
                 &object::name("backend.api.handlers.background.post_comment_endpoint"),
                 Args::new(
@@ -1362,7 +1325,7 @@ fn r#test_post_comment_aparece_na_listagem_e_corpo_vazio_e_400(__args: Args) -> 
                 ),
                 &Object::Int(400),
             ),
-            "unit/test_background_handlers_kanban.py:376",
+            "unit/test_background_handlers_kanban.py:377",
             None,
         );
         Object::None
@@ -1373,12 +1336,12 @@ fn r#test_post_comment_task_inexistente_e_404_nao_500(__args: Args) -> Object {
     let mut r#db = __args.bind(0, "db", None);
     object::coroutine(move || {
         let mut r#exc_info = Object::Unbound;
-        let __manager20 = object::call(
+        let __manager19 = object::call(
             &object::name("pytest.raises"),
             Args::new(vec![object::name("fastapi.HTTPException")], vec![]),
         );
-        let __flow = object::with(&__manager20, |__entered19| {
-            r#exc_info = __entered19;
+        let __flow = object::with(&__manager19, |__entered18| {
+            r#exc_info = __entered18;
             object::await_(object::call(
                 &object::name("backend.api.handlers.background.post_comment_endpoint"),
                 Args::new(
@@ -1410,7 +1373,7 @@ fn r#test_post_comment_task_inexistente_e_404_nao_500(__args: Args) -> Object {
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_background_handlers_kanban.py:389",
+            "unit/test_background_handlers_kanban.py:390",
             None,
         );
         Object::None
@@ -1437,12 +1400,12 @@ fn r#test_get_comments_task_de_outra_session_e_404(__args: Args) -> Object {
                 ],
             ),
         ));
-        let __manager22 = object::call(
+        let __manager21 = object::call(
             &object::name("pytest.raises"),
             Args::new(vec![object::name("fastapi.HTTPException")], vec![]),
         );
-        let __flow = object::with(&__manager22, |__entered21| {
-            r#exc_info = __entered21;
+        let __flow = object::with(&__manager21, |__entered20| {
+            r#exc_info = __entered20;
             object::await_(object::call(
                 &object::name("backend.api.handlers.background.get_comments_endpoint"),
                 Args::new(
@@ -1470,7 +1433,7 @@ fn r#test_get_comments_task_de_outra_session_e_404(__args: Args) -> Object {
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_background_handlers_kanban.py:407",
+            "unit/test_background_handlers_kanban.py:408",
             None,
         );
         Object::None
@@ -1534,16 +1497,16 @@ fn r#test_get_events_reflete_transicoes_reais_e_task_inexistente_e_404(__args: A
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item23 in object::iter(&object::local(&r#eventos, "eventos")) {
+                    for __item22 in object::iter(&object::local(&r#eventos, "eventos")) {
                         let mut r#e = Object::Unbound;
-                        r#e = __item23;
+                        r#e = __item22;
                         __out.push(object::getattr(&object::local(&r#e, "e"), "to_status"));
                     }
                     object::list(__out)
                 },
                 &object::list(vec![object::str_("ready"), object::str_("blocked")]),
             ),
-            "unit/test_background_handlers_kanban.py:426",
+            "unit/test_background_handlers_kanban.py:429",
             None,
         );
         object::assert_(
@@ -1557,15 +1520,15 @@ fn r#test_get_events_reflete_transicoes_reais_e_task_inexistente_e_404(__args: A
                 ),
                 &object::str_("needs_input"),
             ),
-            "unit/test_background_handlers_kanban.py:427",
+            "unit/test_background_handlers_kanban.py:430",
             None,
         );
-        let __manager25 = object::call(
+        let __manager24 = object::call(
             &object::name("pytest.raises"),
             Args::new(vec![object::name("fastapi.HTTPException")], vec![]),
         );
-        let __flow = object::with(&__manager25, |__entered24| {
-            r#exc_info = __entered24;
+        let __flow = object::with(&__manager24, |__entered23| {
+            r#exc_info = __entered23;
             object::await_(object::call(
                 &object::name("backend.api.handlers.background.get_events_endpoint"),
                 Args::new(
@@ -1593,7 +1556,7 @@ fn r#test_get_events_reflete_transicoes_reais_e_task_inexistente_e_404(__args: A
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_background_handlers_kanban.py:431",
+            "unit/test_background_handlers_kanban.py:434",
             None,
         );
         Object::None

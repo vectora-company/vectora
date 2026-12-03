@@ -53,7 +53,7 @@ fn r#_results(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_web_search_live.py:38",
+        "unit/test_web_search_live.py:42",
         Some(object::fstring(vec![
             object::str_("esperava lista de resultados, veio: "),
             object::format_value(&object::local(&r#data, "data"), "r", ""),
@@ -81,7 +81,7 @@ fn r#test_web_search_query_generica_real(__args: Args) -> Object {
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_web_search_live.py:51",
+            "unit/test_web_search_live.py:55",
             None,
         );
         for __item1 in object::iter(&object::local(&r#results, "results")) {
@@ -92,7 +92,7 @@ fn r#test_web_search_query_generica_real(__args: Args) -> Object {
                     "get",
                     Args::new(vec![object::str_("url")], vec![]),
                 ),
-                "unit/test_web_search_live.py:53",
+                "unit/test_web_search_live.py:57",
                 None,
             );
             object::assert_(
@@ -104,7 +104,7 @@ fn r#test_web_search_query_generica_real(__args: Args) -> Object {
                     ),
                     &Object::None,
                 ),
-                "unit/test_web_search_live.py:54",
+                "unit/test_web_search_live.py:58",
                 None,
             );
             object::assert_(
@@ -116,7 +116,7 @@ fn r#test_web_search_query_generica_real(__args: Args) -> Object {
                     ),
                     &Object::None,
                 ),
-                "unit/test_web_search_live.py:55",
+                "unit/test_web_search_live.py:59",
                 None,
             );
         }
@@ -148,7 +148,7 @@ fn r#test_web_search_query_local_com_time_range_real(__args: Args) -> Object {
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_web_search_live.py:64",
+            "unit/test_web_search_live.py:68",
             None,
         );
         Object::None
@@ -175,7 +175,7 @@ fn r#test_web_search_query_tecnica_especifica_real(__args: Args) -> Object {
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_web_search_live.py:71",
+            "unit/test_web_search_live.py:75",
             None,
         );
         object::assert_(
@@ -207,7 +207,7 @@ fn r#test_web_search_query_tecnica_especifica_real(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_web_search_live.py:72",
+            "unit/test_web_search_live.py:76",
             None,
         );
         Object::None
@@ -237,7 +237,7 @@ fn r#test_web_search_topic_finance_real(__args: Args) -> Object {
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_web_search_live.py:79",
+            "unit/test_web_search_live.py:83",
             None,
         );
         Object::None
@@ -246,6 +246,7 @@ fn r#test_web_search_topic_finance_real(__args: Args) -> Object {
 
 fn r#test_web_search_com_include_domains_real(__args: Args) -> Object {
     object::coroutine(move || {
+        let mut r#host = Object::Unbound;
         let mut r#r = Object::Unbound;
         let mut r#raw = Object::Unbound;
         let mut r#results = Object::Unbound;
@@ -265,16 +266,53 @@ fn r#test_web_search_com_include_domains_real(__args: Args) -> Object {
         r#results = r#_results(Args::new(vec![object::local(&r#raw, "raw")], vec![]));
         for __item3 in object::iter(&object::local(&r#results, "results")) {
             r#r = __item3;
-            object::assert_(
-                &object::in_(
-                    &object::str_("github.com"),
-                    &object::call_method(
-                        &object::local(&r#r, "r"),
-                        "get",
-                        Args::new(vec![object::str_("url"), object::str_("")], vec![]),
+            r#host = {
+                let __left = object::getattr(
+                    &object::call(
+                        &object::name("urllib.parse.urlsplit"),
+                        Args::new(
+                            vec![object::call(
+                                &object::name("tests.json_values.as_str"),
+                                Args::new(
+                                    vec![object::call_method(
+                                        &object::local(&r#r, "r"),
+                                        "get",
+                                        Args::new(
+                                            vec![object::str_("url"), object::str_("")],
+                                            vec![],
+                                        ),
+                                    )],
+                                    vec![],
+                                ),
+                            )],
+                            vec![],
+                        ),
                     ),
-                ),
-                "unit/test_web_search_live.py:89",
+                    "hostname",
+                );
+                if object::truthy(&__left) {
+                    __left
+                } else {
+                    object::str_("")
+                }
+            };
+            object::assert_(
+                &{
+                    let __left = object::cmp_eq(
+                        &object::local(&r#host, "host"),
+                        &object::str_("github.com"),
+                    );
+                    if object::truthy(&__left) {
+                        __left
+                    } else {
+                        object::call_method(
+                            &object::local(&r#host, "host"),
+                            "endswith",
+                            Args::new(vec![object::str_(".github.com")], vec![]),
+                        )
+                    }
+                },
+                "unit/test_web_search_live.py:94",
                 None,
             );
         }
@@ -306,13 +344,19 @@ fn r#test_web_search_com_exclude_domains_real(__args: Args) -> Object {
             object::assert_(
                 &object::not_in(
                     &object::str_("github.com"),
-                    &object::call_method(
-                        &object::local(&r#r, "r"),
-                        "get",
-                        Args::new(vec![object::str_("url"), object::str_("")], vec![]),
+                    &object::call(
+                        &object::name("tests.json_values.as_container"),
+                        Args::new(
+                            vec![object::call_method(
+                                &object::local(&r#r, "r"),
+                                "get",
+                                Args::new(vec![object::str_("url"), object::str_("")], vec![]),
+                            )],
+                            vec![],
+                        ),
                     ),
                 ),
-                "unit/test_web_search_live.py:99",
+                "unit/test_web_search_live.py:104",
                 None,
             );
         }
@@ -346,7 +390,7 @@ fn r#test_web_search_query_vazia_borda(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_web_search_live.py:107",
+            "unit/test_web_search_live.py:112",
             None,
         );
         if object::truthy(&object::call(
@@ -369,7 +413,7 @@ fn r#test_web_search_query_vazia_borda(__args: Args) -> Object {
                         object::in_(&object::str_("status"), &object::local(&r#data, "data"))
                     }
                 },
-                "unit/test_web_search_live.py:109",
+                "unit/test_web_search_live.py:114",
                 None,
             );
         }
@@ -398,7 +442,7 @@ fn r#test_fetch_url_pagina_real(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_web_search_live.py:120",
+            "unit/test_web_search_live.py:125",
             None,
         );
         object::assert_(
@@ -407,7 +451,7 @@ fn r#test_fetch_url_pagina_real(__args: Args) -> Object {
                 "strip",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_web_search_live.py:121",
+            "unit/test_web_search_live.py:126",
             None,
         );
         object::assert_(
@@ -416,7 +460,7 @@ fn r#test_fetch_url_pagina_real(__args: Args) -> Object {
                 "startswith",
                 Args::new(vec![object::str_("Error:")], vec![]),
             )),
-            "unit/test_web_search_live.py:122",
+            "unit/test_web_search_live.py:127",
             None,
         );
         Object::None
@@ -472,7 +516,7 @@ fn r#test_fetch_url_github_publico_real(__args: Args) -> Object {
                 "strip",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_web_search_live.py:137",
+            "unit/test_web_search_live.py:142",
             None,
         );
         object::assert_(
@@ -481,7 +525,7 @@ fn r#test_fetch_url_github_publico_real(__args: Args) -> Object {
                 "startswith",
                 Args::new(vec![object::str_("Error:")], vec![]),
             )),
-            "unit/test_web_search_live.py:138",
+            "unit/test_web_search_live.py:143",
             None,
         );
         r#body = object::getitem(
@@ -525,7 +569,7 @@ fn r#test_fetch_url_github_publico_real(__args: Args) -> Object {
                     )
                 }
             },
-            "unit/test_web_search_live.py:140",
+            "unit/test_web_search_live.py:145",
             None,
         );
         Object::None
@@ -545,7 +589,7 @@ fn r#test_fetch_url_url_invalida_sem_lancar(__args: Args) -> Object {
                 "startswith",
                 Args::new(vec![object::str_("Error:")], vec![]),
             ),
-            "unit/test_web_search_live.py:147",
+            "unit/test_web_search_live.py:152",
             None,
         );
         Object::None
@@ -578,7 +622,7 @@ fn r#test_fetch_url_pagina_inexistente_real_nao_lanca(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_web_search_live.py:156",
+            "unit/test_web_search_live.py:161",
             None,
         );
         Object::None

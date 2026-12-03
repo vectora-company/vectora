@@ -29,7 +29,7 @@ fn r#test_llamacpp_status_is_stopped_by_default(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_llamacpp_sidecar.py:18",
+        "unit/test_llamacpp_sidecar.py:20",
         None,
     );
     object::assert_(
@@ -37,7 +37,7 @@ fn r#test_llamacpp_status_is_stopped_by_default(__args: Args) -> Object {
             &object::getitem(&object::local(&r#status, "status"), &object::str_("pid")),
             &Object::None,
         ),
-        "unit/test_llamacpp_sidecar.py:19",
+        "unit/test_llamacpp_sidecar.py:21",
         None,
     );
     Object::None
@@ -52,7 +52,7 @@ fn r#test_readiness_url_brackets_ipv6_hosts(__args: Args) -> Object {
             ),
             &object::str_("http://[::1]:8080/v1/models"),
         ),
-        "unit/test_llamacpp_sidecar.py:23",
+        "unit/test_llamacpp_sidecar.py:25",
         None,
     );
     object::assert_(
@@ -63,7 +63,7 @@ fn r#test_readiness_url_brackets_ipv6_hosts(__args: Args) -> Object {
             ),
             &object::str_("http://127.0.0.1:8080/v1/models"),
         ),
-        "unit/test_llamacpp_sidecar.py:24",
+        "unit/test_llamacpp_sidecar.py:26",
         None,
     );
     Object::None
@@ -78,7 +78,7 @@ fn r#test_health_url_brackets_ipv6_hosts(__args: Args) -> Object {
             ),
             &object::str_("http://[::1]:8080/health"),
         ),
-        "unit/test_llamacpp_sidecar.py:28",
+        "unit/test_llamacpp_sidecar.py:30",
         None,
     );
     object::assert_(
@@ -89,7 +89,7 @@ fn r#test_health_url_brackets_ipv6_hosts(__args: Args) -> Object {
             ),
             &object::str_("http://127.0.0.1:8080/health"),
         ),
-        "unit/test_llamacpp_sidecar.py:29",
+        "unit/test_llamacpp_sidecar.py:31",
         None,
     );
     Object::None
@@ -394,7 +394,7 @@ fn r#test_sidecar_persists_and_clears_identity(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#payload, "payload"), &object::str_("pid")),
                 &Object::Int(456),
             ),
-            "unit/test_llamacpp_sidecar.py:92",
+            "unit/test_llamacpp_sidecar.py:94",
             None,
         );
         object::assert_(
@@ -405,7 +405,7 @@ fn r#test_sidecar_persists_and_clears_identity(__args: Args) -> Object {
                 ),
                 &object::str_("/runtime/llama-server"),
             ),
-            "unit/test_llamacpp_sidecar.py:93",
+            "unit/test_llamacpp_sidecar.py:95",
             None,
         );
         object::await_(object::call(
@@ -421,7 +421,7 @@ fn r#test_sidecar_persists_and_clears_identity(__args: Args) -> Object {
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_llamacpp_sidecar.py:95",
+            "unit/test_llamacpp_sidecar.py:97",
             None,
         );
         object::call_method(

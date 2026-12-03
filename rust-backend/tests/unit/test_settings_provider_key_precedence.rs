@@ -27,7 +27,7 @@ fn r#TestProviderApiKeyEnvRegistry__test_tavily_registrada_no_dict_de_precedenci
             ),
             &object::str_("TAVILY_API_KEY"),
         ),
-        "unit/test_settings_provider_key_precedence.py:17",
+        "unit/test_settings_provider_key_precedence.py:19",
         None,
     );
     Object::None
@@ -45,7 +45,7 @@ fn r#TestProviderApiKeyEnvRegistry__test_todas_as_chaves_conhecidas_ainda_presen
             ),
             &object::str_("GOOGLE_API_KEY"),
         ),
-        "unit/test_settings_provider_key_precedence.py:20",
+        "unit/test_settings_provider_key_precedence.py:22",
         None,
     );
     object::assert_(
@@ -56,7 +56,7 @@ fn r#TestProviderApiKeyEnvRegistry__test_todas_as_chaves_conhecidas_ainda_presen
             ),
             &object::str_("OPENAI_API_KEY"),
         ),
-        "unit/test_settings_provider_key_precedence.py:21",
+        "unit/test_settings_provider_key_precedence.py:23",
         None,
     );
     object::assert_(
@@ -67,7 +67,7 @@ fn r#TestProviderApiKeyEnvRegistry__test_todas_as_chaves_conhecidas_ainda_presen
             ),
             &object::str_("ANTHROPIC_API_KEY"),
         ),
-        "unit/test_settings_provider_key_precedence.py:22",
+        "unit/test_settings_provider_key_precedence.py:24",
         None,
     );
     object::assert_(
@@ -78,7 +78,7 @@ fn r#TestProviderApiKeyEnvRegistry__test_todas_as_chaves_conhecidas_ainda_presen
             ),
             &object::str_("COHERE_API_KEY"),
         ),
-        "unit/test_settings_provider_key_precedence.py:23",
+        "unit/test_settings_provider_key_precedence.py:25",
         None,
     );
     object::assert_(
@@ -89,7 +89,7 @@ fn r#TestProviderApiKeyEnvRegistry__test_todas_as_chaves_conhecidas_ainda_presen
             ),
             &object::str_("OPENROUTER_API_KEY"),
         ),
-        "unit/test_settings_provider_key_precedence.py:24",
+        "unit/test_settings_provider_key_precedence.py:26",
         None,
     );
     object::assert_(
@@ -100,7 +100,7 @@ fn r#TestProviderApiKeyEnvRegistry__test_todas_as_chaves_conhecidas_ainda_presen
             ),
             &object::str_("NINE_ROUTER_API_KEY"),
         ),
-        "unit/test_settings_provider_key_precedence.py:25",
+        "unit/test_settings_provider_key_precedence.py:27",
         None,
     );
     Object::None
@@ -228,7 +228,7 @@ fn r#TestTavilyKeyPrecedence__test_nine_router_key_user_env_wins_over_project_en
             ),
             &object::str_("user-nine-key"),
         ),
-        "unit/test_settings_provider_key_precedence.py:63",
+        "unit/test_settings_provider_key_precedence.py:67",
         None,
     );
     Object::None
@@ -319,7 +319,7 @@ fn r#TestTavilyKeyPrecedence__test_nine_router_model_restored_from_runtime_setti
             &object::getitem(&object::name("os.environ"), &object::str_("LLM_PROVIDER")),
             &object::str_("nine_router"),
         ),
-        "unit/test_settings_provider_key_precedence.py:87",
+        "unit/test_settings_provider_key_precedence.py:93",
         None,
     );
     object::assert_(
@@ -330,7 +330,7 @@ fn r#TestTavilyKeyPrecedence__test_nine_router_model_restored_from_runtime_setti
             ),
             &object::str_("cx/gpt-5.6-luna"),
         ),
-        "unit/test_settings_provider_key_precedence.py:88",
+        "unit/test_settings_provider_key_precedence.py:94",
         None,
     );
     Object::None
@@ -378,7 +378,7 @@ fn r#TestTavilyKeyPrecedence__test_env_de_projeto_nao_vence_env_do_usuario(__arg
             &object::getitem(&object::name("os.environ"), &object::str_("TAVILY_API_KEY")),
             &object::str_("tvly-user-value"),
         ),
-        "unit/test_settings_provider_key_precedence.py:99",
+        "unit/test_settings_provider_key_precedence.py:105",
         None,
     );
     Object::None
@@ -428,7 +428,7 @@ fn r#TestTavilyKeyPrecedence__test_regressao_google_api_key_continua_restaurada(
             &object::getitem(&object::name("os.environ"), &object::str_("GOOGLE_API_KEY")),
             &object::str_("AIza-user-value"),
         ),
-        "unit/test_settings_provider_key_precedence.py:110",
+        "unit/test_settings_provider_key_precedence.py:116",
         None,
     );
     Object::None
@@ -467,7 +467,7 @@ fn r#TestTavilyKeyPrecedence__test_sem_env_de_usuario_projeto_prevalece_borda(
             &object::getitem(&object::name("os.environ"), &object::str_("TAVILY_API_KEY")),
             &object::str_("tvly-only-project"),
         ),
-        "unit/test_settings_provider_key_precedence.py:120",
+        "unit/test_settings_provider_key_precedence.py:126",
         None,
     );
     Object::None

@@ -208,6 +208,7 @@ fn r#test_web_ctrl_c_fecha_backend_e_nats_ate_o_prompt(__args: Args) -> Object {
                         ),
                     ),
                     (object::str_("VECTORA_SKIP_STATIC"), object::str_("1")),
+                    (object::str_("VECTORA_HEADLESS"), object::str_("1")),
                     (
                         object::str_("VECTORA_UVICORN_LOG_LEVEL"),
                         object::str_("warning"),
@@ -296,7 +297,7 @@ fn r#test_web_ctrl_c_fecha_backend_e_nats_ate_o_prompt(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#proc, "proc"), "stdout"),
                 &Object::None,
             ),
-            "integration/test_web_ctrl_c_shutdown.py:108",
+            "integration/test_web_ctrl_c_shutdown.py:109",
             None,
         );
         r#lines = object::list(vec![]);
@@ -337,7 +338,7 @@ fn r#test_web_ctrl_c_fecha_backend_e_nats_ate_o_prompt(__args: Args) -> Object {
                 );
                 object::assert_(
                     &object::is_not(&object::local(&r#nats_pid, "nats_pid"), &Object::None),
-                    "integration/test_web_ctrl_c_shutdown.py:115",
+                    "integration/test_web_ctrl_c_shutdown.py:116",
                     Some(object::local(&r#startup, "startup")),
                 );
                 r#_send_ctrl_c(Args::new(vec![object::local(&r#proc, "proc")], vec![]));
@@ -373,7 +374,7 @@ fn r#test_web_ctrl_c_fecha_backend_e_nats_ate_o_prompt(__args: Args) -> Object {
                         &object::str_("Vectora: sinal recebido"),
                         &object::local(&r#output, "output"),
                     ),
-                    "integration/test_web_ctrl_c_shutdown.py:121",
+                    "integration/test_web_ctrl_c_shutdown.py:122",
                     None,
                 );
                 object::assert_(
@@ -381,7 +382,7 @@ fn r#test_web_ctrl_c_fecha_backend_e_nats_ate_o_prompt(__args: Args) -> Object {
                         &object::str_("api/server: shutdown"),
                         &object::local(&r#output, "output"),
                     ),
-                    "integration/test_web_ctrl_c_shutdown.py:122",
+                    "integration/test_web_ctrl_c_shutdown.py:123",
                     None,
                 );
                 object::assert_(
@@ -389,7 +390,7 @@ fn r#test_web_ctrl_c_fecha_backend_e_nats_ate_o_prompt(__args: Args) -> Object {
                         &object::str_("api/server: sidecar NATS fechado"),
                         &object::local(&r#output, "output"),
                     ),
-                    "integration/test_web_ctrl_c_shutdown.py:123",
+                    "integration/test_web_ctrl_c_shutdown.py:124",
                     None,
                 );
                 object::assert_(
@@ -397,7 +398,7 @@ fn r#test_web_ctrl_c_fecha_backend_e_nats_ate_o_prompt(__args: Args) -> Object {
                         &object::str_("Vectora: server.serve retornou após shutdown"),
                         &object::local(&r#output, "output"),
                     ),
-                    "integration/test_web_ctrl_c_shutdown.py:124",
+                    "integration/test_web_ctrl_c_shutdown.py:125",
                     None,
                 );
                 object::assert_(
@@ -405,7 +406,7 @@ fn r#test_web_ctrl_c_fecha_backend_e_nats_ate_o_prompt(__args: Args) -> Object {
                         &object::getattr(&object::local(&r#proc, "proc"), "returncode"),
                         &Object::Int(0),
                     ),
-                    "integration/test_web_ctrl_c_shutdown.py:125",
+                    "integration/test_web_ctrl_c_shutdown.py:126",
                     None,
                 );
                 Flow::Normal

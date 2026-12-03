@@ -107,7 +107,7 @@ fn r#test_ensure_schema_creates_checkpoint_artifacts_table(__args: Args) -> Obje
         }
         object::assert_(
             &object::is_not(&object::local(&r#row, "row"), &Object::None),
-            "unit/test_threads_rewind.py:68",
+            "unit/test_threads_rewind.py:72",
             None,
         );
         Object::None
@@ -133,7 +133,7 @@ fn r#test_list_checkpoints_empty(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_threads_rewind.py:79",
+            "unit/test_threads_rewind.py:83",
             None,
         );
         object::assert_(
@@ -141,7 +141,7 @@ fn r#test_list_checkpoints_empty(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "checkpoints"),
                 &object::list(vec![]),
             ),
-            "unit/test_threads_rewind.py:80",
+            "unit/test_threads_rewind.py:84",
             None,
         );
         Object::None
@@ -215,7 +215,7 @@ fn r#test_list_checkpoints_returns_inserted_rows(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_threads_rewind.py:99",
+            "unit/test_threads_rewind.py:103",
             None,
         );
         object::assert_(
@@ -229,7 +229,7 @@ fn r#test_list_checkpoints_returns_inserted_rows(__args: Args) -> Object {
                 ),
                 &object::str_("ckpt-abc"),
             ),
-            "unit/test_threads_rewind.py:100",
+            "unit/test_threads_rewind.py:104",
             None,
         );
         object::assert_(
@@ -243,7 +243,7 @@ fn r#test_list_checkpoints_returns_inserted_rows(__args: Args) -> Object {
                 ),
                 &object::str_("git"),
             ),
-            "unit/test_threads_rewind.py:101",
+            "unit/test_threads_rewind.py:105",
             None,
         );
         object::assert_(
@@ -257,7 +257,7 @@ fn r#test_list_checkpoints_returns_inserted_rows(__args: Args) -> Object {
                 ),
                 &object::mul(&object::str_("a"), &Object::Int(40)),
             ),
-            "unit/test_threads_rewind.py:102",
+            "unit/test_threads_rewind.py:106",
             None,
         );
         Object::None
@@ -354,7 +354,7 @@ fn r#test_list_checkpoints_does_not_mix_threads(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_threads_rewind.py:123",
+            "unit/test_threads_rewind.py:127",
             None,
         );
         object::assert_(
@@ -379,7 +379,7 @@ fn r#test_list_checkpoints_does_not_mix_threads(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_threads_rewind.py:124",
+            "unit/test_threads_rewind.py:128",
             None,
         );
         Object::None
@@ -424,7 +424,7 @@ fn r#test_rewind_404_when_checkpoint_not_found(__args: Args) -> Object {
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_threads_rewind.py:140",
+            "unit/test_threads_rewind.py:144",
             None,
         );
         Object::None
@@ -515,7 +515,7 @@ fn r#test_rewind_422_when_workspace_cannot_be_resolved(__args: Args) -> Object {
                 ),
                 &Object::Int(422),
             ),
-            "unit/test_threads_rewind.py:164",
+            "unit/test_threads_rewind.py:168",
             None,
         );
         Object::None
@@ -610,7 +610,7 @@ fn r#test_rewind_ok_on_git_repo(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#ckpt, "ckpt"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_threads_rewind.py:185",
+            "unit/test_threads_rewind.py:189",
             None,
         );
         r#git_sha = object::getitem(&object::local(&r#ckpt, "ckpt"), &object::str_("sha"));
@@ -733,7 +733,7 @@ fn r#test_rewind_ok_on_git_repo(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_threads_rewind.py:217",
+            "unit/test_threads_rewind.py:221",
             None,
         );
         object::assert_(
@@ -741,7 +741,7 @@ fn r#test_rewind_ok_on_git_repo(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "status"),
                 &object::str_("ok"),
             ),
-            "unit/test_threads_rewind.py:218",
+            "unit/test_threads_rewind.py:222",
             None,
         );
         Object::None
@@ -843,7 +843,7 @@ fn r#test_rewind_com_message_checkpoint_id_trunca_a_conversa(__args: Args) -> Ob
                 &object::getitem(&object::local(&r#ckpt, "ckpt"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_threads_rewind.py:248",
+            "unit/test_threads_rewind.py:252",
             None,
         );
         r#git_sha = object::getitem(&object::local(&r#ckpt, "ckpt"), &object::str_("sha"));
@@ -1120,7 +1120,7 @@ fn r#test_rewind_com_message_checkpoint_id_trunca_a_conversa(__args: Args) -> Ob
                             &object::getattr(&object::local(&r#result, "result"), "status"),
                             &object::str_("ok"),
                         ),
-                        "unit/test_threads_rewind.py:310",
+                        "unit/test_threads_rewind.py:314",
                         None,
                     );
                     r#historico = object::await_(object::call_method(
@@ -1147,7 +1147,7 @@ fn r#test_rewind_com_message_checkpoint_id_trunca_a_conversa(__args: Args) -> Ob
                             },
                             &object::list(vec![object::str_("primeira pergunta")]),
                         ),
-                        "unit/test_threads_rewind.py:312",
+                        "unit/test_threads_rewind.py:316",
                         None,
                     );
                     r#branch_antiga = object::await_(object::call_method(
@@ -1181,7 +1181,7 @@ fn r#test_rewind_com_message_checkpoint_id_trunca_a_conversa(__args: Args) -> Ob
                                 object::str_("segunda pergunta"),
                             ]),
                         ),
-                        "unit/test_threads_rewind.py:318",
+                        "unit/test_threads_rewind.py:322",
                         None,
                     );
                     Flow::Normal

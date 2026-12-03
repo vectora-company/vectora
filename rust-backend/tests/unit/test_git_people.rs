@@ -55,7 +55,7 @@ fn r#TestParseShortlog__test_reads_name_email_and_count(__args: Args) -> Object 
                 ]),
             ]),
         ),
-        "unit/test_git_people.py:26",
+        "unit/test_git_people.py:28",
         None,
     );
     Object::None
@@ -81,12 +81,12 @@ fn r#TestParseShortlog__test_skips_bots_and_malformed_lines(__args: Args) -> Obj
             &object::str_("dependabot[bot]"),
             &object::local(&r#names, "names"),
         ),
-        "unit/test_git_people.py:34",
+        "unit/test_git_people.py:36",
         None,
     );
     object::assert_(
         &object::not_in(&object::str_("GitHub"), &object::local(&r#names, "names")),
-        "unit/test_git_people.py:35",
+        "unit/test_git_people.py:37",
         None,
     );
     Object::None
@@ -123,7 +123,7 @@ fn r#TestParseShortlog__test_extracts_the_github_username_from_noreply_emails(
             ),
             &object::str_("brunolima"),
         ),
-        "unit/test_git_people.py:40",
+        "unit/test_git_people.py:42",
         None,
     );
     object::assert_(
@@ -137,7 +137,7 @@ fn r#TestParseShortlog__test_extracts_the_github_username_from_noreply_emails(
             ),
             &Object::None,
         ),
-        "unit/test_git_people.py:41",
+        "unit/test_git_people.py:43",
         None,
     );
     Object::None
@@ -184,7 +184,7 @@ fn r#TestGithub__test_contributors_become_people_with_a_noreply_email(__args: Ar
             &object::getattr(&object::local(&r#person, "person"), "username"),
             &object::str_("carla"),
         ),
-        "unit/test_git_people.py:56",
+        "unit/test_git_people.py:58",
         None,
     );
     object::assert_(
@@ -192,7 +192,7 @@ fn r#TestGithub__test_contributors_become_people_with_a_noreply_email(__args: Ar
             &object::getattr(&object::local(&r#person, "person"), "email"),
             &object::str_("99+carla@users.noreply.github.com"),
         ),
-        "unit/test_git_people.py:57",
+        "unit/test_git_people.py:59",
         None,
     );
     object::assert_(
@@ -200,7 +200,7 @@ fn r#TestGithub__test_contributors_become_people_with_a_noreply_email(__args: Ar
             &object::getattr(&object::local(&r#person, "person"), "source"),
             &object::str_("github"),
         ),
-        "unit/test_git_people.py:58",
+        "unit/test_git_people.py:60",
         None,
     );
     Object::None
@@ -217,7 +217,7 @@ fn r#TestGithub__test_invalid_contributor_payloads_give_nothing(__args: Args) ->
             ),
             &object::list(vec![]),
         ),
-        "unit/test_git_people.py:62",
+        "unit/test_git_people.py:64",
         None,
     );
     Object::None
@@ -245,7 +245,7 @@ fn r#TestGithub__test_user_lookup_uses_the_real_name_when_present(__args: Args) 
     );
     object::assert_(
         &object::is_not(&object::local(&r#person, "person"), &Object::None),
-        "unit/test_git_people.py:69",
+        "unit/test_git_people.py:71",
         None,
     );
     object::assert_(
@@ -256,7 +256,7 @@ fn r#TestGithub__test_user_lookup_uses_the_real_name_when_present(__args: Args) 
             ]),
             &object::tuple(vec![object::str_("Dani X"), object::str_("dani")]),
         ),
-        "unit/test_git_people.py:70",
+        "unit/test_git_people.py:72",
         None,
     );
     Object::None
@@ -284,7 +284,7 @@ fn r#TestGithub__test_user_lookup_without_name_falls_back_to_the_login(__args: A
     );
     object::assert_(
         &object::is_not(&object::local(&r#person, "person"), &Object::None),
-        "unit/test_git_people.py:75",
+        "unit/test_git_people.py:77",
         None,
     );
     object::assert_(
@@ -292,7 +292,7 @@ fn r#TestGithub__test_user_lookup_without_name_falls_back_to_the_login(__args: A
             &object::getattr(&object::local(&r#person, "person"), "name"),
             &object::str_("dani"),
         ),
-        "unit/test_git_people.py:76",
+        "unit/test_git_people.py:78",
         None,
     );
     Object::None
@@ -309,7 +309,7 @@ fn r#TestGithub__test_user_lookup_rejects_bots_and_garbage(__args: Args) -> Obje
             ),
             &Object::None,
         ),
-        "unit/test_git_people.py:82",
+        "unit/test_git_people.py:84",
         None,
     );
     Object::None
@@ -372,7 +372,7 @@ fn r#TestUsername__test_valid(__args: Args) -> Object {
             &object::name("backend.services.git_people.valid_username"),
             Args::new(vec![object::local(&r#name, "name")], vec![]),
         ),
-        "unit/test_git_people.py:88",
+        "unit/test_git_people.py:90",
         None,
     );
     Object::None
@@ -386,7 +386,7 @@ fn r#TestUsername__test_invalid_names_never_reach_the_gh_command(__args: Args) -
             &object::name("backend.services.git_people.valid_username"),
             Args::new(vec![object::local(&r#name, "name")], vec![]),
         )),
-        "unit/test_git_people.py:94",
+        "unit/test_git_people.py:96",
         None,
     );
     Object::None
@@ -463,7 +463,7 @@ fn r#TestMerge__test_same_email_appears_once(__args: Args) -> Object {
             ),
             &Object::Int(1),
         ),
-        "unit/test_git_people.py:102",
+        "unit/test_git_people.py:104",
         None,
     );
     Object::None
@@ -505,7 +505,7 @@ fn r#TestMerge__test_commit_noreply_and_github_collaborator_are_the_same_person(
             ),
             &Object::Int(1),
         ),
-        "unit/test_git_people.py:110",
+        "unit/test_git_people.py:112",
         None,
     );
     object::assert_(
@@ -516,7 +516,7 @@ fn r#TestMerge__test_commit_noreply_and_github_collaborator_are_the_same_person(
             ),
             &Object::Int(5),
         ),
-        "unit/test_git_people.py:111",
+        "unit/test_git_people.py:113",
         None,
     );
     Object::None
@@ -582,7 +582,7 @@ fn r#TestMerge__test_committers_first_most_active_first_then_github_only(__args:
                 object::str_("so-github"),
             ]),
         ),
-        "unit/test_git_people.py:122",
+        "unit/test_git_people.py:124",
         None,
     );
     Object::None
@@ -635,7 +635,7 @@ fn r#TestMerge__test_keeps_the_username_found_in_another_source(__args: Args) ->
             &object::getattr(&object::local(&r#merged, "merged"), "username"),
             &object::str_("ana"),
         ),
-        "unit/test_git_people.py:130",
+        "unit/test_git_people.py:132",
         None,
     );
     Object::None
@@ -668,7 +668,7 @@ fn r#TestFilter__test_empty_query_lists_everyone(__args: Args) -> Object {
             ),
             &Object::Int(3),
         ),
-        "unit/test_git_people.py:141",
+        "unit/test_git_people.py:143",
         None,
     );
     Object::None
@@ -700,7 +700,7 @@ fn r#TestFilter__test_matches_name_email_or_username(__args: Args) -> Object {
             },
             &object::local(&r#expected, "expected"),
         ),
-        "unit/test_git_people.py:156",
+        "unit/test_git_people.py:158",
         None,
     );
     Object::None
@@ -735,7 +735,7 @@ fn r#TestFilter__test_excludes_the_current_user(__args: Args) -> Object {
             },
             &object::list(vec![object::str_("Ana Souza"), object::str_("Carla")]),
         ),
-        "unit/test_git_people.py:161",
+        "unit/test_git_people.py:163",
         None,
     );
     Object::None
@@ -794,7 +794,7 @@ fn r#TestFilter__test_limits_the_result(__args: Args) -> Object {
             ),
             &Object::Int(5),
         ),
-        "unit/test_git_people.py:166",
+        "unit/test_git_people.py:168",
         None,
     );
     Object::None
@@ -1018,7 +1018,7 @@ fn r#ws_repo(__args: Args) -> Object {
     Object::None
 }
 
-fn r#_request() -> Object {
+fn r#_request(__args: Args) -> Object {
     let mut r#request = Object::Unbound;
     r#request = object::call(
         &object::name("starlette.requests.Request"),
@@ -1039,15 +1039,8 @@ fn r#_request() -> Object {
             Args::new(vec![], vec![("id", object::str_("local"))]),
         ),
     );
-    return convert::to::<Object>(
-        &object::local(&r#request, "request"),
-        "unit/test_git_people.py:206",
-    );
-    convert::to::<Object>(&Object::None, "unit/test_git_people.py:199")
-}
-
-fn r#_request__call(__args: Args) -> Object {
-    Object::from(r#_request())
+    return object::local(&r#request, "request");
+    Object::None
 }
 
 fn r#test_route_lists_committers_without_the_current_user(__args: Args) -> Object {
@@ -1091,7 +1084,7 @@ fn r#test_route_lists_committers_without_the_current_user(__args: Args) -> Objec
             Args::new(
                 vec![
                     object::str_("ws-people"),
-                    r#_request__call(Args::new(vec![], vec![])),
+                    r#_request(Args::new(vec![], vec![])),
                     object::str_(""),
                 ],
                 vec![],
@@ -1110,7 +1103,7 @@ fn r#test_route_lists_committers_without_the_current_user(__args: Args) -> Objec
                 },
                 &object::list(vec![object::str_("ana@example.com")]),
             ),
-            "unit/test_git_people.py:223",
+            "unit/test_git_people.py:225",
             None,
         );
         Object::None
@@ -1178,7 +1171,7 @@ fn r#test_route_adds_github_collaborators_and_filters(__args: Args) -> Object {
             Args::new(
                 vec![
                     object::str_("ws-people"),
-                    r#_request__call(Args::new(vec![], vec![])),
+                    r#_request(Args::new(vec![], vec![])),
                     object::str_(""),
                 ],
                 vec![],
@@ -1189,7 +1182,7 @@ fn r#test_route_adds_github_collaborators_and_filters(__args: Args) -> Object {
             Args::new(
                 vec![
                     object::str_("ws-people"),
-                    r#_request__call(Args::new(vec![], vec![])),
+                    r#_request(Args::new(vec![], vec![])),
                     object::str_("carl"),
                 ],
                 vec![],
@@ -1208,7 +1201,7 @@ fn r#test_route_adds_github_collaborators_and_filters(__args: Args) -> Object {
                 },
                 &object::set(vec![Object::None, object::str_("carla")]),
             ),
-            "unit/test_git_people.py:247",
+            "unit/test_git_people.py:249",
             None,
         );
         object::assert_(
@@ -1224,7 +1217,7 @@ fn r#test_route_adds_github_collaborators_and_filters(__args: Args) -> Object {
                 },
                 &object::list(vec![object::str_("carla")]),
             ),
-            "unit/test_git_people.py:248",
+            "unit/test_git_people.py:250",
             None,
         );
         object::assert_(
@@ -1235,7 +1228,7 @@ fn r#test_route_adds_github_collaborators_and_filters(__args: Args) -> Object {
                 ),
                 &object::str_("api"),
             ),
-            "unit/test_git_people.py:249",
+            "unit/test_git_people.py:251",
             None,
         );
         Object::None
@@ -1304,7 +1297,7 @@ fn r#test_route_finds_an_unknown_github_user_by_username(__args: Args) -> Object
                 Args::new(
                     vec![
                         object::str_("ws-people"),
-                        r#_request__call(Args::new(vec![], vec![])),
+                        r#_request(Args::new(vec![], vec![])),
                         object::str_("@novato"),
                     ],
                     vec![],
@@ -1321,7 +1314,7 @@ fn r#test_route_finds_an_unknown_github_user_by_username(__args: Args) -> Object
                 ]),
                 &object::tuple(vec![object::str_("Novo T"), object::str_("novato")]),
             ),
-            "unit/test_git_people.py:271",
+            "unit/test_git_people.py:273",
             None,
         );
         object::assert_(
@@ -1329,7 +1322,7 @@ fn r#test_route_finds_an_unknown_github_user_by_username(__args: Args) -> Object
                 &object::getattr(&object::local(&r#person, "person"), "email"),
                 &object::str_("77+novato@users.noreply.github.com"),
             ),
-            "unit/test_git_people.py:272",
+            "unit/test_git_people.py:274",
             None,
         );
         Object::None
@@ -1383,7 +1376,7 @@ fn r#test_route_never_runs_gh_for_a_malicious_username(__args: Args) -> Object {
             Args::new(
                 vec![
                     object::str_("ws-people"),
-                    r#_request__call(Args::new(vec![], vec![])),
+                    r#_request(Args::new(vec![], vec![])),
                     object::str_("x;rm -rf /"),
                 ],
                 vec![],
@@ -1391,7 +1384,7 @@ fn r#test_route_never_runs_gh_for_a_malicious_username(__args: Args) -> Object {
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#result, "result"), &object::list(vec![])),
-            "unit/test_git_people.py:292",
+            "unit/test_git_people.py:294",
             None,
         );
         object::assert_(
@@ -1414,7 +1407,7 @@ fn r#test_route_never_runs_gh_for_a_malicious_username(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_git_people.py:293",
+            "unit/test_git_people.py:295",
             None,
         );
         Object::None

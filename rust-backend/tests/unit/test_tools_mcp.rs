@@ -251,12 +251,12 @@ fn r#TestSafeSubprocessEnv__test_allowlist_nunca_inclui_chave_sensivel(__args: A
             &object::str_("VECTORA_ANTHROPIC_API_KEY"),
             &object::local(&r#env, "env"),
         ),
-        "unit/test_tools_mcp.py:74",
+        "unit/test_tools_mcp.py:81",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("PATH"), &object::local(&r#env, "env")),
-        "unit/test_tools_mcp.py:75",
+        "unit/test_tools_mcp.py:82",
         None,
     );
     Object::None
@@ -302,12 +302,12 @@ fn r#TestSafeSubprocessEnv__test_valores_explicitos_passam_mas_ambiente_nao_vaza
             ),
             &object::str_("valor-necessario"),
         ),
-        "unit/test_tools_mcp.py:83",
+        "unit/test_tools_mcp.py:90",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("PATH"), &object::local(&r#env, "env")),
-        "unit/test_tools_mcp.py:84",
+        "unit/test_tools_mcp.py:91",
         None,
     );
     object::assert_(
@@ -315,7 +315,7 @@ fn r#TestSafeSubprocessEnv__test_valores_explicitos_passam_mas_ambiente_nao_vaza
             &object::str_("OPENAI_API_KEY"),
             &object::local(&r#env, "env"),
         ),
-        "unit/test_tools_mcp.py:85",
+        "unit/test_tools_mcp.py:92",
         None,
     );
     Object::None
@@ -366,7 +366,7 @@ fn r#TestVectoraMCPClientReal__test_conecta_lista_tools_e_chama_tool_com_sucesso
                 );
                 object::assert_(
                     &object::in_(&object::str_("echo"), &object::local(&r#tools, "tools")),
-                    "unit/test_tools_mcp.py:104",
+                    "unit/test_tools_mcp.py:111",
                     None,
                 );
                 object::assert_(
@@ -374,7 +374,7 @@ fn r#TestVectoraMCPClientReal__test_conecta_lista_tools_e_chama_tool_com_sucesso
                         &object::str_("sum_numbers"),
                         &object::local(&r#tools, "tools"),
                     ),
-                    "unit/test_tools_mcp.py:105",
+                    "unit/test_tools_mcp.py:112",
                     None,
                 );
                 r#result = object::await_(object::call_method(
@@ -393,7 +393,7 @@ fn r#TestVectoraMCPClientReal__test_conecta_lista_tools_e_chama_tool_com_sucesso
                         &object::local(&r#result, "result"),
                         &object::str_("echo: ola"),
                     ),
-                    "unit/test_tools_mcp.py:108",
+                    "unit/test_tools_mcp.py:115",
                     None,
                 );
                 r#result_sum = object::await_(object::call_method(
@@ -415,7 +415,7 @@ fn r#TestVectoraMCPClientReal__test_conecta_lista_tools_e_chama_tool_com_sucesso
                         &object::local(&r#result_sum, "result_sum"),
                         &object::str_("5"),
                     ),
-                    "unit/test_tools_mcp.py:111",
+                    "unit/test_tools_mcp.py:118",
                     None,
                 );
                 Flow::Normal
@@ -498,11 +498,11 @@ fn r#TestVectoraMCPClientReal__test_launcher_de_ambiente_e_configuracao_usam_o_m
                             );
                             __yield.send(object::tuple(vec![
                                 object::call(
-                                    &object::name("builtins.object"),
+                                    &object::name("unittest.mock.MagicMock"),
                                     Args::new(vec![], vec![]),
                                 ),
                                 object::call(
-                                    &object::name("builtins.object"),
+                                    &object::name("unittest.mock.MagicMock"),
                                     Args::new(vec![], vec![]),
                                 ),
                             ]));
@@ -674,7 +674,7 @@ fn r#TestVectoraMCPClientReal__test_launcher_de_ambiente_e_configuracao_usam_o_m
                     object::name("sys.executable"),
                 ]),
             ),
-            "unit/test_tools_mcp.py:160",
+            "unit/test_tools_mcp.py:172",
             None,
         );
         object::assert_(
@@ -699,7 +699,7 @@ fn r#TestVectoraMCPClientReal__test_launcher_de_ambiente_e_configuracao_usam_o_m
                     ]),
                 ]),
             ),
-            "unit/test_tools_mcp.py:164",
+            "unit/test_tools_mcp.py:176",
             None,
         );
         Object::None
@@ -768,7 +768,7 @@ fn r#TestVectoraMCPClientReal__test_env_do_subprocesso_e_allowlist_nao_variavel_
                         &object::local(&r#result, "result"),
                         &object::str_("ausente"),
                     ),
-                    "unit/test_tools_mcp.py:187",
+                    "unit/test_tools_mcp.py:199",
                     None,
                 );
                 Flow::Normal
@@ -877,7 +877,7 @@ fn r#TestVectoraMCPClientReal__test_env_explicitamente_configurado_atravessa_mas
                         &object::local(&r#result_declarada, "result_declarada"),
                         &object::str_("valor-necessario"),
                     ),
-                    "unit/test_tools_mcp.py:211",
+                    "unit/test_tools_mcp.py:223",
                     None,
                 );
                 r#result_sensivel = object::await_(object::call_method(
@@ -899,7 +899,7 @@ fn r#TestVectoraMCPClientReal__test_env_explicitamente_configurado_atravessa_mas
                         &object::local(&r#result_sensivel, "result_sensivel"),
                         &object::str_("ausente"),
                     ),
-                    "unit/test_tools_mcp.py:216",
+                    "unit/test_tools_mcp.py:228",
                     None,
                 );
                 Flow::Normal
@@ -973,7 +973,7 @@ fn r#TestVectoraMCPClientReal__test_servidor_que_cai_no_handshake_nao_quebra_con
                         ),
                         &object::dict(vec![]),
                     ),
-                    "unit/test_tools_mcp.py:234",
+                    "unit/test_tools_mcp.py:246",
                     None,
                 );
                 Flow::Normal
@@ -1124,7 +1124,7 @@ fn r#TestVectoraMCPClientReal__test_transporte_desconhecido_nao_derruba_connect(
                         ),
                         &object::dict(vec![]),
                     ),
-                    "unit/test_tools_mcp.py:262",
+                    "unit/test_tools_mcp.py:274",
                     None,
                 );
                 Flow::Normal
@@ -1202,7 +1202,7 @@ fn r#TestVectoraMCPClientAcloseNuncaPropaga__test_erro_no_teardown_do_stack_nao_
                         "tools",
                         Args::new(vec![], vec![]),
                     ),
-                    "unit/test_tools_mcp.py:289",
+                    "unit/test_tools_mcp.py:301",
                     None,
                 );
                 r#real_aclose = object::getattr(
@@ -1269,7 +1269,7 @@ fn r#TestVectoraMCPClientAcloseNuncaPropaga__test_erro_no_teardown_do_stack_nao_
                         ),
                         &object::dict(vec![]),
                     ),
-                    "unit/test_tools_mcp.py:308",
+                    "unit/test_tools_mcp.py:320",
                     None,
                 );
                 object::assert_(
@@ -1277,7 +1277,7 @@ fn r#TestVectoraMCPClientAcloseNuncaPropaga__test_erro_no_teardown_do_stack_nao_
                         &object::getattr(&object::local(&r#client, "client"), "_sessions"),
                         &object::dict(vec![]),
                     ),
-                    "unit/test_tools_mcp.py:309",
+                    "unit/test_tools_mcp.py:321",
                     None,
                 );
                 Flow::Normal
@@ -1366,7 +1366,7 @@ fn r#TestCallMcpToolIntegration__test_mcp_desabilitado_retorna_aviso(__args: Arg
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_tools_mcp.py:321",
+            "unit/test_tools_mcp.py:335",
             None,
         );
         Object::None
@@ -1395,7 +1395,7 @@ fn r#TestCallMcpToolIntegration__test_arguments_json_invalido_retorna_erro_tipad
                 &object::str_("JSON válido"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_mcp.py:327",
+            "unit/test_tools_mcp.py:341",
             None,
         );
         Object::None
@@ -1449,7 +1449,7 @@ fn r#TestCallMcpToolIntegration__test_nenhum_servidor_configurado_retorna_aviso(
                 &object::str_("Nenhuma tool MCP disponível"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_mcp.py:335",
+            "unit/test_tools_mcp.py:349",
             None,
         );
         Object::None
@@ -1479,7 +1479,7 @@ fn r#TestCallMcpToolIntegration__test_happy_path_chama_tool_do_servidor_real(
                 &object::local(&r#result, "result"),
                 &object::str_("echo: mundo"),
             ),
-            "unit/test_tools_mcp.py:341",
+            "unit/test_tools_mcp.py:355",
             None,
         );
         Object::None
@@ -1507,12 +1507,12 @@ fn r#TestCallMcpToolIntegration__test_tool_inexistente_lista_disponiveis(__args:
                 &object::str_("não encontrada"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_mcp.py:347",
+            "unit/test_tools_mcp.py:361",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("echo"), &object::local(&r#result, "result")),
-            "unit/test_tools_mcp.py:348",
+            "unit/test_tools_mcp.py:362",
             None,
         );
         Object::None
@@ -1553,7 +1553,7 @@ fn r#TestCallMcpToolIntegration__test_timeout_retorna_erro_tipado(__args: Args) 
                 &object::str_("excedeu"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_mcp.py:361",
+            "unit/test_tools_mcp.py:378",
             None,
         );
         Object::None

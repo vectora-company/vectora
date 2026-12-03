@@ -50,7 +50,7 @@ fn r#test_list_empty_initially(__args: Args) -> Object {
             ),
             &object::list(vec![]),
         ),
-        "unit/test_services_plugins.py:34",
+        "unit/test_services_plugins.py:36",
         None,
     );
     Object::None
@@ -89,7 +89,7 @@ fn r#test_add_then_list(__args: Args) -> Object {
             ),
             &Object::Int(1),
         ),
-        "unit/test_services_plugins.py:41",
+        "unit/test_services_plugins.py:43",
         None,
     );
     object::assert_(
@@ -100,7 +100,7 @@ fn r#test_add_then_list(__args: Args) -> Object {
             ),
             &object::str_("files"),
         ),
-        "unit/test_services_plugins.py:42",
+        "unit/test_services_plugins.py:44",
         None,
     );
     object::assert_(
@@ -111,7 +111,7 @@ fn r#test_add_then_list(__args: Args) -> Object {
             ),
             &object::str_("mcp-files"),
         ),
-        "unit/test_services_plugins.py:43",
+        "unit/test_services_plugins.py:45",
         None,
     );
     Object::None
@@ -171,7 +171,7 @@ fn r#test_add_is_upsert_by_name(__args: Args) -> Object {
             ),
             &Object::Int(1),
         ),
-        "unit/test_services_plugins.py:50",
+        "unit/test_services_plugins.py:52",
         None,
     );
     object::assert_(
@@ -182,7 +182,7 @@ fn r#test_add_is_upsert_by_name(__args: Args) -> Object {
             ),
             &object::str_("b"),
         ),
-        "unit/test_services_plugins.py:51",
+        "unit/test_services_plugins.py:53",
         None,
     );
     Object::None
@@ -217,7 +217,7 @@ fn r#test_remove_server(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_services_plugins.py:56",
+        "unit/test_services_plugins.py:58",
         None,
     );
     object::assert_(
@@ -228,7 +228,7 @@ fn r#test_remove_server(__args: Args) -> Object {
             ),
             &object::list(vec![]),
         ),
-        "unit/test_services_plugins.py:57",
+        "unit/test_services_plugins.py:59",
         None,
     );
     Object::None
@@ -243,7 +243,7 @@ fn r#test_remove_unknown_returns_false(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_services_plugins.py:61",
+        "unit/test_services_plugins.py:63",
         None,
     );
     Object::None
@@ -306,7 +306,7 @@ fn r#test_users_are_isolated(__args: Args) -> Object {
             },
             &object::list(vec![object::str_("sa")]),
         ),
-        "unit/test_services_plugins.py:72",
+        "unit/test_services_plugins.py:74",
         None,
     );
     object::assert_(
@@ -325,7 +325,7 @@ fn r#test_users_are_isolated(__args: Args) -> Object {
             },
             &object::list(vec![object::str_("sb")]),
         ),
-        "unit/test_services_plugins.py:73",
+        "unit/test_services_plugins.py:75",
         None,
     );
     Object::None
@@ -366,7 +366,7 @@ fn r#test_persists_across_calls(__args: Args) -> Object {
             ),
             &object::str_("http://h/mcp"),
         ),
-        "unit/test_services_plugins.py:79",
+        "unit/test_services_plugins.py:81",
         None,
     );
     Object::None
@@ -442,7 +442,7 @@ fn r#test_workspace_and_runtime_scopes_are_isolated(__args: Args) -> Object {
             },
             &object::list(vec![object::str_("scoped")]),
         ),
-        "unit/test_services_plugins.py:86",
+        "unit/test_services_plugins.py:88",
         None,
     );
     object::assert_(
@@ -460,7 +460,7 @@ fn r#test_workspace_and_runtime_scopes_are_isolated(__args: Args) -> Object {
             ),
             &object::list(vec![]),
         ),
-        "unit/test_services_plugins.py:87",
+        "unit/test_services_plugins.py:89",
         None,
     );
     object::assert_(
@@ -486,7 +486,7 @@ fn r#test_workspace_and_runtime_scopes_are_isolated(__args: Args) -> Object {
             },
             &object::list(vec![object::str_("runtime")]),
         ),
-        "unit/test_services_plugins.py:88",
+        "unit/test_services_plugins.py:90",
         None,
     );
     object::assert_(
@@ -504,7 +504,7 @@ fn r#test_workspace_and_runtime_scopes_are_isolated(__args: Args) -> Object {
             ),
             &object::list(vec![]),
         ),
-        "unit/test_services_plugins.py:89",
+        "unit/test_services_plugins.py:91",
         None,
     );
     Object::None
@@ -543,7 +543,7 @@ fn r#test_mcp_tools_podem_ser_filtradas_por_nome(__args: Args) -> Object {
                 )),
                 &object::list(vec![]),
             ),
-            "unit/test_services_plugins.py:95",
+            "unit/test_services_plugins.py:97",
             None,
         );
         Object::None
@@ -585,7 +585,7 @@ fn r#test_build_connection_stdio(__args: Args) -> Object {
                 (object::str_("allow_hosts"), object::list(vec![])),
             ]),
         ),
-        "unit/test_services_plugins.py:107",
+        "unit/test_services_plugins.py:109",
         None,
     );
     Object::None
@@ -619,7 +619,7 @@ fn r#test_build_connection_stdio_repassa_env_vars_declaradas(__args: Args) -> Ob
             &object::getitem(&object::local(&r#conn, "conn"), &object::str_("env_vars")),
             &object::list(vec![object::str_("MEU_TOKEN_DE_SERVICO")]),
         ),
-        "unit/test_services_plugins.py:126",
+        "unit/test_services_plugins.py:128",
         None,
     );
     Object::None
@@ -669,7 +669,7 @@ fn r#test_build_connection_sse(__args: Args) -> Object {
                 (object::str_("url"), object::str_("http://h/sse")),
             ]),
         ),
-        "unit/test_services_plugins.py:132",
+        "unit/test_services_plugins.py:134",
         None,
     );
     Object::None
@@ -719,7 +719,7 @@ fn r#test_build_connection_http_maps_to_streamable(__args: Args) -> Object {
                 (object::str_("url"), object::str_("http://h/mcp")),
             ]),
         ),
-        "unit/test_services_plugins.py:140",
+        "unit/test_services_plugins.py:142",
         None,
     );
     Object::None

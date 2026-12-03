@@ -85,7 +85,7 @@ fn r#test_list_mcp_catalog_filtra_e_degrada_sem_lancar(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#todos, "todos"), &object::str_("total")),
                 &Object::Int(2),
             ),
-            "unit/test_tools_library_catalog.py:34",
+            "unit/test_tools_library_catalog.py:38",
             None,
         );
         object::assert_(
@@ -107,7 +107,7 @@ fn r#test_list_mcp_catalog_filtra_e_degrada_sem_lancar(__args: Args) -> Object {
                 },
                 &object::set(vec![object::str_("github"), object::str_("postgres")]),
             ),
-            "unit/test_tools_library_catalog.py:35",
+            "unit/test_tools_library_catalog.py:39",
             None,
         );
         r#filtrado = object::call(
@@ -139,7 +139,7 @@ fn r#test_list_mcp_catalog_filtra_e_degrada_sem_lancar(__args: Args) -> Object {
                 },
                 &object::list(vec![object::str_("github")]),
             ),
-            "unit/test_tools_library_catalog.py:38",
+            "unit/test_tools_library_catalog.py:42",
             None,
         );
         r#vazio = object::call(
@@ -160,7 +160,7 @@ fn r#test_list_mcp_catalog_filtra_e_degrada_sem_lancar(__args: Args) -> Object {
                     (object::str_("total"), Object::Int(0)),
                 ]),
             ),
-            "unit/test_tools_library_catalog.py:43",
+            "unit/test_tools_library_catalog.py:47",
             None,
         );
         r#_explode = object::func("_explode", {
@@ -202,7 +202,7 @@ fn r#test_list_mcp_catalog_filtra_e_degrada_sem_lancar(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#caido, "caido"), &object::str_("items")),
                 &object::list(vec![]),
             ),
-            "unit/test_tools_library_catalog.py:52",
+            "unit/test_tools_library_catalog.py:56",
             None,
         );
         object::assert_(
@@ -210,7 +210,7 @@ fn r#test_list_mcp_catalog_filtra_e_degrada_sem_lancar(__args: Args) -> Object {
                 &object::str_("registry inacessível"),
                 &object::getitem(&object::local(&r#caido, "caido"), &object::str_("error")),
             ),
-            "unit/test_tools_library_catalog.py:53",
+            "unit/test_tools_library_catalog.py:57",
             None,
         );
         Object::None
@@ -278,7 +278,7 @@ fn r#test_list_skills_catalog_happy_e_catalogo_vazio(__args: Args) -> Object {
                 },
                 &object::list(vec![object::str_("revisar-pr")]),
             ),
-            "unit/test_tools_library_catalog.py:63",
+            "unit/test_tools_library_catalog.py:69",
             None,
         );
         r#_vazio = object::func("_vazio", {
@@ -320,7 +320,7 @@ fn r#test_list_skills_catalog_happy_e_catalogo_vazio(__args: Args) -> Object {
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_tools_library_catalog.py:69",
+            "unit/test_tools_library_catalog.py:75",
             None,
         );
         Object::None
@@ -388,7 +388,7 @@ fn r#test_list_memory_bucket_catalog_happy_e_falha(__args: Args) -> Object {
                 },
                 &object::list(vec![object::str_("leis-br")]),
             ),
-            "unit/test_tools_library_catalog.py:79",
+            "unit/test_tools_library_catalog.py:87",
             None,
         );
         r#_explode = object::func("_explode", {
@@ -430,7 +430,7 @@ fn r#test_list_memory_bucket_catalog_happy_e_falha(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#caido, "caido"), &object::str_("items")),
                 &object::list(vec![]),
             ),
-            "unit/test_tools_library_catalog.py:86",
+            "unit/test_tools_library_catalog.py:94",
             None,
         );
         object::assert_(
@@ -438,7 +438,7 @@ fn r#test_list_memory_bucket_catalog_happy_e_falha(__args: Args) -> Object {
                 &object::str_("library fora do ar"),
                 &object::getitem(&object::local(&r#caido, "caido"), &object::str_("error")),
             ),
-            "unit/test_tools_library_catalog.py:87",
+            "unit/test_tools_library_catalog.py:95",
             None,
         );
         Object::None
@@ -537,7 +537,7 @@ fn r#test_catalogo_grande_e_truncado_com_total_real(__args: Args) -> Object {
                 ),
                 &object::name("backend.tools.library._CATALOG_PAGE_SIZE"),
             ),
-            "unit/test_tools_library_catalog.py:103",
+            "unit/test_tools_library_catalog.py:113",
             None,
         );
         object::assert_(
@@ -545,7 +545,7 @@ fn r#test_catalogo_grande_e_truncado_com_total_real(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#out, "out"), &object::str_("total")),
                 &Object::Int(200),
             ),
-            "unit/test_tools_library_catalog.py:104",
+            "unit/test_tools_library_catalog.py:114",
             None,
         );
         Object::None
@@ -570,7 +570,7 @@ fn r#test_hitl_cobre_escrita_e_deixa_leitura_livre(__args: Args) -> Object {
                 &object::local(&r#sensivel, "sensivel"),
                 &object::name("backend.engine.hitl.REQUIRE_APPROVAL"),
             ),
-            "unit/test_tools_library_catalog.py:120",
+            "unit/test_tools_library_catalog.py:130",
             Some(object::fstring(vec![
                 object::format_value(&object::local(&r#sensivel, "sensivel"), "", ""),
                 object::str_(" deveria exigir aprovação"),
@@ -589,7 +589,7 @@ fn r#test_hitl_cobre_escrita_e_deixa_leitura_livre(__args: Args) -> Object {
                 &object::local(&r#leitura, "leitura"),
                 &object::name("backend.engine.hitl.REQUIRE_APPROVAL"),
             ),
-            "unit/test_tools_library_catalog.py:131",
+            "unit/test_tools_library_catalog.py:141",
             Some(object::fstring(vec![
                 object::format_value(&object::local(&r#leitura, "leitura"), "", ""),
                 object::str_(" não deveria exigir HITL"),

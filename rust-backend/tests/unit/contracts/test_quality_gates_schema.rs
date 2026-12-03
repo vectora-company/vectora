@@ -45,7 +45,7 @@ fn r#test_quality_gate_spec_and_profile_instantiation(__args: Args) -> Object {
             &object::getattr(&object::local(&r#gate_pytest, "gate_pytest"), "id"),
             &object::str_("pytest"),
         ),
-        "unit/contracts/test_quality_gates_schema.py:27",
+        "unit/contracts/test_quality_gates_schema.py:29",
         None,
     );
     object::assert_(
@@ -53,7 +53,7 @@ fn r#test_quality_gate_spec_and_profile_instantiation(__args: Args) -> Object {
             &object::getattr(&object::local(&r#gate_pytest, "gate_pytest"), "policy"),
             &object::str_("block"),
         ),
-        "unit/contracts/test_quality_gates_schema.py:28",
+        "unit/contracts/test_quality_gates_schema.py:30",
         None,
     );
     r#profile = object::call(
@@ -77,7 +77,7 @@ fn r#test_quality_gate_spec_and_profile_instantiation(__args: Args) -> Object {
             &object::getattr(&object::local(&r#profile, "profile"), "workspace_id"),
             &object::str_("ws-dev-1"),
         ),
-        "unit/contracts/test_quality_gates_schema.py:37",
+        "unit/contracts/test_quality_gates_schema.py:39",
         None,
     );
     object::assert_(
@@ -94,7 +94,7 @@ fn r#test_quality_gate_spec_and_profile_instantiation(__args: Args) -> Object {
             ),
             &Object::Int(1),
         ),
-        "unit/contracts/test_quality_gates_schema.py:38",
+        "unit/contracts/test_quality_gates_schema.py:40",
         None,
     );
     object::assert_(
@@ -102,7 +102,7 @@ fn r#test_quality_gate_spec_and_profile_instantiation(__args: Args) -> Object {
             &object::getattr(&object::local(&r#profile, "profile"), "require_clean_git"),
             &Object::Bool(true),
         ),
-        "unit/contracts/test_quality_gates_schema.py:39",
+        "unit/contracts/test_quality_gates_schema.py:41",
         None,
     );
     Object::None
@@ -149,7 +149,7 @@ fn r#test_quality_gates_schema_file_matches_models(__args: Args) -> Object {
             "is_file",
             Args::new(vec![], vec![]),
         ),
-        "unit/contracts/test_quality_gates_schema.py:51",
+        "unit/contracts/test_quality_gates_schema.py:53",
         Some(object::str_(
             "Arquivo schema.json de quality gates não encontrado",
         )),
@@ -170,7 +170,7 @@ fn r#test_quality_gates_schema_file_matches_models(__args: Args) -> Object {
             &object::str_("definitions"),
             &object::local(&r#schema_json, "schema_json"),
         ),
-        "unit/contracts/test_quality_gates_schema.py:54",
+        "unit/contracts/test_quality_gates_schema.py:56",
         None,
     );
     object::assert_(
@@ -181,7 +181,7 @@ fn r#test_quality_gates_schema_file_matches_models(__args: Args) -> Object {
                 &object::str_("definitions"),
             ),
         ),
-        "unit/contracts/test_quality_gates_schema.py:55",
+        "unit/contracts/test_quality_gates_schema.py:57",
         None,
     );
     object::assert_(
@@ -192,7 +192,7 @@ fn r#test_quality_gates_schema_file_matches_models(__args: Args) -> Object {
                 &object::str_("definitions"),
             ),
         ),
-        "unit/contracts/test_quality_gates_schema.py:56",
+        "unit/contracts/test_quality_gates_schema.py:58",
         None,
     );
     object::assert_(
@@ -203,7 +203,7 @@ fn r#test_quality_gates_schema_file_matches_models(__args: Args) -> Object {
                 &object::str_("definitions"),
             ),
         ),
-        "unit/contracts/test_quality_gates_schema.py:57",
+        "unit/contracts/test_quality_gates_schema.py:59",
         None,
     );
     Object::None
@@ -240,7 +240,7 @@ fn r#test_quality_gate_run_result_serialization(__args: Args) -> Object {
             &object::getitem(&object::local(&r#data, "data"), &object::str_("gate_id")),
             &object::str_("ruff"),
         ),
-        "unit/contracts/test_quality_gates_schema.py:71",
+        "unit/contracts/test_quality_gates_schema.py:73",
         None,
     );
     object::assert_(
@@ -248,7 +248,7 @@ fn r#test_quality_gate_run_result_serialization(__args: Args) -> Object {
             &object::getitem(&object::local(&r#data, "data"), &object::str_("passed")),
             &Object::Bool(false),
         ),
-        "unit/contracts/test_quality_gates_schema.py:72",
+        "unit/contracts/test_quality_gates_schema.py:74",
         None,
     );
     object::assert_(
@@ -256,7 +256,7 @@ fn r#test_quality_gate_run_result_serialization(__args: Args) -> Object {
             &object::getitem(&object::local(&r#data, "data"), &object::str_("exit_code")),
             &Object::Int(1),
         ),
-        "unit/contracts/test_quality_gates_schema.py:73",
+        "unit/contracts/test_quality_gates_schema.py:75",
         None,
     );
     object::assert_(
@@ -267,7 +267,7 @@ fn r#test_quality_gate_run_result_serialization(__args: Args) -> Object {
             ),
             &Object::Int(450),
         ),
-        "unit/contracts/test_quality_gates_schema.py:74",
+        "unit/contracts/test_quality_gates_schema.py:76",
         None,
     );
     object::assert_(
@@ -278,7 +278,7 @@ fn r#test_quality_gate_run_result_serialization(__args: Args) -> Object {
             ),
             &object::list(vec![object::str_("reports/ruff.txt")]),
         ),
-        "unit/contracts/test_quality_gates_schema.py:75",
+        "unit/contracts/test_quality_gates_schema.py:77",
         None,
     );
     r#recovered = object::call(
@@ -290,7 +290,7 @@ fn r#test_quality_gate_run_result_serialization(__args: Args) -> Object {
             &object::getattr(&object::local(&r#recovered, "recovered"), "gate_id"),
             &object::str_("ruff"),
         ),
-        "unit/contracts/test_quality_gates_schema.py:78",
+        "unit/contracts/test_quality_gates_schema.py:80",
         None,
     );
     object::assert_(
@@ -298,7 +298,7 @@ fn r#test_quality_gate_run_result_serialization(__args: Args) -> Object {
             &object::getattr(&object::local(&r#recovered, "recovered"), "passed"),
             &Object::Bool(false),
         ),
-        "unit/contracts/test_quality_gates_schema.py:79",
+        "unit/contracts/test_quality_gates_schema.py:81",
         None,
     );
     Object::None
@@ -347,7 +347,7 @@ fn r#test_quality_gate_policy_literals(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#gate, "gate"), "policy"),
                 &object::local(&r#pol, "pol"),
             ),
-            "unit/contracts/test_quality_gates_schema.py:92",
+            "unit/contracts/test_quality_gates_schema.py:94",
             None,
         );
     }
@@ -446,7 +446,7 @@ fn r#test_quality_gates_bundle_all_refs_resolve(__args: Args) -> Object {
                     "startswith",
                     Args::new(vec![object::str_("#/")], vec![]),
                 ),
-                "unit/contracts/test_quality_gates_schema.py:118",
+                "unit/contracts/test_quality_gates_schema.py:120",
                 Some(object::fstring(vec![
                     object::str_("Referência externa não suportada: "),
                     object::format_value(&object::local(&r#pointer, "pointer"), "", ""),
@@ -467,9 +467,12 @@ fn r#test_quality_gates_bundle_all_refs_resolve(__args: Args) -> Object {
                 object::assert_(
                     &object::in_(
                         &object::local(&r#part, "part"),
-                        &object::local(&r#curr, "curr"),
+                        &object::call(
+                            &object::name("tests.json_values.as_container"),
+                            Args::new(vec![object::local(&r#curr, "curr")], vec![]),
+                        ),
                     ),
-                    "unit/contracts/test_quality_gates_schema.py:122",
+                    "unit/contracts/test_quality_gates_schema.py:124",
                     Some(object::fstring(vec![
                         object::str_("Referência "),
                         object::format_value(&object::local(&r#pointer, "pointer"), "", ""),
@@ -479,11 +482,17 @@ fn r#test_quality_gates_bundle_all_refs_resolve(__args: Args) -> Object {
                     ])),
                 );
                 r#curr = object::getitem(
-                    &object::local(&r#curr, "curr"),
+                    &object::call(
+                        &object::name("tests.json_values.as_object"),
+                        Args::new(vec![object::local(&r#curr, "curr")], vec![]),
+                    ),
                     &object::local(&r#part, "part"),
                 );
             }
-            return object::local(&r#curr, "curr");
+            return object::call(
+                &object::name("tests.json_values.as_object"),
+                Args::new(vec![object::local(&r#curr, "curr")], vec![]),
+            );
             Object::None
         }
     });
@@ -550,7 +559,7 @@ fn r#test_quality_gates_bundle_all_refs_resolve(__args: Args) -> Object {
                                 vec![],
                             ),
                         ),
-                        "unit/contracts/test_quality_gates_schema.py:135",
+                        "unit/contracts/test_quality_gates_schema.py:139",
                         None,
                     );
                 }
@@ -592,7 +601,7 @@ fn r#test_quality_gates_bundle_all_refs_resolve(__args: Args) -> Object {
             &object::str_("#/definitions/QualityGateSpec"),
             &object::local(&r#refs_found, "refs_found"),
         ),
-        "unit/contracts/test_quality_gates_schema.py:143",
+        "unit/contracts/test_quality_gates_schema.py:147",
         None,
     );
     Object::None

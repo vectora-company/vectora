@@ -857,16 +857,22 @@ fn r#test_read_devolve_os_mais_novos_primeiro_e_filtra_por_workspace(__args: Arg
                 for __item10 in object::iter(&object::local(&r#so_a, "so_a")) {
                     let mut r#r = Object::Unbound;
                     r#r = __item10;
-                    __out.push(object::getitem(
-                        &object::getitem(&object::local(&r#r, "r"), &object::str_("data")),
-                        &object::str_("host"),
+                    __out.push(object::call(
+                        &object::name("tests.json_values.dig"),
+                        Args::new(
+                            vec![
+                                object::getitem(&object::local(&r#r, "r"), &object::str_("data")),
+                                object::str_("host"),
+                            ],
+                            vec![],
+                        ),
                     ));
                 }
                 object::list(__out)
             },
             &object::list(vec![object::str_("3"), object::str_("1")]),
         ),
-        "unit/test_sandbox_audit.py:144",
+        "unit/test_sandbox_audit.py:146",
         None,
     );
     object::assert_(
@@ -884,7 +890,7 @@ fn r#test_read_devolve_os_mais_novos_primeiro_e_filtra_por_workspace(__args: Arg
             ),
             &Object::Int(2),
         ),
-        "unit/test_sandbox_audit.py:145",
+        "unit/test_sandbox_audit.py:147",
         None,
     );
     Object::None
@@ -953,7 +959,7 @@ fn r#test_rotacao_arquiva_o_arquivo_e_a_cadeia_segue(__args: Args) -> Object {
             "exists",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_sandbox_audit.py:155",
+        "unit/test_sandbox_audit.py:159",
         None,
     );
     object::assert_(
@@ -968,7 +974,7 @@ fn r#test_rotacao_arquiva_o_arquivo_e_a_cadeia_segue(__args: Args) -> Object {
                 __left
             }
         },
-        "unit/test_sandbox_audit.py:156",
+        "unit/test_sandbox_audit.py:160",
         None,
     );
     object::assert_(
@@ -992,7 +998,7 @@ fn r#test_rotacao_arquiva_o_arquivo_e_a_cadeia_segue(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_sandbox_audit.py:157",
+        "unit/test_sandbox_audit.py:161",
         None,
     );
     object::assert_(
@@ -1000,7 +1006,7 @@ fn r#test_rotacao_arquiva_o_arquivo_e_a_cadeia_segue(__args: Args) -> Object {
             &object::name("backend.sandbox.audit.MAX_FILE_BYTES"),
             &Object::Int(400),
         ),
-        "unit/test_sandbox_audit.py:158",
+        "unit/test_sandbox_audit.py:162",
         None,
     );
     Object::None

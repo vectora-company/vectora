@@ -94,7 +94,7 @@ fn r#test_protocol_override_is_ignored_without_hiding_same_named_method(__args: 
             &object::tuple(vec![object::str_("method"), object::str_("data_received")]),
             &object::local(&r#unused, "unused"),
         ),
-        "unit/test_unused_code_detector.py:43",
+        "unit/test_unused_code_detector.py:45",
         None,
     );
     Object::None
@@ -106,7 +106,7 @@ fn r#test_ipc_pipe_protocol_callbacks_are_explicit_overrides(__args: Args) -> Ob
             &object::str_("connection_made"),
             &object::name("utils.unused_code.VULTURE_IGNORE_NAMES"),
         ),
-        "unit/test_unused_code_detector.py:49",
+        "unit/test_unused_code_detector.py:51",
         None,
     );
     object::assert_(
@@ -114,7 +114,7 @@ fn r#test_ipc_pipe_protocol_callbacks_are_explicit_overrides(__args: Args) -> Ob
             &object::str_("data_received"),
             &object::name("utils.unused_code.VULTURE_IGNORE_NAMES"),
         ),
-        "unit/test_unused_code_detector.py:50",
+        "unit/test_unused_code_detector.py:52",
         None,
     );
     object::assert_(
@@ -122,7 +122,7 @@ fn r#test_ipc_pipe_protocol_callbacks_are_explicit_overrides(__args: Args) -> Ob
             &object::str_("connection_lost"),
             &object::name("utils.unused_code.VULTURE_IGNORE_NAMES"),
         ),
-        "unit/test_unused_code_detector.py:51",
+        "unit/test_unused_code_detector.py:53",
         None,
     );
     object::assert_(
@@ -137,7 +137,7 @@ fn r#test_ipc_pipe_protocol_callbacks_are_explicit_overrides(__args: Args) -> Ob
                 vec![],
             ),
         ),
-        "unit/test_unused_code_detector.py:52",
+        "unit/test_unused_code_detector.py:54",
         None,
     );
     object::assert_(
@@ -152,7 +152,7 @@ fn r#test_ipc_pipe_protocol_callbacks_are_explicit_overrides(__args: Args) -> Ob
                 vec![],
             ),
         ),
-        "unit/test_unused_code_detector.py:53",
+        "unit/test_unused_code_detector.py:55",
         None,
     );
     object::assert_(
@@ -167,7 +167,7 @@ fn r#test_ipc_pipe_protocol_callbacks_are_explicit_overrides(__args: Args) -> Ob
                 vec![],
             ),
         ),
-        "unit/test_unused_code_detector.py:54",
+        "unit/test_unused_code_detector.py:56",
         None,
     );
     Object::None

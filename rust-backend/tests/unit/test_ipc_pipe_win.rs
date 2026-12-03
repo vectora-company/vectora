@@ -117,7 +117,7 @@ fn r#test_pipe_name_formato_e_pid(__args: Args) -> Object {
             "startswith",
             Args::new(vec![object::str_("\\\\.\\pipe\\vectora-")], vec![]),
         ),
-        "unit/test_ipc_pipe_win.py:57",
+        "unit/test_ipc_pipe_win.py:59",
         None,
     );
     object::assert_(
@@ -134,7 +134,7 @@ fn r#test_pipe_name_formato_e_pid(__args: Args) -> Object {
             ),
             &object::local(&r#name, "name"),
         ),
-        "unit/test_ipc_pipe_win.py:58",
+        "unit/test_ipc_pipe_win.py:60",
         None,
     );
     Object::None
@@ -146,7 +146,7 @@ fn r#test_pipe_env_var_constante(__args: Args) -> Object {
             &object::name("backend.services.ipc_pipe_win.PIPE_ENV_VAR"),
             &object::str_("VECTORA_IPC_PIPE"),
         ),
-        "unit/test_ipc_pipe_win.py:62",
+        "unit/test_ipc_pipe_win.py:64",
         None,
     );
     Object::None
@@ -234,7 +234,7 @@ fn r#test_pipe_side_buffers_antes_do_tcp(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#pipe_side, "pipe_side"), "_tcp_transport"),
                 &Object::None,
             ),
-            "unit/test_ipc_pipe_win.py:89",
+            "unit/test_ipc_pipe_win.py:93",
             None,
         );
         object::assert_(
@@ -245,7 +245,7 @@ fn r#test_pipe_side_buffers_antes_do_tcp(__args: Args) -> Object {
                 ]),
                 &object::getattr(&object::local(&r#pipe_side, "pipe_side"), "_pending"),
             ),
-            "unit/test_ipc_pipe_win.py:90",
+            "unit/test_ipc_pipe_win.py:94",
             None,
         );
         object::await_(object::call(
@@ -264,7 +264,7 @@ fn r#test_pipe_side_buffers_antes_do_tcp(__args: Args) -> Object {
                 ]),
                 &object::getattr(&object::local(&r#tcp_transport, "tcp_transport"), "written"),
             ),
-            "unit/test_ipc_pipe_win.py:97",
+            "unit/test_ipc_pipe_win.py:101",
             None,
         );
         object::assert_(
@@ -272,7 +272,7 @@ fn r#test_pipe_side_buffers_antes_do_tcp(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#pipe_side, "pipe_side"), "_pending"),
                 &object::list(vec![]),
             ),
-            "unit/test_ipc_pipe_win.py:98",
+            "unit/test_ipc_pipe_win.py:102",
             None,
         );
         Object::None
@@ -387,7 +387,7 @@ fn r#test_pipe_side_encaminha_dados_apos_tcp(__args: Args) -> Object {
                 ]),
                 &object::getattr(&object::local(&r#tcp_transport, "tcp_transport"), "written"),
             ),
-            "unit/test_ipc_pipe_win.py:123",
+            "unit/test_ipc_pipe_win.py:131",
             None,
         );
         object::assert_(
@@ -398,7 +398,7 @@ fn r#test_pipe_side_encaminha_dados_apos_tcp(__args: Args) -> Object {
                 ]),
                 &object::getattr(&object::local(&r#tcp_transport, "tcp_transport"), "written"),
             ),
-            "unit/test_ipc_pipe_win.py:124",
+            "unit/test_ipc_pipe_win.py:132",
             None,
         );
         Object::None
@@ -533,7 +533,7 @@ fn r#test_pipe_side_retries_until_uvicorn_accepts(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#pipe_side, "pipe_side"), "_connect_task"),
                 &Object::None,
             ),
-            "unit/test_ipc_pipe_win.py:150",
+            "unit/test_ipc_pipe_win.py:162",
             None,
         );
         object::await_(object::getattr(
@@ -542,7 +542,7 @@ fn r#test_pipe_side_retries_until_uvicorn_accepts(__args: Args) -> Object {
         ));
         object::assert_(
             &object::cmp_eq(&object::cell_get(&r#attempts, "attempts"), &Object::Int(3)),
-            "unit/test_ipc_pipe_win.py:153",
+            "unit/test_ipc_pipe_win.py:165",
             None,
         );
         object::assert_(
@@ -553,7 +553,7 @@ fn r#test_pipe_side_retries_until_uvicorn_accepts(__args: Args) -> Object {
                 ]),
                 &object::getattr(&object::local(&r#tcp_transport, "tcp_transport"), "written"),
             ),
-            "unit/test_ipc_pipe_win.py:154",
+            "unit/test_ipc_pipe_win.py:166",
             None,
         );
         Object::None
@@ -638,7 +638,7 @@ fn r#test_pipe_side_fecha_quando_tcp_falha(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#pipe_side, "pipe_side"), "_connect_task"),
                 &Object::None,
             ),
-            "unit/test_ipc_pipe_win.py:173",
+            "unit/test_ipc_pipe_win.py:189",
             None,
         );
         object::await_(object::getattr(
@@ -647,7 +647,7 @@ fn r#test_pipe_side_fecha_quando_tcp_falha(__args: Args) -> Object {
         ));
         object::assert_(
             &object::getattr(&object::local(&r#fake_pipe, "fake_pipe"), "_closing"),
-            "unit/test_ipc_pipe_win.py:176",
+            "unit/test_ipc_pipe_win.py:192",
             None,
         );
         Object::None
@@ -742,7 +742,7 @@ fn r#test_pipe_side_fecha_tcp_ao_desconectar(__args: Args) -> Object {
                 &object::local(&r#tcp_transport, "tcp_transport"),
                 "_closing",
             ),
-            "unit/test_ipc_pipe_win.py:199",
+            "unit/test_ipc_pipe_win.py:219",
             None,
         );
         Object::None
@@ -797,7 +797,7 @@ fn r#test_pipe_side_cancela_conexao_tcp_pendente_ao_desconectar(__args: Args) ->
                 "cancelled",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_ipc_pipe_win.py:213",
+            "unit/test_ipc_pipe_win.py:233",
             None,
         );
         Object::None
@@ -857,7 +857,7 @@ fn r#test_tcp_side_encaminha_para_pipe(__args: Args) -> Object {
                 "written",
             ),
         ),
-        "unit/test_ipc_pipe_win.py:231",
+        "unit/test_ipc_pipe_win.py:251",
         None,
     );
     Object::None
@@ -902,7 +902,7 @@ fn r#test_tcp_side_nao_escreve_em_pipe_fechada(__args: Args) -> Object {
             ),
             &object::list(vec![]),
         ),
-        "unit/test_ipc_pipe_win.py:243",
+        "unit/test_ipc_pipe_win.py:263",
         None,
     );
     Object::None
@@ -939,7 +939,7 @@ fn r#test_tcp_side_fecha_pipe_ao_perder_conexao(__args: Args) -> Object {
             &object::local(&r#pipe_transport, "pipe_transport"),
             "_closing",
         ),
-        "unit/test_ipc_pipe_win.py:254",
+        "unit/test_ipc_pipe_win.py:274",
         None,
     );
     Object::None
@@ -999,7 +999,7 @@ fn r#test_serve_pipe_inicia_e_cancela(__args: Args) -> Object {
                 "done",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_ipc_pipe_win.py:276",
+            "unit/test_ipc_pipe_win.py:296",
             None,
         );
         object::await_(object::call(
@@ -1019,7 +1019,6 @@ fn r#test_serve_pipe_proxies_http(__args: Args) -> Object {
         let mut r#_EchoProto = Object::Unbound;
         let mut r#_create_pipe = Object::Unbound;
         let mut r#_dummy_tr = Object::Unbound;
-        let mut r#_loop_proactor = Object::Unbound;
         let mut r#_pipe = Object::Unbound;
         let mut r#_write = Object::Unbound;
         let mut r#loop = Object::Unbound;
@@ -1166,10 +1165,15 @@ fn r#test_serve_pipe_proxies_http(__args: Args) -> Object {
                 }),
             )],
         );
-        r#_loop_proactor = object::local(&r#loop, "loop");
-        r#_create_pipe = object::getattr(
-            &object::local(&r#_loop_proactor, "_loop_proactor"),
-            "create_pipe_connection",
+        r#_create_pipe = object::call(
+            &object::name("builtins.getattr"),
+            Args::new(
+                vec![
+                    object::local(&r#loop, "loop"),
+                    object::str_("create_pipe_connection"),
+                ],
+                vec![],
+            ),
         );
         let __values5 = object::unpack(
             &object::await_(object::call(
@@ -1288,7 +1292,7 @@ fn r#test_serve_pipe_proxies_http(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_ipc_pipe_win.py:355",
+            "unit/test_ipc_pipe_win.py:371",
             None,
         );
         Object::None

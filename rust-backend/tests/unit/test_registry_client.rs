@@ -107,7 +107,7 @@ fn r#test_fetch_catalog_success_writes_cache_and_returns_entries(__args: Args) -
                     object::str_("filesystem"),
                 )])]),
             ),
-            "unit/test_registry_client.py:36",
+            "unit/test_registry_client.py:43",
             None,
         );
         r#cache_path = object::call(
@@ -120,7 +120,7 @@ fn r#test_fetch_catalog_success_writes_cache_and_returns_entries(__args: Args) -
                 "is_file",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_registry_client.py:38",
+            "unit/test_registry_client.py:45",
             None,
         );
         r#cached = object::call(
@@ -145,7 +145,7 @@ fn r#test_fetch_catalog_success_writes_cache_and_returns_entries(__args: Args) -
                     object::str_("filesystem"),
                 )])]),
             ),
-            "unit/test_registry_client.py:40",
+            "unit/test_registry_client.py:47",
             None,
         );
         Object::None
@@ -176,6 +176,7 @@ fn r#test_fetch_catalog_network_error_falls_back_to_existing_cache(__args: Args)
                 let r#_fake_get = r#_fake_get.clone();
                 let mut self__ = __args.bind(0, "self", None);
                 let mut r#url = __args.bind(1, "url", None);
+                let mut r#_args = __args.rest(2);
                 let mut r#kwargs = __args.rest_kw(&["self", "url"]);
                 object::coroutine(move || {
                     object::raise(object::call(
@@ -210,7 +211,7 @@ fn r#test_fetch_catalog_network_error_falls_back_to_existing_cache(__args: Args)
                     (object::str_("catalog_source"), object::str_("official")),
                 ])]),
             ),
-            "unit/test_registry_client.py:58",
+            "unit/test_registry_client.py:67",
             None,
         );
         Object::None
@@ -258,7 +259,7 @@ fn r#test_fetch_catalog_no_network_no_cache_returns_empty_list_not_exception(
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#entries, "entries"), &object::list(vec![])),
-            "unit/test_registry_client.py:72",
+            "unit/test_registry_client.py:83",
             None,
         );
         Object::None
@@ -373,7 +374,7 @@ fn r#test_fetch_catalog_cache_within_offline_ttl_but_past_online_ttl_is_served(
                     (object::str_("catalog_source"), object::str_("official")),
                 ])]),
             ),
-            "unit/test_registry_client.py:97",
+            "unit/test_registry_client.py:110",
             None,
         );
         Object::None
@@ -477,7 +478,7 @@ fn r#test_fetch_catalog_cache_expired_beyond_offline_ttl_is_not_used(__args: Arg
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#entries, "entries"), &object::list(vec![])),
-            "unit/test_registry_client.py:120",
+            "unit/test_registry_client.py:135",
             None,
         );
         Object::None
@@ -537,7 +538,7 @@ fn r#test_clear_registry_cache_removes_all_kinds(__args: Args) -> Object {
             "exists",
             Args::new(vec![], vec![]),
         )),
-        "unit/test_registry_client.py:130",
+        "unit/test_registry_client.py:145",
         None,
     );
     object::assert_(
@@ -549,7 +550,7 @@ fn r#test_clear_registry_cache_removes_all_kinds(__args: Args) -> Object {
             "exists",
             Args::new(vec![], vec![]),
         )),
-        "unit/test_registry_client.py:131",
+        "unit/test_registry_client.py:146",
         None,
     );
     object::assert_(
@@ -561,7 +562,7 @@ fn r#test_clear_registry_cache_removes_all_kinds(__args: Args) -> Object {
             "exists",
             Args::new(vec![], vec![]),
         )),
-        "unit/test_registry_client.py:132",
+        "unit/test_registry_client.py:147",
         None,
     );
     Object::None
@@ -571,10 +572,11 @@ fn r#_official_page(__args: Args) -> Object {
     let mut r#servers = __args.bind(0, "servers", None);
     let mut r#next_cursor = __args.bind(1, "next_cursor", Some(Object::None));
     return object::dict(vec![
-        (
-            object::str_("servers"),
-            object::local(&r#servers, "servers"),
-        ),
+        (object::str_("servers"), {
+            let mut __items = Vec::new();
+            __items.extend(object::iter(&object::local(&r#servers, "servers")));
+            object::list(__items)
+        }),
         (
             object::str_("metadata"),
             object::dict(vec![
@@ -718,6 +720,7 @@ fn r#test_fetch_official_mcp_registry_maps_npm_stdio_servers(__args: Args) -> Ob
                 let mut self__ = __args.bind(0, "self", None);
                 let mut r#url = __args.bind(1, "url", None);
                 let mut r#params = __args.bind(2, "params", Some(Object::None));
+                let mut r#_args = __args.rest(3);
                 let mut r#kwargs = __args.rest_kw(&["self", "url", "params"]);
                 object::coroutine(move || {
                     return object::call(
@@ -767,7 +770,7 @@ fn r#test_fetch_official_mcp_registry_maps_npm_stdio_servers(__args: Args) -> Ob
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_registry_client.py:194",
+            "unit/test_registry_client.py:219",
             None,
         );
         r#entry = object::getitem(&object::local(&r#entries, "entries"), &Object::Int(0));
@@ -776,7 +779,7 @@ fn r#test_fetch_official_mcp_registry_maps_npm_stdio_servers(__args: Args) -> Ob
                 &object::getitem(&object::local(&r#entry, "entry"), &object::str_("id")),
                 &object::str_("com.example/foo"),
             ),
-            "unit/test_registry_client.py:196",
+            "unit/test_registry_client.py:221",
             None,
         );
         object::assert_(
@@ -787,7 +790,7 @@ fn r#test_fetch_official_mcp_registry_maps_npm_stdio_servers(__args: Args) -> Ob
                 ),
                 &object::str_("npx -y foo-mcp-server"),
             ),
-            "unit/test_registry_client.py:197",
+            "unit/test_registry_client.py:222",
             None,
         );
         object::assert_(
@@ -795,7 +798,7 @@ fn r#test_fetch_official_mcp_registry_maps_npm_stdio_servers(__args: Args) -> Ob
                 &object::getitem(&object::local(&r#entry, "entry"), &object::str_("env_vars")),
                 &object::list(vec![object::str_("FOO_API_KEY")]),
             ),
-            "unit/test_registry_client.py:198",
+            "unit/test_registry_client.py:223",
             None,
         );
         object::assert_(
@@ -803,7 +806,7 @@ fn r#test_fetch_official_mcp_registry_maps_npm_stdio_servers(__args: Args) -> Ob
                 &object::getitem(&object::local(&r#entry, "entry"), &object::str_("homepage")),
                 &object::str_("https://github.com/example/foo-mcp-server"),
             ),
-            "unit/test_registry_client.py:199",
+            "unit/test_registry_client.py:224",
             None,
         );
         Object::None
@@ -841,6 +844,7 @@ fn r#test_fetch_official_mcp_registry_skips_remote_only_servers(__args: Args) ->
                 let mut self__ = __args.bind(0, "self", None);
                 let mut r#url = __args.bind(1, "url", None);
                 let mut r#params = __args.bind(2, "params", Some(Object::None));
+                let mut r#_args = __args.rest(3);
                 let mut r#kwargs = __args.rest_kw(&["self", "url", "params"]);
                 object::coroutine(move || {
                     return object::call(
@@ -898,7 +902,7 @@ fn r#test_fetch_official_mcp_registry_skips_remote_only_servers(__args: Args) ->
                 },
                 &object::list(vec![object::str_("com.example/bar")]),
             ),
-            "unit/test_registry_client.py:222",
+            "unit/test_registry_client.py:253",
             None,
         );
         Object::None
@@ -941,6 +945,7 @@ fn r#test_fetch_official_mcp_registry_paginates_via_cursor(__args: Args) -> Obje
                 let mut self__ = __args.bind(0, "self", None);
                 let mut r#url = __args.bind(1, "url", None);
                 let mut r#params = __args.bind(2, "params", Some(Object::None));
+                let mut r#_args = __args.rest(3);
                 let mut r#kwargs = __args.rest_kw(&["self", "url", "params"]);
                 object::coroutine(move || {
                     let mut r#page = Object::Unbound;
@@ -1034,7 +1039,7 @@ fn r#test_fetch_official_mcp_registry_paginates_via_cursor(__args: Args) -> Obje
                     object::str_("com.example/b"),
                 ]),
             ),
-            "unit/test_registry_client.py:244",
+            "unit/test_registry_client.py:283",
             None,
         );
         object::assert_(
@@ -1045,7 +1050,7 @@ fn r#test_fetch_official_mcp_registry_paginates_via_cursor(__args: Args) -> Obje
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_registry_client.py:245",
+            "unit/test_registry_client.py:284",
             None,
         );
         object::assert_(
@@ -1056,7 +1061,7 @@ fn r#test_fetch_official_mcp_registry_paginates_via_cursor(__args: Args) -> Obje
                 ),
                 &object::str_("com.example/a"),
             ),
-            "unit/test_registry_client.py:246",
+            "unit/test_registry_client.py:285",
             None,
         );
         Object::None
@@ -1088,6 +1093,7 @@ fn r#test_fetch_official_mcp_registry_network_error_falls_back_to_cache(__args: 
                 let mut self__ = __args.bind(0, "self", None);
                 let mut r#url = __args.bind(1, "url", None);
                 let mut r#params = __args.bind(2, "params", Some(Object::None));
+                let mut r#_args = __args.rest(3);
                 let mut r#kwargs = __args.rest_kw(&["self", "url", "params"]);
                 object::coroutine(move || {
                     object::raise(object::call(
@@ -1122,7 +1128,7 @@ fn r#test_fetch_official_mcp_registry_network_error_falls_back_to_cache(__args: 
                     object::str_("cached"),
                 )])]),
             ),
-            "unit/test_registry_client.py:262",
+            "unit/test_registry_client.py:307",
             None,
         );
         Object::None
@@ -1199,6 +1205,7 @@ fn r#test_fetch_official_mcp_registry_expired_cache_returns_empty_list(__args: A
                 let mut self__ = __args.bind(0, "self", None);
                 let mut r#url = __args.bind(1, "url", None);
                 let mut r#params = __args.bind(2, "params", Some(Object::None));
+                let mut r#_args = __args.rest(3);
                 let mut r#kwargs = __args.rest_kw(&["self", "url", "params"]);
                 object::coroutine(move || {
                     object::raise(object::call(
@@ -1227,7 +1234,7 @@ fn r#test_fetch_official_mcp_registry_expired_cache_returns_empty_list(__args: A
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#entries, "entries"), &object::list(vec![])),
-            "unit/test_registry_client.py:287",
+            "unit/test_registry_client.py:338",
             None,
         );
         Object::None
@@ -1272,6 +1279,7 @@ fn r#test_fetch_official_mcp_registry_duplicate_id_across_pages_not_duplicated(
                 let mut self__ = __args.bind(0, "self", None);
                 let mut r#url = __args.bind(1, "url", None);
                 let mut r#params = __args.bind(2, "params", Some(Object::None));
+                let mut r#_args = __args.rest(3);
                 let mut r#kwargs = __args.rest_kw(&["self", "url", "params"]);
                 object::coroutine(move || {
                     let mut r#page = Object::Unbound;
@@ -1354,7 +1362,7 @@ fn r#test_fetch_official_mcp_registry_duplicate_id_across_pages_not_duplicated(
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_registry_client.py:314",
+            "unit/test_registry_client.py:371",
             None,
         );
         object::assert_(
@@ -1365,7 +1373,7 @@ fn r#test_fetch_official_mcp_registry_duplicate_id_across_pages_not_duplicated(
                 ),
                 &object::str_("npx -y dup-mcp-v2"),
             ),
-            "unit/test_registry_client.py:316",
+            "unit/test_registry_client.py:373",
             None,
         );
         Object::None
@@ -1384,6 +1392,7 @@ fn r#test_fetch_official_mcp_registry_no_network_no_cache_returns_empty(__args: 
                 let mut self__ = __args.bind(0, "self", None);
                 let mut r#url = __args.bind(1, "url", None);
                 let mut r#params = __args.bind(2, "params", Some(Object::None));
+                let mut r#_args = __args.rest(3);
                 let mut r#kwargs = __args.rest_kw(&["self", "url", "params"]);
                 object::coroutine(move || {
                     object::raise(object::call(
@@ -1412,7 +1421,7 @@ fn r#test_fetch_official_mcp_registry_no_network_no_cache_returns_empty(__args: 
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#entries, "entries"), &object::list(vec![])),
-            "unit/test_registry_client.py:330",
+            "unit/test_registry_client.py:393",
             None,
         );
         Object::None
@@ -1486,7 +1495,7 @@ fn r#test_fetch_catalog_corrupted_cache_file_is_ignored_not_raised(__args: Args)
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#entries, "entries"), &object::list(vec![])),
-            "unit/test_registry_client.py:349",
+            "unit/test_registry_client.py:414",
             None,
         );
         Object::None
@@ -1613,7 +1622,7 @@ fn r#test_fetch_catalog_empty_entries_from_remote_overwrites_cache(__args: Args)
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#entries, "entries"), &object::list(vec![])),
-            "unit/test_registry_client.py:376",
+            "unit/test_registry_client.py:443",
             None,
         );
         r#cache_path = object::call(
@@ -1639,7 +1648,7 @@ fn r#test_fetch_catalog_empty_entries_from_remote_overwrites_cache(__args: Args)
                 ),
                 &object::list(vec![]),
             ),
-            "unit/test_registry_client.py:379",
+            "unit/test_registry_client.py:446",
             None,
         );
         Object::None
@@ -1675,6 +1684,7 @@ fn r#test_fetch_catalog_fresh_cache_is_served_without_touching_network(__args: A
                 let r#called = r#called.clone();
                 let mut self__ = __args.bind(0, "self", None);
                 let mut r#url = __args.bind(1, "url", None);
+                let mut r#_args = __args.rest(2);
                 let mut r#kwargs = __args.rest_kw(&["self", "url"]);
                 object::coroutine(move || {
                     object::cell_set(&r#called, Object::Bool(true));
@@ -1734,12 +1744,12 @@ fn r#test_fetch_catalog_fresh_cache_is_served_without_touching_network(__args: A
                     (object::str_("catalog_source"), object::str_("official")),
                 ])]),
             ),
-            "unit/test_registry_client.py:404",
+            "unit/test_registry_client.py:473",
             None,
         );
         object::assert_(
             &object::is(&object::cell_get(&r#called, "called"), &Object::Bool(false)),
-            "unit/test_registry_client.py:405",
+            "unit/test_registry_client.py:474",
             None,
         );
         Object::None
@@ -1778,6 +1788,7 @@ fn r#test_fetch_official_mcp_registry_fresh_cache_is_served_without_network(
                 let mut self__ = __args.bind(0, "self", None);
                 let mut r#url = __args.bind(1, "url", None);
                 let mut r#params = __args.bind(2, "params", Some(Object::None));
+                let mut r#_args = __args.rest(3);
                 let mut r#kwargs = __args.rest_kw(&["self", "url", "params"]);
                 object::coroutine(move || {
                     object::cell_set(&r#called, Object::Bool(true));
@@ -1834,12 +1845,12 @@ fn r#test_fetch_official_mcp_registry_fresh_cache_is_served_without_network(
                     object::str_("fresh-cached"),
                 )])]),
             ),
-            "unit/test_registry_client.py:426",
+            "unit/test_registry_client.py:501",
             None,
         );
         object::assert_(
             &object::is(&object::cell_get(&r#called, "called"), &Object::Bool(false)),
-            "unit/test_registry_client.py:427",
+            "unit/test_registry_client.py:502",
             None,
         );
         Object::None
@@ -1870,6 +1881,7 @@ fn r#test_fetch_catalog_http_error_status_falls_back_to_cache(__args: Args) -> O
                 let r#_fake_get = r#_fake_get.clone();
                 let mut self__ = __args.bind(0, "self", None);
                 let mut r#url = __args.bind(1, "url", None);
+                let mut r#_args = __args.rest(2);
                 let mut r#kwargs = __args.rest_kw(&["self", "url"]);
                 object::coroutine(move || {
                     return object::call(
@@ -1925,7 +1937,7 @@ fn r#test_fetch_catalog_http_error_status_falls_back_to_cache(__args: Args) -> O
                     (object::str_("catalog_source"), object::str_("official")),
                 ])]),
             ),
-            "unit/test_registry_client.py:445",
+            "unit/test_registry_client.py:524",
             None,
         );
         Object::None
@@ -2051,7 +2063,7 @@ fn r#test_fetch_catalog_pro_required_does_not_serve_cached_entries(__args: Args)
                 )),
                 &object::list(vec![]),
             ),
-            "unit/test_registry_client.py:468",
+            "unit/test_registry_client.py:549",
             None,
         );
         Object::None
@@ -2072,7 +2084,7 @@ fn r#test_clear_registry_cache_when_nothing_cached_does_not_raise(__args: Args) 
             "exists",
             Args::new(vec![], vec![]),
         )),
-        "unit/test_registry_client.py:475",
+        "unit/test_registry_client.py:556",
         None,
     );
     Object::None
@@ -2164,7 +2176,9 @@ fn r#test_fetch_catalog_descarta_cache_mcp_legado_e_atualiza(__args: Args) -> Ob
                     object::func("__aexit__", {
                         move |__args: Args| -> Object {
                             let mut self__ = __args.bind(0, "self", None);
-                            let mut r#_args = __args.rest(1);
+                            let mut r#_exc_type = __args.bind(1, "_exc_type", None);
+                            let mut r#_exc = __args.bind(2, "_exc", None);
+                            let mut r#_traceback = __args.bind(3, "_traceback", None);
                             object::coroutine(move || {
                                 return Object::None;
                                 Object::None
@@ -2180,6 +2194,7 @@ fn r#test_fetch_catalog_descarta_cache_mcp_legado_e_atualiza(__args: Args) -> Ob
                             let r#Response = r#Response.clone();
                             let mut self__ = __args.bind(0, "self", None);
                             let mut r#_url = __args.bind(1, "_url", None);
+                            let mut r#_args = __args.rest(2);
                             let mut r#_kwargs = __args.rest_kw(&["self", "_url"]);
                             object::coroutine(move || {
                                 return object::call(
@@ -2259,7 +2274,7 @@ fn r#test_fetch_catalog_descarta_cache_mcp_legado_e_atualiza(__args: Args) -> Ob
                 )),
                 &object::local(&r#refreshed, "refreshed"),
             ),
-            "unit/test_registry_client.py:509",
+            "unit/test_registry_client.py:599",
             None,
         );
         Object::None
@@ -2355,7 +2370,7 @@ fn r#test_fetch_catalog_le_a_library_e_normaliza_as_entradas(__args: Args) -> Ob
                     "https://services.vectora.company/library/mcp",
                 )]),
             ),
-            "unit/test_registry_client.py:541",
+            "unit/test_registry_client.py:635",
             None,
         );
         object::assert_(
@@ -2374,7 +2389,7 @@ fn r#test_fetch_catalog_le_a_library_e_normaliza_as_entradas(__args: Args) -> Ob
                     (object::str_("install_cmd"), object::str_("npx -y example")),
                 ])]),
             ),
-            "unit/test_registry_client.py:542",
+            "unit/test_registry_client.py:636",
             None,
         );
         Object::None
@@ -2456,7 +2471,7 @@ fn r#test_fetch_catalog_status_usa_a_rota_de_status_da_library(__args: Args) -> 
                     "https://services.vectora.company/library/status/skills",
                 )]),
             ),
-            "unit/test_registry_client.py:573",
+            "unit/test_registry_client.py:669",
             None,
         );
         object::assert_(
@@ -2464,7 +2479,7 @@ fn r#test_fetch_catalog_status_usa_a_rota_de_status_da_library(__args: Args) -> 
                 &object::getattr(&object::local(&r#status, "status"), "status"),
                 &object::str_("ready"),
             ),
-            "unit/test_registry_client.py:574",
+            "unit/test_registry_client.py:670",
             None,
         );
         Object::None

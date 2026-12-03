@@ -63,7 +63,9 @@ fn r#_FakeResponse____aenter__(__args: Args) -> Object {
 
 fn r#_FakeResponse____aexit__(__args: Args) -> Object {
     let mut self__ = __args.bind(0, "self", None);
-    let mut r#_args = __args.rest(1);
+    let mut r#_exc_type = __args.bind(1, "_exc_type", None);
+    let mut r#_exc = __args.bind(2, "_exc", None);
+    let mut r#_traceback = __args.bind(3, "_traceback", None);
     object::coroutine(move || {
         return Object::None;
         Object::None
@@ -127,6 +129,7 @@ fn __class__RequestCall() -> Object {
 
 fn r#_FakeClient____init__(__args: Args) -> Object {
     let mut self__ = __args.bind(0, "self", None);
+    let mut r#_args = __args.rest(1);
     let mut r#_kwargs = __args.rest_kw(&["self"]);
     object::setattr(
         &object::getattr(&object::local(&self__, "self"), "__class__"),
@@ -146,7 +149,9 @@ fn r#_FakeClient____aenter__(__args: Args) -> Object {
 
 fn r#_FakeClient____aexit__(__args: Args) -> Object {
     let mut self__ = __args.bind(0, "self", None);
-    let mut r#_args = __args.rest(1);
+    let mut r#_exc_type = __args.bind(1, "_exc_type", None);
+    let mut r#_exc = __args.bind(2, "_exc", None);
+    let mut r#_traceback = __args.bind(3, "_traceback", None);
     object::coroutine(move || {
         return Object::None;
         Object::None
@@ -167,34 +172,16 @@ fn r#_FakeClient__stream(__args: Args) -> Object {
                 (object::str_("url"), object::local(&r#url, "url")),
                 (
                     object::str_("headers"),
-                    object::call(
-                        &object::name("typing.cast"),
-                        Args::new(
-                            vec![
-                                object::str_("dict[str, str]"),
-                                object::getitem(
-                                    &object::local(&r#kwargs, "kwargs"),
-                                    &object::str_("headers"),
-                                ),
-                            ],
-                            vec![],
-                        ),
+                    object::getitem(
+                        &object::local(&r#kwargs, "kwargs"),
+                        &object::str_("headers"),
                     ),
                 ),
                 (
                     object::str_("extensions"),
-                    object::call(
-                        &object::name("typing.cast"),
-                        Args::new(
-                            vec![
-                                object::str_("dict[str, str]"),
-                                object::getitem(
-                                    &object::local(&r#kwargs, "kwargs"),
-                                    &object::str_("extensions"),
-                                ),
-                            ],
-                            vec![],
-                        ),
+                    object::getitem(
+                        &object::local(&r#kwargs, "kwargs"),
+                        &object::str_("extensions"),
                     ),
                 ),
             ])],
@@ -206,7 +193,7 @@ fn r#_FakeClient__stream(__args: Args) -> Object {
             &object::getattr(&object::local(&self__, "self"), "response"),
             &Object::None,
         ),
-        "unit/test_url_preview.py:69",
+        "unit/test_url_preview.py:82",
         None,
     );
     return object::getattr(&object::local(&self__, "self"), "response");
@@ -275,7 +262,7 @@ fn r#test_public_host_rejects_private_and_loopback_addresses(__args: Args) -> Ob
             ),
             &Object::Bool(false),
         ),
-        "unit/test_url_preview.py:81",
+        "unit/test_url_preview.py:94",
         None,
     );
     Object::None
@@ -314,7 +301,7 @@ fn r#test_validated_ip_rejects_shared_cgnat_range(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/test_url_preview.py:94",
+        "unit/test_url_preview.py:107",
         None,
     );
     Object::None
@@ -353,7 +340,7 @@ fn r#test_validated_ip_accepts_global_address(__args: Args) -> Object {
             ),
             &object::str_("93.184.216.34"),
         ),
-        "unit/test_url_preview.py:107",
+        "unit/test_url_preview.py:120",
         None,
     );
     Object::None
@@ -388,7 +375,7 @@ fn r#test_preview_rejects_non_http_schemes(__args: Args) -> Object {
                 ),
                 &Object::Int(400),
             ),
-            "unit/test_url_preview.py:114",
+            "unit/test_url_preview.py:127",
             None,
         );
         Object::None
@@ -441,7 +428,7 @@ fn r#test_preview_rejects_private_destination(__args: Args) -> Object {
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_url_preview.py:126",
+            "unit/test_url_preview.py:139",
             None,
         );
         Object::None
@@ -480,7 +467,7 @@ fn r#test_preview_rejects_userinfo_before_network(__args: Args) -> Object {
                 ),
                 &Object::Int(400),
             ),
-            "unit/test_url_preview.py:133",
+            "unit/test_url_preview.py:146",
             None,
         );
         Object::None
@@ -573,7 +560,7 @@ fn r#test_preview_sanitizes_metadata_and_uses_validated_ip(__args: Args) -> Obje
                     (object::str_("origin"), object::str_("example.com")),
                 ]),
             ),
-            "unit/test_url_preview.py:156",
+            "unit/test_url_preview.py:169",
             None,
         );
         r#call = object::getitem(
@@ -585,7 +572,7 @@ fn r#test_preview_sanitizes_metadata_and_uses_validated_ip(__args: Args) -> Obje
                 &object::getitem(&object::local(&r#call, "call"), &object::str_("url")),
                 &object::str_("https://93.184.216.34/docs"),
             ),
-            "unit/test_url_preview.py:164",
+            "unit/test_url_preview.py:177",
             None,
         );
         object::assert_(
@@ -596,7 +583,7 @@ fn r#test_preview_sanitizes_metadata_and_uses_validated_ip(__args: Args) -> Obje
                 ),
                 &object::str_("example.com"),
             ),
-            "unit/test_url_preview.py:165",
+            "unit/test_url_preview.py:178",
             None,
         );
         object::assert_(
@@ -607,7 +594,7 @@ fn r#test_preview_sanitizes_metadata_and_uses_validated_ip(__args: Args) -> Obje
                 ),
                 &object::str_("example.com"),
             ),
-            "unit/test_url_preview.py:166",
+            "unit/test_url_preview.py:179",
             None,
         );
         Object::None
@@ -689,7 +676,7 @@ fn r#test_preview_rejects_unsafe_response_headers(__args: Args) -> Object {
                 ),
                 &object::local(&r#expected, "expected"),
             ),
-            "unit/test_url_preview.py:195",
+            "unit/test_url_preview.py:208",
             None,
         );
         Object::None
@@ -782,7 +769,7 @@ fn r#test_preview_rejects_streaming_response_over_limit(__args: Args) -> Object 
                 ),
                 &Object::Int(413),
             ),
-            "unit/test_url_preview.py:214",
+            "unit/test_url_preview.py:227",
             None,
         );
         Object::None
@@ -837,7 +824,9 @@ fn r#test_preview_maps_network_timeout_to_unavailable(__args: Args) -> Object {
                     object::func("__aexit__", {
                         move |__args: Args| -> Object {
                             let mut self__ = __args.bind(0, "self", None);
-                            let mut r#_args = __args.rest(1);
+                            let mut r#_exc_type = __args.bind(1, "_exc_type", None);
+                            let mut r#_exc = __args.bind(2, "_exc", None);
+                            let mut r#_traceback = __args.bind(3, "_traceback", None);
                             object::coroutine(move || {
                                 return Object::None;
                                 Object::None
@@ -856,6 +845,7 @@ fn r#test_preview_maps_network_timeout_to_unavailable(__args: Args) -> Object {
                     object::func("__init__", {
                         move |__args: Args| -> Object {
                             let mut self__ = __args.bind(0, "self", None);
+                            let mut r#_args = __args.rest(1);
                             let mut r#_kwargs = __args.rest_kw(&["self"]);
                             Object::None
                         }
@@ -880,7 +870,9 @@ fn r#test_preview_maps_network_timeout_to_unavailable(__args: Args) -> Object {
                     object::func("__aexit__", {
                         move |__args: Args| -> Object {
                             let mut self__ = __args.bind(0, "self", None);
-                            let mut r#_args = __args.rest(1);
+                            let mut r#_exc_type = __args.bind(1, "_exc_type", None);
+                            let mut r#_exc = __args.bind(2, "_exc", None);
+                            let mut r#_traceback = __args.bind(3, "_traceback", None);
                             object::coroutine(move || {
                                 return Object::None;
                                 Object::None
@@ -897,6 +889,7 @@ fn r#test_preview_maps_network_timeout_to_unavailable(__args: Args) -> Object {
                             let mut self__ = __args.bind(0, "self", None);
                             let mut r#method = __args.bind(1, "method", None);
                             let mut r#url = __args.bind(2, "url", None);
+                            let mut r#_args = __args.rest(3);
                             let mut r#kwargs = __args.rest_kw(&["self", "method", "url"]);
                             return object::call(
                                 &object::local(&r#_TimeoutStream, "_TimeoutStream"),
@@ -946,7 +939,7 @@ fn r#test_preview_maps_network_timeout_to_unavailable(__args: Args) -> Object {
                 ),
                 &Object::Int(502),
             ),
-            "unit/test_url_preview.py:250",
+            "unit/test_url_preview.py:275",
             None,
         );
         Object::None

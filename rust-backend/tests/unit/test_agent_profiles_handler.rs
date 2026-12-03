@@ -27,7 +27,7 @@ fn r#_req(__args: Args) -> Object {
         Object::None
     };
     return object::call(
-        &object::name("types.SimpleNamespace"),
+        &object::name("tests.fake_requests.fake_request"),
         Args::new(
             vec![],
             vec![(
@@ -60,42 +60,7 @@ fn r#db(__args: Args) -> Object {
         object::setattr(
             &object::local(&r#conn, "conn"),
             "row_factory",
-            object::func("<lambda>", {
-                move |__args: Args| -> Object {
-                    let mut r#c = __args.bind(0, "c", None);
-                    let mut r#r = __args.bind(1, "r", None);
-                    object::call(
-                        &object::name("builtins.dict"),
-                        Args::new(
-                            vec![object::call(
-                                &object::name("builtins.zip"),
-                                Args::new(
-                                    vec![
-                                        {
-                                            let mut __out = Vec::new();
-                                            for __item1 in object::iter(&object::getattr(
-                                                &object::local(&r#c, "c"),
-                                                "description",
-                                            )) {
-                                                let mut r#col = Object::Unbound;
-                                                r#col = __item1;
-                                                __out.push(object::getitem(
-                                                    &object::local(&r#col, "col"),
-                                                    &Object::Int(0),
-                                                ));
-                                            }
-                                            object::list(__out)
-                                        },
-                                        object::local(&r#r, "r"),
-                                    ],
-                                    vec![("strict", Object::Bool(false))],
-                                ),
-                            )],
-                            vec![],
-                        ),
-                    )
-                }
-            }),
+            object::name("aiosqlite.Row"),
         );
         object::await_(object::call_method(
             &object::local(&r#conn, "conn"),
@@ -196,7 +161,7 @@ fn r#TestGetAgentProfiles__test_lista_perfis_do_usuario(__args: Args) -> Object 
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_agent_profiles_handler.py:74",
+            "unit/test_agent_profiles_handler.py:79",
             None,
         );
         object::assert_(
@@ -207,7 +172,7 @@ fn r#TestGetAgentProfiles__test_lista_perfis_do_usuario(__args: Args) -> Object 
                 ),
                 &object::str_("A"),
             ),
-            "unit/test_agent_profiles_handler.py:75",
+            "unit/test_agent_profiles_handler.py:80",
             None,
         );
         Object::None
@@ -258,7 +223,7 @@ fn r#TestPostAgentProfile__test_cria_perfil(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#created, "created"), "name"),
                 &object::str_("QA Bot"),
             ),
-            "unit/test_agent_profiles_handler.py:84",
+            "unit/test_agent_profiles_handler.py:89",
             None,
         );
         object::assert_(
@@ -266,7 +231,7 @@ fn r#TestPostAgentProfile__test_cria_perfil(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#created, "created"), "status"),
                 &object::str_("active"),
             ),
-            "unit/test_agent_profiles_handler.py:85",
+            "unit/test_agent_profiles_handler.py:90",
             None,
         );
         Object::None
@@ -278,12 +243,12 @@ fn r#TestPostAgentProfile__test_nome_invalido_vira_422(__args: Args) -> Object {
     let mut r#db = __args.bind(1, "db", None);
     object::coroutine(move || {
         let mut r#exc_info = Object::Unbound;
-        let __manager3 = object::call(
+        let __manager2 = object::call(
             &object::name("pytest.raises"),
             Args::new(vec![object::name("fastapi.HTTPException")], vec![]),
         );
-        let __flow = object::with(&__manager3, |__entered2| {
-            r#exc_info = __entered2;
+        let __flow = object::with(&__manager2, |__entered1| {
+            r#exc_info = __entered1;
             object::await_(object::call(
                 &object::name("backend.api.handlers.agent_profiles.post_agent_profile"),
                 Args::new(
@@ -315,7 +280,7 @@ fn r#TestPostAgentProfile__test_nome_invalido_vira_422(__args: Args) -> Object {
                 ),
                 &Object::Int(422),
             ),
-            "unit/test_agent_profiles_handler.py:93",
+            "unit/test_agent_profiles_handler.py:98",
             None,
         );
         Object::None
@@ -389,7 +354,7 @@ fn r#TestPatchAgentProfile__test_atualiza_perfil_proprio(__args: Args) -> Object
                 &object::getattr(&object::local(&r#updated, "updated"), "name"),
                 &object::str_("Y"),
             ),
-            "unit/test_agent_profiles_handler.py:106",
+            "unit/test_agent_profiles_handler.py:111",
             None,
         );
         Object::None
@@ -419,12 +384,12 @@ fn r#TestPatchAgentProfile__test_atualizar_perfil_de_outro_usuario_vira_404(
                 vec![],
             ),
         ));
-        let __manager5 = object::call(
+        let __manager4 = object::call(
             &object::name("pytest.raises"),
             Args::new(vec![object::name("fastapi.HTTPException")], vec![]),
         );
-        let __flow = object::with(&__manager5, |__entered4| {
-            r#exc_info = __entered4;
+        let __flow = object::with(&__manager4, |__entered3| {
+            r#exc_info = __entered3;
             object::await_(object::call(
                 &object::name("backend.api.handlers.agent_profiles.patch_agent_profile"),
                 Args::new(
@@ -457,7 +422,7 @@ fn r#TestPatchAgentProfile__test_atualizar_perfil_de_outro_usuario_vira_404(
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_agent_profiles_handler.py:120",
+            "unit/test_agent_profiles_handler.py:127",
             None,
         );
         Object::None
@@ -509,7 +474,7 @@ fn r#TestDeleteAgentProfile__test_apaga_perfil_proprio(__args: Args) -> Object {
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#result, "result"), &object::list(vec![])),
-            "unit/test_agent_profiles_handler.py:132",
+            "unit/test_agent_profiles_handler.py:139",
             None,
         );
         Object::None
@@ -537,12 +502,12 @@ fn r#TestDeleteAgentProfile__test_apagar_perfil_de_outro_usuario_vira_404(__args
                 vec![],
             ),
         ));
-        let __manager7 = object::call(
+        let __manager6 = object::call(
             &object::name("pytest.raises"),
             Args::new(vec![object::name("fastapi.HTTPException")], vec![]),
         );
-        let __flow = object::with(&__manager7, |__entered6| {
-            r#exc_info = __entered6;
+        let __flow = object::with(&__manager6, |__entered5| {
+            r#exc_info = __entered5;
             object::await_(object::call(
                 &object::name("backend.api.handlers.agent_profiles.delete_agent_profile"),
                 Args::new(
@@ -569,7 +534,7 @@ fn r#TestDeleteAgentProfile__test_apagar_perfil_de_outro_usuario_vira_404(__args
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_agent_profiles_handler.py:142",
+            "unit/test_agent_profiles_handler.py:151",
             None,
         );
         Object::None

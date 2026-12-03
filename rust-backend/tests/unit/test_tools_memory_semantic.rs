@@ -557,7 +557,7 @@ fn r#TestSearchMemoryTool__test_search_expande_janela_quando_primeira_pagina_exp
                 object::coroutine(move || {
                     object::assert_(
                         &object::cmp_eq(&object::local(&r#query, "query"), &object::str_("x")),
-                        "unit/test_tools_memory_semantic.py:138",
+                        "unit/test_tools_memory_semantic.py:140",
                         None,
                     );
                     return object::slice(
@@ -617,7 +617,7 @@ fn r#TestSearchMemoryTool__test_search_expande_janela_quando_primeira_pagina_exp
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("count")),
                 &Object::Int(1),
             ),
-            "unit/test_tools_memory_semantic.py:146",
+            "unit/test_tools_memory_semantic.py:148",
             None,
         );
         object::assert_(
@@ -634,7 +634,7 @@ fn r#TestSearchMemoryTool__test_search_expande_janela_quando_primeira_pagina_exp
                 ),
                 &object::str_("live"),
             ),
-            "unit/test_tools_memory_semantic.py:147",
+            "unit/test_tools_memory_semantic.py:149",
             None,
         );
         object::assert_(
@@ -656,7 +656,7 @@ fn r#TestSearchMemoryTool__test_search_expande_janela_quando_primeira_pagina_exp
                 },
                 &object::list(vec![Object::Int(1000), Object::Int(2000)]),
             ),
-            "unit/test_tools_memory_semantic.py:148",
+            "unit/test_tools_memory_semantic.py:150",
             None,
         );
         Object::None
@@ -715,7 +715,7 @@ fn r#TestSearchMemoryTool__test_error_returns_failed(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("status")),
                 &object::str_("failed"),
             ),
-            "unit/test_tools_memory_semantic.py:167",
+            "unit/test_tools_memory_semantic.py:169",
             None,
         );
         object::assert_(
@@ -723,7 +723,7 @@ fn r#TestSearchMemoryTool__test_error_returns_failed(__args: Args) -> Object {
                 &object::str_("db error"),
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("error")),
             ),
-            "unit/test_tools_memory_semantic.py:168",
+            "unit/test_tools_memory_semantic.py:170",
             None,
         );
         Object::None
@@ -782,7 +782,7 @@ fn r#TestSearchMemoryTool__test_search_limit_zero_nao_retorna_memorias(__args: A
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("status")),
                 &object::str_("success"),
             ),
-            "unit/test_tools_memory_semantic.py:180",
+            "unit/test_tools_memory_semantic.py:182",
             None,
         );
         object::assert_(
@@ -790,7 +790,7 @@ fn r#TestSearchMemoryTool__test_search_limit_zero_nao_retorna_memorias(__args: A
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("count")),
                 &Object::Int(0),
             ),
-            "unit/test_tools_memory_semantic.py:181",
+            "unit/test_tools_memory_semantic.py:183",
             None,
         );
         object::call_method(
@@ -864,7 +864,7 @@ fn r#TestSearchMemoryTool__test_search_limit_muito_alto_tem_teto_deterministico(
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("status")),
                 &object::str_("success"),
             ),
-            "unit/test_tools_memory_semantic.py:195",
+            "unit/test_tools_memory_semantic.py:197",
             None,
         );
         object::assert_(
@@ -872,7 +872,7 @@ fn r#TestSearchMemoryTool__test_search_limit_muito_alto_tem_teto_deterministico(
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("count")),
                 &Object::Int(0),
             ),
-            "unit/test_tools_memory_semantic.py:196",
+            "unit/test_tools_memory_semantic.py:198",
             None,
         );
         object::call_method(

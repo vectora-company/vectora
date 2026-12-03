@@ -48,7 +48,7 @@ fn r#test_schema_compat_identical(__args: Args) -> Object {
     );
     object::assert_(
         &object::getattr(&object::local(&r#report, "report"), "is_compatible"),
-        "unit/contracts/test_compat.py:12",
+        "unit/contracts/test_compat.py:18",
         None,
     );
     object::assert_(
@@ -65,7 +65,7 @@ fn r#test_schema_compat_identical(__args: Args) -> Object {
             ),
             &Object::Int(0),
         ),
-        "unit/contracts/test_compat.py:13",
+        "unit/contracts/test_compat.py:19",
         None,
     );
     object::assert_(
@@ -82,7 +82,7 @@ fn r#test_schema_compat_identical(__args: Args) -> Object {
             ),
             &Object::Int(0),
         ),
-        "unit/contracts/test_compat.py:14",
+        "unit/contracts/test_compat.py:20",
         None,
     );
     Object::None
@@ -127,7 +127,7 @@ fn r#test_schema_compat_added_field(__args: Args) -> Object {
     );
     object::assert_(
         &object::getattr(&object::local(&r#report, "report"), "is_compatible"),
-        "unit/contracts/test_compat.py:25",
+        "unit/contracts/test_compat.py:31",
         None,
     );
     object::assert_(
@@ -144,7 +144,7 @@ fn r#test_schema_compat_added_field(__args: Args) -> Object {
             ),
             &Object::Int(0),
         ),
-        "unit/contracts/test_compat.py:26",
+        "unit/contracts/test_compat.py:32",
         None,
     );
     object::assert_(
@@ -161,7 +161,7 @@ fn r#test_schema_compat_added_field(__args: Args) -> Object {
             ),
             &Object::Int(1),
         ),
-        "unit/contracts/test_compat.py:27",
+        "unit/contracts/test_compat.py:33",
         None,
     );
     object::assert_(
@@ -172,7 +172,7 @@ fn r#test_schema_compat_added_field(__args: Args) -> Object {
                 &Object::Int(0),
             ),
         ),
-        "unit/contracts/test_compat.py:28",
+        "unit/contracts/test_compat.py:34",
         None,
     );
     Object::None
@@ -220,7 +220,7 @@ fn r#test_schema_compat_removed_field(__args: Args) -> Object {
             &object::local(&r#report, "report"),
             "is_compatible",
         )),
-        "unit/contracts/test_compat.py:39",
+        "unit/contracts/test_compat.py:45",
         None,
     );
     object::assert_(
@@ -237,7 +237,7 @@ fn r#test_schema_compat_removed_field(__args: Args) -> Object {
             ),
             &Object::Int(1),
         ),
-        "unit/contracts/test_compat.py:40",
+        "unit/contracts/test_compat.py:46",
         None,
     );
     object::assert_(
@@ -248,7 +248,7 @@ fn r#test_schema_compat_removed_field(__args: Args) -> Object {
                 &Object::Int(0),
             ),
         ),
-        "unit/contracts/test_compat.py:41",
+        "unit/contracts/test_compat.py:47",
         None,
     );
     Object::None
@@ -290,7 +290,7 @@ fn r#test_schema_compat_type_changed(__args: Args) -> Object {
             &object::local(&r#report, "report"),
             "is_compatible",
         )),
-        "unit/contracts/test_compat.py:49",
+        "unit/contracts/test_compat.py:55",
         None,
     );
     object::assert_(
@@ -307,7 +307,7 @@ fn r#test_schema_compat_type_changed(__args: Args) -> Object {
             ),
             &Object::Int(1),
         ),
-        "unit/contracts/test_compat.py:50",
+        "unit/contracts/test_compat.py:56",
         None,
     );
     object::assert_(
@@ -318,7 +318,7 @@ fn r#test_schema_compat_type_changed(__args: Args) -> Object {
                 &Object::Int(0),
             ),
         ),
-        "unit/contracts/test_compat.py:51",
+        "unit/contracts/test_compat.py:57",
         None,
     );
     Object::None
@@ -371,7 +371,7 @@ fn r#test_schema_compat_required_fields_by_direction(__args: Args) -> Object {
             &object::local(&r#req_report, "req_report"),
             "is_compatible",
         )),
-        "unit/contracts/test_compat.py:64",
+        "unit/contracts/test_compat.py:70",
         None,
     );
     object::assert_(
@@ -396,7 +396,7 @@ fn r#test_schema_compat_required_fields_by_direction(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/contracts/test_compat.py:65",
+        "unit/contracts/test_compat.py:71",
         None,
     );
     r#resp_report = object::call(
@@ -411,7 +411,7 @@ fn r#test_schema_compat_required_fields_by_direction(__args: Args) -> Object {
             &object::local(&r#resp_report, "resp_report"),
             "is_compatible",
         ),
-        "unit/contracts/test_compat.py:69",
+        "unit/contracts/test_compat.py:75",
         None,
     );
     object::assert_(
@@ -436,7 +436,7 @@ fn r#test_schema_compat_required_fields_by_direction(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/contracts/test_compat.py:70",
+        "unit/contracts/test_compat.py:76",
         None,
     );
     Object::None
@@ -481,7 +481,7 @@ fn r#test_schema_compat_removed_required_fields_by_direction(__args: Args) -> Ob
     );
     object::assert_(
         &object::getattr(&object::local(&r#req_report, "req_report"), "is_compatible"),
-        "unit/contracts/test_compat.py:87",
+        "unit/contracts/test_compat.py:93",
         None,
     );
     object::assert_(
@@ -506,7 +506,7 @@ fn r#test_schema_compat_removed_required_fields_by_direction(__args: Args) -> Ob
                 vec![],
             ),
         ),
-        "unit/contracts/test_compat.py:88",
+        "unit/contracts/test_compat.py:94",
         None,
     );
     r#resp_report = object::call(
@@ -521,7 +521,7 @@ fn r#test_schema_compat_removed_required_fields_by_direction(__args: Args) -> Ob
             &object::local(&r#resp_report, "resp_report"),
             "is_compatible",
         )),
-        "unit/contracts/test_compat.py:92",
+        "unit/contracts/test_compat.py:98",
         None,
     );
     object::assert_(
@@ -546,7 +546,7 @@ fn r#test_schema_compat_removed_required_fields_by_direction(__args: Args) -> Ob
                 vec![],
             ),
         ),
-        "unit/contracts/test_compat.py:93",
+        "unit/contracts/test_compat.py:99",
         None,
     );
     Object::None
@@ -600,7 +600,7 @@ fn r#test_schema_compat_nested_schemas_and_refs(__args: Args) -> Object {
             &object::local(&r#report, "report"),
             "is_compatible",
         )),
-        "unit/contracts/test_compat.py:113",
+        "unit/contracts/test_compat.py:119",
         None,
     );
     object::assert_(
@@ -625,7 +625,7 @@ fn r#test_schema_compat_nested_schemas_and_refs(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/contracts/test_compat.py:114",
+        "unit/contracts/test_compat.py:120",
         None,
     );
     Object::None
@@ -797,7 +797,7 @@ fn r#test_openapi_endpoint_and_request_schema_removal_detection(__args: Args) ->
             &object::str_("CreateUserRequest"),
             &object::local(&r#req_schemas, "req_schemas"),
         ),
-        "unit/contracts/test_compat.py:197",
+        "unit/contracts/test_compat.py:203",
         None,
     );
     object::assert_(
@@ -805,7 +805,7 @@ fn r#test_openapi_endpoint_and_request_schema_removal_detection(__args: Args) ->
             &object::str_("UserListResponse"),
             &object::local(&r#resp_schemas, "resp_schemas"),
         ),
-        "unit/contracts/test_compat.py:198",
+        "unit/contracts/test_compat.py:204",
         None,
     );
     r#removed_endpoints = object::call(
@@ -826,7 +826,7 @@ fn r#test_openapi_endpoint_and_request_schema_removal_detection(__args: Args) ->
                 object::str_("/api/v1/users"),
             ])]),
         ),
-        "unit/contracts/test_compat.py:202",
+        "unit/contracts/test_compat.py:208",
         None,
     );
     r#removed_req_schemas = object::call(
@@ -844,7 +844,7 @@ fn r#test_openapi_endpoint_and_request_schema_removal_detection(__args: Args) ->
             &object::local(&r#removed_req_schemas, "removed_req_schemas"),
             &object::list(vec![object::str_("CreateUserRequest")]),
         ),
-        "unit/contracts/test_compat.py:206",
+        "unit/contracts/test_compat.py:212",
         None,
     );
     Object::None
@@ -862,7 +862,7 @@ fn r#test_python_union_type_to_ts_preserves_nullability(__args: Args) -> Object 
             ),
             &object::str_("string | null"),
         ),
-        "unit/contracts/test_compat.py:213",
+        "unit/contracts/test_compat.py:219",
         None,
     );
     Object::None
@@ -904,7 +904,7 @@ fn r#test_schema_compat_combinators_compare_content_and_direction(__args: Args) 
             &object::local(&r#request_report, "request_report"),
             "is_compatible",
         )),
-        "unit/contracts/test_compat.py:221",
+        "unit/contracts/test_compat.py:227",
         None,
     );
     r#response_report = object::call(
@@ -922,7 +922,7 @@ fn r#test_schema_compat_combinators_compare_content_and_direction(__args: Args) 
             &object::local(&r#response_report, "response_report"),
             "is_compatible",
         ),
-        "unit/contracts/test_compat.py:223",
+        "unit/contracts/test_compat.py:229",
         None,
     );
     r#changed = object::dict(vec![(
@@ -947,7 +947,7 @@ fn r#test_schema_compat_combinators_compare_content_and_direction(__args: Args) 
             &object::local(&r#changed_report, "changed_report"),
             "is_compatible",
         )),
-        "unit/contracts/test_compat.py:227",
+        "unit/contracts/test_compat.py:233",
         None,
     );
     Object::None
@@ -979,7 +979,7 @@ fn r#test_schema_compat_response_enum_expansion_is_breaking(__args: Args) -> Obj
             &object::local(&r#report, "report"),
             "is_compatible",
         )),
-        "unit/contracts/test_compat.py:237",
+        "unit/contracts/test_compat.py:243",
         None,
     );
     Object::None
@@ -1017,7 +1017,7 @@ fn r#test_schema_compat_combinator_removal_from_middle(__args: Args) -> Object {
             &object::local(&r#request_report, "request_report"),
             "is_compatible",
         )),
-        "unit/contracts/test_compat.py:248",
+        "unit/contracts/test_compat.py:254",
         None,
     );
     object::assert_(
@@ -1042,7 +1042,7 @@ fn r#test_schema_compat_combinator_removal_from_middle(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/contracts/test_compat.py:249",
+        "unit/contracts/test_compat.py:255",
         None,
     );
     r#response_report = object::call(
@@ -1057,7 +1057,7 @@ fn r#test_schema_compat_combinator_removal_from_middle(__args: Args) -> Object {
             &object::local(&r#response_report, "response_report"),
             "is_compatible",
         ),
-        "unit/contracts/test_compat.py:252",
+        "unit/contracts/test_compat.py:258",
         None,
     );
     Object::None
@@ -1087,7 +1087,7 @@ fn r#test_schema_compat_removed_shared_definition_is_breaking(__args: Args) -> O
             &object::local(&r#report, "report"),
             "is_compatible",
         )),
-        "unit/contracts/test_compat.py:262",
+        "unit/contracts/test_compat.py:268",
         None,
     );
     object::assert_(
@@ -1112,7 +1112,7 @@ fn r#test_schema_compat_removed_shared_definition_is_breaking(__args: Args) -> O
                 vec![],
             ),
         ),
-        "unit/contracts/test_compat.py:263",
+        "unit/contracts/test_compat.py:269",
         None,
     );
     Object::None
@@ -1147,7 +1147,7 @@ fn r#test_contract_baseline_prefers_ci_base_and_explicit_override(__args: Args) 
             ),
             &object::str_("origin/feat/contracts-python"),
         ),
-        "unit/contracts/test_compat.py:272",
+        "unit/contracts/test_compat.py:280",
         None,
     );
     object::call_method(
@@ -1169,7 +1169,7 @@ fn r#test_contract_baseline_prefers_ci_base_and_explicit_override(__args: Args) 
             ),
             &object::str_("refs/remotes/origin/custom"),
         ),
-        "unit/contracts/test_compat.py:275",
+        "unit/contracts/test_compat.py:283",
         None,
     );
     Object::None
@@ -1221,7 +1221,7 @@ fn r#test_baseline_contract_tree_is_detected(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/contracts/test_compat.py:289",
+        "unit/contracts/test_compat.py:299",
         None,
     );
     Object::None
@@ -1270,7 +1270,7 @@ fn r#test_baseline_contract_tree_missing_is_not_treated_as_drift(__args: Args) -
                 vec![],
             ),
         )),
-        "unit/contracts/test_compat.py:305",
+        "unit/contracts/test_compat.py:315",
         None,
     );
     Object::None

@@ -118,7 +118,7 @@ fn r#TestResolveElectronLaunch__test_resolve_electron_empacotado_por_override(
                 object::list(vec![]),
             ]),
         ),
-        "unit/test_electron_launcher.py:42",
+        "unit/test_electron_launcher.py:44",
         None,
     );
     Object::None
@@ -165,7 +165,7 @@ fn r#TestResolveElectronLaunch__test_override_empacotado_invalido_retorna_none(
                 ),
                 &Object::None,
             ),
-            "unit/test_electron_launcher.py:51",
+            "unit/test_electron_launcher.py:56",
             None,
         );
         Flow::Normal
@@ -181,7 +181,7 @@ fn r#TestResolveElectronLaunch__test_override_empacotado_invalido_retorna_none(
             &object::str_("VECTORA_PACKAGED_ELECTRON_PATH"),
             &object::getattr(&object::local(&r#caplog, "caplog"), "text"),
         ),
-        "unit/test_electron_launcher.py:52",
+        "unit/test_electron_launcher.py:57",
         None,
     );
     Object::None
@@ -214,7 +214,7 @@ fn r#TestResolveElectronLaunch__test_sem_main_js_retorna_none(__args: Args) -> O
                 ),
                 &Object::None,
             ),
-            "unit/test_electron_launcher.py:59",
+            "unit/test_electron_launcher.py:67",
             None,
         );
         Flow::Normal
@@ -230,7 +230,7 @@ fn r#TestResolveElectronLaunch__test_sem_main_js_retorna_none(__args: Args) -> O
             &object::str_("ausente"),
             &object::getattr(&object::local(&r#caplog, "caplog"), "text"),
         ),
-        "unit/test_electron_launcher.py:60",
+        "unit/test_electron_launcher.py:68",
         None,
     );
     object::assert_(
@@ -238,7 +238,7 @@ fn r#TestResolveElectronLaunch__test_sem_main_js_retorna_none(__args: Args) -> O
             &object::str_("electron:build"),
             &object::getattr(&object::local(&r#caplog, "caplog"), "text"),
         ),
-        "unit/test_electron_launcher.py:61",
+        "unit/test_electron_launcher.py:69",
         None,
     );
     Object::None
@@ -293,7 +293,7 @@ fn r#TestResolveElectronLaunch__test_sem_path_txt_retorna_none(__args: Args) -> 
                 ),
                 &Object::None,
             ),
-            "unit/test_electron_launcher.py:70",
+            "unit/test_electron_launcher.py:81",
             None,
         );
         Flow::Normal
@@ -309,7 +309,7 @@ fn r#TestResolveElectronLaunch__test_sem_path_txt_retorna_none(__args: Args) -> 
             &object::str_("postinstall"),
             &object::getattr(&object::local(&r#caplog, "caplog"), "text"),
         ),
-        "unit/test_electron_launcher.py:74",
+        "unit/test_electron_launcher.py:85",
         None,
     );
     object::assert_(
@@ -317,7 +317,7 @@ fn r#TestResolveElectronLaunch__test_sem_path_txt_retorna_none(__args: Args) -> 
             &object::str_("pnpm rebuild electron"),
             &object::getattr(&object::local(&r#caplog, "caplog"), "text"),
         ),
-        "unit/test_electron_launcher.py:75",
+        "unit/test_electron_launcher.py:86",
         None,
     );
     Object::None
@@ -418,7 +418,7 @@ fn r#TestResolveElectronLaunch__test_build_desatualizado_em_relacao_ao_fonte_ret
                 ),
                 &Object::None,
             ),
-            "unit/test_electron_launcher.py:93",
+            "unit/test_electron_launcher.py:107",
             None,
         );
         Flow::Normal
@@ -434,7 +434,7 @@ fn r#TestResolveElectronLaunch__test_build_desatualizado_em_relacao_ao_fonte_ret
             &object::str_("desatualizado"),
             &object::getattr(&object::local(&r#caplog, "caplog"), "text"),
         ),
-        "unit/test_electron_launcher.py:95",
+        "unit/test_electron_launcher.py:109",
         None,
     );
     object::assert_(
@@ -442,7 +442,7 @@ fn r#TestResolveElectronLaunch__test_build_desatualizado_em_relacao_ao_fonte_ret
             &object::str_("electron:build"),
             &object::getattr(&object::local(&r#caplog, "caplog"), "text"),
         ),
-        "unit/test_electron_launcher.py:96",
+        "unit/test_electron_launcher.py:110",
         None,
     );
     Object::None
@@ -521,7 +521,7 @@ fn r#TestResolveElectronLaunch__test_path_txt_vazio_retorna_none(__args: Args) -
                 ),
                 &Object::None,
             ),
-            "unit/test_electron_launcher.py:108",
+            "unit/test_electron_launcher.py:125",
             None,
         );
         Flow::Normal
@@ -537,7 +537,7 @@ fn r#TestResolveElectronLaunch__test_path_txt_vazio_retorna_none(__args: Args) -
             &object::str_("vazio"),
             &object::getattr(&object::local(&r#caplog, "caplog"), "text"),
         ),
-        "unit/test_electron_launcher.py:109",
+        "unit/test_electron_launcher.py:126",
         None,
     );
     Object::None
@@ -618,7 +618,7 @@ fn r#TestResolveElectronLaunch__test_binario_referenciado_nao_existe_retorna_non
                 ),
                 &Object::None,
             ),
-            "unit/test_electron_launcher.py:123",
+            "unit/test_electron_launcher.py:143",
             None,
         );
         Flow::Normal
@@ -634,7 +634,7 @@ fn r#TestResolveElectronLaunch__test_binario_referenciado_nao_existe_retorna_non
             &object::str_("pnpm rebuild electron"),
             &object::getattr(&object::local(&r#caplog, "caplog"), "text"),
         ),
-        "unit/test_electron_launcher.py:124",
+        "unit/test_electron_launcher.py:144",
         None,
     );
     Object::None
@@ -752,7 +752,7 @@ fn r#TestResolveElectronLaunch__test_tudo_presente_resolve_executavel_e_main_js(
                 )]),
             ]),
         ),
-        "unit/test_electron_launcher.py:145",
+        "unit/test_electron_launcher.py:165",
         None,
     );
     Object::None
@@ -774,7 +774,7 @@ fn r#test_resolve_linux_ozone_argument(__args: Args) -> Object {
             ),
             &object::local(&r#expected, "expected"),
         ),
-        "unit/test_electron_launcher.py:161",
+        "unit/test_electron_launcher.py:181",
         None,
     );
     Object::None
@@ -814,7 +814,7 @@ fn r#test_resolve_no_repo_real_aponta_para_arquivos_que_existem(__args: Args) ->
     );
     object::assert_(
         &object::is_not(&object::local(&r#result, "result"), &Object::None),
-        "unit/test_electron_launcher.py:175",
+        "unit/test_electron_launcher.py:195",
         None,
     );
     let __values15 = object::unpack(&object::local(&r#result, "result"), 2);
@@ -829,7 +829,7 @@ fn r#test_resolve_no_repo_real_aponta_para_arquivos_que_existem(__args: Args) ->
             "is_file",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_electron_launcher.py:177",
+        "unit/test_electron_launcher.py:197",
         None,
     );
     object::assert_(
@@ -840,7 +840,7 @@ fn r#test_resolve_no_repo_real_aponta_para_arquivos_que_existem(__args: Args) ->
             ),
             &Object::Int(1),
         ),
-        "unit/test_electron_launcher.py:178",
+        "unit/test_electron_launcher.py:198",
         None,
     );
     object::assert_(
@@ -858,7 +858,7 @@ fn r#test_resolve_no_repo_real_aponta_para_arquivos_que_existem(__args: Args) ->
             "is_file",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_electron_launcher.py:179",
+        "unit/test_electron_launcher.py:199",
         None,
     );
     Object::None
@@ -915,6 +915,7 @@ fn r#_HealthHandler__log_message(__args: Args) -> Object {
     let mut self__ = __args.bind(0, "self", None);
     let mut r#format = __args.bind(1, "format", None);
     let mut r#args = __args.rest(2);
+    let mut r#_kwargs = __args.rest_kw(&["self", "format"]);
     Object::None
 }
 
@@ -957,7 +958,7 @@ fn r#test_electron_dev_spawnado_em_modo_attached_conecta_ao_backend_real(__args:
     );
     object::assert_(
         &object::is_not(&object::local(&r#launch, "launch"), &Object::None),
-        "unit/test_electron_launcher.py:215",
+        "unit/test_electron_launcher.py:235",
         None,
     );
     let __values16 = object::unpack(&object::local(&r#launch, "launch"), 2);
@@ -1129,7 +1130,7 @@ fn r#test_electron_dev_spawnado_em_modo_attached_conecta_ao_backend_real(__args:
                 );
                 object::assert_(
                     &object::local(&r#connected, "connected"),
-                    "unit/test_electron_launcher.py:251",
+                    "unit/test_electron_launcher.py:271",
                     Some(object::fstring(vec![
                         object::str_(
                             "Electron não bateu em /health em 30s (exit code do processo: ",

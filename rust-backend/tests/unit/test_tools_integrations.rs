@@ -179,7 +179,7 @@ fn r#TestGoogleDriveTools__test_list_sem_token(__args: Args) -> Object {
                     )
                 }
             },
-            "unit/test_tools_integrations.py:57",
+            "unit/test_tools_integrations.py:59",
             None,
         );
         Object::None
@@ -271,12 +271,12 @@ fn r#TestGoogleDriveTools__test_list_com_resultados(__args: Args) -> Object {
                 &object::str_("README.md"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_integrations.py:82",
+            "unit/test_tools_integrations.py:84",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("docs"), &object::local(&r#result, "result")),
-            "unit/test_tools_integrations.py:83",
+            "unit/test_tools_integrations.py:85",
             None,
         );
         Object::None
@@ -352,7 +352,7 @@ fn r#TestGoogleDriveTools__test_list_vazia(__args: Args) -> Object {
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_tools_integrations.py:95",
+            "unit/test_tools_integrations.py:97",
             None,
         );
         Object::None
@@ -428,7 +428,7 @@ fn r#TestGoogleDriveTools__test_search_sem_resultados(__args: Args) -> Object {
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_tools_integrations.py:107",
+            "unit/test_tools_integrations.py:109",
             None,
         );
         Object::None
@@ -521,7 +521,7 @@ fn r#TestGmailTools__test_list_sem_token(__args: Args) -> Object {
                     )
                 }
             },
-            "unit/test_tools_integrations.py:122",
+            "unit/test_tools_integrations.py:124",
             None,
         );
         Object::None
@@ -597,7 +597,7 @@ fn r#TestGmailTools__test_list_sem_mensagens(__args: Args) -> Object {
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_tools_integrations.py:134",
+            "unit/test_tools_integrations.py:136",
             None,
         );
         Object::None
@@ -651,7 +651,7 @@ fn r#TestGmailTools__test_read_sem_token(__args: Args) -> Object {
                     )
                 }
             },
-            "unit/test_tools_integrations.py:142",
+            "unit/test_tools_integrations.py:144",
             None,
         );
         Object::None
@@ -740,7 +740,7 @@ fn r#TestSlackTools__test_send_sem_token(__args: Args) -> Object {
                     )
                 }
             },
-            "unit/test_tools_integrations.py:157",
+            "unit/test_tools_integrations.py:159",
             None,
         );
         Object::None
@@ -845,7 +845,7 @@ fn r#TestSlackTools__test_send_sucesso(__args: Args) -> Object {
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_tools_integrations.py:173",
+            "unit/test_tools_integrations.py:175",
             None,
         );
         Object::None
@@ -949,7 +949,7 @@ fn r#TestSlackTools__test_send_erro_slack(__args: Args) -> Object {
                 &object::str_("channel_not_found"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_integrations.py:189",
+            "unit/test_tools_integrations.py:191",
             None,
         );
         Object::None
@@ -1003,7 +1003,7 @@ fn r#TestSlackTools__test_list_channels_sem_token(__args: Args) -> Object {
                     )
                 }
             },
-            "unit/test_tools_integrations.py:197",
+            "unit/test_tools_integrations.py:199",
             None,
         );
         Object::None
@@ -1057,7 +1057,7 @@ fn r#TestSlackTools__test_read_sem_token(__args: Args) -> Object {
                     )
                 }
             },
-            "unit/test_tools_integrations.py:205",
+            "unit/test_tools_integrations.py:207",
             None,
         );
         Object::None
@@ -1151,7 +1151,7 @@ fn r#TestLinearTools__test_list_sem_key(__args: Args) -> Object {
                     )
                 }
             },
-            "unit/test_tools_integrations.py:220",
+            "unit/test_tools_integrations.py:222",
             None,
         );
         Object::None
@@ -1273,7 +1273,7 @@ fn r#TestLinearTools__test_list_com_resultados(__args: Args) -> Object {
         }
         object::assert_(
             &object::in_(&object::str_("ENG-1"), &object::local(&r#result, "result")),
-            "unit/test_tools_integrations.py:252",
+            "unit/test_tools_integrations.py:254",
             None,
         );
         object::assert_(
@@ -1281,7 +1281,7 @@ fn r#TestLinearTools__test_list_com_resultados(__args: Args) -> Object {
                 &object::str_("Fix login"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_integrations.py:253",
+            "unit/test_tools_integrations.py:255",
             None,
         );
         Object::None
@@ -1341,7 +1341,7 @@ fn r#TestLinearTools__test_create_sem_key(__args: Args) -> Object {
                     )
                 }
             },
-            "unit/test_tools_integrations.py:261",
+            "unit/test_tools_integrations.py:263",
             None,
         );
         Object::None
@@ -1423,7 +1423,7 @@ fn r#TestJiraTools__test_list_sem_config(__args: Args) -> Object {
                     )
                 }
             },
-            "unit/test_tools_integrations.py:282",
+            "unit/test_tools_integrations.py:284",
             None,
         );
         Object::None
@@ -1514,7 +1514,7 @@ fn r#TestJiraTools__test_list_com_resultados(__args: Args) -> Object {
         }
         object::assert_(
             &object::in_(&object::str_("PROJ-1"), &object::local(&r#result, "result")),
-            "unit/test_tools_integrations.py:307",
+            "unit/test_tools_integrations.py:309",
             None,
         );
         object::assert_(
@@ -1522,7 +1522,7 @@ fn r#TestJiraTools__test_list_com_resultados(__args: Args) -> Object {
                 &object::str_("Bug no login"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_integrations.py:308",
+            "unit/test_tools_integrations.py:310",
             None,
         );
         Object::None
@@ -1578,7 +1578,7 @@ fn r#TestJiraTools__test_create_sem_config(__args: Args) -> Object {
                     )
                 }
             },
-            "unit/test_tools_integrations.py:316",
+            "unit/test_tools_integrations.py:318",
             None,
         );
         Object::None
@@ -1678,7 +1678,7 @@ fn r#TestNotionTools__test_search_sem_key(__args: Args) -> Object {
                     )
                 }
             },
-            "unit/test_tools_integrations.py:331",
+            "unit/test_tools_integrations.py:333",
             None,
         );
         Object::None
@@ -1795,7 +1795,7 @@ fn r#TestNotionTools__test_search_com_resultados(__args: Args) -> Object {
                 &object::str_("Minha Página"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_integrations.py:359",
+            "unit/test_tools_integrations.py:361",
             None,
         );
         Object::None
@@ -1849,7 +1849,7 @@ fn r#TestNotionTools__test_read_sem_key(__args: Args) -> Object {
                     )
                 }
             },
-            "unit/test_tools_integrations.py:367",
+            "unit/test_tools_integrations.py:369",
             None,
         );
         Object::None
@@ -1909,7 +1909,7 @@ fn r#TestNotionTools__test_create_sem_key(__args: Args) -> Object {
                     )
                 }
             },
-            "unit/test_tools_integrations.py:375",
+            "unit/test_tools_integrations.py:377",
             None,
         );
         Object::None

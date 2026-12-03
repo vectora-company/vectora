@@ -154,7 +154,7 @@ fn r#TestSampleRecentDocs__test_amostra_documentos_do_workspace_certo(__args: Ar
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_embedding_curator.py:59",
+            "unit/test_embedding_curator.py:60",
             None,
         );
         object::assert_(
@@ -165,7 +165,7 @@ fn r#TestSampleRecentDocs__test_amostra_documentos_do_workspace_certo(__args: Ar
                 ),
                 &object::str_("articles"),
             ),
-            "unit/test_embedding_curator.py:60",
+            "unit/test_embedding_curator.py:61",
             None,
         );
         object::assert_(
@@ -176,7 +176,7 @@ fn r#TestSampleRecentDocs__test_amostra_documentos_do_workspace_certo(__args: Ar
                 ),
                 &object::str_("doc.md"),
             ),
-            "unit/test_embedding_curator.py:61",
+            "unit/test_embedding_curator.py:62",
             None,
         );
         object::assert_(
@@ -187,7 +187,7 @@ fn r#TestSampleRecentDocs__test_amostra_documentos_do_workspace_certo(__args: Ar
                     &object::str_("text"),
                 ),
             ),
-            "unit/test_embedding_curator.py:62",
+            "unit/test_embedding_curator.py:63",
             None,
         );
         Object::None
@@ -264,7 +264,7 @@ fn r#TestSampleRecentDocs__test_filtra_documentos_de_outro_workspace(__args: Arg
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#samples, "samples"), &object::list(vec![])),
-            "unit/test_embedding_curator.py:78",
+            "unit/test_embedding_curator.py:79",
             None,
         );
         Object::None
@@ -322,7 +322,7 @@ fn r#TestSampleRecentDocs__test_colecao_sem_tabela_nao_derruba_a_amostragem(
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#samples, "samples"), &object::list(vec![])),
-            "unit/test_embedding_curator.py:89",
+            "unit/test_embedding_curator.py:90",
             None,
         );
         Object::None

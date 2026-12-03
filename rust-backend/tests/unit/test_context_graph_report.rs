@@ -70,7 +70,7 @@ fn r#TestSafeCommunityName__test_strips_invalid_chars(__args: Args) -> Object {
             ),
             &object::str_("MyCommunity"),
         ),
-        "unit/test_context_graph_report.py:31",
+        "unit/test_context_graph_report.py:33",
         None,
     );
     Object::None
@@ -86,7 +86,7 @@ fn r#TestSafeCommunityName__test_strips_md_extension(__args: Args) -> Object {
             ),
             &object::str_("topic"),
         ),
-        "unit/test_context_graph_report.py:36",
+        "unit/test_context_graph_report.py:38",
         None,
     );
     Object::None
@@ -102,7 +102,7 @@ fn r#TestSafeCommunityName__test_empty_label_returns_unnamed(__args: Args) -> Ob
             ),
             &object::str_("unnamed"),
         ),
-        "unit/test_context_graph_report.py:41",
+        "unit/test_context_graph_report.py:43",
         None,
     );
     object::assert_(
@@ -113,7 +113,7 @@ fn r#TestSafeCommunityName__test_empty_label_returns_unnamed(__args: Args) -> Ob
             ),
             &object::str_("unnamed"),
         ),
-        "unit/test_context_graph_report.py:42",
+        "unit/test_context_graph_report.py:44",
         None,
     );
     Object::None
@@ -129,7 +129,7 @@ fn r#TestSafeCommunityName__test_normal_label_unchanged(__args: Args) -> Object 
             ),
             &object::str_("AuthSystem"),
         ),
-        "unit/test_context_graph_report.py:47",
+        "unit/test_context_graph_report.py:49",
         None,
     );
     Object::None
@@ -144,7 +144,7 @@ fn r#TestSafeCommunityName__test_newlines_replaced_with_space(__args: Args) -> O
     );
     object::assert_(
         &object::not_in(&object::str_("\n"), &object::local(&r#result, "result")),
-        "unit/test_context_graph_report.py:53",
+        "unit/test_context_graph_report.py:55",
         None,
     );
     Object::None
@@ -202,136 +202,126 @@ fn __class_TestSafeCommunityName() -> Object {
 fn r#TestGenerate___generate(__args: Args) -> Object {
     let mut self__ = __args.bind(0, "self", None);
     let mut r#graph = __args.bind(1, "graph", Some(Object::None));
-    let mut r#kwargs = __args.rest_kw(&["self", "graph"]);
-    let mut r#G = Object::Unbound;
-    let mut r#cohesion = Object::Unbound;
-    let mut r#communities = Object::Unbound;
-    let mut r#detection = Object::Unbound;
-    let mut r#god_list = Object::Unbound;
-    let mut r#labels = Object::Unbound;
-    let mut r#questions = Object::Unbound;
-    let mut r#root = Object::Unbound;
-    let mut r#surprise = Object::Unbound;
-    let mut r#token_cost = Object::Unbound;
-    r#G = {
-        let __left = object::local(&r#graph, "graph");
-        if object::truthy(&__left) {
-            __left
-        } else {
-            r#_minimal_graph(Args::new(vec![], vec![]))
-        }
-    };
-    r#communities = object::call_method(
-        &object::local(&r#kwargs, "kwargs"),
-        "pop",
-        Args::new(
-            vec![
-                object::str_("communities"),
-                object::dict(vec![(
-                    Object::Int(0),
-                    object::list(vec![object::str_("a"), object::str_("b")]),
-                )]),
-            ],
-            vec![],
-        ),
+    let mut r#communities = __args.bind(18446744073709551615, "communities", Some(Object::None));
+    let mut r#labels = __args.bind(18446744073709551615, "labels", Some(Object::None));
+    let mut r#god_list = __args.bind(18446744073709551615, "god_list", Some(Object::None));
+    let mut r#surprise = __args.bind(18446744073709551615, "surprise", Some(Object::None));
+    let mut r#detection = __args.bind(18446744073709551615, "detection", Some(Object::None));
+    let mut r#questions = __args.bind(18446744073709551615, "questions", Some(Object::None));
+    let mut r#min_community_size = __args.bind(
+        18446744073709551615,
+        "min_community_size",
+        Some(Object::Int(3)),
     );
-    r#cohesion = object::call_method(
-        &object::local(&r#kwargs, "kwargs"),
-        "pop",
-        Args::new(
-            vec![
-                object::str_("cohesion"),
-                object::dict(vec![(Object::Int(0), Object::Float(0.5))]),
-            ],
-            vec![],
-        ),
-    );
-    r#labels = object::call_method(
-        &object::local(&r#kwargs, "kwargs"),
-        "pop",
-        Args::new(
-            vec![
-                object::str_("labels"),
-                object::dict(vec![(Object::Int(0), object::str_("Auth System"))]),
-            ],
-            vec![],
-        ),
-    );
-    r#god_list = object::call_method(
-        &object::local(&r#kwargs, "kwargs"),
-        "pop",
-        Args::new(
-            vec![
-                object::str_("god_list"),
-                object::list(vec![object::dict(vec![
-                    (object::str_("label"), object::str_("AuthService")),
-                    (object::str_("degree"), Object::Int(5)),
-                ])]),
-            ],
-            vec![],
-        ),
-    );
-    r#surprise = object::call_method(
-        &object::local(&r#kwargs, "kwargs"),
-        "pop",
-        Args::new(vec![object::str_("surprise"), object::list(vec![])], vec![]),
-    );
-    r#detection = object::call_method(
-        &object::local(&r#kwargs, "kwargs"),
-        "pop",
-        Args::new(
-            vec![
-                object::str_("detection"),
-                object::dict(vec![
-                    (object::str_("total_files"), Object::Int(10)),
-                    (object::str_("total_words"), Object::Int(500)),
-                ]),
-            ],
-            vec![],
-        ),
-    );
-    r#token_cost = object::call_method(
-        &object::local(&r#kwargs, "kwargs"),
-        "pop",
-        Args::new(
-            vec![
-                object::str_("token_cost"),
-                object::dict(vec![
-                    (object::str_("input"), Object::Int(100)),
-                    (object::str_("output"), Object::Int(50)),
-                ]),
-            ],
-            vec![],
-        ),
-    );
-    r#root = object::call_method(
-        &object::local(&r#kwargs, "kwargs"),
-        "pop",
-        Args::new(vec![object::str_("root"), object::str_("/project")], vec![]),
-    );
-    r#questions = object::call_method(
-        &object::local(&r#kwargs, "kwargs"),
-        "pop",
-        Args::new(vec![object::str_("questions"), Object::None], vec![]),
-    );
+    let mut r#built_at_commit =
+        __args.bind(18446744073709551615, "built_at_commit", Some(Object::None));
     return object::call(
         &object::name("backend.context_graph.report.generate"),
         Args::new(
             vec![
-                object::local(&r#G, "G"),
-                object::local(&r#communities, "communities"),
-                object::local(&r#cohesion, "cohesion"),
-                object::local(&r#labels, "labels"),
-                object::local(&r#god_list, "god_list"),
-                object::local(&r#surprise, "surprise"),
-                object::local(&r#detection, "detection"),
-                object::local(&r#token_cost, "token_cost"),
-                object::local(&r#root, "root"),
-                object::local(&r#questions, "questions"),
+                {
+                    let __left = object::local(&r#graph, "graph");
+                    if object::truthy(&__left) {
+                        __left
+                    } else {
+                        r#_minimal_graph(Args::new(vec![], vec![]))
+                    }
+                },
+                if object::truthy(&object::is(
+                    &object::local(&r#communities, "communities"),
+                    &Object::None,
+                )) {
+                    object::dict(vec![(
+                        Object::Int(0),
+                        object::list(vec![object::str_("a"), object::str_("b")]),
+                    )])
+                } else {
+                    object::local(&r#communities, "communities")
+                },
+                object::dict(vec![(Object::Int(0), Object::Float(0.5))]),
+                if object::truthy(&object::is(
+                    &object::local(&r#labels, "labels"),
+                    &Object::None,
+                )) {
+                    object::dict(vec![(Object::Int(0), object::str_("Auth System"))])
+                } else {
+                    object::local(&r#labels, "labels")
+                },
+                if object::truthy(&object::is(
+                    &object::local(&r#god_list, "god_list"),
+                    &Object::None,
+                )) {
+                    object::list(vec![object::dict(vec![
+                        (object::str_("label"), object::str_("AuthService")),
+                        (object::str_("degree"), Object::Int(5)),
+                    ])])
+                } else {
+                    object::local(&r#god_list, "god_list")
+                },
+                {
+                    let mut __out = Vec::new();
+                    for __item1 in object::iter(&{
+                        let __left = object::local(&r#surprise, "surprise");
+                        if object::truthy(&__left) {
+                            __left
+                        } else {
+                            object::list(vec![])
+                        }
+                    }) {
+                        let mut r#item = Object::Unbound;
+                        r#item = __item1;
+                        __out.push(object::dict_spread(vec![Err(object::local(
+                            &r#item, "item",
+                        ))]));
+                    }
+                    object::list(__out)
+                },
+                {
+                    let __left = object::local(&r#detection, "detection");
+                    if object::truthy(&__left) {
+                        __left
+                    } else {
+                        object::dict(vec![
+                            (object::str_("total_files"), Object::Int(10)),
+                            (object::str_("total_words"), Object::Int(500)),
+                        ])
+                    }
+                },
+                object::dict(vec![
+                    (object::str_("input"), Object::Int(100)),
+                    (object::str_("output"), Object::Int(50)),
+                ]),
+                object::str_("/project"),
+                if object::truthy(&object::is(
+                    &object::local(&r#questions, "questions"),
+                    &Object::None,
+                )) {
+                    Object::None
+                } else {
+                    {
+                        let mut __out = Vec::new();
+                        for __item2 in object::iter(&object::local(&r#questions, "questions")) {
+                            let mut r#item = Object::Unbound;
+                            r#item = __item2;
+                            __out.push(object::dict_spread(vec![Err(object::local(
+                                &r#item, "item",
+                            ))]));
+                        }
+                        object::list(__out)
+                    }
+                },
             ],
-            vec![],
-        )
-        .spread(None, Some(object::local(&r#kwargs, "kwargs"))),
+            vec![
+                (
+                    "min_community_size",
+                    object::local(&r#min_community_size, "min_community_size"),
+                ),
+                (
+                    "built_at_commit",
+                    object::local(&r#built_at_commit, "built_at_commit"),
+                ),
+            ],
+        ),
     );
     Object::None
 }
@@ -349,12 +339,12 @@ fn r#TestGenerate__test_basic_report_generated(__args: Args) -> Object {
             &object::str_("Graph Report"),
             &object::local(&r#text, "text"),
         ),
-        "unit/test_context_graph_report.py:87",
+        "unit/test_context_graph_report.py:94",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("God Nodes"), &object::local(&r#text, "text")),
-        "unit/test_context_graph_report.py:88",
+        "unit/test_context_graph_report.py:95",
         None,
     );
     Object::None
@@ -382,7 +372,7 @@ fn r#TestGenerate__test_detection_warning_shown(__args: Args) -> Object {
             &object::str_("Corpus too small"),
             &object::local(&r#text, "text"),
         ),
-        "unit/test_context_graph_report.py:92",
+        "unit/test_context_graph_report.py:99",
         None,
     );
     Object::None
@@ -407,7 +397,7 @@ fn r#TestGenerate__test_detection_stats_shown(__args: Args) -> Object {
     );
     object::assert_(
         &object::in_(&object::str_("42 files"), &object::local(&r#text, "text")),
-        "unit/test_context_graph_report.py:96",
+        "unit/test_context_graph_report.py:103",
         None,
     );
     Object::None
@@ -426,7 +416,7 @@ fn r#TestGenerate__test_built_at_commit_shown(__args: Args) -> Object {
     );
     object::assert_(
         &object::in_(&object::str_("abc123d"), &object::local(&r#text, "text")),
-        "unit/test_context_graph_report.py:100",
+        "unit/test_context_graph_report.py:107",
         None,
     );
     Object::None
@@ -460,7 +450,7 @@ fn r#TestGenerate__test_community_hubs_shown_when_nonempty(__args: Args) -> Obje
             &object::str_("Community Hubs"),
             &object::local(&r#text, "text"),
         ),
-        "unit/test_context_graph_report.py:107",
+        "unit/test_context_graph_report.py:114",
         None,
     );
     Object::None
@@ -516,7 +506,7 @@ fn r#TestGenerate__test_thin_community_omitted(__args: Args) -> Object {
             &object::str_("thin omitted"),
             &object::local(&r#text, "text"),
         ),
-        "unit/test_context_graph_report.py:118",
+        "unit/test_context_graph_report.py:125",
         None,
     );
     Object::None
@@ -547,12 +537,12 @@ fn r#TestGenerate__test_surprise_connections_shown(__args: Args) -> Object {
     );
     object::assert_(
         &object::in_(&object::str_("auth"), &object::local(&r#text, "text")),
-        "unit/test_context_graph_report.py:132",
+        "unit/test_context_graph_report.py:139",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("ui_comp"), &object::local(&r#text, "text")),
-        "unit/test_context_graph_report.py:133",
+        "unit/test_context_graph_report.py:140",
         None,
     );
     Object::None
@@ -583,12 +573,12 @@ fn r#TestGenerate__test_inferred_surprise_shows_score(__args: Args) -> Object {
     );
     object::assert_(
         &object::in_(&object::str_("INFERRED"), &object::local(&r#text, "text")),
-        "unit/test_context_graph_report.py:147",
+        "unit/test_context_graph_report.py:154",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("0.75"), &object::local(&r#text, "text")),
-        "unit/test_context_graph_report.py:148",
+        "unit/test_context_graph_report.py:155",
         None,
     );
     Object::None
@@ -607,7 +597,7 @@ fn r#TestGenerate__test_no_surprises_shows_message(__args: Args) -> Object {
             &object::str_("None detected"),
             &object::local(&r#text, "text"),
         ),
-        "unit/test_context_graph_report.py:152",
+        "unit/test_context_graph_report.py:159",
         None,
     );
     Object::None
@@ -676,7 +666,7 @@ fn r#TestGenerate__test_import_cycles_shown(__args: Args) -> Object {
             &object::str_("Import Cycles"),
             &object::local(&r#text, "text"),
         ),
-        "unit/test_context_graph_report.py:165",
+        "unit/test_context_graph_report.py:172",
         None,
     );
     Object::None
@@ -695,7 +685,7 @@ fn r#TestGenerate__test_no_import_cycles_shows_none(__args: Args) -> Object {
             &object::str_("None detected."),
             &object::local(&r#text, "text"),
         ),
-        "unit/test_context_graph_report.py:169",
+        "unit/test_context_graph_report.py:176",
         None,
     );
     Object::None
@@ -764,7 +754,7 @@ fn r#TestGenerate__test_ambiguous_edges_section_shown(__args: Args) -> Object {
             &object::str_("Ambiguous Edges"),
             &object::local(&r#text, "text"),
         ),
-        "unit/test_context_graph_report.py:179",
+        "unit/test_context_graph_report.py:186",
         None,
     );
     Object::None
@@ -792,7 +782,7 @@ fn r#TestGenerate__test_suggested_questions_no_signal(__args: Args) -> Object {
             &object::str_("Not enough signal"),
             &object::local(&r#text, "text"),
         ),
-        "unit/test_context_graph_report.py:186",
+        "unit/test_context_graph_report.py:193",
         None,
     );
     Object::None
@@ -823,7 +813,7 @@ fn r#TestGenerate__test_suggested_questions_with_real_questions(__args: Args) ->
             &object::str_("Why does X connect Y?"),
             &object::local(&r#text, "text"),
         ),
-        "unit/test_context_graph_report.py:197",
+        "unit/test_context_graph_report.py:204",
         None,
     );
     Object::None
@@ -855,12 +845,12 @@ fn r#TestGenerate__test_hyperedges_shown(__args: Args) -> Object {
     );
     object::assert_(
         &object::in_(&object::str_("Hyperedges"), &object::local(&r#text, "text")),
-        "unit/test_context_graph_report.py:211",
+        "unit/test_context_graph_report.py:218",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("GroupA"), &object::local(&r#text, "text")),
-        "unit/test_context_graph_report.py:212",
+        "unit/test_context_graph_report.py:219",
         None,
     );
     Object::None
@@ -917,7 +907,7 @@ fn r#TestGenerate__test_knowledge_gaps_shown_when_isolated(__args: Args) -> Obje
             &object::str_("Knowledge Gaps"),
             &object::local(&r#text, "text"),
         ),
-        "unit/test_context_graph_report.py:220",
+        "unit/test_context_graph_report.py:227",
         None,
     );
     Object::None
@@ -951,10 +941,10 @@ fn r#TestGenerate__test_string_community_labels_normalized(__args: Args) -> Obje
     );
     object::assert_(
         &object::in_(
-            &object::str_("Graph Report"),
+            &object::str_("[[_COMMUNITY_Auth System|Auth System]]"),
             &object::local(&r#text, "text"),
         ),
-        "unit/test_context_graph_report.py:229",
+        "unit/test_context_graph_report.py:236",
         None,
     );
     Object::None

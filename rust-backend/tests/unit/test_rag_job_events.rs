@@ -169,7 +169,7 @@ fn r#test_job_desconhecido_nao_emite(__args: Args) -> Object {
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#calls, "calls"), &object::list(vec![])),
-            "unit/test_rag_job_events.py:53",
+            "unit/test_rag_job_events.py:59",
             None,
         );
         Object::None
@@ -221,7 +221,7 @@ fn r#test_emite_na_primeira_chamada(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_rag_job_events.py:69",
+            "unit/test_rag_job_events.py:75",
             None,
         );
         let __values1 = object::unpack(
@@ -236,7 +236,7 @@ fn r#test_emite_na_primeira_chamada(__args: Args) -> Object {
                 &object::local(&r#provider, "provider"),
                 &object::str_("rag"),
             ),
-            "unit/test_rag_job_events.py:71",
+            "unit/test_rag_job_events.py:77",
             None,
         );
         object::assert_(
@@ -244,7 +244,7 @@ fn r#test_emite_na_primeira_chamada(__args: Args) -> Object {
                 &object::local(&r#event_type, "event_type"),
                 &object::str_("rag_job.indexing"),
             ),
-            "unit/test_rag_job_events.py:72",
+            "unit/test_rag_job_events.py:78",
             None,
         );
         object::assert_(
@@ -252,7 +252,7 @@ fn r#test_emite_na_primeira_chamada(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("job_id")),
                 &object::str_("j1"),
             ),
-            "unit/test_rag_job_events.py:73",
+            "unit/test_rag_job_events.py:79",
             None,
         );
         object::assert_(
@@ -263,7 +263,7 @@ fn r#test_emite_na_primeira_chamada(__args: Args) -> Object {
                 ),
                 &object::str_("ws-1"),
             ),
-            "unit/test_rag_job_events.py:74",
+            "unit/test_rag_job_events.py:80",
             None,
         );
         object::assert_(
@@ -271,7 +271,7 @@ fn r#test_emite_na_primeira_chamada(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("processed")),
                 &Object::Int(2),
             ),
-            "unit/test_rag_job_events.py:75",
+            "unit/test_rag_job_events.py:81",
             None,
         );
         object::assert_(
@@ -279,7 +279,7 @@ fn r#test_emite_na_primeira_chamada(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("total")),
                 &Object::Int(10),
             ),
-            "unit/test_rag_job_events.py:76",
+            "unit/test_rag_job_events.py:82",
             None,
         );
         Object::None
@@ -332,7 +332,7 @@ fn r#test_nao_reemite_mesma_faixa_de_progresso(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_rag_job_events.py:96",
+            "unit/test_rag_job_events.py:102",
             None,
         );
         Object::None
@@ -397,7 +397,7 @@ fn r#test_reemite_ao_saltar_faixa_de_progresso(__args: Args) -> Object {
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_rag_job_events.py:117",
+            "unit/test_rag_job_events.py:123",
             None,
         );
         Object::None
@@ -449,7 +449,7 @@ fn r#test_reemite_ao_mudar_status_mesmo_sem_mudar_faixa(__args: Args) -> Object 
                 ),
                 &object::str_("rag_job.indexing"),
             ),
-            "unit/test_rag_job_events.py:134",
+            "unit/test_rag_job_events.py:140",
             None,
         );
         object::setitem(
@@ -472,7 +472,7 @@ fn r#test_reemite_ao_mudar_status_mesmo_sem_mudar_faixa(__args: Args) -> Object 
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_rag_job_events.py:139",
+            "unit/test_rag_job_events.py:145",
             None,
         );
         object::assert_(
@@ -486,7 +486,7 @@ fn r#test_reemite_ao_mudar_status_mesmo_sem_mudar_faixa(__args: Args) -> Object 
                 ),
                 &object::str_("rag_job.done"),
             ),
-            "unit/test_rag_job_events.py:140",
+            "unit/test_rag_job_events.py:146",
             None,
         );
         Object::None
@@ -543,7 +543,7 @@ fn r#test_erro_ao_buscar_stats_nao_propaga(__args: Args) -> Object {
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#calls, "calls"), &object::list(vec![])),
-            "unit/test_rag_job_events.py:162",
+            "unit/test_rag_job_events.py:168",
             None,
         );
         Object::None
@@ -615,7 +615,7 @@ fn r#test_job_endpoints_report_queue_unavailable(__args: Args) -> Object {
                 ),
                 &Object::Int(503),
             ),
-            "unit/test_rag_job_events.py:184",
+            "unit/test_rag_job_events.py:190",
             None,
         );
         let __manager5 = object::call(
@@ -644,7 +644,7 @@ fn r#test_job_endpoints_report_queue_unavailable(__args: Args) -> Object {
                 ),
                 &Object::Int(503),
             ),
-            "unit/test_rag_job_events.py:187",
+            "unit/test_rag_job_events.py:193",
             None,
         );
         Object::None
@@ -711,7 +711,7 @@ fn r#test_enqueue_failure_is_visible_even_when_queue_is_unavailable(__args: Args
                 ),
                 &object::str_("rag_job.failed"),
             ),
-            "unit/test_rag_job_events.py:208",
+            "unit/test_rag_job_events.py:214",
             None,
         );
         r#status = object::await_(object::call(
@@ -723,7 +723,7 @@ fn r#test_enqueue_failure_is_visible_even_when_queue_is_unavailable(__args: Args
                 &object::getattr(&object::local(&r#status, "status"), "status"),
                 &object::str_("failed"),
             ),
-            "unit/test_rag_job_events.py:210",
+            "unit/test_rag_job_events.py:216",
             None,
         );
         object::assert_(
@@ -731,7 +731,7 @@ fn r#test_enqueue_failure_is_visible_even_when_queue_is_unavailable(__args: Args
                 &object::getattr(&object::local(&r#status, "status"), "error_reason"),
                 &object::str_("Falha ao preparar a fila de indexação."),
             ),
-            "unit/test_rag_job_events.py:211",
+            "unit/test_rag_job_events.py:217",
             None,
         );
         let __manager7 = object::call(
@@ -760,7 +760,7 @@ fn r#test_enqueue_failure_is_visible_even_when_queue_is_unavailable(__args: Args
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_rag_job_events.py:217",
+            "unit/test_rag_job_events.py:223",
             None,
         );
         Object::None
@@ -847,7 +847,7 @@ fn r#test_retry_only_allows_own_workspace(__args: Args) -> Object {
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_rag_job_events.py:237",
+            "unit/test_rag_job_events.py:243",
             None,
         );
         object::call_method(
@@ -863,7 +863,7 @@ fn r#test_retry_only_allows_own_workspace(__args: Args) -> Object {
                 )),
                 &object::dict(vec![(object::str_("retried"), Object::Int(2))]),
             ),
-            "unit/test_rag_job_events.py:239",
+            "unit/test_rag_job_events.py:245",
             None,
         );
         object::call_method(
@@ -991,7 +991,7 @@ fn r#test_job_status_recovers_metadata_after_restart_with_workspace_isolation(
                         &object::getattr(&object::local(&r#status, "status"), "status"),
                         &object::str_("done"),
                     ),
-                    "unit/test_rag_job_events.py:270",
+                    "unit/test_rag_job_events.py:276",
                     None,
                 );
                 object::assert_(
@@ -999,7 +999,7 @@ fn r#test_job_status_recovers_metadata_after_restart_with_workspace_isolation(
                         &object::getattr(&object::local(&r#status, "status"), "processed"),
                         &Object::Int(1),
                     ),
-                    "unit/test_rag_job_events.py:271",
+                    "unit/test_rag_job_events.py:277",
                     None,
                 );
                 let __manager11 = object::call(
@@ -1028,7 +1028,7 @@ fn r#test_job_status_recovers_metadata_after_restart_with_workspace_isolation(
                         ),
                         &Object::Int(404),
                     ),
-                    "unit/test_rag_job_events.py:274",
+                    "unit/test_rag_job_events.py:280",
                     None,
                 );
                 Flow::Normal
@@ -1151,7 +1151,7 @@ fn r#test_unconfirmed_preparation_is_unknown_until_persisted_completion(__args: 
                         &object::getattr(&object::local(&r#first, "first"), "status"),
                         &object::str_("unknown"),
                     ),
-                    "unit/test_rag_job_events.py:298",
+                    "unit/test_rag_job_events.py:304",
                     None,
                 );
                 object::assert_(
@@ -1159,7 +1159,7 @@ fn r#test_unconfirmed_preparation_is_unknown_until_persisted_completion(__args: 
                         &object::getattr(&object::local(&r#first, "first"), "error_reason"),
                         &Object::None,
                     ),
-                    "unit/test_rag_job_events.py:299",
+                    "unit/test_rag_job_events.py:305",
                     None,
                 );
                 object::await_(object::call_method(
@@ -1186,7 +1186,7 @@ fn r#test_unconfirmed_preparation_is_unknown_until_persisted_completion(__args: 
                         &object::getattr(&object::local(&r#second, "second"), "status"),
                         &object::str_("no_files"),
                     ),
-                    "unit/test_rag_job_events.py:304",
+                    "unit/test_rag_job_events.py:310",
                     None,
                 );
                 Flow::Normal
@@ -1253,7 +1253,7 @@ fn r#test_partially_failed_job_is_not_reported_as_done(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "status"),
             &object::str_("failed"),
         ),
-        "unit/test_rag_job_events.py:319",
+        "unit/test_rag_job_events.py:325",
         None,
     );
     object::assert_(
@@ -1261,7 +1261,7 @@ fn r#test_partially_failed_job_is_not_reported_as_done(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "processed"),
             &Object::Int(2),
         ),
-        "unit/test_rag_job_events.py:320",
+        "unit/test_rag_job_events.py:326",
         None,
     );
     object::assert_(
@@ -1269,7 +1269,7 @@ fn r#test_partially_failed_job_is_not_reported_as_done(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "failed"),
             &Object::Int(1),
         ),
-        "unit/test_rag_job_events.py:321",
+        "unit/test_rag_job_events.py:327",
         None,
     );
     Object::None

@@ -114,7 +114,7 @@ fn r#test_sem_falha_devolve_o_resultado_do_planejador(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_context_planner_fallback.py:39",
+        "unit/test_context_planner_fallback.py:40",
         None,
     );
     object::assert_(
@@ -140,7 +140,7 @@ fn r#test_sem_falha_devolve_o_resultado_do_planejador(__args: Args) -> Object {
             ),
             &object::str_("objetivo atual"),
         ),
-        "unit/test_context_planner_fallback.py:40",
+        "unit/test_context_planner_fallback.py:41",
         None,
     );
     object::assert_(
@@ -157,7 +157,7 @@ fn r#test_sem_falha_devolve_o_resultado_do_planejador(__args: Args) -> Object {
                 "reason",
             ),
         ),
-        "unit/test_context_planner_fallback.py:41",
+        "unit/test_context_planner_fallback.py:42",
         None,
     );
     Object::None
@@ -205,7 +205,7 @@ fn r#test_falha_do_planejador_nao_derruba_e_usa_a_compactacao_deterministica(
             ),
             &object::name("backend.vtypes.message.MessageRole.SYSTEM"),
         ),
-        "unit/test_context_planner_fallback.py:52",
+        "unit/test_context_planner_fallback.py:53",
         None,
     );
     object::assert_(
@@ -220,7 +220,7 @@ fn r#test_falha_do_planejador_nao_derruba_e_usa_a_compactacao_deterministica(
             ),
             &object::str_("objetivo atual"),
         ),
-        "unit/test_context_planner_fallback.py:53",
+        "unit/test_context_planner_fallback.py:54",
         None,
     );
     object::assert_(
@@ -249,7 +249,7 @@ fn r#test_falha_do_planejador_nao_derruba_e_usa_a_compactacao_deterministica(
                 vec![],
             ),
         ),
-        "unit/test_context_planner_fallback.py:54",
+        "unit/test_context_planner_fallback.py:55",
         None,
     );
     object::assert_(
@@ -278,7 +278,7 @@ fn r#test_falha_do_planejador_nao_derruba_e_usa_a_compactacao_deterministica(
                 vec![],
             ),
         ),
-        "unit/test_context_planner_fallback.py:55",
+        "unit/test_context_planner_fallback.py:56",
         None,
     );
     Object::None
@@ -312,7 +312,7 @@ fn r#test_o_manifesto_registra_que_foi_o_caminho_de_reserva(__args: Args) -> Obj
             &object::getattr(&object::local(&r#bloco, "bloco"), "domain"),
             &object::str_("short_term"),
         ),
-        "unit/test_context_planner_fallback.py:66",
+        "unit/test_context_planner_fallback.py:67",
         None,
     );
     object::assert_(
@@ -320,7 +320,7 @@ fn r#test_o_manifesto_registra_que_foi_o_caminho_de_reserva(__args: Args) -> Obj
             &object::str_("indisponível"),
             &object::getattr(&object::local(&r#bloco, "bloco"), "reason"),
         ),
-        "unit/test_context_planner_fallback.py:67",
+        "unit/test_context_planner_fallback.py:68",
         None,
     );
     object::assert_(
@@ -331,7 +331,7 @@ fn r#test_o_manifesto_registra_que_foi_o_caminho_de_reserva(__args: Args) -> Obj
             ),
             &object::getattr(&object::local(&r#bloco, "bloco"), "token_count"),
         ),
-        "unit/test_context_planner_fallback.py:68",
+        "unit/test_context_planner_fallback.py:69",
         None,
     );
     object::assert_(
@@ -361,7 +361,7 @@ fn r#test_o_manifesto_registra_que_foi_o_caminho_de_reserva(__args: Args) -> Obj
                 ),
             ),
         ),
-        "unit/test_context_planner_fallback.py:69",
+        "unit/test_context_planner_fallback.py:70",
         None,
     );
     Object::None
@@ -391,7 +391,7 @@ fn r#test_reserva_respeita_a_flag_de_compactacao_desligada(__args: Args) -> Obje
             &object::getattr(&object::local(&r#planejado, "planejado"), "messages"),
             &object::local(&r#mensagens, "mensagens"),
         ),
-        "unit/test_context_planner_fallback.py:80",
+        "unit/test_context_planner_fallback.py:81",
         None,
     );
     Object::None
@@ -422,7 +422,7 @@ fn r#test_reserva_mantem_as_instrucoes_do_sistema_mesmo_sem_orcamento(__args: Ar
             ),
             &object::name("backend.vtypes.message.MessageRole.SYSTEM"),
         ),
-        "unit/test_context_planner_fallback.py:90",
+        "unit/test_context_planner_fallback.py:91",
         None,
     );
     object::assert_(
@@ -437,7 +437,7 @@ fn r#test_reserva_mantem_as_instrucoes_do_sistema_mesmo_sem_orcamento(__args: Ar
             ),
             &object::str_("regras do agente"),
         ),
-        "unit/test_context_planner_fallback.py:91",
+        "unit/test_context_planner_fallback.py:92",
         None,
     );
     Object::None
@@ -488,7 +488,7 @@ fn r#test_reserva_com_historico_curto_devolve_tudo(__args: Args) -> Object {
             },
             &object::list(vec![object::str_("oi")]),
         ),
-        "unit/test_context_planner_fallback.py:102",
+        "unit/test_context_planner_fallback.py:103",
         None,
     );
     Object::None
@@ -542,7 +542,7 @@ fn r#test_erro_de_programacao_no_planejador_tambem_cai_na_reserva(__args: Args) 
             ),
             &object::str_("objetivo atual"),
         ),
-        "unit/test_context_planner_fallback.py:115",
+        "unit/test_context_planner_fallback.py:116",
         None,
     );
     Object::None

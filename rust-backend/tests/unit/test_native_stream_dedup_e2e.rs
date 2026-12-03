@@ -200,15 +200,15 @@ fn r#_tokenize(text__arg: String) -> Vec<String> {
     }
     return convert::to::<Vec<String>>(
         &object::local(&r#tokens, "tokens"),
-        "unit/test_native_stream_dedup_e2e.py:78",
+        "unit/test_native_stream_dedup_e2e.py:92",
     );
-    convert::to::<Vec<String>>(&Object::None, "unit/test_native_stream_dedup_e2e.py:63")
+    convert::to::<Vec<String>>(&Object::None, "unit/test_native_stream_dedup_e2e.py:77")
 }
 
 fn r#_tokenize__call(__args: Args) -> Object {
     Object::from(r#_tokenize(convert::to::<String>(
         &__args.bind(0, "text", None),
-        "unit/test_native_stream_dedup_e2e.py:63",
+        "unit/test_native_stream_dedup_e2e.py:77",
     )))
 }
 
@@ -220,7 +220,7 @@ fn r#_parse(__args: Args) -> Object {
             "startswith",
             Args::new(vec![object::str_("data: ")], vec![]),
         ),
-        "unit/test_native_stream_dedup_e2e.py:82",
+        "unit/test_native_stream_dedup_e2e.py:96",
         None,
     );
     return object::call(
@@ -396,9 +396,15 @@ fn r#_token_contents(__args: Args) -> Object {
             )) {
                 continue;
             }
-            __out.push(object::getitem(
-                &object::local(&r#e, "e"),
-                &object::str_("content"),
+            __out.push(object::call(
+                &object::name("tests.json_values.as_str"),
+                Args::new(
+                    vec![object::getitem(
+                        &object::local(&r#e, "e"),
+                        &object::str_("content"),
+                    )],
+                    vec![],
+                ),
             ));
         }
         object::list(__out)
@@ -429,7 +435,7 @@ fn r#TestNativeStreamDedupE2E__test_cada_token_aparece_exatamente_uma_vez(__args
                 ),
                 &object::str_("Olá tudo bem"),
             ),
-            "unit/test_native_stream_dedup_e2e.py:130",
+            "unit/test_native_stream_dedup_e2e.py:144",
             None,
         );
         object::assert_(
@@ -443,7 +449,7 @@ fn r#TestNativeStreamDedupE2E__test_cada_token_aparece_exatamente_uma_vez(__args
                     object::str_("bem"),
                 ]),
             ),
-            "unit/test_native_stream_dedup_e2e.py:131",
+            "unit/test_native_stream_dedup_e2e.py:145",
             Some(object::fstring(vec![
                 object::str_("tokens duplicados ou fora de ordem: "),
                 object::format_value(&object::local(&r#tokens, "tokens"), "", ""),
@@ -470,7 +476,7 @@ fn r#TestNativeStreamDedupE2E__test_resposta_de_um_unico_token(__args: Args) -> 
                 &r#_token_contents(Args::new(vec![object::local(&r#out, "out")], vec![])),
                 &object::list(vec![object::str_("Oi")]),
             ),
-            "unit/test_native_stream_dedup_e2e.py:139",
+            "unit/test_native_stream_dedup_e2e.py:153",
             None,
         );
         Object::None
@@ -530,7 +536,7 @@ fn r#TestNativeStreamDedupE2E__test_texto_longo_sem_duplicacao(__args: Args) -> 
                 &object::local(&r#joined, "joined"),
                 &object::local(&r#words, "words"),
             ),
-            "unit/test_native_stream_dedup_e2e.py:147",
+            "unit/test_native_stream_dedup_e2e.py:161",
             None,
         );
         r#toks = r#_token_contents(Args::new(vec![object::local(&r#out, "out")], vec![]));
@@ -566,7 +572,7 @@ fn r#TestNativeStreamDedupE2E__test_texto_longo_sem_duplicacao(__args: Args) -> 
                     vec![],
                 ),
             ),
-            "unit/test_native_stream_dedup_e2e.py:149",
+            "unit/test_native_stream_dedup_e2e.py:163",
             None,
         );
         Object::None
@@ -602,7 +608,7 @@ fn r#TestNativeStreamDedupE2E__test_unicode_emoji_acentos_intactos(__args: Args)
                 ),
                 &object::local(&r#text, "text"),
             ),
-            "unit/test_native_stream_dedup_e2e.py:156",
+            "unit/test_native_stream_dedup_e2e.py:170",
             None,
         );
         Object::None
@@ -631,7 +637,7 @@ fn r#TestNativeStreamDedupE2E__test_envelope_sse_thread_start_e_done_presentes_u
                 ),
                 &object::str_("thread"),
             ),
-            "unit/test_native_stream_dedup_e2e.py:162",
+            "unit/test_native_stream_dedup_e2e.py:176",
             None,
         );
         object::assert_(
@@ -662,7 +668,7 @@ fn r#TestNativeStreamDedupE2E__test_envelope_sse_thread_start_e_done_presentes_u
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_native_stream_dedup_e2e.py:163",
+            "unit/test_native_stream_dedup_e2e.py:177",
             None,
         );
         object::assert_(
@@ -693,7 +699,7 @@ fn r#TestNativeStreamDedupE2E__test_envelope_sse_thread_start_e_done_presentes_u
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_native_stream_dedup_e2e.py:164",
+            "unit/test_native_stream_dedup_e2e.py:178",
             None,
         );
         object::assert_(
@@ -704,7 +710,7 @@ fn r#TestNativeStreamDedupE2E__test_envelope_sse_thread_start_e_done_presentes_u
                 ),
                 &object::str_("done"),
             ),
-            "unit/test_native_stream_dedup_e2e.py:165",
+            "unit/test_native_stream_dedup_e2e.py:179",
             None,
         );
         Object::None
@@ -728,7 +734,7 @@ fn r#TestNativeStreamDedupE2E__test_resposta_vazia_nao_emite_token(__args: Args)
                 &r#_token_contents(Args::new(vec![object::local(&r#out, "out")], vec![])),
                 &object::list(vec![]),
             ),
-            "unit/test_native_stream_dedup_e2e.py:171",
+            "unit/test_native_stream_dedup_e2e.py:185",
             None,
         );
         object::assert_(
@@ -739,7 +745,7 @@ fn r#TestNativeStreamDedupE2E__test_resposta_vazia_nao_emite_token(__args: Args)
                 ),
                 &object::str_("thread"),
             ),
-            "unit/test_native_stream_dedup_e2e.py:172",
+            "unit/test_native_stream_dedup_e2e.py:186",
             None,
         );
         object::assert_(
@@ -750,7 +756,7 @@ fn r#TestNativeStreamDedupE2E__test_resposta_vazia_nao_emite_token(__args: Args)
                 ),
                 &object::str_("done"),
             ),
-            "unit/test_native_stream_dedup_e2e.py:173",
+            "unit/test_native_stream_dedup_e2e.py:187",
             None,
         );
         Object::None

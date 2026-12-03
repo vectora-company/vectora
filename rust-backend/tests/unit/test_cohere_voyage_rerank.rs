@@ -180,7 +180,7 @@ fn r#TestCohereRerank__test_reordena_por_relevance_score(__args: Args) -> Object
                 },
                 &object::list(vec![object::str_("doc dois"), object::str_("doc um")]),
             ),
-            "unit/test_cohere_voyage_rerank.py:55",
+            "unit/test_cohere_voyage_rerank.py:60",
             None,
         );
         object::assert_(
@@ -194,7 +194,7 @@ fn r#TestCohereRerank__test_reordena_por_relevance_score(__args: Args) -> Object
                 ),
                 &Object::Float(0.9),
             ),
-            "unit/test_cohere_voyage_rerank.py:56",
+            "unit/test_cohere_voyage_rerank.py:61",
             None,
         );
         Object::None
@@ -254,12 +254,12 @@ fn r#TestCohereRerank__test_lista_vazia_nao_chama_api(__args: Args) -> Object {
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#saida, "saida"), &object::list(vec![])),
-            "unit/test_cohere_voyage_rerank.py:70",
+            "unit/test_cohere_voyage_rerank.py:75",
             None,
         );
         object::assert_(
             &object::is(&object::cell_get(&r#chamou, "chamou"), &Object::Bool(false)),
-            "unit/test_cohere_voyage_rerank.py:71",
+            "unit/test_cohere_voyage_rerank.py:76",
             None,
         );
         Object::None
@@ -321,7 +321,7 @@ fn r#TestCohereRerank__test_results_vazio_degrada_para_ordem_original(__args: Ar
                 &object::local(&r#saida, "saida"),
                 &object::local(&r#docs, "docs"),
             ),
-            "unit/test_cohere_voyage_rerank.py:82",
+            "unit/test_cohere_voyage_rerank.py:87",
             None,
         );
         Object::None
@@ -401,7 +401,7 @@ fn r#TestCohereRerank__test_index_fora_do_intervalo_e_ignorado(__args: Args) -> 
                 },
                 &object::list(vec![object::str_("doc um")]),
             ),
-            "unit/test_cohere_voyage_rerank.py:100",
+            "unit/test_cohere_voyage_rerank.py:105",
             None,
         );
         Object::None
@@ -473,16 +473,20 @@ fn r#TestCohereRerank__test_top_n_maior_que_total_de_docs_nao_estoura(__args: Ar
         ));
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::getitem(
-                        &object::local(&r#capturado, "capturado"),
-                        &object::str_("body"),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#capturado, "capturado"),
+                            object::str_("body"),
+                            object::str_("top_n"),
+                        ],
+                        vec![],
                     ),
-                    &object::str_("top_n"),
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_cohere_voyage_rerank.py:117",
+            "unit/test_cohere_voyage_rerank.py:122",
             None,
         );
         Object::None
@@ -611,7 +615,7 @@ fn r#TestVoyageRerank__test_reordena_por_relevance_score(__args: Args) -> Object
                 },
                 &object::list(vec![object::str_("doc dois"), object::str_("doc um")]),
             ),
-            "unit/test_cohere_voyage_rerank.py:137",
+            "unit/test_cohere_voyage_rerank.py:142",
             None,
         );
         Object::None
@@ -671,12 +675,12 @@ fn r#TestVoyageRerank__test_lista_vazia_nao_chama_api(__args: Args) -> Object {
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#saida, "saida"), &object::list(vec![])),
-            "unit/test_cohere_voyage_rerank.py:151",
+            "unit/test_cohere_voyage_rerank.py:156",
             None,
         );
         object::assert_(
             &object::is(&object::cell_get(&r#chamou, "chamou"), &Object::Bool(false)),
-            "unit/test_cohere_voyage_rerank.py:152",
+            "unit/test_cohere_voyage_rerank.py:157",
             None,
         );
         Object::None
@@ -738,7 +742,7 @@ fn r#TestVoyageRerank__test_data_vazio_degrada_para_ordem_original(__args: Args)
                 &object::local(&r#saida, "saida"),
                 &object::local(&r#docs, "docs"),
             ),
-            "unit/test_cohere_voyage_rerank.py:163",
+            "unit/test_cohere_voyage_rerank.py:168",
             None,
         );
         Object::None

@@ -142,7 +142,7 @@ fn r#test_manual_transition_with_expected_status(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#st, "st"), &object::str_("status")),
                 &object::str_("ready"),
             ),
-            "unit/test_kanban_cas.py:119",
+            "unit/test_kanban_cas.py:118",
             None,
         );
         let __manager2 = object::call(
@@ -202,7 +202,7 @@ fn r#test_manual_transition_with_expected_version(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#st, "st"), &object::str_("status")),
                 &object::str_("ready"),
             ),
-            "unit/test_kanban_cas.py:138",
+            "unit/test_kanban_cas.py:137",
             None,
         );
         object::assert_(
@@ -210,7 +210,7 @@ fn r#test_manual_transition_with_expected_version(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#st, "st"), &object::str_("version")),
                 &Object::Int(2),
             ),
-            "unit/test_kanban_cas.py:139",
+            "unit/test_kanban_cas.py:138",
             None,
         );
         let __manager4 = object::call(
@@ -418,7 +418,7 @@ fn r#test_approve_review_atomic(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#st, "st"), &object::str_("status")),
                 &object::str_("done"),
             ),
-            "unit/test_kanban_cas.py:204",
+            "unit/test_kanban_cas.py:203",
             None,
         );
         let __manager12 = object::call_method(
@@ -455,7 +455,7 @@ fn r#test_approve_review_atomic(__args: Args) -> Object {
                     ),
                     &Object::Int(1),
                 ),
-                "unit/test_kanban_cas.py:212",
+                "unit/test_kanban_cas.py:211",
                 None,
             );
             object::assert_(
@@ -466,7 +466,7 @@ fn r#test_approve_review_atomic(__args: Args) -> Object {
                     ),
                     &object::str_("✓ Review aprovada."),
                 ),
-                "unit/test_kanban_cas.py:213",
+                "unit/test_kanban_cas.py:212",
                 None,
             );
             object::assert_(
@@ -477,7 +477,7 @@ fn r#test_approve_review_atomic(__args: Args) -> Object {
                     ),
                     &object::str_("approver1"),
                 ),
-                "unit/test_kanban_cas.py:214",
+                "unit/test_kanban_cas.py:213",
                 None,
             );
             Flow::Normal
@@ -518,7 +518,7 @@ fn r#test_recompute_ready_atomic_promotion(__args: Args) -> Object {
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#promoted, "promoted"), &Object::Int(1)),
-            "unit/test_kanban_cas.py:227",
+            "unit/test_kanban_cas.py:226",
             None,
         );
         r#st = object::await_(object::call(
@@ -530,14 +530,14 @@ fn r#test_recompute_ready_atomic_promotion(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#st, "st"), &object::str_("status")),
                 &object::str_("ready"),
             ),
-            "unit/test_kanban_cas.py:230",
+            "unit/test_kanban_cas.py:229",
             None,
         );
         Object::None
     })
 }
 
-fn r#test_version_migration_supports_dict_row_factory(__args: Args) -> Object {
+fn r#test_version_migration_runs_on_row_connection(__args: Args) -> Object {
     let mut r#tmp_path = __args.bind(0, "tmp_path", None);
     object::coroutine(move || {
         let mut r#columns = Object::Unbound;
@@ -548,7 +548,7 @@ fn r#test_version_migration_supports_dict_row_factory(__args: Args) -> Object {
             Args::new(
                 vec![object::div(
                     &object::local(&r#tmp_path, "tmp_path"),
-                    &object::str_("dict-rows.db"),
+                    &object::str_("legacy-rows.db"),
                 )],
                 vec![],
             ),
@@ -556,51 +556,7 @@ fn r#test_version_migration_supports_dict_row_factory(__args: Args) -> Object {
         object::setattr(
             &object::local(&r#conn, "conn"),
             "row_factory",
-            object::call(
-                &object::name("typing.cast"),
-                Args::new(
-                    vec![
-                        object::str_("type | None"),
-                        object::func("<lambda>", {
-                            move |__args: Args| -> Object {
-                                let mut r#cursor = __args.bind(0, "cursor", None);
-                                let mut r#row = __args.bind(1, "row", None);
-                                {
-                                    let mut __out = Vec::new();
-                                    for __item13 in object::iter(&object::call(
-                                        &object::name("builtins.zip"),
-                                        Args::new(
-                                            vec![
-                                                object::getattr(
-                                                    &object::local(&r#cursor, "cursor"),
-                                                    "description",
-                                                ),
-                                                object::local(&r#row, "row"),
-                                            ],
-                                            vec![("strict", Object::Bool(false))],
-                                        ),
-                                    )) {
-                                        let mut r#column = Object::Unbound;
-                                        let mut r#value = Object::Unbound;
-                                        let __values14 = object::unpack(&__item13, 2);
-                                        r#column = __values14[0].clone();
-                                        r#value = __values14[1].clone();
-                                        __out.push((
-                                            object::getitem(
-                                                &object::local(&r#column, "column"),
-                                                &Object::Int(0),
-                                            ),
-                                            object::local(&r#value, "value"),
-                                        ));
-                                    }
-                                    object::dict(__out)
-                                }
-                            }
-                        }),
-                    ],
-                    vec![],
-                ),
-            ),
+            object::name("aiosqlite.Row"),
         );
         object::await_(object::call_method(
             &object::local(&r#conn, "conn"),
@@ -621,7 +577,7 @@ fn r#test_version_migration_supports_dict_row_factory(__args: Args) -> Object {
             &object::name("backend.scheduling.kanban._ensure_version_column"),
             Args::new(vec![object::local(&r#conn, "conn")], vec![]),
         ));
-        let __manager17 = object::call_method(
+        let __manager15 = object::call_method(
             &object::local(&r#conn, "conn"),
             "execute",
             Args::new(
@@ -629,17 +585,17 @@ fn r#test_version_migration_supports_dict_row_factory(__args: Args) -> Object {
                 vec![],
             ),
         );
-        let __flow = object::with(&__manager17, |__entered15| {
-            r#cur = __entered15;
+        let __flow = object::with(&__manager15, |__entered13| {
+            r#cur = __entered13;
             r#columns = {
                 let mut __out = Vec::new();
-                for __item16 in object::iter(&object::await_(object::call_method(
+                for __item14 in object::iter(&object::await_(object::call_method(
                     &object::local(&r#cur, "cur"),
                     "fetchall",
                     Args::new(vec![], vec![]),
                 ))) {
                     let mut r#row = Object::Unbound;
-                    r#row = __item16;
+                    r#row = __item14;
                     __out.push(object::getitem(
                         &object::local(&r#row, "row"),
                         &object::str_("name"),
@@ -660,7 +616,7 @@ fn r#test_version_migration_supports_dict_row_factory(__args: Args) -> Object {
                 &object::str_("version"),
                 &object::local(&r#columns, "columns"),
             ),
-            "unit/test_kanban_cas.py:251",
+            "unit/test_kanban_cas.py:244",
             None,
         );
         object::await_(object::call_method(
@@ -835,13 +791,13 @@ mod cases {
     }
 
     #[test]
-    fn r#case_test_version_migration_supports_dict_row_factory() {
+    fn r#case_test_version_migration_runs_on_row_connection() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_kanban_cas.py::test_version_migration_supports_dict_row_factory",
+            "unit/test_kanban_cas.py::test_version_migration_runs_on_row_connection",
             || {
                 let __fixture_tmp_path = doubles::tmp_path_fixture();
-                r#test_version_migration_supports_dict_row_factory(Args::new(
+                r#test_version_migration_runs_on_row_connection(Args::new(
                     vec![],
                     vec![("tmp_path", __fixture_tmp_path.clone())],
                 ))

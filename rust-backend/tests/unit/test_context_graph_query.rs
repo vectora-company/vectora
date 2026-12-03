@@ -109,7 +109,7 @@ fn r#TestLoadGraphNx__test_loads_from_json_file(__args: Args) -> Object {
             ),
             &Object::Int(4),
         ),
-        "unit/test_context_graph_query.py:81",
+        "unit/test_context_graph_query.py:83",
         None,
     );
     object::assert_(
@@ -121,7 +121,7 @@ fn r#TestLoadGraphNx__test_loads_from_json_file(__args: Args) -> Object {
             ),
             &Object::Int(3),
         ),
-        "unit/test_context_graph_query.py:82",
+        "unit/test_context_graph_query.py:84",
         None,
     );
     Object::None
@@ -161,7 +161,7 @@ fn r#TestLoadGraphNx__test_returns_digraph(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_context_graph_query.py:89",
+        "unit/test_context_graph_query.py:91",
         None,
     );
     Object::None
@@ -228,7 +228,7 @@ fn r#TestQueryNodes__test_match_by_label_substring(__args: Args) -> Object {
     };
     object::assert_(
         &object::in_(&object::str_("n.auth"), &object::local(&r#ids, "ids")),
-        "unit/test_context_graph_query.py:100",
+        "unit/test_context_graph_query.py:102",
         None,
     );
     Object::None
@@ -267,7 +267,7 @@ fn r#TestQueryNodes__test_resolve_seed_takes_priority(__args: Args) -> Object {
     };
     object::assert_(
         &object::in_(&object::str_("n.auth"), &object::local(&r#ids, "ids")),
-        "unit/test_context_graph_query.py:106",
+        "unit/test_context_graph_query.py:108",
         None,
     );
     Object::None
@@ -299,7 +299,7 @@ fn r#TestQueryNodes__test_returns_neighborhood_edges(__args: Args) -> Object {
             ),
             &Object::Int(0),
         ),
-        "unit/test_context_graph_query.py:111",
+        "unit/test_context_graph_query.py:113",
         None,
     );
     Object::None
@@ -331,7 +331,7 @@ fn r#TestQueryNodes__test_top_k_limits_results(__args: Args) -> Object {
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_graph_query.py:116",
+        "unit/test_context_graph_query.py:118",
         None,
     );
     Object::None
@@ -360,12 +360,12 @@ fn r#TestQueryNodes__test_no_match_returns_empty(__args: Args) -> Object {
     r#edges = __values7[1].clone();
     object::assert_(
         &object::cmp_eq(&object::local(&r#nodes, "nodes"), &object::list(vec![])),
-        "unit/test_context_graph_query.py:121",
+        "unit/test_context_graph_query.py:123",
         None,
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#edges, "edges"), &object::list(vec![])),
-        "unit/test_context_graph_query.py:122",
+        "unit/test_context_graph_query.py:124",
         None,
     );
     Object::None
@@ -442,7 +442,7 @@ fn r#TestExplainNode__test_existing_node_returns_target_and_neighbors(__args: Ar
     r#edges = __values8[2].clone();
     object::assert_(
         &object::is_not(&object::local(&r#target, "target"), &Object::None),
-        "unit/test_context_graph_query.py:132",
+        "unit/test_context_graph_query.py:134",
         None,
     );
     object::assert_(
@@ -450,7 +450,7 @@ fn r#TestExplainNode__test_existing_node_returns_target_and_neighbors(__args: Ar
             &object::getitem(&object::local(&r#target, "target"), &object::str_("id")),
             &object::str_("n.auth"),
         ),
-        "unit/test_context_graph_query.py:133",
+        "unit/test_context_graph_query.py:135",
         None,
     );
     object::assert_(
@@ -461,7 +461,7 @@ fn r#TestExplainNode__test_existing_node_returns_target_and_neighbors(__args: Ar
             ),
             &Object::Int(0),
         ),
-        "unit/test_context_graph_query.py:134",
+        "unit/test_context_graph_query.py:136",
         None,
     );
     Object::None
@@ -489,7 +489,7 @@ fn r#TestExplainNode__test_accepts_label_via_resolve_seed(__args: Args) -> Objec
     r#_edges = __values9[2].clone();
     object::assert_(
         &object::is_not(&object::local(&r#target, "target"), &Object::None),
-        "unit/test_context_graph_query.py:139",
+        "unit/test_context_graph_query.py:141",
         None,
     );
     object::assert_(
@@ -497,7 +497,7 @@ fn r#TestExplainNode__test_accepts_label_via_resolve_seed(__args: Args) -> Objec
             &object::getitem(&object::local(&r#target, "target"), &object::str_("id")),
             &object::str_("n.auth"),
         ),
-        "unit/test_context_graph_query.py:140",
+        "unit/test_context_graph_query.py:142",
         None,
     );
     Object::None
@@ -528,7 +528,7 @@ fn r#TestExplainNode__test_nonexistent_node_returns_none(__args: Args) -> Object
     r#edges = __values10[2].clone();
     object::assert_(
         &object::is(&object::local(&r#target, "target"), &Object::None),
-        "unit/test_context_graph_query.py:145",
+        "unit/test_context_graph_query.py:147",
         None,
     );
     object::assert_(
@@ -536,12 +536,12 @@ fn r#TestExplainNode__test_nonexistent_node_returns_none(__args: Args) -> Object
             &object::local(&r#neighbors, "neighbors"),
             &object::list(vec![]),
         ),
-        "unit/test_context_graph_query.py:146",
+        "unit/test_context_graph_query.py:148",
         None,
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#edges, "edges"), &object::list(vec![])),
-        "unit/test_context_graph_query.py:147",
+        "unit/test_context_graph_query.py:149",
         None,
     );
     Object::None
@@ -619,12 +619,12 @@ fn r#TestPathBetween__test_direct_path(__args: Args) -> Object {
     };
     object::assert_(
         &object::in_(&object::str_("n.auth"), &object::local(&r#ids, "ids")),
-        "unit/test_context_graph_query.py:158",
+        "unit/test_context_graph_query.py:160",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("n.token"), &object::local(&r#ids, "ids")),
-        "unit/test_context_graph_query.py:159",
+        "unit/test_context_graph_query.py:161",
         None,
     );
     Object::None
@@ -667,12 +667,12 @@ fn r#TestPathBetween__test_indirect_path(__args: Args) -> Object {
     };
     object::assert_(
         &object::in_(&object::str_("n.auth"), &object::local(&r#ids, "ids")),
-        "unit/test_context_graph_query.py:165",
+        "unit/test_context_graph_query.py:167",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("n.db"), &object::local(&r#ids, "ids")),
-        "unit/test_context_graph_query.py:166",
+        "unit/test_context_graph_query.py:168",
         None,
     );
     Object::None
@@ -685,7 +685,16 @@ fn r#TestPathBetween__test_no_path_returns_empty(__args: Args) -> Object {
     let mut r#path_nodes = Object::Unbound;
     r#data = r#_sample_data(Args::new(vec![], vec![]));
     object::call_method(
-        &object::getitem(&object::local(&r#data, "data"), &object::str_("nodes")),
+        &object::call(
+            &object::name("tests.json_values.as_list"),
+            Args::new(
+                vec![object::getitem(
+                    &object::local(&r#data, "data"),
+                    &object::str_("nodes"),
+                )],
+                vec![],
+            ),
+        ),
         "append",
         Args::new(
             vec![object::dict(vec![
@@ -717,7 +726,7 @@ fn r#TestPathBetween__test_no_path_returns_empty(__args: Args) -> Object {
             &object::local(&r#path_nodes, "path_nodes"),
             &object::list(vec![]),
         ),
-        "unit/test_context_graph_query.py:174",
+        "unit/test_context_graph_query.py:176",
         None,
     );
     object::assert_(
@@ -725,7 +734,7 @@ fn r#TestPathBetween__test_no_path_returns_empty(__args: Args) -> Object {
             &object::local(&r#path_edges, "path_edges"),
             &object::list(vec![]),
         ),
-        "unit/test_context_graph_query.py:175",
+        "unit/test_context_graph_query.py:177",
         None,
     );
     Object::None
@@ -758,7 +767,7 @@ fn r#TestPathBetween__test_source_not_found_returns_empty(__args: Args) -> Objec
             &object::local(&r#path_nodes, "path_nodes"),
             &object::list(vec![]),
         ),
-        "unit/test_context_graph_query.py:180",
+        "unit/test_context_graph_query.py:182",
         None,
     );
     Object::None
@@ -835,7 +844,7 @@ fn r#TestAffectedSummary__test_valid_seed_returns_text_with_affected(__args: Arg
                 )
             }
         },
-        "unit/test_context_graph_query.py:190",
+        "unit/test_context_graph_query.py:192",
         None,
     );
     Object::None
@@ -864,7 +873,7 @@ fn r#TestAffectedSummary__test_ambiguous_or_not_found_returns_message(__args: Ar
             ),
             &Object::Int(0),
         ),
-        "unit/test_context_graph_query.py:195",
+        "unit/test_context_graph_query.py:197",
         None,
     );
     Object::None
@@ -914,7 +923,7 @@ fn r#TestAffectedSummary__test_no_affected_nodes_says_none(__args: Args) -> Obje
                 )
             }
         },
-        "unit/test_context_graph_query.py:200",
+        "unit/test_context_graph_query.py:202",
         None,
     );
     Object::None
@@ -934,7 +943,7 @@ fn r#TestAffectedSummary__test_custom_depth(__args: Args) -> Object {
     );
     object::assert_(
         &object::in_(&object::str_("Depth: 2"), &object::local(&r#text, "text")),
-        "unit/test_context_graph_query.py:205",
+        "unit/test_context_graph_query.py:207",
         None,
     );
     Object::None
@@ -960,7 +969,7 @@ fn r#TestAffectedSummary__test_seed_by_label(__args: Args) -> Object {
             ),
             &Object::Int(0),
         ),
-        "unit/test_context_graph_query.py:210",
+        "unit/test_context_graph_query.py:212",
         None,
     );
     Object::None
@@ -1064,7 +1073,7 @@ fn r#TestLoadGraphNxExtra__test_handles_links_key(__args: Args) -> Object {
             "has_edge",
             Args::new(vec![object::str_("a"), object::str_("b")], vec![]),
         ),
-        "unit/test_context_graph_query.py:226",
+        "unit/test_context_graph_query.py:228",
         None,
     );
     Object::None
@@ -1109,7 +1118,7 @@ fn r#TestLoadGraphNxExtra__test_empty_graph(__args: Args) -> Object {
             ),
             &Object::Int(0),
         ),
-        "unit/test_context_graph_query.py:232",
+        "unit/test_context_graph_query.py:234",
         None,
     );
     Object::None
@@ -1150,7 +1159,7 @@ fn r#TestQueryNodesExtra__test_empty_data_returns_empty(__args: Args) -> Object 
             ),
             &object::tuple(vec![object::list(vec![]), object::list(vec![])]),
         ),
-        "unit/test_context_graph_query.py:240",
+        "unit/test_context_graph_query.py:242",
         None,
     );
     Object::None
@@ -1175,7 +1184,7 @@ fn r#TestQueryNodesExtra__test_no_nodes_returns_empty(__args: Args) -> Object {
             ),
             &object::tuple(vec![object::list(vec![]), object::list(vec![])]),
         ),
-        "unit/test_context_graph_query.py:243",
+        "unit/test_context_graph_query.py:245",
         None,
     );
     Object::None
@@ -1218,7 +1227,7 @@ fn r#TestQueryNodesExtra__test_match_by_id_substring(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_context_graph_query.py:248",
+        "unit/test_context_graph_query.py:250",
         None,
     );
     Object::None
@@ -1258,7 +1267,7 @@ fn r#TestQueryNodesExtra__test_exact_id_resolves(__args: Args) -> Object {
             },
             &object::set(vec![object::str_("n.cache")]),
         ),
-        "unit/test_context_graph_query.py:253",
+        "unit/test_context_graph_query.py:255",
         None,
     );
     Object::None
@@ -1271,7 +1280,16 @@ fn r#TestQueryNodesExtra__test_isolated_node_has_no_edges(__args: Args) -> Objec
     let mut r#edges = Object::Unbound;
     r#data = r#_sample_data(Args::new(vec![], vec![]));
     object::call_method(
-        &object::getitem(&object::local(&r#data, "data"), &object::str_("nodes")),
+        &object::call(
+            &object::name("tests.json_values.as_list"),
+            Args::new(
+                vec![object::getitem(
+                    &object::local(&r#data, "data"),
+                    &object::str_("nodes"),
+                )],
+                vec![],
+            ),
+        ),
         "append",
         Args::new(
             vec![object::dict(vec![
@@ -1296,7 +1314,7 @@ fn r#TestQueryNodesExtra__test_isolated_node_has_no_edges(__args: Args) -> Objec
     r#edges = __values21[1].clone();
     object::assert_(
         &object::cmp_eq(&object::local(&r#edges, "edges"), &object::list(vec![])),
-        "unit/test_context_graph_query.py:259",
+        "unit/test_context_graph_query.py:263",
         None,
     );
     Object::None
@@ -1386,7 +1404,7 @@ fn r#TestExplainNodeExtra__test_depth_2_expands_further(__args: Args) -> Object 
     };
     object::assert_(
         &object::in_(&object::str_("n.db"), &object::local(&r#ids, "ids")),
-        "unit/test_context_graph_query.py:270",
+        "unit/test_context_graph_query.py:274",
         None,
     );
     Object::None
@@ -1434,7 +1452,7 @@ fn r#TestExplainNodeExtra__test_depth_1_neighbors_populated(__args: Args) -> Obj
                 __left
             }
         },
-        "unit/test_context_graph_query.py:276",
+        "unit/test_context_graph_query.py:280",
         None,
     );
     Object::None
@@ -1495,7 +1513,7 @@ fn r#TestExplainNodeExtra__test_connected_edges_touch_target(__args: Args) -> Ob
                 vec![],
             ),
         ),
-        "unit/test_context_graph_query.py:281",
+        "unit/test_context_graph_query.py:285",
         None,
     );
     Object::None
@@ -1574,7 +1592,7 @@ fn r#TestPathBetweenExtra__test_same_source_and_target(__args: Args) -> Object {
             },
             &object::set(vec![object::str_("n.auth")]),
         ),
-        "unit/test_context_graph_query.py:291",
+        "unit/test_context_graph_query.py:295",
         None,
     );
     Object::None
@@ -1607,7 +1625,7 @@ fn r#TestPathBetweenExtra__test_target_not_found_returns_empty(__args: Args) -> 
             &object::local(&r#path_nodes, "path_nodes"),
             &object::list(vec![]),
         ),
-        "unit/test_context_graph_query.py:296",
+        "unit/test_context_graph_query.py:300",
         None,
     );
     Object::None
@@ -1657,7 +1675,7 @@ fn r#TestPathBetweenExtra__test_path_via_label(__args: Args) -> Object {
                 __left
             }
         },
-        "unit/test_context_graph_query.py:302",
+        "unit/test_context_graph_query.py:306",
         None,
     );
     Object::None

@@ -157,7 +157,7 @@ fn r#test_setup_uv_defaults_to_the_repository_root(__args: Args) -> Object {
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#default, "default"), &object::str_(".")),
-        "unit/test_forward_port_workflow.py:39",
+        "unit/test_forward_port_workflow.py:41",
         None,
     );
     object::assert_(
@@ -172,7 +172,7 @@ fn r#test_setup_uv_defaults_to_the_repository_root(__args: Args) -> Object {
             "is_file",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_forward_port_workflow.py:40",
+        "unit/test_forward_port_workflow.py:42",
         None,
     );
     r#stale = {
@@ -209,7 +209,7 @@ fn r#test_setup_uv_defaults_to_the_repository_root(__args: Args) -> Object {
     };
     object::assert_(
         &object::cmp_eq(&object::local(&r#stale, "stale"), &object::list(vec![])),
-        "unit/test_forward_port_workflow.py:46",
+        "unit/test_forward_port_workflow.py:48",
         None,
     );
     Object::None
@@ -239,7 +239,7 @@ fn r#test_forward_port_workflow_promotes_stable_master_into_active_minor(__args:
             &object::str_(".github/release-lines.json"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:54",
+        "unit/test_forward_port_workflow.py:56",
         None,
     );
     object::assert_(
@@ -247,7 +247,7 @@ fn r#test_forward_port_workflow_promotes_stable_master_into_active_minor(__args:
             &object::str_("\"release/**\""),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:55",
+        "unit/test_forward_port_workflow.py:57",
         None,
     );
     object::assert_(
@@ -255,7 +255,7 @@ fn r#test_forward_port_workflow_promotes_stable_master_into_active_minor(__args:
             &object::str_("echo \"enabled=false\" >> \"$GITHUB_OUTPUT\""),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:56",
+        "unit/test_forward_port_workflow.py:58",
         None,
     );
     object::assert_(
@@ -263,7 +263,7 @@ fn r#test_forward_port_workflow_promotes_stable_master_into_active_minor(__args:
             &object::str_("github.ref_name == steps.release-lines.outputs.maintenance_branch"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:57",
+        "unit/test_forward_port_workflow.py:59",
         None,
     );
     object::assert_(
@@ -271,7 +271,7 @@ fn r#test_forward_port_workflow_promotes_stable_master_into_active_minor(__args:
             &object::str_("git merge-base --is-ancestor \"origin/$STABLE_BRANCH\" HEAD"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:60",
+        "unit/test_forward_port_workflow.py:62",
         None,
     );
     object::assert_(
@@ -279,7 +279,7 @@ fn r#test_forward_port_workflow_promotes_stable_master_into_active_minor(__args:
             &object::str_("git merge --no-edit \"origin/$STABLE_BRANCH\""),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:61",
+        "unit/test_forward_port_workflow.py:63",
         None,
     );
     object::assert_(
@@ -287,7 +287,7 @@ fn r#test_forward_port_workflow_promotes_stable_master_into_active_minor(__args:
             &object::str_("\\$STABLE_BRANCH"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:62",
+        "unit/test_forward_port_workflow.py:64",
         None,
     );
     object::assert_(
@@ -295,7 +295,7 @@ fn r#test_forward_port_workflow_promotes_stable_master_into_active_minor(__args:
             &object::str_("echo \"maintenance_branch=$maintenance_branch\""),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:63",
+        "unit/test_forward_port_workflow.py:65",
         None,
     );
     object::assert_(
@@ -303,7 +303,7 @@ fn r#test_forward_port_workflow_promotes_stable_master_into_active_minor(__args:
             &object::str_("git push origin \"HEAD:$DEVELOPMENT_BRANCH\""),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:64",
+        "unit/test_forward_port_workflow.py:66",
         None,
     );
     object::assert_(
@@ -311,7 +311,7 @@ fn r#test_forward_port_workflow_promotes_stable_master_into_active_minor(__args:
             &object::str_("for attempt in 1 2 3"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:65",
+        "unit/test_forward_port_workflow.py:67",
         None,
     );
     object::assert_(
@@ -319,7 +319,7 @@ fn r#test_forward_port_workflow_promotes_stable_master_into_active_minor(__args:
             &object::str_("pull-requests: write"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:66",
+        "unit/test_forward_port_workflow.py:68",
         None,
     );
     object::assert_(
@@ -327,35 +327,13 @@ fn r#test_forward_port_workflow_promotes_stable_master_into_active_minor(__args:
             &object::str_("base_sha=\"$(git rev-parse \"origin/$DEVELOPMENT_BRANCH\")\""),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:67",
+        "unit/test_forward_port_workflow.py:69",
         None,
     );
     object::assert_(
         &object::in_(
             &object::str_("remote_sha=\"$(git rev-parse \"origin/$DEVELOPMENT_BRANCH\")\""),
             &object::local(&r#content, "content"),
-        ),
-        "unit/test_forward_port_workflow.py:68",
-        None,
-    );
-    object::assert_(
-        &object::getitem(
-            &object::getitem(
-                &object::local(&r#config, "config"),
-                &object::str_("development"),
-            ),
-            &object::str_("branch"),
-        ),
-        "unit/test_forward_port_workflow.py:69",
-        None,
-    );
-    object::assert_(
-        &object::getitem(
-            &object::getitem(
-                &object::local(&r#config, "config"),
-                &object::str_("development"),
-            ),
-            &object::str_("milestone"),
         ),
         "unit/test_forward_port_workflow.py:70",
         None,
@@ -364,7 +342,7 @@ fn r#test_forward_port_workflow_promotes_stable_master_into_active_minor(__args:
         &object::getitem(
             &object::getitem(
                 &object::local(&r#config, "config"),
-                &object::str_("maintenance"),
+                &object::str_("development"),
             ),
             &object::str_("branch"),
         ),
@@ -375,11 +353,33 @@ fn r#test_forward_port_workflow_promotes_stable_master_into_active_minor(__args:
         &object::getitem(
             &object::getitem(
                 &object::local(&r#config, "config"),
-                &object::str_("maintenance"),
+                &object::str_("development"),
             ),
             &object::str_("milestone"),
         ),
         "unit/test_forward_port_workflow.py:72",
+        None,
+    );
+    object::assert_(
+        &object::getitem(
+            &object::getitem(
+                &object::local(&r#config, "config"),
+                &object::str_("maintenance"),
+            ),
+            &object::str_("branch"),
+        ),
+        "unit/test_forward_port_workflow.py:73",
+        None,
+    );
+    object::assert_(
+        &object::getitem(
+            &object::getitem(
+                &object::local(&r#config, "config"),
+                &object::str_("maintenance"),
+            ),
+            &object::str_("milestone"),
+        ),
+        "unit/test_forward_port_workflow.py:74",
         None,
     );
     object::assert_(
@@ -399,7 +399,7 @@ fn r#test_forward_port_workflow_promotes_stable_master_into_active_minor(__args:
                 &object::str_("branch"),
             ),
         ),
-        "unit/test_forward_port_workflow.py:73",
+        "unit/test_forward_port_workflow.py:75",
         None,
     );
     Object::None
@@ -417,7 +417,7 @@ fn r#test_forward_port_workflow_opens_isolated_conflict_pr(__args: Args) -> Obje
             &object::str_("git merge --abort || true"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:80",
+        "unit/test_forward_port_workflow.py:82",
         None,
     );
     object::assert_(
@@ -427,7 +427,7 @@ fn r#test_forward_port_workflow_opens_isolated_conflict_pr(__args: Args) -> Obje
             ),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:81",
+        "unit/test_forward_port_workflow.py:83",
         None,
     );
     object::assert_(
@@ -435,7 +435,7 @@ fn r#test_forward_port_workflow_opens_isolated_conflict_pr(__args: Args) -> Obje
             &object::str_("force-with-lease"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:85",
+        "unit/test_forward_port_workflow.py:87",
         None,
     );
     object::assert_(
@@ -443,7 +443,7 @@ fn r#test_forward_port_workflow_opens_isolated_conflict_pr(__args: Args) -> Obje
             &object::str_("preserving resolver commits"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:86",
+        "unit/test_forward_port_workflow.py:88",
         None,
     );
     object::assert_(
@@ -451,7 +451,7 @@ fn r#test_forward_port_workflow_opens_isolated_conflict_pr(__args: Args) -> Obje
             &object::str_("git push origin \"HEAD:$conflict_branch\""),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:87",
+        "unit/test_forward_port_workflow.py:89",
         None,
     );
     object::assert_(
@@ -459,7 +459,7 @@ fn r#test_forward_port_workflow_opens_isolated_conflict_pr(__args: Args) -> Obje
             &object::str_("--head \"$conflict_branch\""),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:88",
+        "unit/test_forward_port_workflow.py:90",
         None,
     );
     object::assert_(
@@ -467,7 +467,7 @@ fn r#test_forward_port_workflow_opens_isolated_conflict_pr(__args: Args) -> Obje
             &object::str_("--milestone \"$DEVELOPMENT_MILESTONE\""),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:89",
+        "unit/test_forward_port_workflow.py:91",
         None,
     );
     object::assert_(
@@ -475,7 +475,7 @@ fn r#test_forward_port_workflow_opens_isolated_conflict_pr(__args: Args) -> Obje
             &object::str_("GH_TOKEN: ${{ github.token }}"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:90",
+        "unit/test_forward_port_workflow.py:92",
         None,
     );
     Object::None
@@ -499,7 +499,7 @@ fn r#test_pr_milestone_workflow_assigns_milestone_from_base(__args: Args) -> Obj
             &object::str_(".github/release-lines.json"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:98",
+        "unit/test_forward_port_workflow.py:100",
         None,
     );
     object::assert_(
@@ -507,7 +507,7 @@ fn r#test_pr_milestone_workflow_assigns_milestone_from_base(__args: Args) -> Obj
             &object::str_("config.development, config.maintenance"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:99",
+        "unit/test_forward_port_workflow.py:101",
         None,
     );
     object::assert_(
@@ -515,7 +515,7 @@ fn r#test_pr_milestone_workflow_assigns_milestone_from_base(__args: Args) -> Obj
             &object::str_("issues.update"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:100",
+        "unit/test_forward_port_workflow.py:102",
         None,
     );
     object::assert_(
@@ -523,7 +523,7 @@ fn r#test_pr_milestone_workflow_assigns_milestone_from_base(__args: Args) -> Obj
             &object::str_("issues.createMilestone"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:101",
+        "unit/test_forward_port_workflow.py:103",
         None,
     );
     object::assert_(
@@ -531,7 +531,7 @@ fn r#test_pr_milestone_workflow_assigns_milestone_from_base(__args: Args) -> Obj
             &object::str_("error.status !== 422"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:102",
+        "unit/test_forward_port_workflow.py:104",
         None,
     );
     object::assert_(
@@ -539,7 +539,7 @@ fn r#test_pr_milestone_workflow_assigns_milestone_from_base(__args: Args) -> Obj
             &object::str_("CURRENT_RELEASE_MILESTONE"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:103",
+        "unit/test_forward_port_workflow.py:105",
         None,
     );
     object::assert_(
@@ -547,7 +547,7 @@ fn r#test_pr_milestone_workflow_assigns_milestone_from_base(__args: Args) -> Obj
             &object::str_("CURRENT_PR_BASE"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:104",
+        "unit/test_forward_port_workflow.py:106",
         None,
     );
     object::assert_(
@@ -555,7 +555,7 @@ fn r#test_pr_milestone_workflow_assigns_milestone_from_base(__args: Args) -> Obj
             &object::str_("current_milestone"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:105",
+        "unit/test_forward_port_workflow.py:107",
         None,
     );
     object::assert_(
@@ -563,7 +563,7 @@ fn r#test_pr_milestone_workflow_assigns_milestone_from_base(__args: Args) -> Obj
             &object::str_("current_base"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:106",
+        "unit/test_forward_port_workflow.py:108",
         None,
     );
     object::assert_(
@@ -571,7 +571,7 @@ fn r#test_pr_milestone_workflow_assigns_milestone_from_base(__args: Args) -> Obj
             &object::str_("milestone: milestone.number"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:107",
+        "unit/test_forward_port_workflow.py:109",
         None,
     );
     object::assert_(
@@ -579,7 +579,7 @@ fn r#test_pr_milestone_workflow_assigns_milestone_from_base(__args: Args) -> Obj
             &object::str_("issues: write"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:108",
+        "unit/test_forward_port_workflow.py:110",
         None,
     );
     object::assert_(
@@ -587,7 +587,7 @@ fn r#test_pr_milestone_workflow_assigns_milestone_from_base(__args: Args) -> Obj
             &object::str_("github-token: ${{ github.token }}"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:109",
+        "unit/test_forward_port_workflow.py:111",
         None,
     );
     object::assert_(
@@ -595,7 +595,7 @@ fn r#test_pr_milestone_workflow_assigns_milestone_from_base(__args: Args) -> Obj
             &object::str_("github-token: ${{ secrets.RELEASE_PLEASE_TOKEN }}"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:110",
+        "unit/test_forward_port_workflow.py:112",
         None,
     );
     r#adjustments = object::getitem(
@@ -621,7 +621,7 @@ fn r#test_pr_milestone_workflow_assigns_milestone_from_base(__args: Args) -> Obj
             &object::str_("github.event.action == 'opened'"),
             &object::local(&r#adjustments, "adjustments"),
         ),
-        "unit/test_forward_port_workflow.py:116",
+        "unit/test_forward_port_workflow.py:118",
         None,
     );
     object::assert_(
@@ -629,7 +629,7 @@ fn r#test_pr_milestone_workflow_assigns_milestone_from_base(__args: Args) -> Obj
             &object::str_("context.payload.pull_request.milestone?.title"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:117",
+        "unit/test_forward_port_workflow.py:119",
         None,
     );
     object::assert_(
@@ -637,7 +637,7 @@ fn r#test_pr_milestone_workflow_assigns_milestone_from_base(__args: Args) -> Obj
             &object::str_("core.setOutput(\"current_milestone\", payloadMilestone)"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:118",
+        "unit/test_forward_port_workflow.py:120",
         None,
     );
     object::assert_(
@@ -645,7 +645,7 @@ fn r#test_pr_milestone_workflow_assigns_milestone_from_base(__args: Args) -> Obj
             &object::str_("!cancelled() && github.event.pull_request != null"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:119",
+        "unit/test_forward_port_workflow.py:121",
         None,
     );
     object::assert_(
@@ -653,7 +653,7 @@ fn r#test_pr_milestone_workflow_assigns_milestone_from_base(__args: Args) -> Obj
             &object::str_("if: github.event.pull_request.milestone == null"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:120",
+        "unit/test_forward_port_workflow.py:122",
         None,
     );
     Object::None
@@ -676,7 +676,7 @@ fn r#test_stable_sync_skips_until_development_branch_exists(__args: Args) -> Obj
             ),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:127",
+        "unit/test_forward_port_workflow.py:129",
         None,
     );
     object::assert_(
@@ -684,7 +684,7 @@ fn r#test_stable_sync_skips_until_development_branch_exists(__args: Args) -> Obj
             &object::str_("[[ \"$status\" -eq 2 ]]"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:131",
+        "unit/test_forward_port_workflow.py:133",
         None,
     );
     object::assert_(
@@ -692,7 +692,7 @@ fn r#test_stable_sync_skips_until_development_branch_exists(__args: Args) -> Obj
             &object::str_("release rotation will seed it"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:132",
+        "unit/test_forward_port_workflow.py:134",
         None,
     );
     Object::None
@@ -715,7 +715,7 @@ fn r#test_release_please_uses_trusted_config_for_branch_gate(__args: Args) -> Ob
             &object::str_("github.event.repository.default_branch"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:140",
+        "unit/test_forward_port_workflow.py:142",
         None,
     );
     object::assert_(
@@ -723,7 +723,7 @@ fn r#test_release_please_uses_trusted_config_for_branch_gate(__args: Args) -> Ob
             &object::str_("startsWith(github.ref, 'refs/tags/v')"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:141",
+        "unit/test_forward_port_workflow.py:143",
         None,
     );
     object::assert_(
@@ -733,7 +733,7 @@ fn r#test_release_please_uses_trusted_config_for_branch_gate(__args: Args) -> Ob
             ),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:142",
+        "unit/test_forward_port_workflow.py:144",
         None,
     );
     object::assert_(
@@ -741,7 +741,7 @@ fn r#test_release_please_uses_trusted_config_for_branch_gate(__args: Args) -> Ob
             &object::str_(".github/release-lines.json"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:146",
+        "unit/test_forward_port_workflow.py:148",
         None,
     );
     object::assert_(
@@ -749,7 +749,7 @@ fn r#test_release_please_uses_trusted_config_for_branch_gate(__args: Args) -> Ob
             &object::str_("\"release/**\""),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:147",
+        "unit/test_forward_port_workflow.py:149",
         None,
     );
     object::assert_(
@@ -757,7 +757,7 @@ fn r#test_release_please_uses_trusted_config_for_branch_gate(__args: Args) -> Ob
             &object::str_("echo \"enabled=false\" >> \"$GITHUB_OUTPUT\""),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:148",
+        "unit/test_forward_port_workflow.py:150",
         None,
     );
     object::assert_(
@@ -765,7 +765,7 @@ fn r#test_release_please_uses_trusted_config_for_branch_gate(__args: Args) -> Ob
             &object::str_("enabled=false"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:149",
+        "unit/test_forward_port_workflow.py:151",
         None,
     );
     object::assert_(
@@ -773,7 +773,7 @@ fn r#test_release_please_uses_trusted_config_for_branch_gate(__args: Args) -> Ob
             &object::str_("secrets.RELEASE_PLEASE_TOKEN"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:150",
+        "unit/test_forward_port_workflow.py:152",
         None,
     );
     object::assert_(
@@ -781,7 +781,7 @@ fn r#test_release_please_uses_trusted_config_for_branch_gate(__args: Args) -> Ob
             &object::str_("version_files"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:151",
+        "unit/test_forward_port_workflow.py:153",
         None,
     );
     object::assert_(
@@ -793,7 +793,7 @@ fn r#test_release_please_uses_trusted_config_for_branch_gate(__args: Args) -> Ob
                 Args::new(vec![], vec![]),
             ),
         ),
-        "unit/test_forward_port_workflow.py:152",
+        "unit/test_forward_port_workflow.py:154",
         None,
     );
     object::assert_(
@@ -801,7 +801,7 @@ fn r#test_release_please_uses_trusted_config_for_branch_gate(__args: Args) -> Ob
             &object::str_("map(select(\\"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:153",
+        "unit/test_forward_port_workflow.py:155",
         None,
     );
     Object::None
@@ -824,7 +824,7 @@ fn r#test_release_please_scopes_pr_body_to_current_release_notes(__args: Args) -
             &object::str_("utils/release.py pr-body"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:161",
+        "unit/test_forward_port_workflow.py:163",
         None,
     );
     object::assert_(
@@ -832,7 +832,7 @@ fn r#test_release_please_scopes_pr_body_to_current_release_notes(__args: Args) -
             &object::str_("CHANGELOG.md"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:162",
+        "unit/test_forward_port_workflow.py:164",
         None,
     );
     object::assert_(
@@ -840,7 +840,7 @@ fn r#test_release_please_scopes_pr_body_to_current_release_notes(__args: Args) -
             &object::str_("gh pr edit \"$existing\" --repo \"$GITHUB_REPOSITORY\""),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:163",
+        "unit/test_forward_port_workflow.py:165",
         None,
     );
     object::assert_(
@@ -848,7 +848,7 @@ fn r#test_release_please_scopes_pr_body_to_current_release_notes(__args: Args) -
             &object::str_("--body-file \"$RUNNER_TEMP/release-pr-body.md\""),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:164",
+        "unit/test_forward_port_workflow.py:166",
         None,
     );
     Object::None
@@ -871,7 +871,7 @@ fn r#test_release_please_requires_candidates_and_uses_canonical_branches(__args:
             &object::str_("Check for merged release candidates"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:172",
+        "unit/test_forward_port_workflow.py:174",
         None,
     );
     object::assert_(
@@ -879,7 +879,7 @@ fn r#test_release_please_requires_candidates_and_uses_canonical_branches(__args:
             &object::str_("git fetch --tags --force origin"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:173",
+        "unit/test_forward_port_workflow.py:175",
         None,
     );
     object::assert_(
@@ -887,7 +887,7 @@ fn r#test_release_please_requires_candidates_and_uses_canonical_branches(__args:
             &object::str_("--json milestone,labels,mergedAt"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:174",
+        "unit/test_forward_port_workflow.py:176",
         None,
     );
     object::assert_(
@@ -895,7 +895,7 @@ fn r#test_release_please_requires_candidates_and_uses_canonical_branches(__args:
             &object::str_("fromdateiso8601"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:175",
+        "unit/test_forward_port_workflow.py:177",
         None,
     );
     object::assert_(
@@ -903,7 +903,7 @@ fn r#test_release_please_requires_candidates_and_uses_canonical_branches(__args:
             &object::str_("latest_tag_epoch"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:176",
+        "unit/test_forward_port_workflow.py:178",
         None,
     );
     object::assert_(
@@ -911,7 +911,7 @@ fn r#test_release_please_requires_candidates_and_uses_canonical_branches(__args:
             &object::str_("steps.release-candidates.outputs.has_candidates == 'true'"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:177",
+        "unit/test_forward_port_workflow.py:179",
         None,
     );
     object::assert_(
@@ -919,7 +919,7 @@ fn r#test_release_please_requires_candidates_and_uses_canonical_branches(__args:
             &object::str_("gh pr create --repo \"$GITHUB_REPOSITORY\""),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:178",
+        "unit/test_forward_port_workflow.py:180",
         None,
     );
     object::assert_(
@@ -927,7 +927,7 @@ fn r#test_release_please_requires_candidates_and_uses_canonical_branches(__args:
             &object::str_("RELEASE_BRANCH: ${{ steps.release-plan.outputs.branch }}"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:179",
+        "unit/test_forward_port_workflow.py:181",
         None,
     );
     object::assert_(
@@ -935,7 +935,7 @@ fn r#test_release_please_requires_candidates_and_uses_canonical_branches(__args:
             &object::str_("headRefName == f\"release/{suffix}\""),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:180",
+        "unit/test_forward_port_workflow.py:182",
         None,
     );
     object::assert_(
@@ -943,7 +943,7 @@ fn r#test_release_please_requires_candidates_and_uses_canonical_branches(__args:
             &object::str_("googleapis/release-please-action"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:181",
+        "unit/test_forward_port_workflow.py:183",
         None,
     );
     object::assert_(
@@ -953,7 +953,7 @@ fn r#test_release_please_requires_candidates_and_uses_canonical_branches(__args:
             ),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:182",
+        "unit/test_forward_port_workflow.py:184",
         None,
     );
     Object::None
@@ -1298,7 +1298,7 @@ fn r#test_sync_outputs_expand_stable_branch(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#process, "process"), "returncode"),
                 &Object::Int(0),
             ),
-            "unit/test_forward_port_workflow.py:254",
+            "unit/test_forward_port_workflow.py:256",
             Some(object::call_method(
                 &object::local(&r#stderr, "stderr"),
                 "decode",
@@ -1343,7 +1343,7 @@ fn r#test_sync_outputs_expand_stable_branch(__args: Args) -> Object {
                 ),
                 &object::str_("true"),
             ),
-            "unit/test_forward_port_workflow.py:259",
+            "unit/test_forward_port_workflow.py:261",
             None,
         );
         object::assert_(
@@ -1360,7 +1360,7 @@ fn r#test_sync_outputs_expand_stable_branch(__args: Args) -> Object {
                     &object::str_("branch"),
                 ),
             ),
-            "unit/test_forward_port_workflow.py:260",
+            "unit/test_forward_port_workflow.py:262",
             None,
         );
         object::assert_(
@@ -1377,7 +1377,7 @@ fn r#test_sync_outputs_expand_stable_branch(__args: Args) -> Object {
                     &object::str_("branch"),
                 ),
             ),
-            "unit/test_forward_port_workflow.py:261",
+            "unit/test_forward_port_workflow.py:263",
             None,
         );
         object::assert_(
@@ -1394,7 +1394,7 @@ fn r#test_sync_outputs_expand_stable_branch(__args: Args) -> Object {
                     &object::str_("milestone"),
                 ),
             ),
-            "unit/test_forward_port_workflow.py:262",
+            "unit/test_forward_port_workflow.py:264",
             None,
         );
         Object::None
@@ -1450,7 +1450,7 @@ fn r#test_rotation_reconciles_prs_already_moved_to_new_minor(__args: Args) -> Ob
             &object::str_("base: DEVELOPMENT_BRANCH"),
             &object::local(&r#stranded_query, "stranded_query"),
         ),
-        "unit/test_forward_port_workflow.py:272",
+        "unit/test_forward_port_workflow.py:274",
         None,
     );
     object::assert_(
@@ -1458,7 +1458,7 @@ fn r#test_rotation_reconciles_prs_already_moved_to_new_minor(__args: Args) -> Ob
             &object::str_("pr.milestone?.title !== PREVIOUS_DEVELOPMENT_MILESTONE"),
             &object::local(&r#stranded_loop, "stranded_loop"),
         ),
-        "unit/test_forward_port_workflow.py:273",
+        "unit/test_forward_port_workflow.py:275",
         None,
     );
     object::assert_(
@@ -1466,7 +1466,7 @@ fn r#test_rotation_reconciles_prs_already_moved_to_new_minor(__args: Args) -> Ob
             &object::str_("issues.update"),
             &object::local(&r#stranded_loop, "stranded_loop"),
         ),
-        "unit/test_forward_port_workflow.py:274",
+        "unit/test_forward_port_workflow.py:276",
         None,
     );
     object::assert_(
@@ -1474,7 +1474,7 @@ fn r#test_rotation_reconciles_prs_already_moved_to_new_minor(__args: Args) -> Ob
             &object::str_("pulls.update"),
             &object::local(&r#stranded_loop, "stranded_loop"),
         ),
-        "unit/test_forward_port_workflow.py:275",
+        "unit/test_forward_port_workflow.py:277",
         None,
     );
     Object::None
@@ -1539,7 +1539,7 @@ fn r#test_rotation_continues_after_individual_pr_migration_failure(__args: Args)
             &object::str_("try {"),
             &object::local(&r#pending_loop, "pending_loop"),
         ),
-        "unit/test_forward_port_workflow.py:288",
+        "unit/test_forward_port_workflow.py:290",
         None,
     );
     object::assert_(
@@ -1547,7 +1547,7 @@ fn r#test_rotation_continues_after_individual_pr_migration_failure(__args: Args)
             &object::str_("catch (error)"),
             &object::local(&r#pending_loop, "pending_loop"),
         ),
-        "unit/test_forward_port_workflow.py:289",
+        "unit/test_forward_port_workflow.py:291",
         None,
     );
     object::assert_(
@@ -1555,7 +1555,7 @@ fn r#test_rotation_continues_after_individual_pr_migration_failure(__args: Args)
             &object::str_("migrationErrors.push"),
             &object::local(&r#pending_loop, "pending_loop"),
         ),
-        "unit/test_forward_port_workflow.py:290",
+        "unit/test_forward_port_workflow.py:292",
         None,
     );
     object::assert_(
@@ -1563,7 +1563,7 @@ fn r#test_rotation_continues_after_individual_pr_migration_failure(__args: Args)
             &object::str_("try {"),
             &object::local(&r#stranded_loop, "stranded_loop"),
         ),
-        "unit/test_forward_port_workflow.py:291",
+        "unit/test_forward_port_workflow.py:293",
         None,
     );
     object::assert_(
@@ -1571,7 +1571,7 @@ fn r#test_rotation_continues_after_individual_pr_migration_failure(__args: Args)
             &object::str_("catch (error)"),
             &object::local(&r#stranded_loop, "stranded_loop"),
         ),
-        "unit/test_forward_port_workflow.py:292",
+        "unit/test_forward_port_workflow.py:294",
         None,
     );
     object::assert_(
@@ -1579,7 +1579,7 @@ fn r#test_rotation_continues_after_individual_pr_migration_failure(__args: Args)
             &object::str_("migrationErrors.push"),
             &object::local(&r#stranded_loop, "stranded_loop"),
         ),
-        "unit/test_forward_port_workflow.py:293",
+        "unit/test_forward_port_workflow.py:295",
         None,
     );
     object::assert_(
@@ -1587,7 +1587,7 @@ fn r#test_rotation_continues_after_individual_pr_migration_failure(__args: Args)
             &object::str_("migrationErrors.join(\"; \")"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:294",
+        "unit/test_forward_port_workflow.py:296",
         None,
     );
     Object::None
@@ -1636,7 +1636,7 @@ fn r#test_release_sources_are_utf8_without_mojibake(__args: Args) -> Object {
                     &object::local(&r#broken, "broken"),
                     &object::local(&r#content, "content"),
                 ),
-                "unit/test_forward_port_workflow.py:310",
+                "unit/test_forward_port_workflow.py:312",
                 Some(object::local(&r#name, "name")),
             );
         }
@@ -1659,7 +1659,7 @@ fn r#test_release_mutations_are_serialized_and_leased(__args: Args) -> Object {
             &object::str_("group: release-please-${{ github.repository }}"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:316",
+        "unit/test_forward_port_workflow.py:318",
         None,
     );
     object::assert_(
@@ -1669,7 +1669,7 @@ fn r#test_release_mutations_are_serialized_and_leased(__args: Args) -> Object {
             ),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:317",
+        "unit/test_forward_port_workflow.py:319",
         None,
     );
     object::assert_(
@@ -1677,7 +1677,7 @@ fn r#test_release_mutations_are_serialized_and_leased(__args: Args) -> Object {
             &object::str_("git push origin \"HEAD:$RELEASE_BRANCH\""),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:321",
+        "unit/test_forward_port_workflow.py:323",
         None,
     );
     object::assert_(
@@ -1685,7 +1685,7 @@ fn r#test_release_mutations_are_serialized_and_leased(__args: Args) -> Object {
             &object::str_("git push --force-with-lease=\"refs/heads/$target:$target_sha\""),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:322",
+        "unit/test_forward_port_workflow.py:324",
         None,
     );
     object::assert_(
@@ -1693,7 +1693,7 @@ fn r#test_release_mutations_are_serialized_and_leased(__args: Args) -> Object {
             &object::str_("git push --force-with-lease=\"refs/heads/$source:$source_sha\""),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:323",
+        "unit/test_forward_port_workflow.py:325",
         None,
     );
     object::assert_(
@@ -1701,7 +1701,7 @@ fn r#test_release_mutations_are_serialized_and_leased(__args: Args) -> Object {
             &object::str_("skip-github-release: true"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:324",
+        "unit/test_forward_port_workflow.py:326",
         None,
     );
     object::assert_(
@@ -1709,7 +1709,7 @@ fn r#test_release_mutations_are_serialized_and_leased(__args: Args) -> Object {
             &object::str_("\"${{ steps.release-line.outputs.maintenance_branch }}\""),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:325",
+        "unit/test_forward_port_workflow.py:327",
         None,
     );
     Object::None
@@ -1730,7 +1730,7 @@ fn r#test_release_automation_uses_current_line_tags_and_manual_dispatch(__args: 
             &object::str_("workflow_dispatch:"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:332",
+        "unit/test_forward_port_workflow.py:334",
         None,
     );
     object::assert_(
@@ -1738,7 +1738,7 @@ fn r#test_release_automation_uses_current_line_tags_and_manual_dispatch(__args: 
             &object::str_("github.event_name == 'workflow_dispatch'"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:333",
+        "unit/test_forward_port_workflow.py:335",
         None,
     );
     object::assert_(
@@ -1746,7 +1746,7 @@ fn r#test_release_automation_uses_current_line_tags_and_manual_dispatch(__args: 
             &object::str_("\"v${release_major_minor}.*\""),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:334",
+        "unit/test_forward_port_workflow.py:336",
         None,
     );
     object::assert_(
@@ -1754,7 +1754,7 @@ fn r#test_release_automation_uses_current_line_tags_and_manual_dispatch(__args: 
             &object::str_("\"v*\" --sort=-version:refname"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:335",
+        "unit/test_forward_port_workflow.py:337",
         None,
     );
     object::assert_(
@@ -1762,7 +1762,7 @@ fn r#test_release_automation_uses_current_line_tags_and_manual_dispatch(__args: 
             &object::str_("chore(master): release $current_version"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:336",
+        "unit/test_forward_port_workflow.py:338",
         None,
     );
     object::assert_(
@@ -1770,7 +1770,7 @@ fn r#test_release_automation_uses_current_line_tags_and_manual_dispatch(__args: 
             &object::str_("--print-current-version --files \"${version_files[@]}\""),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:337",
+        "unit/test_forward_port_workflow.py:339",
         None,
     );
     object::assert_(
@@ -1778,7 +1778,7 @@ fn r#test_release_automation_uses_current_line_tags_and_manual_dispatch(__args: 
             &object::str_("utils/release.py prepare-line"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:338",
+        "unit/test_forward_port_workflow.py:340",
         None,
     );
     object::assert_(
@@ -1788,7 +1788,7 @@ fn r#test_release_automation_uses_current_line_tags_and_manual_dispatch(__args: 
             ),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:339",
+        "unit/test_forward_port_workflow.py:341",
         None,
     );
     Object::None
@@ -1809,7 +1809,7 @@ fn r#test_release_pr_uses_maintenance_milestone_for_master_base(__args: Args) ->
             &object::str_("pr_milestone=\"$maintenance_milestone\""),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:348",
+        "unit/test_forward_port_workflow.py:350",
         None,
     );
     object::assert_(
@@ -1817,7 +1817,7 @@ fn r#test_release_pr_uses_maintenance_milestone_for_master_base(__args: Args) ->
             &object::str_("RELEASE_MILESTONE: ${{ steps.release-line.outputs.pr_milestone }}"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:349",
+        "unit/test_forward_port_workflow.py:351",
         None,
     );
     Object::None
@@ -1847,7 +1847,7 @@ fn r#test_release_pipeline_dispatches_rotation_after_github_token_release(__args
             &object::str_("actions: write"),
             &object::local(&r#app, "app"),
         ),
-        "unit/test_forward_port_workflow.py:360",
+        "unit/test_forward_port_workflow.py:362",
         None,
     );
     object::assert_(
@@ -1855,7 +1855,7 @@ fn r#test_release_pipeline_dispatches_rotation_after_github_token_release(__args
             &object::str_("gh workflow run rotate-release-lines.yml"),
             &object::local(&r#app, "app"),
         ),
-        "unit/test_forward_port_workflow.py:361",
+        "unit/test_forward_port_workflow.py:363",
         None,
     );
     object::assert_(
@@ -1863,7 +1863,7 @@ fn r#test_release_pipeline_dispatches_rotation_after_github_token_release(__args
             &object::str_("workflow_dispatch:"),
             &object::local(&r#rotation, "rotation"),
         ),
-        "unit/test_forward_port_workflow.py:362",
+        "unit/test_forward_port_workflow.py:364",
         None,
     );
     object::assert_(
@@ -1871,7 +1871,7 @@ fn r#test_release_pipeline_dispatches_rotation_after_github_token_release(__args
             &object::str_("release_tag"),
             &object::local(&r#rotation, "rotation"),
         ),
-        "unit/test_forward_port_workflow.py:363",
+        "unit/test_forward_port_workflow.py:365",
         None,
     );
     object::assert_(
@@ -1879,7 +1879,7 @@ fn r#test_release_pipeline_dispatches_rotation_after_github_token_release(__args
             &object::str_("gh workflow run release-please.yml"),
             &object::local(&r#rotation, "rotation"),
         ),
-        "unit/test_forward_port_workflow.py:364",
+        "unit/test_forward_port_workflow.py:366",
         None,
     );
     Object::None
@@ -1902,7 +1902,7 @@ fn r#test_release_rotation_workflow_declares_release_entrypoint(__args: Args) ->
             &object::str_("release:"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:372",
+        "unit/test_forward_port_workflow.py:374",
         None,
     );
     object::assert_(
@@ -1910,7 +1910,7 @@ fn r#test_release_rotation_workflow_declares_release_entrypoint(__args: Args) ->
             &object::str_("types: [published]"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:373",
+        "unit/test_forward_port_workflow.py:375",
         None,
     );
     object::assert_(
@@ -1918,7 +1918,7 @@ fn r#test_release_rotation_workflow_declares_release_entrypoint(__args: Args) ->
             &object::str_("utils/release.py rotate"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:374",
+        "unit/test_forward_port_workflow.py:376",
         None,
     );
     object::assert_(
@@ -1926,7 +1926,7 @@ fn r#test_release_rotation_workflow_declares_release_entrypoint(__args: Args) ->
             &object::str_("github.rest.git.createRef"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:375",
+        "unit/test_forward_port_workflow.py:377",
         None,
     );
     object::assert_(
@@ -1934,7 +1934,7 @@ fn r#test_release_rotation_workflow_declares_release_entrypoint(__args: Args) ->
             &object::str_("issues.createMilestone"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:376",
+        "unit/test_forward_port_workflow.py:378",
         None,
     );
     object::assert_(
@@ -1942,7 +1942,7 @@ fn r#test_release_rotation_workflow_declares_release_entrypoint(__args: Args) ->
             &object::str_("secrets.RELEASE_PLEASE_TOKEN"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:377",
+        "unit/test_forward_port_workflow.py:379",
         None,
     );
     object::assert_(
@@ -1950,7 +1950,7 @@ fn r#test_release_rotation_workflow_declares_release_entrypoint(__args: Args) ->
             &object::str_("github-token: ${{ github.token }}"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:378",
+        "unit/test_forward_port_workflow.py:380",
         None,
     );
     object::assert_(
@@ -1958,7 +1958,7 @@ fn r#test_release_rotation_workflow_declares_release_entrypoint(__args: Args) ->
             &object::str_("compareCommits"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:379",
+        "unit/test_forward_port_workflow.py:381",
         None,
     );
     object::assert_(
@@ -1966,7 +1966,7 @@ fn r#test_release_rotation_workflow_declares_release_entrypoint(__args: Args) ->
             &object::str_("gh pr create"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:380",
+        "unit/test_forward_port_workflow.py:382",
         None,
     );
     Object::None
@@ -1989,7 +1989,7 @@ fn r#test_release_rotation_verifies_tag_ancestry(__args: Args) -> Object {
             &object::str_("DEVELOPMENT_BRANCH"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:388",
+        "unit/test_forward_port_workflow.py:390",
         None,
     );
     object::assert_(
@@ -1997,7 +1997,7 @@ fn r#test_release_rotation_verifies_tag_ancestry(__args: Args) -> Object {
             &object::str_("github.rest.repos.compareCommits"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:389",
+        "unit/test_forward_port_workflow.py:391",
         None,
     );
     object::assert_(
@@ -2005,7 +2005,7 @@ fn r#test_release_rotation_verifies_tag_ancestry(__args: Args) -> Object {
             &object::str_("base: releaseSha"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:390",
+        "unit/test_forward_port_workflow.py:392",
         None,
     );
     object::assert_(
@@ -2013,7 +2013,7 @@ fn r#test_release_rotation_verifies_tag_ancestry(__args: Args) -> Object {
             &object::str_("head: developmentRef.data.object.sha"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:391",
+        "unit/test_forward_port_workflow.py:393",
         None,
     );
     object::assert_(
@@ -2021,7 +2021,7 @@ fn r#test_release_rotation_verifies_tag_ancestry(__args: Args) -> Object {
             &object::str_("\"ahead\", \"identical\""),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:392",
+        "unit/test_forward_port_workflow.py:394",
         None,
     );
     Object::None
@@ -2044,7 +2044,7 @@ fn r#test_release_workflows_use_native_github_token(__args: Args) -> Object {
     );
     object::assert_(
         &object::local(&r#workflows, "workflows"),
-        "unit/test_forward_port_workflow.py:398",
+        "unit/test_forward_port_workflow.py:400",
         None,
     );
     for __item12 in object::iter(&object::local(&r#workflows, "workflows")) {
@@ -2059,7 +2059,7 @@ fn r#test_release_workflows_use_native_github_token(__args: Args) -> Object {
                 &object::str_("secrets.RELEASE_PLEASE_TOKEN"),
                 &object::local(&r#content, "content"),
             ),
-            "unit/test_forward_port_workflow.py:401",
+            "unit/test_forward_port_workflow.py:403",
             Some(object::local(&r#workflow, "workflow")),
         );
     }
@@ -2092,7 +2092,7 @@ fn r#test_release_workflows_pin_github_script_to_node_24(__args: Args) -> Object
                 &object::str_("actions/github-script@v8"),
                 &object::local(&r#content, "content"),
             ),
-            "unit/test_forward_port_workflow.py:413",
+            "unit/test_forward_port_workflow.py:415",
             None,
         );
     }
@@ -2101,7 +2101,7 @@ fn r#test_release_workflows_pin_github_script_to_node_24(__args: Args) -> Object
             &object::str_("actions/github-script@v7"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:414",
+        "unit/test_forward_port_workflow.py:416",
         None,
     );
     Object::None
@@ -2124,7 +2124,7 @@ fn r#test_release_rotation_uses_project_environment(__args: Args) -> Object {
             &object::str_("./.github/actions/setup-uv"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:422",
+        "unit/test_forward_port_workflow.py:424",
         None,
     );
     object::assert_(
@@ -2132,7 +2132,7 @@ fn r#test_release_rotation_uses_project_environment(__args: Args) -> Object {
             &object::str_("uv run python utils/release.py rotate"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:423",
+        "unit/test_forward_port_workflow.py:425",
         None,
     );
     Object::None
@@ -2168,7 +2168,7 @@ fn r#test_release_workflows_pin_ubuntu_runner(__args: Args) -> Object {
                 &object::str_("runs-on: ubuntu-24.04"),
                 &object::local(&r#content, "content"),
             ),
-            "unit/test_forward_port_workflow.py:436",
+            "unit/test_forward_port_workflow.py:438",
             None,
         );
         object::assert_(
@@ -2176,7 +2176,7 @@ fn r#test_release_workflows_pin_ubuntu_runner(__args: Args) -> Object {
                 &object::str_("ubuntu-latest"),
                 &object::local(&r#content, "content"),
             ),
-            "unit/test_forward_port_workflow.py:437",
+            "unit/test_forward_port_workflow.py:439",
             None,
         );
     }
@@ -2208,7 +2208,7 @@ fn r#test_pull_request_workflows_run_the_revision_of_the_pull_request(__args: Ar
                 &object::str_("pull_request_target"),
                 &object::local(&r#content, "content"),
             ),
-            "unit/test_forward_port_workflow.py:449",
+            "unit/test_forward_port_workflow.py:451",
             Some(object::local(&r#name, "name")),
         );
         object::assert_(
@@ -2216,7 +2216,7 @@ fn r#test_pull_request_workflows_run_the_revision_of_the_pull_request(__args: Ar
                 &object::str_("workflow_run"),
                 &object::local(&r#content, "content"),
             ),
-            "unit/test_forward_port_workflow.py:450",
+            "unit/test_forward_port_workflow.py:452",
             Some(object::local(&r#name, "name")),
         );
         object::assert_(
@@ -2224,7 +2224,7 @@ fn r#test_pull_request_workflows_run_the_revision_of_the_pull_request(__args: Ar
                 &object::str_("github.workflow_sha"),
                 &object::local(&r#content, "content"),
             ),
-            "unit/test_forward_port_workflow.py:451",
+            "unit/test_forward_port_workflow.py:453",
             Some(object::local(&r#name, "name")),
         );
         object::assert_(
@@ -2235,7 +2235,7 @@ fn r#test_pull_request_workflows_run_the_revision_of_the_pull_request(__args: Ar
                 ],
                 vec![],
             )),
-            "unit/test_forward_port_workflow.py:452",
+            "unit/test_forward_port_workflow.py:454",
             Some(object::local(&r#name, "name")),
         );
     }
@@ -2248,7 +2248,7 @@ fn r#test_pull_request_workflows_run_the_revision_of_the_pull_request(__args: Ar
             "exists",
             Args::new(vec![], vec![]),
         )),
-        "unit/test_forward_port_workflow.py:454",
+        "unit/test_forward_port_workflow.py:456",
         None,
     );
     Object::None
@@ -2310,7 +2310,7 @@ fn r#test_pull_request_workflows_that_write_skip_forks(__args: Args) -> Object {
                 &Object::Int(1),
             ),
         ),
-        "unit/test_forward_port_workflow.py:466",
+        "unit/test_forward_port_workflow.py:468",
         None,
     );
     object::assert_(
@@ -2338,7 +2338,7 @@ fn r#test_pull_request_workflows_that_write_skip_forks(__args: Args) -> Object {
                 &Object::Int(0),
             ),
         ),
-        "unit/test_forward_port_workflow.py:470",
+        "unit/test_forward_port_workflow.py:472",
         None,
     );
     r#reconcile = object::getitem(
@@ -2370,7 +2370,7 @@ fn r#test_pull_request_workflows_that_write_skip_forks(__args: Args) -> Object {
             &object::local(&r#same_repo, "same_repo"),
             &object::local(&r#reconcile, "reconcile"),
         ),
-        "unit/test_forward_port_workflow.py:479",
+        "unit/test_forward_port_workflow.py:481",
         None,
     );
     r#comment = object::getitem(
@@ -2406,7 +2406,7 @@ fn r#test_pull_request_workflows_that_write_skip_forks(__args: Args) -> Object {
                 &Object::Int(0),
             ),
         ),
-        "unit/test_forward_port_workflow.py:483",
+        "unit/test_forward_port_workflow.py:485",
         None,
     );
     Object::None
@@ -2471,7 +2471,7 @@ fn r#test_no_plan_metadata_comment_is_posted_by_a_separate_write_job(__args: Arg
             &object::str_("pull-requests: write"),
             &object::local(&r#validator, "validator"),
         ),
-        "unit/test_forward_port_workflow.py:497",
+        "unit/test_forward_port_workflow.py:499",
         None,
     );
     object::assert_(
@@ -2479,7 +2479,7 @@ fn r#test_no_plan_metadata_comment_is_posted_by_a_separate_write_job(__args: Arg
             &object::str_("upload-artifact"),
             &object::local(&r#validator, "validator"),
         ),
-        "unit/test_forward_port_workflow.py:498",
+        "unit/test_forward_port_workflow.py:500",
         None,
     );
     object::assert_(
@@ -2487,7 +2487,7 @@ fn r#test_no_plan_metadata_comment_is_posted_by_a_separate_write_job(__args: Arg
             &object::str_("needs: metadata"),
             &object::local(&r#comment, "comment"),
         ),
-        "unit/test_forward_port_workflow.py:499",
+        "unit/test_forward_port_workflow.py:501",
         None,
     );
     object::assert_(
@@ -2495,7 +2495,7 @@ fn r#test_no_plan_metadata_comment_is_posted_by_a_separate_write_job(__args: Arg
             &object::str_("pull-requests: write"),
             &object::local(&r#comment, "comment"),
         ),
-        "unit/test_forward_port_workflow.py:500",
+        "unit/test_forward_port_workflow.py:502",
         None,
     );
     object::assert_(
@@ -2503,7 +2503,7 @@ fn r#test_no_plan_metadata_comment_is_posted_by_a_separate_write_job(__args: Arg
             &object::str_("github.event.pull_request.title"),
             &object::local(&r#comment, "comment"),
         ),
-        "unit/test_forward_port_workflow.py:501",
+        "unit/test_forward_port_workflow.py:503",
         None,
     );
     object::assert_(
@@ -2511,7 +2511,7 @@ fn r#test_no_plan_metadata_comment_is_posted_by_a_separate_write_job(__args: Arg
             &object::str_("github.event.pull_request.body"),
             &object::local(&r#comment, "comment"),
         ),
-        "unit/test_forward_port_workflow.py:502",
+        "unit/test_forward_port_workflow.py:504",
         None,
     );
     object::assert_(
@@ -2519,7 +2519,7 @@ fn r#test_no_plan_metadata_comment_is_posted_by_a_separate_write_job(__args: Arg
             &object::str_("createComment"),
             &object::local(&r#comment, "comment"),
         ),
-        "unit/test_forward_port_workflow.py:503",
+        "unit/test_forward_port_workflow.py:505",
         None,
     );
     Object::None
@@ -2588,20 +2588,20 @@ fn r#_trigger_block(content__arg: String, event__arg: String) -> String {
             ),
             &Object::Int(0),
         ),
-        "unit/test_forward_port_workflow.py:510",
+        "unit/test_forward_port_workflow.py:512",
     );
-    convert::to::<String>(&Object::None, "unit/test_forward_port_workflow.py:506")
+    convert::to::<String>(&Object::None, "unit/test_forward_port_workflow.py:508")
 }
 
 fn r#_trigger_block__call(__args: Args) -> Object {
     Object::from(r#_trigger_block(
         convert::to::<String>(
             &__args.bind(0, "content", None),
-            "unit/test_forward_port_workflow.py:506",
+            "unit/test_forward_port_workflow.py:508",
         ),
         convert::to::<String>(
             &__args.bind(1, "event", None),
-            "unit/test_forward_port_workflow.py:506",
+            "unit/test_forward_port_workflow.py:508",
         ),
     ))
 }
@@ -2633,7 +2633,7 @@ fn r#test_app_workflow_valida_prs_e_publica_so_de_master(__args: Args) -> Object
             &object::str_("branches: [\"**\"]"),
             &object::local(&r#pull_request, "pull_request"),
         ),
-        "unit/test_forward_port_workflow.py:519",
+        "unit/test_forward_port_workflow.py:521",
         None,
     );
     object::assert_(
@@ -2641,7 +2641,7 @@ fn r#test_app_workflow_valida_prs_e_publica_so_de_master(__args: Args) -> Object
             &object::str_("master"),
             &object::local(&r#pull_request, "pull_request"),
         ),
-        "unit/test_forward_port_workflow.py:520",
+        "unit/test_forward_port_workflow.py:522",
         None,
     );
     object::assert_(
@@ -2649,12 +2649,12 @@ fn r#test_app_workflow_valida_prs_e_publica_so_de_master(__args: Args) -> Object
             &object::str_("branches: [master, \"release/**\"]"),
             &object::local(&r#push, "push"),
         ),
-        "unit/test_forward_port_workflow.py:521",
+        "unit/test_forward_port_workflow.py:523",
         None,
     );
     object::assert_(
         &object::not_in(&object::str_("\"**\""), &object::local(&r#push, "push")),
-        "unit/test_forward_port_workflow.py:522",
+        "unit/test_forward_port_workflow.py:524",
         None,
     );
     for __item16 in object::iter(&object::tuple(vec![
@@ -2692,7 +2692,7 @@ fn r#test_app_workflow_valida_prs_e_publica_so_de_master(__args: Args) -> Object
                 &object::str_("github.event_name == 'pull_request'"),
                 &object::local(&r#guard, "guard"),
             ),
-            "unit/test_forward_port_workflow.py:528",
+            "unit/test_forward_port_workflow.py:530",
             Some(object::local(&r#job, "job")),
         );
     }
@@ -2731,7 +2731,7 @@ fn r#test_app_workflow_valida_prs_e_publica_so_de_master(__args: Args) -> Object
                 &object::str_("github.ref == 'refs/heads/master'"),
                 &object::local(&r#guard, "guard"),
             ),
-            "unit/test_forward_port_workflow.py:532",
+            "unit/test_forward_port_workflow.py:534",
             Some(object::local(&r#job, "job")),
         );
         object::assert_(
@@ -2739,7 +2739,7 @@ fn r#test_app_workflow_valida_prs_e_publica_so_de_master(__args: Args) -> Object
                 &object::str_("pull_request"),
                 &object::local(&r#guard, "guard"),
             ),
-            "unit/test_forward_port_workflow.py:533",
+            "unit/test_forward_port_workflow.py:535",
             Some(object::local(&r#job, "job")),
         );
     }
@@ -2782,7 +2782,7 @@ fn r#test_native_release_uses_supported_python_architectures_for_backend_deps(
             &object::str_("macos-26-intel"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:542",
+        "unit/test_forward_port_workflow.py:544",
         None,
     );
     object::assert_(
@@ -2790,7 +2790,7 @@ fn r#test_native_release_uses_supported_python_architectures_for_backend_deps(
             &object::str_("source-built LanceDB"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:543",
+        "unit/test_forward_port_workflow.py:545",
         None,
     );
     object::assert_(
@@ -2798,7 +2798,7 @@ fn r#test_native_release_uses_supported_python_architectures_for_backend_deps(
             &object::str_("Cache LanceDB Cargo build"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:544",
+        "unit/test_forward_port_workflow.py:546",
         None,
     );
     object::assert_(
@@ -2806,7 +2806,7 @@ fn r#test_native_release_uses_supported_python_architectures_for_backend_deps(
             &object::str_("PyArrow has no win_arm64"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:545",
+        "unit/test_forward_port_workflow.py:547",
         None,
     );
     object::assert_(
@@ -2814,7 +2814,7 @@ fn r#test_native_release_uses_supported_python_architectures_for_backend_deps(
             &object::str_("Electron and the installer remain ARM64-native"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:546",
+        "unit/test_forward_port_workflow.py:548",
         None,
     );
     object::assert_(
@@ -2824,7 +2824,7 @@ fn r#test_native_release_uses_supported_python_architectures_for_backend_deps(
             ),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:547",
+        "unit/test_forward_port_workflow.py:549",
         None,
     );
     object::assert_(
@@ -2832,7 +2832,7 @@ fn r#test_native_release_uses_supported_python_architectures_for_backend_deps(
             &object::str_("architecture:"),
             &object::local(&r#setup_uv, "setup_uv"),
         ),
-        "unit/test_forward_port_workflow.py:551",
+        "unit/test_forward_port_workflow.py:553",
         None,
     );
     object::assert_(
@@ -2840,7 +2840,7 @@ fn r#test_native_release_uses_supported_python_architectures_for_backend_deps(
             &object::str_("sync: \"false\""),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:552",
+        "unit/test_forward_port_workflow.py:554",
         None,
     );
     r#lancedb_dependency = object::call(
@@ -2891,7 +2891,7 @@ fn r#test_native_release_uses_supported_python_architectures_for_backend_deps(
             &object::str_("platform_machine != 'x86_64'"),
             &object::local(&r#lancedb_dependency, "lancedb_dependency"),
         ),
-        "unit/test_forward_port_workflow.py:560",
+        "unit/test_forward_port_workflow.py:562",
         None,
     );
     object::assert_(
@@ -2899,7 +2899,7 @@ fn r#test_native_release_uses_supported_python_architectures_for_backend_deps(
             &object::str_("platform_machine != 'ARM64'"),
             &object::local(&r#lancedb_dependency, "lancedb_dependency"),
         ),
-        "unit/test_forward_port_workflow.py:561",
+        "unit/test_forward_port_workflow.py:563",
         None,
     );
     r#local_transcription = object::call(
@@ -2950,7 +2950,7 @@ fn r#test_native_release_uses_supported_python_architectures_for_backend_deps(
             &object::str_("platform_machine != 'x86_64'"),
             &object::local(&r#local_transcription, "local_transcription"),
         ),
-        "unit/test_forward_port_workflow.py:569",
+        "unit/test_forward_port_workflow.py:571",
         None,
     );
     object::assert_(
@@ -2958,7 +2958,7 @@ fn r#test_native_release_uses_supported_python_architectures_for_backend_deps(
             &object::str_("platform_machine != 'ARM64'"),
             &object::local(&r#local_transcription, "local_transcription"),
         ),
-        "unit/test_forward_port_workflow.py:570",
+        "unit/test_forward_port_workflow.py:572",
         None,
     );
     r#psycopg_binary = object::call(
@@ -3009,7 +3009,7 @@ fn r#test_native_release_uses_supported_python_architectures_for_backend_deps(
             &object::str_("platform_machine != 'ARM64'"),
             &object::local(&r#psycopg_binary, "psycopg_binary"),
         ),
-        "unit/test_forward_port_workflow.py:578",
+        "unit/test_forward_port_workflow.py:580",
         None,
     );
     r#qdrant_client = object::call(
@@ -3060,7 +3060,7 @@ fn r#test_native_release_uses_supported_python_architectures_for_backend_deps(
             &object::str_("platform_machine != 'ARM64'"),
             &object::local(&r#qdrant_client, "qdrant_client"),
         ),
-        "unit/test_forward_port_workflow.py:586",
+        "unit/test_forward_port_workflow.py:588",
         None,
     );
     Object::None
@@ -3081,7 +3081,7 @@ fn r#test_linux_release_installs_native_package_build_tools(__args: Args) -> Obj
             &object::str_("libarchive-tools"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:592",
+        "unit/test_forward_port_workflow.py:594",
         None,
     );
     object::assert_(
@@ -3089,7 +3089,7 @@ fn r#test_linux_release_installs_native_package_build_tools(__args: Args) -> Obj
             &object::str_("flatpak flatpak-builder fuse3 libarchive-tools rpm snapd"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:593",
+        "unit/test_forward_port_workflow.py:595",
         None,
     );
     object::assert_(
@@ -3097,7 +3097,7 @@ fn r#test_linux_release_installs_native_package_build_tools(__args: Args) -> Obj
             &object::str_("image=\"ghcr.io/canonical/snapcraft:8_core22\""),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:594",
+        "unit/test_forward_port_workflow.py:596",
         None,
     );
     object::assert_(
@@ -3105,7 +3105,7 @@ fn r#test_linux_release_installs_native_package_build_tools(__args: Args) -> Obj
             &object::str_("cat > \"$compat_dir/snapcraft\" <<'EOF'"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:595",
+        "unit/test_forward_port_workflow.py:597",
         None,
     );
     object::assert_(
@@ -3113,7 +3113,7 @@ fn r#test_linux_release_installs_native_package_build_tools(__args: Args) -> Obj
             &object::str_("\"${args[0]:-}\" == \"snap\""),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:596",
+        "unit/test_forward_port_workflow.py:598",
         None,
     );
     object::assert_(
@@ -3121,7 +3121,7 @@ fn r#test_linux_release_installs_native_package_build_tools(__args: Args) -> Obj
             &object::str_("exec docker run --rm -v \"$PWD:/project\""),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:597",
+        "unit/test_forward_port_workflow.py:599",
         None,
     );
     object::assert_(
@@ -3159,7 +3159,7 @@ fn r#test_linux_release_installs_native_package_build_tools(__args: Args) -> Obj
                 vec![],
             ),
         )),
-        "unit/test_forward_port_workflow.py:598",
+        "unit/test_forward_port_workflow.py:600",
         None,
     );
     object::assert_(
@@ -3167,7 +3167,7 @@ fn r#test_linux_release_installs_native_package_build_tools(__args: Args) -> Obj
             &object::str_("\"os\":\"ubuntu-22.04\""),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:602",
+        "unit/test_forward_port_workflow.py:604",
         None,
     );
     object::assert_(
@@ -3175,7 +3175,7 @@ fn r#test_linux_release_installs_native_package_build_tools(__args: Args) -> Obj
             &object::str_("\"os\":\"ubuntu-22.04-arm\""),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:603",
+        "unit/test_forward_port_workflow.py:605",
         None,
     );
     object::assert_(
@@ -3183,7 +3183,7 @@ fn r#test_linux_release_installs_native_package_build_tools(__args: Args) -> Obj
             &object::str_("sudo snap install lxd"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:604",
+        "unit/test_forward_port_workflow.py:606",
         None,
     );
     object::assert_(
@@ -3191,7 +3191,7 @@ fn r#test_linux_release_installs_native_package_build_tools(__args: Args) -> Obj
             &object::str_("sudo lxd init --auto"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:605",
+        "unit/test_forward_port_workflow.py:607",
         None,
     );
     object::assert_(
@@ -3199,7 +3199,7 @@ fn r#test_linux_release_installs_native_package_build_tools(__args: Args) -> Obj
             &object::str_("sudo snap install snapcraft"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:606",
+        "unit/test_forward_port_workflow.py:608",
         None,
     );
     Object::None
@@ -3225,7 +3225,7 @@ fn r#test_dotfiles_installs_flatpak_and_snap_tools_on_supported_distributions(
             &object::str_("flatpak-builder fuse3 libarchive-tools rpm snapd"),
             &object::local(&r#dotfiles, "dotfiles"),
         ),
-        "unit/test_forward_port_workflow.py:614",
+        "unit/test_forward_port_workflow.py:616",
         None,
     );
     object::assert_(
@@ -3233,7 +3233,7 @@ fn r#test_dotfiles_installs_flatpak_and_snap_tools_on_supported_distributions(
             &object::str_("flatpak flatpak-builder fuse3 bsdtar rpm-build snapd"),
             &object::local(&r#dotfiles, "dotfiles"),
         ),
-        "unit/test_forward_port_workflow.py:615",
+        "unit/test_forward_port_workflow.py:617",
         None,
     );
     object::assert_(
@@ -3243,7 +3243,7 @@ fn r#test_dotfiles_installs_flatpak_and_snap_tools_on_supported_distributions(
             ),
             &object::local(&r#dotfiles, "dotfiles"),
         ),
-        "unit/test_forward_port_workflow.py:616",
+        "unit/test_forward_port_workflow.py:618",
         None,
     );
     object::assert_(
@@ -3251,7 +3251,7 @@ fn r#test_dotfiles_installs_flatpak_and_snap_tools_on_supported_distributions(
             &object::str_("systemctl enable --now snapd.socket"),
             &object::local(&r#dotfiles, "dotfiles"),
         ),
-        "unit/test_forward_port_workflow.py:620",
+        "unit/test_forward_port_workflow.py:622",
         None,
     );
     object::assert_(
@@ -3259,7 +3259,7 @@ fn r#test_dotfiles_installs_flatpak_and_snap_tools_on_supported_distributions(
             &object::str_("snap install snapcraft --classic"),
             &object::local(&r#dotfiles, "dotfiles"),
         ),
-        "unit/test_forward_port_workflow.py:621",
+        "unit/test_forward_port_workflow.py:623",
         None,
     );
     object::assert_(
@@ -3267,7 +3267,7 @@ fn r#test_dotfiles_installs_flatpak_and_snap_tools_on_supported_distributions(
             &object::str_("if command_exists snap && ! command_exists snapcraft; then"),
             &object::local(&r#dotfiles, "dotfiles"),
         ),
-        "unit/test_forward_port_workflow.py:622",
+        "unit/test_forward_port_workflow.py:624",
         None,
     );
     object::assert_(
@@ -3275,7 +3275,7 @@ fn r#test_dotfiles_installs_flatpak_and_snap_tools_on_supported_distributions(
             &object::str_("snap (pacote snapd)"),
             &object::local(&r#dotfiles, "dotfiles"),
         ),
-        "unit/test_forward_port_workflow.py:623",
+        "unit/test_forward_port_workflow.py:625",
         None,
     );
     object::assert_(
@@ -3283,7 +3283,7 @@ fn r#test_dotfiles_installs_flatpak_and_snap_tools_on_supported_distributions(
             &object::str_("snapcraft (snap install snapcraft --classic)"),
             &object::local(&r#dotfiles, "dotfiles"),
         ),
-        "unit/test_forward_port_workflow.py:624",
+        "unit/test_forward_port_workflow.py:626",
         None,
     );
     object::assert_(
@@ -3291,7 +3291,7 @@ fn r#test_dotfiles_installs_flatpak_and_snap_tools_on_supported_distributions(
             &object::str_("cargo flatpak flatpak-builder fuse3"),
             &object::local(&r#dotfiles, "dotfiles"),
         ),
-        "unit/test_forward_port_workflow.py:625",
+        "unit/test_forward_port_workflow.py:627",
         None,
     );
     object::assert_(
@@ -3299,7 +3299,7 @@ fn r#test_dotfiles_installs_flatpak_and_snap_tools_on_supported_distributions(
             &object::str_("https://dl.flathub.org/repo/flathub.flatpakrepo"),
             &object::local(&r#dotfiles, "dotfiles"),
         ),
-        "unit/test_forward_port_workflow.py:626",
+        "unit/test_forward_port_workflow.py:628",
         None,
     );
     object::assert_(
@@ -3307,7 +3307,7 @@ fn r#test_dotfiles_installs_flatpak_and_snap_tools_on_supported_distributions(
             &object::str_("flathub org.flatpak.Builder"),
             &object::local(&r#dotfiles, "dotfiles"),
         ),
-        "unit/test_forward_port_workflow.py:627",
+        "unit/test_forward_port_workflow.py:629",
         None,
     );
     object::assert_(
@@ -3315,7 +3315,7 @@ fn r#test_dotfiles_installs_flatpak_and_snap_tools_on_supported_distributions(
             &object::str_("flatpak info --user org.flatpak.Builder"),
             &object::local(&r#dotfiles, "dotfiles"),
         ),
-        "unit/test_forward_port_workflow.py:628",
+        "unit/test_forward_port_workflow.py:630",
         None,
     );
     Object::None
@@ -3351,7 +3351,7 @@ fn r#test_dotfiles_installs_vulkan_runtime_and_optional_debug_tools(__args: Args
                 &object::local(&r#package, "package"),
                 &object::local(&r#dotfiles, "dotfiles"),
             ),
-            "unit/test_forward_port_workflow.py:646",
+            "unit/test_forward_port_workflow.py:648",
             None,
         );
     }
@@ -3360,7 +3360,7 @@ fn r#test_dotfiles_installs_vulkan_runtime_and_optional_debug_tools(__args: Args
             &object::str_("intel-media-va-driver-non-free"),
             &object::local(&r#dotfiles, "dotfiles"),
         ),
-        "unit/test_forward_port_workflow.py:647",
+        "unit/test_forward_port_workflow.py:649",
         None,
     );
     object::assert_(
@@ -3368,7 +3368,7 @@ fn r#test_dotfiles_installs_vulkan_runtime_and_optional_debug_tools(__args: Args
             &object::str_("--gpu-tools"),
             &object::local(&r#dotfiles, "dotfiles"),
         ),
-        "unit/test_forward_port_workflow.py:648",
+        "unit/test_forward_port_workflow.py:650",
         None,
     );
     object::assert_(
@@ -3376,7 +3376,7 @@ fn r#test_dotfiles_installs_vulkan_runtime_and_optional_debug_tools(__args: Args
             &object::str_("mangohud"),
             &object::local(&r#dotfiles, "dotfiles"),
         ),
-        "unit/test_forward_port_workflow.py:649",
+        "unit/test_forward_port_workflow.py:651",
         None,
     );
     object::assert_(
@@ -3384,7 +3384,7 @@ fn r#test_dotfiles_installs_vulkan_runtime_and_optional_debug_tools(__args: Args
             &object::str_("vulkan-validationlayers"),
             &object::local(&r#dotfiles, "dotfiles"),
         ),
-        "unit/test_forward_port_workflow.py:650",
+        "unit/test_forward_port_workflow.py:652",
         None,
     );
     object::assert_(
@@ -3392,7 +3392,7 @@ fn r#test_dotfiles_installs_vulkan_runtime_and_optional_debug_tools(__args: Args
             &object::str_("org.renderdoc.RenderDoc"),
             &object::local(&r#dotfiles, "dotfiles"),
         ),
-        "unit/test_forward_port_workflow.py:651",
+        "unit/test_forward_port_workflow.py:653",
         None,
     );
     Object::None
@@ -3429,7 +3429,7 @@ fn r#test_linux_release_validates_and_uploads_electron_builder_artifact_names(
                 ]),
                 &object::local(&r#content, "content"),
             ),
-            "unit/test_forward_port_workflow.py:659",
+            "unit/test_forward_port_workflow.py:661",
             None,
         );
         object::assert_(
@@ -3440,7 +3440,7 @@ fn r#test_linux_release_validates_and_uploads_electron_builder_artifact_names(
                 ]),
                 &object::local(&r#content, "content"),
             ),
-            "unit/test_forward_port_workflow.py:660",
+            "unit/test_forward_port_workflow.py:662",
             None,
         );
     }
@@ -3449,7 +3449,7 @@ fn r#test_linux_release_validates_and_uploads_electron_builder_artifact_names(
             &object::str_("\"Vectora-*-linux-*.tar.gz\""),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:662",
+        "unit/test_forward_port_workflow.py:664",
         None,
     );
     object::assert_(
@@ -3457,7 +3457,7 @@ fn r#test_linux_release_validates_and_uploads_electron_builder_artifact_names(
             &object::str_("frontend/dist-electron/*.tar.gz"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:663",
+        "unit/test_forward_port_workflow.py:665",
         None,
     );
     object::assert_(
@@ -3465,7 +3465,7 @@ fn r#test_linux_release_validates_and_uploads_electron_builder_artifact_names(
             &object::str_("/artifacts/Vectora-*-linux-amd64.deb"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:664",
+        "unit/test_forward_port_workflow.py:666",
         None,
     );
     object::assert_(
@@ -3473,7 +3473,7 @@ fn r#test_linux_release_validates_and_uploads_electron_builder_artifact_names(
             &object::str_("ubuntu:24.04 sh -euc"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:665",
+        "unit/test_forward_port_workflow.py:667",
         None,
     );
     object::assert_(
@@ -3481,7 +3481,7 @@ fn r#test_linux_release_validates_and_uploads_electron_builder_artifact_names(
             &object::str_("fedora:latest"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:666",
+        "unit/test_forward_port_workflow.py:668",
         None,
     );
     object::assert_(
@@ -3489,7 +3489,7 @@ fn r#test_linux_release_validates_and_uploads_electron_builder_artifact_names(
             &object::str_("archlinux:latest"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:667",
+        "unit/test_forward_port_workflow.py:669",
         None,
     );
     Object::None
@@ -3529,7 +3529,7 @@ fn r#test_scons_release_copies_all_electron_builder_artifacts(__args: Args) -> O
                 ]),
                 &object::local(&r#sconstruct, "sconstruct"),
             ),
-            "unit/test_forward_port_workflow.py:685",
+            "unit/test_forward_port_workflow.py:687",
             None,
         );
     }
@@ -3554,7 +3554,7 @@ fn r#test_scons_builds_all_linux_formats_in_one_electron_builder_call(__args: Ar
             &object::str_("\"flatpak\",\n                \"snap\",\n                \"tar.gz\","),
             &object::local(&r#sconstruct, "sconstruct"),
         ),
-        "unit/test_forward_port_workflow.py:692",
+        "unit/test_forward_port_workflow.py:694",
         None,
     );
     object::assert_(
@@ -3562,7 +3562,7 @@ fn r#test_scons_builds_all_linux_formats_in_one_electron_builder_call(__args: Ar
             &object::str_("_run([*cmd, \"snap\", output_arg], env=builder_env or None)"),
             &object::local(&r#sconstruct, "sconstruct"),
         ),
-        "unit/test_forward_port_workflow.py:695",
+        "unit/test_forward_port_workflow.py:697",
         None,
     );
     Object::None
@@ -3586,7 +3586,7 @@ fn r#test_nats_release_download_retries_transient_network_failures(__args: Args)
             &object::str_("for attempt in range(1, 5):"),
             &object::local(&r#sconstruct, "sconstruct"),
         ),
-        "unit/test_forward_port_workflow.py:704",
+        "unit/test_forward_port_workflow.py:706",
         None,
     );
     object::assert_(
@@ -3594,7 +3594,7 @@ fn r#test_nats_release_download_retries_transient_network_failures(__args: Args)
             &object::str_("timeout=60"),
             &object::local(&r#sconstruct, "sconstruct"),
         ),
-        "unit/test_forward_port_workflow.py:705",
+        "unit/test_forward_port_workflow.py:707",
         None,
     );
     object::assert_(
@@ -3602,7 +3602,7 @@ fn r#test_nats_release_download_retries_transient_network_failures(__args: Args)
             &object::str_("(408, 429, 500, 502, 503, 504)"),
             &object::local(&r#sconstruct, "sconstruct"),
         ),
-        "unit/test_forward_port_workflow.py:706",
+        "unit/test_forward_port_workflow.py:708",
         None,
     );
     object::assert_(
@@ -3610,7 +3610,7 @@ fn r#test_nats_release_download_retries_transient_network_failures(__args: Args)
             &object::str_("time.sleep(2**attempt)"),
             &object::local(&r#sconstruct, "sconstruct"),
         ),
-        "unit/test_forward_port_workflow.py:707",
+        "unit/test_forward_port_workflow.py:709",
         None,
     );
     object::assert_(
@@ -3618,7 +3618,7 @@ fn r#test_nats_release_download_retries_transient_network_failures(__args: Args)
             &object::str_("os.replace(temporary_dest, dest)"),
             &object::local(&r#sconstruct, "sconstruct"),
         ),
-        "unit/test_forward_port_workflow.py:708",
+        "unit/test_forward_port_workflow.py:710",
         None,
     );
     Object::None
@@ -3645,7 +3645,7 @@ fn r#test_app_release_is_built_before_tag_and_tags_do_not_start_the_app_pipeline
             &object::str_("tags: [\"v*\"]"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:717",
+        "unit/test_forward_port_workflow.py:719",
         None,
     );
     object::assert_(
@@ -3653,7 +3653,7 @@ fn r#test_app_release_is_built_before_tag_and_tags_do_not_start_the_app_pipeline
             &object::str_("release-trigger:"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:720",
+        "unit/test_forward_port_workflow.py:722",
         None,
     );
     object::assert_(
@@ -3661,7 +3661,7 @@ fn r#test_app_release_is_built_before_tag_and_tags_do_not_start_the_app_pipeline
             &object::str_("contains(github.event.head_commit.message"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:721",
+        "unit/test_forward_port_workflow.py:723",
         None,
     );
     object::assert_(
@@ -3678,7 +3678,7 @@ fn r#test_app_release_is_built_before_tag_and_tags_do_not_start_the_app_pipeline
             ),
             &Object::Int(5),
         ),
-        "unit/test_forward_port_workflow.py:722",
+        "unit/test_forward_port_workflow.py:724",
         None,
     );
     object::assert_(
@@ -3686,7 +3686,7 @@ fn r#test_app_release_is_built_before_tag_and_tags_do_not_start_the_app_pipeline
             &object::str_("tag-release:"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:723",
+        "unit/test_forward_port_workflow.py:725",
         None,
     );
     r#tag_job = object::getitem(
@@ -3740,7 +3740,7 @@ fn r#test_app_release_is_built_before_tag_and_tags_do_not_start_the_app_pipeline
                     vec![],
                 ),
             ),
-            "unit/test_forward_port_workflow.py:729",
+            "unit/test_forward_port_workflow.py:731",
             Some(object::local(&r#dependency, "dependency")),
         );
     }
@@ -3749,7 +3749,7 @@ fn r#test_app_release_is_built_before_tag_and_tags_do_not_start_the_app_pipeline
             &object::str_("publish-update-channel"),
             &object::local(&r#needs, "needs"),
         ),
-        "unit/test_forward_port_workflow.py:732",
+        "unit/test_forward_port_workflow.py:734",
         None,
     );
     r#publish_job = object::getitem(
@@ -3778,7 +3778,7 @@ fn r#test_app_release_is_built_before_tag_and_tags_do_not_start_the_app_pipeline
                 &Object::Int(0),
             ),
         ),
-        "unit/test_forward_port_workflow.py:734",
+        "unit/test_forward_port_workflow.py:736",
         None,
     );
     object::assert_(
@@ -3793,7 +3793,7 @@ fn r#test_app_release_is_built_before_tag_and_tags_do_not_start_the_app_pipeline
                 &Object::Int(0),
             ),
         ),
-        "unit/test_forward_port_workflow.py:735",
+        "unit/test_forward_port_workflow.py:737",
         None,
     );
     object::assert_(
@@ -3808,7 +3808,7 @@ fn r#test_app_release_is_built_before_tag_and_tags_do_not_start_the_app_pipeline
                 &Object::Int(0),
             ),
         ),
-        "unit/test_forward_port_workflow.py:736",
+        "unit/test_forward_port_workflow.py:738",
         None,
     );
     object::assert_(
@@ -3816,7 +3816,7 @@ fn r#test_app_release_is_built_before_tag_and_tags_do_not_start_the_app_pipeline
             &object::str_("git push origin \"$TAG\""),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:738",
+        "unit/test_forward_port_workflow.py:740",
         None,
     );
     object::assert_(
@@ -3824,7 +3824,7 @@ fn r#test_app_release_is_built_before_tag_and_tags_do_not_start_the_app_pipeline
             &object::str_("git/refs"),
             &object::local(&r#tag_job, "tag_job"),
         ),
-        "unit/test_forward_port_workflow.py:739",
+        "unit/test_forward_port_workflow.py:741",
         None,
     );
     object::assert_(
@@ -3832,7 +3832,7 @@ fn r#test_app_release_is_built_before_tag_and_tags_do_not_start_the_app_pipeline
             &object::str_("gh release create"),
             &object::local(&r#tag_job, "tag_job"),
         ),
-        "unit/test_forward_port_workflow.py:740",
+        "unit/test_forward_port_workflow.py:742",
         None,
     );
     object::assert_(
@@ -3840,7 +3840,7 @@ fn r#test_app_release_is_built_before_tag_and_tags_do_not_start_the_app_pipeline
             &object::str_("--verify-tag"),
             &object::local(&r#tag_job, "tag_job"),
         ),
-        "unit/test_forward_port_workflow.py:741",
+        "unit/test_forward_port_workflow.py:743",
         None,
     );
     object::assert_(
@@ -3848,7 +3848,7 @@ fn r#test_app_release_is_built_before_tag_and_tags_do_not_start_the_app_pipeline
             &object::str_("--publish never"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:742",
+        "unit/test_forward_port_workflow.py:744",
         None,
     );
     Object::None
@@ -3884,7 +3884,7 @@ fn r#test_release_attaches_only_the_selected_installers(__args: Args) -> Object 
             &object::str_("find dist-release"),
             &object::local(&r#tag_job, "tag_job"),
         ),
-        "unit/test_forward_port_workflow.py:753",
+        "unit/test_forward_port_workflow.py:755",
         None,
     );
     r#stage = object::call_method(
@@ -3922,7 +3922,7 @@ fn r#test_release_attaches_only_the_selected_installers(__args: Args) -> Object 
                     && object::truthy(&object::lt(&__c1, &__c2)),
             )
         },
-        "unit/test_forward_port_workflow.py:759",
+        "unit/test_forward_port_workflow.py:761",
         None,
     );
     object::assert_(
@@ -3930,7 +3930,7 @@ fn r#test_release_attaches_only_the_selected_installers(__args: Args) -> Object 
             &object::str_("sign_release_artifacts.py dist-release"),
             &object::local(&r#tag_job, "tag_job"),
         ),
-        "unit/test_forward_port_workflow.py:760",
+        "unit/test_forward_port_workflow.py:762",
         None,
     );
     object::assert_(
@@ -3938,7 +3938,7 @@ fn r#test_release_attaches_only_the_selected_installers(__args: Args) -> Object 
             &object::str_("find release-assets -maxdepth 1 -type f -print0"),
             &object::local(&r#tag_job, "tag_job"),
         ),
-        "unit/test_forward_port_workflow.py:761",
+        "unit/test_forward_port_workflow.py:763",
         None,
     );
     object::assert_(
@@ -3946,7 +3946,7 @@ fn r#test_release_attaches_only_the_selected_installers(__args: Args) -> Object 
             &object::str_("[A-Za-z0-9._+-]+"),
             &object::local(&r#tag_job, "tag_job"),
         ),
-        "unit/test_forward_port_workflow.py:763",
+        "unit/test_forward_port_workflow.py:765",
         None,
     );
     Object::None
@@ -3973,7 +3973,7 @@ fn r#test_commitlint_packages_are_installed_with_exact_versions(__args: Args) ->
                 vec![],
             ),
         ),
-        "unit/test_forward_port_workflow.py:770",
+        "unit/test_forward_port_workflow.py:772",
         None,
     );
     object::assert_(
@@ -3987,7 +3987,7 @@ fn r#test_commitlint_packages_are_installed_with_exact_versions(__args: Args) ->
                 vec![],
             ),
         ),
-        "unit/test_forward_port_workflow.py:771",
+        "unit/test_forward_port_workflow.py:773",
         None,
     );
     object::assert_(
@@ -4001,7 +4001,7 @@ fn r#test_commitlint_packages_are_installed_with_exact_versions(__args: Args) ->
                 vec![],
             ),
         )),
-        "unit/test_forward_port_workflow.py:772",
+        "unit/test_forward_port_workflow.py:774",
         None,
     );
     Object::None
@@ -4022,7 +4022,7 @@ fn r#test_release_build_does_not_inject_an_application_secret(__args: Args) -> O
             &object::str_("VECTORA_APP_SECRET"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:780",
+        "unit/test_forward_port_workflow.py:782",
         None,
     );
     object::assert_(
@@ -4030,7 +4030,7 @@ fn r#test_release_build_does_not_inject_an_application_secret(__args: Args) -> O
             &object::str_(">> backend/defaults.env"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:781",
+        "unit/test_forward_port_workflow.py:783",
         None,
     );
     Object::None
@@ -4051,7 +4051,7 @@ fn r#test_gitleaks_runs_on_every_pull_request_with_a_pinned_version(__args: Args
             &object::str_("pull_request:"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:789",
+        "unit/test_forward_port_workflow.py:791",
         None,
     );
     object::assert_(
@@ -4059,7 +4059,7 @@ fn r#test_gitleaks_runs_on_every_pull_request_with_a_pinned_version(__args: Args
             &object::str_("fetch-depth: 0"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:790",
+        "unit/test_forward_port_workflow.py:792",
         None,
     );
     object::assert_(
@@ -4067,7 +4067,7 @@ fn r#test_gitleaks_runs_on_every_pull_request_with_a_pinned_version(__args: Args
             &object::str_("GITLEAKS_VERSION: v8."),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:791",
+        "unit/test_forward_port_workflow.py:793",
         None,
     );
     object::assert_(
@@ -4075,7 +4075,7 @@ fn r#test_gitleaks_runs_on_every_pull_request_with_a_pinned_version(__args: Args
             &object::str_("secrets-push:"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:792",
+        "unit/test_forward_port_workflow.py:794",
         None,
     );
     object::assert_(
@@ -4085,7 +4085,7 @@ fn r#test_gitleaks_runs_on_every_pull_request_with_a_pinned_version(__args: Args
             ),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:794",
+        "unit/test_forward_port_workflow.py:796",
         None,
     );
     object::assert_(
@@ -4093,7 +4093,7 @@ fn r#test_gitleaks_runs_on_every_pull_request_with_a_pinned_version(__args: Args
             &object::str_("gitleaks dir"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:798",
+        "unit/test_forward_port_workflow.py:800",
         None,
     );
     object::assert_(
@@ -4101,7 +4101,7 @@ fn r#test_gitleaks_runs_on_every_pull_request_with_a_pinned_version(__args: Args
             &object::str_("gitleaks git"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:799",
+        "unit/test_forward_port_workflow.py:801",
         None,
     );
     object::assert_(
@@ -4109,7 +4109,7 @@ fn r#test_gitleaks_runs_on_every_pull_request_with_a_pinned_version(__args: Args
             &object::str_("--redact"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:800",
+        "unit/test_forward_port_workflow.py:802",
         None,
     );
     Object::None
@@ -4130,7 +4130,7 @@ fn r#test_milestone_workflow_resolves_the_release_line_of_stacked_prs(__args: Ar
             &object::str_("github.rest.pulls.list"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:809",
+        "unit/test_forward_port_workflow.py:811",
         None,
     );
     object::assert_(
@@ -4138,7 +4138,7 @@ fn r#test_milestone_workflow_resolves_the_release_line_of_stacked_prs(__args: Ar
             &object::str_("core.setOutput(\"stack_root\", stackRoot)"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:810",
+        "unit/test_forward_port_workflow.py:812",
         None,
     );
     object::assert_(
@@ -4148,7 +4148,7 @@ fn r#test_milestone_workflow_resolves_the_release_line_of_stacked_prs(__args: Ar
             ),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:811",
+        "unit/test_forward_port_workflow.py:813",
         None,
     );
     object::assert_(
@@ -4156,7 +4156,7 @@ fn r#test_milestone_workflow_resolves_the_release_line_of_stacked_prs(__args: Ar
             &object::str_("head.repo?.full_name"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:815",
+        "unit/test_forward_port_workflow.py:817",
         None,
     );
     object::assert_(
@@ -4164,7 +4164,7 @@ fn r#test_milestone_workflow_resolves_the_release_line_of_stacked_prs(__args: Ar
             &object::str_("seen.has(cursor)"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:817",
+        "unit/test_forward_port_workflow.py:819",
         None,
     );
     object::assert_(
@@ -4172,7 +4172,7 @@ fn r#test_milestone_workflow_resolves_the_release_line_of_stacked_prs(__args: Ar
             &object::str_("seen.size < open.length"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:820",
+        "unit/test_forward_port_workflow.py:822",
         None,
     );
     Object::None
@@ -4193,7 +4193,7 @@ fn r#test_labeler_keeps_labels_owned_by_path_rules(__args: Args) -> Object {
             &object::str_("const pathOwned = new Set([\"ci\"]);"),
             &object::local(&r#labeler, "labeler"),
         ),
-        "unit/test_forward_port_workflow.py:828",
+        "unit/test_forward_port_workflow.py:830",
         None,
     );
     object::assert_(
@@ -4201,7 +4201,7 @@ fn r#test_labeler_keeps_labels_owned_by_path_rules(__args: Args) -> Object {
             &object::str_("!pathOwned.has(label.name)"),
             &object::local(&r#labeler, "labeler"),
         ),
-        "unit/test_forward_port_workflow.py:829",
+        "unit/test_forward_port_workflow.py:831",
         None,
     );
     object::assert_(
@@ -4209,7 +4209,7 @@ fn r#test_labeler_keeps_labels_owned_by_path_rules(__args: Args) -> Object {
             &object::str_("concurrency:"),
             &object::local(&r#labeler, "labeler"),
         ),
-        "unit/test_forward_port_workflow.py:830",
+        "unit/test_forward_port_workflow.py:832",
         None,
     );
     object::assert_(
@@ -4217,7 +4217,7 @@ fn r#test_labeler_keeps_labels_owned_by_path_rules(__args: Args) -> Object {
             &object::str_("pr-gate-${{ github.event.pull_request.number || github.ref }}"),
             &object::local(&r#labeler, "labeler"),
         ),
-        "unit/test_forward_port_workflow.py:831",
+        "unit/test_forward_port_workflow.py:833",
         None,
     );
     Object::None
@@ -4281,7 +4281,7 @@ fn r#test_release_please_le_epoch_de_tag_anotada(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#match, "match"), &Object::None),
-        "unit/test_forward_port_workflow.py:847",
+        "unit/test_forward_port_workflow.py:849",
         None,
     );
     r#command = object::call_method(
@@ -4413,7 +4413,7 @@ fn r#test_release_please_le_epoch_de_tag_anotada(__args: Args) -> Object {
             "isdigit",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_forward_port_workflow.py:870",
+        "unit/test_forward_port_workflow.py:872",
         None,
     );
     Object::None
@@ -4477,12 +4477,12 @@ fn r#test_pr_gate_is_one_queue_that_does_not_cancel_code_checks_on_metadata_even
             &object::str_("needs: [metadata, pr-adjustments, pr_maintenance]"),
             &object::local(&r#code, "code"),
         ),
-        "unit/test_forward_port_workflow.py:881",
+        "unit/test_forward_port_workflow.py:883",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("always()"), &object::local(&r#code, "code")),
-        "unit/test_forward_port_workflow.py:882",
+        "unit/test_forward_port_workflow.py:884",
         None,
     );
     object::assert_(
@@ -4490,7 +4490,7 @@ fn r#test_pr_gate_is_one_queue_that_does_not_cancel_code_checks_on_metadata_even
             &object::str_("needs.pr_maintenance.outputs.run_checks != 'false'"),
             &object::local(&r#code, "code"),
         ),
-        "unit/test_forward_port_workflow.py:883",
+        "unit/test_forward_port_workflow.py:885",
         None,
     );
     for __item27 in object::iter(&object::tuple(vec![
@@ -4508,7 +4508,7 @@ fn r#test_pr_gate_is_one_queue_that_does_not_cancel_code_checks_on_metadata_even
                 ]),
                 &object::local(&r#code, "code"),
             ),
-            "unit/test_forward_port_workflow.py:885",
+            "unit/test_forward_port_workflow.py:887",
             None,
         );
     }
@@ -4517,7 +4517,7 @@ fn r#test_pr_gate_is_one_queue_that_does_not_cancel_code_checks_on_metadata_even
             &object::str_("'metadata' || 'code'"),
             &object::local(&r#concurrency, "concurrency"),
         ),
-        "unit/test_forward_port_workflow.py:886",
+        "unit/test_forward_port_workflow.py:888",
         None,
     );
     for __item28 in object::iter(&object::tuple(vec![
@@ -4537,7 +4537,7 @@ fn r#test_pr_gate_is_one_queue_that_does_not_cancel_code_checks_on_metadata_even
                 ]),
                 &object::local(&r#concurrency, "concurrency"),
             ),
-            "unit/test_forward_port_workflow.py:888",
+            "unit/test_forward_port_workflow.py:890",
             None,
         );
     }
@@ -4550,7 +4550,7 @@ fn r#test_pr_gate_is_one_queue_that_does_not_cancel_code_checks_on_metadata_even
             ),
             &Object::Int(1),
         ),
-        "unit/test_forward_port_workflow.py:891",
+        "unit/test_forward_port_workflow.py:893",
         None,
     );
     for __item29 in object::iter(&object::tuple(vec![
@@ -4565,7 +4565,7 @@ fn r#test_pr_gate_is_one_queue_that_does_not_cancel_code_checks_on_metadata_even
                 &object::local(&r#step, "step"),
                 &object::local(&r#code, "code"),
             ),
-            "unit/test_forward_port_workflow.py:898",
+            "unit/test_forward_port_workflow.py:900",
             None,
         );
     }
@@ -4585,7 +4585,7 @@ fn r#test_pr_gate_is_one_queue_that_does_not_cancel_code_checks_on_metadata_even
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_forward_port_workflow.py:906",
+            "unit/test_forward_port_workflow.py:908",
             Some(object::local(&r#old, "old")),
         );
     }
@@ -4608,7 +4608,7 @@ fn r#test_local_llm_only_starts_a_machine_when_requested(__args: Args) -> Object
             &object::str_("\n  pull_request:\n"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:914",
+        "unit/test_forward_port_workflow.py:916",
         None,
     );
     object::assert_(
@@ -4616,7 +4616,7 @@ fn r#test_local_llm_only_starts_a_machine_when_requested(__args: Args) -> Object
             &object::str_("workflow_dispatch:"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:915",
+        "unit/test_forward_port_workflow.py:917",
         None,
     );
     object::assert_(
@@ -4624,7 +4624,7 @@ fn r#test_local_llm_only_starts_a_machine_when_requested(__args: Args) -> Object
             &object::str_("\n  detect:\n"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:916",
+        "unit/test_forward_port_workflow.py:918",
         None,
     );
     r#job = object::getitem(
@@ -4650,7 +4650,7 @@ fn r#test_local_llm_only_starts_a_machine_when_requested(__args: Args) -> Object
             &object::str_("github.event_name == 'workflow_dispatch'"),
             &object::local(&r#job, "job"),
         ),
-        "unit/test_forward_port_workflow.py:918",
+        "unit/test_forward_port_workflow.py:920",
         None,
     );
     object::assert_(
@@ -4658,7 +4658,7 @@ fn r#test_local_llm_only_starts_a_machine_when_requested(__args: Args) -> Object
             &object::str_("contains(github.event.head_commit.message, '[llm-local]')"),
             &object::local(&r#job, "job"),
         ),
-        "unit/test_forward_port_workflow.py:919",
+        "unit/test_forward_port_workflow.py:921",
         None,
     );
     object::assert_(
@@ -4666,7 +4666,7 @@ fn r#test_local_llm_only_starts_a_machine_when_requested(__args: Args) -> Object
             &object::str_("contains(github.event.head_commit.message, '[local-llm]')"),
             &object::local(&r#job, "job"),
         ),
-        "unit/test_forward_port_workflow.py:920",
+        "unit/test_forward_port_workflow.py:922",
         None,
     );
     Object::None
@@ -4724,7 +4724,7 @@ fn r#_matrix_sets(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#found, "found"), &Object::None),
-        "unit/test_forward_port_workflow.py:933",
+        "unit/test_forward_port_workflow.py:935",
         Some(object::local(&r#job, "job")),
     );
     return object::tuple(vec![
@@ -4778,7 +4778,7 @@ fn r#test_linux_package_smoke_reuses_native_build_runner(__args: Args) -> Object
             &object::str_("linux-package-install:"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:941",
+        "unit/test_forward_port_workflow.py:943",
         None,
     );
     object::assert_(
@@ -4786,7 +4786,7 @@ fn r#test_linux_package_smoke_reuses_native_build_runner(__args: Args) -> Object
             &object::str_("name: Install Linux package and verify runtime"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:942",
+        "unit/test_forward_port_workflow.py:944",
         None,
     );
     object::assert_(
@@ -4794,7 +4794,7 @@ fn r#test_linux_package_smoke_reuses_native_build_runner(__args: Args) -> Object
             &object::str_("if: matrix.target == 'linux' && matrix.arch == 'x64'"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:943",
+        "unit/test_forward_port_workflow.py:945",
         None,
     );
     object::assert_(
@@ -4802,7 +4802,7 @@ fn r#test_linux_package_smoke_reuses_native_build_runner(__args: Args) -> Object
             &object::str_("ubuntu:24.04 sh -euc"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:944",
+        "unit/test_forward_port_workflow.py:946",
         None,
     );
     object::assert_(
@@ -4824,7 +4824,7 @@ fn r#test_linux_package_smoke_reuses_native_build_runner(__args: Args) -> Object
                 &Object::Int(0),
             ),
         ),
-        "unit/test_forward_port_workflow.py:945",
+        "unit/test_forward_port_workflow.py:947",
         None,
     );
     object::assert_(
@@ -4846,7 +4846,7 @@ fn r#test_linux_package_smoke_reuses_native_build_runner(__args: Args) -> Object
                 object::str_("x64"),
             ])]),
         ),
-        "unit/test_forward_port_workflow.py:950",
+        "unit/test_forward_port_workflow.py:952",
         None,
     );
     object::assert_(
@@ -4871,7 +4871,7 @@ fn r#test_linux_package_smoke_reuses_native_build_runner(__args: Args) -> Object
                 object::tuple(vec![object::str_("win"), object::str_("arm64")]),
             ]),
         ),
-        "unit/test_forward_port_workflow.py:951",
+        "unit/test_forward_port_workflow.py:953",
         None,
     );
     r#desktop_job = object::getitem(
@@ -4900,7 +4900,7 @@ fn r#test_linux_package_smoke_reuses_native_build_runner(__args: Args) -> Object
             &object::str_("github.event_name != 'pull_request'"),
             &object::local(&r#desktop_job, "desktop_job"),
         ),
-        "unit/test_forward_port_workflow.py:961",
+        "unit/test_forward_port_workflow.py:963",
         None,
     );
     object::assert_(
@@ -4908,7 +4908,7 @@ fn r#test_linux_package_smoke_reuses_native_build_runner(__args: Args) -> Object
             &object::str_("\"platform\":\"Linux\""),
             &object::local(&r#desktop_job, "desktop_job"),
         ),
-        "unit/test_forward_port_workflow.py:962",
+        "unit/test_forward_port_workflow.py:964",
         None,
     );
     object::assert_(
@@ -4931,7 +4931,7 @@ fn r#test_linux_package_smoke_reuses_native_build_runner(__args: Args) -> Object
             ),
             &Object::Int(4),
         ),
-        "unit/test_forward_port_workflow.py:963",
+        "unit/test_forward_port_workflow.py:965",
         None,
     );
     Object::None
@@ -5019,7 +5019,7 @@ fn r#test_macos_installer_smokes_reuse_the_single_native_arm64_runner(__args: Ar
             &object::str_("\"target\":\"mac\""),
             &object::local(&r#prepare_job, "prepare_job"),
         ),
-        "unit/test_forward_port_workflow.py:979",
+        "unit/test_forward_port_workflow.py:981",
         None,
     );
     object::assert_(
@@ -5027,7 +5027,7 @@ fn r#test_macos_installer_smokes_reuse_the_single_native_arm64_runner(__args: Ar
             &object::str_("\"os\":\"macos-26\",\"arch\":\"arm64\",\"target\":\"mac\""),
             &object::local(&r#native_job, "native_job"),
         ),
-        "unit/test_forward_port_workflow.py:980",
+        "unit/test_forward_port_workflow.py:982",
         None,
     );
     object::assert_(
@@ -5035,7 +5035,7 @@ fn r#test_macos_installer_smokes_reuse_the_single_native_arm64_runner(__args: Ar
             &object::str_("Install and launch macOS packages"),
             &object::local(&r#native_job, "native_job"),
         ),
-        "unit/test_forward_port_workflow.py:981",
+        "unit/test_forward_port_workflow.py:983",
         None,
     );
     object::assert_(
@@ -5043,7 +5043,7 @@ fn r#test_macos_installer_smokes_reuse_the_single_native_arm64_runner(__args: Ar
             &object::str_("for format in dmg zip"),
             &object::local(&r#native_job, "native_job"),
         ),
-        "unit/test_forward_port_workflow.py:982",
+        "unit/test_forward_port_workflow.py:984",
         None,
     );
     r#macos_install_step = object::getitem(
@@ -5072,7 +5072,7 @@ fn r#test_macos_installer_smokes_reuse_the_single_native_arm64_runner(__args: Ar
             &object::str_("timeout-minutes:"),
             &object::local(&r#macos_install_step, "macos_install_step"),
         ),
-        "unit/test_forward_port_workflow.py:986",
+        "unit/test_forward_port_workflow.py:988",
         None,
     );
     object::assert_(
@@ -5084,7 +5084,7 @@ fn r#test_macos_installer_smokes_reuse_the_single_native_arm64_runner(__args: Ar
             ),
             &Object::Int(1),
         ),
-        "unit/test_forward_port_workflow.py:987",
+        "unit/test_forward_port_workflow.py:989",
         None,
     );
     object::assert_(
@@ -5092,7 +5092,7 @@ fn r#test_macos_installer_smokes_reuse_the_single_native_arm64_runner(__args: Ar
             &object::str_("\"$executable\" --tests"),
             &object::local(&r#macos_install_step, "macos_install_step"),
         ),
-        "unit/test_forward_port_workflow.py:988",
+        "unit/test_forward_port_workflow.py:990",
         None,
     );
     object::assert_(
@@ -5104,7 +5104,7 @@ fn r#test_macos_installer_smokes_reuse_the_single_native_arm64_runner(__args: Ar
             ),
             &Object::Int(1),
         ),
-        "unit/test_forward_port_workflow.py:989",
+        "unit/test_forward_port_workflow.py:991",
         None,
     );
     object::assert_(
@@ -5112,7 +5112,7 @@ fn r#test_macos_installer_smokes_reuse_the_single_native_arm64_runner(__args: Ar
             &object::str_("sleep 20"),
             &object::local(&r#macos_install_step, "macos_install_step"),
         ),
-        "unit/test_forward_port_workflow.py:990",
+        "unit/test_forward_port_workflow.py:992",
         None,
     );
     object::assert_(
@@ -5120,7 +5120,7 @@ fn r#test_macos_installer_smokes_reuse_the_single_native_arm64_runner(__args: Ar
             &object::str_("kill \"$pid\""),
             &object::local(&r#macos_install_step, "macos_install_step"),
         ),
-        "unit/test_forward_port_workflow.py:991",
+        "unit/test_forward_port_workflow.py:993",
         None,
     );
     object::assert_(
@@ -5128,7 +5128,7 @@ fn r#test_macos_installer_smokes_reuse_the_single_native_arm64_runner(__args: Ar
             &object::str_("--signal=TERM 300s"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_forward_port_workflow.py:992",
+        "unit/test_forward_port_workflow.py:994",
         None,
     );
     object::assert_(
@@ -5136,7 +5136,7 @@ fn r#test_macos_installer_smokes_reuse_the_single_native_arm64_runner(__args: Ar
             &object::str_("\"platform\":\"macOS\""),
             &object::local(&r#desktop_job, "desktop_job"),
         ),
-        "unit/test_forward_port_workflow.py:993",
+        "unit/test_forward_port_workflow.py:995",
         None,
     );
     Object::None

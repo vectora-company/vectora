@@ -17,7 +17,6 @@ static LOCAL: Table = Table {
 
 fn r#_client(__args: Args) -> Object {
     let mut r#handler = __args.bind(0, "handler", None);
-    let mut r#kwargs = __args.rest_kw(&["handler"]);
     let mut r#http_client = Object::Unbound;
     r#http_client = object::call(
         &object::name("backend.llm.openai.client.OpenAIClient"),
@@ -52,8 +51,7 @@ fn r#_client(__args: Args) -> Object {
                 ("model", object::str_("gpt-5")),
                 ("client", object::local(&r#http_client, "http_client")),
             ],
-        )
-        .spread(None, Some(object::local(&r#kwargs, "kwargs"))),
+        ),
     );
     Object::None
 }
@@ -142,7 +140,7 @@ fn r#TestAgenerate__test_prompt_simples_devolve_conteudo(__args: Args) -> Object
                 ),
                 &object::str_("Olá da OpenAI"),
             ),
-            "unit/test_openai_chat_client.py:53",
+            "unit/test_openai_chat_client.py:58",
             None,
         );
         object::assert_(
@@ -150,7 +148,7 @@ fn r#TestAgenerate__test_prompt_simples_devolve_conteudo(__args: Args) -> Object
                 &object::getattr(&object::local(&r#resultado, "resultado"), "role"),
                 &object::name("backend.vtypes.message.MessageRole.ASSISTANT"),
             ),
-            "unit/test_openai_chat_client.py:54",
+            "unit/test_openai_chat_client.py:59",
             None,
         );
         Object::None
@@ -360,14 +358,23 @@ fn r#TestConversaoDeMensagens__test_roles_traduzidos_e_tool_message_vira_functio
         ));
         r#tipos = {
             let mut __out = Vec::new();
-            for __item3 in object::iter(&object::getitem(
-                &object::local(&r#capturado, "capturado"),
-                &object::str_("input"),
+            for __item3 in object::iter(&object::call(
+                &object::name("tests.json_values.as_list"),
+                Args::new(
+                    vec![object::getitem(
+                        &object::local(&r#capturado, "capturado"),
+                        &object::str_("input"),
+                    )],
+                    vec![],
+                ),
             )) {
                 let mut r#item = Object::Unbound;
                 r#item = __item3;
                 __out.push(object::call_method(
-                    &object::local(&r#item, "item"),
+                    &object::call(
+                        &object::name("tests.json_values.as_object"),
+                        Args::new(vec![object::local(&r#item, "item")], vec![]),
+                    ),
                     "get",
                     Args::new(vec![object::str_("type")], vec![]),
                 ));
@@ -376,14 +383,23 @@ fn r#TestConversaoDeMensagens__test_roles_traduzidos_e_tool_message_vira_functio
         };
         r#roles = {
             let mut __out = Vec::new();
-            for __item4 in object::iter(&object::getitem(
-                &object::local(&r#capturado, "capturado"),
-                &object::str_("input"),
+            for __item4 in object::iter(&object::call(
+                &object::name("tests.json_values.as_list"),
+                Args::new(
+                    vec![object::getitem(
+                        &object::local(&r#capturado, "capturado"),
+                        &object::str_("input"),
+                    )],
+                    vec![],
+                ),
             )) {
                 let mut r#item = Object::Unbound;
                 r#item = __item4;
                 __out.push(object::call_method(
-                    &object::local(&r#item, "item"),
+                    &object::call(
+                        &object::name("tests.json_values.as_object"),
+                        Args::new(vec![object::local(&r#item, "item")], vec![]),
+                    ),
                     "get",
                     Args::new(vec![object::str_("role")], vec![]),
                 ));
@@ -403,7 +419,7 @@ fn r#TestConversaoDeMensagens__test_roles_traduzidos_e_tool_message_vira_functio
                     object::str_("assistant"),
                 ]),
             ),
-            "unit/test_openai_chat_client.py:91",
+            "unit/test_openai_chat_client.py:96",
             None,
         );
         object::assert_(
@@ -414,24 +430,26 @@ fn r#TestConversaoDeMensagens__test_roles_traduzidos_e_tool_message_vira_functio
                 ),
                 &object::str_("function_call_output"),
             ),
-            "unit/test_openai_chat_client.py:92",
+            "unit/test_openai_chat_client.py:97",
             None,
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::getitem(
-                        &object::getitem(
-                            &object::local(&r#capturado, "capturado"),
-                            &object::str_("input"),
-                        ),
-                        &object::neg(&Object::Int(1)),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#capturado, "capturado"),
+                            object::str_("input"),
+                            object::neg(&Object::Int(1)),
+                            object::str_("call_id"),
+                        ],
+                        vec![],
                     ),
-                    &object::str_("call_id"),
                 ),
                 &object::str_("call_1"),
             ),
-            "unit/test_openai_chat_client.py:93",
+            "unit/test_openai_chat_client.py:98",
             None,
         );
         Object::None
@@ -525,15 +543,17 @@ fn r#TestConversaoDeMensagens__test_bloco_de_imagem_nao_e_descartado(__args: Arg
                 vec![],
             ),
         ));
-        r#partes = object::getitem(
-            &object::getitem(
-                &object::getitem(
-                    &object::local(&r#capturado, "capturado"),
-                    &object::str_("input"),
-                ),
-                &Object::Int(0),
+        r#partes = object::call(
+            &object::name("tests.json_values.dig"),
+            Args::new(
+                vec![
+                    object::local(&r#capturado, "capturado"),
+                    object::str_("input"),
+                    Object::Int(0),
+                    object::str_("content"),
+                ],
+                vec![],
             ),
-            &object::str_("content"),
         );
         object::assert_(
             &object::in_(
@@ -541,9 +561,12 @@ fn r#TestConversaoDeMensagens__test_bloco_de_imagem_nao_e_descartado(__args: Arg
                     (object::str_("type"), object::str_("input_text")),
                     (object::str_("text"), object::str_("olha essa imagem")),
                 ]),
-                &object::local(&r#partes, "partes"),
+                &object::call(
+                    &object::name("tests.json_values.as_list"),
+                    Args::new(vec![object::local(&r#partes, "partes")], vec![]),
+                ),
             ),
-            "unit/test_openai_chat_client.py:118",
+            "unit/test_openai_chat_client.py:123",
             None,
         );
         object::assert_(
@@ -555,9 +578,12 @@ fn r#TestConversaoDeMensagens__test_bloco_de_imagem_nao_e_descartado(__args: Arg
                         object::str_("data:image/png;base64,abc"),
                     ),
                 ]),
-                &object::local(&r#partes, "partes"),
+                &object::call(
+                    &object::name("tests.json_values.as_list"),
+                    Args::new(vec![object::local(&r#partes, "partes")], vec![]),
+                ),
             ),
-            "unit/test_openai_chat_client.py:119",
+            "unit/test_openai_chat_client.py:124",
             None,
         );
         Object::None
@@ -711,7 +737,7 @@ fn r#TestToolCalling__test_strict_schema_normaliza_opcionais(__args: Args) -> Ob
         );
         object::assert_(
             &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-            "unit/test_openai_chat_client.py:159",
+            "unit/test_openai_chat_client.py:164",
             None,
         );
         object::await_(object::call_method(
@@ -734,30 +760,47 @@ fn r#TestToolCalling__test_strict_schema_normaliza_opcionais(__args: Args) -> Ob
                 vec![("tools", object::list(vec![object::local(&r#spec, "spec")]))],
             ),
         ));
-        r#tool = object::getitem(
-            &object::getitem(
-                &object::local(&r#capturado, "capturado"),
-                &object::str_("tools"),
+        r#tool = object::call(
+            &object::name("tests.json_values.dig"),
+            Args::new(
+                vec![
+                    object::local(&r#capturado, "capturado"),
+                    object::str_("tools"),
+                    Object::Int(0),
+                ],
+                vec![],
             ),
-            &Object::Int(0),
         );
         object::assert_(
             &object::is(
-                &object::getitem(&object::local(&r#tool, "tool"), &object::str_("strict")),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![object::local(&r#tool, "tool"), object::str_("strict")],
+                        vec![],
+                    ),
+                ),
                 &Object::Bool(true),
             ),
-            "unit/test_openai_chat_client.py:166",
+            "unit/test_openai_chat_client.py:171",
             None,
         );
         object::assert_(
             &object::is(
-                &object::getitem(
-                    &object::getitem(&object::local(&r#tool, "tool"), &object::str_("parameters")),
-                    &object::str_("additionalProperties"),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#tool, "tool"),
+                            object::str_("parameters"),
+                            object::str_("additionalProperties"),
+                        ],
+                        vec![],
+                    ),
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_openai_chat_client.py:167",
+            "unit/test_openai_chat_client.py:172",
             None,
         );
         object::assert_(
@@ -765,19 +808,29 @@ fn r#TestToolCalling__test_strict_schema_normaliza_opcionais(__args: Args) -> Ob
                 &object::call(
                     &object::name("builtins.set"),
                     Args::new(
-                        vec![object::getitem(
-                            &object::getitem(
-                                &object::local(&r#tool, "tool"),
-                                &object::str_("parameters"),
+                        vec![object::call(
+                            &object::name("tests.json_values.as_list"),
+                            Args::new(
+                                vec![object::call(
+                                    &object::name("tests.json_values.dig"),
+                                    Args::new(
+                                        vec![
+                                            object::local(&r#tool, "tool"),
+                                            object::str_("parameters"),
+                                            object::str_("required"),
+                                        ],
+                                        vec![],
+                                    ),
+                                )],
+                                vec![],
                             ),
-                            &object::str_("required"),
                         )],
                         vec![],
                     ),
                 ),
                 &object::set(vec![object::str_("query"), object::str_("limit")]),
             ),
-            "unit/test_openai_chat_client.py:168",
+            "unit/test_openai_chat_client.py:173",
             None,
         );
         Object::None
@@ -863,7 +916,7 @@ fn r#TestToolCalling__test_tool_call_nao_streaming_volta_montada(__args: Args) -
                     ),
                 )]),
             ),
-            "unit/test_openai_chat_client.py:191",
+            "unit/test_openai_chat_client.py:196",
             None,
         );
         object::assert_(
@@ -871,7 +924,7 @@ fn r#TestToolCalling__test_tool_call_nao_streaming_volta_montada(__args: Args) -
                 &object::getattr(&object::local(&r#resultado, "resultado"), "finish_reason"),
                 &object::str_("tool_calls"),
             ),
-            "unit/test_openai_chat_client.py:194",
+            "unit/test_openai_chat_client.py:199",
             None,
         );
         Object::None
@@ -947,7 +1000,7 @@ fn r#TestToolCalling__test_arguments_invalido_nao_derruba_a_resposta(__args: Arg
                 ),
                 &object::str_("somar"),
             ),
-            "unit/test_openai_chat_client.py:217",
+            "unit/test_openai_chat_client.py:222",
             None,
         );
         object::assert_(
@@ -961,7 +1014,7 @@ fn r#TestToolCalling__test_arguments_invalido_nao_derruba_a_resposta(__args: Arg
                     "args",
                 ),
             ),
-            "unit/test_openai_chat_client.py:218",
+            "unit/test_openai_chat_client.py:223",
             None,
         );
         Object::None
@@ -1098,7 +1151,7 @@ fn r#TestStreaming__test_chunks_de_texto_saem_na_ordem(__args: Args) -> Object {
         );
         object::assert_(
             &object::cmp_eq(&object::local(&r#text, "text"), &object::str_("Oi mundo")),
-            "unit/test_openai_chat_client.py:242",
+            "unit/test_openai_chat_client.py:247",
             None,
         );
         Object::None
@@ -1174,7 +1227,7 @@ fn r#TestStreaming__test_stream_sem_nenhum_chunk_util_nao_trava(__args: Args) ->
         };
         object::assert_(
             &object::cmp_eq(&object::local(&r#chunks, "chunks"), &object::list(vec![])),
-            "unit/test_openai_chat_client.py:258",
+            "unit/test_openai_chat_client.py:263",
             None,
         );
         Object::None
@@ -1363,7 +1416,7 @@ fn r#TestStreamingToolCallsEUsage__test_tool_call_fragmentada_em_varios_deltas_s
                 &object::local(&r#fragments, "fragments"),
                 &object::str_("{\"path\":\"a.py\"}"),
             ),
-            "unit/test_openai_chat_client.py:297",
+            "unit/test_openai_chat_client.py:302",
             None,
         );
         object::assert_(
@@ -1371,7 +1424,7 @@ fn r#TestStreamingToolCallsEUsage__test_tool_call_fragmentada_em_varios_deltas_s
                 &object::local(&r#names, "names"),
                 &object::set(vec![object::str_("file_read")]),
             ),
-            "unit/test_openai_chat_client.py:298",
+            "unit/test_openai_chat_client.py:303",
             None,
         );
         Object::None
@@ -1472,7 +1525,7 @@ fn r#TestStreamingToolCallsEUsage__test_done_sem_delta_anterior_traz_json_comple
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_openai_chat_client.py:323",
+            "unit/test_openai_chat_client.py:328",
             None,
         );
         object::assert_(
@@ -1489,7 +1542,7 @@ fn r#TestStreamingToolCallsEUsage__test_done_sem_delta_anterior_traz_json_comple
                 ),
                 &object::str_("{\"a\":1,\"b\":2}"),
             ),
-            "unit/test_openai_chat_client.py:324",
+            "unit/test_openai_chat_client.py:329",
             None,
         );
         Object::None
@@ -1596,7 +1649,7 @@ fn r#TestStreamingToolCallsEUsage__test_usage_do_response_completed_vira_usage_m
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_openai_chat_client.py:346",
+            "unit/test_openai_chat_client.py:351",
             None,
         );
         r#usage = object::getattr(
@@ -1605,7 +1658,7 @@ fn r#TestStreamingToolCallsEUsage__test_usage_do_response_completed_vira_usage_m
         );
         object::assert_(
             &object::is_not(&object::local(&r#usage, "usage"), &Object::None),
-            "unit/test_openai_chat_client.py:348",
+            "unit/test_openai_chat_client.py:353",
             None,
         );
         object::assert_(
@@ -1616,7 +1669,7 @@ fn r#TestStreamingToolCallsEUsage__test_usage_do_response_completed_vira_usage_m
                 ),
                 &Object::Int(10),
             ),
-            "unit/test_openai_chat_client.py:349",
+            "unit/test_openai_chat_client.py:354",
             None,
         );
         object::assert_(
@@ -1627,7 +1680,7 @@ fn r#TestStreamingToolCallsEUsage__test_usage_do_response_completed_vira_usage_m
                 ),
                 &Object::Int(3),
             ),
-            "unit/test_openai_chat_client.py:350",
+            "unit/test_openai_chat_client.py:355",
             None,
         );
         object::assert_(
@@ -1638,7 +1691,7 @@ fn r#TestStreamingToolCallsEUsage__test_usage_do_response_completed_vira_usage_m
                 ),
                 &Object::Int(13),
             ),
-            "unit/test_openai_chat_client.py:351",
+            "unit/test_openai_chat_client.py:356",
             None,
         );
         Object::None
@@ -1722,7 +1775,7 @@ fn r#test_payload_sends_thread_cache_key(__args: Args) -> Object {
             ),
             &object::str_("thread-1"),
         ),
-        "unit/test_openai_chat_client.py:364",
+        "unit/test_openai_chat_client.py:369",
         None,
     );
     object::assert_(
@@ -1741,7 +1794,7 @@ fn r#test_payload_sends_thread_cache_key(__args: Args) -> Object {
                 ),
             ),
         ),
-        "unit/test_openai_chat_client.py:365",
+        "unit/test_openai_chat_client.py:370",
         None,
     );
     Object::None

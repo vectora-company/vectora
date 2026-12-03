@@ -23,7 +23,7 @@ fn r#_parse(__args: Args) -> Object {
             "startswith",
             Args::new(vec![object::str_("data: ")], vec![]),
         ),
-        "unit/test_adapters_hitl_pre_approved.py:20",
+        "unit/test_adapters_hitl_pre_approved.py:22",
         None,
     );
     return object::call(
@@ -179,7 +179,7 @@ fn r#test_pre_approved_reflete_o_avaliador(__args: Args) -> Object {
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_adapters_hitl_pre_approved.py:58",
+            "unit/test_adapters_hitl_pre_approved.py:64",
             None,
         );
         Object::None
@@ -291,7 +291,7 @@ fn r#test_falha_no_avaliador_nao_derruba_o_stream(__args: Args) -> Object {
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_adapters_hitl_pre_approved.py:73",
+            "unit/test_adapters_hitl_pre_approved.py:81",
             None,
         );
         Object::None
@@ -339,7 +339,7 @@ fn r#test_pre_approved_nao_afeta_a_emissao_do_evento_hitl(__args: Args) -> Objec
         };
         object::assert_(
             &object::in_(&object::str_("hitl"), &object::local(&r#tipos, "tipos")),
-            "unit/test_adapters_hitl_pre_approved.py:84",
+            "unit/test_adapters_hitl_pre_approved.py:92",
             None,
         );
         Object::None

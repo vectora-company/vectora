@@ -42,7 +42,7 @@ fn r#TestPostgresMigrationRunner__test_upgrade_applies_schema_and_returns_true(
         ));
         object::assert_(
             &object::is(&object::local(&r#applied, "applied"), &Object::Bool(true)),
-            "integration/test_storage_postgres.py:35",
+            "integration/test_storage_postgres.py:40",
             None,
         );
         Object::None
@@ -222,7 +222,7 @@ mod conftest_0_pg_pool {
             }
             object::assert_(
                 &object::is_not(&object::local(&r#pool, "pool"), &Object::None),
-                "integration/conftest.py:192",
+                "integration/conftest.py:199",
                 None,
             );
             __yield.send(object::local(&r#pool, "pool"));
@@ -458,7 +458,7 @@ fn r#TestPostgresMigrationRunner__test_upgrade_idempotent(__args: Args) -> Objec
         ));
         object::assert_(
             &object::is(&object::local(&r#second, "second"), &Object::Bool(false)),
-            "integration/test_storage_postgres.py:46",
+            "integration/test_storage_postgres.py:51",
             None,
         );
         Object::None
@@ -492,7 +492,7 @@ fn r#TestPostgresMigrationRunner__test_schema_migrations_table_created(__args: A
         ));
         object::assert_(
             &object::is_not(&object::local(&r#row, "row"), &Object::None),
-            "integration/test_storage_postgres.py:61",
+            "integration/test_storage_postgres.py:68",
             None,
         );
         Object::None
@@ -526,7 +526,7 @@ fn r#TestPostgresMigrationRunner__test_status_reflects_applied_state(__args: Arg
                     vec![],
                 ),
             ),
-            "integration/test_storage_postgres.py:75",
+            "integration/test_storage_postgres.py:84",
             None,
         );
         object::assert_(
@@ -534,7 +534,7 @@ fn r#TestPostgresMigrationRunner__test_status_reflects_applied_state(__args: Arg
                 &object::getattr(&object::local(&r#pending, "pending"), "applied"),
                 &Object::Bool(false),
             ),
-            "integration/test_storage_postgres.py:76",
+            "integration/test_storage_postgres.py:85",
             None,
         );
         object::await_(object::call_method(
@@ -552,7 +552,7 @@ fn r#TestPostgresMigrationRunner__test_status_reflects_applied_state(__args: Arg
                 &object::getattr(&object::local(&r#applied, "applied"), "applied"),
                 &Object::Bool(true),
             ),
-            "integration/test_storage_postgres.py:80",
+            "integration/test_storage_postgres.py:89",
             None,
         );
         object::assert_(
@@ -560,7 +560,7 @@ fn r#TestPostgresMigrationRunner__test_status_reflects_applied_state(__args: Arg
                 &object::getattr(&object::local(&r#applied, "applied"), "drift"),
                 &Object::Bool(false),
             ),
-            "integration/test_storage_postgres.py:81",
+            "integration/test_storage_postgres.py:90",
             None,
         );
         object::assert_(
@@ -568,7 +568,7 @@ fn r#TestPostgresMigrationRunner__test_status_reflects_applied_state(__args: Arg
                 &object::getattr(&object::local(&r#applied, "applied"), "applied_at"),
                 &Object::None,
             ),
-            "integration/test_storage_postgres.py:82",
+            "integration/test_storage_postgres.py:91",
             None,
         );
         Object::None
@@ -826,7 +826,7 @@ fn r#TestMediaQuotaPostgres__test_reativa_estado_e_registra_transicao(__args: Ar
                             __left
                         }
                     },
-                    "integration/test_storage_postgres.py:138",
+                    "integration/test_storage_postgres.py:147",
                     None,
                 );
                 object::assert_(
@@ -842,7 +842,7 @@ fn r#TestMediaQuotaPostgres__test_reativa_estado_e_registra_transicao(__args: Ar
                             (object::str_("new_state"), object::str_("reserved")),
                         ])]),
                     ),
-                    "integration/test_storage_postgres.py:139",
+                    "integration/test_storage_postgres.py:148",
                     None,
                 );
                 let __manager4 = object::call_method(
@@ -867,7 +867,7 @@ fn r#TestMediaQuotaPostgres__test_reativa_estado_e_registra_transicao(__args: Ar
                     ));
                     object::assert_(
                         &object::cmp_eq(&object::local(&r#usage, "usage"), &Object::Int(1)),
-                        "integration/test_storage_postgres.py:152",
+                        "integration/test_storage_postgres.py:161",
                         None,
                     );
                     Flow::Normal
@@ -1023,7 +1023,7 @@ fn r#TestMediaQuotaPostgres__test_reapply_after_content_change_updates_checksum(
         ));
         object::assert_(
             &object::is(&object::local(&r#first, "first"), &Object::Bool(true)),
-            "integration/test_storage_postgres.py:187",
+            "integration/test_storage_postgres.py:196",
             None,
         );
         r#row = object::await_(object::call_method(
@@ -1038,7 +1038,7 @@ fn r#TestMediaQuotaPostgres__test_reapply_after_content_change_updates_checksum(
         ));
         object::assert_(
             &object::is_not(&object::local(&r#row, "row"), &Object::None),
-            "integration/test_storage_postgres.py:193",
+            "integration/test_storage_postgres.py:202",
             None,
         );
         r#status = object::await_(object::call_method(
@@ -1051,7 +1051,7 @@ fn r#TestMediaQuotaPostgres__test_reapply_after_content_change_updates_checksum(
                 &object::getattr(&object::local(&r#status, "status"), "applied"),
                 &Object::Bool(true),
             ),
-            "integration/test_storage_postgres.py:196",
+            "integration/test_storage_postgres.py:205",
             None,
         );
         object::assert_(
@@ -1059,7 +1059,7 @@ fn r#TestMediaQuotaPostgres__test_reapply_after_content_change_updates_checksum(
                 &object::getattr(&object::local(&r#status, "status"), "drift"),
                 &Object::Bool(false),
             ),
-            "integration/test_storage_postgres.py:197",
+            "integration/test_storage_postgres.py:206",
             None,
         );
         Object::None
@@ -1104,7 +1104,7 @@ fn r#TestMediaQuotaPostgres__test_upgrade_from_old_versioned_control_table(__arg
         ));
         object::assert_(
             &object::is(&object::local(&r#applied, "applied"), &Object::Bool(true)),
-            "integration/test_storage_postgres.py:222",
+            "integration/test_storage_postgres.py:233",
             None,
         );
         r#status = object::await_(object::call_method(
@@ -1117,7 +1117,7 @@ fn r#TestMediaQuotaPostgres__test_upgrade_from_old_versioned_control_table(__arg
                 &object::getattr(&object::local(&r#status, "status"), "applied"),
                 &Object::Bool(true),
             ),
-            "integration/test_storage_postgres.py:225",
+            "integration/test_storage_postgres.py:236",
             None,
         );
         object::assert_(
@@ -1125,7 +1125,7 @@ fn r#TestMediaQuotaPostgres__test_upgrade_from_old_versioned_control_table(__arg
                 &object::getattr(&object::local(&r#status, "status"), "drift"),
                 &Object::Bool(false),
             ),
-            "integration/test_storage_postgres.py:226",
+            "integration/test_storage_postgres.py:237",
             None,
         );
         Object::None
@@ -1165,7 +1165,7 @@ fn r#TestPostgresPool__test_pool_executes_select(__args: Args) -> Object {
         }
         object::assert_(
             &object::cmp_eq(&object::local(&r#result, "result"), &Object::Int(1)),
-            "integration/test_storage_postgres.py:237",
+            "integration/test_storage_postgres.py:248",
             None,
         );
         Object::None
@@ -1198,7 +1198,7 @@ fn r#TestPostgresPool__test_pool_multiple_connections(__args: Args) -> Object {
                 ));
                 object::assert_(
                     &object::cmp_eq(&object::local(&r#val, "val"), &Object::Int(42)),
-                    "integration/test_storage_postgres.py:246",
+                    "integration/test_storage_postgres.py:257",
                     None,
                 );
                 Flow::Normal
@@ -1268,7 +1268,7 @@ fn r#TestPostgresPool__test_get_pg_pool_factory(__args: Args) -> Object {
                 ));
                 object::assert_(
                     &object::is_not(&object::local(&r#pool, "pool"), &Object::None),
-                    "integration/test_storage_postgres.py:267",
+                    "integration/test_storage_postgres.py:278",
                     None,
                 );
                 let __manager13 = object::call_method(
@@ -1293,7 +1293,7 @@ fn r#TestPostgresPool__test_get_pg_pool_factory(__args: Args) -> Object {
                 }
                 object::assert_(
                     &object::cmp_eq(&object::local(&r#val, "val"), &Object::Int(1)),
-                    "integration/test_storage_postgres.py:270",
+                    "integration/test_storage_postgres.py:281",
                     None,
                 );
                 Flow::Normal
@@ -1544,7 +1544,7 @@ fn r#TestPostgresPool__test_get_pg_pool_free_tier_can_use_configured_postgres(
                 ));
                 object::assert_(
                     &object::is_not(&object::local(&r#pool, "pool"), &Object::None),
-                    "integration/test_storage_postgres.py:341",
+                    "integration/test_storage_postgres.py:358",
                     None,
                 );
                 Flow::Normal

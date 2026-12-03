@@ -180,7 +180,7 @@ fn r#TestIsFileNode__test_method_stub_is_file_node(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_context_graph_analyze.py:73",
+        "unit/test_context_graph_analyze.py:75",
         None,
     );
     Object::None
@@ -209,7 +209,7 @@ fn r#TestIsFileNode__test_label_matches_filename_is_file_node(__args: Args) -> O
             ),
             &Object::Bool(true),
         ),
-        "unit/test_context_graph_analyze.py:80",
+        "unit/test_context_graph_analyze.py:82",
         None,
     );
     Object::None
@@ -238,7 +238,7 @@ fn r#TestIsFileNode__test_regular_node_is_not_file_node(__args: Args) -> Object 
             ),
             &Object::Bool(false),
         ),
-        "unit/test_context_graph_analyze.py:87",
+        "unit/test_context_graph_analyze.py:89",
         None,
     );
     Object::None
@@ -267,7 +267,7 @@ fn r#TestIsFileNode__test_no_label_is_not_file_node(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_context_graph_analyze.py:94",
+        "unit/test_context_graph_analyze.py:96",
         None,
     );
     Object::None
@@ -296,7 +296,7 @@ fn r#TestIsFileNode__test_lone_function_stub_low_degree(__args: Args) -> Object 
             ),
             &Object::Bool(true),
         ),
-        "unit/test_context_graph_analyze.py:101",
+        "unit/test_context_graph_analyze.py:103",
         None,
     );
     Object::None
@@ -374,7 +374,7 @@ fn r#TestIsConceptNode__test_empty_source_is_concept(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_context_graph_analyze.py:110",
+        "unit/test_context_graph_analyze.py:112",
         None,
     );
     Object::None
@@ -403,7 +403,7 @@ fn r#TestIsConceptNode__test_no_extension_is_concept(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_context_graph_analyze.py:117",
+        "unit/test_context_graph_analyze.py:119",
         None,
     );
     Object::None
@@ -432,7 +432,7 @@ fn r#TestIsConceptNode__test_real_file_is_not_concept(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_context_graph_analyze.py:124",
+        "unit/test_context_graph_analyze.py:126",
         None,
     );
     Object::None
@@ -496,7 +496,7 @@ fn r#TestIsJsonKeyNode__test_json_noise_label_is_json_key_node(__args: Args) -> 
             ),
             &Object::Bool(true),
         ),
-        "unit/test_context_graph_analyze.py:133",
+        "unit/test_context_graph_analyze.py:135",
         None,
     );
     Object::None
@@ -525,7 +525,7 @@ fn r#TestIsJsonKeyNode__test_non_json_file_not_json_key_node(__args: Args) -> Ob
             ),
             &Object::Bool(false),
         ),
-        "unit/test_context_graph_analyze.py:140",
+        "unit/test_context_graph_analyze.py:142",
         None,
     );
     Object::None
@@ -554,7 +554,7 @@ fn r#TestIsJsonKeyNode__test_non_noise_label_not_json_key_node(__args: Args) -> 
             ),
             &Object::Bool(false),
         ),
-        "unit/test_context_graph_analyze.py:147",
+        "unit/test_context_graph_analyze.py:149",
         None,
     );
     Object::None
@@ -612,7 +612,7 @@ fn r#TestGodNodes__test_returns_most_connected(__args: Args) -> Object {
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_graph_analyze.py:156",
+        "unit/test_context_graph_analyze.py:158",
         None,
     );
     object::assert_(
@@ -646,7 +646,7 @@ fn r#TestGodNodes__test_returns_most_connected(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_context_graph_analyze.py:157",
+        "unit/test_context_graph_analyze.py:159",
         None,
     );
     Object::None
@@ -733,7 +733,7 @@ fn r#TestGodNodes__test_excludes_builtins(__args: Args) -> Object {
     };
     object::assert_(
         &object::not_in(&object::str_("str_node"), &object::local(&r#ids, "ids")),
-        "unit/test_context_graph_analyze.py:169",
+        "unit/test_context_graph_analyze.py:171",
         None,
     );
     Object::None
@@ -755,7 +755,7 @@ fn r#TestGodNodes__test_empty_graph_returns_empty(__args: Args) -> Object {
             ),
             &object::list(vec![]),
         ),
-        "unit/test_context_graph_analyze.py:174",
+        "unit/test_context_graph_analyze.py:176",
         None,
     );
     Object::None
@@ -827,7 +827,7 @@ fn r#TestSurprisingConnections__test_single_source_uses_cross_community(__args: 
                 vec![],
             ),
         ),
-        "unit/test_context_graph_analyze.py:184",
+        "unit/test_context_graph_analyze.py:186",
         None,
     );
     Object::None
@@ -853,7 +853,7 @@ fn r#TestSurprisingConnections__test_multi_source_uses_cross_file(__args: Args) 
                 vec![],
             ),
         ),
-        "unit/test_context_graph_analyze.py:191",
+        "unit/test_context_graph_analyze.py:193",
         None,
     );
     Object::None
@@ -875,7 +875,7 @@ fn r#TestSurprisingConnections__test_empty_graph_returns_empty(__args: Args) -> 
             ),
             &object::list(vec![]),
         ),
-        "unit/test_context_graph_analyze.py:196",
+        "unit/test_context_graph_analyze.py:198",
         None,
     );
     Object::None
@@ -955,14 +955,14 @@ fn r#TestSuggestQuestions__test_returns_list_of_questions(__args: Args) -> Objec
                 vec![],
             ),
         ),
-        "unit/test_context_graph_analyze.py:206",
+        "unit/test_context_graph_analyze.py:208",
         None,
     );
     for __item4 in object::iter(&object::local(&r#result, "result")) {
         r#q = __item4;
         object::assert_(
             &object::in_(&object::str_("type"), &object::local(&r#q, "q")),
-            "unit/test_context_graph_analyze.py:208",
+            "unit/test_context_graph_analyze.py:210",
             None,
         );
     }
@@ -993,7 +993,7 @@ fn r#TestSuggestQuestions__test_returns_no_signal_when_empty_graph(__args: Args)
             ),
             &object::str_("no_signal"),
         ),
-        "unit/test_context_graph_analyze.py:215",
+        "unit/test_context_graph_analyze.py:217",
         None,
     );
     Object::None
@@ -1067,7 +1067,7 @@ fn r#TestSuggestQuestions__test_ambiguous_edges_generate_questions(__args: Args)
             &object::str_("ambiguous_edge"),
             &object::local(&r#types, "types"),
         ),
-        "unit/test_context_graph_analyze.py:228",
+        "unit/test_context_graph_analyze.py:230",
         None,
     );
     Object::None
@@ -1145,30 +1145,41 @@ fn r#TestGraphDiff__test_detects_new_nodes(__args: Args) -> Object {
             &object::call(
                 &object::name("builtins.len"),
                 Args::new(
-                    vec![object::getitem(
-                        &object::local(&r#diff, "diff"),
-                        &object::str_("new_nodes"),
+                    vec![object::call(
+                        &object::name("tests.json_values.as_list"),
+                        Args::new(
+                            vec![object::getitem(
+                                &object::local(&r#diff, "diff"),
+                                &object::str_("new_nodes"),
+                            )],
+                            vec![],
+                        ),
                     )],
                     vec![],
                 ),
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_graph_analyze.py:241",
+        "unit/test_context_graph_analyze.py:243",
         None,
     );
     object::assert_(
         &object::cmp_eq(
-            &object::getitem(
-                &object::getitem(
-                    &object::getitem(&object::local(&r#diff, "diff"), &object::str_("new_nodes")),
-                    &Object::Int(0),
+            &object::call(
+                &object::name("tests.json_values.dig"),
+                Args::new(
+                    vec![
+                        object::local(&r#diff, "diff"),
+                        object::str_("new_nodes"),
+                        Object::Int(0),
+                        object::str_("id"),
+                    ],
+                    vec![],
                 ),
-                &object::str_("id"),
             ),
             &object::str_("b"),
         ),
-        "unit/test_context_graph_analyze.py:242",
+        "unit/test_context_graph_analyze.py:244",
         None,
     );
     Object::None
@@ -1211,16 +1222,22 @@ fn r#TestGraphDiff__test_detects_removed_nodes(__args: Args) -> Object {
             &object::call(
                 &object::name("builtins.len"),
                 Args::new(
-                    vec![object::getitem(
-                        &object::local(&r#diff, "diff"),
-                        &object::str_("removed_nodes"),
+                    vec![object::call(
+                        &object::name("tests.json_values.as_list"),
+                        Args::new(
+                            vec![object::getitem(
+                                &object::local(&r#diff, "diff"),
+                                &object::str_("removed_nodes"),
+                            )],
+                            vec![],
+                        ),
                     )],
                     vec![],
                 ),
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_graph_analyze.py:253",
+        "unit/test_context_graph_analyze.py:255",
         None,
     );
     Object::None
@@ -1248,7 +1265,7 @@ fn r#TestGraphDiff__test_no_changes_summary(__args: Args) -> Object {
             &object::getitem(&object::local(&r#diff, "diff"), &object::str_("summary")),
             &object::str_("no changes"),
         ),
-        "unit/test_context_graph_analyze.py:261",
+        "unit/test_context_graph_analyze.py:263",
         None,
     );
     Object::None
@@ -1304,16 +1321,22 @@ fn r#TestGraphDiff__test_detects_new_edges(__args: Args) -> Object {
             &object::call(
                 &object::name("builtins.len"),
                 Args::new(
-                    vec![object::getitem(
-                        &object::local(&r#diff, "diff"),
-                        &object::str_("new_edges"),
+                    vec![object::call(
+                        &object::name("tests.json_values.as_list"),
+                        Args::new(
+                            vec![object::getitem(
+                                &object::local(&r#diff, "diff"),
+                                &object::str_("new_edges"),
+                            )],
+                            vec![],
+                        ),
                     )],
                     vec![],
                 ),
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_graph_analyze.py:274",
+        "unit/test_context_graph_analyze.py:276",
         None,
     );
     Object::None
@@ -1426,16 +1449,22 @@ fn r#TestFindImportCycles__test_detects_cycle(__args: Args) -> Object {
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_graph_analyze.py:291",
+        "unit/test_context_graph_analyze.py:293",
         None,
     );
     object::assert_(
         &{
             let __left = object::in_(
                 &object::str_("a.ts"),
-                &object::getitem(
-                    &object::getitem(&object::local(&r#cycles, "cycles"), &Object::Int(0)),
-                    &object::str_("cycle"),
+                &object::call(
+                    &object::name("tests.json_values.as_container"),
+                    Args::new(
+                        vec![object::getitem(
+                            &object::getitem(&object::local(&r#cycles, "cycles"), &Object::Int(0)),
+                            &object::str_("cycle"),
+                        )],
+                        vec![],
+                    ),
                 ),
             );
             if object::truthy(&__left) {
@@ -1443,14 +1472,23 @@ fn r#TestFindImportCycles__test_detects_cycle(__args: Args) -> Object {
             } else {
                 object::in_(
                     &object::str_("b.ts"),
-                    &object::getitem(
-                        &object::getitem(&object::local(&r#cycles, "cycles"), &Object::Int(0)),
-                        &object::str_("cycle"),
+                    &object::call(
+                        &object::name("tests.json_values.as_container"),
+                        Args::new(
+                            vec![object::getitem(
+                                &object::getitem(
+                                    &object::local(&r#cycles, "cycles"),
+                                    &Object::Int(0),
+                                ),
+                                &object::str_("cycle"),
+                            )],
+                            vec![],
+                        ),
                     ),
                 )
             }
         },
-        "unit/test_context_graph_analyze.py:292",
+        "unit/test_context_graph_analyze.py:294",
         None,
     );
     Object::None
@@ -1503,7 +1541,7 @@ fn r#TestFindImportCycles__test_no_cycle_returns_empty(__args: Args) -> Object {
             ),
             &object::list(vec![]),
         ),
-        "unit/test_context_graph_analyze.py:303",
+        "unit/test_context_graph_analyze.py:307",
         None,
     );
     Object::None
@@ -1525,7 +1563,7 @@ fn r#TestFindImportCycles__test_empty_graph_returns_empty(__args: Args) -> Objec
             ),
             &object::list(vec![]),
         ),
-        "unit/test_context_graph_analyze.py:308",
+        "unit/test_context_graph_analyze.py:312",
         None,
     );
     Object::None
@@ -1591,7 +1629,7 @@ fn r#TestFindImportCycles__test_non_import_edges_skipped(__args: Args) -> Object
             ),
             &object::list(vec![]),
         ),
-        "unit/test_context_graph_analyze.py:318",
+        "unit/test_context_graph_analyze.py:322",
         None,
     );
     Object::None

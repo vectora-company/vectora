@@ -62,16 +62,7 @@ fn r#FakeClient__connect(__args: Args) -> Object {
 
 fn r#FakeClient__tools(__args: Args) -> Object {
     let mut self__ = __args.bind(0, "self", None);
-    return object::dict(vec![
-        (
-            object::str_("echo"),
-            object::call(&object::name("builtins.object"), Args::new(vec![], vec![])),
-        ),
-        (
-            object::str_("secret"),
-            object::call(&object::name("builtins.object"), Args::new(vec![], vec![])),
-        ),
-    ]);
+    return object::list(vec![object::str_("echo"), object::str_("secret")]);
     Object::None
 }
 
@@ -387,7 +378,7 @@ fn r#test_install_registers_inactive_extension_with_no_grants(__args: Args) -> O
                 &object::getattr(&object::local(&r#record, "record"), "state"),
                 &object::name("backend.extensions.models.ExtensionState.INACTIVE"),
             ),
-            "unit/test_extension_host.py:143",
+            "unit/test_extension_host.py:147",
             None,
         );
         object::assert_(
@@ -398,7 +389,7 @@ fn r#test_install_registers_inactive_extension_with_no_grants(__args: Args) -> O
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_extension_host.py:144",
+            "unit/test_extension_host.py:148",
             None,
         );
         object::assert_(
@@ -418,7 +409,7 @@ fn r#test_install_registers_inactive_extension_with_no_grants(__args: Args) -> O
                 },
                 &object::list(vec![object::str_("demo")]),
             ),
-            "unit/test_extension_host.py:145",
+            "unit/test_extension_host.py:149",
             None,
         );
         Object::None
@@ -469,7 +460,7 @@ fn r#test_install_rejects_digest_mismatch(__args: Args) -> Object {
                 ),
                 &object::str_("integrity"),
             ),
-            "unit/test_extension_host.py:155",
+            "unit/test_extension_host.py:159",
             None,
         );
         Object::None
@@ -553,7 +544,7 @@ fn r#test_install_rejects_bundle_outside_host_directory(__args: Args) -> Object 
                 ),
                 &object::str_("invalid"),
             ),
-            "unit/test_extension_host.py:171",
+            "unit/test_extension_host.py:175",
             None,
         );
         Object::None
@@ -601,7 +592,7 @@ fn r#test_install_rejects_unsafe_commands(__args: Args) -> Object {
                 ),
                 &object::str_("invalid"),
             ),
-            "unit/test_extension_host.py:181",
+            "unit/test_extension_host.py:185",
             None,
         );
         Object::None
@@ -648,7 +639,7 @@ fn r#test_install_rejects_incompatible_host_api(__args: Args) -> Object {
                 ),
                 &object::str_("incompatible"),
             ),
-            "unit/test_extension_host.py:188",
+            "unit/test_extension_host.py:192",
             None,
         );
         Object::None
@@ -722,7 +713,7 @@ fn r#test_install_rejects_duplicate_contribution(__args: Args) -> Object {
                 ),
                 &object::str_("conflict"),
             ),
-            "unit/test_extension_host.py:200",
+            "unit/test_extension_host.py:204",
             None,
         );
         Object::None
@@ -868,7 +859,7 @@ fn r#test_activate_starts_the_extension_in_the_jail_with_granted_hosts(__args: A
                 ),
                 &object::name("backend.extensions.models.ExtensionState.ACTIVE"),
             ),
-            "unit/test_extension_host.py:229",
+            "unit/test_extension_host.py:233",
             None,
         );
         object::assert_(
@@ -879,7 +870,7 @@ fn r#test_activate_starts_the_extension_in_the_jail_with_granted_hosts(__args: A
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_extension_host.py:230",
+            "unit/test_extension_host.py:234",
             None,
         );
         object::assert_(
@@ -890,7 +881,7 @@ fn r#test_activate_starts_the_extension_in_the_jail_with_granted_hosts(__args: A
                 ),
                 &object::list(vec![object::str_("api.exemplo.com")]),
             ),
-            "unit/test_extension_host.py:231",
+            "unit/test_extension_host.py:235",
             None,
         );
         object::assert_(
@@ -901,7 +892,7 @@ fn r#test_activate_starts_the_extension_in_the_jail_with_granted_hosts(__args: A
                 ),
                 &object::dict(vec![]),
             ),
-            "unit/test_extension_host.py:232",
+            "unit/test_extension_host.py:236",
             None,
         );
         Object::None
@@ -957,7 +948,7 @@ fn r#test_activate_failure_marks_failed_and_closes_the_client(__args: Args) -> O
                 ),
                 &object::str_("failed"),
             ),
-            "unit/test_extension_host.py:244",
+            "unit/test_extension_host.py:248",
             None,
         );
         object::assert_(
@@ -972,7 +963,7 @@ fn r#test_activate_failure_marks_failed_and_closes_the_client(__args: Args) -> O
                 ),
                 &object::name("backend.extensions.models.ExtensionState.FAILED"),
             ),
-            "unit/test_extension_host.py:245",
+            "unit/test_extension_host.py:249",
             None,
         );
         object::assert_(
@@ -986,7 +977,7 @@ fn r#test_activate_failure_marks_failed_and_closes_the_client(__args: Args) -> O
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_extension_host.py:246",
+            "unit/test_extension_host.py:250",
             None,
         );
         Object::None
@@ -1060,7 +1051,7 @@ fn r#test_activate_rechecks_integrity_of_the_installed_bytes(__args: Args) -> Ob
                 ),
                 &object::str_("integrity"),
             ),
-            "unit/test_extension_host.py:261",
+            "unit/test_extension_host.py:265",
             None,
         );
         object::assert_(
@@ -1075,7 +1066,7 @@ fn r#test_activate_rechecks_integrity_of_the_installed_bytes(__args: Args) -> Ob
                 ),
                 &object::name("backend.extensions.models.ExtensionState.FAILED"),
             ),
-            "unit/test_extension_host.py:262",
+            "unit/test_extension_host.py:266",
             None,
         );
         object::assert_(
@@ -1083,7 +1074,7 @@ fn r#test_activate_rechecks_integrity_of_the_installed_bytes(__args: Args) -> Ob
                 &object::getattr(&__class_FakeClient(), "instances"),
                 &object::list(vec![]),
             ),
-            "unit/test_extension_host.py:263",
+            "unit/test_extension_host.py:267",
             None,
         );
         Object::None
@@ -1118,7 +1109,7 @@ fn r#test_call_tool_forwards_only_the_explicit_arguments(__args: Args) -> Object
                 &object::local(&r#result, "result"),
                 &object::str_("ok:echo"),
             ),
-            "unit/test_extension_host.py:278",
+            "unit/test_extension_host.py:282",
             None,
         );
         object::assert_(
@@ -1136,7 +1127,7 @@ fn r#test_call_tool_forwards_only_the_explicit_arguments(__args: Args) -> Object
                     Object::None,
                 ])]),
             ),
-            "unit/test_extension_host.py:279",
+            "unit/test_extension_host.py:283",
             None,
         );
         Object::None
@@ -1206,7 +1197,7 @@ fn r#test_call_tool_is_denied_without_a_grant(__args: Args) -> Object {
                 ),
                 &object::str_("denied"),
             ),
-            "unit/test_extension_host.py:289",
+            "unit/test_extension_host.py:293",
             None,
         );
         object::assert_(
@@ -1220,7 +1211,7 @@ fn r#test_call_tool_is_denied_without_a_grant(__args: Args) -> Object {
                 ),
                 &object::list(vec![]),
             ),
-            "unit/test_extension_host.py:290",
+            "unit/test_extension_host.py:294",
             None,
         );
         Object::None
@@ -1275,7 +1266,7 @@ fn r#test_call_tool_is_denied_in_another_workspace(__args: Args) -> Object {
                 ),
                 &object::str_("denied"),
             ),
-            "unit/test_extension_host.py:299",
+            "unit/test_extension_host.py:303",
             None,
         );
         Object::None
@@ -1330,7 +1321,7 @@ fn r#test_call_tool_is_denied_for_a_tool_the_extension_did_not_declare(__args: A
                 ),
                 &object::str_("denied"),
             ),
-            "unit/test_extension_host.py:310",
+            "unit/test_extension_host.py:314",
             None,
         );
         Object::None
@@ -1428,7 +1419,7 @@ fn r#test_call_tool_rejects_unserializable_and_oversized_arguments(__args: Args)
                 ),
                 &object::str_("invalid"),
             ),
-            "unit/test_extension_host.py:329",
+            "unit/test_extension_host.py:333",
             None,
         );
         object::assert_(
@@ -1439,7 +1430,7 @@ fn r#test_call_tool_rejects_unserializable_and_oversized_arguments(__args: Args)
                 ),
                 &object::str_("invalid"),
             ),
-            "unit/test_extension_host.py:330",
+            "unit/test_extension_host.py:334",
             None,
         );
         Object::None
@@ -1501,7 +1492,7 @@ fn r#test_call_tool_requires_an_active_extension(__args: Args) -> Object {
                 ),
                 &object::str_("not_active"),
             ),
-            "unit/test_extension_host.py:339",
+            "unit/test_extension_host.py:343",
             None,
         );
         Object::None
@@ -1557,7 +1548,7 @@ fn r#test_timeout_fails_the_extension_without_hanging_the_caller(__args: Args) -
                 ),
                 &object::str_("failed"),
             ),
-            "unit/test_extension_host.py:351",
+            "unit/test_extension_host.py:355",
             None,
         );
         object::assert_(
@@ -1572,7 +1563,7 @@ fn r#test_timeout_fails_the_extension_without_hanging_the_caller(__args: Args) -
                 ),
                 &object::name("backend.extensions.models.ExtensionState.FAILED"),
             ),
-            "unit/test_extension_host.py:352",
+            "unit/test_extension_host.py:356",
             None,
         );
         object::assert_(
@@ -1586,7 +1577,7 @@ fn r#test_timeout_fails_the_extension_without_hanging_the_caller(__args: Args) -
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_extension_host.py:353",
+            "unit/test_extension_host.py:357",
             None,
         );
         Object::None
@@ -1649,7 +1640,7 @@ fn r#test_crash_hides_the_internal_error_and_stops_the_process(__args: Args) -> 
                     "message",
                 ),
             ),
-            "unit/test_extension_host.py:365",
+            "unit/test_extension_host.py:369",
             None,
         );
         object::assert_(
@@ -1664,7 +1655,7 @@ fn r#test_crash_hides_the_internal_error_and_stops_the_process(__args: Args) -> 
                 ),
                 &object::name("backend.extensions.models.ExtensionState.FAILED"),
             ),
-            "unit/test_extension_host.py:366",
+            "unit/test_extension_host.py:370",
             None,
         );
         Object::None
@@ -1772,7 +1763,7 @@ fn r#test_revoked_extension_cannot_be_activated_or_reinstalled_with_same_bytes(
                 ),
                 &object::str_("revoked"),
             ),
-            "unit/test_extension_host.py:387",
+            "unit/test_extension_host.py:391",
             None,
         );
         object::assert_(
@@ -1783,7 +1774,7 @@ fn r#test_revoked_extension_cannot_be_activated_or_reinstalled_with_same_bytes(
                 ),
                 &object::str_("revoked"),
             ),
-            "unit/test_extension_host.py:388",
+            "unit/test_extension_host.py:392",
             None,
         );
         object::assert_(
@@ -1791,7 +1782,7 @@ fn r#test_revoked_extension_cannot_be_activated_or_reinstalled_with_same_bytes(
                 &object::getattr(&object::local(&r#fixed, "fixed"), "state"),
                 &object::name("backend.extensions.models.ExtensionState.INACTIVE"),
             ),
-            "unit/test_extension_host.py:389",
+            "unit/test_extension_host.py:393",
             None,
         );
         Object::None
@@ -1843,7 +1834,7 @@ fn r#test_rollback_swaps_to_the_previous_release(__args: Args) -> Object {
                 ),
                 &object::str_("1.0.0"),
             ),
-            "unit/test_extension_host.py:398",
+            "unit/test_extension_host.py:402",
             None,
         );
         object::assert_(
@@ -1864,7 +1855,7 @@ fn r#test_rollback_swaps_to_the_previous_release(__args: Args) -> Object {
                     __left
                 }
             },
-            "unit/test_extension_host.py:399",
+            "unit/test_extension_host.py:403",
             None,
         );
         Object::None
@@ -1957,7 +1948,7 @@ fn r#test_remove_stops_the_process_and_deletes_the_bundle(__args: Args) -> Objec
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_extension_host.py:417",
+            "unit/test_extension_host.py:421",
             None,
         );
         object::assert_(
@@ -1966,7 +1957,7 @@ fn r#test_remove_stops_the_process_and_deletes_the_bundle(__args: Args) -> Objec
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_extension_host.py:418",
+            "unit/test_extension_host.py:422",
             None,
         );
         let __manager45 = object::call(
@@ -2051,7 +2042,7 @@ fn r#test_grants_must_reference_declared_tools(__args: Args) -> Object {
                 ),
                 &object::str_("invalid"),
             ),
-            "unit/test_extension_host.py:429",
+            "unit/test_extension_host.py:433",
             None,
         );
         Object::None
@@ -2099,7 +2090,7 @@ fn r#test_changing_granted_hosts_restarts_an_active_extension(__args: Args) -> O
                 &object::getattr(&object::local(&r#first, "first"), "closed"),
                 &Object::Bool(true),
             ),
-            "unit/test_extension_host.py:446",
+            "unit/test_extension_host.py:450",
             None,
         );
         object::assert_(
@@ -2119,7 +2110,7 @@ fn r#test_changing_granted_hosts_restarts_an_active_extension(__args: Args) -> O
                 ),
                 &object::list(vec![object::str_("outro.exemplo.com")]),
             ),
-            "unit/test_extension_host.py:447",
+            "unit/test_extension_host.py:451",
             None,
         );
         Object::None
@@ -2150,7 +2141,7 @@ fn r#test_only_active_extensions_contribute_to_the_interface(__args: Args) -> Ob
                 ),
                 &object::list(vec![]),
             ),
-            "unit/test_extension_host.py:456",
+            "unit/test_extension_host.py:460",
             None,
         );
         object::await_(object::call_method(
@@ -2185,7 +2176,7 @@ fn r#test_only_active_extensions_contribute_to_the_interface(__args: Args) -> Ob
                     object::str_("demo.settings_page.config"),
                 ]),
             ),
-            "unit/test_extension_host.py:461",
+            "unit/test_extension_host.py:465",
             None,
         );
         Object::None
@@ -2230,7 +2221,7 @@ fn r#test_registry_and_audit_survive_a_restart(__args: Args) -> Object {
                 ),
                 &object::name("backend.extensions.models.ExtensionState.ACTIVE"),
             ),
-            "unit/test_extension_host.py:472",
+            "unit/test_extension_host.py:476",
             None,
         );
         object::await_(object::call_method(
@@ -2249,7 +2240,7 @@ fn r#test_registry_and_audit_survive_a_restart(__args: Args) -> Object {
                 ),
                 &object::str_("demo"),
             ),
-            "unit/test_extension_host.py:475",
+            "unit/test_extension_host.py:479",
             None,
         );
         r#actions = {
@@ -2281,7 +2272,7 @@ fn r#test_registry_and_audit_survive_a_restart(__args: Args) -> Object {
                     object::str_("activate"),
                 ]),
             ),
-            "unit/test_extension_host.py:477",
+            "unit/test_extension_host.py:481",
             None,
         );
         Object::None
@@ -2311,7 +2302,7 @@ fn r#test_shutdown_stops_every_running_extension(__args: Args) -> Object {
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_extension_host.py:485",
+            "unit/test_extension_host.py:489",
             None,
         );
         Object::None

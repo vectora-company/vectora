@@ -35,7 +35,7 @@ fn r#TestGetExtractor__test_python_file_returns_extractor(__args: Args) -> Objec
     );
     object::assert_(
         &object::is_not(&object::local(&r#extractor, "extractor"), &Object::None),
-        "unit/test_context_graph_extract.py:22",
+        "unit/test_context_graph_extract.py:25",
         None,
     );
     object::assert_(
@@ -43,7 +43,7 @@ fn r#TestGetExtractor__test_python_file_returns_extractor(__args: Args) -> Objec
             &object::name("builtins.callable"),
             Args::new(vec![object::local(&r#extractor, "extractor")], vec![]),
         ),
-        "unit/test_context_graph_extract.py:23",
+        "unit/test_context_graph_extract.py:26",
         None,
     );
     Object::None
@@ -69,7 +69,7 @@ fn r#TestGetExtractor__test_typescript_file_returns_extractor(__args: Args) -> O
     );
     object::assert_(
         &object::is_not(&object::local(&r#extractor, "extractor"), &Object::None),
-        "unit/test_context_graph_extract.py:31",
+        "unit/test_context_graph_extract.py:34",
         None,
     );
     Object::None
@@ -95,7 +95,7 @@ fn r#TestGetExtractor__test_tsx_file_returns_extractor(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#extractor, "extractor"), &Object::None),
-        "unit/test_context_graph_extract.py:39",
+        "unit/test_context_graph_extract.py:42",
         None,
     );
     Object::None
@@ -121,7 +121,7 @@ fn r#TestGetExtractor__test_go_file_returns_extractor(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#extractor, "extractor"), &Object::None),
-        "unit/test_context_graph_extract.py:47",
+        "unit/test_context_graph_extract.py:50",
         None,
     );
     Object::None
@@ -148,7 +148,7 @@ fn r#TestGetExtractor__test_unknown_extension_returns_none(__args: Args) -> Obje
             ),
             &Object::None,
         ),
-        "unit/test_context_graph_extract.py:54",
+        "unit/test_context_graph_extract.py:57",
         None,
     );
     Object::None
@@ -175,7 +175,7 @@ fn r#TestGetExtractor__test_mcp_json_routed_to_mcp_extractor(__args: Args) -> Ob
             ),
             &object::name("backend.context_graph.mcp_ingest.extract_mcp_config"),
         ),
-        "unit/test_context_graph_extract.py:62",
+        "unit/test_context_graph_extract.py:65",
         None,
     );
     Object::None
@@ -202,7 +202,7 @@ fn r#TestGetExtractor__test_pyproject_toml_routed_to_manifest(__args: Args) -> O
             ),
             &object::name("backend.context_graph.manifest_ingest.extract_package_manifest"),
         ),
-        "unit/test_context_graph_extract.py:72",
+        "unit/test_context_graph_extract.py:75",
         None,
     );
     Object::None
@@ -229,7 +229,7 @@ fn r#TestGetExtractor__test_pom_xml_routed_to_manifest(__args: Args) -> Object {
             ),
             &object::name("backend.context_graph.manifest_ingest.extract_package_manifest"),
         ),
-        "unit/test_context_graph_extract.py:82",
+        "unit/test_context_graph_extract.py:85",
         None,
     );
     Object::None
@@ -255,7 +255,7 @@ fn r#TestGetExtractor__test_blade_php_returns_blade_extractor(__args: Args) -> O
     );
     object::assert_(
         &object::is_not(&object::local(&r#extractor, "extractor"), &Object::None),
-        "unit/test_context_graph_extract.py:90",
+        "unit/test_context_graph_extract.py:93",
         None,
     );
     Object::None
@@ -284,7 +284,7 @@ fn r#TestGetExtractor__test_json_non_mcp_returns_json_extractor(__args: Args) ->
             &object::local(&r#extractor, "extractor"),
             &object::name("backend.context_graph.mcp_ingest.extract_mcp_config"),
         ),
-        "unit/test_context_graph_extract.py:102",
+        "unit/test_context_graph_extract.py:105",
         None,
     );
     Object::None
@@ -398,7 +398,7 @@ fn r#TestSafeExtract__test_returns_dict_on_success(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#extractor, "extractor"), &Object::None),
-        "unit/test_context_graph_extract.py:112",
+        "unit/test_context_graph_extract.py:115",
         None,
     );
     r#result = object::call(
@@ -422,7 +422,7 @@ fn r#TestSafeExtract__test_returns_dict_on_success(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_context_graph_extract.py:114",
+        "unit/test_context_graph_extract.py:117",
         None,
     );
     Object::None
@@ -487,7 +487,7 @@ fn r#TestSafeExtract__test_returns_empty_on_exception(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_context_graph_extract.py:126",
+        "unit/test_context_graph_extract.py:129",
         None,
     );
     object::assert_(
@@ -506,7 +506,7 @@ fn r#TestSafeExtract__test_returns_empty_on_exception(__args: Args) -> Object {
                 object::not_in(&object::str_("nodes"), &object::local(&r#result, "result"))
             }
         },
-        "unit/test_context_graph_extract.py:127",
+        "unit/test_context_graph_extract.py:130",
         None,
     );
     Object::None
@@ -553,7 +553,7 @@ fn r#TestMakeId__test_deterministic(__args: Args) -> Object {
                 Args::new(vec![object::str_("module"), object::str_("fn")], vec![]),
             ),
         ),
-        "unit/test_context_graph_extract.py:134",
+        "unit/test_context_graph_extract.py:137",
         None,
     );
     Object::None
@@ -572,7 +572,7 @@ fn r#TestMakeId__test_different_inputs_different_ids(__args: Args) -> Object {
                 Args::new(vec![object::str_("module"), object::str_("fn_b")], vec![]),
             ),
         ),
-        "unit/test_context_graph_extract.py:139",
+        "unit/test_context_graph_extract.py:142",
         None,
     );
     Object::None
@@ -594,7 +594,7 @@ fn r#TestMakeId__test_returns_string(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_context_graph_extract.py:144",
+        "unit/test_context_graph_extract.py:147",
         None,
     );
     Object::None
@@ -643,12 +643,12 @@ fn r#TestFileStem__test_plain_stem_includes_parent(__args: Args) -> Object {
     );
     object::assert_(
         &object::in_(&object::str_("auth"), &object::local(&r#result, "result")),
-        "unit/test_context_graph_extract.py:154",
+        "unit/test_context_graph_extract.py:157",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("src"), &object::local(&r#result, "result")),
-        "unit/test_context_graph_extract.py:155",
+        "unit/test_context_graph_extract.py:158",
         None,
     );
     Object::None
@@ -671,7 +671,7 @@ fn r#TestFileStem__test_top_level_file_bare_stem(__args: Args) -> Object {
             &object::str_("Makefile"),
             &object::local(&r#result, "result"),
         ),
-        "unit/test_context_graph_extract.py:163",
+        "unit/test_context_graph_extract.py:166",
         None,
     );
     Object::None
@@ -714,12 +714,12 @@ fn r#TestSourceLocation__test_integer_line(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#result, "result"), &Object::None),
-        "unit/test_context_graph_extract.py:171",
+        "unit/test_context_graph_extract.py:174",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("42"), &object::local(&r#result, "result")),
-        "unit/test_context_graph_extract.py:172",
+        "unit/test_context_graph_extract.py:175",
         None,
     );
     Object::None
@@ -734,12 +734,12 @@ fn r#TestSourceLocation__test_string_line(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#result, "result"), &Object::None),
-        "unit/test_context_graph_extract.py:178",
+        "unit/test_context_graph_extract.py:181",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("10"), &object::local(&r#result, "result")),
-        "unit/test_context_graph_extract.py:179",
+        "unit/test_context_graph_extract.py:182",
         None,
     );
     Object::None
@@ -755,7 +755,7 @@ fn r#TestSourceLocation__test_none_returns_none(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/test_context_graph_extract.py:184",
+        "unit/test_context_graph_extract.py:187",
         None,
     );
     Object::None
@@ -815,7 +815,7 @@ fn r#TestExtractPythonFile__test_extracts_function(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#extractor, "extractor"), &Object::None),
-        "unit/test_context_graph_extract.py:194",
+        "unit/test_context_graph_extract.py:197",
         None,
     );
     r#result = object::call(
@@ -870,7 +870,7 @@ fn r#TestExtractPythonFile__test_extracts_function(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_context_graph_extract.py:197",
+        "unit/test_context_graph_extract.py:200",
         None,
     );
     Object::None
@@ -901,7 +901,7 @@ fn r#TestExtractPythonFile__test_extracts_class(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#extractor, "extractor"), &Object::None),
-        "unit/test_context_graph_extract.py:205",
+        "unit/test_context_graph_extract.py:208",
         None,
     );
     r#result = object::call(
@@ -956,7 +956,7 @@ fn r#TestExtractPythonFile__test_extracts_class(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_context_graph_extract.py:208",
+        "unit/test_context_graph_extract.py:211",
         None,
     );
     Object::None
@@ -986,7 +986,7 @@ fn r#TestExtractPythonFile__test_empty_file_no_nodes(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#extractor, "extractor"), &Object::None),
-        "unit/test_context_graph_extract.py:216",
+        "unit/test_context_graph_extract.py:219",
         None,
     );
     r#result = object::call(
@@ -1010,7 +1010,7 @@ fn r#TestExtractPythonFile__test_empty_file_no_nodes(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_context_graph_extract.py:218",
+        "unit/test_context_graph_extract.py:221",
         None,
     );
     Object::None
@@ -1040,7 +1040,7 @@ fn r#TestExtractPythonFile__test_syntax_error_graceful(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#extractor, "extractor"), &Object::None),
-        "unit/test_context_graph_extract.py:226",
+        "unit/test_context_graph_extract.py:229",
         None,
     );
     r#result = object::call(
@@ -1064,7 +1064,7 @@ fn r#TestExtractPythonFile__test_syntax_error_graceful(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_context_graph_extract.py:228",
+        "unit/test_context_graph_extract.py:231",
         None,
     );
     Object::None
@@ -1123,7 +1123,7 @@ fn r#TestExtractTypeScriptFile__test_tree_sitter_language_aliases_use_pack_names
     );
     object::assert_(
         &object::is_not(&object::local(&r#language, "language"), &Object::None),
-        "unit/test_context_graph_extract.py:237",
+        "unit/test_context_graph_extract.py:240",
         None,
     );
     Object::None
@@ -1182,7 +1182,7 @@ fn r#TestExtractTypeScriptFile__test_extracts_function_ts(__args: Args) -> Objec
     );
     object::assert_(
         &object::is_not(&object::local(&r#extractor, "extractor"), &Object::None),
-        "unit/test_context_graph_extract.py:256",
+        "unit/test_context_graph_extract.py:259",
         None,
     );
     r#result = object::call(
@@ -1210,7 +1210,7 @@ fn r#TestExtractTypeScriptFile__test_extracts_function_ts(__args: Args) -> Objec
                 vec![],
             ),
         ),
-        "unit/test_context_graph_extract.py:258",
+        "unit/test_context_graph_extract.py:261",
         None,
     );
     Object::None
@@ -1242,7 +1242,7 @@ fn r#TestExtractTypeScriptFile__test_extracts_interface(__args: Args) -> Object 
     );
     object::assert_(
         &object::is_not(&object::local(&r#extractor, "extractor"), &Object::None),
-        "unit/test_context_graph_extract.py:268",
+        "unit/test_context_graph_extract.py:271",
         None,
     );
     r#result = object::call(
@@ -1266,7 +1266,7 @@ fn r#TestExtractTypeScriptFile__test_extracts_interface(__args: Args) -> Object 
                 vec![],
             ),
         ),
-        "unit/test_context_graph_extract.py:270",
+        "unit/test_context_graph_extract.py:273",
         None,
     );
     Object::None
@@ -1302,7 +1302,7 @@ fn r#TestExtractTypeScriptFile__test_tsx_uses_jsx_aware_tree_sitter_grammar(
     );
     object::assert_(
         &object::is_not(&object::local(&r#parsed, "parsed"), &Object::None),
-        "unit/test_context_graph_extract.py:285",
+        "unit/test_context_graph_extract.py:288",
         None,
     );
     let __values7 = object::unpack(&object::local(&r#parsed, "parsed"), 2);
@@ -1313,7 +1313,7 @@ fn r#TestExtractTypeScriptFile__test_tsx_uses_jsx_aware_tree_sitter_grammar(
             &object::local(&r#root, "root"),
             "has_error",
         )),
-        "unit/test_context_graph_extract.py:287",
+        "unit/test_context_graph_extract.py:290",
         None,
     );
     r#contains_jsx = object::func("contains_jsx", {
@@ -1360,7 +1360,7 @@ fn r#TestExtractTypeScriptFile__test_tsx_uses_jsx_aware_tree_sitter_grammar(
             &object::local(&r#contains_jsx, "contains_jsx"),
             Args::new(vec![object::local(&r#root, "root")], vec![]),
         ),
-        "unit/test_context_graph_extract.py:294",
+        "unit/test_context_graph_extract.py:297",
         None,
     );
     Object::None
@@ -1392,7 +1392,7 @@ fn r#TestExtractGdscriptFile__test_gd_routed_to_gdscript_extractor(__args: Args)
             ),
             &object::name("backend.context_graph.extract.extract_gdscript"),
         ),
-        "unit/test_context_graph_extract.py:308",
+        "unit/test_context_graph_extract.py:311",
         None,
     );
     Object::None
@@ -1441,7 +1441,7 @@ fn r#TestExtractGdscriptFile__test_extends_signal_function_and_calls(__args: Arg
     };
     object::assert_(
         &object::in_(&object::str_("Player"), &object::local(&r#labels, "labels")),
-        "unit/test_context_graph_extract.py:328",
+        "unit/test_context_graph_extract.py:331",
         None,
     );
     object::assert_(
@@ -1449,7 +1449,7 @@ fn r#TestExtractGdscriptFile__test_extends_signal_function_and_calls(__args: Arg
             &object::str_("CharacterBody2D"),
             &object::local(&r#labels, "labels"),
         ),
-        "unit/test_context_graph_extract.py:329",
+        "unit/test_context_graph_extract.py:332",
         None,
     );
     object::assert_(
@@ -1457,7 +1457,7 @@ fn r#TestExtractGdscriptFile__test_extends_signal_function_and_calls(__args: Arg
             &object::str_("signal died"),
             &object::local(&r#labels, "labels"),
         ),
-        "unit/test_context_graph_extract.py:330",
+        "unit/test_context_graph_extract.py:333",
         None,
     );
     object::assert_(
@@ -1465,7 +1465,7 @@ fn r#TestExtractGdscriptFile__test_extends_signal_function_and_calls(__args: Arg
             &object::str_("take_damage()"),
             &object::local(&r#labels, "labels"),
         ),
-        "unit/test_context_graph_extract.py:331",
+        "unit/test_context_graph_extract.py:334",
         None,
     );
     r#relations = {
@@ -1505,7 +1505,7 @@ fn r#TestExtractGdscriptFile__test_extends_signal_function_and_calls(__args: Arg
                 vec![],
             ),
         ),
-        "unit/test_context_graph_extract.py:334",
+        "unit/test_context_graph_extract.py:337",
         None,
     );
     r#call_targets = {
@@ -1551,7 +1551,7 @@ fn r#TestExtractGdscriptFile__test_extends_signal_function_and_calls(__args: Arg
                 vec![],
             ),
         ),
-        "unit/test_context_graph_extract.py:338",
+        "unit/test_context_graph_extract.py:341",
         None,
     );
     object::assert_(
@@ -1576,7 +1576,7 @@ fn r#TestExtractGdscriptFile__test_extends_signal_function_and_calls(__args: Arg
                 vec![],
             ),
         ),
-        "unit/test_context_graph_extract.py:339",
+        "unit/test_context_graph_extract.py:342",
         None,
     );
     Object::None
@@ -1678,7 +1678,7 @@ fn r#TestExtractGdscriptFile__test_extends_by_res_path_resolves_to_real_file(
                 vec![],
             ),
         ),
-        "unit/test_context_graph_extract.py:355",
+        "unit/test_context_graph_extract.py:358",
         None,
     );
     Object::None
@@ -1716,7 +1716,7 @@ fn r#TestExtractGdscriptFile__test_syntax_error_graceful(__args: Args) -> Object
                 vec![],
             ),
         ),
-        "unit/test_context_graph_extract.py:366",
+        "unit/test_context_graph_extract.py:369",
         None,
     );
     object::assert_(
@@ -1734,7 +1734,7 @@ fn r#TestExtractGdscriptFile__test_syntax_error_graceful(__args: Args) -> Object
                 vec![],
             ),
         ),
-        "unit/test_context_graph_extract.py:367",
+        "unit/test_context_graph_extract.py:370",
         None,
     );
     Object::None
@@ -1786,7 +1786,7 @@ fn r#TestExtractGdscriptFile__test_missing_dependency_degrades_gracefully(__args
                 ),
             ]),
         ),
-        "unit/test_context_graph_extract.py:380",
+        "unit/test_context_graph_extract.py:383",
         None,
     );
     Object::None
@@ -1818,7 +1818,7 @@ fn r#TestExtractGodotScene__test_tscn_routed_to_scene_extractor(__args: Args) ->
             ),
             &object::name("backend.context_graph.extract.extract_godot_scene"),
         ),
-        "unit/test_context_graph_extract.py:397",
+        "unit/test_context_graph_extract.py:400",
         None,
     );
     Object::None
@@ -1845,7 +1845,7 @@ fn r#TestExtractGodotScene__test_tres_routed_to_scene_extractor(__args: Args) ->
             ),
             &object::name("backend.context_graph.extract.extract_godot_scene"),
         ),
-        "unit/test_context_graph_extract.py:404",
+        "unit/test_context_graph_extract.py:407",
         None,
     );
     Object::None
@@ -1949,7 +1949,7 @@ fn r#TestExtractGodotScene__test_scene_attaching_script_emits_uses_edge_to_real_
                 vec![],
             ),
         ),
-        "unit/test_context_graph_extract.py:424",
+        "unit/test_context_graph_extract.py:427",
         None,
     );
     Object::None
@@ -1983,7 +1983,7 @@ fn r#TestExtractGodotScene__test_non_script_resource_produces_no_edge(__args: Ar
             &object::getitem(&object::local(&r#result, "result"), &object::str_("edges")),
             &object::list(vec![]),
         ),
-        "unit/test_context_graph_extract.py:443",
+        "unit/test_context_graph_extract.py:446",
         None,
     );
     Object::None
@@ -2028,7 +2028,7 @@ fn r#TestExtractGodotScene__test_oversized_scene_indexes_header_only_no_crash(
             ),
             &object::name("backend.context_graph.extract._GODOT_SCENE_MAX_BYTES"),
         ),
-        "unit/test_context_graph_extract.py:461",
+        "unit/test_context_graph_extract.py:464",
         None,
     );
     r#result = object::call(
@@ -2040,7 +2040,7 @@ fn r#TestExtractGodotScene__test_oversized_scene_indexes_header_only_no_crash(
             &object::getitem(&object::local(&r#result, "result"), &object::str_("edges")),
             &object::list(vec![]),
         ),
-        "unit/test_context_graph_extract.py:463",
+        "unit/test_context_graph_extract.py:466",
         None,
     );
     object::assert_(
@@ -2057,7 +2057,7 @@ fn r#TestExtractGodotScene__test_oversized_scene_indexes_header_only_no_crash(
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_graph_extract.py:464",
+        "unit/test_context_graph_extract.py:467",
         None,
     );
     Object::None
@@ -2100,7 +2100,7 @@ fn r#TestExtractGodotScene__test_scene_without_ext_resource_returns_only_file_no
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_graph_extract.py:474",
+        "unit/test_context_graph_extract.py:477",
         None,
     );
     object::assert_(
@@ -2108,7 +2108,7 @@ fn r#TestExtractGodotScene__test_scene_without_ext_resource_returns_only_file_no
             &object::getitem(&object::local(&r#result, "result"), &object::str_("edges")),
             &object::list(vec![]),
         ),
-        "unit/test_context_graph_extract.py:475",
+        "unit/test_context_graph_extract.py:478",
         None,
     );
     Object::None
@@ -2139,7 +2139,7 @@ fn r#TestExtractGodotScene__test_missing_file_returns_error_not_exception(__args
                 vec![],
             ),
         ),
-        "unit/test_context_graph_extract.py:481",
+        "unit/test_context_graph_extract.py:484",
         None,
     );
     object::assert_(
@@ -2148,7 +2148,7 @@ fn r#TestExtractGodotScene__test_missing_file_returns_error_not_exception(__args
             "get",
             Args::new(vec![object::str_("error")], vec![]),
         ),
-        "unit/test_context_graph_extract.py:482",
+        "unit/test_context_graph_extract.py:485",
         None,
     );
     Object::None
@@ -2170,12 +2170,12 @@ fn r#TestStripJsonc__test_removes_line_comments(__args: Args) -> Object {
     );
     object::assert_(
         &object::not_in(&object::str_("//"), &object::local(&r#result, "result")),
-        "unit/test_context_graph_extract.py:491",
+        "unit/test_context_graph_extract.py:494",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("value"), &object::local(&r#result, "result")),
-        "unit/test_context_graph_extract.py:492",
+        "unit/test_context_graph_extract.py:495",
         None,
     );
     Object::None
@@ -2192,7 +2192,7 @@ fn r#TestStripJsonc__test_removes_block_comments(__args: Args) -> Object {
     );
     object::assert_(
         &object::not_in(&object::str_("/*"), &object::local(&r#result, "result")),
-        "unit/test_context_graph_extract.py:499",
+        "unit/test_context_graph_extract.py:502",
         None,
     );
     Object::None
@@ -2208,11 +2208,17 @@ fn r#TestStripJsonc__test_preserves_urls(__args: Args) -> Object {
         Args::new(vec![object::local(&r#code, "code")], vec![]),
     );
     object::assert_(
-        &object::in_(
-            &object::str_("https://example.com"),
-            &object::local(&r#result, "result"),
+        &object::cmp_eq(
+            &object::call(
+                &object::name("json.loads"),
+                Args::new(vec![object::local(&r#result, "result")], vec![]),
+            ),
+            &object::dict(vec![(
+                object::str_("url"),
+                object::str_("https://example.com"),
+            )]),
         ),
-        "unit/test_context_graph_extract.py:506",
+        "unit/test_context_graph_extract.py:509",
         None,
     );
     Object::None
@@ -2279,12 +2285,12 @@ fn r#test_utf16_project_keeps_valid_input_and_rejects_entities(__args: Args) -> 
     );
     object::assert_(
         &object::getitem(&object::local(&r#valid, "valid"), &object::str_("nodes")),
-        "unit/test_context_graph_extract.py:519",
+        "unit/test_context_graph_extract.py:522",
         None,
     );
     object::assert_(
         &object::not_in(&object::str_("error"), &object::local(&r#valid, "valid")),
-        "unit/test_context_graph_extract.py:520",
+        "unit/test_context_graph_extract.py:523",
         None,
     );
     object::call_method(
@@ -2310,12 +2316,12 @@ fn r#test_utf16_project_keeps_valid_input_and_rejects_entities(__args: Args) -> 
             &object::getitem(&object::local(&r#denied, "denied"), &object::str_("nodes")),
             &object::list(vec![]),
         ),
-        "unit/test_context_graph_extract.py:527",
+        "unit/test_context_graph_extract.py:530",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("error"), &object::local(&r#denied, "denied")),
-        "unit/test_context_graph_extract.py:528",
+        "unit/test_context_graph_extract.py:531",
         None,
     );
     object::assert_(
@@ -2326,7 +2332,7 @@ fn r#test_utf16_project_keeps_valid_input_and_rejects_entities(__args: Args) -> 
                 Args::new(vec![object::local(&r#denied, "denied")], vec![]),
             ),
         ),
-        "unit/test_context_graph_extract.py:529",
+        "unit/test_context_graph_extract.py:532",
         None,
     );
     Object::None

@@ -156,7 +156,7 @@ fn r#TestListThreadsFiltersEmpty__test_omits_threads_with_zero_messages(__args: 
                 &object::local(&r#ids, "ids"),
                 &object::list(vec![object::str_("real1")]),
             ),
-            "unit/test_threads_empty_cleanup.py:61",
+            "unit/test_threads_empty_cleanup.py:63",
             None,
         );
         Object::None
@@ -183,7 +183,7 @@ fn r#TestListThreadsFiltersEmpty__test_empty_db_returns_empty_list(__args: Args)
                 &object::getattr(&object::local(&r#out, "out"), "threads"),
                 &object::list(vec![]),
             ),
-            "unit/test_threads_empty_cleanup.py:66",
+            "unit/test_threads_empty_cleanup.py:68",
             None,
         );
         Object::None
@@ -324,7 +324,7 @@ fn r#TestCleanupEmptyThreads__test_deletes_only_old_empty_threads(__args: Args) 
         }
         object::assert_(
             &object::cmp_eq(&object::local(&r#deleted, "deleted"), &Object::Int(1)),
-            "unit/test_threads_empty_cleanup.py:85",
+            "unit/test_threads_empty_cleanup.py:87",
             None,
         );
         object::assert_(
@@ -332,7 +332,7 @@ fn r#TestCleanupEmptyThreads__test_deletes_only_old_empty_threads(__args: Args) 
                 &object::local(&r#remaining, "remaining"),
                 &object::set(vec![object::str_("ghost-recent"), object::str_("real-old")]),
             ),
-            "unit/test_threads_empty_cleanup.py:86",
+            "unit/test_threads_empty_cleanup.py:88",
             None,
         );
         Object::None
@@ -368,7 +368,7 @@ fn r#TestCleanupEmptyThreads__test_no_empty_threads_deletes_nothing(__args: Args
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#deleted, "deleted"), &Object::Int(0)),
-            "unit/test_threads_empty_cleanup.py:95",
+            "unit/test_threads_empty_cleanup.py:97",
             None,
         );
         Object::None
@@ -505,7 +505,7 @@ fn r#TestCleanupNuncaApagaThreadRealSemCheckpointLegado__test_thread_real_antiga
         }
         object::assert_(
             &object::cmp_eq(&object::local(&r#deleted, "deleted"), &Object::Int(0)),
-            "unit/test_threads_empty_cleanup.py:133",
+            "unit/test_threads_empty_cleanup.py:135",
             None,
         );
         object::assert_(
@@ -513,7 +513,7 @@ fn r#TestCleanupNuncaApagaThreadRealSemCheckpointLegado__test_thread_real_antiga
                 &object::local(&r#remaining, "remaining"),
                 &object::set(vec![object::str_("conversa-real-antiga")]),
             ),
-            "unit/test_threads_empty_cleanup.py:134",
+            "unit/test_threads_empty_cleanup.py:136",
             None,
         );
         Object::None
@@ -593,7 +593,7 @@ fn r#TestCleanupNuncaApagaThreadRealSemCheckpointLegado__test_thread_real_sobrev
         }
         object::assert_(
             &object::cmp_eq(&object::local(&r#deleted, "deleted"), &Object::Int(0)),
-            "unit/test_threads_empty_cleanup.py:149",
+            "unit/test_threads_empty_cleanup.py:151",
             None,
         );
         object::assert_(
@@ -601,7 +601,7 @@ fn r#TestCleanupNuncaApagaThreadRealSemCheckpointLegado__test_thread_real_sobrev
                 &object::local(&r#remaining, "remaining"),
                 &object::set(vec![object::str_("conversa-real-antiga")]),
             ),
-            "unit/test_threads_empty_cleanup.py:150",
+            "unit/test_threads_empty_cleanup.py:152",
             None,
         );
         Object::None

@@ -104,7 +104,7 @@ fn r#TestVerifyGitHub__test_assinatura_valida(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_webhooks.py:62",
+        "unit/test_webhooks.py:67",
         None,
     );
     Object::None
@@ -137,7 +137,7 @@ fn r#TestVerifyGitHub__test_assinatura_invalida(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_webhooks.py:67",
+        "unit/test_webhooks.py:72",
         None,
     );
     Object::None
@@ -160,7 +160,7 @@ fn r#TestVerifyGitHub__test_sem_header(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_webhooks.py:70",
+        "unit/test_webhooks.py:75",
         None,
     );
     Object::None
@@ -190,7 +190,7 @@ fn r#TestVerifyGitHub__test_prefixo_errado(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_webhooks.py:75",
+        "unit/test_webhooks.py:80",
         None,
     );
     Object::None
@@ -256,7 +256,7 @@ fn r#TestVerifyGitLab__test_token_correto(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_webhooks.py:80",
+        "unit/test_webhooks.py:85",
         None,
     );
     Object::None
@@ -282,7 +282,7 @@ fn r#TestVerifyGitLab__test_token_errado(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_webhooks.py:86",
+        "unit/test_webhooks.py:91",
         None,
     );
     Object::None
@@ -305,7 +305,7 @@ fn r#TestVerifyGitLab__test_sem_header(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_webhooks.py:89",
+        "unit/test_webhooks.py:94",
         None,
     );
     Object::None
@@ -403,7 +403,7 @@ fn r#TestVerifyLinear__test_assinatura_valida(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_webhooks.py:100",
+        "unit/test_webhooks.py:105",
         None,
     );
     Object::None
@@ -431,7 +431,7 @@ fn r#TestVerifyLinear__test_assinatura_invalida(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_webhooks.py:104",
+        "unit/test_webhooks.py:109",
         None,
     );
     Object::None
@@ -569,7 +569,7 @@ fn r#TestVerifyMailgun__test_assinatura_valida(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_webhooks.py:118",
+        "unit/test_webhooks.py:123",
         None,
     );
     Object::None
@@ -608,7 +608,7 @@ fn r#TestVerifyMailgun__test_assinatura_invalida(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_webhooks.py:124",
+        "unit/test_webhooks.py:129",
         None,
     );
     Object::None
@@ -633,7 +633,7 @@ fn r#TestVerifyMailgun__test_payload_invalido(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_webhooks.py:127",
+        "unit/test_webhooks.py:132",
         None,
     );
     Object::None
@@ -805,7 +805,7 @@ fn r#TestWebhookEndpoint__test_github_assinatura_valida(__args: Args) -> Object 
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_webhooks.py:158",
+        "unit/test_webhooks.py:168",
         None,
     );
     object::call_method(
@@ -878,7 +878,7 @@ fn r#TestWebhookEndpoint__test_github_assinatura_invalida(__args: Args) -> Objec
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(401),
         ),
-        "unit/test_webhooks.py:175",
+        "unit/test_webhooks.py:185",
         None,
     );
     object::call_method(
@@ -932,7 +932,7 @@ fn r#TestWebhookEndpoint__test_sem_secret_configurado_rejeita(__args: Args) -> O
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(503),
         ),
-        "unit/test_webhooks.py:188",
+        "unit/test_webhooks.py:198",
         None,
     );
     object::call_method(
@@ -1029,7 +1029,7 @@ fn r#TestWebhookEndpoint__test_payload_malformado(__args: Args) -> Object {
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(400),
         ),
-        "unit/test_webhooks.py:210",
+        "unit/test_webhooks.py:220",
         None,
     );
     Object::None
@@ -1072,7 +1072,7 @@ fn r#TestWebhookEndpoint__test_provider_sem_verificador_rejeita(__args: Args) ->
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(503),
         ),
-        "unit/test_webhooks.py:218",
+        "unit/test_webhooks.py:228",
         None,
     );
     object::call_method(
@@ -1109,7 +1109,7 @@ fn r#TestWebhookEndpoint__test_provider_nao_suportado_e_rejeitado_antes_de_persi
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(404),
         ),
-        "unit/test_webhooks.py:226",
+        "unit/test_webhooks.py:236",
         None,
     );
     object::call_method(
@@ -1167,7 +1167,7 @@ fn r#TestSSEBridge__test_emit_sse_event_publica_no_canal_kv(__args: Args) -> Obj
             ),
             &Object::Int(1),
         ),
-        "unit/test_webhooks.py:245",
+        "unit/test_webhooks.py:255",
         None,
     );
     let __values14 = object::unpack(
@@ -1184,7 +1184,7 @@ fn r#TestSSEBridge__test_emit_sse_event_publica_no_canal_kv(__args: Args) -> Obj
             &object::local(&r#channel, "channel"),
             &object::name("backend.api.handlers.webhooks.CHANNEL_SSE"),
         ),
-        "unit/test_webhooks.py:247",
+        "unit/test_webhooks.py:257",
         None,
     );
     r#event = object::call(
@@ -1196,7 +1196,7 @@ fn r#TestSSEBridge__test_emit_sse_event_publica_no_canal_kv(__args: Args) -> Obj
             &object::getitem(&object::local(&r#event, "event"), &object::str_("provider")),
             &object::str_("github"),
         ),
-        "unit/test_webhooks.py:249",
+        "unit/test_webhooks.py:259",
         None,
     );
     object::assert_(
@@ -1207,7 +1207,7 @@ fn r#TestSSEBridge__test_emit_sse_event_publica_no_canal_kv(__args: Args) -> Obj
             ),
             &object::str_("push"),
         ),
-        "unit/test_webhooks.py:250",
+        "unit/test_webhooks.py:260",
         None,
     );
     object::assert_(
@@ -1218,7 +1218,7 @@ fn r#TestSSEBridge__test_emit_sse_event_publica_no_canal_kv(__args: Args) -> Obj
             ),
             &object::str_("main"),
         ),
-        "unit/test_webhooks.py:251",
+        "unit/test_webhooks.py:261",
         None,
     );
     Object::None
@@ -1261,7 +1261,7 @@ fn r#TestSSEBridge__test_on_remote_sse_event_entrega_para_filas(__args: Args) ->
                     "empty",
                     Args::new(vec![], vec![]),
                 )),
-                "unit/test_webhooks.py:268",
+                "unit/test_webhooks.py:278",
                 None,
             );
             r#event = object::call_method(
@@ -1274,18 +1274,25 @@ fn r#TestSSEBridge__test_on_remote_sse_event_entrega_para_filas(__args: Args) ->
                     &object::getitem(&object::local(&r#event, "event"), &object::str_("provider")),
                     &object::str_("github"),
                 ),
-                "unit/test_webhooks.py:270",
+                "unit/test_webhooks.py:280",
                 None,
             );
             object::assert_(
                 &object::cmp_eq(
-                    &object::getitem(
-                        &object::getitem(&object::local(&r#event, "event"), &object::str_("data")),
-                        &object::str_("ref"),
+                    &object::call(
+                        &object::name("tests.json_values.dig"),
+                        Args::new(
+                            vec![
+                                object::local(&r#event, "event"),
+                                object::str_("data"),
+                                object::str_("ref"),
+                            ],
+                            vec![],
+                        ),
                     ),
                     &object::str_("main"),
                 ),
-                "unit/test_webhooks.py:271",
+                "unit/test_webhooks.py:281",
                 None,
             );
             Flow::Normal
@@ -1470,21 +1477,25 @@ fn r#TestSSEBridge__test_emit_sse_event_ponta_a_ponta_via_kv_real(__args: Args) 
                                 ),
                                 &object::str_("linear"),
                             ),
-                            "unit/test_webhooks.py:315",
+                            "unit/test_webhooks.py:325",
                             None,
                         );
                         object::assert_(
                             &object::cmp_eq(
-                                &object::getitem(
-                                    &object::getitem(
-                                        &object::local(&r#event, "event"),
-                                        &object::str_("data"),
+                                &object::call(
+                                    &object::name("tests.json_values.dig"),
+                                    Args::new(
+                                        vec![
+                                            object::local(&r#event, "event"),
+                                            object::str_("data"),
+                                            object::str_("id"),
+                                        ],
+                                        vec![],
                                     ),
-                                    &object::str_("id"),
                                 ),
                                 &object::str_("ISS-1"),
                             ),
-                            "unit/test_webhooks.py:316",
+                            "unit/test_webhooks.py:326",
                             None,
                         );
                         Flow::Normal
@@ -1692,32 +1703,44 @@ fn r#TestGitHubHandlers__test_handle_github_workflow_run(__args: Args) -> Object
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_webhooks.py:356",
+            "unit/test_webhooks.py:366",
             None,
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::getitem(&object::local(&r#emitted, "emitted"), &Object::Int(0)),
-                    &object::str_("event_type"),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#emitted, "emitted"),
+                            Object::Int(0),
+                            object::str_("event_type"),
+                        ],
+                        vec![],
+                    ),
                 ),
                 &object::str_("workflow_run.completed"),
             ),
-            "unit/test_webhooks.py:357",
+            "unit/test_webhooks.py:367",
             None,
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::getitem(
-                        &object::getitem(&object::local(&r#emitted, "emitted"), &Object::Int(0)),
-                        &object::str_("data"),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#emitted, "emitted"),
+                            Object::Int(0),
+                            object::str_("data"),
+                            object::str_("conclusion"),
+                        ],
+                        vec![],
                     ),
-                    &object::str_("conclusion"),
                 ),
                 &object::str_("success"),
             ),
-            "unit/test_webhooks.py:358",
+            "unit/test_webhooks.py:368",
             None,
         );
         Object::None
@@ -1835,7 +1858,7 @@ fn r#TestGitHubHandlers__test_handle_github_pull_request(__args: Args) -> Object
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_webhooks.py:387",
+            "unit/test_webhooks.py:397",
             None,
         );
         Object::None
@@ -1926,27 +1949,39 @@ fn r#TestGitHubHandlers__test_handle_github_push(__args: Args) -> Object {
         }
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::getitem(&object::local(&r#emitted, "emitted"), &Object::Int(0)),
-                    &object::str_("event_type"),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#emitted, "emitted"),
+                            Object::Int(0),
+                            object::str_("event_type"),
+                        ],
+                        vec![],
+                    ),
                 ),
                 &object::str_("push"),
             ),
-            "unit/test_webhooks.py:410",
+            "unit/test_webhooks.py:420",
             None,
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::getitem(
-                        &object::getitem(&object::local(&r#emitted, "emitted"), &Object::Int(0)),
-                        &object::str_("data"),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#emitted, "emitted"),
+                            Object::Int(0),
+                            object::str_("data"),
+                            object::str_("commit_count"),
+                        ],
+                        vec![],
                     ),
-                    &object::str_("commit_count"),
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_webhooks.py:411",
+            "unit/test_webhooks.py:421",
             None,
         );
         Object::None
@@ -2066,16 +2101,21 @@ fn r#TestGitHubHandlers__test_handle_github_issues(__args: Args) -> Object {
         }
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::getitem(
-                        &object::getitem(&object::local(&r#emitted, "emitted"), &Object::Int(0)),
-                        &object::str_("data"),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#emitted, "emitted"),
+                            Object::Int(0),
+                            object::str_("data"),
+                            object::str_("issue_number"),
+                        ],
+                        vec![],
                     ),
-                    &object::str_("issue_number"),
                 ),
                 &Object::Int(10),
             ),
-            "unit/test_webhooks.py:443",
+            "unit/test_webhooks.py:453",
             None,
         );
         object::call_method(
@@ -2338,42 +2378,7 @@ fn r#TestObservabilityWebhookEndpoint__obs_db(__args: Args) -> Object {
                 object::setattr(
                     &object::local(&r#conn, "conn"),
                     "row_factory",
-                    object::func("<lambda>", {
-                        move |__args: Args| -> Object {
-                            let mut r#c = __args.bind(0, "c", None);
-                            let mut r#r = __args.bind(1, "r", None);
-                            object::call(
-                                &object::name("builtins.dict"),
-                                Args::new(
-                                    vec![object::call(
-                                        &object::name("builtins.zip"),
-                                        Args::new(
-                                            vec![
-                                                {
-                                                    let mut __out = Vec::new();
-                                                    for __item33 in object::iter(&object::getattr(
-                                                        &object::local(&r#c, "c"),
-                                                        "description",
-                                                    )) {
-                                                        let mut r#col = Object::Unbound;
-                                                        r#col = __item33;
-                                                        __out.push(object::getitem(
-                                                            &object::local(&r#col, "col"),
-                                                            &Object::Int(0),
-                                                        ));
-                                                    }
-                                                    object::list(__out)
-                                                },
-                                                object::local(&r#r, "r"),
-                                            ],
-                                            vec![("strict", Object::Bool(false))],
-                                        ),
-                                    )],
-                                    vec![],
-                                ),
-                            )
-                        }
-                    }),
+                    object::name("aiosqlite.Row"),
                 );
                 return object::local(&r#conn, "conn");
                 Object::None
@@ -2499,7 +2504,7 @@ fn r#TestObservabilityWebhookEndpoint__test_secret_invalido_retorna_401_e_nao_pr
     let mut r#client = __args.bind(1, "client", None);
     let mut r#mock_persist = Object::Unbound;
     let mut r#resp = Object::Unbound;
-    let __manager37 = object::call(
+    let __manager36 = object::call(
         &object::name("unittest.mock.patch.dict"),
         Args::new(
             vec![
@@ -2512,16 +2517,16 @@ fn r#TestObservabilityWebhookEndpoint__test_secret_invalido_retorna_401_e_nao_pr
             vec![],
         ),
     );
-    let __flow = object::with(&__manager37, |__entered34| {
-        let __manager36 = object::call(
+    let __flow = object::with(&__manager36, |__entered33| {
+        let __manager35 = object::call(
             &object::name("unittest.mock.patch"),
             Args::new(
                 vec![object::str_("backend.api.handlers.webhooks._persist_event")],
                 vec![("new_callable", object::name("unittest.mock.AsyncMock"))],
             ),
         );
-        let __flow = object::with(&__manager36, |__entered35| {
-            r#mock_persist = __entered35;
+        let __flow = object::with(&__manager35, |__entered34| {
+            r#mock_persist = __entered34;
             r#resp = object::call_method(
                 &object::local(&self__, "self"),
                 "_post",
@@ -2557,7 +2562,7 @@ fn r#TestObservabilityWebhookEndpoint__test_secret_invalido_retorna_401_e_nao_pr
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(401),
         ),
-        "unit/test_webhooks.py:557",
+        "unit/test_webhooks.py:567",
         None,
     );
     object::call_method(
@@ -2572,7 +2577,7 @@ fn r#TestObservabilityWebhookEndpoint__test_secret_ausente_retorna_401(__args: A
     let mut self__ = __args.bind(0, "self", None);
     let mut r#client = __args.bind(1, "client", None);
     let mut r#resp = Object::Unbound;
-    let __manager39 = object::call(
+    let __manager38 = object::call(
         &object::name("unittest.mock.patch.dict"),
         Args::new(
             vec![
@@ -2585,7 +2590,7 @@ fn r#TestObservabilityWebhookEndpoint__test_secret_ausente_retorna_401(__args: A
             vec![],
         ),
     );
-    let __flow = object::with(&__manager39, |__entered38| {
+    let __flow = object::with(&__manager38, |__entered37| {
         r#resp = object::call_method(
             &object::local(&self__, "self"),
             "_post",
@@ -2613,7 +2618,7 @@ fn r#TestObservabilityWebhookEndpoint__test_secret_ausente_retorna_401(__args: A
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(401),
         ),
-        "unit/test_webhooks.py:563",
+        "unit/test_webhooks.py:573",
         None,
     );
     Object::None
@@ -2625,14 +2630,14 @@ fn r#TestObservabilityWebhookEndpoint__test_secret_nao_configurado_no_servidor_r
     let mut self__ = __args.bind(0, "self", None);
     let mut r#client = __args.bind(1, "client", None);
     let mut r#resp = Object::Unbound;
-    let __manager41 = object::call(
+    let __manager40 = object::call(
         &object::name("unittest.mock.patch.dict"),
         Args::new(
             vec![object::str_("os.environ"), object::dict(vec![])],
             vec![("clear", Object::Bool(true))],
         ),
     );
-    let __flow = object::with(&__manager41, |__entered40| {
+    let __flow = object::with(&__manager40, |__entered39| {
         r#resp = object::call_method(
             &object::local(&self__, "self"),
             "_post",
@@ -2660,7 +2665,7 @@ fn r#TestObservabilityWebhookEndpoint__test_secret_nao_configurado_no_servidor_r
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(401),
         ),
-        "unit/test_webhooks.py:573",
+        "unit/test_webhooks.py:583",
         None,
     );
     Object::None
@@ -2671,7 +2676,7 @@ fn r#TestObservabilityWebhookEndpoint__test_payload_sem_title_retorna_400(__args
     let mut r#mock_persist = __args.bind(1, "mock_persist", None);
     let mut r#client = __args.bind(2, "client", None);
     let mut r#resp = Object::Unbound;
-    let __manager43 = object::call(
+    let __manager42 = object::call(
         &object::name("unittest.mock.patch.dict"),
         Args::new(
             vec![
@@ -2684,7 +2689,7 @@ fn r#TestObservabilityWebhookEndpoint__test_payload_sem_title_retorna_400(__args
             vec![],
         ),
     );
-    let __flow = object::with(&__manager43, |__entered42| {
+    let __flow = object::with(&__manager42, |__entered41| {
         r#resp = object::call_method(
             &object::local(&self__, "self"),
             "_post",
@@ -2709,7 +2714,7 @@ fn r#TestObservabilityWebhookEndpoint__test_payload_sem_title_retorna_400(__args
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(400),
         ),
-        "unit/test_webhooks.py:581",
+        "unit/test_webhooks.py:591",
         None,
     );
     object::call_method(
@@ -2727,7 +2732,7 @@ fn r#TestObservabilityWebhookEndpoint__test_payload_sem_external_id_retorna_400(
     let mut r#mock_persist = __args.bind(1, "mock_persist", None);
     let mut r#client = __args.bind(2, "client", None);
     let mut r#resp = Object::Unbound;
-    let __manager45 = object::call(
+    let __manager44 = object::call(
         &object::name("unittest.mock.patch.dict"),
         Args::new(
             vec![
@@ -2740,7 +2745,7 @@ fn r#TestObservabilityWebhookEndpoint__test_payload_sem_external_id_retorna_400(
             vec![],
         ),
     );
-    let __flow = object::with(&__manager45, |__entered44| {
+    let __flow = object::with(&__manager44, |__entered43| {
         r#resp = object::call_method(
             &object::local(&self__, "self"),
             "_post",
@@ -2768,7 +2773,7 @@ fn r#TestObservabilityWebhookEndpoint__test_payload_sem_external_id_retorna_400(
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(400),
         ),
-        "unit/test_webhooks.py:590",
+        "unit/test_webhooks.py:600",
         None,
     );
     object::call_method(
@@ -2793,7 +2798,7 @@ fn r#TestObservabilityWebhookEndpoint__test_severidade_mapeia_status_e_reentrega
         let mut r#resp_low = Object::Unbound;
         let mut r#tasks = Object::Unbound;
         let mut r#tasks_after = Object::Unbound;
-        let __manager47 = object::call(
+        let __manager46 = object::call(
             &object::name("unittest.mock.patch.dict"),
             Args::new(
                 vec![
@@ -2806,7 +2811,7 @@ fn r#TestObservabilityWebhookEndpoint__test_severidade_mapeia_status_e_reentrega
                 vec![],
             ),
         );
-        let __flow = object::with(&__manager47, |__entered46| {
+        let __flow = object::with(&__manager46, |__entered45| {
             r#anchor = object::await_(object::call(
                 &object::name("backend.scheduling.background_tasks.create_task"),
                 Args::new(
@@ -2836,7 +2841,7 @@ fn r#TestObservabilityWebhookEndpoint__test_severidade_mapeia_status_e_reentrega
             Flow::Continue => {}
             Flow::Normal => {}
         }
-        let __manager50 = object::call(
+        let __manager49 = object::call(
             &object::name("unittest.mock.patch.dict"),
             Args::new(
                 vec![
@@ -2849,7 +2854,7 @@ fn r#TestObservabilityWebhookEndpoint__test_severidade_mapeia_status_e_reentrega
                 vec![],
             ),
         );
-        let __flow = object::with(&__manager50, |__entered48| {
+        let __flow = object::with(&__manager49, |__entered47| {
             r#resp_critical = object::call_method(
                 &object::local(&self__, "self"),
                 "_post",
@@ -2881,7 +2886,7 @@ fn r#TestObservabilityWebhookEndpoint__test_severidade_mapeia_status_e_reentrega
                     ),
                     &Object::Int(200),
                 ),
-                "unit/test_webhooks.py:624",
+                "unit/test_webhooks.py:634",
                 None,
             );
             r#tasks = object::await_(object::call(
@@ -2896,9 +2901,9 @@ fn r#TestObservabilityWebhookEndpoint__test_severidade_mapeia_status_e_reentrega
             ));
             r#cards = {
                 let mut __out = Vec::new();
-                for __item49 in object::iter(&object::local(&r#tasks, "tasks")) {
+                for __item48 in object::iter(&object::local(&r#tasks, "tasks")) {
                     let mut r#t = Object::Unbound;
-                    r#t = __item49;
+                    r#t = __item48;
                     if !object::truthy(&object::cmp_eq(
                         &object::call_method(
                             &object::getattr(&object::local(&r#t, "t"), "trigger_config"),
@@ -2921,7 +2926,7 @@ fn r#TestObservabilityWebhookEndpoint__test_severidade_mapeia_status_e_reentrega
                     ),
                     &Object::Int(1),
                 ),
-                "unit/test_webhooks.py:630",
+                "unit/test_webhooks.py:640",
                 None,
             );
             object::assert_(
@@ -2932,7 +2937,7 @@ fn r#TestObservabilityWebhookEndpoint__test_severidade_mapeia_status_e_reentrega
                     ),
                     &object::str_("triage"),
                 ),
-                "unit/test_webhooks.py:631",
+                "unit/test_webhooks.py:641",
                 None,
             );
             r#resp_low = object::call_method(
@@ -2958,7 +2963,7 @@ fn r#TestObservabilityWebhookEndpoint__test_severidade_mapeia_status_e_reentrega
                     &object::getattr(&object::local(&r#resp_low, "resp_low"), "status_code"),
                     &Object::Int(200),
                 ),
-                "unit/test_webhooks.py:641",
+                "unit/test_webhooks.py:651",
                 None,
             );
             Flow::Normal
@@ -2981,9 +2986,9 @@ fn r#TestObservabilityWebhookEndpoint__test_severidade_mapeia_status_e_reentrega
         ));
         r#cards_after = {
             let mut __out = Vec::new();
-            for __item51 in object::iter(&object::local(&r#tasks_after, "tasks_after")) {
+            for __item50 in object::iter(&object::local(&r#tasks_after, "tasks_after")) {
                 let mut r#t = Object::Unbound;
-                r#t = __item51;
+                r#t = __item50;
                 if !object::truthy(&object::cmp_eq(
                     &object::call_method(
                         &object::getattr(&object::local(&r#t, "t"), "trigger_config"),
@@ -3006,7 +3011,7 @@ fn r#TestObservabilityWebhookEndpoint__test_severidade_mapeia_status_e_reentrega
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_webhooks.py:647",
+            "unit/test_webhooks.py:657",
             None,
         );
         object::assert_(
@@ -3020,7 +3025,7 @@ fn r#TestObservabilityWebhookEndpoint__test_severidade_mapeia_status_e_reentrega
                 ),
                 &object::str_("todo"),
             ),
-            "unit/test_webhooks.py:648",
+            "unit/test_webhooks.py:658",
             None,
         );
         object::assert_(
@@ -3034,7 +3039,7 @@ fn r#TestObservabilityWebhookEndpoint__test_severidade_mapeia_status_e_reentrega
                 ),
                 &object::str_("Erro 500 em /checkout (resolvido)"),
             ),
-            "unit/test_webhooks.py:649",
+            "unit/test_webhooks.py:659",
             None,
         );
         Object::None
@@ -3049,7 +3054,7 @@ fn r#TestObservabilityWebhookEndpoint__test_sem_task_ancora_nao_cria_card_mas_re
     let mut r#obs_db = __args.bind(2, "obs_db", None);
     object::coroutine(move || {
         let mut r#resp = Object::Unbound;
-        let __manager53 = object::call(
+        let __manager52 = object::call(
             &object::name("unittest.mock.patch.dict"),
             Args::new(
                 vec![
@@ -3062,7 +3067,7 @@ fn r#TestObservabilityWebhookEndpoint__test_sem_task_ancora_nao_cria_card_mas_re
                 vec![],
             ),
         );
-        let __flow = object::with(&__manager53, |__entered52| {
+        let __flow = object::with(&__manager52, |__entered51| {
             r#resp = object::call_method(
                 &object::local(&self__, "self"),
                 "_post",
@@ -3091,7 +3096,7 @@ fn r#TestObservabilityWebhookEndpoint__test_sem_task_ancora_nao_cria_card_mas_re
                 &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
                 &Object::Int(200),
             ),
-            "unit/test_webhooks.py:667",
+            "unit/test_webhooks.py:677",
             None,
         );
         Object::None

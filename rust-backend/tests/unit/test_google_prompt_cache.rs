@@ -179,7 +179,7 @@ fn r#test_large_prefix_becomes_cached_content_and_is_reused(__args: Args) -> Obj
                     __left
                 }
             },
-            "unit/test_google_prompt_cache.py:47",
+            "unit/test_google_prompt_cache.py:50",
             None,
         );
         object::assert_(
@@ -196,7 +196,7 @@ fn r#test_large_prefix_becomes_cached_content_and_is_reused(__args: Args) -> Obj
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_google_prompt_cache.py:48",
+            "unit/test_google_prompt_cache.py:51",
             None,
         );
         object::assert_(
@@ -210,7 +210,7 @@ fn r#test_large_prefix_becomes_cached_content_and_is_reused(__args: Args) -> Obj
                 ),
                 &object::str_("models/gemini-2.5-pro"),
             ),
-            "unit/test_google_prompt_cache.py:49",
+            "unit/test_google_prompt_cache.py:52",
             None,
         );
         object::assert_(
@@ -229,7 +229,7 @@ fn r#test_large_prefix_becomes_cached_content_and_is_reused(__args: Args) -> Obj
                         && object::truthy(&object::cmp_eq(&__c1, &__c2)),
                 )
             },
-            "unit/test_google_prompt_cache.py:50",
+            "unit/test_google_prompt_cache.py:53",
             None,
         );
         object::assert_(
@@ -237,12 +237,12 @@ fn r#test_large_prefix_becomes_cached_content_and_is_reused(__args: Args) -> Obj
                 &object::str_("systemInstruction"),
                 &object::local(&r#body1, "body1"),
             ),
-            "unit/test_google_prompt_cache.py:51",
+            "unit/test_google_prompt_cache.py:54",
             None,
         );
         object::assert_(
             &object::not_in(&object::str_("tools"), &object::local(&r#body1, "body1")),
-            "unit/test_google_prompt_cache.py:52",
+            "unit/test_google_prompt_cache.py:55",
             None,
         );
         object::assert_(
@@ -263,7 +263,7 @@ fn r#test_large_prefix_becomes_cached_content_and_is_reused(__args: Args) -> Obj
                 ),
                 &object::str_("oi"),
             ),
-            "unit/test_google_prompt_cache.py:53",
+            "unit/test_google_prompt_cache.py:56",
             None,
         );
         Object::None
@@ -308,7 +308,7 @@ fn r#test_small_prefix_does_not_use_cache(__args: Args) -> Object {
         r#used = __values3[1].clone();
         object::assert_(
             &object::is(&object::local(&r#used, "used"), &Object::Bool(false)),
-            "unit/test_google_prompt_cache.py:66",
+            "unit/test_google_prompt_cache.py:69",
             None,
         );
         object::assert_(
@@ -316,7 +316,7 @@ fn r#test_small_prefix_does_not_use_cache(__args: Args) -> Object {
                 &object::local(&r#body, "body"),
                 &object::local(&r#payload, "payload"),
             ),
-            "unit/test_google_prompt_cache.py:67",
+            "unit/test_google_prompt_cache.py:70",
             None,
         );
         object::assert_(
@@ -324,7 +324,7 @@ fn r#test_small_prefix_does_not_use_cache(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#client, "client"), "created"),
                 &object::list(vec![]),
             ),
-            "unit/test_google_prompt_cache.py:68",
+            "unit/test_google_prompt_cache.py:71",
             None,
         );
         Object::None
@@ -372,7 +372,7 @@ fn r#test_creation_failure_falls_back_and_does_not_retry_soon(__args: Args) -> O
                     __left
                 }
             },
-            "unit/test_google_prompt_cache.py:77",
+            "unit/test_google_prompt_cache.py:80",
             None,
         );
         r#ok = object::call(&__class__Client(), Args::new(vec![], vec![]));
@@ -404,7 +404,7 @@ fn r#test_creation_failure_falls_back_and_does_not_retry_soon(__args: Args) -> O
                     __left
                 }
             },
-            "unit/test_google_prompt_cache.py:81",
+            "unit/test_google_prompt_cache.py:84",
             None,
         );
         let __values6 = object::unpack(
@@ -425,7 +425,7 @@ fn r#test_creation_failure_falls_back_and_does_not_retry_soon(__args: Args) -> O
         r#used = __values6[1].clone();
         object::assert_(
             &object::is(&object::local(&r#used, "used"), &Object::Bool(true)),
-            "unit/test_google_prompt_cache.py:83",
+            "unit/test_google_prompt_cache.py:86",
             None,
         );
         Object::None
@@ -472,7 +472,7 @@ fn r#test_expired_cache_is_recreated(__args: Args) -> Object {
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_google_prompt_cache.py:91",
+            "unit/test_google_prompt_cache.py:94",
             None,
         );
         Object::None
@@ -538,7 +538,7 @@ fn r#test_disabled_in_settings(__args: Args) -> Object {
                     __left
                 }
             },
-            "unit/test_google_prompt_cache.py:104",
+            "unit/test_google_prompt_cache.py:107",
             None,
         );
         Object::None
@@ -731,7 +731,7 @@ fn r#test_agenerate_retries_without_cache_when_api_rejects_it(__args: Args) -> O
                 ),
                 &object::str_("ok"),
             ),
-            "unit/test_google_prompt_cache.py:151",
+            "unit/test_google_prompt_cache.py:156",
             None,
         );
         object::assert_(
@@ -742,7 +742,7 @@ fn r#test_agenerate_retries_without_cache_when_api_rejects_it(__args: Args) -> O
                     &Object::Int(0),
                 ),
             ),
-            "unit/test_google_prompt_cache.py:152",
+            "unit/test_google_prompt_cache.py:157",
             None,
         );
         object::assert_(
@@ -753,7 +753,7 @@ fn r#test_agenerate_retries_without_cache_when_api_rejects_it(__args: Args) -> O
                     &Object::Int(1),
                 ),
             ),
-            "unit/test_google_prompt_cache.py:153",
+            "unit/test_google_prompt_cache.py:158",
             None,
         );
         object::assert_(
@@ -764,7 +764,7 @@ fn r#test_agenerate_retries_without_cache_when_api_rejects_it(__args: Args) -> O
                     &Object::Int(1),
                 ),
             ),
-            "unit/test_google_prompt_cache.py:154",
+            "unit/test_google_prompt_cache.py:159",
             None,
         );
         Object::None
@@ -814,7 +814,7 @@ fn r#test_astream_retries_without_cache_when_api_rejects_it(__args: Args) -> Obj
                 &object::local(&r#texts, "texts"),
                 &object::list(vec![object::str_("ok")]),
             ),
-            "unit/test_google_prompt_cache.py:170",
+            "unit/test_google_prompt_cache.py:175",
             None,
         );
         object::assert_(
@@ -825,7 +825,7 @@ fn r#test_astream_retries_without_cache_when_api_rejects_it(__args: Args) -> Obj
                     &Object::Int(0),
                 ),
             ),
-            "unit/test_google_prompt_cache.py:171",
+            "unit/test_google_prompt_cache.py:176",
             None,
         );
         object::assert_(
@@ -836,7 +836,7 @@ fn r#test_astream_retries_without_cache_when_api_rejects_it(__args: Args) -> Obj
                     &Object::Int(1),
                 ),
             ),
-            "unit/test_google_prompt_cache.py:172",
+            "unit/test_google_prompt_cache.py:177",
             None,
         );
         Object::None

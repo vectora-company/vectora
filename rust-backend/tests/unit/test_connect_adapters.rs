@@ -52,7 +52,7 @@ fn r#test_telegram_traduz_texto_e_recusa_update_sem_conversa(__args: Args) -> Ob
     );
     object::assert_(
         &object::is_not(&object::local(&r#incoming, "incoming"), &Object::None),
-        "unit/test_connect_adapters.py:29",
+        "unit/test_connect_adapters.py:36",
         None,
     );
     object::assert_(
@@ -60,7 +60,7 @@ fn r#test_telegram_traduz_texto_e_recusa_update_sem_conversa(__args: Args) -> Ob
             &object::getattr(&object::local(&r#incoming, "incoming"), "platform"),
             &object::str_("telegram"),
         ),
-        "unit/test_connect_adapters.py:30",
+        "unit/test_connect_adapters.py:37",
         None,
     );
     object::assert_(
@@ -68,7 +68,7 @@ fn r#test_telegram_traduz_texto_e_recusa_update_sem_conversa(__args: Args) -> Ob
             &object::getattr(&object::local(&r#incoming, "incoming"), "platform_user_id"),
             &object::str_("42"),
         ),
-        "unit/test_connect_adapters.py:31",
+        "unit/test_connect_adapters.py:38",
         None,
     );
     object::assert_(
@@ -76,7 +76,7 @@ fn r#test_telegram_traduz_texto_e_recusa_update_sem_conversa(__args: Args) -> Ob
             &object::getattr(&object::local(&r#incoming, "incoming"), "text"),
             &object::str_("olá"),
         ),
-        "unit/test_connect_adapters.py:32",
+        "unit/test_connect_adapters.py:39",
         None,
     );
     r#sem_texto = object::call(
@@ -113,7 +113,7 @@ fn r#test_telegram_traduz_texto_e_recusa_update_sem_conversa(__args: Args) -> Ob
             ),
             &Object::None,
         ),
-        "unit/test_connect_adapters.py:40",
+        "unit/test_connect_adapters.py:47",
         None,
     );
     object::assert_(
@@ -130,7 +130,7 @@ fn r#test_telegram_traduz_texto_e_recusa_update_sem_conversa(__args: Args) -> Ob
             ),
             &Object::None,
         ),
-        "unit/test_connect_adapters.py:41",
+        "unit/test_connect_adapters.py:48",
         None,
     );
     r#so_espaco = object::call(
@@ -167,7 +167,7 @@ fn r#test_telegram_traduz_texto_e_recusa_update_sem_conversa(__args: Args) -> Ob
             ),
             &Object::None,
         ),
-        "unit/test_connect_adapters.py:45",
+        "unit/test_connect_adapters.py:52",
         None,
     );
     Object::None
@@ -277,7 +277,7 @@ fn r#test_telegram_handler_responde_e_nao_propaga_excecao(__args: Args) -> Objec
                 &object::local(&r#enviados, "enviados"),
                 &object::list(vec![object::str_("eco: oi")]),
             ),
-            "unit/test_connect_adapters.py:65",
+            "unit/test_connect_adapters.py:74",
             None,
         );
         r#_explode = object::func("_explode", {
@@ -315,7 +315,7 @@ fn r#test_telegram_handler_responde_e_nao_propaga_excecao(__args: Args) -> Objec
                 &object::local(&r#enviados, "enviados"),
                 &object::list(vec![object::str_("eco: oi")]),
             ),
-            "unit/test_connect_adapters.py:74",
+            "unit/test_connect_adapters.py:83",
             None,
         );
         Object::None
@@ -363,7 +363,7 @@ fn r#test_discord_ignora_a_propria_mensagem_e_aceita_a_do_usuario(__args: Args) 
     );
     object::assert_(
         &object::is_not(&object::local(&r#incoming, "incoming"), &Object::None),
-        "unit/test_connect_adapters.py:89",
+        "unit/test_connect_adapters.py:98",
         None,
     );
     object::assert_(
@@ -371,7 +371,7 @@ fn r#test_discord_ignora_a_propria_mensagem_e_aceita_a_do_usuario(__args: Args) 
             &object::getattr(&object::local(&r#incoming, "incoming"), "platform_user_id"),
             &object::str_("99"),
         ),
-        "unit/test_connect_adapters.py:90",
+        "unit/test_connect_adapters.py:99",
         None,
     );
     r#do_bot = object::call(
@@ -411,7 +411,7 @@ fn r#test_discord_ignora_a_propria_mensagem_e_aceita_a_do_usuario(__args: Args) 
             ),
             &Object::None,
         ),
-        "unit/test_connect_adapters.py:99",
+        "unit/test_connect_adapters.py:108",
         None,
     );
     r#do_bot_sem_flag = object::call(
@@ -451,7 +451,7 @@ fn r#test_discord_ignora_a_propria_mensagem_e_aceita_a_do_usuario(__args: Args) 
             ),
             &Object::None,
         ),
-        "unit/test_connect_adapters.py:106",
+        "unit/test_connect_adapters.py:115",
         None,
     );
     r#anexo = object::call(
@@ -491,7 +491,7 @@ fn r#test_discord_ignora_a_propria_mensagem_e_aceita_a_do_usuario(__args: Args) 
             ),
             &Object::None,
         ),
-        "unit/test_connect_adapters.py:113",
+        "unit/test_connect_adapters.py:122",
         None,
     );
     Object::None
@@ -512,7 +512,7 @@ fn r#test_slack_traduz_evento_e_recusa_eco_e_edicao(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#incoming, "incoming"), &Object::None),
-        "unit/test_connect_adapters.py:123",
+        "unit/test_connect_adapters.py:132",
         None,
     );
     object::assert_(
@@ -520,7 +520,7 @@ fn r#test_slack_traduz_evento_e_recusa_eco_e_edicao(__args: Args) -> Object {
             &object::getattr(&object::local(&r#incoming, "incoming"), "platform_user_id"),
             &object::str_("C1"),
         ),
-        "unit/test_connect_adapters.py:124",
+        "unit/test_connect_adapters.py:133",
         None,
     );
     object::assert_(
@@ -538,7 +538,7 @@ fn r#test_slack_traduz_evento_e_recusa_eco_e_edicao(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/test_connect_adapters.py:128",
+        "unit/test_connect_adapters.py:137",
         None,
     );
     object::assert_(
@@ -556,7 +556,7 @@ fn r#test_slack_traduz_evento_e_recusa_eco_e_edicao(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/test_connect_adapters.py:129",
+        "unit/test_connect_adapters.py:138",
         None,
     );
     object::assert_(
@@ -573,7 +573,7 @@ fn r#test_slack_traduz_evento_e_recusa_eco_e_edicao(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/test_connect_adapters.py:135",
+        "unit/test_connect_adapters.py:144",
         None,
     );
     object::assert_(
@@ -590,7 +590,7 @@ fn r#test_slack_traduz_evento_e_recusa_eco_e_edicao(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/test_connect_adapters.py:136",
+        "unit/test_connect_adapters.py:145",
         None,
     );
     object::assert_(
@@ -601,7 +601,7 @@ fn r#test_slack_traduz_evento_e_recusa_eco_e_edicao(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/test_connect_adapters.py:137",
+        "unit/test_connect_adapters.py:146",
         None,
     );
     Object::None
@@ -670,7 +670,7 @@ fn r#test_email_traduz_assunto_e_corpo_e_recusa_sem_remetente(__args: Args) -> O
     );
     object::assert_(
         &object::is_not(&object::local(&r#incoming, "incoming"), &Object::None),
-        "unit/test_connect_adapters.py:158",
+        "unit/test_connect_adapters.py:167",
         None,
     );
     object::assert_(
@@ -678,7 +678,7 @@ fn r#test_email_traduz_assunto_e_corpo_e_recusa_sem_remetente(__args: Args) -> O
             &object::getattr(&object::local(&r#incoming, "incoming"), "platform_user_id"),
             &object::str_("bruno@example.com"),
         ),
-        "unit/test_connect_adapters.py:159",
+        "unit/test_connect_adapters.py:168",
         None,
     );
     object::assert_(
@@ -686,7 +686,7 @@ fn r#test_email_traduz_assunto_e_corpo_e_recusa_sem_remetente(__args: Args) -> O
             &object::str_("Relatorio"),
             &object::getattr(&object::local(&r#incoming, "incoming"), "text"),
         ),
-        "unit/test_connect_adapters.py:160",
+        "unit/test_connect_adapters.py:169",
         None,
     );
     object::assert_(
@@ -694,7 +694,7 @@ fn r#test_email_traduz_assunto_e_corpo_e_recusa_sem_remetente(__args: Args) -> O
             &object::str_("Manda o resumo"),
             &object::getattr(&object::local(&r#incoming, "incoming"), "text"),
         ),
-        "unit/test_connect_adapters.py:161",
+        "unit/test_connect_adapters.py:170",
         None,
     );
     object::assert_(
@@ -712,7 +712,7 @@ fn r#test_email_traduz_assunto_e_corpo_e_recusa_sem_remetente(__args: Args) -> O
             ),
             &Object::None,
         ),
-        "unit/test_connect_adapters.py:164",
+        "unit/test_connect_adapters.py:173",
         None,
     );
     object::assert_(
@@ -729,7 +729,7 @@ fn r#test_email_traduz_assunto_e_corpo_e_recusa_sem_remetente(__args: Args) -> O
             ),
             &Object::None,
         ),
-        "unit/test_connect_adapters.py:166",
+        "unit/test_connect_adapters.py:175",
         None,
     );
     Object::None
@@ -891,7 +891,7 @@ fn r#test_email_poll_once_continua_apos_falha_numa_mensagem(__args: Args) -> Obj
                 &object::local(&r#respondidas, "respondidas"),
                 &Object::Int(1),
             ),
-            "unit/test_connect_adapters.py:201",
+            "unit/test_connect_adapters.py:212",
             None,
         );
         object::assert_(
@@ -901,7 +901,7 @@ fn r#test_email_poll_once_continua_apos_falha_numa_mensagem(__args: Args) -> Obj
                     "b@example.com:resposta para b@example.com",
                 )]),
             ),
-            "unit/test_connect_adapters.py:202",
+            "unit/test_connect_adapters.py:213",
             None,
         );
         Object::None
@@ -957,7 +957,7 @@ fn r#test_email_caixa_inacessivel_nao_derruba_o_loop(__args: Args) -> Object {
                 )),
                 &Object::Int(0),
             ),
-            "unit/test_connect_adapters.py:219",
+            "unit/test_connect_adapters.py:232",
             None,
         );
         Object::None
@@ -1017,7 +1017,7 @@ fn r#test_configured_platforms_exige_credencial_completa(__args: Args) -> Object
             ),
             &object::call(&object::name("builtins.set"), Args::new(vec![], vec![])),
         ),
-        "unit/test_connect_adapters.py:246",
+        "unit/test_connect_adapters.py:261",
         None,
     );
     object::call_method(
@@ -1036,7 +1036,7 @@ fn r#test_configured_platforms_exige_credencial_completa(__args: Args) -> Object
             ),
             &object::set(vec![object::str_("telegram")]),
         ),
-        "unit/test_connect_adapters.py:249",
+        "unit/test_connect_adapters.py:264",
         None,
     );
     object::call_method(
@@ -1055,7 +1055,7 @@ fn r#test_configured_platforms_exige_credencial_completa(__args: Args) -> Object
                 Args::new(vec![], vec![]),
             ),
         ),
-        "unit/test_connect_adapters.py:254",
+        "unit/test_connect_adapters.py:269",
         None,
     );
     object::call_method(
@@ -1074,7 +1074,7 @@ fn r#test_configured_platforms_exige_credencial_completa(__args: Args) -> Object
                 Args::new(vec![], vec![]),
             ),
         ),
-        "unit/test_connect_adapters.py:256",
+        "unit/test_connect_adapters.py:271",
         None,
     );
     object::call_method(
@@ -1107,7 +1107,7 @@ fn r#test_configured_platforms_exige_credencial_completa(__args: Args) -> Object
                 Args::new(vec![], vec![]),
             ),
         ),
-        "unit/test_connect_adapters.py:261",
+        "unit/test_connect_adapters.py:276",
         None,
     );
     object::call_method(
@@ -1126,7 +1126,7 @@ fn r#test_configured_platforms_exige_credencial_completa(__args: Args) -> Object
                 Args::new(vec![], vec![]),
             ),
         ),
-        "unit/test_connect_adapters.py:263",
+        "unit/test_connect_adapters.py:278",
         None,
     );
     object::call_method(
@@ -1145,7 +1145,7 @@ fn r#test_configured_platforms_exige_credencial_completa(__args: Args) -> Object
                 Args::new(vec![], vec![]),
             ),
         ),
-        "unit/test_connect_adapters.py:267",
+        "unit/test_connect_adapters.py:282",
         None,
     );
     Object::None
@@ -1214,7 +1214,7 @@ fn r#test_configured_platforms_vazio_sem_tier_pro(__args: Args) -> Object {
             ),
             &object::call(&object::name("builtins.set"), Args::new(vec![], vec![])),
         ),
-        "unit/test_connect_adapters.py:279",
+        "unit/test_connect_adapters.py:296",
         None,
     );
     object::call_method(
@@ -1233,7 +1233,7 @@ fn r#test_configured_platforms_vazio_sem_tier_pro(__args: Args) -> Object {
             ),
             &object::set(vec![object::str_("telegram"), object::str_("discord")]),
         ),
-        "unit/test_connect_adapters.py:283",
+        "unit/test_connect_adapters.py:300",
         None,
     );
     Object::None
@@ -1350,7 +1350,7 @@ fn r#test_sync_adapters_desliga_tudo_no_downgrade_de_tier(__args: Args) -> Objec
                 ),
                 &object::set(vec![object::str_("telegram")]),
             ),
-            "unit/test_connect_adapters.py:313",
+            "unit/test_connect_adapters.py:332",
             None,
         );
         object::call_method(
@@ -1386,7 +1386,7 @@ fn r#test_sync_adapters_desliga_tudo_no_downgrade_de_tier(__args: Args) -> Objec
                 ),
                 &object::str_("stopped"),
             ),
-            "unit/test_connect_adapters.py:318",
+            "unit/test_connect_adapters.py:337",
             None,
         );
         object::assert_(
@@ -1397,7 +1397,7 @@ fn r#test_sync_adapters_desliga_tudo_no_downgrade_de_tier(__args: Args) -> Objec
                 ),
                 &object::call(&object::name("builtins.set"), Args::new(vec![], vec![])),
             ),
-            "unit/test_connect_adapters.py:319",
+            "unit/test_connect_adapters.py:338",
             None,
         );
         object::assert_(
@@ -1405,7 +1405,7 @@ fn r#test_sync_adapters_desliga_tudo_no_downgrade_de_tier(__args: Args) -> Objec
                 &object::local(&r#parados, "parados"),
                 &object::list(vec![object::str_("telegram")]),
             ),
-            "unit/test_connect_adapters.py:320",
+            "unit/test_connect_adapters.py:339",
             None,
         );
         Object::None
@@ -1464,7 +1464,7 @@ fn r#test_is_enabled_antes_do_primeiro_toggle_espelha_credencial(__args: Args) -
             ),
             &Object::Bool(false),
         ),
-        "unit/test_connect_adapters.py:349",
+        "unit/test_connect_adapters.py:370",
         None,
     );
     object::call_method(
@@ -1483,7 +1483,7 @@ fn r#test_is_enabled_antes_do_primeiro_toggle_espelha_credencial(__args: Args) -
             ),
             &Object::Bool(true),
         ),
-        "unit/test_connect_adapters.py:352",
+        "unit/test_connect_adapters.py:373",
         None,
     );
     Object::None
@@ -1516,7 +1516,7 @@ fn r#test_configured_platforms_respeita_toggle_desligado(__args: Args) -> Object
                 Args::new(vec![], vec![]),
             ),
         ),
-        "unit/test_connect_adapters.py:362",
+        "unit/test_connect_adapters.py:383",
         None,
     );
     object::call(
@@ -1531,7 +1531,7 @@ fn r#test_configured_platforms_respeita_toggle_desligado(__args: Args) -> Object
                 Args::new(vec![], vec![]),
             ),
         ),
-        "unit/test_connect_adapters.py:365",
+        "unit/test_connect_adapters.py:386",
         None,
     );
     object::call_method(
@@ -1554,7 +1554,7 @@ fn r#test_configured_platforms_respeita_toggle_desligado(__args: Args) -> Object
                 Args::new(vec![], vec![]),
             ),
         ),
-        "unit/test_connect_adapters.py:370",
+        "unit/test_connect_adapters.py:391",
         None,
     );
     Object::None
@@ -1599,7 +1599,7 @@ fn r#test_primeiro_toggle_preserva_outras_plataformas_ja_credenciadas(__args: Ar
             ),
             &Object::Bool(false),
         ),
-        "unit/test_connect_adapters.py:384",
+        "unit/test_connect_adapters.py:405",
         None,
     );
     object::assert_(
@@ -1610,7 +1610,7 @@ fn r#test_primeiro_toggle_preserva_outras_plataformas_ja_credenciadas(__args: Ar
             ),
             &Object::Bool(true),
         ),
-        "unit/test_connect_adapters.py:385",
+        "unit/test_connect_adapters.py:406",
         None,
     );
     object::assert_(
@@ -1621,7 +1621,7 @@ fn r#test_primeiro_toggle_preserva_outras_plataformas_ja_credenciadas(__args: Ar
             ),
             &object::set(vec![object::str_("telegram")]),
         ),
-        "unit/test_connect_adapters.py:386",
+        "unit/test_connect_adapters.py:407",
         None,
     );
     Object::None
@@ -1696,7 +1696,7 @@ fn r#test_sync_adapters_falha_de_um_nao_impede_os_outros(__args: Args) -> Object
                 "startswith",
                 Args::new(vec![object::str_("failed:")], vec![]),
             ),
-            "unit/test_connect_adapters.py:406",
+            "unit/test_connect_adapters.py:429",
             None,
         );
         object::assert_(
@@ -1707,7 +1707,7 @@ fn r#test_sync_adapters_falha_de_um_nao_impede_os_outros(__args: Args) -> Object
                 ),
                 &object::str_("started"),
             ),
-            "unit/test_connect_adapters.py:407",
+            "unit/test_connect_adapters.py:430",
             None,
         );
         object::assert_(
@@ -1718,7 +1718,7 @@ fn r#test_sync_adapters_falha_de_um_nao_impede_os_outros(__args: Args) -> Object
                 ),
                 &object::set(vec![object::str_("discord")]),
             ),
-            "unit/test_connect_adapters.py:408",
+            "unit/test_connect_adapters.py:431",
             None,
         );
         Object::None
@@ -1823,7 +1823,7 @@ fn r#test_sync_adapters_desliga_quem_perdeu_a_credencial(__args: Args) -> Object
                 ),
                 &object::set(vec![object::str_("telegram")]),
             ),
-            "unit/test_connect_adapters.py:429",
+            "unit/test_connect_adapters.py:454",
             None,
         );
         r#_nada_configurado = object::func("_nada_configurado", {
@@ -1858,7 +1858,7 @@ fn r#test_sync_adapters_desliga_quem_perdeu_a_credencial(__args: Args) -> Object
                 ),
                 &object::str_("stopped"),
             ),
-            "unit/test_connect_adapters.py:437",
+            "unit/test_connect_adapters.py:462",
             None,
         );
         object::assert_(
@@ -1869,7 +1869,7 @@ fn r#test_sync_adapters_desliga_quem_perdeu_a_credencial(__args: Args) -> Object
                 ),
                 &object::call(&object::name("builtins.set"), Args::new(vec![], vec![])),
             ),
-            "unit/test_connect_adapters.py:438",
+            "unit/test_connect_adapters.py:463",
             None,
         );
         object::assert_(
@@ -1880,7 +1880,7 @@ fn r#test_sync_adapters_desliga_quem_perdeu_a_credencial(__args: Args) -> Object
                 )),
                 &object::dict(vec![]),
             ),
-            "unit/test_connect_adapters.py:442",
+            "unit/test_connect_adapters.py:467",
             None,
         );
         object::assert_(
@@ -1888,7 +1888,7 @@ fn r#test_sync_adapters_desliga_quem_perdeu_a_credencial(__args: Args) -> Object
                 &object::local(&r#parados, "parados"),
                 &object::list(vec![object::str_("telegram")]),
             ),
-            "unit/test_connect_adapters.py:443",
+            "unit/test_connect_adapters.py:468",
             None,
         );
         Object::None
@@ -1949,7 +1949,7 @@ fn r#test_stop_all_e_idempotente(__args: Args) -> Object {
                 ),
                 &object::call(&object::name("builtins.set"), Args::new(vec![], vec![])),
             ),
-            "unit/test_connect_adapters.py:455",
+            "unit/test_connect_adapters.py:480",
             None,
         );
         object::await_(object::call(
@@ -1964,7 +1964,7 @@ fn r#test_stop_all_e_idempotente(__args: Args) -> Object {
                 ),
                 &object::call(&object::name("builtins.set"), Args::new(vec![], vec![])),
             ),
-            "unit/test_connect_adapters.py:457",
+            "unit/test_connect_adapters.py:482",
             None,
         );
         Object::None
@@ -2037,7 +2037,7 @@ fn r#test_mapeamento_reusa_o_mesmo_thread_e_isola_por_plataforma(__args: Args) -
                 )),
                 &Object::None,
             ),
-            "unit/test_connect_adapters.py:485",
+            "unit/test_connect_adapters.py:510",
             None,
         );
         r#thread = object::await_(object::call(
@@ -2050,7 +2050,7 @@ fn r#test_mapeamento_reusa_o_mesmo_thread_e_isola_por_plataforma(__args: Args) -
                 "startswith",
                 Args::new(vec![object::str_("connect-telegram-")], vec![]),
             ),
-            "unit/test_connect_adapters.py:488",
+            "unit/test_connect_adapters.py:513",
             None,
         );
         object::assert_(
@@ -2061,7 +2061,7 @@ fn r#test_mapeamento_reusa_o_mesmo_thread_e_isola_por_plataforma(__args: Args) -
                 )),
                 &object::local(&r#thread, "thread"),
             ),
-            "unit/test_connect_adapters.py:489",
+            "unit/test_connect_adapters.py:514",
             None,
         );
         object::assert_(
@@ -2072,7 +2072,7 @@ fn r#test_mapeamento_reusa_o_mesmo_thread_e_isola_por_plataforma(__args: Args) -
                 )),
                 &object::local(&r#thread, "thread"),
             ),
-            "unit/test_connect_adapters.py:493",
+            "unit/test_connect_adapters.py:518",
             None,
         );
         r#outro = object::await_(object::call(
@@ -2084,7 +2084,7 @@ fn r#test_mapeamento_reusa_o_mesmo_thread_e_isola_por_plataforma(__args: Args) -
                 &object::local(&r#outro, "outro"),
                 &object::local(&r#thread, "thread"),
             ),
-            "unit/test_connect_adapters.py:498",
+            "unit/test_connect_adapters.py:523",
             None,
         );
         object::assert_(
@@ -2095,7 +2095,7 @@ fn r#test_mapeamento_reusa_o_mesmo_thread_e_isola_por_plataforma(__args: Args) -
                 )),
                 &object::local(&r#outro, "outro"),
             ),
-            "unit/test_connect_adapters.py:499",
+            "unit/test_connect_adapters.py:524",
             None,
         );
         Object::None

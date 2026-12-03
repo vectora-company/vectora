@@ -15,7 +15,7 @@ static LOCAL: Table = Table {
     capabilities: &[],
 };
 
-fn r#_native_dispatch_patches() -> Vec<Object> {
+fn r#_native_dispatch_patches(__args: Args) -> Object {
     let mut r#fake_agent = Object::Unbound;
     let mut r#session_store = Object::Unbound;
     r#fake_agent = object::call(
@@ -71,150 +71,139 @@ fn r#_native_dispatch_patches() -> Vec<Object> {
             Args::new(vec![], vec![]),
         ),
     );
-    return convert::to::<Vec<Object>>(
-        &object::list(vec![
-            object::call(
-                &object::name("unittest.mock.patch"),
-                Args::new(
-                    vec![object::str_(
-                        "backend.services.agent_factory.get_native_agent",
-                    )],
-                    vec![(
-                        "new",
-                        object::call(
-                            &object::name("unittest.mock.AsyncMock"),
-                            Args::new(
-                                vec![],
-                                vec![("return_value", object::local(&r#fake_agent, "fake_agent"))],
-                            ),
+    return object::list(vec![
+        object::call(
+            &object::name("unittest.mock.patch"),
+            Args::new(
+                vec![object::str_(
+                    "backend.services.agent_factory.get_native_agent",
+                )],
+                vec![(
+                    "new",
+                    object::call(
+                        &object::name("unittest.mock.AsyncMock"),
+                        Args::new(
+                            vec![],
+                            vec![("return_value", object::local(&r#fake_agent, "fake_agent"))],
                         ),
-                    )],
-                ),
+                    ),
+                )],
             ),
-            object::call(
-                &object::name("unittest.mock.patch"),
-                Args::new(
-                    vec![object::str_(
-                        "backend.services.agent_factory.get_session_store",
-                    )],
-                    vec![(
-                        "new",
-                        object::call(
-                            &object::name("unittest.mock.AsyncMock"),
-                            Args::new(
-                                vec![],
-                                vec![(
-                                    "return_value",
-                                    object::local(&r#session_store, "session_store"),
-                                )],
-                            ),
+        ),
+        object::call(
+            &object::name("unittest.mock.patch"),
+            Args::new(
+                vec![object::str_(
+                    "backend.services.agent_factory.get_session_store",
+                )],
+                vec![(
+                    "new",
+                    object::call(
+                        &object::name("unittest.mock.AsyncMock"),
+                        Args::new(
+                            vec![],
+                            vec![(
+                                "return_value",
+                                object::local(&r#session_store, "session_store"),
+                            )],
                         ),
-                    )],
-                ),
+                    ),
+                )],
             ),
-            object::call(
-                &object::name("unittest.mock.patch"),
-                Args::new(
-                    vec![object::str_(
-                        "backend.services.agent_factory.get_approval_gate",
-                    )],
-                    vec![(
-                        "new",
-                        object::call(
-                            &object::name("unittest.mock.AsyncMock"),
-                            Args::new(
-                                vec![],
-                                vec![(
-                                    "return_value",
-                                    object::call(
-                                        &object::name("unittest.mock.AsyncMock"),
-                                        Args::new(vec![], vec![]),
+        ),
+        object::call(
+            &object::name("unittest.mock.patch"),
+            Args::new(
+                vec![object::str_(
+                    "backend.services.agent_factory.get_approval_gate",
+                )],
+                vec![(
+                    "new",
+                    object::call(
+                        &object::name("unittest.mock.AsyncMock"),
+                        Args::new(
+                            vec![],
+                            vec![(
+                                "return_value",
+                                object::call(
+                                    &object::name("unittest.mock.AsyncMock"),
+                                    Args::new(vec![], vec![]),
+                                ),
+                            )],
+                        ),
+                    ),
+                )],
+            ),
+        ),
+        object::call(
+            &object::name("unittest.mock.patch"),
+            Args::new(
+                vec![object::str_("backend.services.agent_factory.get_store")],
+                vec![(
+                    "new",
+                    object::call(
+                        &object::name("unittest.mock.AsyncMock"),
+                        Args::new(vec![], vec![("return_value", Object::None)]),
+                    ),
+                )],
+            ),
+        ),
+        object::call(
+            &object::name("unittest.mock.patch"),
+            Args::new(
+                vec![object::str_("backend.api.handlers.chat.run_conversation")],
+                vec![(
+                    "new",
+                    object::call(
+                        &object::name("unittest.mock.AsyncMock"),
+                        Args::new(
+                            vec![],
+                            vec![(
+                                "return_value",
+                                object::call(
+                                    &object::name("backend.engine.conversation_loop.LoopResult"),
+                                    Args::new(
+                                        vec![],
+                                        vec![("stopped_reason", object::str_("stop"))],
                                     ),
-                                )],
-                            ),
+                                ),
+                            )],
                         ),
-                    )],
-                ),
+                    ),
+                )],
             ),
-            object::call(
-                &object::name("unittest.mock.patch"),
-                Args::new(
-                    vec![object::str_("backend.services.agent_factory.get_store")],
-                    vec![(
-                        "new",
-                        object::call(
-                            &object::name("unittest.mock.AsyncMock"),
-                            Args::new(vec![], vec![("return_value", Object::None)]),
-                        ),
-                    )],
-                ),
-            ),
-            object::call(
-                &object::name("unittest.mock.patch"),
-                Args::new(
-                    vec![object::str_("backend.api.handlers.chat.run_conversation")],
-                    vec![(
-                        "new",
-                        object::call(
-                            &object::name("unittest.mock.AsyncMock"),
-                            Args::new(
-                                vec![],
-                                vec![(
-                                    "return_value",
-                                    object::call(
-                                        &object::name(
-                                            "backend.engine.conversation_loop.LoopResult",
-                                        ),
-                                        Args::new(
-                                            vec![],
-                                            vec![("stopped_reason", object::str_("stop"))],
-                                        ),
-                                    ),
-                                )],
-                            ),
-                        ),
-                    )],
-                ),
-            ),
-        ]),
-        "unit/test_thread_persistence.py:46",
-    );
-    convert::to::<Vec<Object>>(&Object::None, "unit/test_thread_persistence.py:21")
+        ),
+    ]);
+    Object::None
 }
 
-fn r#_native_dispatch_patches__call(__args: Args) -> Object {
-    Object::from(r#_native_dispatch_patches())
-}
-
-fn r#_collect_route_paths(routes__arg: Vec<Object>) -> Vec<String> {
-    let mut r#routes = Object::from(routes__arg);
+fn r#_collect_route_paths(__args: Args) -> Object {
+    let mut r#routes = __args.bind(0, "routes", None);
     let mut r#orig = Object::Unbound;
+    let mut r#path = Object::Unbound;
     let mut r#paths = Object::Unbound;
     let mut r#r = Object::Unbound;
     r#paths = object::list(vec![]);
     for __item1 in object::iter(&object::local(&r#routes, "routes")) {
         r#r = __item1;
-        if object::truthy(&{
-            let __left = object::call(
-                &object::name("builtins.hasattr"),
-                Args::new(vec![object::local(&r#r, "r"), object::str_("path")], vec![]),
-            );
-            if object::truthy(&__left) {
-                object::is_not(
-                    &object::getattr(&object::local(&r#r, "r"), "path"),
-                    &Object::None,
-                )
-            } else {
-                __left
-            }
-        }) {
+        r#path = object::call(
+            &object::name("builtins.getattr"),
+            Args::new(
+                vec![object::local(&r#r, "r"), object::str_("path"), Object::None],
+                vec![],
+            ),
+        );
+        if object::truthy(&object::call(
+            &object::name("builtins.isinstance"),
+            Args::new(
+                vec![object::local(&r#path, "path"), object::name("builtins.str")],
+                vec![],
+            ),
+        )) {
             object::call_method(
                 &object::local(&r#paths, "paths"),
                 "append",
-                Args::new(
-                    vec![object::getattr(&object::local(&r#r, "r"), "path")],
-                    vec![],
-                ),
+                Args::new(vec![object::local(&r#path, "path")], vec![]),
             );
         }
         r#orig = object::call(
@@ -246,33 +235,37 @@ fn r#_collect_route_paths(routes__arg: Vec<Object>) -> Vec<String> {
                 &object::local(&r#paths, "paths"),
                 "extend",
                 Args::new(
-                    vec![r#_collect_route_paths__call(Args::new(
+                    vec![r#_collect_route_paths(Args::new(
                         vec![object::getattr(&object::local(&r#orig, "orig"), "routes")],
                         vec![],
                     ))],
                     vec![],
                 ),
             );
-        } else if object::truthy(&{
-            let __left = object::call(
-                &object::name("builtins.hasattr"),
-                Args::new(
-                    vec![object::local(&r#r, "r"), object::str_("routes")],
-                    vec![],
-                ),
-            );
-            if object::truthy(&__left) {
-                object::getattr(&object::local(&r#r, "r"), "routes")
-            } else {
-                __left
-            }
-        }) {
+        } else {
             object::call_method(
                 &object::local(&r#paths, "paths"),
                 "extend",
                 Args::new(
-                    vec![r#_collect_route_paths__call(Args::new(
-                        vec![object::getattr(&object::local(&r#r, "r"), "routes")],
+                    vec![r#_collect_route_paths(Args::new(
+                        vec![{
+                            let __left = object::call(
+                                &object::name("builtins.getattr"),
+                                Args::new(
+                                    vec![
+                                        object::local(&r#r, "r"),
+                                        object::str_("routes"),
+                                        Object::None,
+                                    ],
+                                    vec![],
+                                ),
+                            );
+                            if object::truthy(&__left) {
+                                __left
+                            } else {
+                                object::list(vec![])
+                            }
+                        }],
                         vec![],
                     ))],
                     vec![],
@@ -280,18 +273,8 @@ fn r#_collect_route_paths(routes__arg: Vec<Object>) -> Vec<String> {
             );
         }
     }
-    return convert::to::<Vec<String>>(
-        &object::local(&r#paths, "paths"),
-        "unit/test_thread_persistence.py:80",
-    );
-    convert::to::<Vec<String>>(&Object::None, "unit/test_thread_persistence.py:70")
-}
-
-fn r#_collect_route_paths__call(__args: Args) -> Object {
-    Object::from(r#_collect_route_paths(convert::to::<Vec<Object>>(
-        &__args.bind(0, "routes", None),
-        "unit/test_thread_persistence.py:70",
-    )))
+    return object::local(&r#paths, "paths");
+    Object::None
 }
 
 fn r#_CursorProxy____init__(__args: Args) -> Object {
@@ -341,7 +324,9 @@ fn r#_CursorProxy____aenter__(__args: Args) -> Object {
 
 fn r#_CursorProxy____aexit__(__args: Args) -> Object {
     let mut self__ = __args.bind(0, "self", None);
-    let mut ___ = __args.rest(1);
+    let mut r#_exc_type = __args.bind(1, "_exc_type", None);
+    let mut r#_exc = __args.bind(2, "_exc", None);
+    let mut r#_traceback = __args.bind(3, "_traceback", None);
     object::coroutine(move || Object::None)
 }
 
@@ -452,7 +437,16 @@ fn r#FakeDB__execute(__args: Args) -> Object {
             }
         }
     }) {
-        r#thread_id = object::getitem(&object::local(&r#params, "params"), &Object::Int(0));
+        r#thread_id = object::call(
+            &object::name("builtins.str"),
+            Args::new(
+                vec![object::getitem(
+                    &object::local(&r#params, "params"),
+                    &Object::Int(0),
+                )],
+                vec![],
+            ),
+        );
         r#created_at = if object::truthy(&object::gt(
             &object::call(
                 &object::name("builtins.len"),
@@ -460,7 +454,16 @@ fn r#FakeDB__execute(__args: Args) -> Object {
             ),
             &Object::Int(1),
         )) {
-            object::getitem(&object::local(&r#params, "params"), &Object::Int(1))
+            object::call(
+                &object::name("builtins.str"),
+                Args::new(
+                    vec![object::getitem(
+                        &object::local(&r#params, "params"),
+                        &Object::Int(1),
+                    )],
+                    vec![],
+                ),
+            )
         } else {
             object::str_("2025-01-01T00:00:00Z")
         };
@@ -471,7 +474,16 @@ fn r#FakeDB__execute(__args: Args) -> Object {
             ),
             &Object::Int(2),
         )) {
-            object::getitem(&object::local(&r#params, "params"), &Object::Int(2))
+            object::call(
+                &object::name("builtins.str"),
+                Args::new(
+                    vec![object::getitem(
+                        &object::local(&r#params, "params"),
+                        &Object::Int(2),
+                    )],
+                    vec![],
+                ),
+            )
         } else {
             object::local(&r#created_at, "created_at")
         };
@@ -482,7 +494,16 @@ fn r#FakeDB__execute(__args: Args) -> Object {
             ),
             &Object::Int(3),
         )) {
-            object::getitem(&object::local(&r#params, "params"), &Object::Int(3))
+            object::call(
+                &object::name("builtins.str"),
+                Args::new(
+                    vec![object::getitem(
+                        &object::local(&r#params, "params"),
+                        &Object::Int(3),
+                    )],
+                    vec![],
+                ),
+            )
         } else {
             object::str_("{}")
         };
@@ -506,13 +527,22 @@ fn r#FakeDB__execute(__args: Args) -> Object {
                 r#existing = object::call(
                     &object::name("json.loads"),
                     Args::new(
-                        vec![object::call_method(
-                            &object::getitem(
-                                &object::getattr(&object::local(&self__, "self"), "rows"),
-                                &object::local(&r#thread_id, "thread_id"),
+                        vec![object::call(
+                            &object::name("tests.json_values.as_str"),
+                            Args::new(
+                                vec![object::call_method(
+                                    &object::getitem(
+                                        &object::getattr(&object::local(&self__, "self"), "rows"),
+                                        &object::local(&r#thread_id, "thread_id"),
+                                    ),
+                                    "get",
+                                    Args::new(
+                                        vec![object::str_("extra"), object::str_("{}")],
+                                        vec![],
+                                    ),
+                                )],
+                                vec![],
                             ),
-                            "get",
-                            Args::new(vec![object::str_("extra"), object::str_("{}")], vec![]),
                         )],
                         vec![],
                     ),
@@ -609,9 +639,15 @@ fn r#FakeDB__execute(__args: Args) -> Object {
         }
     }) {
         r#thread_id = if object::truthy(&object::local(&r#params, "params")) {
-            object::getitem(
-                &object::local(&r#params, "params"),
-                &object::neg(&Object::Int(1)),
+            object::call(
+                &object::name("builtins.str"),
+                Args::new(
+                    vec![object::getitem(
+                        &object::local(&r#params, "params"),
+                        &object::neg(&Object::Int(1)),
+                    )],
+                    vec![],
+                ),
             )
         } else {
             Object::None
@@ -627,7 +663,16 @@ fn r#FakeDB__execute(__args: Args) -> Object {
                 __left
             }
         }) {
-            r#extra_json = object::getitem(&object::local(&r#params, "params"), &Object::Int(0));
+            r#extra_json = object::call(
+                &object::name("builtins.str"),
+                Args::new(
+                    vec![object::getitem(
+                        &object::local(&r#params, "params"),
+                        &Object::Int(0),
+                    )],
+                    vec![],
+                ),
+            );
             object::setitem(
                 &object::getitem(
                     &object::getattr(&object::local(&self__, "self"), "rows"),
@@ -649,7 +694,16 @@ fn r#FakeDB__execute(__args: Args) -> Object {
         );
     } else {
         r#lookup_id = if object::truthy(&object::local(&r#params, "params")) {
-            object::getitem(&object::local(&r#params, "params"), &Object::Int(0))
+            object::call(
+                &object::name("builtins.str"),
+                Args::new(
+                    vec![object::getitem(
+                        &object::local(&r#params, "params"),
+                        &Object::Int(0),
+                    )],
+                    vec![],
+                ),
+            )
         } else {
             Object::None
         };
@@ -879,7 +933,7 @@ fn r#TestGetDbConcurrency__test_concurrent_calls_share_single_connection(__args:
                         ),
                         &Object::Int(1),
                     ),
-                    "unit/test_thread_persistence.py:223",
+                    "unit/test_thread_persistence.py:244",
                     None,
                 );
                 Flow::Normal
@@ -990,7 +1044,7 @@ fn r#TestUpsertSession__test_upsert_creates_row(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_thread_persistence.py:249",
+            "unit/test_thread_persistence.py:270",
             None,
         );
         r#sql_used = object::call_method(
@@ -1023,7 +1077,7 @@ fn r#TestUpsertSession__test_upsert_creates_row(__args: Args) -> Object {
                 &object::str_("INSERT"),
                 &object::local(&r#sql_used, "sql_used"),
             ),
-            "unit/test_thread_persistence.py:251",
+            "unit/test_thread_persistence.py:272",
             None,
         );
         object::assert_(
@@ -1041,7 +1095,7 @@ fn r#TestUpsertSession__test_upsert_creates_row(__args: Args) -> Object {
                     )
                 }
             },
-            "unit/test_thread_persistence.py:252",
+            "unit/test_thread_persistence.py:273",
             None,
         );
         Object::None
@@ -1109,7 +1163,7 @@ fn r#TestUpsertSession__test_upsert_stores_thread_id(__args: Args) -> Object {
         };
         object::assert_(
             &object::in_(&object::str_("thread-xyz"), &object::local(&r#flat, "flat")),
-            "unit/test_thread_persistence.py:267",
+            "unit/test_thread_persistence.py:288",
             None,
         );
         Object::None
@@ -1163,7 +1217,7 @@ fn r#TestUpsertSession__test_upsert_with_title_stores_in_extra(__args: Args) -> 
                 &object::str_("Minha Conversa"),
                 &object::local(&r#all_params_str, "all_params_str"),
             ),
-            "unit/test_thread_persistence.py:281",
+            "unit/test_thread_persistence.py:302",
             None,
         );
         Object::None
@@ -1420,9 +1474,7 @@ fn r#TestStreamChatRegistersThread__test_stream_chat_calls_upsert_with_thread_id
         );
         let __flow = object::with(&__manager23, |__entered21| {
             r#stack = __entered21;
-            for __item22 in
-                object::iter(&r#_native_dispatch_patches__call(Args::new(vec![], vec![])))
-            {
+            for __item22 in object::iter(&r#_native_dispatch_patches(Args::new(vec![], vec![]))) {
                 r#p = __item22;
                 object::call_method(
                     &object::local(&r#stack, "stack"),
@@ -1506,7 +1558,7 @@ fn r#TestStreamChatRegistersThread__test_stream_chat_calls_upsert_with_thread_id
                 &object::str_("explicit-thread-id"),
                 &object::local(&r#upsert_calls, "upsert_calls"),
             ),
-            "unit/test_thread_persistence.py:364",
+            "unit/test_thread_persistence.py:385",
             Some(object::str_(
                 "stream_chat deve chamar _upsert_session com o thread_id fornecido",
             )),
@@ -1591,9 +1643,7 @@ fn r#TestStreamChatRegistersThread__test_stream_chat_upserts_when_thread_id_empt
         );
         let __flow = object::with(&__manager26, |__entered24| {
             r#stack = __entered24;
-            for __item25 in
-                object::iter(&r#_native_dispatch_patches__call(Args::new(vec![], vec![])))
-            {
+            for __item25 in object::iter(&r#_native_dispatch_patches(Args::new(vec![], vec![]))) {
                 r#p = __item25;
                 object::call_method(
                     &object::local(&r#stack, "stack"),
@@ -1674,7 +1724,7 @@ fn r#TestStreamChatRegistersThread__test_stream_chat_upserts_when_thread_id_empt
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_thread_persistence.py:412",
+            "unit/test_thread_persistence.py:433",
             Some(object::str_("Deve ter sido chamado exatamente uma vez")),
         );
         r#thread_id_used = object::getitem(
@@ -1692,7 +1742,7 @@ fn r#TestStreamChatRegistersThread__test_stream_chat_upserts_when_thread_id_empt
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_thread_persistence.py:414",
+            "unit/test_thread_persistence.py:435",
             Some(object::str_("thread_id gerado não deve ser vazio")),
         );
         Object::None
@@ -1762,8 +1812,7 @@ fn r#TestStreamChatRegistersThread__test_stream_chat_loga_erro_alto_quando_upser
                 ),
             );
             let __flow = object::with(&__manager30, |__entered28| {
-                for __item29 in
-                    object::iter(&r#_native_dispatch_patches__call(Args::new(vec![], vec![])))
+                for __item29 in object::iter(&r#_native_dispatch_patches(Args::new(vec![], vec![])))
                 {
                     r#p = __item29;
                     object::call_method(
@@ -1877,7 +1926,7 @@ fn r#TestStreamChatRegistersThread__test_stream_chat_loga_erro_alto_quando_upser
         };
         object::assert_(
             &object::local(&r#error_records, "error_records"),
-            "unit/test_thread_persistence.py:466",
+            "unit/test_thread_persistence.py:487",
             Some(object::str_(
                 "falha em _upsert_session deve gerar pelo menos 1 log ERROR",
             )),
@@ -1907,7 +1956,7 @@ fn r#TestStreamChatRegistersThread__test_stream_chat_loga_erro_alto_quando_upser
                     vec![],
                 ),
             ),
-            "unit/test_thread_persistence.py:469",
+            "unit/test_thread_persistence.py:490",
             Some(object::str_(
                 "o log de erro deve identificar qual thread ficou invisível",
             )),
@@ -1930,7 +1979,7 @@ fn r#TestStreamChatRegistersThread__test_stream_chat_loga_erro_alto_quando_upser
                     vec![],
                 ),
             ),
-            "unit/test_thread_persistence.py:472",
+            "unit/test_thread_persistence.py:493",
             Some(object::str_(
                 "o log deve incluir stack trace (exc_info) — WARNING sem exc_info some no meio de qualquer burst de erros",
             )),
@@ -2167,7 +2216,7 @@ fn r#TestStreamChatRegistersThread__test_stream_chat_does_not_upsert_when_agent_
                 &object::local(&r#upsert_calls, "upsert_calls"),
                 &object::list(vec![]),
             ),
-            "unit/test_thread_persistence.py:536",
+            "unit/test_thread_persistence.py:557",
             Some(object::str_(
                 "_upsert_session não pode rodar se o grafo falhou ao inicializar",
             )),
@@ -2177,7 +2226,7 @@ fn r#TestStreamChatRegistersThread__test_stream_chat_does_not_upsert_when_agent_
                 &object::local(&r#increment_calls, "increment_calls"),
                 &object::list(vec![]),
             ),
-            "unit/test_thread_persistence.py:539",
+            "unit/test_thread_persistence.py:560",
             Some(object::str_(
                 "_increment_message_count não pode rodar se o grafo falhou ao inicializar",
             )),
@@ -2258,9 +2307,7 @@ fn r#TestStreamChatRegistersThread__test_stream_chat_counts_user_message_even_wi
         );
         let __flow = object::with(&__manager47, |__entered45| {
             r#stack = __entered45;
-            for __item46 in
-                object::iter(&r#_native_dispatch_patches__call(Args::new(vec![], vec![])))
-            {
+            for __item46 in object::iter(&r#_native_dispatch_patches(Args::new(vec![], vec![]))) {
                 r#p = __item46;
                 object::call_method(
                     &object::local(&r#stack, "stack"),
@@ -2369,7 +2416,7 @@ fn r#TestStreamChatRegistersThread__test_stream_chat_counts_user_message_even_wi
                 &object::local(&r#increment_calls, "increment_calls"),
                 &object::list(vec![object::str_("no-reply-thread")]),
             ),
-            "unit/test_thread_persistence.py:596",
+            "unit/test_thread_persistence.py:617",
             Some(object::str_(
                 "message_count deve ser incrementado pela mensagem do usuário, sem esperar nenhuma resposta do assistente",
             )),
@@ -2430,15 +2477,25 @@ fn r#_restore_app(__args: Args) -> Object {
     let mut r#t_mod = __args.bind(0, "t_mod", None);
     let mut r#original_get_db = __args.bind(1, "original_get_db", None);
     let mut r#original_db_conn = __args.bind(2, "original_db_conn", None);
-    object::setattr(
-        &object::local(&r#t_mod, "t_mod"),
-        "_get_db",
-        object::local(&r#original_get_db, "original_get_db"),
-    );
-    object::setattr(
-        &object::local(&r#t_mod, "t_mod"),
-        "_db_conn",
-        object::local(&r#original_db_conn, "original_db_conn"),
+    object::call_method(
+        &object::call(
+            &object::name("builtins.vars"),
+            Args::new(vec![object::local(&r#t_mod, "t_mod")], vec![]),
+        ),
+        "update",
+        Args::new(
+            vec![],
+            vec![
+                (
+                    "_get_db",
+                    object::local(&r#original_get_db, "original_get_db"),
+                ),
+                (
+                    "_db_conn",
+                    object::local(&r#original_db_conn, "original_db_conn"),
+                ),
+            ],
+        ),
     );
     Object::None
 }
@@ -2462,7 +2519,7 @@ fn r#TestUpdateThreadEndpoint__test_update_thread_route_exists(__args: Args) -> 
     r#t_mod = __values48[3].clone();
     let __outcome = object::catch(|| {
         let __flow = match object::catch(|| {
-            r#routes = r#_collect_route_paths__call(Args::new(
+            r#routes = r#_collect_route_paths(Args::new(
                 vec![object::getattr(&object::local(&r#app, "app"), "routes")],
                 vec![],
             ));
@@ -2471,7 +2528,7 @@ fn r#TestUpdateThreadEndpoint__test_update_thread_route_exists(__args: Args) -> 
                     &object::str_("/vectora.chat.v1.ThreadService/UpdateThread"),
                     &object::local(&r#routes, "routes"),
                 ),
-                "unit/test_thread_persistence.py:643",
+                "unit/test_thread_persistence.py:674",
                 Some(object::fstring(vec![
                     object::str_("Rota UpdateThread não encontrada. Rotas: "),
                     object::format_value(&object::local(&r#routes, "routes"), "", ""),
@@ -2576,7 +2633,7 @@ fn r#TestUpdateThreadEndpoint__test_update_thread_saves_title(__args: Args) -> O
                     &object::getattr(&object::local(&r#response, "response"), "status_code"),
                     &Object::Int(200),
                 ),
-                "unit/test_thread_persistence.py:668",
+                "unit/test_thread_persistence.py:699",
                 Some(object::fstring(vec![
                     object::str_("Esperado 200, obtido "),
                     object::format_value(
@@ -2599,13 +2656,22 @@ fn r#TestUpdateThreadEndpoint__test_update_thread_saves_title(__args: Args) -> O
                 r#extra = object::call(
                     &object::name("json.loads"),
                     Args::new(
-                        vec![object::call_method(
-                            &object::getitem(
-                                &object::getattr(&object::local(&r#db, "db"), "rows"),
-                                &object::str_("thread-upd"),
+                        vec![object::call(
+                            &object::name("tests.json_values.as_str"),
+                            Args::new(
+                                vec![object::call_method(
+                                    &object::getitem(
+                                        &object::getattr(&object::local(&r#db, "db"), "rows"),
+                                        &object::str_("thread-upd"),
+                                    ),
+                                    "get",
+                                    Args::new(
+                                        vec![object::str_("extra"), object::str_("{}")],
+                                        vec![],
+                                    ),
+                                )],
+                                vec![],
                             ),
-                            "get",
-                            Args::new(vec![object::str_("extra"), object::str_("{}")], vec![]),
                         )],
                         vec![],
                     ),
@@ -2619,7 +2685,7 @@ fn r#TestUpdateThreadEndpoint__test_update_thread_saves_title(__args: Args) -> O
                         ),
                         &object::str_("Título Persistido"),
                     ),
-                    "unit/test_thread_persistence.py:674",
+                    "unit/test_thread_persistence.py:705",
                     None,
                 );
             }
@@ -2735,7 +2801,7 @@ fn r#TestUpdateThreadEndpoint__test_update_thread_returns_updated_thread(__args:
                         ),
                         &object::str_("thread-ret"),
                     ),
-                    "unit/test_thread_persistence.py:698",
+                    "unit/test_thread_persistence.py:729",
                     None,
                 );
                 object::assert_(
@@ -2747,7 +2813,7 @@ fn r#TestUpdateThreadEndpoint__test_update_thread_returns_updated_thread(__args:
                         ),
                         &object::str_("Novo Título"),
                     ),
-                    "unit/test_thread_persistence.py:699",
+                    "unit/test_thread_persistence.py:730",
                     None,
                 );
             }
@@ -2831,7 +2897,7 @@ fn r#TestUpdateThreadEndpoint__test_update_thread_not_found(__args: Args) -> Obj
                     &object::getattr(&object::local(&r#response, "response"), "status_code"),
                     &Object::Int(404),
                 ),
-                "unit/test_thread_persistence.py:715",
+                "unit/test_thread_persistence.py:746",
                 Some(object::fstring(vec![
                     object::str_("Esperado 404 para thread inexistente, obtido "),
                     object::format_value(
@@ -3050,7 +3116,7 @@ fn r#TestListThreadsIncludesUpserted__test_list_threads_empty_initially(__args: 
                     &object::getattr(&object::local(&r#response, "response"), "status_code"),
                     &Object::Int(200),
                 ),
-                "unit/test_thread_persistence.py:763",
+                "unit/test_thread_persistence.py:796",
                 None,
             );
             r#body = object::call_method(
@@ -3063,7 +3129,7 @@ fn r#TestListThreadsIncludesUpserted__test_list_threads_empty_initially(__args: 
                     &object::getitem(&object::local(&r#body, "body"), &object::str_("threads")),
                     &object::list(vec![]),
                 ),
-                "unit/test_thread_persistence.py:765",
+                "unit/test_thread_persistence.py:798",
                 None,
             );
             Flow::Normal
@@ -3170,7 +3236,7 @@ fn r#TestListThreadsIncludesUpserted__test_upserted_thread_appears_in_list(__arg
                         &object::getattr(&object::local(&r#response, "response"), "status_code"),
                         &Object::Int(200),
                     ),
-                    "unit/test_thread_persistence.py:798",
+                    "unit/test_thread_persistence.py:833",
                     None,
                 );
                 r#body = object::call_method(
@@ -3198,7 +3264,7 @@ fn r#TestListThreadsIncludesUpserted__test_upserted_thread_appears_in_list(__arg
                         &object::str_("streamed-thread-001"),
                         &object::local(&r#ids, "ids"),
                     ),
-                    "unit/test_thread_persistence.py:801",
+                    "unit/test_thread_persistence.py:836",
                     Some(object::fstring(vec![
                         object::str_("Thread com mensagem real não aparece em ListThreads. ids="),
                         object::format_value(&object::local(&r#ids, "ids"), "", ""),
@@ -3311,7 +3377,7 @@ fn r#TestListThreadsIncludesUpserted__test_upserted_thread_without_message_omitt
                         &object::getattr(&object::local(&r#response, "response"), "status_code"),
                         &Object::Int(200),
                     ),
-                    "unit/test_thread_persistence.py:833",
+                    "unit/test_thread_persistence.py:868",
                     None,
                 );
                 r#ids = {
@@ -3338,7 +3404,7 @@ fn r#TestListThreadsIncludesUpserted__test_upserted_thread_without_message_omitt
                         &object::str_("streamed-thread-empty"),
                         &object::local(&r#ids, "ids"),
                     ),
-                    "unit/test_thread_persistence.py:835",
+                    "unit/test_thread_persistence.py:870",
                     None,
                 );
                 Flow::Normal
@@ -3456,7 +3522,7 @@ fn r#TestListThreadsIncludesUpserted__test_upserted_thread_with_title_in_list(
                         &object::getattr(&object::local(&r#response, "response"), "status_code"),
                         &Object::Int(200),
                     ),
-                    "unit/test_thread_persistence.py:866",
+                    "unit/test_thread_persistence.py:903",
                     None,
                 );
                 r#body = object::call_method(
@@ -3496,7 +3562,7 @@ fn r#TestListThreadsIncludesUpserted__test_upserted_thread_with_title_in_list(
                 );
                 object::assert_(
                     &object::is_not(&object::local(&r#thread, "thread"), &Object::None),
-                    "unit/test_thread_persistence.py:871",
+                    "unit/test_thread_persistence.py:908",
                     None,
                 );
                 object::assert_(
@@ -3508,7 +3574,7 @@ fn r#TestListThreadsIncludesUpserted__test_upserted_thread_with_title_in_list(
                         ),
                         &object::str_("Conversa Persistida"),
                     ),
-                    "unit/test_thread_persistence.py:872",
+                    "unit/test_thread_persistence.py:909",
                     None,
                 );
                 Flow::Normal
@@ -3566,7 +3632,7 @@ fn r#TestNormalizeMode__test_dev_becomes_code(__args: Args) -> Object {
             ),
             &object::str_("code"),
         ),
-        "unit/test_thread_persistence.py:887",
+        "unit/test_thread_persistence.py:924",
         None,
     );
     Object::None
@@ -3582,7 +3648,7 @@ fn r#TestNormalizeMode__test_code_stays_code(__args: Args) -> Object {
             ),
             &object::str_("code"),
         ),
-        "unit/test_thread_persistence.py:892",
+        "unit/test_thread_persistence.py:929",
         None,
     );
     Object::None
@@ -3598,7 +3664,7 @@ fn r#TestNormalizeMode__test_chat_preserved(__args: Args) -> Object {
             ),
             &object::str_("chat"),
         ),
-        "unit/test_thread_persistence.py:897",
+        "unit/test_thread_persistence.py:934",
         None,
     );
     Object::None
@@ -3614,7 +3680,7 @@ fn r#TestNormalizeMode__test_none_defaults_to_code(__args: Args) -> Object {
             ),
             &object::str_("code"),
         ),
-        "unit/test_thread_persistence.py:902",
+        "unit/test_thread_persistence.py:939",
         None,
     );
     Object::None
@@ -3630,7 +3696,7 @@ fn r#TestNormalizeMode__test_empty_defaults_to_code(__args: Args) -> Object {
             ),
             &object::str_("code"),
         ),
-        "unit/test_thread_persistence.py:907",
+        "unit/test_thread_persistence.py:944",
         None,
     );
     Object::None
@@ -3646,7 +3712,7 @@ fn r#TestNormalizeMode__test_unknown_defaults_to_code(__args: Args) -> Object {
             ),
             &object::str_("code"),
         ),
-        "unit/test_thread_persistence.py:912",
+        "unit/test_thread_persistence.py:949",
         None,
     );
     Object::None
@@ -3745,7 +3811,7 @@ fn r#TestRowToThreadMode__test_legacy_dev_read_as_code(__args: Args) -> Object {
             &object::getattr(&object::local(&r#t, "t"), "mode"),
             &object::str_("code"),
         ),
-        "unit/test_thread_persistence.py:924",
+        "unit/test_thread_persistence.py:961",
         None,
     );
     object::assert_(
@@ -3753,7 +3819,7 @@ fn r#TestRowToThreadMode__test_legacy_dev_read_as_code(__args: Args) -> Object {
             &object::getattr(&object::local(&r#t, "t"), "title"),
             &object::str_("X"),
         ),
-        "unit/test_thread_persistence.py:925",
+        "unit/test_thread_persistence.py:962",
         None,
     );
     Object::None
@@ -3780,7 +3846,7 @@ fn r#TestRowToThreadMode__test_chat_mode_preserved(__args: Args) -> Object {
             &object::getattr(&object::local(&r#t, "t"), "mode"),
             &object::str_("chat"),
         ),
-        "unit/test_thread_persistence.py:931",
+        "unit/test_thread_persistence.py:968",
         None,
     );
     Object::None
@@ -3807,7 +3873,7 @@ fn r#TestRowToThreadMode__test_code_mode_preserved(__args: Args) -> Object {
             &object::getattr(&object::local(&r#t, "t"), "mode"),
             &object::str_("code"),
         ),
-        "unit/test_thread_persistence.py:937",
+        "unit/test_thread_persistence.py:974",
         None,
     );
     Object::None
@@ -3834,7 +3900,7 @@ fn r#TestRowToThreadMode__test_missing_mode_defaults_code(__args: Args) -> Objec
             &object::getattr(&object::local(&r#t, "t"), "mode"),
             &object::str_("code"),
         ),
-        "unit/test_thread_persistence.py:943",
+        "unit/test_thread_persistence.py:980",
         None,
     );
     Object::None
@@ -3861,7 +3927,7 @@ fn r#TestRowToThreadMode__test_malformed_extra_defaults_code(__args: Args) -> Ob
             &object::getattr(&object::local(&r#t, "t"), "mode"),
             &object::str_("code"),
         ),
-        "unit/test_thread_persistence.py:950",
+        "unit/test_thread_persistence.py:987",
         None,
     );
     Object::None
@@ -4084,7 +4150,7 @@ fn r#TestModeColumn__test_migrate_adds_column_and_backfills_dev_to_code(__args: 
                     (object::str_("t-none"), object::str_("code")),
                 ]),
             ),
-            "unit/test_thread_persistence.py:1004",
+            "unit/test_thread_persistence.py:1041",
             None,
         );
         Object::None
@@ -4151,7 +4217,7 @@ fn r#TestModeColumn__test_migrate_is_idempotent(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_thread_persistence.py:1016",
+            "unit/test_thread_persistence.py:1053",
             None,
         );
         Object::None
@@ -4274,7 +4340,7 @@ fn r#TestModeColumn__test_upsert_writes_mode_column_and_list_filters(__args: Arg
                 },
                 &object::set(vec![object::str_("t-code"), object::str_("t-chat")]),
             ),
-            "unit/test_thread_persistence.py:1042",
+            "unit/test_thread_persistence.py:1079",
             None,
         );
         object::assert_(
@@ -4293,7 +4359,7 @@ fn r#TestModeColumn__test_upsert_writes_mode_column_and_list_filters(__args: Arg
                 },
                 &object::list(vec![object::str_("t-chat")]),
             ),
-            "unit/test_thread_persistence.py:1043",
+            "unit/test_thread_persistence.py:1080",
             None,
         );
         object::assert_(
@@ -4312,7 +4378,7 @@ fn r#TestModeColumn__test_upsert_writes_mode_column_and_list_filters(__args: Arg
                 },
                 &object::list(vec![object::str_("t-code")]),
             ),
-            "unit/test_thread_persistence.py:1044",
+            "unit/test_thread_persistence.py:1081",
             None,
         );
         object::assert_(
@@ -4326,7 +4392,7 @@ fn r#TestModeColumn__test_upsert_writes_mode_column_and_list_filters(__args: Arg
                 ),
                 &object::str_("chat"),
             ),
-            "unit/test_thread_persistence.py:1045",
+            "unit/test_thread_persistence.py:1082",
             None,
         );
         Object::None
@@ -4405,7 +4471,7 @@ fn r#TestModeColumn__test_upsert_without_message_never_lists(__args: Args) -> Ob
                 },
                 &object::call(&object::name("builtins.set"), Args::new(vec![], vec![])),
             ),
-            "unit/test_thread_persistence.py:1060",
+            "unit/test_thread_persistence.py:1097",
             None,
         );
         Object::None
@@ -4487,11 +4553,16 @@ fn r#TestModeColumn__test_upsert_normalizes_dev_to_code_in_column(__args: Args) 
             Args::new(vec![], vec![]),
         ));
         object::assert_(
+            &object::is_not(&object::local(&r#row, "row"), &Object::None),
+            "unit/test_thread_persistence.py:1111",
+            None,
+        );
+        object::assert_(
             &object::cmp_eq(
                 &object::getitem(&object::local(&r#row, "row"), &Object::Int(0)),
                 &object::str_("code"),
             ),
-            "unit/test_thread_persistence.py:1074",
+            "unit/test_thread_persistence.py:1112",
             None,
         );
         Object::None
@@ -4684,12 +4755,12 @@ fn r#TestPinnedColumn__test_migrate_adds_column_on_old_schema(__args: Args) -> O
         ));
         object::assert_(
             &object::in_(&object::str_("pinned"), &object::local(&r#cols, "cols")),
-            "unit/test_thread_persistence.py:1122",
+            "unit/test_thread_persistence.py:1160",
             None,
         );
         object::assert_(
             &object::is_not(&object::local(&r#row, "row"), &Object::None),
-            "unit/test_thread_persistence.py:1123",
+            "unit/test_thread_persistence.py:1161",
             None,
         );
         object::assert_(
@@ -4697,7 +4768,7 @@ fn r#TestPinnedColumn__test_migrate_adds_column_on_old_schema(__args: Args) -> O
                 &object::getitem(&object::local(&r#row, "row"), &Object::Int(0)),
                 &Object::Int(0),
             ),
-            "unit/test_thread_persistence.py:1124",
+            "unit/test_thread_persistence.py:1162",
             None,
         );
         Object::None
@@ -4764,7 +4835,7 @@ fn r#TestPinnedColumn__test_migrate_pinned_is_idempotent(__args: Args) -> Object
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_thread_persistence.py:1136",
+            "unit/test_thread_persistence.py:1174",
             None,
         );
         Object::None
@@ -4879,7 +4950,7 @@ fn r#TestPinnedColumn__test_list_threads_orders_pinned_before_last_activity(
                 &object::getitem(&object::local(&r#ids, "ids"), &Object::Int(0)),
                 &object::str_("mid-pinned"),
             ),
-            "unit/test_thread_persistence.py:1160",
+            "unit/test_thread_persistence.py:1198",
             None,
         );
         object::assert_(
@@ -4900,7 +4971,7 @@ fn r#TestPinnedColumn__test_list_threads_orders_pinned_before_last_activity(
                     object::str_("newest-not-pinned"),
                 ]),
             ),
-            "unit/test_thread_persistence.py:1161",
+            "unit/test_thread_persistence.py:1199",
             None,
         );
         Object::None
@@ -4975,7 +5046,7 @@ fn r#TestPinnedColumn__test_update_thread_pin_only_does_not_touch_title(__args: 
                 &object::getattr(&object::local(&r#result, "result"), "title"),
                 &object::str_("Meu Título"),
             ),
-            "unit/test_thread_persistence.py:1179",
+            "unit/test_thread_persistence.py:1217",
             None,
         );
         object::assert_(
@@ -4983,7 +5054,7 @@ fn r#TestPinnedColumn__test_update_thread_pin_only_does_not_touch_title(__args: 
                 &object::getattr(&object::local(&r#result, "result"), "pinned"),
                 &Object::Bool(true),
             ),
-            "unit/test_thread_persistence.py:1180",
+            "unit/test_thread_persistence.py:1218",
             None,
         );
         Object::None
@@ -5041,12 +5112,12 @@ fn r#TestPinnedColumn__test_increment_remember_turn_count_upserts_in_extra(__arg
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#first, "first"), &Object::Int(1)),
-            "unit/test_thread_persistence.py:1192",
+            "unit/test_thread_persistence.py:1230",
             None,
         );
         object::assert_(
             &object::cmp_eq(&object::local(&r#second, "second"), &Object::Int(2)),
-            "unit/test_thread_persistence.py:1193",
+            "unit/test_thread_persistence.py:1231",
             None,
         );
         Object::None
@@ -5101,7 +5172,7 @@ fn r#TestPinnedColumn__test_remember_pending_default_false_for_unknown_thread(
         ));
         object::assert_(
             &object::is(&object::local(&r#pending, "pending"), &Object::Bool(false)),
-            "unit/test_thread_persistence.py:1204",
+            "unit/test_thread_persistence.py:1242",
             None,
         );
         Object::None
@@ -5170,7 +5241,7 @@ fn r#TestPinnedColumn__test_set_and_get_remember_pending_round_trips(__args: Arg
                 &object::local(&r#pending_true, "pending_true"),
                 &Object::Bool(true),
             ),
-            "unit/test_thread_persistence.py:1218",
+            "unit/test_thread_persistence.py:1256",
             None,
         );
         object::assert_(
@@ -5178,7 +5249,7 @@ fn r#TestPinnedColumn__test_set_and_get_remember_pending_round_trips(__args: Arg
                 &object::local(&r#pending_false, "pending_false"),
                 &Object::Bool(false),
             ),
-            "unit/test_thread_persistence.py:1219",
+            "unit/test_thread_persistence.py:1257",
             None,
         );
         Object::None
@@ -5268,7 +5339,7 @@ fn r#TestPinnedColumn__test_increment_remember_turn_count_preserves_existing_ext
         ));
         object::assert_(
             &object::is_not(&object::local(&r#row, "row"), &Object::None),
-            "unit/test_thread_persistence.py:1239",
+            "unit/test_thread_persistence.py:1277",
             None,
         );
         r#extra = object::call(
@@ -5286,7 +5357,7 @@ fn r#TestPinnedColumn__test_increment_remember_turn_count_preserves_existing_ext
                 &object::getitem(&object::local(&r#extra, "extra"), &object::str_("title")),
                 &object::str_("Título preservado"),
             ),
-            "unit/test_thread_persistence.py:1241",
+            "unit/test_thread_persistence.py:1279",
             None,
         );
         object::assert_(
@@ -5297,7 +5368,7 @@ fn r#TestPinnedColumn__test_increment_remember_turn_count_preserves_existing_ext
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_thread_persistence.py:1242",
+            "unit/test_thread_persistence.py:1280",
             None,
         );
         Object::None
@@ -5384,7 +5455,7 @@ fn r#TestPinnedColumn__test_update_thread_nonexistent_returns_404_when_pinning(
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_thread_persistence.py:1258",
+            "unit/test_thread_persistence.py:1296",
             None,
         );
         Object::None

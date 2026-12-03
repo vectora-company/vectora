@@ -86,44 +86,7 @@ fn r#db(__args: Args) -> Object {
                     object::setattr(
                         &object::local(&r#conn, "conn"),
                         "row_factory",
-                        object::func("<lambda>", {
-                            move |__args: Args| -> Object {
-                                let mut r#c = __args.bind(0, "c", None);
-                                let mut r#r = __args.bind(1, "r", None);
-                                object::call(
-                                    &object::name("builtins.dict"),
-                                    Args::new(
-                                        vec![object::call(
-                                            &object::name("builtins.zip"),
-                                            Args::new(
-                                                vec![
-                                                    {
-                                                        let mut __out = Vec::new();
-                                                        for __item1 in
-                                                            object::iter(&object::getattr(
-                                                                &object::local(&r#c, "c"),
-                                                                "description",
-                                                            ))
-                                                        {
-                                                            let mut r#col = Object::Unbound;
-                                                            r#col = __item1;
-                                                            __out.push(object::getitem(
-                                                                &object::local(&r#col, "col"),
-                                                                &Object::Int(0),
-                                                            ));
-                                                        }
-                                                        object::list(__out)
-                                                    },
-                                                    object::local(&r#r, "r"),
-                                                ],
-                                                vec![("strict", Object::Bool(false))],
-                                            ),
-                                        )],
-                                        vec![],
-                                    ),
-                                )
-                            }
-                        }),
+                        object::name("aiosqlite.Row"),
                     );
                     return object::local(&r#conn, "conn");
                     Object::None
@@ -183,7 +146,7 @@ fn r#TestCreateBoard__test_cria_com_slug_derivado_do_nome(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#board, "board"), "name"),
                 &object::str_("Projeto Alpha"),
             ),
-            "unit/test_boards_model.py:56",
+            "unit/test_boards_model.py:54",
             None,
         );
         object::assert_(
@@ -191,7 +154,7 @@ fn r#TestCreateBoard__test_cria_com_slug_derivado_do_nome(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#board, "board"), "slug"),
                 &object::str_("projeto-alpha"),
             ),
-            "unit/test_boards_model.py:57",
+            "unit/test_boards_model.py:55",
             None,
         );
         object::assert_(
@@ -199,7 +162,7 @@ fn r#TestCreateBoard__test_cria_com_slug_derivado_do_nome(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#board, "board"), "user_id"),
                 &object::str_("u1"),
             ),
-            "unit/test_boards_model.py:58",
+            "unit/test_boards_model.py:56",
             None,
         );
         object::assert_(
@@ -207,7 +170,7 @@ fn r#TestCreateBoard__test_cria_com_slug_derivado_do_nome(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#board, "board"), "workspace_id"),
                 &Object::None,
             ),
-            "unit/test_boards_model.py:59",
+            "unit/test_boards_model.py:57",
             None,
         );
         object::assert_(
@@ -215,7 +178,7 @@ fn r#TestCreateBoard__test_cria_com_slug_derivado_do_nome(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#board, "board"), "archived_at"),
                 &Object::None,
             ),
-            "unit/test_boards_model.py:60",
+            "unit/test_boards_model.py:58",
             None,
         );
         Object::None
@@ -226,14 +189,14 @@ fn r#TestCreateBoard__test_nome_vazio_e_recusado(__args: Args) -> Object {
     let mut self__ = __args.bind(0, "self", None);
     let mut r#db = __args.bind(1, "db", None);
     object::coroutine(move || {
-        let __manager3 = object::call(
+        let __manager2 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name("builtins.ValueError")],
                 vec![("match", object::str_("vazio"))],
             ),
         );
-        let __flow = object::with(&__manager3, |__entered2| {
+        let __flow = object::with(&__manager2, |__entered1| {
             object::await_(object::call(
                 &object::name("backend.scheduling.boards.create_board"),
                 Args::new(vec![object::str_("u1"), object::str_("   ")], vec![]),
@@ -269,7 +232,7 @@ fn r#TestCreateBoard__test_slug_colidindo_ganha_sufixo_numerico(__args: Args) ->
                 &object::getattr(&object::local(&r#a, "a"), "slug"),
                 &object::str_("alfa"),
             ),
-            "unit/test_boards_model.py:81",
+            "unit/test_boards_model.py:79",
             None,
         );
         object::assert_(
@@ -277,7 +240,7 @@ fn r#TestCreateBoard__test_slug_colidindo_ganha_sufixo_numerico(__args: Args) ->
                 &object::getattr(&object::local(&r#b, "b"), "slug"),
                 &object::str_("alfa-2"),
             ),
-            "unit/test_boards_model.py:82",
+            "unit/test_boards_model.py:80",
             None,
         );
         Object::None
@@ -387,16 +350,16 @@ fn r#TestListAndGetBoard__test_list_boards_so_do_usuario_e_em_ordem_de_criacao(
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item4 in object::iter(&object::local(&r#boards, "boards")) {
+                    for __item3 in object::iter(&object::local(&r#boards, "boards")) {
                         let mut r#b = Object::Unbound;
-                        r#b = __item4;
+                        r#b = __item3;
                         __out.push(object::getattr(&object::local(&r#b, "b"), "name"));
                     }
                     object::list(__out)
                 },
                 &object::list(vec![object::str_("Primeiro"), object::str_("Segundo")]),
             ),
-            "unit/test_boards_model.py:107",
+            "unit/test_boards_model.py:109",
             None,
         );
         Object::None
@@ -415,7 +378,7 @@ fn r#TestListAndGetBoard__test_get_board_inexistente_devolve_none(__args: Args) 
                 )),
                 &Object::None,
             ),
-            "unit/test_boards_model.py:113",
+            "unit/test_boards_model.py:115",
             None,
         );
         Object::None
@@ -449,7 +412,7 @@ fn r#TestUpdateBoard__test_atualiza_nome_e_workspace(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#updated, "updated"), &Object::None),
-            "unit/test_boards_model.py:124",
+            "unit/test_boards_model.py:126",
             None,
         );
         object::assert_(
@@ -457,7 +420,7 @@ fn r#TestUpdateBoard__test_atualiza_nome_e_workspace(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#updated, "updated"), "name"),
                 &object::str_("Renomeado"),
             ),
-            "unit/test_boards_model.py:125",
+            "unit/test_boards_model.py:127",
             None,
         );
         object::assert_(
@@ -465,7 +428,7 @@ fn r#TestUpdateBoard__test_atualiza_nome_e_workspace(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#updated, "updated"), "workspace_id"),
                 &object::str_("ws1"),
             ),
-            "unit/test_boards_model.py:126",
+            "unit/test_boards_model.py:128",
             None,
         );
         Object::None
@@ -481,14 +444,14 @@ fn r#TestUpdateBoard__test_nome_vazio_no_update_tambem_e_recusado(__args: Args) 
             &object::name("backend.scheduling.boards.create_board"),
             Args::new(vec![object::str_("u1"), object::str_("Original")], vec![]),
         ));
-        let __manager6 = object::call(
+        let __manager5 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name("builtins.ValueError")],
                 vec![("match", object::str_("vazio"))],
             ),
         );
-        let __flow = object::with(&__manager6, |__entered5| {
+        let __flow = object::with(&__manager5, |__entered4| {
             object::await_(object::call(
                 &object::name("backend.scheduling.boards.update_board"),
                 Args::new(
@@ -525,7 +488,7 @@ fn r#TestUpdateBoard__test_update_de_board_inexistente_devolve_none_sem_lancar(
                 )),
                 &Object::None,
             ),
-            "unit/test_boards_model.py:143",
+            "unit/test_boards_model.py:145",
             None,
         );
         Object::None
@@ -557,7 +520,7 @@ fn r#TestDeleteBoard__test_apaga_board_vazio(__args: Args) -> Object {
                 )),
                 &Object::Bool(true),
             ),
-            "unit/test_boards_model.py:153",
+            "unit/test_boards_model.py:155",
             None,
         );
         object::assert_(
@@ -571,7 +534,7 @@ fn r#TestDeleteBoard__test_apaga_board_vazio(__args: Args) -> Object {
                 )),
                 &Object::None,
             ),
-            "unit/test_boards_model.py:154",
+            "unit/test_boards_model.py:156",
             None,
         );
         Object::None
@@ -629,14 +592,14 @@ fn r#TestDeleteBoard__test_recusa_apagar_board_com_tasks(__args: Args) -> Object
             "commit",
             Args::new(vec![], vec![]),
         ));
-        let __manager8 = object::call(
+        let __manager7 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name("builtins.ValueError")],
                 vec![("match", object::str_("task"))],
             ),
         );
-        let __flow = object::with(&__manager8, |__entered7| {
+        let __flow = object::with(&__manager7, |__entered6| {
             object::await_(object::call(
                 &object::name("backend.scheduling.boards.delete_board"),
                 Args::new(
@@ -668,7 +631,7 @@ fn r#TestDeleteBoard__test_delete_de_board_inexistente_devolve_false(__args: Arg
                 )),
                 &Object::Bool(false),
             ),
-            "unit/test_boards_model.py:187",
+            "unit/test_boards_model.py:189",
             None,
         );
         Object::None
@@ -731,7 +694,7 @@ fn r#TestDefaultBoard__test_cria_o_default_na_primeira_chamada_e_reusa_depois(
                 &object::getattr(&object::local(&r#primeiro, "primeiro"), "id"),
                 &object::getattr(&object::local(&r#segundo, "segundo"), "id"),
             ),
-            "unit/test_boards_model.py:198",
+            "unit/test_boards_model.py:202",
             None,
         );
         object::assert_(
@@ -739,7 +702,7 @@ fn r#TestDefaultBoard__test_cria_o_default_na_primeira_chamada_e_reusa_depois(
                 &object::getattr(&object::local(&r#primeiro, "primeiro"), "slug"),
                 &object::str_("default"),
             ),
-            "unit/test_boards_model.py:199",
+            "unit/test_boards_model.py:203",
             None,
         );
         Object::None
@@ -765,7 +728,7 @@ fn r#TestDefaultBoard__test_default_e_por_usuario(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#a, "a"), "id"),
                 &object::getattr(&object::local(&r#b, "b"), "id"),
             ),
-            "unit/test_boards_model.py:208",
+            "unit/test_boards_model.py:212",
             None,
         );
         Object::None

@@ -85,7 +85,7 @@ fn r#test_inativo_sempre_recalcula(__args: Args) -> Object {
                 )),
                 &object::list(vec![Object::Float(1.0), Object::Float(2.0)]),
             ),
-            "unit/test_cache_embeddings.py:26",
+            "unit/test_cache_embeddings.py:28",
             None,
         );
         object::await_(object::call(
@@ -104,7 +104,7 @@ fn r#test_inativo_sempre_recalcula(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#calls, "calls"), &object::str_("n")),
                 &Object::Int(2),
             ),
-            "unit/test_cache_embeddings.py:28",
+            "unit/test_cache_embeddings.py:30",
             None,
         );
         Object::None
@@ -215,7 +215,7 @@ fn r#test_ativo_cacheia(__args: Args) -> Object {
                         && object::truthy(&object::cmp_eq(&__c1, &__c2)),
                 )
             },
-            "unit/test_cache_embeddings.py:42",
+            "unit/test_cache_embeddings.py:44",
             None,
         );
         object::assert_(
@@ -223,7 +223,7 @@ fn r#test_ativo_cacheia(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#calls, "calls"), &object::str_("n")),
                 &Object::Int(1),
             ),
-            "unit/test_cache_embeddings.py:43",
+            "unit/test_cache_embeddings.py:45",
             None,
         );
         Object::None
@@ -295,7 +295,7 @@ fn r#test_textos_distintos_nao_colidem(__args: Args) -> Object {
                 &object::local(&r#a, "a"),
                 &object::list(vec![Object::Float(3.0)]),
             ),
-            "unit/test_cache_embeddings.py:54",
+            "unit/test_cache_embeddings.py:56",
             None,
         );
         object::assert_(
@@ -303,7 +303,7 @@ fn r#test_textos_distintos_nao_colidem(__args: Args) -> Object {
                 &object::local(&r#b, "b"),
                 &object::list(vec![Object::Float(4.0)]),
             ),
-            "unit/test_cache_embeddings.py:55",
+            "unit/test_cache_embeddings.py:57",
             None,
         );
         Object::None
@@ -377,7 +377,7 @@ fn r#test_embedding_assincrono_nao_invoca_asyncio_run(__args: Args) -> Object {
                 &object::local(&r#result, "result"),
                 &object::list(vec![Object::Float(8.0)]),
             ),
-            "unit/test_cache_embeddings.py:70",
+            "unit/test_cache_embeddings.py:72",
             None,
         );
         object::assert_(
@@ -385,7 +385,7 @@ fn r#test_embedding_assincrono_nao_invoca_asyncio_run(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#calls, "calls"), &object::str_("n")),
                 &Object::Int(1),
             ),
-            "unit/test_cache_embeddings.py:71",
+            "unit/test_cache_embeddings.py:73",
             None,
         );
         Object::None

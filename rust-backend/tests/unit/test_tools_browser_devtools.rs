@@ -28,8 +28,10 @@ fn r#public_dns(__args: Args) -> Object {
             let r#resolve = r#resolve.clone();
             let mut r#host = __args.bind(0, "host", None);
             let mut r#port = __args.bind(1, "port", None);
-            let mut r#args = __args.rest(2);
-            let mut r#kwargs = __args.rest_kw(&["host", "port"]);
+            let mut r#family = __args.bind(2, "family", Some(Object::Int(0)));
+            let mut r#type = __args.bind(3, "type", Some(Object::Int(0)));
+            let mut r#proto = __args.bind(4, "proto", Some(Object::Int(0)));
+            let mut r#flags = __args.bind(5, "flags", Some(Object::Int(0)));
             if object::truthy(&object::cmp_eq(
                 &object::local(&r#host, "host"),
                 &object::str_("example.com"),
@@ -51,12 +53,12 @@ fn r#public_dns(__args: Args) -> Object {
                     vec![
                         object::local(&r#host, "host"),
                         object::local(&r#port, "port"),
+                        object::local(&r#family, "family"),
+                        object::local(&r#type, "type"),
+                        object::local(&r#proto, "proto"),
+                        object::local(&r#flags, "flags"),
                     ],
                     vec![],
-                )
-                .spread(
-                    Some(object::local(&r#args, "args")),
-                    Some(object::local(&r#kwargs, "kwargs")),
                 ),
             );
             Object::None
@@ -152,7 +154,7 @@ fn r#test_browser_list_tabs_retorna_abas_da_sessao(__args: Args) -> Object {
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_tools_browser_devtools.py:64",
+            "unit/test_tools_browser_devtools.py:76",
             None,
         );
         object::assert_(
@@ -169,7 +171,7 @@ fn r#test_browser_list_tabs_retorna_abas_da_sessao(__args: Args) -> Object {
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_tools_browser_devtools.py:65",
+            "unit/test_tools_browser_devtools.py:77",
             None,
         );
         Object::None
@@ -219,7 +221,7 @@ fn r#test_browser_new_tab_cria_aba_e_retorna_id(__args: Args) -> Object {
                     (object::str_("tab_id"), object::str_("tab-abc")),
                 ]),
             ),
-            "unit/test_tools_browser_devtools.py:77",
+            "unit/test_tools_browser_devtools.py:89",
             None,
         );
         Object::None
@@ -310,7 +312,7 @@ fn r#test_browser_new_tab_bloqueia_redirect_para_destino_privado(__args: Args) -
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_browser_devtools.py:98",
+            "unit/test_tools_browser_devtools.py:110",
             None,
         );
         object::assert_(
@@ -318,7 +320,7 @@ fn r#test_browser_new_tab_bloqueia_redirect_para_destino_privado(__args: Args) -
                 &object::str_("redirect bloqueado"),
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("error")),
             ),
-            "unit/test_tools_browser_devtools.py:99",
+            "unit/test_tools_browser_devtools.py:111",
             None,
         );
         object::call_method(
@@ -373,7 +375,7 @@ fn r#test_browser_new_tab_falha_devolve_erro_tipado(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_browser_devtools.py:113",
+            "unit/test_tools_browser_devtools.py:125",
             None,
         );
         Object::None
@@ -464,7 +466,7 @@ fn r#test_browser_new_tab_fecha_aba_se_pos_criar_ocorrer_falha(__args: Args) -> 
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_browser_devtools.py:132",
+            "unit/test_tools_browser_devtools.py:144",
             None,
         );
         object::call_method(
@@ -518,7 +520,7 @@ fn r#test_browser_close_tab_sem_sessao_retorna_erro(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_browser_devtools.py:144",
+            "unit/test_tools_browser_devtools.py:156",
             None,
         );
         Object::None
@@ -582,7 +584,7 @@ fn r#test_browser_close_tab_id_inexistente_retorna_erro(__args: Args) -> Object 
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_browser_devtools.py:156",
+            "unit/test_tools_browser_devtools.py:168",
             None,
         );
         Object::None
@@ -649,7 +651,7 @@ fn r#test_browser_close_tab_sucesso(__args: Args) -> Object {
                     (object::str_("tab_id"), object::str_("t1")),
                 ]),
             ),
-            "unit/test_tools_browser_devtools.py:166",
+            "unit/test_tools_browser_devtools.py:178",
             None,
         );
         Object::None
@@ -716,7 +718,7 @@ fn r#test_browser_select_tab_troca_aba_ativa(__args: Args) -> Object {
                     (object::str_("tab_id"), object::str_("t2")),
                 ]),
             ),
-            "unit/test_tools_browser_devtools.py:176",
+            "unit/test_tools_browser_devtools.py:190",
             None,
         );
         Object::None
@@ -780,7 +782,7 @@ fn r#test_browser_select_tab_inexistente_retorna_erro(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_browser_devtools.py:186",
+            "unit/test_tools_browser_devtools.py:202",
             None,
         );
         Object::None
@@ -914,7 +916,7 @@ fn r#test_browser_list_console_messages_respeita_limit(__args: Args) -> Object {
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_tools_browser_devtools.py:208",
+            "unit/test_tools_browser_devtools.py:229",
             None,
         );
         object::assert_(
@@ -931,7 +933,7 @@ fn r#test_browser_list_console_messages_respeita_limit(__args: Args) -> Object {
                 ),
                 &object::str_("msg 4"),
             ),
-            "unit/test_tools_browser_devtools.py:209",
+            "unit/test_tools_browser_devtools.py:230",
             None,
         );
         Object::None
@@ -975,7 +977,7 @@ fn r#test_browser_list_console_messages_sem_sessao_retorna_erro(__args: Args) ->
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_browser_devtools.py:220",
+            "unit/test_tools_browser_devtools.py:241",
             None,
         );
         Object::None
@@ -1032,7 +1034,7 @@ fn r#test_browser_clear_console_limpa_buffer(__args: Args) -> Object {
                 &object::local(&r#result, "result"),
                 &object::dict(vec![(object::str_("status"), object::str_("ok"))]),
             ),
-            "unit/test_tools_browser_devtools.py:230",
+            "unit/test_tools_browser_devtools.py:253",
             None,
         );
         object::assert_(
@@ -1040,7 +1042,7 @@ fn r#test_browser_clear_console_limpa_buffer(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#tab, "tab"), "console_log"),
                 &object::list(vec![]),
             ),
-            "unit/test_tools_browser_devtools.py:231",
+            "unit/test_tools_browser_devtools.py:254",
             None,
         );
         Object::None
@@ -1117,7 +1119,7 @@ fn r#test_browser_list_network_requests_filtra_por_resource_type(__args: Args) -
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_tools_browser_devtools.py:255",
+            "unit/test_tools_browser_devtools.py:278",
             None,
         );
         object::assert_(
@@ -1134,7 +1136,7 @@ fn r#test_browser_list_network_requests_filtra_por_resource_type(__args: Args) -
                 ),
                 &object::str_("r2"),
             ),
-            "unit/test_tools_browser_devtools.py:256",
+            "unit/test_tools_browser_devtools.py:279",
             None,
         );
         Object::None
@@ -1205,7 +1207,7 @@ fn r#test_browser_list_network_requests_sem_filtro_lista_todas(__args: Args) -> 
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_tools_browser_devtools.py:273",
+            "unit/test_tools_browser_devtools.py:296",
             None,
         );
         Object::None
@@ -1266,7 +1268,7 @@ fn r#test_browser_get_network_request_encontrada(__args: Args) -> Object {
                 &object::local(&r#result, "result"),
                 &object::getitem(&object::local(&r#entries, "entries"), &Object::Int(0)),
             ),
-            "unit/test_tools_browser_devtools.py:287",
+            "unit/test_tools_browser_devtools.py:312",
             None,
         );
         Object::None
@@ -1316,7 +1318,7 @@ fn r#test_browser_get_network_request_nao_encontrada_retorna_erro(__args: Args) 
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_browser_devtools.py:300",
+            "unit/test_tools_browser_devtools.py:325",
             None,
         );
         Object::None
@@ -1412,7 +1414,7 @@ fn r#test_browser_evaluate_retorna_resultado_serializado(__args: Args) -> Object
                     (object::str_("result"), Object::Int(42)),
                 ]),
             ),
-            "unit/test_tools_browser_devtools.py:326",
+            "unit/test_tools_browser_devtools.py:355",
             None,
         );
         Object::None
@@ -1462,7 +1464,7 @@ fn r#test_browser_evaluate_sem_sessao_retorna_erro(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_browser_devtools.py:335",
+            "unit/test_tools_browser_devtools.py:366",
             None,
         );
         Object::None
@@ -1524,7 +1526,7 @@ fn r#test_browser_evaluate_erro_de_script_nao_propaga(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_browser_devtools.py:350",
+            "unit/test_tools_browser_devtools.py:383",
             None,
         );
         Object::None
@@ -1555,7 +1557,7 @@ fn r#test_browser_set_dialog_policy_action_invalida_retorna_erro(__args: Args) -
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_browser_devtools.py:362",
+            "unit/test_tools_browser_devtools.py:395",
             None,
         );
         Object::None
@@ -1605,7 +1607,7 @@ fn r#test_browser_set_dialog_policy_sem_sessao_retorna_erro(__args: Args) -> Obj
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_browser_devtools.py:371",
+            "unit/test_tools_browser_devtools.py:406",
             None,
         );
         Object::None
@@ -1682,7 +1684,7 @@ fn r#test_browser_set_dialog_policy_sucesso(__args: Args) -> Object {
                 &object::local(&r#result, "result"),
                 &object::dict(vec![(object::str_("status"), object::str_("ok"))]),
             ),
-            "unit/test_tools_browser_devtools.py:391",
+            "unit/test_tools_browser_devtools.py:428",
             None,
         );
         object::assert_(
@@ -1695,7 +1697,7 @@ fn r#test_browser_set_dialog_policy_sucesso(__args: Args) -> Object {
                     Object::None,
                 ])]),
             ),
-            "unit/test_tools_browser_devtools.py:392",
+            "unit/test_tools_browser_devtools.py:429",
             None,
         );
         Object::None
@@ -1788,7 +1790,7 @@ fn r#test_browser_emulate_sem_sessao_retorna_erro(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_browser_devtools.py:414",
+            "unit/test_tools_browser_devtools.py:453",
             None,
         );
         Object::None
@@ -1849,7 +1851,7 @@ fn r#test_browser_emulate_aplica_viewport(__args: Args) -> Object {
                     ),
                 ]),
             ),
-            "unit/test_tools_browser_devtools.py:426",
+            "unit/test_tools_browser_devtools.py:465",
             None,
         );
         object::call_method(
@@ -1923,7 +1925,7 @@ fn r#test_browser_emulate_aplica_cpu_throttle_via_cdp(__args: Args) -> Object {
                     ),
                 ]),
             ),
-            "unit/test_tools_browser_devtools.py:437",
+            "unit/test_tools_browser_devtools.py:478",
             None,
         );
         object::call_method(
@@ -1991,7 +1993,7 @@ fn r#test_browser_emulate_network_throttle_invalido_retorna_erro(__args: Args) -
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_browser_devtools.py:452",
+            "unit/test_tools_browser_devtools.py:493",
             None,
         );
         Object::None
@@ -2051,7 +2053,7 @@ fn r#test_browser_emulate_network_throttle_valido_chama_cdp(__args: Args) -> Obj
                     ),
                 ]),
             ),
-            "unit/test_tools_browser_devtools.py:464",
+            "unit/test_tools_browser_devtools.py:507",
             None,
         );
         object::call_method(
@@ -2079,7 +2081,7 @@ fn r#test_browser_emulate_network_throttle_valido_chama_cdp(__args: Args) -> Obj
                 ),
                 &object::str_("Network.emulateNetworkConditions"),
             ),
-            "unit/test_tools_browser_devtools.py:466",
+            "unit/test_tools_browser_devtools.py:509",
             None,
         );
         Object::None
@@ -2130,7 +2132,7 @@ fn r#test_browser_emulate_sem_parametros_nao_aplica_nada(__args: Args) -> Object
                     (object::str_("applied"), object::list(vec![])),
                 ]),
             ),
-            "unit/test_tools_browser_devtools.py:476",
+            "unit/test_tools_browser_devtools.py:521",
             None,
         );
         object::call_method(
@@ -2323,7 +2325,7 @@ fn r#test_browser_start_trace_sem_sessao_retorna_erro(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_browser_devtools.py:515",
+            "unit/test_tools_browser_devtools.py:568",
             None,
         );
         Object::None
@@ -2382,7 +2384,7 @@ fn r#test_browser_start_trace_ja_em_andamento_retorna_erro(__args: Args) -> Obje
                 &object::getitem(&object::local(&r#first, "first"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_tools_browser_devtools.py:526",
+            "unit/test_tools_browser_devtools.py:581",
             None,
         );
         object::assert_(
@@ -2390,7 +2392,7 @@ fn r#test_browser_start_trace_ja_em_andamento_retorna_erro(__args: Args) -> Obje
                 &object::getitem(&object::local(&r#second, "second"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_browser_devtools.py:527",
+            "unit/test_tools_browser_devtools.py:582",
             None,
         );
         object::await_(object::call(
@@ -2442,7 +2444,7 @@ fn r#test_stop_trace_sem_start_retorna_erro(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_browser_devtools.py:540",
+            "unit/test_tools_browser_devtools.py:597",
             None,
         );
         Object::None
@@ -2559,7 +2561,7 @@ fn r#test_start_e_stop_trace_resume_eventos_coletados(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_tools_browser_devtools.py:563",
+            "unit/test_tools_browser_devtools.py:620",
             None,
         );
         object::assert_(
@@ -2573,7 +2575,7 @@ fn r#test_start_e_stop_trace_resume_eventos_coletados(__args: Args) -> Object {
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_tools_browser_devtools.py:564",
+            "unit/test_tools_browser_devtools.py:621",
             None,
         );
         object::assert_(
@@ -2587,7 +2589,7 @@ fn r#test_start_e_stop_trace_resume_eventos_coletados(__args: Args) -> Object {
                 ),
                 &object::dict(vec![(object::str_("toplevel"), Object::Int(2))]),
             ),
-            "unit/test_tools_browser_devtools.py:565",
+            "unit/test_tools_browser_devtools.py:622",
             None,
         );
         object::assert_(
@@ -2598,7 +2600,7 @@ fn r#test_start_e_stop_trace_resume_eventos_coletados(__args: Args) -> Object {
                 ),
                 &Object::None,
             ),
-            "unit/test_tools_browser_devtools.py:566",
+            "unit/test_tools_browser_devtools.py:623",
             None,
         );
         object::assert_(
@@ -2616,7 +2618,7 @@ fn r#test_start_e_stop_trace_resume_eventos_coletados(__args: Args) -> Object {
                 "exists",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_tools_browser_devtools.py:567",
+            "unit/test_tools_browser_devtools.py:624",
             None,
         );
         Object::None
@@ -2841,7 +2843,7 @@ fn r#test_browser_take_heap_snapshot_sem_sessao_retorna_erro(__args: Args) -> Ob
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_browser_devtools.py:641",
+            "unit/test_tools_browser_devtools.py:700",
             None,
         );
         Object::None
@@ -2935,7 +2937,7 @@ fn r#test_browser_take_heap_snapshot_resume_top_construtores(__args: Args) -> Ob
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_tools_browser_devtools.py:658",
+            "unit/test_tools_browser_devtools.py:717",
             None,
         );
         r#top = {
@@ -2961,7 +2963,7 @@ fn r#test_browser_take_heap_snapshot_resume_top_construtores(__args: Args) -> Ob
                 ),
                 &Object::Int(100),
             ),
-            "unit/test_tools_browser_devtools.py:660",
+            "unit/test_tools_browser_devtools.py:719",
             None,
         );
         object::assert_(
@@ -2972,7 +2974,7 @@ fn r#test_browser_take_heap_snapshot_resume_top_construtores(__args: Args) -> Ob
                 ),
                 &Object::Int(50),
             ),
-            "unit/test_tools_browser_devtools.py:661",
+            "unit/test_tools_browser_devtools.py:720",
             None,
         );
         object::assert_(
@@ -2983,7 +2985,7 @@ fn r#test_browser_take_heap_snapshot_resume_top_construtores(__args: Args) -> Ob
                 ),
                 &Object::None,
             ),
-            "unit/test_tools_browser_devtools.py:662",
+            "unit/test_tools_browser_devtools.py:721",
             None,
         );
         Object::None
@@ -3095,7 +3097,7 @@ fn r#test_browser_lighthouse_audit_npx_ausente_retorna_erro_tipado(__args: Args)
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_browser_devtools.py:694",
+            "unit/test_tools_browser_devtools.py:753",
             None,
         );
         object::assert_(
@@ -3127,7 +3129,7 @@ fn r#test_browser_lighthouse_audit_npx_ausente_retorna_erro_tipado(__args: Args)
                     )
                 }
             },
-            "unit/test_tools_browser_devtools.py:695",
+            "unit/test_tools_browser_devtools.py:754",
             None,
         );
         Object::None
@@ -3249,7 +3251,7 @@ fn r#test_browser_lighthouse_audit_parseia_scores_e_oportunidades(__args: Args) 
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_tools_browser_devtools.py:731",
+            "unit/test_tools_browser_devtools.py:790",
             None,
         );
         object::assert_(
@@ -3260,7 +3262,7 @@ fn r#test_browser_lighthouse_audit_parseia_scores_e_oportunidades(__args: Args) 
                 ),
                 &Object::Float(0.8),
             ),
-            "unit/test_tools_browser_devtools.py:732",
+            "unit/test_tools_browser_devtools.py:791",
             None,
         );
         object::assert_(
@@ -3277,7 +3279,7 @@ fn r#test_browser_lighthouse_audit_parseia_scores_e_oportunidades(__args: Args) 
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_tools_browser_devtools.py:733",
+            "unit/test_tools_browser_devtools.py:792",
             None,
         );
         object::assert_(
@@ -3294,7 +3296,7 @@ fn r#test_browser_lighthouse_audit_parseia_scores_e_oportunidades(__args: Args) 
                 ),
                 &object::str_("render-blocking-resources"),
             ),
-            "unit/test_tools_browser_devtools.py:734",
+            "unit/test_tools_browser_devtools.py:793",
             None,
         );
         Object::None
@@ -3360,7 +3362,7 @@ fn r#test_browser_lighthouse_audit_exit_code_nao_zero_retorna_erro(__args: Args)
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_browser_devtools.py:753",
+            "unit/test_tools_browser_devtools.py:812",
             None,
         );
         Object::None
@@ -3473,7 +3475,7 @@ fn r#test_browser_lighthouse_audit_sem_url_usa_url_da_aba_ativa(__args: Args) ->
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_tools_browser_devtools.py:775",
+            "unit/test_tools_browser_devtools.py:834",
             None,
         );
         object::assert_(
@@ -3484,7 +3486,7 @@ fn r#test_browser_lighthouse_audit_sem_url_usa_url_da_aba_ativa(__args: Args) ->
                     &object::str_("args"),
                 ),
             ),
-            "unit/test_tools_browser_devtools.py:776",
+            "unit/test_tools_browser_devtools.py:835",
             None,
         );
         Object::None
@@ -3528,7 +3530,7 @@ fn r#test_browser_lighthouse_audit_sem_url_e_sem_sessao_retorna_erro(__args: Arg
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_browser_devtools.py:786",
+            "unit/test_tools_browser_devtools.py:845",
             None,
         );
         Object::None
@@ -3618,7 +3620,7 @@ fn r#test_build_ax_outline_inclui_uid_por_no_nao_ignorado(__args: Args) -> Objec
             &object::str_("button \"Enviar\" [uid=102]"),
             &object::local(&r#outline, "outline"),
         ),
-        "unit/test_tools_browser_devtools.py:830",
+        "unit/test_tools_browser_devtools.py:889",
         None,
     );
     object::assert_(
@@ -3626,7 +3628,7 @@ fn r#test_build_ax_outline_inclui_uid_por_no_nao_ignorado(__args: Args) -> Objec
             &object::str_("textbox \"Email\" [uid=103]"),
             &object::local(&r#outline, "outline"),
         ),
-        "unit/test_tools_browser_devtools.py:831",
+        "unit/test_tools_browser_devtools.py:890",
         None,
     );
     Object::None
@@ -3643,7 +3645,7 @@ fn r#test_build_ax_outline_pula_nos_ignorados_mas_desce_pros_filhos(__args: Args
             &object::str_("generic"),
             &object::local(&r#outline, "outline"),
         ),
-        "unit/test_tools_browser_devtools.py:839",
+        "unit/test_tools_browser_devtools.py:898",
         None,
     );
     object::assert_(
@@ -3651,7 +3653,7 @@ fn r#test_build_ax_outline_pula_nos_ignorados_mas_desce_pros_filhos(__args: Args
             &object::str_("textbox \"Email\""),
             &object::local(&r#outline, "outline"),
         ),
-        "unit/test_tools_browser_devtools.py:840",
+        "unit/test_tools_browser_devtools.py:899",
         None,
     );
     Object::None
@@ -3666,7 +3668,7 @@ fn r#test_build_ax_outline_arvore_vazia(__args: Args) -> Object {
             ),
             &object::str_("(árvore de acessibilidade vazia)"),
         ),
-        "unit/test_tools_browser_devtools.py:844",
+        "unit/test_tools_browser_devtools.py:903",
         None,
     );
     Object::None
@@ -3690,7 +3692,7 @@ fn r#test_build_ax_outline_respeita_max_nodes(__args: Args) -> Object {
             ),
             &Object::Int(1),
         ),
-        "unit/test_tools_browser_devtools.py:850",
+        "unit/test_tools_browser_devtools.py:909",
         None,
     );
     Object::None
@@ -3762,7 +3764,7 @@ fn r#test_browser_snapshot_sem_sessao_retorna_erro(__args: Args) -> Object {
                 &object::str_("Nenhuma sess"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_browser_devtools.py:864",
+            "unit/test_tools_browser_devtools.py:925",
             None,
         );
         Object::None
@@ -3804,7 +3806,7 @@ fn r#test_browser_snapshot_retorna_arvore_com_uid(__args: Args) -> Object {
                 &object::str_("[uid=102]"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_browser_devtools.py:874",
+            "unit/test_tools_browser_devtools.py:937",
             None,
         );
         object::call_method(
@@ -3884,7 +3886,7 @@ fn r#test_browser_snapshot_erro_de_cdp_nao_propaga(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_browser_devtools.py:887",
+            "unit/test_tools_browser_devtools.py:952",
             None,
         );
         Object::None
@@ -3907,7 +3909,7 @@ fn r#test_analyze_trace_events_arvore_vazia(__args: Args) -> Object {
                 (object::str_("top_long_tasks"), object::list(vec![])),
             ]),
         ),
-        "unit/test_tools_browser_devtools.py:898",
+        "unit/test_tools_browser_devtools.py:963",
         None,
     );
     Object::None
@@ -3943,7 +3945,7 @@ fn r#test_analyze_trace_events_calcula_lcp_relativo_ao_navigation_start(__args: 
             ),
             &Object::Float(1500.0),
         ),
-        "unit/test_tools_browser_devtools.py:918",
+        "unit/test_tools_browser_devtools.py:983",
         None,
     );
     Object::None
@@ -3980,7 +3982,7 @@ fn r#test_analyze_trace_events_identifica_long_tasks_acima_de_50ms(__args: Args)
             ),
             &Object::Int(1),
         ),
-        "unit/test_tools_browser_devtools.py:930",
+        "unit/test_tools_browser_devtools.py:995",
         None,
     );
     object::assert_(
@@ -3997,7 +3999,7 @@ fn r#test_analyze_trace_events_identifica_long_tasks_acima_de_50ms(__args: Args)
             ),
             &Object::Float(80.0),
         ),
-        "unit/test_tools_browser_devtools.py:931",
+        "unit/test_tools_browser_devtools.py:996",
         None,
     );
     object::assert_(
@@ -4014,7 +4016,7 @@ fn r#test_analyze_trace_events_identifica_long_tasks_acima_de_50ms(__args: Args)
             ),
             &Object::Float(100.0),
         ),
-        "unit/test_tools_browser_devtools.py:932",
+        "unit/test_tools_browser_devtools.py:997",
         None,
     );
     Object::None
@@ -4054,7 +4056,7 @@ fn r#test_browser_analyze_trace_artifact_inexistente_retorna_erro_tipado(__args:
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_browser_devtools.py:943",
+            "unit/test_tools_browser_devtools.py:1008",
             None,
         );
         object::assert_(
@@ -4062,7 +4064,7 @@ fn r#test_browser_analyze_trace_artifact_inexistente_retorna_erro_tipado(__args:
                 &object::str_("não encontrado"),
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("error")),
             ),
-            "unit/test_tools_browser_devtools.py:944",
+            "unit/test_tools_browser_devtools.py:1009",
             None,
         );
         Object::None
@@ -4126,7 +4128,7 @@ fn r#test_browser_analyze_trace_le_artifact_e_analisa(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_tools_browser_devtools.py:962",
+            "unit/test_tools_browser_devtools.py:1027",
             None,
         );
         object::assert_(
@@ -4140,7 +4142,7 @@ fn r#test_browser_analyze_trace_le_artifact_e_analisa(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_tools_browser_devtools.py:963",
+            "unit/test_tools_browser_devtools.py:1028",
             None,
         );
         Object::None
@@ -4188,7 +4190,7 @@ fn r#test_browser_analyze_trace_json_invalido_retorna_erro_tipado(__args: Args) 
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_browser_devtools.py:975",
+            "unit/test_tools_browser_devtools.py:1040",
             None,
         );
         Object::None
@@ -4247,7 +4249,7 @@ fn r#test_diff_heap_summaries_calcula_delta_positivo_e_negativo(__args: Args) ->
             ),
             &Object::Int(200),
         ),
-        "unit/test_tools_browser_devtools.py:993",
+        "unit/test_tools_browser_devtools.py:1058",
         None,
     );
     object::assert_(
@@ -4258,7 +4260,7 @@ fn r#test_diff_heap_summaries_calcula_delta_positivo_e_negativo(__args: Args) ->
             ),
             &Object::Int(1),
         ),
-        "unit/test_tools_browser_devtools.py:994",
+        "unit/test_tools_browser_devtools.py:1059",
         None,
     );
     object::assert_(
@@ -4269,7 +4271,7 @@ fn r#test_diff_heap_summaries_calcula_delta_positivo_e_negativo(__args: Args) ->
             ),
             &Object::Int(50),
         ),
-        "unit/test_tools_browser_devtools.py:995",
+        "unit/test_tools_browser_devtools.py:1060",
         None,
     );
     Object::None
@@ -4303,7 +4305,7 @@ fn r#test_diff_heap_summaries_construtor_que_sumiu_fica_negativo(__args: Args) -
             ),
             &object::str_("Leaked"),
         ),
-        "unit/test_tools_browser_devtools.py:1004",
+        "unit/test_tools_browser_devtools.py:1069",
         None,
     );
     object::assert_(
@@ -4314,7 +4316,7 @@ fn r#test_diff_heap_summaries_construtor_que_sumiu_fica_negativo(__args: Args) -
             ),
             &object::neg(&Object::Int(500)),
         ),
-        "unit/test_tools_browser_devtools.py:1005",
+        "unit/test_tools_browser_devtools.py:1070",
         None,
     );
     Object::None
@@ -4369,7 +4371,7 @@ fn r#test_browser_compare_heap_snapshots_artifact_inexistente(__args: Args) -> O
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_browser_devtools.py:1017",
+            "unit/test_tools_browser_devtools.py:1084",
             None,
         );
         Object::None
@@ -4383,6 +4385,7 @@ fn r#test_browser_compare_heap_snapshots_retorna_o_que_cresceu(__args: Args) -> 
         let mut r#before_path = Object::Unbound;
         let mut r#growing = Object::Unbound;
         let mut r#grown = Object::Unbound;
+        let mut r#nodes = Object::Unbound;
         let mut r#result = Object::Unbound;
         r#before_path = object::div(
             &object::local(&r#tmp_path, "tmp_path"),
@@ -4407,13 +4410,23 @@ fn r#test_browser_compare_heap_snapshots_retorna_o_que_cresceu(__args: Args) -> 
             ),
         );
         r#grown = r#_sample_heap_snapshot(Args::new(vec![], vec![]));
+        r#nodes = object::call(
+            &object::name("tests.json_values.as_list"),
+            Args::new(
+                vec![object::getitem(
+                    &object::local(&r#grown, "grown"),
+                    &object::str_("nodes"),
+                )],
+                vec![],
+            ),
+        );
         object::setitem(
             &object::local(&r#grown, "grown"),
             &object::str_("nodes"),
             object::add(
-                &object::getitem(&object::local(&r#grown, "grown"), &object::str_("nodes")),
+                &object::local(&r#nodes, "nodes"),
                 &object::slice(
-                    &object::getitem(&object::local(&r#grown, "grown"), &object::str_("nodes")),
+                    &object::local(&r#nodes, "nodes"),
                     &Object::Int(7),
                     &Object::Int(14),
                 ),
@@ -4469,7 +4482,7 @@ fn r#test_browser_compare_heap_snapshots_retorna_o_que_cresceu(__args: Args) -> 
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_tools_browser_devtools.py:1038",
+            "unit/test_tools_browser_devtools.py:1108",
             None,
         );
         r#growing = {
@@ -4492,7 +4505,7 @@ fn r#test_browser_compare_heap_snapshots_retorna_o_que_cresceu(__args: Args) -> 
                 &object::str_("object:Bar"),
                 &object::local(&r#growing, "growing"),
             ),
-            "unit/test_tools_browser_devtools.py:1040",
+            "unit/test_tools_browser_devtools.py:1110",
             None,
         );
         object::assert_(
@@ -4506,7 +4519,7 @@ fn r#test_browser_compare_heap_snapshots_retorna_o_que_cresceu(__args: Args) -> 
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_tools_browser_devtools.py:1041",
+            "unit/test_tools_browser_devtools.py:1111",
             None,
         );
         Object::None
@@ -4643,7 +4656,7 @@ fn r#test_browser_screencast_start_sem_sessao_retorna_erro(__args: Args) -> Obje
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_browser_devtools.py:1072",
+            "unit/test_tools_browser_devtools.py:1144",
             None,
         );
         Object::None
@@ -4702,7 +4715,7 @@ fn r#test_browser_screencast_start_ja_em_andamento_retorna_erro(__args: Args) ->
                 &object::getitem(&object::local(&r#first, "first"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_tools_browser_devtools.py:1085",
+            "unit/test_tools_browser_devtools.py:1157",
             None,
         );
         object::assert_(
@@ -4710,7 +4723,7 @@ fn r#test_browser_screencast_start_ja_em_andamento_retorna_erro(__args: Args) ->
                 &object::getitem(&object::local(&r#second, "second"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_browser_devtools.py:1086",
+            "unit/test_tools_browser_devtools.py:1158",
             None,
         );
         object::await_(object::call(
@@ -4762,7 +4775,7 @@ fn r#test_browser_screencast_stop_sem_start_retorna_erro(__args: Args) -> Object
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_browser_devtools.py:1098",
+            "unit/test_tools_browser_devtools.py:1172",
             None,
         );
         Object::None
@@ -4890,7 +4903,7 @@ fn r#test_screencast_acumula_frames_e_persiste_artifact(__args: Args) -> Object 
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_tools_browser_devtools.py:1122",
+            "unit/test_tools_browser_devtools.py:1196",
             None,
         );
         object::assert_(
@@ -4901,7 +4914,7 @@ fn r#test_screencast_acumula_frames_e_persiste_artifact(__args: Args) -> Object 
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_tools_browser_devtools.py:1123",
+            "unit/test_tools_browser_devtools.py:1197",
             None,
         );
         object::assert_(
@@ -4912,7 +4925,7 @@ fn r#test_screencast_acumula_frames_e_persiste_artifact(__args: Args) -> Object 
                 ),
                 &Object::None,
             ),
-            "unit/test_tools_browser_devtools.py:1124",
+            "unit/test_tools_browser_devtools.py:1198",
             None,
         );
         r#saved = object::call(
@@ -4943,7 +4956,7 @@ fn r#test_screencast_acumula_frames_e_persiste_artifact(__args: Args) -> Object 
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_tools_browser_devtools.py:1126",
+            "unit/test_tools_browser_devtools.py:1200",
             None,
         );
         object::assert_(
@@ -4954,7 +4967,7 @@ fn r#test_screencast_acumula_frames_e_persiste_artifact(__args: Args) -> Object 
                     object::str_("base64frame2"),
                 ]),
             ),
-            "unit/test_tools_browser_devtools.py:1127",
+            "unit/test_tools_browser_devtools.py:1201",
             None,
         );
         r#ack_calls = {
@@ -4996,7 +5009,7 @@ fn r#test_screencast_acumula_frames_e_persiste_artifact(__args: Args) -> Object 
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_tools_browser_devtools.py:1136",
+            "unit/test_tools_browser_devtools.py:1210",
             None,
         );
         Object::None

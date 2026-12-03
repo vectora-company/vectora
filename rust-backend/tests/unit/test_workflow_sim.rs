@@ -45,30 +45,32 @@ fn r#_workflow(tmp_path__arg: PathBuf, steps__arg: String, job_env__arg: String)
     );
     return convert::to::<PathBuf>(
         &object::local(&r#path, "path"),
-        "unit/test_workflow_sim.py:26",
+        "unit/test_workflow_sim.py:28",
     );
-    convert::to::<PathBuf>(&Object::None, "unit/test_workflow_sim.py:17")
+    convert::to::<PathBuf>(&Object::None, "unit/test_workflow_sim.py:19")
 }
 
 fn r#_workflow__call(__args: Args) -> Object {
     Object::from(r#_workflow(
         convert::to::<PathBuf>(
             &__args.bind(0, "tmp_path", None),
-            "unit/test_workflow_sim.py:17",
+            "unit/test_workflow_sim.py:19",
         ),
         convert::to::<String>(
             &__args.bind(1, "steps", None),
-            "unit/test_workflow_sim.py:17",
+            "unit/test_workflow_sim.py:19",
         ),
         convert::to::<String>(
             &__args.bind(2, "job_env", Some(object::str_(""))),
-            "unit/test_workflow_sim.py:17",
+            "unit/test_workflow_sim.py:19",
         ),
     ))
 }
 
 fn r#test_expression_lookup_and_fallback(__args: Args) -> Object {
     let mut r#context = Object::Unbound;
+    let mut r#secrets = Object::Unbound;
+    r#secrets = object::dict(vec![(object::str_("X"), object::str_(""))]);
     r#context = object::dict(vec![
         (
             object::str_("github"),
@@ -76,7 +78,7 @@ fn r#test_expression_lookup_and_fallback(__args: Args) -> Object {
         ),
         (
             object::str_("secrets"),
-            object::dict(vec![(object::str_("X"), object::str_(""))]),
+            object::local(&r#secrets, "secrets"),
         ),
     ]);
     object::assert_(
@@ -93,7 +95,7 @@ fn r#test_expression_lookup_and_fallback(__args: Args) -> Object {
             ),
             &object::str_("default"),
         ),
-        "unit/test_workflow_sim.py:35",
+        "unit/test_workflow_sim.py:38",
         None,
     );
     object::assert_(
@@ -110,14 +112,11 @@ fn r#test_expression_lookup_and_fallback(__args: Args) -> Object {
             ),
             &object::str_("default"),
         ),
-        "unit/test_workflow_sim.py:36",
+        "unit/test_workflow_sim.py:39",
         None,
     );
     object::setitem(
-        &object::getitem(
-            &object::local(&r#context, "context"),
-            &object::str_("secrets"),
-        ),
+        &object::local(&r#secrets, "secrets"),
         &object::str_("X"),
         object::str_("privado"),
     );
@@ -135,7 +134,7 @@ fn r#test_expression_lookup_and_fallback(__args: Args) -> Object {
             ),
             &object::str_("privado"),
         ),
-        "unit/test_workflow_sim.py:38",
+        "unit/test_workflow_sim.py:41",
         None,
     );
     Object::None
@@ -156,7 +155,7 @@ fn r#test_expression_missing_key_renders_empty_like_actions(__args: Args) -> Obj
             ),
             &object::str_("ab"),
         ),
-        "unit/test_workflow_sim.py:42",
+        "unit/test_workflow_sim.py:45",
         None,
     );
     Object::None
@@ -220,7 +219,7 @@ fn r#test_condition_evaluation(__args: Args) -> Object {
             ),
             &object::local(&r#expected, "expected"),
         ),
-        "unit/test_workflow_sim.py:64",
+        "unit/test_workflow_sim.py:67",
         None,
     );
     Object::None
@@ -267,7 +266,7 @@ fn r#test_fake_gh_fails_closed_when_a_call_has_no_rule(__args: Args) -> Object {
             ),
             &Object::Int(97),
         ),
-        "unit/test_workflow_sim.py:76",
+        "unit/test_workflow_sim.py:79",
         None,
     );
     object::assert_(
@@ -278,7 +277,7 @@ fn r#test_fake_gh_fails_closed_when_a_call_has_no_rule(__args: Args) -> Object {
                 "output",
             ),
         ),
-        "unit/test_workflow_sim.py:77",
+        "unit/test_workflow_sim.py:80",
         None,
     );
     Object::None
@@ -361,7 +360,7 @@ fn r#test_fake_gh_answers_from_rules_and_records_calls_and_token(__args: Args) -
             ),
             &Object::Int(0),
         ),
-        "unit/test_workflow_sim.py:95",
+        "unit/test_workflow_sim.py:98",
         None,
     );
     let __values3 = object::unpack(
@@ -383,7 +382,7 @@ fn r#test_fake_gh_answers_from_rules_and_records_calls_and_token(__args: Args) -
                 object::str_(".sha"),
             ]),
         ),
-        "unit/test_workflow_sim.py:97",
+        "unit/test_workflow_sim.py:100",
         None,
     );
     object::assert_(
@@ -391,7 +390,7 @@ fn r#test_fake_gh_answers_from_rules_and_records_calls_and_token(__args: Args) -
             &object::getattr(&object::local(&r#call, "call"), "token"),
             &object::str_("padrao"),
         ),
-        "unit/test_workflow_sim.py:98",
+        "unit/test_workflow_sim.py:101",
         None,
     );
     Object::None
@@ -479,7 +478,7 @@ fn r#test_host_gh_credentials_are_not_inherited_by_the_simulated_step(__args: Ar
             ),
             &Object::Int(0),
         ),
-        "unit/test_workflow_sim.py:112",
+        "unit/test_workflow_sim.py:115",
         None,
     );
     let __values4 = object::unpack(
@@ -496,7 +495,7 @@ fn r#test_host_gh_credentials_are_not_inherited_by_the_simulated_step(__args: Ar
             &object::getattr(&object::local(&r#call, "call"), "token"),
             &object::str_(""),
         ),
-        "unit/test_workflow_sim.py:114",
+        "unit/test_workflow_sim.py:117",
         None,
     );
     Object::None
@@ -582,7 +581,7 @@ fn r#test_scenario_with_only_pnpm_rules_still_routes_gh_to_the_fake_shim(__args:
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#code, "code"), &Object::Int(1)),
-        "unit/test_workflow_sim.py:133",
+        "unit/test_workflow_sim.py:136",
         None,
     );
     object::assert_(
@@ -590,7 +589,7 @@ fn r#test_scenario_with_only_pnpm_rules_still_routes_gh_to_the_fake_shim(__args:
             &object::str_("gh-sim: chamada sem regra"),
             &object::local(&r#output, "output"),
         ),
-        "unit/test_workflow_sim.py:134",
+        "unit/test_workflow_sim.py:137",
         None,
     );
     object::assert_(
@@ -598,7 +597,7 @@ fn r#test_scenario_with_only_pnpm_rules_still_routes_gh_to_the_fake_shim(__args:
             &object::str_("host-secret-marker"),
             &object::local(&r#output, "output"),
         ),
-        "unit/test_workflow_sim.py:135",
+        "unit/test_workflow_sim.py:138",
         None,
     );
     Object::None
@@ -698,7 +697,7 @@ fn r#test_release_upload_expands_glob_characters_like_the_real_gh(__args: Args) 
             },
             &object::list(vec![Object::Int(0), Object::Int(1)]),
         ),
-        "unit/test_workflow_sim.py:156",
+        "unit/test_workflow_sim.py:159",
         None,
     );
     object::assert_(
@@ -709,7 +708,7 @@ fn r#test_release_upload_expands_glob_characters_like_the_real_gh(__args: Args) 
                 "output",
             ),
         ),
-        "unit/test_workflow_sim.py:157",
+        "unit/test_workflow_sim.py:160",
         None,
     );
     object::assert_(
@@ -721,7 +720,7 @@ fn r#test_release_upload_expands_glob_characters_like_the_real_gh(__args: Args) 
             ),
             &object::list(vec![object::str_("pasta/normal.exe")]),
         ),
-        "unit/test_workflow_sim.py:158",
+        "unit/test_workflow_sim.py:161",
         None,
     );
     Object::None
@@ -782,7 +781,7 @@ fn r#test_steps_share_outputs_and_env_and_stop_at_the_first_failure(__args: Args
                 object::tuple(vec![object::str_("falha"), Object::Int(7)]),
             ]),
         ),
-        "unit/test_workflow_sim.py:179",
+        "unit/test_workflow_sim.py:182",
         None,
     );
     Object::None
@@ -829,7 +828,7 @@ fn r#test_uses_steps_are_reported_as_skipped(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/test_workflow_sim.py:195",
+        "unit/test_workflow_sim.py:198",
         None,
     );
     object::assert_(
@@ -840,7 +839,7 @@ fn r#test_uses_steps_are_reported_as_skipped(__args: Args) -> Object {
                 "skipped",
             ),
         ),
-        "unit/test_workflow_sim.py:196",
+        "unit/test_workflow_sim.py:199",
         None,
     );
     object::assert_(
@@ -851,7 +850,7 @@ fn r#test_uses_steps_are_reported_as_skipped(__args: Args) -> Object {
             ),
             &Object::Int(0),
         ),
-        "unit/test_workflow_sim.py:197",
+        "unit/test_workflow_sim.py:200",
         None,
     );
     Object::None
@@ -908,7 +907,7 @@ fn r#test_step_condition_false_skips_the_step(__args: Args) -> Object {
             ),
             &object::str_("condição falsa"),
         ),
-        "unit/test_workflow_sim.py:211",
+        "unit/test_workflow_sim.py:214",
         None,
     );
     object::assert_(
@@ -919,7 +918,7 @@ fn r#test_step_condition_false_skips_the_step(__args: Args) -> Object {
             ),
             &Object::Int(0),
         ),
-        "unit/test_workflow_sim.py:212",
+        "unit/test_workflow_sim.py:215",
         None,
     );
     Object::None
@@ -1005,7 +1004,7 @@ fn r#test_step_outcome_is_available_to_later_conditions(__args: Args) -> Object 
             ),
             &Object::Int(1),
         ),
-        "unit/test_workflow_sim.py:230",
+        "unit/test_workflow_sim.py:233",
         None,
     );
     object::assert_(
@@ -1016,7 +1015,7 @@ fn r#test_step_outcome_is_available_to_later_conditions(__args: Args) -> Object 
             ),
             &object::str_("condição falsa"),
         ),
-        "unit/test_workflow_sim.py:231",
+        "unit/test_workflow_sim.py:234",
         None,
     );
     object::assert_(
@@ -1028,7 +1027,7 @@ fn r#test_step_outcome_is_available_to_later_conditions(__args: Args) -> Object 
             ),
             &object::list(vec![]),
         ),
-        "unit/test_workflow_sim.py:232",
+        "unit/test_workflow_sim.py:235",
         None,
     );
     Object::None
@@ -1218,7 +1217,7 @@ fn r#test_pr_gate_retries_gitleaks_install_and_stops_after_three_failures(__args
             &object::getattr(&object::local(&r#install, "install"), "exit_code"),
             &Object::Int(1),
         ),
-        "unit/test_workflow_sim.py:270",
+        "unit/test_workflow_sim.py:273",
         None,
     );
     object::assert_(
@@ -1226,7 +1225,7 @@ fn r#test_pr_gate_retries_gitleaks_install_and_stops_after_three_failures(__args
             &object::str_("três tentativas"),
             &object::getattr(&object::local(&r#install, "install"), "output"),
         ),
-        "unit/test_workflow_sim.py:271",
+        "unit/test_workflow_sim.py:274",
         None,
     );
     object::assert_(
@@ -1244,7 +1243,7 @@ fn r#test_pr_gate_retries_gitleaks_install_and_stops_after_three_failures(__args
             ),
             &Object::Int(3),
         ),
-        "unit/test_workflow_sim.py:272",
+        "unit/test_workflow_sim.py:275",
         None,
     );
     Object::None
@@ -1310,7 +1309,7 @@ fn r#test_simultaneous_calls_are_all_recorded_without_corrupting_the_log(__args:
             ),
             &Object::Int(0),
         ),
-        "unit/test_workflow_sim.py:292",
+        "unit/test_workflow_sim.py:295",
         None,
     );
     object::assert_(
@@ -1328,7 +1327,7 @@ fn r#test_simultaneous_calls_are_all_recorded_without_corrupting_the_log(__args:
             ),
             &Object::Int(16),
         ),
-        "unit/test_workflow_sim.py:293",
+        "unit/test_workflow_sim.py:296",
         None,
     );
     Object::None
@@ -1412,7 +1411,7 @@ fn r#test_cli_runs_a_scenario_file_and_reports_the_calls(__args: Args) -> Object
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#code, "code"), &Object::Int(0)),
-        "unit/test_workflow_sim.py:315",
+        "unit/test_workflow_sim.py:318",
         None,
     );
     object::assert_(
@@ -1420,7 +1419,7 @@ fn r#test_cli_runs_a_scenario_file_and_reports_the_calls(__args: Args) -> Object
             &object::str_("gh api repos/o/r"),
             &object::local(&r#out, "out"),
         ),
-        "unit/test_workflow_sim.py:316",
+        "unit/test_workflow_sim.py:319",
         None,
     );
     Object::None

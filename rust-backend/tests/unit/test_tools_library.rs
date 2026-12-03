@@ -118,7 +118,7 @@ fn r#test_install_mcp_from_registry_installs_connector_without_env_vars(__args: 
                     (object::str_("mcp_id"), object::str_("filesystem")),
                 ]),
             ),
-            "unit/test_tools_library.py:66",
+            "unit/test_tools_library.py:67",
             None,
         );
         Object::None
@@ -216,7 +216,7 @@ fn r#test_install_mcp_from_registry_missing_env_vars_does_not_install(__args: Ar
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_library.py:93",
+            "unit/test_tools_library.py:94",
             None,
         );
         object::assert_(
@@ -227,7 +227,7 @@ fn r#test_install_mcp_from_registry_missing_env_vars_does_not_install(__args: Ar
                 ),
                 &object::list(vec![object::str_("BRAVE_API_KEY_DOES_NOT_EXIST_XYZ")]),
             ),
-            "unit/test_tools_library.py:94",
+            "unit/test_tools_library.py:95",
             None,
         );
         object::call_method(
@@ -279,7 +279,7 @@ fn r#test_install_mcp_from_registry_unknown_connector_returns_error(__args: Args
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_library.py:110",
+            "unit/test_tools_library.py:111",
             None,
         );
         Object::None
@@ -373,7 +373,7 @@ fn r#test_install_skill_from_catalog_installs_skill(__args: Args) -> Object {
                     (object::str_("skill_id"), object::str_("pdf-extract")),
                 ]),
             ),
-            "unit/test_tools_library.py:148",
+            "unit/test_tools_library.py:151",
             None,
         );
         Object::None
@@ -420,7 +420,7 @@ fn r#test_install_skill_from_catalog_unknown_skill_returns_error(__args: Args) -
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_library.py:163",
+            "unit/test_tools_library.py:166",
             None,
         );
         Object::None
@@ -467,7 +467,7 @@ fn r#test_install_memory_bucket_installs_collection(__args: Args) -> Object {
                     (object::str_("collection"), object::str_("shared_docs-2024")),
                 ]),
             ),
-            "unit/test_tools_library.py:183",
+            "unit/test_tools_library.py:188",
             None,
         );
         Object::None
@@ -520,7 +520,7 @@ fn r#test_install_memory_bucket_error_returns_status_error_not_raised(__args: Ar
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_library.py:199",
+            "unit/test_tools_library.py:204",
             None,
         );
         object::assert_(
@@ -528,7 +528,7 @@ fn r#test_install_memory_bucket_error_returns_status_error_not_raised(__args: Ar
                 &object::str_("embed_model incompatível"),
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("error")),
             ),
-            "unit/test_tools_library.py:200",
+            "unit/test_tools_library.py:205",
             None,
         );
         Object::None
@@ -587,7 +587,7 @@ fn r#test_uninstall_mcp_removes_connector(__args: Args) -> Object {
                     (object::str_("mcp_id"), object::str_("filesystem")),
                 ]),
             ),
-            "unit/test_tools_library.py:220",
+            "unit/test_tools_library.py:225",
             None,
         );
         Object::None
@@ -643,7 +643,7 @@ fn r#test_uninstall_mcp_not_installed_returns_not_found(__args: Args) -> Object 
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("not_found"),
             ),
-            "unit/test_tools_library.py:235",
+            "unit/test_tools_library.py:242",
             None,
         );
         Object::None
@@ -696,7 +696,7 @@ fn r#test_delete_skill_removes_installed_skill(__args: Args) -> Object {
                     (object::str_("skill_id"), object::str_("pdf-extract")),
                 ]),
             ),
-            "unit/test_tools_library.py:251",
+            "unit/test_tools_library.py:260",
             None,
         );
         Object::None
@@ -746,7 +746,7 @@ fn r#test_delete_skill_unknown_skill_returns_error(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_library.py:262",
+            "unit/test_tools_library.py:273",
             None,
         );
         Object::None
@@ -805,7 +805,7 @@ fn r#test_verify_skill_revalidates_and_returns_status(__args: Args) -> Object {
                     (object::str_("skill_id"), object::str_("pdf-extract")),
                 ]),
             ),
-            "unit/test_tools_library.py:282",
+            "unit/test_tools_library.py:295",
             None,
         );
         Object::None
@@ -863,7 +863,7 @@ fn r#test_verify_skill_propagates_internal_error_as_typed_error(__args: Args) ->
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_library.py:298",
+            "unit/test_tools_library.py:311",
             None,
         );
         Object::None
@@ -948,7 +948,7 @@ fn r#test_publish_memory_bucket_tool_publishes_with_token(__args: Args) -> Objec
                     (object::str_("bucket_id"), object::str_("remote-bucket-1")),
                 ]),
             ),
-            "unit/test_tools_library.py:325",
+            "unit/test_tools_library.py:340",
             None,
         );
         object::assert_(
@@ -956,7 +956,7 @@ fn r#test_publish_memory_bucket_tool_publishes_with_token(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#publish, "publish"), "await_args"),
                 &Object::None,
             ),
-            "unit/test_tools_library.py:326",
+            "unit/test_tools_library.py:341",
             None,
         );
         object::assert_(
@@ -970,7 +970,7 @@ fn r#test_publish_memory_bucket_tool_publishes_with_token(__args: Args) -> Objec
                 ),
                 &object::str_("ws1"),
             ),
-            "unit/test_tools_library.py:327",
+            "unit/test_tools_library.py:342",
             None,
         );
         object::call_method(
@@ -1004,7 +1004,7 @@ fn r#test_publish_memory_bucket_tool_publishes_with_token(__args: Args) -> Objec
                 ),
                 &object::str_("error"),
             ),
-            "unit/test_tools_library.py:338",
+            "unit/test_tools_library.py:353",
             None,
         );
         object::assert_(
@@ -1015,7 +1015,7 @@ fn r#test_publish_memory_bucket_tool_publishes_with_token(__args: Args) -> Objec
                     &object::str_("error"),
                 ),
             ),
-            "unit/test_tools_library.py:339",
+            "unit/test_tools_library.py:354",
             None,
         );
         object::call_method(
@@ -1099,7 +1099,7 @@ fn r#test_publish_memory_bucket_tool_no_token_returns_error_without_publishing(
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_library.py:363",
+            "unit/test_tools_library.py:378",
             None,
         );
         object::call_method(
@@ -1159,7 +1159,7 @@ fn r#test_save_mcp_env_var_persists_override(__args: Args) -> Object {
                     (object::str_("key"), object::str_("BRAVE_API_KEY")),
                 ]),
             ),
-            "unit/test_tools_library.py:388",
+            "unit/test_tools_library.py:405",
             None,
         );
         object::call_method(
@@ -1234,7 +1234,7 @@ fn r#test_save_mcp_env_var_internal_error_returns_typed_error(__args: Args) -> O
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_library.py:414",
+            "unit/test_tools_library.py:433",
             None,
         );
         Object::None

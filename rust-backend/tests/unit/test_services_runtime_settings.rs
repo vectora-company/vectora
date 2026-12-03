@@ -69,7 +69,7 @@ fn r#test_apply_model_change_updates_nine_router_environment(__args: Args) -> Ob
             &object::getitem(&object::name("os.environ"), &object::str_("LLM_PROVIDER")),
             &object::str_("nine_router"),
         ),
-        "unit/test_services_runtime_settings.py:31",
+        "unit/test_services_runtime_settings.py:32",
         None,
     );
     object::assert_(
@@ -80,7 +80,7 @@ fn r#test_apply_model_change_updates_nine_router_environment(__args: Args) -> Ob
             ),
             &object::str_("cx/gpt-5.6-luna"),
         ),
-        "unit/test_services_runtime_settings.py:32",
+        "unit/test_services_runtime_settings.py:33",
         None,
     );
     Object::None
@@ -120,7 +120,7 @@ fn r#TestDefaults__test_no_file_uses_defaults(__args: Args) -> Object {
             "exists",
             Args::new(vec![], vec![]),
         )),
-        "unit/test_services_runtime_settings.py:62",
+        "unit/test_services_runtime_settings.py:63",
         None,
     );
     r#rs = object::call(
@@ -138,7 +138,7 @@ fn r#TestDefaults__test_no_file_uses_defaults(__args: Args) -> Object {
             &object::getattr(&object::local(&r#rs, "rs"), "active_provider"),
             &object::str_(""),
         ),
-        "unit/test_services_runtime_settings.py:64",
+        "unit/test_services_runtime_settings.py:65",
         None,
     );
     object::assert_(
@@ -146,7 +146,7 @@ fn r#TestDefaults__test_no_file_uses_defaults(__args: Args) -> Object {
             &object::getattr(&object::local(&r#rs, "rs"), "active_model"),
             &object::str_(""),
         ),
-        "unit/test_services_runtime_settings.py:65",
+        "unit/test_services_runtime_settings.py:66",
         None,
     );
     object::assert_(
@@ -154,7 +154,7 @@ fn r#TestDefaults__test_no_file_uses_defaults(__args: Args) -> Object {
             &object::getattr(&object::local(&r#rs, "rs"), "theme"),
             &object::str_("dark"),
         ),
-        "unit/test_services_runtime_settings.py:66",
+        "unit/test_services_runtime_settings.py:67",
         None,
     );
     Object::None
@@ -175,7 +175,7 @@ fn r#TestDefaults__test_get_unknown_key_returns_default(__args: Args) -> Object 
             ),
             &object::str_("fallback"),
         ),
-        "unit/test_services_runtime_settings.py:69",
+        "unit/test_services_runtime_settings.py:70",
         None,
     );
     Object::None
@@ -193,7 +193,7 @@ fn r#TestDefaults__test_get_unknown_key_no_default_returns_none(__args: Args) ->
             ),
             &Object::None,
         ),
-        "unit/test_services_runtime_settings.py:72",
+        "unit/test_services_runtime_settings.py:73",
         None,
     );
     Object::None
@@ -273,7 +273,7 @@ fn r#TestPersistence__test_decision_model_preferences_are_validated_isolated_and
             ),
             &Object::Bool(true),
         ),
-        "unit/test_services_runtime_settings.py:92",
+        "unit/test_services_runtime_settings.py:93",
         None,
     );
     object::assert_(
@@ -284,7 +284,7 @@ fn r#TestPersistence__test_decision_model_preferences_are_validated_isolated_and
             ),
             &object::str_("laya-local"),
         ),
-        "unit/test_services_runtime_settings.py:93",
+        "unit/test_services_runtime_settings.py:94",
         None,
     );
     object::assert_(
@@ -298,7 +298,7 @@ fn r#TestPersistence__test_decision_model_preferences_are_validated_isolated_and
                 (object::str_("browser"), Object::Bool(false)),
             ]),
         ),
-        "unit/test_services_runtime_settings.py:94",
+        "unit/test_services_runtime_settings.py:95",
         None,
     );
     object::assert_(
@@ -310,7 +310,7 @@ fn r#TestPersistence__test_decision_model_preferences_are_validated_isolated_and
             ),
             &object::dict(vec![]),
         ),
-        "unit/test_services_runtime_settings.py:95",
+        "unit/test_services_runtime_settings.py:96",
         None,
     );
     object::assert_(
@@ -331,7 +331,7 @@ fn r#TestPersistence__test_decision_model_preferences_are_validated_isolated_and
             ),
             &object::local(&r#saved, "saved"),
         ),
-        "unit/test_services_runtime_settings.py:96",
+        "unit/test_services_runtime_settings.py:97",
         None,
     );
     Object::None
@@ -392,7 +392,7 @@ fn r#TestPersistence__test_decision_model_preferences_are_isolated_by_workspace(
             ),
             &Object::Bool(false),
         ),
-        "unit/test_services_runtime_settings.py:117",
+        "unit/test_services_runtime_settings.py:118",
         None,
     );
     object::assert_(
@@ -410,7 +410,7 @@ fn r#TestPersistence__test_decision_model_preferences_are_isolated_by_workspace(
             ),
             &object::str_("laya-local"),
         ),
-        "unit/test_services_runtime_settings.py:121",
+        "unit/test_services_runtime_settings.py:122",
         None,
     );
     object::assert_(
@@ -428,7 +428,7 @@ fn r#TestPersistence__test_decision_model_preferences_are_isolated_by_workspace(
             ),
             &Object::Bool(true),
         ),
-        "unit/test_services_runtime_settings.py:125",
+        "unit/test_services_runtime_settings.py:126",
         None,
     );
     object::assert_(
@@ -443,7 +443,7 @@ fn r#TestPersistence__test_decision_model_preferences_are_isolated_by_workspace(
                 ),
             ),
         ),
-        "unit/test_services_runtime_settings.py:129",
+        "unit/test_services_runtime_settings.py:130",
         None,
     );
     object::assert_(
@@ -461,7 +461,7 @@ fn r#TestPersistence__test_decision_model_preferences_are_isolated_by_workspace(
             ),
             &object::str_("dark"),
         ),
-        "unit/test_services_runtime_settings.py:132",
+        "unit/test_services_runtime_settings.py:133",
         None,
     );
     Object::None
@@ -503,7 +503,7 @@ fn r#TestPersistence__test_decision_model_preferences_reject_invalid_values(
             &object::str_("decisionModelsEnabled"),
             &object::local(&r#saved, "saved"),
         ),
-        "unit/test_services_runtime_settings.py:145",
+        "unit/test_services_runtime_settings.py:146",
         None,
     );
     object::assert_(
@@ -511,7 +511,7 @@ fn r#TestPersistence__test_decision_model_preferences_reject_invalid_values(
             &object::str_("decisionModelProvider"),
             &object::local(&r#saved, "saved"),
         ),
-        "unit/test_services_runtime_settings.py:146",
+        "unit/test_services_runtime_settings.py:147",
         None,
     );
     object::assert_(
@@ -519,7 +519,7 @@ fn r#TestPersistence__test_decision_model_preferences_reject_invalid_values(
             &object::str_("decisionModelSurfaces"),
             &object::local(&r#saved, "saved"),
         ),
-        "unit/test_services_runtime_settings.py:147",
+        "unit/test_services_runtime_settings.py:148",
         None,
     );
     r#saved_connectors = object::call_method(
@@ -544,7 +544,7 @@ fn r#TestPersistence__test_decision_model_preferences_reject_invalid_values(
             ),
             &object::dict(vec![(object::str_("connectors"), Object::Bool(true))]),
         ),
-        "unit/test_services_runtime_settings.py:152",
+        "unit/test_services_runtime_settings.py:153",
         None,
     );
     Object::None
@@ -568,7 +568,7 @@ fn r#TestPersistence__test_set_creates_file(__args: Args) -> Object {
             "exists",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_services_runtime_settings.py:158",
+        "unit/test_services_runtime_settings.py:159",
         None,
     );
     Object::None
@@ -616,7 +616,7 @@ fn r#TestPersistence__test_save_and_reload(__args: Args) -> Object {
             ),
             &object::str_("my_value"),
         ),
-        "unit/test_services_runtime_settings.py:165",
+        "unit/test_services_runtime_settings.py:166",
         None,
     );
     Object::None
@@ -666,7 +666,7 @@ fn r#TestPersistence__test_multiple_keys_persisted(__args: Args) -> Object {
             ),
             &object::str_("v1"),
         ),
-        "unit/test_services_runtime_settings.py:173",
+        "unit/test_services_runtime_settings.py:174",
         None,
     );
     object::assert_(
@@ -678,7 +678,7 @@ fn r#TestPersistence__test_multiple_keys_persisted(__args: Args) -> Object {
             ),
             &Object::Int(42),
         ),
-        "unit/test_services_runtime_settings.py:174",
+        "unit/test_services_runtime_settings.py:175",
         None,
     );
     Object::None
@@ -706,7 +706,7 @@ fn r#TestPersistence__test_overwrite_key(__args: Args) -> Object {
             ),
             &object::str_("second"),
         ),
-        "unit/test_services_runtime_settings.py:179",
+        "unit/test_services_runtime_settings.py:180",
         None,
     );
     Object::None
@@ -782,16 +782,7 @@ fn r#TestPersistence__test_commit_falho_faz_rollback_e_nao_vaza_cache_ou_dado_pa
                             Args::new(
                                 vec![
                                     object::local(&r#sql, "sql"),
-                                    object::call(
-                                        &object::name("typing.cast"),
-                                        Args::new(
-                                            vec![
-                                                object::str_("tuple"),
-                                                object::local(&r#parameters, "parameters"),
-                                            ],
-                                            vec![],
-                                        ),
-                                    ),
+                                    object::local(&r#parameters, "parameters"),
                                 ],
                                 vec![],
                             ),
@@ -898,7 +889,7 @@ fn r#TestPersistence__test_commit_falho_faz_rollback_e_nao_vaza_cache_ou_dado_pa
             ),
             &Object::None,
         ),
-        "unit/test_services_runtime_settings.py:210",
+        "unit/test_services_runtime_settings.py:213",
         None,
     );
     object::call_method(
@@ -931,7 +922,7 @@ fn r#TestPersistence__test_commit_falho_faz_rollback_e_nao_vaza_cache_ou_dado_pa
             ),
             &object::str_("ok"),
         ),
-        "unit/test_services_runtime_settings.py:214",
+        "unit/test_services_runtime_settings.py:217",
         None,
     );
     object::assert_(
@@ -943,7 +934,7 @@ fn r#TestPersistence__test_commit_falho_faz_rollback_e_nao_vaza_cache_ou_dado_pa
             ),
             &object::str_("somente esta deve persistir"),
         ),
-        "unit/test_services_runtime_settings.py:215",
+        "unit/test_services_runtime_settings.py:218",
         None,
     );
     Object::None
@@ -1023,16 +1014,7 @@ fn r#TestPersistence__test_banco_ocupado_tem_retry_antes_de_falhar(__args: Args)
                             Args::new(
                                 vec![
                                     object::local(&r#sql, "sql"),
-                                    object::call(
-                                        &object::name("typing.cast"),
-                                        Args::new(
-                                            vec![
-                                                object::str_("tuple"),
-                                                object::local(&r#parameters, "parameters"),
-                                            ],
-                                            vec![],
-                                        ),
-                                    ),
+                                    object::local(&r#parameters, "parameters"),
                                 ],
                                 vec![],
                             ),
@@ -1125,7 +1107,7 @@ fn r#TestPersistence__test_banco_ocupado_tem_retry_antes_de_falhar(__args: Args)
             ),
             &object::str_("ok"),
         ),
-        "unit/test_services_runtime_settings.py:247",
+        "unit/test_services_runtime_settings.py:252",
         None,
     );
     object::assert_(
@@ -1146,7 +1128,7 @@ fn r#TestPersistence__test_banco_ocupado_tem_retry_antes_de_falhar(__args: Args)
             ),
             &object::str_("ok"),
         ),
-        "unit/test_services_runtime_settings.py:248",
+        "unit/test_services_runtime_settings.py:253",
         None,
     );
     Object::None
@@ -1170,7 +1152,7 @@ fn r#TestSetActiveModel__test_set_active_model_updates_provider(__args: Args) ->
             &object::getattr(&object::local(&r#rs, "rs"), "active_provider"),
             &object::str_("openai"),
         ),
-        "unit/test_services_runtime_settings.py:259",
+        "unit/test_services_runtime_settings.py:264",
         None,
     );
     Object::None
@@ -1192,7 +1174,7 @@ fn r#TestSetActiveModel__test_set_active_model_updates_model(__args: Args) -> Ob
             &object::getattr(&object::local(&r#rs, "rs"), "active_model"),
             &object::str_("claude-sonnet-4-5"),
         ),
-        "unit/test_services_runtime_settings.py:263",
+        "unit/test_services_runtime_settings.py:268",
         None,
     );
     Object::None
@@ -1214,7 +1196,7 @@ fn r#TestSetActiveModel__test_set_active_model_cohere(__args: Args) -> Object {
             &object::getattr(&object::local(&r#rs, "rs"), "active_provider"),
             &object::str_("cohere"),
         ),
-        "unit/test_services_runtime_settings.py:267",
+        "unit/test_services_runtime_settings.py:272",
         None,
     );
     object::assert_(
@@ -1222,7 +1204,7 @@ fn r#TestSetActiveModel__test_set_active_model_cohere(__args: Args) -> Object {
             &object::getattr(&object::local(&r#rs, "rs"), "active_model"),
             &object::str_("command-a-03-2025"),
         ),
-        "unit/test_services_runtime_settings.py:268",
+        "unit/test_services_runtime_settings.py:273",
         None,
     );
     Object::None
@@ -1263,7 +1245,7 @@ fn r#TestSetActiveModel__test_set_active_model_persists(__args: Args) -> Object 
             &object::getattr(&object::local(&r#rs2, "rs2"), "active_provider"),
             &object::str_("openai"),
         ),
-        "unit/test_services_runtime_settings.py:275",
+        "unit/test_services_runtime_settings.py:280",
         None,
     );
     object::assert_(
@@ -1271,7 +1253,7 @@ fn r#TestSetActiveModel__test_set_active_model_persists(__args: Args) -> Object 
             &object::getattr(&object::local(&r#rs2, "rs2"), "active_model"),
             &object::str_("gpt-4o"),
         ),
-        "unit/test_services_runtime_settings.py:276",
+        "unit/test_services_runtime_settings.py:281",
         None,
     );
     Object::None
@@ -1291,7 +1273,7 @@ fn r#TestSetActiveModel__test_has_distingue_nunca_configurado_de_configurado(
             ),
             &Object::Bool(false),
         ),
-        "unit/test_services_runtime_settings.py:284",
+        "unit/test_services_runtime_settings.py:289",
         None,
     );
     object::assert_(
@@ -1303,7 +1285,7 @@ fn r#TestSetActiveModel__test_has_distingue_nunca_configurado_de_configurado(
             ),
             &Object::Bool(false),
         ),
-        "unit/test_services_runtime_settings.py:285",
+        "unit/test_services_runtime_settings.py:290",
         None,
     );
     object::call_method(
@@ -1320,7 +1302,7 @@ fn r#TestSetActiveModel__test_has_distingue_nunca_configurado_de_configurado(
             ),
             &Object::Bool(true),
         ),
-        "unit/test_services_runtime_settings.py:289",
+        "unit/test_services_runtime_settings.py:294",
         None,
     );
     object::assert_(
@@ -1332,7 +1314,7 @@ fn r#TestSetActiveModel__test_has_distingue_nunca_configurado_de_configurado(
             ),
             &Object::Bool(true),
         ),
-        "unit/test_services_runtime_settings.py:290",
+        "unit/test_services_runtime_settings.py:295",
         None,
     );
     Object::None
@@ -1437,7 +1419,7 @@ fn r#TestFaultTolerance__test_empty_file_falls_back_to_defaults(__args: Args) ->
             &object::getattr(&object::local(&r#rs, "rs"), "active_provider"),
             &object::str_(""),
         ),
-        "unit/test_services_runtime_settings.py:319",
+        "unit/test_services_runtime_settings.py:324",
         None,
     );
     Object::None
@@ -1481,7 +1463,7 @@ fn r#TestFaultTolerance__test_partial_state_uses_defaults_for_missing_keys(__arg
             &object::getattr(&object::local(&r#rs2, "rs2"), "active_provider"),
             &object::str_("openai"),
         ),
-        "unit/test_services_runtime_settings.py:331",
+        "unit/test_services_runtime_settings.py:336",
         None,
     );
     object::assert_(
@@ -1489,7 +1471,7 @@ fn r#TestFaultTolerance__test_partial_state_uses_defaults_for_missing_keys(__arg
             &object::getattr(&object::local(&r#rs2, "rs2"), "active_model"),
             &object::str_(""),
         ),
-        "unit/test_services_runtime_settings.py:332",
+        "unit/test_services_runtime_settings.py:337",
         None,
     );
     Object::None
@@ -1568,7 +1550,7 @@ fn r#TestReload__test_reload_picks_up_external_changes(__args: Args) -> Object {
             ),
             &object::str_("original"),
         ),
-        "unit/test_services_runtime_settings.py:354",
+        "unit/test_services_runtime_settings.py:359",
         None,
     );
     object::call_method(
@@ -1585,7 +1567,7 @@ fn r#TestReload__test_reload_picks_up_external_changes(__args: Args) -> Object {
             ),
             &object::str_("updated"),
         ),
-        "unit/test_services_runtime_settings.py:357",
+        "unit/test_services_runtime_settings.py:362",
         None,
     );
     Object::None
@@ -1620,7 +1602,7 @@ fn r#TestRagSettings__test_defaults(__args: Args) -> Object {
             &object::getitem(&object::local(&r#s, "s"), &object::str_("reranker_enabled")),
             &Object::Bool(true),
         ),
-        "unit/test_services_runtime_settings.py:365",
+        "unit/test_services_runtime_settings.py:370",
         None,
     );
     object::assert_(
@@ -1628,7 +1610,7 @@ fn r#TestRagSettings__test_defaults(__args: Args) -> Object {
             &object::getitem(&object::local(&r#s, "s"), &object::str_("reranker_top_k")),
             &Object::Int(5),
         ),
-        "unit/test_services_runtime_settings.py:366",
+        "unit/test_services_runtime_settings.py:371",
         None,
     );
     object::assert_(
@@ -1636,7 +1618,7 @@ fn r#TestRagSettings__test_defaults(__args: Args) -> Object {
             &object::getitem(&object::local(&r#s, "s"), &object::str_("rerank_model")),
             &object::str_(""),
         ),
-        "unit/test_services_runtime_settings.py:367",
+        "unit/test_services_runtime_settings.py:372",
         None,
     );
     object::assert_(
@@ -1644,7 +1626,7 @@ fn r#TestRagSettings__test_defaults(__args: Args) -> Object {
             &object::getitem(&object::local(&r#s, "s"), &object::str_("embed_model")),
             &object::str_(""),
         ),
-        "unit/test_services_runtime_settings.py:368",
+        "unit/test_services_runtime_settings.py:373",
         None,
     );
     object::assert_(
@@ -1655,7 +1637,7 @@ fn r#TestRagSettings__test_defaults(__args: Args) -> Object {
             ),
             &object::list(vec![]),
         ),
-        "unit/test_services_runtime_settings.py:369",
+        "unit/test_services_runtime_settings.py:374",
         None,
     );
     Object::None
@@ -1682,7 +1664,7 @@ fn r#TestRagSettings__test_set_merges_partial(__args: Args) -> Object {
             &object::getitem(&object::local(&r#s, "s"), &object::str_("reranker_enabled")),
             &Object::Bool(false),
         ),
-        "unit/test_services_runtime_settings.py:374",
+        "unit/test_services_runtime_settings.py:379",
         None,
     );
     object::assert_(
@@ -1690,7 +1672,7 @@ fn r#TestRagSettings__test_set_merges_partial(__args: Args) -> Object {
             &object::getitem(&object::local(&r#s, "s"), &object::str_("reranker_top_k")),
             &Object::Int(12),
         ),
-        "unit/test_services_runtime_settings.py:375",
+        "unit/test_services_runtime_settings.py:380",
         None,
     );
     object::assert_(
@@ -1698,7 +1680,7 @@ fn r#TestRagSettings__test_set_merges_partial(__args: Args) -> Object {
             &object::getitem(&object::local(&r#s, "s"), &object::str_("rerank_model")),
             &object::str_(""),
         ),
-        "unit/test_services_runtime_settings.py:377",
+        "unit/test_services_runtime_settings.py:382",
         None,
     );
     Object::None
@@ -1730,7 +1712,7 @@ fn r#TestRagSettings__test_set_ignores_none(__args: Args) -> Object {
             &object::getitem(&object::local(&r#s, "s"), &object::str_("reranker_top_k")),
             &Object::Int(8),
         ),
-        "unit/test_services_runtime_settings.py:383",
+        "unit/test_services_runtime_settings.py:388",
         None,
     );
     object::assert_(
@@ -1738,7 +1720,7 @@ fn r#TestRagSettings__test_set_ignores_none(__args: Args) -> Object {
             &object::getitem(&object::local(&r#s, "s"), &object::str_("rerank_model")),
             &object::str_("cohere:rerank-v4"),
         ),
-        "unit/test_services_runtime_settings.py:384",
+        "unit/test_services_runtime_settings.py:389",
         None,
     );
     Object::None
@@ -1791,7 +1773,7 @@ fn r#TestRagSettings__test_persists_across_reload(__args: Args) -> Object {
             ),
             &Object::Int(20),
         ),
-        "unit/test_services_runtime_settings.py:392",
+        "unit/test_services_runtime_settings.py:397",
         None,
     );
     object::assert_(
@@ -1802,7 +1784,7 @@ fn r#TestRagSettings__test_persists_across_reload(__args: Args) -> Object {
             ),
             &object::list(vec![object::str_("code")]),
         ),
-        "unit/test_services_runtime_settings.py:393",
+        "unit/test_services_runtime_settings.py:398",
         None,
     );
     Object::None
@@ -2058,7 +2040,7 @@ fn r#TestFrontendPrefs__test_failed_preference_write_preserves_revision_and_dura
                     ),
                     &Object::Bool(true),
                 ),
-                "unit/test_services_runtime_settings.py:429",
+                "unit/test_services_runtime_settings.py:438",
                 None,
             );
             object::assert_(
@@ -2073,7 +2055,7 @@ fn r#TestFrontendPrefs__test_failed_preference_write_preserves_revision_and_dura
                     ),
                     &Object::Bool(true),
                 ),
-                "unit/test_services_runtime_settings.py:430",
+                "unit/test_services_runtime_settings.py:439",
                 None,
             );
             object::assert_(
@@ -2085,7 +2067,7 @@ fn r#TestFrontendPrefs__test_failed_preference_write_preserves_revision_and_dura
                     ),
                     &object::local(&r#revision, "revision"),
                 ),
-                "unit/test_services_runtime_settings.py:431",
+                "unit/test_services_runtime_settings.py:440",
                 None,
             );
             object::setattr(
@@ -2119,7 +2101,7 @@ fn r#TestFrontendPrefs__test_failed_preference_write_preserves_revision_and_dura
                     ),
                     &Object::Bool(false),
                 ),
-                "unit/test_services_runtime_settings.py:436",
+                "unit/test_services_runtime_settings.py:445",
                 None,
             );
             Flow::Normal
@@ -2170,7 +2152,7 @@ fn r#TestFrontendPrefs__test_defaults_vazio(__args: Args) -> Object {
             ),
             &object::dict(vec![]),
         ),
-        "unit/test_services_runtime_settings.py:446",
+        "unit/test_services_runtime_settings.py:455",
         None,
     );
     Object::None
@@ -2242,7 +2224,7 @@ fn r#TestFrontendPrefs__test_independent_connections_merge_and_observe_revocatio
                     ),
                     &Object::Bool(true),
                 ),
-                "unit/test_services_runtime_settings.py:456",
+                "unit/test_services_runtime_settings.py:465",
                 None,
             );
             object::call_method(
@@ -2271,7 +2253,7 @@ fn r#TestFrontendPrefs__test_independent_connections_merge_and_observe_revocatio
                     ),
                     &Object::Bool(false),
                 ),
-                "unit/test_services_runtime_settings.py:458",
+                "unit/test_services_runtime_settings.py:467",
                 None,
             );
             object::assert_(
@@ -2283,7 +2265,7 @@ fn r#TestFrontendPrefs__test_independent_connections_merge_and_observe_revocatio
                     ),
                     &object::dict(vec![(object::str_("theme"), object::str_("light"))]),
                 ),
-                "unit/test_services_runtime_settings.py:459",
+                "unit/test_services_runtime_settings.py:468",
                 None,
             );
             Flow::Normal
@@ -2409,7 +2391,7 @@ fn r#TestFrontendPrefs__test_decision_revision_detects_aba_and_preserves_scope(
                     ),
                     &object::local(&r#original, "original"),
                 ),
-                "unit/test_services_runtime_settings.py:478",
+                "unit/test_services_runtime_settings.py:489",
                 None,
             );
             r#revision = object::call_method(
@@ -2451,7 +2433,7 @@ fn r#TestFrontendPrefs__test_decision_revision_detects_aba_and_preserves_scope(
                     ),
                     &object::local(&r#revision, "revision"),
                 ),
-                "unit/test_services_runtime_settings.py:484",
+                "unit/test_services_runtime_settings.py:495",
                 None,
             );
             object::call_method(
@@ -2477,7 +2459,7 @@ fn r#TestFrontendPrefs__test_decision_revision_detects_aba_and_preserves_scope(
                     ),
                     &object::local(&r#revision, "revision"),
                 ),
-                "unit/test_services_runtime_settings.py:488",
+                "unit/test_services_runtime_settings.py:499",
                 None,
             );
             object::assert_(
@@ -2489,7 +2471,7 @@ fn r#TestFrontendPrefs__test_decision_revision_detects_aba_and_preserves_scope(
                         Args::new(vec![object::str_("u1"), object::str_("a")], vec![]),
                     ),
                 ),
-                "unit/test_services_runtime_settings.py:489",
+                "unit/test_services_runtime_settings.py:500",
                 None,
             );
             Flow::Normal
@@ -2571,7 +2553,7 @@ fn r#TestFrontendPrefs__test_set_merge_e_leitura(__args: Args) -> Object {
                 (object::str_("theme"), object::str_("dark")),
             ]),
         ),
-        "unit/test_services_runtime_settings.py:497",
+        "unit/test_services_runtime_settings.py:508",
         None,
     );
     Object::None
@@ -2605,7 +2587,7 @@ fn r#TestFrontendPrefs__test_ignora_chaves_fora_da_whitelist(__args: Args) -> Ob
             &object::local(&r#prefs, "prefs"),
             &object::dict(vec![(object::str_("theme"), object::str_("dark"))]),
         ),
-        "unit/test_services_runtime_settings.py:505",
+        "unit/test_services_runtime_settings.py:516",
         None,
     );
     Object::None
@@ -2645,7 +2627,7 @@ fn r#TestFrontendPrefs__test_isola_por_usuario(__args: Args) -> Object {
             ),
             &object::dict(vec![(object::str_("theme"), object::str_("dark"))]),
         ),
-        "unit/test_services_runtime_settings.py:510",
+        "unit/test_services_runtime_settings.py:521",
         None,
     );
     object::assert_(
@@ -2657,7 +2639,7 @@ fn r#TestFrontendPrefs__test_isola_por_usuario(__args: Args) -> Object {
             ),
             &object::dict(vec![(object::str_("theme"), object::str_("light"))]),
         ),
-        "unit/test_services_runtime_settings.py:511",
+        "unit/test_services_runtime_settings.py:522",
         None,
     );
     Object::None
@@ -2714,7 +2696,7 @@ fn r#TestFrontendPrefs__test_persiste_apos_reload(__args: Args) -> Object {
                 object::str_("google-genai:gemini-2.5-flash"),
             )]),
         ),
-        "unit/test_services_runtime_settings.py:519",
+        "unit/test_services_runtime_settings.py:530",
         None,
     );
     Object::None
@@ -2754,7 +2736,7 @@ fn r#TestFrontendPrefs__test_retorno_do_set_e_o_estado_mesclado_final(__args: Ar
                 (object::str_("language"), object::str_("pt")),
             ]),
         ),
-        "unit/test_services_runtime_settings.py:526",
+        "unit/test_services_runtime_settings.py:539",
         None,
     );
     Object::None
@@ -2773,7 +2755,7 @@ fn r#TestAuthRequired__test_default_true(__args: Args) -> Object {
             &object::getattr(&object::local(&r#rs, "rs"), "auth_required"),
             &Object::Bool(true),
         ),
-        "unit/test_services_runtime_settings.py:533",
+        "unit/test_services_runtime_settings.py:546",
         None,
     );
     Object::None
@@ -2792,7 +2774,7 @@ fn r#TestAuthRequired__test_setter_persiste(__args: Args) -> Object {
             &object::getattr(&object::local(&r#rs, "rs"), "auth_required"),
             &Object::Bool(false),
         ),
-        "unit/test_services_runtime_settings.py:537",
+        "unit/test_services_runtime_settings.py:550",
         None,
     );
     Object::None
@@ -2833,7 +2815,7 @@ fn r#TestAuthRequired__test_persiste_apos_reload(__args: Args) -> Object {
             &object::getattr(&object::local(&r#rs2, "rs2"), "auth_required"),
             &Object::Bool(false),
         ),
-        "unit/test_services_runtime_settings.py:543",
+        "unit/test_services_runtime_settings.py:556",
         None,
     );
     Object::None
@@ -2879,7 +2861,7 @@ fn r#TestLocalUser__test_defaults_vazio(__args: Args) -> Object {
             &object::getattr(&object::local(&r#rs, "rs"), "local_user_name"),
             &object::str_(""),
         ),
-        "unit/test_services_runtime_settings.py:550",
+        "unit/test_services_runtime_settings.py:563",
         None,
     );
     object::assert_(
@@ -2887,7 +2869,7 @@ fn r#TestLocalUser__test_defaults_vazio(__args: Args) -> Object {
             &object::getattr(&object::local(&r#rs, "rs"), "local_user_company"),
             &object::str_(""),
         ),
-        "unit/test_services_runtime_settings.py:551",
+        "unit/test_services_runtime_settings.py:564",
         None,
     );
     Object::None
@@ -2906,7 +2888,7 @@ fn r#TestLocalUser__test_set_local_user_roundtrip(__args: Args) -> Object {
             &object::getattr(&object::local(&r#rs, "rs"), "local_user_name"),
             &object::str_("Bruno"),
         ),
-        "unit/test_services_runtime_settings.py:555",
+        "unit/test_services_runtime_settings.py:568",
         None,
     );
     object::assert_(
@@ -2914,7 +2896,7 @@ fn r#TestLocalUser__test_set_local_user_roundtrip(__args: Args) -> Object {
             &object::getattr(&object::local(&r#rs, "rs"), "local_user_company"),
             &object::str_("Vectora"),
         ),
-        "unit/test_services_runtime_settings.py:556",
+        "unit/test_services_runtime_settings.py:569",
         None,
     );
     Object::None
@@ -2933,7 +2915,7 @@ fn r#TestLocalUser__test_company_vazia_e_valida(__args: Args) -> Object {
             &object::getattr(&object::local(&r#rs, "rs"), "local_user_name"),
             &object::str_("Ada"),
         ),
-        "unit/test_services_runtime_settings.py:560",
+        "unit/test_services_runtime_settings.py:573",
         None,
     );
     object::assert_(
@@ -2941,7 +2923,7 @@ fn r#TestLocalUser__test_company_vazia_e_valida(__args: Args) -> Object {
             &object::getattr(&object::local(&r#rs, "rs"), "local_user_company"),
             &object::str_(""),
         ),
-        "unit/test_services_runtime_settings.py:561",
+        "unit/test_services_runtime_settings.py:574",
         None,
     );
     Object::None
@@ -2982,7 +2964,7 @@ fn r#TestLocalUser__test_persiste_apos_reload(__args: Args) -> Object {
             &object::getattr(&object::local(&r#rs2, "rs2"), "local_user_name"),
             &object::str_("Bruno"),
         ),
-        "unit/test_services_runtime_settings.py:567",
+        "unit/test_services_runtime_settings.py:580",
         None,
     );
     object::assert_(
@@ -2990,7 +2972,7 @@ fn r#TestLocalUser__test_persiste_apos_reload(__args: Args) -> Object {
             &object::getattr(&object::local(&r#rs2, "rs2"), "local_user_company"),
             &object::str_("Vectora"),
         ),
-        "unit/test_services_runtime_settings.py:568",
+        "unit/test_services_runtime_settings.py:581",
         None,
     );
     Object::None
@@ -3004,7 +2986,7 @@ fn r#TestLocalUser__test_local_username_default_vazio(__args: Args) -> Object {
             &object::getattr(&object::local(&r#rs, "rs"), "local_username"),
             &object::str_(""),
         ),
-        "unit/test_services_runtime_settings.py:571",
+        "unit/test_services_runtime_settings.py:584",
         None,
     );
     Object::None
@@ -3026,7 +3008,7 @@ fn r#TestLocalUser__test_set_local_user_com_username_roundtrip(__args: Args) -> 
             &object::getattr(&object::local(&r#rs, "rs"), "local_username"),
             &object::str_("brunosoares"),
         ),
-        "unit/test_services_runtime_settings.py:575",
+        "unit/test_services_runtime_settings.py:588",
         None,
     );
     Object::None
@@ -3056,7 +3038,7 @@ fn r#TestLocalUser__test_set_local_user_sem_username_nao_sobrescreve(__args: Arg
             &object::getattr(&object::local(&r#rs, "rs"), "local_username"),
             &object::str_("brunosoares"),
         ),
-        "unit/test_services_runtime_settings.py:582",
+        "unit/test_services_runtime_settings.py:595",
         None,
     );
     Object::None
@@ -3100,7 +3082,7 @@ fn r#TestLocalUser__test_local_username_persiste_apos_reload(__args: Args) -> Ob
             &object::getattr(&object::local(&r#rs2, "rs2"), "local_username"),
             &object::str_("brunosoares"),
         ),
-        "unit/test_services_runtime_settings.py:588",
+        "unit/test_services_runtime_settings.py:601",
         None,
     );
     Object::None

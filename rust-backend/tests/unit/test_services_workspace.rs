@@ -282,7 +282,7 @@ fn r#test_get_or_create_returns_existing(__args: Args) -> Object {
             &object::getattr(&object::local(&r#ws1, "ws1"), "id"),
             &object::getattr(&object::local(&r#ws2, "ws2"), "id"),
         ),
-        "unit/test_services_workspace.py:95",
+        "unit/test_services_workspace.py:97",
         None,
     );
     Object::None
@@ -357,7 +357,7 @@ fn r#test_update_local_project_changes_primary_folder_and_revokes_trust(__args: 
             &object::local(&r#updated, "updated"),
             &object::local(&r#ws, "ws"),
         ),
-        "unit/test_services_workspace.py:113",
+        "unit/test_services_workspace.py:115",
         None,
     );
     object::assert_(
@@ -365,7 +365,7 @@ fn r#test_update_local_project_changes_primary_folder_and_revokes_trust(__args: 
             &object::getattr(&object::local(&r#updated, "updated"), "name"),
             &object::str_("Meu projeto"),
         ),
-        "unit/test_services_workspace.py:114",
+        "unit/test_services_workspace.py:116",
         None,
     );
     object::assert_(
@@ -383,7 +383,7 @@ fn r#test_update_local_project_changes_primary_folder_and_revokes_trust(__args: 
                 ),
             ),
         ),
-        "unit/test_services_workspace.py:115",
+        "unit/test_services_workspace.py:117",
         None,
     );
     object::assert_(
@@ -391,7 +391,7 @@ fn r#test_update_local_project_changes_primary_folder_and_revokes_trust(__args: 
             &object::getattr(&object::local(&r#updated, "updated"), "trusted"),
             &Object::Bool(false),
         ),
-        "unit/test_services_workspace.py:116",
+        "unit/test_services_workspace.py:118",
         None,
     );
     object::assert_(
@@ -399,7 +399,7 @@ fn r#test_update_local_project_changes_primary_folder_and_revokes_trust(__args: 
             &object::getattr(&object::local(&r#updated, "updated"), "hooks_approved"),
             &Object::Bool(false),
         ),
-        "unit/test_services_workspace.py:117",
+        "unit/test_services_workspace.py:119",
         None,
     );
     object::assert_(
@@ -420,7 +420,7 @@ fn r#test_update_local_project_changes_primary_folder_and_revokes_trust(__args: 
             ),
             &object::getattr(&object::local(&r#ws, "ws"), "id"),
         ),
-        "unit/test_services_workspace.py:118",
+        "unit/test_services_workspace.py:120",
         None,
     );
     Object::None
@@ -452,7 +452,7 @@ fn r#test_get_or_create_persists(__args: Args) -> Object {
             "exists",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_services_workspace.py:125",
+        "unit/test_services_workspace.py:129",
         None,
     );
     r#data = object::call(
@@ -480,7 +480,7 @@ fn r#test_get_or_create_persists(__args: Args) -> Object {
             ),
             &Object::Int(1),
         ),
-        "unit/test_services_workspace.py:127",
+        "unit/test_services_workspace.py:131",
         None,
     );
     Object::None
@@ -512,7 +512,7 @@ fn r#test_create_remote_ssh_registers_workspace(__args: Args) -> Object {
             &object::getattr(&object::local(&r#ws, "ws"), "transport"),
             &object::str_("ssh"),
         ),
-        "unit/test_services_workspace.py:144",
+        "unit/test_services_workspace.py:150",
         None,
     );
     object::assert_(
@@ -520,7 +520,7 @@ fn r#test_create_remote_ssh_registers_workspace(__args: Args) -> Object {
             &object::getattr(&object::local(&r#ws, "ws"), "remote_host"),
             &object::str_("10.0.0.5"),
         ),
-        "unit/test_services_workspace.py:145",
+        "unit/test_services_workspace.py:151",
         None,
     );
     object::assert_(
@@ -535,7 +535,7 @@ fn r#test_create_remote_ssh_registers_workspace(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/test_services_workspace.py:146",
+        "unit/test_services_workspace.py:152",
         None,
     );
     object::assert_(
@@ -544,7 +544,7 @@ fn r#test_create_remote_ssh_registers_workspace(__args: Args) -> Object {
             "exists",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_services_workspace.py:147",
+        "unit/test_services_workspace.py:153",
         None,
     );
     Object::None
@@ -588,7 +588,7 @@ fn r#test_create_remote_same_host_returns_existing(__args: Args) -> Object {
             &object::getattr(&object::local(&r#ws1, "ws1"), "id"),
             &object::getattr(&object::local(&r#ws2, "ws2"), "id"),
         ),
-        "unit/test_services_workspace.py:155",
+        "unit/test_services_workspace.py:163",
         None,
     );
     Object::None
@@ -647,7 +647,7 @@ fn r#test_get_returns_none_for_unknown(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/test_services_workspace.py:175",
+        "unit/test_services_workspace.py:185",
         None,
     );
     Object::None
@@ -677,7 +677,7 @@ fn r#test_get_after_create(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#found, "found"), &Object::None),
-        "unit/test_services_workspace.py:183",
+        "unit/test_services_workspace.py:193",
         None,
     );
     object::assert_(
@@ -685,7 +685,7 @@ fn r#test_get_after_create(__args: Args) -> Object {
             &object::getattr(&object::local(&r#found, "found"), "id"),
             &object::getattr(&object::local(&r#ws, "ws"), "id"),
         ),
-        "unit/test_services_workspace.py:184",
+        "unit/test_services_workspace.py:194",
         None,
     );
     Object::None
@@ -775,7 +775,7 @@ fn r#test_get_does_not_clobber_in_memory_entry_with_stale_disk_data(__args: Args
     );
     object::assert_(
         &object::is_not(&object::local(&r#found, "found"), &Object::None),
-        "unit/test_services_workspace.py:224",
+        "unit/test_services_workspace.py:234",
         None,
     );
     object::assert_(
@@ -783,7 +783,7 @@ fn r#test_get_does_not_clobber_in_memory_entry_with_stale_disk_data(__args: Args
             &object::getattr(&object::local(&r#found, "found"), "cwd"),
             &object::local(&r#fresh_cwd, "fresh_cwd"),
         ),
-        "unit/test_services_workspace.py:225",
+        "unit/test_services_workspace.py:235",
         None,
     );
     Object::None
@@ -805,7 +805,7 @@ fn r#test_list_all_empty(__args: Args) -> Object {
             ),
             &object::list(vec![]),
         ),
-        "unit/test_services_workspace.py:236",
+        "unit/test_services_workspace.py:246",
         None,
     );
     Object::None
@@ -867,7 +867,7 @@ fn r#test_list_all_multiple(__args: Args) -> Object {
             ),
             &Object::Int(2),
         ),
-        "unit/test_services_workspace.py:245",
+        "unit/test_services_workspace.py:257",
         None,
     );
     Object::None
@@ -877,6 +877,7 @@ fn r#test_rename_existing(__args: Args) -> Object {
     let mut r#registry = __args.bind(0, "registry", None);
     let mut ___ = Object::Unbound;
     let mut r#reg = Object::Unbound;
+    let mut r#renamed = Object::Unbound;
     let mut r#result = Object::Unbound;
     let mut r#ws = Object::Unbound;
     let __values19 = object::unpack(&object::local(&r#registry, "registry"), 2);
@@ -900,25 +901,28 @@ fn r#test_rename_existing(__args: Args) -> Object {
     );
     object::assert_(
         &object::is(&object::local(&r#result, "result"), &Object::Bool(true)),
-        "unit/test_services_workspace.py:258",
+        "unit/test_services_workspace.py:270",
+        None,
+    );
+    r#renamed = object::call_method(
+        &object::local(&r#reg, "reg"),
+        "get",
+        Args::new(
+            vec![object::getattr(&object::local(&r#ws, "ws"), "id")],
+            vec![],
+        ),
+    );
+    object::assert_(
+        &object::is_not(&object::local(&r#renamed, "renamed"), &Object::None),
+        "unit/test_services_workspace.py:272",
         None,
     );
     object::assert_(
         &object::cmp_eq(
-            &object::getattr(
-                &object::call_method(
-                    &object::local(&r#reg, "reg"),
-                    "get",
-                    Args::new(
-                        vec![object::getattr(&object::local(&r#ws, "ws"), "id")],
-                        vec![],
-                    ),
-                ),
-                "name",
-            ),
+            &object::getattr(&object::local(&r#renamed, "renamed"), "name"),
             &object::str_("meu-projeto"),
         ),
-        "unit/test_services_workspace.py:259",
+        "unit/test_services_workspace.py:273",
         None,
     );
     Object::None
@@ -940,7 +944,7 @@ fn r#test_rename_nonexistent(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_services_workspace.py:265",
+        "unit/test_services_workspace.py:279",
         None,
     );
     Object::None
@@ -971,7 +975,7 @@ fn r#test_delete_existing(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_services_workspace.py:277",
+        "unit/test_services_workspace.py:291",
         None,
     );
     object::assert_(
@@ -986,7 +990,7 @@ fn r#test_delete_existing(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/test_services_workspace.py:278",
+        "unit/test_services_workspace.py:292",
         None,
     );
     Object::None
@@ -1008,7 +1012,7 @@ fn r#test_delete_nonexistent(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_services_workspace.py:284",
+        "unit/test_services_workspace.py:298",
         None,
     );
     Object::None
@@ -1034,7 +1038,7 @@ fn r#test_bump_version_increments(__args: Args) -> Object {
             &object::getattr(&object::local(&r#ws, "ws"), "manifest_version"),
             &Object::Int(0),
         ),
-        "unit/test_services_workspace.py:296",
+        "unit/test_services_workspace.py:310",
         None,
     );
     r#v1 = object::call_method(
@@ -1047,7 +1051,7 @@ fn r#test_bump_version_increments(__args: Args) -> Object {
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#v1, "v1"), &Object::Int(1)),
-        "unit/test_services_workspace.py:298",
+        "unit/test_services_workspace.py:312",
         None,
     );
     r#v2 = object::call_method(
@@ -1060,7 +1064,7 @@ fn r#test_bump_version_increments(__args: Args) -> Object {
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#v2, "v2"), &Object::Int(2)),
-        "unit/test_services_workspace.py:300",
+        "unit/test_services_workspace.py:314",
         None,
     );
     Object::None
@@ -1082,7 +1086,7 @@ fn r#test_bump_version_unknown(__args: Args) -> Object {
             ),
             &Object::Int(0),
         ),
-        "unit/test_services_workspace.py:306",
+        "unit/test_services_workspace.py:320",
         None,
     );
     Object::None
@@ -1116,7 +1120,7 @@ fn r#test_workspace_manifest_path(__args: Args) -> Object {
                 Args::new(vec![object::local(&r#path, "path")], vec![]),
             ),
         ),
-        "unit/test_services_workspace.py:318",
+        "unit/test_services_workspace.py:332",
         None,
     );
     object::assert_(
@@ -1124,7 +1128,7 @@ fn r#test_workspace_manifest_path(__args: Args) -> Object {
             &object::getattr(&object::local(&r#path, "path"), "name"),
             &object::str_("MANIFEST.md"),
         ),
-        "unit/test_services_workspace.py:319",
+        "unit/test_services_workspace.py:333",
         None,
     );
     Object::None
@@ -1158,7 +1162,7 @@ fn r#test_workspace_bucket_manifest_path(__args: Args) -> Object {
                 Args::new(vec![object::local(&r#path, "path")], vec![]),
             ),
         ),
-        "unit/test_services_workspace.py:326",
+        "unit/test_services_workspace.py:340",
         None,
     );
     object::assert_(
@@ -1166,7 +1170,7 @@ fn r#test_workspace_bucket_manifest_path(__args: Args) -> Object {
             &object::getattr(&object::local(&r#path, "path"), "name"),
             &object::str_("code.md"),
         ),
-        "unit/test_services_workspace.py:327",
+        "unit/test_services_workspace.py:341",
         None,
     );
     Object::None
@@ -1245,7 +1249,7 @@ fn r#test_persistence_roundtrip(__args: Args) -> Object {
     }
     object::assert_(
         &object::is_not(&object::local(&r#loaded, "loaded"), &Object::None),
-        "unit/test_services_workspace.py:347",
+        "unit/test_services_workspace.py:363",
         None,
     );
     object::assert_(
@@ -1253,7 +1257,7 @@ fn r#test_persistence_roundtrip(__args: Args) -> Object {
             &object::getattr(&object::local(&r#loaded, "loaded"), "name"),
             &object::str_("meu-projeto"),
         ),
-        "unit/test_services_workspace.py:348",
+        "unit/test_services_workspace.py:364",
         None,
     );
     object::assert_(
@@ -1261,7 +1265,7 @@ fn r#test_persistence_roundtrip(__args: Args) -> Object {
             &object::getattr(&object::local(&r#loaded, "loaded"), "id"),
             &object::getattr(&object::local(&r#ws, "ws"), "id"),
         ),
-        "unit/test_services_workspace.py:349",
+        "unit/test_services_workspace.py:365",
         None,
     );
     Object::None

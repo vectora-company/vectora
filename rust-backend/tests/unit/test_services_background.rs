@@ -86,44 +86,7 @@ fn r#db(__args: Args) -> Object {
                     object::setattr(
                         &object::local(&r#conn, "conn"),
                         "row_factory",
-                        object::func("<lambda>", {
-                            move |__args: Args| -> Object {
-                                let mut r#c = __args.bind(0, "c", None);
-                                let mut r#r = __args.bind(1, "r", None);
-                                object::call(
-                                    &object::name("builtins.dict"),
-                                    Args::new(
-                                        vec![object::call(
-                                            &object::name("builtins.zip"),
-                                            Args::new(
-                                                vec![
-                                                    {
-                                                        let mut __out = Vec::new();
-                                                        for __item1 in
-                                                            object::iter(&object::getattr(
-                                                                &object::local(&r#c, "c"),
-                                                                "description",
-                                                            ))
-                                                        {
-                                                            let mut r#col = Object::Unbound;
-                                                            r#col = __item1;
-                                                            __out.push(object::getitem(
-                                                                &object::local(&r#col, "col"),
-                                                                &Object::Int(0),
-                                                            ));
-                                                        }
-                                                        object::list(__out)
-                                                    },
-                                                    object::local(&r#r, "r"),
-                                                ],
-                                                vec![("strict", Object::Bool(false))],
-                                            ),
-                                        )],
-                                        vec![],
-                                    ),
-                                )
-                            }
-                        }),
+                        object::name("aiosqlite.Row"),
                     );
                     return object::local(&r#conn, "conn");
                     Object::None
@@ -260,473 +223,6 @@ fn r#native_session_store(__args: Args) -> Object {
     })
 }
 
-fn r#_require_spec(name__arg: String) -> Object {
-    let mut r#name = Object::from(name__arg);
-    let mut r#msg = Object::Unbound;
-    let mut r#spec = Object::Unbound;
-    r#spec = object::call(
-        &object::name("backend.tools.registry.TOOL_REGISTRY.get"),
-        Args::new(vec![object::local(&r#name, "name")], vec![]),
-    );
-    if object::truthy(&object::is(&object::local(&r#spec, "spec"), &Object::None)) {
-        r#msg = object::fstring(vec![
-            object::str_("tool '"),
-            object::format_value(&object::local(&r#name, "name"), "", ""),
-            object::str_("' não registrada — setup do teste está errado"),
-        ]);
-        object::raise(object::call(
-            &object::name("builtins.AssertionError"),
-            Args::new(vec![object::local(&r#msg, "msg")], vec![]),
-        ));
-    }
-    return convert::to::<Object>(
-        &object::local(&r#spec, "spec"),
-        "unit/test_services_background.py:104",
-    );
-    convert::to::<Object>(&Object::None, "unit/test_services_background.py:94")
-}
-
-fn r#_require_spec__call(__args: Args) -> Object {
-    Object::from(r#_require_spec(convert::to::<String>(
-        &__args.bind(0, "name", None),
-        "unit/test_services_background.py:94",
-    )))
-}
-
-fn r#_texto_chunk(__args: Args) -> Object {
-    let mut r#texto = __args.bind(0, "texto", None);
-    return object::call(
-        &object::name("backend.vtypes.message.VMessageChunk"),
-        Args::new(
-            vec![],
-            vec![("delta_text", object::local(&r#texto, "texto"))],
-        ),
-    );
-    Object::None
-}
-
-fn r#_tool_call_chunk(__args: Args) -> Object {
-    let mut r#index = __args.bind(18446744073709551615, "index", None);
-    let mut r#id = __args.bind(18446744073709551615, "id", None);
-    let mut r#name = __args.bind(18446744073709551615, "name", None);
-    let mut r#args = __args.bind(18446744073709551615, "args", None);
-    return object::call(
-        &object::name("backend.vtypes.message.VMessageChunk"),
-        Args::new(
-            vec![],
-            vec![(
-                "tool_call_chunks",
-                object::list(vec![object::call(
-                    &object::name("backend.vtypes.message.ToolCallChunk"),
-                    Args::new(
-                        vec![],
-                        vec![
-                            ("index", object::local(&r#index, "index")),
-                            ("id", object::local(&r#id, "id")),
-                            ("name", object::local(&r#name, "name")),
-                            ("args_fragment", object::local(&r#args, "args")),
-                        ],
-                    ),
-                )]),
-            )],
-        ),
-    );
-    Object::None
-}
-
-fn r#_ScriptedChatClient____init__(__args: Args) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#turnos = __args.bind(1, "turnos", Some(Object::None));
-    let mut r#exc = __args.bind(18446744073709551615, "exc", Some(Object::None));
-    object::setattr(&object::local(&self__, "self"), "_turnos", {
-        let __left = object::local(&r#turnos, "turnos");
-        if object::truthy(&__left) {
-            __left
-        } else {
-            object::list(vec![])
-        }
-    });
-    object::setattr(&object::local(&self__, "self"), "chamadas", Object::Int(0));
-    object::setattr(
-        &object::local(&self__, "self"),
-        "_exc",
-        object::local(&r#exc, "exc"),
-    );
-    Object::None
-}
-
-fn r#_ScriptedChatClient__astream(__args: Args) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#messages = __args.bind(1, "messages", None);
-    let mut r#tools = __args.bind(18446744073709551615, "tools", Some(Object::None));
-    let mut r#temperature = __args.bind(18446744073709551615, "temperature", Some(Object::None));
-    let mut r#max_tokens = __args.bind(18446744073709551615, "max_tokens", Some(Object::None));
-    object::generator(move |__yield| {
-        let mut r#chunk = Object::Unbound;
-        let mut r#turno = Object::Unbound;
-        object::setattr(
-            &object::local(&self__, "self"),
-            "chamadas",
-            object::add(
-                &object::getattr(&object::local(&self__, "self"), "chamadas"),
-                &Object::Int(1),
-            ),
-        );
-        if object::truthy(&object::is_not(
-            &object::getattr(&object::local(&self__, "self"), "_exc"),
-            &Object::None,
-        )) {
-            object::raise(object::getattr(&object::local(&self__, "self"), "_exc"));
-        }
-        r#turno = object::getitem(
-            &object::getattr(&object::local(&self__, "self"), "_turnos"),
-            &object::sub(
-                &object::getattr(&object::local(&self__, "self"), "chamadas"),
-                &Object::Int(1),
-            ),
-        );
-        for __item2 in object::iter(&object::local(&r#turno, "turno")) {
-            r#chunk = __item2;
-            __yield.send(object::local(&r#chunk, "chunk"));
-        }
-        Object::None
-    })
-}
-
-fn r#_ScriptedChatClient__agenerate(__args: Args) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#messages = __args.bind(1, "messages", None);
-    let mut r#tools = __args.bind(18446744073709551615, "tools", Some(Object::None));
-    let mut r#temperature = __args.bind(18446744073709551615, "temperature", Some(Object::None));
-    let mut r#max_tokens = __args.bind(18446744073709551615, "max_tokens", Some(Object::None));
-    object::coroutine(move || {
-        let mut r#msg = Object::Unbound;
-        r#msg = object::str_("não usado (astream-only)");
-        object::raise(object::call(
-            &object::name("builtins.NotImplementedError"),
-            Args::new(vec![object::local(&r#msg, "msg")], vec![]),
-        ));
-        Object::None
-    })
-}
-
-fn __class__ScriptedChatClient() -> Object {
-    static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
-    VALUE
-        .get_or_init(|| {
-            classes::class(
-                "_ScriptedChatClient",
-                vec![],
-                vec![
-                    (
-                        "__init__",
-                        object::func("__init__", r#_ScriptedChatClient____init__),
-                    ),
-                    (
-                        "astream",
-                        object::func("astream", r#_ScriptedChatClient__astream),
-                    ),
-                    (
-                        "agenerate",
-                        object::func("agenerate", r#_ScriptedChatClient__agenerate),
-                    ),
-                ],
-            )
-        })
-        .clone()
-}
-
-fn r#_RecordingChatClientFactory____init__(__args: Args) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#clients = __args.bind(1, "clients", None);
-    object::setattr(
-        &object::local(&self__, "self"),
-        "_clients",
-        if object::truthy(&object::call(
-            &object::name("builtins.isinstance"),
-            Args::new(
-                vec![
-                    object::local(&r#clients, "clients"),
-                    object::name("builtins.list"),
-                ],
-                vec![],
-            ),
-        )) {
-            object::local(&r#clients, "clients")
-        } else {
-            object::list(vec![object::local(&r#clients, "clients")])
-        },
-    );
-    object::setattr(
-        &object::local(&self__, "self"),
-        "calls",
-        object::list(vec![]),
-    );
-    Object::None
-}
-
-fn r#_RecordingChatClientFactory____call__(__args: Args) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#primary_model_id = __args.bind(1, "primary_model_id", Some(object::str_("")));
-    let mut r#idx = Object::Unbound;
-    object::call_method(
-        &object::getattr(&object::local(&self__, "self"), "calls"),
-        "append",
-        Args::new(
-            vec![object::local(&r#primary_model_id, "primary_model_id")],
-            vec![],
-        ),
-    );
-    r#idx = object::call(
-        &object::name("builtins.min"),
-        Args::new(
-            vec![
-                object::sub(
-                    &object::call(
-                        &object::name("builtins.len"),
-                        Args::new(
-                            vec![object::getattr(&object::local(&self__, "self"), "calls")],
-                            vec![],
-                        ),
-                    ),
-                    &Object::Int(1),
-                ),
-                object::sub(
-                    &object::call(
-                        &object::name("builtins.len"),
-                        Args::new(
-                            vec![object::getattr(&object::local(&self__, "self"), "_clients")],
-                            vec![],
-                        ),
-                    ),
-                    &Object::Int(1),
-                ),
-            ],
-            vec![],
-        ),
-    );
-    return object::getitem(
-        &object::getattr(&object::local(&self__, "self"), "_clients"),
-        &object::local(&r#idx, "idx"),
-    );
-    Object::None
-}
-
-fn __class__RecordingChatClientFactory() -> Object {
-    static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
-    VALUE
-        .get_or_init(|| {
-            classes::class(
-                "_RecordingChatClientFactory",
-                vec![],
-                vec![
-                    (
-                        "__init__",
-                        object::func("__init__", r#_RecordingChatClientFactory____init__),
-                    ),
-                    (
-                        "__call__",
-                        object::func("__call__", r#_RecordingChatClientFactory____call__),
-                    ),
-                ],
-            )
-        })
-        .clone()
-}
-
-fn r#_patch_native_engine(__args: Args) -> Object {
-    let mut r#monkeypatch = __args.bind(0, "monkeypatch", None);
-    let mut r#session_store = __args.bind(18446744073709551615, "session_store", None);
-    let mut r#tool_registry =
-        __args.bind(18446744073709551615, "tool_registry", Some(Object::None));
-    let mut r#subagent_catalog =
-        __args.bind(18446744073709551615, "subagent_catalog", Some(Object::None));
-    let mut r#system_prompt = __args.bind(
-        18446744073709551615,
-        "system_prompt",
-        Some(object::str_("system prompt de teste")),
-    );
-    let mut r#chat_client = __args.bind(18446744073709551615, "chat_client", Some(Object::None));
-    let mut r#_fake_get_approval_gate = Object::Unbound;
-    let mut r#_fake_get_native_agent = Object::Unbound;
-    let mut r#_fake_get_session_store = Object::Unbound;
-    let mut r#_fake_get_store = Object::Unbound;
-    let mut r#approval_gate = Object::Unbound;
-    let mut r#factory = Object::Unbound;
-    let mut r#native_agent = Object::Unbound;
-    r#native_agent = object::call(
-        &object::name("backend.services.agent_factory.NativeAgent"),
-        Args::new(
-            vec![],
-            vec![
-                ("tool_registry", {
-                    let __left = object::local(&r#tool_registry, "tool_registry");
-                    if object::truthy(&__left) {
-                        __left
-                    } else {
-                        object::call(
-                            &object::name("backend.tools.registry.ToolRegistry"),
-                            Args::new(vec![], vec![]),
-                        )
-                    }
-                }),
-                ("subagent_catalog", {
-                    let __left = object::local(&r#subagent_catalog, "subagent_catalog");
-                    if object::truthy(&__left) {
-                        __left
-                    } else {
-                        object::dict(vec![])
-                    }
-                }),
-                (
-                    "system_prompt",
-                    object::local(&r#system_prompt, "system_prompt"),
-                ),
-            ],
-        ),
-    );
-    r#_fake_get_native_agent = object::func("_fake_get_native_agent", {
-        let r#_fake_get_native_agent = r#_fake_get_native_agent.clone();
-        let r#native_agent = r#native_agent.clone();
-        move |__args: Args| -> Object {
-            let r#_fake_get_native_agent = r#_fake_get_native_agent.clone();
-            let r#native_agent = r#native_agent.clone();
-            let mut r#user_id = __args.bind(0, "user_id", Some(Object::None));
-            let mut r#chat_mode = __args.bind(1, "chat_mode", Some(Object::Bool(false)));
-            let mut r#workspace_id = __args.bind(2, "workspace_id", Some(Object::None));
-            object::coroutine(move || {
-                return object::local(&r#native_agent, "native_agent");
-                Object::None
-            })
-        }
-    });
-    r#_fake_get_session_store = object::func("_fake_get_session_store", {
-        let r#_fake_get_session_store = r#_fake_get_session_store.clone();
-        let r#session_store = r#session_store.clone();
-        move |__args: Args| -> Object {
-            let r#_fake_get_session_store = r#_fake_get_session_store.clone();
-            let r#session_store = r#session_store.clone();
-            object::coroutine(move || {
-                return object::local(&r#session_store, "session_store");
-                Object::None
-            })
-        }
-    });
-    r#approval_gate = object::call(
-        &object::name("backend.engine.hitl.ApprovalGate"),
-        Args::new(
-            vec![object::local(&r#session_store, "session_store")],
-            vec![],
-        ),
-    );
-    r#_fake_get_approval_gate = object::func("_fake_get_approval_gate", {
-        let r#_fake_get_approval_gate = r#_fake_get_approval_gate.clone();
-        let r#approval_gate = r#approval_gate.clone();
-        move |__args: Args| -> Object {
-            let r#_fake_get_approval_gate = r#_fake_get_approval_gate.clone();
-            let r#approval_gate = r#approval_gate.clone();
-            object::coroutine(move || {
-                return object::local(&r#approval_gate, "approval_gate");
-                Object::None
-            })
-        }
-    });
-    r#_fake_get_store = object::func("_fake_get_store", {
-        let r#_fake_get_store = r#_fake_get_store.clone();
-        move |__args: Args| -> Object {
-            let r#_fake_get_store = r#_fake_get_store.clone();
-            object::coroutine(move || {
-                return Object::None;
-                Object::None
-            })
-        }
-    });
-    object::call_method(
-        &object::local(&r#monkeypatch, "monkeypatch"),
-        "setattr",
-        Args::new(
-            vec![
-                object::name("backend.services.agent_factory"),
-                object::str_("get_native_agent"),
-                object::local(&r#_fake_get_native_agent, "_fake_get_native_agent"),
-            ],
-            vec![],
-        ),
-    );
-    object::call_method(
-        &object::local(&r#monkeypatch, "monkeypatch"),
-        "setattr",
-        Args::new(
-            vec![
-                object::name("backend.services.agent_factory"),
-                object::str_("get_session_store"),
-                object::local(&r#_fake_get_session_store, "_fake_get_session_store"),
-            ],
-            vec![],
-        ),
-    );
-    object::call_method(
-        &object::local(&r#monkeypatch, "monkeypatch"),
-        "setattr",
-        Args::new(
-            vec![
-                object::name("backend.services.agent_factory"),
-                object::str_("get_approval_gate"),
-                object::local(&r#_fake_get_approval_gate, "_fake_get_approval_gate"),
-            ],
-            vec![],
-        ),
-    );
-    object::call_method(
-        &object::local(&r#monkeypatch, "monkeypatch"),
-        "setattr",
-        Args::new(
-            vec![
-                object::name("backend.services.agent_factory"),
-                object::str_("get_store"),
-                object::local(&r#_fake_get_store, "_fake_get_store"),
-            ],
-            vec![],
-        ),
-    );
-    r#factory = object::call(
-        &__class__RecordingChatClientFactory(),
-        Args::new(
-            vec![if object::truthy(&object::is_not(
-                &object::local(&r#chat_client, "chat_client"),
-                &Object::None,
-            )) {
-                object::local(&r#chat_client, "chat_client")
-            } else {
-                object::call(
-                    &__class__ScriptedChatClient(),
-                    Args::new(
-                        vec![object::list(vec![object::list(vec![r#_texto_chunk(
-                            Args::new(vec![object::str_("ok")], vec![]),
-                        )])])],
-                        vec![],
-                    ),
-                )
-            }],
-            vec![],
-        ),
-    );
-    object::call_method(
-        &object::local(&r#monkeypatch, "monkeypatch"),
-        "setattr",
-        Args::new(
-            vec![
-                object::name("backend.scheduling.background_tasks"),
-                object::str_("FallbackChatClient"),
-                object::local(&r#factory, "factory"),
-            ],
-            vec![],
-        ),
-    );
-    return object::local(&r#factory, "factory");
-    Object::None
-}
-
 fn r#test_create_task_persists_then_validation_rejects_bad_input(__args: Args) -> Object {
     let mut r#db = __args.bind(0, "db", None);
     object::coroutine(move || {
@@ -754,7 +250,7 @@ fn r#test_create_task_persists_then_validation_rejects_bad_input(__args: Args) -
         ));
         object::assert_(
             &object::getattr(&object::local(&r#task, "task"), "id"),
-            "unit/test_services_background.py:231",
+            "unit/test_services_background.py:127",
             None,
         );
         object::assert_(
@@ -762,7 +258,7 @@ fn r#test_create_task_persists_then_validation_rejects_bad_input(__args: Args) -
                 &object::getattr(&object::local(&r#task, "task"), "next_run_at"),
                 &Object::None,
             ),
-            "unit/test_services_background.py:232",
+            "unit/test_services_background.py:128",
             None,
         );
         r#listed = object::await_(object::call(
@@ -773,16 +269,16 @@ fn r#test_create_task_persists_then_validation_rejects_bad_input(__args: Args) -
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item3 in object::iter(&object::local(&r#listed, "listed")) {
+                    for __item1 in object::iter(&object::local(&r#listed, "listed")) {
                         let mut r#t = Object::Unbound;
-                        r#t = __item3;
+                        r#t = __item1;
                         __out.push(object::getattr(&object::local(&r#t, "t"), "id"));
                     }
                     object::list(__out)
                 },
                 &object::list(vec![object::getattr(&object::local(&r#task, "task"), "id")]),
             ),
-            "unit/test_services_background.py:234",
+            "unit/test_services_background.py:130",
             None,
         );
         r#got = object::await_(object::call(
@@ -794,7 +290,7 @@ fn r#test_create_task_persists_then_validation_rejects_bad_input(__args: Args) -
         ));
         object::assert_(
             &object::is_not(&object::local(&r#got, "got"), &Object::None),
-            "unit/test_services_background.py:236",
+            "unit/test_services_background.py:132",
             None,
         );
         object::assert_(
@@ -802,14 +298,14 @@ fn r#test_create_task_persists_then_validation_rejects_bad_input(__args: Args) -
                 &object::getattr(&object::local(&r#got, "got"), "name"),
                 &object::str_("Resumo diário"),
             ),
-            "unit/test_services_background.py:237",
+            "unit/test_services_background.py:133",
             None,
         );
-        let __manager5 = object::call(
+        let __manager3 = object::call(
             &object::name("pytest.raises"),
             Args::new(vec![object::name("builtins.ValueError")], vec![]),
         );
-        let __flow = object::with(&__manager5, |__entered4| {
+        let __flow = object::with(&__manager3, |__entered2| {
             object::await_(object::call(
                 &object::name("backend.scheduling.background_tasks.create_task"),
                 Args::new(
@@ -839,11 +335,11 @@ fn r#test_create_task_persists_then_validation_rejects_bad_input(__args: Args) -
             Flow::Continue => {}
             Flow::Normal => {}
         }
-        let __manager7 = object::call(
+        let __manager5 = object::call(
             &object::name("pytest.raises"),
             Args::new(vec![object::name("builtins.ValueError")], vec![]),
         );
-        let __flow = object::with(&__manager7, |__entered6| {
+        let __flow = object::with(&__manager5, |__entered4| {
             object::await_(object::call(
                 &object::name("backend.scheduling.background_tasks.create_task"),
                 Args::new(
@@ -867,11 +363,11 @@ fn r#test_create_task_persists_then_validation_rejects_bad_input(__args: Args) -
             Flow::Continue => {}
             Flow::Normal => {}
         }
-        let __manager9 = object::call(
+        let __manager7 = object::call(
             &object::name("pytest.raises"),
             Args::new(vec![object::name("builtins.ValueError")], vec![]),
         );
-        let __flow = object::with(&__manager9, |__entered8| {
+        let __flow = object::with(&__manager7, |__entered6| {
             object::await_(object::call(
                 &object::name("backend.scheduling.background_tasks.create_task"),
                 Args::new(
@@ -930,7 +426,7 @@ fn r#test_create_task_priority_default_e_persistida(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#default_task, "default_task"), "priority"),
                 &object::str_("normal"),
             ),
-            "unit/test_services_background.py:283",
+            "unit/test_services_background.py:179",
             None,
         );
         r#urgent_task = object::await_(object::call(
@@ -953,7 +449,7 @@ fn r#test_create_task_priority_default_e_persistida(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#urgent_task, "urgent_task"), "priority"),
                 &object::str_("urgent"),
             ),
-            "unit/test_services_background.py:294",
+            "unit/test_services_background.py:190",
             None,
         );
         r#got = object::await_(object::call(
@@ -968,7 +464,7 @@ fn r#test_create_task_priority_default_e_persistida(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#got, "got"), &Object::None),
-            "unit/test_services_background.py:296",
+            "unit/test_services_background.py:192",
             None,
         );
         object::assert_(
@@ -976,14 +472,14 @@ fn r#test_create_task_priority_default_e_persistida(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#got, "got"), "priority"),
                 &object::str_("urgent"),
             ),
-            "unit/test_services_background.py:297",
+            "unit/test_services_background.py:193",
             None,
         );
-        let __manager11 = object::call(
+        let __manager9 = object::call(
             &object::name("pytest.raises"),
             Args::new(vec![object::name("builtins.ValueError")], vec![]),
         );
-        let __flow = object::with(&__manager11, |__entered10| {
+        let __flow = object::with(&__manager9, |__entered8| {
             object::await_(object::call(
                 &object::name("backend.scheduling.background_tasks.create_task"),
                 Args::new(
@@ -1035,7 +531,7 @@ fn r#test_update_task_priority(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#task, "task"), "priority"),
                 &object::str_("normal"),
             ),
-            "unit/test_services_background.py:321",
+            "unit/test_services_background.py:217",
             None,
         );
         r#updated = object::await_(object::call(
@@ -1047,7 +543,7 @@ fn r#test_update_task_priority(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#updated, "updated"), &Object::None),
-            "unit/test_services_background.py:324",
+            "unit/test_services_background.py:220",
             None,
         );
         object::assert_(
@@ -1055,14 +551,14 @@ fn r#test_update_task_priority(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#updated, "updated"), "priority"),
                 &object::str_("high"),
             ),
-            "unit/test_services_background.py:325",
+            "unit/test_services_background.py:221",
             None,
         );
-        let __manager13 = object::call(
+        let __manager11 = object::call(
             &object::name("pytest.raises"),
             Args::new(vec![object::name("builtins.ValueError")], vec![]),
         );
-        let __flow = object::with(&__manager13, |__entered12| {
+        let __flow = object::with(&__manager11, |__entered10| {
             object::await_(object::call(
                 &object::name("backend.scheduling.background_tasks.update_task"),
                 Args::new(
@@ -1107,7 +603,7 @@ fn r#test_update_task_agent_profile_id_e_atribuivel_e_desatribuivel(__args: Args
                 &object::getattr(&object::local(&r#task, "task"), "agent_profile_id"),
                 &Object::None,
             ),
-            "unit/test_services_background.py:346",
+            "unit/test_services_background.py:244",
             None,
         );
         r#atribuida = object::await_(object::call(
@@ -1119,7 +615,7 @@ fn r#test_update_task_agent_profile_id_e_atribuivel_e_desatribuivel(__args: Args
         ));
         object::assert_(
             &object::is_not(&object::local(&r#atribuida, "atribuida"), &Object::None),
-            "unit/test_services_background.py:349",
+            "unit/test_services_background.py:247",
             None,
         );
         object::assert_(
@@ -1130,7 +626,7 @@ fn r#test_update_task_agent_profile_id_e_atribuivel_e_desatribuivel(__args: Args
                 ),
                 &object::str_("perfil-1"),
             ),
-            "unit/test_services_background.py:350",
+            "unit/test_services_background.py:248",
             None,
         );
         r#desatribuida = object::await_(object::call(
@@ -1145,7 +641,7 @@ fn r#test_update_task_agent_profile_id_e_atribuivel_e_desatribuivel(__args: Args
                 &object::local(&r#desatribuida, "desatribuida"),
                 &Object::None,
             ),
-            "unit/test_services_background.py:356",
+            "unit/test_services_background.py:254",
             None,
         );
         object::assert_(
@@ -1156,7 +652,7 @@ fn r#test_update_task_agent_profile_id_e_atribuivel_e_desatribuivel(__args: Args
                 ),
                 &Object::None,
             ),
-            "unit/test_services_background.py:357",
+            "unit/test_services_background.py:255",
             None,
         );
         Object::None
@@ -1204,7 +700,7 @@ fn r#test_update_and_delete_roundtrip(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#updated, "updated"), &Object::None),
-            "unit/test_services_background.py:371",
+            "unit/test_services_background.py:269",
             None,
         );
         object::assert_(
@@ -1212,7 +708,7 @@ fn r#test_update_and_delete_roundtrip(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#updated, "updated"), "name"),
                 &object::str_("novo"),
             ),
-            "unit/test_services_background.py:372",
+            "unit/test_services_background.py:270",
             None,
         );
         object::assert_(
@@ -1220,7 +716,7 @@ fn r#test_update_and_delete_roundtrip(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#updated, "updated"), "enabled"),
                 &Object::Bool(false),
             ),
-            "unit/test_services_background.py:373",
+            "unit/test_services_background.py:271",
             None,
         );
         object::assert_(
@@ -1231,7 +727,7 @@ fn r#test_update_and_delete_roundtrip(__args: Args) -> Object {
                 )),
                 &Object::None,
             ),
-            "unit/test_services_background.py:376",
+            "unit/test_services_background.py:274",
             None,
         );
         object::assert_(
@@ -1245,7 +741,7 @@ fn r#test_update_and_delete_roundtrip(__args: Args) -> Object {
                 )),
                 &Object::Bool(true),
             ),
-            "unit/test_services_background.py:377",
+            "unit/test_services_background.py:275",
             None,
         );
         object::assert_(
@@ -1259,7 +755,7 @@ fn r#test_update_and_delete_roundtrip(__args: Args) -> Object {
                 )),
                 &Object::Bool(false),
             ),
-            "unit/test_services_background.py:378",
+            "unit/test_services_background.py:276",
             None,
         );
         object::assert_(
@@ -1273,7 +769,7 @@ fn r#test_update_and_delete_roundtrip(__args: Args) -> Object {
                 )),
                 &Object::None,
             ),
-            "unit/test_services_background.py:379",
+            "unit/test_services_background.py:277",
             None,
         );
         Object::None
@@ -1339,7 +835,7 @@ fn r#TestWebhookTask__test_free_tier_cria_webhook_local(__args: Args) -> Object 
                 &object::getattr(&object::local(&r#task, "task"), "trigger_type"),
                 &object::str_("webhook"),
             ),
-            "unit/test_services_background.py:404",
+            "unit/test_services_background.py:302",
             None,
         );
         Object::None
@@ -1379,7 +875,7 @@ fn r#TestWebhookTask__test_outros_triggers_nao_exigem_pro(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#task, "task"), "trigger_type"),
                 &object::str_("manual"),
             ),
-            "unit/test_services_background.py:417",
+            "unit/test_services_background.py:317",
             None,
         );
         Object::None
@@ -1475,14 +971,14 @@ fn r#test_quota_por_workspace_bloqueia_apos_o_limite_mas_nao_bloqueia_manual(
                 ],
             ),
         ));
-        let __manager15 = object::call(
+        let __manager13 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name("builtins.ValueError")],
                 vec![("match", object::str_("limite"))],
             ),
         );
-        let __flow = object::with(&__manager15, |__entered14| {
+        let __flow = object::with(&__manager13, |__entered12| {
             object::await_(object::call(
                 &object::name("backend.scheduling.background_tasks.create_task"),
                 Args::new(
@@ -1530,7 +1026,7 @@ fn r#test_quota_por_workspace_bloqueia_apos_o_limite_mas_nao_bloqueia_manual(
         ));
         object::assert_(
             &object::getattr(&object::local(&r#manual, "manual"), "id"),
-            "unit/test_services_background.py:473",
+            "unit/test_services_background.py:373",
             None,
         );
         r#other = object::await_(object::call(
@@ -1557,7 +1053,7 @@ fn r#test_quota_por_workspace_bloqueia_apos_o_limite_mas_nao_bloqueia_manual(
         ));
         object::assert_(
             &object::getattr(&object::local(&r#other, "other"), "id"),
-            "unit/test_services_background.py:486",
+            "unit/test_services_background.py:386",
             None,
         );
         Object::None
@@ -1596,7 +1092,7 @@ fn r#test_next_run_usa_timezone_do_usuario_nao_utc(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#result, "result"), &Object::None),
-        "unit/test_services_background.py:508",
+        "unit/test_services_background.py:410",
         None,
     );
     r#parsed = object::call(
@@ -1608,7 +1104,7 @@ fn r#test_next_run_usa_timezone_do_usuario_nao_utc(__args: Args) -> Object {
             &object::getattr(&object::local(&r#parsed, "parsed"), "hour"),
             &Object::Int(12),
         ),
-        "unit/test_services_background.py:511",
+        "unit/test_services_background.py:413",
         None,
     );
     r#_BrokenSettings = classes::class(
@@ -1636,7 +1132,7 @@ fn r#test_next_run_usa_timezone_do_usuario_nao_utc(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#fallback, "fallback"), &Object::None),
-        "unit/test_services_background.py:522",
+        "unit/test_services_background.py:424",
         None,
     );
     Object::None
@@ -1665,7 +1161,7 @@ fn r#test_next_run_sem_timezone_configurado_usa_local_do_so(__args: Args) -> Obj
             ),
             &Object::None,
         ),
-        "unit/test_services_background.py:530",
+        "unit/test_services_background.py:434",
         None,
     );
     object::assert_(
@@ -1676,7 +1172,7 @@ fn r#test_next_run_sem_timezone_configurado_usa_local_do_so(__args: Args) -> Obj
             ),
             &Object::None,
         ),
-        "unit/test_services_background.py:534",
+        "unit/test_services_background.py:438",
         None,
     );
     Object::None
@@ -1724,7 +1220,7 @@ fn r#test_is_stale_so_marca_atraso_alem_da_janela_de_tolerancia(__args: Args) ->
             ),
             &Object::Bool(true),
         ),
-        "unit/test_services_background.py:549",
+        "unit/test_services_background.py:453",
         None,
     );
     r#recente = object::call_method(
@@ -1752,7 +1248,7 @@ fn r#test_is_stale_so_marca_atraso_alem_da_janela_de_tolerancia(__args: Args) ->
             ),
             &Object::Bool(false),
         ),
-        "unit/test_services_background.py:553",
+        "unit/test_services_background.py:457",
         None,
     );
     object::assert_(
@@ -1763,7 +1259,7 @@ fn r#test_is_stale_so_marca_atraso_alem_da_janela_de_tolerancia(__args: Args) ->
             ),
             &Object::Bool(false),
         ),
-        "unit/test_services_background.py:557",
+        "unit/test_services_background.py:461",
         None,
     );
     object::assert_(
@@ -1780,7 +1276,7 @@ fn r#test_is_stale_so_marca_atraso_alem_da_janela_de_tolerancia(__args: Args) ->
             ),
             &Object::Bool(false),
         ),
-        "unit/test_services_background.py:558",
+        "unit/test_services_background.py:462",
         None,
     );
     Object::None
@@ -1898,7 +1394,7 @@ fn r#test_tick_pula_interval_atrasada_mas_executa_once_atrasada(__args: Args) ->
                 &object::getattr(&object::local(&r#recorrente, "recorrente"), "id"),
                 &object::local(&r#executed, "executed"),
             ),
-            "unit/test_services_background.py:598",
+            "unit/test_services_background.py:504",
             None,
         );
         r#reagendada = object::await_(object::call(
@@ -1913,7 +1409,7 @@ fn r#test_tick_pula_interval_atrasada_mas_executa_once_atrasada(__args: Args) ->
         ));
         object::assert_(
             &object::is_not(&object::local(&r#reagendada, "reagendada"), &Object::None),
-            "unit/test_services_background.py:600",
+            "unit/test_services_background.py:506",
             None,
         );
         object::assert_(
@@ -1921,7 +1417,7 @@ fn r#test_tick_pula_interval_atrasada_mas_executa_once_atrasada(__args: Args) ->
                 &object::getattr(&object::local(&r#reagendada, "reagendada"), "next_run_at"),
                 &Object::None,
             ),
-            "unit/test_services_background.py:601",
+            "unit/test_services_background.py:507",
             None,
         );
         object::assert_(
@@ -1941,7 +1437,7 @@ fn r#test_tick_pula_interval_atrasada_mas_executa_once_atrasada(__args: Args) ->
                     Args::new(vec![object::name("datetime.UTC")], vec![]),
                 ),
             ),
-            "unit/test_services_background.py:602",
+            "unit/test_services_background.py:508",
             None,
         );
         object::assert_(
@@ -1949,7 +1445,7 @@ fn r#test_tick_pula_interval_atrasada_mas_executa_once_atrasada(__args: Args) ->
                 &object::getattr(&object::local(&r#unica, "unica"), "id"),
                 &object::local(&r#executed, "executed"),
             ),
-            "unit/test_services_background.py:606",
+            "unit/test_services_background.py:512",
             None,
         );
         Object::None
@@ -1970,24 +1466,32 @@ fn r#test_run_task_invokes_agent_registers_session_and_records_run(__args: Args)
         let mut r#task = Object::Unbound;
         let mut r#upserts = Object::Unbound;
         r#client = object::call(
-            &__class__ScriptedChatClient(),
+            &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
-                vec![object::list(vec![object::list(vec![r#_texto_chunk(
+                vec![object::list(vec![object::list(vec![object::call(
+                    &object::name("tests.chat_fakes.texto_chunk"),
                     Args::new(vec![object::str_("Tudo certo hoje.")], vec![]),
                 )])])],
                 vec![],
             ),
         );
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                ("chat_client", object::local(&r#client, "client")),
-            ],
-        ));
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    (
+                        "module",
+                        object::name("backend.scheduling.background_tasks"),
+                    ),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    ("chat_client", object::local(&r#client, "client")),
+                ],
+            ),
+        );
         r#upserts = object::list(vec![]);
         r#_fake_upsert = object::func("_fake_upsert", {
             let r#_fake_upsert = r#_fake_upsert.clone();
@@ -2060,7 +1564,7 @@ fn r#test_run_task_invokes_agent_registers_session_and_records_run(__args: Args)
                 &object::local(&r#run_thread_id, "run_thread_id"),
                 &Object::None,
             ),
-            "unit/test_services_background.py:644",
+            "unit/test_services_background.py:552",
             None,
         );
         object::assert_(
@@ -2080,7 +1584,7 @@ fn r#test_run_task_invokes_agent_registers_session_and_records_run(__args: Args)
                     vec![],
                 ),
             ),
-            "unit/test_services_background.py:645",
+            "unit/test_services_background.py:553",
             None,
         );
         object::assert_(
@@ -2088,7 +1592,7 @@ fn r#test_run_task_invokes_agent_registers_session_and_records_run(__args: Args)
                 &object::getattr(&object::local(&r#client, "client"), "chamadas"),
                 &Object::Int(1),
             ),
-            "unit/test_services_background.py:646",
+            "unit/test_services_background.py:554",
             None,
         );
         object::assert_(
@@ -2103,7 +1607,7 @@ fn r#test_run_task_invokes_agent_registers_session_and_records_run(__args: Args)
                     (object::str_("workspace_id"), object::str_("ws9")),
                 ])]),
             ),
-            "unit/test_services_background.py:648",
+            "unit/test_services_background.py:556",
             None,
         );
         r#runs = object::await_(object::call(
@@ -2118,7 +1622,7 @@ fn r#test_run_task_invokes_agent_registers_session_and_records_run(__args: Args)
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_services_background.py:652",
+            "unit/test_services_background.py:560",
             None,
         );
         object::assert_(
@@ -2129,7 +1633,7 @@ fn r#test_run_task_invokes_agent_registers_session_and_records_run(__args: Args)
                 ),
                 &object::str_("done"),
             ),
-            "unit/test_services_background.py:653",
+            "unit/test_services_background.py:561",
             None,
         );
         object::assert_(
@@ -2140,7 +1644,7 @@ fn r#test_run_task_invokes_agent_registers_session_and_records_run(__args: Args)
                 ),
                 &object::str_("Tudo certo hoje."),
             ),
-            "unit/test_services_background.py:654",
+            "unit/test_services_background.py:562",
             None,
         );
         r#after = object::await_(object::call(
@@ -2152,7 +1656,7 @@ fn r#test_run_task_invokes_agent_registers_session_and_records_run(__args: Args)
         ));
         object::assert_(
             &object::is_not(&object::local(&r#after, "after"), &Object::None),
-            "unit/test_services_background.py:656",
+            "unit/test_services_background.py:564",
             None,
         );
         object::assert_(
@@ -2160,7 +1664,7 @@ fn r#test_run_task_invokes_agent_registers_session_and_records_run(__args: Args)
                 &object::getattr(&object::local(&r#after, "after"), "last_run_at"),
                 &Object::None,
             ),
-            "unit/test_services_background.py:657",
+            "unit/test_services_background.py:565",
             None,
         );
         r#historico = object::await_(object::call_method(
@@ -2175,9 +1679,9 @@ fn r#test_run_task_invokes_agent_registers_session_and_records_run(__args: Args)
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item16 in object::iter(&object::local(&r#historico, "historico")) {
+                    for __item14 in object::iter(&object::local(&r#historico, "historico")) {
                         let mut r#m = Object::Unbound;
-                        r#m = __item16;
+                        r#m = __item14;
                         __out.push(object::getattr(
                             &object::getattr(&object::local(&r#m, "m"), "role"),
                             "value",
@@ -2191,7 +1695,7 @@ fn r#test_run_task_invokes_agent_registers_session_and_records_run(__args: Args)
                     object::str_("assistant"),
                 ]),
             ),
-            "unit/test_services_background.py:661",
+            "unit/test_services_background.py:569",
             None,
         );
         object::assert_(
@@ -2206,7 +1710,7 @@ fn r#test_run_task_invokes_agent_registers_session_and_records_run(__args: Args)
                 ),
                 &object::str_("Tudo certo hoje."),
             ),
-            "unit/test_services_background.py:662",
+            "unit/test_services_background.py:570",
             None,
         );
         Object::None
@@ -2224,24 +1728,32 @@ fn r#test_run_task_watchdog_cancela_ao_final_sem_deixar_task_pendente(__args: Ar
         let mut r#novas = Object::Unbound;
         let mut r#task = Object::Unbound;
         r#client = object::call(
-            &__class__ScriptedChatClient(),
+            &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
-                vec![object::list(vec![object::list(vec![r#_texto_chunk(
+                vec![object::list(vec![object::list(vec![object::call(
+                    &object::name("tests.chat_fakes.texto_chunk"),
                     Args::new(vec![object::str_("ok")], vec![]),
                 )])])],
                 vec![],
             ),
         );
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                ("chat_client", object::local(&r#client, "client")),
-            ],
-        ));
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    (
+                        "module",
+                        object::name("backend.scheduling.background_tasks"),
+                    ),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    ("chat_client", object::local(&r#client, "client")),
+                ],
+            ),
+        );
         object::call_method(
             &object::local(&r#monkeypatch, "monkeypatch"),
             "setattr",
@@ -2272,12 +1784,12 @@ fn r#test_run_task_watchdog_cancela_ao_final_sem_deixar_task_pendente(__args: Ar
         ));
         r#antes = {
             let mut __out = Vec::new();
-            for __item17 in object::iter(&object::call(
+            for __item15 in object::iter(&object::call(
                 &object::name("asyncio.all_tasks"),
                 Args::new(vec![], vec![]),
             )) {
                 let mut r#t = Object::Unbound;
-                r#t = __item17;
+                r#t = __item15;
                 if !object::truthy(&object::not(&object::call_method(
                     &object::local(&r#t, "t"),
                     "done",
@@ -2298,12 +1810,12 @@ fn r#test_run_task_watchdog_cancela_ao_final_sem_deixar_task_pendente(__args: Ar
         ));
         r#depois = {
             let mut __out = Vec::new();
-            for __item18 in object::iter(&object::call(
+            for __item16 in object::iter(&object::call(
                 &object::name("asyncio.all_tasks"),
                 Args::new(vec![], vec![]),
             )) {
                 let mut r#t = Object::Unbound;
-                r#t = __item18;
+                r#t = __item16;
                 if !object::truthy(&object::not(&object::call_method(
                     &object::local(&r#t, "t"),
                     "done",
@@ -2325,9 +1837,9 @@ fn r#test_run_task_watchdog_cancela_ao_final_sem_deixar_task_pendente(__args: Ar
                 Args::new(
                     vec![{
                         let mut __out = Vec::new();
-                        for __item19 in object::iter(&object::local(&r#novas, "novas")) {
+                        for __item17 in object::iter(&object::local(&r#novas, "novas")) {
                             let mut r#t = Object::Unbound;
-                            r#t = __item19;
+                            r#t = __item17;
                             __out.push(object::in_(
                                 &object::str_("_heartbeat_watchdog"),
                                 &object::call(
@@ -2341,7 +1853,7 @@ fn r#test_run_task_watchdog_cancela_ao_final_sem_deixar_task_pendente(__args: Ar
                     vec![],
                 ),
             )),
-            "unit/test_services_background.py:692",
+            "unit/test_services_background.py:600",
             Some(object::str_(
                 "watchdog não foi cancelado — vazou uma task asyncio viva",
             )),
@@ -2399,10 +1911,10 @@ fn r#test_run_task_heartbeat_e_chamado_periodicamente_durante_execucao_longa(
                                     &object::name("asyncio.sleep"),
                                     Args::new(vec![Object::Float(0.3)], vec![]),
                                 ));
-                                __yield.send(r#_texto_chunk(Args::new(
-                                    vec![object::str_("devagar mas certo")],
-                                    vec![],
-                                )));
+                                __yield.send(object::call(
+                                    &object::name("tests.chat_fakes.texto_chunk"),
+                                    Args::new(vec![object::str_("devagar mas certo")], vec![]),
+                                ));
                                 Object::None
                             })
                         }
@@ -2413,8 +1925,16 @@ fn r#test_run_task_heartbeat_e_chamado_periodicamente_durante_execucao_longa(
                     object::func("agenerate", {
                         move |__args: Args| -> Object {
                             let mut self__ = __args.bind(0, "self", None);
-                            let mut r#a = __args.rest(1);
-                            let mut r#kw = __args.rest_kw(&["self"]);
+                            let mut r#messages = __args.bind(1, "messages", None);
+                            let mut r#tools =
+                                __args.bind(18446744073709551615, "tools", Some(Object::None));
+                            let mut r#temperature = __args.bind(
+                                18446744073709551615,
+                                "temperature",
+                                Some(Object::None),
+                            );
+                            let mut r#max_tokens =
+                                __args.bind(18446744073709551615, "max_tokens", Some(Object::None));
                             object::coroutine(move || {
                                 object::raise(object::name("builtins.NotImplementedError"));
                                 Object::None
@@ -2424,22 +1944,29 @@ fn r#test_run_task_heartbeat_e_chamado_periodicamente_durante_execucao_longa(
                 ),
             ],
         );
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                (
-                    "chat_client",
-                    object::call(
-                        &object::local(&r#_SlowChatClient, "_SlowChatClient"),
-                        Args::new(vec![], vec![]),
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    (
+                        "module",
+                        object::name("backend.scheduling.background_tasks"),
                     ),
-                ),
-            ],
-        ));
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    (
+                        "chat_client",
+                        object::call(
+                            &object::local(&r#_SlowChatClient, "_SlowChatClient"),
+                            Args::new(vec![], vec![]),
+                        ),
+                    ),
+                ],
+            ),
+        );
         object::call_method(
             &object::local(&r#monkeypatch, "monkeypatch"),
             "setattr",
@@ -2543,7 +2070,7 @@ fn r#test_run_task_heartbeat_e_chamado_periodicamente_durante_execucao_longa(
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_services_background.py:754",
+            "unit/test_services_background.py:677",
             None,
         );
         object::assert_(
@@ -2557,7 +2084,7 @@ fn r#test_run_task_heartbeat_e_chamado_periodicamente_durante_execucao_longa(
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_services_background.py:755",
+            "unit/test_services_background.py:678",
             Some(object::str_(
                 "heartbeat_claim nunca foi chamado durante uma run de 0.3s com watchdog de 0.05s — o watchdog não está disparando",
             )),
@@ -2568,15 +2095,15 @@ fn r#test_run_task_heartbeat_e_chamado_periodicamente_durante_execucao_longa(
                 Args::new(
                     vec![{
                         let mut __out = Vec::new();
-                        for __item20 in object::iter(&object::local(
+                        for __item18 in object::iter(&object::local(
                             &r#chamadas_heartbeat,
                             "chamadas_heartbeat",
                         )) {
                             let mut r#_run_id = Object::Unbound;
                             let mut r#tid = Object::Unbound;
-                            let __values21 = object::unpack(&__item20, 2);
-                            r#tid = __values21[0].clone();
-                            r#_run_id = __values21[1].clone();
+                            let __values19 = object::unpack(&__item18, 2);
+                            r#tid = __values19[0].clone();
+                            r#_run_id = __values19[1].clone();
                             __out.push(object::cmp_eq(
                                 &object::local(&r#tid, "tid"),
                                 &object::getattr(&object::local(&r#task, "task"), "id"),
@@ -2587,7 +2114,7 @@ fn r#test_run_task_heartbeat_e_chamado_periodicamente_durante_execucao_longa(
                     vec![],
                 ),
             ),
-            "unit/test_services_background.py:759",
+            "unit/test_services_background.py:682",
             None,
         );
         Object::None
@@ -2602,24 +2129,32 @@ fn r#test_run_task_com_requires_review_termina_em_review_nao_done(__args: Args) 
         let mut r#client = Object::Unbound;
         let mut r#task = Object::Unbound;
         r#client = object::call(
-            &__class__ScriptedChatClient(),
+            &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
-                vec![object::list(vec![object::list(vec![r#_texto_chunk(
+                vec![object::list(vec![object::list(vec![object::call(
+                    &object::name("tests.chat_fakes.texto_chunk"),
                     Args::new(vec![object::str_("Pronto pra revisão.")], vec![]),
                 )])])],
                 vec![],
             ),
         );
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                ("chat_client", object::local(&r#client, "client")),
-            ],
-        ));
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    (
+                        "module",
+                        object::name("backend.scheduling.background_tasks"),
+                    ),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    ("chat_client", object::local(&r#client, "client")),
+                ],
+            ),
+        );
         object::call_method(
             &object::local(&r#monkeypatch, "monkeypatch"),
             "setattr",
@@ -2673,7 +2208,7 @@ fn r#test_run_task_com_requires_review_termina_em_review_nao_done(__args: Args) 
                 ),
                 &object::str_("review"),
             ),
-            "unit/test_services_background.py:787",
+            "unit/test_services_background.py:710",
             None,
         );
         Object::None
@@ -2688,24 +2223,32 @@ fn r#test_run_task_sem_requires_review_termina_em_done_como_antes(__args: Args) 
         let mut r#client = Object::Unbound;
         let mut r#task = Object::Unbound;
         r#client = object::call(
-            &__class__ScriptedChatClient(),
+            &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
-                vec![object::list(vec![object::list(vec![r#_texto_chunk(
+                vec![object::list(vec![object::list(vec![object::call(
+                    &object::name("tests.chat_fakes.texto_chunk"),
                     Args::new(vec![object::str_("Feito.")], vec![]),
                 )])])],
                 vec![],
             ),
         );
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                ("chat_client", object::local(&r#client, "client")),
-            ],
-        ));
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    (
+                        "module",
+                        object::name("backend.scheduling.background_tasks"),
+                    ),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    ("chat_client", object::local(&r#client, "client")),
+                ],
+            ),
+        );
         object::call_method(
             &object::local(&r#monkeypatch, "monkeypatch"),
             "setattr",
@@ -2755,7 +2298,7 @@ fn r#test_run_task_sem_requires_review_termina_em_done_como_antes(__args: Args) 
                 ),
                 &object::str_("done"),
             ),
-            "unit/test_services_background.py:815",
+            "unit/test_services_background.py:738",
             None,
         );
         Object::None
@@ -2779,24 +2322,32 @@ fn r#test_run_task_subagent_type_usa_soul_tool_registry_com_o_usuario_da_task(
         let mut r#task = Object::Unbound;
         let mut r#task_invalido = Object::Unbound;
         r#client = object::call(
-            &__class__ScriptedChatClient(),
+            &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
-                vec![object::list(vec![object::list(vec![r#_texto_chunk(
+                vec![object::list(vec![object::list(vec![object::call(
+                    &object::name("tests.chat_fakes.texto_chunk"),
                     Args::new(vec![object::str_("feito")], vec![]),
                 )])])],
                 vec![],
             ),
         );
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                ("chat_client", object::local(&r#client, "client")),
-            ],
-        ));
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    (
+                        "module",
+                        object::name("backend.scheduling.background_tasks"),
+                    ),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    ("chat_client", object::local(&r#client, "client")),
+                ],
+            ),
+        );
         r#chamadas = object::list(vec![]);
         r#original = object::name("backend.scheduling.background_tasks._soul_tool_registry");
         r#_spy = object::func("_spy", {
@@ -2879,7 +2430,7 @@ fn r#test_run_task_subagent_type_usa_soul_tool_registry_com_o_usuario_da_task(
                     object::str_("uuid-owner"),
                 ])]),
             ),
-            "unit/test_services_background.py:853",
+            "unit/test_services_background.py:776",
             None,
         );
         r#task_invalido = object::await_(object::call(
@@ -2915,7 +2466,7 @@ fn r#test_run_task_subagent_type_usa_soul_tool_registry_com_o_usuario_da_task(
         ));
         object::assert_(
             &object::is(&object::local(&r#resultado, "resultado"), &Object::None),
-            "unit/test_services_background.py:867",
+            "unit/test_services_background.py:790",
             None,
         );
         r#runs = object::await_(object::call(
@@ -2927,9 +2478,9 @@ fn r#test_run_task_subagent_type_usa_soul_tool_registry_com_o_usuario_da_task(
             Args::new(
                 vec![{
                     let mut __out = Vec::new();
-                    for __item22 in object::iter(&object::local(&r#runs, "runs")) {
+                    for __item20 in object::iter(&object::local(&r#runs, "runs")) {
                         let mut r#r = Object::Unbound;
-                        r#r = __item22;
+                        r#r = __item20;
                         if !object::truthy(&object::cmp_eq(
                             &object::getitem(&object::local(&r#r, "r"), &object::str_("task_id")),
                             &object::getattr(
@@ -2951,7 +2502,7 @@ fn r#test_run_task_subagent_type_usa_soul_tool_registry_com_o_usuario_da_task(
                 &object::getitem(&object::local(&r#erro, "erro"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_services_background.py:870",
+            "unit/test_services_background.py:793",
             None,
         );
         object::assert_(
@@ -2968,7 +2519,7 @@ fn r#test_run_task_subagent_type_usa_soul_tool_registry_com_o_usuario_da_task(
                     ),
                 ),
             ),
-            "unit/test_services_background.py:871",
+            "unit/test_services_background.py:794",
             None,
         );
         Object::None
@@ -2986,31 +2537,38 @@ fn r#test_run_task_isola_worktree_so_quando_a_soul_precisa_e_ha_workspace(__args
         let mut r#task_coder = Object::Unbound;
         let mut r#task_planner = Object::Unbound;
         r#client = object::call(
-            &__class__ScriptedChatClient(),
+            &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
                 vec![object::list(vec![
-                    object::list(vec![r#_texto_chunk(Args::new(
-                        vec![object::str_("feito")],
-                        vec![],
-                    ))]),
-                    object::list(vec![r#_texto_chunk(Args::new(
-                        vec![object::str_("feito")],
-                        vec![],
-                    ))]),
+                    object::list(vec![object::call(
+                        &object::name("tests.chat_fakes.texto_chunk"),
+                        Args::new(vec![object::str_("feito")], vec![]),
+                    )]),
+                    object::list(vec![object::call(
+                        &object::name("tests.chat_fakes.texto_chunk"),
+                        Args::new(vec![object::str_("feito")], vec![]),
+                    )]),
                 ])],
                 vec![],
             ),
         );
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                ("chat_client", object::local(&r#client, "client")),
-            ],
-        ));
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    (
+                        "module",
+                        object::name("backend.scheduling.background_tasks"),
+                    ),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    ("chat_client", object::local(&r#client, "client")),
+                ],
+            ),
+        );
         r#chamadas = object::list(vec![]);
         r#_fake_worktree_workspace_id = object::func("_fake_worktree_workspace_id", {
             let r#_fake_worktree_workspace_id = r#_fake_worktree_workspace_id.clone();
@@ -3090,7 +2648,7 @@ fn r#test_run_task_isola_worktree_so_quando_a_soul_precisa_e_ha_workspace(__args
                     object::getattr(&object::local(&r#task_coder, "task_coder"), "id"),
                 ])]),
             ),
-            "unit/test_services_background.py:908",
+            "unit/test_services_background.py:831",
             None,
         );
         r#task_planner = object::await_(object::call(
@@ -3134,7 +2692,7 @@ fn r#test_run_task_isola_worktree_so_quando_a_soul_precisa_e_ha_workspace(__args
                     object::getattr(&object::local(&r#task_coder, "task_coder"), "id"),
                 ])]),
             ),
-            "unit/test_services_background.py:924",
+            "unit/test_services_background.py:847",
             None,
         );
         Object::None
@@ -3153,7 +2711,7 @@ fn r#test_run_task_error_path_records_error_and_skips_session(__args: Args) -> O
         let mut r#runs = Object::Unbound;
         let mut r#task = Object::Unbound;
         r#client = object::call(
-            &__class__ScriptedChatClient(),
+            &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
                 vec![],
                 vec![(
@@ -3165,16 +2723,23 @@ fn r#test_run_task_error_path_records_error_and_skips_session(__args: Args) -> O
                 )],
             ),
         );
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                ("chat_client", object::local(&r#client, "client")),
-            ],
-        ));
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    (
+                        "module",
+                        object::name("backend.scheduling.background_tasks"),
+                    ),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    ("chat_client", object::local(&r#client, "client")),
+                ],
+            ),
+        );
         r#called = object::list(vec![]);
         r#_fake_upsert = object::func("_fake_upsert", {
             let r#_fake_upsert = r#_fake_upsert.clone();
@@ -3235,12 +2800,12 @@ fn r#test_run_task_error_path_records_error_and_skips_session(__args: Args) -> O
         ));
         object::assert_(
             &object::is(&object::local(&r#result, "result"), &Object::None),
-            "unit/test_services_background.py:954",
+            "unit/test_services_background.py:877",
             None,
         );
         object::assert_(
             &object::cmp_eq(&object::local(&r#called, "called"), &object::list(vec![])),
-            "unit/test_services_background.py:955",
+            "unit/test_services_background.py:878",
             None,
         );
         r#runs = object::await_(object::call(
@@ -3255,7 +2820,7 @@ fn r#test_run_task_error_path_records_error_and_skips_session(__args: Args) -> O
                 ),
                 &object::str_("error"),
             ),
-            "unit/test_services_background.py:957",
+            "unit/test_services_background.py:880",
             None,
         );
         object::assert_(
@@ -3272,7 +2837,7 @@ fn r#test_run_task_error_path_records_error_and_skips_session(__args: Args) -> O
                     ),
                 ),
             ),
-            "unit/test_services_background.py:958",
+            "unit/test_services_background.py:881",
             None,
         );
         Object::None
@@ -3291,27 +2856,35 @@ fn r#test_run_task_incrementa_message_count_da_thread(__args: Args) -> Object {
         let mut r#task = Object::Unbound;
         let mut r#task2 = Object::Unbound;
         let mut r#upserts = Object::Unbound;
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                (
-                    "chat_client",
-                    object::call(
-                        &__class__ScriptedChatClient(),
-                        Args::new(
-                            vec![object::list(vec![object::list(vec![r#_texto_chunk(
-                                Args::new(vec![object::str_("feito")], vec![]),
-                            )])])],
-                            vec![],
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    (
+                        "module",
+                        object::name("backend.scheduling.background_tasks"),
+                    ),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    (
+                        "chat_client",
+                        object::call(
+                            &object::name("tests.chat_fakes.ScriptedChatClient"),
+                            Args::new(
+                                vec![object::list(vec![object::list(vec![object::call(
+                                    &object::name("tests.chat_fakes.texto_chunk"),
+                                    Args::new(vec![object::str_("feito")], vec![]),
+                                )])])],
+                                vec![],
+                            ),
                         ),
                     ),
-                ),
-            ],
-        ));
+                ],
+            ),
+        );
         r#upserts = object::list(vec![]);
         r#increments = object::list(vec![]);
         r#_fake_upsert = object::func("_fake_upsert", {
@@ -3401,7 +2974,7 @@ fn r#test_run_task_incrementa_message_count_da_thread(__args: Args) -> Object {
                 &object::local(&r#run_thread_id, "run_thread_id"),
                 &Object::None,
             ),
-            "unit/test_services_background.py:1007",
+            "unit/test_services_background.py:936",
             None,
         );
         object::assert_(
@@ -3409,7 +2982,7 @@ fn r#test_run_task_incrementa_message_count_da_thread(__args: Args) -> Object {
                 &object::local(&r#upserts, "upserts"),
                 &object::list(vec![object::local(&r#run_thread_id, "run_thread_id")]),
             ),
-            "unit/test_services_background.py:1009",
+            "unit/test_services_background.py:938",
             None,
         );
         object::assert_(
@@ -3417,7 +2990,7 @@ fn r#test_run_task_incrementa_message_count_da_thread(__args: Args) -> Object {
                 &object::local(&r#increments, "increments"),
                 &object::list(vec![object::local(&r#run_thread_id, "run_thread_id")]),
             ),
-            "unit/test_services_background.py:1010",
+            "unit/test_services_background.py:939",
             None,
         );
         object::call_method(
@@ -3430,31 +3003,38 @@ fn r#test_run_task_incrementa_message_count_da_thread(__args: Args) -> Object {
             "clear",
             Args::new(vec![], vec![]),
         );
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                (
-                    "chat_client",
-                    object::call(
-                        &__class__ScriptedChatClient(),
-                        Args::new(
-                            vec![],
-                            vec![(
-                                "exc",
-                                object::call(
-                                    &object::name("builtins.RuntimeError"),
-                                    Args::new(vec![object::str_("boom")], vec![]),
-                                ),
-                            )],
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    (
+                        "module",
+                        object::name("backend.scheduling.background_tasks"),
+                    ),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    (
+                        "chat_client",
+                        object::call(
+                            &object::name("tests.chat_fakes.ScriptedChatClient"),
+                            Args::new(
+                                vec![],
+                                vec![(
+                                    "exc",
+                                    object::call(
+                                        &object::name("builtins.RuntimeError"),
+                                        Args::new(vec![object::str_("boom")], vec![]),
+                                    ),
+                                )],
+                            ),
                         ),
                     ),
-                ),
-            ],
-        ));
+                ],
+            ),
+        );
         r#task2 = object::await_(object::call(
             &object::name("backend.scheduling.background_tasks.create_task"),
             Args::new(
@@ -3481,12 +3061,12 @@ fn r#test_run_task_incrementa_message_count_da_thread(__args: Args) -> Object {
                 )),
                 &Object::None,
             ),
-            "unit/test_services_background.py:1030",
+            "unit/test_services_background.py:960",
             None,
         );
         object::assert_(
             &object::cmp_eq(&object::local(&r#upserts, "upserts"), &object::list(vec![])),
-            "unit/test_services_background.py:1031",
+            "unit/test_services_background.py:961",
             None,
         );
         object::assert_(
@@ -3494,7 +3074,7 @@ fn r#test_run_task_incrementa_message_count_da_thread(__args: Args) -> Object {
                 &object::local(&r#increments, "increments"),
                 &object::list(vec![]),
             ),
-            "unit/test_services_background.py:1032",
+            "unit/test_services_background.py:962",
             None,
         );
         Object::None
@@ -3511,27 +3091,35 @@ fn r#test_run_task_reporta_conclusao_na_sessao_mae(__args: Args) -> Object {
         let mut r#msg = Object::Unbound;
         let mut r#run_thread_id = Object::Unbound;
         let mut r#task = Object::Unbound;
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                (
-                    "chat_client",
-                    object::call(
-                        &__class__ScriptedChatClient(),
-                        Args::new(
-                            vec![object::list(vec![object::list(vec![r#_texto_chunk(
-                                Args::new(vec![object::str_("3 arquivos alterados")], vec![]),
-                            )])])],
-                            vec![],
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    (
+                        "module",
+                        object::name("backend.scheduling.background_tasks"),
+                    ),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    (
+                        "chat_client",
+                        object::call(
+                            &object::name("tests.chat_fakes.ScriptedChatClient"),
+                            Args::new(
+                                vec![object::list(vec![object::list(vec![object::call(
+                                    &object::name("tests.chat_fakes.texto_chunk"),
+                                    Args::new(vec![object::str_("3 arquivos alterados")], vec![]),
+                                )])])],
+                                vec![],
+                            ),
                         ),
                     ),
-                ),
-            ],
-        ));
+                ],
+            ),
+        );
         r#_noop = object::func("_noop", {
             let r#_noop = r#_noop.clone();
             move |__args: Args| -> Object {
@@ -3593,7 +3181,7 @@ fn r#test_run_task_reporta_conclusao_na_sessao_mae(__args: Args) -> Object {
                 &object::local(&r#run_thread_id, "run_thread_id"),
                 &Object::None,
             ),
-            "unit/test_services_background.py:1068",
+            "unit/test_services_background.py:999",
             None,
         );
         r#historico_mae = object::await_(object::call_method(
@@ -3612,7 +3200,7 @@ fn r#test_run_task_reporta_conclusao_na_sessao_mae(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_services_background.py:1071",
+            "unit/test_services_background.py:1002",
             None,
         );
         r#msg = object::getitem(
@@ -3627,7 +3215,7 @@ fn r#test_run_task_reporta_conclusao_na_sessao_mae(__args: Args) -> Object {
                 ),
                 &object::str_("assistant"),
             ),
-            "unit/test_services_background.py:1073",
+            "unit/test_services_background.py:1004",
             None,
         );
         object::assert_(
@@ -3639,7 +3227,7 @@ fn r#test_run_task_reporta_conclusao_na_sessao_mae(__args: Args) -> Object {
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_services_background.py:1074",
+            "unit/test_services_background.py:1005",
             None,
         );
         object::assert_(
@@ -3651,7 +3239,7 @@ fn r#test_run_task_reporta_conclusao_na_sessao_mae(__args: Args) -> Object {
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_services_background.py:1075",
+            "unit/test_services_background.py:1006",
             None,
         );
         object::assert_(
@@ -3663,7 +3251,7 @@ fn r#test_run_task_reporta_conclusao_na_sessao_mae(__args: Args) -> Object {
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_services_background.py:1076",
+            "unit/test_services_background.py:1007",
             None,
         );
         Object::None
@@ -3677,13 +3265,22 @@ fn r#test_report_to_parent_session_pula_sem_sessao_mae(__args: Args) -> Object {
     object::coroutine(move || {
         let mut r#task_self = Object::Unbound;
         let mut r#task_sem = Object::Unbound;
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![(
-                "session_store",
-                object::local(&r#native_session_store, "native_session_store"),
-            )],
-        ));
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    (
+                        "module",
+                        object::name("backend.scheduling.background_tasks"),
+                    ),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                ],
+            ),
+        );
         r#task_sem = object::call(
             &object::name("backend.scheduling.background_tasks.BackgroundTask"),
             Args::new(
@@ -3714,7 +3311,7 @@ fn r#test_report_to_parent_session_pula_sem_sessao_mae(__args: Args) -> Object {
                 )),
                 &Object::Bool(false),
             ),
-            "unit/test_services_background.py:1095",
+            "unit/test_services_background.py:1026",
             None,
         );
         r#task_self = object::call(
@@ -3747,7 +3344,7 @@ fn r#test_report_to_parent_session_pula_sem_sessao_mae(__args: Args) -> Object {
                 )),
                 &Object::Bool(false),
             ),
-            "unit/test_services_background.py:1106",
+            "unit/test_services_background.py:1037",
             None,
         );
         object::assert_(
@@ -3759,7 +3356,7 @@ fn r#test_report_to_parent_session_pula_sem_sessao_mae(__args: Args) -> Object {
                 )),
                 &object::list(vec![]),
             ),
-            "unit/test_services_background.py:1107",
+            "unit/test_services_background.py:1038",
             None,
         );
         Object::None
@@ -3826,7 +3423,7 @@ fn r#test_report_to_parent_session_tolera_falha_do_session_store(__args: Args) -
         ));
         object::assert_(
             &object::is(&object::local(&r#ok, "ok"), &Object::Bool(false)),
-            "unit/test_services_background.py:1131",
+            "unit/test_services_background.py:1062",
             None,
         );
         Object::None
@@ -3896,10 +3493,10 @@ fn r#test_run_task_interrupt_marks_awaiting_and_resume_completes(__args: Args) -
             &object::local(&r#registry, "registry"),
             "register",
             Args::new(
-                vec![r#_require_spec__call(Args::new(
-                    vec![object::str_("escrever_arquivo_bg")],
-                    vec![],
-                ))],
+                vec![object::call(
+                    &object::name("tests.chat_fakes.require_spec"),
+                    Args::new(vec![object::str_("escrever_arquivo_bg")], vec![]),
+                )],
                 vec![],
             ),
         );
@@ -3922,9 +3519,10 @@ fn r#test_run_task_interrupt_marks_awaiting_and_resume_completes(__args: Args) -
             ),
         );
         r#client1 = object::call(
-            &__class__ScriptedChatClient(),
+            &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
-                vec![object::list(vec![object::list(vec![r#_tool_call_chunk(
+                vec![object::list(vec![object::list(vec![object::call(
+                    &object::name("tests.chat_fakes.tool_call_chunk"),
                     Args::new(
                         vec![],
                         vec![
@@ -3939,31 +3537,39 @@ fn r#test_run_task_interrupt_marks_awaiting_and_resume_completes(__args: Args) -
             ),
         );
         r#client2 = object::call(
-            &__class__ScriptedChatClient(),
+            &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
-                vec![object::list(vec![object::list(vec![r#_texto_chunk(
+                vec![object::list(vec![object::list(vec![object::call(
+                    &object::name("tests.chat_fakes.texto_chunk"),
                     Args::new(vec![object::str_("arquivo escrito")], vec![]),
                 )])])],
                 vec![],
             ),
         );
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                ("tool_registry", object::local(&r#registry, "registry")),
-                (
-                    "chat_client",
-                    object::list(vec![
-                        object::local(&r#client1, "client1"),
-                        object::local(&r#client2, "client2"),
-                    ]),
-                ),
-            ],
-        ));
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    (
+                        "module",
+                        object::name("backend.scheduling.background_tasks"),
+                    ),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    ("tool_registry", object::local(&r#registry, "registry")),
+                    (
+                        "chat_client",
+                        object::list(vec![
+                            object::local(&r#client1, "client1"),
+                            object::local(&r#client2, "client2"),
+                        ]),
+                    ),
+                ],
+            ),
+        );
         r#_fake_upsert = object::func("_fake_upsert", {
             let r#_fake_upsert = r#_fake_upsert.clone();
             move |__args: Args| -> Object {
@@ -4019,7 +3625,7 @@ fn r#test_run_task_interrupt_marks_awaiting_and_resume_completes(__args: Args) -
                 &object::local(&r#run_thread_id, "run_thread_id"),
                 &Object::None,
             ),
-            "unit/test_services_background.py:1193",
+            "unit/test_services_background.py:1121",
             None,
         );
         r#runs = object::await_(object::call(
@@ -4034,7 +3640,7 @@ fn r#test_run_task_interrupt_marks_awaiting_and_resume_completes(__args: Args) -
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_services_background.py:1196",
+            "unit/test_services_background.py:1124",
             None,
         );
         object::assert_(
@@ -4045,7 +3651,7 @@ fn r#test_run_task_interrupt_marks_awaiting_and_resume_completes(__args: Args) -
                 ),
                 &object::str_("awaiting_approval"),
             ),
-            "unit/test_services_background.py:1197",
+            "unit/test_services_background.py:1125",
             None,
         );
         object::assert_(
@@ -4056,7 +3662,7 @@ fn r#test_run_task_interrupt_marks_awaiting_and_resume_completes(__args: Args) -
                 ),
                 &Object::None,
             ),
-            "unit/test_services_background.py:1198",
+            "unit/test_services_background.py:1126",
             None,
         );
         object::assert_(
@@ -4073,7 +3679,7 @@ fn r#test_run_task_interrupt_marks_awaiting_and_resume_completes(__args: Args) -
                     ),
                 ),
             ),
-            "unit/test_services_background.py:1199",
+            "unit/test_services_background.py:1127",
             None,
         );
         r#run_id = object::call(
@@ -4095,7 +3701,7 @@ fn r#test_run_task_interrupt_marks_awaiting_and_resume_completes(__args: Args) -
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#status, "status"), &object::str_("done")),
-            "unit/test_services_background.py:1204",
+            "unit/test_services_background.py:1132",
             None,
         );
         object::assert_(
@@ -4103,7 +3709,7 @@ fn r#test_run_task_interrupt_marks_awaiting_and_resume_completes(__args: Args) -
                 &object::getattr(&object::local(&r#client1, "client1"), "chamadas"),
                 &Object::Int(1),
             ),
-            "unit/test_services_background.py:1205",
+            "unit/test_services_background.py:1133",
             None,
         );
         object::assert_(
@@ -4111,7 +3717,7 @@ fn r#test_run_task_interrupt_marks_awaiting_and_resume_completes(__args: Args) -
                 &object::getattr(&object::local(&r#client2, "client2"), "chamadas"),
                 &Object::Int(1),
             ),
-            "unit/test_services_background.py:1206",
+            "unit/test_services_background.py:1134",
             None,
         );
         r#runs2 = object::await_(object::call(
@@ -4126,7 +3732,7 @@ fn r#test_run_task_interrupt_marks_awaiting_and_resume_completes(__args: Args) -
                 ),
                 &object::str_("done"),
             ),
-            "unit/test_services_background.py:1209",
+            "unit/test_services_background.py:1137",
             None,
         );
         object::assert_(
@@ -4137,7 +3743,7 @@ fn r#test_run_task_interrupt_marks_awaiting_and_resume_completes(__args: Args) -
                 ),
                 &object::str_("arquivo escrito"),
             ),
-            "unit/test_services_background.py:1210",
+            "unit/test_services_background.py:1138",
             None,
         );
         r#estado = object::await_(object::call(
@@ -4152,7 +3758,7 @@ fn r#test_run_task_interrupt_marks_awaiting_and_resume_completes(__args: Args) -
                 &object::getitem(&object::local(&r#estado, "estado"), &object::str_("status")),
                 &object::str_("done"),
             ),
-            "unit/test_services_background.py:1215",
+            "unit/test_services_background.py:1143",
             None,
         );
         object::assert_(
@@ -4163,7 +3769,7 @@ fn r#test_run_task_interrupt_marks_awaiting_and_resume_completes(__args: Args) -
                 ),
                 &Object::None,
             ),
-            "unit/test_services_background.py:1216",
+            "unit/test_services_background.py:1144",
             None,
         );
         object::assert_(
@@ -4174,7 +3780,7 @@ fn r#test_run_task_interrupt_marks_awaiting_and_resume_completes(__args: Args) -
                 ),
                 &Object::None,
             ),
-            "unit/test_services_background.py:1217",
+            "unit/test_services_background.py:1145",
             None,
         );
         r#historico = object::await_(object::call_method(
@@ -4189,13 +3795,13 @@ fn r#test_run_task_interrupt_marks_awaiting_and_resume_completes(__args: Args) -
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item23 in object::iter(&object::slice(
+                    for __item21 in object::iter(&object::slice(
                         &object::local(&r#historico, "historico"),
                         &object::neg(&Object::Int(3)),
                         &Object::None,
                     )) {
                         let mut r#m = Object::Unbound;
-                        r#m = __item23;
+                        r#m = __item21;
                         __out.push(object::getattr(
                             &object::getattr(&object::local(&r#m, "m"), "role"),
                             "value",
@@ -4209,7 +3815,7 @@ fn r#test_run_task_interrupt_marks_awaiting_and_resume_completes(__args: Args) -
                     object::str_("assistant"),
                 ]),
             ),
-            "unit/test_services_background.py:1220",
+            "unit/test_services_background.py:1148",
             None,
         );
         object::assert_(
@@ -4224,7 +3830,7 @@ fn r#test_run_task_interrupt_marks_awaiting_and_resume_completes(__args: Args) -
                 ),
                 &object::str_("arquivo escrito"),
             ),
-            "unit/test_services_background.py:1221",
+            "unit/test_services_background.py:1149",
             None,
         );
         Object::None
@@ -4264,7 +3870,7 @@ fn r#test_self_block_survives_success_epilogue(__args: Args) -> Object {
                     vec![],
                 ),
             )),
-            "unit/test_services_background.py:1238",
+            "unit/test_services_background.py:1166",
             None,
         );
         object::await_(object::call(
@@ -4297,7 +3903,7 @@ fn r#test_self_block_survives_success_epilogue(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#estado, "estado"), &object::str_("status")),
                 &object::str_("blocked"),
             ),
-            "unit/test_services_background.py:1249",
+            "unit/test_services_background.py:1177",
             None,
         );
         object::assert_(
@@ -4308,7 +3914,7 @@ fn r#test_self_block_survives_success_epilogue(__args: Args) -> Object {
                 ),
                 &object::str_("needs_input"),
             ),
-            "unit/test_services_background.py:1250",
+            "unit/test_services_background.py:1178",
             None,
         );
         object::assert_(
@@ -4319,7 +3925,7 @@ fn r#test_self_block_survives_success_epilogue(__args: Args) -> Object {
                 ),
                 &Object::None,
             ),
-            "unit/test_services_background.py:1251",
+            "unit/test_services_background.py:1179",
             None,
         );
         Object::None
@@ -4365,7 +3971,7 @@ fn r#test_interval_success_advances_next_run_with_claim_release(__args: Args) ->
                     vec![],
                 ),
             )),
-            "unit/test_services_background.py:1271",
+            "unit/test_services_background.py:1199",
             None,
         );
         object::call_method(
@@ -4404,7 +4010,7 @@ fn r#test_interval_success_advances_next_run_with_claim_release(__args: Args) ->
         ));
         object::assert_(
             &object::is_not(&object::local(&r#updated, "updated"), &Object::None),
-            "unit/test_services_background.py:1277",
+            "unit/test_services_background.py:1205",
             None,
         );
         object::assert_(
@@ -4412,7 +4018,7 @@ fn r#test_interval_success_advances_next_run_with_claim_release(__args: Args) ->
                 &object::getattr(&object::local(&r#updated, "updated"), "next_run_at"),
                 &object::str_("2026-09-22T09:00:00+00:00"),
             ),
-            "unit/test_services_background.py:1278",
+            "unit/test_services_background.py:1206",
             None,
         );
         r#estado = object::await_(object::call(
@@ -4430,7 +4036,7 @@ fn r#test_interval_success_advances_next_run_with_claim_release(__args: Args) ->
                 ),
                 &Object::None,
             ),
-            "unit/test_services_background.py:1280",
+            "unit/test_services_background.py:1208",
             None,
         );
         object::assert_(
@@ -4441,7 +4047,7 @@ fn r#test_interval_success_advances_next_run_with_claim_release(__args: Args) ->
                 ),
                 &Object::None,
             ),
-            "unit/test_services_background.py:1281",
+            "unit/test_services_background.py:1209",
             None,
         );
         Object::None
@@ -4489,7 +4095,7 @@ fn r#test_interval_completion_reloads_concurrently_edited_schedule(__args: Args)
                     vec![],
                 ),
             )),
-            "unit/test_services_background.py:1304",
+            "unit/test_services_background.py:1232",
             None,
         );
         object::cell_set(&r#calls, Object::Int(0));
@@ -4513,12 +4119,12 @@ fn r#test_interval_completion_reloads_concurrently_edited_schedule(__args: Args)
                     &object::cell_get(&r#calls, "calls"),
                     &Object::Int(1),
                 )) {
-                    let __manager25 = object::call(
+                    let __manager23 = object::call(
                         &object::name("sqlite3.connect"),
                         Args::new(vec![object::local(&r#db, "db")], vec![]),
                     );
-                    let __flow = object::with(&__manager25, |__entered24| {
-                        r#conn = __entered24;
+                    let __flow = object::with(&__manager23, |__entered22| {
+                        r#conn = __entered22;
                         object::call_method(
                             &object::local(&r#conn, "conn"),
                             "execute",
@@ -4565,7 +4171,7 @@ fn r#test_interval_completion_reloads_concurrently_edited_schedule(__args: Args)
                         &object::local(&r#cron_expr, "cron_expr"),
                         &object::str_("0 10 * * *"),
                     ),
-                    "unit/test_services_background.py:1323",
+                    "unit/test_services_background.py:1251",
                     None,
                 );
                 return object::str_("2026-09-22T10:00:00+00:00");
@@ -4603,7 +4209,7 @@ fn r#test_interval_completion_reloads_concurrently_edited_schedule(__args: Args)
         ));
         object::assert_(
             &object::is_not(&object::local(&r#updated, "updated"), &Object::None),
-            "unit/test_services_background.py:1330",
+            "unit/test_services_background.py:1258",
             None,
         );
         object::assert_(
@@ -4614,7 +4220,7 @@ fn r#test_interval_completion_reloads_concurrently_edited_schedule(__args: Args)
                 ),
                 &object::str_("0 10 * * *"),
             ),
-            "unit/test_services_background.py:1331",
+            "unit/test_services_background.py:1259",
             None,
         );
         object::assert_(
@@ -4622,7 +4228,7 @@ fn r#test_interval_completion_reloads_concurrently_edited_schedule(__args: Args)
                 &object::getattr(&object::local(&r#updated, "updated"), "next_run_at"),
                 &object::str_("2026-09-22T10:00:00+00:00"),
             ),
-            "unit/test_services_background.py:1332",
+            "unit/test_services_background.py:1260",
             None,
         );
         Object::None
@@ -4676,7 +4282,7 @@ fn r#test_run_completion_rolls_back_when_claim_is_lost(__args: Args) -> Object {
                     vec![],
                 ),
             )),
-            "unit/test_services_background.py:1353",
+            "unit/test_services_background.py:1281",
             None,
         );
         r#completed = object::await_(object::call(
@@ -4696,7 +4302,7 @@ fn r#test_run_completion_rolls_back_when_claim_is_lost(__args: Args) -> Object {
                 &object::local(&r#completed, "completed"),
                 &Object::Bool(false),
             ),
-            "unit/test_services_background.py:1360",
+            "unit/test_services_background.py:1288",
             None,
         );
         r#run = object::await_(object::call(
@@ -4705,7 +4311,7 @@ fn r#test_run_completion_rolls_back_when_claim_is_lost(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#run, "run"), &Object::None),
-            "unit/test_services_background.py:1362",
+            "unit/test_services_background.py:1290",
             None,
         );
         object::assert_(
@@ -4713,7 +4319,7 @@ fn r#test_run_completion_rolls_back_when_claim_is_lost(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#run, "run"), &object::str_("status")),
                 &object::str_("running"),
             ),
-            "unit/test_services_background.py:1363",
+            "unit/test_services_background.py:1291",
             None,
         );
         r#status = object::await_(object::call(
@@ -4728,7 +4334,7 @@ fn r#test_run_completion_rolls_back_when_claim_is_lost(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#status, "status"), &object::str_("status")),
                 &object::str_("running"),
             ),
-            "unit/test_services_background.py:1365",
+            "unit/test_services_background.py:1293",
             None,
         );
         object::assert_(
@@ -4739,7 +4345,7 @@ fn r#test_run_completion_rolls_back_when_claim_is_lost(__args: Args) -> Object {
                 ),
                 &object::str_("other-run"),
             ),
-            "unit/test_services_background.py:1366",
+            "unit/test_services_background.py:1294",
             None,
         );
         Object::None
@@ -4754,27 +4360,35 @@ fn r#test_resume_background_run_rejects_unknown_or_finished_run(__args: Args) ->
         let mut r#_fake_upsert = Object::Unbound;
         let mut r#done_run = Object::Unbound;
         let mut r#task = Object::Unbound;
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                (
-                    "chat_client",
-                    object::call(
-                        &__class__ScriptedChatClient(),
-                        Args::new(
-                            vec![object::list(vec![object::list(vec![r#_texto_chunk(
-                                Args::new(vec![object::str_("x")], vec![]),
-                            )])])],
-                            vec![],
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    (
+                        "module",
+                        object::name("backend.scheduling.background_tasks"),
+                    ),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    (
+                        "chat_client",
+                        object::call(
+                            &object::name("tests.chat_fakes.ScriptedChatClient"),
+                            Args::new(
+                                vec![object::list(vec![object::list(vec![object::call(
+                                    &object::name("tests.chat_fakes.texto_chunk"),
+                                    Args::new(vec![object::str_("x")], vec![]),
+                                )])])],
+                                vec![],
+                            ),
                         ),
                     ),
-                ),
-            ],
-        ));
+                ],
+            ),
+        );
         r#_fake_upsert = object::func("_fake_upsert", {
             let r#_fake_upsert = r#_fake_upsert.clone();
             move |__args: Args| -> Object {
@@ -4809,7 +4423,7 @@ fn r#test_resume_background_run_rejects_unknown_or_finished_run(__args: Args) ->
                 )),
                 &Object::None,
             ),
-            "unit/test_services_background.py:1386",
+            "unit/test_services_background.py:1315",
             None,
         );
         r#task = object::await_(object::call(
@@ -4849,7 +4463,7 @@ fn r#test_resume_background_run_rejects_unknown_or_finished_run(__args: Args) ->
                 ),
                 &object::str_("done"),
             ),
-            "unit/test_services_background.py:1400",
+            "unit/test_services_background.py:1329",
             None,
         );
         object::assert_(
@@ -4875,7 +4489,7 @@ fn r#test_resume_background_run_rejects_unknown_or_finished_run(__args: Args) ->
                 )),
                 &Object::None,
             ),
-            "unit/test_services_background.py:1401",
+            "unit/test_services_background.py:1330",
             None,
         );
         Object::None
@@ -4951,10 +4565,10 @@ fn r#_run_task_ate_pausar(__args: Args) -> Object {
             &object::local(&r#registry, "registry"),
             "register",
             Args::new(
-                vec![r#_require_spec__call(Args::new(
-                    vec![object::local(&r#tool_name, "tool_name")],
-                    vec![],
-                ))],
+                vec![object::call(
+                    &object::name("tests.chat_fakes.require_spec"),
+                    Args::new(vec![object::local(&r#tool_name, "tool_name")], vec![]),
+                )],
                 vec![],
             ),
         );
@@ -4977,9 +4591,10 @@ fn r#_run_task_ate_pausar(__args: Args) -> Object {
             ),
         );
         r#client = object::call(
-            &__class__ScriptedChatClient(),
+            &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
-                vec![object::list(vec![object::list(vec![r#_tool_call_chunk(
+                vec![object::list(vec![object::list(vec![object::call(
+                    &object::name("tests.chat_fakes.tool_call_chunk"),
                     Args::new(
                         vec![],
                         vec![
@@ -4993,17 +4608,24 @@ fn r#_run_task_ate_pausar(__args: Args) -> Object {
                 vec![],
             ),
         );
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                ("tool_registry", object::local(&r#registry, "registry")),
-                ("chat_client", object::local(&r#client, "client")),
-            ],
-        ));
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    (
+                        "module",
+                        object::name("backend.scheduling.background_tasks"),
+                    ),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    ("tool_registry", object::local(&r#registry, "registry")),
+                    ("chat_client", object::local(&r#client, "client")),
+                ],
+            ),
+        );
         r#_fake_upsert = object::func("_fake_upsert", {
             let r#_fake_upsert = r#_fake_upsert.clone();
             move |__args: Args| -> Object {
@@ -5124,7 +4746,7 @@ fn r#test_resume_without_pending_approval_finishes_and_blocks(__args: Args) -> O
                     vec![],
                 ),
             )),
-            "unit/test_services_background.py:1490",
+            "unit/test_services_background.py:1424",
             None,
         );
         object::await_(object::call(
@@ -5149,17 +4771,27 @@ fn r#test_resume_without_pending_approval_finishes_and_blocks(__args: Args) -> O
                 vec![],
             ),
         ));
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![(
-                "session_store",
-                object::local(&r#native_session_store, "native_session_store"),
-            )],
-        ));
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    (
+                        "module",
+                        object::name("backend.scheduling.background_tasks"),
+                    ),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                ],
+            ),
+        );
         r#_without_pending = object::func("_without_pending", {
             let r#_without_pending = r#_without_pending.clone();
             move |__args: Args| -> Object {
                 let r#_without_pending = r#_without_pending.clone();
+                let mut r#_a = __args.rest(0);
                 let mut r#_kwargs = __args.rest_kw(&[]);
                 object::coroutine(move || {
                     return Object::Bool(false);
@@ -5187,7 +4819,7 @@ fn r#test_resume_without_pending_approval_finishes_and_blocks(__args: Args) -> O
                 )),
                 &Object::None,
             ),
-            "unit/test_services_background.py:1499",
+            "unit/test_services_background.py:1433",
             None,
         );
         r#run = object::await_(object::call(
@@ -5196,7 +4828,7 @@ fn r#test_resume_without_pending_approval_finishes_and_blocks(__args: Args) -> O
         ));
         object::assert_(
             &object::is_not(&object::local(&r#run, "run"), &Object::None),
-            "unit/test_services_background.py:1501",
+            "unit/test_services_background.py:1435",
             None,
         );
         object::assert_(
@@ -5204,7 +4836,7 @@ fn r#test_resume_without_pending_approval_finishes_and_blocks(__args: Args) -> O
                 &object::getitem(&object::local(&r#run, "run"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_services_background.py:1502",
+            "unit/test_services_background.py:1436",
             None,
         );
         r#estado = object::await_(object::call(
@@ -5219,7 +4851,7 @@ fn r#test_resume_without_pending_approval_finishes_and_blocks(__args: Args) -> O
                 &object::getitem(&object::local(&r#estado, "estado"), &object::str_("status")),
                 &object::str_("blocked"),
             ),
-            "unit/test_services_background.py:1504",
+            "unit/test_services_background.py:1438",
             None,
         );
         object::assert_(
@@ -5230,7 +4862,7 @@ fn r#test_resume_without_pending_approval_finishes_and_blocks(__args: Args) -> O
                 ),
                 &Object::None,
             ),
-            "unit/test_services_background.py:1505",
+            "unit/test_services_background.py:1439",
             None,
         );
         Object::None
@@ -5277,7 +4909,7 @@ fn r#test_resume_claim_error_finishes_and_blocks(__args: Args) -> Object {
                     vec![],
                 ),
             )),
-            "unit/test_services_background.py:1524",
+            "unit/test_services_background.py:1458",
             None,
         );
         object::await_(object::call(
@@ -5302,13 +4934,22 @@ fn r#test_resume_claim_error_finishes_and_blocks(__args: Args) -> Object {
                 vec![],
             ),
         ));
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![(
-                "session_store",
-                object::local(&r#native_session_store, "native_session_store"),
-            )],
-        ));
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    (
+                        "module",
+                        object::name("backend.scheduling.background_tasks"),
+                    ),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                ],
+            ),
+        );
         r#_claim_error = object::func("_claim_error", {
             let r#_claim_error = r#_claim_error.clone();
             move |__args: Args| -> Object {
@@ -5344,7 +4985,7 @@ fn r#test_resume_claim_error_finishes_and_blocks(__args: Args) -> Object {
                 )),
                 &Object::None,
             ),
-            "unit/test_services_background.py:1533",
+            "unit/test_services_background.py:1467",
             None,
         );
         r#run = object::await_(object::call(
@@ -5353,7 +4994,7 @@ fn r#test_resume_claim_error_finishes_and_blocks(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#run, "run"), &Object::None),
-            "unit/test_services_background.py:1535",
+            "unit/test_services_background.py:1469",
             None,
         );
         object::assert_(
@@ -5361,7 +5002,7 @@ fn r#test_resume_claim_error_finishes_and_blocks(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#run, "run"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_services_background.py:1536",
+            "unit/test_services_background.py:1470",
             None,
         );
         r#estado = object::await_(object::call(
@@ -5376,7 +5017,7 @@ fn r#test_resume_claim_error_finishes_and_blocks(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#estado, "estado"), &object::str_("status")),
                 &object::str_("blocked"),
             ),
-            "unit/test_services_background.py:1538",
+            "unit/test_services_background.py:1472",
             None,
         );
         Object::None
@@ -5433,13 +5074,22 @@ fn r#test_resume_claim_cancellation_restores_awaiting_state(__args: Args) -> Obj
                 vec![],
             ),
         ));
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![(
-                "session_store",
-                object::local(&r#native_session_store, "native_session_store"),
-            )],
-        ));
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    (
+                        "module",
+                        object::name("backend.scheduling.background_tasks"),
+                    ),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                ],
+            ),
+        );
         r#_claim_cancelled = object::func("_claim_cancelled", {
             let r#_claim_cancelled = r#_claim_cancelled.clone();
             move |__args: Args| -> Object {
@@ -5464,11 +5114,11 @@ fn r#test_resume_claim_cancellation_restores_awaiting_state(__args: Args) -> Obj
                 vec![],
             ),
         );
-        let __manager27 = object::call(
+        let __manager25 = object::call(
             &object::name("pytest.raises"),
             Args::new(vec![object::name("asyncio.CancelledError")], vec![]),
         );
-        let __flow = object::with(&__manager27, |__entered26| {
+        let __flow = object::with(&__manager25, |__entered24| {
             object::await_(object::call(
                 &object::name("backend.scheduling.background_tasks.resume_background_run"),
                 Args::new(vec![object::local(&r#run_id, "run_id")], vec![]),
@@ -5487,7 +5137,7 @@ fn r#test_resume_claim_cancellation_restores_awaiting_state(__args: Args) -> Obj
         ));
         object::assert_(
             &object::is_not(&object::local(&r#run, "run"), &Object::None),
-            "unit/test_services_background.py:1567",
+            "unit/test_services_background.py:1501",
             None,
         );
         object::assert_(
@@ -5495,7 +5145,7 @@ fn r#test_resume_claim_cancellation_restores_awaiting_state(__args: Args) -> Obj
                 &object::getitem(&object::local(&r#run, "run"), &object::str_("status")),
                 &object::str_("awaiting_approval"),
             ),
-            "unit/test_services_background.py:1568",
+            "unit/test_services_background.py:1502",
             None,
         );
         Object::None
@@ -5521,7 +5171,7 @@ fn r#test_resume_background_run_reject_and_edit_decisions(__args: Args) -> Objec
             "clear",
             Args::new(vec![], vec![]),
         );
-        let __values28 = object::unpack(
+        let __values26 = object::unpack(
             &object::await_(r#_run_task_ate_pausar(Args::new(
                 vec![
                     object::local(&r#monkeypatch, "monkeypatch"),
@@ -5534,8 +5184,8 @@ fn r#test_resume_background_run_reject_and_edit_decisions(__args: Args) -> Objec
             ))),
             2,
         );
-        r#_task_reject = __values28[0].clone();
-        r#run_id_reject = __values28[1].clone();
+        r#_task_reject = __values26[0].clone();
+        r#run_id_reject = __values26[1].clone();
         r#registry_reject = object::call(
             &object::name("backend.tools.registry.ToolRegistry"),
             Args::new(vec![], vec![]),
@@ -5544,38 +5194,46 @@ fn r#test_resume_background_run_reject_and_edit_decisions(__args: Args) -> Objec
             &object::local(&r#registry_reject, "registry_reject"),
             "register",
             Args::new(
-                vec![r#_require_spec__call(Args::new(
-                    vec![object::str_("anotar_bg_reject")],
-                    vec![],
-                ))],
+                vec![object::call(
+                    &object::name("tests.chat_fakes.require_spec"),
+                    Args::new(vec![object::str_("anotar_bg_reject")], vec![]),
+                )],
                 vec![],
             ),
         );
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                (
-                    "tool_registry",
-                    object::local(&r#registry_reject, "registry_reject"),
-                ),
-                (
-                    "chat_client",
-                    object::call(
-                        &__class__ScriptedChatClient(),
-                        Args::new(
-                            vec![object::list(vec![object::list(vec![r#_texto_chunk(
-                                Args::new(vec![object::str_("rejeitado")], vec![]),
-                            )])])],
-                            vec![],
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    (
+                        "module",
+                        object::name("backend.scheduling.background_tasks"),
+                    ),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    (
+                        "tool_registry",
+                        object::local(&r#registry_reject, "registry_reject"),
+                    ),
+                    (
+                        "chat_client",
+                        object::call(
+                            &object::name("tests.chat_fakes.ScriptedChatClient"),
+                            Args::new(
+                                vec![object::list(vec![object::list(vec![object::call(
+                                    &object::name("tests.chat_fakes.texto_chunk"),
+                                    Args::new(vec![object::str_("rejeitado")], vec![]),
+                                )])])],
+                                vec![],
+                            ),
                         ),
                     ),
-                ),
-            ],
-        ));
+                ],
+            ),
+        );
         r#status = object::await_(object::call(
             &object::name("backend.scheduling.background_tasks.resume_background_run"),
             Args::new(
@@ -5588,12 +5246,12 @@ fn r#test_resume_background_run_reject_and_edit_decisions(__args: Args) -> Objec
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#status, "status"), &object::str_("done")),
-            "unit/test_services_background.py:1598",
+            "unit/test_services_background.py:1533",
             None,
         );
         object::assert_(
             &object::cmp_eq(&__const__CHAMADAS_ANOTAR(), &object::list(vec![])),
-            "unit/test_services_background.py:1599",
+            "unit/test_services_background.py:1534",
             None,
         );
         r#runs_reject = object::await_(object::call(
@@ -5611,10 +5269,10 @@ fn r#test_resume_background_run_reject_and_edit_decisions(__args: Args) -> Objec
                 ),
                 &object::str_("rejeitado"),
             ),
-            "unit/test_services_background.py:1602",
+            "unit/test_services_background.py:1537",
             None,
         );
-        let __values29 = object::unpack(
+        let __values27 = object::unpack(
             &object::await_(r#_run_task_ate_pausar(Args::new(
                 vec![
                     object::local(&r#monkeypatch, "monkeypatch"),
@@ -5627,8 +5285,8 @@ fn r#test_resume_background_run_reject_and_edit_decisions(__args: Args) -> Objec
             ))),
             2,
         );
-        r#_task_edit = __values29[0].clone();
-        r#run_id_edit = __values29[1].clone();
+        r#_task_edit = __values27[0].clone();
+        r#run_id_edit = __values27[1].clone();
         r#registry_edit = object::call(
             &object::name("backend.tools.registry.ToolRegistry"),
             Args::new(vec![], vec![]),
@@ -5637,38 +5295,46 @@ fn r#test_resume_background_run_reject_and_edit_decisions(__args: Args) -> Objec
             &object::local(&r#registry_edit, "registry_edit"),
             "register",
             Args::new(
-                vec![r#_require_spec__call(Args::new(
-                    vec![object::str_("anotar_bg_edit")],
-                    vec![],
-                ))],
+                vec![object::call(
+                    &object::name("tests.chat_fakes.require_spec"),
+                    Args::new(vec![object::str_("anotar_bg_edit")], vec![]),
+                )],
                 vec![],
             ),
         );
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                (
-                    "tool_registry",
-                    object::local(&r#registry_edit, "registry_edit"),
-                ),
-                (
-                    "chat_client",
-                    object::call(
-                        &__class__ScriptedChatClient(),
-                        Args::new(
-                            vec![object::list(vec![object::list(vec![r#_texto_chunk(
-                                Args::new(vec![object::str_("editado")], vec![]),
-                            )])])],
-                            vec![],
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    (
+                        "module",
+                        object::name("backend.scheduling.background_tasks"),
+                    ),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    (
+                        "tool_registry",
+                        object::local(&r#registry_edit, "registry_edit"),
+                    ),
+                    (
+                        "chat_client",
+                        object::call(
+                            &object::name("tests.chat_fakes.ScriptedChatClient"),
+                            Args::new(
+                                vec![object::list(vec![object::list(vec![object::call(
+                                    &object::name("tests.chat_fakes.texto_chunk"),
+                                    Args::new(vec![object::str_("editado")], vec![]),
+                                )])])],
+                                vec![],
+                            ),
                         ),
                     ),
-                ),
-            ],
-        ));
+                ],
+            ),
+        );
         r#status2 = object::await_(object::call(
             &object::name("backend.scheduling.background_tasks.resume_background_run"),
             Args::new(
@@ -5681,7 +5347,7 @@ fn r#test_resume_background_run_reject_and_edit_decisions(__args: Args) -> Objec
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#status2, "status2"), &object::str_("done")),
-            "unit/test_services_background.py:1620",
+            "unit/test_services_background.py:1556",
             None,
         );
         object::assert_(
@@ -5689,7 +5355,7 @@ fn r#test_resume_background_run_reject_and_edit_decisions(__args: Args) -> Objec
                 &__const__CHAMADAS_ANOTAR(),
                 &object::list(vec![object::str_("editado")]),
             ),
-            "unit/test_services_background.py:1621",
+            "unit/test_services_background.py:1557",
             None,
         );
         Object::None
@@ -5711,7 +5377,7 @@ fn r#test_resume_background_run_invalid_decision_marks_error(__args: Args) -> Ob
             "clear",
             Args::new(vec![], vec![]),
         );
-        let __values30 = object::unpack(
+        let __values28 = object::unpack(
             &object::await_(r#_run_task_ate_pausar(Args::new(
                 vec![
                     object::local(&r#monkeypatch, "monkeypatch"),
@@ -5724,8 +5390,8 @@ fn r#test_resume_background_run_invalid_decision_marks_error(__args: Args) -> Ob
             ))),
             2,
         );
-        r#task = __values30[0].clone();
-        r#run_id = __values30[1].clone();
+        r#task = __values28[0].clone();
+        r#run_id = __values28[1].clone();
         r#status = object::await_(object::call(
             &object::name("backend.scheduling.background_tasks.resume_background_run"),
             Args::new(
@@ -5735,12 +5401,12 @@ fn r#test_resume_background_run_invalid_decision_marks_error(__args: Args) -> Ob
         ));
         object::assert_(
             &object::is(&object::local(&r#status, "status"), &Object::None),
-            "unit/test_services_background.py:1639",
+            "unit/test_services_background.py:1575",
             None,
         );
         object::assert_(
             &object::cmp_eq(&__const__CHAMADAS_ANOTAR(), &object::list(vec![])),
-            "unit/test_services_background.py:1640",
+            "unit/test_services_background.py:1576",
             None,
         );
         r#run = object::await_(object::call(
@@ -5749,7 +5415,7 @@ fn r#test_resume_background_run_invalid_decision_marks_error(__args: Args) -> Ob
         ));
         object::assert_(
             &object::is_not(&object::local(&r#run, "run"), &Object::None),
-            "unit/test_services_background.py:1643",
+            "unit/test_services_background.py:1579",
             None,
         );
         object::assert_(
@@ -5757,7 +5423,7 @@ fn r#test_resume_background_run_invalid_decision_marks_error(__args: Args) -> Ob
                 &object::getitem(&object::local(&r#run, "run"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_services_background.py:1644",
+            "unit/test_services_background.py:1580",
             None,
         );
         object::assert_(
@@ -5774,7 +5440,7 @@ fn r#test_resume_background_run_invalid_decision_marks_error(__args: Args) -> Ob
                     ),
                 ),
             ),
-            "unit/test_services_background.py:1645",
+            "unit/test_services_background.py:1581",
             None,
         );
         r#estado = object::await_(object::call(
@@ -5789,7 +5455,7 @@ fn r#test_resume_background_run_invalid_decision_marks_error(__args: Args) -> Ob
                 &object::getitem(&object::local(&r#estado, "estado"), &object::str_("status")),
                 &object::str_("blocked"),
             ),
-            "unit/test_services_background.py:1650",
+            "unit/test_services_background.py:1586",
             None,
         );
         object::assert_(
@@ -5800,7 +5466,7 @@ fn r#test_resume_background_run_invalid_decision_marks_error(__args: Args) -> Ob
                 ),
                 &Object::None,
             ),
-            "unit/test_services_background.py:1651",
+            "unit/test_services_background.py:1587",
             None,
         );
         Object::None
@@ -5822,7 +5488,7 @@ fn r#test_resume_background_run_repauses_same_turn(__args: Args) -> Object {
             "clear",
             Args::new(vec![], vec![]),
         );
-        let __values31 = object::unpack(
+        let __values29 = object::unpack(
             &object::await_(r#_run_task_ate_pausar(Args::new(
                 vec![
                     object::local(&r#monkeypatch, "monkeypatch"),
@@ -5835,8 +5501,8 @@ fn r#test_resume_background_run_repauses_same_turn(__args: Args) -> Object {
             ))),
             2,
         );
-        r#_task = __values31[0].clone();
-        r#run_id = __values31[1].clone();
+        r#_task = __values29[0].clone();
+        r#run_id = __values29[1].clone();
         r#registry = object::call(
             &object::name("backend.tools.registry.ToolRegistry"),
             Args::new(vec![], vec![]),
@@ -5845,43 +5511,51 @@ fn r#test_resume_background_run_repauses_same_turn(__args: Args) -> Object {
             &object::local(&r#registry, "registry"),
             "register",
             Args::new(
-                vec![r#_require_spec__call(Args::new(
-                    vec![object::str_("anotar_bg_repause")],
-                    vec![],
-                ))],
+                vec![object::call(
+                    &object::name("tests.chat_fakes.require_spec"),
+                    Args::new(vec![object::str_("anotar_bg_repause")], vec![]),
+                )],
                 vec![],
             ),
         );
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                ("tool_registry", object::local(&r#registry, "registry")),
-                (
-                    "chat_client",
-                    object::call(
-                        &__class__ScriptedChatClient(),
-                        Args::new(
-                            vec![object::list(vec![object::list(vec![r#_tool_call_chunk(
-                                Args::new(
-                                    vec![],
-                                    vec![
-                                        ("index", Object::Int(0)),
-                                        ("id", object::str_("call_2")),
-                                        ("name", object::str_("anotar_bg_repause")),
-                                        ("args", object::str_("{\"valor\": \"de novo\"}")),
-                                    ],
-                                ),
-                            )])])],
-                            vec![],
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    (
+                        "module",
+                        object::name("backend.scheduling.background_tasks"),
+                    ),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    ("tool_registry", object::local(&r#registry, "registry")),
+                    (
+                        "chat_client",
+                        object::call(
+                            &object::name("tests.chat_fakes.ScriptedChatClient"),
+                            Args::new(
+                                vec![object::list(vec![object::list(vec![object::call(
+                                    &object::name("tests.chat_fakes.tool_call_chunk"),
+                                    Args::new(
+                                        vec![],
+                                        vec![
+                                            ("index", Object::Int(0)),
+                                            ("id", object::str_("call_2")),
+                                            ("name", object::str_("anotar_bg_repause")),
+                                            ("args", object::str_("{\"valor\": \"de novo\"}")),
+                                        ],
+                                    ),
+                                )])])],
+                                vec![],
+                            ),
                         ),
                     ),
-                ),
-            ],
-        ));
+                ],
+            ),
+        );
         r#status = object::await_(object::call(
             &object::name("backend.scheduling.background_tasks.resume_background_run"),
             Args::new(
@@ -5894,7 +5568,7 @@ fn r#test_resume_background_run_repauses_same_turn(__args: Args) -> Object {
                 &object::local(&r#status, "status"),
                 &object::str_("awaiting_approval"),
             ),
-            "unit/test_services_background.py:1690",
+            "unit/test_services_background.py:1627",
             None,
         );
         r#run = object::await_(object::call(
@@ -5903,7 +5577,7 @@ fn r#test_resume_background_run_repauses_same_turn(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#run, "run"), &Object::None),
-            "unit/test_services_background.py:1693",
+            "unit/test_services_background.py:1630",
             None,
         );
         object::assert_(
@@ -5911,7 +5585,7 @@ fn r#test_resume_background_run_repauses_same_turn(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#run, "run"), &object::str_("status")),
                 &object::str_("awaiting_approval"),
             ),
-            "unit/test_services_background.py:1694",
+            "unit/test_services_background.py:1631",
             None,
         );
         object::assert_(
@@ -5928,7 +5602,7 @@ fn r#test_resume_background_run_repauses_same_turn(__args: Args) -> Object {
                     ),
                 ),
             ),
-            "unit/test_services_background.py:1695",
+            "unit/test_services_background.py:1632",
             None,
         );
         Object::None
@@ -5950,7 +5624,7 @@ fn r#test_resume_background_run_run_conversation_exception_marks_error(__args: A
             "clear",
             Args::new(vec![], vec![]),
         );
-        let __values32 = object::unpack(
+        let __values30 = object::unpack(
             &object::await_(r#_run_task_ate_pausar(Args::new(
                 vec![
                     object::local(&r#monkeypatch, "monkeypatch"),
@@ -5963,8 +5637,8 @@ fn r#test_resume_background_run_run_conversation_exception_marks_error(__args: A
             ))),
             2,
         );
-        r#_task = __values32[0].clone();
-        r#run_id = __values32[1].clone();
+        r#_task = __values30[0].clone();
+        r#run_id = __values30[1].clone();
         r#registry = object::call(
             &object::name("backend.tools.registry.ToolRegistry"),
             Args::new(vec![], vec![]),
@@ -5973,39 +5647,49 @@ fn r#test_resume_background_run_run_conversation_exception_marks_error(__args: A
             &object::local(&r#registry, "registry"),
             "register",
             Args::new(
-                vec![r#_require_spec__call(Args::new(
-                    vec![object::str_("anotar_bg_resume_exc")],
-                    vec![],
-                ))],
+                vec![object::call(
+                    &object::name("tests.chat_fakes.require_spec"),
+                    Args::new(vec![object::str_("anotar_bg_resume_exc")], vec![]),
+                )],
                 vec![],
             ),
         );
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                ("tool_registry", object::local(&r#registry, "registry")),
-                (
-                    "chat_client",
-                    object::call(
-                        &__class__ScriptedChatClient(),
-                        Args::new(
-                            vec![],
-                            vec![(
-                                "exc",
-                                object::call(
-                                    &object::name("builtins.RuntimeError"),
-                                    Args::new(vec![object::str_("modelo indisponível")], vec![]),
-                                ),
-                            )],
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    (
+                        "module",
+                        object::name("backend.scheduling.background_tasks"),
+                    ),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    ("tool_registry", object::local(&r#registry, "registry")),
+                    (
+                        "chat_client",
+                        object::call(
+                            &object::name("tests.chat_fakes.ScriptedChatClient"),
+                            Args::new(
+                                vec![],
+                                vec![(
+                                    "exc",
+                                    object::call(
+                                        &object::name("builtins.RuntimeError"),
+                                        Args::new(
+                                            vec![object::str_("modelo indisponível")],
+                                            vec![],
+                                        ),
+                                    ),
+                                )],
+                            ),
                         ),
                     ),
-                ),
-            ],
-        ));
+                ],
+            ),
+        );
         r#status = object::await_(object::call(
             &object::name("backend.scheduling.background_tasks.resume_background_run"),
             Args::new(
@@ -6015,7 +5699,7 @@ fn r#test_resume_background_run_run_conversation_exception_marks_error(__args: A
         ));
         object::assert_(
             &object::is(&object::local(&r#status, "status"), &Object::None),
-            "unit/test_services_background.py:1722",
+            "unit/test_services_background.py:1660",
             None,
         );
         r#run = object::await_(object::call(
@@ -6024,7 +5708,7 @@ fn r#test_resume_background_run_run_conversation_exception_marks_error(__args: A
         ));
         object::assert_(
             &object::is_not(&object::local(&r#run, "run"), &Object::None),
-            "unit/test_services_background.py:1725",
+            "unit/test_services_background.py:1663",
             None,
         );
         object::assert_(
@@ -6032,7 +5716,7 @@ fn r#test_resume_background_run_run_conversation_exception_marks_error(__args: A
                 &object::getitem(&object::local(&r#run, "run"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_services_background.py:1726",
+            "unit/test_services_background.py:1664",
             None,
         );
         object::assert_(
@@ -6049,7 +5733,7 @@ fn r#test_resume_background_run_run_conversation_exception_marks_error(__args: A
                     ),
                 ),
             ),
-            "unit/test_services_background.py:1727",
+            "unit/test_services_background.py:1665",
             None,
         );
         Object::None
@@ -6071,7 +5755,7 @@ fn r#test_resume_background_run_reporta_conclusao_na_sessao_mae(__args: Args) ->
             "clear",
             Args::new(vec![], vec![]),
         );
-        let __values33 = object::unpack(
+        let __values31 = object::unpack(
             &object::await_(r#_run_task_ate_pausar(Args::new(
                 vec![
                     object::local(&r#monkeypatch, "monkeypatch"),
@@ -6084,8 +5768,8 @@ fn r#test_resume_background_run_reporta_conclusao_na_sessao_mae(__args: Args) ->
             ))),
             2,
         );
-        r#_task = __values33[0].clone();
-        r#run_id = __values33[1].clone();
+        r#_task = __values31[0].clone();
+        r#run_id = __values31[1].clone();
         r#registry = object::call(
             &object::name("backend.tools.registry.ToolRegistry"),
             Args::new(vec![], vec![]),
@@ -6094,35 +5778,43 @@ fn r#test_resume_background_run_reporta_conclusao_na_sessao_mae(__args: Args) ->
             &object::local(&r#registry, "registry"),
             "register",
             Args::new(
-                vec![r#_require_spec__call(Args::new(
-                    vec![object::str_("anotar_bg_report_resume")],
-                    vec![],
-                ))],
+                vec![object::call(
+                    &object::name("tests.chat_fakes.require_spec"),
+                    Args::new(vec![object::str_("anotar_bg_report_resume")], vec![]),
+                )],
                 vec![],
             ),
         );
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                ("tool_registry", object::local(&r#registry, "registry")),
-                (
-                    "chat_client",
-                    object::call(
-                        &__class__ScriptedChatClient(),
-                        Args::new(
-                            vec![object::list(vec![object::list(vec![r#_texto_chunk(
-                                Args::new(vec![object::str_("ação concluída")], vec![]),
-                            )])])],
-                            vec![],
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    (
+                        "module",
+                        object::name("backend.scheduling.background_tasks"),
+                    ),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    ("tool_registry", object::local(&r#registry, "registry")),
+                    (
+                        "chat_client",
+                        object::call(
+                            &object::name("tests.chat_fakes.ScriptedChatClient"),
+                            Args::new(
+                                vec![object::list(vec![object::list(vec![object::call(
+                                    &object::name("tests.chat_fakes.texto_chunk"),
+                                    Args::new(vec![object::str_("ação concluída")], vec![]),
+                                )])])],
+                                vec![],
+                            ),
                         ),
                     ),
-                ),
-            ],
-        ));
+                ],
+            ),
+        );
         r#status = object::await_(object::call(
             &object::name("backend.scheduling.background_tasks.resume_background_run"),
             Args::new(
@@ -6132,7 +5824,7 @@ fn r#test_resume_background_run_reporta_conclusao_na_sessao_mae(__args: Args) ->
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#status, "status"), &object::str_("done")),
-            "unit/test_services_background.py:1754",
+            "unit/test_services_background.py:1693",
             None,
         );
         r#historico_mae = object::await_(object::call_method(
@@ -6151,7 +5843,7 @@ fn r#test_resume_background_run_reporta_conclusao_na_sessao_mae(__args: Args) ->
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_services_background.py:1757",
+            "unit/test_services_background.py:1696",
             None,
         );
         object::assert_(
@@ -6166,7 +5858,7 @@ fn r#test_resume_background_run_reporta_conclusao_na_sessao_mae(__args: Args) ->
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_services_background.py:1758",
+            "unit/test_services_background.py:1697",
             None,
         );
         Object::None
@@ -6183,7 +5875,7 @@ fn r#test_describe_pending_approval_sem_pendencia_e_com_pendencia(__args: Args) 
                 ),
                 &object::str_("Aguardando aprovação."),
             ),
-            "unit/test_services_background.py:1764",
+            "unit/test_services_background.py:1703",
             None,
         );
         object::assert_(
@@ -6200,7 +5892,7 @@ fn r#test_describe_pending_approval_sem_pendencia_e_com_pendencia(__args: Args) 
                 ),
                 &object::str_("Aguardando aprovação: terminal"),
             ),
-            "unit/test_services_background.py:1765",
+            "unit/test_services_background.py:1704",
             None,
         );
         object::assert_(
@@ -6217,7 +5909,7 @@ fn r#test_describe_pending_approval_sem_pendencia_e_com_pendencia(__args: Args) 
                 ),
                 &object::str_("Aguardando aprovação: ação desconhecida"),
             ),
-            "unit/test_services_background.py:1770",
+            "unit/test_services_background.py:1709",
             None,
         );
         Object::None
@@ -6300,7 +5992,7 @@ fn r#test_orchestrator_tools_list_status_result(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#listed, "listed"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_services_background.py:1812",
+            "unit/test_services_background.py:1753",
             None,
         );
         object::assert_(
@@ -6317,7 +6009,7 @@ fn r#test_orchestrator_tools_list_status_result(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_services_background.py:1813",
+            "unit/test_services_background.py:1754",
             None,
         );
         object::assert_(
@@ -6334,7 +6026,7 @@ fn r#test_orchestrator_tools_list_status_result(__args: Args) -> Object {
                 ),
                 &object::getattr(&object::local(&r#task, "task"), "id"),
             ),
-            "unit/test_services_background.py:1814",
+            "unit/test_services_background.py:1755",
             None,
         );
         object::assert_(
@@ -6354,7 +6046,7 @@ fn r#test_orchestrator_tools_list_status_result(__args: Args) -> Object {
                 ),
                 &object::str_("done"),
             ),
-            "unit/test_services_background.py:1815",
+            "unit/test_services_background.py:1756",
             None,
         );
         r#status = object::call(
@@ -6381,7 +6073,7 @@ fn r#test_orchestrator_tools_list_status_result(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#status, "status"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_services_background.py:1818",
+            "unit/test_services_background.py:1759",
             None,
         );
         object::assert_(
@@ -6390,12 +6082,12 @@ fn r#test_orchestrator_tools_list_status_result(__args: Args) -> Object {
                 Args::new(
                     vec![{
                         let mut __out = Vec::new();
-                        for __item34 in object::iter(&object::getitem(
+                        for __item32 in object::iter(&object::getitem(
                             &object::local(&r#status, "status"),
                             &object::str_("runs"),
                         )) {
                             let mut r#r = Object::Unbound;
-                            r#r = __item34;
+                            r#r = __item32;
                             __out.push(object::cmp_eq(
                                 &object::getitem(
                                     &object::local(&r#r, "r"),
@@ -6409,7 +6101,7 @@ fn r#test_orchestrator_tools_list_status_result(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_services_background.py:1819",
+            "unit/test_services_background.py:1760",
             None,
         );
         r#result = object::call(
@@ -6433,7 +6125,7 @@ fn r#test_orchestrator_tools_list_status_result(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_services_background.py:1822",
+            "unit/test_services_background.py:1763",
             None,
         );
         object::assert_(
@@ -6444,7 +6136,7 @@ fn r#test_orchestrator_tools_list_status_result(__args: Args) -> Object {
                 ),
                 &object::str_("3 itens processados"),
             ),
-            "unit/test_services_background.py:1823",
+            "unit/test_services_background.py:1764",
             None,
         );
         r#bad_status = object::call(
@@ -6471,7 +6163,7 @@ fn r#test_orchestrator_tools_list_status_result(__args: Args) -> Object {
                 ),
                 &object::str_("error"),
             ),
-            "unit/test_services_background.py:1827",
+            "unit/test_services_background.py:1768",
             None,
         );
         r#bad_result = object::call(
@@ -6498,7 +6190,7 @@ fn r#test_orchestrator_tools_list_status_result(__args: Args) -> Object {
                 ),
                 &object::str_("error"),
             ),
-            "unit/test_services_background.py:1829",
+            "unit/test_services_background.py:1770",
             None,
         );
         Object::None
@@ -6538,7 +6230,7 @@ fn r#test_list_background_tasks_sem_session_id_e_task_sem_run(__args: Args) -> O
                 ),
                 &object::str_("error"),
             ),
-            "unit/test_services_background.py:1844",
+            "unit/test_services_background.py:1785",
             None,
         );
         object::await_(object::call(
@@ -6581,7 +6273,7 @@ fn r#test_list_background_tasks_sem_session_id_e_task_sem_run(__args: Args) -> O
                 &object::getitem(&object::local(&r#out, "out"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_services_background.py:1857",
+            "unit/test_services_background.py:1798",
             None,
         );
         object::assert_(
@@ -6598,7 +6290,7 @@ fn r#test_list_background_tasks_sem_session_id_e_task_sem_run(__args: Args) -> O
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_services_background.py:1858",
+            "unit/test_services_background.py:1799",
             None,
         );
         object::assert_(
@@ -6612,7 +6304,7 @@ fn r#test_list_background_tasks_sem_session_id_e_task_sem_run(__args: Args) -> O
                 ),
                 &Object::None,
             ),
-            "unit/test_services_background.py:1859",
+            "unit/test_services_background.py:1800",
             None,
         );
         Object::None
@@ -6629,7 +6321,7 @@ fn r#test_cancel_background_run_without_id_is_noop(__args: Args) -> Object {
                 )),
                 &Object::None,
             ),
-            "unit/test_services_background.py:1869",
+            "unit/test_services_background.py:1810",
             None,
         );
         Object::None
@@ -6646,7 +6338,7 @@ fn r#test_cancel_background_run_empty_id_is_noop(__args: Args) -> Object {
                 )),
                 &Object::None,
             ),
-            "unit/test_services_background.py:1874",
+            "unit/test_services_background.py:1815",
             None,
         );
         Object::None
@@ -6690,7 +6382,7 @@ fn r#test_cancel_running_run_loses_to_resume_reservation(__args: Args) -> Object
                     vec![],
                 ),
             )),
-            "unit/test_services_background.py:1891",
+            "unit/test_services_background.py:1832",
             None,
         );
         object::await_(object::call(
@@ -6713,7 +6405,7 @@ fn r#test_cancel_running_run_loses_to_resume_reservation(__args: Args) -> Object
                 )),
                 &Object::None,
             ),
-            "unit/test_services_background.py:1893",
+            "unit/test_services_background.py:1834",
             None,
         );
         object::assert_(
@@ -6724,7 +6416,7 @@ fn r#test_cancel_running_run_loses_to_resume_reservation(__args: Args) -> Object
                 )),
                 &Object::None,
             ),
-            "unit/test_services_background.py:1897",
+            "unit/test_services_background.py:1838",
             None,
         );
         r#run = object::await_(object::call(
@@ -6733,7 +6425,7 @@ fn r#test_cancel_running_run_loses_to_resume_reservation(__args: Args) -> Object
         ));
         object::assert_(
             &object::is_not(&object::local(&r#run, "run"), &Object::None),
-            "unit/test_services_background.py:1899",
+            "unit/test_services_background.py:1840",
             None,
         );
         object::assert_(
@@ -6741,7 +6433,7 @@ fn r#test_cancel_running_run_loses_to_resume_reservation(__args: Args) -> Object
                 &object::getitem(&object::local(&r#run, "run"), &object::str_("status")),
                 &object::str_("running"),
             ),
-            "unit/test_services_background.py:1900",
+            "unit/test_services_background.py:1841",
             None,
         );
         r#estado = object::await_(object::call(
@@ -6756,7 +6448,7 @@ fn r#test_cancel_running_run_loses_to_resume_reservation(__args: Args) -> Object
                 &object::getitem(&object::local(&r#estado, "estado"), &object::str_("status")),
                 &object::str_("running"),
             ),
-            "unit/test_services_background.py:1902",
+            "unit/test_services_background.py:1843",
             None,
         );
         object::assert_(
@@ -6767,7 +6459,7 @@ fn r#test_cancel_running_run_loses_to_resume_reservation(__args: Args) -> Object
                 ),
                 &object::local(&r#run_id, "run_id"),
             ),
-            "unit/test_services_background.py:1903",
+            "unit/test_services_background.py:1844",
             None,
         );
         Object::None
@@ -6814,7 +6506,7 @@ fn r#test_cancel_and_approve_task_action(__args: Args) -> Object {
                     vec![],
                 ),
             )),
-            "unit/test_services_background.py:1925",
+            "unit/test_services_background.py:1868",
             None,
         );
         object::await_(object::call(
@@ -6871,7 +6563,7 @@ fn r#test_cancel_and_approve_task_action(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#out, "out"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_services_background.py:1933",
+            "unit/test_services_background.py:1876",
             None,
         );
         object::assert_(
@@ -6879,7 +6571,7 @@ fn r#test_cancel_and_approve_task_action(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#out, "out"), &object::str_("run_status")),
                 &object::str_("cancelled"),
             ),
-            "unit/test_services_background.py:1934",
+            "unit/test_services_background.py:1877",
             None,
         );
         r#run = object::await_(object::call(
@@ -6888,7 +6580,7 @@ fn r#test_cancel_and_approve_task_action(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#run, "run"), &Object::None),
-            "unit/test_services_background.py:1937",
+            "unit/test_services_background.py:1880",
             None,
         );
         object::assert_(
@@ -6896,7 +6588,7 @@ fn r#test_cancel_and_approve_task_action(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#run, "run"), &object::str_("status")),
                 &object::str_("cancelled"),
             ),
-            "unit/test_services_background.py:1938",
+            "unit/test_services_background.py:1881",
             None,
         );
         r#estado = object::await_(object::call(
@@ -6911,7 +6603,7 @@ fn r#test_cancel_and_approve_task_action(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#estado, "estado"), &object::str_("status")),
                 &object::str_("blocked"),
             ),
-            "unit/test_services_background.py:1940",
+            "unit/test_services_background.py:1883",
             None,
         );
         object::assert_(
@@ -6922,7 +6614,7 @@ fn r#test_cancel_and_approve_task_action(__args: Args) -> Object {
                 ),
                 &object::str_("needs_input"),
             ),
-            "unit/test_services_background.py:1941",
+            "unit/test_services_background.py:1884",
             None,
         );
         object::assert_(
@@ -6933,7 +6625,7 @@ fn r#test_cancel_and_approve_task_action(__args: Args) -> Object {
                 ),
                 &Object::None,
             ),
-            "unit/test_services_background.py:1942",
+            "unit/test_services_background.py:1885",
             None,
         );
         Object::None
@@ -6977,7 +6669,7 @@ fn r#test_cancel_and_approve_task_action_is_idempotent(__args: Args) -> Object {
                     vec![],
                 ),
             )),
-            "unit/test_services_background.py:1964",
+            "unit/test_services_background.py:1907",
             None,
         );
         object::await_(object::call(
@@ -7020,7 +6712,7 @@ fn r#test_cancel_and_approve_task_action_is_idempotent(__args: Args) -> Object {
                 )),
                 &object::str_("cancelled"),
             ),
-            "unit/test_services_background.py:1969",
+            "unit/test_services_background.py:1912",
             None,
         );
         object::assert_(
@@ -7031,7 +6723,7 @@ fn r#test_cancel_and_approve_task_action_is_idempotent(__args: Args) -> Object {
                 )),
                 &Object::None,
             ),
-            "unit/test_services_background.py:1970",
+            "unit/test_services_background.py:1913",
             None,
         );
         r#out = object::call(
@@ -7056,7 +6748,7 @@ fn r#test_cancel_and_approve_task_action_is_idempotent(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#out, "out"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_services_background.py:1974",
+            "unit/test_services_background.py:1917",
             None,
         );
         Object::None
@@ -7101,7 +6793,7 @@ fn r#test_cancel_expired_claim_blocks_task_before_stale_cleanup(__args: Args) ->
                     vec![],
                 ),
             )),
-            "unit/test_services_background.py:1995",
+            "unit/test_services_background.py:1938",
             None,
         );
         object::await_(object::call(
@@ -7126,12 +6818,12 @@ fn r#test_cancel_expired_claim_blocks_task_before_stale_cleanup(__args: Args) ->
                 vec![],
             ),
         ));
-        let __manager36 = object::call(
+        let __manager34 = object::call(
             &object::name("sqlite3.connect"),
             Args::new(vec![object::local(&r#db, "db")], vec![]),
         );
-        let __flow = object::with(&__manager36, |__entered35| {
-            r#conn = __entered35;
+        let __flow = object::with(&__manager34, |__entered33| {
+            r#conn = __entered33;
             object::call_method(
                 &object::local(&r#conn, "conn"),
                 "execute",
@@ -7169,7 +6861,7 @@ fn r#test_cancel_expired_claim_blocks_task_before_stale_cleanup(__args: Args) ->
                 )),
                 &object::str_("cancelled"),
             ),
-            "unit/test_services_background.py:2005",
+            "unit/test_services_background.py:1948",
             None,
         );
         r#estado = object::await_(object::call(
@@ -7184,7 +6876,7 @@ fn r#test_cancel_expired_claim_blocks_task_before_stale_cleanup(__args: Args) ->
                 &object::getitem(&object::local(&r#estado, "estado"), &object::str_("status")),
                 &object::str_("blocked"),
             ),
-            "unit/test_services_background.py:2007",
+            "unit/test_services_background.py:1950",
             None,
         );
         object::assert_(
@@ -7195,7 +6887,7 @@ fn r#test_cancel_expired_claim_blocks_task_before_stale_cleanup(__args: Args) ->
                 ),
                 &Object::None,
             ),
-            "unit/test_services_background.py:2008",
+            "unit/test_services_background.py:1951",
             None,
         );
         object::assert_(
@@ -7206,7 +6898,7 @@ fn r#test_cancel_expired_claim_blocks_task_before_stale_cleanup(__args: Args) ->
                 )),
                 &Object::Int(0),
             ),
-            "unit/test_services_background.py:2009",
+            "unit/test_services_background.py:1952",
             None,
         );
         r#estado_final = object::await_(object::call(
@@ -7224,7 +6916,7 @@ fn r#test_cancel_expired_claim_blocks_task_before_stale_cleanup(__args: Args) ->
                 ),
                 &object::str_("blocked"),
             ),
-            "unit/test_services_background.py:2011",
+            "unit/test_services_background.py:1954",
             None,
         );
         Object::None
@@ -7254,7 +6946,7 @@ fn r#test_approve_task_action_approve_reject_edit(__args: Args) -> Object {
             "clear",
             Args::new(vec![], vec![]),
         );
-        let __values37 = object::unpack(
+        let __values35 = object::unpack(
             &object::await_(r#_run_task_ate_pausar(Args::new(
                 vec![
                     object::local(&r#monkeypatch, "monkeypatch"),
@@ -7267,8 +6959,8 @@ fn r#test_approve_task_action_approve_reject_edit(__args: Args) -> Object {
             ))),
             2,
         );
-        r#_task = __values37[0].clone();
-        r#run_approve = __values37[1].clone();
+        r#_task = __values35[0].clone();
+        r#run_approve = __values35[1].clone();
         r#registry = object::call(
             &object::name("backend.tools.registry.ToolRegistry"),
             Args::new(vec![], vec![]),
@@ -7277,35 +6969,43 @@ fn r#test_approve_task_action_approve_reject_edit(__args: Args) -> Object {
             &object::local(&r#registry, "registry"),
             "register",
             Args::new(
-                vec![r#_require_spec__call(Args::new(
-                    vec![object::str_("anotar_bg_tool_approve")],
-                    vec![],
-                ))],
+                vec![object::call(
+                    &object::name("tests.chat_fakes.require_spec"),
+                    Args::new(vec![object::str_("anotar_bg_tool_approve")], vec![]),
+                )],
                 vec![],
             ),
         );
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                ("tool_registry", object::local(&r#registry, "registry")),
-                (
-                    "chat_client",
-                    object::call(
-                        &__class__ScriptedChatClient(),
-                        Args::new(
-                            vec![object::list(vec![object::list(vec![r#_texto_chunk(
-                                Args::new(vec![object::str_("ok")], vec![]),
-                            )])])],
-                            vec![],
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    (
+                        "module",
+                        object::name("backend.scheduling.background_tasks"),
+                    ),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    ("tool_registry", object::local(&r#registry, "registry")),
+                    (
+                        "chat_client",
+                        object::call(
+                            &object::name("tests.chat_fakes.ScriptedChatClient"),
+                            Args::new(
+                                vec![object::list(vec![object::list(vec![object::call(
+                                    &object::name("tests.chat_fakes.texto_chunk"),
+                                    Args::new(vec![object::str_("ok")], vec![]),
+                                )])])],
+                                vec![],
+                            ),
                         ),
                     ),
-                ),
-            ],
-        ));
+                ],
+            ),
+        );
         r#ctx = object::call(
             &object::name("backend.tools.context.ToolContext"),
             Args::new(
@@ -7341,10 +7041,10 @@ fn r#test_approve_task_action_approve_reject_edit(__args: Args) -> Object {
                     (object::str_("run_status"), object::str_("done")),
                 ]),
             ),
-            "unit/test_services_background.py:2046",
+            "unit/test_services_background.py:1990",
             None,
         );
-        let __values38 = object::unpack(
+        let __values36 = object::unpack(
             &object::await_(r#_run_task_ate_pausar(Args::new(
                 vec![
                     object::local(&r#monkeypatch, "monkeypatch"),
@@ -7357,8 +7057,8 @@ fn r#test_approve_task_action_approve_reject_edit(__args: Args) -> Object {
             ))),
             2,
         );
-        r#_task_reject = __values38[0].clone();
-        r#run_reject = __values38[1].clone();
+        r#_task_reject = __values36[0].clone();
+        r#run_reject = __values36[1].clone();
         r#registry_reject = object::call(
             &object::name("backend.tools.registry.ToolRegistry"),
             Args::new(vec![], vec![]),
@@ -7367,38 +7067,46 @@ fn r#test_approve_task_action_approve_reject_edit(__args: Args) -> Object {
             &object::local(&r#registry_reject, "registry_reject"),
             "register",
             Args::new(
-                vec![r#_require_spec__call(Args::new(
-                    vec![object::str_("anotar_bg_tool_reject")],
-                    vec![],
-                ))],
+                vec![object::call(
+                    &object::name("tests.chat_fakes.require_spec"),
+                    Args::new(vec![object::str_("anotar_bg_tool_reject")], vec![]),
+                )],
                 vec![],
             ),
         );
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                (
-                    "tool_registry",
-                    object::local(&r#registry_reject, "registry_reject"),
-                ),
-                (
-                    "chat_client",
-                    object::call(
-                        &__class__ScriptedChatClient(),
-                        Args::new(
-                            vec![object::list(vec![object::list(vec![r#_texto_chunk(
-                                Args::new(vec![object::str_("recusado")], vec![]),
-                            )])])],
-                            vec![],
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    (
+                        "module",
+                        object::name("backend.scheduling.background_tasks"),
+                    ),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    (
+                        "tool_registry",
+                        object::local(&r#registry_reject, "registry_reject"),
+                    ),
+                    (
+                        "chat_client",
+                        object::call(
+                            &object::name("tests.chat_fakes.ScriptedChatClient"),
+                            Args::new(
+                                vec![object::list(vec![object::list(vec![object::call(
+                                    &object::name("tests.chat_fakes.texto_chunk"),
+                                    Args::new(vec![object::str_("recusado")], vec![]),
+                                )])])],
+                                vec![],
+                            ),
                         ),
                     ),
-                ),
-            ],
-        ));
+                ],
+            ),
+        );
         r#out_reject = object::call(
             &object::name("json.loads"),
             Args::new(
@@ -7424,10 +7132,10 @@ fn r#test_approve_task_action_approve_reject_edit(__args: Args) -> Object {
                     (object::str_("run_status"), object::str_("done")),
                 ]),
             ),
-            "unit/test_services_background.py:2065",
+            "unit/test_services_background.py:2010",
             None,
         );
-        let __values39 = object::unpack(
+        let __values37 = object::unpack(
             &object::await_(r#_run_task_ate_pausar(Args::new(
                 vec![
                     object::local(&r#monkeypatch, "monkeypatch"),
@@ -7440,8 +7148,8 @@ fn r#test_approve_task_action_approve_reject_edit(__args: Args) -> Object {
             ))),
             2,
         );
-        r#_task_edit = __values39[0].clone();
-        r#run_edit = __values39[1].clone();
+        r#_task_edit = __values37[0].clone();
+        r#run_edit = __values37[1].clone();
         r#registry_edit = object::call(
             &object::name("backend.tools.registry.ToolRegistry"),
             Args::new(vec![], vec![]),
@@ -7450,38 +7158,46 @@ fn r#test_approve_task_action_approve_reject_edit(__args: Args) -> Object {
             &object::local(&r#registry_edit, "registry_edit"),
             "register",
             Args::new(
-                vec![r#_require_spec__call(Args::new(
-                    vec![object::str_("anotar_bg_tool_edit")],
-                    vec![],
-                ))],
+                vec![object::call(
+                    &object::name("tests.chat_fakes.require_spec"),
+                    Args::new(vec![object::str_("anotar_bg_tool_edit")], vec![]),
+                )],
                 vec![],
             ),
         );
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                (
-                    "tool_registry",
-                    object::local(&r#registry_edit, "registry_edit"),
-                ),
-                (
-                    "chat_client",
-                    object::call(
-                        &__class__ScriptedChatClient(),
-                        Args::new(
-                            vec![object::list(vec![object::list(vec![r#_texto_chunk(
-                                Args::new(vec![object::str_("editado")], vec![]),
-                            )])])],
-                            vec![],
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    (
+                        "module",
+                        object::name("backend.scheduling.background_tasks"),
+                    ),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    (
+                        "tool_registry",
+                        object::local(&r#registry_edit, "registry_edit"),
+                    ),
+                    (
+                        "chat_client",
+                        object::call(
+                            &object::name("tests.chat_fakes.ScriptedChatClient"),
+                            Args::new(
+                                vec![object::list(vec![object::list(vec![object::call(
+                                    &object::name("tests.chat_fakes.texto_chunk"),
+                                    Args::new(vec![object::str_("editado")], vec![]),
+                                )])])],
+                                vec![],
+                            ),
                         ),
                     ),
-                ),
-            ],
-        ));
+                ],
+            ),
+        );
         r#out_edit = object::call(
             &object::name("json.loads"),
             Args::new(
@@ -7507,12 +7223,12 @@ fn r#test_approve_task_action_approve_reject_edit(__args: Args) -> Object {
                     (object::str_("run_status"), object::str_("done")),
                 ]),
             ),
-            "unit/test_services_background.py:2086",
+            "unit/test_services_background.py:2032",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("x"), &__const__CHAMADAS_ANOTAR()),
-            "unit/test_services_background.py:2087",
+            "unit/test_services_background.py:2033",
             None,
         );
         Object::None
@@ -7568,7 +7284,7 @@ fn r#test_scheduler_runs_due_and_skips_disabled(__args: Args) -> Object {
                                 vec![],
                             ),
                         )),
-                        "unit/test_services_background.py:2102",
+                        "unit/test_services_background.py:2052",
                         None,
                     );
                     object::await_(object::call(
@@ -7690,7 +7406,7 @@ fn r#test_scheduler_runs_due_and_skips_disabled(__args: Args) -> Object {
                 &object::local(&r#fired, "fired"),
                 &object::list(vec![object::getattr(&object::local(&r#due, "due"), "id")]),
             ),
-            "unit/test_services_background.py:2140",
+            "unit/test_services_background.py:2090",
             None,
         );
         r#rescheduled = object::await_(object::call(
@@ -7702,7 +7418,7 @@ fn r#test_scheduler_runs_due_and_skips_disabled(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#rescheduled, "rescheduled"), &Object::None),
-            "unit/test_services_background.py:2143",
+            "unit/test_services_background.py:2093",
             None,
         );
         object::assert_(
@@ -7710,7 +7426,7 @@ fn r#test_scheduler_runs_due_and_skips_disabled(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#rescheduled, "rescheduled"), "next_run_at"),
                 &object::local(&r#vencido, "vencido"),
             ),
-            "unit/test_services_background.py:2144",
+            "unit/test_services_background.py:2094",
             None,
         );
         Object::None
@@ -7821,7 +7537,7 @@ fn r#test_scheduler_keeps_running_when_dag_recovery_fails(__args: Args) -> Objec
                 vec![],
             ),
         ));
-        let __manager41 = object::call(
+        let __manager39 = object::call(
             &object::name("unittest.mock.patch"),
             Args::new(
                 vec![object::str_(
@@ -7830,8 +7546,8 @@ fn r#test_scheduler_keeps_running_when_dag_recovery_fails(__args: Args) -> Objec
                 vec![],
             ),
         );
-        let __flow = object::with(&__manager41, |__entered40| {
-            r#warning = __entered40;
+        let __flow = object::with(&__manager39, |__entered38| {
+            r#warning = __entered38;
             object::await_(object::call_method(
                 &object::call(
                     &object::name("backend.scheduling.background_tasks.get_scheduler"),
@@ -7853,12 +7569,12 @@ fn r#test_scheduler_keeps_running_when_dag_recovery_fails(__args: Args) -> Objec
                 &object::local(&r#fired, "fired"),
                 &object::list(vec![object::getattr(&object::local(&r#due, "due"), "id")]),
             ),
-            "unit/test_services_background.py:2173",
+            "unit/test_services_background.py:2127",
             None,
         );
         object::assert_(
             &object::getattr(&object::local(&r#warning, "warning"), "called"),
-            "unit/test_services_background.py:2174",
+            "unit/test_services_background.py:2128",
             None,
         );
         Object::None
@@ -7952,7 +7668,7 @@ fn r#test_dispatch_webhook_matches_provider_and_event(__args: Args) -> Object {
                 )),
                 &Object::Int(1),
             ),
-            "unit/test_services_background.py:2202",
+            "unit/test_services_background.py:2160",
             None,
         );
         object::assert_(
@@ -7963,7 +7679,7 @@ fn r#test_dispatch_webhook_matches_provider_and_event(__args: Args) -> Object {
                     object::str_("webhook"),
                 ])]),
             ),
-            "unit/test_services_background.py:2203",
+            "unit/test_services_background.py:2161",
             None,
         );
         object::call_method(
@@ -7986,7 +7702,7 @@ fn r#test_dispatch_webhook_matches_provider_and_event(__args: Args) -> Object {
                 )),
                 &Object::Int(0),
             ),
-            "unit/test_services_background.py:2207",
+            "unit/test_services_background.py:2165",
             None,
         );
         object::assert_(
@@ -8004,12 +7720,12 @@ fn r#test_dispatch_webhook_matches_provider_and_event(__args: Args) -> Object {
                 )),
                 &Object::Int(0),
             ),
-            "unit/test_services_background.py:2209",
+            "unit/test_services_background.py:2167",
             None,
         );
         object::assert_(
             &object::cmp_eq(&object::local(&r#fired, "fired"), &object::list(vec![])),
-            "unit/test_services_background.py:2210",
+            "unit/test_services_background.py:2168",
             None,
         );
         Object::None
@@ -8017,55 +7733,43 @@ fn r#test_dispatch_webhook_matches_provider_and_event(__args: Args) -> Object {
 }
 
 fn r#_make_issue_sync_anchor(__args: Args) -> Object {
-    let mut r#overrides = __args.rest_kw(&[]);
+    let mut r#trigger_config =
+        __args.bind(18446744073709551615, "trigger_config", Some(Object::None));
+    let mut r#session_id = __args.bind(
+        18446744073709551615,
+        "session_id",
+        Some(object::str_("s-issues")),
+    );
+    let mut r#user_id = __args.bind(18446744073709551615, "user_id", Some(object::str_("u1")));
+    let mut r#workspace_id = __args.bind(
+        18446744073709551615,
+        "workspace_id",
+        Some(object::str_("ws1")),
+    );
     object::coroutine(move || {
         let mut r#cfg = Object::Unbound;
-        r#cfg = object::dict(vec![
-            (object::str_("provider"), object::str_("github")),
-            (
+        r#cfg = object::dict_spread(vec![
+            Ok((object::str_("provider"), object::str_("github"))),
+            Ok((
                 object::str_("events"),
                 object::list(vec![object::str_("issues")]),
-            ),
+            )),
+            Err({
+                let __left = object::local(&r#trigger_config, "trigger_config");
+                if object::truthy(&__left) {
+                    __left
+                } else {
+                    object::dict(vec![])
+                }
+            }),
         ]);
-        object::call_method(
-            &object::local(&r#cfg, "cfg"),
-            "update",
-            Args::new(
-                vec![object::call_method(
-                    &object::local(&r#overrides, "overrides"),
-                    "pop",
-                    Args::new(
-                        vec![object::str_("trigger_config"), object::dict(vec![])],
-                        vec![],
-                    ),
-                )],
-                vec![],
-            ),
-        );
         return object::await_(object::call(
             &object::name("backend.scheduling.background_tasks.create_task"),
             Args::new(
                 vec![],
                 vec![
-                    (
-                        "session_id",
-                        object::call_method(
-                            &object::local(&r#overrides, "overrides"),
-                            "pop",
-                            Args::new(
-                                vec![object::str_("session_id"), object::str_("s-issues")],
-                                vec![],
-                            ),
-                        ),
-                    ),
-                    (
-                        "user_id",
-                        object::call_method(
-                            &object::local(&r#overrides, "overrides"),
-                            "pop",
-                            Args::new(vec![object::str_("user_id"), object::str_("u1")], vec![]),
-                        ),
-                    ),
+                    ("session_id", object::local(&r#session_id, "session_id")),
+                    ("user_id", object::local(&r#user_id, "user_id")),
                     ("kind", object::str_("heartbreak")),
                     ("name", object::str_("sync issues")),
                     ("instruction", object::str_("")),
@@ -8073,14 +7777,7 @@ fn r#_make_issue_sync_anchor(__args: Args) -> Object {
                     ("trigger_config", object::local(&r#cfg, "cfg")),
                     (
                         "workspace_id",
-                        object::call_method(
-                            &object::local(&r#overrides, "overrides"),
-                            "pop",
-                            Args::new(
-                                vec![object::str_("workspace_id"), object::str_("ws1")],
-                                vec![],
-                            ),
-                        ),
+                        object::local(&r#workspace_id, "workspace_id"),
                     ),
                 ],
             ),
@@ -8114,7 +7811,7 @@ fn r#test_issue_opened_creates_kanban_card_without_llm(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#card, "card"), &Object::None),
-            "unit/test_services_background.py:2242",
+            "unit/test_services_background.py:2209",
             None,
         );
         object::assert_(
@@ -8122,7 +7819,7 @@ fn r#test_issue_opened_creates_kanban_card_without_llm(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#card, "card"), "name"),
                 &object::str_("Bug no login"),
             ),
-            "unit/test_services_background.py:2243",
+            "unit/test_services_background.py:2210",
             None,
         );
         object::assert_(
@@ -8130,7 +7827,7 @@ fn r#test_issue_opened_creates_kanban_card_without_llm(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#card, "card"), "instruction"),
                 &object::str_("Detalhes"),
             ),
-            "unit/test_services_background.py:2244",
+            "unit/test_services_background.py:2211",
             None,
         );
         object::assert_(
@@ -8138,7 +7835,7 @@ fn r#test_issue_opened_creates_kanban_card_without_llm(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#card, "card"), "trigger_type"),
                 &object::str_("manual"),
             ),
-            "unit/test_services_background.py:2245",
+            "unit/test_services_background.py:2212",
             None,
         );
         object::assert_(
@@ -8149,7 +7846,7 @@ fn r#test_issue_opened_creates_kanban_card_without_llm(__args: Args) -> Object {
                 ),
                 &object::str_("github_issue"),
             ),
-            "unit/test_services_background.py:2246",
+            "unit/test_services_background.py:2213",
             None,
         );
         object::assert_(
@@ -8160,7 +7857,7 @@ fn r#test_issue_opened_creates_kanban_card_without_llm(__args: Args) -> Object {
                 ),
                 &object::str_("acme/repo"),
             ),
-            "unit/test_services_background.py:2247",
+            "unit/test_services_background.py:2214",
             None,
         );
         object::assert_(
@@ -8171,7 +7868,7 @@ fn r#test_issue_opened_creates_kanban_card_without_llm(__args: Args) -> Object {
                 ),
                 &Object::Int(42),
             ),
-            "unit/test_services_background.py:2248",
+            "unit/test_services_background.py:2215",
             None,
         );
         r#found = object::await_(object::call(
@@ -8187,7 +7884,7 @@ fn r#test_issue_opened_creates_kanban_card_without_llm(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#found, "found"), &Object::None),
-            "unit/test_services_background.py:2251",
+            "unit/test_services_background.py:2218",
             None,
         );
         object::assert_(
@@ -8195,7 +7892,7 @@ fn r#test_issue_opened_creates_kanban_card_without_llm(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#found, "found"), "id"),
                 &object::getattr(&object::local(&r#card, "card"), "id"),
             ),
-            "unit/test_services_background.py:2252",
+            "unit/test_services_background.py:2219",
             None,
         );
         r#conn = object::await_(object::call(
@@ -8242,7 +7939,7 @@ fn r#test_issue_opened_creates_kanban_card_without_llm(__args: Args) -> Object {
                 )),
                 &Object::None,
             ),
-            "unit/test_services_background.py:2262",
+            "unit/test_services_background.py:2229",
             None,
         );
         Object::None
@@ -8289,12 +7986,12 @@ fn r#test_issue_opened_reentrega_atualiza_em_vez_de_duplicar(__args: Args) -> Ob
         ));
         object::assert_(
             &object::is_not(&object::local(&r#primeiro, "primeiro"), &Object::None),
-            "unit/test_services_background.py:2283",
+            "unit/test_services_background.py:2250",
             None,
         );
         object::assert_(
             &object::is_not(&object::local(&r#segundo, "segundo"), &Object::None),
-            "unit/test_services_background.py:2284",
+            "unit/test_services_background.py:2251",
             None,
         );
         object::assert_(
@@ -8302,7 +7999,7 @@ fn r#test_issue_opened_reentrega_atualiza_em_vez_de_duplicar(__args: Args) -> Ob
                 &object::getattr(&object::local(&r#segundo, "segundo"), "id"),
                 &object::getattr(&object::local(&r#primeiro, "primeiro"), "id"),
             ),
-            "unit/test_services_background.py:2285",
+            "unit/test_services_background.py:2252",
             None,
         );
         object::assert_(
@@ -8310,7 +8007,7 @@ fn r#test_issue_opened_reentrega_atualiza_em_vez_de_duplicar(__args: Args) -> Ob
                 &object::getattr(&object::local(&r#segundo, "segundo"), "name"),
                 &object::str_("Título atualizado"),
             ),
-            "unit/test_services_background.py:2286",
+            "unit/test_services_background.py:2253",
             None,
         );
         object::assert_(
@@ -8318,7 +8015,7 @@ fn r#test_issue_opened_reentrega_atualiza_em_vez_de_duplicar(__args: Args) -> Ob
                 &object::getattr(&object::local(&r#segundo, "segundo"), "instruction"),
                 &object::str_("v2"),
             ),
-            "unit/test_services_background.py:2287",
+            "unit/test_services_background.py:2254",
             None,
         );
         r#tasks = object::await_(object::call(
@@ -8327,9 +8024,9 @@ fn r#test_issue_opened_reentrega_atualiza_em_vez_de_duplicar(__args: Args) -> Ob
         ));
         r#cards_da_issue = {
             let mut __out = Vec::new();
-            for __item42 in object::iter(&object::local(&r#tasks, "tasks")) {
+            for __item40 in object::iter(&object::local(&r#tasks, "tasks")) {
                 let mut r#t = Object::Unbound;
-                r#t = __item42;
+                r#t = __item40;
                 if !object::truthy(&object::cmp_eq(
                     &object::call_method(
                         &object::getattr(&object::local(&r#t, "t"), "trigger_config"),
@@ -8355,7 +8052,7 @@ fn r#test_issue_opened_reentrega_atualiza_em_vez_de_duplicar(__args: Args) -> Ob
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_services_background.py:2291",
+            "unit/test_services_background.py:2258",
             None,
         );
         object::assert_(
@@ -8375,7 +8072,7 @@ fn r#test_issue_opened_reentrega_atualiza_em_vez_de_duplicar(__args: Args) -> Ob
                 )),
                 &Object::None,
             ),
-            "unit/test_services_background.py:2294",
+            "unit/test_services_background.py:2261",
             None,
         );
         Object::None
@@ -8438,7 +8135,7 @@ fn r#test_issue_closed_moves_card_to_done_without_llm(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#card, "card"), &Object::None),
-            "unit/test_services_background.py:2307",
+            "unit/test_services_background.py:2276",
             None,
         );
         object::assert_(
@@ -8446,7 +8143,7 @@ fn r#test_issue_closed_moves_card_to_done_without_llm(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#card, "card"), "status"),
                 &object::str_("ready"),
             ),
-            "unit/test_services_background.py:2308",
+            "unit/test_services_background.py:2277",
             None,
         );
         r#updated = object::await_(object::call(
@@ -8465,7 +8162,7 @@ fn r#test_issue_closed_moves_card_to_done_without_llm(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#updated, "updated"), &Object::None),
-            "unit/test_services_background.py:2314",
+            "unit/test_services_background.py:2283",
             None,
         );
         object::assert_(
@@ -8473,12 +8170,12 @@ fn r#test_issue_closed_moves_card_to_done_without_llm(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#updated, "updated"), "status"),
                 &object::str_("done"),
             ),
-            "unit/test_services_background.py:2315",
+            "unit/test_services_background.py:2284",
             None,
         );
         object::assert_(
             &object::cmp_eq(&object::local(&r#calls, "calls"), &object::list(vec![])),
-            "unit/test_services_background.py:2316",
+            "unit/test_services_background.py:2285",
             None,
         );
         r#sem_card = object::await_(object::call(
@@ -8497,7 +8194,7 @@ fn r#test_issue_closed_moves_card_to_done_without_llm(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is(&object::local(&r#sem_card, "sem_card"), &Object::None),
-            "unit/test_services_background.py:2322",
+            "unit/test_services_background.py:2291",
             None,
         );
         Object::None
@@ -8527,7 +8224,7 @@ fn r#test_issue_reopened_moves_card_back_to_ready(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#card, "card"), &Object::None),
-            "unit/test_services_background.py:2330",
+            "unit/test_services_background.py:2299",
             None,
         );
         object::await_(object::call(
@@ -8560,7 +8257,7 @@ fn r#test_issue_reopened_moves_card_back_to_ready(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#reaberto, "reaberto"), &Object::None),
-            "unit/test_services_background.py:2339",
+            "unit/test_services_background.py:2308",
             None,
         );
         object::assert_(
@@ -8568,7 +8265,7 @@ fn r#test_issue_reopened_moves_card_back_to_ready(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#reaberto, "reaberto"), "status"),
                 &object::str_("ready"),
             ),
-            "unit/test_services_background.py:2340",
+            "unit/test_services_background.py:2309",
             None,
         );
         r#ignorado = object::await_(object::call(
@@ -8587,7 +8284,7 @@ fn r#test_issue_reopened_moves_card_back_to_ready(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is(&object::local(&r#ignorado, "ignorado"), &Object::None),
-            "unit/test_services_background.py:2346",
+            "unit/test_services_background.py:2315",
             None,
         );
         Object::None
@@ -8618,7 +8315,7 @@ fn r#test_issue_edited_updates_title_and_instruction_without_status_change(__arg
         ));
         object::assert_(
             &object::is_not(&object::local(&r#card, "card"), &Object::None),
-            "unit/test_services_background.py:2356",
+            "unit/test_services_background.py:2325",
             None,
         );
         r#status_antes = object::getattr(&object::local(&r#card, "card"), "status");
@@ -8639,7 +8336,7 @@ fn r#test_issue_edited_updates_title_and_instruction_without_status_change(__arg
         ));
         object::assert_(
             &object::is_not(&object::local(&r#editado, "editado"), &Object::None),
-            "unit/test_services_background.py:2365",
+            "unit/test_services_background.py:2334",
             None,
         );
         object::assert_(
@@ -8647,7 +8344,7 @@ fn r#test_issue_edited_updates_title_and_instruction_without_status_change(__arg
                 &object::getattr(&object::local(&r#editado, "editado"), "name"),
                 &object::str_("Novo título"),
             ),
-            "unit/test_services_background.py:2366",
+            "unit/test_services_background.py:2335",
             None,
         );
         object::assert_(
@@ -8655,7 +8352,7 @@ fn r#test_issue_edited_updates_title_and_instruction_without_status_change(__arg
                 &object::getattr(&object::local(&r#editado, "editado"), "instruction"),
                 &object::str_("novo corpo"),
             ),
-            "unit/test_services_background.py:2367",
+            "unit/test_services_background.py:2336",
             None,
         );
         object::assert_(
@@ -8663,7 +8360,7 @@ fn r#test_issue_edited_updates_title_and_instruction_without_status_change(__arg
                 &object::getattr(&object::local(&r#editado, "editado"), "status"),
                 &object::local(&r#status_antes, "status_antes"),
             ),
-            "unit/test_services_background.py:2368",
+            "unit/test_services_background.py:2337",
             None,
         );
         Object::None
@@ -8671,52 +8368,39 @@ fn r#test_issue_edited_updates_title_and_instruction_without_status_change(__arg
 }
 
 fn r#_make_observability_sync_anchor(__args: Args) -> Object {
-    let mut r#overrides = __args.rest_kw(&[]);
+    let mut r#trigger_config =
+        __args.bind(18446744073709551615, "trigger_config", Some(Object::None));
+    let mut r#session_id = __args.bind(
+        18446744073709551615,
+        "session_id",
+        Some(object::str_("s-obs")),
+    );
+    let mut r#user_id = __args.bind(18446744073709551615, "user_id", Some(object::str_("u1")));
+    let mut r#workspace_id = __args.bind(
+        18446744073709551615,
+        "workspace_id",
+        Some(object::str_("ws1")),
+    );
     object::coroutine(move || {
         let mut r#cfg = Object::Unbound;
-        r#cfg = object::dict(vec![(
-            object::str_("provider"),
-            object::str_("observability"),
-        )]);
-        object::call_method(
-            &object::local(&r#cfg, "cfg"),
-            "update",
-            Args::new(
-                vec![object::call_method(
-                    &object::local(&r#overrides, "overrides"),
-                    "pop",
-                    Args::new(
-                        vec![object::str_("trigger_config"), object::dict(vec![])],
-                        vec![],
-                    ),
-                )],
-                vec![],
-            ),
-        );
+        r#cfg = object::dict_spread(vec![
+            Ok((object::str_("provider"), object::str_("observability"))),
+            Err({
+                let __left = object::local(&r#trigger_config, "trigger_config");
+                if object::truthy(&__left) {
+                    __left
+                } else {
+                    object::dict(vec![])
+                }
+            }),
+        ]);
         return object::await_(object::call(
             &object::name("backend.scheduling.background_tasks.create_task"),
             Args::new(
                 vec![],
                 vec![
-                    (
-                        "session_id",
-                        object::call_method(
-                            &object::local(&r#overrides, "overrides"),
-                            "pop",
-                            Args::new(
-                                vec![object::str_("session_id"), object::str_("s-obs")],
-                                vec![],
-                            ),
-                        ),
-                    ),
-                    (
-                        "user_id",
-                        object::call_method(
-                            &object::local(&r#overrides, "overrides"),
-                            "pop",
-                            Args::new(vec![object::str_("user_id"), object::str_("u1")], vec![]),
-                        ),
-                    ),
+                    ("session_id", object::local(&r#session_id, "session_id")),
+                    ("user_id", object::local(&r#user_id, "user_id")),
                     ("kind", object::str_("heartbreak")),
                     ("name", object::str_("sync observabilidade")),
                     ("instruction", object::str_("")),
@@ -8724,14 +8408,7 @@ fn r#_make_observability_sync_anchor(__args: Args) -> Object {
                     ("trigger_config", object::local(&r#cfg, "cfg")),
                     (
                         "workspace_id",
-                        object::call_method(
-                            &object::local(&r#overrides, "overrides"),
-                            "pop",
-                            Args::new(
-                                vec![object::str_("workspace_id"), object::str_("ws1")],
-                                vec![],
-                            ),
-                        ),
+                        object::local(&r#workspace_id, "workspace_id"),
                     ),
                 ],
             ),
@@ -8801,7 +8478,7 @@ fn r#test_alerta_critico_cria_card_em_triage_sem_llm(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#card, "card"), &Object::None),
-            "unit/test_services_background.py:2408",
+            "unit/test_services_background.py:2384",
             None,
         );
         object::assert_(
@@ -8809,7 +8486,7 @@ fn r#test_alerta_critico_cria_card_em_triage_sem_llm(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#card, "card"), "name"),
                 &object::str_("Erro 500 em /checkout"),
             ),
-            "unit/test_services_background.py:2409",
+            "unit/test_services_background.py:2385",
             None,
         );
         object::assert_(
@@ -8817,7 +8494,7 @@ fn r#test_alerta_critico_cria_card_em_triage_sem_llm(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#card, "card"), "instruction"),
                 &object::str_("NullPointerException"),
             ),
-            "unit/test_services_background.py:2410",
+            "unit/test_services_background.py:2386",
             None,
         );
         object::assert_(
@@ -8825,7 +8502,7 @@ fn r#test_alerta_critico_cria_card_em_triage_sem_llm(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#card, "card"), "status"),
                 &object::str_("triage"),
             ),
-            "unit/test_services_background.py:2411",
+            "unit/test_services_background.py:2387",
             None,
         );
         object::assert_(
@@ -8833,7 +8510,7 @@ fn r#test_alerta_critico_cria_card_em_triage_sem_llm(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#card, "card"), "trigger_type"),
                 &object::str_("manual"),
             ),
-            "unit/test_services_background.py:2412",
+            "unit/test_services_background.py:2388",
             None,
         );
         object::assert_(
@@ -8844,7 +8521,7 @@ fn r#test_alerta_critico_cria_card_em_triage_sem_llm(__args: Args) -> Object {
                 ),
                 &object::str_("observability_alert"),
             ),
-            "unit/test_services_background.py:2413",
+            "unit/test_services_background.py:2389",
             None,
         );
         object::assert_(
@@ -8855,12 +8532,12 @@ fn r#test_alerta_critico_cria_card_em_triage_sem_llm(__args: Args) -> Object {
                 ),
                 &object::str_("sentry-1"),
             ),
-            "unit/test_services_background.py:2414",
+            "unit/test_services_background.py:2390",
             None,
         );
         object::assert_(
             &object::cmp_eq(&object::local(&r#calls, "calls"), &object::list(vec![])),
-            "unit/test_services_background.py:2415",
+            "unit/test_services_background.py:2391",
             None,
         );
         r#found = object::await_(object::call(
@@ -8872,7 +8549,7 @@ fn r#test_alerta_critico_cria_card_em_triage_sem_llm(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#found, "found"), &Object::None),
-            "unit/test_services_background.py:2418",
+            "unit/test_services_background.py:2394",
             None,
         );
         object::assert_(
@@ -8880,7 +8557,7 @@ fn r#test_alerta_critico_cria_card_em_triage_sem_llm(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#found, "found"), "id"),
                 &object::getattr(&object::local(&r#card, "card"), "id"),
             ),
-            "unit/test_services_background.py:2419",
+            "unit/test_services_background.py:2395",
             None,
         );
         r#conn = object::await_(object::call(
@@ -8923,7 +8600,7 @@ fn r#test_alerta_critico_cria_card_em_triage_sem_llm(__args: Args) -> Object {
                 )),
                 &Object::None,
             ),
-            "unit/test_services_background.py:2427",
+            "unit/test_services_background.py:2403",
             None,
         );
         Object::None
@@ -8948,7 +8625,7 @@ fn r#test_alerta_baixo_cria_card_em_todo(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#card, "card"), &Object::None),
-            "unit/test_services_background.py:2442",
+            "unit/test_services_background.py:2418",
             None,
         );
         object::assert_(
@@ -8956,7 +8633,7 @@ fn r#test_alerta_baixo_cria_card_em_todo(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#card, "card"), "status"),
                 &object::str_("todo"),
             ),
-            "unit/test_services_background.py:2443",
+            "unit/test_services_background.py:2419",
             None,
         );
         Object::None
@@ -8998,12 +8675,12 @@ fn r#test_reentrega_do_mesmo_external_id_atualiza_em_vez_de_duplicar(__args: Arg
         ));
         object::assert_(
             &object::is_not(&object::local(&r#primeiro, "primeiro"), &Object::None),
-            "unit/test_services_background.py:2466",
+            "unit/test_services_background.py:2444",
             None,
         );
         object::assert_(
             &object::is_not(&object::local(&r#segundo, "segundo"), &Object::None),
-            "unit/test_services_background.py:2467",
+            "unit/test_services_background.py:2445",
             None,
         );
         object::assert_(
@@ -9011,7 +8688,7 @@ fn r#test_reentrega_do_mesmo_external_id_atualiza_em_vez_de_duplicar(__args: Arg
                 &object::getattr(&object::local(&r#segundo, "segundo"), "id"),
                 &object::getattr(&object::local(&r#primeiro, "primeiro"), "id"),
             ),
-            "unit/test_services_background.py:2468",
+            "unit/test_services_background.py:2446",
             None,
         );
         object::assert_(
@@ -9019,7 +8696,7 @@ fn r#test_reentrega_do_mesmo_external_id_atualiza_em_vez_de_duplicar(__args: Arg
                 &object::getattr(&object::local(&r#primeiro, "primeiro"), "status"),
                 &object::str_("triage"),
             ),
-            "unit/test_services_background.py:2469",
+            "unit/test_services_background.py:2447",
             None,
         );
         object::assert_(
@@ -9027,7 +8704,7 @@ fn r#test_reentrega_do_mesmo_external_id_atualiza_em_vez_de_duplicar(__args: Arg
                 &object::getattr(&object::local(&r#segundo, "segundo"), "name"),
                 &object::str_("Latência alta em /api (resolvido)"),
             ),
-            "unit/test_services_background.py:2470",
+            "unit/test_services_background.py:2448",
             None,
         );
         object::assert_(
@@ -9035,7 +8712,7 @@ fn r#test_reentrega_do_mesmo_external_id_atualiza_em_vez_de_duplicar(__args: Arg
                 &object::getattr(&object::local(&r#segundo, "segundo"), "status"),
                 &object::str_("todo"),
             ),
-            "unit/test_services_background.py:2471",
+            "unit/test_services_background.py:2449",
             None,
         );
         r#tasks = object::await_(object::call(
@@ -9044,9 +8721,9 @@ fn r#test_reentrega_do_mesmo_external_id_atualiza_em_vez_de_duplicar(__args: Arg
         ));
         r#cards_do_alerta = {
             let mut __out = Vec::new();
-            for __item43 in object::iter(&object::local(&r#tasks, "tasks")) {
+            for __item41 in object::iter(&object::local(&r#tasks, "tasks")) {
                 let mut r#t = Object::Unbound;
-                r#t = __item43;
+                r#t = __item41;
                 if !object::truthy(&object::cmp_eq(
                     &object::call_method(
                         &object::getattr(&object::local(&r#t, "t"), "trigger_config"),
@@ -9072,14 +8749,14 @@ fn r#test_reentrega_do_mesmo_external_id_atualiza_em_vez_de_duplicar(__args: Arg
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_services_background.py:2477",
+            "unit/test_services_background.py:2455",
             None,
         );
-        let __manager45 = object::call(
+        let __manager43 = object::call(
             &object::name("pytest.raises"),
             Args::new(vec![object::name("builtins.KeyError")], vec![]),
         );
-        let __flow = object::with(&__manager45, |__entered44| {
+        let __flow = object::with(&__manager43, |__entered42| {
             object::await_(object::call(
                 &object::name(
                     "backend.scheduling.background_tasks.sync_observability_alert_to_kanban",
@@ -9137,7 +8814,7 @@ fn r#test_record_subagent_delegation_creates_anchor_and_run(__args: Args) -> Obj
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_services_background.py:2503",
+            "unit/test_services_background.py:2481",
             None,
         );
         r#anchor = object::getitem(&object::local(&r#tasks, "tasks"), &Object::Int(0));
@@ -9146,7 +8823,7 @@ fn r#test_record_subagent_delegation_creates_anchor_and_run(__args: Args) -> Obj
                 &object::getattr(&object::local(&r#anchor, "anchor"), "kind"),
                 &object::str_("subagent"),
             ),
-            "unit/test_services_background.py:2505",
+            "unit/test_services_background.py:2483",
             None,
         );
         object::assert_(
@@ -9154,7 +8831,7 @@ fn r#test_record_subagent_delegation_creates_anchor_and_run(__args: Args) -> Obj
                 &object::getattr(&object::local(&r#anchor, "anchor"), "name"),
                 &object::str_("Subagente: coder"),
             ),
-            "unit/test_services_background.py:2506",
+            "unit/test_services_background.py:2484",
             None,
         );
         object::assert_(
@@ -9162,7 +8839,7 @@ fn r#test_record_subagent_delegation_creates_anchor_and_run(__args: Args) -> Obj
                 &object::getattr(&object::local(&r#anchor, "anchor"), "trigger_config"),
                 &object::dict(vec![(object::str_("subagent_type"), object::str_("coder"))]),
             ),
-            "unit/test_services_background.py:2507",
+            "unit/test_services_background.py:2485",
             None,
         );
         r#runs = object::await_(object::call(
@@ -9177,7 +8854,7 @@ fn r#test_record_subagent_delegation_creates_anchor_and_run(__args: Args) -> Obj
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_services_background.py:2510",
+            "unit/test_services_background.py:2488",
             None,
         );
         object::assert_(
@@ -9188,7 +8865,7 @@ fn r#test_record_subagent_delegation_creates_anchor_and_run(__args: Args) -> Obj
                 ),
                 &object::getattr(&object::local(&r#anchor, "anchor"), "id"),
             ),
-            "unit/test_services_background.py:2511",
+            "unit/test_services_background.py:2489",
             None,
         );
         object::assert_(
@@ -9199,7 +8876,7 @@ fn r#test_record_subagent_delegation_creates_anchor_and_run(__args: Args) -> Obj
                 ),
                 &object::str_("subagent"),
             ),
-            "unit/test_services_background.py:2512",
+            "unit/test_services_background.py:2490",
             None,
         );
         object::assert_(
@@ -9210,7 +8887,7 @@ fn r#test_record_subagent_delegation_creates_anchor_and_run(__args: Args) -> Obj
                 ),
                 &object::str_("done"),
             ),
-            "unit/test_services_background.py:2513",
+            "unit/test_services_background.py:2491",
             None,
         );
         object::assert_(
@@ -9221,7 +8898,7 @@ fn r#test_record_subagent_delegation_creates_anchor_and_run(__args: Args) -> Obj
                 ),
                 &object::str_("Arquivo criado."),
             ),
-            "unit/test_services_background.py:2514",
+            "unit/test_services_background.py:2492",
             None,
         );
         Object::None
@@ -9273,7 +8950,7 @@ fn r#test_record_subagent_delegation_reuses_anchor_across_calls(__args: Args) ->
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_services_background.py:2537",
+            "unit/test_services_background.py:2515",
             None,
         );
         r#runs = object::await_(object::call(
@@ -9288,16 +8965,16 @@ fn r#test_record_subagent_delegation_reuses_anchor_across_calls(__args: Args) ->
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_services_background.py:2540",
+            "unit/test_services_background.py:2518",
             None,
         );
         object::assert_(
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item46 in object::iter(&object::local(&r#runs, "runs")) {
+                    for __item44 in object::iter(&object::local(&r#runs, "runs")) {
                         let mut r#r = Object::Unbound;
-                        r#r = __item46;
+                        r#r = __item44;
                         __out.push(object::getitem(
                             &object::local(&r#r, "r"),
                             &object::str_("status"),
@@ -9307,7 +8984,7 @@ fn r#test_record_subagent_delegation_reuses_anchor_across_calls(__args: Args) ->
                 },
                 &object::set(vec![object::str_("done"), object::str_("error")]),
             ),
-            "unit/test_services_background.py:2541",
+            "unit/test_services_background.py:2519",
             None,
         );
         Object::None
@@ -9390,7 +9067,7 @@ fn r#test_create_task_status_inicial_e_ready_nao_todo(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#task, "task"), "status"),
                 &object::str_("scheduled"),
             ),
-            "unit/test_services_background.py:2581",
+            "unit/test_services_background.py:2561",
             None,
         );
         r#persistida = object::await_(object::call(
@@ -9402,7 +9079,7 @@ fn r#test_create_task_status_inicial_e_ready_nao_todo(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#persistida, "persistida"), &Object::None),
-            "unit/test_services_background.py:2586",
+            "unit/test_services_background.py:2566",
             None,
         );
         object::assert_(
@@ -9410,7 +9087,7 @@ fn r#test_create_task_status_inicial_e_ready_nao_todo(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#persistida, "persistida"), "status"),
                 &object::str_("scheduled"),
             ),
-            "unit/test_services_background.py:2587",
+            "unit/test_services_background.py:2567",
             None,
         );
         Object::None
@@ -9441,7 +9118,7 @@ fn r#test_create_task_manual_sem_next_run_nasce_ready(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#task, "task"), "status"),
                 &object::str_("ready"),
             ),
-            "unit/test_services_background.py:2602",
+            "unit/test_services_background.py:2582",
             None,
         );
         Object::None
@@ -9456,27 +9133,35 @@ fn r#test_run_task_recorrente_volta_pra_ready_ao_concluir(__args: Args) -> Objec
         let mut r#_noop_upsert = Object::Unbound;
         let mut r#estado = Object::Unbound;
         let mut r#task = Object::Unbound;
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                (
-                    "chat_client",
-                    object::call(
-                        &__class__ScriptedChatClient(),
-                        Args::new(
-                            vec![object::list(vec![object::list(vec![r#_texto_chunk(
-                                Args::new(vec![object::str_("ok")], vec![]),
-                            )])])],
-                            vec![],
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    (
+                        "module",
+                        object::name("backend.scheduling.background_tasks"),
+                    ),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    (
+                        "chat_client",
+                        object::call(
+                            &object::name("tests.chat_fakes.ScriptedChatClient"),
+                            Args::new(
+                                vec![object::list(vec![object::list(vec![object::call(
+                                    &object::name("tests.chat_fakes.texto_chunk"),
+                                    Args::new(vec![object::str_("ok")], vec![]),
+                                )])])],
+                                vec![],
+                            ),
                         ),
                     ),
-                ),
-            ],
-        ));
+                ],
+            ),
+        );
         r#_noop_upsert = object::func("_noop_upsert", {
             let r#_noop_upsert = r#_noop_upsert.clone();
             move |__args: Args| -> Object {
@@ -9532,7 +9217,7 @@ fn r#test_run_task_recorrente_volta_pra_ready_ao_concluir(__args: Args) -> Objec
                 ),
                 &object::str_("scheduled"),
             ),
-            "unit/test_services_background.py:2632",
+            "unit/test_services_background.py:2613",
             None,
         );
         object::await_(object::call(
@@ -9554,7 +9239,7 @@ fn r#test_run_task_recorrente_volta_pra_ready_ao_concluir(__args: Args) -> Objec
                 &object::getitem(&object::local(&r#estado, "estado"), &object::str_("status")),
                 &object::str_("ready"),
             ),
-            "unit/test_services_background.py:2637",
+            "unit/test_services_background.py:2618",
             None,
         );
         Object::None
@@ -9569,27 +9254,35 @@ fn r#test_run_task_unica_vira_done_ao_concluir(__args: Args) -> Object {
         let mut r#_noop_upsert = Object::Unbound;
         let mut r#estado = Object::Unbound;
         let mut r#task = Object::Unbound;
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                (
-                    "chat_client",
-                    object::call(
-                        &__class__ScriptedChatClient(),
-                        Args::new(
-                            vec![object::list(vec![object::list(vec![r#_texto_chunk(
-                                Args::new(vec![object::str_("ok")], vec![]),
-                            )])])],
-                            vec![],
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    (
+                        "module",
+                        object::name("backend.scheduling.background_tasks"),
+                    ),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    (
+                        "chat_client",
+                        object::call(
+                            &object::name("tests.chat_fakes.ScriptedChatClient"),
+                            Args::new(
+                                vec![object::list(vec![object::list(vec![object::call(
+                                    &object::name("tests.chat_fakes.texto_chunk"),
+                                    Args::new(vec![object::str_("ok")], vec![]),
+                                )])])],
+                                vec![],
+                            ),
                         ),
                     ),
-                ),
-            ],
-        ));
+                ],
+            ),
+        );
         r#_noop_upsert = object::func("_noop_upsert", {
             let r#_noop_upsert = r#_noop_upsert.clone();
             move |__args: Args| -> Object {
@@ -9647,7 +9340,7 @@ fn r#test_run_task_unica_vira_done_ao_concluir(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#estado, "estado"), &object::str_("status")),
                 &object::str_("done"),
             ),
-            "unit/test_services_background.py:2669",
+            "unit/test_services_background.py:2651",
             None,
         );
         Object::None
@@ -9661,31 +9354,38 @@ fn r#test_run_task_erro_vira_blocked_transient_em_vez_de_travar_em_running(__arg
     object::coroutine(move || {
         let mut r#estado = Object::Unbound;
         let mut r#task = Object::Unbound;
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                (
-                    "chat_client",
-                    object::call(
-                        &__class__ScriptedChatClient(),
-                        Args::new(
-                            vec![],
-                            vec![(
-                                "exc",
-                                object::call(
-                                    &object::name("builtins.RuntimeError"),
-                                    Args::new(vec![object::str_("LLM caiu")], vec![]),
-                                ),
-                            )],
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    (
+                        "module",
+                        object::name("backend.scheduling.background_tasks"),
+                    ),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    (
+                        "chat_client",
+                        object::call(
+                            &object::name("tests.chat_fakes.ScriptedChatClient"),
+                            Args::new(
+                                vec![],
+                                vec![(
+                                    "exc",
+                                    object::call(
+                                        &object::name("builtins.RuntimeError"),
+                                        Args::new(vec![object::str_("LLM caiu")], vec![]),
+                                    ),
+                                )],
+                            ),
                         ),
                     ),
-                ),
-            ],
-        ));
+                ],
+            ),
+        );
         r#task = object::await_(object::call(
             &object::name("backend.scheduling.background_tasks.create_task"),
             Args::new(
@@ -9720,7 +9420,7 @@ fn r#test_run_task_erro_vira_blocked_transient_em_vez_de_travar_em_running(__arg
                 &object::getitem(&object::local(&r#estado, "estado"), &object::str_("status")),
                 &object::str_("blocked"),
             ),
-            "unit/test_services_background.py:2699",
+            "unit/test_services_background.py:2682",
             None,
         );
         object::assert_(
@@ -9731,7 +9431,7 @@ fn r#test_run_task_erro_vira_blocked_transient_em_vez_de_travar_em_running(__arg
                 ),
                 &object::str_("transient"),
             ),
-            "unit/test_services_background.py:2700",
+            "unit/test_services_background.py:2683",
             None,
         );
         object::assert_(
@@ -9755,7 +9455,7 @@ fn r#test_run_task_erro_vira_blocked_transient_em_vez_de_travar_em_running(__arg
                     ),
                 ),
             ),
-            "unit/test_services_background.py:2701",
+            "unit/test_services_background.py:2684",
             None,
         );
         Object::None
@@ -9773,24 +9473,32 @@ fn r#test_run_task_nao_duplica_quando_claim_ja_foi_tomado(__args: Args) -> Objec
         let mut r#runs = Object::Unbound;
         let mut r#task = Object::Unbound;
         r#client = object::call(
-            &__class__ScriptedChatClient(),
+            &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
-                vec![object::list(vec![object::list(vec![r#_texto_chunk(
+                vec![object::list(vec![object::list(vec![object::call(
+                    &object::name("tests.chat_fakes.texto_chunk"),
                     Args::new(vec![object::str_("ok")], vec![]),
                 )])])],
                 vec![],
             ),
         );
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                ("chat_client", object::local(&r#client, "client")),
-            ],
-        ));
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    (
+                        "module",
+                        object::name("backend.scheduling.background_tasks"),
+                    ),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    ("chat_client", object::local(&r#client, "client")),
+                ],
+            ),
+        );
         r#_noop_upsert = object::func("_noop_upsert", {
             let r#_noop_upsert = r#_noop_upsert.clone();
             move |__args: Args| -> Object {
@@ -9843,7 +9551,7 @@ fn r#test_run_task_nao_duplica_quando_claim_ja_foi_tomado(__args: Args) -> Objec
                 )),
                 &Object::Bool(true),
             ),
-            "unit/test_services_background.py:2733",
+            "unit/test_services_background.py:2716",
             None,
         );
         r#resultado = object::await_(object::call(
@@ -9855,7 +9563,7 @@ fn r#test_run_task_nao_duplica_quando_claim_ja_foi_tomado(__args: Args) -> Objec
         ));
         object::assert_(
             &object::is(&object::local(&r#resultado, "resultado"), &Object::None),
-            "unit/test_services_background.py:2737",
+            "unit/test_services_background.py:2720",
             None,
         );
         object::assert_(
@@ -9863,7 +9571,7 @@ fn r#test_run_task_nao_duplica_quando_claim_ja_foi_tomado(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#client, "client"), "chamadas"),
                 &Object::Int(0),
             ),
-            "unit/test_services_background.py:2738",
+            "unit/test_services_background.py:2721",
             None,
         );
         r#runs = object::await_(object::call(
@@ -9872,7 +9580,7 @@ fn r#test_run_task_nao_duplica_quando_claim_ja_foi_tomado(__args: Args) -> Objec
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#runs, "runs"), &object::list(vec![])),
-            "unit/test_services_background.py:2740",
+            "unit/test_services_background.py:2723",
             None,
         );
         Object::None
@@ -9912,7 +9620,7 @@ fn r#test_update_task_toggle_sincroniza_status(__args: Args) -> Object {
                 ),
                 &object::str_("ready"),
             ),
-            "unit/test_services_background.py:2755",
+            "unit/test_services_background.py:2738",
             None,
         );
         object::await_(object::call(
@@ -9936,7 +9644,7 @@ fn r#test_update_task_toggle_sincroniza_status(__args: Args) -> Object {
                 ),
                 &object::str_("todo"),
             ),
-            "unit/test_services_background.py:2758",
+            "unit/test_services_background.py:2741",
             None,
         );
         object::await_(object::call(
@@ -9960,7 +9668,7 @@ fn r#test_update_task_toggle_sincroniza_status(__args: Args) -> Object {
                 ),
                 &object::str_("ready"),
             ),
-            "unit/test_services_background.py:2761",
+            "unit/test_services_background.py:2744",
             None,
         );
         Object::None
@@ -10017,7 +9725,7 @@ fn r#test_update_task_nao_reabilita_por_cima_de_bloqueio_ativo(__args: Args) -> 
                 &object::getitem(&object::local(&r#estado, "estado"), &object::str_("status")),
                 &object::str_("blocked"),
             ),
-            "unit/test_services_background.py:2783",
+            "unit/test_services_background.py:2766",
             None,
         );
         object::assert_(
@@ -10028,7 +9736,7 @@ fn r#test_update_task_nao_reabilita_por_cima_de_bloqueio_ativo(__args: Args) -> 
                 ),
                 &object::str_("capability"),
             ),
-            "unit/test_services_background.py:2784",
+            "unit/test_services_background.py:2767",
             None,
         );
         Object::None
@@ -10064,44 +9772,7 @@ fn r#TestRunTaskComPerfilDeAgente__test_model_override_do_perfil_e_passado_ao_ch
                     object::setattr(
                         &object::local(&r#conn, "conn"),
                         "row_factory",
-                        object::func("<lambda>", {
-                            move |__args: Args| -> Object {
-                                let mut r#c = __args.bind(0, "c", None);
-                                let mut r#r = __args.bind(1, "r", None);
-                                object::call(
-                                    &object::name("builtins.dict"),
-                                    Args::new(
-                                        vec![object::call(
-                                            &object::name("builtins.zip"),
-                                            Args::new(
-                                                vec![
-                                                    {
-                                                        let mut __out = Vec::new();
-                                                        for __item47 in
-                                                            object::iter(&object::getattr(
-                                                                &object::local(&r#c, "c"),
-                                                                "description",
-                                                            ))
-                                                        {
-                                                            let mut r#col = Object::Unbound;
-                                                            r#col = __item47;
-                                                            __out.push(object::getitem(
-                                                                &object::local(&r#col, "col"),
-                                                                &Object::Int(0),
-                                                            ));
-                                                        }
-                                                        object::list(__out)
-                                                    },
-                                                    object::local(&r#r, "r"),
-                                                ],
-                                                vec![("strict", Object::Bool(false))],
-                                            ),
-                                        )],
-                                        vec![],
-                                    ),
-                                )
-                            }
-                        }),
+                        object::name("aiosqlite.Row"),
                     );
                     return object::local(&r#conn, "conn");
                     Object::None
@@ -10135,27 +9806,35 @@ fn r#TestRunTaskComPerfilDeAgente__test_model_override_do_perfil_e_passado_ao_ch
             &object::getitem(&object::local(&r#profiles, "profiles"), &Object::Int(0)),
             "id",
         );
-        r#factory = r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                (
-                    "chat_client",
-                    object::call(
-                        &__class__ScriptedChatClient(),
-                        Args::new(
-                            vec![object::list(vec![object::list(vec![r#_texto_chunk(
-                                Args::new(vec![object::str_("ok")], vec![]),
-                            )])])],
-                            vec![],
+        r#factory = object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    (
+                        "module",
+                        object::name("backend.scheduling.background_tasks"),
+                    ),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    (
+                        "chat_client",
+                        object::call(
+                            &object::name("tests.chat_fakes.ScriptedChatClient"),
+                            Args::new(
+                                vec![object::list(vec![object::list(vec![object::call(
+                                    &object::name("tests.chat_fakes.texto_chunk"),
+                                    Args::new(vec![object::str_("ok")], vec![]),
+                                )])])],
+                                vec![],
+                            ),
                         ),
                     ),
-                ),
-            ],
-        ));
+                ],
+            ),
+        );
         r#_noop = object::func("_noop", {
             let r#_noop = r#_noop.clone();
             move |__args: Args| -> Object {
@@ -10213,7 +9892,7 @@ fn r#TestRunTaskComPerfilDeAgente__test_model_override_do_perfil_e_passado_ao_ch
                 ),
                 &object::str_("openrouter:gpt-4o"),
             ),
-            "unit/test_services_background.py:2839",
+            "unit/test_services_background.py:2824",
             None,
         );
         Object::None
@@ -10231,27 +9910,35 @@ fn r#TestRunTaskComPerfilDeAgente__test_task_sem_perfil_nao_muda_comportamento(
         let mut r#_noop = Object::Unbound;
         let mut r#factory = Object::Unbound;
         let mut r#task = Object::Unbound;
-        r#factory = r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                (
-                    "chat_client",
-                    object::call(
-                        &__class__ScriptedChatClient(),
-                        Args::new(
-                            vec![object::list(vec![object::list(vec![r#_texto_chunk(
-                                Args::new(vec![object::str_("ok")], vec![]),
-                            )])])],
-                            vec![],
+        r#factory = object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    (
+                        "module",
+                        object::name("backend.scheduling.background_tasks"),
+                    ),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    (
+                        "chat_client",
+                        object::call(
+                            &object::name("tests.chat_fakes.ScriptedChatClient"),
+                            Args::new(
+                                vec![object::list(vec![object::list(vec![object::call(
+                                    &object::name("tests.chat_fakes.texto_chunk"),
+                                    Args::new(vec![object::str_("ok")], vec![]),
+                                )])])],
+                                vec![],
+                            ),
                         ),
                     ),
-                ),
-            ],
-        ));
+                ],
+            ),
+        );
         r#_noop = object::func("_noop", {
             let r#_noop = r#_noop.clone();
             move |__args: Args| -> Object {
@@ -10305,7 +9992,7 @@ fn r#TestRunTaskComPerfilDeAgente__test_task_sem_perfil_nao_muda_comportamento(
                 ),
                 &object::str_(""),
             ),
-            "unit/test_services_background.py:2869",
+            "unit/test_services_background.py:2858",
             None,
         );
         Object::None
@@ -10339,44 +10026,7 @@ fn r#TestRunTaskComPerfilDeAgente__test_perfil_apagado_degrada_para_comportament
                     object::setattr(
                         &object::local(&r#conn, "conn"),
                         "row_factory",
-                        object::func("<lambda>", {
-                            move |__args: Args| -> Object {
-                                let mut r#c = __args.bind(0, "c", None);
-                                let mut r#r = __args.bind(1, "r", None);
-                                object::call(
-                                    &object::name("builtins.dict"),
-                                    Args::new(
-                                        vec![object::call(
-                                            &object::name("builtins.zip"),
-                                            Args::new(
-                                                vec![
-                                                    {
-                                                        let mut __out = Vec::new();
-                                                        for __item48 in
-                                                            object::iter(&object::getattr(
-                                                                &object::local(&r#c, "c"),
-                                                                "description",
-                                                            ))
-                                                        {
-                                                            let mut r#col = Object::Unbound;
-                                                            r#col = __item48;
-                                                            __out.push(object::getitem(
-                                                                &object::local(&r#col, "col"),
-                                                                &Object::Int(0),
-                                                            ));
-                                                        }
-                                                        object::list(__out)
-                                                    },
-                                                    object::local(&r#r, "r"),
-                                                ],
-                                                vec![("strict", Object::Bool(false))],
-                                            ),
-                                        )],
-                                        vec![],
-                                    ),
-                                )
-                            }
-                        }),
+                        object::name("aiosqlite.Row"),
                     );
                     return object::local(&r#conn, "conn");
                     Object::None
@@ -10395,27 +10045,35 @@ fn r#TestRunTaskComPerfilDeAgente__test_perfil_apagado_degrada_para_comportament
                 vec![],
             ),
         );
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                (
-                    "chat_client",
-                    object::call(
-                        &__class__ScriptedChatClient(),
-                        Args::new(
-                            vec![object::list(vec![object::list(vec![r#_texto_chunk(
-                                Args::new(vec![object::str_("ok")], vec![]),
-                            )])])],
-                            vec![],
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    (
+                        "module",
+                        object::name("backend.scheduling.background_tasks"),
+                    ),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    (
+                        "chat_client",
+                        object::call(
+                            &object::name("tests.chat_fakes.ScriptedChatClient"),
+                            Args::new(
+                                vec![object::list(vec![object::list(vec![object::call(
+                                    &object::name("tests.chat_fakes.texto_chunk"),
+                                    Args::new(vec![object::str_("ok")], vec![]),
+                                )])])],
+                                vec![],
+                            ),
                         ),
                     ),
-                ),
-            ],
-        ));
+                ],
+            ),
+        );
         r#_noop = object::func("_noop", {
             let r#_noop = r#_noop.clone();
             move |__args: Args| -> Object {
@@ -10467,7 +10125,7 @@ fn r#TestRunTaskComPerfilDeAgente__test_perfil_apagado_degrada_para_comportament
                 &object::local(&r#run_thread_id, "run_thread_id"),
                 &Object::None,
             ),
-            "unit/test_services_background.py:2914",
+            "unit/test_services_background.py:2905",
             None,
         );
         Object::None

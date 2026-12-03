@@ -73,7 +73,7 @@ fn r#test_leitura_dentro_do_workspace_funciona_fora_falha(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#dentro, "dentro"), "exit_code"),
                 &Object::Int(0),
             ),
-            "integration/test_sandbox_singularity_escape_real.py:47",
+            "integration/test_sandbox_singularity_escape_real.py:48",
             None,
         );
         object::assert_(
@@ -81,7 +81,7 @@ fn r#test_leitura_dentro_do_workspace_funciona_fora_falha(__args: Args) -> Objec
                 &object::str_("conteudo"),
                 &object::getattr(&object::local(&r#dentro, "dentro"), "stdout"),
             ),
-            "integration/test_sandbox_singularity_escape_real.py:48",
+            "integration/test_sandbox_singularity_escape_real.py:49",
             None,
         );
         r#fora = object::await_(object::call(
@@ -103,7 +103,7 @@ fn r#test_leitura_dentro_do_workspace_funciona_fora_falha(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#fora, "fora"), "exit_code"),
                 &Object::Int(0),
             ),
-            "integration/test_sandbox_singularity_escape_real.py:53",
+            "integration/test_sandbox_singularity_escape_real.py:54",
             Some(object::fstring(vec![
                 object::str_("/etc/shadow foi lido de dentro do container: "),
                 object::format_value(
@@ -166,7 +166,7 @@ fn r#test_lockdown_nega_rede_de_verdade(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(0),
             ),
-            "integration/test_sandbox_singularity_escape_real.py:70",
+            "integration/test_sandbox_singularity_escape_real.py:71",
             None,
         );
         Object::None

@@ -123,6 +123,7 @@ fn r#test_loop_sucesso_dorme_6h(__args: Args) -> Object {
         let r#ok = r#ok.clone();
         move |__args: Args| -> Object {
             let r#ok = r#ok.clone();
+            let mut r#_args = __args.rest(0);
             let mut r#kw = __args.rest_kw(&[]);
             object::coroutine(move || {
                 return object::call(
@@ -163,7 +164,7 @@ fn r#test_loop_sucesso_dorme_6h(__args: Args) -> Object {
                 ),
             )]),
         ),
-        "unit/test_license_loop.py:54",
+        "unit/test_license_loop.py:59",
         None,
     );
     Object::None
@@ -177,6 +178,7 @@ fn r#test_loop_license_error_nao_derruba(__args: Args) -> Object {
         let r#fail = r#fail.clone();
         move |__args: Args| -> Object {
             let r#fail = r#fail.clone();
+            let mut r#_args = __args.rest(0);
             let mut r#kw = __args.rest_kw(&[]);
             object::coroutine(move || {
                 object::raise(object::call(
@@ -202,7 +204,7 @@ fn r#test_loop_license_error_nao_derruba(__args: Args) -> Object {
             ),
             &Object::Int(1),
         ),
-        "unit/test_license_loop.py:63",
+        "unit/test_license_loop.py:68",
         None,
     );
     Object::None
@@ -216,6 +218,7 @@ fn r#test_loop_erro_inesperado_nao_derruba(__args: Args) -> Object {
         let r#boom = r#boom.clone();
         move |__args: Args| -> Object {
             let r#boom = r#boom.clone();
+            let mut r#_args = __args.rest(0);
             let mut r#kw = __args.rest_kw(&[]);
             object::coroutine(move || {
                 object::raise(object::call(
@@ -241,7 +244,7 @@ fn r#test_loop_erro_inesperado_nao_derruba(__args: Args) -> Object {
             ),
             &Object::Int(1),
         ),
-        "unit/test_license_loop.py:71",
+        "unit/test_license_loop.py:76",
         None,
     );
     Object::None

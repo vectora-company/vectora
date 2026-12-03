@@ -148,7 +148,7 @@ fn r#TestDisponibilidade__test_backends_sem_credencial_ficam_de_fora(__args: Arg
     };
     object::assert_(
         &object::in_(&object::str_("browser"), &object::local(&r#nomes, "nomes")),
-        "unit/test_search_registry.py:59",
+        "unit/test_search_registry.py:61",
         None,
     );
     object::assert_(
@@ -156,12 +156,12 @@ fn r#TestDisponibilidade__test_backends_sem_credencial_ficam_de_fora(__args: Arg
             &object::str_("duckduckgo"),
             &object::local(&r#nomes, "nomes"),
         ),
-        "unit/test_search_registry.py:60",
+        "unit/test_search_registry.py:62",
         None,
     );
     object::assert_(
         &object::not_in(&object::str_("tavily"), &object::local(&r#nomes, "nomes")),
-        "unit/test_search_registry.py:61",
+        "unit/test_search_registry.py:63",
         None,
     );
     object::assert_(
@@ -169,7 +169,7 @@ fn r#TestDisponibilidade__test_backends_sem_credencial_ficam_de_fora(__args: Arg
             &object::str_("ollama-web"),
             &object::local(&r#nomes, "nomes"),
         ),
-        "unit/test_search_registry.py:62",
+        "unit/test_search_registry.py:64",
         None,
     );
     Object::None
@@ -201,7 +201,7 @@ fn r#TestDisponibilidade__test_credencial_configurada_habilita_o_backend(__args:
     };
     object::assert_(
         &object::in_(&object::str_("tavily"), &object::local(&r#nomes, "nomes")),
-        "unit/test_search_registry.py:70",
+        "unit/test_search_registry.py:74",
         None,
     );
     object::assert_(
@@ -209,7 +209,7 @@ fn r#TestDisponibilidade__test_credencial_configurada_habilita_o_backend(__args:
             &object::str_("ollama-web"),
             &object::local(&r#nomes, "nomes"),
         ),
-        "unit/test_search_registry.py:71",
+        "unit/test_search_registry.py:75",
         None,
     );
     Object::None
@@ -263,7 +263,7 @@ fn r#TestResolucaoAutomatica__test_com_tavily_configurado_ele_e_o_preferido(
             ),
             &object::str_("tavily"),
         ),
-        "unit/test_search_registry.py:77",
+        "unit/test_search_registry.py:83",
         None,
     );
     Object::None
@@ -282,7 +282,7 @@ fn r#TestResolucaoAutomatica__test_sem_nenhuma_chave_cai_no_duckduckgo(__args: A
             ),
             &object::str_("duckduckgo"),
         ),
-        "unit/test_search_registry.py:82",
+        "unit/test_search_registry.py:88",
         None,
     );
     Object::None
@@ -306,7 +306,7 @@ fn r#TestResolucaoAutomatica__test_ollama_web_entra_antes_do_duckduckgo(__args: 
             ),
             &object::str_("ollama-web"),
         ),
-        "unit/test_search_registry.py:88",
+        "unit/test_search_registry.py:96",
         None,
     );
     Object::None
@@ -344,7 +344,7 @@ fn r#TestEscolhaExplicita__test_escolha_do_usuario_vence_a_ordem_de_preferencia(
             ),
             &object::str_("browser"),
         ),
-        "unit/test_search_registry.py:98",
+        "unit/test_search_registry.py:108",
         None,
     );
     Object::None
@@ -449,7 +449,7 @@ fn r#TestEscolhaExplicita__test_auto_volta_pra_ordem_de_preferencia(__args: Args
             ),
             &object::str_("tavily"),
         ),
-        "unit/test_search_registry.py:123",
+        "unit/test_search_registry.py:137",
         None,
     );
     Object::None
@@ -509,7 +509,7 @@ fn r#TestExecucao__test_backend_do_duckduckgo_devolve_resultados(__args: Args) -
                 ),
                 &object::str_("https://x.test"),
             ),
-            "unit/test_search_registry.py:137",
+            "unit/test_search_registry.py:153",
             None,
         );
         Object::None

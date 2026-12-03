@@ -26,7 +26,10 @@ fn r#_HangingChatClient__astream(__args: Args) -> Object {
             &object::name("asyncio.sleep"),
             Args::new(vec![Object::Int(3600)], vec![]),
         ));
-        __yield.send(Object::None);
+        __yield.send(object::call(
+            &object::name("backend.vtypes.message.VMessageChunk"),
+            Args::new(vec![], vec![]),
+        ));
         Object::None
     })
 }
@@ -68,102 +71,6 @@ fn __class__HangingChatClient() -> Object {
             )
         })
         .clone()
-}
-
-fn r#_ScriptedChatClient____init__(__args: Args) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#turnos = __args.bind(1, "turnos", None);
-    object::setattr(
-        &object::local(&self__, "self"),
-        "_turnos",
-        object::local(&r#turnos, "turnos"),
-    );
-    object::setattr(&object::local(&self__, "self"), "chamadas", Object::Int(0));
-    Object::None
-}
-
-fn r#_ScriptedChatClient__astream(__args: Args) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#messages = __args.bind(1, "messages", None);
-    let mut r#tools = __args.bind(18446744073709551615, "tools", Some(Object::None));
-    let mut r#temperature = __args.bind(18446744073709551615, "temperature", Some(Object::None));
-    let mut r#max_tokens = __args.bind(18446744073709551615, "max_tokens", Some(Object::None));
-    object::generator(move |__yield| {
-        let mut r#chunk = Object::Unbound;
-        let mut r#turno = Object::Unbound;
-        r#turno = object::getitem(
-            &object::getattr(&object::local(&self__, "self"), "_turnos"),
-            &object::getattr(&object::local(&self__, "self"), "chamadas"),
-        );
-        object::setattr(
-            &object::local(&self__, "self"),
-            "chamadas",
-            object::add(
-                &object::getattr(&object::local(&self__, "self"), "chamadas"),
-                &Object::Int(1),
-            ),
-        );
-        for __item1 in object::iter(&object::local(&r#turno, "turno")) {
-            r#chunk = __item1;
-            __yield.send(object::local(&r#chunk, "chunk"));
-        }
-        Object::None
-    })
-}
-
-fn r#_ScriptedChatClient__agenerate(__args: Args) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#messages = __args.bind(1, "messages", None);
-    let mut r#tools = __args.bind(18446744073709551615, "tools", Some(Object::None));
-    let mut r#temperature = __args.bind(18446744073709551615, "temperature", Some(Object::None));
-    let mut r#max_tokens = __args.bind(18446744073709551615, "max_tokens", Some(Object::None));
-    object::coroutine(move || {
-        let mut r#msg = Object::Unbound;
-        r#msg = object::str_("não usado (astream-only)");
-        object::raise(object::call(
-            &object::name("builtins.NotImplementedError"),
-            Args::new(vec![object::local(&r#msg, "msg")], vec![]),
-        ));
-        Object::None
-    })
-}
-
-fn __class__ScriptedChatClient() -> Object {
-    static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
-    VALUE
-        .get_or_init(|| {
-            classes::class(
-                "_ScriptedChatClient",
-                vec![],
-                vec![
-                    (
-                        "__init__",
-                        object::func("__init__", r#_ScriptedChatClient____init__),
-                    ),
-                    (
-                        "astream",
-                        object::func("astream", r#_ScriptedChatClient__astream),
-                    ),
-                    (
-                        "agenerate",
-                        object::func("agenerate", r#_ScriptedChatClient__agenerate),
-                    ),
-                ],
-            )
-        })
-        .clone()
-}
-
-fn r#_texto_chunk(__args: Args) -> Object {
-    let mut r#texto = __args.bind(0, "texto", None);
-    return object::call(
-        &object::name("backend.vtypes.message.VMessageChunk"),
-        Args::new(
-            vec![],
-            vec![("delta_text", object::local(&r#texto, "texto"))],
-        ),
-    );
-    Object::None
 }
 
 fn r#session_store(__args: Args) -> Object {
@@ -294,7 +201,7 @@ fn r#_handler(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-        "unit/test_tools_subagent_delegate.py:89",
+        "unit/test_tools_subagent_delegate.py:86",
         None,
     );
     return object::getattr(&object::local(&r#spec, "spec"), "handler");
@@ -309,9 +216,10 @@ fn r#TestDelegateToSubagent__test_solicitacao_trivial_nao_inicia_subagente(__arg
         let mut r#deps = Object::Unbound;
         let mut r#resultado = Object::Unbound;
         r#client = object::call(
-            &__class__ScriptedChatClient(),
+            &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
-                vec![object::list(vec![object::list(vec![r#_texto_chunk(
+                vec![object::list(vec![object::list(vec![object::call(
+                    &object::name("tests.chat_fakes.texto_chunk"),
                     Args::new(vec![object::str_("não deveria ser chamado")], vec![]),
                 )])])],
                 vec![],
@@ -367,7 +275,7 @@ fn r#TestDelegateToSubagent__test_solicitacao_trivial_nao_inicia_subagente(__arg
                 "startswith",
                 Args::new(vec![object::str_("Delegação não necessária")], vec![]),
             ),
-            "unit/test_tools_subagent_delegate.py:111",
+            "unit/test_tools_subagent_delegate.py:108",
             None,
         );
         object::assert_(
@@ -375,7 +283,7 @@ fn r#TestDelegateToSubagent__test_solicitacao_trivial_nao_inicia_subagente(__arg
                 &object::getattr(&object::local(&r#client, "client"), "chamadas"),
                 &Object::Int(0),
             ),
-            "unit/test_tools_subagent_delegate.py:112",
+            "unit/test_tools_subagent_delegate.py:109",
             None,
         );
         Object::None
@@ -392,7 +300,7 @@ fn r#TestDelegateToSubagent__test_registrada_no_tool_registry(__args: Args) -> O
         );
         object::assert_(
             &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-            "unit/test_tools_subagent_delegate.py:116",
+            "unit/test_tools_subagent_delegate.py:113",
             None,
         );
         object::assert_(
@@ -400,7 +308,7 @@ fn r#TestDelegateToSubagent__test_registrada_no_tool_registry(__args: Args) -> O
                 &object::getattr(&object::local(&r#spec, "spec"), "needs_ctx"),
                 &Object::Bool(true),
             ),
-            "unit/test_tools_subagent_delegate.py:117",
+            "unit/test_tools_subagent_delegate.py:114",
             None,
         );
         Object::None
@@ -418,9 +326,10 @@ fn r#TestDelegateToSubagent__test_delegacao_bem_sucedida_devolve_texto_do_subage
         let mut r#handler = Object::Unbound;
         let mut r#resultado = Object::Unbound;
         r#client = object::call(
-            &__class__ScriptedChatClient(),
+            &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
-                vec![object::list(vec![object::list(vec![r#_texto_chunk(
+                vec![object::list(vec![object::list(vec![object::call(
+                    &object::name("tests.chat_fakes.texto_chunk"),
                     Args::new(vec![object::str_("respondido pela SOUL")], vec![]),
                 )])])],
                 vec![],
@@ -476,7 +385,7 @@ fn r#TestDelegateToSubagent__test_delegacao_bem_sucedida_devolve_texto_do_subage
                 &object::local(&r#resultado, "resultado"),
                 &object::str_("respondido pela SOUL"),
             ),
-            "unit/test_tools_subagent_delegate.py:137",
+            "unit/test_tools_subagent_delegate.py:134",
             None,
         );
         Object::None
@@ -509,9 +418,10 @@ fn r#TestDelegateToSubagent__test_soul_inexistente_e_timeout_devolvem_erro_tipad
                     (
                         "chat_client",
                         object::call(
-                            &__class__ScriptedChatClient(),
+                            &object::name("tests.chat_fakes.ScriptedChatClient"),
                             Args::new(
-                                vec![object::list(vec![object::list(vec![r#_texto_chunk(
+                                vec![object::list(vec![object::list(vec![object::call(
+                                    &object::name("tests.chat_fakes.texto_chunk"),
                                     Args::new(vec![object::str_("nunca chamado")], vec![]),
                                 )])])],
                                 vec![],
@@ -551,7 +461,7 @@ fn r#TestDelegateToSubagent__test_soul_inexistente_e_timeout_devolvem_erro_tipad
                 "startswith",
                 Args::new(vec![object::str_("Error:")], vec![]),
             ),
-            "unit/test_tools_subagent_delegate.py:160",
+            "unit/test_tools_subagent_delegate.py:157",
             None,
         );
         object::assert_(
@@ -559,7 +469,7 @@ fn r#TestDelegateToSubagent__test_soul_inexistente_e_timeout_devolvem_erro_tipad
                 &object::str_("soul-que-nao-existe"),
                 &object::local(&r#resultado_inexistente, "resultado_inexistente"),
             ),
-            "unit/test_tools_subagent_delegate.py:161",
+            "unit/test_tools_subagent_delegate.py:158",
             None,
         );
         r#client_travado = object::call(&__class__HangingChatClient(), Args::new(vec![], vec![]));
@@ -629,7 +539,7 @@ fn r#TestDelegateToSubagent__test_soul_inexistente_e_timeout_devolvem_erro_tipad
                 "startswith",
                 Args::new(vec![object::str_("Subagente")], vec![]),
             ),
-            "unit/test_tools_subagent_delegate.py:178",
+            "unit/test_tools_subagent_delegate.py:175",
             None,
         );
         object::assert_(
@@ -637,7 +547,7 @@ fn r#TestDelegateToSubagent__test_soul_inexistente_e_timeout_devolvem_erro_tipad
                 &object::str_("cancelado por inatividade"),
                 &object::local(&r#resultado_timeout, "resultado_timeout"),
             ),
-            "unit/test_tools_subagent_delegate.py:179",
+            "unit/test_tools_subagent_delegate.py:176",
             None,
         );
         Object::None
@@ -669,7 +579,7 @@ fn r#TestDelegateToSubagent__test_sem_dependencias_injetadas_devolve_erro_tipado
                 "startswith",
                 Args::new(vec![object::str_("Error:")], vec![]),
             ),
-            "unit/test_tools_subagent_delegate.py:190",
+            "unit/test_tools_subagent_delegate.py:187",
             None,
         );
         object::assert_(
@@ -677,7 +587,7 @@ fn r#TestDelegateToSubagent__test_sem_dependencias_injetadas_devolve_erro_tipado
                 &object::str_("subagent_deps"),
                 &object::local(&r#resultado, "resultado"),
             ),
-            "unit/test_tools_subagent_delegate.py:191",
+            "unit/test_tools_subagent_delegate.py:188",
             None,
         );
         Object::None
@@ -694,14 +604,14 @@ fn r#TestShouldRequireApprovalObrigatorio__test_subagent_deps_sem_should_require
 ) -> Object {
     let mut self__ = __args.bind(0, "self", None);
     let mut r#session_store = __args.bind(1, "session_store", None);
-    let __manager3 = object::call(
+    let __manager2 = object::call(
         &object::name("pytest.raises"),
         Args::new(
             vec![object::name("builtins.TypeError")],
             vec![("match", object::str_("should_require_approval"))],
         ),
     );
-    let __flow = object::with(&__manager3, |__entered2| {
+    let __flow = object::with(&__manager2, |__entered1| {
         object::call(
             &object::name("backend.tools.subagent_delegate.SubagentDeps"),
             Args::new(
@@ -748,9 +658,10 @@ fn r#test_actionable_requests_do_not_require_execution_markers(__args: Args) -> 
         let mut r#client = Object::Unbound;
         let mut r#deps = Object::Unbound;
         r#client = object::call(
-            &__class__ScriptedChatClient(),
+            &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
-                vec![object::list(vec![object::list(vec![r#_texto_chunk(
+                vec![object::list(vec![object::list(vec![object::call(
+                    &object::name("tests.chat_fakes.texto_chunk"),
                     Args::new(vec![object::str_("feito")], vec![]),
                 )])])],
                 vec![],
@@ -804,7 +715,7 @@ fn r#test_actionable_requests_do_not_require_execution_markers(__args: Args) -> 
                 )),
                 &object::str_("feito"),
             ),
-            "unit/test_tools_subagent_delegate.py:231",
+            "unit/test_tools_subagent_delegate.py:228",
             None,
         );
         object::assert_(
@@ -812,7 +723,7 @@ fn r#test_actionable_requests_do_not_require_execution_markers(__args: Args) -> 
                 &object::getattr(&object::local(&r#client, "client"), "chamadas"),
                 &Object::Int(1),
             ),
-            "unit/test_tools_subagent_delegate.py:239",
+            "unit/test_tools_subagent_delegate.py:236",
             None,
         );
         Object::None
@@ -829,7 +740,7 @@ fn r#test_trivial_requests_remain_direct_only(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_tools_subagent_delegate.py:250",
+        "unit/test_tools_subagent_delegate.py:247",
         None,
     );
     Object::None

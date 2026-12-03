@@ -34,7 +34,7 @@ fn r#test_remote_health_distinguishes_invalid_credential(__args: Args) -> Object
                         ),
                         &object::str_("Bearer invalid-key"),
                     ),
-                    "unit/llm/systemone/test_systemone_decision_models.py:47",
+                    "unit/llm/systemone/test_systemone_decision_models.py:48",
                     None,
                 );
                 return object::call(
@@ -143,7 +143,7 @@ fn r#TestSystemOneTypesValidation__test_noul_question_and_answer_valid(__args: A
             &object::getattr(&object::local(&r#q, "q"), "type"),
             &object::str_("noul"),
         ),
-        "unit/llm/systemone/test_systemone_decision_models.py:68",
+        "unit/llm/systemone/test_systemone_decision_models.py:69",
         None,
     );
     r#ans = object::call(
@@ -161,7 +161,7 @@ fn r#TestSystemOneTypesValidation__test_noul_question_and_answer_valid(__args: A
             &object::getattr(&object::local(&r#ans, "ans"), "type"),
             &object::str_("noul"),
         ),
-        "unit/llm/systemone/test_systemone_decision_models.py:71",
+        "unit/llm/systemone/test_systemone_decision_models.py:72",
         None,
     );
     object::assert_(
@@ -169,7 +169,7 @@ fn r#TestSystemOneTypesValidation__test_noul_question_and_answer_valid(__args: A
             &object::getattr(&object::local(&r#ans, "ans"), "probability"),
             &Object::Float(0.85),
         ),
-        "unit/llm/systemone/test_systemone_decision_models.py:72",
+        "unit/llm/systemone/test_systemone_decision_models.py:73",
         None,
     );
     object::assert_(
@@ -177,7 +177,7 @@ fn r#TestSystemOneTypesValidation__test_noul_question_and_answer_valid(__args: A
             &object::getattr(&object::local(&r#ans, "ans"), "confidence"),
             &Object::Float(0.92),
         ),
-        "unit/llm/systemone/test_systemone_decision_models.py:73",
+        "unit/llm/systemone/test_systemone_decision_models.py:74",
         None,
     );
     Object::None
@@ -256,7 +256,7 @@ fn r#TestSystemOneTypesValidation__test_choice_question_options_integrity(__args
             ),
             &Object::Int(3),
         ),
-        "unit/llm/systemone/test_systemone_decision_models.py:90",
+        "unit/llm/systemone/test_systemone_decision_models.py:91",
         None,
     );
     let __manager10 = object::call(
@@ -353,7 +353,7 @@ fn r#TestSystemOneTypesValidation__test_choice_answer_distribution_bounds(__args
             &object::getattr(&object::local(&r#ans, "ans"), "selection"),
             &object::str_("code"),
         ),
-        "unit/llm/systemone/test_systemone_decision_models.py:111",
+        "unit/llm/systemone/test_systemone_decision_models.py:112",
         None,
     );
     let __manager16 = object::call(
@@ -414,7 +414,7 @@ fn r#TestSystemOneTypesValidation__test_score_question_and_answer_bounds(__args:
             &object::getattr(&object::local(&r#q, "q"), "min_score"),
             &Object::Float(1.0),
         ),
-        "unit/llm/systemone/test_systemone_decision_models.py:126",
+        "unit/llm/systemone/test_systemone_decision_models.py:127",
         None,
     );
     object::assert_(
@@ -422,7 +422,7 @@ fn r#TestSystemOneTypesValidation__test_score_question_and_answer_bounds(__args:
             &object::getattr(&object::local(&r#q, "q"), "max_score"),
             &Object::Float(5.0),
         ),
-        "unit/llm/systemone/test_systemone_decision_models.py:127",
+        "unit/llm/systemone/test_systemone_decision_models.py:128",
         None,
     );
     r#ans = object::call(
@@ -440,7 +440,7 @@ fn r#TestSystemOneTypesValidation__test_score_question_and_answer_bounds(__args:
             &object::getattr(&object::local(&r#ans, "ans"), "score"),
             &Object::Float(4.5),
         ),
-        "unit/llm/systemone/test_systemone_decision_models.py:130",
+        "unit/llm/systemone/test_systemone_decision_models.py:131",
         None,
     );
     let __manager18 = object::call(
@@ -667,7 +667,7 @@ fn r#TestClefLocalAdapter__test_clef_local_decide_success(__args: Args) -> Objec
                             &object::local(&r#url, "url"),
                             &object::str_("http://127.0.0.1:8080/v1/systemone"),
                         ),
-                        "unit/llm/systemone/test_systemone_decision_models.py:188",
+                        "unit/llm/systemone/test_systemone_decision_models.py:189",
                         None,
                     );
                     return object::call(
@@ -712,7 +712,7 @@ fn r#TestClefLocalAdapter__test_clef_local_decide_success(__args: Args) -> Objec
                     vec![],
                 ),
             ),
-            "unit/llm/systemone/test_systemone_decision_models.py:194",
+            "unit/llm/systemone/test_systemone_decision_models.py:195",
             None,
         );
         object::assert_(
@@ -726,7 +726,7 @@ fn r#TestClefLocalAdapter__test_clef_local_decide_success(__args: Args) -> Objec
                 ),
                 &Object::Int(3),
             ),
-            "unit/llm/systemone/test_systemone_decision_models.py:195",
+            "unit/llm/systemone/test_systemone_decision_models.py:196",
             None,
         );
         object::assert_(
@@ -743,7 +743,7 @@ fn r#TestClefLocalAdapter__test_clef_local_decide_success(__args: Args) -> Objec
                     vec![],
                 ),
             ),
-            "unit/llm/systemone/test_systemone_decision_models.py:196",
+            "unit/llm/systemone/test_systemone_decision_models.py:197",
             None,
         );
         object::assert_(
@@ -757,7 +757,7 @@ fn r#TestClefLocalAdapter__test_clef_local_decide_success(__args: Args) -> Objec
                 ),
                 &Object::Float(0.95),
             ),
-            "unit/llm/systemone/test_systemone_decision_models.py:197",
+            "unit/llm/systemone/test_systemone_decision_models.py:198",
             None,
         );
         object::assert_(
@@ -774,7 +774,7 @@ fn r#TestClefLocalAdapter__test_clef_local_decide_success(__args: Args) -> Objec
                     vec![],
                 ),
             ),
-            "unit/llm/systemone/test_systemone_decision_models.py:198",
+            "unit/llm/systemone/test_systemone_decision_models.py:199",
             None,
         );
         object::assert_(
@@ -788,7 +788,7 @@ fn r#TestClefLocalAdapter__test_clef_local_decide_success(__args: Args) -> Objec
                 ),
                 &object::str_("high"),
             ),
-            "unit/llm/systemone/test_systemone_decision_models.py:199",
+            "unit/llm/systemone/test_systemone_decision_models.py:200",
             None,
         );
         object::assert_(
@@ -805,7 +805,7 @@ fn r#TestClefLocalAdapter__test_clef_local_decide_success(__args: Args) -> Objec
                     vec![],
                 ),
             ),
-            "unit/llm/systemone/test_systemone_decision_models.py:200",
+            "unit/llm/systemone/test_systemone_decision_models.py:201",
             None,
         );
         object::assert_(
@@ -819,7 +819,7 @@ fn r#TestClefLocalAdapter__test_clef_local_decide_success(__args: Args) -> Objec
                 ),
                 &Object::Float(9.0),
             ),
-            "unit/llm/systemone/test_systemone_decision_models.py:201",
+            "unit/llm/systemone/test_systemone_decision_models.py:202",
             None,
         );
         object::assert_(
@@ -833,7 +833,7 @@ fn r#TestClefLocalAdapter__test_clef_local_decide_success(__args: Args) -> Objec
                 ),
                 &Object::Int(135),
             ),
-            "unit/llm/systemone/test_systemone_decision_models.py:202",
+            "unit/llm/systemone/test_systemone_decision_models.py:203",
             None,
         );
         Object::None
@@ -1154,7 +1154,7 @@ fn r#TestApiAdapters__test_clef_api_adapter_requires_account_id(__args: Args) ->
             &object::getattr(&object::local(&r#parameter, "parameter"), "default"),
             &object::name("inspect.Parameter.empty"),
         ),
-        "unit/llm/systemone/test_systemone_decision_models.py:262",
+        "unit/llm/systemone/test_systemone_decision_models.py:267",
         None,
     );
     let __manager28 = object::call(
@@ -1359,7 +1359,7 @@ fn r#TestApiAdapters__test_clef_api_uses_requested_model_in_endpoint(__args: Arg
                     vec![],
                 ),
             ),
-            "unit/llm/systemone/test_systemone_decision_models.py:304",
+            "unit/llm/systemone/test_systemone_decision_models.py:309",
             None,
         );
         Object::None
@@ -1493,7 +1493,7 @@ fn r#TestApiAdapters__test_clef_api_unwraps_cloudflare_success_envelope(__args: 
                     vec![],
                 ),
             ),
-            "unit/llm/systemone/test_systemone_decision_models.py:342",
+            "unit/llm/systemone/test_systemone_decision_models.py:347",
             None,
         );
         object::assert_(
@@ -1501,7 +1501,7 @@ fn r#TestApiAdapters__test_clef_api_unwraps_cloudflare_success_envelope(__args: 
                 &object::getattr(&object::local(&r#answer, "answer"), "probability"),
                 &Object::Float(0.8),
             ),
-            "unit/llm/systemone/test_systemone_decision_models.py:343",
+            "unit/llm/systemone/test_systemone_decision_models.py:348",
             None,
         );
         Object::None
@@ -1692,7 +1692,7 @@ fn r#TestApiAdapters__test_jev_api_adapter_decide_success(__args: Args) -> Objec
                                 vec![],
                             ),
                         ),
-                        "unit/llm/systemone/test_systemone_decision_models.py:391",
+                        "unit/llm/systemone/test_systemone_decision_models.py:396",
                         None,
                     );
                     object::assert_(
@@ -1704,7 +1704,7 @@ fn r#TestApiAdapters__test_jev_api_adapter_decide_success(__args: Args) -> Objec
                             ),
                             &object::str_("Bearer jev_secret_test_key"),
                         ),
-                        "unit/llm/systemone/test_systemone_decision_models.py:392",
+                        "unit/llm/systemone/test_systemone_decision_models.py:397",
                         None,
                     );
                     return object::call(
@@ -1746,7 +1746,7 @@ fn r#TestApiAdapters__test_jev_api_adapter_decide_success(__args: Args) -> Objec
                 ),
                 &object::str_("noul"),
             ),
-            "unit/llm/systemone/test_systemone_decision_models.py:397",
+            "unit/llm/systemone/test_systemone_decision_models.py:402",
             None,
         );
         object::assert_(
@@ -1763,7 +1763,7 @@ fn r#TestApiAdapters__test_jev_api_adapter_decide_success(__args: Args) -> Objec
                     vec![],
                 ),
             ),
-            "unit/llm/systemone/test_systemone_decision_models.py:398",
+            "unit/llm/systemone/test_systemone_decision_models.py:403",
             None,
         );
         object::assert_(
@@ -1777,7 +1777,7 @@ fn r#TestApiAdapters__test_jev_api_adapter_decide_success(__args: Args) -> Objec
                 ),
                 &Object::Float(0.88),
             ),
-            "unit/llm/systemone/test_systemone_decision_models.py:399",
+            "unit/llm/systemone/test_systemone_decision_models.py:404",
             None,
         );
         Object::None
@@ -1906,7 +1906,7 @@ fn r#TestDecisionPolicyEngine__test_high_impact_always_requires_hitl(__args: Arg
                 &object::getattr(&object::local(&r#eval_result, "eval_result"), "outcome"),
                 &object::str_("requires_hitl"),
             ),
-            "unit/llm/systemone/test_systemone_decision_models.py:421",
+            "unit/llm/systemone/test_systemone_decision_models.py:426",
             None,
         );
         object::assert_(
@@ -1917,7 +1917,7 @@ fn r#TestDecisionPolicyEngine__test_high_impact_always_requires_hitl(__args: Arg
                 ),
                 &Object::Bool(true),
             ),
-            "unit/llm/systemone/test_systemone_decision_models.py:422",
+            "unit/llm/systemone/test_systemone_decision_models.py:427",
             None,
         );
         object::assert_(
@@ -1925,7 +1925,7 @@ fn r#TestDecisionPolicyEngine__test_high_impact_always_requires_hitl(__args: Arg
                 &object::str_("alto impacto"),
                 &object::getattr(&object::local(&r#eval_result, "eval_result"), "reason"),
             ),
-            "unit/llm/systemone/test_systemone_decision_models.py:423",
+            "unit/llm/systemone/test_systemone_decision_models.py:428",
             None,
         );
         Object::None
@@ -2004,7 +2004,7 @@ fn r#TestDecisionPolicyEngine__test_low_confidence_requires_hitl(__args: Args) -
                 &object::getattr(&object::local(&r#eval_result, "eval_result"), "outcome"),
                 &object::str_("requires_hitl"),
             ),
-            "unit/llm/systemone/test_systemone_decision_models.py:441",
+            "unit/llm/systemone/test_systemone_decision_models.py:446",
             None,
         );
         object::assert_(
@@ -2012,7 +2012,7 @@ fn r#TestDecisionPolicyEngine__test_low_confidence_requires_hitl(__args: Args) -
                 &object::str_("abaixo do limiar de segurança"),
                 &object::getattr(&object::local(&r#eval_result, "eval_result"), "reason"),
             ),
-            "unit/llm/systemone/test_systemone_decision_models.py:442",
+            "unit/llm/systemone/test_systemone_decision_models.py:447",
             None,
         );
         Object::None
@@ -2093,7 +2093,7 @@ fn r#TestDecisionPolicyEngine__test_choice_tie_triggers_hitl(__args: Args) -> Ob
                 &object::getattr(&object::local(&r#eval_result, "eval_result"), "outcome"),
                 &object::str_("requires_hitl"),
             ),
-            "unit/llm/systemone/test_systemone_decision_models.py:466",
+            "unit/llm/systemone/test_systemone_decision_models.py:471",
             None,
         );
         object::assert_(
@@ -2101,7 +2101,7 @@ fn r#TestDecisionPolicyEngine__test_choice_tie_triggers_hitl(__args: Args) -> Ob
                 &object::str_("Empate ou ambiguidade"),
                 &object::getattr(&object::local(&r#eval_result, "eval_result"), "reason"),
             ),
-            "unit/llm/systemone/test_systemone_decision_models.py:467",
+            "unit/llm/systemone/test_systemone_decision_models.py:472",
             None,
         );
         Object::None
@@ -2215,7 +2215,7 @@ fn r#TestDecisionPolicyEngine__test_remote_fallback_policy_disabled_by_default(
                 &object::getattr(&object::local(&r#result, "result"), "outcome"),
                 &object::str_("requires_hitl"),
             ),
-            "unit/llm/systemone/test_systemone_decision_models.py:500",
+            "unit/llm/systemone/test_systemone_decision_models.py:507",
             None,
         );
         object::assert_(
@@ -2223,7 +2223,7 @@ fn r#TestDecisionPolicyEngine__test_remote_fallback_policy_disabled_by_default(
                 &object::str_("Falha no provedor de decisão"),
                 &object::getattr(&object::local(&r#result, "result"), "reason"),
             ),
-            "unit/llm/systemone/test_systemone_decision_models.py:501",
+            "unit/llm/systemone/test_systemone_decision_models.py:508",
             None,
         );
         Object::None
@@ -2247,7 +2247,7 @@ fn r#TestSettingsAndSecrets__test_mask_secret(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/llm/systemone/test_systemone_decision_models.py:509",
+        "unit/llm/systemone/test_systemone_decision_models.py:516",
         None,
     );
     r#short_mask = object::call(
@@ -2256,7 +2256,7 @@ fn r#TestSettingsAndSecrets__test_mask_secret(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#short_mask, "short_mask"), &Object::None),
-        "unit/llm/systemone/test_systemone_decision_models.py:511",
+        "unit/llm/systemone/test_systemone_decision_models.py:518",
         None,
     );
     object::assert_(
@@ -2265,7 +2265,7 @@ fn r#TestSettingsAndSecrets__test_mask_secret(__args: Args) -> Object {
             "startswith",
             Args::new(vec![object::str_("********#")], vec![]),
         ),
-        "unit/llm/systemone/test_systemone_decision_models.py:512",
+        "unit/llm/systemone/test_systemone_decision_models.py:519",
         None,
     );
     r#long_mask = object::call(
@@ -2274,7 +2274,7 @@ fn r#TestSettingsAndSecrets__test_mask_secret(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#long_mask, "long_mask"), &Object::None),
-        "unit/llm/systemone/test_systemone_decision_models.py:514",
+        "unit/llm/systemone/test_systemone_decision_models.py:521",
         None,
     );
     object::assert_(
@@ -2283,7 +2283,7 @@ fn r#TestSettingsAndSecrets__test_mask_secret(__args: Args) -> Object {
             "startswith",
             Args::new(vec![object::str_("********#")], vec![]),
         ),
-        "unit/llm/systemone/test_systemone_decision_models.py:515",
+        "unit/llm/systemone/test_systemone_decision_models.py:522",
         None,
     );
     object::assert_(
@@ -2291,7 +2291,7 @@ fn r#TestSettingsAndSecrets__test_mask_secret(__args: Args) -> Object {
             &object::str_("vst"),
             &object::local(&r#long_mask, "long_mask"),
         ),
-        "unit/llm/systemone/test_systemone_decision_models.py:516",
+        "unit/llm/systemone/test_systemone_decision_models.py:523",
         None,
     );
     object::assert_(
@@ -2299,7 +2299,7 @@ fn r#TestSettingsAndSecrets__test_mask_secret(__args: Args) -> Object {
             &object::str_("6789"),
             &object::local(&r#long_mask, "long_mask"),
         ),
-        "unit/llm/systemone/test_systemone_decision_models.py:517",
+        "unit/llm/systemone/test_systemone_decision_models.py:524",
         None,
     );
     Object::None
@@ -2326,7 +2326,7 @@ fn r#TestSettingsAndSecrets__test_provider_factory(__args: Args) -> Object {
             &object::getattr(&object::local(&r#p_local, "p_local"), "provider_id"),
             &object::str_("clef-local"),
         ),
-        "unit/llm/systemone/test_systemone_decision_models.py:523",
+        "unit/llm/systemone/test_systemone_decision_models.py:530",
         None,
     );
     r#s_clef = object::call(
@@ -2351,7 +2351,7 @@ fn r#TestSettingsAndSecrets__test_provider_factory(__args: Args) -> Object {
             &object::getattr(&object::local(&r#p_clef, "p_clef"), "provider_id"),
             &object::str_("clef-api"),
         ),
-        "unit/llm/systemone/test_systemone_decision_models.py:527",
+        "unit/llm/systemone/test_systemone_decision_models.py:534",
         None,
     );
     r#s_jev = object::call(
@@ -2370,7 +2370,7 @@ fn r#TestSettingsAndSecrets__test_provider_factory(__args: Args) -> Object {
             &object::getattr(&object::local(&r#p_jev, "p_jev"), "provider_id"),
             &object::str_("jev-api"),
         ),
-        "unit/llm/systemone/test_systemone_decision_models.py:531",
+        "unit/llm/systemone/test_systemone_decision_models.py:538",
         None,
     );
     Object::None
@@ -2411,7 +2411,7 @@ fn r#TestSettingsAndSecrets__test_local_provider_advertises_configured_model(
                     "supported_models",
                 ),
             ),
-            "unit/llm/systemone/test_systemone_decision_models.py:541",
+            "unit/llm/systemone/test_systemone_decision_models.py:548",
             None,
         );
         Object::None
@@ -2442,7 +2442,7 @@ fn r#TestSettingsAndSecrets__test_local_provider_rejects_empty_model_configurati
                     "supported_models",
                 ),
             ),
-            "unit/llm/systemone/test_systemone_decision_models.py:548",
+            "unit/llm/systemone/test_systemone_decision_models.py:555",
             None,
         );
         Object::None

@@ -47,15 +47,15 @@ fn r#_port_from_url(url__arg: String) -> i64 {
                 vec![],
             ),
         ),
-        "unit/test_nats_sidecar_real.py:40",
+        "unit/test_nats_sidecar_real.py:41",
     );
-    convert::to::<i64>(&Object::None, "unit/test_nats_sidecar_real.py:39")
+    convert::to::<i64>(&Object::None, "unit/test_nats_sidecar_real.py:40")
 }
 
 fn r#_port_from_url__call(__args: Args) -> Object {
     Object::from(r#_port_from_url(convert::to::<String>(
         &__args.bind(0, "url", None),
-        "unit/test_nats_sidecar_real.py:39",
+        "unit/test_nats_sidecar_real.py:40",
     )))
 }
 
@@ -90,7 +90,7 @@ fn r#_port_is_open(port__arg: i64, timeout__arg: f64) -> bool {
             if object::matches(&__raised, &object::name("builtins.OSError")) {
                 return convert::to::<bool>(
                     &Object::Bool(false),
-                    "unit/test_nats_sidecar_real.py:48",
+                    "unit/test_nats_sidecar_real.py:49",
                 );
                 Flow::Normal
             } else {
@@ -104,18 +104,18 @@ fn r#_port_is_open(port__arg: i64, timeout__arg: f64) -> bool {
         Flow::Continue => {}
         Flow::Normal => {}
     }
-    convert::to::<bool>(&Object::None, "unit/test_nats_sidecar_real.py:43")
+    convert::to::<bool>(&Object::None, "unit/test_nats_sidecar_real.py:44")
 }
 
 fn r#_port_is_open__call(__args: Args) -> Object {
     Object::from(r#_port_is_open(
         convert::to::<i64>(
             &__args.bind(0, "port", None),
-            "unit/test_nats_sidecar_real.py:43",
+            "unit/test_nats_sidecar_real.py:44",
         ),
         convert::to::<f64>(
             &__args.bind(1, "timeout", Some(Object::Float(1.0))),
-            "unit/test_nats_sidecar_real.py:43",
+            "unit/test_nats_sidecar_real.py:44",
         ),
     ))
 }
@@ -131,7 +131,7 @@ fn r#test_ensure_nats_sidecar_sobe_processo_real_e_url_responde(__args: Args) ->
         ));
         object::assert_(
             &object::is_not(&object::local(&r#url, "url"), &Object::None),
-            "unit/test_nats_sidecar_real.py:55",
+            "unit/test_nats_sidecar_real.py:56",
             None,
         );
         object::assert_(
@@ -140,13 +140,13 @@ fn r#test_ensure_nats_sidecar_sobe_processo_real_e_url_responde(__args: Args) ->
                 "startswith",
                 Args::new(vec![object::str_("nats://127.0.0.1:")], vec![]),
             ),
-            "unit/test_nats_sidecar_real.py:56",
+            "unit/test_nats_sidecar_real.py:57",
             None,
         );
         r#port = r#_port_from_url__call(Args::new(vec![object::local(&r#url, "url")], vec![]));
         object::assert_(
             &r#_port_is_open__call(Args::new(vec![object::local(&r#port, "port")], vec![])),
-            "unit/test_nats_sidecar_real.py:58",
+            "unit/test_nats_sidecar_real.py:59",
             Some(object::str_("porta do nats-server deveria estar escutando")),
         );
         object::assert_(
@@ -154,7 +154,7 @@ fn r#test_ensure_nats_sidecar_sobe_processo_real_e_url_responde(__args: Args) ->
                 &object::name("backend.scheduling.nats_sidecar._proc"),
                 &Object::None,
             ),
-            "unit/test_nats_sidecar_real.py:59",
+            "unit/test_nats_sidecar_real.py:60",
             None,
         );
         object::assert_(
@@ -162,7 +162,7 @@ fn r#test_ensure_nats_sidecar_sobe_processo_real_e_url_responde(__args: Args) ->
                 &object::name("backend.scheduling.nats_sidecar._proc.returncode"),
                 &Object::None,
             ),
-            "unit/test_nats_sidecar_real.py:60",
+            "unit/test_nats_sidecar_real.py:61",
             Some(object::str_("processo deveria seguir vivo")),
         );
         object::await_(object::call(
@@ -219,7 +219,7 @@ fn r#test_ensure_nats_sidecar_reusa_processo_ja_rodando_de_verdade(__args: Args)
                 &object::name("backend.scheduling.nats_sidecar._proc"),
                 &Object::None,
             ),
-            "unit/test_nats_sidecar_real.py:75",
+            "unit/test_nats_sidecar_real.py:76",
             None,
         );
         r#first_pid = object::name("backend.scheduling.nats_sidecar._proc.pid");
@@ -232,7 +232,7 @@ fn r#test_ensure_nats_sidecar_reusa_processo_ja_rodando_de_verdade(__args: Args)
                 &object::name("backend.scheduling.nats_sidecar._proc"),
                 &Object::None,
             ),
-            "unit/test_nats_sidecar_real.py:79",
+            "unit/test_nats_sidecar_real.py:80",
             None,
         );
         r#second_pid = object::name("backend.scheduling.nats_sidecar._proc.pid");
@@ -241,7 +241,7 @@ fn r#test_ensure_nats_sidecar_reusa_processo_ja_rodando_de_verdade(__args: Args)
                 &object::local(&r#second_url, "second_url"),
                 &object::local(&r#first_url, "first_url"),
             ),
-            "unit/test_nats_sidecar_real.py:82",
+            "unit/test_nats_sidecar_real.py:83",
             None,
         );
         object::assert_(
@@ -249,7 +249,7 @@ fn r#test_ensure_nats_sidecar_reusa_processo_ja_rodando_de_verdade(__args: Args)
                 &object::local(&r#second_pid, "second_pid"),
                 &object::local(&r#first_pid, "first_pid"),
             ),
-            "unit/test_nats_sidecar_real.py:83",
+            "unit/test_nats_sidecar_real.py:84",
             None,
         );
         Object::None
@@ -275,7 +275,7 @@ fn r#test_stop_nats_sidecar_e_idempotente_com_processo_real(__args: Args) -> Obj
                 &object::name("backend.scheduling.nats_sidecar._proc"),
                 &Object::None,
             ),
-            "unit/test_nats_sidecar_real.py:93",
+            "unit/test_nats_sidecar_real.py:94",
             None,
         );
         object::assert_(
@@ -283,7 +283,7 @@ fn r#test_stop_nats_sidecar_e_idempotente_com_processo_real(__args: Args) -> Obj
                 &object::name("backend.scheduling.nats_sidecar._url"),
                 &Object::None,
             ),
-            "unit/test_nats_sidecar_real.py:94",
+            "unit/test_nats_sidecar_real.py:95",
             None,
         );
         Object::None
@@ -320,7 +320,7 @@ fn r#test_ensure_nats_sidecar_chamado_concorrentemente_nao_duplica_processo(
         r#url_b = __values5[1].clone();
         object::assert_(
             &object::is_not(&object::local(&r#url_a, "url_a"), &Object::None),
-            "unit/test_nats_sidecar_real.py:111",
+            "unit/test_nats_sidecar_real.py:112",
             None,
         );
         object::assert_(
@@ -328,13 +328,13 @@ fn r#test_ensure_nats_sidecar_chamado_concorrentemente_nao_duplica_processo(
                 &object::local(&r#url_a, "url_a"),
                 &object::local(&r#url_b, "url_b"),
             ),
-            "unit/test_nats_sidecar_real.py:112",
+            "unit/test_nats_sidecar_real.py:113",
             None,
         );
         r#port = r#_port_from_url__call(Args::new(vec![object::local(&r#url_a, "url_a")], vec![]));
         object::assert_(
             &r#_port_is_open__call(Args::new(vec![object::local(&r#port, "port")], vec![])),
-            "unit/test_nats_sidecar_real.py:114",
+            "unit/test_nats_sidecar_real.py:115",
             None,
         );
         Object::None

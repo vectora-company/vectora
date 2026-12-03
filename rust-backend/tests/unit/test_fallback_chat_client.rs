@@ -47,6 +47,20 @@ fn r#_FakeChatClient__agenerate(__args: Args) -> Object {
         )) {
             object::raise(object::local(&r#resultado, "resultado"));
         }
+        object::assert_(
+            &object::call(
+                &object::name("builtins.isinstance"),
+                Args::new(
+                    vec![
+                        object::local(&r#resultado, "resultado"),
+                        object::name("backend.vtypes.message.VMessage"),
+                    ],
+                    vec![],
+                ),
+            ),
+            "unit/test_fallback_chat_client.py:49",
+            None,
+        );
         return object::local(&r#resultado, "resultado");
         Object::None
     })
@@ -60,6 +74,20 @@ fn r#_FakeChatClient__astream(__args: Args) -> Object {
     let mut r#max_tokens = __args.bind(18446744073709551615, "max_tokens", Some(Object::None));
     object::generator(move |__yield| {
         let mut r#item = Object::Unbound;
+        object::assert_(
+            &object::call(
+                &object::name("builtins.isinstance"),
+                Args::new(
+                    vec![
+                        object::getattr(&object::local(&self__, "self"), "_comportamento"),
+                        object::name("builtins.list"),
+                    ],
+                    vec![],
+                ),
+            ),
+            "unit/test_fallback_chat_client.py:60",
+            None,
+        );
         for __item1 in object::iter(&object::getattr(
             &object::local(&self__, "self"),
             "_comportamento",
@@ -77,6 +105,20 @@ fn r#_FakeChatClient__astream(__args: Args) -> Object {
             )) {
                 object::raise(object::local(&r#item, "item"));
             }
+            object::assert_(
+                &object::call(
+                    &object::name("builtins.isinstance"),
+                    Args::new(
+                        vec![
+                            object::local(&r#item, "item"),
+                            object::name("backend.vtypes.message.VMessageChunk"),
+                        ],
+                        vec![],
+                    ),
+                ),
+                "unit/test_fallback_chat_client.py:64",
+                None,
+            );
             __yield.send(object::local(&r#item, "item"));
         }
         Object::None
@@ -281,7 +323,7 @@ fn r#TestAgenerate__test_managed_llamacpp_e_iniciado_antes_de_resolver_candidato
                 )),
                 &object::list(vec![object::str_("llamacpp:qwen")]),
             ),
-            "unit/test_fallback_chat_client.py:91",
+            "unit/test_fallback_chat_client.py:118",
             None,
         );
         object::assert_(
@@ -289,7 +331,7 @@ fn r#TestAgenerate__test_managed_llamacpp_e_iniciado_antes_de_resolver_candidato
                 &object::cell_get(&r#chamado, "chamado"),
                 &Object::Bool(true),
             ),
-            "unit/test_fallback_chat_client.py:92",
+            "unit/test_fallback_chat_client.py:119",
             None,
         );
         Object::None
@@ -350,7 +392,7 @@ fn r#TestAgenerate__test_usa_o_primario_quando_nao_ha_erro(__args: Args) -> Obje
                 ),
                 &object::str_("do primário"),
             ),
-            "unit/test_fallback_chat_client.py:105",
+            "unit/test_fallback_chat_client.py:134",
             None,
         );
         Object::None
@@ -462,7 +504,7 @@ fn r#TestAgenerate__test_erro_de_quota_troca_para_o_proximo_da_cadeia(__args: Ar
                 ),
                 &object::str_("do fallback"),
             ),
-            "unit/test_fallback_chat_client.py:129",
+            "unit/test_fallback_chat_client.py:158",
             None,
         );
         object::assert_(
@@ -470,7 +512,7 @@ fn r#TestAgenerate__test_erro_de_quota_troca_para_o_proximo_da_cadeia(__args: Ar
                 &object::getattr(&object::local(&r#cliente, "cliente"), "last_model_id"),
                 &object::str_("anthropic:claude-sonnet"),
             ),
-            "unit/test_fallback_chat_client.py:130",
+            "unit/test_fallback_chat_client.py:159",
             None,
         );
         object::assert_(
@@ -481,7 +523,7 @@ fn r#TestAgenerate__test_erro_de_quota_troca_para_o_proximo_da_cadeia(__args: Ar
                     object::str_("anthropic:claude-sonnet"),
                 ])]),
             ),
-            "unit/test_fallback_chat_client.py:131",
+            "unit/test_fallback_chat_client.py:160",
             None,
         );
         Object::None
@@ -741,7 +783,7 @@ fn r#TestAgenerate__test_modelo_ativo_desconhecido_tenta_imagem_sem_bloqueio(
                 ),
                 &object::str_("ok"),
             ),
-            "unit/test_fallback_chat_client.py:185",
+            "unit/test_fallback_chat_client.py:214",
             None,
         );
         Object::None
@@ -826,7 +868,7 @@ fn r#TestAgenerate__test_ignora_fallback_de_imagem_sem_credencial(__args: Args) 
                 )),
                 &object::list(vec![object::str_("cohere:command-a")]),
             ),
-            "unit/test_fallback_chat_client.py:210",
+            "unit/test_fallback_chat_client.py:241",
             None,
         );
         Object::None
@@ -918,7 +960,7 @@ fn r#TestAstream__test_chunks_do_primario_saem_direto(__args: Args) -> Object {
                 ),
                 &object::str_("ab"),
             ),
-            "unit/test_fallback_chat_client.py:231",
+            "unit/test_fallback_chat_client.py:264",
             None,
         );
         Object::None
@@ -1027,7 +1069,7 @@ fn r#TestAstream__test_erro_de_quota_antes_do_primeiro_chunk_troca_de_provider(
                 ),
                 &object::str_("do fallback"),
             ),
-            "unit/test_fallback_chat_client.py:253",
+            "unit/test_fallback_chat_client.py:286",
             None,
         );
         Object::None
@@ -1174,7 +1216,7 @@ fn r#TestAstream__test_erro_depois_de_ja_ter_streamado_chunk_propaga_sem_trocar(
                 },
                 &object::list(vec![object::str_("parcial")]),
             ),
-            "unit/test_fallback_chat_client.py:285",
+            "unit/test_fallback_chat_client.py:318",
             None,
         );
         Object::None

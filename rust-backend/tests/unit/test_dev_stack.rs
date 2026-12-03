@@ -68,7 +68,7 @@ fn r#test_defaults_env_contem_urls_da_stack(__args: Args) -> Object {
             ]),
             &object::local(&r#defaults, "defaults"),
         ),
-        "unit/test_dev_stack.py:37",
+        "unit/test_dev_stack.py:38",
         None,
     );
     object::assert_(
@@ -83,7 +83,7 @@ fn r#test_defaults_env_contem_urls_da_stack(__args: Args) -> Object {
             ]),
             &object::local(&r#defaults, "defaults"),
         ),
-        "unit/test_dev_stack.py:38",
+        "unit/test_dev_stack.py:39",
         None,
     );
     object::assert_(
@@ -98,7 +98,7 @@ fn r#test_defaults_env_contem_urls_da_stack(__args: Args) -> Object {
             ]),
             &object::local(&r#defaults, "defaults"),
         ),
-        "unit/test_dev_stack.py:39",
+        "unit/test_dev_stack.py:40",
         None,
     );
     object::assert_(
@@ -113,7 +113,7 @@ fn r#test_defaults_env_contem_urls_da_stack(__args: Args) -> Object {
             ]),
             &object::local(&r#defaults, "defaults"),
         ),
-        "unit/test_dev_stack.py:40",
+        "unit/test_dev_stack.py:41",
         None,
     );
     Object::None
@@ -127,7 +127,7 @@ fn r#test_nenhum_servico_sem_credencial(__args: Args) -> Object {
             &object::str_("redis://:"),
             &object::name("backend.storage.dev_stack.DEFAULT_REDIS_URL"),
         ),
-        "unit/test_dev_stack.py:46",
+        "unit/test_dev_stack.py:47",
         None,
     );
     object::assert_(
@@ -135,7 +135,7 @@ fn r#test_nenhum_servico_sem_credencial(__args: Args) -> Object {
             &object::name("backend.storage.dev_stack.DEFAULT_QDRANT_API_KEY"),
             &object::str_("vectora"),
         ),
-        "unit/test_dev_stack.py:47",
+        "unit/test_dev_stack.py:48",
         None,
     );
     r#redis = object::call(
@@ -164,7 +164,7 @@ fn r#test_nenhum_servico_sem_credencial(__args: Args) -> Object {
             &object::str_("--requirepass"),
             &object::getattr(&object::local(&r#redis, "redis"), "command"),
         ),
-        "unit/test_dev_stack.py:49",
+        "unit/test_dev_stack.py:50",
         None,
     );
     r#qdrant = object::call(
@@ -210,7 +210,7 @@ fn r#test_nenhum_servico_sem_credencial(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_dev_stack.py:51",
+        "unit/test_dev_stack.py:52",
         None,
     );
     Object::None
@@ -229,7 +229,7 @@ fn r#test_portas_publicadas_apenas_em_localhost(__args: Args) -> Object {
                     "startswith",
                     Args::new(vec![object::str_("127.0.0.1:")], vec![]),
                 ),
-                "unit/test_dev_stack.py:58",
+                "unit/test_dev_stack.py:59",
                 Some(object::fstring(vec![
                     object::format_value(
                         &object::getattr(&object::local(&r#spec, "spec"), "name"),
@@ -275,7 +275,7 @@ fn r#test_settings_carregam_defaults_de_infra(__args: Args) -> Object {
             &object::getattr(&object::local(&r#s, "s"), "postgres_dsn"),
             &object::name("backend.storage.dev_stack.DEFAULT_POSTGRES_DSN"),
         ),
-        "unit/test_dev_stack.py:71",
+        "unit/test_dev_stack.py:72",
         None,
     );
     object::assert_(
@@ -283,7 +283,7 @@ fn r#test_settings_carregam_defaults_de_infra(__args: Args) -> Object {
             &object::getattr(&object::local(&r#s, "s"), "redis_url"),
             &object::name("backend.storage.dev_stack.DEFAULT_REDIS_URL"),
         ),
-        "unit/test_dev_stack.py:72",
+        "unit/test_dev_stack.py:73",
         None,
     );
     object::assert_(
@@ -291,7 +291,7 @@ fn r#test_settings_carregam_defaults_de_infra(__args: Args) -> Object {
             &object::getattr(&object::local(&r#s, "s"), "qdrant_url"),
             &object::name("backend.storage.dev_stack.DEFAULT_QDRANT_URL"),
         ),
-        "unit/test_dev_stack.py:73",
+        "unit/test_dev_stack.py:74",
         None,
     );
     object::assert_(
@@ -299,7 +299,7 @@ fn r#test_settings_carregam_defaults_de_infra(__args: Args) -> Object {
             &object::getattr(&object::local(&r#s, "s"), "qdrant_api_key"),
             &object::name("backend.storage.dev_stack.DEFAULT_QDRANT_API_KEY"),
         ),
-        "unit/test_dev_stack.py:74",
+        "unit/test_dev_stack.py:75",
         None,
     );
     Object::None
@@ -346,7 +346,7 @@ fn r#test_specs_usam_imagens_compativeis_com_compose(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#spec, "spec"), "image"),
                 &object::local(&r#compose, "compose"),
             ),
-            "unit/test_dev_stack.py:86",
+            "unit/test_dev_stack.py:87",
             Some(object::fstring(vec![
                 object::str_("imagem "),
                 object::format_value(
@@ -363,7 +363,7 @@ fn r#test_specs_usam_imagens_compativeis_com_compose(__args: Args) -> Object {
             &object::str_("redis/redis-stack-server"),
             &object::local(&r#compose, "compose"),
         ),
-        "unit/test_dev_stack.py:87",
+        "unit/test_dev_stack.py:88",
         None,
     );
     Object::None
@@ -397,7 +397,7 @@ fn r#test_connection_urls_mapeia_constantes(__args: Args) -> Object {
                 ),
             ]),
         ),
-        "unit/test_dev_stack.py:93",
+        "unit/test_dev_stack.py:94",
         None,
     );
     Object::None
@@ -422,7 +422,7 @@ fn r#test_connection_defaults_traz_url_e_start_command(__args: Args) -> Object {
             ),
             &object::name("backend.storage.dev_stack.DEFAULT_POSTGRES_DSN"),
         ),
-        "unit/test_dev_stack.py:111",
+        "unit/test_dev_stack.py:112",
         None,
     );
     object::assert_(
@@ -436,7 +436,7 @@ fn r#test_connection_defaults_traz_url_e_start_command(__args: Args) -> Object {
             ),
             &object::name("backend.storage.dev_stack.DEFAULT_REDIS_URL"),
         ),
-        "unit/test_dev_stack.py:112",
+        "unit/test_dev_stack.py:113",
         None,
     );
     object::assert_(
@@ -450,7 +450,7 @@ fn r#test_connection_defaults_traz_url_e_start_command(__args: Args) -> Object {
             ),
             &object::name("backend.storage.dev_stack.DEFAULT_QDRANT_URL"),
         ),
-        "unit/test_dev_stack.py:113",
+        "unit/test_dev_stack.py:114",
         None,
     );
     object::assert_(
@@ -464,7 +464,7 @@ fn r#test_connection_defaults_traz_url_e_start_command(__args: Args) -> Object {
             ),
             &object::name("backend.storage.dev_stack.DEFAULT_QDRANT_API_KEY"),
         ),
-        "unit/test_dev_stack.py:115",
+        "unit/test_dev_stack.py:116",
         None,
     );
     for __item9 in object::iter(&object::tuple(vec![
@@ -485,7 +485,7 @@ fn r#test_connection_defaults_traz_url_e_start_command(__args: Args) -> Object {
                 &object::str_("docker compose up -d"),
                 &object::local(&r#cmd, "cmd"),
             ),
-            "unit/test_dev_stack.py:119",
+            "unit/test_dev_stack.py:120",
             None,
         );
         object::assert_(
@@ -493,7 +493,7 @@ fn r#test_connection_defaults_traz_url_e_start_command(__args: Args) -> Object {
                 &object::local(&r#service, "service"),
                 &object::local(&r#cmd, "cmd"),
             ),
-            "unit/test_dev_stack.py:120",
+            "unit/test_dev_stack.py:121",
             None,
         );
     }
@@ -518,7 +518,7 @@ fn r#test_connection_defaults_url_redis_tem_senha(__args: Args) -> Object {
             "startswith",
             Args::new(vec![object::str_("redis://:")], vec![]),
         ),
-        "unit/test_dev_stack.py:132",
+        "unit/test_dev_stack.py:133",
         None,
     );
     object::assert_(
@@ -526,7 +526,7 @@ fn r#test_connection_defaults_url_redis_tem_senha(__args: Args) -> Object {
             &object::str_("@"),
             &object::local(&r#redis_url, "redis_url"),
         ),
-        "unit/test_dev_stack.py:133",
+        "unit/test_dev_stack.py:134",
         None,
     );
     Object::None
@@ -550,15 +550,15 @@ fn r#_redis_password_from_url(url__arg: String) -> String {
             ),
             &Object::Int(0),
         ),
-        "unit/test_dev_stack.py:144",
+        "unit/test_dev_stack.py:145",
     );
-    convert::to::<String>(&Object::None, "unit/test_dev_stack.py:141")
+    convert::to::<String>(&Object::None, "unit/test_dev_stack.py:142")
 }
 
 fn r#_redis_password_from_url__call(__args: Args) -> Object {
     Object::from(r#_redis_password_from_url(convert::to::<String>(
         &__args.bind(0, "url", None),
-        "unit/test_dev_stack.py:141",
+        "unit/test_dev_stack.py:142",
     )))
 }
 
@@ -579,7 +579,7 @@ fn r#test_compose_redis_exige_senha_dos_defaults(__args: Args) -> Object {
             &object::str_("--requirepass"),
             &object::local(&r#compose, "compose"),
         ),
-        "unit/test_dev_stack.py:155",
+        "unit/test_dev_stack.py:156",
         Some(object::str_("compose redis precisa de --requirepass")),
     );
     object::assert_(
@@ -587,7 +587,7 @@ fn r#test_compose_redis_exige_senha_dos_defaults(__args: Args) -> Object {
             &object::local(&r#password, "password"),
             &object::local(&r#compose, "compose"),
         ),
-        "unit/test_dev_stack.py:156",
+        "unit/test_dev_stack.py:157",
         Some(object::fstring(vec![
             object::str_("senha "),
             object::format_value(&object::local(&r#password, "password"), "r", ""),
@@ -609,7 +609,7 @@ fn r#test_compose_qdrant_define_api_key_dos_defaults(__args: Args) -> Object {
             &object::str_("QDRANT__SERVICE__API_KEY"),
             &object::local(&r#compose, "compose"),
         ),
-        "unit/test_dev_stack.py:164",
+        "unit/test_dev_stack.py:165",
         None,
     );
     object::assert_(
@@ -617,7 +617,7 @@ fn r#test_compose_qdrant_define_api_key_dos_defaults(__args: Args) -> Object {
             &object::name("backend.storage.dev_stack.DEFAULT_QDRANT_API_KEY"),
             &object::local(&r#compose, "compose"),
         ),
-        "unit/test_dev_stack.py:165",
+        "unit/test_dev_stack.py:166",
         None,
     );
     Object::None
@@ -664,7 +664,7 @@ fn r#test_docker_run_cmd_postgres(__args: Args) -> Object {
                 object::str_("-d"),
             ]),
         ),
-        "unit/test_dev_stack.py:177",
+        "unit/test_dev_stack.py:178",
         None,
     );
     object::assert_(
@@ -679,7 +679,7 @@ fn r#test_docker_run_cmd_postgres(__args: Args) -> Object {
                 __left
             }
         },
-        "unit/test_dev_stack.py:178",
+        "unit/test_dev_stack.py:179",
         None,
     );
     object::assert_(
@@ -694,7 +694,7 @@ fn r#test_docker_run_cmd_postgres(__args: Args) -> Object {
                 __left
             }
         },
-        "unit/test_dev_stack.py:179",
+        "unit/test_dev_stack.py:180",
         None,
     );
     object::assert_(
@@ -702,7 +702,7 @@ fn r#test_docker_run_cmd_postgres(__args: Args) -> Object {
             &object::str_("POSTGRES_USER=vectora"),
             &object::local(&r#cmd, "cmd"),
         ),
-        "unit/test_dev_stack.py:180",
+        "unit/test_dev_stack.py:181",
         None,
     );
     object::assert_(
@@ -710,7 +710,7 @@ fn r#test_docker_run_cmd_postgres(__args: Args) -> Object {
             &object::getitem(&object::local(&r#cmd, "cmd"), &object::neg(&Object::Int(1))),
             &object::str_("pgvector/pgvector:pg16"),
         ),
-        "unit/test_dev_stack.py:181",
+        "unit/test_dev_stack.py:182",
         None,
     );
     Object::None
@@ -769,7 +769,7 @@ fn r#test_docker_run_cmd_redis_inclui_command(__args: Args) -> Object {
                 object::str_("vectora"),
             ]),
         ),
-        "unit/test_dev_stack.py:189",
+        "unit/test_dev_stack.py:190",
         None,
     );
     Object::None
@@ -799,7 +799,7 @@ fn r#test_parser_aceita_storage_up_down(__args: Args) -> Object {
             ),
             &object::str_("up"),
         ),
-        "unit/test_dev_stack.py:207",
+        "unit/test_dev_stack.py:208",
         None,
     );
     object::assert_(
@@ -820,7 +820,7 @@ fn r#test_parser_aceita_storage_up_down(__args: Args) -> Object {
             ),
             &object::str_("down"),
         ),
-        "unit/test_dev_stack.py:208",
+        "unit/test_dev_stack.py:209",
         None,
     );
     Object::None
@@ -828,6 +828,7 @@ fn r#test_parser_aceita_storage_up_down(__args: Args) -> Object {
 
 fn r#test_container_matches_spec_quando_cmd_igual(__args: Args) -> Object {
     let mut r#monkeypatch = __args.bind(0, "monkeypatch", None);
+    let mut r#_P = Object::Unbound;
     let mut r#_fake_run = Object::Unbound;
     let mut r#redis = Object::Unbound;
     r#redis = object::call(
@@ -851,101 +852,88 @@ fn r#test_container_matches_spec_quando_cmd_igual(__args: Args) -> Object {
             vec![],
         ),
     );
-    r#_fake_run = object::func("_fake_run", {
-        let r#_fake_run = r#_fake_run.clone();
-        let r#redis = r#redis.clone();
-        move |__args: Args| -> Object {
-            let r#_fake_run = r#_fake_run.clone();
-            let r#redis = r#redis.clone();
-            let mut r#cmd = __args.bind(0, "cmd", None);
-            let mut r#_P = Object::Unbound;
-            r#_P = classes::class(
-                "_P",
-                vec![],
-                vec![
-                    ("returncode", Object::Int(0)),
-                    (
-                        "stdout",
-                        object::call(
-                            &object::name("json.dumps"),
-                            Args::new(
-                                vec![object::dict(vec![
+    r#_P = classes::class(
+        "_P",
+        vec![],
+        vec![
+            ("returncode", Object::Int(0)),
+            (
+                "stdout",
+                object::call(
+                    &object::name("json.dumps"),
+                    Args::new(
+                        vec![object::dict(vec![
+                            (
+                                object::str_("Config"),
+                                object::dict(vec![
                                     (
-                                        object::str_("Config"),
-                                        object::dict(vec![
-                                            (
-                                                object::str_("Cmd"),
-                                                object::call(
-                                                    &object::name("builtins.list"),
-                                                    Args::new(
-                                                        vec![object::getattr(
-                                                            &object::local(&r#redis, "redis"),
-                                                            "command",
-                                                        )],
-                                                        vec![],
-                                                    ),
-                                                ),
+                                        object::str_("Cmd"),
+                                        object::call(
+                                            &object::name("builtins.list"),
+                                            Args::new(
+                                                vec![object::getattr(
+                                                    &object::local(&r#redis, "redis"),
+                                                    "command",
+                                                )],
+                                                vec![],
                                             ),
-                                            (
-                                                object::str_("Env"),
-                                                object::call(
-                                                    &object::name("builtins.list"),
-                                                    Args::new(
-                                                        vec![object::getattr(
-                                                            &object::local(&r#redis, "redis"),
-                                                            "env",
-                                                        )],
-                                                        vec![],
-                                                    ),
-                                                ),
+                                        ),
+                                    ),
+                                    (
+                                        object::str_("Env"),
+                                        object::call(
+                                            &object::name("builtins.list"),
+                                            Args::new(
+                                                vec![object::getattr(
+                                                    &object::local(&r#redis, "redis"),
+                                                    "env",
+                                                )],
+                                                vec![],
                                             ),
-                                        ]),
+                                        ),
                                     ),
-                                    (
-                                        object::str_("HostConfig"),
-                                        object::dict(vec![(
-                                            object::str_("PortBindings"),
-                                            object::dict(vec![(
-                                                object::str_("6379/tcp"),
-                                                object::list(vec![object::dict(vec![
-                                                    (
-                                                        object::str_("HostIp"),
-                                                        object::str_("127.0.0.1"),
-                                                    ),
-                                                    (
-                                                        object::str_("HostPort"),
-                                                        object::str_("6379"),
-                                                    ),
-                                                ])]),
-                                            )]),
-                                        )]),
-                                    ),
-                                    (
-                                        object::str_("NetworkSettings"),
-                                        object::dict(vec![(
-                                            object::str_("Ports"),
-                                            object::dict(vec![(
-                                                object::str_("6379/tcp"),
-                                                object::list(vec![object::dict(vec![
-                                                    (
-                                                        object::str_("HostIp"),
-                                                        object::str_("127.0.0.1"),
-                                                    ),
-                                                    (
-                                                        object::str_("HostPort"),
-                                                        object::str_("6379"),
-                                                    ),
-                                                ])]),
-                                            )]),
-                                        )]),
-                                    ),
-                                ])],
-                                vec![],
+                                ]),
                             ),
-                        ),
+                            (
+                                object::str_("HostConfig"),
+                                object::dict(vec![(
+                                    object::str_("PortBindings"),
+                                    object::dict(vec![(
+                                        object::str_("6379/tcp"),
+                                        object::list(vec![object::dict(vec![
+                                            (object::str_("HostIp"), object::str_("127.0.0.1")),
+                                            (object::str_("HostPort"), object::str_("6379")),
+                                        ])]),
+                                    )]),
+                                )]),
+                            ),
+                            (
+                                object::str_("NetworkSettings"),
+                                object::dict(vec![(
+                                    object::str_("Ports"),
+                                    object::dict(vec![(
+                                        object::str_("6379/tcp"),
+                                        object::list(vec![object::dict(vec![
+                                            (object::str_("HostIp"), object::str_("127.0.0.1")),
+                                            (object::str_("HostPort"), object::str_("6379")),
+                                        ])]),
+                                    )]),
+                                )]),
+                            ),
+                        ])],
+                        vec![],
                     ),
-                ],
-            );
+                ),
+            ),
+        ],
+    );
+    r#_fake_run = object::func("_fake_run", {
+        let r#_P = r#_P.clone();
+        let r#_fake_run = r#_fake_run.clone();
+        move |__args: Args| -> Object {
+            let r#_P = r#_P.clone();
+            let r#_fake_run = r#_fake_run.clone();
+            let mut r#cmd = __args.bind(0, "cmd", None);
             return object::call(&object::local(&r#_P, "_P"), Args::new(vec![], vec![]));
             Object::None
         }
@@ -976,7 +964,7 @@ fn r#test_container_matches_spec_quando_cmd_igual(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_dev_stack.py:250",
+        "unit/test_dev_stack.py:249",
         None,
     );
     Object::None
@@ -984,6 +972,7 @@ fn r#test_container_matches_spec_quando_cmd_igual(__args: Args) -> Object {
 
 fn r#test_container_nao_bate_quando_falta_requirepass(__args: Args) -> Object {
     let mut r#monkeypatch = __args.bind(0, "monkeypatch", None);
+    let mut r#_P = Object::Unbound;
     let mut r#_fake_run = Object::Unbound;
     let mut r#legacy_cmd = Object::Unbound;
     let mut r#redis = Object::Unbound;
@@ -1013,94 +1002,79 @@ fn r#test_container_nao_bate_quando_falta_requirepass(__args: Args) -> Object {
         object::str_("--appendonly"),
         object::str_("yes"),
     ]);
-    r#_fake_run = object::func("_fake_run", {
-        let r#_fake_run = r#_fake_run.clone();
-        let r#legacy_cmd = r#legacy_cmd.clone();
-        let r#redis = r#redis.clone();
-        move |__args: Args| -> Object {
-            let r#_fake_run = r#_fake_run.clone();
-            let r#legacy_cmd = r#legacy_cmd.clone();
-            let r#redis = r#redis.clone();
-            let mut r#cmd = __args.bind(0, "cmd", None);
-            let mut r#_P = Object::Unbound;
-            r#_P = classes::class(
-                "_P",
-                vec![],
-                vec![
-                    ("returncode", Object::Int(0)),
-                    (
-                        "stdout",
-                        object::call(
-                            &object::name("json.dumps"),
-                            Args::new(
-                                vec![object::dict(vec![
+    r#_P = classes::class(
+        "_P",
+        vec![],
+        vec![
+            ("returncode", Object::Int(0)),
+            (
+                "stdout",
+                object::call(
+                    &object::name("json.dumps"),
+                    Args::new(
+                        vec![object::dict(vec![
+                            (
+                                object::str_("Config"),
+                                object::dict(vec![
                                     (
-                                        object::str_("Config"),
-                                        object::dict(vec![
-                                            (
-                                                object::str_("Cmd"),
-                                                object::local(&r#legacy_cmd, "legacy_cmd"),
+                                        object::str_("Cmd"),
+                                        object::local(&r#legacy_cmd, "legacy_cmd"),
+                                    ),
+                                    (
+                                        object::str_("Env"),
+                                        object::call(
+                                            &object::name("builtins.list"),
+                                            Args::new(
+                                                vec![object::getattr(
+                                                    &object::local(&r#redis, "redis"),
+                                                    "env",
+                                                )],
+                                                vec![],
                                             ),
-                                            (
-                                                object::str_("Env"),
-                                                object::call(
-                                                    &object::name("builtins.list"),
-                                                    Args::new(
-                                                        vec![object::getattr(
-                                                            &object::local(&r#redis, "redis"),
-                                                            "env",
-                                                        )],
-                                                        vec![],
-                                                    ),
-                                                ),
-                                            ),
-                                        ]),
+                                        ),
                                     ),
-                                    (
-                                        object::str_("HostConfig"),
-                                        object::dict(vec![(
-                                            object::str_("PortBindings"),
-                                            object::dict(vec![(
-                                                object::str_("6379/tcp"),
-                                                object::list(vec![object::dict(vec![
-                                                    (
-                                                        object::str_("HostIp"),
-                                                        object::str_("127.0.0.1"),
-                                                    ),
-                                                    (
-                                                        object::str_("HostPort"),
-                                                        object::str_("6379"),
-                                                    ),
-                                                ])]),
-                                            )]),
-                                        )]),
-                                    ),
-                                    (
-                                        object::str_("NetworkSettings"),
-                                        object::dict(vec![(
-                                            object::str_("Ports"),
-                                            object::dict(vec![(
-                                                object::str_("6379/tcp"),
-                                                object::list(vec![object::dict(vec![
-                                                    (
-                                                        object::str_("HostIp"),
-                                                        object::str_("127.0.0.1"),
-                                                    ),
-                                                    (
-                                                        object::str_("HostPort"),
-                                                        object::str_("6379"),
-                                                    ),
-                                                ])]),
-                                            )]),
-                                        )]),
-                                    ),
-                                ])],
-                                vec![],
+                                ]),
                             ),
-                        ),
+                            (
+                                object::str_("HostConfig"),
+                                object::dict(vec![(
+                                    object::str_("PortBindings"),
+                                    object::dict(vec![(
+                                        object::str_("6379/tcp"),
+                                        object::list(vec![object::dict(vec![
+                                            (object::str_("HostIp"), object::str_("127.0.0.1")),
+                                            (object::str_("HostPort"), object::str_("6379")),
+                                        ])]),
+                                    )]),
+                                )]),
+                            ),
+                            (
+                                object::str_("NetworkSettings"),
+                                object::dict(vec![(
+                                    object::str_("Ports"),
+                                    object::dict(vec![(
+                                        object::str_("6379/tcp"),
+                                        object::list(vec![object::dict(vec![
+                                            (object::str_("HostIp"), object::str_("127.0.0.1")),
+                                            (object::str_("HostPort"), object::str_("6379")),
+                                        ])]),
+                                    )]),
+                                )]),
+                            ),
+                        ])],
+                        vec![],
                     ),
-                ],
-            );
+                ),
+            ),
+        ],
+    );
+    r#_fake_run = object::func("_fake_run", {
+        let r#_P = r#_P.clone();
+        let r#_fake_run = r#_fake_run.clone();
+        move |__args: Args| -> Object {
+            let r#_P = r#_P.clone();
+            let r#_fake_run = r#_fake_run.clone();
+            let mut r#cmd = __args.bind(0, "cmd", None);
             return object::call(&object::local(&r#_P, "_P"), Args::new(vec![], vec![]));
             Object::None
         }
@@ -1131,7 +1105,7 @@ fn r#test_container_nao_bate_quando_falta_requirepass(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_dev_stack.py:292",
+        "unit/test_dev_stack.py:289",
         None,
     );
     Object::None
@@ -1139,6 +1113,7 @@ fn r#test_container_nao_bate_quando_falta_requirepass(__args: Args) -> Object {
 
 fn r#test_container_sem_porta_publicada_e_variavel_obrigatoria_recria(__args: Args) -> Object {
     let mut r#monkeypatch = __args.bind(0, "monkeypatch", None);
+    let mut r#_P = Object::Unbound;
     let mut r#_fake_run = Object::Unbound;
     let mut r#qdrant = Object::Unbound;
     r#qdrant = object::call(
@@ -1162,78 +1137,64 @@ fn r#test_container_sem_porta_publicada_e_variavel_obrigatoria_recria(__args: Ar
             vec![],
         ),
     );
+    r#_P = classes::class(
+        "_P",
+        vec![],
+        vec![
+            ("returncode", Object::Int(0)),
+            (
+                "stdout",
+                object::call(
+                    &object::name("json.dumps"),
+                    Args::new(
+                        vec![object::dict(vec![
+                            (
+                                object::str_("Config"),
+                                object::dict(vec![
+                                    (object::str_("Cmd"), object::list(vec![])),
+                                    (object::str_("Env"), object::list(vec![])),
+                                ]),
+                            ),
+                            (
+                                object::str_("HostConfig"),
+                                object::dict(vec![(
+                                    object::str_("PortBindings"),
+                                    object::dict(vec![
+                                        (
+                                            object::str_("6333/tcp"),
+                                            object::list(vec![object::dict(vec![
+                                                (object::str_("HostIp"), object::str_("127.0.0.1")),
+                                                (object::str_("HostPort"), object::str_("6333")),
+                                            ])]),
+                                        ),
+                                        (
+                                            object::str_("6334/tcp"),
+                                            object::list(vec![object::dict(vec![
+                                                (object::str_("HostIp"), object::str_("127.0.0.1")),
+                                                (object::str_("HostPort"), object::str_("6334")),
+                                            ])]),
+                                        ),
+                                    ]),
+                                )]),
+                            ),
+                            (
+                                object::str_("NetworkSettings"),
+                                object::dict(vec![(object::str_("Ports"), object::dict(vec![]))]),
+                            ),
+                        ])],
+                        vec![],
+                    ),
+                ),
+            ),
+        ],
+    );
     r#_fake_run = object::func("_fake_run", {
+        let r#_P = r#_P.clone();
         let r#_fake_run = r#_fake_run.clone();
         move |__args: Args| -> Object {
+            let r#_P = r#_P.clone();
             let r#_fake_run = r#_fake_run.clone();
             let mut r#cmd = __args.bind(0, "cmd", None);
-            let mut r#_P = Object::Unbound;
-            r#_P = classes::class(
-                "_P",
-                vec![],
-                vec![
-                    ("returncode", Object::Int(0)),
-                    (
-                        "stdout",
-                        object::call(
-                            &object::name("json.dumps"),
-                            Args::new(
-                                vec![object::dict(vec![
-                                    (
-                                        object::str_("Config"),
-                                        object::dict(vec![
-                                            (object::str_("Cmd"), object::list(vec![])),
-                                            (object::str_("Env"), object::list(vec![])),
-                                        ]),
-                                    ),
-                                    (
-                                        object::str_("HostConfig"),
-                                        object::dict(vec![(
-                                            object::str_("PortBindings"),
-                                            object::dict(vec![
-                                                (
-                                                    object::str_("6333/tcp"),
-                                                    object::list(vec![object::dict(vec![
-                                                        (
-                                                            object::str_("HostIp"),
-                                                            object::str_("127.0.0.1"),
-                                                        ),
-                                                        (
-                                                            object::str_("HostPort"),
-                                                            object::str_("6333"),
-                                                        ),
-                                                    ])]),
-                                                ),
-                                                (
-                                                    object::str_("6334/tcp"),
-                                                    object::list(vec![object::dict(vec![
-                                                        (
-                                                            object::str_("HostIp"),
-                                                            object::str_("127.0.0.1"),
-                                                        ),
-                                                        (
-                                                            object::str_("HostPort"),
-                                                            object::str_("6334"),
-                                                        ),
-                                                    ])]),
-                                                ),
-                                            ]),
-                                        )]),
-                                    ),
-                                    (
-                                        object::str_("NetworkSettings"),
-                                        object::dict(vec![(
-                                            object::str_("Ports"),
-                                            object::dict(vec![]),
-                                        )]),
-                                    ),
-                                ])],
-                                vec![],
-                            ),
-                        ),
-                    ),
-                ],
-            );
             return object::call(&object::local(&r#_P, "_P"), Args::new(vec![], vec![]));
             Object::None
         }
@@ -1264,7 +1225,7 @@ fn r#test_container_sem_porta_publicada_e_variavel_obrigatoria_recria(__args: Ar
             ),
             &Object::Bool(false),
         ),
-        "unit/test_dev_stack.py:326",
+        "unit/test_dev_stack.py:323",
         None,
     );
     Object::None
@@ -1272,6 +1233,7 @@ fn r#test_container_sem_porta_publicada_e_variavel_obrigatoria_recria(__args: Ar
 
 fn r#test_container_matches_spec_rejeita_env_incompleto(__args: Args) -> Object {
     let mut r#monkeypatch = __args.bind(0, "monkeypatch", None);
+    let mut r#_P = Object::Unbound;
     let mut r#_fake_run = Object::Unbound;
     let mut r#qdrant = Object::Unbound;
     r#qdrant = object::call(
@@ -1295,105 +1257,82 @@ fn r#test_container_matches_spec_rejeita_env_incompleto(__args: Args) -> Object 
             vec![],
         ),
     );
+    r#_P = classes::class(
+        "_P",
+        vec![],
+        vec![
+            ("returncode", Object::Int(0)),
+            (
+                "stdout",
+                object::call(
+                    &object::name("json.dumps"),
+                    Args::new(
+                        vec![object::dict(vec![
+                            (
+                                object::str_("Config"),
+                                object::dict(vec![
+                                    (object::str_("Cmd"), object::list(vec![])),
+                                    (object::str_("Env"), object::list(vec![])),
+                                ]),
+                            ),
+                            (
+                                object::str_("HostConfig"),
+                                object::dict(vec![(
+                                    object::str_("PortBindings"),
+                                    object::dict(vec![
+                                        (
+                                            object::str_("6333/tcp"),
+                                            object::list(vec![object::dict(vec![
+                                                (object::str_("HostIp"), object::str_("127.0.0.1")),
+                                                (object::str_("HostPort"), object::str_("6333")),
+                                            ])]),
+                                        ),
+                                        (
+                                            object::str_("6334/tcp"),
+                                            object::list(vec![object::dict(vec![
+                                                (object::str_("HostIp"), object::str_("127.0.0.1")),
+                                                (object::str_("HostPort"), object::str_("6334")),
+                                            ])]),
+                                        ),
+                                    ]),
+                                )]),
+                            ),
+                            (
+                                object::str_("NetworkSettings"),
+                                object::dict(vec![(
+                                    object::str_("Ports"),
+                                    object::dict(vec![
+                                        (
+                                            object::str_("6333/tcp"),
+                                            object::list(vec![object::dict(vec![
+                                                (object::str_("HostIp"), object::str_("127.0.0.1")),
+                                                (object::str_("HostPort"), object::str_("6333")),
+                                            ])]),
+                                        ),
+                                        (
+                                            object::str_("6334/tcp"),
+                                            object::list(vec![object::dict(vec![
+                                                (object::str_("HostIp"), object::str_("127.0.0.1")),
+                                                (object::str_("HostPort"), object::str_("6334")),
+                                            ])]),
+                                        ),
+                                    ]),
+                                )]),
+                            ),
+                        ])],
+                        vec![],
+                    ),
+                ),
+            ),
+        ],
+    );
     r#_fake_run = object::func("_fake_run", {
+        let r#_P = r#_P.clone();
         let r#_fake_run = r#_fake_run.clone();
         move |__args: Args| -> Object {
+            let r#_P = r#_P.clone();
             let r#_fake_run = r#_fake_run.clone();
             let mut r#cmd = __args.bind(0, "cmd", None);
-            let mut r#_P = Object::Unbound;
-            r#_P = classes::class(
-                "_P",
-                vec![],
-                vec![
-                    ("returncode", Object::Int(0)),
-                    (
-                        "stdout",
-                        object::call(
-                            &object::name("json.dumps"),
-                            Args::new(
-                                vec![object::dict(vec![
-                                    (
-                                        object::str_("Config"),
-                                        object::dict(vec![
-                                            (object::str_("Cmd"), object::list(vec![])),
-                                            (object::str_("Env"), object::list(vec![])),
-                                        ]),
-                                    ),
-                                    (
-                                        object::str_("HostConfig"),
-                                        object::dict(vec![(
-                                            object::str_("PortBindings"),
-                                            object::dict(vec![
-                                                (
-                                                    object::str_("6333/tcp"),
-                                                    object::list(vec![object::dict(vec![
-                                                        (
-                                                            object::str_("HostIp"),
-                                                            object::str_("127.0.0.1"),
-                                                        ),
-                                                        (
-                                                            object::str_("HostPort"),
-                                                            object::str_("6333"),
-                                                        ),
-                                                    ])]),
-                                                ),
-                                                (
-                                                    object::str_("6334/tcp"),
-                                                    object::list(vec![object::dict(vec![
-                                                        (
-                                                            object::str_("HostIp"),
-                                                            object::str_("127.0.0.1"),
-                                                        ),
-                                                        (
-                                                            object::str_("HostPort"),
-                                                            object::str_("6334"),
-                                                        ),
-                                                    ])]),
-                                                ),
-                                            ]),
-                                        )]),
-                                    ),
-                                    (
-                                        object::str_("NetworkSettings"),
-                                        object::dict(vec![(
-                                            object::str_("Ports"),
-                                            object::dict(vec![
-                                                (
-                                                    object::str_("6333/tcp"),
-                                                    object::list(vec![object::dict(vec![
-                                                        (
-                                                            object::str_("HostIp"),
-                                                            object::str_("127.0.0.1"),
-                                                        ),
-                                                        (
-                                                            object::str_("HostPort"),
-                                                            object::str_("6333"),
-                                                        ),
-                                                    ])]),
-                                                ),
-                                                (
-                                                    object::str_("6334/tcp"),
-                                                    object::list(vec![object::dict(vec![
-                                                        (
-                                                            object::str_("HostIp"),
-                                                            object::str_("127.0.0.1"),
-                                                        ),
-                                                        (
-                                                            object::str_("HostPort"),
-                                                            object::str_("6334"),
-                                                        ),
-                                                    ])]),
-                                                ),
-                                            ]),
-                                        )]),
-                                    ),
-                                ])],
-                                vec![],
-                            ),
-                        ),
-                    ),
-                ],
-            );
             return object::call(&object::local(&r#_P, "_P"), Args::new(vec![], vec![]));
             Object::None
         }
@@ -1424,7 +1363,7 @@ fn r#test_container_matches_spec_rejeita_env_incompleto(__args: Args) -> Object 
             ),
             &Object::Bool(false),
         ),
-        "unit/test_dev_stack.py:365",
+        "unit/test_dev_stack.py:362",
         None,
     );
     Object::None
@@ -1432,6 +1371,7 @@ fn r#test_container_matches_spec_rejeita_env_incompleto(__args: Args) -> Object 
 
 fn r#test_container_matches_spec_inspect_falha_recria(__args: Args) -> Object {
     let mut r#monkeypatch = __args.bind(0, "monkeypatch", None);
+    let mut r#_P = Object::Unbound;
     let mut r#_fake_run = Object::Unbound;
     let mut r#redis = Object::Unbound;
     r#redis = object::call(
@@ -1455,17 +1395,18 @@ fn r#test_container_matches_spec_inspect_falha_recria(__args: Args) -> Object {
             vec![],
         ),
     );
+    r#_P = classes::class(
+        "_P",
+        vec![],
+        vec![("returncode", Object::Int(1)), ("stdout", object::str_(""))],
+    );
     r#_fake_run = object::func("_fake_run", {
+        let r#_P = r#_P.clone();
         let r#_fake_run = r#_fake_run.clone();
         move |__args: Args| -> Object {
+            let r#_P = r#_P.clone();
             let r#_fake_run = r#_fake_run.clone();
             let mut r#cmd = __args.bind(0, "cmd", None);
-            let mut r#_P = Object::Unbound;
-            r#_P = classes::class(
-                "_P",
-                vec![],
-                vec![("returncode", Object::Int(1)), ("stdout", object::str_(""))],
-            );
             return object::call(&object::local(&r#_P, "_P"), Args::new(vec![], vec![]));
             Object::None
         }
@@ -1496,7 +1437,7 @@ fn r#test_container_matches_spec_inspect_falha_recria(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_dev_stack.py:386",
+        "unit/test_dev_stack.py:383",
         None,
     );
     Object::None
@@ -1564,7 +1505,7 @@ fn r#test_get_kv_cai_para_memoria_com_redis_inacessivel(__args: Args) -> Object 
                     vec![],
                 ),
             ),
-            "unit/test_dev_stack.py:419",
+            "unit/test_dev_stack.py:416",
             None,
         );
         Object::None
@@ -1624,7 +1565,7 @@ fn r#test_get_mq_cai_para_memoria_com_redis_inacessivel(__args: Args) -> Object 
                     vec![],
                 ),
             ),
-            "unit/test_dev_stack.py:431",
+            "unit/test_dev_stack.py:428",
             None,
         );
         Object::None
@@ -1644,7 +1585,7 @@ fn r#test_redis_reachable_cacheia_resultado(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_dev_stack.py:438",
+        "unit/test_dev_stack.py:435",
         None,
     );
     object::assert_(
@@ -1652,7 +1593,7 @@ fn r#test_redis_reachable_cacheia_resultado(__args: Args) -> Object {
             &object::str_("redis://127.0.0.1:9/0"),
             &object::name("backend.persistence.kv._reachable_cache"),
         ),
-        "unit/test_dev_stack.py:439",
+        "unit/test_dev_stack.py:436",
         None,
     );
     Object::None

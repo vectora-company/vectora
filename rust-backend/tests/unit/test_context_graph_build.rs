@@ -21,28 +21,40 @@ fn r#_extraction(__args: Args) -> Object {
     let mut r#hyperedges = __args.bind(2, "hyperedges", Some(Object::None));
     return object::dict(vec![
         (object::str_("nodes"), {
-            let __left = object::local(&r#nodes, "nodes");
-            if object::truthy(&__left) {
-                __left
-            } else {
-                object::list(vec![])
-            }
+            let mut __items = Vec::new();
+            __items.extend(object::iter(&{
+                let __left = object::local(&r#nodes, "nodes");
+                if object::truthy(&__left) {
+                    __left
+                } else {
+                    object::list(vec![])
+                }
+            }));
+            object::list(__items)
         }),
         (object::str_("edges"), {
-            let __left = object::local(&r#edges, "edges");
-            if object::truthy(&__left) {
-                __left
-            } else {
-                object::list(vec![])
-            }
+            let mut __items = Vec::new();
+            __items.extend(object::iter(&{
+                let __left = object::local(&r#edges, "edges");
+                if object::truthy(&__left) {
+                    __left
+                } else {
+                    object::list(vec![])
+                }
+            }));
+            object::list(__items)
         }),
         (object::str_("hyperedges"), {
-            let __left = object::local(&r#hyperedges, "hyperedges");
-            if object::truthy(&__left) {
-                __left
-            } else {
-                object::list(vec![])
-            }
+            let mut __items = Vec::new();
+            __items.extend(object::iter(&{
+                let __left = object::local(&r#hyperedges, "hyperedges");
+                if object::truthy(&__left) {
+                    __left
+                } else {
+                    object::list(vec![])
+                }
+            }));
+            object::list(__items)
         }),
     ]);
     Object::None
@@ -108,7 +120,7 @@ fn r#TestBuildFromJson__test_empty_extraction_returns_empty_graph(__args: Args) 
             ),
             &Object::Int(0),
         ),
-        "unit/test_context_graph_build.py:59",
+        "unit/test_context_graph_build.py:63",
         None,
     );
     object::assert_(
@@ -120,7 +132,7 @@ fn r#TestBuildFromJson__test_empty_extraction_returns_empty_graph(__args: Args) 
             ),
             &Object::Int(0),
         ),
-        "unit/test_context_graph_build.py:60",
+        "unit/test_context_graph_build.py:64",
         None,
     );
     Object::None
@@ -150,7 +162,7 @@ fn r#TestBuildFromJson__test_nodes_added(__args: Args) -> Object {
             &object::str_("a"),
             &object::getattr(&object::local(&r#G, "G"), "nodes"),
         ),
-        "unit/test_context_graph_build.py:66",
+        "unit/test_context_graph_build.py:70",
         None,
     );
     object::assert_(
@@ -158,7 +170,7 @@ fn r#TestBuildFromJson__test_nodes_added(__args: Args) -> Object {
             &object::str_("b"),
             &object::getattr(&object::local(&r#G, "G"), "nodes"),
         ),
-        "unit/test_context_graph_build.py:67",
+        "unit/test_context_graph_build.py:71",
         None,
     );
     Object::None
@@ -198,7 +210,7 @@ fn r#TestBuildFromJson__test_edge_added(__args: Args) -> Object {
             "has_edge",
             Args::new(vec![object::str_("a"), object::str_("b")], vec![]),
         ),
-        "unit/test_context_graph_build.py:78",
+        "unit/test_context_graph_build.py:82",
         None,
     );
     Object::None
@@ -231,7 +243,7 @@ fn r#TestBuildFromJson__test_directed_graph(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_context_graph_build.py:86",
+        "unit/test_context_graph_build.py:90",
         None,
     );
     Object::None
@@ -267,7 +279,7 @@ fn r#TestBuildFromJson__test_links_key_remapped(__args: Args) -> Object {
             "has_edge",
             Args::new(vec![object::str_("a"), object::str_("b")], vec![]),
         ),
-        "unit/test_context_graph_build.py:96",
+        "unit/test_context_graph_build.py:100",
         None,
     );
     Object::None
@@ -307,7 +319,7 @@ fn r#TestBuildFromJson__test_unknown_edges_skipped(__args: Args) -> Object {
             ),
             &Object::Int(0),
         ),
-        "unit/test_context_graph_build.py:107",
+        "unit/test_context_graph_build.py:111",
         None,
     );
     Object::None
@@ -350,7 +362,7 @@ fn r#TestBuildFromJson__test_hyperedges_stored_in_graph(__args: Args) -> Object 
             &object::str_("hyperedges"),
             &object::getattr(&object::local(&r#G, "G"), "graph"),
         ),
-        "unit/test_context_graph_build.py:118",
+        "unit/test_context_graph_build.py:122",
         None,
     );
     Object::None
@@ -390,7 +402,7 @@ fn r#TestBuildFromJson__test_source_field_remapped_to_source_file(__args: Args) 
             &object::str_("source_file"),
             &object::local(&r#stderr, "stderr"),
         ),
-        "unit/test_context_graph_build.py:131",
+        "unit/test_context_graph_build.py:135",
         None,
     );
     Object::None
@@ -427,7 +439,7 @@ fn r#TestBuildFromJson__test_invalid_file_type_remapped(__args: Args) -> Object 
             ),
             &object::str_("document"),
         ),
-        "unit/test_context_graph_build.py:148",
+        "unit/test_context_graph_build.py:152",
         None,
     );
     Object::None
@@ -464,7 +476,7 @@ fn r#TestBuildFromJson__test_none_file_type_defaults_to_concept(__args: Args) ->
             ),
             &object::str_("concept"),
         ),
-        "unit/test_context_graph_build.py:160",
+        "unit/test_context_graph_build.py:164",
         None,
     );
     Object::None
@@ -514,7 +526,7 @@ fn r#TestBuildFromJson__test_cross_language_inferred_calls_dropped(__args: Args)
             "has_edge",
             Args::new(vec![object::str_("py_fn"), object::str_("ts_fn")], vec![]),
         )),
-        "unit/test_context_graph_build.py:182",
+        "unit/test_context_graph_build.py:186",
         None,
     );
     Object::None
@@ -558,7 +570,7 @@ fn r#TestBuildFromJson__test_preserves_direction_in_attrs(__args: Args) -> Objec
             &object::getitem(&object::local(&r#data, "data"), &object::str_("_src")),
             &object::str_("a"),
         ),
-        "unit/test_context_graph_build.py:194",
+        "unit/test_context_graph_build.py:198",
         None,
     );
     object::assert_(
@@ -566,7 +578,7 @@ fn r#TestBuildFromJson__test_preserves_direction_in_attrs(__args: Args) -> Objec
             &object::getitem(&object::local(&r#data, "data"), &object::str_("_tgt")),
             &object::str_("b"),
         ),
-        "unit/test_context_graph_build.py:195",
+        "unit/test_context_graph_build.py:199",
         None,
     );
     Object::None
@@ -709,7 +721,7 @@ fn r#TestEdgeData__test_returns_dict(__args: Args) -> Object {
             &object::getitem(&object::local(&r#d, "d"), &object::str_("relation")),
             &object::str_("calls"),
         ),
-        "unit/test_context_graph_build.py:209",
+        "unit/test_context_graph_build.py:213",
         None,
     );
     Object::None
@@ -782,7 +794,7 @@ fn r#TestEdgeDatas__test_returns_list(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_context_graph_build.py:223",
+        "unit/test_context_graph_build.py:227",
         None,
     );
     object::assert_(
@@ -793,7 +805,7 @@ fn r#TestEdgeDatas__test_returns_list(__args: Args) -> Object {
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_graph_build.py:224",
+        "unit/test_context_graph_build.py:228",
         None,
     );
     Object::None
@@ -859,7 +871,7 @@ fn r#TestDedupeNodes__test_deduplicates_by_id(__args: Args) -> Object {
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_graph_build.py:238",
+        "unit/test_context_graph_build.py:242",
         None,
     );
     object::assert_(
@@ -871,7 +883,7 @@ fn r#TestDedupeNodes__test_deduplicates_by_id(__args: Args) -> Object {
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_graph_build.py:239",
+        "unit/test_context_graph_build.py:243",
         None,
     );
     Object::None
@@ -904,7 +916,7 @@ fn r#TestDedupeNodes__test_last_writer_wins(__args: Args) -> Object {
             ),
             &object::str_("Second"),
         ),
-        "unit/test_context_graph_build.py:250",
+        "unit/test_context_graph_build.py:254",
         None,
     );
     Object::None
@@ -934,7 +946,7 @@ fn r#TestDedupeNodes__test_nodes_without_id_dropped(__args: Args) -> Object {
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_graph_build.py:256",
+        "unit/test_context_graph_build.py:260",
         None,
     );
     Object::None
@@ -1008,7 +1020,7 @@ fn r#TestDedupeEdges__test_deduplicates_exact_parallel(__args: Args) -> Object {
             ),
             &Object::Int(2),
         ),
-        "unit/test_context_graph_build.py:269",
+        "unit/test_context_graph_build.py:273",
         None,
     );
     Object::None
@@ -1024,7 +1036,7 @@ fn r#TestDedupeEdges__test_empty_list(__args: Args) -> Object {
             ),
             &object::list(vec![]),
         ),
-        "unit/test_context_graph_build.py:274",
+        "unit/test_context_graph_build.py:278",
         None,
     );
     Object::None
@@ -1113,7 +1125,7 @@ fn r#TestDeduplicateByLabel__test_merges_nodes_with_same_label(__args: Args) -> 
             &object::str_("auth_service_c1"),
             &object::local(&r#ids, "ids"),
         ),
-        "unit/test_context_graph_build.py:300",
+        "unit/test_context_graph_build.py:304",
         None,
     );
     Object::None
@@ -1167,7 +1179,7 @@ fn r#TestDeduplicateByLabel__test_no_duplicates_passthrough(__args: Args) -> Obj
             ),
             &Object::Int(2),
         ),
-        "unit/test_context_graph_build.py:311",
+        "unit/test_context_graph_build.py:315",
         None,
     );
     object::assert_(
@@ -1181,7 +1193,7 @@ fn r#TestDeduplicateByLabel__test_no_duplicates_passthrough(__args: Args) -> Obj
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_graph_build.py:312",
+        "unit/test_context_graph_build.py:316",
         None,
     );
     Object::None
@@ -1261,7 +1273,7 @@ fn r#TestBuild__test_merges_multiple_extractions(__args: Args) -> Object {
             &object::str_("a"),
             &object::getattr(&object::local(&r#G, "G"), "nodes"),
         ),
-        "unit/test_context_graph_build.py:322",
+        "unit/test_context_graph_build.py:326",
         None,
     );
     object::assert_(
@@ -1269,7 +1281,7 @@ fn r#TestBuild__test_merges_multiple_extractions(__args: Args) -> Object {
             &object::str_("b"),
             &object::getattr(&object::local(&r#G, "G"), "nodes"),
         ),
-        "unit/test_context_graph_build.py:323",
+        "unit/test_context_graph_build.py:327",
         None,
     );
     Object::None
@@ -1291,7 +1303,7 @@ fn r#TestBuild__test_empty_extractions(__args: Args) -> Object {
             ),
             &Object::Int(0),
         ),
-        "unit/test_context_graph_build.py:329",
+        "unit/test_context_graph_build.py:333",
         None,
     );
     Object::None
@@ -1370,7 +1382,7 @@ fn r#TestBuildMerge__test_creates_new_graph_when_no_existing(__args: Args) -> Ob
             ),
             &Object::Int(2),
         ),
-        "unit/test_context_graph_build.py:342",
+        "unit/test_context_graph_build.py:346",
         None,
     );
     Object::None
@@ -1433,7 +1445,7 @@ fn r#TestBuildMerge__test_merges_with_existing(__args: Args) -> Object {
             &object::str_("existing_node"),
             &object::getattr(&object::local(&r#G, "G"), "nodes"),
         ),
-        "unit/test_context_graph_build.py:359",
+        "unit/test_context_graph_build.py:363",
         None,
     );
     object::assert_(
@@ -1441,7 +1453,7 @@ fn r#TestBuildMerge__test_merges_with_existing(__args: Args) -> Object {
             &object::str_("new_node"),
             &object::getattr(&object::local(&r#G, "G"), "nodes"),
         ),
-        "unit/test_context_graph_build.py:360",
+        "unit/test_context_graph_build.py:364",
         None,
     );
     Object::None
@@ -1514,7 +1526,7 @@ fn r#TestBuildMerge__test_prune_deleted_sources(__args: Args) -> Object {
             &object::str_("to_delete"),
             &object::getattr(&object::local(&r#G2, "G2"), "nodes"),
         ),
-        "unit/test_context_graph_build.py:380",
+        "unit/test_context_graph_build.py:384",
         None,
     );
     Object::None
@@ -1587,7 +1599,7 @@ fn r#TestPrefixGraphForGlobal__test_prefixes_node_ids(__args: Args) -> Object {
             &object::str_("repo1::fn1"),
             &object::getattr(&object::local(&r#H, "H"), "nodes"),
         ),
-        "unit/test_context_graph_build.py:392",
+        "unit/test_context_graph_build.py:396",
         None,
     );
     object::assert_(
@@ -1595,7 +1607,7 @@ fn r#TestPrefixGraphForGlobal__test_prefixes_node_ids(__args: Args) -> Object {
             &object::str_("repo1::fn2"),
             &object::getattr(&object::local(&r#H, "H"), "nodes"),
         ),
-        "unit/test_context_graph_build.py:393",
+        "unit/test_context_graph_build.py:397",
         None,
     );
     Object::None
@@ -1636,7 +1648,7 @@ fn r#TestPrefixGraphForGlobal__test_adds_repo_attr(__args: Args) -> Object {
             ),
             &object::str_("myrepo"),
         ),
-        "unit/test_context_graph_build.py:403",
+        "unit/test_context_graph_build.py:407",
         None,
     );
     Object::None
@@ -1715,7 +1727,7 @@ fn r#TestPruneRepoFromGraph__test_removes_nodes_with_repo_tag(__args: Args) -> O
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#count, "count"), &Object::Int(1)),
-        "unit/test_context_graph_build.py:417",
+        "unit/test_context_graph_build.py:421",
         None,
     );
     object::assert_(
@@ -1723,7 +1735,7 @@ fn r#TestPruneRepoFromGraph__test_removes_nodes_with_repo_tag(__args: Args) -> O
             &object::str_("fn1"),
             &object::getattr(&object::local(&r#G, "G"), "nodes"),
         ),
-        "unit/test_context_graph_build.py:418",
+        "unit/test_context_graph_build.py:422",
         None,
     );
     object::assert_(
@@ -1731,7 +1743,7 @@ fn r#TestPruneRepoFromGraph__test_removes_nodes_with_repo_tag(__args: Args) -> O
             &object::str_("fn2"),
             &object::getattr(&object::local(&r#G, "G"), "nodes"),
         ),
-        "unit/test_context_graph_build.py:419",
+        "unit/test_context_graph_build.py:423",
         None,
     );
     Object::None

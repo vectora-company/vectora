@@ -97,7 +97,7 @@ fn r#test_debounce_collect_batches_rapid_events(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_services_file_watcher.py:41",
+            "unit/test_services_file_watcher.py:43",
             None,
         );
         object::assert_(
@@ -105,7 +105,7 @@ fn r#test_debounce_collect_batches_rapid_events(__args: Args) -> Object {
                 &object::str_("file_a.py"),
                 &object::getitem(&object::local(&r#received, "received"), &Object::Int(0)),
             ),
-            "unit/test_services_file_watcher.py:42",
+            "unit/test_services_file_watcher.py:44",
             None,
         );
         object::assert_(
@@ -113,7 +113,7 @@ fn r#test_debounce_collect_batches_rapid_events(__args: Args) -> Object {
                 &object::str_("file_b.py"),
                 &object::getitem(&object::local(&r#received, "received"), &Object::Int(0)),
             ),
-            "unit/test_services_file_watcher.py:43",
+            "unit/test_services_file_watcher.py:45",
             None,
         );
         Object::None
@@ -206,7 +206,7 @@ fn r#test_debounce_collect_emits_separate_batches_for_spaced_events(__args: Args
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_services_file_watcher.py:66",
+            "unit/test_services_file_watcher.py:68",
             None,
         );
         Object::None
@@ -234,7 +234,7 @@ fn r#test_file_watcher_start_stop(__args: Args) -> Object {
         ));
         object::assert_(
             &object::getattr(&object::local(&r#watcher, "watcher"), "running"),
-            "unit/test_services_file_watcher.py:79",
+            "unit/test_services_file_watcher.py:81",
             None,
         );
         object::await_(object::call_method(
@@ -247,7 +247,7 @@ fn r#test_file_watcher_start_stop(__args: Args) -> Object {
                 &object::local(&r#watcher, "watcher"),
                 "running",
             )),
-            "unit/test_services_file_watcher.py:81",
+            "unit/test_services_file_watcher.py:83",
             None,
         );
         Object::None
@@ -329,7 +329,7 @@ fn r#test_file_watcher_publishes_on_change(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_services_file_watcher.py:99",
+            "unit/test_services_file_watcher.py:103",
             None,
         );
         object::assert_(
@@ -340,19 +340,28 @@ fn r#test_file_watcher_publishes_on_change(__args: Args) -> Object {
                 ),
                 &object::str_("ws-42"),
             ),
-            "unit/test_services_file_watcher.py:100",
+            "unit/test_services_file_watcher.py:104",
             None,
         );
         object::assert_(
             &object::in_(
                 &object::str_("files"),
-                &object::call_method(
-                    &object::getitem(&object::local(&r#published, "published"), &Object::Int(0)),
-                    "get",
-                    Args::new(vec![object::str_("tabs"), object::list(vec![])], vec![]),
+                &object::call(
+                    &object::name("tests.json_values.as_container"),
+                    Args::new(
+                        vec![object::call_method(
+                            &object::getitem(
+                                &object::local(&r#published, "published"),
+                                &Object::Int(0),
+                            ),
+                            "get",
+                            Args::new(vec![object::str_("tabs"), object::list(vec![])], vec![]),
+                        )],
+                        vec![],
+                    ),
                 ),
             ),
-            "unit/test_services_file_watcher.py:101",
+            "unit/test_services_file_watcher.py:105",
             None,
         );
         Object::None
@@ -386,7 +395,7 @@ fn r#test_file_watcher_singleton_per_workspace(__args: Args) -> Object {
         );
         object::assert_(
             &object::is(&object::local(&r#w1, "w1"), &object::local(&r#w2, "w2")),
-            "unit/test_services_file_watcher.py:111",
+            "unit/test_services_file_watcher.py:115",
             None,
         );
         Object::None

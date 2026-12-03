@@ -1104,7 +1104,7 @@ fn r#TestPreviewLogsEndpoint__test_returns_empty_list_when_never_started(__args:
                 &object::getattr(&object::local(&r#result, "result"), "lines"),
                 &object::list(vec![]),
             ),
-            "unit/test_workspace_preview.py:297",
+            "unit/test_workspace_preview.py:299",
             None,
         );
         Object::None
@@ -1151,7 +1151,7 @@ fn r#TestPreviewLogsEndpoint__test_returns_buffered_lines(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#result, "result"), "lines"),
                 &object::list(vec![object::str_("line1"), object::str_("line2")]),
             ),
-            "unit/test_workspace_preview.py:310",
+            "unit/test_workspace_preview.py:314",
             None,
         );
         Object::None
@@ -1294,7 +1294,7 @@ fn r#TestPreviewLogsEndpoint__test_buffer_survives_after_preview_stop(__args: Ar
                 &object::getattr(&object::local(&r#result, "result"), "lines"),
                 &object::list(vec![object::str_("boom: error")]),
             ),
-            "unit/test_workspace_preview.py:341",
+            "unit/test_workspace_preview.py:347",
             None,
         );
         Object::None
@@ -1612,7 +1612,7 @@ fn r#TestPreviewStartPopulatesLogBuffer__test_lines_written_by_pipe_end_up_in_bu
                 &object::getattr(&object::local(&r#result, "result"), "lines"),
                 &object::list(vec![object::str_("compiling..."), object::str_("ready")]),
             ),
-            "unit/test_workspace_preview.py:405",
+            "unit/test_workspace_preview.py:413",
             None,
         );
         Object::None

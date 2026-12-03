@@ -276,7 +276,7 @@ fn r#test_upsert_draft_refreshes_only_unapproved_plan_and_reads_execution(__args
         ));
         object::assert_(
             &object::is_not(&object::local(&r#first_draft, "first_draft"), &Object::None),
-            "unit/test_dag_store.py:53",
+            "unit/test_dag_store.py:54",
             None,
         );
         let __values10 = object::unpack(&object::local(&r#first_draft, "first_draft"), 2);
@@ -320,7 +320,7 @@ fn r#test_upsert_draft_refreshes_only_unapproved_plan_and_reads_execution(__args
                 &object::local(&r#updated_draft, "updated_draft"),
                 &Object::None,
             ),
-            "unit/test_dag_store.py:59",
+            "unit/test_dag_store.py:60",
             None,
         );
         let __values11 = object::unpack(&object::local(&r#updated_draft, "updated_draft"), 2);
@@ -331,7 +331,7 @@ fn r#test_upsert_draft_refreshes_only_unapproved_plan_and_reads_execution(__args
                 &object::local(&r#same_id, "same_id"),
                 &object::local(&r#plan_id, "plan_id"),
             ),
-            "unit/test_dag_store.py:61",
+            "unit/test_dag_store.py:62",
             None,
         );
         object::assert_(
@@ -339,7 +339,7 @@ fn r#test_upsert_draft_refreshes_only_unapproved_plan_and_reads_execution(__args
                 &object::local(&r#first_hash, "first_hash"),
                 &object::local(&r#updated_hash, "updated_hash"),
             ),
-            "unit/test_dag_store.py:62",
+            "unit/test_dag_store.py:63",
             None,
         );
         object::await_(object::call_method(
@@ -377,7 +377,7 @@ fn r#test_upsert_draft_refreshes_only_unapproved_plan_and_reads_execution(__args
                 )),
                 &Object::None,
             ),
-            "unit/test_dag_store.py:64",
+            "unit/test_dag_store.py:65",
             None,
         );
         r#execution = object::await_(object::call_method(
@@ -404,7 +404,7 @@ fn r#test_upsert_draft_refreshes_only_unapproved_plan_and_reads_execution(__args
         ));
         object::assert_(
             &object::is_not(&object::local(&r#claimed, "claimed"), &Object::None),
-            "unit/test_dag_store.py:74",
+            "unit/test_dag_store.py:75",
             None,
         );
         let __values12 = object::unpack(&object::local(&r#claimed, "claimed"), 2);
@@ -435,7 +435,7 @@ fn r#test_upsert_draft_refreshes_only_unapproved_plan_and_reads_execution(__args
         ));
         object::assert_(
             &object::is_not(&object::local(&r#view, "view"), &Object::None),
-            "unit/test_dag_store.py:84",
+            "unit/test_dag_store.py:85",
             None,
         );
         object::assert_(
@@ -443,7 +443,7 @@ fn r#test_upsert_draft_refreshes_only_unapproved_plan_and_reads_execution(__args
                 &object::getitem(&object::local(&r#view, "view"), &object::str_("status")),
                 &object::str_("approved"),
             ),
-            "unit/test_dag_store.py:85",
+            "unit/test_dag_store.py:86",
             None,
         );
         r#execution_view =
@@ -453,7 +453,7 @@ fn r#test_upsert_draft_refreshes_only_unapproved_plan_and_reads_execution(__args
                 &object::local(&r#execution_view, "execution_view"),
                 &Object::None,
             ),
-            "unit/test_dag_store.py:87",
+            "unit/test_dag_store.py:88",
             None,
         );
         object::assert_(
@@ -471,7 +471,7 @@ fn r#test_upsert_draft_refreshes_only_unapproved_plan_and_reads_execution(__args
                 ),
                 &object::str_("passed"),
             ),
-            "unit/test_dag_store.py:88",
+            "unit/test_dag_store.py:89",
             None,
         );
         object::assert_(
@@ -489,7 +489,7 @@ fn r#test_upsert_draft_refreshes_only_unapproved_plan_and_reads_execution(__args
                 ),
                 &object::dict(vec![(object::str_("summary"), object::str_("ok"))]),
             ),
-            "unit/test_dag_store.py:89",
+            "unit/test_dag_store.py:90",
             None,
         );
         object::await_(object::call_method(
@@ -735,7 +735,7 @@ fn r#test_dag_is_idempotent_and_blocks_uncertain_expired_claim(__args: Args) -> 
                 &object::getattr(&object::local(&r#same, "same"), "execution_id"),
                 &object::getattr(&object::local(&r#execution, "execution"), "execution_id"),
             ),
-            "unit/test_dag_store.py:125",
+            "unit/test_dag_store.py:128",
             None,
         );
         let __values21 = object::unpack(
@@ -814,7 +814,7 @@ fn r#test_dag_is_idempotent_and_blocks_uncertain_expired_claim(__args: Args) -> 
         ));
         object::assert_(
             &object::is_not(&object::local(&r#claimed, "claimed"), &Object::None),
-            "unit/test_dag_store.py:135",
+            "unit/test_dag_store.py:138",
             None,
         );
         r#expired_token = object::getitem(&object::local(&r#claimed, "claimed"), &Object::Int(1));
@@ -848,7 +848,7 @@ fn r#test_dag_is_idempotent_and_blocks_uncertain_expired_claim(__args: Args) -> 
                 )),
                 &Object::Int(1),
             ),
-            "unit/test_dag_store.py:142",
+            "unit/test_dag_store.py:145",
             None,
         );
         object::assert_(
@@ -866,7 +866,7 @@ fn r#test_dag_is_idempotent_and_blocks_uncertain_expired_claim(__args: Args) -> 
                 )),
                 &Object::None,
             ),
-            "unit/test_dag_store.py:143",
+            "unit/test_dag_store.py:146",
             None,
         );
         let __manager25 = object::call_method(
@@ -918,7 +918,7 @@ fn r#test_dag_is_idempotent_and_blocks_uncertain_expired_claim(__args: Args) -> 
                     __left
                 }
             },
-            "unit/test_dag_store.py:150",
+            "unit/test_dag_store.py:153",
             None,
         );
         let __manager27 = object::call(
@@ -991,7 +991,7 @@ fn r#test_dag_is_idempotent_and_blocks_uncertain_expired_claim(__args: Args) -> 
         }
         object::assert_(
             &object::is_not(&object::local(&r#planner_row, "planner_row"), &Object::None),
-            "unit/test_dag_store.py:165",
+            "unit/test_dag_store.py:168",
             None,
         );
         object::assert_(
@@ -1002,7 +1002,7 @@ fn r#test_dag_is_idempotent_and_blocks_uncertain_expired_claim(__args: Args) -> 
                 ),
                 &object::str_("failed"),
             ),
-            "unit/test_dag_store.py:166",
+            "unit/test_dag_store.py:169",
             None,
         );
         object::assert_(
@@ -1013,7 +1013,7 @@ fn r#test_dag_is_idempotent_and_blocks_uncertain_expired_claim(__args: Args) -> 
                 ),
                 &Object::None,
             ),
-            "unit/test_dag_store.py:167",
+            "unit/test_dag_store.py:170",
             None,
         );
         let __manager31 = object::call_method(
@@ -1050,7 +1050,7 @@ fn r#test_dag_is_idempotent_and_blocks_uncertain_expired_claim(__args: Args) -> 
                 &object::local(&r#execution_row, "execution_row"),
                 &Object::None,
             ),
-            "unit/test_dag_store.py:173",
+            "unit/test_dag_store.py:176",
             None,
         );
         object::assert_(
@@ -1061,7 +1061,7 @@ fn r#test_dag_is_idempotent_and_blocks_uncertain_expired_claim(__args: Args) -> 
                 ),
                 &object::str_("failed"),
             ),
-            "unit/test_dag_store.py:174",
+            "unit/test_dag_store.py:177",
             None,
         );
         let __manager33 = object::call_method(
@@ -1113,7 +1113,7 @@ fn r#test_dag_is_idempotent_and_blocks_uncertain_expired_claim(__args: Args) -> 
                     __left
                 }
             },
-            "unit/test_dag_store.py:181",
+            "unit/test_dag_store.py:184",
             None,
         );
         object::await_(object::call_method(
@@ -1217,7 +1217,7 @@ fn r#test_dag_heartbeat_extends_lease_and_expiry_fails_closed(__args: Args) -> O
         ));
         object::assert_(
             &object::is_not(&object::local(&r#claimed, "claimed"), &Object::None),
-            "unit/test_dag_store.py:201",
+            "unit/test_dag_store.py:204",
             None,
         );
         object::assert_(
@@ -1238,7 +1238,7 @@ fn r#test_dag_heartbeat_extends_lease_and_expiry_fails_closed(__args: Args) -> O
                     ],
                 ),
             )),
-            "unit/test_dag_store.py:202",
+            "unit/test_dag_store.py:205",
             None,
         );
         object::assert_(
@@ -1256,7 +1256,7 @@ fn r#test_dag_heartbeat_extends_lease_and_expiry_fails_closed(__args: Args) -> O
                     ],
                 ),
             ))),
-            "unit/test_dag_store.py:205",
+            "unit/test_dag_store.py:208",
             None,
         );
         object::await_(object::call_method(
@@ -1289,7 +1289,7 @@ fn r#test_dag_heartbeat_extends_lease_and_expiry_fails_closed(__args: Args) -> O
                 )),
                 &Object::Int(1),
             ),
-            "unit/test_dag_store.py:213",
+            "unit/test_dag_store.py:216",
             None,
         );
         let __manager36 = object::call_method(
@@ -1333,7 +1333,7 @@ fn r#test_dag_heartbeat_extends_lease_and_expiry_fails_closed(__args: Args) -> O
                     __left
                 }
             },
-            "unit/test_dag_store.py:219",
+            "unit/test_dag_store.py:222",
             None,
         );
         object::assert_(
@@ -1351,7 +1351,7 @@ fn r#test_dag_heartbeat_extends_lease_and_expiry_fails_closed(__args: Args) -> O
                 )),
                 &Object::None,
             ),
-            "unit/test_dag_store.py:220",
+            "unit/test_dag_store.py:223",
             None,
         );
         object::await_(object::call_method(
@@ -1455,7 +1455,7 @@ fn r#test_dag_nao_finaliza_claim_expirado_sem_recovery(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#claimed, "claimed"), &Object::None),
-            "unit/test_dag_store.py:239",
+            "unit/test_dag_store.py:242",
             None,
         );
         object::await_(object::call_method(
@@ -1569,7 +1569,7 @@ fn r#test_dag_nao_finaliza_claim_expirado_sem_recovery(__args: Args) -> Object {
                     __left
                 }
             },
-            "unit/test_dag_store.py:260",
+            "unit/test_dag_store.py:263",
             None,
         );
         object::await_(object::call_method(
@@ -1673,7 +1673,7 @@ fn r#test_dag_watchdog_renews_claim_until_executor_finishes(__args: Args) -> Obj
         ));
         object::assert_(
             &object::is_not(&object::local(&r#claimed, "claimed"), &Object::None),
-            "unit/test_dag_store.py:278",
+            "unit/test_dag_store.py:283",
             None,
         );
         let __manager46 = object::call_method(
@@ -1735,7 +1735,7 @@ fn r#test_dag_watchdog_renews_claim_until_executor_finishes(__args: Args) -> Obj
             }
             object::assert_(
                 &object::is_not(&object::local(&r#row, "row"), &Object::None),
-                "unit/test_dag_store.py:293",
+                "unit/test_dag_store.py:298",
                 None,
             );
             object::assert_(
@@ -1750,7 +1750,7 @@ fn r#test_dag_watchdog_renews_claim_until_executor_finishes(__args: Args) -> Obj
                         Args::new(vec![], vec![]),
                     ),
                 ),
-                "unit/test_dag_store.py:294",
+                "unit/test_dag_store.py:299",
                 None,
             );
             Flow::Normal
@@ -1884,7 +1884,7 @@ fn r#test_dag_failed_stage_finishes_execution_once(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#claimed, "claimed"), &Object::None),
-            "unit/test_dag_store.py:319",
+            "unit/test_dag_store.py:324",
             None,
         );
         object::await_(object::call_method(
@@ -1946,7 +1946,7 @@ fn r#test_dag_failed_stage_finishes_execution_once(__args: Args) -> Object {
                     __left
                 }
             },
-            "unit/test_dag_store.py:332",
+            "unit/test_dag_store.py:337",
             None,
         );
         let __manager51 = object::call_method(
@@ -1992,7 +1992,7 @@ fn r#test_dag_failed_stage_finishes_execution_once(__args: Args) -> Object {
                     __left
                 }
             },
-            "unit/test_dag_store.py:339",
+            "unit/test_dag_store.py:344",
             None,
         );
         object::await_(object::call_method(
@@ -2113,7 +2113,7 @@ fn r#test_dag_failure_blocks_pending_stages_and_is_terminal(__args: Args) -> Obj
         ));
         object::assert_(
             &object::is_not(&object::local(&r#claimed, "claimed"), &Object::None),
-            "unit/test_dag_store.py:361",
+            "unit/test_dag_store.py:368",
             None,
         );
         object::await_(object::call_method(
@@ -2149,7 +2149,7 @@ fn r#test_dag_failure_blocks_pending_stages_and_is_terminal(__args: Args) -> Obj
                 )),
                 &Object::None,
             ),
-            "unit/test_dag_store.py:370",
+            "unit/test_dag_store.py:377",
             None,
         );
         let __manager54 = object::call_method(
@@ -2185,7 +2185,7 @@ fn r#test_dag_failure_blocks_pending_stages_and_is_terminal(__args: Args) -> Obj
         }
         object::assert_(
             &object::is_not(&object::local(&r#row, "row"), &Object::None),
-            "unit/test_dag_store.py:377",
+            "unit/test_dag_store.py:384",
             None,
         );
         object::assert_(
@@ -2193,7 +2193,7 @@ fn r#test_dag_failure_blocks_pending_stages_and_is_terminal(__args: Args) -> Obj
                 &object::getitem(&object::local(&r#row, "row"), &Object::Int(0)),
                 &object::str_("failed"),
             ),
-            "unit/test_dag_store.py:378",
+            "unit/test_dag_store.py:385",
             None,
         );
         object::assert_(
@@ -2201,7 +2201,7 @@ fn r#test_dag_failure_blocks_pending_stages_and_is_terminal(__args: Args) -> Obj
                 &object::str_("outra etapa falhou"),
                 &object::getitem(&object::local(&r#row, "row"), &Object::Int(1)),
             ),
-            "unit/test_dag_store.py:379",
+            "unit/test_dag_store.py:386",
             None,
         );
         let __manager56 = object::call_method(
@@ -2251,7 +2251,7 @@ fn r#test_dag_failure_blocks_pending_stages_and_is_terminal(__args: Args) -> Obj
                     __left
                 }
             },
-            "unit/test_dag_store.py:385",
+            "unit/test_dag_store.py:392",
             None,
         );
         object::await_(object::call_method(
@@ -2387,7 +2387,7 @@ fn r#test_dag_failure_is_not_erased_when_sibling_finishes_after_it(__args: Args)
                     __left
                 }
             },
-            "unit/test_dag_store.py:410",
+            "unit/test_dag_store.py:417",
             None,
         );
         object::await_(object::call_method(
@@ -2453,7 +2453,7 @@ fn r#test_dag_failure_is_not_erased_when_sibling_finishes_after_it(__args: Args)
                     __left
                 }
             },
-            "unit/test_dag_store.py:423",
+            "unit/test_dag_store.py:430",
             None,
         );
         object::await_(object::call_method(
@@ -2520,7 +2520,7 @@ fn r#test_dag_failure_is_not_erased_when_sibling_finishes_after_it(__args: Args)
                     __left
                 }
             },
-            "unit/test_dag_store.py:435",
+            "unit/test_dag_store.py:442",
             None,
         );
         object::await_(object::call_method(
@@ -2664,7 +2664,7 @@ fn r#test_dag_binds_execution_to_plan_run_and_rejects_reused_key_for_other_run(
                 &object::getattr(&object::local(&r#execution, "execution"), "run_id"),
                 &object::str_("run-owner"),
             ),
-            "unit/test_dag_store.py:458",
+            "unit/test_dag_store.py:465",
             None,
         );
         object::await_(object::call_method(
@@ -2823,7 +2823,7 @@ fn r#test_dag_rejects_mutated_approved_plan_before_creating_execution(__args: Ar
                     __left
                 }
             },
-            "unit/test_dag_store.py:487",
+            "unit/test_dag_store.py:494",
             None,
         );
         object::await_(object::call_method(
@@ -2995,7 +2995,7 @@ fn r#test_dag_persiste_estagios_canonicos_e_nao_o_json_cru(__args: Args) -> Obje
                     object::tuple(vec![object::str_("2"), object::str_("[\"1\"]")]),
                 ]),
             ),
-            "unit/test_dag_store.py:525",
+            "unit/test_dag_store.py:532",
             None,
         );
         object::await_(object::call_method(
@@ -3094,7 +3094,7 @@ fn r#test_dag_cancel_blocks_new_stages_and_waits_for_active_claim(__args: Args) 
         ));
         object::assert_(
             &object::is_not(&object::local(&r#claimed, "claimed"), &Object::None),
-            "unit/test_dag_store.py:545",
+            "unit/test_dag_store.py:552",
             None,
         );
         object::assert_(
@@ -3112,7 +3112,7 @@ fn r#test_dag_cancel_blocks_new_stages_and_waits_for_active_claim(__args: Args) 
                     ],
                 ),
             )),
-            "unit/test_dag_store.py:546",
+            "unit/test_dag_store.py:553",
             None,
         );
         object::assert_(
@@ -3127,7 +3127,7 @@ fn r#test_dag_cancel_blocks_new_stages_and_waits_for_active_claim(__args: Args) 
                     vec![("requested_by", object::str_("user-1"))],
                 ),
             ))),
-            "unit/test_dag_store.py:549",
+            "unit/test_dag_store.py:556",
             None,
         );
         object::assert_(
@@ -3145,7 +3145,7 @@ fn r#test_dag_cancel_blocks_new_stages_and_waits_for_active_claim(__args: Args) 
                 )),
                 &Object::None,
             ),
-            "unit/test_dag_store.py:552",
+            "unit/test_dag_store.py:559",
             None,
         );
         let __manager78 = object::call_method(
@@ -3189,7 +3189,7 @@ fn r#test_dag_cancel_blocks_new_stages_and_waits_for_active_claim(__args: Args) 
                     __left
                 }
             },
-            "unit/test_dag_store.py:558",
+            "unit/test_dag_store.py:565",
             None,
         );
         object::await_(object::call_method(
@@ -3250,7 +3250,7 @@ fn r#test_dag_cancel_blocks_new_stages_and_waits_for_active_claim(__args: Args) 
                     __left
                 }
             },
-            "unit/test_dag_store.py:570",
+            "unit/test_dag_store.py:577",
             None,
         );
         object::await_(object::call_method(
@@ -3349,7 +3349,7 @@ fn r#test_dag_cancel_releases_a_claimed_stage_that_has_not_started(__args: Args)
         ));
         object::assert_(
             &object::is_not(&object::local(&r#claim, "claim"), &Object::None),
-            "unit/test_dag_store.py:589",
+            "unit/test_dag_store.py:596",
             None,
         );
         object::assert_(
@@ -3364,7 +3364,7 @@ fn r#test_dag_cancel_releases_a_claimed_stage_that_has_not_started(__args: Args)
                     vec![("requested_by", object::str_("user-1"))],
                 ),
             )),
-            "unit/test_dag_store.py:590",
+            "unit/test_dag_store.py:597",
             None,
         );
         object::assert_(
@@ -3382,7 +3382,7 @@ fn r#test_dag_cancel_releases_a_claimed_stage_that_has_not_started(__args: Args)
                     )],
                 ),
             )),
-            "unit/test_dag_store.py:591",
+            "unit/test_dag_store.py:598",
             None,
         );
         r#plan = object::await_(object::call_method(
@@ -3392,7 +3392,7 @@ fn r#test_dag_cancel_releases_a_claimed_stage_that_has_not_started(__args: Args)
         ));
         object::assert_(
             &object::is_not(&object::local(&r#plan, "plan"), &Object::None),
-            "unit/test_dag_store.py:595",
+            "unit/test_dag_store.py:602",
             None,
         );
         r#execution_view =
@@ -3402,7 +3402,7 @@ fn r#test_dag_cancel_releases_a_claimed_stage_that_has_not_started(__args: Args)
                 &object::local(&r#execution_view, "execution_view"),
                 &Object::None,
             ),
-            "unit/test_dag_store.py:597",
+            "unit/test_dag_store.py:604",
             None,
         );
         object::assert_(
@@ -3413,7 +3413,7 @@ fn r#test_dag_cancel_releases_a_claimed_stage_that_has_not_started(__args: Args)
                 ),
                 &object::str_("cancelled"),
             ),
-            "unit/test_dag_store.py:598",
+            "unit/test_dag_store.py:605",
             None,
         );
         object::assert_(
@@ -3431,7 +3431,7 @@ fn r#test_dag_cancel_releases_a_claimed_stage_that_has_not_started(__args: Args)
                 ),
                 &object::str_("cancelled"),
             ),
-            "unit/test_dag_store.py:599",
+            "unit/test_dag_store.py:606",
             None,
         );
         object::await_(object::call_method(

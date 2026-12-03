@@ -135,7 +135,7 @@ fn r#TestClaimAtomico__test_claim_em_task_ready_sucede(__args: Args) -> Object {
                 )),
                 &Object::Bool(true),
             ),
-            "unit/test_kanban_model.py:113",
+            "unit/test_kanban_model.py:124",
             None,
         );
         Object::None
@@ -158,7 +158,7 @@ fn r#TestClaimAtomico__test_segundo_claim_falha_sem_lancar(__args: Args) -> Obje
                 )),
                 &Object::Bool(true),
             ),
-            "unit/test_kanban_model.py:123",
+            "unit/test_kanban_model.py:134",
             None,
         );
         object::assert_(
@@ -169,7 +169,7 @@ fn r#TestClaimAtomico__test_segundo_claim_falha_sem_lancar(__args: Args) -> Obje
                 )),
                 &Object::Bool(false),
             ),
-            "unit/test_kanban_model.py:124",
+            "unit/test_kanban_model.py:135",
             None,
         );
         Object::None
@@ -192,7 +192,7 @@ fn r#TestClaimAtomico__test_task_fora_de_ready_nao_e_reclamavel(__args: Args) ->
                 )),
                 &Object::Bool(false),
             ),
-            "unit/test_kanban_model.py:134",
+            "unit/test_kanban_model.py:145",
             None,
         );
         Object::None
@@ -222,7 +222,7 @@ fn r#TestClaimAtomico__test_claim_muda_status_pra_running(__args: Args) -> Objec
                 ),
                 &object::str_("running"),
             ),
-            "unit/test_kanban_model.py:143",
+            "unit/test_kanban_model.py:154",
             None,
         );
         Object::None
@@ -294,7 +294,7 @@ fn r#TestClaimExpirado__test_claim_expirado_e_liberado_e_fica_reclamavel(__args:
                 )),
                 &Object::Int(1),
             ),
-            "unit/test_kanban_model.py:159",
+            "unit/test_kanban_model.py:172",
             None,
         );
         object::assert_(
@@ -305,7 +305,7 @@ fn r#TestClaimExpirado__test_claim_expirado_e_liberado_e_fica_reclamavel(__args:
                 )),
                 &Object::Bool(true),
             ),
-            "unit/test_kanban_model.py:160",
+            "unit/test_kanban_model.py:173",
             None,
         );
         Object::None
@@ -335,7 +335,7 @@ fn r#TestClaimExpirado__test_claim_vivo_nao_e_liberado(__args: Args) -> Object {
                 )),
                 &Object::Int(0),
             ),
-            "unit/test_kanban_model.py:171",
+            "unit/test_kanban_model.py:184",
             None,
         );
         object::assert_(
@@ -346,7 +346,7 @@ fn r#TestClaimExpirado__test_claim_vivo_nao_e_liberado(__args: Args) -> Object {
                 )),
                 &Object::Bool(false),
             ),
-            "unit/test_kanban_model.py:172",
+            "unit/test_kanban_model.py:185",
             None,
         );
         Object::None
@@ -409,7 +409,7 @@ fn r#TestHeartbeatClaim__test_heartbeat_estende_o_ttl_e_evita_a_liberacao_premat
                 )),
                 &Object::Bool(true),
             ),
-            "unit/test_kanban_model.py:203",
+            "unit/test_kanban_model.py:216",
             None,
         );
         object::assert_(
@@ -420,7 +420,7 @@ fn r#TestHeartbeatClaim__test_heartbeat_estende_o_ttl_e_evita_a_liberacao_premat
                 )),
                 &Object::Int(0),
             ),
-            "unit/test_kanban_model.py:204",
+            "unit/test_kanban_model.py:217",
             None,
         );
         Object::None
@@ -455,7 +455,7 @@ fn r#TestHeartbeatClaim__test_heartbeat_de_dono_errado_nao_estende_nem_atrapalha
                 )),
                 &Object::Bool(false),
             ),
-            "unit/test_kanban_model.py:220",
+            "unit/test_kanban_model.py:235",
             None,
         );
         object::assert_(
@@ -466,7 +466,7 @@ fn r#TestHeartbeatClaim__test_heartbeat_de_dono_errado_nao_estende_nem_atrapalha
                 )),
                 &Object::Int(1),
             ),
-            "unit/test_kanban_model.py:221",
+            "unit/test_kanban_model.py:236",
             None,
         );
         Object::None
@@ -503,7 +503,7 @@ fn r#TestReviewFuncional__test_manual_transition_aceita_review_para_ready_reprov
                 ),
                 &object::str_("ready"),
             ),
-            "unit/test_kanban_model.py:238",
+            "unit/test_kanban_model.py:253",
             None,
         );
         Object::None
@@ -569,7 +569,7 @@ fn r#TestReviewFuncional__test_manual_transition_aceita_done_para_review_reabert
                 ),
                 &object::str_("review"),
             ),
-            "unit/test_kanban_model.py:260",
+            "unit/test_kanban_model.py:277",
             None,
         );
         Object::None
@@ -602,7 +602,7 @@ fn r#TestReviewFuncional__test_approve_review_move_para_done_e_registra_comentar
                 ),
                 &object::str_("done"),
             ),
-            "unit/test_kanban_model.py:275",
+            "unit/test_kanban_model.py:292",
             None,
         );
         r#comentarios = object::await_(object::call(
@@ -617,7 +617,7 @@ fn r#TestReviewFuncional__test_approve_review_move_para_done_e_registra_comentar
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_kanban_model.py:277",
+            "unit/test_kanban_model.py:294",
             None,
         );
         object::assert_(
@@ -631,7 +631,7 @@ fn r#TestReviewFuncional__test_approve_review_move_para_done_e_registra_comentar
                 ),
                 &object::str_("user-1"),
             ),
-            "unit/test_kanban_model.py:278",
+            "unit/test_kanban_model.py:295",
             None,
         );
         Object::None
@@ -704,7 +704,7 @@ fn r#TestBloqueioTipado__test_dependencia_fica_em_todo_e_nao_em_blocked(__args: 
                 &object::getitem(&object::local(&r#estado, "estado"), &object::str_("status")),
                 &object::str_("todo"),
             ),
-            "unit/test_kanban_model.py:305",
+            "unit/test_kanban_model.py:326",
             None,
         );
         object::assert_(
@@ -715,7 +715,7 @@ fn r#TestBloqueioTipado__test_dependencia_fica_em_todo_e_nao_em_blocked(__args: 
                 ),
                 &object::str_("dependency"),
             ),
-            "unit/test_kanban_model.py:306",
+            "unit/test_kanban_model.py:327",
             None,
         );
         Object::None
@@ -751,7 +751,7 @@ fn r#TestBloqueioTipado__test_needs_input_vai_pra_blocked(__args: Args) -> Objec
                 &object::getitem(&object::local(&r#estado, "estado"), &object::str_("status")),
                 &object::str_("blocked"),
             ),
-            "unit/test_kanban_model.py:317",
+            "unit/test_kanban_model.py:338",
             None,
         );
         object::assert_(
@@ -762,7 +762,7 @@ fn r#TestBloqueioTipado__test_needs_input_vai_pra_blocked(__args: Args) -> Objec
                 ),
                 &object::str_("falta a chave da API"),
             ),
-            "unit/test_kanban_model.py:318",
+            "unit/test_kanban_model.py:339",
             None,
         );
         Object::None
@@ -841,7 +841,7 @@ fn r#TestBloqueioTipado__test_unblock_devolve_pra_ready_e_limpa_o_motivo(__args:
                 &object::getitem(&object::local(&r#estado, "estado"), &object::str_("status")),
                 &object::str_("ready"),
             ),
-            "unit/test_kanban_model.py:339",
+            "unit/test_kanban_model.py:362",
             None,
         );
         object::assert_(
@@ -852,7 +852,7 @@ fn r#TestBloqueioTipado__test_unblock_devolve_pra_ready_e_limpa_o_motivo(__args:
                 ),
                 &Object::None,
             ),
-            "unit/test_kanban_model.py:340",
+            "unit/test_kanban_model.py:363",
             None,
         );
         object::assert_(
@@ -863,7 +863,7 @@ fn r#TestBloqueioTipado__test_unblock_devolve_pra_ready_e_limpa_o_motivo(__args:
                 ),
                 &Object::None,
             ),
-            "unit/test_kanban_model.py:341",
+            "unit/test_kanban_model.py:364",
             None,
         );
         Object::None
@@ -936,7 +936,7 @@ fn r#TestDependencias__test_pai_concluido_promove_o_filho_pra_ready(__args: Args
                 )),
                 &Object::Int(1),
             ),
-            "unit/test_kanban_model.py:357",
+            "unit/test_kanban_model.py:382",
             None,
         );
         object::assert_(
@@ -950,7 +950,7 @@ fn r#TestDependencias__test_pai_concluido_promove_o_filho_pra_ready(__args: Args
                 ),
                 &object::str_("ready"),
             ),
-            "unit/test_kanban_model.py:358",
+            "unit/test_kanban_model.py:383",
             None,
         );
         Object::None
@@ -981,7 +981,7 @@ fn r#TestDependencias__test_pai_pendente_nao_promove(__args: Args) -> Object {
                 )),
                 &Object::Int(0),
             ),
-            "unit/test_kanban_model.py:374",
+            "unit/test_kanban_model.py:399",
             None,
         );
         object::assert_(
@@ -995,7 +995,7 @@ fn r#TestDependencias__test_pai_pendente_nao_promove(__args: Args) -> Object {
                 ),
                 &object::str_("todo"),
             ),
-            "unit/test_kanban_model.py:375",
+            "unit/test_kanban_model.py:400",
             None,
         );
         Object::None
@@ -1041,7 +1041,7 @@ fn r#TestDependencias__test_filho_com_dois_pais_espera_os_dois(__args: Args) -> 
                 ),
                 &object::str_("todo"),
             ),
-            "unit/test_kanban_model.py:393",
+            "unit/test_kanban_model.py:418",
             None,
         );
         Object::None
@@ -1144,7 +1144,7 @@ fn r#TestDependencias__test_remove_dependency_apaga_o_vinculo(__args: Args) -> O
                 )),
                 &Object::Bool(true),
             ),
-            "unit/test_kanban_model.py:432",
+            "unit/test_kanban_model.py:457",
             None,
         );
         object::assert_(
@@ -1155,7 +1155,7 @@ fn r#TestDependencias__test_remove_dependency_apaga_o_vinculo(__args: Args) -> O
                 )),
                 &object::list(vec![]),
             ),
-            "unit/test_kanban_model.py:433",
+            "unit/test_kanban_model.py:458",
             None,
         );
         Object::None
@@ -1184,7 +1184,7 @@ fn r#TestDependencias__test_remove_dependency_inexistente_devolve_false_sem_lanc
                 )),
                 &Object::Bool(false),
             ),
-            "unit/test_kanban_model.py:447",
+            "unit/test_kanban_model.py:472",
             None,
         );
         Object::None
@@ -1212,7 +1212,7 @@ fn r#TestProgressRollup__test_task_sem_subtask_devolve_none_nao_zero_zero(__args
                 )),
                 &Object::None,
             ),
-            "unit/test_kanban_model.py:463",
+            "unit/test_kanban_model.py:490",
             None,
         );
         Object::None
@@ -1262,7 +1262,7 @@ fn r#TestProgressRollup__test_progress_conta_subtasks_done_sobre_o_total(__args:
                     (object::str_("total"), Object::Int(3)),
                 ]),
             ),
-            "unit/test_kanban_model.py:477",
+            "unit/test_kanban_model.py:506",
             None,
         );
         Object::None
@@ -1296,7 +1296,7 @@ fn r#TestProgressRollup__test_subtask_arquivada_conta_como_done(__args: Args) ->
                     (object::str_("total"), Object::Int(1)),
                 ]),
             ),
-            "unit/test_kanban_model.py:490",
+            "unit/test_kanban_model.py:519",
             None,
         );
         Object::None
@@ -1465,7 +1465,7 @@ fn r#TestEscalonamentoDeBloqueio__test_bloqueios_abaixo_do_limite_ficam_em_block
                 &object::getitem(&object::local(&r#estado, "estado"), &object::str_("status")),
                 &object::str_("blocked"),
             ),
-            "unit/test_kanban_model.py:530",
+            "unit/test_kanban_model.py:563",
             None,
         );
         Object::None
@@ -1515,7 +1515,7 @@ fn r#TestEscalonamentoDeBloqueio__test_bloqueio_atinge_o_limite_escala_pra_triag
                 &object::getitem(&object::local(&r#estado, "estado"), &object::str_("status")),
                 &object::str_("triage"),
             ),
-            "unit/test_kanban_model.py:545",
+            "unit/test_kanban_model.py:580",
             None,
         );
         object::assert_(
@@ -1532,7 +1532,7 @@ fn r#TestEscalonamentoDeBloqueio__test_bloqueio_atinge_o_limite_escala_pra_triag
                     ),
                 ),
             ),
-            "unit/test_kanban_model.py:546",
+            "unit/test_kanban_model.py:581",
             None,
         );
         Object::None
@@ -1583,7 +1583,7 @@ fn r#TestEscalonamentoDeBloqueio__test_dependency_nunca_conta_pro_escalonamento(
                 &object::getitem(&object::local(&r#estado, "estado"), &object::str_("status")),
                 &object::str_("todo"),
             ),
-            "unit/test_kanban_model.py:563",
+            "unit/test_kanban_model.py:600",
             None,
         );
         Object::None
@@ -1645,7 +1645,7 @@ fn r#TestEscalonamentoDeBloqueio__test_sucesso_zera_o_contador_de_bloqueio(__arg
                 &object::getitem(&object::local(&r#estado, "estado"), &object::str_("status")),
                 &object::str_("blocked"),
             ),
-            "unit/test_kanban_model.py:583",
+            "unit/test_kanban_model.py:620",
             None,
         );
         Object::None
@@ -1703,11 +1703,16 @@ fn r#TestEscalonamentoDeBloqueio__test_unblock_tambem_zera_o_contador(__args: Ar
             Flow::Normal => {}
         }
         object::assert_(
+            &object::is_not(&object::local(&r#row, "row"), &Object::None),
+            "unit/test_kanban_model.py:634",
+            None,
+        );
+        object::assert_(
             &object::cmp_eq(
                 &object::getitem(&object::local(&r#row, "row"), &object::str_("block_count")),
                 &Object::Int(0),
             ),
-            "unit/test_kanban_model.py:597",
+            "unit/test_kanban_model.py:635",
             None,
         );
         Object::None
@@ -1742,7 +1747,7 @@ fn r#TestTransicaoManual__test_todo_para_ready_e_permitida(__args: Args) -> Obje
                 ),
                 &object::str_("ready"),
             ),
-            "unit/test_kanban_model.py:612",
+            "unit/test_kanban_model.py:650",
             None,
         );
         Object::None
@@ -1784,7 +1789,7 @@ fn r#TestTransicaoManual__test_blocked_para_ready_passa_por_unblock_e_limpa_o_mo
                 &object::getitem(&object::local(&r#estado, "estado"), &object::str_("status")),
                 &object::str_("ready"),
             ),
-            "unit/test_kanban_model.py:631",
+            "unit/test_kanban_model.py:669",
             None,
         );
         object::assert_(
@@ -1795,7 +1800,7 @@ fn r#TestTransicaoManual__test_blocked_para_ready_passa_por_unblock_e_limpa_o_mo
                 ),
                 &Object::None,
             ),
-            "unit/test_kanban_model.py:632",
+            "unit/test_kanban_model.py:670",
             None,
         );
         object::assert_(
@@ -1806,7 +1811,7 @@ fn r#TestTransicaoManual__test_blocked_para_ready_passa_por_unblock_e_limpa_o_mo
                 ),
                 &Object::None,
             ),
-            "unit/test_kanban_model.py:633",
+            "unit/test_kanban_model.py:671",
             None,
         );
         Object::None
@@ -1852,7 +1857,7 @@ fn r#TestTransicaoManual__test_ready_para_running_e_recusada(__args: Args) -> Ob
                 ),
                 &object::str_("ready"),
             ),
-            "unit/test_kanban_model.py:646",
+            "unit/test_kanban_model.py:684",
             None,
         );
         Object::None
@@ -1898,7 +1903,7 @@ fn r#TestTransicaoManual__test_ready_para_done_e_recusada(__args: Args) -> Objec
                 ),
                 &object::str_("ready"),
             ),
-            "unit/test_kanban_model.py:658",
+            "unit/test_kanban_model.py:696",
             None,
         );
         Object::None
@@ -1956,46 +1961,63 @@ fn r#TestEventoSSE__test_set_status_emite_evento_com_task_id_e_status(__args: Ar
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_kanban_model.py:683",
+            "unit/test_kanban_model.py:721",
             None,
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::getitem(&object::local(&r#chamadas, "chamadas"), &Object::Int(0)),
-                    &object::str_("provider"),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#chamadas, "chamadas"),
+                            Object::Int(0),
+                            object::str_("provider"),
+                        ],
+                        vec![],
+                    ),
                 ),
                 &object::str_("kanban"),
             ),
-            "unit/test_kanban_model.py:684",
+            "unit/test_kanban_model.py:722",
             None,
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::getitem(
-                        &object::getitem(&object::local(&r#chamadas, "chamadas"), &Object::Int(0)),
-                        &object::str_("data"),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#chamadas, "chamadas"),
+                            Object::Int(0),
+                            object::str_("data"),
+                            object::str_("task_id"),
+                        ],
+                        vec![],
                     ),
-                    &object::str_("task_id"),
                 ),
                 &object::str_("t1"),
             ),
-            "unit/test_kanban_model.py:685",
+            "unit/test_kanban_model.py:723",
             None,
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::getitem(
-                        &object::getitem(&object::local(&r#chamadas, "chamadas"), &Object::Int(0)),
-                        &object::str_("data"),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#chamadas, "chamadas"),
+                            Object::Int(0),
+                            object::str_("data"),
+                            object::str_("status"),
+                        ],
+                        vec![],
                     ),
-                    &object::str_("status"),
                 ),
                 &object::str_("running"),
             ),
-            "unit/test_kanban_model.py:686",
+            "unit/test_kanban_model.py:724",
             None,
         );
         Object::None
@@ -2055,14 +2077,21 @@ fn r#TestEventoSSE__test_block_task_emite_status_e_block_kind_reason(__args: Arg
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_kanban_model.py:705",
+            "unit/test_kanban_model.py:743",
             None,
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::getitem(&object::local(&r#chamadas, "chamadas"), &Object::Int(0)),
-                    &object::str_("data"),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#chamadas, "chamadas"),
+                            Object::Int(0),
+                            object::str_("data"),
+                        ],
+                        vec![],
+                    ),
                 ),
                 &object::dict(vec![
                     (object::str_("task_id"), object::str_("t1")),
@@ -2075,7 +2104,7 @@ fn r#TestEventoSSE__test_block_task_emite_status_e_block_kind_reason(__args: Arg
                     ),
                 ]),
             ),
-            "unit/test_kanban_model.py:706",
+            "unit/test_kanban_model.py:744",
             None,
         );
         Object::None
@@ -2138,16 +2167,21 @@ fn r#TestEventoSSE__test_evento_leva_o_board_id_real_da_task(__args: Args) -> Ob
         ));
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::getitem(
-                        &object::getitem(&object::local(&r#chamadas, "chamadas"), &Object::Int(0)),
-                        &object::str_("data"),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#chamadas, "chamadas"),
+                            Object::Int(0),
+                            object::str_("data"),
+                            object::str_("board_id"),
+                        ],
+                        vec![],
                     ),
-                    &object::str_("board_id"),
                 ),
                 &object::str_("board-xyz"),
             ),
-            "unit/test_kanban_model.py:737",
+            "unit/test_kanban_model.py:777",
             None,
         );
         Object::None
@@ -2211,49 +2245,64 @@ fn r#TestEventoSSE__test_unblock_task_emite_status_ready_sem_block_kind(__args: 
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_kanban_model.py:757",
+            "unit/test_kanban_model.py:797",
             None,
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::getitem(
-                        &object::getitem(&object::local(&r#chamadas, "chamadas"), &Object::Int(0)),
-                        &object::str_("data"),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#chamadas, "chamadas"),
+                            Object::Int(0),
+                            object::str_("data"),
+                            object::str_("status"),
+                        ],
+                        vec![],
                     ),
-                    &object::str_("status"),
                 ),
                 &object::str_("ready"),
             ),
-            "unit/test_kanban_model.py:758",
+            "unit/test_kanban_model.py:798",
             None,
         );
         object::assert_(
             &object::is(
-                &object::getitem(
-                    &object::getitem(
-                        &object::getitem(&object::local(&r#chamadas, "chamadas"), &Object::Int(0)),
-                        &object::str_("data"),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#chamadas, "chamadas"),
+                            Object::Int(0),
+                            object::str_("data"),
+                            object::str_("block_kind"),
+                        ],
+                        vec![],
                     ),
-                    &object::str_("block_kind"),
                 ),
                 &Object::None,
             ),
-            "unit/test_kanban_model.py:759",
+            "unit/test_kanban_model.py:799",
             None,
         );
         object::assert_(
             &object::is(
-                &object::getitem(
-                    &object::getitem(
-                        &object::getitem(&object::local(&r#chamadas, "chamadas"), &Object::Int(0)),
-                        &object::str_("data"),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#chamadas, "chamadas"),
+                            Object::Int(0),
+                            object::str_("data"),
+                            object::str_("block_reason"),
+                        ],
+                        vec![],
                     ),
-                    &object::str_("block_reason"),
                 ),
                 &Object::None,
             ),
-            "unit/test_kanban_model.py:760",
+            "unit/test_kanban_model.py:800",
             None,
         );
         Object::None
@@ -2311,7 +2360,7 @@ fn r#TestEventoSSE__test_falha_ao_emitir_evento_nao_impede_a_transicao_de_status
                 ),
                 &object::str_("running"),
             ),
-            "unit/test_kanban_model.py:783",
+            "unit/test_kanban_model.py:823",
             None,
         );
         Object::None
@@ -2330,6 +2379,7 @@ fn r#TestDelegacaoSincronaForaDoBoard__test_task_sincrona_nao_grava_link_nem_mud
     let mut r#db = __args.bind(1, "db", None);
     object::coroutine(move || {
         let mut r#antes = Object::Unbound;
+        let mut r#contagem = Object::Unbound;
         let mut r#cur = Object::Unbound;
         object::await_(r#_cria(Args::new(
             vec![object::local(&r#db, "db"), object::str_("t1")],
@@ -2345,14 +2395,17 @@ fn r#TestDelegacaoSincronaForaDoBoard__test_task_sincrona_nao_grava_link_nem_mud
         );
         let __flow = object::with(&__manager24, |__entered23| {
             r#cur = __entered23;
-            r#antes = object::getitem(
-                &object::await_(object::call_method(
-                    &object::local(&r#cur, "cur"),
-                    "fetchone",
-                    Args::new(vec![], vec![]),
-                )),
-                &object::str_("n"),
+            r#contagem = object::await_(object::call_method(
+                &object::local(&r#cur, "cur"),
+                "fetchone",
+                Args::new(vec![], vec![]),
+            ));
+            object::assert_(
+                &object::is_not(&object::local(&r#contagem, "contagem"), &Object::None),
+                "unit/test_kanban_model.py:844",
+                None,
             );
+            r#antes = object::getitem(&object::local(&r#contagem, "contagem"), &object::str_("n"));
             Flow::Normal
         });
         match __flow {
@@ -2363,7 +2416,7 @@ fn r#TestDelegacaoSincronaForaDoBoard__test_task_sincrona_nao_grava_link_nem_mud
         }
         object::assert_(
             &object::cmp_eq(&object::local(&r#antes, "antes"), &Object::Int(0)),
-            "unit/test_kanban_model.py:803",
+            "unit/test_kanban_model.py:847",
             None,
         );
         object::assert_(
@@ -2377,7 +2430,7 @@ fn r#TestDelegacaoSincronaForaDoBoard__test_task_sincrona_nao_grava_link_nem_mud
                 ),
                 &object::str_("todo"),
             ),
-            "unit/test_kanban_model.py:804",
+            "unit/test_kanban_model.py:848",
             None,
         );
         Object::None
@@ -2437,7 +2490,7 @@ fn r#TestDelegacaoSincronaForaDoBoard__test_o_board_so_conhece_kinds_de_backgrou
                     object::str_("prompt"),
                 ]),
             ),
-            "unit/test_kanban_model.py:815",
+            "unit/test_kanban_model.py:859",
             Some(object::fstring(vec![
                 object::str_("kind inesperado no board: "),
                 object::format_value(&object::local(&r#kinds, "kinds"), "", ""),
@@ -2484,7 +2537,7 @@ fn r#TestComentarios__test_comentario_aparece_na_listagem_e_corpo_vazio_e_recusa
                 &object::getitem(&object::local(&r#criado, "criado"), &object::str_("body")),
                 &object::str_("primeiro comentário"),
             ),
-            "unit/test_kanban_model.py:832",
+            "unit/test_kanban_model.py:876",
             None,
         );
         object::assert_(
@@ -2495,7 +2548,7 @@ fn r#TestComentarios__test_comentario_aparece_na_listagem_e_corpo_vazio_e_recusa
                 ),
                 &object::str_("u1"),
             ),
-            "unit/test_kanban_model.py:833",
+            "unit/test_kanban_model.py:877",
             None,
         );
         object::assert_(
@@ -2506,7 +2559,7 @@ fn r#TestComentarios__test_comentario_aparece_na_listagem_e_corpo_vazio_e_recusa
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_kanban_model.py:834",
+            "unit/test_kanban_model.py:878",
             None,
         );
         object::assert_(
@@ -2517,7 +2570,7 @@ fn r#TestComentarios__test_comentario_aparece_na_listagem_e_corpo_vazio_e_recusa
                 ),
                 &object::getitem(&object::local(&r#criado, "criado"), &object::str_("id")),
             ),
-            "unit/test_kanban_model.py:835",
+            "unit/test_kanban_model.py:879",
             None,
         );
         let __manager29 = object::call(
@@ -2600,7 +2653,7 @@ fn r#TestComentarios__test_comentarios_de_tasks_diferentes_nao_se_misturam(__arg
                 },
                 &object::list(vec![object::str_("sobre t1")]),
             ),
-            "unit/test_kanban_model.py:850",
+            "unit/test_kanban_model.py:896",
             None,
         );
         object::assert_(
@@ -2622,7 +2675,7 @@ fn r#TestComentarios__test_comentarios_de_tasks_diferentes_nao_se_misturam(__arg
                 },
                 &object::list(vec![object::str_("sobre t2")]),
             ),
-            "unit/test_kanban_model.py:851",
+            "unit/test_kanban_model.py:897",
             None,
         );
         Object::None
@@ -2688,7 +2741,7 @@ fn r#TestTimelineDeEventos__test_transicoes_reais_gravam_a_timeline_em_ordem_cro
                     object::str_("ready"),
                 ]),
             ),
-            "unit/test_kanban_model.py:873",
+            "unit/test_kanban_model.py:919",
             None,
         );
         object::assert_(
@@ -2699,7 +2752,7 @@ fn r#TestTimelineDeEventos__test_transicoes_reais_gravam_a_timeline_em_ordem_cro
                 ),
                 &object::str_("ready"),
             ),
-            "unit/test_kanban_model.py:874",
+            "unit/test_kanban_model.py:920",
             None,
         );
         object::assert_(
@@ -2710,7 +2763,7 @@ fn r#TestTimelineDeEventos__test_transicoes_reais_gravam_a_timeline_em_ordem_cro
                 ),
                 &object::str_("needs_input"),
             ),
-            "unit/test_kanban_model.py:875",
+            "unit/test_kanban_model.py:921",
             None,
         );
         object::assert_(
@@ -2721,7 +2774,7 @@ fn r#TestTimelineDeEventos__test_transicoes_reais_gravam_a_timeline_em_ordem_cro
                 ),
                 &object::str_("falta chave"),
             ),
-            "unit/test_kanban_model.py:876",
+            "unit/test_kanban_model.py:922",
             None,
         );
         Object::None
@@ -2746,7 +2799,7 @@ fn r#TestTimelineDeEventos__test_task_sem_transicao_nenhuma_devolve_lista_vazia(
                 )),
                 &object::list(vec![]),
             ),
-            "unit/test_kanban_model.py:886",
+            "unit/test_kanban_model.py:934",
             None,
         );
         Object::None

@@ -29,6 +29,7 @@ fn r#_FakeLLM____init__(__args: Args) -> Object {
 fn r#_FakeLLM__agenerate(__args: Args) -> Object {
     let mut self__ = __args.bind(0, "self", None);
     let mut r#_messages = __args.bind(1, "_messages", None);
+    let mut r#_args = __args.rest(2);
     let mut r#_kwargs = __args.rest_kw(&["self", "_messages"]);
     object::coroutine(move || {
         return object::call(
@@ -101,7 +102,7 @@ fn r#test_ai_title_happy(__args: Args) -> Object {
                 &object::local(&r#title, "title"),
                 &object::str_("Plano de migração do banco"),
             ),
-            "unit/test_threads_title.py:32",
+            "unit/test_threads_title.py:37",
             None,
         );
         Object::None
@@ -142,7 +143,7 @@ fn r#test_ai_title_trims_to_six_words_and_strips(__args: Args) -> Object {
                 &object::local(&r#title, "title"),
                 &object::str_("Uma sete oito nove dez onze"),
             ),
-            "unit/test_threads_title.py:43",
+            "unit/test_threads_title.py:50",
             None,
         );
         Object::None
@@ -191,7 +192,7 @@ fn r#test_ai_title_fallback_on_llm_failure(__args: Args) -> Object {
                 &object::local(&r#title, "title"),
                 &object::str_("preciso de ajuda com o deploy"),
             ),
-            "unit/test_threads_title.py:53",
+            "unit/test_threads_title.py:62",
             None,
         );
         Object::None
@@ -234,7 +235,7 @@ fn r#test_ai_title_fallback_empty_user(__args: Args) -> Object {
                 &object::local(&r#title, "title"),
                 &object::str_("Nova conversa"),
             ),
-            "unit/test_threads_title.py:63",
+            "unit/test_threads_title.py:72",
             None,
         );
         Object::None

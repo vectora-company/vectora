@@ -45,7 +45,7 @@ fn r#TestValidateSemanticFragment__test_valid_minimal_fragment(__args: Args) -> 
             ),
             &object::list(vec![]),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:31",
+        "unit/test_context_graph_semantic_cleanup.py:32",
         None,
     );
     Object::None
@@ -94,7 +94,7 @@ fn r#TestValidateSemanticFragment__test_not_a_dict_returns_error(__args: Args) -
                 vec![],
             ),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:35",
+        "unit/test_context_graph_semantic_cleanup.py:36",
         None,
     );
     Object::None
@@ -143,7 +143,7 @@ fn r#TestValidateSemanticFragment__test_payload_too_large(__args: Args) -> Objec
                 vec![],
             ),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:40",
+        "unit/test_context_graph_semantic_cleanup.py:41",
         None,
     );
     Object::None
@@ -194,7 +194,7 @@ fn r#TestValidateSemanticFragment__test_invalid_node_id(__args: Args) -> Object 
                 vec![],
             ),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:48",
+        "unit/test_context_graph_semantic_cleanup.py:49",
         None,
     );
     Object::None
@@ -238,7 +238,7 @@ fn r#TestValidateSemanticFragment__test_invalid_file_type(__args: Args) -> Objec
                 vec![],
             ),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:56",
+        "unit/test_context_graph_semantic_cleanup.py:57",
         None,
     );
     Object::None
@@ -320,7 +320,7 @@ fn r#TestValidateSemanticFragment__test_hyperedge_too_many_nodes(__args: Args) -
                 vec![],
             ),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:68",
+        "unit/test_context_graph_semantic_cleanup.py:69",
         None,
     );
     Object::None
@@ -358,7 +358,7 @@ fn r#TestValidateSemanticFragment__test_valid_fragment_all_file_types(__args: Ar
         );
         object::assert_(
             &object::cmp_eq(&object::local(&r#errors, "errors"), &object::list(vec![])),
-            "unit/test_context_graph_semantic_cleanup.py:75",
+            "unit/test_context_graph_semantic_cleanup.py:76",
             Some(object::fstring(vec![
                 object::str_("file_type "),
                 object::format_value(&object::local(&r#ft, "ft"), "r", ""),
@@ -514,12 +514,12 @@ fn r#TestSanitizeSemanticFragment__test_removes_rationale_type_node(__args: Args
     };
     object::assert_(
         &object::not_in(&object::str_("n.rat"), &object::local(&r#ids, "ids")),
-        "unit/test_context_graph_semantic_cleanup.py:106",
+        "unit/test_context_graph_semantic_cleanup.py:107",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("n.real"), &object::local(&r#ids, "ids")),
-        "unit/test_context_graph_semantic_cleanup.py:107",
+        "unit/test_context_graph_semantic_cleanup.py:108",
         None,
     );
     Object::None
@@ -602,7 +602,7 @@ fn r#TestSanitizeSemanticFragment__test_converts_rationale_for_edge_to_attribute
     };
     object::assert_(
         &object::not_in(&object::str_("n.rat"), &object::local(&r#ids, "ids")),
-        "unit/test_context_graph_semantic_cleanup.py:126",
+        "unit/test_context_graph_semantic_cleanup.py:127",
         None,
     );
     r#target = object::call(
@@ -649,7 +649,7 @@ fn r#TestSanitizeSemanticFragment__test_converts_rationale_for_edge_to_attribute
                 Args::new(vec![object::local(&r#target, "target")], vec![]),
             ),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:130",
+        "unit/test_context_graph_semantic_cleanup.py:131",
         None,
     );
     object::assert_(
@@ -672,7 +672,7 @@ fn r#TestSanitizeSemanticFragment__test_converts_rationale_for_edge_to_attribute
                 ),
             ),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:131",
+        "unit/test_context_graph_semantic_cleanup.py:132",
         None,
     );
     Object::None
@@ -751,7 +751,7 @@ fn r#TestSanitizeSemanticFragment__test_removes_orphan_edges(__args: Args) -> Ob
                 ),
                 &object::str_("n.rat"),
             ),
-            "unit/test_context_graph_semantic_cleanup.py:151",
+            "unit/test_context_graph_semantic_cleanup.py:152",
             None,
         );
         object::assert_(
@@ -766,7 +766,7 @@ fn r#TestSanitizeSemanticFragment__test_removes_orphan_edges(__args: Args) -> Ob
                 ),
                 &object::str_("n.rat"),
             ),
-            "unit/test_context_graph_semantic_cleanup.py:152",
+            "unit/test_context_graph_semantic_cleanup.py:153",
             None,
         );
     }
@@ -822,7 +822,7 @@ fn r#TestSanitizeSemanticFragment__test_filters_hyperedge_with_one_member(__args
             ),
             &object::list(vec![]),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:170",
+        "unit/test_context_graph_semantic_cleanup.py:171",
         None,
     );
     Object::None
@@ -906,7 +906,7 @@ fn r#TestSanitizeSemanticFragment__test_keeps_hyperedge_with_two_surviving_membe
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:187",
+        "unit/test_context_graph_semantic_cleanup.py:188",
         None,
     );
     object::assert_(
@@ -937,7 +937,7 @@ fn r#TestSanitizeSemanticFragment__test_keeps_hyperedge_with_two_surviving_membe
             ),
             &object::set(vec![object::str_("n.a"), object::str_("n.b")]),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:188",
+        "unit/test_context_graph_semantic_cleanup.py:189",
         None,
     );
     Object::None
@@ -1000,7 +1000,7 @@ fn r#TestSanitizeSemanticFragment__test_no_nodes_removed_when_clean(__args: Args
             ),
             &Object::Int(2),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:200",
+        "unit/test_context_graph_semantic_cleanup.py:201",
         None,
     );
     object::assert_(
@@ -1026,7 +1026,7 @@ fn r#TestSanitizeSemanticFragment__test_no_nodes_removed_when_clean(__args: Args
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:201",
+        "unit/test_context_graph_semantic_cleanup.py:202",
         None,
     );
     Object::None
@@ -1049,7 +1049,7 @@ fn r#TestIsSentenceLikeRationaleLabel__test_short_label_is_false(__args: Args) -
             ),
             &Object::Bool(false),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:209",
+        "unit/test_context_graph_semantic_cleanup.py:210",
         None,
     );
     Object::None
@@ -1071,7 +1071,7 @@ fn r#TestIsSentenceLikeRationaleLabel__test_long_with_punctuation_is_true(__args
             ),
             &Object::Bool(true),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:216",
+        "unit/test_context_graph_semantic_cleanup.py:217",
         None,
     );
     Object::None
@@ -1093,7 +1093,7 @@ fn r#TestIsSentenceLikeRationaleLabel__test_long_without_punctuation_is_false(
             ),
             &Object::Bool(false),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:220",
+        "unit/test_context_graph_semantic_cleanup.py:221",
         None,
     );
     Object::None
@@ -1111,7 +1111,7 @@ fn r#TestIsSentenceLikeRationaleLabel__test_empty_string_is_false(__args: Args) 
             ),
             &Object::Bool(false),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:223",
+        "unit/test_context_graph_semantic_cleanup.py:224",
         None,
     );
     Object::None
@@ -1131,7 +1131,7 @@ fn r#TestIsSentenceLikeRationaleLabel__test_many_words_with_colon_is_true(__args
             ),
             &Object::Bool(true),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:227",
+        "unit/test_context_graph_semantic_cleanup.py:228",
         None,
     );
     Object::None
@@ -1156,7 +1156,7 @@ fn r#TestIsSentenceLikeRationaleLabel__test_long_chars_with_punctuation_is_true(
             ),
             &Object::Bool(true),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:231",
+        "unit/test_context_graph_semantic_cleanup.py:232",
         None,
     );
     Object::None
@@ -1174,7 +1174,7 @@ fn r#TestIsSentenceLikeRationaleLabel__test_few_words_short_is_false(__args: Arg
             ),
             &Object::Bool(false),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:234",
+        "unit/test_context_graph_semantic_cleanup.py:235",
         None,
     );
     Object::None
@@ -1195,7 +1195,7 @@ fn r#TestValidateSemanticFragmentExtra__test_empty_fragment_is_valid(__args: Arg
             ),
             &object::list(vec![]),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:242",
+        "unit/test_context_graph_semantic_cleanup.py:243",
         None,
     );
     Object::None
@@ -1233,7 +1233,7 @@ fn r#TestValidateSemanticFragmentExtra__test_nodes_not_a_list(__args: Args) -> O
                 vec![],
             ),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:246",
+        "unit/test_context_graph_semantic_cleanup.py:247",
         None,
     );
     Object::None
@@ -1271,7 +1271,7 @@ fn r#TestValidateSemanticFragmentExtra__test_edges_not_a_list(__args: Args) -> O
                 vec![],
             ),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:250",
+        "unit/test_context_graph_semantic_cleanup.py:251",
         None,
     );
     Object::None
@@ -1309,7 +1309,7 @@ fn r#TestValidateSemanticFragmentExtra__test_node_not_an_object(__args: Args) ->
                 vec![],
             ),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:254",
+        "unit/test_context_graph_semantic_cleanup.py:255",
         None,
     );
     Object::None
@@ -1353,7 +1353,7 @@ fn r#TestValidateSemanticFragmentExtra__test_edge_missing_source_is_error(__args
                 vec![],
             ),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:258",
+        "unit/test_context_graph_semantic_cleanup.py:259",
         None,
     );
     Object::None
@@ -1392,7 +1392,7 @@ fn r#TestValidateSemanticFragmentExtra__test_hyperedges_not_a_list(__args: Args)
                 vec![],
             ),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:264",
+        "unit/test_context_graph_semantic_cleanup.py:265",
         None,
     );
     Object::None
@@ -1434,7 +1434,7 @@ fn r#TestValidateSemanticFragmentExtra__test_hyperedge_not_an_object(__args: Arg
                 vec![],
             ),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:270",
+        "unit/test_context_graph_semantic_cleanup.py:271",
         None,
     );
     Object::None
@@ -1479,7 +1479,7 @@ fn r#TestValidateSemanticFragmentExtra__test_hyperedge_nodes_not_a_list(__args: 
                 vec![],
             ),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:276",
+        "unit/test_context_graph_semantic_cleanup.py:277",
         None,
     );
     Object::None
@@ -1531,7 +1531,7 @@ fn r#TestValidateSemanticFragmentExtra__test_node_id_too_long(__args: Args) -> O
                 vec![],
             ),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:283",
+        "unit/test_context_graph_semantic_cleanup.py:284",
         None,
     );
     Object::None
@@ -1574,7 +1574,7 @@ fn r#TestValidateSemanticFragmentExtra__test_valid_hyperedge_passes(__args: Args
             ),
             &object::list(vec![]),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:294",
+        "unit/test_context_graph_semantic_cleanup.py:295",
         None,
     );
     Object::None
@@ -1681,7 +1681,7 @@ fn r#TestValidateSemanticId__test_valid_id_no_errors(__args: Args) -> Object {
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#errors, "errors"), &object::list(vec![])),
-        "unit/test_context_graph_semantic_cleanup.py:304",
+        "unit/test_context_graph_semantic_cleanup.py:305",
         None,
     );
     Object::None
@@ -1721,7 +1721,7 @@ fn r#TestValidateSemanticId__test_non_string(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:309",
+        "unit/test_context_graph_semantic_cleanup.py:310",
         None,
     );
     Object::None
@@ -1761,7 +1761,7 @@ fn r#TestValidateSemanticId__test_empty_string(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:314",
+        "unit/test_context_graph_semantic_cleanup.py:315",
         None,
     );
     Object::None
@@ -1801,7 +1801,7 @@ fn r#TestValidateSemanticId__test_slash_rejected(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:319",
+        "unit/test_context_graph_semantic_cleanup.py:320",
         None,
     );
     Object::None
@@ -1841,7 +1841,7 @@ fn r#TestValidateSemanticId__test_dotdot_rejected(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:324",
+        "unit/test_context_graph_semantic_cleanup.py:325",
         None,
     );
     Object::None
@@ -1881,7 +1881,7 @@ fn r#TestValidateSemanticId__test_unsupported_char(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:329",
+        "unit/test_context_graph_semantic_cleanup.py:330",
         None,
     );
     Object::None
@@ -1986,12 +1986,12 @@ fn r#TestLoadValidatedFragment__test_valid_file(__args: Args) -> Object {
     r#errors = __values25[1].clone();
     object::assert_(
         &object::cmp_eq(&object::local(&r#errors, "errors"), &object::list(vec![])),
-        "unit/test_context_graph_semantic_cleanup.py:343",
+        "unit/test_context_graph_semantic_cleanup.py:344",
         None,
     );
     object::assert_(
         &object::is_not(&object::local(&r#fragment, "fragment"), &Object::None),
-        "unit/test_context_graph_semantic_cleanup.py:344",
+        "unit/test_context_graph_semantic_cleanup.py:345",
         None,
     );
     Object::None
@@ -2028,7 +2028,7 @@ fn r#TestLoadValidatedFragment__test_invalid_json(__args: Args) -> Object {
     r#errors = __values26[1].clone();
     object::assert_(
         &object::is(&object::local(&r#fragment, "fragment"), &Object::None),
-        "unit/test_context_graph_semantic_cleanup.py:350",
+        "unit/test_context_graph_semantic_cleanup.py:351",
         None,
     );
     object::assert_(
@@ -2050,7 +2050,7 @@ fn r#TestLoadValidatedFragment__test_invalid_json(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:351",
+        "unit/test_context_graph_semantic_cleanup.py:352",
         None,
     );
     Object::None
@@ -2080,7 +2080,7 @@ fn r#TestLoadValidatedFragment__test_nonexistent_path(__args: Args) -> Object {
     r#errors = __values28[1].clone();
     object::assert_(
         &object::is(&object::local(&r#fragment, "fragment"), &Object::None),
-        "unit/test_context_graph_semantic_cleanup.py:355",
+        "unit/test_context_graph_semantic_cleanup.py:356",
         None,
     );
     object::assert_(
@@ -2102,7 +2102,7 @@ fn r#TestLoadValidatedFragment__test_nonexistent_path(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:356",
+        "unit/test_context_graph_semantic_cleanup.py:357",
         None,
     );
     Object::None
@@ -2156,12 +2156,12 @@ fn r#TestLoadValidatedFragment__test_invalid_fragment_returns_none_with_errors(
     r#errors = __values30[1].clone();
     object::assert_(
         &object::is(&object::local(&r#fragment, "fragment"), &Object::None),
-        "unit/test_context_graph_semantic_cleanup.py:364",
+        "unit/test_context_graph_semantic_cleanup.py:365",
         None,
     );
     object::assert_(
         &object::local(&r#errors, "errors"),
-        "unit/test_context_graph_semantic_cleanup.py:365",
+        "unit/test_context_graph_semantic_cleanup.py:366",
         None,
     );
     Object::None
@@ -2191,7 +2191,7 @@ fn r#TestAppendRationaleAttr__test_sets_when_empty(__args: Args) -> Object {
             &object::getitem(&object::local(&r#node, "node"), &object::str_("rationale")),
             &object::str_("reason one"),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:375",
+        "unit/test_context_graph_semantic_cleanup.py:376",
         None,
     );
     Object::None
@@ -2216,7 +2216,7 @@ fn r#TestAppendRationaleAttr__test_appends_to_existing(__args: Args) -> Object {
             &object::getitem(&object::local(&r#node, "node"), &object::str_("rationale")),
             &object::str_("first\n\nsecond"),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:380",
+        "unit/test_context_graph_semantic_cleanup.py:381",
         None,
     );
     Object::None
@@ -2240,18 +2240,36 @@ fn r#TestAppendRationaleAttr__test_joins_multiple_texts(__args: Args) -> Object 
         &{
             let __left = object::in_(
                 &object::str_("a"),
-                &object::getitem(&object::local(&r#node, "node"), &object::str_("rationale")),
+                &object::call(
+                    &object::name("tests.json_values.as_container"),
+                    Args::new(
+                        vec![object::getitem(
+                            &object::local(&r#node, "node"),
+                            &object::str_("rationale"),
+                        )],
+                        vec![],
+                    ),
+                ),
             );
             if object::truthy(&__left) {
                 object::in_(
                     &object::str_("b"),
-                    &object::getitem(&object::local(&r#node, "node"), &object::str_("rationale")),
+                    &object::call(
+                        &object::name("tests.json_values.as_container"),
+                        Args::new(
+                            vec![object::getitem(
+                                &object::local(&r#node, "node"),
+                                &object::str_("rationale"),
+                            )],
+                            vec![],
+                        ),
+                    ),
                 )
             } else {
                 __left
             }
         },
-        "unit/test_context_graph_semantic_cleanup.py:385",
+        "unit/test_context_graph_semantic_cleanup.py:386",
         None,
     );
     Object::None
@@ -2304,7 +2322,7 @@ fn r#TestSanitizeExtra__test_empty_fragment_returns_empty_lists(__args: Args) ->
             &object::getitem(&object::local(&r#result, "result"), &object::str_("nodes")),
             &object::list(vec![]),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:394",
+        "unit/test_context_graph_semantic_cleanup.py:397",
         None,
     );
     object::assert_(
@@ -2312,7 +2330,7 @@ fn r#TestSanitizeExtra__test_empty_fragment_returns_empty_lists(__args: Args) ->
             &object::getitem(&object::local(&r#result, "result"), &object::str_("edges")),
             &object::list(vec![]),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:395",
+        "unit/test_context_graph_semantic_cleanup.py:398",
         None,
     );
     object::assert_(
@@ -2323,7 +2341,7 @@ fn r#TestSanitizeExtra__test_empty_fragment_returns_empty_lists(__args: Args) ->
             ),
             &object::list(vec![]),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:396",
+        "unit/test_context_graph_semantic_cleanup.py:399",
         None,
     );
     Object::None
@@ -2351,7 +2369,7 @@ fn r#TestSanitizeExtra__test_hyperedges_none_becomes_list(__args: Args) -> Objec
             ),
             &object::list(vec![]),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:402",
+        "unit/test_context_graph_semantic_cleanup.py:405",
         None,
     );
     Object::None
@@ -2381,7 +2399,7 @@ fn r#TestSanitizeExtra__test_node_without_id_is_dropped(__args: Args) -> Object 
             &object::getitem(&object::local(&r#result, "result"), &object::str_("nodes")),
             &object::list(vec![]),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:408",
+        "unit/test_context_graph_semantic_cleanup.py:411",
         None,
     );
     Object::None
@@ -2456,7 +2474,7 @@ fn r#TestSanitizeExtra__test_concept_sentence_node_removed(__args: Args) -> Obje
             },
             &object::set(vec![object::str_("n.keep")]),
         ),
-        "unit/test_context_graph_semantic_cleanup.py:424",
+        "unit/test_context_graph_semantic_cleanup.py:427",
         None,
     );
     Object::None

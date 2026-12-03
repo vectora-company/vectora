@@ -138,7 +138,7 @@ fn r#_isolated_runtime_settings(__args: Args) -> Object {
             ),
         );
         __yield.send(object::local(&r#fresh, "fresh"));
-        object::pending("unit/test_api_settings_prefs.py:55", "handler");
+        object::pending("unit/test_api_settings_prefs.py:62", "handler");
         Object::None
     })
 }
@@ -160,7 +160,7 @@ fn r#test_get_prefs_vazio_por_padrao(__args: Args) -> Object {
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#out, "out"), &object::dict(vec![])),
-        "unit/test_api_settings_prefs.py:60",
+        "unit/test_api_settings_prefs.py:67",
         None,
     );
     Object::None
@@ -211,7 +211,7 @@ fn r#test_update_e_get_prefs_roundtrip(__args: Args) -> Object {
                 object::str_("cohere:command-a"),
             )]),
         ),
-        "unit/test_api_settings_prefs.py:66",
+        "unit/test_api_settings_prefs.py:73",
         None,
     );
     Object::None
@@ -278,7 +278,7 @@ fn r#test_update_merge_parcial(__args: Args) -> Object {
                 (object::str_("language"), object::str_("pt")),
             ]),
         ),
-        "unit/test_api_settings_prefs.py:73",
+        "unit/test_api_settings_prefs.py:80",
         None,
     );
     Object::None
@@ -313,7 +313,7 @@ fn r#test_update_ignora_campo_desconhecido(__args: Args) -> Object {
             &object::local(&r#result, "result"),
             &object::dict(vec![(object::str_("theme"), object::str_("dark"))]),
         ),
-        "unit/test_api_settings_prefs.py:80",
+        "unit/test_api_settings_prefs.py:87",
         None,
     );
     Object::None
@@ -375,7 +375,7 @@ fn r#test_isola_por_usuario(__args: Args) -> Object {
             ),
             &object::dict(vec![(object::str_("theme"), object::str_("dark"))]),
         ),
-        "unit/test_api_settings_prefs.py:86",
+        "unit/test_api_settings_prefs.py:93",
         None,
     );
     object::assert_(
@@ -395,7 +395,7 @@ fn r#test_isola_por_usuario(__args: Args) -> Object {
             ),
             &object::dict(vec![(object::str_("theme"), object::str_("light"))]),
         ),
-        "unit/test_api_settings_prefs.py:87",
+        "unit/test_api_settings_prefs.py:94",
         None,
     );
     Object::None
@@ -453,7 +453,7 @@ fn r#test_decision_model_preferences_roundtrip_isolated_by_workspace(__args: Arg
             ),
             &Object::Bool(true),
         ),
-        "unit/test_api_settings_prefs.py:99",
+        "unit/test_api_settings_prefs.py:106",
         None,
     );
     object::assert_(
@@ -482,7 +482,7 @@ fn r#test_decision_model_preferences_roundtrip_isolated_by_workspace(__args: Arg
                 ),
             ),
         ),
-        "unit/test_api_settings_prefs.py:105",
+        "unit/test_api_settings_prefs.py:112",
         None,
     );
     Object::None
@@ -531,7 +531,7 @@ fn r#test_transcription_mode_persists_only_supported_values(__args: Args) -> Obj
                 object::str_("local"),
             )]),
         ),
-        "unit/test_api_settings_prefs.py:112",
+        "unit/test_api_settings_prefs.py:119",
         None,
     );
     object::call(
@@ -576,7 +576,7 @@ fn r#test_transcription_mode_persists_only_supported_values(__args: Args) -> Obj
                 object::str_("local"),
             )]),
         ),
-        "unit/test_api_settings_prefs.py:116",
+        "unit/test_api_settings_prefs.py:123",
         None,
     );
     Object::None
@@ -658,7 +658,7 @@ fn r#test_decision_model_workspace_preferences_reject_foreign_workspace(__args: 
             ),
             &Object::Int(403),
         ),
-        "unit/test_api_settings_prefs.py:143",
+        "unit/test_api_settings_prefs.py:150",
         None,
     );
     Object::None
@@ -701,7 +701,7 @@ fn r#test_sem_user_cai_no_fallback_local(__args: Args) -> Object {
             ),
             &object::dict(vec![(object::str_("theme"), object::str_("dark"))]),
         ),
-        "unit/test_api_settings_prefs.py:149",
+        "unit/test_api_settings_prefs.py:156",
         None,
     );
     Object::None
@@ -754,7 +754,7 @@ fn r#test_body_nao_objeto_retorna_422(__args: Args) -> Object {
             ),
             &Object::Int(422),
         ),
-        "unit/test_api_settings_prefs.py:157",
+        "unit/test_api_settings_prefs.py:164",
         None,
     );
     Object::None
@@ -805,7 +805,7 @@ fn r#test_auto_update_enabled_persiste_e_convive_com_outras_prefs(__args: Args) 
                 (object::str_("autoUpdateEnabled"), Object::Bool(false)),
             ]),
         ),
-        "unit/test_api_settings_prefs.py:166",
+        "unit/test_api_settings_prefs.py:173",
         None,
     );
     object::call(
@@ -851,7 +851,7 @@ fn r#test_auto_update_enabled_persiste_e_convive_com_outras_prefs(__args: Args) 
             ),
             &object::str_("nao-eh-bool"),
         ),
-        "unit/test_api_settings_prefs.py:174",
+        "unit/test_api_settings_prefs.py:181",
         None,
     );
     Object::None

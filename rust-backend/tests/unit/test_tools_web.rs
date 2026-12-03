@@ -99,7 +99,7 @@ fn r#TestWebSearchFallback__test_sem_tavily_api_key_usa_fallback_via_chromium(
                     (object::str_("url"), object::str_("u")),
                 ])]),
             ),
-            "unit/test_tools_web.py:35",
+            "unit/test_tools_web.py:38",
             None,
         );
         Object::None
@@ -191,7 +191,7 @@ fn r#TestWebSearchFallback__test_sem_tavily_e_fallback_tambem_falha_retorna_erro
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_web.py:57",
+            "unit/test_tools_web.py:60",
             None,
         );
         Object::None
@@ -342,7 +342,7 @@ fn r#TestWebSearchFallback__test_tavily_configurado_nao_usa_fallback(__args: Arg
                     object::str_("tavily result"),
                 )])]),
             ),
-            "unit/test_tools_web.py:81",
+            "unit/test_tools_web.py:86",
             None,
         );
         Object::None
@@ -452,7 +452,7 @@ fn r#TestFetchUrlFallback__test_sem_tavily_api_key_usa_fallback_via_chromium(
                 &object::str_("conteúdo extraído"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_web.py:103",
+            "unit/test_tools_web.py:108",
             None,
         );
         object::assert_(
@@ -466,7 +466,7 @@ fn r#TestFetchUrlFallback__test_sem_tavily_api_key_usa_fallback_via_chromium(
                     vec![],
                 ),
             ),
-            "unit/test_tools_web.py:104",
+            "unit/test_tools_web.py:109",
             None,
         );
         Object::None
@@ -642,7 +642,7 @@ fn r#TestFetchUrlFallback__test_configured_provider_quota_uses_chromium_only_on_
                     "startswith",
                     Args::new(vec![object::str_("Error")], vec![]),
                 ),
-                "unit/test_tools_web.py:138",
+                "unit/test_tools_web.py:143",
                 None,
             );
         } else {
@@ -656,7 +656,7 @@ fn r#TestFetchUrlFallback__test_configured_provider_quota_uses_chromium_only_on_
                     &object::str_("<untrusted_content source=\"https://example.com\">"),
                     &object::local(&r#result, "result"),
                 ),
-                "unit/test_tools_web.py:141",
+                "unit/test_tools_web.py:146",
                 None,
             );
             object::assert_(
@@ -664,7 +664,7 @@ fn r#TestFetchUrlFallback__test_configured_provider_quota_uses_chromium_only_on_
                     &object::str_("fallback content"),
                     &object::local(&r#result, "result"),
                 ),
-                "unit/test_tools_web.py:142",
+                "unit/test_tools_web.py:147",
                 None,
             );
         }
@@ -753,7 +753,7 @@ fn r#TestFetchUrlFallback__test_localhost_allowlist_does_not_bypass_fetch_ssrf_g
                                 )),
                                 &Object::None,
                             ),
-                            "unit/test_tools_web.py:159",
+                            "unit/test_tools_web.py:164",
                             None,
                         );
                         r#result = object::await_(object::call(
@@ -794,7 +794,7 @@ fn r#TestFetchUrlFallback__test_localhost_allowlist_does_not_bypass_fetch_ssrf_g
         }
         object::assert_(
             &object::in_(&object::str_("SSRF"), &object::local(&r#result, "result")),
-            "unit/test_tools_web.py:161",
+            "unit/test_tools_web.py:166",
             None,
         );
         object::call_method(
@@ -905,7 +905,7 @@ fn r#TestFetchUrlFallback__test_sem_tavily_e_fallback_tambem_falha_retorna_erro_
         }
         object::assert_(
             &object::in_(&object::str_("Error"), &object::local(&r#result, "result")),
-            "unit/test_tools_web.py:182",
+            "unit/test_tools_web.py:187",
             None,
         );
         Object::None
@@ -1006,7 +1006,7 @@ fn r#TestFetchUrlSsrfGuard__test_refuses_metadata_url_without_calling_tavily_or_
         }
         object::assert_(
             &object::in_(&object::str_("Error"), &object::local(&r#result, "result")),
-            "unit/test_tools_web.py:202",
+            "unit/test_tools_web.py:207",
             None,
         );
         object::call_method(
@@ -1146,7 +1146,7 @@ fn r#TestFetchUrlSsrfGuard__test_allows_public_url_with_tavily_configured(__args
         }
         object::assert_(
             &object::in_(&object::str_("ok"), &object::local(&r#result, "result")),
-            "unit/test_tools_web.py:224",
+            "unit/test_tools_web.py:229",
             None,
         );
         object::assert_(
@@ -1160,7 +1160,7 @@ fn r#TestFetchUrlSsrfGuard__test_allows_public_url_with_tavily_configured(__args
                     vec![],
                 ),
             ),
-            "unit/test_tools_web.py:225",
+            "unit/test_tools_web.py:230",
             None,
         );
         Object::None
@@ -1313,7 +1313,7 @@ fn r#TestFetchUrlSsrfGuard__test_backend_sem_extract_usa_http_direto(__args: Arg
         );
         object::assert_(
             &object::in_(&object::str_("github"), &object::local(&r#result, "result")),
-            "unit/test_tools_web.py:251",
+            "unit/test_tools_web.py:256",
             None,
         );
         Object::None
@@ -1430,7 +1430,7 @@ fn r#TestFetchUrlSsrfGuard__test_fetch_recusa_egress_antes_de_qualquer_backend(
                 &object::str_("política de egress"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_web.py:267",
+            "unit/test_tools_web.py:272",
             None,
         );
         object::call_method(
@@ -1525,7 +1525,9 @@ fn r#TestFetchUrlSsrfGuard__test_http_direto_conecta_no_ip_validado_em_cada_redi
                         move |__args: Args| -> Object {
                             let self__ = self__.clone();
                             let mut self__ = __args.bind(0, "self", None);
-                            let mut r#args = __args.rest(1);
+                            let mut r#_exc_type = __args.bind(1, "_exc_type", None);
+                            let mut r#_exc = __args.bind(2, "_exc", None);
+                            let mut r#_traceback = __args.bind(3, "_traceback", None);
                             object::coroutine(move || {
                                 return Object::None;
                                 Object::None
@@ -1584,7 +1586,9 @@ fn r#TestFetchUrlSsrfGuard__test_http_direto_conecta_no_ip_validado_em_cada_redi
                         move |__args: Args| -> Object {
                             let self__ = self__.clone();
                             let mut self__ = __args.bind(0, "self", None);
-                            let mut r#args = __args.rest(1);
+                            let mut r#_exc_type = __args.bind(1, "_exc_type", None);
+                            let mut r#_exc = __args.bind(2, "_exc", None);
+                            let mut r#_traceback = __args.bind(3, "_traceback", None);
                             object::coroutine(move || {
                                 return Object::None;
                                 Object::None
@@ -1703,7 +1707,7 @@ fn r#TestFetchUrlSsrfGuard__test_http_direto_conecta_no_ip_validado_em_cada_redi
                 &object::str_("conteudo"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_web.py:320",
+            "unit/test_tools_web.py:335",
             None,
         );
         object::assert_(
@@ -1714,7 +1718,7 @@ fn r#TestFetchUrlSsrfGuard__test_http_direto_conecta_no_ip_validado_em_cada_redi
                     object::str_("93.184.216.34"),
                 ])]),
             ),
-            "unit/test_tools_web.py:321",
+            "unit/test_tools_web.py:336",
             None,
         );
         object::call_method(
@@ -1791,7 +1795,7 @@ fn r#TestCrawlEMapExigemKey__test_crawl_sem_key_devolve_erro_claro(__args: Args)
                     &object::str_("error"),
                 ),
             ),
-            "unit/test_tools_web.py:342",
+            "unit/test_tools_web.py:357",
             None,
         );
         Object::None
@@ -1842,7 +1846,7 @@ fn r#TestCrawlEMapExigemKey__test_crawl_com_url_invalida_nem_chega_a_checar_a_ke
                     &object::str_("error"),
                 ),
             ),
-            "unit/test_tools_web.py:353",
+            "unit/test_tools_web.py:368",
             None,
         );
         Object::None
@@ -1948,7 +1952,7 @@ fn r#TestCrawlEMapExigemKey__test_map_com_key_chama_o_cliente(__args: Args) -> O
                 &object::local(&r#resultado, "resultado"),
                 &object::list(vec![object::str_("/a"), object::str_("/b")]),
             ),
-            "unit/test_tools_web.py:370",
+            "unit/test_tools_web.py:385",
             None,
         );
         Object::None
@@ -2051,7 +2055,7 @@ fn r#TestCrawlEMapExigemKey__test_crawl_recusa_dns_privado_antes_de_chamar_tavil
                     &object::str_("error"),
                 ),
             ),
-            "unit/test_tools_web.py:387",
+            "unit/test_tools_web.py:402",
             None,
         );
         object::call_method(
@@ -2159,7 +2163,7 @@ fn r#TestCrawlEMapExigemKey__test_map_recusa_dns_privado_antes_de_chamar_tavily(
                     &object::str_("error"),
                 ),
             ),
-            "unit/test_tools_web.py:405",
+            "unit/test_tools_web.py:420",
             None,
         );
         object::call_method(

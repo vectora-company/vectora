@@ -116,44 +116,7 @@ fn r#db(__args: Args) -> Object {
                     object::setattr(
                         &object::local(&r#conn, "conn"),
                         "row_factory",
-                        object::func("<lambda>", {
-                            move |__args: Args| -> Object {
-                                let mut r#c = __args.bind(0, "c", None);
-                                let mut r#r = __args.bind(1, "r", None);
-                                object::call(
-                                    &object::name("builtins.dict"),
-                                    Args::new(
-                                        vec![object::call(
-                                            &object::name("builtins.zip"),
-                                            Args::new(
-                                                vec![
-                                                    {
-                                                        let mut __out = Vec::new();
-                                                        for __item1 in
-                                                            object::iter(&object::getattr(
-                                                                &object::local(&r#c, "c"),
-                                                                "description",
-                                                            ))
-                                                        {
-                                                            let mut r#col = Object::Unbound;
-                                                            r#col = __item1;
-                                                            __out.push(object::getitem(
-                                                                &object::local(&r#col, "col"),
-                                                                &Object::Int(0),
-                                                            ));
-                                                        }
-                                                        object::list(__out)
-                                                    },
-                                                    object::local(&r#r, "r"),
-                                                ],
-                                                vec![("strict", Object::Bool(false))],
-                                            ),
-                                        )],
-                                        vec![],
-                                    ),
-                                )
-                            }
-                        }),
+                        object::name("aiosqlite.Row"),
                     );
                     return object::local(&r#conn, "conn");
                     Object::None
@@ -659,12 +622,12 @@ fn r#TestKanbanList__test_lista_cards_reais_da_sessao(__args: Args) -> Object {
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item2 in object::iter(&object::getitem(
+                    for __item1 in object::iter(&object::getitem(
                         &object::local(&r#out, "out"),
                         &object::str_("cards"),
                     )) {
                         let mut r#c = Object::Unbound;
-                        r#c = __item2;
+                        r#c = __item1;
                         __out.push(object::getitem(
                             &object::local(&r#c, "c"),
                             &object::str_("name"),
@@ -793,12 +756,12 @@ fn r#TestKanbanList__test_filtra_por_status(__args: Args) -> Object {
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item3 in object::iter(&object::getitem(
+                    for __item2 in object::iter(&object::getitem(
                         &object::local(&r#out, "out"),
                         &object::str_("cards"),
                     )) {
                         let mut r#c = Object::Unbound;
-                        r#c = __item3;
+                        r#c = __item2;
                         __out.push(object::getitem(
                             &object::local(&r#c, "c"),
                             &object::str_("name"),
@@ -931,11 +894,11 @@ fn r#TestKanbanList__test_nao_permite_agente_forcar_running_ou_done(__args: Args
                 vec![],
             ),
         );
-        for __item4 in object::iter(&object::tuple(vec![
+        for __item3 in object::iter(&object::tuple(vec![
             object::str_("running"),
             object::str_("done"),
         ])) {
-            r#status = __item4;
+            r#status = __item3;
             r#out = object::call(
                 &object::name("json.loads"),
                 Args::new(
@@ -1425,7 +1388,7 @@ fn r#TestKanbanList__test_resume_renova_claim_mesmo_ainda_valido(__args: Args) -
             &object::name("backend.scheduling.kanban._get_db"),
             Args::new(vec![], vec![]),
         ));
-        let __manager6 = object::call_method(
+        let __manager5 = object::call_method(
             &object::local(&r#conn, "conn"),
             "execute",
             Args::new(
@@ -1438,8 +1401,8 @@ fn r#TestKanbanList__test_resume_renova_claim_mesmo_ainda_valido(__args: Args) -
                 vec![],
             ),
         );
-        let __flow = object::with(&__manager6, |__entered5| {
-            r#cur = __entered5;
+        let __flow = object::with(&__manager5, |__entered4| {
+            r#cur = __entered4;
             r#row = object::await_(object::call_method(
                 &object::local(&r#cur, "cur"),
                 "fetchone",
@@ -1598,14 +1561,14 @@ fn r#TestKanbanList__test_write_de_background_recusa_claim_perdido_entre_prechec
             "close",
             Args::new(vec![], vec![]),
         ));
-        let __manager8 = object::call(
+        let __manager7 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name("builtins.ValueError")],
                 vec![("match", object::str_("perdeu o claim"))],
             ),
         );
-        let __flow = object::with(&__manager8, |__entered7| {
+        let __flow = object::with(&__manager7, |__entered6| {
             object::await_(object::call(
                 &object::name("backend.scheduling.kanban.block_task"),
                 Args::new(
@@ -1996,7 +1959,7 @@ fn r#TestKanbanDecompose__test_decompoe_triage_em_children_com_dependencia(__arg
                 )],
             ),
         );
-        let __manager10 = object::call(
+        let __manager9 = object::call(
             &object::name("unittest.mock.patch"),
             Args::new(
                 vec![
@@ -2006,7 +1969,7 @@ fn r#TestKanbanDecompose__test_decompoe_triage_em_children_com_dependencia(__arg
                 vec![],
             ),
         );
-        let __flow = object::with(&__manager10, |__entered9| {
+        let __flow = object::with(&__manager9, |__entered8| {
             r#out = object::call(
                 &object::name("json.loads"),
                 Args::new(
@@ -2064,12 +2027,12 @@ fn r#TestKanbanDecompose__test_decompoe_triage_em_children_com_dependencia(__arg
             "unit/test_tools_kanban.py:552",
             None,
         );
-        let __values11 = object::unpack(
+        let __values10 = object::unpack(
             &object::getitem(&object::local(&r#out, "out"), &object::str_("children")),
             2,
         );
-        r#pai_id = __values11[0].clone();
-        r#filho_id = __values11[1].clone();
+        r#pai_id = __values10[0].clone();
+        r#filho_id = __values10[1].clone();
         r#deps = object::await_(object::call(
             &object::name("backend.scheduling.kanban.get_dependencies"),
             Args::new(vec![object::local(&r#filho_id, "filho_id")], vec![]),
@@ -2078,9 +2041,9 @@ fn r#TestKanbanDecompose__test_decompoe_triage_em_children_com_dependencia(__arg
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item12 in object::iter(&object::local(&r#deps, "deps")) {
+                    for __item11 in object::iter(&object::local(&r#deps, "deps")) {
                         let mut r#d = Object::Unbound;
-                        r#d = __item12;
+                        r#d = __item11;
                         __out.push(object::getitem(
                             &object::local(&r#d, "d"),
                             &object::str_("id"),
@@ -2191,7 +2154,7 @@ fn r#TestKanbanDecompose__test_resposta_malformada_do_modelo_nao_quebra_e_mantem
                 )],
             ),
         );
-        let __manager14 = object::call(
+        let __manager13 = object::call(
             &object::name("unittest.mock.patch"),
             Args::new(
                 vec![
@@ -2201,7 +2164,7 @@ fn r#TestKanbanDecompose__test_resposta_malformada_do_modelo_nao_quebra_e_mantem
                 vec![],
             ),
         );
-        let __flow = object::with(&__manager14, |__entered13| {
+        let __flow = object::with(&__manager13, |__entered12| {
             r#out = object::call(
                 &object::name("json.loads"),
                 Args::new(
@@ -2258,12 +2221,12 @@ fn r#TestKanbanDecompose__test_resposta_malformada_do_modelo_nao_quebra_e_mantem
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item15 in object::iter(&object::await_(object::call(
+                    for __item14 in object::iter(&object::await_(object::call(
                         &object::name("backend.scheduling.background_tasks.list_tasks"),
                         Args::new(vec![object::str_("s1")], vec![]),
                     ))) {
                         let mut r#t = Object::Unbound;
-                        r#t = __item15;
+                        r#t = __item14;
                         __out.push(object::getattr(&object::local(&r#t, "t"), "id"));
                     }
                     object::list(__out)
@@ -2346,7 +2309,7 @@ fn r#TestKanbanDecompose__test_ciclo_proposto_pelo_modelo_e_ignorado_sem_quebrar
                 )],
             ),
         );
-        let __manager17 = object::call(
+        let __manager16 = object::call(
             &object::name("unittest.mock.patch"),
             Args::new(
                 vec![
@@ -2356,7 +2319,7 @@ fn r#TestKanbanDecompose__test_ciclo_proposto_pelo_modelo_e_ignorado_sem_quebrar
                 vec![],
             ),
         );
-        let __flow = object::with(&__manager17, |__entered16| {
+        let __flow = object::with(&__manager16, |__entered15| {
             r#out = object::call(
                 &object::name("json.loads"),
                 Args::new(
@@ -2473,7 +2436,7 @@ fn r#TestKanbanDecompose__test_task_fora_de_triage_retorna_erro_tipado_sem_chama
                 )],
             ),
         );
-        let __manager19 = object::call(
+        let __manager18 = object::call(
             &object::name("unittest.mock.patch"),
             Args::new(
                 vec![
@@ -2483,7 +2446,7 @@ fn r#TestKanbanDecompose__test_task_fora_de_triage_retorna_erro_tipado_sem_chama
                 vec![],
             ),
         );
-        let __flow = object::with(&__manager19, |__entered18| {
+        let __flow = object::with(&__manager18, |__entered17| {
             r#out = object::call(
                 &object::name("json.loads"),
                 Args::new(

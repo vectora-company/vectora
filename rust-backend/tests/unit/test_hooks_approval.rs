@@ -135,7 +135,7 @@ fn r#test_aprovar_grava_o_digest_das_regras(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_hooks_approval.py:39",
+        "unit/test_hooks_approval.py:40",
         None,
     );
     object::call_method(
@@ -148,7 +148,7 @@ fn r#test_aprovar_grava_o_digest_das_regras(__args: Args) -> Object {
     );
     object::assert_(
         &object::getattr(&object::local(&r#ws, "ws"), "hooks_rules_digest"),
-        "unit/test_hooks_approval.py:41",
+        "unit/test_hooks_approval.py:42",
         None,
     );
     r#info = object::call(
@@ -160,7 +160,7 @@ fn r#test_aprovar_grava_o_digest_das_regras(__args: Args) -> Object {
             &object::getattr(&object::local(&r#info, "info"), "hooks_approved"),
             &Object::Bool(true),
         ),
-        "unit/test_hooks_approval.py:43",
+        "unit/test_hooks_approval.py:44",
         None,
     );
     object::assert_(
@@ -168,7 +168,7 @@ fn r#test_aprovar_grava_o_digest_das_regras(__args: Args) -> Object {
             &object::getattr(&object::local(&r#info, "info"), "hooks_rules_pending"),
             &Object::Bool(false),
         ),
-        "unit/test_hooks_approval.py:44",
+        "unit/test_hooks_approval.py:45",
         None,
     );
     Object::None
@@ -232,7 +232,7 @@ fn r#test_regra_alterada_volta_a_ficar_pendente(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_hooks_approval.py:55",
+        "unit/test_hooks_approval.py:56",
         None,
     );
     object::call_method(
@@ -254,7 +254,7 @@ fn r#test_regra_alterada_volta_a_ficar_pendente(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_hooks_approval.py:57",
+        "unit/test_hooks_approval.py:58",
         None,
     );
     Object::None
@@ -283,7 +283,7 @@ fn r#test_post_file_write_tambem_exige_aprovacao_e_a_alteracao_a_invalida(__args
             ),
             &Object::Bool(true),
         ),
-        "unit/test_hooks_approval.py:64",
+        "unit/test_hooks_approval.py:65",
         None,
     );
     object::call_method(
@@ -296,7 +296,7 @@ fn r#test_post_file_write_tambem_exige_aprovacao_e_a_alteracao_a_invalida(__args
     );
     object::assert_(
         &object::getattr(&object::local(&r#ws, "ws"), "hooks_rules_digest"),
-        "unit/test_hooks_approval.py:66",
+        "unit/test_hooks_approval.py:67",
         None,
     );
     object::assert_(
@@ -310,7 +310,7 @@ fn r#test_post_file_write_tambem_exige_aprovacao_e_a_alteracao_a_invalida(__args
             ),
             &Object::Bool(false),
         ),
-        "unit/test_hooks_approval.py:67",
+        "unit/test_hooks_approval.py:68",
         None,
     );
     Object::None
@@ -339,7 +339,7 @@ fn r#test_workspace_sem_nenhum_hook_nao_fica_pendente(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_hooks_approval.py:74",
+        "unit/test_hooks_approval.py:75",
         None,
     );
     object::call_method(
@@ -355,7 +355,7 @@ fn r#test_workspace_sem_nenhum_hook_nao_fica_pendente(__args: Args) -> Object {
             &object::getattr(&object::local(&r#ws, "ws"), "hooks_rules_digest"),
             &Object::None,
         ),
-        "unit/test_hooks_approval.py:76",
+        "unit/test_hooks_approval.py:77",
         None,
     );
     Object::None
@@ -424,7 +424,7 @@ fn r#test_endpoint_lista_as_regras_e_o_estado_da_aprovacao(__args: Args) -> Obje
                 &object::getattr(&object::local(&r#pending, "pending"), "approval"),
                 &object::str_("pending"),
             ),
-            "unit/test_hooks_approval.py:94",
+            "unit/test_hooks_approval.py:95",
             None,
         );
         object::assert_(
@@ -451,7 +451,7 @@ fn r#test_endpoint_lista_as_regras_e_o_estado_da_aprovacao(__args: Args) -> Obje
                     object::str_("blocking"),
                 ])]),
             ),
-            "unit/test_hooks_approval.py:95",
+            "unit/test_hooks_approval.py:96",
             None,
         );
         object::assert_(
@@ -465,7 +465,7 @@ fn r#test_endpoint_lista_as_regras_e_o_estado_da_aprovacao(__args: Args) -> Obje
                 ),
                 &object::list(vec![object::str_("true")]),
             ),
-            "unit/test_hooks_approval.py:98",
+            "unit/test_hooks_approval.py:99",
             None,
         );
         object::call_method(
@@ -491,7 +491,7 @@ fn r#test_endpoint_lista_as_regras_e_o_estado_da_aprovacao(__args: Args) -> Obje
                 &object::getattr(&object::local(&r#approved, "approved"), "approval"),
                 &object::str_("approved"),
             ),
-            "unit/test_hooks_approval.py:102",
+            "unit/test_hooks_approval.py:103",
             None,
         );
         let __manager3 = object::call(
@@ -526,7 +526,7 @@ fn r#test_endpoint_lista_as_regras_e_o_estado_da_aprovacao(__args: Args) -> Obje
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_hooks_approval.py:106",
+            "unit/test_hooks_approval.py:107",
             None,
         );
         Object::None
@@ -592,7 +592,7 @@ fn r#test_endpoint_sem_regras_responde_no_rules(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#response, "response"), "approval"),
                 &object::str_("no_rules"),
             ),
-            "unit/test_hooks_approval.py:123",
+            "unit/test_hooks_approval.py:124",
             None,
         );
         object::assert_(
@@ -600,7 +600,7 @@ fn r#test_endpoint_sem_regras_responde_no_rules(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#response, "response"), "rules"),
                 &object::list(vec![]),
             ),
-            "unit/test_hooks_approval.py:124",
+            "unit/test_hooks_approval.py:125",
             None,
         );
         Object::None

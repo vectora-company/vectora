@@ -29,7 +29,7 @@ fn r#TestKnownLlmEnvKeys__test_covers_all_expected_providers(__args: Args) -> Ob
             ]),
             &object::name("backend.services.env_keys.KNOWN_LLM_ENV_KEYS"),
         ),
-        "unit/test_env_keys.py:20",
+        "unit/test_env_keys.py:23",
         None,
     );
     Object::None
@@ -42,7 +42,7 @@ fn r#TestKnownLlmEnvKeys__test_github_token_not_included(__args: Args) -> Object
             &object::str_("GITHUB_TOKEN"),
             &object::name("backend.services.env_keys.KNOWN_LLM_ENV_KEYS"),
         ),
-        "unit/test_env_keys.py:32",
+        "unit/test_env_keys.py:35",
         None,
     );
     Object::None
@@ -111,7 +111,7 @@ fn r#TestDefaultEnvFile__test_returns_vectora_env_path(__args: Args) -> Object {
                 &object::str_(".env"),
             ),
         ),
-        "unit/test_env_keys.py:41",
+        "unit/test_env_keys.py:46",
         None,
     );
     object::assert_(
@@ -120,7 +120,7 @@ fn r#TestDefaultEnvFile__test_returns_vectora_env_path(__args: Args) -> Object {
             "exists",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_env_keys.py:42",
+        "unit/test_env_keys.py:47",
         None,
     );
     Object::None
@@ -263,7 +263,7 @@ fn r#TestApplyLlmEnvKey__test_persists_env_and_updates_os_environ(__args: Args) 
             ),
             &object::str_("AIza-nova-key"),
         ),
-        "unit/test_env_keys.py:73",
+        "unit/test_env_keys.py:81",
         None,
     );
     object::assert_(
@@ -274,7 +274,7 @@ fn r#TestApplyLlmEnvKey__test_persists_env_and_updates_os_environ(__args: Args) 
             ),
             &object::str_("AIza-nova-key"),
         ),
-        "unit/test_env_keys.py:74",
+        "unit/test_env_keys.py:82",
         None,
     );
     Object::None
@@ -330,7 +330,7 @@ fn r#TestApplyLlmEnvKey__test_empty_value_clears_key(__args: Args) -> Object {
             &object::getitem(&object::name("os.environ"), &object::str_("TAVILY_API_KEY")),
             &object::str_(""),
         ),
-        "unit/test_env_keys.py:89",
+        "unit/test_env_keys.py:100",
         None,
     );
     object::assert_(
@@ -341,7 +341,7 @@ fn r#TestApplyLlmEnvKey__test_empty_value_clears_key(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/test_env_keys.py:90",
+        "unit/test_env_keys.py:101",
         None,
     );
     Object::None
@@ -410,7 +410,7 @@ fn r#TestApplyLlmEnvKey__test_whitespace_only_value_is_stripped(__args: Args) ->
             &object::getitem(&object::name("os.environ"), &object::str_("COHERE_API_KEY")),
             &object::str_(""),
         ),
-        "unit/test_env_keys.py:101",
+        "unit/test_env_keys.py:114",
         None,
     );
     Object::None
@@ -477,7 +477,7 @@ fn r#TestApplyLlmEnvKey__test_unknown_settings_attr_does_not_raise(__args: Args)
             ),
             &object::str_("x"),
         ),
-        "unit/test_env_keys.py:111",
+        "unit/test_env_keys.py:126",
         None,
     );
     Object::None

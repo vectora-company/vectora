@@ -94,7 +94,7 @@ fn r#test_memory_buckets_url_ignores_whitespace_only_override(__args: Args) -> O
             ),
             &object::str_("https://custom.example/buckets"),
         ),
-        "unit/test_memory_buckets.py:52",
+        "unit/test_memory_buckets.py:57",
         None,
     );
     object::call_method(
@@ -116,7 +116,7 @@ fn r#test_memory_buckets_url_ignores_whitespace_only_override(__args: Args) -> O
             ),
             &object::name("backend.services.memory_buckets.DEFAULT_MEMORY_BUCKETS_URL"),
         ),
-        "unit/test_memory_buckets.py:55",
+        "unit/test_memory_buckets.py:60",
         None,
     );
     Object::None
@@ -268,15 +268,15 @@ fn r#_make_tar_gz(files__arg: BTreeMap<String, Vec<u8>>) -> Vec<u8> {
             "getvalue",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_memory_buckets.py:82",
+        "unit/test_memory_buckets.py:87",
     );
-    convert::to::<Vec<u8>>(&Object::None, "unit/test_memory_buckets.py:75")
+    convert::to::<Vec<u8>>(&Object::None, "unit/test_memory_buckets.py:80")
 }
 
 fn r#_make_tar_gz__call(__args: Args) -> Object {
     Object::from(r#_make_tar_gz(convert::to::<BTreeMap<String, Vec<u8>>>(
         &__args.bind(0, "files", None),
-        "unit/test_memory_buckets.py:75",
+        "unit/test_memory_buckets.py:80",
     )))
 }
 
@@ -295,7 +295,7 @@ fn r#test_download_incompatible_embed_model_raises_before_touching_files(__args:
                 object::coroutine(move || {
                     object::assert_(
                         &object::not_in(&object::str_("download"), &object::local(&r#url, "url")),
-                        "unit/test_memory_buckets.py:90",
+                        "unit/test_memory_buckets.py:97",
                         None,
                     );
                     return r#_catalog_response(Args::new(
@@ -373,7 +373,7 @@ fn r#test_download_incompatible_embed_model_raises_before_touching_files(__args:
                 ),
                 &object::list(vec![]),
             ),
-            "unit/test_memory_buckets.py:103",
+            "unit/test_memory_buckets.py:110",
             None,
         );
         Object::None
@@ -512,7 +512,7 @@ fn r#test_download_distingue_catalogo_indisponivel_de_catalogo_vazio(__args: Arg
                 ),
                 &object::list(vec![]),
             ),
-            "unit/test_memory_buckets.py:131",
+            "unit/test_memory_buckets.py:142",
             None,
         );
         Object::None
@@ -653,7 +653,7 @@ fn r#test_download_compatible_bucket_extracts_into_isolated_collection(__args: A
                 &object::local(&r#collection, "collection"),
                 &object::str_("shared_b1"),
             ),
-            "unit/test_memory_buckets.py:161",
+            "unit/test_memory_buckets.py:174",
             None,
         );
         object::assert_(
@@ -668,7 +668,7 @@ fn r#test_download_compatible_bucket_extracts_into_isolated_collection(__args: A
                 "is_file",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_memory_buckets.py:162",
+            "unit/test_memory_buckets.py:175",
             None,
         );
         object::assert_(
@@ -680,7 +680,7 @@ fn r#test_download_compatible_bucket_extracts_into_isolated_collection(__args: A
                 "is_dir",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_memory_buckets.py:163",
+            "unit/test_memory_buckets.py:176",
             None,
         );
         object::assert_(
@@ -701,7 +701,7 @@ fn r#test_download_compatible_bucket_extracts_into_isolated_collection(__args: A
                 ),
                 &object::list(vec![]),
             ),
-            "unit/test_memory_buckets.py:164",
+            "unit/test_memory_buckets.py:177",
             None,
         );
         Object::None
@@ -867,7 +867,7 @@ fn r#test_download_workspace_scope_avoids_cross_workspace_collision(__args: Args
                     object::str_("_b1"),
                 ]),
             ),
-            "unit/test_memory_buckets.py:194",
+            "unit/test_memory_buckets.py:209",
             None,
         );
         object::assert_(
@@ -879,7 +879,7 @@ fn r#test_download_workspace_scope_avoids_cross_workspace_collision(__args: Args
                     object::str_("_b1"),
                 ]),
             ),
-            "unit/test_memory_buckets.py:195",
+            "unit/test_memory_buckets.py:210",
             None,
         );
         object::assert_(
@@ -887,7 +887,7 @@ fn r#test_download_workspace_scope_avoids_cross_workspace_collision(__args: Args
                 &object::local(&r#first, "first"),
                 &object::local(&r#second, "second"),
             ),
-            "unit/test_memory_buckets.py:196",
+            "unit/test_memory_buckets.py:211",
             None,
         );
         object::assert_(
@@ -905,7 +905,7 @@ fn r#test_download_workspace_scope_avoids_cross_workspace_collision(__args: Args
                 "is_file",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_memory_buckets.py:197",
+            "unit/test_memory_buckets.py:212",
             None,
         );
         object::assert_(
@@ -923,7 +923,7 @@ fn r#test_download_workspace_scope_avoids_cross_workspace_collision(__args: Args
                 "is_file",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_memory_buckets.py:198",
+            "unit/test_memory_buckets.py:213",
             None,
         );
         Object::None
@@ -1094,7 +1094,7 @@ fn r#test_download_rejects_symlink_archive_entry(__args: Args) -> Object {
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_memory_buckets.py:226",
+            "unit/test_memory_buckets.py:245",
             None,
         );
         Object::None
@@ -1248,7 +1248,7 @@ fn r#test_download_does_not_overwrite_existing_collection(__args: Args) -> Objec
                 ),
                 &object::str_("do not overwrite"),
             ),
-            "unit/test_memory_buckets.py:253",
+            "unit/test_memory_buckets.py:274",
             None,
         );
         Object::None
@@ -1547,7 +1547,7 @@ fn r#test_publish_success_returns_bucket_slug(__args: Args) -> Object {
                         object::call_method(
                             &object::local(&r#kwargs, "kwargs"),
                             "get",
-                            Args::new(vec![object::str_("headers")], vec![]),
+                            Args::new(vec![object::str_("headers"), object::dict(vec![])], vec![]),
                         ),
                     );
                     object::setitem(
@@ -1556,7 +1556,7 @@ fn r#test_publish_success_returns_bucket_slug(__args: Args) -> Object {
                         object::call_method(
                             &object::local(&r#kwargs, "kwargs"),
                             "get",
-                            Args::new(vec![object::str_("data")], vec![]),
+                            Args::new(vec![object::str_("data"), object::dict(vec![])], vec![]),
                         ),
                     );
                     return object::call(
@@ -1636,7 +1636,7 @@ fn r#test_publish_success_returns_bucket_slug(__args: Args) -> Object {
                 &object::local(&r#remote_bucket_id, "remote_bucket_id"),
                 &object::str_("new-bucket-id"),
             ),
-            "unit/test_memory_buckets.py:348",
+            "unit/test_memory_buckets.py:377",
             None,
         );
         object::assert_(
@@ -1650,7 +1650,7 @@ fn r#test_publish_success_returns_bucket_slug(__args: Args) -> Object {
                 ),
                 &object::str_("Bearer tok123"),
             ),
-            "unit/test_memory_buckets.py:349",
+            "unit/test_memory_buckets.py:378",
             None,
         );
         object::assert_(
@@ -1664,7 +1664,7 @@ fn r#test_publish_success_returns_bucket_slug(__args: Args) -> Object {
                 ),
                 &object::str_("embed-multilingual-v3.0"),
             ),
-            "unit/test_memory_buckets.py:350",
+            "unit/test_memory_buckets.py:379",
             None,
         );
         Object::None
@@ -1700,6 +1700,7 @@ fn r#test_publish_network_failure_raises_memory_buckets_error(__args: Args) -> O
                 let r#_fake_post = r#_fake_post.clone();
                 let mut self__ = __args.bind(0, "self", None);
                 let mut r#url = __args.bind(1, "url", None);
+                let mut r#_args = __args.rest(2);
                 let mut r#kwargs = __args.rest_kw(&["self", "url"]);
                 object::coroutine(move || {
                     object::raise(object::call(
@@ -1874,7 +1875,7 @@ fn r#test_list_catalog_consulta_a_rota_memory_buckets(__args: Args) -> Object {
                     "https://services.vectora.company/library/memory-buckets",
                 )]),
             ),
-            "unit/test_memory_buckets.py:401",
+            "unit/test_memory_buckets.py:438",
             None,
         );
         object::assert_(
@@ -1886,7 +1887,7 @@ fn r#test_list_catalog_consulta_a_rota_memory_buckets(__args: Args) -> Object {
                     (object::str_("name"), object::str_("Legado")),
                 ])]),
             ),
-            "unit/test_memory_buckets.py:402",
+            "unit/test_memory_buckets.py:439",
             None,
         );
         Object::None
@@ -1929,7 +1930,7 @@ fn r#test_list_catalog_vazio_do_servidor_e_estado_valido(__args: Args) -> Object
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#result, "result"), &object::list(vec![])),
-            "unit/test_memory_buckets.py:414",
+            "unit/test_memory_buckets.py:455",
             None,
         );
         Object::None
@@ -1990,7 +1991,7 @@ fn r#test_list_catalog_repassa_q_como_query_param(__args: Args) -> Object {
                 ),
                 &object::dict(vec![(object::str_("q"), object::str_("godot"))]),
             ),
-            "unit/test_memory_buckets.py:431",
+            "unit/test_memory_buckets.py:478",
             None,
         );
         Object::None
@@ -2051,7 +2052,7 @@ fn r#test_list_catalog_sem_q_nao_manda_param_vazio(__args: Args) -> Object {
                 ),
                 &Object::None,
             ),
-            "unit/test_memory_buckets.py:446",
+            "unit/test_memory_buckets.py:497",
             None,
         );
         Object::None
@@ -2168,7 +2169,7 @@ fn r#test_download_com_embed_model_ausente_no_bucket_nao_bloqueia(__args: Args) 
                 &object::local(&r#collection, "collection"),
                 &object::str_("shared_legacy"),
             ),
-            "unit/test_memory_buckets.py:471",
+            "unit/test_memory_buckets.py:524",
             None,
         );
         Object::None
@@ -2620,6 +2621,7 @@ fn r#test_publish_resposta_sem_id_levanta_erro_claro(__args: Args) -> Object {
                 let r#_fake_post = r#_fake_post.clone();
                 let mut self__ = __args.bind(0, "self", None);
                 let mut r#url = __args.bind(1, "url", None);
+                let mut r#_args = __args.rest(2);
                 let mut r#kwargs = __args.rest_kw(&["self", "url"]);
                 object::coroutine(move || {
                     return object::call(
@@ -2734,6 +2736,7 @@ fn r#test_publish_workspace_com_pasta_vazia_ainda_empacota_sem_erro(__args: Args
                 let r#_fake_post = r#_fake_post.clone();
                 let mut self__ = __args.bind(0, "self", None);
                 let mut r#url = __args.bind(1, "url", None);
+                let mut r#_args = __args.rest(2);
                 let mut r#kwargs = __args.rest_kw(&["self", "url"]);
                 object::coroutine(move || {
                     return object::call(
@@ -2812,7 +2815,7 @@ fn r#test_publish_workspace_com_pasta_vazia_ainda_empacota_sem_erro(__args: Args
                 &object::local(&r#remote_bucket_id, "remote_bucket_id"),
                 &object::str_("bucket-vazio"),
             ),
-            "unit/test_memory_buckets.py:630",
+            "unit/test_memory_buckets.py:695",
             None,
         );
         Object::None
@@ -2848,6 +2851,7 @@ fn r#test_publish_http_401_por_session_token_invalido_levanta_erro_claro(__args:
                 let r#_fake_post = r#_fake_post.clone();
                 let mut self__ = __args.bind(0, "self", None);
                 let mut r#url = __args.bind(1, "url", None);
+                let mut r#_args = __args.rest(2);
                 let mut r#kwargs = __args.rest_kw(&["self", "url"]);
                 object::coroutine(move || {
                     return object::call(
@@ -3427,7 +3431,7 @@ fn r#test_download_bucket_without_embed_model_skips_compatibility_check(__args: 
                 &object::local(&r#collection, "collection"),
                 &object::str_("shared_b1"),
             ),
-            "unit/test_memory_buckets.py:754",
+            "unit/test_memory_buckets.py:829",
             None,
         );
         Object::None
@@ -3626,6 +3630,7 @@ fn r#test_publish_http_error_status_includes_status_code_in_message(__args: Args
                 let r#_fake_post = r#_fake_post.clone();
                 let mut self__ = __args.bind(0, "self", None);
                 let mut r#url = __args.bind(1, "url", None);
+                let mut r#_args = __args.rest(2);
                 let mut r#kwargs = __args.rest_kw(&["self", "url"]);
                 object::coroutine(move || {
                     return object::call(
@@ -3750,6 +3755,7 @@ fn r#test_publish_response_without_id_raises_clear_error(__args: Args) -> Object
                 let r#_fake_post = r#_fake_post.clone();
                 let mut self__ = __args.bind(0, "self", None);
                 let mut r#url = __args.bind(1, "url", None);
+                let mut r#_args = __args.rest(2);
                 let mut r#kwargs = __args.rest_kw(&["self", "url"]);
                 object::coroutine(move || {
                     return object::call(
@@ -3864,6 +3870,7 @@ fn r#test_publish_empty_workspace_dir_still_packages_empty_archive(__args: Args)
                 let r#_fake_post = r#_fake_post.clone();
                 let mut self__ = __args.bind(0, "self", None);
                 let mut r#url = __args.bind(1, "url", None);
+                let mut r#_args = __args.rest(2);
                 let mut r#kwargs = __args.rest_kw(&["self", "url"]);
                 object::coroutine(move || {
                     return object::call(
@@ -3942,7 +3949,7 @@ fn r#test_publish_empty_workspace_dir_still_packages_empty_archive(__args: Args)
                 &object::local(&r#remote_bucket_id, "remote_bucket_id"),
                 &object::str_("empty-bucket-id"),
             ),
-            "unit/test_memory_buckets.py:886",
+            "unit/test_memory_buckets.py:971",
             None,
         );
         Object::None
@@ -3984,6 +3991,7 @@ fn r#test_publish_exige_bucket_do_workspace_antes_de_empacotar(__args: Args) -> 
                 let r#posts = r#posts.clone();
                 let mut self__ = __args.bind(0, "self", None);
                 let mut r#url = __args.bind(1, "url", None);
+                let mut r#_args = __args.rest(2);
                 let mut r#kwargs = __args.rest_kw(&["self", "url"]);
                 object::coroutine(move || {
                     object::call_method(
@@ -4146,7 +4154,7 @@ fn r#test_publish_exige_bucket_do_workspace_antes_de_empacotar(__args: Args) -> 
         }
         object::assert_(
             &object::cmp_eq(&object::local(&r#posts, "posts"), &object::list(vec![])),
-            "unit/test_memory_buckets.py:937",
+            "unit/test_memory_buckets.py:1024",
             None,
         );
         object::setitem(
@@ -4177,7 +4185,7 @@ fn r#test_publish_exige_bucket_do_workspace_antes_de_empacotar(__args: Args) -> 
                 )),
                 &object::str_("remote"),
             ),
-            "unit/test_memory_buckets.py:940",
+            "unit/test_memory_buckets.py:1027",
             None,
         );
         object::assert_(
@@ -4188,7 +4196,7 @@ fn r#test_publish_exige_bucket_do_workspace_antes_de_empacotar(__args: Args) -> 
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_memory_buckets.py:952",
+            "unit/test_memory_buckets.py:1039",
             None,
         );
         Object::None
@@ -4332,7 +4340,7 @@ fn r#test_download_usa_a_rota_da_library_com_slug(__args: Args) -> Object {
                 ]),
                 &object::local(&r#calls, "calls"),
             ),
-            "unit/test_memory_buckets.py:976",
+            "unit/test_memory_buckets.py:1067",
             None,
         );
         Object::None
@@ -4379,6 +4387,7 @@ fn r#test_publish_recusa_bucket_acima_do_limite_sem_chamar_o_servico(__args: Arg
                 let r#_fake_post = r#_fake_post.clone();
                 let mut self__ = __args.bind(0, "self", None);
                 let mut r#url = __args.bind(1, "url", None);
+                let mut r#_args = __args.rest(2);
                 let mut r#kwargs = __args.rest_kw(&["self", "url"]);
                 object::coroutine(move || {
                     object::raise(object::call(

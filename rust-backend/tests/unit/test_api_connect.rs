@@ -204,7 +204,7 @@ fn r#TestGetStatus__test_lista_as_4_plataformas_com_estado_correto(__args: Args)
                     object::str_("email"),
                 ]),
             ),
-            "unit/test_api_connect.py:70",
+            "unit/test_api_connect.py:74",
             None,
         );
         object::assert_(
@@ -216,18 +216,25 @@ fn r#TestGetStatus__test_lista_as_4_plataformas_com_estado_correto(__args: Args)
                     (object::str_("running"), Object::Bool(false)),
                 ]),
             ),
-            "unit/test_api_connect.py:71",
+            "unit/test_api_connect.py:75",
             None,
         );
         object::assert_(
             &object::is(
-                &object::getitem(
-                    &object::getitem(&object::local(&r#out, "out"), &object::str_("discord")),
-                    &object::str_("configured"),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#out, "out"),
+                            object::str_("discord"),
+                            object::str_("configured"),
+                        ],
+                        vec![],
+                    ),
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_api_connect.py:76",
+            "unit/test_api_connect.py:80",
             None,
         );
         Object::None
@@ -264,7 +271,7 @@ fn r#TestGetStatus__test_sem_autenticacao_levanta_401(__args: Args) -> Object {
                 ),
                 &Object::Int(401),
             ),
-            "unit/test_api_connect.py:81",
+            "unit/test_api_connect.py:85",
             None,
         );
         Object::None
@@ -340,7 +347,7 @@ fn r#TestSetPlatformEnabled__test_liga_plataforma_configurada_e_reconcilia(__arg
                 &object::local(&r#out, "out"),
                 &object::dict(vec![(object::str_("ok"), Object::Bool(true))]),
             ),
-            "unit/test_api_connect.py:95",
+            "unit/test_api_connect.py:99",
             None,
         );
         object::assert_(
@@ -351,7 +358,7 @@ fn r#TestSetPlatformEnabled__test_liga_plataforma_configurada_e_reconcilia(__arg
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_api_connect.py:96",
+            "unit/test_api_connect.py:100",
             None,
         );
         object::assert_(
@@ -368,7 +375,7 @@ fn r#TestSetPlatformEnabled__test_liga_plataforma_configurada_e_reconcilia(__arg
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_api_connect.py:97",
+            "unit/test_api_connect.py:101",
             None,
         );
         Object::None
@@ -418,7 +425,7 @@ fn r#TestSetPlatformEnabled__test_liga_plataforma_sem_credencial_persiste_sem_er
                 &object::local(&r#out, "out"),
                 &object::dict(vec![(object::str_("ok"), Object::Bool(true))]),
             ),
-            "unit/test_api_connect.py:109",
+            "unit/test_api_connect.py:113",
             None,
         );
         object::assert_(
@@ -429,7 +436,7 @@ fn r#TestSetPlatformEnabled__test_liga_plataforma_sem_credencial_persiste_sem_er
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_api_connect.py:112",
+            "unit/test_api_connect.py:116",
             None,
         );
         object::assert_(
@@ -440,7 +447,7 @@ fn r#TestSetPlatformEnabled__test_liga_plataforma_sem_credencial_persiste_sem_er
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_api_connect.py:113",
+            "unit/test_api_connect.py:117",
             None,
         );
         Object::None
@@ -488,7 +495,7 @@ fn r#TestSetPlatformEnabled__test_plataforma_desconhecida_404(__args: Args) -> O
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_api_connect.py:120",
+            "unit/test_api_connect.py:126",
             None,
         );
         object::assert_(
@@ -505,7 +512,7 @@ fn r#TestSetPlatformEnabled__test_plataforma_desconhecida_404(__args: Args) -> O
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_api_connect.py:121",
+            "unit/test_api_connect.py:127",
             None,
         );
         Object::None
@@ -553,7 +560,7 @@ fn r#TestSetPlatformEnabled__test_sem_autenticacao_levanta_401(__args: Args) -> 
                 ),
                 &Object::Int(401),
             ),
-            "unit/test_api_connect.py:128",
+            "unit/test_api_connect.py:136",
             None,
         );
         object::assert_(
@@ -570,7 +577,7 @@ fn r#TestSetPlatformEnabled__test_sem_autenticacao_levanta_401(__args: Args) -> 
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_api_connect.py:129",
+            "unit/test_api_connect.py:137",
             None,
         );
         Object::None

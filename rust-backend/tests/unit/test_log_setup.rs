@@ -61,7 +61,7 @@ fn r#test_text_formatter_exposes_safe_tool_context_and_redacts_credentials(__arg
             &object::str_("command=\"gh api --header 'Authorization: Bearer [REDACTED]'\""),
             &object::local(&r#rendered, "rendered"),
         ),
-        "unit/test_log_setup.py:26",
+        "unit/test_log_setup.py:30",
         None,
     );
     object::assert_(
@@ -69,7 +69,7 @@ fn r#test_text_formatter_exposes_safe_tool_context_and_redacts_credentials(__arg
             &object::str_("exit_code=0"),
             &object::local(&r#rendered, "rendered"),
         ),
-        "unit/test_log_setup.py:27",
+        "unit/test_log_setup.py:31",
         None,
     );
     object::assert_(
@@ -77,7 +77,7 @@ fn r#test_text_formatter_exposes_safe_tool_context_and_redacts_credentials(__arg
             &object::str_("super-secret"),
             &object::local(&r#rendered, "rendered"),
         ),
-        "unit/test_log_setup.py:28",
+        "unit/test_log_setup.py:32",
         None,
     );
     object::assert_(
@@ -85,7 +85,7 @@ fn r#test_text_formatter_exposes_safe_tool_context_and_redacts_credentials(__arg
             &object::str_("unlisted_secret"),
             &object::local(&r#rendered, "rendered"),
         ),
-        "unit/test_log_setup.py:29",
+        "unit/test_log_setup.py:33",
         None,
     );
     Object::None
@@ -146,7 +146,7 @@ fn r#test_json_formatter_emits_safe_context_without_raw_token(__args: Args) -> O
             ),
             &object::str_("https://api.github.com/repos/o/r?access_token=%5BREDACTED%5D"),
         ),
-        "unit/test_log_setup.py:48",
+        "unit/test_log_setup.py:52",
         None,
     );
     object::assert_(
@@ -154,7 +154,7 @@ fn r#test_json_formatter_emits_safe_context_without_raw_token(__args: Args) -> O
             &object::getitem(&object::local(&r#payload, "payload"), &object::str_("repo")),
             &object::str_("r"),
         ),
-        "unit/test_log_setup.py:52",
+        "unit/test_log_setup.py:56",
         None,
     );
     object::assert_(
@@ -162,7 +162,7 @@ fn r#test_json_formatter_emits_safe_context_without_raw_token(__args: Args) -> O
             &object::str_("authorization"),
             &object::local(&r#payload, "payload"),
         ),
-        "unit/test_log_setup.py:53",
+        "unit/test_log_setup.py:57",
         None,
     );
     object::assert_(
@@ -173,7 +173,7 @@ fn r#test_json_formatter_emits_safe_context_without_raw_token(__args: Args) -> O
                 Args::new(vec![object::local(&r#payload, "payload")], vec![]),
             ),
         ),
-        "unit/test_log_setup.py:54",
+        "unit/test_log_setup.py:58",
         None,
     );
     Object::None
@@ -247,7 +247,7 @@ fn r#test_shutdown_filter_suprime_cancelled_error_so_apos_shutdown(__args: Args)
             ),
             &Object::Bool(true),
         ),
-        "unit/test_log_setup.py:70",
+        "unit/test_log_setup.py:74",
         None,
     );
     object::call(
@@ -263,7 +263,7 @@ fn r#test_shutdown_filter_suprime_cancelled_error_so_apos_shutdown(__args: Args)
             ),
             &Object::Bool(false),
         ),
-        "unit/test_log_setup.py:73",
+        "unit/test_log_setup.py:77",
         None,
     );
     Object::None
@@ -340,7 +340,7 @@ fn r#test_shutdown_filter_preserva_excecao_real(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_log_setup.py:87",
+        "unit/test_log_setup.py:91",
         None,
     );
     Object::None
@@ -399,7 +399,7 @@ fn r#test_todo_caminho_de_shutdown_marca_o_encerramento(__args: Args) -> Object 
                     Args::new(vec![object::str_("server.should_exit = True")], vec![]),
                 ),
             ),
-            "unit/test_log_setup.py:97",
+            "unit/test_log_setup.py:101",
             Some(object::local(&r#rel, "rel")),
         );
     }
@@ -450,7 +450,7 @@ fn r#test_shutdown_filter_suprime_o_aviso_de_prazo_do_uvicorn(__args: Args) -> O
             ),
             &Object::Bool(true),
         ),
-        "unit/test_log_setup.py:115",
+        "unit/test_log_setup.py:121",
         None,
     );
     object::call(
@@ -466,7 +466,7 @@ fn r#test_shutdown_filter_suprime_o_aviso_de_prazo_do_uvicorn(__args: Args) -> O
             ),
             &Object::Bool(false),
         ),
-        "unit/test_log_setup.py:118",
+        "unit/test_log_setup.py:124",
         None,
     );
     Object::None

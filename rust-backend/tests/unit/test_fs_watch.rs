@@ -39,7 +39,7 @@ fn r#test_ignora_componentes_abaixo_da_raiz_apenas(__args: Args) -> Object {
                 vec![],
             ),
         )),
-        "unit/test_fs_watch.py:20",
+        "unit/test_fs_watch.py:23",
         None,
     );
     object::assert_(
@@ -62,7 +62,7 @@ fn r#test_ignora_componentes_abaixo_da_raiz_apenas(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_fs_watch.py:21",
+        "unit/test_fs_watch.py:24",
         None,
     );
     object::assert_(
@@ -79,7 +79,7 @@ fn r#test_ignora_componentes_abaixo_da_raiz_apenas(__args: Args) -> Object {
                 vec![],
             ),
         )),
-        "unit/test_fs_watch.py:23",
+        "unit/test_fs_watch.py:26",
         None,
     );
     object::assert_(
@@ -105,7 +105,7 @@ fn r#test_ignora_componentes_abaixo_da_raiz_apenas(__args: Args) -> Object {
                 vec![],
             ),
         )),
-        "unit/test_fs_watch.py:24",
+        "unit/test_fs_watch.py:27",
         None,
     );
     object::assert_(
@@ -131,7 +131,7 @@ fn r#test_ignora_componentes_abaixo_da_raiz_apenas(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_fs_watch.py:25",
+        "unit/test_fs_watch.py:28",
         None,
     );
     object::assert_(
@@ -151,7 +151,7 @@ fn r#test_ignora_componentes_abaixo_da_raiz_apenas(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_fs_watch.py:26",
+        "unit/test_fs_watch.py:29",
         None,
     );
     Object::None
@@ -202,7 +202,7 @@ fn r#test_throttle_deixa_passar_um_overflow_por_intervalo(__args: Args) -> Objec
                 vec![],
             ),
         ),
-        "unit/test_fs_watch.py:35",
+        "unit/test_fs_watch.py:38",
         None,
     );
     object::assert_(
@@ -220,7 +220,7 @@ fn r#test_throttle_deixa_passar_um_overflow_por_intervalo(__args: Args) -> Objec
                 vec![],
             ),
         )),
-        "unit/test_fs_watch.py:36",
+        "unit/test_fs_watch.py:39",
         None,
     );
     object::assert_(
@@ -235,7 +235,7 @@ fn r#test_throttle_deixa_passar_um_overflow_por_intervalo(__args: Args) -> Objec
                 vec![],
             ),
         ),
-        "unit/test_fs_watch.py:37",
+        "unit/test_fs_watch.py:40",
         None,
     );
     Object::None
@@ -510,7 +510,7 @@ fn r#test_nao_ha_eventos_de_diretorios_ignorados(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_fs_watch.py:71",
+        "unit/test_fs_watch.py:74",
         None,
     );
     object::assert_(
@@ -543,7 +543,7 @@ fn r#test_nao_ha_eventos_de_diretorios_ignorados(__args: Args) -> Object {
                 vec![],
             ),
         )),
-        "unit/test_fs_watch.py:72",
+        "unit/test_fs_watch.py:75",
         None,
     );
     object::assert_(
@@ -566,7 +566,7 @@ fn r#test_nao_ha_eventos_de_diretorios_ignorados(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_fs_watch.py:73",
+        "unit/test_fs_watch.py:76",
         None,
     );
     object::assert_(
@@ -588,7 +588,7 @@ fn r#test_nao_ha_eventos_de_diretorios_ignorados(__args: Args) -> Object {
                 vec![],
             ),
         )),
-        "unit/test_fs_watch.py:74",
+        "unit/test_fs_watch.py:77",
         None,
     );
     object::assert_(
@@ -596,7 +596,7 @@ fn r#test_nao_ha_eventos_de_diretorios_ignorados(__args: Args) -> Object {
             &object::str_("node_modules"),
             &object::name("backend.workspace.fs_watch.IGNORED_DIR_NAMES"),
         ),
-        "unit/test_fs_watch.py:75",
+        "unit/test_fs_watch.py:78",
         None,
     );
     Object::None

@@ -15,33 +15,23 @@ static LOCAL: Table = Table {
     capabilities: &[],
 };
 
-fn r#_payload(chunk__arg: String) -> BTreeMap<String, Object> {
-    let mut r#chunk = Object::from(chunk__arg);
-    return convert::to::<BTreeMap<String, Object>>(
-        &object::call(
-            &object::name("json.loads"),
-            Args::new(
-                vec![object::slice(
-                    &object::local(&r#chunk, "chunk"),
-                    &object::call(
-                        &object::name("builtins.len"),
-                        Args::new(vec![object::str_("data: ")], vec![]),
-                    ),
-                    &Object::None,
-                )],
-                vec![],
-            ),
+fn r#_payload(__args: Args) -> Object {
+    let mut r#chunk = __args.bind(0, "chunk", None);
+    return object::call(
+        &object::name("json.loads"),
+        Args::new(
+            vec![object::slice(
+                &object::local(&r#chunk, "chunk"),
+                &object::call(
+                    &object::name("builtins.len"),
+                    Args::new(vec![object::str_("data: ")], vec![]),
+                ),
+                &Object::None,
+            )],
+            vec![],
         ),
-        "unit/test_sse_sequence.py:13",
     );
-    convert::to::<BTreeMap<String, Object>>(&Object::None, "unit/test_sse_sequence.py:12")
-}
-
-fn r#_payload__call(__args: Args) -> Object {
-    Object::from(r#_payload(convert::to::<String>(
-        &__args.bind(0, "chunk", None),
-        "unit/test_sse_sequence.py:12",
-    )))
+    Object::None
 }
 
 fn r#test_stamp_event_acrescenta_seq_e_event_id_sem_mudar_o_quadro(__args: Args) -> Object {
@@ -73,7 +63,7 @@ fn r#test_stamp_event_acrescenta_seq_e_event_id_sem_mudar_o_quadro(__args: Args)
             "startswith",
             Args::new(vec![object::str_("data: {")], vec![]),
         ),
-        "unit/test_sse_sequence.py:18",
+        "unit/test_sse_sequence.py:19",
         None,
     );
     object::assert_(
@@ -82,10 +72,10 @@ fn r#test_stamp_event_acrescenta_seq_e_event_id_sem_mudar_o_quadro(__args: Args)
             "endswith",
             Args::new(vec![object::str_("\n\n")], vec![]),
         ),
-        "unit/test_sse_sequence.py:19",
+        "unit/test_sse_sequence.py:20",
         None,
     );
-    r#payload = r#_payload__call(Args::new(
+    r#payload = r#_payload(Args::new(
         vec![object::local(&r#stamped, "stamped")],
         vec![],
     ));
@@ -94,7 +84,7 @@ fn r#test_stamp_event_acrescenta_seq_e_event_id_sem_mudar_o_quadro(__args: Args)
             &object::getitem(&object::local(&r#payload, "payload"), &object::str_("seq")),
             &Object::Int(3),
         ),
-        "unit/test_sse_sequence.py:21",
+        "unit/test_sse_sequence.py:22",
         None,
     );
     object::assert_(
@@ -105,7 +95,7 @@ fn r#test_stamp_event_acrescenta_seq_e_event_id_sem_mudar_o_quadro(__args: Args)
             ),
             &object::str_("run-1:3"),
         ),
-        "unit/test_sse_sequence.py:22",
+        "unit/test_sse_sequence.py:23",
         None,
     );
     object::assert_(
@@ -113,7 +103,7 @@ fn r#test_stamp_event_acrescenta_seq_e_event_id_sem_mudar_o_quadro(__args: Args)
             &object::getitem(&object::local(&r#payload, "payload"), &object::str_("type")),
             &object::str_("token"),
         ),
-        "unit/test_sse_sequence.py:23",
+        "unit/test_sse_sequence.py:24",
         None,
     );
     object::assert_(
@@ -124,7 +114,7 @@ fn r#test_stamp_event_acrescenta_seq_e_event_id_sem_mudar_o_quadro(__args: Args)
             ),
             &object::str_("oi"),
         ),
-        "unit/test_sse_sequence.py:24",
+        "unit/test_sse_sequence.py:25",
         None,
     );
     Object::None
@@ -146,7 +136,7 @@ fn r#test_linhas_que_nao_sao_evento_passam_sem_mudanca(__args: Args) -> Object {
             ),
             &object::str_(": keep-alive\n\n"),
         ),
-        "unit/test_sse_sequence.py:28",
+        "unit/test_sse_sequence.py:29",
         None,
     );
     Object::None
@@ -255,7 +245,7 @@ fn r#test_sequence_stream_numera_em_ordem_e_usa_o_run_do_primeiro_evento(__args:
                 )) {
                     continue;
                 }
-                __out.push(r#_payload__call(Args::new(
+                __out.push(r#_payload(Args::new(
                     vec![object::local(&r#chunk, "chunk")],
                     vec![],
                 )));
@@ -283,7 +273,7 @@ fn r#test_sequence_stream_numera_em_ordem_e_usa_o_run_do_primeiro_evento(__args:
                     Object::Int(4),
                 ]),
             ),
-            "unit/test_sse_sequence.py:46",
+            "unit/test_sse_sequence.py:47",
             None,
         );
         object::assert_(
@@ -307,7 +297,7 @@ fn r#test_sequence_stream_numera_em_ordem_e_usa_o_run_do_primeiro_evento(__args:
                     object::str_("run-9:4"),
                 ]),
             ),
-            "unit/test_sse_sequence.py:47",
+            "unit/test_sse_sequence.py:48",
             None,
         );
         object::assert_(
@@ -315,7 +305,7 @@ fn r#test_sequence_stream_numera_em_ordem_e_usa_o_run_do_primeiro_evento(__args:
                 &object::getitem(&object::local(&r#out, "out"), &Object::Int(2)),
                 &object::str_(": keep-alive\n\n"),
             ),
-            "unit/test_sse_sequence.py:53",
+            "unit/test_sse_sequence.py:54",
             None,
         );
         object::assert_(
@@ -329,7 +319,7 @@ fn r#test_sequence_stream_numera_em_ordem_e_usa_o_run_do_primeiro_evento(__args:
                 ),
                 &object::str_("done"),
             ),
-            "unit/test_sse_sequence.py:54",
+            "unit/test_sse_sequence.py:55",
             None,
         );
         object::assert_(
@@ -343,7 +333,7 @@ fn r#test_sequence_stream_numera_em_ordem_e_usa_o_run_do_primeiro_evento(__args:
                 ),
                 &object::str_("stop"),
             ),
-            "unit/test_sse_sequence.py:55",
+            "unit/test_sse_sequence.py:56",
             None,
         );
         Object::None
@@ -447,7 +437,7 @@ fn r#test_fechar_o_stream_numerado_fecha_o_gerador_interno(__args: Args) -> Obje
                 &object::local(&r#closed, "closed"),
                 &object::list(vec![Object::Bool(true)]),
             ),
-            "unit/test_sse_sequence.py:71",
+            "unit/test_sse_sequence.py:72",
             None,
         );
         Object::None
@@ -487,7 +477,7 @@ fn r#test_sem_evento_thread_o_event_id_fica_sem_run(__args: Args) -> Object {
         object::assert_(
             &object::cmp_eq(
                 &object::getitem(
-                    &r#_payload__call(Args::new(
+                    &r#_payload(Args::new(
                         vec![object::getitem(
                             &object::local(&r#out, "out"),
                             &Object::Int(0),
@@ -498,7 +488,7 @@ fn r#test_sem_evento_thread_o_event_id_fica_sem_run(__args: Args) -> Object {
                 ),
                 &object::str_(":1"),
             ),
-            "unit/test_sse_sequence.py:81",
+            "unit/test_sse_sequence.py:82",
             None,
         );
         Object::None
@@ -550,15 +540,15 @@ fn r#_thread(run_id__arg: String) -> String {
                 vec![],
             ),
         ),
-        "unit/test_sse_sequence.py:94",
+        "unit/test_sse_sequence.py:95",
     );
-    convert::to::<String>(&Object::None, "unit/test_sse_sequence.py:93")
+    convert::to::<String>(&Object::None, "unit/test_sse_sequence.py:94")
 }
 
 fn r#_thread__call(__args: Args) -> Object {
     Object::from(r#_thread(convert::to::<String>(
         &__args.bind(0, "run_id", Some(object::str_("run-r"))),
-        "unit/test_sse_sequence.py:93",
+        "unit/test_sse_sequence.py:94",
     )))
 }
 
@@ -636,10 +626,7 @@ fn r#test_replay_entrega_so_o_que_veio_depois_do_cursor(__args: Args) -> Object 
                         let mut r#line = Object::Unbound;
                         r#line = __item9;
                         __out.push(object::getitem(
-                            &r#_payload__call(Args::new(
-                                vec![object::local(&r#line, "line")],
-                                vec![],
-                            )),
+                            &r#_payload(Args::new(vec![object::local(&r#line, "line")], vec![])),
                             &object::str_("seq"),
                         ));
                     }
@@ -647,13 +634,13 @@ fn r#test_replay_entrega_so_o_que_veio_depois_do_cursor(__args: Args) -> Object 
                 },
                 &object::list(vec![Object::Int(3), Object::Int(4)]),
             ),
-            "unit/test_sse_sequence.py:111",
+            "unit/test_sse_sequence.py:112",
             None,
         );
         object::assert_(
             &object::cmp_eq(
                 &object::getitem(
-                    &r#_payload__call(Args::new(
+                    &r#_payload(Args::new(
                         vec![object::getitem(
                             &object::local(&r#lines, "lines"),
                             &object::neg(&Object::Int(1)),
@@ -664,7 +651,7 @@ fn r#test_replay_entrega_so_o_que_veio_depois_do_cursor(__args: Args) -> Object 
                 ),
                 &object::str_("done"),
             ),
-            "unit/test_sse_sequence.py:112",
+            "unit/test_sse_sequence.py:113",
             None,
         );
         object::assert_(
@@ -684,7 +671,7 @@ fn r#test_replay_entrega_so_o_que_veio_depois_do_cursor(__args: Args) -> Object 
                 },
                 &object::list(vec![]),
             ),
-            "unit/test_sse_sequence.py:113",
+            "unit/test_sse_sequence.py:114",
             None,
         );
         Object::None
@@ -736,7 +723,7 @@ fn r#test_replay_acompanha_o_run_em_andamento_ate_o_fim(__args: Args) -> Object 
                                     let mut r#line = Object::Unbound;
                                     r#line = __item11;
                                     __out.push(object::getitem(
-                                        &r#_payload__call(Args::new(
+                                        &r#_payload(Args::new(
                                             vec![object::local(&r#line, "line")],
                                             vec![],
                                         )),
@@ -824,7 +811,7 @@ fn r#test_replay_acompanha_o_run_em_andamento_ate_o_fim(__args: Args) -> Object 
                 &object::local(&r#got, "got"),
                 &object::list(vec![Object::Int(1), Object::Int(2), Object::Int(3)]),
             ),
-            "unit/test_sse_sequence.py:135",
+            "unit/test_sse_sequence.py:136",
             None,
         );
         Object::None
@@ -989,7 +976,7 @@ fn r#test_replay_recusa_cursor_fora_do_log(__args: Args) -> Object {
                                 let mut r#line = Object::Unbound;
                                 r#line = __item19;
                                 __out.push(object::getitem(
-                                    &r#_payload__call(Args::new(
+                                    &r#_payload(Args::new(
                                         vec![object::local(&r#line, "line")],
                                         vec![],
                                     )),
@@ -1000,7 +987,7 @@ fn r#test_replay_recusa_cursor_fora_do_log(__args: Args) -> Object {
                         },
                         &object::list(vec![Object::Int(3), Object::Int(4)]),
                     ),
-                    "unit/test_sse_sequence.py:160",
+                    "unit/test_sse_sequence.py:161",
                     None,
                 );
                 Flow::Normal
@@ -1067,7 +1054,7 @@ fn r#test_log_fica_registrado_por_run_e_cursor_e_validado(__args: Args) -> Objec
                 ),
                 &object::local(&r#log, "log"),
             ),
-            "unit/test_sse_sequence.py:170",
+            "unit/test_sse_sequence.py:171",
             None,
         );
         object::assert_(
@@ -1078,7 +1065,7 @@ fn r#test_log_fica_registrado_por_run_e_cursor_e_validado(__args: Args) -> Objec
                 ),
                 &Object::None,
             ),
-            "unit/test_sse_sequence.py:171",
+            "unit/test_sse_sequence.py:172",
             None,
         );
         object::assert_(
@@ -1089,7 +1076,7 @@ fn r#test_log_fica_registrado_por_run_e_cursor_e_validado(__args: Args) -> Objec
                 ),
                 &object::tuple(vec![object::str_("run-e"), Object::Int(7)]),
             ),
-            "unit/test_sse_sequence.py:172",
+            "unit/test_sse_sequence.py:173",
             None,
         );
         object::assert_(
@@ -1100,7 +1087,7 @@ fn r#test_log_fica_registrado_por_run_e_cursor_e_validado(__args: Args) -> Objec
                 ),
                 &object::tuple(vec![object::str_("run:com:dois"), Object::Int(3)]),
             ),
-            "unit/test_sse_sequence.py:173",
+            "unit/test_sse_sequence.py:174",
             None,
         );
         object::assert_(
@@ -1111,7 +1098,7 @@ fn r#test_log_fica_registrado_por_run_e_cursor_e_validado(__args: Args) -> Objec
                 ),
                 &Object::None,
             ),
-            "unit/test_sse_sequence.py:174",
+            "unit/test_sse_sequence.py:175",
             None,
         );
         object::assert_(
@@ -1122,7 +1109,7 @@ fn r#test_log_fica_registrado_por_run_e_cursor_e_validado(__args: Args) -> Objec
                 ),
                 &Object::None,
             ),
-            "unit/test_sse_sequence.py:175",
+            "unit/test_sse_sequence.py:176",
             None,
         );
         Object::None

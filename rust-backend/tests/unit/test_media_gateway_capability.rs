@@ -143,7 +143,7 @@ fn r#test_modalidades_do_catalogo_liberam_tipos(__args: Args) -> Object {
                 object::str_("image/*"),
             ]),
         ),
-        "unit/test_media_gateway_capability.py:53",
+        "unit/test_media_gateway_capability.py:56",
         None,
     );
     object::assert_(
@@ -166,7 +166,7 @@ fn r#test_modalidades_do_catalogo_liberam_tipos(__args: Args) -> Object {
             ),
             &object::set(vec![object::str_("image/*")]),
         ),
-        "unit/test_media_gateway_capability.py:54",
+        "unit/test_media_gateway_capability.py:57",
         None,
     );
     object::assert_(
@@ -177,7 +177,7 @@ fn r#test_modalidades_do_catalogo_liberam_tipos(__args: Args) -> Object {
             ),
             &object::dict(vec![]),
         ),
-        "unit/test_media_gateway_capability.py:55",
+        "unit/test_media_gateway_capability.py:58",
         None,
     );
     Object::None
@@ -249,7 +249,7 @@ fn r#test_resolve_usa_tabela_fixa_e_catalogo(__args: Args) -> Object {
                     Args::new(vec![object::str_("anthropic:claude")], vec![]),
                 )),
             ),
-            "unit/test_media_gateway_capability.py:72",
+            "unit/test_media_gateway_capability.py:75",
             None,
         );
         object::assert_(
@@ -269,7 +269,7 @@ fn r#test_resolve_usa_tabela_fixa_e_catalogo(__args: Args) -> Object {
                 ),
                 &object::set(vec![object::str_("application/pdf")]),
             ),
-            "unit/test_media_gateway_capability.py:73",
+            "unit/test_media_gateway_capability.py:76",
             None,
         );
         object::assert_(
@@ -280,7 +280,7 @@ fn r#test_resolve_usa_tabela_fixa_e_catalogo(__args: Args) -> Object {
                 )),
                 &object::dict(vec![]),
             ),
-            "unit/test_media_gateway_capability.py:76",
+            "unit/test_media_gateway_capability.py:79",
             None,
         );
         object::assert_(
@@ -297,7 +297,7 @@ fn r#test_resolve_usa_tabela_fixa_e_catalogo(__args: Args) -> Object {
                 ),
                 &object::set(vec![object::str_("video/*")]),
             ),
-            "unit/test_media_gateway_capability.py:77",
+            "unit/test_media_gateway_capability.py:80",
             None,
         );
         object::assert_(
@@ -308,7 +308,7 @@ fn r#test_resolve_usa_tabela_fixa_e_catalogo(__args: Args) -> Object {
                 )),
                 &object::dict(vec![]),
             ),
-            "unit/test_media_gateway_capability.py:78",
+            "unit/test_media_gateway_capability.py:81",
             None,
         );
         Object::None
@@ -353,7 +353,7 @@ fn r#test_catalogo_indisponivel_resulta_em_texto(__args: Args) -> Object {
                 )),
                 &object::dict(vec![]),
             ),
-            "unit/test_media_gateway_capability.py:90",
+            "unit/test_media_gateway_capability.py:93",
             None,
         );
         Object::None
@@ -417,7 +417,7 @@ fn r#test_openrouter_payload_com_pdf_audio_e_video_nativos(__args: Args) -> Obje
                 vec![],
             ),
         ),
-        "unit/test_media_gateway_capability.py:105",
+        "unit/test_media_gateway_capability.py:108",
         None,
     );
     object::assert_(
@@ -434,7 +434,7 @@ fn r#test_openrouter_payload_com_pdf_audio_e_video_nativos(__args: Args) -> Obje
                 ),
             ]),
         ),
-        "unit/test_media_gateway_capability.py:106",
+        "unit/test_media_gateway_capability.py:109",
         None,
     );
     object::assert_(
@@ -451,7 +451,7 @@ fn r#test_openrouter_payload_com_pdf_audio_e_video_nativos(__args: Args) -> Obje
                 ),
             ]),
         ),
-        "unit/test_media_gateway_capability.py:110",
+        "unit/test_media_gateway_capability.py:113",
         None,
     );
     object::assert_(
@@ -468,7 +468,7 @@ fn r#test_openrouter_payload_com_pdf_audio_e_video_nativos(__args: Args) -> Obje
                 ),
             ]),
         ),
-        "unit/test_media_gateway_capability.py:114",
+        "unit/test_media_gateway_capability.py:117",
         None,
     );
     Object::None
@@ -520,7 +520,7 @@ fn r#test_modelo_sem_modalidade_de_arquivo_recebe_texto(__args: Args) -> Object 
                 ),
             ),
         ),
-        "unit/test_media_gateway_capability.py:123",
+        "unit/test_media_gateway_capability.py:126",
         None,
     );
     Object::None
@@ -657,7 +657,7 @@ fn r#test_cliente_openrouter_consulta_catalogo_so_com_arquivo(__args: Args) -> O
         };
         object::assert_(
             &object::local(&r#chunks, "chunks"),
-            "unit/test_media_gateway_capability.py:157",
+            "unit/test_media_gateway_capability.py:160",
             None,
         );
         object::assert_(
@@ -665,33 +665,29 @@ fn r#test_cliente_openrouter_consulta_catalogo_so_com_arquivo(__args: Args) -> O
                 &object::local(&r#calls, "calls"),
                 &object::list(vec![object::str_("openrouter:google/gemini-2.5-flash")]),
             ),
-            "unit/test_media_gateway_capability.py:158",
+            "unit/test_media_gateway_capability.py:161",
             None,
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::getitem(
-                        &object::getitem(
-                            &object::getitem(
-                                &object::getitem(
-                                    &object::getitem(
-                                        &object::local(&r#sent, "sent"),
-                                        &Object::Int(0),
-                                    ),
-                                    &object::str_("messages"),
-                                ),
-                                &Object::Int(0),
-                            ),
-                            &object::str_("content"),
-                        ),
-                        &Object::Int(1),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#sent, "sent"),
+                            Object::Int(0),
+                            object::str_("messages"),
+                            Object::Int(0),
+                            object::str_("content"),
+                            Object::Int(1),
+                            object::str_("type"),
+                        ],
+                        vec![],
                     ),
-                    &object::str_("type"),
                 ),
                 &object::str_("file"),
             ),
-            "unit/test_media_gateway_capability.py:159",
+            "unit/test_media_gateway_capability.py:162",
             None,
         );
         object::call_method(
@@ -717,7 +713,7 @@ fn r#test_cliente_openrouter_consulta_catalogo_so_com_arquivo(__args: Args) -> O
         };
         object::assert_(
             &object::cmp_eq(&object::local(&r#calls, "calls"), &object::list(vec![])),
-            "unit/test_media_gateway_capability.py:163",
+            "unit/test_media_gateway_capability.py:166",
             None,
         );
         Object::None

@@ -31,7 +31,7 @@ fn r#TestIsQuotaError__test_429(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_provider_fallback.py:26",
+        "unit/test_provider_fallback.py:28",
         None,
     );
     Object::None
@@ -53,7 +53,7 @@ fn r#TestIsQuotaError__test_resource_exhausted(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_provider_fallback.py:29",
+        "unit/test_provider_fallback.py:31",
         None,
     );
     Object::None
@@ -78,7 +78,7 @@ fn r#TestIsQuotaError__test_quota_word(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_provider_fallback.py:32",
+        "unit/test_provider_fallback.py:34",
         None,
     );
     Object::None
@@ -100,7 +100,7 @@ fn r#TestIsQuotaError__test_rate_limit_space(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_provider_fallback.py:35",
+        "unit/test_provider_fallback.py:37",
         None,
     );
     Object::None
@@ -122,7 +122,7 @@ fn r#TestIsQuotaError__test_rate_limit_underscore(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_provider_fallback.py:38",
+        "unit/test_provider_fallback.py:40",
         None,
     );
     Object::None
@@ -144,7 +144,7 @@ fn r#TestIsQuotaError__test_case_insensitive(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_provider_fallback.py:41",
+        "unit/test_provider_fallback.py:43",
         None,
     );
     Object::None
@@ -166,7 +166,7 @@ fn r#TestIsQuotaError__test_non_quota_connection(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_provider_fallback.py:44",
+        "unit/test_provider_fallback.py:46",
         None,
     );
     Object::None
@@ -188,7 +188,7 @@ fn r#TestIsQuotaError__test_non_quota_value_error(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_provider_fallback.py:47",
+        "unit/test_provider_fallback.py:49",
         None,
     );
     Object::None
@@ -211,7 +211,7 @@ fn r#TestIsQuotaError__test_openrouter_rate_limit_error_reconhecida_por_tipo(
             ),
             &Object::Bool(true),
         ),
-        "unit/test_provider_fallback.py:55",
+        "unit/test_provider_fallback.py:57",
         None,
     );
     Object::None
@@ -235,7 +235,7 @@ fn r#TestIsQuotaError__test_generic_exception_com_texto_de_rate_limit_ainda_func
             ),
             &Object::Bool(true),
         ),
-        "unit/test_provider_fallback.py:60",
+        "unit/test_provider_fallback.py:62",
         None,
     );
     Object::None
@@ -257,7 +257,7 @@ fn r#TestIsQuotaError__test_empty(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_provider_fallback.py:63",
+        "unit/test_provider_fallback.py:65",
         None,
     );
     Object::None
@@ -279,7 +279,7 @@ fn r#TestIsQuotaError__test_quota_exhausted_error_is_quota(__args: Args) -> Obje
             ),
             &Object::Bool(true),
         ),
-        "unit/test_provider_fallback.py:66",
+        "unit/test_provider_fallback.py:68",
         None,
     );
     Object::None
@@ -306,7 +306,7 @@ fn r#TestIsTransientError__test_timeout_word(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_provider_fallback.py:76",
+        "unit/test_provider_fallback.py:78",
         None,
     );
     Object::None
@@ -328,7 +328,7 @@ fn r#TestIsTransientError__test_timed_out(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_provider_fallback.py:79",
+        "unit/test_provider_fallback.py:81",
         None,
     );
     Object::None
@@ -353,7 +353,7 @@ fn r#TestIsTransientError__test_connecttimeout(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_provider_fallback.py:82",
+        "unit/test_provider_fallback.py:84",
         None,
     );
     Object::None
@@ -375,7 +375,7 @@ fn r#TestIsTransientError__test_readtimeout(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_provider_fallback.py:87",
+        "unit/test_provider_fallback.py:89",
         None,
     );
     Object::None
@@ -400,7 +400,7 @@ fn r#TestIsTransientError__test_connection_error(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_provider_fallback.py:90",
+        "unit/test_provider_fallback.py:92",
         None,
     );
     Object::None
@@ -422,7 +422,7 @@ fn r#TestIsTransientError__test_connection_refused(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_provider_fallback.py:95",
+        "unit/test_provider_fallback.py:97",
         None,
     );
     Object::None
@@ -444,7 +444,7 @@ fn r#TestIsTransientError__test_case_insensitive(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_provider_fallback.py:98",
+        "unit/test_provider_fallback.py:100",
         None,
     );
     Object::None
@@ -470,7 +470,7 @@ fn r#TestIsTransientError__test_gemini_503_high_demand_real(__args: Args) -> Obj
             ),
             &Object::Bool(true),
         ),
-        "unit/test_provider_fallback.py:109",
+        "unit/test_provider_fallback.py:111",
         None,
     );
     Object::None
@@ -492,7 +492,7 @@ fn r#TestIsTransientError__test_anthropic_overloaded(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_provider_fallback.py:112",
+        "unit/test_provider_fallback.py:114",
         None,
     );
     Object::None
@@ -514,7 +514,7 @@ fn r#TestIsTransientError__test_service_unavailable(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_provider_fallback.py:115",
+        "unit/test_provider_fallback.py:117",
         None,
     );
     Object::None
@@ -536,7 +536,7 @@ fn r#TestIsTransientError__test_quota_not_transient(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_provider_fallback.py:119",
+        "unit/test_provider_fallback.py:121",
         None,
     );
     Object::None
@@ -558,7 +558,7 @@ fn r#TestIsTransientError__test_auth_not_transient(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_provider_fallback.py:122",
+        "unit/test_provider_fallback.py:124",
         None,
     );
     Object::None
@@ -580,7 +580,7 @@ fn r#TestIsTransientError__test_value_error_not_transient(__args: Args) -> Objec
             ),
             &Object::Bool(false),
         ),
-        "unit/test_provider_fallback.py:125",
+        "unit/test_provider_fallback.py:127",
         None,
     );
     Object::None
@@ -602,7 +602,7 @@ fn r#TestIsTransientError__test_empty_not_transient(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_provider_fallback.py:128",
+        "unit/test_provider_fallback.py:130",
         None,
     );
     Object::None
@@ -734,7 +734,7 @@ fn r#TestIsProviderIncompatibleError__test_cohere_tool_plan_rejected(__args: Arg
             ),
             &Object::Bool(true),
         ),
-        "unit/test_provider_fallback.py:142",
+        "unit/test_provider_fallback.py:144",
         None,
     );
     Object::None
@@ -758,7 +758,7 @@ fn r#TestIsProviderIncompatibleError__test_tool_plan_marker_case_insensitive(
             ),
             &Object::Bool(true),
         ),
-        "unit/test_provider_fallback.py:145",
+        "unit/test_provider_fallback.py:147",
         None,
     );
     Object::None
@@ -780,7 +780,7 @@ fn r#TestIsProviderIncompatibleError__test_quota_not_incompatible(__args: Args) 
             ),
             &Object::Bool(false),
         ),
-        "unit/test_provider_fallback.py:150",
+        "unit/test_provider_fallback.py:152",
         None,
     );
     Object::None
@@ -802,7 +802,7 @@ fn r#TestIsProviderIncompatibleError__test_transient_not_incompatible(__args: Ar
             ),
             &Object::Bool(false),
         ),
-        "unit/test_provider_fallback.py:155",
+        "unit/test_provider_fallback.py:157",
         None,
     );
     Object::None
@@ -824,7 +824,7 @@ fn r#TestIsProviderIncompatibleError__test_unrelated_value_error(__args: Args) -
             ),
             &Object::Bool(false),
         ),
-        "unit/test_provider_fallback.py:160",
+        "unit/test_provider_fallback.py:162",
         None,
     );
     Object::None
@@ -846,7 +846,7 @@ fn r#TestIsProviderIncompatibleError__test_empty(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_provider_fallback.py:163",
+        "unit/test_provider_fallback.py:165",
         None,
     );
     Object::None
@@ -867,7 +867,7 @@ fn r#TestProviderHasKey__test_ollama_always_true(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_provider_fallback.py:173",
+        "unit/test_provider_fallback.py:175",
         None,
     );
     Object::None
@@ -895,7 +895,7 @@ fn r#TestProviderHasKey__test_openrouter_true_when_key_configured(__args: Args) 
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_provider_fallback.py:179",
+            "unit/test_provider_fallback.py:181",
             None,
         );
         Flow::Normal
@@ -931,7 +931,7 @@ fn r#TestProviderHasKey__test_openrouter_false_when_key_absent(__args: Args) -> 
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_provider_fallback.py:185",
+            "unit/test_provider_fallback.py:187",
             None,
         );
         Flow::Normal
@@ -955,7 +955,7 @@ fn r#TestProviderHasKey__test_unknown_provider_false(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_provider_fallback.py:188",
+        "unit/test_provider_fallback.py:190",
         None,
     );
     Object::None
@@ -983,7 +983,7 @@ fn r#TestProviderHasKey__test_google_genai_true_when_key_configured(__args: Args
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_provider_fallback.py:198",
+            "unit/test_provider_fallback.py:200",
             None,
         );
         Flow::Normal
@@ -1019,7 +1019,7 @@ fn r#TestProviderHasKey__test_google_genai_false_when_key_absent(__args: Args) -
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_provider_fallback.py:204",
+            "unit/test_provider_fallback.py:206",
             None,
         );
         Flow::Normal
@@ -1055,7 +1055,7 @@ fn r#TestProviderHasKey__test_llamacpp_is_available_with_external_url(__args: Ar
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_provider_fallback.py:210",
+            "unit/test_provider_fallback.py:212",
             None,
         );
         Flow::Normal
@@ -1104,7 +1104,7 @@ fn r#TestProviderHasKey__test_llamacpp_is_available_for_managed_sidecar(__args: 
                     ),
                     &Object::Bool(true),
                 ),
-                "unit/test_provider_fallback.py:222",
+                "unit/test_provider_fallback.py:224",
                 None,
             );
             Flow::Normal
@@ -1235,7 +1235,7 @@ fn r#TestGetFallbackChain__test_global_chat_fallback_is_disabled_even_with_legac
                 ),
                 &object::list(vec![]),
             ),
-            "unit/test_provider_fallback.py:243",
+            "unit/test_provider_fallback.py:245",
             None,
         );
         Flow::Normal
@@ -1268,7 +1268,7 @@ fn r#TestSwitchQueue__test_drain_empty(__args: Args) -> Object {
             ),
             &object::list(vec![]),
         ),
-        "unit/test_provider_fallback.py:254",
+        "unit/test_provider_fallback.py:256",
         None,
     );
     Object::None
@@ -1306,7 +1306,7 @@ fn r#TestSwitchQueue__test_record_then_drain(__args: Args) -> Object {
                 ),
             ])]),
         ),
-        "unit/test_provider_fallback.py:260",
+        "unit/test_provider_fallback.py:262",
         None,
     );
     Object::None
@@ -1334,7 +1334,7 @@ fn r#TestSwitchQueue__test_drain_clears(__args: Args) -> Object {
             ),
             &object::list(vec![]),
         ),
-        "unit/test_provider_fallback.py:268",
+        "unit/test_provider_fallback.py:270",
         None,
     );
     Object::None
@@ -1375,7 +1375,7 @@ fn r#TestSwitchQueue__test_multiple_switches_in_order(__args: Args) -> Object {
             },
             &object::list(vec![object::str_("a:1"), object::str_("b:2")]),
         ),
-        "unit/test_provider_fallback.py:275",
+        "unit/test_provider_fallback.py:277",
         None,
     );
     object::assert_(
@@ -1394,7 +1394,7 @@ fn r#TestSwitchQueue__test_multiple_switches_in_order(__args: Args) -> Object {
             },
             &object::list(vec![object::str_("b:2"), object::str_("c:3")]),
         ),
-        "unit/test_provider_fallback.py:276",
+        "unit/test_provider_fallback.py:278",
         None,
     );
     Object::None
@@ -1480,7 +1480,7 @@ fn r#TestTryWithFallback__test_success_first_no_switch(__args: Args) -> Object {
                 &object::local(&r#out, "out"),
                 &object::str_("ok:openai:gpt-4o"),
             ),
-            "unit/test_provider_fallback.py:294",
+            "unit/test_provider_fallback.py:296",
             None,
         );
         object::assert_(
@@ -1488,7 +1488,7 @@ fn r#TestTryWithFallback__test_success_first_no_switch(__args: Args) -> Object {
                 &object::local(&r#calls, "calls"),
                 &object::list(vec![object::str_("openai:gpt-4o")]),
             ),
-            "unit/test_provider_fallback.py:295",
+            "unit/test_provider_fallback.py:297",
             None,
         );
         object::assert_(
@@ -1499,7 +1499,7 @@ fn r#TestTryWithFallback__test_success_first_no_switch(__args: Args) -> Object {
                 ),
                 &object::list(vec![]),
             ),
-            "unit/test_provider_fallback.py:296",
+            "unit/test_provider_fallback.py:298",
             None,
         );
         Object::None
@@ -1591,7 +1591,7 @@ fn r#TestTryWithFallback__test_quota_error_does_not_switch_model(__args: Args) -
                 &object::local(&r#calls, "calls"),
                 &object::list(vec![object::str_("openai:gpt-4o")]),
             ),
-            "unit/test_provider_fallback.py:311",
+            "unit/test_provider_fallback.py:313",
             None,
         );
         object::assert_(
@@ -1602,7 +1602,7 @@ fn r#TestTryWithFallback__test_quota_error_does_not_switch_model(__args: Args) -
                 ),
                 &object::str_("openai"),
             ),
-            "unit/test_provider_fallback.py:312",
+            "unit/test_provider_fallback.py:314",
             None,
         );
         object::assert_(
@@ -1613,7 +1613,7 @@ fn r#TestTryWithFallback__test_quota_error_does_not_switch_model(__args: Args) -
                 ),
                 &object::list(vec![]),
             ),
-            "unit/test_provider_fallback.py:313",
+            "unit/test_provider_fallback.py:315",
             None,
         );
         Object::None
@@ -1698,7 +1698,7 @@ fn r#TestTryWithFallback__test_quota_error_preserves_selected_model(__args: Args
                 ),
                 &object::str_("openai:gpt-4o"),
             ),
-            "unit/test_provider_fallback.py:326",
+            "unit/test_provider_fallback.py:328",
             None,
         );
         Object::None
@@ -1892,7 +1892,7 @@ fn r#TestTryWithFallback__test_non_quota_propagates_immediately(__args: Args) ->
                 &object::local(&r#calls, "calls"),
                 &object::list(vec![object::str_("openai:gpt-4o")]),
             ),
-            "unit/test_provider_fallback.py:355",
+            "unit/test_provider_fallback.py:357",
             None,
         );
         Object::None

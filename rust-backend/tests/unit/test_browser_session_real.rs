@@ -54,6 +54,7 @@ fn r#_EchoHandler__log_message(__args: Args) -> Object {
     let mut self__ = __args.bind(0, "self", None);
     let mut r#format = __args.bind(1, "format", None);
     let mut r#args = __args.rest(2);
+    let mut r#_kwargs = __args.rest_kw(&["self", "format"]);
     Object::None
 }
 
@@ -197,7 +198,7 @@ fn r#_electron_cdp_available() -> bool {
         }
     }
     if object::truthy(&object::not(&object::local(&r#endpoint, "endpoint"))) {
-        return convert::to::<bool>(&Object::Bool(false), "unit/test_browser_session_real.py:50");
+        return convert::to::<bool>(&Object::Bool(false), "unit/test_browser_session_real.py:51");
     }
     let __flow = match object::catch(|| {
         return Flow::Return(object::getattr(
@@ -220,7 +221,7 @@ fn r#_electron_cdp_available() -> bool {
             if object::matches(&__raised, &object::name("builtins.Exception")) {
                 return convert::to::<bool>(
                     &Object::Bool(false),
-                    "unit/test_browser_session_real.py:54",
+                    "unit/test_browser_session_real.py:55",
                 );
                 Flow::Normal
             } else {
@@ -234,7 +235,7 @@ fn r#_electron_cdp_available() -> bool {
         Flow::Continue => {}
         Flow::Normal => {}
     }
-    convert::to::<bool>(&Object::None, "unit/test_browser_session_real.py:43")
+    convert::to::<bool>(&Object::None, "unit/test_browser_session_real.py:44")
 }
 
 fn r#_electron_cdp_available__call(__args: Args) -> Object {
@@ -268,7 +269,7 @@ fn r#_new_tab_or_assert_workbench_capability(__args: Args) -> Object {
                                 Args::new(vec![object::local(&r#exc, "exc")], vec![]),
                             ),
                         ),
-                        "unit/test_browser_session_real.py:68",
+                        "unit/test_browser_session_real.py:69",
                         None,
                     );
                     return Object::None;
@@ -321,7 +322,7 @@ fn r#test_get_browser_page_sobe_chromium_real_e_navega(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#page, "page"), "url"),
                 &object::str_("about:blank"),
             ),
-            "unit/test_browser_session_real.py:94",
+            "unit/test_browser_session_real.py:95",
             None,
         );
         r#page_again = object::await_(object::call(
@@ -333,7 +334,7 @@ fn r#test_get_browser_page_sobe_chromium_real_e_navega(__args: Args) -> Object {
                 &object::local(&r#page_again, "page_again"),
                 &object::local(&r#page, "page"),
             ),
-            "unit/test_browser_session_real.py:100",
+            "unit/test_browser_session_real.py:101",
             None,
         );
         Object::None
@@ -363,7 +364,7 @@ fn r#test_browser_navega_github_publico_real_sem_login(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#response, "response"), &Object::None),
-            "unit/test_browser_session_real.py:111",
+            "unit/test_browser_session_real.py:112",
             None,
         );
         object::assert_(
@@ -371,7 +372,7 @@ fn r#test_browser_navega_github_publico_real_sem_login(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#response, "response"), "status"),
                 &Object::Int(200),
             ),
-            "unit/test_browser_session_real.py:112",
+            "unit/test_browser_session_real.py:113",
             None,
         );
         object::assert_(
@@ -387,7 +388,7 @@ fn r#test_browser_navega_github_publico_real_sem_login(__args: Args) -> Object {
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_browser_session_real.py:113",
+            "unit/test_browser_session_real.py:114",
             None,
         );
         Object::None
@@ -420,7 +421,7 @@ fn r#test_close_browser_session_encerra_processo_real_e_recria_ao_reabrir(__args
                 &object::local(&r#second_page, "second_page"),
                 &object::local(&r#first_page, "first_page"),
             ),
-            "unit/test_browser_session_real.py:126",
+            "unit/test_browser_session_real.py:127",
             None,
         );
         object::await_(object::call_method(
@@ -433,7 +434,7 @@ fn r#test_close_browser_session_encerra_processo_real_e_recria_ao_reabrir(__args
                 &object::getattr(&object::local(&r#second_page, "second_page"), "url"),
                 &object::str_("about:blank"),
             ),
-            "unit/test_browser_session_real.py:128",
+            "unit/test_browser_session_real.py:129",
             None,
         );
         Object::None
@@ -469,7 +470,7 @@ fn r#test_close_all_browser_sessions_fecha_multiplos_workspaces_reais(__args: Ar
                 &object::name("backend.browser.session._sessions"),
                 &object::dict(vec![]),
             ),
-            "unit/test_browser_session_real.py:139",
+            "unit/test_browser_session_real.py:140",
             None,
         );
         Object::None
@@ -524,7 +525,7 @@ fn r#test_new_tab_cria_segunda_aba_com_cdp_session_propria(__args: Args) -> Obje
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_browser_session_real.py:160",
+            "unit/test_browser_session_real.py:161",
             None,
         );
         object::assert_(
@@ -559,7 +560,7 @@ fn r#test_new_tab_cria_segunda_aba_com_cdp_session_propria(__args: Args) -> Obje
                     vec![],
                 ),
             ),
-            "unit/test_browser_session_real.py:161",
+            "unit/test_browser_session_real.py:162",
             None,
         );
         r#cdp_first = object::await_(object::call(
@@ -600,7 +601,7 @@ fn r#test_new_tab_cria_segunda_aba_com_cdp_session_propria(__args: Args) -> Obje
                 &object::local(&r#cdp_first, "cdp_first"),
                 &object::local(&r#cdp_second, "cdp_second"),
             ),
-            "unit/test_browser_session_real.py:167",
+            "unit/test_browser_session_real.py:168",
             None,
         );
         Object::None
@@ -655,7 +656,7 @@ fn r#test_select_tab_troca_a_aba_ativa(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is(&object::local(&r#ok, "ok"), &Object::Bool(true)),
-            "unit/test_browser_session_real.py:182",
+            "unit/test_browser_session_real.py:183",
             None,
         );
         r#tabs = {
@@ -684,7 +685,7 @@ fn r#test_select_tab_troca_a_aba_ativa(__args: Args) -> Object {
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_browser_session_real.py:185",
+            "unit/test_browser_session_real.py:186",
             None,
         );
         object::assert_(
@@ -698,7 +699,7 @@ fn r#test_select_tab_troca_a_aba_ativa(__args: Args) -> Object {
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_browser_session_real.py:186",
+            "unit/test_browser_session_real.py:187",
             None,
         );
         Object::None
@@ -722,7 +723,7 @@ fn r#test_select_tab_inexistente_retorna_false(__args: Args) -> Object {
                 )),
                 &Object::Bool(false),
             ),
-            "unit/test_browser_session_real.py:193",
+            "unit/test_browser_session_real.py:194",
             None,
         );
         Object::None
@@ -766,7 +767,7 @@ fn r#test_close_tab_fechando_a_ultima_abre_uma_aba_em_branco_no_lugar(__args: Ar
         ));
         object::assert_(
             &object::is(&object::local(&r#ok, "ok"), &Object::Bool(true)),
-            "unit/test_browser_session_real.py:204",
+            "unit/test_browser_session_real.py:205",
             None,
         );
         r#tabs = object::await_(object::call(
@@ -781,7 +782,7 @@ fn r#test_close_tab_fechando_a_ultima_abre_uma_aba_em_branco_no_lugar(__args: Ar
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_browser_session_real.py:206",
+            "unit/test_browser_session_real.py:207",
             None,
         );
         object::assert_(
@@ -792,7 +793,7 @@ fn r#test_close_tab_fechando_a_ultima_abre_uma_aba_em_branco_no_lugar(__args: Ar
                 ),
                 &object::local(&r#only_tab_id, "only_tab_id"),
             ),
-            "unit/test_browser_session_real.py:207",
+            "unit/test_browser_session_real.py:208",
             None,
         );
         Object::None
@@ -847,7 +848,7 @@ fn r#test_close_tab_nao_ativa_promove_outra_aba_a_ativa(__args: Args) -> Object 
         ));
         object::assert_(
             &object::is(&object::local(&r#ok, "ok"), &Object::Bool(true)),
-            "unit/test_browser_session_real.py:223",
+            "unit/test_browser_session_real.py:224",
             None,
         );
         r#tabs = {
@@ -870,7 +871,7 @@ fn r#test_close_tab_nao_ativa_promove_outra_aba_a_ativa(__args: Args) -> Object 
                 &object::local(&r#first_tab_id, "first_tab_id"),
                 &object::local(&r#tabs, "tabs"),
             ),
-            "unit/test_browser_session_real.py:225",
+            "unit/test_browser_session_real.py:226",
             None,
         );
         object::assert_(
@@ -884,7 +885,7 @@ fn r#test_close_tab_nao_ativa_promove_outra_aba_a_ativa(__args: Args) -> Object 
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_browser_session_real.py:226",
+            "unit/test_browser_session_real.py:227",
             None,
         );
         Object::None
@@ -908,7 +909,7 @@ fn r#test_close_tab_id_inexistente_retorna_false(__args: Args) -> Object {
                 )),
                 &Object::Bool(false),
             ),
-            "unit/test_browser_session_real.py:233",
+            "unit/test_browser_session_real.py:234",
             None,
         );
         Object::None
@@ -944,7 +945,7 @@ fn r#test_console_log_captura_mensagens_reais_da_pagina(__args: Args) -> Object 
         ));
         object::assert_(
             &object::is_not(&object::local(&r#tab, "tab"), &Object::None),
-            "unit/test_browser_session_real.py:244",
+            "unit/test_browser_session_real.py:245",
             None,
         );
         object::assert_(
@@ -972,7 +973,7 @@ fn r#test_console_log_captura_mensagens_reais_da_pagina(__args: Args) -> Object 
                     vec![],
                 ),
             ),
-            "unit/test_browser_session_real.py:245",
+            "unit/test_browser_session_real.py:246",
             None,
         );
         Object::None
@@ -1002,7 +1003,7 @@ fn r#test_dialog_policy_accept_evita_travamento_em_alert_real(__args: Args) -> O
         );
         object::assert_(
             &object::is(&object::local(&r#ok, "ok"), &Object::Bool(true)),
-            "unit/test_browser_session_real.py:253",
+            "unit/test_browser_session_real.py:254",
             None,
         );
         r#result = object::await_(object::call_method(
@@ -1020,7 +1021,7 @@ fn r#test_dialog_policy_accept_evita_travamento_em_alert_real(__args: Args) -> O
                 &object::local(&r#result, "result"),
                 &object::str_("depois-do-alert"),
             ),
-            "unit/test_browser_session_real.py:259",
+            "unit/test_browser_session_real.py:260",
             None,
         );
         Object::None
@@ -1040,7 +1041,7 @@ fn r#test_dialog_policy_sem_sessao_retorna_false(__args: Args) -> Object {
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_browser_session_real.py:264",
+            "unit/test_browser_session_real.py:265",
             None,
         );
         Object::None
@@ -1080,7 +1081,7 @@ fn r#test_cdp_session_permite_emular_viewport_mobile_real(__args: Args) -> Objec
                     (object::str_("height"), Object::Int(812)),
                 ]),
             ),
-            "unit/test_browser_session_real.py:275",
+            "unit/test_browser_session_real.py:276",
             None,
         );
         Object::None
@@ -1110,7 +1111,7 @@ fn r#test_network_log_captura_navegacao_real(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#tab, "tab"), &Object::None),
-            "unit/test_browser_session_real.py:284",
+            "unit/test_browser_session_real.py:285",
             None,
         );
         object::assert_(
@@ -1127,7 +1128,7 @@ fn r#test_network_log_captura_navegacao_real(__args: Args) -> Object {
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_browser_session_real.py:285",
+            "unit/test_browser_session_real.py:286",
             None,
         );
         object::assert_(
@@ -1156,7 +1157,7 @@ fn r#test_network_log_captura_navegacao_real(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_browser_session_real.py:286",
+            "unit/test_browser_session_real.py:287",
             None,
         );
         object::assert_(
@@ -1184,7 +1185,7 @@ fn r#test_network_log_captura_navegacao_real(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_browser_session_real.py:287",
+            "unit/test_browser_session_real.py:288",
             None,
         );
         Object::None

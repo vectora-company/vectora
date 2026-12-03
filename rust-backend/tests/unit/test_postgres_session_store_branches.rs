@@ -36,7 +36,9 @@ fn r#_AsyncContext____aenter__(__args: Args) -> Object {
 
 fn r#_AsyncContext____aexit__(__args: Args) -> Object {
     let mut self__ = __args.bind(0, "self", None);
-    let mut r#_args = __args.rest(1);
+    let mut r#exc_type = __args.bind(1, "exc_type", None);
+    let mut r#exc = __args.bind(2, "exc", None);
+    let mut r#tb = __args.bind(3, "tb", None);
     object::coroutine(move || {
         return Object::Bool(false);
         Object::None
@@ -272,7 +274,7 @@ fn r#test_postgres_message_round_trip_preserves_error_flag(__args: Args) -> Obje
                 vec![],
             ),
         ),
-        "unit/test_postgres_session_store_branches.py:89",
+        "unit/test_postgres_session_store_branches.py:95",
         None,
     );
     object::assert_(
@@ -280,7 +282,7 @@ fn r#test_postgres_message_round_trip_preserves_error_flag(__args: Args) -> Obje
             &object::getattr(&object::local(&r#message, "message"), "is_error"),
             &object::local(&r#expected, "expected"),
         ),
-        "unit/test_postgres_session_store_branches.py:90",
+        "unit/test_postgres_session_store_branches.py:96",
         None,
     );
     Object::None
@@ -313,7 +315,7 @@ fn r#test_postgres_message_write_preserves_error_tristate(__args: Args) -> Objec
             &object::getitem(&object::local(&r#row, "row"), &object::neg(&Object::Int(1))),
             &object::local(&r#is_error, "is_error"),
         ),
-        "unit/test_postgres_session_store_branches.py:100",
+        "unit/test_postgres_session_store_branches.py:106",
         None,
     );
     Object::None
@@ -453,7 +455,7 @@ fn r#test_postgres_evidence_lock_keeps_entry_until_waiters_finish(__args: Args) 
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_postgres_session_store_branches.py:125",
+            "unit/test_postgres_session_store_branches.py:131",
             None,
         );
         object::assert_(
@@ -462,7 +464,7 @@ fn r#test_postgres_evidence_lock_keeps_entry_until_waiters_finish(__args: Args) 
                 "is_set",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_postgres_session_store_branches.py:126",
+            "unit/test_postgres_session_store_branches.py:132",
             None,
         );
         object::call_method(
@@ -486,7 +488,7 @@ fn r#test_postgres_evidence_lock_keeps_entry_until_waiters_finish(__args: Args) 
                 "is_set",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_postgres_session_store_branches.py:130",
+            "unit/test_postgres_session_store_branches.py:136",
             None,
         );
         object::assert_(
@@ -497,7 +499,7 @@ fn r#test_postgres_evidence_lock_keeps_entry_until_waiters_finish(__args: Args) 
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_postgres_session_store_branches.py:131",
+            "unit/test_postgres_session_store_branches.py:137",
             None,
         );
         Object::None
@@ -590,7 +592,7 @@ fn r#test_postgres_terminal_outcome_uses_one_transaction(__args: Args) -> Object
                     vec![],
                 ),
             ),
-            "unit/test_postgres_session_store_branches.py:157",
+            "unit/test_postgres_session_store_branches.py:163",
             None,
         );
         object::assert_(
@@ -612,7 +614,7 @@ fn r#test_postgres_terminal_outcome_uses_one_transaction(__args: Args) -> Object
                     vec![],
                 ),
             ),
-            "unit/test_postgres_session_store_branches.py:160",
+            "unit/test_postgres_session_store_branches.py:166",
             None,
         );
         Object::None
@@ -655,7 +657,7 @@ fn r#test_postgres_set_branch_head_serializa_thread_e_valida_ponta(__args: Args)
                 &object::str_("FOR UPDATE"),
                 &object::local(&r#first_query, "first_query"),
             ),
-            "unit/test_postgres_session_store_branches.py:175",
+            "unit/test_postgres_session_store_branches.py:181",
             None,
         );
         object::assert_(
@@ -676,7 +678,7 @@ fn r#test_postgres_set_branch_head_serializa_thread_e_valida_ponta(__args: Args)
                 ),
                 &object::tuple(vec![object::str_("t1"), Object::Int(9)]),
             ),
-            "unit/test_postgres_session_store_branches.py:176",
+            "unit/test_postgres_session_store_branches.py:182",
             None,
         );
         object::assert_(
@@ -687,7 +689,7 @@ fn r#test_postgres_set_branch_head_serializa_thread_e_valida_ponta(__args: Args)
                 ),
                 &Object::Int(3),
             ),
-            "unit/test_postgres_session_store_branches.py:177",
+            "unit/test_postgres_session_store_branches.py:183",
             None,
         );
         Object::None
@@ -756,7 +758,7 @@ fn r#test_postgres_list_branch_heads_limita_e_inclui_contagem(__args: Args) -> O
                 ),
                 &Object::Int(9),
             ),
-            "unit/test_postgres_session_store_branches.py:196",
+            "unit/test_postgres_session_store_branches.py:202",
             None,
         );
         object::assert_(
@@ -767,7 +769,7 @@ fn r#test_postgres_list_branch_heads_limita_e_inclui_contagem(__args: Args) -> O
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_postgres_session_store_branches.py:197",
+            "unit/test_postgres_session_store_branches.py:203",
             None,
         );
         r#fetch_call = object::getattr(
@@ -776,7 +778,7 @@ fn r#test_postgres_list_branch_heads_limita_e_inclui_contagem(__args: Args) -> O
         );
         object::assert_(
             &object::is_not(&object::local(&r#fetch_call, "fetch_call"), &Object::None),
-            "unit/test_postgres_session_store_branches.py:199",
+            "unit/test_postgres_session_store_branches.py:205",
             None,
         );
         object::assert_(
@@ -787,7 +789,7 @@ fn r#test_postgres_list_branch_heads_limita_e_inclui_contagem(__args: Args) -> O
                 ),
                 &Object::Int(500),
             ),
-            "unit/test_postgres_session_store_branches.py:200",
+            "unit/test_postgres_session_store_branches.py:206",
             None,
         );
         Object::None
@@ -884,7 +886,7 @@ fn r#test_postgres_compare_branches_separa_divergencias(__args: Args) -> Object 
                     ),
                 ]),
             ),
-            "unit/test_postgres_session_store_branches.py:218",
+            "unit/test_postgres_session_store_branches.py:224",
             None,
         );
         Object::None
@@ -946,7 +948,7 @@ fn r#test_postgres_agent_run_upsert_uses_for_update_and_preserves_untrusted_cont
                 &object::local(&r#fetchrow_call, "fetchrow_call"),
                 &Object::None,
             ),
-            "unit/test_postgres_session_store_branches.py:247",
+            "unit/test_postgres_session_store_branches.py:253",
             None,
         );
         object::assert_(
@@ -957,7 +959,7 @@ fn r#test_postgres_agent_run_upsert_uses_for_update_and_preserves_untrusted_cont
                     &Object::Int(0),
                 ),
             ),
-            "unit/test_postgres_session_store_branches.py:248",
+            "unit/test_postgres_session_store_branches.py:254",
             None,
         );
         r#execute_call = object::getattr(
@@ -969,7 +971,7 @@ fn r#test_postgres_agent_run_upsert_uses_for_update_and_preserves_untrusted_cont
                 &object::local(&r#execute_call, "execute_call"),
                 &Object::None,
             ),
-            "unit/test_postgres_session_store_branches.py:251",
+            "unit/test_postgres_session_store_branches.py:257",
             None,
         );
         r#evidence_saved = object::call(
@@ -1061,7 +1063,7 @@ fn r#test_postgres_agent_run_upsert_uses_for_update_and_preserves_untrusted_cont
                     vec![],
                 ),
             ),
-            "unit/test_postgres_session_store_branches.py:257",
+            "unit/test_postgres_session_store_branches.py:263",
             None,
         );
         Object::None
@@ -1137,7 +1139,7 @@ fn r#test_postgres_get_and_list_agent_runs_derives_untrusted_content(__args: Arg
         ));
         object::assert_(
             &object::is_not(&object::local(&r#saved, "saved"), &Object::None),
-            "unit/test_postgres_session_store_branches.py:299",
+            "unit/test_postgres_session_store_branches.py:305",
             None,
         );
         object::assert_(
@@ -1145,7 +1147,7 @@ fn r#test_postgres_get_and_list_agent_runs_derives_untrusted_content(__args: Arg
                 &object::getattr(&object::local(&r#saved, "saved"), "untrusted_content"),
                 &Object::Bool(true),
             ),
-            "unit/test_postgres_session_store_branches.py:300",
+            "unit/test_postgres_session_store_branches.py:306",
             None,
         );
         r#listed = object::await_(object::call_method(
@@ -1161,7 +1163,7 @@ fn r#test_postgres_get_and_list_agent_runs_derives_untrusted_content(__args: Arg
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_postgres_session_store_branches.py:303",
+            "unit/test_postgres_session_store_branches.py:309",
             None,
         );
         object::assert_(
@@ -1172,7 +1174,7 @@ fn r#test_postgres_get_and_list_agent_runs_derives_untrusted_content(__args: Arg
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_postgres_session_store_branches.py:304",
+            "unit/test_postgres_session_store_branches.py:310",
             None,
         );
         Object::None

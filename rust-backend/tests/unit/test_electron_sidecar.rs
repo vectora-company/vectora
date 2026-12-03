@@ -171,7 +171,7 @@ fn r#TestShouldSpawnElectron__test_ja_sob_electron_retorna_false(__args: Args) -
             ),
             &Object::Bool(false),
         ),
-        "unit/test_electron_sidecar.py:70",
+        "unit/test_electron_sidecar.py:71",
         None,
     );
     Object::None
@@ -204,7 +204,7 @@ fn r#TestShouldSpawnElectron__test_headless_retorna_false(__args: Args) -> Objec
             ),
             &Object::Bool(false),
         ),
-        "unit/test_electron_sidecar.py:75",
+        "unit/test_electron_sidecar.py:76",
         None,
     );
     Object::None
@@ -247,7 +247,7 @@ fn r#TestShouldSpawnElectron__test_sem_display_retorna_false(__args: Args) -> Ob
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_electron_sidecar.py:81",
+            "unit/test_electron_sidecar.py:82",
             None,
         );
         Flow::Normal
@@ -308,7 +308,7 @@ fn r#TestShouldSpawnElectron__test_sem_build_de_dev_retorna_false(__args: Args) 
                     ),
                     &Object::Bool(false),
                 ),
-                "unit/test_electron_sidecar.py:97",
+                "unit/test_electron_sidecar.py:98",
                 None,
             );
             Flow::Normal
@@ -383,7 +383,7 @@ fn r#TestShouldSpawnElectron__test_tudo_disponivel_retorna_true(__args: Args) ->
                     ),
                     &Object::Bool(true),
                 ),
-                "unit/test_electron_sidecar.py:111",
+                "unit/test_electron_sidecar.py:112",
                 None,
             );
             Flow::Normal
@@ -481,7 +481,7 @@ fn r#test_ensure_electron_sidecar_retorna_none_sem_build_resolvido(__args: Args)
         }
         object::assert_(
             &object::is(&object::local(&r#proc, "proc"), &Object::None),
-            "unit/test_electron_sidecar.py:127",
+            "unit/test_electron_sidecar.py:128",
             None,
         );
         object::assert_(
@@ -489,7 +489,7 @@ fn r#test_ensure_electron_sidecar_retorna_none_sem_build_resolvido(__args: Args)
                 &object::name("backend.services.electron_sidecar._proc"),
                 &Object::None,
             ),
-            "unit/test_electron_sidecar.py:128",
+            "unit/test_electron_sidecar.py:129",
             None,
         );
         Object::None
@@ -590,7 +590,7 @@ fn r#test_ensure_electron_sidecar_spawna_e_guarda_o_processo(__args: Args) -> Ob
                 &object::local(&r#proc, "proc"),
                 &object::local(&r#fake_proc, "fake_proc"),
             ),
-            "unit/test_electron_sidecar.py:153",
+            "unit/test_electron_sidecar.py:154",
             None,
         );
         object::assert_(
@@ -598,7 +598,7 @@ fn r#test_ensure_electron_sidecar_spawna_e_guarda_o_processo(__args: Args) -> Ob
                 &object::name("backend.services.electron_sidecar._proc"),
                 &object::local(&r#fake_proc, "fake_proc"),
             ),
-            "unit/test_electron_sidecar.py:154",
+            "unit/test_electron_sidecar.py:155",
             None,
         );
         object::call_method(
@@ -625,7 +625,7 @@ fn r#test_ensure_electron_sidecar_spawna_e_guarda_o_processo(__args: Args) -> Ob
                         object::str_("main.js"),
                     ]),
                 ),
-                "unit/test_electron_sidecar.py:158",
+                "unit/test_electron_sidecar.py:159",
                 None,
             );
         } else {
@@ -634,7 +634,7 @@ fn r#test_ensure_electron_sidecar_spawna_e_guarda_o_processo(__args: Args) -> Ob
                     &object::local(&r#call_args, "call_args"),
                     &object::tuple(vec![object::str_("electron.exe"), object::str_("main.js")]),
                 ),
-                "unit/test_electron_sidecar.py:160",
+                "unit/test_electron_sidecar.py:161",
                 None,
             );
         }
@@ -649,7 +649,7 @@ fn r#test_ensure_electron_sidecar_spawna_e_guarda_o_processo(__args: Args) -> Ob
                 ),
                 &object::str_("1"),
             ),
-            "unit/test_electron_sidecar.py:161",
+            "unit/test_electron_sidecar.py:162",
             None,
         );
         object::assert_(
@@ -660,7 +660,7 @@ fn r#test_ensure_electron_sidecar_spawna_e_guarda_o_processo(__args: Args) -> Ob
                 ),
                 &object::name("asyncio.subprocess.PIPE"),
             ),
-            "unit/test_electron_sidecar.py:162",
+            "unit/test_electron_sidecar.py:163",
             None,
         );
         object::assert_(
@@ -671,7 +671,7 @@ fn r#test_ensure_electron_sidecar_spawna_e_guarda_o_processo(__args: Args) -> Ob
                 ),
                 &object::name("asyncio.subprocess.STDOUT"),
             ),
-            "unit/test_electron_sidecar.py:163",
+            "unit/test_electron_sidecar.py:164",
             None,
         );
         object::await_(object::call(
@@ -790,7 +790,7 @@ fn r#test_ensure_electron_sidecar_usa_plataforma_ozone_configurada(__args: Args)
                 &object::getattr(&object::local(&r#spawn_mock, "spawn_mock"), "call_args"),
                 &Object::None,
             ),
-            "unit/test_electron_sidecar.py:202",
+            "unit/test_electron_sidecar.py:203",
             None,
         );
         object::assert_(
@@ -801,7 +801,7 @@ fn r#test_ensure_electron_sidecar_usa_plataforma_ozone_configurada(__args: Args)
                 ),
                 &object::local(&r#expected_args, "expected_args"),
             ),
-            "unit/test_electron_sidecar.py:203",
+            "unit/test_electron_sidecar.py:204",
             None,
         );
         object::assert_(
@@ -821,7 +821,7 @@ fn r#test_ensure_electron_sidecar_usa_plataforma_ozone_configurada(__args: Args)
                 ),
                 &object::str_("1"),
             ),
-            "unit/test_electron_sidecar.py:204",
+            "unit/test_electron_sidecar.py:205",
             None,
         );
         object::await_(object::call(
@@ -897,7 +897,7 @@ fn r#test_ensure_electron_sidecar_rejeita_plataforma_ozone_desconhecida(__args: 
                         )),
                         &Object::None,
                     ),
-                    "unit/test_electron_sidecar.py:222",
+                    "unit/test_electron_sidecar.py:223",
                     None,
                 );
                 Flow::Normal
@@ -976,7 +976,7 @@ fn r#test_ensure_electron_sidecar_reusa_processo_ja_rodando(__args: Args) -> Obj
                 &object::local(&r#proc, "proc"),
                 &object::local(&r#fake_proc, "fake_proc"),
             ),
-            "unit/test_electron_sidecar.py:236",
+            "unit/test_electron_sidecar.py:237",
             None,
         );
         object::call_method(
@@ -1052,7 +1052,7 @@ fn r#test_ensure_electron_sidecar_falha_de_spawn_retorna_none_sem_lancar(__args:
         }
         object::assert_(
             &object::is(&object::local(&r#proc, "proc"), &Object::None),
-            "unit/test_electron_sidecar.py:256",
+            "unit/test_electron_sidecar.py:257",
             None,
         );
         object::assert_(
@@ -1060,7 +1060,7 @@ fn r#test_ensure_electron_sidecar_falha_de_spawn_retorna_none_sem_lancar(__args:
                 &object::name("backend.services.electron_sidecar._proc"),
                 &Object::None,
             ),
-            "unit/test_electron_sidecar.py:257",
+            "unit/test_electron_sidecar.py:258",
             None,
         );
         Object::None
@@ -1131,7 +1131,7 @@ fn r#test_stop_electron_sidecar_termina_e_limpa_estado(__args: Args) -> Object {
         );
         object::assert_(
             &object::is_not(&object::local(&r#call, "call"), &Object::None),
-            "unit/test_electron_sidecar.py:276",
+            "unit/test_electron_sidecar.py:277",
             None,
         );
         object::assert_(
@@ -1139,7 +1139,7 @@ fn r#test_stop_electron_sidecar_termina_e_limpa_estado(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#call, "call"), "args"),
                 &object::tuple(vec![object::local(&r#fake_proc, "fake_proc")]),
             ),
-            "unit/test_electron_sidecar.py:277",
+            "unit/test_electron_sidecar.py:278",
             None,
         );
         object::assert_(
@@ -1150,7 +1150,7 @@ fn r#test_stop_electron_sidecar_termina_e_limpa_estado(__args: Args) -> Object {
                 ),
                 &Object::Float(10.0),
             ),
-            "unit/test_electron_sidecar.py:278",
+            "unit/test_electron_sidecar.py:279",
             None,
         );
         object::assert_(
@@ -1158,7 +1158,7 @@ fn r#test_stop_electron_sidecar_termina_e_limpa_estado(__args: Args) -> Object {
                 &object::name("backend.services.electron_sidecar._proc"),
                 &Object::None,
             ),
-            "unit/test_electron_sidecar.py:279",
+            "unit/test_electron_sidecar.py:280",
             None,
         );
         Object::None
@@ -1176,7 +1176,7 @@ fn r#test_stop_electron_sidecar_sem_processo_e_noop(__args: Args) -> Object {
                 &object::name("backend.services.electron_sidecar._proc"),
                 &Object::None,
             ),
-            "unit/test_electron_sidecar.py:285",
+            "unit/test_electron_sidecar.py:286",
             None,
         );
         Object::None
@@ -1203,7 +1203,7 @@ fn r#test_stop_sem_processo_rastreado_loga_o_motivo(__args: Args) -> Object {
                 &object::str_("sem processo rastreado"),
                 &object::getattr(&object::local(&r#caplog, "caplog"), "text"),
             ),
-            "unit/test_electron_sidecar.py:304",
+            "unit/test_electron_sidecar.py:307",
             None,
         );
         Object::None
@@ -1258,7 +1258,7 @@ fn r#test_stop_com_processo_ja_morto_loga_o_code_sem_chamar_terminate(__args: Ar
                 &object::str_("já havia saído"),
                 &object::getattr(&object::local(&r#caplog, "caplog"), "text"),
             ),
-            "unit/test_electron_sidecar.py:320",
+            "unit/test_electron_sidecar.py:323",
             None,
         );
         Object::None
@@ -1321,7 +1321,7 @@ fn r#test_stop_com_processo_vivo_loga_sucesso_apos_terminar(__args: Args) -> Obj
                 &object::str_("encerrado"),
                 &object::getattr(&object::local(&r#caplog, "caplog"), "text"),
             ),
-            "unit/test_electron_sidecar.py:335",
+            "unit/test_electron_sidecar.py:340",
             None,
         );
         object::assert_(
@@ -1329,7 +1329,7 @@ fn r#test_stop_com_processo_vivo_loga_sucesso_apos_terminar(__args: Args) -> Obj
                 &object::str_("4242"),
                 &object::getattr(&object::local(&r#caplog, "caplog"), "text"),
             ),
-            "unit/test_electron_sidecar.py:336",
+            "unit/test_electron_sidecar.py:341",
             None,
         );
         Object::None
@@ -1610,7 +1610,7 @@ fn r#TestJobObjectIntegration__test_associa_processo_a_job_object_no_windows(
                 &object::name("backend.services.electron_sidecar._job_handle"),
                 &Object::Int(99),
             ),
-            "unit/test_electron_sidecar.py:408",
+            "unit/test_electron_sidecar.py:413",
             None,
         );
         Object::None
@@ -1742,7 +1742,7 @@ fn r#TestJobObjectIntegration__test_job_object_falhando_nao_impede_sidecar_de_su
                 &object::local(&r#proc, "proc"),
                 &object::local(&r#fake_proc, "fake_proc"),
             ),
-            "unit/test_electron_sidecar.py:439",
+            "unit/test_electron_sidecar.py:444",
             None,
         );
         Object::None
@@ -1906,7 +1906,7 @@ fn r#TestWatchForUnexpectedExit__test_reinicio_solicitado_recria_electron_sob_su
                             &object::name("backend.services.electron_sidecar._watch_task"),
                             &Object::None,
                         ),
-                        "unit/test_electron_sidecar.py:485",
+                        "unit/test_electron_sidecar.py:490",
                         None,
                     );
                     object::await_(object::name(
@@ -1950,7 +1950,7 @@ fn r#TestWatchForUnexpectedExit__test_reinicio_solicitado_recria_electron_sob_su
                 &object::name("backend.services.electron_sidecar._proc"),
                 &object::local(&r#replacement_proc, "replacement_proc"),
             ),
-            "unit/test_electron_sidecar.py:490",
+            "unit/test_electron_sidecar.py:495",
             None,
         );
         Object::None
@@ -2290,7 +2290,7 @@ fn r#TestWatchForUnexpectedExit__test_saida_anormal_do_electron_envia_sigterm_ao
                 ),
                 &object::name("backend.services.electron_sidecar.signal.SIGTERM"),
             ),
-            "unit/test_electron_sidecar.py:566",
+            "unit/test_electron_sidecar.py:571",
             None,
         );
         Object::None
@@ -2552,7 +2552,7 @@ fn r#TestDesktopBuildMissing__test_so_falta_desktop_com_display_sem_build(__args
                     ),
                     &object::local(&r#expected, "expected"),
                 ),
-                "unit/test_electron_sidecar.py:654",
+                "unit/test_electron_sidecar.py:659",
                 None,
             );
             Flow::Normal
@@ -2829,7 +2829,7 @@ fn r#TestWindowReadyWatchdog__test_janela_aberta_mantem_backend_e_janela_ausente
                 &object::name("backend.services.electron_sidecar._window_task"),
                 &Object::None,
             ),
-            "unit/test_electron_sidecar.py:709",
+            "unit/test_electron_sidecar.py:714",
             None,
         );
         object::await_(object::name(
@@ -2848,7 +2848,7 @@ fn r#TestWindowReadyWatchdog__test_janela_aberta_mantem_backend_e_janela_ausente
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_electron_sidecar.py:712",
+            "unit/test_electron_sidecar.py:717",
             None,
         );
         for __item84 in object::iter(&object::tuple(vec![
@@ -2894,7 +2894,7 @@ fn r#TestWindowReadyWatchdog__test_janela_aberta_mantem_backend_e_janela_ausente
                 &object::name("backend.services.electron_sidecar._window_task"),
                 &Object::None,
             ),
-            "unit/test_electron_sidecar.py:720",
+            "unit/test_electron_sidecar.py:725",
             None,
         );
         object::await_(object::name(
@@ -2913,7 +2913,7 @@ fn r#TestWindowReadyWatchdog__test_janela_aberta_mantem_backend_e_janela_ausente
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_electron_sidecar.py:723",
+            "unit/test_electron_sidecar.py:728",
             None,
         );
         object::assert_(
@@ -2921,7 +2921,7 @@ fn r#TestWindowReadyWatchdog__test_janela_aberta_mantem_backend_e_janela_ausente
                 &object::str_("não abriu a janela"),
                 &object::getattr(&object::local(&r#caplog, "caplog"), "text"),
             ),
-            "unit/test_electron_sidecar.py:724",
+            "unit/test_electron_sidecar.py:729",
             None,
         );
         Object::None
@@ -2952,7 +2952,7 @@ fn r#TestWindowReadyWatchdog__test_modo_web_nao_vigia_janela_e_timeout_invalido_
                 &object::name("backend.services.electron_sidecar._window_task"),
                 &Object::None,
             ),
-            "unit/test_electron_sidecar.py:732",
+            "unit/test_electron_sidecar.py:737",
             None,
         );
         for __item85 in object::iter(&object::tuple(vec![
@@ -2981,7 +2981,7 @@ fn r#TestWindowReadyWatchdog__test_modo_web_nao_vigia_janela_e_timeout_invalido_
                     ),
                     &Object::Float(120.0),
                 ),
-                "unit/test_electron_sidecar.py:736",
+                "unit/test_electron_sidecar.py:741",
                 None,
             );
         }
@@ -3004,7 +3004,7 @@ fn r#TestWindowReadyWatchdog__test_modo_web_nao_vigia_janela_e_timeout_invalido_
                 ),
                 &Object::Float(30.0),
             ),
-            "unit/test_electron_sidecar.py:738",
+            "unit/test_electron_sidecar.py:743",
             None,
         );
         Object::None

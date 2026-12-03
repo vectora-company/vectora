@@ -41,7 +41,7 @@ fn r#test_sidecar_process_options_isolates_windows_console_group(__args: Args) -
             ),
             &Object::Int(0),
         ),
-        "unit/test_subprocess_sidecar_utils.py:31",
+        "unit/test_subprocess_sidecar_utils.py:32",
         None,
     );
     object::assert_(
@@ -49,7 +49,7 @@ fn r#test_sidecar_process_options_isolates_windows_console_group(__args: Args) -
             &object::str_("start_new_session"),
             &object::local(&r#options, "options"),
         ),
-        "unit/test_subprocess_sidecar_utils.py:32",
+        "unit/test_subprocess_sidecar_utils.py:33",
         None,
     );
     Object::None
@@ -79,7 +79,7 @@ fn r#test_sidecar_process_options_isolates_a_posix_process_group(__args: Args) -
                 Object::Bool(true),
             )]),
         ),
-        "unit/test_subprocess_sidecar_utils.py:40",
+        "unit/test_subprocess_sidecar_utils.py:43",
         None,
     );
     Object::None
@@ -110,7 +110,7 @@ fn r#TestLazyLock__test_get_cria_o_lock_sob_demanda_e_reusa(__args: Args) -> Obj
                 &object::local(&r#lock1, "lock1"),
                 &object::local(&r#lock2, "lock2"),
             ),
-            "unit/test_subprocess_sidecar_utils.py:49",
+            "unit/test_subprocess_sidecar_utils.py:52",
             None,
         );
         Object::None
@@ -144,7 +144,7 @@ fn r#TestLazyLock__test_reset_solta_a_referencia(__args: Args) -> Object {
             ),
             &object::local(&r#original, "original"),
         ),
-        "unit/test_subprocess_sidecar_utils.py:55",
+        "unit/test_subprocess_sidecar_utils.py:58",
         None,
     );
     Object::None
@@ -177,7 +177,7 @@ fn r#TestLazyLock__test_get_funciona_como_lock_de_verdade(__args: Args) -> Objec
                     ),
                     &Object::Bool(true),
                 ),
-                "unit/test_subprocess_sidecar_utils.py:61",
+                "unit/test_subprocess_sidecar_utils.py:64",
                 None,
             );
             Flow::Normal
@@ -201,7 +201,7 @@ fn r#TestLazyLock__test_get_funciona_como_lock_de_verdade(__args: Args) -> Objec
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_subprocess_sidecar_utils.py:62",
+            "unit/test_subprocess_sidecar_utils.py:65",
             None,
         );
         Object::None
@@ -428,7 +428,7 @@ fn r#TestTerminateGracefully__test_taskkill_tem_timeout_e_ainda_encerra_o_killer
                 &object::local(&r#wait_for_timeouts, "wait_for_timeouts"),
                 &object::list(vec![Object::Float(0.01), Object::Float(0.01)]),
             ),
-            "unit/test_subprocess_sidecar_utils.py:103",
+            "unit/test_subprocess_sidecar_utils.py:106",
             None,
         );
         object::call_method(
@@ -1138,7 +1138,7 @@ fn r#TestTerminateGracefully__test_posix_shutdown_forca_grupo_que_nao_encerra(
                     object::tuple(vec![Object::Int(43210), object::name("signal.SIGKILL")]),
                 ]),
             ),
-            "unit/test_subprocess_sidecar_utils.py:250",
+            "unit/test_subprocess_sidecar_utils.py:253",
             None,
         );
         Object::None

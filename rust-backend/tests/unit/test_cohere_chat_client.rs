@@ -17,7 +17,6 @@ static LOCAL: Table = Table {
 
 fn r#_client(__args: Args) -> Object {
     let mut r#handler = __args.bind(0, "handler", None);
-    let mut r#kwargs = __args.rest_kw(&["handler"]);
     let mut r#http_client = Object::Unbound;
     r#http_client = object::call(
         &object::name("backend.llm.cohere.client.CohereClient"),
@@ -52,8 +51,7 @@ fn r#_client(__args: Args) -> Object {
                 ("model", object::str_("command-a-03-2025")),
                 ("client", object::local(&r#http_client, "http_client")),
             ],
-        )
-        .spread(None, Some(object::local(&r#kwargs, "kwargs"))),
+        ),
     );
     Object::None
 }
@@ -144,7 +142,7 @@ fn r#TestAgenerate__test_prompt_simples_devolve_conteudo(__args: Args) -> Object
                 ),
                 &object::str_("Olá do Cohere"),
             ),
-            "unit/test_cohere_chat_client.py:57",
+            "unit/test_cohere_chat_client.py:61",
             None,
         );
         object::assert_(
@@ -152,7 +150,7 @@ fn r#TestAgenerate__test_prompt_simples_devolve_conteudo(__args: Args) -> Object
                 &object::getattr(&object::local(&r#resultado, "resultado"), "role"),
                 &object::name("backend.vtypes.message.MessageRole.ASSISTANT"),
             ),
-            "unit/test_cohere_chat_client.py:58",
+            "unit/test_cohere_chat_client.py:62",
             None,
         );
         Object::None
@@ -362,15 +360,27 @@ fn r#TestConversaoDeMensagens__test_roles_traduzidos_e_tool_message_vira_bloco_d
         ));
         r#roles = {
             let mut __out = Vec::new();
-            for __item3 in object::iter(&object::getitem(
-                &object::local(&r#capturado, "capturado"),
-                &object::str_("messages"),
+            for __item3 in object::iter(&object::call(
+                &object::name("tests.json_values.as_list"),
+                Args::new(
+                    vec![object::call(
+                        &object::name("tests.json_values.dig"),
+                        Args::new(
+                            vec![
+                                object::local(&r#capturado, "capturado"),
+                                object::str_("messages"),
+                            ],
+                            vec![],
+                        ),
+                    )],
+                    vec![],
+                ),
             )) {
                 let mut r#m = Object::Unbound;
                 r#m = __item3;
-                __out.push(object::getitem(
-                    &object::local(&r#m, "m"),
-                    &object::str_("role"),
+                __out.push(object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(vec![object::local(&r#m, "m"), object::str_("role")], vec![]),
                 ));
             }
             object::list(__out)
@@ -385,32 +395,48 @@ fn r#TestConversaoDeMensagens__test_roles_traduzidos_e_tool_message_vira_bloco_d
                     object::str_("tool"),
                 ]),
             ),
-            "unit/test_cohere_chat_client.py:90",
+            "unit/test_cohere_chat_client.py:94",
             None,
         );
-        r#tool_msg = object::getitem(
-            &object::getitem(
-                &object::local(&r#capturado, "capturado"),
-                &object::str_("messages"),
+        r#tool_msg = object::call(
+            &object::name("tests.json_values.dig"),
+            Args::new(
+                vec![
+                    object::local(&r#capturado, "capturado"),
+                    object::str_("messages"),
+                    object::neg(&Object::Int(1)),
+                ],
+                vec![],
             ),
-            &object::neg(&Object::Int(1)),
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::local(&r#tool_msg, "tool_msg"),
-                    &object::str_("tool_call_id"),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#tool_msg, "tool_msg"),
+                            object::str_("tool_call_id"),
+                        ],
+                        vec![],
+                    ),
                 ),
                 &object::str_("call_1"),
             ),
-            "unit/test_cohere_chat_client.py:93",
+            "unit/test_cohere_chat_client.py:97",
             None,
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::local(&r#tool_msg, "tool_msg"),
-                    &object::str_("content"),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#tool_msg, "tool_msg"),
+                            object::str_("content"),
+                        ],
+                        vec![],
+                    ),
                 ),
                 &object::list(vec![object::dict(vec![
                     (object::str_("type"), object::str_("document")),
@@ -423,7 +449,7 @@ fn r#TestConversaoDeMensagens__test_roles_traduzidos_e_tool_message_vira_bloco_d
                     ),
                 ])]),
             ),
-            "unit/test_cohere_chat_client.py:94",
+            "unit/test_cohere_chat_client.py:98",
             None,
         );
         Object::None
@@ -539,29 +565,45 @@ fn r#TestConversaoDeMensagens__test_assistant_com_tool_calls_serializa_arguments
                 vec![],
             ),
         ));
-        r#assistente = object::getitem(
-            &object::getitem(
-                &object::local(&r#capturado, "capturado"),
-                &object::str_("messages"),
+        r#assistente = object::call(
+            &object::name("tests.json_values.dig"),
+            Args::new(
+                vec![
+                    object::local(&r#capturado, "capturado"),
+                    object::str_("messages"),
+                    object::neg(&Object::Int(1)),
+                ],
+                vec![],
             ),
-            &object::neg(&Object::Int(1)),
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::local(&r#assistente, "assistente"),
-                    &object::str_("tool_plan"),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#assistente, "assistente"),
+                            object::str_("tool_plan"),
+                        ],
+                        vec![],
+                    ),
                 ),
                 &object::str_("vou somar"),
             ),
-            "unit/test_cohere_chat_client.py:116",
+            "unit/test_cohere_chat_client.py:120",
             None,
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::local(&r#assistente, "assistente"),
-                    &object::str_("tool_calls"),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#assistente, "assistente"),
+                            object::str_("tool_calls"),
+                        ],
+                        vec![],
+                    ),
                 ),
                 &object::list(vec![object::dict(vec![
                     (object::str_("id"), object::str_("call_1")),
@@ -578,7 +620,7 @@ fn r#TestConversaoDeMensagens__test_assistant_com_tool_calls_serializa_arguments
                     ),
                 ])]),
             ),
-            "unit/test_cohere_chat_client.py:117",
+            "unit/test_cohere_chat_client.py:121",
             None,
         );
         Object::None
@@ -672,15 +714,17 @@ fn r#TestConversaoDeMensagens__test_bloco_de_imagem_nao_e_descartado(__args: Arg
                 vec![],
             ),
         ));
-        r#partes = object::getitem(
-            &object::getitem(
-                &object::getitem(
-                    &object::local(&r#capturado, "capturado"),
-                    &object::str_("messages"),
-                ),
-                &Object::Int(0),
+        r#partes = object::call(
+            &object::name("tests.json_values.dig"),
+            Args::new(
+                vec![
+                    object::local(&r#capturado, "capturado"),
+                    object::str_("messages"),
+                    Object::Int(0),
+                    object::str_("content"),
+                ],
+                vec![],
             ),
-            &object::str_("content"),
         );
         object::assert_(
             &object::in_(
@@ -688,9 +732,12 @@ fn r#TestConversaoDeMensagens__test_bloco_de_imagem_nao_e_descartado(__args: Arg
                     (object::str_("type"), object::str_("text")),
                     (object::str_("text"), object::str_("olha essa imagem")),
                 ]),
-                &object::local(&r#partes, "partes"),
+                &object::call(
+                    &object::name("tests.json_values.as_list"),
+                    Args::new(vec![object::local(&r#partes, "partes")], vec![]),
+                ),
             ),
-            "unit/test_cohere_chat_client.py:145",
+            "unit/test_cohere_chat_client.py:149",
             None,
         );
         object::assert_(
@@ -705,9 +752,12 @@ fn r#TestConversaoDeMensagens__test_bloco_de_imagem_nao_e_descartado(__args: Arg
                         )]),
                     ),
                 ]),
-                &object::local(&r#partes, "partes"),
+                &object::call(
+                    &object::name("tests.json_values.as_list"),
+                    Args::new(vec![object::local(&r#partes, "partes")], vec![]),
+                ),
             ),
-            "unit/test_cohere_chat_client.py:146",
+            "unit/test_cohere_chat_client.py:150",
             None,
         );
         Object::None
@@ -860,7 +910,7 @@ fn r#TestToolCalling__test_tool_spec_vira_schema_openai_no_payload(__args: Args)
         );
         object::assert_(
             &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-            "unit/test_cohere_chat_client.py:181",
+            "unit/test_cohere_chat_client.py:185",
             None,
         );
         object::await_(object::call_method(
@@ -883,30 +933,47 @@ fn r#TestToolCalling__test_tool_spec_vira_schema_openai_no_payload(__args: Args)
                 vec![("tools", object::list(vec![object::local(&r#spec, "spec")]))],
             ),
         ));
-        r#tool = object::getitem(
-            &object::getitem(
-                &object::local(&r#capturado, "capturado"),
-                &object::str_("tools"),
+        r#tool = object::call(
+            &object::name("tests.json_values.dig"),
+            Args::new(
+                vec![
+                    object::local(&r#capturado, "capturado"),
+                    object::str_("tools"),
+                    Object::Int(0),
+                ],
+                vec![],
             ),
-            &Object::Int(0),
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(&object::local(&r#tool, "tool"), &object::str_("type")),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![object::local(&r#tool, "tool"), object::str_("type")],
+                        vec![],
+                    ),
+                ),
                 &object::str_("function"),
             ),
-            "unit/test_cohere_chat_client.py:188",
+            "unit/test_cohere_chat_client.py:192",
             None,
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::getitem(&object::local(&r#tool, "tool"), &object::str_("function")),
-                    &object::str_("name"),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#tool, "tool"),
+                            object::str_("function"),
+                            object::str_("name"),
+                        ],
+                        vec![],
+                    ),
                 ),
                 &object::str_("buscar"),
             ),
-            "unit/test_cohere_chat_client.py:189",
+            "unit/test_cohere_chat_client.py:193",
             None,
         );
         Object::None
@@ -1006,7 +1073,7 @@ fn r#TestToolCalling__test_tool_call_nao_streaming_volta_montada(__args: Args) -
                     ),
                 )]),
             ),
-            "unit/test_cohere_chat_client.py:217",
+            "unit/test_cohere_chat_client.py:221",
             None,
         );
         object::assert_(
@@ -1014,7 +1081,7 @@ fn r#TestToolCalling__test_tool_call_nao_streaming_volta_montada(__args: Args) -
                 &object::getattr(&object::local(&r#resultado, "resultado"), "finish_reason"),
                 &object::str_("tool_calls"),
             ),
-            "unit/test_cohere_chat_client.py:220",
+            "unit/test_cohere_chat_client.py:224",
             None,
         );
         Object::None
@@ -1104,7 +1171,7 @@ fn r#TestToolCalling__test_arguments_invalido_nao_derruba_a_resposta(__args: Arg
                 ),
                 &object::str_("somar"),
             ),
-            "unit/test_cohere_chat_client.py:248",
+            "unit/test_cohere_chat_client.py:252",
             None,
         );
         object::assert_(
@@ -1118,7 +1185,7 @@ fn r#TestToolCalling__test_arguments_invalido_nao_derruba_a_resposta(__args: Arg
                     "args",
                 ),
             ),
-            "unit/test_cohere_chat_client.py:249",
+            "unit/test_cohere_chat_client.py:253",
             None,
         );
         Object::None
@@ -1266,7 +1333,7 @@ fn r#TestStreaming__test_chunks_de_texto_saem_na_ordem(__args: Args) -> Object {
         );
         object::assert_(
             &object::cmp_eq(&object::local(&r#texto, "texto"), &object::str_("Oi mundo")),
-            "unit/test_cohere_chat_client.py:276",
+            "unit/test_cohere_chat_client.py:280",
             None,
         );
         Object::None
@@ -1341,7 +1408,7 @@ fn r#TestStreaming__test_stream_sem_nenhum_chunk_util_nao_trava(__args: Args) ->
         };
         object::assert_(
             &object::cmp_eq(&object::local(&r#chunks, "chunks"), &object::list(vec![])),
-            "unit/test_cohere_chat_client.py:292",
+            "unit/test_cohere_chat_client.py:296",
             None,
         );
         Object::None
@@ -1534,7 +1601,7 @@ fn r#TestStreamingToolCallsEUsage__test_tool_call_fragmentada_por_index_sai_comp
                 &object::local(&r#fragments, "fragments"),
                 &object::str_("{\"path\":\"a.py\"}"),
             ),
-            "unit/test_cohere_chat_client.py:325",
+            "unit/test_cohere_chat_client.py:329",
             None,
         );
         object::assert_(
@@ -1542,7 +1609,7 @@ fn r#TestStreamingToolCallsEUsage__test_tool_call_fragmentada_por_index_sai_comp
                 &object::local(&r#names, "names"),
                 &object::set(vec![object::str_("file_read")]),
             ),
-            "unit/test_cohere_chat_client.py:326",
+            "unit/test_cohere_chat_client.py:330",
             None,
         );
         Object::None
@@ -1652,7 +1719,7 @@ fn r#TestStreamingToolCallsEUsage__test_usage_do_message_end_vira_usage_metadata
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_cohere_chat_client.py:349",
+            "unit/test_cohere_chat_client.py:353",
             None,
         );
         r#usage = object::getattr(
@@ -1661,7 +1728,7 @@ fn r#TestStreamingToolCallsEUsage__test_usage_do_message_end_vira_usage_metadata
         );
         object::assert_(
             &object::is_not(&object::local(&r#usage, "usage"), &Object::None),
-            "unit/test_cohere_chat_client.py:351",
+            "unit/test_cohere_chat_client.py:355",
             None,
         );
         object::assert_(
@@ -1672,7 +1739,7 @@ fn r#TestStreamingToolCallsEUsage__test_usage_do_message_end_vira_usage_metadata
                 ),
                 &Object::Int(10),
             ),
-            "unit/test_cohere_chat_client.py:352",
+            "unit/test_cohere_chat_client.py:356",
             None,
         );
         object::assert_(
@@ -1683,7 +1750,7 @@ fn r#TestStreamingToolCallsEUsage__test_usage_do_message_end_vira_usage_metadata
                 ),
                 &Object::Int(3),
             ),
-            "unit/test_cohere_chat_client.py:353",
+            "unit/test_cohere_chat_client.py:357",
             None,
         );
         object::assert_(
@@ -1694,7 +1761,7 @@ fn r#TestStreamingToolCallsEUsage__test_usage_do_message_end_vira_usage_metadata
                 ),
                 &Object::Int(13),
             ),
-            "unit/test_cohere_chat_client.py:354",
+            "unit/test_cohere_chat_client.py:358",
             None,
         );
         Object::None

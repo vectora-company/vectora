@@ -88,7 +88,7 @@ fn r#TestCreateSession__test_cria_sessao_com_campos_obrigatorios(__args: Args) -
         }
         object::assert_(
             &object::is_not(&object::local(&r#row, "row"), &Object::None),
-            "integration/test_persistence_native_postgres_session_store.py:49",
+            "integration/test_persistence_native_postgres_session_store.py:51",
             None,
         );
         object::assert_(
@@ -107,7 +107,7 @@ fn r#TestCreateSession__test_cria_sessao_com_campos_obrigatorios(__args: Args) -
                     object::str_("ask"),
                 ]),
             ),
-            "integration/test_persistence_native_postgres_session_store.py:50",
+            "integration/test_persistence_native_postgres_session_store.py:52",
             None,
         );
         Object::None
@@ -219,7 +219,7 @@ mod conftest_0_pg_pool {
             }
             object::assert_(
                 &object::is_not(&object::local(&r#pool, "pool"), &Object::None),
-                "integration/conftest.py:192",
+                "integration/conftest.py:199",
                 None,
             );
             __yield.send(object::local(&r#pool, "pool"));
@@ -490,7 +490,7 @@ fn r#TestCreateSession__test_criar_duas_vezes_a_mesma_thread_nao_falha(__args: A
         }
         object::assert_(
             &object::cmp_eq(&object::local(&r#total, "total"), &Object::Int(1)),
-            "integration/test_persistence_native_postgres_session_store.py:71",
+            "integration/test_persistence_native_postgres_session_store.py:75",
             None,
         );
         Object::None
@@ -599,7 +599,7 @@ fn r#TestContextCheckpoint__test_checkpoint_round_trip_e_hash_compativel(__args:
         ));
         object::assert_(
             &object::is_not(&object::local(&r#checkpoint, "checkpoint"), &Object::None),
-            "integration/test_persistence_native_postgres_session_store.py:99",
+            "integration/test_persistence_native_postgres_session_store.py:105",
             None,
         );
         object::assert_(
@@ -613,7 +613,7 @@ fn r#TestContextCheckpoint__test_checkpoint_round_trip_e_hash_compativel(__args:
                     object::format_value(&object::local(&r#thread_id, "thread_id"), "", ""),
                 ]),
             ),
-            "integration/test_persistence_native_postgres_session_store.py:100",
+            "integration/test_persistence_native_postgres_session_store.py:106",
             None,
         );
         object::assert_(
@@ -624,7 +624,7 @@ fn r#TestContextCheckpoint__test_checkpoint_round_trip_e_hash_compativel(__args:
                 ),
                 &object::dict(vec![(object::str_("phase"), object::str_("tool_running"))]),
             ),
-            "integration/test_persistence_native_postgres_session_store.py:101",
+            "integration/test_persistence_native_postgres_session_store.py:107",
             None,
         );
         object::assert_(
@@ -642,7 +642,7 @@ fn r#TestContextCheckpoint__test_checkpoint_round_trip_e_hash_compativel(__args:
                 )),
                 &Object::None,
             ),
-            "integration/test_persistence_native_postgres_session_store.py:102",
+            "integration/test_persistence_native_postgres_session_store.py:108",
             None,
         );
         Object::None
@@ -753,7 +753,7 @@ fn r#TestAppendMessageEGetHistory__test_round_trip_preserva_ordem_e_conteudo(
                 },
                 &object::list(vec![object::str_("oi"), object::str_("olá!")]),
             ),
-            "integration/test_persistence_native_postgres_session_store.py:127",
+            "integration/test_persistence_native_postgres_session_store.py:135",
             None,
         );
         object::assert_(
@@ -772,7 +772,7 @@ fn r#TestAppendMessageEGetHistory__test_round_trip_preserva_ordem_e_conteudo(
                     object::name("backend.vtypes.message.MessageRole.ASSISTANT"),
                 ]),
             ),
-            "integration/test_persistence_native_postgres_session_store.py:128",
+            "integration/test_persistence_native_postgres_session_store.py:136",
             None,
         );
         Object::None
@@ -847,7 +847,7 @@ fn r#TestAppendMessageEGetHistory__test_turn_id_persistido_e_idempotente(__args:
                 &object::local(&r#second, "second"),
                 &object::local(&r#first, "first"),
             ),
-            "integration/test_persistence_native_postgres_session_store.py:149",
+            "integration/test_persistence_native_postgres_session_store.py:159",
             None,
         );
         object::assert_(
@@ -865,7 +865,7 @@ fn r#TestAppendMessageEGetHistory__test_turn_id_persistido_e_idempotente(__args:
                 )),
                 &object::local(&r#first, "first"),
             ),
-            "integration/test_persistence_native_postgres_session_store.py:150",
+            "integration/test_persistence_native_postgres_session_store.py:160",
             None,
         );
         let __manager8 = object::call_method(
@@ -899,7 +899,7 @@ fn r#TestAppendMessageEGetHistory__test_turn_id_persistido_e_idempotente(__args:
                 &object::getitem(&object::local(&r#row, "row"), &object::str_("turn_id")),
                 &object::str_("turn-persistido"),
             ),
-            "integration/test_persistence_native_postgres_session_store.py:157",
+            "integration/test_persistence_native_postgres_session_store.py:167",
             None,
         );
         Object::None
@@ -981,7 +981,7 @@ fn r#TestAppendMessageEGetHistory__test_round_trip_preserva_is_error(__args: Arg
                 ),
                 &object::local(&r#expected, "expected"),
             ),
-            "integration/test_persistence_native_postgres_session_store.py:184",
+            "integration/test_persistence_native_postgres_session_store.py:194",
             None,
         );
         Object::None
@@ -1018,7 +1018,7 @@ fn r#TestAppendMessageEGetHistory__test_thread_sem_mensagem_devolve_lista_vazia(
                 )),
                 &object::list(vec![]),
             ),
-            "integration/test_persistence_native_postgres_session_store.py:192",
+            "integration/test_persistence_native_postgres_session_store.py:204",
             None,
         );
         Object::None
@@ -1165,7 +1165,7 @@ fn r#TestAppendMessageEGetHistory__test_preserva_tool_calls_e_tool_call_id(__arg
                     ),
                 )]),
             ),
-            "integration/test_persistence_native_postgres_session_store.py:220",
+            "integration/test_persistence_native_postgres_session_store.py:234",
             None,
         );
         object::assert_(
@@ -1176,7 +1176,7 @@ fn r#TestAppendMessageEGetHistory__test_preserva_tool_calls_e_tool_call_id(__arg
                 ),
                 &object::str_("call_1"),
             ),
-            "integration/test_persistence_native_postgres_session_store.py:223",
+            "integration/test_persistence_native_postgres_session_store.py:237",
             None,
         );
         Object::None
@@ -1300,7 +1300,7 @@ fn r#TestAppendMessageEGetHistory__test_fork_via_up_to_message_id_rele_branch_an
                     object::str_("pergunta editada"),
                 ]),
             ),
-            "integration/test_persistence_native_postgres_session_store.py:252",
+            "integration/test_persistence_native_postgres_session_store.py:266",
             None,
         );
         object::assert_(
@@ -1321,7 +1321,7 @@ fn r#TestAppendMessageEGetHistory__test_fork_via_up_to_message_id_rele_branch_an
                 },
                 &object::list(vec![object::str_("primeira pergunta")]),
             ),
-            "integration/test_persistence_native_postgres_session_store.py:256",
+            "integration/test_persistence_native_postgres_session_store.py:270",
             None,
         );
         Object::None
@@ -1361,7 +1361,7 @@ fn r#TestGetBranchHeadId__test_thread_sem_mensagem_devolve_none(__args: Args) ->
                 )),
                 &Object::None,
             ),
-            "integration/test_persistence_native_postgres_session_store.py:268",
+            "integration/test_persistence_native_postgres_session_store.py:284",
             None,
         );
         Object::None
@@ -1438,7 +1438,7 @@ fn r#TestGetBranchHeadId__test_devolve_o_id_da_ultima_mensagem_apendada(__args: 
                 )),
                 &object::local(&r#id2, "id2"),
             ),
-            "integration/test_persistence_native_postgres_session_store.py:287",
+            "integration/test_persistence_native_postgres_session_store.py:305",
             None,
         );
         Object::None
@@ -1520,7 +1520,7 @@ fn r#TestPendingApprovals__test_round_trip_put_get_clear(__args: Args) -> Object
         ));
         object::assert_(
             &object::is_not(&object::local(&r#pendente, "pendente"), &Object::None),
-            "integration/test_persistence_native_postgres_session_store.py:309",
+            "integration/test_persistence_native_postgres_session_store.py:327",
             None,
         );
         object::assert_(
@@ -1531,7 +1531,7 @@ fn r#TestPendingApprovals__test_round_trip_put_get_clear(__args: Args) -> Object
                 ),
                 &object::str_("file_write"),
             ),
-            "integration/test_persistence_native_postgres_session_store.py:310",
+            "integration/test_persistence_native_postgres_session_store.py:328",
             None,
         );
         object::assert_(
@@ -1545,7 +1545,7 @@ fn r#TestPendingApprovals__test_round_trip_put_get_clear(__args: Args) -> Object
                     (object::str_("content"), object::str_("x")),
                 ]),
             ),
-            "integration/test_persistence_native_postgres_session_store.py:311",
+            "integration/test_persistence_native_postgres_session_store.py:329",
             None,
         );
         object::await_(object::call_method(
@@ -1562,7 +1562,7 @@ fn r#TestPendingApprovals__test_round_trip_put_get_clear(__args: Args) -> Object
                 )),
                 &Object::None,
             ),
-            "integration/test_persistence_native_postgres_session_store.py:314",
+            "integration/test_persistence_native_postgres_session_store.py:332",
             None,
         );
         Object::None
@@ -1627,7 +1627,7 @@ fn r#TestPendingApprovals__test_segunda_chamada_de_put_sobrescreve_a_pendencia_a
         ));
         object::assert_(
             &object::is_not(&object::local(&r#pendente, "pendente"), &Object::None),
-            "integration/test_persistence_native_postgres_session_store.py:342",
+            "integration/test_persistence_native_postgres_session_store.py:360",
             None,
         );
         object::assert_(
@@ -1638,7 +1638,7 @@ fn r#TestPendingApprovals__test_segunda_chamada_de_put_sobrescreve_a_pendencia_a
                 ),
                 &object::str_("int-2"),
             ),
-            "integration/test_persistence_native_postgres_session_store.py:343",
+            "integration/test_persistence_native_postgres_session_store.py:361",
             None,
         );
         object::assert_(
@@ -1649,7 +1649,7 @@ fn r#TestPendingApprovals__test_segunda_chamada_de_put_sobrescreve_a_pendencia_a
                 ),
                 &object::str_("terminal"),
             ),
-            "integration/test_persistence_native_postgres_session_store.py:344",
+            "integration/test_persistence_native_postgres_session_store.py:362",
             None,
         );
         Object::None

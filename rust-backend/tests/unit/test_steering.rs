@@ -29,7 +29,7 @@ fn r#test_steers_are_delivered_in_order_and_cleared(__args: Args) -> Object {
             &object::name("backend.engine.steering.push_steer"),
             Args::new(vec![object::str_("t"), object::str_("  primeiro ")], vec![]),
         ),
-        "unit/test_steering.py:25",
+        "unit/test_steering.py:27",
         None,
     );
     object::assert_(
@@ -37,7 +37,7 @@ fn r#test_steers_are_delivered_in_order_and_cleared(__args: Args) -> Object {
             &object::name("backend.engine.steering.push_steer"),
             Args::new(vec![object::str_("t"), object::str_("segundo")], vec![]),
         ),
-        "unit/test_steering.py:26",
+        "unit/test_steering.py:28",
         None,
     );
     object::assert_(
@@ -45,7 +45,7 @@ fn r#test_steers_are_delivered_in_order_and_cleared(__args: Args) -> Object {
             &object::name("backend.engine.steering.has_pending_steers"),
             Args::new(vec![object::str_("t")], vec![]),
         ),
-        "unit/test_steering.py:28",
+        "unit/test_steering.py:30",
         None,
     );
     object::assert_(
@@ -56,7 +56,7 @@ fn r#test_steers_are_delivered_in_order_and_cleared(__args: Args) -> Object {
             ),
             &object::list(vec![object::str_("primeiro"), object::str_("segundo")]),
         ),
-        "unit/test_steering.py:29",
+        "unit/test_steering.py:31",
         None,
     );
     object::assert_(
@@ -67,7 +67,7 @@ fn r#test_steers_are_delivered_in_order_and_cleared(__args: Args) -> Object {
             ),
             &object::list(vec![]),
         ),
-        "unit/test_steering.py:30",
+        "unit/test_steering.py:32",
         None,
     );
     object::assert_(
@@ -75,7 +75,7 @@ fn r#test_steers_are_delivered_in_order_and_cleared(__args: Args) -> Object {
             &object::name("backend.engine.steering.has_pending_steers"),
             Args::new(vec![object::str_("t")], vec![]),
         )),
-        "unit/test_steering.py:31",
+        "unit/test_steering.py:33",
         None,
     );
     Object::None
@@ -88,7 +88,7 @@ fn r#test_empty_text_and_full_queue_are_refused(__args: Args) -> Object {
             &object::name("backend.engine.steering.push_steer"),
             Args::new(vec![object::str_("t"), object::str_("   ")], vec![]),
         )),
-        "unit/test_steering.py:35",
+        "unit/test_steering.py:37",
         None,
     );
     for __item1 in object::iter(&object::call(
@@ -110,7 +110,7 @@ fn r#test_empty_text_and_full_queue_are_refused(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_steering.py:37",
+            "unit/test_steering.py:39",
             None,
         );
     }
@@ -119,7 +119,7 @@ fn r#test_empty_text_and_full_queue_are_refused(__args: Args) -> Object {
             &object::name("backend.engine.steering.push_steer"),
             Args::new(vec![object::str_("t"), object::str_("excedente")], vec![]),
         )),
-        "unit/test_steering.py:38",
+        "unit/test_steering.py:40",
         None,
     );
     Object::None
@@ -153,7 +153,7 @@ fn r#test_steer_text_is_capped(__args: Args) -> Object {
             ),
             &Object::Int(4000),
         ),
-        "unit/test_steering.py:43",
+        "unit/test_steering.py:45",
         None,
     );
     Object::None
@@ -176,7 +176,7 @@ fn r#test_discard_drops_leftovers(__args: Args) -> Object {
             ),
             &object::list(vec![]),
         ),
-        "unit/test_steering.py:49",
+        "unit/test_steering.py:51",
         None,
     );
     Object::None
@@ -209,7 +209,7 @@ fn r#test_steer_event_becomes_sse_event(__args: Args) -> Object {
             &object::getitem(&object::local(&r#payload, "payload"), &object::str_("type")),
             &object::str_("steer_applied"),
         ),
-        "unit/test_steering.py:59",
+        "unit/test_steering.py:61",
         None,
     );
     object::assert_(
@@ -220,7 +220,7 @@ fn r#test_steer_event_becomes_sse_event(__args: Args) -> Object {
             ),
             &object::str_("use pnpm"),
         ),
-        "unit/test_steering.py:60",
+        "unit/test_steering.py:62",
         None,
     );
     Object::None
@@ -518,7 +518,7 @@ fn r#test_loop_applies_a_steer_that_arrives_during_the_answer(__args: Args) -> O
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_steering.py:119",
+            "unit/test_steering.py:133",
             None,
         );
         object::assert_(
@@ -529,7 +529,7 @@ fn r#test_loop_applies_a_steer_that_arrives_during_the_answer(__args: Args) -> O
                 ),
                 &object::list(vec![object::str_("explique o projeto")]),
             ),
-            "unit/test_steering.py:120",
+            "unit/test_steering.py:134",
             None,
         );
         object::assert_(
@@ -543,7 +543,7 @@ fn r#test_loop_applies_a_steer_that_arrives_during_the_answer(__args: Args) -> O
                     object::str_("responda em português"),
                 ]),
             ),
-            "unit/test_steering.py:121",
+            "unit/test_steering.py:135",
             None,
         );
         object::assert_(
@@ -571,7 +571,7 @@ fn r#test_loop_applies_a_steer_that_arrives_during_the_answer(__args: Args) -> O
                 },
                 &object::list(vec![object::str_("responda em português")]),
             ),
-            "unit/test_steering.py:122",
+            "unit/test_steering.py:136",
             None,
         );
         Object::None
@@ -647,7 +647,7 @@ fn r#test_steer_endpoint_queues_only_when_a_run_is_active(__args: Args) -> Objec
                     (object::str_("active"), Object::Bool(false)),
                 ]),
             ),
-            "unit/test_steering.py:138",
+            "unit/test_steering.py:154",
             None,
         );
         object::assert_(
@@ -655,7 +655,7 @@ fn r#test_steer_endpoint_queues_only_when_a_run_is_active(__args: Args) -> Objec
                 &object::name("backend.engine.steering.has_pending_steers"),
                 Args::new(vec![object::str_("thread-e")], vec![]),
             )),
-            "unit/test_steering.py:142",
+            "unit/test_steering.py:158",
             None,
         );
         object::call_method(
@@ -688,7 +688,7 @@ fn r#test_steer_endpoint_queues_only_when_a_run_is_active(__args: Args) -> Objec
                     (object::str_("active"), Object::Bool(true)),
                 ]),
             ),
-            "unit/test_steering.py:145",
+            "unit/test_steering.py:161",
             None,
         );
         object::assert_(
@@ -699,7 +699,7 @@ fn r#test_steer_endpoint_queues_only_when_a_run_is_active(__args: Args) -> Objec
                 ),
                 &object::list(vec![object::str_("mude o foco")]),
             ),
-            "unit/test_steering.py:149",
+            "unit/test_steering.py:165",
             None,
         );
         Object::None

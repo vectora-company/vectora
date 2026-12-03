@@ -176,7 +176,7 @@ fn r#test_rota_do_services_responde_503_sem_tocar_a_rede(__args: Args) -> Object
             &object::getattr(&object::local(&r#resposta, "resposta"), "status_code"),
             &Object::Int(503),
         ),
-        "unit/test_no_services_routes.py:56",
+        "unit/test_no_services_routes.py:58",
         Some(object::getattr(
             &object::local(&r#resposta, "resposta"),
             "text",
@@ -194,7 +194,7 @@ fn r#test_rota_do_services_responde_503_sem_tocar_a_rede(__args: Args) -> Object
                 &object::str_("detail"),
             ),
         ),
-        "unit/test_no_services_routes.py:57",
+        "unit/test_no_services_routes.py:59",
         None,
     );
     Object::None
@@ -213,7 +213,7 @@ fn r#test_status_do_gateway_diz_que_esta_desligado_pela_opcao(__args: Args) -> O
             &object::getattr(&object::local(&r#resposta, "resposta"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_no_services_routes.py:63",
+        "unit/test_no_services_routes.py:67",
         None,
     );
     object::assert_(
@@ -229,7 +229,7 @@ fn r#test_status_do_gateway_diz_que_esta_desligado_pela_opcao(__args: Args) -> O
                 (object::str_("detail"), object::str_("--no-services")),
             ]),
         ),
-        "unit/test_no_services_routes.py:64",
+        "unit/test_no_services_routes.py:68",
         None,
     );
     Object::None
@@ -248,7 +248,7 @@ fn r#test_status_da_licenca_informa_que_o_services_esta_desligado(__args: Args) 
             &object::getattr(&object::local(&r#resposta, "resposta"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_no_services_routes.py:74",
+        "unit/test_no_services_routes.py:80",
         None,
     );
     object::assert_(
@@ -263,7 +263,7 @@ fn r#test_status_da_licenca_informa_que_o_services_esta_desligado(__args: Args) 
             ),
             &Object::Bool(false),
         ),
-        "unit/test_no_services_routes.py:75",
+        "unit/test_no_services_routes.py:81",
         None,
     );
     Object::None
@@ -294,7 +294,7 @@ fn r#test_validar_a_licenca_usa_so_o_cache_local_sem_rede(__args: Args) -> Objec
             &object::getattr(&object::local(&r#resposta, "resposta"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_no_services_routes.py:83",
+        "unit/test_no_services_routes.py:91",
         None,
     );
     object::assert_(
@@ -309,7 +309,7 @@ fn r#test_validar_a_licenca_usa_so_o_cache_local_sem_rede(__args: Args) -> Objec
             ),
             &object::set(vec![Object::Bool(true), Object::Bool(false)]),
         ),
-        "unit/test_no_services_routes.py:85",
+        "unit/test_no_services_routes.py:93",
         None,
     );
     Object::None
@@ -364,7 +364,7 @@ fn r#test_login_social_nao_consulta_o_broker_do_services(__args: Args) -> Object
             &object::local(&r#consultas, "consultas"),
             &object::list(vec![]),
         ),
-        "unit/test_no_services_routes.py:103",
+        "unit/test_no_services_routes.py:113",
         None,
     );
     object::assert_(
@@ -372,7 +372,7 @@ fn r#test_login_social_nao_consulta_o_broker_do_services(__args: Args) -> Object
             &object::getattr(&object::local(&r#resposta, "resposta"), "status_code"),
             &object::set(vec![Object::Int(302), Object::Int(307), Object::Int(503)]),
         ),
-        "unit/test_no_services_routes.py:104",
+        "unit/test_no_services_routes.py:114",
         None,
     );
     Object::None
@@ -438,7 +438,7 @@ fn r#test_com_services_ligado_o_status_informa_true(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_no_services_routes.py:113",
+        "unit/test_no_services_routes.py:125",
         None,
     );
     Object::None

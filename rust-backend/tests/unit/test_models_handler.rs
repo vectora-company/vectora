@@ -51,7 +51,7 @@ fn r#TestModelsProviders__test_returns_providers_and_empty_dynamic_models(__args
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_models_handler.py:36",
+        "unit/test_models_handler.py:38",
         None,
     );
     r#body = object::call_method(
@@ -70,7 +70,7 @@ fn r#TestModelsProviders__test_returns_providers_and_empty_dynamic_models(__args
                 vec![],
             ),
         ),
-        "unit/test_models_handler.py:38",
+        "unit/test_models_handler.py:40",
         None,
     );
     object::assert_(
@@ -87,7 +87,7 @@ fn r#TestModelsProviders__test_returns_providers_and_empty_dynamic_models(__args
                 vec![],
             ),
         ),
-        "unit/test_models_handler.py:39",
+        "unit/test_models_handler.py:41",
         None,
     );
     Object::None
@@ -110,7 +110,7 @@ fn r#TestModelsProviders__test_tool_incompatible_models_includes_cohere_command_
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_models_handler.py:47",
+        "unit/test_models_handler.py:49",
         None,
     );
     r#body = object::call_method(
@@ -126,7 +126,7 @@ fn r#TestModelsProviders__test_tool_incompatible_models_includes_cohere_command_
                 &object::str_("tool_incompatible_models"),
             ),
         ),
-        "unit/test_models_handler.py:49",
+        "unit/test_models_handler.py:51",
         None,
     );
     object::assert_(
@@ -145,7 +145,7 @@ fn r#TestModelsProviders__test_tool_incompatible_models_includes_cohere_command_
                 ),
             ),
         ),
-        "unit/test_models_handler.py:52",
+        "unit/test_models_handler.py:54",
         None,
     );
     Object::None
@@ -216,7 +216,7 @@ fn r#test_ollama_runtime_status_reports_missing_runtime(__args: Args) -> Object 
                 &object::getattr(&object::local(&r#status, "status"), "installed"),
                 &Object::Bool(false),
             ),
-            "unit/test_models_handler.py:72",
+            "unit/test_models_handler.py:76",
             None,
         );
         object::assert_(
@@ -224,7 +224,7 @@ fn r#test_ollama_runtime_status_reports_missing_runtime(__args: Args) -> Object 
                 &object::getattr(&object::local(&r#status, "status"), "reachable"),
                 &Object::Bool(false),
             ),
-            "unit/test_models_handler.py:73",
+            "unit/test_models_handler.py:77",
             None,
         );
         object::assert_(
@@ -232,7 +232,7 @@ fn r#test_ollama_runtime_status_reports_missing_runtime(__args: Args) -> Object 
                 &object::getattr(&object::local(&r#status, "status"), "state"),
                 &object::str_("missing"),
             ),
-            "unit/test_models_handler.py:74",
+            "unit/test_models_handler.py:78",
             None,
         );
         Object::None
@@ -299,7 +299,7 @@ fn r#test_ollama_runtime_status_reports_active_install(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#status, "status"), "installed"),
                 &Object::Bool(false),
             ),
-            "unit/test_models_handler.py:92",
+            "unit/test_models_handler.py:98",
             None,
         );
         object::assert_(
@@ -307,7 +307,7 @@ fn r#test_ollama_runtime_status_reports_active_install(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#status, "status"), "reachable"),
                 &Object::Bool(false),
             ),
-            "unit/test_models_handler.py:93",
+            "unit/test_models_handler.py:99",
             None,
         );
         object::assert_(
@@ -315,7 +315,7 @@ fn r#test_ollama_runtime_status_reports_active_install(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#status, "status"), "state"),
                 &object::str_("installing"),
             ),
-            "unit/test_models_handler.py:94",
+            "unit/test_models_handler.py:100",
             None,
         );
         object::assert_(
@@ -323,7 +323,7 @@ fn r#test_ollama_runtime_status_reports_active_install(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#status, "status"), "phase"),
                 &object::str_("download"),
             ),
-            "unit/test_models_handler.py:95",
+            "unit/test_models_handler.py:101",
             None,
         );
         Object::None
@@ -395,7 +395,7 @@ fn r#test_registered_ollama_model_appears_in_dynamic_models(__args: Args) -> Obj
             &object::getattr(&object::local(&r#create, "create"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_models_handler.py:107",
+        "unit/test_models_handler.py:113",
         None,
     );
     r#model_id = object::getitem(
@@ -416,7 +416,7 @@ fn r#test_registered_ollama_model_appears_in_dynamic_models(__args: Args) -> Obj
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_models_handler.py:111",
+        "unit/test_models_handler.py:117",
         None,
     );
     r#ids = {
@@ -446,7 +446,7 @@ fn r#test_registered_ollama_model_appears_in_dynamic_models(__args: Args) -> Obj
             ]),
             &object::local(&r#ids, "ids"),
         ),
-        "unit/test_models_handler.py:113",
+        "unit/test_models_handler.py:119",
         None,
     );
     object::call_method(
@@ -606,7 +606,7 @@ fn r#test_registered_openrouter_model_appears_alongside_ollama(__args: Args) -> 
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_models_handler.py:136",
+        "unit/test_models_handler.py:144",
         None,
     );
     r#ids = {
@@ -636,7 +636,7 @@ fn r#test_registered_openrouter_model_appears_alongside_ollama(__args: Args) -> 
             ]),
             &object::local(&r#ids, "ids"),
         ),
-        "unit/test_models_handler.py:138",
+        "unit/test_models_handler.py:146",
         None,
     );
     object::assert_(
@@ -647,7 +647,7 @@ fn r#test_registered_openrouter_model_appears_alongside_ollama(__args: Args) -> 
             ]),
             &object::local(&r#ids, "ids"),
         ),
-        "unit/test_models_handler.py:139",
+        "unit/test_models_handler.py:147",
         None,
     );
     object::call_method(
@@ -740,7 +740,7 @@ fn r#test_registered_nine_router_model_appears_in_dynamic_models(__args: Args) -
             &object::getattr(&object::local(&r#create, "create"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_models_handler.py:152",
+        "unit/test_models_handler.py:162",
         None,
     );
     r#model_id = object::getitem(
@@ -761,7 +761,7 @@ fn r#test_registered_nine_router_model_appears_in_dynamic_models(__args: Args) -
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_models_handler.py:156",
+        "unit/test_models_handler.py:166",
         None,
     );
     r#ids = {
@@ -791,7 +791,7 @@ fn r#test_registered_nine_router_model_appears_in_dynamic_models(__args: Args) -
             ]),
             &object::local(&r#ids, "ids"),
         ),
-        "unit/test_models_handler.py:158",
+        "unit/test_models_handler.py:168",
         None,
     );
     object::call_method(

@@ -156,7 +156,7 @@ fn r#test_arquivo_maior_que_o_limite_nao_e_gravado(__args: Args) -> Object {
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_resources.py:41",
+            "unit/test_sandbox_resources.py:47",
             None,
         );
         object::assert_(
@@ -174,7 +174,7 @@ fn r#test_arquivo_maior_que_o_limite_nao_e_gravado(__args: Args) -> Object {
                 ),
                 &Object::Int(500000),
             ),
-            "unit/test_sandbox_resources.py:42",
+            "unit/test_sandbox_resources.py:48",
             None,
         );
         object::assert_(
@@ -185,7 +185,7 @@ fn r#test_arquivo_maior_que_o_limite_nao_e_gravado(__args: Args) -> Object {
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_resources.py:43",
+            "unit/test_sandbox_resources.py:49",
             None,
         );
         object::assert_(
@@ -203,7 +203,7 @@ fn r#test_arquivo_maior_que_o_limite_nao_e_gravado(__args: Args) -> Object {
                 ),
                 &object::mul(&Object::Int(1024), &Object::Int(1024)),
             ),
-            "unit/test_sandbox_resources.py:44",
+            "unit/test_sandbox_resources.py:50",
             None,
         );
         Object::None
@@ -245,7 +245,7 @@ fn r#test_tmpfs_do_jail_tem_teto_de_tamanho(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#cabe, "cabe"), &object::str_("exit_code")),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_resources.py:62",
+            "unit/test_sandbox_resources.py:68",
             None,
         );
         object::assert_(
@@ -256,7 +256,7 @@ fn r#test_tmpfs_do_jail_tem_teto_de_tamanho(__args: Args) -> Object {
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_resources.py:63",
+            "unit/test_sandbox_resources.py:69",
             None,
         );
         Object::None
@@ -281,7 +281,14 @@ fn r#test_limite_de_memoria_impede_alocar_alem_do_teto(__args: Args) -> Object {
             ),
         );
         r#alocar = object::fstring(vec![
-            object::format_value(&object::name("sys.executable"), "", ""),
+            object::format_value(
+                &object::call(
+                    &object::name("shlex.quote"),
+                    Args::new(vec![object::name("sys.executable")], vec![]),
+                ),
+                "",
+                "",
+            ),
             object::str_(" -c \"b = bytearray(%d * 1024 * 1024); print(len(b))\""),
         ]);
         let __values4 = object::unpack(
@@ -303,7 +310,7 @@ fn r#test_limite_de_memoria_impede_alocar_alem_do_teto(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#cabe, "cabe"), &object::str_("exit_code")),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_resources.py:74",
+            "unit/test_sandbox_resources.py:80",
             None,
         );
         object::assert_(
@@ -314,18 +321,24 @@ fn r#test_limite_de_memoria_impede_alocar_alem_do_teto(__args: Args) -> Object {
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_resources.py:75",
+            "unit/test_sandbox_resources.py:81",
             None,
         );
         object::assert_(
             &object::in_(
                 &object::str_("MemoryError"),
-                &object::getitem(
-                    &object::local(&r#nao_cabe, "nao_cabe"),
-                    &object::str_("stderr"),
+                &object::call(
+                    &object::name("tests.json_values.as_container"),
+                    Args::new(
+                        vec![object::getitem(
+                            &object::local(&r#nao_cabe, "nao_cabe"),
+                            &object::str_("stderr"),
+                        )],
+                        vec![],
+                    ),
                 ),
             ),
-            "unit/test_sandbox_resources.py:76",
+            "unit/test_sandbox_resources.py:82",
             None,
         );
         Object::None
@@ -347,7 +360,14 @@ fn r#test_sem_limite_de_memoria_a_alocacao_grande_passa(__args: Args) -> Object 
                     object::local(&r#tmp_path, "tmp_path"),
                     object::local(&r#policy, "policy"),
                     object::fstring(vec![
-                        object::format_value(&object::name("sys.executable"), "", ""),
+                        object::format_value(
+                            &object::call(
+                                &object::name("shlex.quote"),
+                                Args::new(vec![object::name("sys.executable")], vec![]),
+                            ),
+                            "",
+                            "",
+                        ),
                         object::str_(" -c \"b = bytearray(300 * 1024 * 1024); print(len(b))\""),
                     ]),
                 ],
@@ -364,7 +384,7 @@ fn r#test_sem_limite_de_memoria_a_alocacao_grande_passa(__args: Args) -> Object 
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_resources.py:90",
+            "unit/test_sandbox_resources.py:96",
             None,
         );
         Object::None

@@ -123,7 +123,7 @@ fn r#TestAskParentAgent__test_aprovado_quando_decisao_comeca_com_approved(__args
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_tools_aitl.py:49",
+            "unit/test_tools_aitl.py:51",
             None,
         );
         object::assert_(
@@ -134,7 +134,7 @@ fn r#TestAskParentAgent__test_aprovado_quando_decisao_comeca_com_approved(__args
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_tools_aitl.py:50",
+            "unit/test_tools_aitl.py:52",
             None,
         );
         object::assert_(
@@ -142,7 +142,7 @@ fn r#TestAskParentAgent__test_aprovado_quando_decisao_comeca_com_approved(__args
                 &object::str_("Seems safe"),
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("reason")),
             ),
-            "unit/test_tools_aitl.py:51",
+            "unit/test_tools_aitl.py:53",
             None,
         );
         Object::None
@@ -209,7 +209,7 @@ fn r#TestAskParentAgent__test_negado_quando_decisao_comeca_com_denied(__args: Ar
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_tools_aitl.py:69",
+            "unit/test_tools_aitl.py:73",
             None,
         );
         object::assert_(
@@ -220,7 +220,7 @@ fn r#TestAskParentAgent__test_negado_quando_decisao_comeca_com_denied(__args: Ar
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_tools_aitl.py:70",
+            "unit/test_tools_aitl.py:74",
             None,
         );
         object::assert_(
@@ -228,7 +228,7 @@ fn r#TestAskParentAgent__test_negado_quando_decisao_comeca_com_denied(__args: Ar
                 &object::str_("Too vague"),
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("reason")),
             ),
-            "unit/test_tools_aitl.py:71",
+            "unit/test_tools_aitl.py:75",
             None,
         );
         Object::None
@@ -294,7 +294,7 @@ fn r#TestAskParentAgent__test_erro_na_chamada_de_decisao_nunca_propaga_e_nega(
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_tools_aitl.py:85",
+            "unit/test_tools_aitl.py:91",
             None,
         );
         object::assert_(
@@ -305,7 +305,7 @@ fn r#TestAskParentAgent__test_erro_na_chamada_de_decisao_nunca_propaga_e_nega(
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_tools_aitl.py:86",
+            "unit/test_tools_aitl.py:92",
             None,
         );
         object::assert_(
@@ -313,7 +313,7 @@ fn r#TestAskParentAgent__test_erro_na_chamada_de_decisao_nunca_propaga_e_nega(
                 &object::str_("erro interno"),
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("reason")),
             ),
-            "unit/test_tools_aitl.py:87",
+            "unit/test_tools_aitl.py:93",
             None,
         );
         object::assert_(
@@ -321,7 +321,7 @@ fn r#TestAskParentAgent__test_erro_na_chamada_de_decisao_nunca_propaga_e_nega(
                 &object::str_("quota esgotada"),
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("reason")),
             ),
-            "unit/test_tools_aitl.py:88",
+            "unit/test_tools_aitl.py:94",
             None,
         );
         Object::None
@@ -388,7 +388,7 @@ fn r#TestAskParentAgent__test_sem_requested_tool_ainda_funciona(__args: Args) ->
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_tools_aitl.py:102",
+            "unit/test_tools_aitl.py:108",
             None,
         );
         r#sent_messages = object::getitem(
@@ -413,7 +413,7 @@ fn r#TestAskParentAgent__test_sem_requested_tool_ainda_funciona(__args: Args) ->
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_tools_aitl.py:104",
+            "unit/test_tools_aitl.py:110",
             None,
         );
         Object::None

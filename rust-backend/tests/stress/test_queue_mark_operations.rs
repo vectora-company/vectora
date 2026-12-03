@@ -104,7 +104,7 @@ fn r#test_queue_full_lifecycle(__args: Args) -> Object {
                 ),
                 &object::local(&r#N, "N"),
             ),
-            "stress/test_queue_mark_operations.py:41",
+            "stress/test_queue_mark_operations.py:42",
             None,
         );
         object::assert_(
@@ -116,7 +116,7 @@ fn r#test_queue_full_lifecycle(__args: Args) -> Object {
                 )),
                 &object::local(&r#N, "N"),
             ),
-            "stress/test_queue_mark_operations.py:42",
+            "stress/test_queue_mark_operations.py:43",
             None,
         );
         r#t_fetch = object::call(
@@ -205,7 +205,7 @@ fn r#test_queue_full_lifecycle(__args: Args) -> Object {
                 ),
                 &object::local(&r#N, "N"),
             ),
-            "stress/test_queue_mark_operations.py:58",
+            "stress/test_queue_mark_operations.py:59",
             Some(object::fstring(vec![
                 object::str_("Fetch incompleto: "),
                 object::format_value(
@@ -277,7 +277,7 @@ fn r#test_queue_full_lifecycle(__args: Args) -> Object {
                 &object::local(&r#pending_final, "pending_final"),
                 &Object::Int(0),
             ),
-            "stress/test_queue_mark_operations.py:74",
+            "stress/test_queue_mark_operations.py:75",
             Some(object::fstring(vec![
                 object::str_("Ainda há "),
                 object::format_value(&object::local(&r#pending_final, "pending_final"), "", ""),
@@ -289,7 +289,7 @@ fn r#test_queue_full_lifecycle(__args: Args) -> Object {
                 &object::local(&r#elapsed_enqueue, "elapsed_enqueue"),
                 &Object::Float(10.0),
             ),
-            "stress/test_queue_mark_operations.py:77",
+            "stress/test_queue_mark_operations.py:78",
             Some(object::fstring(vec![
                 object::str_("Enqueue: "),
                 object::format_value(
@@ -307,7 +307,7 @@ fn r#test_queue_full_lifecycle(__args: Args) -> Object {
                 &object::local(&r#elapsed_fetch, "elapsed_fetch"),
                 &Object::Float(10.0),
             ),
-            "stress/test_queue_mark_operations.py:80",
+            "stress/test_queue_mark_operations.py:81",
             Some(object::fstring(vec![
                 object::str_("Fetch em lotes: "),
                 object::format_value(&object::local(&r#elapsed_fetch, "elapsed_fetch"), "", ".2f"),
@@ -319,7 +319,7 @@ fn r#test_queue_full_lifecycle(__args: Args) -> Object {
                 &object::local(&r#elapsed_mark, "elapsed_mark"),
                 &Object::Float(5.0),
             ),
-            "stress/test_queue_mark_operations.py:81",
+            "stress/test_queue_mark_operations.py:82",
             Some(object::fstring(vec![
                 object::str_("Mark operations: "),
                 object::format_value(&object::local(&r#elapsed_mark, "elapsed_mark"), "", ".2f"),
@@ -412,7 +412,7 @@ fn r#test_queue_count_pending_scales_with_index(__args: Args) -> Object {
             ));
             object::assert_(
                 &object::cmp_eq(&object::local(&r#count, "count"), &object::local(&r#N, "N")),
-                "stress/test_queue_mark_operations.py:101",
+                "stress/test_queue_mark_operations.py:102",
                 None,
             );
         }
@@ -432,7 +432,7 @@ fn r#test_queue_count_pending_scales_with_index(__args: Args) -> Object {
         );
         object::assert_(
             &object::lt(&object::local(&r#avg_ms, "avg_ms"), &Object::Float(50.0)),
-            "stress/test_queue_mark_operations.py:106",
+            "stress/test_queue_mark_operations.py:107",
             Some(object::fstring(vec![
                 object::str_("count_pending muito lento: "),
                 object::format_value(&object::local(&r#avg_ms, "avg_ms"), "", ".1f"),
@@ -587,7 +587,7 @@ fn r#test_queue_lifecycle_various_ratios(__args: Args) -> Object {
                 )),
                 &Object::Int(0),
             ),
-            "stress/test_queue_mark_operations.py:134",
+            "stress/test_queue_mark_operations.py:137",
             None,
         );
         Object::None
@@ -675,12 +675,12 @@ fn r#test_queue_count_pending_scales_various_sizes(__args: Args) -> Object {
         );
         object::assert_(
             &object::cmp_eq(&object::local(&r#count, "count"), &object::local(&r#n, "n")),
-            "stress/test_queue_mark_operations.py:152",
+            "stress/test_queue_mark_operations.py:155",
             None,
         );
         object::assert_(
             &object::lt(&object::local(&r#elapsed, "elapsed"), &Object::Float(2.0)),
-            "stress/test_queue_mark_operations.py:153",
+            "stress/test_queue_mark_operations.py:156",
             None,
         );
         Object::None
@@ -741,7 +741,7 @@ fn r#test_queue_mark_failed_various_reasons(__args: Args) -> Object {
                 )),
                 &Object::Int(0),
             ),
-            "stress/test_queue_mark_operations.py:172",
+            "stress/test_queue_mark_operations.py:175",
             None,
         );
         Object::None
@@ -830,7 +830,7 @@ fn r#test_queue_get_pending_various_limits(__args: Args) -> Object {
                     ),
                 ),
             ),
-            "stress/test_queue_mark_operations.py:188",
+            "stress/test_queue_mark_operations.py:191",
             None,
         );
         Object::None
@@ -964,7 +964,7 @@ fn r#test_queue_mark_success_idempotent_under_load(__args: Args) -> Object {
                 )),
                 &Object::Int(0),
             ),
-            "stress/test_queue_mark_operations.py:208",
+            "stress/test_queue_mark_operations.py:211",
             None,
         );
         Object::None

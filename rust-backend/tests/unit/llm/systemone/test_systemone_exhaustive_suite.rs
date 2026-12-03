@@ -34,7 +34,7 @@ fn r#test_noul_answer_valid_probabilities(__args: Args) -> Object {
             &object::getattr(&object::local(&r#ans, "ans"), "type"),
             &object::str_("noul"),
         ),
-        "unit/llm/systemone/test_systemone_exhaustive_suite.py:71",
+        "unit/llm/systemone/test_systemone_exhaustive_suite.py:72",
         None,
     );
     object::assert_(
@@ -42,7 +42,7 @@ fn r#test_noul_answer_valid_probabilities(__args: Args) -> Object {
             &object::getattr(&object::local(&r#ans, "ans"), "probability"),
             &object::local(&r#prob, "prob"),
         ),
-        "unit/llm/systemone/test_systemone_exhaustive_suite.py:72",
+        "unit/llm/systemone/test_systemone_exhaustive_suite.py:73",
         None,
     );
     object::assert_(
@@ -50,7 +50,7 @@ fn r#test_noul_answer_valid_probabilities(__args: Args) -> Object {
             &object::getattr(&object::local(&r#ans, "ans"), "confidence"),
             &object::local(&r#conf, "conf"),
         ),
-        "unit/llm/systemone/test_systemone_exhaustive_suite.py:73",
+        "unit/llm/systemone/test_systemone_exhaustive_suite.py:74",
         None,
     );
     Object::None
@@ -127,7 +127,7 @@ fn r#test_noul_question_valid_criterion(__args: Args) -> Object {
             &object::getattr(&object::local(&r#q, "q"), "type"),
             &object::str_("noul"),
         ),
-        "unit/llm/systemone/test_systemone_exhaustive_suite.py:105",
+        "unit/llm/systemone/test_systemone_exhaustive_suite.py:106",
         None,
     );
     object::assert_(
@@ -135,7 +135,7 @@ fn r#test_noul_question_valid_criterion(__args: Args) -> Object {
             &object::getattr(&object::local(&r#q, "q"), "criterion"),
             &object::local(&r#criterion, "criterion"),
         ),
-        "unit/llm/systemone/test_systemone_exhaustive_suite.py:106",
+        "unit/llm/systemone/test_systemone_exhaustive_suite.py:107",
         None,
     );
     Object::None
@@ -180,7 +180,7 @@ fn r#test_choice_question_valid_options(__args: Args) -> Object {
             &object::getattr(&object::local(&r#q, "q"), "type"),
             &object::str_("choice"),
         ),
-        "unit/llm/systemone/test_systemone_exhaustive_suite.py:132",
+        "unit/llm/systemone/test_systemone_exhaustive_suite.py:133",
         None,
     );
     object::assert_(
@@ -188,7 +188,7 @@ fn r#test_choice_question_valid_options(__args: Args) -> Object {
             &object::getattr(&object::local(&r#q, "q"), "options"),
             &object::local(&r#options, "options"),
         ),
-        "unit/llm/systemone/test_systemone_exhaustive_suite.py:133",
+        "unit/llm/systemone/test_systemone_exhaustive_suite.py:134",
         None,
     );
     Object::None
@@ -245,7 +245,7 @@ fn r#test_choice_answer_valid(__args: Args) -> Object {
             &object::getattr(&object::local(&r#ans, "ans"), "type"),
             &object::str_("choice"),
         ),
-        "unit/llm/systemone/test_systemone_exhaustive_suite.py:165",
+        "unit/llm/systemone/test_systemone_exhaustive_suite.py:166",
         None,
     );
     object::assert_(
@@ -253,7 +253,7 @@ fn r#test_choice_answer_valid(__args: Args) -> Object {
             &object::getattr(&object::local(&r#ans, "ans"), "selection"),
             &object::local(&r#selection, "selection"),
         ),
-        "unit/llm/systemone/test_systemone_exhaustive_suite.py:166",
+        "unit/llm/systemone/test_systemone_exhaustive_suite.py:167",
         None,
     );
     object::assert_(
@@ -261,7 +261,7 @@ fn r#test_choice_answer_valid(__args: Args) -> Object {
             &object::getattr(&object::local(&r#ans, "ans"), "distribution"),
             &object::local(&r#dist, "dist"),
         ),
-        "unit/llm/systemone/test_systemone_exhaustive_suite.py:167",
+        "unit/llm/systemone/test_systemone_exhaustive_suite.py:168",
         None,
     );
     Object::None
@@ -348,7 +348,7 @@ fn r#test_score_question_valid_ranges(__args: Args) -> Object {
             &object::getattr(&object::local(&r#q, "q"), "type"),
             &object::str_("score"),
         ),
-        "unit/llm/systemone/test_systemone_exhaustive_suite.py:212",
+        "unit/llm/systemone/test_systemone_exhaustive_suite.py:213",
         None,
     );
     object::assert_(
@@ -356,7 +356,7 @@ fn r#test_score_question_valid_ranges(__args: Args) -> Object {
             &object::getattr(&object::local(&r#q, "q"), "min_score"),
             &object::local(&r#min_s, "min_s"),
         ),
-        "unit/llm/systemone/test_systemone_exhaustive_suite.py:213",
+        "unit/llm/systemone/test_systemone_exhaustive_suite.py:214",
         None,
     );
     object::assert_(
@@ -364,7 +364,7 @@ fn r#test_score_question_valid_ranges(__args: Args) -> Object {
             &object::getattr(&object::local(&r#q, "q"), "max_score"),
             &object::local(&r#max_s, "max_s"),
         ),
-        "unit/llm/systemone/test_systemone_exhaustive_suite.py:214",
+        "unit/llm/systemone/test_systemone_exhaustive_suite.py:215",
         None,
     );
     Object::None
@@ -422,7 +422,7 @@ fn r#test_score_answer_valid(__args: Args) -> Object {
             &object::getattr(&object::local(&r#ans, "ans"), "type"),
             &object::str_("score"),
         ),
-        "unit/llm/systemone/test_systemone_exhaustive_suite.py:248",
+        "unit/llm/systemone/test_systemone_exhaustive_suite.py:249",
         None,
     );
     object::assert_(
@@ -430,7 +430,7 @@ fn r#test_score_answer_valid(__args: Args) -> Object {
             &object::getattr(&object::local(&r#ans, "ans"), "score"),
             &object::local(&r#score, "score"),
         ),
-        "unit/llm/systemone/test_systemone_exhaustive_suite.py:249",
+        "unit/llm/systemone/test_systemone_exhaustive_suite.py:250",
         None,
     );
     Object::None
@@ -657,7 +657,7 @@ fn r#test_clef_local_capabilities(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#caps, "caps"), "supports_noul"),
                 &Object::Bool(true),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:345",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:350",
             None,
         );
         object::assert_(
@@ -665,7 +665,7 @@ fn r#test_clef_local_capabilities(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#caps, "caps"), "supports_choice"),
                 &Object::Bool(true),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:346",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:351",
             None,
         );
         object::assert_(
@@ -673,7 +673,7 @@ fn r#test_clef_local_capabilities(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#caps, "caps"), "supports_score"),
                 &Object::Bool(true),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:347",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:352",
             None,
         );
         object::assert_(
@@ -681,7 +681,7 @@ fn r#test_clef_local_capabilities(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#caps, "caps"), "supports_image"),
                 &Object::Bool(false),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:348",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:353",
             None,
         );
         Object::None
@@ -752,7 +752,7 @@ fn r#test_clef_local_health(__args: Args) -> Object {
                 )),
                 &object::local(&r#is_ok, "is_ok"),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:366",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:373",
             None,
         );
         Object::None
@@ -876,7 +876,7 @@ fn r#test_clef_api_capabilities_supports_images(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#caps, "caps"), "supports_image"),
                 &Object::Bool(true),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:396",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:403",
             None,
         );
         Object::None
@@ -901,7 +901,7 @@ fn r#test_jev_api_capabilities_supports_images(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#caps, "caps"), "supports_image"),
                 &Object::Bool(true),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:404",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:411",
             None,
         );
         Object::None
@@ -1162,7 +1162,7 @@ fn r#test_policy_high_impact_and_confidence_matrix(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "outcome"),
                 &object::str_("requires_hitl"),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:490",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:501",
             None,
         );
         object::assert_(
@@ -1170,7 +1170,7 @@ fn r#test_policy_high_impact_and_confidence_matrix(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "requires_hitl"),
                 &Object::Bool(true),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:491",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:502",
             None,
         );
     } else if object::truthy(&object::lt(
@@ -1182,7 +1182,7 @@ fn r#test_policy_high_impact_and_confidence_matrix(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "outcome"),
                 &object::str_("requires_hitl"),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:493",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:504",
             None,
         );
     } else {
@@ -1191,7 +1191,7 @@ fn r#test_policy_high_impact_and_confidence_matrix(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "outcome"),
                 &object::str_("accepted"),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:495",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:506",
             None,
         );
         object::assert_(
@@ -1199,7 +1199,7 @@ fn r#test_policy_high_impact_and_confidence_matrix(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "requires_hitl"),
                 &Object::Bool(false),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:496",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:507",
             None,
         );
     }
@@ -1287,7 +1287,7 @@ fn r#test_policy_choice_tie_breaker(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "outcome"),
                 &object::str_("requires_hitl"),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:530",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:541",
             None,
         );
         object::assert_(
@@ -1295,7 +1295,7 @@ fn r#test_policy_choice_tie_breaker(__args: Args) -> Object {
                 &object::str_("Empate"),
                 &object::getattr(&object::local(&r#result, "result"), "reason"),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:531",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:542",
             None,
         );
     } else {
@@ -1304,7 +1304,7 @@ fn r#test_policy_choice_tie_breaker(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "outcome"),
                 &object::str_("accepted"),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:533",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:544",
             None,
         );
     }
@@ -1321,13 +1321,13 @@ fn r#test_mask_secret_permutations(__args: Args) -> Object {
     if object::truthy(&object::not(&object::local(&r#secret, "secret"))) {
         object::assert_(
             &object::is(&object::local(&r#res, "res"), &Object::None),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:556",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:567",
             None,
         );
     } else {
         object::assert_(
             &object::is_not(&object::local(&r#res, "res"), &Object::None),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:558",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:569",
             None,
         );
         object::assert_(
@@ -1336,7 +1336,7 @@ fn r#test_mask_secret_permutations(__args: Args) -> Object {
                 "startswith",
                 Args::new(vec![object::str_("********#")], vec![]),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:559",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:570",
             None,
         );
         object::assert_(
@@ -1353,7 +1353,7 @@ fn r#test_mask_secret_permutations(__args: Args) -> Object {
                     &Object::Int(8),
                 ),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:560",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:571",
             None,
         );
         object::assert_(
@@ -1365,7 +1365,7 @@ fn r#test_mask_secret_permutations(__args: Args) -> Object {
                 ),
                 &object::local(&r#res, "res"),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:561",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:572",
             None,
         );
     }
@@ -1411,7 +1411,7 @@ fn r#test_get_systemone_provider_matrix(__args: Args) -> Object {
             &object::getattr(&object::local(&r#prov, "prov"), "provider_id"),
             &object::local(&r#provider_name, "provider_name"),
         ),
-        "unit/llm/systemone/test_systemone_exhaustive_suite.py:576",
+        "unit/llm/systemone/test_systemone_exhaustive_suite.py:587",
         None,
     );
     Object::None
@@ -1435,7 +1435,7 @@ fn r#test_settings_threshold_validation(__args: Args) -> Object {
             &object::getattr(&object::local(&r#s, "s"), "confidence_threshold_hitl"),
             &object::local(&r#threshold, "threshold"),
         ),
-        "unit/llm/systemone/test_systemone_exhaustive_suite.py:583",
+        "unit/llm/systemone/test_systemone_exhaustive_suite.py:594",
         None,
     );
     Object::None
@@ -1593,7 +1593,7 @@ fn r#test_get_decision_models_status_structure(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:645",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:656",
             None,
         );
         object::assert_(
@@ -1606,7 +1606,7 @@ fn r#test_get_decision_models_status_structure(__args: Args) -> Object {
                     object::str_("jev-api"),
                 ]),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:646",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:657",
             None,
         );
         object::assert_(
@@ -1620,7 +1620,7 @@ fn r#test_get_decision_models_status_structure(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:647",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:658",
             None,
         );
         Object::None
@@ -1707,7 +1707,7 @@ fn r#test_get_decision_models_status_exposes_complete_capability_matrix(__args: 
                     object::str_("openrouter-api"),
                 ]),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:667",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:678",
             None,
         );
         r#selected = object::call(
@@ -1739,7 +1739,7 @@ fn r#test_get_decision_models_status_exposes_complete_capability_matrix(__args: 
                 &object::getattr(&object::local(&r#selected, "selected"), "ready"),
                 &Object::Bool(true),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:677",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:688",
             None,
         );
         object::assert_(
@@ -1747,7 +1747,7 @@ fn r#test_get_decision_models_status_exposes_complete_capability_matrix(__args: 
                 &object::getattr(&object::local(&r#selected, "selected"), "discovered"),
                 &Object::Bool(true),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:678",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:689",
             None,
         );
         object::assert_(
@@ -1755,7 +1755,7 @@ fn r#test_get_decision_models_status_exposes_complete_capability_matrix(__args: 
                 &object::getattr(&object::local(&r#selected, "selected"), "text_generation"),
                 &Object::Bool(true),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:679",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:690",
             None,
         );
         r#inactive = {
@@ -1795,7 +1795,7 @@ fn r#test_get_decision_models_status_exposes_complete_capability_matrix(__args: 
                     vec![],
                 ),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:681",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:692",
             None,
         );
         object::assert_(
@@ -1817,7 +1817,7 @@ fn r#test_get_decision_models_status_exposes_complete_capability_matrix(__args: 
                     vec![],
                 ),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:682",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:693",
             None,
         );
         Object::None
@@ -1874,7 +1874,7 @@ fn r#test_get_decision_models_status_reports_selected_health_failure(__args: Arg
                 &object::getattr(&object::local(&r#res, "res"), "provider"),
                 &object::str_("clef-local"),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:697",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:708",
             None,
         );
         r#selected = object::call(
@@ -1906,7 +1906,7 @@ fn r#test_get_decision_models_status_reports_selected_health_failure(__args: Arg
                 &object::getattr(&object::local(&r#selected, "selected"), "ready"),
                 &Object::Bool(false),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:701",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:712",
             None,
         );
         object::assert_(
@@ -1914,7 +1914,7 @@ fn r#test_get_decision_models_status_reports_selected_health_failure(__args: Arg
                 &object::getattr(&object::local(&r#selected, "selected"), "diagnostic"),
                 &object::str_("provider selecionado não está saudável"),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:702",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:713",
             None,
         );
         Object::None
@@ -1963,7 +1963,7 @@ fn r#test_get_decision_models_status_rejects_invalid_runtime_configuration(__arg
                 ),
                 &Object::Int(503),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:715",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:726",
             None,
         );
         object::assert_(
@@ -1974,7 +1974,7 @@ fn r#test_get_decision_models_status_rejects_invalid_runtime_configuration(__arg
                 ),
                 &object::str_("Configuração do Decision Model inválida"),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:716",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:727",
             None,
         );
         Object::None
@@ -2009,7 +2009,7 @@ fn r#test_update_decision_models_config_provider_and_enabled(__args: Args) -> Ob
                 &object::getattr(&object::local(&r#res, "res"), "provider"),
                 &object::local(&r#prov, "prov"),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:728",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:739",
             None,
         );
         object::assert_(
@@ -2017,7 +2017,7 @@ fn r#test_update_decision_models_config_provider_and_enabled(__args: Args) -> Ob
                 &object::getattr(&object::local(&r#res, "res"), "enabled"),
                 &object::local(&r#enabled, "enabled"),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:729",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:740",
             None,
         );
         Object::None
@@ -2051,7 +2051,7 @@ fn r#test_update_decision_models_config_hitl_threshold(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#res, "res"), "confidence_threshold_hitl"),
                 &object::local(&r#hitl_thresh, "hitl_thresh"),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:738",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:749",
             None,
         );
         Object::None
@@ -2085,7 +2085,7 @@ fn r#test_update_decision_models_config_risk_timeout(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#res, "res"), "risk_assessment_timeout_s"),
                 &object::local(&r#timeout_s, "timeout_s"),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:746",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:757",
             None,
         );
         Object::None
@@ -2147,7 +2147,7 @@ fn r#test_update_decision_models_config_remote_fallback(__args: Args) -> Object 
                 &object::getattr(&object::local(&r#res, "res"), "allow_remote_fallback"),
                 &object::local(&r#fallback, "fallback"),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:763",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:774",
             None,
         );
         Object::None
@@ -2178,7 +2178,7 @@ fn r#test_update_decision_models_config_local_urls(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#res, "res"), "local_base_url"),
                 &object::local(&r#local_url, "local_url"),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:779",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:790",
             None,
         );
         Object::None
@@ -2247,7 +2247,7 @@ fn r#test_update_decision_models_config_persists_changed_fields(__args: Args) ->
                 &object::str_("SYSTEMONE_LOCAL_BASE_URL=http://127.0.0.1:9999"),
                 &object::local(&r#saved, "saved"),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:805",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:816",
             None,
         );
         object::assert_(
@@ -2255,7 +2255,7 @@ fn r#test_update_decision_models_config_persists_changed_fields(__args: Args) ->
                 &object::str_("SYSTEMONE_LOCAL_MODEL=decision-test"),
                 &object::local(&r#saved, "saved"),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:806",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:817",
             None,
         );
         object::assert_(
@@ -2263,7 +2263,7 @@ fn r#test_update_decision_models_config_persists_changed_fields(__args: Args) ->
                 &object::str_("SYSTEMONE_LAYA_MODEL=laya-test"),
                 &object::local(&r#saved, "saved"),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:807",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:818",
             None,
         );
         object::assert_(
@@ -2271,7 +2271,7 @@ fn r#test_update_decision_models_config_persists_changed_fields(__args: Args) ->
                 &object::str_("SYSTEMONE_CLEF_ACCOUNT_ID=account-test"),
                 &object::local(&r#saved, "saved"),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:808",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:819",
             None,
         );
         object::assert_(
@@ -2279,7 +2279,7 @@ fn r#test_update_decision_models_config_persists_changed_fields(__args: Args) ->
                 &object::str_("SYSTEMONE_CONFIDENCE_THRESHOLD_HITL=0.7"),
                 &object::local(&r#saved, "saved"),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:809",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:820",
             None,
         );
         object::assert_(
@@ -2287,7 +2287,7 @@ fn r#test_update_decision_models_config_persists_changed_fields(__args: Args) ->
                 &object::str_("SYSTEMONE_RISK_ASSESSMENT_TIMEOUT_S=3.5"),
                 &object::local(&r#saved, "saved"),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:810",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:821",
             None,
         );
         object::assert_(
@@ -2295,7 +2295,7 @@ fn r#test_update_decision_models_config_persists_changed_fields(__args: Args) ->
                 &object::getattr(&object::local(&r#res, "res"), "risk_assessment_timeout_s"),
                 &Object::Float(3.5),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:811",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:822",
             None,
         );
         object::assert_(
@@ -2303,7 +2303,7 @@ fn r#test_update_decision_models_config_persists_changed_fields(__args: Args) ->
                 &object::getattr(&object::local(&r#res, "res"), "clef_account_id"),
                 &object::str_("account-test"),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:812",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:823",
             None,
         );
         Object::None
@@ -2335,7 +2335,7 @@ fn r#test_update_decision_models_clef_key(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#res, "res"), "clef_api_key_configured"),
                 &object::local(&r#expected_configured, "expected_configured"),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:830",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:841",
             None,
         );
         Object::None
@@ -2367,7 +2367,7 @@ fn r#test_update_decision_models_jev_key(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#res, "res"), "jev_api_key_configured"),
                 &object::local(&r#expected_configured, "expected_configured"),
             ),
-            "unit/llm/systemone/test_systemone_exhaustive_suite.py:848",
+            "unit/llm/systemone/test_systemone_exhaustive_suite.py:859",
             None,
         );
         Object::None
@@ -2443,7 +2443,7 @@ fn r#test_systemone_request_construction(__args: Args) -> Object {
             &object::getattr(&object::local(&r#req, "req"), "model"),
             &object::local(&r#model_name, "model_name"),
         ),
-        "unit/llm/systemone/test_systemone_exhaustive_suite.py:878",
+        "unit/llm/systemone/test_systemone_exhaustive_suite.py:889",
         None,
     );
     object::assert_(
@@ -2457,7 +2457,7 @@ fn r#test_systemone_request_construction(__args: Args) -> Object {
             ),
             &object::local(&r#state_len, "state_len"),
         ),
-        "unit/llm/systemone/test_systemone_exhaustive_suite.py:879",
+        "unit/llm/systemone/test_systemone_exhaustive_suite.py:890",
         None,
     );
     object::assert_(
@@ -2471,7 +2471,7 @@ fn r#test_systemone_request_construction(__args: Args) -> Object {
             ),
             &Object::Int(3),
         ),
-        "unit/llm/systemone/test_systemone_exhaustive_suite.py:880",
+        "unit/llm/systemone/test_systemone_exhaustive_suite.py:891",
         None,
     );
     Object::None
@@ -2509,7 +2509,7 @@ fn r#test_systemone_usage_computation(__args: Args) -> Object {
             &object::getattr(&object::local(&r#usage, "usage"), "prompt_tokens"),
             &object::local(&r#prompt_tokens, "prompt_tokens"),
         ),
-        "unit/llm/systemone/test_systemone_exhaustive_suite.py:901",
+        "unit/llm/systemone/test_systemone_exhaustive_suite.py:912",
         None,
     );
     object::assert_(
@@ -2517,7 +2517,7 @@ fn r#test_systemone_usage_computation(__args: Args) -> Object {
             &object::getattr(&object::local(&r#usage, "usage"), "completion_tokens"),
             &object::local(&r#completion_tokens, "completion_tokens"),
         ),
-        "unit/llm/systemone/test_systemone_exhaustive_suite.py:902",
+        "unit/llm/systemone/test_systemone_exhaustive_suite.py:913",
         None,
     );
     object::assert_(
@@ -2528,7 +2528,7 @@ fn r#test_systemone_usage_computation(__args: Args) -> Object {
                 &object::local(&r#completion_tokens, "completion_tokens"),
             ),
         ),
-        "unit/llm/systemone/test_systemone_exhaustive_suite.py:903",
+        "unit/llm/systemone/test_systemone_exhaustive_suite.py:914",
         None,
     );
     Object::None

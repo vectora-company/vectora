@@ -42,7 +42,7 @@ fn r#test_learn_from_session_missing_thread_id_returns_error(__args: Args) -> Ob
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_learning.py:25",
+            "unit/test_tools_learning.py:27",
             None,
         );
         object::assert_(
@@ -50,7 +50,7 @@ fn r#test_learn_from_session_missing_thread_id_returns_error(__args: Args) -> Ob
                 &object::str_("thread_id"),
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("error")),
             ),
-            "unit/test_tools_learning.py:26",
+            "unit/test_tools_learning.py:28",
             None,
         );
         Object::None
@@ -220,7 +220,7 @@ fn r#test_learn_from_session_returns_deduped_proposal(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_tools_learning.py:74",
+            "unit/test_tools_learning.py:78",
             None,
         );
         object::assert_(
@@ -242,7 +242,7 @@ fn r#test_learn_from_session_returns_deduped_proposal(__args: Args) -> Object {
                 },
                 &object::list(vec![object::str_("Nova")]),
             ),
-            "unit/test_tools_learning.py:75",
+            "unit/test_tools_learning.py:79",
             None,
         );
         object::assert_(
@@ -250,7 +250,7 @@ fn r#test_learn_from_session_returns_deduped_proposal(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("facts")),
                 &object::list(vec![object::str_("fato durável")]),
             ),
-            "unit/test_tools_learning.py:76",
+            "unit/test_tools_learning.py:80",
             None,
         );
         Object::None
@@ -354,7 +354,7 @@ fn r#test_learn_from_session_no_signal_returns_empty_lists_not_error(__args: Arg
                     (object::str_("facts"), object::list(vec![])),
                 ]),
             ),
-            "unit/test_tools_learning.py:98",
+            "unit/test_tools_learning.py:102",
             None,
         );
         Object::None
@@ -423,7 +423,7 @@ fn r#test_install_learned_skill_calls_workspace_skills(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("installed"),
             ),
-            "unit/test_tools_learning.py:123",
+            "unit/test_tools_learning.py:127",
             None,
         );
         object::assert_(
@@ -434,7 +434,7 @@ fn r#test_install_learned_skill_calls_workspace_skills(__args: Args) -> Object {
                 ),
                 &object::str_("skill-aprendida"),
             ),
-            "unit/test_tools_learning.py:124",
+            "unit/test_tools_learning.py:128",
             None,
         );
         Object::None
@@ -515,7 +515,7 @@ fn r#test_install_learned_skill_duplicate_returns_error_not_exception(__args: Ar
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_learning.py:150",
+            "unit/test_tools_learning.py:154",
             None,
         );
         object::assert_(
@@ -523,7 +523,7 @@ fn r#test_install_learned_skill_duplicate_returns_error_not_exception(__args: Ar
                 &object::str_("já instalada"),
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("error")),
             ),
-            "unit/test_tools_learning.py:151",
+            "unit/test_tools_learning.py:155",
             None,
         );
         Object::None
@@ -631,7 +631,7 @@ fn r#test_install_learned_skill_mirrors_artifact_and_resolves_pending(__args: Ar
                     );
                     object::assert_(
                         &object::is(&object::local(&r#pending, "pending"), &Object::Bool(false)),
-                        "unit/test_tools_learning.py:189",
+                        "unit/test_tools_learning.py:193",
                         None,
                     );
                     Object::None
@@ -684,7 +684,7 @@ fn r#test_install_learned_skill_mirrors_artifact_and_resolves_pending(__args: Ar
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("installed"),
             ),
-            "unit/test_tools_learning.py:204",
+            "unit/test_tools_learning.py:208",
             None,
         );
         object::assert_(
@@ -698,7 +698,7 @@ fn r#test_install_learned_skill_mirrors_artifact_and_resolves_pending(__args: Ar
                 ),
                 &object::str_("skill_learned"),
             ),
-            "unit/test_tools_learning.py:205",
+            "unit/test_tools_learning.py:209",
             None,
         );
         object::assert_(
@@ -706,7 +706,7 @@ fn r#test_install_learned_skill_mirrors_artifact_and_resolves_pending(__args: Ar
                 &object::local(&r#resolve_calls, "resolve_calls"),
                 &object::list(vec![object::str_("t-mirror")]),
             ),
-            "unit/test_tools_learning.py:206",
+            "unit/test_tools_learning.py:210",
             None,
         );
         Object::None
@@ -822,7 +822,7 @@ fn r#test_save_learned_fact_persists_via_save_memory(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("saved"),
             ),
-            "unit/test_tools_learning.py:236",
+            "unit/test_tools_learning.py:242",
             None,
         );
         object::assert_(
@@ -836,7 +836,7 @@ fn r#test_save_learned_fact_persists_via_save_memory(__args: Args) -> Object {
                 ),
                 &object::str_("usuário prefere respostas curtas"),
             ),
-            "unit/test_tools_learning.py:237",
+            "unit/test_tools_learning.py:243",
             None,
         );
         object::assert_(
@@ -853,7 +853,7 @@ fn r#test_save_learned_fact_persists_via_save_memory(__args: Args) -> Object {
                     (object::str_("source"), object::str_("learn_from_session")),
                 ]),
             ),
-            "unit/test_tools_learning.py:238",
+            "unit/test_tools_learning.py:244",
             None,
         );
         Object::None
@@ -869,6 +869,7 @@ fn r#test_save_learned_fact_error_returns_status_error_not_raised(__args: Args) 
             let r#_boom_save_memory = r#_boom_save_memory.clone();
             move |__args: Args| -> Object {
                 let r#_boom_save_memory = r#_boom_save_memory.clone();
+                let mut r#_args = __args.rest(0);
                 let mut r#kwargs = __args.rest_kw(&[]);
                 object::coroutine(move || {
                     object::raise(object::call(
@@ -923,7 +924,7 @@ fn r#test_save_learned_fact_error_returns_status_error_not_raised(__args: Args) 
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_learning.py:260",
+            "unit/test_tools_learning.py:266",
             None,
         );
         object::assert_(
@@ -931,7 +932,7 @@ fn r#test_save_learned_fact_error_returns_status_error_not_raised(__args: Args) 
                 &object::str_("store indisponível"),
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("error")),
             ),
-            "unit/test_tools_learning.py:261",
+            "unit/test_tools_learning.py:267",
             None,
         );
         Object::None
@@ -1033,7 +1034,7 @@ fn r#test_apply_memory_consolidation_writes_section(__args: Args) -> Object {
                     (object::str_("category"), object::str_("decisions")),
                 ]),
             ),
-            "unit/test_tools_learning.py:291",
+            "unit/test_tools_learning.py:299",
             None,
         );
         r#path = object::div(
@@ -1046,7 +1047,7 @@ fn r#test_apply_memory_consolidation_writes_section(__args: Args) -> Object {
                 "exists",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_tools_learning.py:293",
+            "unit/test_tools_learning.py:301",
             None,
         );
         object::assert_(
@@ -1058,7 +1059,7 @@ fn r#test_apply_memory_consolidation_writes_section(__args: Args) -> Object {
                     Args::new(vec![], vec![("encoding", object::str_("utf-8"))]),
                 ),
             ),
-            "unit/test_tools_learning.py:294",
+            "unit/test_tools_learning.py:302",
             None,
         );
         Object::None
@@ -1118,7 +1119,7 @@ fn r#test_apply_memory_consolidation_invalid_category_returns_error_not_raised(
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_learning.py:313",
+            "unit/test_tools_learning.py:321",
             None,
         );
         object::assert_(
@@ -1126,7 +1127,7 @@ fn r#test_apply_memory_consolidation_invalid_category_returns_error_not_raised(
                 &object::str_("not-a-real-category"),
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("error")),
             ),
-            "unit/test_tools_learning.py:314",
+            "unit/test_tools_learning.py:322",
             None,
         );
         object::assert_(
@@ -1141,7 +1142,7 @@ fn r#test_apply_memory_consolidation_invalid_category_returns_error_not_raised(
                     vec![],
                 ),
             )),
-            "unit/test_tools_learning.py:315",
+            "unit/test_tools_learning.py:323",
             None,
         );
         Object::None
@@ -1227,7 +1228,7 @@ fn r#test_apply_memory_consolidation_unchanged_content_returns_unchanged(__args:
                     (object::str_("category"), object::str_("gotchas")),
                 ]),
             ),
-            "unit/test_tools_learning.py:336",
+            "unit/test_tools_learning.py:344",
             None,
         );
         Object::None

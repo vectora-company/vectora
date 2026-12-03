@@ -3,6 +3,7 @@
 pub mod backup_manifest;
 pub mod benchmark;
 pub mod dev_stack;
+pub mod dsn;
 pub mod factory;
 pub mod lancedb;
 pub mod migrations;

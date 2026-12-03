@@ -169,7 +169,7 @@ fn r#test_validates_only_the_requested_workspace_project(__args: Args) -> Object
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("passed"),
             ),
-            "unit/test_godot_workbench_endpoint.py:55",
+            "unit/test_godot_workbench_endpoint.py:57",
             None,
         );
         object::assert_(
@@ -177,7 +177,7 @@ fn r#test_validates_only_the_requested_workspace_project(__args: Args) -> Object
                 &object::getattr(&object::local(&r#invoke, "invoke"), "await_args"),
                 &Object::None,
             ),
-            "unit/test_godot_workbench_endpoint.py:56",
+            "unit/test_godot_workbench_endpoint.py:58",
             None,
         );
         let __values1 = object::unpack(
@@ -201,7 +201,7 @@ fn r#test_validates_only_the_requested_workspace_project(__args: Args) -> Object
                     (object::str_("timeout_seconds"), Object::Int(120)),
                 ]),
             ),
-            "unit/test_godot_workbench_endpoint.py:58",
+            "unit/test_godot_workbench_endpoint.py:60",
             None,
         );
         object::assert_(
@@ -209,7 +209,7 @@ fn r#test_validates_only_the_requested_workspace_project(__args: Args) -> Object
                 &object::getattr(&object::local(&r#context, "context"), "workspace_id"),
                 &object::str_("ws"),
             ),
-            "unit/test_godot_workbench_endpoint.py:63",
+            "unit/test_godot_workbench_endpoint.py:65",
             None,
         );
         object::assert_(
@@ -217,7 +217,7 @@ fn r#test_validates_only_the_requested_workspace_project(__args: Args) -> Object
                 &object::getattr(&object::local(&r#context, "context"), "user_id"),
                 &object::str_("user-1"),
             ),
-            "unit/test_godot_workbench_endpoint.py:64",
+            "unit/test_godot_workbench_endpoint.py:66",
             None,
         );
         object::assert_(
@@ -228,7 +228,7 @@ fn r#test_validates_only_the_requested_workspace_project(__args: Args) -> Object
                 ),
                 &object::str_("/opt/godot/Godot"),
             ),
-            "unit/test_godot_workbench_endpoint.py:65",
+            "unit/test_godot_workbench_endpoint.py:67",
             None,
         );
         Object::None
@@ -301,7 +301,7 @@ fn r#test_rejects_untrusted_workspace_before_tool_execution(__args: Args) -> Obj
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_godot_workbench_endpoint.py:83",
+            "unit/test_godot_workbench_endpoint.py:87",
             None,
         );
         Object::None
@@ -374,7 +374,7 @@ fn r#test_rejects_remote_workspace(__args: Args) -> Object {
                 ),
                 &Object::Int(409),
             ),
-            "unit/test_godot_workbench_endpoint.py:101",
+            "unit/test_godot_workbench_endpoint.py:105",
             None,
         );
         Object::None
@@ -464,7 +464,7 @@ fn r#test_obeys_disabled_tool_policy(__args: Args) -> Object {
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_godot_workbench_endpoint.py:121",
+            "unit/test_godot_workbench_endpoint.py:125",
             None,
         );
         Object::None
@@ -587,7 +587,7 @@ fn r#test_enforces_a_total_timeout_for_all_validation_stages(__args: Args) -> Ob
                 ),
                 &Object::Int(504),
             ),
-            "unit/test_godot_workbench_endpoint.py:146",
+            "unit/test_godot_workbench_endpoint.py:152",
             None,
         );
         Object::None

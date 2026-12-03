@@ -42,7 +42,6 @@ fn r#_sem_cache_de_prompt(__args: Args) -> Object {
 
 fn r#_client(__args: Args) -> Object {
     let mut r#handler = __args.bind(0, "handler", None);
-    let mut r#kwargs = __args.rest_kw(&["handler"]);
     let mut r#http_client = Object::Unbound;
     r#http_client = object::call(
         &object::name("backend.llm.anthropic.client.AnthropicClient"),
@@ -77,8 +76,7 @@ fn r#_client(__args: Args) -> Object {
                 ("model", object::str_("claude-sonnet-test")),
                 ("client", object::local(&r#http_client, "http_client")),
             ],
-        )
-        .spread(None, Some(object::local(&r#kwargs, "kwargs"))),
+        ),
     );
     Object::None
 }
@@ -162,7 +160,7 @@ fn r#TestAgenerate__test_prompt_simples_devolve_conteudo(__args: Args) -> Object
                 ),
                 &object::str_("Olá da Anthropic"),
             ),
-            "unit/test_anthropic_chat_client.py:62",
+            "unit/test_anthropic_chat_client.py:67",
             None,
         );
         object::assert_(
@@ -170,7 +168,7 @@ fn r#TestAgenerate__test_prompt_simples_devolve_conteudo(__args: Args) -> Object
                 &object::getattr(&object::local(&r#resultado, "resultado"), "role"),
                 &object::name("backend.vtypes.message.MessageRole.ASSISTANT"),
             ),
-            "unit/test_anthropic_chat_client.py:63",
+            "unit/test_anthropic_chat_client.py:68",
             None,
         );
         Object::None
@@ -358,49 +356,70 @@ fn r#TestConversaoDeMensagens__test_system_vira_parametro_top_level_e_roles_trad
                 ),
                 &object::str_("sistema"),
             ),
-            "unit/test_anthropic_chat_client.py:91",
+            "unit/test_anthropic_chat_client.py:96",
             None,
         );
         object::assert_(
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item3 in object::iter(&object::getitem(
-                        &object::local(&r#capturado, "capturado"),
-                        &object::str_("messages"),
+                    for __item3 in object::iter(&object::call(
+                        &object::name("tests.json_values.as_list"),
+                        Args::new(
+                            vec![object::call(
+                                &object::name("tests.json_values.dig"),
+                                Args::new(
+                                    vec![
+                                        object::local(&r#capturado, "capturado"),
+                                        object::str_("messages"),
+                                    ],
+                                    vec![],
+                                ),
+                            )],
+                            vec![],
+                        ),
                     )) {
                         let mut r#m = Object::Unbound;
                         r#m = __item3;
-                        __out.push(object::getitem(
-                            &object::local(&r#m, "m"),
-                            &object::str_("role"),
+                        __out.push(object::call(
+                            &object::name("tests.json_values.dig"),
+                            Args::new(vec![object::local(&r#m, "m"), object::str_("role")], vec![]),
                         ));
                     }
                     object::list(__out)
                 },
                 &object::list(vec![object::str_("user"), object::str_("assistant")]),
             ),
-            "unit/test_anthropic_chat_client.py:92",
+            "unit/test_anthropic_chat_client.py:97",
             None,
         );
         object::assert_(
             &object::not_in(&object::str_("system"), &{
                 let mut __out = Vec::new();
-                for __item4 in object::iter(&object::getitem(
-                    &object::local(&r#capturado, "capturado"),
-                    &object::str_("messages"),
+                for __item4 in object::iter(&object::call(
+                    &object::name("tests.json_values.as_list"),
+                    Args::new(
+                        vec![object::getitem(
+                            &object::local(&r#capturado, "capturado"),
+                            &object::str_("messages"),
+                        )],
+                        vec![],
+                    ),
                 )) {
                     let mut r#m = Object::Unbound;
                     r#m = __item4;
                     __out.push(object::call_method(
-                        &object::local(&r#m, "m"),
+                        &object::call(
+                            &object::name("tests.json_values.as_object"),
+                            Args::new(vec![object::local(&r#m, "m")], vec![]),
+                        ),
                         "get",
                         Args::new(vec![object::str_("role")], vec![]),
                     ));
                 }
                 object::list(__out)
             }),
-            "unit/test_anthropic_chat_client.py:93",
+            "unit/test_anthropic_chat_client.py:101",
             None,
         );
         Object::None
@@ -497,64 +516,99 @@ fn r#TestConversaoDeMensagens__test_tool_message_vira_user_com_bloco_tool_result
                 vec![],
             ),
         ));
-        r#tool_msg = object::getitem(
-            &object::getitem(
-                &object::local(&r#capturado, "capturado"),
-                &object::str_("messages"),
+        r#tool_msg = object::call(
+            &object::name("tests.json_values.dig"),
+            Args::new(
+                vec![
+                    object::local(&r#capturado, "capturado"),
+                    object::str_("messages"),
+                    object::neg(&Object::Int(1)),
+                ],
+                vec![],
             ),
-            &object::neg(&Object::Int(1)),
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::local(&r#tool_msg, "tool_msg"),
-                    &object::str_("role"),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![object::local(&r#tool_msg, "tool_msg"), object::str_("role")],
+                        vec![],
+                    ),
                 ),
                 &object::str_("user"),
             ),
-            "unit/test_anthropic_chat_client.py:117",
+            "unit/test_anthropic_chat_client.py:127",
             None,
         );
-        r#bloco = object::getitem(
-            &object::getitem(
-                &object::local(&r#tool_msg, "tool_msg"),
-                &object::str_("content"),
+        r#bloco = object::call(
+            &object::name("tests.json_values.dig"),
+            Args::new(
+                vec![
+                    object::local(&r#tool_msg, "tool_msg"),
+                    object::str_("content"),
+                    Object::Int(0),
+                ],
+                vec![],
             ),
-            &Object::Int(0),
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(&object::local(&r#bloco, "bloco"), &object::str_("type")),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![object::local(&r#bloco, "bloco"), object::str_("type")],
+                        vec![],
+                    ),
+                ),
                 &object::str_("tool_result"),
             ),
-            "unit/test_anthropic_chat_client.py:119",
+            "unit/test_anthropic_chat_client.py:129",
             None,
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::local(&r#bloco, "bloco"),
-                    &object::str_("tool_use_id"),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#bloco, "bloco"),
+                            object::str_("tool_use_id"),
+                        ],
+                        vec![],
+                    ),
                 ),
                 &object::str_("call_1"),
             ),
-            "unit/test_anthropic_chat_client.py:120",
+            "unit/test_anthropic_chat_client.py:130",
             None,
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(&object::local(&r#bloco, "bloco"), &object::str_("content")),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![object::local(&r#bloco, "bloco"), object::str_("content")],
+                        vec![],
+                    ),
+                ),
                 &object::str_("resultado"),
             ),
-            "unit/test_anthropic_chat_client.py:121",
+            "unit/test_anthropic_chat_client.py:131",
             None,
         );
         object::assert_(
             &object::is(
-                &object::getitem(&object::local(&r#bloco, "bloco"), &object::str_("is_error")),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![object::local(&r#bloco, "bloco"), object::str_("is_error")],
+                        vec![],
+                    ),
+                ),
                 &Object::Bool(true),
             ),
-            "unit/test_anthropic_chat_client.py:122",
+            "unit/test_anthropic_chat_client.py:132",
             None,
         );
         Object::None
@@ -667,30 +721,44 @@ fn r#TestConversaoDeMensagens__test_assistant_com_tool_calls_vira_blocos_text_e_
                 vec![],
             ),
         ));
-        r#blocos = object::getitem(
-            &object::getitem(
-                &object::getitem(
-                    &object::local(&r#capturado, "capturado"),
-                    &object::str_("messages"),
-                ),
-                &object::neg(&Object::Int(1)),
+        r#blocos = object::call(
+            &object::name("tests.json_values.dig"),
+            Args::new(
+                vec![
+                    object::local(&r#capturado, "capturado"),
+                    object::str_("messages"),
+                    object::neg(&Object::Int(1)),
+                    object::str_("content"),
+                ],
+                vec![],
             ),
-            &object::str_("content"),
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(&object::local(&r#blocos, "blocos"), &Object::Int(0)),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![object::local(&r#blocos, "blocos"), Object::Int(0)],
+                        vec![],
+                    ),
+                ),
                 &object::dict(vec![
                     (object::str_("type"), object::str_("text")),
                     (object::str_("text"), object::str_("vou chamar a tool")),
                 ]),
             ),
-            "unit/test_anthropic_chat_client.py:144",
+            "unit/test_anthropic_chat_client.py:154",
             None,
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(&object::local(&r#blocos, "blocos"), &Object::Int(1)),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![object::local(&r#blocos, "blocos"), Object::Int(1)],
+                        vec![],
+                    ),
+                ),
                 &object::dict(vec![
                     (object::str_("type"), object::str_("tool_use")),
                     (object::str_("id"), object::str_("call_1")),
@@ -701,7 +769,7 @@ fn r#TestConversaoDeMensagens__test_assistant_com_tool_calls_vira_blocos_text_e_
                     ),
                 ]),
             ),
-            "unit/test_anthropic_chat_client.py:145",
+            "unit/test_anthropic_chat_client.py:155",
             None,
         );
         Object::None
@@ -861,15 +929,17 @@ fn r#TestConversaoDeMensagens__test_bloco_de_imagem_nao_e_descartado(__args: Arg
                 vec![],
             ),
         ));
-        r#partes = object::getitem(
-            &object::getitem(
-                &object::getitem(
-                    &object::local(&r#capturado, "capturado"),
-                    &object::str_("messages"),
-                ),
-                &Object::Int(0),
+        r#partes = object::call(
+            &object::name("tests.json_values.dig"),
+            Args::new(
+                vec![
+                    object::local(&r#capturado, "capturado"),
+                    object::str_("messages"),
+                    Object::Int(0),
+                    object::str_("content"),
+                ],
+                vec![],
             ),
-            &object::str_("content"),
         );
         object::assert_(
             &object::in_(
@@ -877,9 +947,12 @@ fn r#TestConversaoDeMensagens__test_bloco_de_imagem_nao_e_descartado(__args: Arg
                     (object::str_("type"), object::str_("text")),
                     (object::str_("text"), object::str_("olha essa imagem")),
                 ]),
-                &object::local(&r#partes, "partes"),
+                &object::call(
+                    &object::name("tests.json_values.as_list"),
+                    Args::new(vec![object::local(&r#partes, "partes")], vec![]),
+                ),
             ),
-            "unit/test_anthropic_chat_client.py:185",
+            "unit/test_anthropic_chat_client.py:195",
             None,
         );
         object::assert_(
@@ -895,9 +968,12 @@ fn r#TestConversaoDeMensagens__test_bloco_de_imagem_nao_e_descartado(__args: Arg
                         ]),
                     ),
                 ]),
-                &object::local(&r#partes, "partes"),
+                &object::call(
+                    &object::name("tests.json_values.as_list"),
+                    Args::new(vec![object::local(&r#partes, "partes")], vec![]),
+                ),
             ),
-            "unit/test_anthropic_chat_client.py:186",
+            "unit/test_anthropic_chat_client.py:196",
             None,
         );
         Object::None
@@ -981,15 +1057,17 @@ fn r#TestConversaoDeMensagens__test_imagem_com_url_direta_vira_bloco_source_url(
                 vec![],
             ),
         ));
-        r#partes = object::getitem(
-            &object::getitem(
-                &object::getitem(
-                    &object::local(&r#capturado, "capturado"),
-                    &object::str_("messages"),
-                ),
-                &Object::Int(0),
+        r#partes = object::call(
+            &object::name("tests.json_values.dig"),
+            Args::new(
+                vec![
+                    object::local(&r#capturado, "capturado"),
+                    object::str_("messages"),
+                    Object::Int(0),
+                    object::str_("content"),
+                ],
+                vec![],
             ),
-            &object::str_("content"),
         );
         object::assert_(
             &object::in_(
@@ -1006,9 +1084,12 @@ fn r#TestConversaoDeMensagens__test_imagem_com_url_direta_vira_bloco_source_url(
                         ]),
                     ),
                 ]),
-                &object::local(&r#partes, "partes"),
+                &object::call(
+                    &object::name("tests.json_values.as_list"),
+                    Args::new(vec![object::local(&r#partes, "partes")], vec![]),
+                ),
             ),
-            "unit/test_anthropic_chat_client.py:210",
+            "unit/test_anthropic_chat_client.py:220",
             None,
         );
         Object::None
@@ -1095,7 +1176,7 @@ fn r#TestToolCalling__test_tool_spec_vira_schema_nativo_anthropic(__args: Args) 
         );
         object::assert_(
             &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-            "unit/test_anthropic_chat_client.py:237",
+            "unit/test_anthropic_chat_client.py:247",
             None,
         );
         object::await_(object::call_method(
@@ -1118,32 +1199,51 @@ fn r#TestToolCalling__test_tool_spec_vira_schema_nativo_anthropic(__args: Args) 
                 vec![("tools", object::list(vec![object::local(&r#spec, "spec")]))],
             ),
         ));
-        r#tool = object::getitem(
-            &object::getitem(
-                &object::local(&r#capturado, "capturado"),
-                &object::str_("tools"),
+        r#tool = object::call(
+            &object::name("tests.json_values.dig"),
+            Args::new(
+                vec![
+                    object::local(&r#capturado, "capturado"),
+                    object::str_("tools"),
+                    Object::Int(0),
+                ],
+                vec![],
             ),
-            &Object::Int(0),
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(&object::local(&r#tool, "tool"), &object::str_("name")),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![object::local(&r#tool, "tool"), object::str_("name")],
+                        vec![],
+                    ),
+                ),
                 &object::str_("buscar"),
             ),
-            "unit/test_anthropic_chat_client.py:244",
+            "unit/test_anthropic_chat_client.py:254",
             None,
         );
         object::assert_(
             &object::in_(
                 &object::str_("input_schema"),
-                &object::local(&r#tool, "tool"),
+                &object::call(
+                    &object::name("tests.json_values.as_container"),
+                    Args::new(vec![object::local(&r#tool, "tool")], vec![]),
+                ),
             ),
-            "unit/test_anthropic_chat_client.py:245",
+            "unit/test_anthropic_chat_client.py:255",
             None,
         );
         object::assert_(
-            &object::not_in(&object::str_("type"), &object::local(&r#tool, "tool")),
-            "unit/test_anthropic_chat_client.py:246",
+            &object::not_in(
+                &object::str_("type"),
+                &object::call(
+                    &object::name("tests.json_values.as_container"),
+                    Args::new(vec![object::local(&r#tool, "tool")], vec![]),
+                ),
+            ),
+            "unit/test_anthropic_chat_client.py:256",
             None,
         );
         Object::None
@@ -1231,7 +1331,7 @@ fn r#TestToolCalling__test_tool_use_nao_streaming_volta_montada(__args: Args) ->
                     ),
                 )]),
             ),
-            "unit/test_anthropic_chat_client.py:268",
+            "unit/test_anthropic_chat_client.py:280",
             None,
         );
         object::assert_(
@@ -1239,7 +1339,7 @@ fn r#TestToolCalling__test_tool_use_nao_streaming_volta_montada(__args: Args) ->
                 &object::getattr(&object::local(&r#resultado, "resultado"), "finish_reason"),
                 &object::str_("tool_calls"),
             ),
-            "unit/test_anthropic_chat_client.py:271",
+            "unit/test_anthropic_chat_client.py:283",
             None,
         );
         Object::None
@@ -1378,7 +1478,7 @@ fn r#TestStreaming__test_chunks_de_texto_saem_na_ordem(__args: Args) -> Object {
         );
         object::assert_(
             &object::cmp_eq(&object::local(&r#text, "text"), &object::str_("Oi mundo")),
-            "unit/test_anthropic_chat_client.py:299",
+            "unit/test_anthropic_chat_client.py:311",
             None,
         );
         Object::None
@@ -1452,7 +1552,7 @@ fn r#TestStreaming__test_stream_sem_nenhum_chunk_util_nao_trava(__args: Args) ->
         };
         object::assert_(
             &object::cmp_eq(&object::local(&r#chunks, "chunks"), &object::list(vec![])),
-            "unit/test_anthropic_chat_client.py:315",
+            "unit/test_anthropic_chat_client.py:327",
             None,
         );
         Object::None
@@ -1656,7 +1756,7 @@ fn r#TestStreamingToolCallsEUsage__test_tool_call_fragmentada_em_varios_deltas_s
                 &object::local(&r#fragments, "fragments"),
                 &object::str_("{\"path\":\"a.py\"}"),
             ),
-            "unit/test_anthropic_chat_client.py:353",
+            "unit/test_anthropic_chat_client.py:365",
             None,
         );
         object::assert_(
@@ -1664,7 +1764,7 @@ fn r#TestStreamingToolCallsEUsage__test_tool_call_fragmentada_em_varios_deltas_s
                 &object::local(&r#ids, "ids"),
                 &object::set(vec![object::str_("call_1")]),
             ),
-            "unit/test_anthropic_chat_client.py:354",
+            "unit/test_anthropic_chat_client.py:366",
             None,
         );
         object::assert_(
@@ -1672,7 +1772,7 @@ fn r#TestStreamingToolCallsEUsage__test_tool_call_fragmentada_em_varios_deltas_s
                 &object::local(&r#names, "names"),
                 &object::set(vec![object::str_("file_read")]),
             ),
-            "unit/test_anthropic_chat_client.py:357",
+            "unit/test_anthropic_chat_client.py:369",
             None,
         );
         Object::None
@@ -1794,7 +1894,7 @@ fn r#TestStreamingToolCallsEUsage__test_usage_de_message_delta_vira_usage_metada
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_anthropic_chat_client.py:387",
+            "unit/test_anthropic_chat_client.py:399",
             None,
         );
         object::assert_(
@@ -1812,7 +1912,7 @@ fn r#TestStreamingToolCallsEUsage__test_usage_de_message_delta_vira_usage_metada
                     (object::str_("total_tokens"), Object::Int(13)),
                 ]),
             ),
-            "unit/test_anthropic_chat_client.py:388",
+            "unit/test_anthropic_chat_client.py:400",
             None,
         );
         Object::None
@@ -1899,7 +1999,7 @@ fn r#TestPromptCache__test_marks_tools_system_and_last_messages(__args: Args) ->
                 ),
             ),
         ),
-        "unit/test_anthropic_chat_client.py:413",
+        "unit/test_anthropic_chat_client.py:427",
         None,
     );
     object::assert_(
@@ -1918,7 +2018,7 @@ fn r#TestPromptCache__test_marks_tools_system_and_last_messages(__args: Args) ->
             ),
             &object::dict(vec![(object::str_("type"), object::str_("ephemeral"))]),
         ),
-        "unit/test_anthropic_chat_client.py:414",
+        "unit/test_anthropic_chat_client.py:428",
         None,
     );
     object::assert_(
@@ -1937,7 +2037,7 @@ fn r#TestPromptCache__test_marks_tools_system_and_last_messages(__args: Args) ->
             ),
             &object::dict(vec![(object::str_("type"), object::str_("ephemeral"))]),
         ),
-        "unit/test_anthropic_chat_client.py:415",
+        "unit/test_anthropic_chat_client.py:429",
         None,
     );
     object::assert_(
@@ -1956,7 +2056,7 @@ fn r#TestPromptCache__test_marks_tools_system_and_last_messages(__args: Args) ->
             ),
             &object::str_("um"),
         ),
-        "unit/test_anthropic_chat_client.py:416",
+        "unit/test_anthropic_chat_client.py:430",
         None,
     );
     object::assert_(
@@ -1974,7 +2074,7 @@ fn r#TestPromptCache__test_marks_tools_system_and_last_messages(__args: Args) ->
                 vec![],
             ),
         ),
-        "unit/test_anthropic_chat_client.py:417",
+        "unit/test_anthropic_chat_client.py:431",
         None,
     );
     object::assert_(
@@ -1995,7 +2095,7 @@ fn r#TestPromptCache__test_marks_tools_system_and_last_messages(__args: Args) ->
             ),
             &object::str_("três"),
         ),
-        "unit/test_anthropic_chat_client.py:418",
+        "unit/test_anthropic_chat_client.py:432",
         None,
     );
     object::assert_(
@@ -2013,7 +2113,7 @@ fn r#TestPromptCache__test_marks_tools_system_and_last_messages(__args: Args) ->
                 vec![],
             ),
         ),
-        "unit/test_anthropic_chat_client.py:419",
+        "unit/test_anthropic_chat_client.py:433",
         None,
     );
     Object::None
@@ -2062,7 +2162,7 @@ fn r#TestPromptCache__test_disabled_does_not_change_body(__args: Args) -> Object
                 ),
             ]),
         ),
-        "unit/test_anthropic_chat_client.py:431",
+        "unit/test_anthropic_chat_client.py:447",
         None,
     );
     Object::None
@@ -2121,7 +2221,7 @@ fn r#test_anthropic_usage_sums_cache_and_exposes_cache_read(__args: Args) -> Obj
                 (object::str_("cache_write_tokens"), Object::Int(50)),
             ]),
         ),
-        "unit/test_anthropic_chat_client.py:449",
+        "unit/test_anthropic_chat_client.py:465",
         None,
     );
     Object::None

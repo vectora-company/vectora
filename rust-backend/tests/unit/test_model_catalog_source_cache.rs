@@ -140,7 +140,7 @@ fn r#test_fonte_que_respondeu_nao_e_reconsultada_dentro_do_ttl(__args: Args) -> 
                         && object::truthy(&object::cmp_eq(&__c1, &__c2)),
                 )
             },
-            "unit/test_model_catalog_source_cache.py:43",
+            "unit/test_model_catalog_source_cache.py:44",
             None,
         );
         object::assert_(
@@ -151,7 +151,7 @@ fn r#test_fonte_que_respondeu_nao_e_reconsultada_dentro_do_ttl(__args: Args) -> 
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_model_catalog_source_cache.py:44",
+            "unit/test_model_catalog_source_cache.py:45",
             None,
         );
         Object::None
@@ -209,7 +209,7 @@ fn r#test_fonte_que_falhou_e_reconsultada_depois_de_15s_e_passa_a_listar(__args:
                 )),
                 &Object::None,
             ),
-            "unit/test_model_catalog_source_cache.py:55",
+            "unit/test_model_catalog_source_cache.py:56",
             None,
         );
         object::setitem(
@@ -234,7 +234,7 @@ fn r#test_fonte_que_falhou_e_reconsultada_depois_de_15s_e_passa_a_listar(__args:
                 )),
                 &Object::None,
             ),
-            "unit/test_model_catalog_source_cache.py:58",
+            "unit/test_model_catalog_source_cache.py:59",
             None,
         );
         object::assert_(
@@ -245,7 +245,7 @@ fn r#test_fonte_que_falhou_e_reconsultada_depois_de_15s_e_passa_a_listar(__args:
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_model_catalog_source_cache.py:59",
+            "unit/test_model_catalog_source_cache.py:60",
             None,
         );
         object::setitem(
@@ -270,7 +270,7 @@ fn r#test_fonte_que_falhou_e_reconsultada_depois_de_15s_e_passa_a_listar(__args:
                     object::list(vec![object::str_("omni")]),
                 )]),
             ),
-            "unit/test_model_catalog_source_cache.py:62",
+            "unit/test_model_catalog_source_cache.py:63",
             None,
         );
         object::assert_(
@@ -281,7 +281,7 @@ fn r#test_fonte_que_falhou_e_reconsultada_depois_de_15s_e_passa_a_listar(__args:
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_model_catalog_source_cache.py:63",
+            "unit/test_model_catalog_source_cache.py:64",
             None,
         );
         Object::None
@@ -363,7 +363,7 @@ fn r#test_fonte_que_respondeu_so_expira_depois_de_10_minutos(__args: Args) -> Ob
                     object::list(vec![Object::Int(1)]),
                 )]),
             ),
-            "unit/test_model_catalog_source_cache.py:76",
+            "unit/test_model_catalog_source_cache.py:77",
             None,
         );
         object::setitem(
@@ -388,7 +388,7 @@ fn r#test_fonte_que_respondeu_so_expira_depois_de_10_minutos(__args: Args) -> Ob
                     object::list(vec![Object::Int(2)]),
                 )]),
             ),
-            "unit/test_model_catalog_source_cache.py:78",
+            "unit/test_model_catalog_source_cache.py:79",
             None,
         );
         Object::None
@@ -471,7 +471,7 @@ fn r#test_falha_gera_log_curto_sem_traceback(__args: Args) -> Object {
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_model_catalog_source_cache.py:91",
+            "unit/test_model_catalog_source_cache.py:92",
             None,
         );
         object::assert_(
@@ -479,7 +479,7 @@ fn r#test_falha_gera_log_curto_sem_traceback(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#record, "record"), "exc_info"),
                 &Object::None,
             ),
-            "unit/test_model_catalog_source_cache.py:92",
+            "unit/test_model_catalog_source_cache.py:93",
             None,
         );
         Object::None
@@ -535,7 +535,7 @@ fn r#test_http_status_falha_registra_codigo_sem_body(__args: Args) -> Object {
                     )),
                     &Object::None,
                 ),
-                "unit/test_model_catalog_source_cache.py:107",
+                "unit/test_model_catalog_source_cache.py:108",
                 None,
             );
             Flow::Normal
@@ -579,7 +579,7 @@ fn r#test_http_status_falha_registra_codigo_sem_body(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#record, "record"), "levelname"),
                 &object::str_("WARNING"),
             ),
-            "unit/test_model_catalog_source_cache.py:112",
+            "unit/test_model_catalog_source_cache.py:113",
             None,
         );
         object::assert_(
@@ -591,7 +591,7 @@ fn r#test_http_status_falha_registra_codigo_sem_body(__args: Args) -> Object {
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_model_catalog_source_cache.py:113",
+            "unit/test_model_catalog_source_cache.py:114",
             None,
         );
         object::assert_(
@@ -603,7 +603,7 @@ fn r#test_http_status_falha_registra_codigo_sem_body(__args: Args) -> Object {
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_model_catalog_source_cache.py:114",
+            "unit/test_model_catalog_source_cache.py:115",
             None,
         );
         object::assert_(
@@ -615,7 +615,7 @@ fn r#test_http_status_falha_registra_codigo_sem_body(__args: Args) -> Object {
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_model_catalog_source_cache.py:115",
+            "unit/test_model_catalog_source_cache.py:116",
             None,
         );
         object::assert_(
@@ -623,7 +623,7 @@ fn r#test_http_status_falha_registra_codigo_sem_body(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#record, "record"), "exc_info"),
                 &Object::None,
             ),
-            "unit/test_model_catalog_source_cache.py:116",
+            "unit/test_model_catalog_source_cache.py:117",
             None,
         );
         Object::None
@@ -694,7 +694,7 @@ fn r#test_chaves_diferentes_nao_compartilham_cache(__args: Args) -> Object {
                     )]),
                 ]),
             ),
-            "unit/test_model_catalog_source_cache.py:130",
+            "unit/test_model_catalog_source_cache.py:131",
             None,
         );
         Object::None

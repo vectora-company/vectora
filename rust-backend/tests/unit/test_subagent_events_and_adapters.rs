@@ -28,7 +28,7 @@ fn r#_parse(__args: Args) -> Object {
             "startswith",
             Args::new(vec![object::str_("data: ")], vec![]),
         ),
-        "unit/test_subagent_events_and_adapters.py:22",
+        "unit/test_subagent_events_and_adapters.py:27",
         None,
     );
     return object::call(
@@ -65,7 +65,7 @@ fn r#TestSubagentOutputEventSchema__test_thinking_event_foi_removido(__args: Arg
                 vec![],
             ),
         )),
-        "unit/test_subagent_events_and_adapters.py:38",
+        "unit/test_subagent_events_and_adapters.py:43",
         None,
     );
     Object::None
@@ -107,7 +107,7 @@ fn r#TestSubagentOutputEventSchema__test_campos_e_defaults(__args: Args) -> Obje
             &object::getattr(&object::local(&r#e, "e"), "subagent_type"),
             &object::str_("coder"),
         ),
-        "unit/test_subagent_events_and_adapters.py:44",
+        "unit/test_subagent_events_and_adapters.py:49",
         None,
     );
     object::assert_(
@@ -115,7 +115,7 @@ fn r#TestSubagentOutputEventSchema__test_campos_e_defaults(__args: Args) -> Obje
             &object::getattr(&object::local(&r#e, "e"), "status"),
             &object::str_("running"),
         ),
-        "unit/test_subagent_events_and_adapters.py:45",
+        "unit/test_subagent_events_and_adapters.py:50",
         None,
     );
     object::assert_(
@@ -123,7 +123,7 @@ fn r#TestSubagentOutputEventSchema__test_campos_e_defaults(__args: Args) -> Obje
             &object::getattr(&object::local(&r#e, "e"), "content"),
             &object::str_(""),
         ),
-        "unit/test_subagent_events_and_adapters.py:46",
+        "unit/test_subagent_events_and_adapters.py:51",
         None,
     );
     object::assert_(
@@ -131,7 +131,7 @@ fn r#TestSubagentOutputEventSchema__test_campos_e_defaults(__args: Args) -> Obje
             &object::getattr(&object::local(&r#e, "e"), "description"),
             &object::str_(""),
         ),
-        "unit/test_subagent_events_and_adapters.py:47",
+        "unit/test_subagent_events_and_adapters.py:52",
         None,
     );
     r#full = object::call(
@@ -153,7 +153,7 @@ fn r#TestSubagentOutputEventSchema__test_campos_e_defaults(__args: Args) -> Obje
             &object::getattr(&object::local(&r#full, "full"), "status"),
             &object::str_("complete"),
         ),
-        "unit/test_subagent_events_and_adapters.py:57",
+        "unit/test_subagent_events_and_adapters.py:62",
         None,
     );
     object::assert_(
@@ -161,7 +161,7 @@ fn r#TestSubagentOutputEventSchema__test_campos_e_defaults(__args: Args) -> Obje
             &object::getattr(&object::local(&r#full, "full"), "content"),
             &object::str_("achei X"),
         ),
-        "unit/test_subagent_events_and_adapters.py:58",
+        "unit/test_subagent_events_and_adapters.py:63",
         None,
     );
     object::assert_(
@@ -169,7 +169,7 @@ fn r#TestSubagentOutputEventSchema__test_campos_e_defaults(__args: Args) -> Obje
             &object::getattr(&object::local(&r#full, "full"), "is_delta"),
             &Object::Bool(true),
         ),
-        "unit/test_subagent_events_and_adapters.py:59",
+        "unit/test_subagent_events_and_adapters.py:64",
         None,
     );
     Object::None
@@ -215,7 +215,7 @@ fn r#TestSubagentOutputEventSchema__test_encode_tem_type_subagent_output(__args:
             &object::getitem(&object::local(&r#data, "data"), &object::str_("type")),
             &object::str_("subagent_output"),
         ),
-        "unit/test_subagent_events_and_adapters.py:68",
+        "unit/test_subagent_events_and_adapters.py:73",
         None,
     );
     object::assert_(
@@ -226,7 +226,7 @@ fn r#TestSubagentOutputEventSchema__test_encode_tem_type_subagent_output(__args:
             ),
             &object::str_("coder"),
         ),
-        "unit/test_subagent_events_and_adapters.py:69",
+        "unit/test_subagent_events_and_adapters.py:74",
         None,
     );
     Object::None
@@ -241,7 +241,7 @@ fn r#TestSubagentOutputEventSchema__test_no_stream_payload_union(__args: Args) -
     );
     object::assert_(
         &object::is_not(&object::local(&r#e, "e"), &Object::None),
-        "unit/test_subagent_events_and_adapters.py:75",
+        "unit/test_subagent_events_and_adapters.py:80",
         None,
     );
     Object::None
@@ -347,7 +347,7 @@ fn r#TestSubagentOutputEventSchema__test_subagent_output_running_and_complete_vi
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_subagent_events_and_adapters.py:114",
+            "unit/test_subagent_events_and_adapters.py:119",
             None,
         );
         object::assert_(
@@ -358,7 +358,7 @@ fn r#TestSubagentOutputEventSchema__test_subagent_output_running_and_complete_vi
                 ),
                 &object::str_("running"),
             ),
-            "unit/test_subagent_events_and_adapters.py:115",
+            "unit/test_subagent_events_and_adapters.py:120",
             None,
         );
         object::assert_(
@@ -369,7 +369,7 @@ fn r#TestSubagentOutputEventSchema__test_subagent_output_running_and_complete_vi
                 ),
                 &object::str_("coder"),
             ),
-            "unit/test_subagent_events_and_adapters.py:116",
+            "unit/test_subagent_events_and_adapters.py:121",
             None,
         );
         object::assert_(
@@ -380,7 +380,7 @@ fn r#TestSubagentOutputEventSchema__test_subagent_output_running_and_complete_vi
                 ),
                 &object::str_("r1"),
             ),
-            "unit/test_subagent_events_and_adapters.py:117",
+            "unit/test_subagent_events_and_adapters.py:122",
             None,
         );
         object::assert_(
@@ -391,7 +391,7 @@ fn r#TestSubagentOutputEventSchema__test_subagent_output_running_and_complete_vi
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_subagent_events_and_adapters.py:118",
+            "unit/test_subagent_events_and_adapters.py:123",
             None,
         );
         object::assert_(
@@ -402,7 +402,7 @@ fn r#TestSubagentOutputEventSchema__test_subagent_output_running_and_complete_vi
                 ),
                 &object::str_("feito "),
             ),
-            "unit/test_subagent_events_and_adapters.py:119",
+            "unit/test_subagent_events_and_adapters.py:124",
             None,
         );
         object::assert_(
@@ -413,7 +413,7 @@ fn r#TestSubagentOutputEventSchema__test_subagent_output_running_and_complete_vi
                 ),
                 &object::str_("complete"),
             ),
-            "unit/test_subagent_events_and_adapters.py:120",
+            "unit/test_subagent_events_and_adapters.py:125",
             None,
         );
         object::assert_(
@@ -424,7 +424,7 @@ fn r#TestSubagentOutputEventSchema__test_subagent_output_running_and_complete_vi
                 ),
                 &object::str_("feito X"),
             ),
-            "unit/test_subagent_events_and_adapters.py:121",
+            "unit/test_subagent_events_and_adapters.py:126",
             None,
         );
         object::assert_(
@@ -435,7 +435,7 @@ fn r#TestSubagentOutputEventSchema__test_subagent_output_running_and_complete_vi
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_subagent_events_and_adapters.py:122",
+            "unit/test_subagent_events_and_adapters.py:127",
             None,
         );
         Object::None
@@ -538,7 +538,7 @@ fn r#TestSubagentOutputEventSchema__test_subagent_output_status_error(__args: Ar
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_subagent_events_and_adapters.py:156",
+            "unit/test_subagent_events_and_adapters.py:161",
             None,
         );
         object::assert_(
@@ -549,7 +549,7 @@ fn r#TestSubagentOutputEventSchema__test_subagent_output_status_error(__args: Ar
                 ),
                 &object::str_("error"),
             ),
-            "unit/test_subagent_events_and_adapters.py:157",
+            "unit/test_subagent_events_and_adapters.py:162",
             None,
         );
         object::assert_(
@@ -560,7 +560,7 @@ fn r#TestSubagentOutputEventSchema__test_subagent_output_status_error(__args: Ar
                 ),
                 &object::str_("falha ao buscar"),
             ),
-            "unit/test_subagent_events_and_adapters.py:158",
+            "unit/test_subagent_events_and_adapters.py:163",
             None,
         );
         Object::None
@@ -595,7 +595,7 @@ fn r#TestNodeLabels__test_get_node_label_returns_string(__args: Args) -> Object 
                 vec![],
             ),
         ),
-        "unit/test_subagent_events_and_adapters.py:176",
+        "unit/test_subagent_events_and_adapters.py:181",
         None,
     );
     object::assert_(
@@ -606,7 +606,7 @@ fn r#TestNodeLabels__test_get_node_label_returns_string(__args: Args) -> Object 
             ),
             &Object::Int(0),
         ),
-        "unit/test_subagent_events_and_adapters.py:177",
+        "unit/test_subagent_events_and_adapters.py:182",
         None,
     );
     Object::None
@@ -622,7 +622,7 @@ fn r#TestNodeLabels__test_get_node_label_model(__args: Args) -> Object {
             ),
             &object::str_("Analisando..."),
         ),
-        "unit/test_subagent_events_and_adapters.py:182",
+        "unit/test_subagent_events_and_adapters.py:187",
         None,
     );
     Object::None
@@ -638,7 +638,7 @@ fn r#TestNodeLabels__test_get_node_label_search(__args: Args) -> Object {
             ),
             &object::str_("Pesquisando…"),
         ),
-        "unit/test_subagent_events_and_adapters.py:187",
+        "unit/test_subagent_events_and_adapters.py:192",
         None,
     );
     Object::None
@@ -660,7 +660,7 @@ fn r#TestNodeLabels__test_get_node_label_tools(__args: Args) -> Object {
                 Args::new(vec![], vec![]),
             ),
         ),
-        "unit/test_subagent_events_and_adapters.py:193",
+        "unit/test_subagent_events_and_adapters.py:198",
         None,
     );
     Object::None
@@ -710,7 +710,7 @@ fn r#TestNodeLabels__test_get_node_label_coder(__args: Args) -> Object {
                 )
             }
         },
-        "unit/test_subagent_events_and_adapters.py:199",
+        "unit/test_subagent_events_and_adapters.py:204",
         None,
     );
     Object::None
@@ -734,7 +734,7 @@ fn r#TestNodeLabels__test_get_node_label_main_agent(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_subagent_events_and_adapters.py:209",
+        "unit/test_subagent_events_and_adapters.py:214",
         None,
     );
     object::assert_(
@@ -745,7 +745,7 @@ fn r#TestNodeLabels__test_get_node_label_main_agent(__args: Args) -> Object {
             ),
             &Object::Int(0),
         ),
-        "unit/test_subagent_events_and_adapters.py:210",
+        "unit/test_subagent_events_and_adapters.py:215",
         None,
     );
     Object::None
@@ -769,7 +769,7 @@ fn r#TestNodeLabels__test_get_node_label_unknown_returns_generic(__args: Args) -
                 vec![],
             ),
         ),
-        "unit/test_subagent_events_and_adapters.py:216",
+        "unit/test_subagent_events_and_adapters.py:221",
         None,
     );
     object::assert_(
@@ -780,7 +780,7 @@ fn r#TestNodeLabels__test_get_node_label_unknown_returns_generic(__args: Args) -
             ),
             &Object::Int(0),
         ),
-        "unit/test_subagent_events_and_adapters.py:217",
+        "unit/test_subagent_events_and_adapters.py:222",
         None,
     );
     Object::None
@@ -799,7 +799,7 @@ fn r#TestNodeLabels__test_node_labels_dict_exported(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_subagent_events_and_adapters.py:222",
+        "unit/test_subagent_events_and_adapters.py:227",
         None,
     );
     object::assert_(
@@ -807,7 +807,7 @@ fn r#TestNodeLabels__test_node_labels_dict_exported(__args: Args) -> Object {
             &object::str_("model"),
             &object::name("backend.api.node_labels.NODE_LABELS"),
         ),
-        "unit/test_subagent_events_and_adapters.py:223",
+        "unit/test_subagent_events_and_adapters.py:228",
         None,
     );
     object::assert_(
@@ -815,7 +815,7 @@ fn r#TestNodeLabels__test_node_labels_dict_exported(__args: Args) -> Object {
             &object::str_("coder"),
             &object::name("backend.api.node_labels.NODE_LABELS"),
         ),
-        "unit/test_subagent_events_and_adapters.py:224",
+        "unit/test_subagent_events_and_adapters.py:229",
         None,
     );
     Object::None
@@ -865,7 +865,7 @@ fn r#TestNodeLabels__test_node_label_routing_decision(__args: Args) -> Object {
                 )
             }
         },
-        "unit/test_subagent_events_and_adapters.py:231",
+        "unit/test_subagent_events_and_adapters.py:236",
         None,
     );
     Object::None
@@ -889,7 +889,7 @@ fn r#TestNodeLabels__test_get_routing_label_rag(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_subagent_events_and_adapters.py:241",
+        "unit/test_subagent_events_and_adapters.py:246",
         None,
     );
     object::assert_(
@@ -900,7 +900,7 @@ fn r#TestNodeLabels__test_get_routing_label_rag(__args: Args) -> Object {
             ),
             &Object::Int(0),
         ),
-        "unit/test_subagent_events_and_adapters.py:242",
+        "unit/test_subagent_events_and_adapters.py:247",
         None,
     );
     Object::None
@@ -924,7 +924,7 @@ fn r#TestNodeLabels__test_get_routing_label_unknown(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_subagent_events_and_adapters.py:248",
+        "unit/test_subagent_events_and_adapters.py:253",
         None,
     );
     object::assert_(
@@ -935,7 +935,7 @@ fn r#TestNodeLabels__test_get_routing_label_unknown(__args: Args) -> Object {
             ),
             &Object::Int(0),
         ),
-        "unit/test_subagent_events_and_adapters.py:249",
+        "unit/test_subagent_events_and_adapters.py:254",
         None,
     );
     Object::None
@@ -953,7 +953,7 @@ fn r#TestNodeLabels__test_every_soul_in_catalog_has_a_real_label_not_generic(
                 &object::local(&r#name, "name"),
                 &object::name("backend.api.node_labels.NODE_LABELS"),
             ),
-            "unit/test_subagent_events_and_adapters.py:259",
+            "unit/test_subagent_events_and_adapters.py:264",
             Some(object::fstring(vec![
                 object::format_value(&object::local(&r#name, "name"), "", ""),
                 object::str_(" sem entrada em NODE_LABELS"),
@@ -967,7 +967,7 @@ fn r#TestNodeLabels__test_every_soul_in_catalog_has_a_real_label_not_generic(
                 ),
                 &object::str_("Processando…"),
             ),
-            "unit/test_subagent_events_and_adapters.py:260",
+            "unit/test_subagent_events_and_adapters.py:265",
             Some(object::fstring(vec![
                 object::format_value(&object::local(&r#name, "name"), "", ""),
                 object::str_(" caindo no label genérico"),
@@ -978,7 +978,7 @@ fn r#TestNodeLabels__test_every_soul_in_catalog_has_a_real_label_not_generic(
                 &object::local(&r#name, "name"),
                 &object::name("backend.api.node_labels._ROUTING_LABELS"),
             ),
-            "unit/test_subagent_events_and_adapters.py:263",
+            "unit/test_subagent_events_and_adapters.py:268",
             Some(object::fstring(vec![
                 object::format_value(&object::local(&r#name, "name"), "", ""),
                 object::str_(" sem entrada em _ROUTING_LABELS"),
@@ -999,7 +999,7 @@ fn r#TestNodeLabels__test_every_soul_in_catalog_has_a_real_label_not_generic(
                     vec![],
                 ),
             )),
-            "unit/test_subagent_events_and_adapters.py:264",
+            "unit/test_subagent_events_and_adapters.py:269",
             Some(object::fstring(vec![
                 object::format_value(&object::local(&r#name, "name"), "", ""),
                 object::str_(" caindo no fallback genérico de roteamento"),
@@ -1043,7 +1043,7 @@ fn r#TestNodeLabels__test_node_event_with_label_in_sse(__args: Args) -> Object {
     );
     object::assert_(
         &object::in_(&object::str_("node_label"), &object::local(&r#data, "data")),
-        "unit/test_subagent_events_and_adapters.py:275",
+        "unit/test_subagent_events_and_adapters.py:280",
         None,
     );
     object::assert_(
@@ -1057,7 +1057,7 @@ fn r#TestNodeLabels__test_node_event_with_label_in_sse(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_subagent_events_and_adapters.py:276",
+        "unit/test_subagent_events_and_adapters.py:281",
         None,
     );
     object::assert_(
@@ -1074,7 +1074,7 @@ fn r#TestNodeLabels__test_node_event_with_label_in_sse(__args: Args) -> Object {
             ),
             &Object::Int(0),
         ),
-        "unit/test_subagent_events_and_adapters.py:277",
+        "unit/test_subagent_events_and_adapters.py:282",
         None,
     );
     Object::None
@@ -1104,7 +1104,7 @@ fn r#TestNodeEventDuration__test_node_event_duration_schema(__args: Args) -> Obj
             &object::getattr(&object::local(&r#e, "e"), "duration_ms"),
             &Object::Int(1337),
         ),
-        "unit/test_subagent_events_and_adapters.py:296",
+        "unit/test_subagent_events_and_adapters.py:301",
         None,
     );
     Object::None
@@ -1168,7 +1168,7 @@ fn r#TestAdaptersRegression__test_stream_always_starts_with_thread_event(__args:
                 ),
                 &object::str_("thread"),
             ),
-            "unit/test_subagent_events_and_adapters.py:322",
+            "unit/test_subagent_events_and_adapters.py:327",
             None,
         );
         object::assert_(
@@ -1179,7 +1179,7 @@ fn r#TestAdaptersRegression__test_stream_always_starts_with_thread_event(__args:
                 ),
                 &object::str_("t-xyz"),
             ),
-            "unit/test_subagent_events_and_adapters.py:323",
+            "unit/test_subagent_events_and_adapters.py:328",
             None,
         );
         Object::None
@@ -1228,7 +1228,7 @@ fn r#TestAdaptersRegression__test_stream_always_ends_with_done_event(__args: Arg
                 ),
                 &object::str_("done"),
             ),
-            "unit/test_subagent_events_and_adapters.py:336",
+            "unit/test_subagent_events_and_adapters.py:341",
             None,
         );
         object::assert_(
@@ -1242,7 +1242,7 @@ fn r#TestAdaptersRegression__test_stream_always_ends_with_done_event(__args: Arg
                 ),
                 &object::str_("t-xyz"),
             ),
-            "unit/test_subagent_events_and_adapters.py:337",
+            "unit/test_subagent_events_and_adapters.py:342",
             None,
         );
         Object::None
@@ -1307,7 +1307,7 @@ fn r#TestAdaptersRegression__test_stream_emits_error_event_on_exception(__args: 
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_subagent_events_and_adapters.py:351",
+            "unit/test_subagent_events_and_adapters.py:356",
             None,
         );
         object::assert_(
@@ -1321,21 +1321,27 @@ fn r#TestAdaptersRegression__test_stream_emits_error_event_on_exception(__args: 
                 ),
                 &object::str_("STREAM_ERROR"),
             ),
-            "unit/test_subagent_events_and_adapters.py:355",
+            "unit/test_subagent_events_and_adapters.py:360",
             None,
         );
         object::assert_(
             &object::not_in(
                 &object::str_("erro simulado"),
-                &object::getitem(
-                    &object::getitem(
-                        &object::local(&r#error_events, "error_events"),
-                        &Object::Int(0),
+                &object::call(
+                    &object::name("tests.json_values.as_container"),
+                    Args::new(
+                        vec![object::getitem(
+                            &object::getitem(
+                                &object::local(&r#error_events, "error_events"),
+                                &Object::Int(0),
+                            ),
+                            &object::str_("message"),
+                        )],
+                        vec![],
                     ),
-                    &object::str_("message"),
                 ),
             ),
-            "unit/test_subagent_events_and_adapters.py:356",
+            "unit/test_subagent_events_and_adapters.py:361",
             None,
         );
         object::assert_(
@@ -1346,7 +1352,7 @@ fn r#TestAdaptersRegression__test_stream_emits_error_event_on_exception(__args: 
                 ),
                 &object::str_("message"),
             ),
-            "unit/test_subagent_events_and_adapters.py:357",
+            "unit/test_subagent_events_and_adapters.py:362",
             None,
         );
         Object::None

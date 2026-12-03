@@ -40,7 +40,7 @@ fn r#test_ensure_workspace_files_creates_toml_and_local_dir(__args: Args) -> Obj
             "is_file",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_workspace_config.py:18",
+        "unit/test_workspace_config.py:22",
         None,
     );
     object::assert_(
@@ -52,7 +52,7 @@ fn r#test_ensure_workspace_files_creates_toml_and_local_dir(__args: Args) -> Obj
                 Args::new(vec![], vec![("encoding", object::str_("utf-8"))]),
             ),
         ),
-        "unit/test_workspace_config.py:19",
+        "unit/test_workspace_config.py:23",
         None,
     );
     object::assert_(
@@ -64,7 +64,7 @@ fn r#test_ensure_workspace_files_creates_toml_and_local_dir(__args: Args) -> Obj
             "is_dir",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_workspace_config.py:20",
+        "unit/test_workspace_config.py:24",
         None,
     );
     object::assert_(
@@ -79,7 +79,7 @@ fn r#test_ensure_workspace_files_creates_toml_and_local_dir(__args: Args) -> Obj
             ),
             &object::str_("*\n"),
         ),
-        "unit/test_workspace_config.py:21",
+        "unit/test_workspace_config.py:25",
         None,
     );
     Object::None
@@ -123,7 +123,7 @@ fn r#test_ensure_workspace_files_is_idempotent(__args: Args) -> Object {
             ),
             &object::str_("# editado pelo usuário\n"),
         ),
-        "unit/test_workspace_config.py:31",
+        "unit/test_workspace_config.py:35",
         None,
     );
     Object::None
@@ -149,7 +149,7 @@ fn r#test_ensure_workspace_files_skips_nonexistent_dir(__args: Args) -> Object {
             "exists",
             Args::new(vec![], vec![]),
         )),
-        "unit/test_workspace_config.py:39",
+        "unit/test_workspace_config.py:43",
         None,
     );
     Object::None
@@ -189,7 +189,7 @@ fn r#test_ensure_workspace_files_appends_gitignore_entry(__args: Args) -> Object
             &object::str_("node_modules/"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_workspace_config.py:48",
+        "unit/test_workspace_config.py:52",
         None,
     );
     object::assert_(
@@ -197,7 +197,7 @@ fn r#test_ensure_workspace_files_appends_gitignore_entry(__args: Args) -> Object
             &object::str_(".vectora/"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_workspace_config.py:49",
+        "unit/test_workspace_config.py:53",
         None,
     );
     Object::None
@@ -221,7 +221,7 @@ fn r#test_ensure_workspace_files_does_not_create_gitignore(__args: Args) -> Obje
             "exists",
             Args::new(vec![], vec![]),
         )),
-        "unit/test_workspace_config.py:55",
+        "unit/test_workspace_config.py:59",
         None,
     );
     Object::None
@@ -269,7 +269,7 @@ fn r#test_ensure_workspace_files_does_not_duplicate_gitignore_entry(__args: Args
             ),
             &Object::Int(1),
         ),
-        "unit/test_workspace_config.py:64",
+        "unit/test_workspace_config.py:70",
         None,
     );
     object::assert_(
@@ -281,7 +281,7 @@ fn r#test_ensure_workspace_files_does_not_duplicate_gitignore_entry(__args: Args
                 Args::new(vec![], vec![]),
             ),
         ),
-        "unit/test_workspace_config.py:65",
+        "unit/test_workspace_config.py:71",
         None,
     );
     Object::None
@@ -297,7 +297,7 @@ fn r#test_load_workspace_config_returns_none_when_missing(__args: Args) -> Objec
             ),
             &Object::None,
         ),
-        "unit/test_workspace_config.py:69",
+        "unit/test_workspace_config.py:75",
         None,
     );
     Object::None
@@ -373,7 +373,7 @@ fn r#test_load_workspace_config_rejects_symlink_outside_workspace(__args: Args) 
             ),
             &Object::None,
         ),
-        "unit/test_workspace_config.py:83",
+        "unit/test_workspace_config.py:91",
         None,
     );
     Object::None
@@ -413,7 +413,7 @@ fn r#test_load_workspace_config_parses_and_resolves_env(__args: Args) -> Object 
     );
     object::assert_(
         &object::is_not(&object::local(&r#cfg, "cfg"), &Object::None),
-        "unit/test_workspace_config.py:109",
+        "unit/test_workspace_config.py:119",
         None,
     );
     object::assert_(
@@ -424,7 +424,7 @@ fn r#test_load_workspace_config_parses_and_resolves_env(__args: Args) -> Object 
             ),
             &object::str_("demo"),
         ),
-        "unit/test_workspace_config.py:110",
+        "unit/test_workspace_config.py:120",
         None,
     );
     object::assert_(
@@ -435,7 +435,7 @@ fn r#test_load_workspace_config_parses_and_resolves_env(__args: Args) -> Object 
             ),
             &object::str_("complete"),
         ),
-        "unit/test_workspace_config.py:111",
+        "unit/test_workspace_config.py:121",
         None,
     );
     object::assert_(
@@ -446,7 +446,7 @@ fn r#test_load_workspace_config_parses_and_resolves_env(__args: Args) -> Object 
             ),
             &object::str_("postgresql://x/y"),
         ),
-        "unit/test_workspace_config.py:112",
+        "unit/test_workspace_config.py:122",
         None,
     );
     object::assert_(
@@ -457,7 +457,7 @@ fn r#test_load_workspace_config_parses_and_resolves_env(__args: Args) -> Object 
             ),
             &object::str_("demo_articles"),
         ),
-        "unit/test_workspace_config.py:113",
+        "unit/test_workspace_config.py:123",
         None,
     );
     object::assert_(
@@ -468,7 +468,7 @@ fn r#test_load_workspace_config_parses_and_resolves_env(__args: Args) -> Object 
             ),
             &Object::Int(500),
         ),
-        "unit/test_workspace_config.py:114",
+        "unit/test_workspace_config.py:124",
         None,
     );
     object::assert_(
@@ -479,7 +479,7 @@ fn r#test_load_workspace_config_parses_and_resolves_env(__args: Args) -> Object 
             ),
             &object::list(vec![object::str_("claude-sonnet-4-6")]),
         ),
-        "unit/test_workspace_config.py:115",
+        "unit/test_workspace_config.py:125",
         None,
     );
     Object::None
@@ -507,7 +507,7 @@ fn r#test_load_workspace_config_reads_hooks_and_auto_commit(__args: Args) -> Obj
     );
     object::assert_(
         &object::is_not(&object::local(&r#cfg, "cfg"), &Object::None),
-        "unit/test_workspace_config.py:132",
+        "unit/test_workspace_config.py:142",
         None,
     );
     object::assert_(
@@ -518,7 +518,7 @@ fn r#test_load_workspace_config_reads_hooks_and_auto_commit(__args: Args) -> Obj
             ),
             &Object::Bool(true),
         ),
-        "unit/test_workspace_config.py:133",
+        "unit/test_workspace_config.py:143",
         None,
     );
     object::assert_(
@@ -532,7 +532,7 @@ fn r#test_load_workspace_config_reads_hooks_and_auto_commit(__args: Args) -> Obj
                 object::str_("prettier --write {file}"),
             ]),
         ),
-        "unit/test_workspace_config.py:134",
+        "unit/test_workspace_config.py:144",
         None,
     );
     Object::None
@@ -558,7 +558,7 @@ fn r#test_load_workspace_config_defaults_hooks_and_auto_commit_when_absent(__arg
     );
     object::assert_(
         &object::is_not(&object::local(&r#cfg, "cfg"), &Object::None),
-        "unit/test_workspace_config.py:150",
+        "unit/test_workspace_config.py:160",
         None,
     );
     object::assert_(
@@ -569,7 +569,7 @@ fn r#test_load_workspace_config_defaults_hooks_and_auto_commit_when_absent(__arg
             ),
             &Object::Bool(false),
         ),
-        "unit/test_workspace_config.py:151",
+        "unit/test_workspace_config.py:161",
         None,
     );
     object::assert_(
@@ -580,7 +580,7 @@ fn r#test_load_workspace_config_defaults_hooks_and_auto_commit_when_absent(__arg
             ),
             &object::list(vec![]),
         ),
-        "unit/test_workspace_config.py:152",
+        "unit/test_workspace_config.py:162",
         None,
     );
     Object::None
@@ -607,7 +607,7 @@ fn r#test_load_workspace_config_returns_none_on_invalid_toml(__args: Args) -> Ob
             ),
             &Object::None,
         ),
-        "unit/test_workspace_config.py:158",
+        "unit/test_workspace_config.py:168",
         None,
     );
     Object::None

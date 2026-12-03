@@ -82,7 +82,7 @@ fn r#TestGetClientIp__test_returns_forwarded_for_when_present(__args: Args) -> O
             ),
             &object::str_("10.0.0.1"),
         ),
-        "unit/test_api_rate_limit.py:41",
+        "unit/test_api_rate_limit.py:45",
         None,
     );
     Object::None
@@ -110,7 +110,7 @@ fn r#TestGetClientIp__test_returns_client_host_when_no_forwarded(__args: Args) -
             ),
             &object::str_("192.168.1.5"),
         ),
-        "unit/test_api_rate_limit.py:47",
+        "unit/test_api_rate_limit.py:51",
         None,
     );
     Object::None
@@ -137,7 +137,7 @@ fn r#TestGetClientIp__test_returns_unknown_when_no_client(__args: Args) -> Objec
             ),
             &object::str_("unknown"),
         ),
-        "unit/test_api_rate_limit.py:57",
+        "unit/test_api_rate_limit.py:61",
         None,
     );
     Object::None
@@ -254,7 +254,7 @@ fn r#TestGetLimiter__test_returns_none_when_no_limiter(__args: Args) -> Object {
     );
     object::assert_(
         &object::is(&object::local(&r#result, "result"), &Object::None),
-        "unit/test_api_rate_limit.py:100",
+        "unit/test_api_rate_limit.py:104",
         None,
     );
     Object::None
@@ -285,7 +285,7 @@ fn r#TestGetLimiter__test_returns_limiter_when_present(__args: Args) -> Object {
             ),
             &object::local(&r#fake_limiter, "fake_limiter"),
         ),
-        "unit/test_api_rate_limit.py:110",
+        "unit/test_api_rate_limit.py:114",
         None,
     );
     Object::None

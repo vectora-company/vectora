@@ -24,7 +24,7 @@ fn r#test_fts_expression_is_safe(__args: Args) -> Object {
             ),
             &object::str_("\"meu\" AND \"github\" AND \"OR\""),
         ),
-        "unit/test_session_search.py:15",
+        "unit/test_session_search.py:18",
         None,
     );
     object::assert_(
@@ -35,7 +35,7 @@ fn r#test_fts_expression_is_safe(__args: Args) -> Object {
             ),
             &object::str_(""),
         ),
-        "unit/test_session_search.py:16",
+        "unit/test_session_search.py:19",
         None,
     );
     object::assert_(
@@ -46,7 +46,7 @@ fn r#test_fts_expression_is_safe(__args: Args) -> Object {
             ),
             &object::str_(""),
         ),
-        "unit/test_session_search.py:17",
+        "unit/test_session_search.py:20",
         None,
     );
     Object::None
@@ -234,7 +234,7 @@ fn r#test_search_finds_message_from_other_thread(__args: Args) -> Object {
                 },
                 &object::list(vec![object::str_("t1")]),
             ),
-            "unit/test_session_search.py:51",
+            "unit/test_session_search.py:54",
             None,
         );
         object::assert_(
@@ -261,7 +261,7 @@ fn r#test_search_finds_message_from_other_thread(__args: Args) -> Object {
                     )
                 }
             },
-            "unit/test_session_search.py:52",
+            "unit/test_session_search.py:55",
             None,
         );
         Object::None
@@ -332,7 +332,7 @@ fn r#test_search_excludes_current_thread_and_synthetic_notices(__args: Args) -> 
                 )),
                 &object::list(vec![]),
             ),
-            "unit/test_session_search.py:67",
+            "unit/test_session_search.py:72",
             None,
         );
         r#matches = object::await_(object::call_method(
@@ -356,7 +356,7 @@ fn r#test_search_excludes_current_thread_and_synthetic_notices(__args: Args) -> 
                 },
                 &object::list(vec![object::str_("user")]),
             ),
-            "unit/test_session_search.py:69",
+            "unit/test_session_search.py:74",
             None,
         );
         Object::None
@@ -375,7 +375,7 @@ fn r#test_empty_query_does_not_search(__args: Args) -> Object {
                 )),
                 &object::list(vec![]),
             ),
-            "unit/test_session_search.py:74",
+            "unit/test_session_search.py:79",
             None,
         );
         Object::None
@@ -486,7 +486,7 @@ fn r#test_thread_token_usage_sums_runs(__args: Args) -> Object {
                 ),
                 &Object::Int(150),
             ),
-            "unit/test_session_search.py:102",
+            "unit/test_session_search.py:107",
             None,
         );
         object::assert_(
@@ -497,7 +497,7 @@ fn r#test_thread_token_usage_sums_runs(__args: Args) -> Object {
                 ),
                 &Object::Int(25),
             ),
-            "unit/test_session_search.py:103",
+            "unit/test_session_search.py:108",
             None,
         );
         object::assert_(
@@ -508,7 +508,7 @@ fn r#test_thread_token_usage_sums_runs(__args: Args) -> Object {
                 ),
                 &Object::Int(175),
             ),
-            "unit/test_session_search.py:104",
+            "unit/test_session_search.py:109",
             None,
         );
         object::assert_(
@@ -516,7 +516,7 @@ fn r#test_thread_token_usage_sums_runs(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#usage, "usage"), &object::str_("runs")),
                 &Object::Int(2),
             ),
-            "unit/test_session_search.py:105",
+            "unit/test_session_search.py:110",
             None,
         );
         object::assert_(
@@ -527,7 +527,7 @@ fn r#test_thread_token_usage_sums_runs(__args: Args) -> Object {
                 ),
                 &Object::Int(80),
             ),
-            "unit/test_session_search.py:106",
+            "unit/test_session_search.py:111",
             None,
         );
         object::assert_(
@@ -538,7 +538,7 @@ fn r#test_thread_token_usage_sums_runs(__args: Args) -> Object {
                 ),
                 &Object::Int(30),
             ),
-            "unit/test_session_search.py:107",
+            "unit/test_session_search.py:112",
             None,
         );
         object::assert_(
@@ -546,7 +546,7 @@ fn r#test_thread_token_usage_sums_runs(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#usage, "usage"), &object::str_("model")),
                 &object::str_("gemini-2.5-pro"),
             ),
-            "unit/test_session_search.py:108",
+            "unit/test_session_search.py:113",
             None,
         );
         object::assert_(
@@ -561,7 +561,7 @@ fn r#test_thread_token_usage_sums_runs(__args: Args) -> Object {
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_session_search.py:109",
+            "unit/test_session_search.py:114",
             None,
         );
         Object::None

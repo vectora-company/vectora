@@ -35,7 +35,7 @@ fn r#TestQdrantConnectivity__test_health_endpoint(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "integration/test_storage_qdrant.py:22",
+        "integration/test_storage_qdrant.py:28",
         None,
     );
     Object::None
@@ -359,7 +359,7 @@ fn r#TestQdrantConnectivity__test_list_collections(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "integration/test_storage_qdrant.py:28",
+        "integration/test_storage_qdrant.py:34",
         None,
     );
     Object::None
@@ -437,7 +437,7 @@ fn r#TestQdrantConnectivity__test_create_and_delete_collection(__args: Args) -> 
             &object::local(&r#name, "name"),
             &object::local(&r#collections, "collections"),
         ),
-        "integration/test_storage_qdrant.py:45",
+        "integration/test_storage_qdrant.py:51",
         None,
     );
     object::call_method(
@@ -466,7 +466,7 @@ fn r#TestQdrantConnectivity__test_create_and_delete_collection(__args: Args) -> 
             &object::local(&r#name, "name"),
             &object::local(&r#collections_after, "collections_after"),
         ),
-        "integration/test_storage_qdrant.py:51",
+        "integration/test_storage_qdrant.py:57",
         None,
     );
     Object::None
@@ -646,7 +646,7 @@ fn r#TestQdrantConnectivity__test_upsert_and_search(__args: Args) -> Object {
             ),
             &Object::Int(1),
         ),
-        "integration/test_storage_qdrant.py:81",
+        "integration/test_storage_qdrant.py:87",
         None,
     );
     object::assert_(
@@ -660,7 +660,7 @@ fn r#TestQdrantConnectivity__test_upsert_and_search(__args: Args) -> Object {
             ),
             &Object::Int(1),
         ),
-        "integration/test_storage_qdrant.py:82",
+        "integration/test_storage_qdrant.py:88",
         None,
     );
     object::call_method(
@@ -944,7 +944,7 @@ fn r#TestQdrantBackendNative__test_upsert_e_search_roundtrip(__args: Args) -> Ob
                 ),
                 &Object::Int(1),
             ),
-            "integration/test_storage_qdrant.py:150",
+            "integration/test_storage_qdrant.py:158",
             None,
         );
         object::assert_(
@@ -955,7 +955,7 @@ fn r#TestQdrantBackendNative__test_upsert_e_search_roundtrip(__args: Args) -> Ob
                 ),
                 &object::str_("a"),
             ),
-            "integration/test_storage_qdrant.py:151",
+            "integration/test_storage_qdrant.py:159",
             None,
         );
         object::assert_(
@@ -966,7 +966,7 @@ fn r#TestQdrantBackendNative__test_upsert_e_search_roundtrip(__args: Args) -> Ob
                 ),
                 &object::str_("doc a"),
             ),
-            "integration/test_storage_qdrant.py:152",
+            "integration/test_storage_qdrant.py:160",
             None,
         );
         object::assert_(
@@ -977,7 +977,7 @@ fn r#TestQdrantBackendNative__test_upsert_e_search_roundtrip(__args: Args) -> Ob
                 ),
                 &object::dict(vec![(object::str_("k"), object::str_("v"))]),
             ),
-            "integration/test_storage_qdrant.py:153",
+            "integration/test_storage_qdrant.py:161",
             None,
         );
         object::assert_(
@@ -988,7 +988,7 @@ fn r#TestQdrantBackendNative__test_upsert_e_search_roundtrip(__args: Args) -> Ob
                 ),
                 &Object::Float(0.01),
             ),
-            "integration/test_storage_qdrant.py:156",
+            "integration/test_storage_qdrant.py:164",
             None,
         );
         object::call_method(
@@ -1020,7 +1020,7 @@ fn r#TestQdrantBackendNative__test_search_colecao_ausente_devolve_lista_vazia(
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#hits, "hits"), &object::list(vec![])),
-            "integration/test_storage_qdrant.py:165",
+            "integration/test_storage_qdrant.py:175",
             None,
         );
         Object::None
@@ -1127,7 +1127,7 @@ fn r#TestQdrantBackendNative__test_list_rows_e_delete(__args: Args) -> Object {
                 },
                 &object::set(vec![object::str_("1"), object::str_("2")]),
             ),
-            "integration/test_storage_qdrant.py:189",
+            "integration/test_storage_qdrant.py:201",
             None,
         );
         r#deleted = object::await_(object::call_method(
@@ -1143,7 +1143,7 @@ fn r#TestQdrantBackendNative__test_list_rows_e_delete(__args: Args) -> Object {
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#deleted, "deleted"), &Object::Int(1)),
-            "integration/test_storage_qdrant.py:192",
+            "integration/test_storage_qdrant.py:204",
             None,
         );
         r#remaining = object::await_(object::call_method(
@@ -1164,7 +1164,7 @@ fn r#TestQdrantBackendNative__test_list_rows_e_delete(__args: Args) -> Object {
                 },
                 &object::set(vec![object::str_("2")]),
             ),
-            "integration/test_storage_qdrant.py:194",
+            "integration/test_storage_qdrant.py:206",
             None,
         );
         object::call_method(
@@ -1235,7 +1235,7 @@ fn r#TestQdrantBackendNative__test_purge_e_list_collections(__args: Args) -> Obj
                 &object::local(&r#name, "name"),
                 &object::local(&r#names, "names"),
             ),
-            "integration/test_storage_qdrant.py:211",
+            "integration/test_storage_qdrant.py:225",
             None,
         );
         object::await_(object::call_method(
@@ -1253,7 +1253,7 @@ fn r#TestQdrantBackendNative__test_purge_e_list_collections(__args: Args) -> Obj
                 &object::local(&r#name, "name"),
                 &object::local(&r#names_after, "names_after"),
             ),
-            "integration/test_storage_qdrant.py:215",
+            "integration/test_storage_qdrant.py:229",
             None,
         );
         object::await_(object::call_method(
@@ -1335,7 +1335,7 @@ fn r#TestQdrantBackendNative__test_count(__args: Args) -> Object {
                 )),
                 &Object::Int(2),
             ),
-            "integration/test_storage_qdrant.py:236",
+            "integration/test_storage_qdrant.py:252",
             None,
         );
         object::assert_(
@@ -1347,7 +1347,7 @@ fn r#TestQdrantBackendNative__test_count(__args: Args) -> Object {
                 )),
                 &Object::None,
             ),
-            "integration/test_storage_qdrant.py:238",
+            "integration/test_storage_qdrant.py:254",
             None,
         );
         object::call_method(
@@ -1420,7 +1420,7 @@ fn r#TestVectorStoreRoutingRealStack__test_storage_mode_complete_roteia_para_qdr
                             vec![],
                         ),
                     ),
-                    "integration/test_storage_qdrant.py:264",
+                    "integration/test_storage_qdrant.py:280",
                     None,
                 );
                 Flow::Normal
@@ -1497,7 +1497,7 @@ fn r#TestVectorStoreRoutingRealStack__test_storage_mode_lite_roteia_para_lancedb
                             vec![],
                         ),
                     ),
-                    "integration/test_storage_qdrant.py:280",
+                    "integration/test_storage_qdrant.py:298",
                     None,
                 );
                 Flow::Normal

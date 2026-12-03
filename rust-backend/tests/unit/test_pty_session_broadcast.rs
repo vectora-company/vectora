@@ -202,7 +202,7 @@ fn r#test_dois_subscribers_recebem_todos_os_chunks(__args: Args) -> Object {
                     object::bytes(&[99u8]),
                 ]),
             ),
-            "unit/test_pty_session_broadcast.py:67",
+            "unit/test_pty_session_broadcast.py:68",
             None,
         );
         object::assert_(
@@ -217,7 +217,7 @@ fn r#test_dois_subscribers_recebem_todos_os_chunks(__args: Args) -> Object {
                     object::bytes(&[99u8]),
                 ]),
             ),
-            "unit/test_pty_session_broadcast.py:68",
+            "unit/test_pty_session_broadcast.py:69",
             None,
         );
         Object::None
@@ -269,7 +269,7 @@ fn r#test_subscriber_tardio_recebe_scrollback_acumulado(__args: Args) -> Object 
                 )),
                 &object::bytes(&[97u8, 98u8]),
             ),
-            "unit/test_pty_session_broadcast.py:84",
+            "unit/test_pty_session_broadcast.py:85",
             None,
         );
         r#scrollback_max_bytes = object::mul(&Object::Int(64), &Object::Int(1024));
@@ -309,7 +309,7 @@ fn r#test_subscriber_tardio_recebe_scrollback_acumulado(__args: Args) -> Object 
         ));
         object::assert_(
             &object::is_not(&object::local(&r#replayed, "replayed"), &Object::None),
-            "unit/test_pty_session_broadcast.py:94",
+            "unit/test_pty_session_broadcast.py:95",
             None,
         );
         object::assert_(
@@ -320,7 +320,7 @@ fn r#test_subscriber_tardio_recebe_scrollback_acumulado(__args: Args) -> Object 
                 ),
                 &object::local(&r#scrollback_max_bytes, "scrollback_max_bytes"),
             ),
-            "unit/test_pty_session_broadcast.py:95",
+            "unit/test_pty_session_broadcast.py:96",
             None,
         );
         object::assert_(
@@ -329,7 +329,7 @@ fn r#test_subscriber_tardio_recebe_scrollback_acumulado(__args: Args) -> Object 
                 "endswith",
                 Args::new(vec![object::bytes(&[121u8])], vec![]),
             ),
-            "unit/test_pty_session_broadcast.py:96",
+            "unit/test_pty_session_broadcast.py:97",
             None,
         );
         object::assert_(
@@ -344,7 +344,7 @@ fn r#test_subscriber_tardio_recebe_scrollback_acumulado(__args: Args) -> Object 
                     vec![],
                 ),
             )),
-            "unit/test_pty_session_broadcast.py:97",
+            "unit/test_pty_session_broadcast.py:98",
             None,
         );
         Object::None
@@ -380,7 +380,7 @@ fn r#test_unsubscribe_para_de_receber_broadcast(__args: Args) -> Object {
                 "empty",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_pty_session_broadcast.py:108",
+            "unit/test_pty_session_broadcast.py:109",
             None,
         );
         Object::None
@@ -449,7 +449,7 @@ fn r#test_leitura_incremental_preserva_broadcast_e_sinaliza_continuacao(__args: 
                 &object::getitem(&object::local(&r#first, "first"), &object::str_("data")),
                 &object::bytes(&[97u8, 98u8, 99u8, 100u8]),
             ),
-            "unit/test_pty_session_broadcast.py:130",
+            "unit/test_pty_session_broadcast.py:131",
             None,
         );
         object::assert_(
@@ -457,7 +457,7 @@ fn r#test_leitura_incremental_preserva_broadcast_e_sinaliza_continuacao(__args: 
                 &object::getitem(&object::local(&r#first, "first"), &object::str_("has_more")),
                 &Object::Bool(true),
             ),
-            "unit/test_pty_session_broadcast.py:131",
+            "unit/test_pty_session_broadcast.py:132",
             None,
         );
         r#second = object::call_method(
@@ -476,7 +476,7 @@ fn r#test_leitura_incremental_preserva_broadcast_e_sinaliza_continuacao(__args: 
                 &object::getitem(&object::local(&r#second, "second"), &object::str_("data")),
                 &object::bytes(&[101u8, 102u8]),
             ),
-            "unit/test_pty_session_broadcast.py:133",
+            "unit/test_pty_session_broadcast.py:134",
             None,
         );
         object::assert_(
@@ -487,7 +487,7 @@ fn r#test_leitura_incremental_preserva_broadcast_e_sinaliza_continuacao(__args: 
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_pty_session_broadcast.py:134",
+            "unit/test_pty_session_broadcast.py:135",
             None,
         );
         object::assert_(
@@ -501,7 +501,7 @@ fn r#test_leitura_incremental_preserva_broadcast_e_sinaliza_continuacao(__args: 
                     object::bytes(&[100u8, 101u8, 102u8]),
                 ]),
             ),
-            "unit/test_pty_session_broadcast.py:135",
+            "unit/test_pty_session_broadcast.py:136",
             None,
         );
         Object::None
@@ -546,7 +546,7 @@ fn r#test_cursor_antigo_indica_truncamento(__args: Args) -> Object {
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_pty_session_broadcast.py:144",
+            "unit/test_pty_session_broadcast.py:145",
             None,
         );
         object::assert_(
@@ -555,7 +555,7 @@ fn r#test_cursor_antigo_indica_truncamento(__args: Args) -> Object {
                 "endswith",
                 Args::new(vec![object::bytes(&[121u8])], vec![]),
             ),
-            "unit/test_pty_session_broadcast.py:145",
+            "unit/test_pty_session_broadcast.py:146",
             None,
         );
         Object::None
@@ -624,7 +624,7 @@ fn r#test_write_input_eh_idempotente_e_observa_falha(__args: Args) -> Object {
             ),
             &object::str_("accepted"),
         ),
-        "unit/test_pty_session_broadcast.py:157",
+        "unit/test_pty_session_broadcast.py:158",
         None,
     );
     object::assert_(
@@ -642,7 +642,7 @@ fn r#test_write_input_eh_idempotente_e_observa_falha(__args: Args) -> Object {
             ),
             &object::str_("duplicate"),
         ),
-        "unit/test_pty_session_broadcast.py:158",
+        "unit/test_pty_session_broadcast.py:159",
         None,
     );
     r#Broken = classes::class(
@@ -691,7 +691,7 @@ fn r#test_write_input_eh_idempotente_e_observa_falha(__args: Args) -> Object {
             ),
             &object::str_("write_failed"),
         ),
-        "unit/test_pty_session_broadcast.py:165",
+        "unit/test_pty_session_broadcast.py:166",
         None,
     );
     Object::None

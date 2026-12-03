@@ -43,7 +43,7 @@ fn r#_startup_log_tail(base_url__arg: String, max_chars__arg: i64) -> String {
     }) {
         return convert::to::<String>(
             &object::str_("(log de inicialização indisponível)"),
-            "installed_tests/test_installed_runtime.py:26",
+            "installed_tests/test_installed_runtime.py:32",
         );
     }
     return convert::to::<String>(
@@ -62,11 +62,11 @@ fn r#_startup_log_tail(base_url__arg: String, max_chars__arg: i64) -> String {
             &object::neg(&object::local(&r#max_chars, "max_chars")),
             &Object::None,
         ),
-        "installed_tests/test_installed_runtime.py:27",
+        "installed_tests/test_installed_runtime.py:33",
     );
     convert::to::<String>(
         &Object::None,
-        "installed_tests/test_installed_runtime.py:23",
+        "installed_tests/test_installed_runtime.py:29",
     )
 }
 
@@ -74,11 +74,11 @@ fn r#_startup_log_tail__call(__args: Args) -> Object {
     Object::from(r#_startup_log_tail(
         convert::to::<String>(
             &__args.bind(0, "base_url", None),
-            "installed_tests/test_installed_runtime.py:23",
+            "installed_tests/test_installed_runtime.py:29",
         ),
         convert::to::<i64>(
             &__args.bind(1, "max_chars", Some(Object::Int(6000))),
-            "installed_tests/test_installed_runtime.py:23",
+            "installed_tests/test_installed_runtime.py:29",
         ),
     ))
 }
@@ -123,11 +123,11 @@ fn r#_installed_executable() -> PathBuf {
     }
     return convert::to::<PathBuf>(
         &object::local(&r#executable, "executable"),
-        "installed_tests/test_installed_runtime.py:37",
+        "installed_tests/test_installed_runtime.py:43",
     );
     convert::to::<PathBuf>(
         &Object::None,
-        "installed_tests/test_installed_runtime.py:30",
+        "installed_tests/test_installed_runtime.py:36",
     )
 }
 
@@ -175,7 +175,7 @@ fn r#_free_loopback_port() -> i64 {
     }
     convert::to::<i64>(
         &Object::None,
-        "installed_tests/test_installed_runtime.py:40",
+        "installed_tests/test_installed_runtime.py:46",
     )
 }
 
@@ -691,7 +691,7 @@ fn r#test_installed_cli_reports_version(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "returncode"),
             &Object::Int(0),
         ),
-        "installed_tests/test_installed_runtime.py:144",
+        "installed_tests/test_installed_runtime.py:150",
         Some(object::getattr(
             &object::local(&r#result, "result"),
             "stderr",
@@ -706,7 +706,7 @@ fn r#test_installed_cli_reports_version(__args: Args) -> Object {
                 Args::new(vec![], vec![]),
             ),
         ),
-        "installed_tests/test_installed_runtime.py:145",
+        "installed_tests/test_installed_runtime.py:151",
         None,
     );
     Object::None
@@ -734,7 +734,7 @@ fn r#test_installed_backend_becomes_live(__args: Args) -> Object {
     r#payload = __values9[1].clone();
     object::assert_(
         &object::cmp_eq(&object::local(&r#status, "status"), &Object::Int(200)),
-        "installed_tests/test_installed_runtime.py:150",
+        "installed_tests/test_installed_runtime.py:156",
         None,
     );
     object::assert_(
@@ -746,7 +746,7 @@ fn r#test_installed_backend_becomes_live(__args: Args) -> Object {
             ),
             &object::str_("live"),
         ),
-        "installed_tests/test_installed_runtime.py:151",
+        "installed_tests/test_installed_runtime.py:157",
         None,
     );
     object::assert_(
@@ -764,7 +764,7 @@ fn r#test_installed_backend_becomes_live(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "installed_tests/test_installed_runtime.py:152",
+        "installed_tests/test_installed_runtime.py:158",
         None,
     );
     Object::None
@@ -816,7 +816,7 @@ fn r#test_installed_storage_is_ready(__args: Args) -> Object {
     }
     object::assert_(
         &object::cmp_eq(&object::local(&r#status, "status"), &Object::Int(200)),
-        "installed_tests/test_installed_runtime.py:167",
+        "installed_tests/test_installed_runtime.py:173",
         Some(object::fstring(vec![
             object::str_("/health/ready respondeu "),
             object::format_value(&object::local(&r#status, "status"), "", ""),
@@ -842,7 +842,7 @@ fn r#test_installed_storage_is_ready(__args: Args) -> Object {
             ),
             &object::str_("ready"),
         ),
-        "installed_tests/test_installed_runtime.py:171",
+        "installed_tests/test_installed_runtime.py:177",
         None,
     );
     Object::None
@@ -871,7 +871,7 @@ fn r#test_installed_openapi_contains_runtime_routes(__args: Args) -> Object {
     r#payload = __values11[1].clone();
     object::assert_(
         &object::cmp_eq(&object::local(&r#status, "status"), &Object::Int(200)),
-        "installed_tests/test_installed_runtime.py:176",
+        "installed_tests/test_installed_runtime.py:182",
         None,
     );
     r#routes = object::call_method(
@@ -890,7 +890,7 @@ fn r#test_installed_openapi_contains_runtime_routes(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "installed_tests/test_installed_runtime.py:178",
+        "installed_tests/test_installed_runtime.py:184",
         None,
     );
     object::assert_(
@@ -898,7 +898,7 @@ fn r#test_installed_openapi_contains_runtime_routes(__args: Args) -> Object {
             &object::str_("/health/live"),
             &object::local(&r#routes, "routes"),
         ),
-        "installed_tests/test_installed_runtime.py:179",
+        "installed_tests/test_installed_runtime.py:185",
         None,
     );
     object::assert_(
@@ -906,7 +906,7 @@ fn r#test_installed_openapi_contains_runtime_routes(__args: Args) -> Object {
             &object::str_("/health/ready"),
             &object::local(&r#routes, "routes"),
         ),
-        "installed_tests/test_installed_runtime.py:180",
+        "installed_tests/test_installed_runtime.py:186",
         None,
     );
     object::assert_(
@@ -914,7 +914,7 @@ fn r#test_installed_openapi_contains_runtime_routes(__args: Args) -> Object {
             &object::str_("/api/tools/schema"),
             &object::local(&r#routes, "routes"),
         ),
-        "installed_tests/test_installed_runtime.py:181",
+        "installed_tests/test_installed_runtime.py:187",
         None,
     );
     Object::None
@@ -948,7 +948,7 @@ fn r#test_installed_app_rejects_unknown_command(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "returncode"),
             &Object::Int(0),
         ),
-        "installed_tests/test_installed_runtime.py:192",
+        "installed_tests/test_installed_runtime.py:198",
         None,
     );
     object::assert_(
@@ -960,7 +960,7 @@ fn r#test_installed_app_rejects_unknown_command(__args: Args) -> Object {
                 Args::new(vec![], vec![]),
             ),
         ),
-        "installed_tests/test_installed_runtime.py:193",
+        "installed_tests/test_installed_runtime.py:199",
         None,
     );
     Object::None

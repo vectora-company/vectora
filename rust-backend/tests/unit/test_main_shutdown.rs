@@ -163,23 +163,39 @@ fn __class__FakeServer() -> Object {
         .clone()
 }
 
-fn r#_get_handler(signum__arg: i64) -> Object {
-    let mut r#signum = Object::from(signum__arg);
-    return convert::to::<Object>(
-        &object::call(
-            &object::name("signal.getsignal"),
-            Args::new(vec![object::local(&r#signum, "signum")], vec![]),
-        ),
-        "unit/test_main_shutdown.py:60",
+fn r#_get_handler(__args: Args) -> Object {
+    let mut r#signum = __args.bind(0, "signum", None);
+    let mut r#handler = Object::Unbound;
+    r#handler = object::call(
+        &object::name("signal.getsignal"),
+        Args::new(vec![object::local(&r#signum, "signum")], vec![]),
     );
-    convert::to::<Object>(&Object::None, "unit/test_main_shutdown.py:59")
-}
-
-fn r#_get_handler__call(__args: Args) -> Object {
-    Object::from(r#_get_handler(convert::to::<i64>(
-        &__args.bind(0, "signum", None),
-        "unit/test_main_shutdown.py:59",
-    )))
+    object::assert_(
+        &{
+            let __left = object::call(
+                &object::name("builtins.callable"),
+                Args::new(vec![object::local(&r#handler, "handler")], vec![]),
+            );
+            if object::truthy(&__left) {
+                object::not(&object::call(
+                    &object::name("builtins.isinstance"),
+                    Args::new(
+                        vec![
+                            object::local(&r#handler, "handler"),
+                            object::name("builtins.int"),
+                        ],
+                        vec![],
+                    ),
+                ))
+            } else {
+                __left
+            }
+        },
+        "unit/test_main_shutdown.py:64",
+        None,
+    );
+    return object::local(&r#handler, "handler");
+    Object::None
 }
 
 fn r#test_shutdown_sets_should_exit_on_sigint(__args: Args) -> Object {
@@ -218,14 +234,13 @@ fn r#test_shutdown_sets_should_exit_on_sigint(__args: Args) -> Object {
                     vec![],
                 ),
             );
-            r#handler =
-                r#_get_handler__call(Args::new(vec![object::name("signal.SIGINT")], vec![]));
+            r#handler = r#_get_handler(Args::new(vec![object::name("signal.SIGINT")], vec![]));
             object::assert_(
                 &object::call(
                     &object::name("builtins.callable"),
                     Args::new(vec![object::local(&r#handler, "handler")], vec![]),
                 ),
-                "unit/test_main_shutdown.py:77",
+                "unit/test_main_shutdown.py:82",
                 None,
             );
             object::call(
@@ -237,7 +252,7 @@ fn r#test_shutdown_sets_should_exit_on_sigint(__args: Args) -> Object {
                     &object::getattr(&object::local(&r#server, "server"), "should_exit"),
                     &Object::Bool(true),
                 ),
-                "unit/test_main_shutdown.py:79",
+                "unit/test_main_shutdown.py:84",
                 None,
             );
             Flow::Normal
@@ -315,14 +330,13 @@ fn r#test_shutdown_calls_icon_stop_when_present(__args: Args) -> Object {
                     vec![],
                 ),
             );
-            r#handler =
-                r#_get_handler__call(Args::new(vec![object::name("signal.SIGTERM")], vec![]));
+            r#handler = r#_get_handler(Args::new(vec![object::name("signal.SIGTERM")], vec![]));
             object::assert_(
                 &object::call(
                     &object::name("builtins.callable"),
                     Args::new(vec![object::local(&r#handler, "handler")], vec![]),
                 ),
-                "unit/test_main_shutdown.py:98",
+                "unit/test_main_shutdown.py:103",
                 None,
             );
             object::call(
@@ -334,7 +348,7 @@ fn r#test_shutdown_calls_icon_stop_when_present(__args: Args) -> Object {
                     &object::getattr(&object::local(&r#server, "server"), "should_exit"),
                     &Object::Bool(true),
                 ),
-                "unit/test_main_shutdown.py:100",
+                "unit/test_main_shutdown.py:105",
                 None,
             );
             object::call_method(
@@ -425,7 +439,7 @@ fn r#test_shutdown_handler_is_idempotent_when_console_repeats_signal(__args: Arg
                     &object::name("builtins.callable"),
                     Args::new(vec![object::local(&r#handler, "handler")], vec![]),
                 ),
-                "unit/test_main_shutdown.py:117",
+                "unit/test_main_shutdown.py:122",
                 None,
             );
             object::call(
@@ -517,8 +531,7 @@ fn r#test_shutdown_no_error_when_icon_is_none(__args: Args) -> Object {
                     vec![],
                 ),
             );
-            r#handler =
-                r#_get_handler__call(Args::new(vec![object::name("signal.SIGINT")], vec![]));
+            r#handler = r#_get_handler(Args::new(vec![object::name("signal.SIGINT")], vec![]));
             object::call(
                 &object::local(&r#handler, "handler"),
                 Args::new(vec![object::name("signal.SIGINT"), Object::None], vec![]),
@@ -528,7 +541,7 @@ fn r#test_shutdown_no_error_when_icon_is_none(__args: Args) -> Object {
                     &object::getattr(&object::local(&r#server, "server"), "should_exit"),
                     &Object::Bool(true),
                 ),
-                "unit/test_main_shutdown.py:138",
+                "unit/test_main_shutdown.py:143",
                 None,
             );
             Flow::Normal
@@ -628,14 +641,13 @@ fn r#test_shutdown_sighup_handling(__args: Args) -> Object {
                 );
                 let __outcome = object::catch(|| {
                     let __flow = match object::catch(|| {
-                        r#handler =
-                            r#_get_handler__call(Args::new(vec![__const__SIGHUP()], vec![]));
+                        r#handler = r#_get_handler(Args::new(vec![__const__SIGHUP()], vec![]));
                         object::assert_(
                             &object::call(
                                 &object::name("builtins.callable"),
                                 Args::new(vec![object::local(&r#handler, "handler")], vec![]),
                             ),
-                            "unit/test_main_shutdown.py:162",
+                            "unit/test_main_shutdown.py:167",
                             None,
                         );
                         object::call(
@@ -650,7 +662,7 @@ fn r#test_shutdown_sighup_handling(__args: Args) -> Object {
                                 ),
                                 &Object::Bool(true),
                             ),
-                            "unit/test_main_shutdown.py:164",
+                            "unit/test_main_shutdown.py:169",
                             None,
                         );
                         Flow::Normal
@@ -684,14 +696,13 @@ fn r#test_shutdown_sighup_handling(__args: Args) -> Object {
                     Flow::Normal => {}
                 }
             } else {
-                r#handler =
-                    r#_get_handler__call(Args::new(vec![object::name("signal.SIGINT")], vec![]));
+                r#handler = r#_get_handler(Args::new(vec![object::name("signal.SIGINT")], vec![]));
                 object::assert_(
                     &object::call(
                         &object::name("builtins.callable"),
                         Args::new(vec![object::local(&r#handler, "handler")], vec![]),
                     ),
-                    "unit/test_main_shutdown.py:169",
+                    "unit/test_main_shutdown.py:174",
                     None,
                 );
             }
@@ -794,7 +805,7 @@ fn r#test_shutdown_sigbreak_handling_when_available(__args: Args) -> Object {
                     &object::name("builtins.callable"),
                     Args::new(vec![object::local(&r#handler, "handler")], vec![]),
                 ),
-                "unit/test_main_shutdown.py:189",
+                "unit/test_main_shutdown.py:194",
                 None,
             );
             object::call(
@@ -815,7 +826,7 @@ fn r#test_shutdown_sigbreak_handling_when_available(__args: Args) -> Object {
                     &object::getattr(&object::local(&r#server, "server"), "should_exit"),
                     &Object::Bool(true),
                 ),
-                "unit/test_main_shutdown.py:191",
+                "unit/test_main_shutdown.py:196",
                 None,
             );
             Flow::Normal
@@ -910,7 +921,7 @@ fn r#test_uvicorn_capture_signals_does_not_replace_process_handlers(__args: Args
                 ),
                 &object::local(&r#original_handler, "original_handler"),
             ),
-            "unit/test_main_shutdown.py:220",
+            "unit/test_main_shutdown.py:225",
             None,
         );
         Flow::Normal
@@ -932,7 +943,7 @@ fn r#test_uvicorn_capture_signals_does_not_replace_process_handlers(__args: Args
                 vec![],
             ),
         )),
-        "unit/test_main_shutdown.py:222",
+        "unit/test_main_shutdown.py:227",
         None,
     );
     Object::None
@@ -1145,7 +1156,7 @@ fn r#test_tray_exposes_icon_via_icon_ref(__args: Args) -> Object {
             &object::getitem(&object::local(&r#icon_ref, "icon_ref"), &Object::Int(0)),
             &object::local(&r#icon_instance, "icon_instance"),
         ),
-        "unit/test_main_shutdown.py:259",
+        "unit/test_main_shutdown.py:264",
         None,
     );
     Object::None
@@ -1177,7 +1188,7 @@ fn r#TestShouldInstallTerminalSignals__test_terminal_interativo_puro_instala(
             ),
             &Object::Bool(true),
         ),
-        "unit/test_main_shutdown.py:269",
+        "unit/test_main_shutdown.py:276",
         None,
     );
     Object::None
@@ -1214,7 +1225,7 @@ fn r#TestShouldInstallTerminalSignals__test_backend_primario_dev_instala_mesmo_c
             ),
             &Object::Bool(true),
         ),
-        "unit/test_main_shutdown.py:282",
+        "unit/test_main_shutdown.py:289",
         None,
     );
     Object::None
@@ -1251,7 +1262,7 @@ fn r#TestShouldInstallTerminalSignals__test_backend_primario_dev_instala_mesmo_s
             ),
             &Object::Bool(true),
         ),
-        "unit/test_main_shutdown.py:295",
+        "unit/test_main_shutdown.py:304",
         None,
     );
     Object::None
@@ -1285,7 +1296,7 @@ fn r#TestShouldInstallTerminalSignals__test_producao_com_electron_dono_instala_h
             ),
             &Object::Bool(true),
         ),
-        "unit/test_main_shutdown.py:304",
+        "unit/test_main_shutdown.py:315",
         None,
     );
     Object::None
@@ -1315,7 +1326,7 @@ fn r#TestShouldInstallTerminalSignals__test_vps_docker_sem_tty_nao_instala(__arg
             ),
             &Object::Bool(false),
         ),
-        "unit/test_main_shutdown.py:310",
+        "unit/test_main_shutdown.py:323",
         None,
     );
     Object::None
@@ -1348,7 +1359,7 @@ fn r#TestShouldInstallTerminalSignals__test_web_instala_mesmo_sem_tty(__args: Ar
             ),
             &Object::Bool(true),
         ),
-        "unit/test_main_shutdown.py:317",
+        "unit/test_main_shutdown.py:330",
         None,
     );
     Object::None
@@ -1412,8 +1423,7 @@ fn r#test_primeiro_sinal_agenda_o_prazo_e_o_segundo_forca_a_saida(__args: Args) 
                     vec![],
                 ),
             );
-            r#handler =
-                r#_get_handler__call(Args::new(vec![object::name("signal.SIGINT")], vec![]));
+            r#handler = r#_get_handler(Args::new(vec![object::name("signal.SIGINT")], vec![]));
             object::call(
                 &object::local(&r#handler, "handler"),
                 Args::new(vec![object::name("signal.SIGINT"), Object::None], vec![]),
@@ -1423,7 +1433,7 @@ fn r#test_primeiro_sinal_agenda_o_prazo_e_o_segundo_forca_a_saida(__args: Args) 
                     &object::getattr(&object::local(&r#server, "server"), "should_exit"),
                     &Object::Bool(true),
                 ),
-                "unit/test_main_shutdown.py:337",
+                "unit/test_main_shutdown.py:350",
                 None,
             );
             object::assert_(
@@ -1437,7 +1447,7 @@ fn r#test_primeiro_sinal_agenda_o_prazo_e_o_segundo_forca_a_saida(__args: Args) 
                     ),
                     &Object::Int(1),
                 ),
-                "unit/test_main_shutdown.py:338",
+                "unit/test_main_shutdown.py:351",
                 None,
             );
             r#timer = object::getitem(
@@ -1453,7 +1463,7 @@ fn r#test_primeiro_sinal_agenda_o_prazo_e_o_segundo_forca_a_saida(__args: Args) 
                         __left
                     }
                 },
-                "unit/test_main_shutdown.py:340",
+                "unit/test_main_shutdown.py:353",
                 None,
             );
             object::assert_(
@@ -1461,7 +1471,7 @@ fn r#test_primeiro_sinal_agenda_o_prazo_e_o_segundo_forca_a_saida(__args: Args) 
                     &object::getattr(&object::local(&r#timer, "timer"), "interval"),
                     &object::name("backend.main._SHUTDOWN_DEADLINE_S"),
                 ),
-                "unit/test_main_shutdown.py:341",
+                "unit/test_main_shutdown.py:354",
                 None,
             );
             object::assert_(
@@ -1469,7 +1479,7 @@ fn r#test_primeiro_sinal_agenda_o_prazo_e_o_segundo_forca_a_saida(__args: Args) 
                     &object::getattr(&object::local(&r#timer, "timer"), "function"),
                     &object::name("backend.main._force_exit"),
                 ),
-                "unit/test_main_shutdown.py:342",
+                "unit/test_main_shutdown.py:355",
                 None,
             );
             object::assert_(
@@ -1477,7 +1487,7 @@ fn r#test_primeiro_sinal_agenda_o_prazo_e_o_segundo_forca_a_saida(__args: Args) 
                     &object::local(&r#force_exit_calls, "force_exit_calls"),
                     &object::list(vec![]),
                 ),
-                "unit/test_main_shutdown.py:343",
+                "unit/test_main_shutdown.py:356",
                 None,
             );
             object::call(
@@ -1489,7 +1499,7 @@ fn r#test_primeiro_sinal_agenda_o_prazo_e_o_segundo_forca_a_saida(__args: Args) 
                     &object::local(&r#force_exit_calls, "force_exit_calls"),
                     &object::list(vec![Object::Bool(true)]),
                 ),
-                "unit/test_main_shutdown.py:346",
+                "unit/test_main_shutdown.py:359",
                 None,
             );
             Flow::Normal

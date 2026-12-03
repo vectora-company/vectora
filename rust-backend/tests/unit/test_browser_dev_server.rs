@@ -314,7 +314,7 @@ fn r#test_snapshot_libera_porta_do_dev_server_em_execucao(__args: Args) -> Objec
                 ),
                 &object::tuple(vec![Object::Bool(true), object::str_("")]),
             ),
-            "unit/test_browser_dev_server.py:97",
+            "unit/test_browser_dev_server.py:99",
             None,
         );
         object::assert_(
@@ -325,7 +325,7 @@ fn r#test_snapshot_libera_porta_do_dev_server_em_execucao(__args: Args) -> Objec
                     "allow_localhost_dev_ports",
                 ),
             ),
-            "unit/test_browser_dev_server.py:100",
+            "unit/test_browser_dev_server.py:102",
             None,
         );
         object::assert_(
@@ -336,7 +336,7 @@ fn r#test_snapshot_libera_porta_do_dev_server_em_execucao(__args: Args) -> Objec
                 ),
                 &object::list(vec![]),
             ),
-            "unit/test_browser_dev_server.py:101",
+            "unit/test_browser_dev_server.py:103",
             None,
         );
         Object::None
@@ -399,7 +399,7 @@ fn r#test_snapshot_sem_dev_server_nao_libera_porta_local(__args: Args) -> Object
                 &object::local(&r#ajustado, "ajustado"),
                 &object::local(&r#snapshot, "snapshot"),
             ),
-            "unit/test_browser_dev_server.py:124",
+            "unit/test_browser_dev_server.py:128",
             None,
         );
         let __values1 = object::unpack(
@@ -423,7 +423,7 @@ fn r#test_snapshot_sem_dev_server_nao_libera_porta_local(__args: Args) -> Object
         ___ = __values1[1].clone();
         object::assert_(
             &object::is(&object::local(&r#allowed, "allowed"), &Object::Bool(false)),
-            "unit/test_browser_dev_server.py:128",
+            "unit/test_browser_dev_server.py:132",
             None,
         );
         Object::None

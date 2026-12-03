@@ -104,7 +104,7 @@ fn r#TestInicio__test_202_devolve_id_e_polling_url(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#job, "job"), "id"),
                 &object::str_("vid-1"),
             ),
-            "unit/test_openrouter_video.py:52",
+            "unit/test_openrouter_video.py:57",
             None,
         );
         object::assert_(
@@ -112,7 +112,7 @@ fn r#TestInicio__test_202_devolve_id_e_polling_url(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#job, "job"), "status"),
                 &object::str_("pending"),
             ),
-            "unit/test_openrouter_video.py:53",
+            "unit/test_openrouter_video.py:58",
             None,
         );
         object::assert_(
@@ -121,7 +121,7 @@ fn r#TestInicio__test_202_devolve_id_e_polling_url(__args: Args) -> Object {
                 "endswith",
                 Args::new(vec![object::str_("/videos/vid-1")], vec![]),
             ),
-            "unit/test_openrouter_video.py:54",
+            "unit/test_openrouter_video.py:59",
             None,
         );
         Object::None
@@ -247,7 +247,7 @@ fn r#TestInicio__test_callback_url_vai_no_payload_quando_informado(__args: Args)
                 ),
                 &object::str_("https://exemplo.test/hook"),
             ),
-            "unit/test_openrouter_video.py:84",
+            "unit/test_openrouter_video.py:89",
             None,
         );
         Object::None
@@ -407,16 +407,20 @@ fn r#TestPolling__test_pending_ate_completed_devolve_a_url_do_video(__args: Args
         ));
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::getitem(
-                        &object::local(&r#resultado, "resultado"),
-                        &object::str_("output"),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#resultado, "resultado"),
+                            object::str_("output"),
+                            object::str_("url"),
+                        ],
+                        vec![],
                     ),
-                    &object::str_("url"),
                 ),
                 &object::str_("https://cdn.test/v.mp4"),
             ),
-            "unit/test_openrouter_video.py:113",
+            "unit/test_openrouter_video.py:118",
             None,
         );
         Object::None
@@ -599,7 +603,7 @@ fn r#TestPolling__test_polling_que_nunca_conclui_respeita_o_teto(__args: Args) -
                 &object::cell_get(&r#consultas, "consultas"),
                 &Object::Int(0),
             ),
-            "unit/test_openrouter_video.py:153",
+            "unit/test_openrouter_video.py:158",
             Some(object::str_("desistiu antes de consultar uma vez sequer")),
         );
         Object::None
@@ -836,7 +840,7 @@ fn r#TestPolling__test_completed_ja_na_primeira_consulta_nao_espera_a_toa(__args
                 ),
                 &object::str_("completed"),
             ),
-            "unit/test_openrouter_video.py:204",
+            "unit/test_openrouter_video.py:209",
             None,
         );
         Object::None

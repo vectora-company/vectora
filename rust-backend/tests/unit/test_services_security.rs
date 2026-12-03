@@ -36,7 +36,7 @@ fn r#TestIsSensitivePath__test_arquivo_comum_nao_e_sensivel(__args: Args) -> Obj
             ),
             &Object::Bool(false),
         ),
-        "unit/test_services_security.py:18",
+        "unit/test_services_security.py:21",
         None,
     );
     Object::None
@@ -69,7 +69,7 @@ fn r#TestIsSensitivePath__test_dentro_de_ssh_e_sensivel(__args: Args) -> Object 
             ),
             &Object::Bool(true),
         ),
-        "unit/test_services_security.py:23",
+        "unit/test_services_security.py:26",
         None,
     );
     Object::None
@@ -102,7 +102,7 @@ fn r#TestIsSensitivePath__test_dentro_de_aws_e_sensivel(__args: Args) -> Object 
             ),
             &Object::Bool(true),
         ),
-        "unit/test_services_security.py:28",
+        "unit/test_services_security.py:31",
         None,
     );
     Object::None
@@ -124,7 +124,7 @@ fn r#TestIsSensitivePath__test_arquivo_dotenv_e_sensivel(__args: Args) -> Object
             ),
             &Object::Bool(true),
         ),
-        "unit/test_services_security.py:32",
+        "unit/test_services_security.py:35",
         None,
     );
     Object::None
@@ -146,7 +146,7 @@ fn r#TestIsSensitivePath__test_arquivo_pem_e_sensivel(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_services_security.py:36",
+        "unit/test_services_security.py:39",
         None,
     );
     Object::None
@@ -196,7 +196,7 @@ fn r#TestIsSensitivePath__test_erro_ao_resolver_falha_fechado(__args: Args) -> O
             ),
             &Object::Bool(true),
         ),
-        "unit/test_services_security.py:43",
+        "unit/test_services_security.py:48",
         None,
     );
     Object::None
@@ -291,7 +291,7 @@ fn r#TestIsSafeFilePath__test_path_within_allowed(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_services_security.py:50",
+        "unit/test_services_security.py:55",
         None,
     );
     Object::None
@@ -339,7 +339,7 @@ fn r#TestIsSafeFilePath__test_path_outside_allowed(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_services_security.py:55",
+        "unit/test_services_security.py:60",
         None,
     );
     Object::None
@@ -358,7 +358,7 @@ fn r#TestIsSafeFilePath__test_empty_path_is_unsafe(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_services_security.py:58",
+        "unit/test_services_security.py:63",
         None,
     );
     Object::None
@@ -395,7 +395,7 @@ fn r#TestIsSafeFilePath__test_no_allowed_dirs_uses_defaults(__args: Args) -> Obj
                 vec![],
             ),
         ),
-        "unit/test_services_security.py:63",
+        "unit/test_services_security.py:68",
         None,
     );
     Object::None
@@ -451,7 +451,7 @@ fn r#TestIsSafeFilePath__test_traversal_attempt(__args: Args) -> Object {
     );
     object::assert_(
         &object::is(&object::local(&r#result, "result"), &Object::Bool(false)),
-        "unit/test_services_security.py:69",
+        "unit/test_services_security.py:74",
         None,
     );
     Object::None
@@ -516,7 +516,7 @@ fn r#TestIsSafeRegexPattern__test_simple_pattern_safe(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_services_security.py:74",
+        "unit/test_services_security.py:79",
         None,
     );
     Object::None
@@ -532,7 +532,7 @@ fn r#TestIsSafeRegexPattern__test_empty_pattern_safe(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_services_security.py:77",
+        "unit/test_services_security.py:82",
         None,
     );
     Object::None
@@ -548,7 +548,7 @@ fn r#TestIsSafeRegexPattern__test_invalid_regex_returns_false(__args: Args) -> O
             ),
             &Object::Bool(false),
         ),
-        "unit/test_services_security.py:80",
+        "unit/test_services_security.py:85",
         None,
     );
     Object::None
@@ -564,7 +564,7 @@ fn r#TestIsSafeRegexPattern__test_basic_pattern(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_services_security.py:83",
+        "unit/test_services_security.py:88",
         None,
     );
     Object::None

@@ -127,7 +127,7 @@ fn r#TestConsumeRemainder__test_consume_remainder_drena_iterador_completo(__args
                     Object::Int(4),
                 ]),
             ),
-            "unit/test_background_session.py:49",
+            "unit/test_background_session.py:55",
             None,
         );
         Object::None
@@ -260,7 +260,7 @@ fn r#TestConsumeRemainder__test_consume_remainder_suprime_excecao_do_pending_tas
                 &object::local(&r#collected, "collected"),
                 &object::list(vec![Object::Int(0), Object::Int(1), Object::Int(2)]),
             ),
-            "unit/test_background_session.py:82",
+            "unit/test_background_session.py:88",
             None,
         );
         Object::None
@@ -355,7 +355,7 @@ fn r#TestConsumeRemainder__test_background_task_continua_apos_cancel_principal(
                 &object::local(&r#events_consumed, "events_consumed"),
                 &object::list(vec![Object::Int(0), Object::Int(1), Object::Int(2)]),
             ),
-            "unit/test_background_session.py:108",
+            "unit/test_background_session.py:114",
             None,
         );
         Object::None
@@ -431,7 +431,7 @@ fn r#TestConsumeRemainder__test_background_nao_bloqueia_chamador(__args: Args) -
         );
         object::assert_(
             &object::cmp_eq(&object::local(&r#flag, "flag"), &object::list(vec![])),
-            "unit/test_background_session.py:129",
+            "unit/test_background_session.py:135",
             None,
         );
         object::await_(object::call(
@@ -446,7 +446,7 @@ fn r#TestConsumeRemainder__test_background_nao_bloqueia_chamador(__args: Args) -
                 &object::local(&r#flag, "flag"),
                 &object::list(vec![object::str_("done")]),
             ),
-            "unit/test_background_session.py:133",
+            "unit/test_background_session.py:139",
             None,
         );
         Object::None

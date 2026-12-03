@@ -71,7 +71,7 @@ fn r#TestNatsMQResilience__test_connect_usa_max_reconnect_attempts(__args: Args)
                     ),
                     &Object::Int(5),
                 ),
-                "unit/test_nats_reconnect.py:35",
+                "unit/test_nats_reconnect.py:38",
                 Some(object::str_(
                     "max_reconnect_attempts deve ser 5, não infinito",
                 )),
@@ -140,7 +140,7 @@ fn r#TestNatsMQResilience__test_connect_configura_connect_timeout(__args: Args) 
                     &object::str_("connect_timeout"),
                     &object::local(&r#kwargs, "kwargs"),
                 ),
-                "unit/test_nats_reconnect.py:54",
+                "unit/test_nats_reconnect.py:57",
                 Some(object::str_("connect_timeout deve ser configurado")),
             );
             object::assert_(
@@ -151,7 +151,7 @@ fn r#TestNatsMQResilience__test_connect_configura_connect_timeout(__args: Args) 
                     ),
                     &Object::Int(0),
                 ),
-                "unit/test_nats_reconnect.py:55",
+                "unit/test_nats_reconnect.py:58",
                 None,
             );
             Flow::Normal
@@ -225,7 +225,7 @@ fn r#TestNatsMQResilience__test_connect_registra_error_cb(__args: Args) -> Objec
                         vec![],
                     ),
                 ),
-                "unit/test_nats_reconnect.py:72",
+                "unit/test_nats_reconnect.py:75",
                 Some(object::str_("error_cb deve ser um callable")),
             );
             object::assert_(
@@ -240,7 +240,7 @@ fn r#TestNatsMQResilience__test_connect_registra_error_cb(__args: Args) -> Objec
                         vec![],
                     ),
                 ),
-                "unit/test_nats_reconnect.py:73",
+                "unit/test_nats_reconnect.py:76",
                 Some(object::str_("disconnected_cb deve ser um callable")),
             );
             object::assert_(
@@ -255,7 +255,7 @@ fn r#TestNatsMQResilience__test_connect_registra_error_cb(__args: Args) -> Objec
                         vec![],
                     ),
                 ),
-                "unit/test_nats_reconnect.py:76",
+                "unit/test_nats_reconnect.py:79",
                 Some(object::str_("closed_cb deve ser um callable")),
             );
             Flow::Normal
@@ -303,16 +303,11 @@ fn r#TestNatsMQResilience__test_closed_cb_marca_failed_e_reseta_singleton(__args
                 let r#closed_cb_ref = r#closed_cb_ref.clone();
                 let r#mock_nc = r#mock_nc.clone();
                 let mut r#args = __args.rest(0);
-                let mut r#kwargs = __args.rest_kw(&[]);
+                let mut r#closed_cb =
+                    __args.bind(18446744073709551615, "closed_cb", Some(Object::None));
+                let mut r#_options = __args.rest_kw(&["closed_cb"]);
                 object::coroutine(move || {
-                    object::cell_set(
-                        &r#closed_cb_ref,
-                        object::call_method(
-                            &object::local(&r#kwargs, "kwargs"),
-                            "get",
-                            Args::new(vec![object::str_("closed_cb")], vec![]),
-                        ),
-                    );
+                    object::cell_set(&r#closed_cb_ref, object::local(&r#closed_cb, "closed_cb"));
                     return object::local(&r#mock_nc, "mock_nc");
                     Object::None
                 })
@@ -355,7 +350,7 @@ fn r#TestNatsMQResilience__test_closed_cb_marca_failed_e_reseta_singleton(__args
                         &object::cell_get(&r#closed_cb_ref, "closed_cb_ref"),
                         &Object::None,
                     ),
-                    "unit/test_nats_reconnect.py:100",
+                    "unit/test_nats_reconnect.py:107",
                     Some(object::str_("closed_cb não foi capturado")),
                 );
                 object::await_(object::call(
@@ -367,7 +362,7 @@ fn r#TestNatsMQResilience__test_closed_cb_marca_failed_e_reseta_singleton(__args
                         &object::getattr(&object::local(&r#mq, "mq"), "_failed"),
                         &Object::Bool(true),
                     ),
-                    "unit/test_nats_reconnect.py:104",
+                    "unit/test_nats_reconnect.py:111",
                     Some(object::str_("_failed deve ser True após closed_cb")),
                 );
                 object::call_method(
@@ -569,7 +564,7 @@ fn r#TestNatsKVResilience__test_connect_usa_max_reconnect_attempts(__args: Args)
                     ),
                     &Object::Int(5),
                 ),
-                "unit/test_nats_reconnect.py:145",
+                "unit/test_nats_reconnect.py:152",
                 None,
             );
             Flow::Normal
@@ -650,16 +645,11 @@ fn r#TestNatsKVResilience__test_closed_cb_marca_failed_e_reseta_singleton(__args
                 let r#closed_cb_ref = r#closed_cb_ref.clone();
                 let r#mock_nc = r#mock_nc.clone();
                 let mut r#args = __args.rest(0);
-                let mut r#kwargs = __args.rest_kw(&[]);
+                let mut r#closed_cb =
+                    __args.bind(18446744073709551615, "closed_cb", Some(Object::None));
+                let mut r#_options = __args.rest_kw(&["closed_cb"]);
                 object::coroutine(move || {
-                    object::cell_set(
-                        &r#closed_cb_ref,
-                        object::call_method(
-                            &object::local(&r#kwargs, "kwargs"),
-                            "get",
-                            Args::new(vec![object::str_("closed_cb")], vec![]),
-                        ),
-                    );
+                    object::cell_set(&r#closed_cb_ref, object::local(&r#closed_cb, "closed_cb"));
                     return object::local(&r#mock_nc, "mock_nc");
                     Object::None
                 })
@@ -702,7 +692,7 @@ fn r#TestNatsKVResilience__test_closed_cb_marca_failed_e_reseta_singleton(__args
                         &object::cell_get(&r#closed_cb_ref, "closed_cb_ref"),
                         &Object::None,
                     ),
-                    "unit/test_nats_reconnect.py:174",
+                    "unit/test_nats_reconnect.py:185",
                     None,
                 );
                 object::await_(object::call(
@@ -714,7 +704,7 @@ fn r#TestNatsKVResilience__test_closed_cb_marca_failed_e_reseta_singleton(__args
                         &object::getattr(&object::local(&r#kv, "kv"), "_failed"),
                         &Object::Bool(true),
                     ),
-                    "unit/test_nats_reconnect.py:177",
+                    "unit/test_nats_reconnect.py:188",
                     None,
                 );
                 object::call_method(
@@ -873,7 +863,7 @@ fn r#TestNatsReconnectDoesNotCrashBackend__test_get_mq_usa_memory_apos_nats_fech
                     vec![],
                 ),
             ),
-            "unit/test_nats_reconnect.py:218",
+            "unit/test_nats_reconnect.py:229",
             Some(object::str_("Sem NATS disponível, deve cair para MemoryMQ")),
         );
         object::call(

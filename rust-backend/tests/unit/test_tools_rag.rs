@@ -172,7 +172,7 @@ fn r#TestVectorSearch__test_vector_search_full_path_no_rerank(__args: Args) -> O
         );
         object::assert_(
             &object::in_(&object::str_("results"), &object::local(&r#data, "data")),
-            "unit/test_tools_rag.py:62",
+            "unit/test_tools_rag.py:68",
             None,
         );
         object::assert_(
@@ -189,7 +189,7 @@ fn r#TestVectorSearch__test_vector_search_full_path_no_rerank(__args: Args) -> O
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_tools_rag.py:63",
+            "unit/test_tools_rag.py:69",
             None,
         );
         object::assert_(
@@ -209,7 +209,7 @@ fn r#TestVectorSearch__test_vector_search_full_path_no_rerank(__args: Args) -> O
                 ),
                 &object::str_("rag"),
             ),
-            "unit/test_tools_rag.py:64",
+            "unit/test_tools_rag.py:70",
             None,
         );
         object::assert_(
@@ -220,7 +220,7 @@ fn r#TestVectorSearch__test_vector_search_full_path_no_rerank(__args: Args) -> O
                 ),
                 &object::str_("AsyncMock"),
             ),
-            "unit/test_tools_rag.py:65",
+            "unit/test_tools_rag.py:71",
             None,
         );
         Object::None
@@ -360,7 +360,7 @@ fn r#TestVectorSearch__test_vector_search_table_not_found(__args: Args) -> Objec
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("status")),
                 &object::str_("no_results"),
             ),
-            "unit/test_tools_rag.py:98",
+            "unit/test_tools_rag.py:104",
             None,
         );
         Object::None
@@ -445,7 +445,7 @@ fn r#TestVectorSearch__test_missing_dependencies_returns_message(__args: Args) -
                     )
                 }
             },
-            "unit/test_tools_rag.py:110",
+            "unit/test_tools_rag.py:116",
             None,
         );
         Object::None
@@ -554,7 +554,7 @@ fn r#TestVectorSearch__test_missing_api_key_returns_error(__args: Args) -> Objec
                 ),
                 &object::tuple(vec![object::str_("failed"), object::str_("error")]),
             ),
-            "unit/test_tools_rag.py:127",
+            "unit/test_tools_rag.py:133",
             None,
         );
         Object::None
@@ -825,7 +825,7 @@ fn r#TestVectorSearch__test_rerank_preserva_id_colecao_e_score_de_retrieval(
                 },
                 &object::list(vec![object::str_("second"), object::str_("first")]),
             ),
-            "unit/test_tools_rag.py:171",
+            "unit/test_tools_rag.py:179",
             None,
         );
         object::assert_(
@@ -839,7 +839,7 @@ fn r#TestVectorSearch__test_rerank_preserva_id_colecao_e_score_de_retrieval(
                 ),
                 &object::str_("docs"),
             ),
-            "unit/test_tools_rag.py:172",
+            "unit/test_tools_rag.py:180",
             None,
         );
         object::assert_(
@@ -853,7 +853,7 @@ fn r#TestVectorSearch__test_rerank_preserva_id_colecao_e_score_de_retrieval(
                 ),
                 &Object::Float(0.2),
             ),
-            "unit/test_tools_rag.py:173",
+            "unit/test_tools_rag.py:181",
             None,
         );
         object::assert_(
@@ -864,7 +864,7 @@ fn r#TestVectorSearch__test_rerank_preserva_id_colecao_e_score_de_retrieval(
                 ),
                 &object::str_("applied"),
             ),
-            "unit/test_tools_rag.py:174",
+            "unit/test_tools_rag.py:182",
             None,
         );
         Object::None
@@ -1055,7 +1055,7 @@ fn r#TestVectorSearch__test_no_results_emite_telemetria_com_contagem_zero(__args
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("status")),
                 &object::str_("no_results"),
             ),
-            "unit/test_tools_rag.py:208",
+            "unit/test_tools_rag.py:216",
             None,
         );
         object::call_method(
@@ -1131,7 +1131,7 @@ fn r#TestReciprocalRankFusion__test_documento_presente_nos_dois_rankings_sobe_de
             ),
             &object::str_("b"),
         ),
-        "unit/test_tools_rag.py:238",
+        "unit/test_tools_rag.py:246",
         None,
     );
     Object::None
@@ -1178,7 +1178,7 @@ fn r#TestReciprocalRankFusion__test_documento_presente_so_em_uma_lista_ainda_apa
             },
             &object::list(vec![object::str_("a")]),
         ),
-        "unit/test_tools_rag.py:251",
+        "unit/test_tools_rag.py:259",
         None,
     );
     Object::None
@@ -1199,7 +1199,7 @@ fn r#TestReciprocalRankFusion__test_ambas_listas_vazias_retorna_lista_vazia(
             ),
             &object::list(vec![]),
         ),
-        "unit/test_tools_rag.py:257",
+        "unit/test_tools_rag.py:265",
         None,
     );
     Object::None
@@ -1257,7 +1257,7 @@ fn r#TestReciprocalRankFusion__test_respeita_o_limit(__args: Args) -> Object {
             ),
             &Object::Int(3),
         ),
-        "unit/test_tools_rag.py:276",
+        "unit/test_tools_rag.py:284",
         None,
     );
     Object::None
@@ -1297,7 +1297,7 @@ fn r#TestRetrievalProvenance__test_attach_preserva_resultado_e_registra_rank(
             ),
             &object::str_("a"),
         ),
-        "unit/test_tools_rag.py:298",
+        "unit/test_tools_rag.py:306",
         None,
     );
     object::assert_(
@@ -1315,7 +1315,7 @@ fn r#TestRetrievalProvenance__test_attach_preserva_resultado_e_registra_rank(
                 (object::str_("score"), Object::Float(0.2)),
             ]),
         ),
-        "unit/test_tools_rag.py:299",
+        "unit/test_tools_rag.py:307",
         None,
     );
     Object::None
@@ -1376,7 +1376,7 @@ fn r#TestRetrievalProvenance__test_attach_preserva_identidade_depois_de_reordena
                 object::tuple(vec![object::str_("a"), object::str_("articles")]),
             ]),
         ),
-        "unit/test_tools_rag.py:332",
+        "unit/test_tools_rag.py:340",
         None,
     );
     Object::None
@@ -1606,12 +1606,12 @@ fn r#TestVectorSearchHybrid__test_hybrid_enabled_chama_search_text_e_funde_resul
         };
         object::assert_(
             &object::in_(&object::str_("c1"), &object::local(&r#ids, "ids")),
-            "unit/test_tools_rag.py:398",
+            "unit/test_tools_rag.py:406",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("c2"), &object::local(&r#ids, "ids")),
-            "unit/test_tools_rag.py:399",
+            "unit/test_tools_rag.py:407",
             None,
         );
         Object::None
@@ -1808,7 +1808,7 @@ fn r#TestVectorSearchHybrid__test_hybrid_disabled_nao_chama_search_text(__args: 
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_tools_rag.py:444",
+            "unit/test_tools_rag.py:452",
             None,
         );
         Object::None
@@ -1872,14 +1872,20 @@ fn r#TestVectorSearchBucketFanout___mock_backend(__args: Args) -> Object {
                                         object::call(
                                             &object::name("builtins.float"),
                                             Args::new(
-                                                vec![object::call_method(
-                                                    &object::local(&r#row, "row"),
-                                                    "get",
+                                                vec![object::call(
+                                                    &object::name("builtins.str"),
                                                     Args::new(
-                                                        vec![
-                                                            object::str_("_distance"),
-                                                            Object::Float(0.0),
-                                                        ],
+                                                        vec![object::call_method(
+                                                            &object::local(&r#row, "row"),
+                                                            "get",
+                                                            Args::new(
+                                                                vec![
+                                                                    object::str_("_distance"),
+                                                                    Object::Float(0.0),
+                                                                ],
+                                                                vec![],
+                                                            ),
+                                                        )],
                                                         vec![],
                                                     ),
                                                 )],
@@ -1889,9 +1895,15 @@ fn r#TestVectorSearchBucketFanout___mock_backend(__args: Args) -> Object {
                                     ),
                                     (
                                         "content",
-                                        object::getitem(
-                                            &object::local(&r#row, "row"),
-                                            &object::str_("text"),
+                                        object::call(
+                                            &object::name("tests.json_values.as_str"),
+                                            Args::new(
+                                                vec![object::getitem(
+                                                    &object::local(&r#row, "row"),
+                                                    &object::str_("text"),
+                                                )],
+                                                vec![],
+                                            ),
                                         ),
                                     ),
                                     (
@@ -1899,14 +1911,20 @@ fn r#TestVectorSearchBucketFanout___mock_backend(__args: Args) -> Object {
                                         object::call(
                                             &object::name("json.loads"),
                                             Args::new(
-                                                vec![object::call_method(
-                                                    &object::local(&r#row, "row"),
-                                                    "get",
+                                                vec![object::call(
+                                                    &object::name("tests.json_values.as_str"),
                                                     Args::new(
-                                                        vec![
-                                                            object::str_("metadata"),
-                                                            object::str_("{}"),
-                                                        ],
+                                                        vec![object::call_method(
+                                                            &object::local(&r#row, "row"),
+                                                            "get",
+                                                            Args::new(
+                                                                vec![
+                                                                    object::str_("metadata"),
+                                                                    object::str_("{}"),
+                                                                ],
+                                                                vec![],
+                                                            ),
+                                                        )],
                                                         vec![],
                                                     ),
                                                 )],
@@ -2199,7 +2217,7 @@ fn r#TestVectorSearchBucketFanout__test_searches_only_active_buckets_of_workspac
                 &object::local(&r#contents, "contents"),
                 &object::list(vec![object::str_("godot doc")]),
             ),
-            "unit/test_tools_rag.py:526",
+            "unit/test_tools_rag.py:540",
             None,
         );
         Object::None
@@ -2401,7 +2419,7 @@ fn r#TestVectorSearchBucketFanout__test_no_active_buckets_falls_back_to_legacy_a
                 },
                 &object::list(vec![object::str_("dado legado")]),
             ),
-            "unit/test_tools_rag.py:569",
+            "unit/test_tools_rag.py:583",
             None,
         );
         Object::None
@@ -2644,7 +2662,7 @@ fn r#TestVectorSearchBucketFanout__test_explicit_collection_overrides_active_buc
                 },
                 &object::list(vec![object::str_("manual doc")]),
             ),
-            "unit/test_tools_rag.py:618",
+            "unit/test_tools_rag.py:634",
             None,
         );
         Object::None
@@ -2700,7 +2718,7 @@ fn r#TestEmbedding__test_queue_not_enabled_returns_error(__args: Args) -> Object
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_rag.py:631",
+            "unit/test_tools_rag.py:647",
             None,
         );
         Object::None
@@ -2785,7 +2803,7 @@ fn r#TestEmbedding__test_enqueue_success_returns_fire_and_forget(__args: Args) -
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("status")),
                 &object::str_("fire_and_forget"),
             ),
-            "unit/test_tools_rag.py:651",
+            "unit/test_tools_rag.py:667",
             None,
         );
         object::assert_(
@@ -2793,7 +2811,7 @@ fn r#TestEmbedding__test_enqueue_success_returns_fire_and_forget(__args: Args) -
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("queue_id")),
                 &object::str_("queue-id-123"),
             ),
-            "unit/test_tools_rag.py:652",
+            "unit/test_tools_rag.py:668",
             None,
         );
         object::assert_(
@@ -2801,7 +2819,7 @@ fn r#TestEmbedding__test_enqueue_success_returns_fire_and_forget(__args: Args) -
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("collection")),
                 &object::str_("articles"),
             ),
-            "unit/test_tools_rag.py:653",
+            "unit/test_tools_rag.py:669",
             None,
         );
         Object::None
@@ -2882,7 +2900,7 @@ fn r#TestEmbedding__test_enqueue_exception_returns_error(__args: Args) -> Object
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_rag.py:670",
+            "unit/test_tools_rag.py:686",
             None,
         );
         object::assert_(
@@ -2890,7 +2908,7 @@ fn r#TestEmbedding__test_enqueue_exception_returns_error(__args: Args) -> Object
                 &object::str_("DB connection failed"),
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("error")),
             ),
-            "unit/test_tools_rag.py:671",
+            "unit/test_tools_rag.py:687",
             None,
         );
         Object::None
@@ -3048,7 +3066,7 @@ fn r#TestIngestDocs__test_sensitive_files_are_filtered_before_ingestion(__args: 
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("status")),
                 &object::str_("no_files"),
             ),
-            "unit/test_tools_rag.py:698",
+            "unit/test_tools_rag.py:714",
             None,
         );
         object::assert_(
@@ -3059,7 +3077,7 @@ fn r#TestIngestDocs__test_sensitive_files_are_filtered_before_ingestion(__args: 
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_tools_rag.py:699",
+            "unit/test_tools_rag.py:715",
             None,
         );
         Object::None
@@ -3145,7 +3163,7 @@ fn r#TestIngestDocs__test_unsafe_path_denied(__args: Args) -> Object {
                     object::in_(&object::str_("Access"), &object::local(&r#result, "result"))
                 }
             },
-            "unit/test_tools_rag.py:715",
+            "unit/test_tools_rag.py:731",
             None,
         );
         Object::None
@@ -3234,7 +3252,7 @@ fn r#TestIngestDocs__test_not_a_directory_returns_error(__args: Args) -> Object 
                 &object::str_("Not a directory"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_rag.py:733",
+            "unit/test_tools_rag.py:749",
             None,
         );
         Object::None
@@ -3341,7 +3359,7 @@ fn r#TestIngestDocs__test_no_files_found_returns_no_files(__args: Args) -> Objec
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("status")),
                 &object::str_("no_files"),
             ),
-            "unit/test_tools_rag.py:753",
+            "unit/test_tools_rag.py:769",
             None,
         );
         Object::None
@@ -3508,7 +3526,7 @@ fn r#TestIngestDocs__test_chunk_fail_counts_as_failure(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("status")),
                 &object::str_("completed"),
             ),
-            "unit/test_tools_rag.py:782",
+            "unit/test_tools_rag.py:798",
             None,
         );
         object::assert_(
@@ -3516,7 +3534,7 @@ fn r#TestIngestDocs__test_chunk_fail_counts_as_failure(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("failed")),
                 &Object::Int(1),
             ),
-            "unit/test_tools_rag.py:783",
+            "unit/test_tools_rag.py:799",
             None,
         );
         Object::None
@@ -3649,7 +3667,7 @@ fn r#TestIngestDocs__test_gitignore_skip_counts_as_ignored(__args: Args) -> Obje
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("status")),
                 &object::str_("no_files"),
             ),
-            "unit/test_tools_rag.py:808",
+            "unit/test_tools_rag.py:824",
             None,
         );
         object::assert_(
@@ -3660,7 +3678,7 @@ fn r#TestIngestDocs__test_gitignore_skip_counts_as_ignored(__args: Args) -> Obje
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_tools_rag.py:809",
+            "unit/test_tools_rag.py:825",
             None,
         );
         Object::None
@@ -3836,7 +3854,7 @@ fn r#TestIngestDocs__test_always_skip_dirs_counted_in_ignored(__args: Args) -> O
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("status")),
                 &object::str_("completed"),
             ),
-            "unit/test_tools_rag.py:853",
+            "unit/test_tools_rag.py:869",
             None,
         );
         object::assert_(
@@ -3847,7 +3865,7 @@ fn r#TestIngestDocs__test_always_skip_dirs_counted_in_ignored(__args: Args) -> O
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_tools_rag.py:854",
+            "unit/test_tools_rag.py:870",
             Some(object::str_("apenas app.py deve ser indexado")),
         );
         object::assert_(
@@ -3858,7 +3876,7 @@ fn r#TestIngestDocs__test_always_skip_dirs_counted_in_ignored(__args: Args) -> O
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_tools_rag.py:855",
+            "unit/test_tools_rag.py:871",
             Some(object::str_(
                 "__pycache__/module.py deve contar como ignorado",
             )),
@@ -4015,7 +4033,7 @@ fn r#TestIngestDocs__test_file_read_error_counts_as_failure(__args: Args) -> Obj
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("status")),
                 &object::str_("completed"),
             ),
-            "unit/test_tools_rag.py:888",
+            "unit/test_tools_rag.py:904",
             None,
         );
         object::assert_(
@@ -4023,7 +4041,7 @@ fn r#TestIngestDocs__test_file_read_error_counts_as_failure(__args: Args) -> Obj
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("failed")),
                 &Object::Int(1),
             ),
-            "unit/test_tools_rag.py:889",
+            "unit/test_tools_rag.py:905",
             None,
         );
         Object::None
@@ -4195,7 +4213,7 @@ fn r#TestIngestDocs__test_embedding_non_fire_and_forget_counts_as_failure(__args
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("status")),
                 &object::str_("completed"),
             ),
-            "unit/test_tools_rag.py:923",
+            "unit/test_tools_rag.py:939",
             None,
         );
         object::assert_(
@@ -4203,7 +4221,7 @@ fn r#TestIngestDocs__test_embedding_non_fire_and_forget_counts_as_failure(__args
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("failed")),
                 &Object::Int(1),
             ),
-            "unit/test_tools_rag.py:924",
+            "unit/test_tools_rag.py:940",
             None,
         );
         Object::None
@@ -4382,12 +4400,12 @@ fn r#TestIngestDocs__test_ingest_chama_embedding_diretamente(__args: Args) -> Ob
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("status")),
                 &object::str_("completed"),
             ),
-            "unit/test_tools_rag.py:956",
+            "unit/test_tools_rag.py:972",
             None,
         );
         object::assert_(
             &object::getattr(&object::local(&r#mock_emb, "mock_emb"), "called"),
-            "unit/test_tools_rag.py:957",
+            "unit/test_tools_rag.py:973",
             None,
         );
         Object::None
@@ -4652,7 +4670,7 @@ fn r#TestIngestDocs__test_pdf_docx_xlsx_reais_extraem_texto_em_vez_de_binario_cr
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("status")),
                 &object::str_("completed"),
             ),
-            "unit/test_tools_rag.py:1007",
+            "unit/test_tools_rag.py:1025",
             None,
         );
         r#todo_texto = object::call_method(
@@ -4665,7 +4683,7 @@ fn r#TestIngestDocs__test_pdf_docx_xlsx_reais_extraem_texto_em_vez_de_binario_cr
                 &object::str_("Vectora RAG teste de extracao de PDF"),
                 &object::local(&r#todo_texto, "todo_texto"),
             ),
-            "unit/test_tools_rag.py:1010",
+            "unit/test_tools_rag.py:1028",
             None,
         );
         object::assert_(
@@ -4673,7 +4691,7 @@ fn r#TestIngestDocs__test_pdf_docx_xlsx_reais_extraem_texto_em_vez_de_binario_cr
                 &object::str_("Vectora RAG teste"),
                 &object::local(&r#todo_texto, "todo_texto"),
             ),
-            "unit/test_tools_rag.py:1011",
+            "unit/test_tools_rag.py:1029",
             None,
         );
         object::assert_(
@@ -4681,7 +4699,7 @@ fn r#TestIngestDocs__test_pdf_docx_xlsx_reais_extraem_texto_em_vez_de_binario_cr
                 &object::str_("coluna_a"),
                 &object::local(&r#todo_texto, "todo_texto"),
             ),
-            "unit/test_tools_rag.py:1012",
+            "unit/test_tools_rag.py:1030",
             None,
         );
         object::assert_(
@@ -4689,7 +4707,7 @@ fn r#TestIngestDocs__test_pdf_docx_xlsx_reais_extraem_texto_em_vez_de_binario_cr
                 &object::str_("not a real pdf"),
                 &object::local(&r#todo_texto, "todo_texto"),
             ),
-            "unit/test_tools_rag.py:1014",
+            "unit/test_tools_rag.py:1032",
             None,
         );
         Object::None
@@ -4809,7 +4827,7 @@ fn r#TestIngestDocs__test_path_traversal_e_rejeitado_de_verdade(__args: Args) ->
                     )
                 }
             },
-            "unit/test_tools_rag.py:1051",
+            "unit/test_tools_rag.py:1069",
             None,
         );
         Object::None
@@ -4979,7 +4997,7 @@ fn r#TestIngestDocs__test_path_dentro_do_workspace_continua_funcionando(__args: 
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("status")),
                 &object::str_("completed"),
             ),
-            "unit/test_tools_rag.py:1100",
+            "unit/test_tools_rag.py:1118",
             None,
         );
         object::assert_(
@@ -4990,7 +5008,7 @@ fn r#TestIngestDocs__test_path_dentro_do_workspace_continua_funcionando(__args: 
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_tools_rag.py:1101",
+            "unit/test_tools_rag.py:1119",
             None,
         );
         Object::None
@@ -5026,7 +5044,7 @@ fn r#TestManageRetriever__test_delete_without_source_errors_early(__args: Args) 
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_rag.py:1114",
+            "unit/test_tools_rag.py:1132",
             None,
         );
         object::assert_(
@@ -5034,7 +5052,7 @@ fn r#TestManageRetriever__test_delete_without_source_errors_early(__args: Args) 
                 &object::str_("source"),
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("error")),
             ),
-            "unit/test_tools_rag.py:1115",
+            "unit/test_tools_rag.py:1133",
             None,
         );
         Object::None
@@ -5098,7 +5116,7 @@ fn r#TestManageRetriever__test_purge_drops_table(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("status")),
                 &object::str_("purged"),
             ),
-            "unit/test_tools_rag.py:1129",
+            "unit/test_tools_rag.py:1147",
             None,
         );
         object::call_method(
@@ -5175,7 +5193,7 @@ fn r#TestManageRetriever__test_list_missing_collection(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("status")),
                 &object::str_("no_results"),
             ),
-            "unit/test_tools_rag.py:1145",
+            "unit/test_tools_rag.py:1163",
             None,
         );
         Object::None
@@ -5373,7 +5391,7 @@ fn r#TestManageRetriever__test_list_returns_documents_via_pandas(__args: Args) -
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("status")),
                 &object::str_("success"),
             ),
-            "unit/test_tools_rag.py:1187",
+            "unit/test_tools_rag.py:1205",
             None,
         );
         object::assert_(
@@ -5381,7 +5399,7 @@ fn r#TestManageRetriever__test_list_returns_documents_via_pandas(__args: Args) -
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("count")),
                 &Object::Int(2),
             ),
-            "unit/test_tools_rag.py:1188",
+            "unit/test_tools_rag.py:1206",
             None,
         );
         object::assert_(
@@ -5406,7 +5424,7 @@ fn r#TestManageRetriever__test_list_returns_documents_via_pandas(__args: Args) -
                     object::str_("guides/manual.md"),
                 ]),
             ),
-            "unit/test_tools_rag.py:1189",
+            "unit/test_tools_rag.py:1207",
             None,
         );
         Object::None
@@ -5488,7 +5506,7 @@ fn r#TestManageRetriever__test_delete_matches_by_source_via_pandas(__args: Args)
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("status")),
                 &object::str_("deleted"),
             ),
-            "unit/test_tools_rag.py:1216",
+            "unit/test_tools_rag.py:1234",
             None,
         );
         object::assert_(
@@ -5496,7 +5514,7 @@ fn r#TestManageRetriever__test_delete_matches_by_source_via_pandas(__args: Args)
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("deleted")),
                 &Object::Int(2),
             ),
-            "unit/test_tools_rag.py:1217",
+            "unit/test_tools_rag.py:1235",
             None,
         );
         object::assert_(
@@ -5513,7 +5531,7 @@ fn r#TestManageRetriever__test_delete_matches_by_source_via_pandas(__args: Args)
                 ),
                 &object::set(vec![object::str_("a1"), object::str_("c3")]),
             ),
-            "unit/test_tools_rag.py:1218",
+            "unit/test_tools_rag.py:1236",
             None,
         );
         object::call_method(
@@ -5590,7 +5608,7 @@ fn r#TestManageRetriever__test_delete_no_match_via_pandas(__args: Args) -> Objec
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("status")),
                 &object::str_("no_match"),
             ),
-            "unit/test_tools_rag.py:1235",
+            "unit/test_tools_rag.py:1253",
             None,
         );
         object::call_method(
@@ -5705,7 +5723,7 @@ fn r#TestBuildReranker__test_cohere_without_key_returns_none(__args: Args) -> Ob
                     ),
                     &Object::None,
                 ),
-                "unit/test_tools_rag.py:1261",
+                "unit/test_tools_rag.py:1279",
                 None,
             );
             Flow::Normal
@@ -5763,7 +5781,7 @@ fn r#TestBuildReranker__test_voyage_without_key_returns_none(__args: Args) -> Ob
                     ),
                     &Object::None,
                 ),
-                "unit/test_tools_rag.py:1279",
+                "unit/test_tools_rag.py:1297",
                 None,
             );
             Flow::Normal
@@ -5817,7 +5835,7 @@ fn r#TestBuildReranker__test_unknown_type_returns_none(__args: Args) -> Object {
                     ),
                     &Object::None,
                 ),
-                "unit/test_tools_rag.py:1295",
+                "unit/test_tools_rag.py:1313",
                 None,
             );
             Flow::Normal
@@ -5881,7 +5899,7 @@ fn r#TestBuildReranker__test_cohere_client_construction_failure_returns_none(
                     ),
                     &Object::None,
                 ),
-                "unit/test_tools_rag.py:1318",
+                "unit/test_tools_rag.py:1336",
                 None,
             );
             Flow::Normal
@@ -5982,7 +6000,7 @@ fn r#TestBuildReranker__test_voyage_with_key_returns_voyage_reranker(__args: Arg
                 vec![],
             ),
         ),
-        "unit/test_tools_rag.py:1341",
+        "unit/test_tools_rag.py:1359",
         None,
     );
     object::assert_(
@@ -5990,7 +6008,7 @@ fn r#TestBuildReranker__test_voyage_with_key_returns_voyage_reranker(__args: Arg
             &object::getattr(&object::local(&r#out, "out"), "model"),
             &object::str_("rerank-2"),
         ),
-        "unit/test_tools_rag.py:1342",
+        "unit/test_tools_rag.py:1360",
         None,
     );
     object::assert_(
@@ -5998,7 +6016,7 @@ fn r#TestBuildReranker__test_voyage_with_key_returns_voyage_reranker(__args: Arg
             &object::getattr(&object::local(&r#out, "out"), "top_k"),
             &Object::Int(5),
         ),
-        "unit/test_tools_rag.py:1343",
+        "unit/test_tools_rag.py:1361",
         None,
     );
     Object::None
@@ -6050,7 +6068,7 @@ fn r#TestBuildReranker__test_reranker_disabled_returns_none(__args: Args) -> Obj
                     ),
                     &Object::None,
                 ),
-                "unit/test_tools_rag.py:1361",
+                "unit/test_tools_rag.py:1379",
                 None,
             );
             Flow::Normal
@@ -6177,7 +6195,7 @@ fn r#TestBuildReranker__test_model_id_selects_provider_without_provider_preferen
             &object::local(&r#out, "out"),
             &object::local(&r#cohere_reranker, "cohere_reranker"),
         ),
-        "unit/test_tools_rag.py:1387",
+        "unit/test_tools_rag.py:1405",
         None,
     );
     object::call_method(

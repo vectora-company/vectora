@@ -69,7 +69,7 @@ fn __const_READ_ONLY() -> Object {
 
 fn r#_request(__args: Args) -> Object {
     return object::call(
-        &object::name("types.SimpleNamespace"),
+        &object::name("tests.fake_requests.fake_request"),
         Args::new(
             vec![],
             vec![(
@@ -246,7 +246,7 @@ fn r#real_gh(__args: Args) -> Object {
                         ),
                         &__const_READ_ONLY(),
                     ),
-                    "unit/test_github_actions_live.py:89",
+                    "unit/test_github_actions_live.py:97",
                     Some(object::fstring(vec![
                         object::str_("gh fora da leitura: "),
                         object::format_value(&object::local(&r#args, "args"), "", ""),
@@ -254,7 +254,7 @@ fn r#real_gh(__args: Args) -> Object {
                 );
                 object::assert_(
                     &object::is(&object::local(&r#input_data, "input_data"), &Object::None),
-                    "unit/test_github_actions_live.py:90",
+                    "unit/test_github_actions_live.py:98",
                     Some(object::str_("leitura não envia corpo")),
                 );
                 object::assert_(
@@ -279,7 +279,7 @@ fn r#real_gh(__args: Args) -> Object {
                         ),
                         &__const_ROOT(),
                     ),
-                    "unit/test_github_actions_live.py:91",
+                    "unit/test_github_actions_live.py:99",
                     Some(object::fstring(vec![
                         object::str_("fora do repositório: "),
                         object::format_value(&object::local(&r#cwd, "cwd"), "", ""),
@@ -418,12 +418,12 @@ fn r#test_run_list_returns_real_runs(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#response, "response"), "status"),
                 &object::str_("ok"),
             ),
-            "unit/test_github_actions_live.py:110",
+            "unit/test_github_actions_live.py:118",
             None,
         );
         object::assert_(
             &object::getattr(&object::local(&r#response, "response"), "runs"),
-            "unit/test_github_actions_live.py:111",
+            "unit/test_github_actions_live.py:119",
             Some(object::str_("o repositório deveria ter runs")),
         );
         for __item1 in object::iter(&object::getattr(
@@ -450,7 +450,7 @@ fn r#test_run_list_returns_real_runs(__args: Args) -> Object {
                         __left
                     }
                 },
-                "unit/test_github_actions_live.py:113",
+                "unit/test_github_actions_live.py:121",
                 None,
             );
             object::assert_(
@@ -465,7 +465,7 @@ fn r#test_run_list_returns_real_runs(__args: Args) -> Object {
                         object::str_("pending"),
                     ]),
                 ),
-                "unit/test_github_actions_live.py:114",
+                "unit/test_github_actions_live.py:122",
                 None,
             );
             if object::truthy(&object::cmp_ne(
@@ -477,7 +477,7 @@ fn r#test_run_list_returns_real_runs(__args: Args) -> Object {
                         &object::getattr(&object::local(&r#run, "run"), "conclusion"),
                         &object::str_(""),
                     ),
-                    "unit/test_github_actions_live.py:123",
+                    "unit/test_github_actions_live.py:131",
                     None,
                 );
             }
@@ -491,7 +491,7 @@ fn r#test_run_list_returns_real_runs(__args: Args) -> Object {
                 ),
                 &object::list(vec![object::str_("run"), object::str_("list")]),
             ),
-            "unit/test_github_actions_live.py:124",
+            "unit/test_github_actions_live.py:132",
             None,
         );
         Object::None
@@ -521,7 +521,7 @@ fn r#test_run_list_filters_reach_gh_and_narrow_the_result(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#response, "response"), "status"),
                 &object::str_("ok"),
             ),
-            "unit/test_github_actions_live.py:130",
+            "unit/test_github_actions_live.py:140",
             None,
         );
         object::assert_(
@@ -546,7 +546,7 @@ fn r#test_run_list_filters_reach_gh_and_narrow_the_result(__args: Args) -> Objec
                     vec![],
                 ),
             ),
-            "unit/test_github_actions_live.py:131",
+            "unit/test_github_actions_live.py:141",
             None,
         );
         object::assert_(
@@ -571,7 +571,7 @@ fn r#test_run_list_filters_reach_gh_and_narrow_the_result(__args: Args) -> Objec
                     vec![],
                 ),
             ),
-            "unit/test_github_actions_live.py:132",
+            "unit/test_github_actions_live.py:142",
             None,
         );
         r#args = object::getitem(&object::local(&r#real_gh, "real_gh"), &Object::Int(0));
@@ -590,7 +590,7 @@ fn r#test_run_list_filters_reach_gh_and_narrow_the_result(__args: Args) -> Objec
                 ),
                 &object::str_("completed"),
             ),
-            "unit/test_github_actions_live.py:134",
+            "unit/test_github_actions_live.py:144",
             None,
         );
         object::assert_(
@@ -608,7 +608,7 @@ fn r#test_run_list_filters_reach_gh_and_narrow_the_result(__args: Args) -> Objec
                 ),
                 &object::str_("master"),
             ),
-            "unit/test_github_actions_live.py:135",
+            "unit/test_github_actions_live.py:145",
             None,
         );
         Object::None
@@ -648,7 +648,7 @@ fn r#test_run_detail_matches_the_listed_run_and_has_real_jobs(__args: Args) -> O
                     __left
                 }
             },
-            "unit/test_github_actions_live.py:143",
+            "unit/test_github_actions_live.py:155",
             None,
         );
         object::assert_(
@@ -672,7 +672,7 @@ fn r#test_run_detail_matches_the_listed_run_and_has_real_jobs(__args: Args) -> O
                     __left
                 }
             },
-            "unit/test_github_actions_live.py:144",
+            "unit/test_github_actions_live.py:156",
             None,
         );
         object::assert_(
@@ -680,7 +680,7 @@ fn r#test_run_detail_matches_the_listed_run_and_has_real_jobs(__args: Args) -> O
                 &object::getattr(&object::local(&r#detail, "detail"), "run"),
                 "jobs",
             ),
-            "unit/test_github_actions_live.py:145",
+            "unit/test_github_actions_live.py:157",
             Some(object::str_("um run concluído tem jobs")),
         );
         for __item4 in object::iter(&object::getattr(
@@ -711,7 +711,7 @@ fn r#test_run_detail_matches_the_listed_run_and_has_real_jobs(__args: Args) -> O
                         __left
                     }
                 },
-                "unit/test_github_actions_live.py:147",
+                "unit/test_github_actions_live.py:159",
                 None,
             );
             if object::truthy(&object::getattr(&object::local(&r#job, "job"), "steps")) {
@@ -751,7 +751,7 @@ fn r#test_run_detail_matches_the_listed_run_and_has_real_jobs(__args: Args) -> O
                             ),
                         ),
                     ),
-                    "unit/test_github_actions_live.py:149",
+                    "unit/test_github_actions_live.py:161",
                     None,
                 );
             }
@@ -784,7 +784,7 @@ fn r#test_job_log_of_a_finished_job_is_real_text(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#detail, "detail"), "run"),
                 &Object::None,
             ),
-            "unit/test_github_actions_live.py:155",
+            "unit/test_github_actions_live.py:167",
             None,
         );
         r#job = object::call(
@@ -847,7 +847,7 @@ fn r#test_job_log_of_a_finished_job_is_real_text(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#response, "response"), "status"),
                 &object::str_("ok"),
             ),
-            "unit/test_github_actions_live.py:164",
+            "unit/test_github_actions_live.py:176",
             None,
         );
         object::assert_(
@@ -856,7 +856,7 @@ fn r#test_job_log_of_a_finished_job_is_real_text(__args: Args) -> Object {
                 "strip",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_github_actions_live.py:165",
+            "unit/test_github_actions_live.py:177",
             None,
         );
         object::assert_(
@@ -873,7 +873,7 @@ fn r#test_job_log_of_a_finished_job_is_real_text(__args: Args) -> Object {
                 ),
                 &object::name("backend.api.handlers.github._MAX_LOG_CHARS"),
             ),
-            "unit/test_github_actions_live.py:166",
+            "unit/test_github_actions_live.py:178",
             None,
         );
         object::assert_(
@@ -899,7 +899,7 @@ fn r#test_job_log_of_a_finished_job_is_real_text(__args: Args) -> Object {
                     object::str_("--job"),
                 ]),
             ),
-            "unit/test_github_actions_live.py:167",
+            "unit/test_github_actions_live.py:179",
             None,
         );
         Object::None
@@ -922,7 +922,7 @@ fn r#test_workflows_are_real(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#response, "response"), "status"),
                 &object::str_("ok"),
             ),
-            "unit/test_github_actions_live.py:173",
+            "unit/test_github_actions_live.py:185",
             None,
         );
         object::assert_(
@@ -951,7 +951,7 @@ fn r#test_workflows_are_real(__args: Args) -> Object {
                     __left
                 }
             },
-            "unit/test_github_actions_live.py:174",
+            "unit/test_github_actions_live.py:186",
             None,
         );
         Object::None
@@ -999,7 +999,7 @@ fn r#test_pull_and_issue_detail_match_the_lists(__args: Args) -> Object {
                     __left
                 }
             },
-            "unit/test_github_actions_live.py:180",
+            "unit/test_github_actions_live.py:192",
             None,
         );
         object::assert_(
@@ -1014,7 +1014,7 @@ fn r#test_pull_and_issue_detail_match_the_lists(__args: Args) -> Object {
                     __left
                 }
             },
-            "unit/test_github_actions_live.py:181",
+            "unit/test_github_actions_live.py:193",
             None,
         );
         r#pull = object::await_(object::call(
@@ -1075,7 +1075,7 @@ fn r#test_pull_and_issue_detail_match_the_lists(__args: Args) -> Object {
                     __left
                 }
             },
-            "unit/test_github_actions_live.py:186",
+            "unit/test_github_actions_live.py:198",
             None,
         );
         object::assert_(
@@ -1102,7 +1102,7 @@ fn r#test_pull_and_issue_detail_match_the_lists(__args: Args) -> Object {
                     __left
                 }
             },
-            "unit/test_github_actions_live.py:187",
+            "unit/test_github_actions_live.py:199",
             None,
         );
         Object::None
@@ -1145,7 +1145,7 @@ fn r#test_everything_the_tests_asked_of_gh_was_read_only(__args: Args) -> Object
         ));
         object::assert_(
             &object::local(&r#real_gh, "real_gh"),
-            "unit/test_github_actions_live.py:195",
+            "unit/test_github_actions_live.py:209",
             None,
         );
         object::assert_(
@@ -1177,7 +1177,7 @@ fn r#test_everything_the_tests_asked_of_gh_was_read_only(__args: Args) -> Object
                     vec![],
                 ),
             ),
-            "unit/test_github_actions_live.py:196",
+            "unit/test_github_actions_live.py:210",
             None,
         );
         Object::None
@@ -1204,7 +1204,7 @@ fn r#test_unknown_run_id_is_an_error_not_an_empty_run(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#response, "response"), "status"),
                 &object::set(vec![object::str_("error"), object::str_("unavailable")]),
             ),
-            "unit/test_github_actions_live.py:205",
+            "unit/test_github_actions_live.py:221",
             None,
         );
         object::assert_(
@@ -1212,7 +1212,7 @@ fn r#test_unknown_run_id_is_an_error_not_an_empty_run(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#response, "response"), "run"),
                 &Object::None,
             ),
-            "unit/test_github_actions_live.py:206",
+            "unit/test_github_actions_live.py:222",
             None,
         );
         Object::None
@@ -1258,12 +1258,12 @@ fn r#test_invalid_status_is_rejected_before_calling_gh(__args: Args) -> Object {
                 ),
                 &Object::Int(422),
             ),
-            "unit/test_github_actions_live.py:213",
+            "unit/test_github_actions_live.py:231",
             None,
         );
         object::assert_(
             &object::cmp_eq(&object::local(&r#real_gh, "real_gh"), &object::list(vec![])),
-            "unit/test_github_actions_live.py:214",
+            "unit/test_github_actions_live.py:232",
             None,
         );
         Object::None
@@ -1350,7 +1350,7 @@ fn r#test_without_gh_on_the_path_the_routes_say_unavailable(__args: Args) -> Obj
                     __left
                 }
             },
-            "unit/test_github_actions_live.py:226",
+            "unit/test_github_actions_live.py:244",
             None,
         );
         object::assert_(
@@ -1368,7 +1368,7 @@ fn r#test_without_gh_on_the_path_the_routes_say_unavailable(__args: Args) -> Obj
                     __left
                 }
             },
-            "unit/test_github_actions_live.py:227",
+            "unit/test_github_actions_live.py:245",
             None,
         );
         Object::None

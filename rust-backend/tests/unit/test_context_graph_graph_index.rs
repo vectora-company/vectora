@@ -230,7 +230,7 @@ fn r#TestNodeText__test_label_only(__args: Args) -> Object {
             ),
             &object::str_("Foo"),
         ),
-        "unit/test_context_graph_graph_index.py:86",
+        "unit/test_context_graph_graph_index.py:88",
         None,
     );
     Object::None
@@ -252,7 +252,7 @@ fn r#TestNodeText__test_fallback_to_id_when_no_label(__args: Args) -> Object {
             ),
             &object::str_("x.y"),
         ),
-        "unit/test_context_graph_graph_index.py:89",
+        "unit/test_context_graph_graph_index.py:91",
         None,
     );
     Object::None
@@ -274,7 +274,7 @@ fn r#TestNodeText__test_includes_file_type(__args: Args) -> Object {
                 ),
             ),
         ),
-        "unit/test_context_graph_graph_index.py:92",
+        "unit/test_context_graph_graph_index.py:94",
         None,
     );
     Object::None
@@ -296,7 +296,7 @@ fn r#TestNodeText__test_includes_source_file(__args: Args) -> Object {
                 ),
             ),
         ),
-        "unit/test_context_graph_graph_index.py:95",
+        "unit/test_context_graph_graph_index.py:97",
         None,
     );
     Object::None
@@ -318,7 +318,7 @@ fn r#TestNodeText__test_includes_docstring(__args: Args) -> Object {
                 ),
             ),
         ),
-        "unit/test_context_graph_graph_index.py:98",
+        "unit/test_context_graph_graph_index.py:100",
         None,
     );
     Object::None
@@ -349,7 +349,7 @@ fn r#TestNodeText__test_docstring_truncated_to_200(__args: Args) -> Object {
             ),
             &Object::Int(200),
         ),
-        "unit/test_context_graph_graph_index.py:102",
+        "unit/test_context_graph_graph_index.py:104",
         None,
     );
     Object::None
@@ -393,7 +393,7 @@ fn r#TestNodeText__test_full_node_has_all_parts(__args: Args) -> Object {
                 __left
             }
         },
-        "unit/test_context_graph_graph_index.py:113",
+        "unit/test_context_graph_graph_index.py:115",
         None,
     );
     Object::None
@@ -415,7 +415,7 @@ fn r#TestNodeText__test_non_string_docstring_coerced(__args: Args) -> Object {
                 ),
             ),
         ),
-        "unit/test_context_graph_graph_index.py:116",
+        "unit/test_context_graph_graph_index.py:118",
         None,
     );
     Object::None
@@ -431,7 +431,7 @@ fn r#TestNodeText__test_empty_node_is_empty_string(__args: Args) -> Object {
             ),
             &object::str_(""),
         ),
-        "unit/test_context_graph_graph_index.py:119",
+        "unit/test_context_graph_graph_index.py:121",
         None,
     );
     Object::None
@@ -555,7 +555,7 @@ fn r#TestIndexGraphNodes__test_empty_graph_indexes_zero(__args: Args) -> Object 
                         )),
                         &Object::Int(0),
                     ),
-                    "unit/test_context_graph_graph_index.py:135",
+                    "unit/test_context_graph_graph_index.py:137",
                     None,
                 );
                 Flow::Normal
@@ -613,7 +613,7 @@ fn r#TestIndexGraphNodes__test_three_nodes_indexes_three(__args: Args) -> Object
                         )),
                         &Object::Int(3),
                     ),
-                    "unit/test_context_graph_graph_index.py:144",
+                    "unit/test_context_graph_graph_index.py:146",
                     None,
                 );
                 Flow::Normal
@@ -692,7 +692,7 @@ fn r#TestIndexGraphNodes__test_node_without_docstring_does_not_break(__args: Arg
                         )),
                         &Object::Int(1),
                     ),
-                    "unit/test_context_graph_graph_index.py:157",
+                    "unit/test_context_graph_graph_index.py:159",
                     None,
                 );
                 Flow::Normal
@@ -750,7 +750,7 @@ fn r#TestIndexGraphNodes__test_embeddings_unavailable_returns_zero(__args: Args)
                         )),
                         &Object::Int(0),
                     ),
-                    "unit/test_context_graph_graph_index.py:166",
+                    "unit/test_context_graph_graph_index.py:168",
                     None,
                 );
                 Flow::Normal
@@ -814,7 +814,7 @@ fn r#TestIndexGraphNodes__test_vector_count_mismatch_returns_zero(__args: Args) 
                         )),
                         &Object::Int(0),
                     ),
-                    "unit/test_context_graph_graph_index.py:175",
+                    "unit/test_context_graph_graph_index.py:177",
                     None,
                 );
                 Flow::Normal
@@ -901,7 +901,7 @@ fn r#TestIndexGraphNodes__test_nodes_without_id_are_filtered(__args: Args) -> Ob
                         )),
                         &Object::Int(1),
                     ),
-                    "unit/test_context_graph_graph_index.py:190",
+                    "unit/test_context_graph_graph_index.py:192",
                     None,
                 );
                 Flow::Normal
@@ -985,7 +985,7 @@ fn r#TestIndexGraphNodes__test_all_nodes_without_id_returns_zero(__args: Args) -
                         )),
                         &Object::Int(0),
                     ),
-                    "unit/test_context_graph_graph_index.py:202",
+                    "unit/test_context_graph_graph_index.py:204",
                     None,
                 );
                 Flow::Normal
@@ -1199,7 +1199,7 @@ fn r#TestIndexGraphNodes__test_db_exception_returns_zero(__args: Args) -> Object
                         )),
                         &Object::Int(0),
                     ),
-                    "unit/test_context_graph_graph_index.py:235",
+                    "unit/test_context_graph_graph_index.py:237",
                     None,
                 );
                 Flow::Normal
@@ -1294,7 +1294,7 @@ fn r#TestIndexGraphNodes__test_custom_collection_used(__args: Args) -> Object {
                 ),
                 &object::str_("custom_col"),
             ),
-            "unit/test_context_graph_graph_index.py:246",
+            "unit/test_context_graph_graph_index.py:248",
             None,
         );
         Object::None
@@ -1386,7 +1386,7 @@ fn r#TestIndexGraphNodes__test_metadata_contains_workspace_and_source(__args: Ar
                 ),
                 &object::str_("ws-9"),
             ),
-            "unit/test_context_graph_graph_index.py:259",
+            "unit/test_context_graph_graph_index.py:261",
             None,
         );
         object::assert_(
@@ -1397,7 +1397,7 @@ fn r#TestIndexGraphNodes__test_metadata_contains_workspace_and_source(__args: Ar
                 ),
                 &object::str_("auth.py"),
             ),
-            "unit/test_context_graph_graph_index.py:260",
+            "unit/test_context_graph_graph_index.py:262",
             None,
         );
         object::assert_(
@@ -1405,7 +1405,7 @@ fn r#TestIndexGraphNodes__test_metadata_contains_workspace_and_source(__args: Ar
                 &object::getitem(&object::local(&r#meta, "meta"), &object::str_("file_type")),
                 &object::str_("code"),
             ),
-            "unit/test_context_graph_graph_index.py:261",
+            "unit/test_context_graph_graph_index.py:263",
             None,
         );
         Object::None
@@ -1591,7 +1591,7 @@ fn r#TestSearchGraphNodes__test_returns_node_ids_from_search(__args: Args) -> Ob
                 &object::local(&r#ids, "ids"),
                 &object::list(vec![object::str_("n.auth")]),
             ),
-            "unit/test_context_graph_graph_index.py:292",
+            "unit/test_context_graph_graph_index.py:294",
             None,
         );
         Object::None
@@ -1620,7 +1620,7 @@ fn r#TestSearchGraphNodes__test_embeddings_empty_returns_empty(__args: Args) -> 
                     )),
                     &object::list(vec![]),
                 ),
-                "unit/test_context_graph_graph_index.py:297",
+                "unit/test_context_graph_graph_index.py:299",
                 None,
             );
             Flow::Normal
@@ -1684,7 +1684,7 @@ fn r#TestSearchGraphNodes__test_collection_absent_returns_empty(__args: Args) ->
                         )),
                         &object::list(vec![]),
                     ),
-                    "unit/test_context_graph_graph_index.py:307",
+                    "unit/test_context_graph_graph_index.py:309",
                     None,
                 );
                 Flow::Normal
@@ -1802,7 +1802,7 @@ fn r#TestSearchGraphNodes__test_filters_by_workspace_id(__args: Args) -> Object 
                 &object::local(&r#ids, "ids"),
                 &object::list(vec![object::str_("n.a")]),
             ),
-            "unit/test_context_graph_graph_index.py:338",
+            "unit/test_context_graph_graph_index.py:340",
             None,
         );
         Object::None
@@ -1913,7 +1913,7 @@ fn r#TestSearchGraphNodes__test_respects_top_k(__args: Args) -> Object {
                 ),
                 &Object::Int(3),
             ),
-            "unit/test_context_graph_graph_index.py:359",
+            "unit/test_context_graph_graph_index.py:361",
             None,
         );
         Object::None
@@ -1977,7 +1977,7 @@ fn r#TestSearchGraphNodes__test_malformed_metadata_skipped(__args: Args) -> Obje
                         )),
                         &object::list(vec![]),
                     ),
-                    "unit/test_context_graph_graph_index.py:369",
+                    "unit/test_context_graph_graph_index.py:371",
                     None,
                 );
                 Flow::Normal
@@ -2078,7 +2078,7 @@ fn r#TestSearchGraphNodes__test_node_id_falls_back_to_row_id(__args: Args) -> Ob
                 &object::local(&r#ids, "ids"),
                 &object::list(vec![object::str_("row-id")]),
             ),
-            "unit/test_context_graph_graph_index.py:382",
+            "unit/test_context_graph_graph_index.py:384",
             None,
         );
         Object::None
@@ -2127,7 +2127,7 @@ fn r#TestSearchGraphNodes__test_lancedb_unavailable_returns_empty(__args: Args) 
                         )),
                         &object::list(vec![]),
                     ),
-                    "unit/test_context_graph_graph_index.py:390",
+                    "unit/test_context_graph_graph_index.py:392",
                     None,
                 );
                 Flow::Normal
@@ -2404,7 +2404,7 @@ fn r#TestPurgeGraphIndex__test_purge_delete_filter_contains_workspace(__args: Ar
                     &Object::Int(0),
                 ),
             ),
-            "unit/test_context_graph_graph_index.py:425",
+            "unit/test_context_graph_graph_index.py:427",
             None,
         );
         Object::None
@@ -2693,7 +2693,7 @@ fn r#TestPurgeGraphIndexRealTable__test_purge_remove_apenas_nos_do_workspace_em_
                 &object::local(&r#remaining_ids, "remaining_ids"),
                 &object::set(vec![object::str_("n3")]),
             ),
-            "unit/test_context_graph_graph_index.py:496",
+            "unit/test_context_graph_graph_index.py:498",
             None,
         );
         Object::None
@@ -2825,7 +2825,7 @@ fn r#TestPurgeGraphIndexRealTable__test_purge_nao_casa_workspace_que_e_prefixo_d
                 &object::local(&r#remaining_ids, "remaining_ids"),
                 &object::set(vec![object::str_("n2")]),
             ),
-            "unit/test_context_graph_graph_index.py:529",
+            "unit/test_context_graph_graph_index.py:531",
             None,
         );
         Object::None

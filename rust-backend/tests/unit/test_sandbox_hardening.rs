@@ -48,15 +48,15 @@ fn r#_setenv_pairs(argv__arg: Vec<String>) -> BTreeMap<String, String> {
             }
             object::dict(__out)
         },
-        "unit/test_sandbox_hardening.py:28",
+        "unit/test_sandbox_hardening.py:30",
     );
-    convert::to::<BTreeMap<String, String>>(&Object::None, "unit/test_sandbox_hardening.py:27")
+    convert::to::<BTreeMap<String, String>>(&Object::None, "unit/test_sandbox_hardening.py:29")
 }
 
 fn r#_setenv_pairs__call(__args: Args) -> Object {
     Object::from(r#_setenv_pairs(convert::to::<Vec<String>>(
         &__args.bind(0, "argv", None),
-        "unit/test_sandbox_hardening.py:27",
+        "unit/test_sandbox_hardening.py:29",
     )))
 }
 
@@ -78,7 +78,7 @@ fn r#test_jail_usa_clearenv_e_sessao_nova(__args: Args) -> Object {
     );
     object::assert_(
         &object::in_(&object::str_("--clearenv"), &object::local(&r#argv, "argv")),
-        "unit/test_sandbox_hardening.py:39",
+        "unit/test_sandbox_hardening.py:41",
         None,
     );
     object::assert_(
@@ -86,7 +86,7 @@ fn r#test_jail_usa_clearenv_e_sessao_nova(__args: Args) -> Object {
             &object::str_("--new-session"),
             &object::local(&r#argv, "argv"),
         ),
-        "unit/test_sandbox_hardening.py:40",
+        "unit/test_sandbox_hardening.py:42",
         None,
     );
     object::assert_(
@@ -102,7 +102,7 @@ fn r#test_jail_usa_clearenv_e_sessao_nova(__args: Args) -> Object {
                 Args::new(vec![object::str_("--setenv")], vec![]),
             ),
         ),
-        "unit/test_sandbox_hardening.py:42",
+        "unit/test_sandbox_hardening.py:44",
         None,
     );
     Object::None
@@ -159,7 +159,7 @@ fn r#test_segredos_do_backend_nao_entram_no_ambiente_do_jail(__args: Args) -> Ob
             &object::str_("ANTHROPIC_API_KEY"),
             &object::local(&r#env, "env"),
         ),
-        "unit/test_sandbox_hardening.py:53",
+        "unit/test_sandbox_hardening.py:57",
         None,
     );
     object::assert_(
@@ -167,12 +167,12 @@ fn r#test_segredos_do_backend_nao_entram_no_ambiente_do_jail(__args: Args) -> Ob
             &object::str_("VECTORA_TOKEN"),
             &object::local(&r#env, "env"),
         ),
-        "unit/test_sandbox_hardening.py:54",
+        "unit/test_sandbox_hardening.py:58",
         None,
     );
     object::assert_(
         &object::not_in(&object::str_("sk-segredo"), &object::local(&r#argv, "argv")),
-        "unit/test_sandbox_hardening.py:55",
+        "unit/test_sandbox_hardening.py:59",
         None,
     );
     object::assert_(
@@ -180,7 +180,7 @@ fn r#test_segredos_do_backend_nao_entram_no_ambiente_do_jail(__args: Args) -> Ob
             &object::str_("tok-segredo"),
             &object::local(&r#argv, "argv"),
         ),
-        "unit/test_sandbox_hardening.py:56",
+        "unit/test_sandbox_hardening.py:60",
         None,
     );
     object::assert_(
@@ -188,7 +188,7 @@ fn r#test_segredos_do_backend_nao_entram_no_ambiente_do_jail(__args: Args) -> Ob
             &object::getitem(&object::local(&r#env, "env"), &object::str_("LANG")),
             &object::str_("pt_BR.UTF-8"),
         ),
-        "unit/test_sandbox_hardening.py:57",
+        "unit/test_sandbox_hardening.py:61",
         None,
     );
     object::assert_(
@@ -196,7 +196,7 @@ fn r#test_segredos_do_backend_nao_entram_no_ambiente_do_jail(__args: Args) -> Ob
             &object::getitem(&object::local(&r#env, "env"), &object::str_("HOME")),
             &object::name("backend.sandbox.dry_run.WORKER_HOME"),
         ),
-        "unit/test_sandbox_hardening.py:58",
+        "unit/test_sandbox_hardening.py:62",
         None,
     );
     Object::None
@@ -242,7 +242,7 @@ fn r#test_env_pass_libera_so_o_que_o_usuario_declarou(__args: Args) -> Object {
             &object::getitem(&object::local(&r#env, "env"), &object::str_("NPM_TOKEN")),
             &object::str_("npm-ok"),
         ),
-        "unit/test_sandbox_hardening.py:67",
+        "unit/test_sandbox_hardening.py:73",
         None,
     );
     object::assert_(
@@ -250,7 +250,7 @@ fn r#test_env_pass_libera_so_o_que_o_usuario_declarou(__args: Args) -> Object {
             &object::str_("OUTRO_SEGREDO"),
             &object::local(&r#env, "env"),
         ),
-        "unit/test_sandbox_hardening.py:68",
+        "unit/test_sandbox_hardening.py:74",
         None,
     );
     Object::None
@@ -285,7 +285,7 @@ fn r#test_env_pass_de_variavel_ausente_nao_cria_entrada(__args: Args) -> Object 
     );
     object::assert_(
         &object::not_in(&object::str_("NAO_EXISTE"), &object::local(&r#env, "env")),
-        "unit/test_sandbox_hardening.py:76",
+        "unit/test_sandbox_hardening.py:84",
         None,
     );
     Object::None
@@ -373,7 +373,7 @@ fn r#test_links_do_sistema_sao_recriados_como_links(__args: Args) -> Object {
                 &Object::Int(3),
             ),
         ),
-        "unit/test_sandbox_hardening.py:93",
+        "unit/test_sandbox_hardening.py:103",
         None,
     );
     object::assert_(
@@ -392,7 +392,7 @@ fn r#test_links_do_sistema_sao_recriados_como_links(__args: Args) -> Object {
                 &Object::Int(6),
             ),
         ),
-        "unit/test_sandbox_hardening.py:94",
+        "unit/test_sandbox_hardening.py:104",
         None,
     );
     Object::None
@@ -434,7 +434,7 @@ fn r#test_pasta_de_sistema_inexistente_e_ignorada(__args: Args) -> Object {
             ),
             &object::list(vec![]),
         ),
-        "unit/test_sandbox_hardening.py:101",
+        "unit/test_sandbox_hardening.py:113",
         None,
     );
     Object::None
@@ -498,7 +498,7 @@ fn r#test_runtime_do_python_nao_expoe_o_repositorio_inteiro(__args: Args) -> Obj
             &object::local(&r#repo_root, "repo_root"),
             &object::local(&r#paths, "paths"),
         ),
-        "unit/test_sandbox_hardening.py:108",
+        "unit/test_sandbox_hardening.py:120",
         None,
     );
     object::assert_(
@@ -526,7 +526,7 @@ fn r#test_runtime_do_python_nao_expoe_o_repositorio_inteiro(__args: Args) -> Obj
                 vec![],
             ),
         ),
-        "unit/test_sandbox_hardening.py:109",
+        "unit/test_sandbox_hardening.py:121",
         None,
     );
     Object::None
@@ -574,7 +574,7 @@ fn r#test_runtime_so_entra_quando_pedido_e_vai_para_pythonpath(__args: Args) -> 
             &object::str_("PYTHONPATH"),
             &r#_setenv_pairs__call(Args::new(vec![object::local(&r#sem, "sem")], vec![])),
         ),
-        "unit/test_sandbox_hardening.py:121",
+        "unit/test_sandbox_hardening.py:133",
         None,
     );
     object::assert_(
@@ -582,7 +582,7 @@ fn r#test_runtime_so_entra_quando_pedido_e_vai_para_pythonpath(__args: Args) -> 
             &r#_setenv_pairs__call(Args::new(vec![object::local(&r#com, "com")], vec![])),
             &object::str_("PYTHONPATH"),
         ),
-        "unit/test_sandbox_hardening.py:122",
+        "unit/test_sandbox_hardening.py:134",
         None,
     );
     Object::None
@@ -618,7 +618,7 @@ fn r#test_tmp_proprio_do_jail(__args: Args) -> Object {
             ),
             &object::str_("--tmpfs"),
         ),
-        "unit/test_sandbox_hardening.py:129",
+        "unit/test_sandbox_hardening.py:141",
         None,
     );
     Object::None
@@ -627,6 +627,9 @@ fn r#test_tmp_proprio_do_jail(__args: Args) -> Object {
 fn r#test_git_hooks_e_config_ficam_somente_leitura(__args: Args) -> Object {
     let mut r#tmp_path = __args.bind(0, "tmp_path", None);
     let mut r#argv = Object::Unbound;
+    let mut r#config = Object::Unbound;
+    let mut r#git = Object::Unbound;
+    let mut r#hooks = Object::Unbound;
     object::call_method(
         &object::div(
             &object::div(
@@ -659,8 +662,94 @@ fn r#test_git_hooks_e_config_ficam_somente_leitura(__args: Args) -> Object {
             vec![],
         ),
     );
+    let __values6 = object::unpack(
+        &{
+            let mut __out = Vec::new();
+            for __item5 in object::iter(&object::tuple(vec![
+                object::str_(".git"),
+                object::str_(".git/hooks"),
+                object::str_(".git/config"),
+            ])) {
+                let mut r#name = Object::Unbound;
+                r#name = __item5;
+                __out.push(object::call(
+                    &object::name("builtins.str"),
+                    Args::new(
+                        vec![object::div(
+                            &object::local(&r#tmp_path, "tmp_path"),
+                            &object::local(&r#name, "name"),
+                        )],
+                        vec![],
+                    ),
+                ));
+            }
+            object::list(__out)
+        },
+        3,
+    );
+    r#git = __values6[0].clone();
+    r#hooks = __values6[1].clone();
+    r#config = __values6[2].clone();
+    object::assert_(
+        &object::cmp_eq(&object::local(&r#argv, "argv"), &{
+            let mut __items = Vec::new();
+            __items.extend(object::iter(&object::tuple(vec![
+                object::str_("--bind"),
+                object::local(&r#git, "git"),
+                object::local(&r#git, "git"),
+            ])));
+            __items.extend(object::iter(&object::tuple(vec![
+                object::str_("--ro-bind"),
+                object::local(&r#hooks, "hooks"),
+                object::local(&r#hooks, "hooks"),
+            ])));
+            __items.extend(object::iter(&object::tuple(vec![
+                object::str_("--ro-bind"),
+                object::local(&r#config, "config"),
+                object::local(&r#config, "config"),
+            ])));
+            object::list(__items)
+        }),
+        "unit/test_sandbox_hardening.py:156",
+        None,
+    );
+    Object::None
+}
+
+fn r#test_git_dentro_de_pasta_somente_leitura_continua_somente_leitura(__args: Args) -> Object {
+    let mut r#tmp_path = __args.bind(0, "tmp_path", None);
+    let mut r#argv = Object::Unbound;
+    object::call_method(
+        &object::div(
+            &object::local(&r#tmp_path, "tmp_path"),
+            &object::str_(".git"),
+        ),
+        "mkdir",
+        Args::new(vec![], vec![]),
+    );
+    r#argv = object::call(
+        &object::name("backend.sandbox.dry_run.git_protection_mounts"),
+        Args::new(
+            vec![
+                object::call(
+                    &object::name("builtins.str"),
+                    Args::new(vec![object::local(&r#tmp_path, "tmp_path")], vec![]),
+                ),
+                object::tuple(vec![object::call(
+                    &object::name("builtins.str"),
+                    Args::new(vec![object::local(&r#tmp_path, "tmp_path")], vec![]),
+                )]),
+            ],
+            vec![],
+        ),
+    );
     object::assert_(
         &object::cmp_eq(
+            &object::slice(
+                &object::local(&r#argv, "argv"),
+                &Object::None,
+                &Object::Int(2),
+            ),
             &object::list(vec![
                 object::str_("--ro-bind"),
                 object::call(
@@ -668,46 +757,14 @@ fn r#test_git_hooks_e_config_ficam_somente_leitura(__args: Args) -> Object {
                     Args::new(
                         vec![object::div(
                             &object::local(&r#tmp_path, "tmp_path"),
-                            &object::str_(".git/hooks"),
-                        )],
-                        vec![],
-                    ),
-                ),
-                object::call(
-                    &object::name("builtins.str"),
-                    Args::new(
-                        vec![object::div(
-                            &object::local(&r#tmp_path, "tmp_path"),
-                            &object::str_(".git/hooks"),
+                            &object::str_(".git"),
                         )],
                         vec![],
                     ),
                 ),
             ]),
-            &object::slice(
-                &object::local(&r#argv, "argv"),
-                &Object::None,
-                &Object::Int(3),
-            ),
         ),
-        "unit/test_sandbox_hardening.py:141",
-        None,
-    );
-    object::assert_(
-        &object::in_(
-            &object::call(
-                &object::name("builtins.str"),
-                Args::new(
-                    vec![object::div(
-                        &object::local(&r#tmp_path, "tmp_path"),
-                        &object::str_(".git/config"),
-                    )],
-                    vec![],
-                ),
-            ),
-            &object::local(&r#argv, "argv"),
-        ),
-        "unit/test_sandbox_hardening.py:146",
+        "unit/test_sandbox_hardening.py:170",
         None,
     );
     Object::None
@@ -729,7 +786,7 @@ fn r#test_sem_repositorio_nao_ha_protecao(__args: Args) -> Object {
             ),
             &object::list(vec![]),
         ),
-        "unit/test_sandbox_hardening.py:150",
+        "unit/test_sandbox_hardening.py:174",
         None,
     );
     Object::None
@@ -806,7 +863,7 @@ fn r#test_git_writable_libera_a_escrita(__args: Args) -> Object {
             &object::local(&r#hooks, "hooks"),
             &object::local(&r#protegido, "protegido"),
         ),
-        "unit/test_sandbox_hardening.py:164",
+        "unit/test_sandbox_hardening.py:188",
         None,
     );
     object::assert_(
@@ -814,7 +871,7 @@ fn r#test_git_writable_libera_a_escrita(__args: Args) -> Object {
             &object::local(&r#hooks, "hooks"),
             &object::local(&r#liberado, "liberado"),
         ),
-        "unit/test_sandbox_hardening.py:165",
+        "unit/test_sandbox_hardening.py:189",
         None,
     );
     Object::None
@@ -876,7 +933,7 @@ fn r#test_protecao_do_git_vem_depois_do_bind_do_workspace(__args: Args) -> Objec
                 ),
             ),
         ),
-        "unit/test_sandbox_hardening.py:173",
+        "unit/test_sandbox_hardening.py:197",
         None,
     );
     Object::None
@@ -909,7 +966,7 @@ fn r#test_parse_policy_le_os_campos_novos(__args: Args) -> Object {
             &object::getattr(&object::local(&r#policy, "policy"), "env_pass"),
             &object::tuple(vec![object::str_("NPM_TOKEN")]),
         ),
-        "unit/test_sandbox_hardening.py:188",
+        "unit/test_sandbox_hardening.py:212",
         None,
     );
     object::assert_(
@@ -917,7 +974,7 @@ fn r#test_parse_policy_le_os_campos_novos(__args: Args) -> Object {
             &object::getattr(&object::local(&r#policy, "policy"), "git_writable"),
             &Object::Bool(true),
         ),
-        "unit/test_sandbox_hardening.py:189",
+        "unit/test_sandbox_hardening.py:213",
         None,
     );
     object::assert_(
@@ -928,7 +985,7 @@ fn r#test_parse_policy_le_os_campos_novos(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_sandbox_hardening.py:190",
+        "unit/test_sandbox_hardening.py:214",
         None,
     );
     Object::None
@@ -956,7 +1013,7 @@ fn r#test_parse_policy_padroes_dos_campos_novos(__args: Args) -> Object {
             &object::getattr(&object::local(&r#policy, "policy"), "env_pass"),
             &object::tuple(vec![]),
         ),
-        "unit/test_sandbox_hardening.py:199",
+        "unit/test_sandbox_hardening.py:223",
         None,
     );
     object::assert_(
@@ -964,7 +1021,7 @@ fn r#test_parse_policy_padroes_dos_campos_novos(__args: Args) -> Object {
             &object::getattr(&object::local(&r#policy, "policy"), "git_writable"),
             &Object::Bool(false),
         ),
-        "unit/test_sandbox_hardening.py:200",
+        "unit/test_sandbox_hardening.py:224",
         None,
     );
     object::assert_(
@@ -975,7 +1032,7 @@ fn r#test_parse_policy_padroes_dos_campos_novos(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_sandbox_hardening.py:201",
+        "unit/test_sandbox_hardening.py:225",
         None,
     );
     Object::None
@@ -988,7 +1045,7 @@ fn r#test_denylist_cobre_superficies_de_ataque(__args: Args) -> Object {
             &object::local(&r#name, "name"),
             &object::name("backend.sandbox.dry_run.DENIED_SYSCALLS"),
         ),
-        "unit/test_sandbox_hardening.py:219",
+        "unit/test_sandbox_hardening.py:243",
         None,
     );
     Object::None
@@ -1000,7 +1057,7 @@ fn r#test_tiocsti_e_flags_de_namespace_estao_definidos(__args: Args) -> Object {
             &object::name("backend.sandbox.dry_run.TIOCSTI"),
             &Object::Int(21522),
         ),
-        "unit/test_sandbox_hardening.py:223",
+        "unit/test_sandbox_hardening.py:247",
         None,
     );
     object::assert_(
@@ -1008,7 +1065,7 @@ fn r#test_tiocsti_e_flags_de_namespace_estao_definidos(__args: Args) -> Object {
             &Object::Int(268435456),
             &object::name("backend.sandbox.dry_run.CLONE_NAMESPACE_FLAGS"),
         ),
-        "unit/test_sandbox_hardening.py:224",
+        "unit/test_sandbox_hardening.py:248",
         None,
     );
     object::assert_(
@@ -1016,7 +1073,7 @@ fn r#test_tiocsti_e_flags_de_namespace_estao_definidos(__args: Args) -> Object {
             &Object::Int(1073741824),
             &object::name("backend.sandbox.dry_run.CLONE_NAMESPACE_FLAGS"),
         ),
-        "unit/test_sandbox_hardening.py:225",
+        "unit/test_sandbox_hardening.py:249",
         None,
     );
     Object::None
@@ -1070,7 +1127,7 @@ fn r#test_require_full_isolation_recusa_sem_seccomp(__args: Args) -> Object {
             &object::name("backend.sandbox.workspace_jail.WorkspaceJailManager"),
             Args::new(vec![], vec![]),
         );
-        let __manager6 = object::call(
+        let __manager8 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name(
@@ -1079,7 +1136,7 @@ fn r#test_require_full_isolation_recusa_sem_seccomp(__args: Args) -> Object {
                 vec![("match", object::str_("seccomp"))],
             ),
         );
-        let __flow = object::with(&__manager6, |__entered5| {
+        let __flow = object::with(&__manager8, |__entered7| {
             object::await_(object::call_method(
                 &object::local(&r#manager, "manager"),
                 "get_or_spawn",
@@ -1205,7 +1262,7 @@ fn r#test_sem_exigencia_o_jail_inicia_com_isolamento_parcial(__args: Args) -> Ob
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_sandbox_hardening.py:260",
+            "unit/test_sandbox_hardening.py:286",
             None,
         );
         object::assert_(
@@ -1216,7 +1273,7 @@ fn r#test_sem_exigencia_o_jail_inicia_com_isolamento_parcial(__args: Args) -> Ob
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_sandbox_hardening.py:261",
+            "unit/test_sandbox_hardening.py:287",
             None,
         );
         Object::None
@@ -1239,7 +1296,7 @@ fn r#_bwrap_works() -> bool {
             object::cmp_ne(&object::name("sys.platform"), &object::str_("linux"))
         }
     }) {
-        return convert::to::<bool>(&Object::Bool(false), "unit/test_sandbox_hardening.py:269");
+        return convert::to::<bool>(&Object::Bool(false), "unit/test_sandbox_hardening.py:295");
     }
     let __flow = match object::catch(|| {
         r#run = object::call(
@@ -1283,7 +1340,7 @@ fn r#_bwrap_works() -> bool {
             ) {
                 return convert::to::<bool>(
                     &Object::Bool(false),
-                    "unit/test_sandbox_hardening.py:285",
+                    "unit/test_sandbox_hardening.py:311",
                 );
                 Flow::Normal
             } else {
@@ -1302,9 +1359,9 @@ fn r#_bwrap_works() -> bool {
             &object::getattr(&object::local(&r#run, "run"), "returncode"),
             &Object::Int(0),
         ),
-        "unit/test_sandbox_hardening.py:286",
+        "unit/test_sandbox_hardening.py:312",
     );
-    convert::to::<bool>(&Object::None, "unit/test_sandbox_hardening.py:267")
+    convert::to::<bool>(&Object::None, "unit/test_sandbox_hardening.py:293")
 }
 
 fn r#_bwrap_works__call(__args: Args) -> Object {
@@ -1445,19 +1502,28 @@ fn r#test_jail_real_executa_comandos_e_nao_herda_segredos(__args: Args) -> Objec
                 &object::getitem(&object::local(&r#ok, "ok"), &object::str_("exit_code")),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_hardening.py:316",
+            "unit/test_sandbox_hardening.py:342",
             None,
         );
         object::assert_(
             &object::cmp_eq(
                 &object::call_method(
-                    &object::getitem(&object::local(&r#ok, "ok"), &object::str_("stdout")),
+                    &object::call(
+                        &object::name("tests.json_values.as_str"),
+                        Args::new(
+                            vec![object::getitem(
+                                &object::local(&r#ok, "ok"),
+                                &object::str_("stdout"),
+                            )],
+                            vec![],
+                        ),
+                    ),
                     "strip",
                     Args::new(vec![], vec![]),
                 ),
                 &object::str_("ola"),
             ),
-            "unit/test_sandbox_hardening.py:317",
+            "unit/test_sandbox_hardening.py:343",
             None,
         );
         object::assert_(
@@ -1476,23 +1542,41 @@ fn r#test_jail_real_executa_comandos_e_nao_herda_segredos(__args: Args) -> Objec
                 ),
                 &object::str_("ola"),
             ),
-            "unit/test_sandbox_hardening.py:318",
+            "unit/test_sandbox_hardening.py:344",
             None,
         );
         object::assert_(
             &object::not_in(
                 &object::str_("VECTORA_TESTE_SEGREDO"),
-                &object::getitem(&object::local(&r#env, "env"), &object::str_("stdout")),
+                &object::call(
+                    &object::name("tests.json_values.as_container"),
+                    Args::new(
+                        vec![object::getitem(
+                            &object::local(&r#env, "env"),
+                            &object::str_("stdout"),
+                        )],
+                        vec![],
+                    ),
+                ),
             ),
-            "unit/test_sandbox_hardening.py:319",
+            "unit/test_sandbox_hardening.py:345",
             None,
         );
         object::assert_(
             &object::not_in(
                 &object::str_("abc123"),
-                &object::getitem(&object::local(&r#env, "env"), &object::str_("stdout")),
+                &object::call(
+                    &object::name("tests.json_values.as_container"),
+                    Args::new(
+                        vec![object::getitem(
+                            &object::local(&r#env, "env"),
+                            &object::str_("stdout"),
+                        )],
+                        vec![],
+                    ),
+                ),
             ),
-            "unit/test_sandbox_hardening.py:320",
+            "unit/test_sandbox_hardening.py:346",
             None,
         );
         Object::None
@@ -1607,7 +1691,7 @@ fn r#test_jail_real_protege_hooks_e_config_do_git(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#hook, "hook"), &object::str_("exit_code")),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_hardening.py:339",
+            "unit/test_sandbox_hardening.py:365",
             None,
         );
         object::assert_(
@@ -1618,7 +1702,7 @@ fn r#test_jail_real_protege_hooks_e_config_do_git(__args: Args) -> Object {
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_hardening.py:340",
+            "unit/test_sandbox_hardening.py:366",
             None,
         );
         object::assert_(
@@ -1630,7 +1714,7 @@ fn r#test_jail_real_protege_hooks_e_config_do_git(__args: Args) -> Object {
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_sandbox_hardening.py:341",
+            "unit/test_sandbox_hardening.py:367",
             None,
         );
         object::assert_(
@@ -1645,7 +1729,7 @@ fn r#test_jail_real_protege_hooks_e_config_do_git(__args: Args) -> Object {
                 ),
                 &object::str_("[core]\n"),
             ),
-            "unit/test_sandbox_hardening.py:342",
+            "unit/test_sandbox_hardening.py:368",
             None,
         );
         object::assert_(
@@ -1656,7 +1740,7 @@ fn r#test_jail_real_protege_hooks_e_config_do_git(__args: Args) -> Object {
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_hardening.py:343",
+            "unit/test_sandbox_hardening.py:369",
             None,
         );
         Object::None
@@ -1750,7 +1834,7 @@ fn r#test_jail_real_com_git_writable_permite_gravar_hook(__args: Args) -> Object
                 &object::getitem(&object::local(&r#hook, "hook"), &object::str_("exit_code")),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_hardening.py:359",
+            "unit/test_sandbox_hardening.py:385",
             None,
         );
         Object::None
@@ -1844,40 +1928,64 @@ fn r#test_jail_real_nao_enxerga_o_home_do_usuario(__args: Args) -> Object {
         object::assert_(
             &object::not_in(
                 &object::str_(".ssh"),
-                &object::getitem(&object::local(&r#home, "home"), &object::str_("stdout")),
+                &object::call(
+                    &object::name("tests.json_values.as_container"),
+                    Args::new(
+                        vec![object::getitem(
+                            &object::local(&r#home, "home"),
+                            &object::str_("stdout"),
+                        )],
+                        vec![],
+                    ),
+                ),
             ),
-            "unit/test_sandbox_hardening.py:375",
+            "unit/test_sandbox_hardening.py:401",
             None,
         );
         object::assert_(
             &object::not_in(
                 &object::str_(".aws"),
-                &object::getitem(&object::local(&r#home, "home"), &object::str_("stdout")),
+                &object::call(
+                    &object::name("tests.json_values.as_container"),
+                    Args::new(
+                        vec![object::getitem(
+                            &object::local(&r#home, "home"),
+                            &object::str_("stdout"),
+                        )],
+                        vec![],
+                    ),
+                ),
             ),
-            "unit/test_sandbox_hardening.py:376",
+            "unit/test_sandbox_hardening.py:402",
             None,
         );
-        for __item7 in object::iter(&object::tuple(vec![
+        for __item9 in object::iter(&object::tuple(vec![
             object::str_(".ssh"),
             object::str_(".aws"),
             object::str_(".gnupg"),
             object::str_(".bashrc"),
             object::str_(".config"),
         ])) {
-            r#name = __item7;
+            r#name = __item9;
             object::assert_(
                 &object::not_in(
                     &object::local(&r#name, "name"),
                     &object::call_method(
-                        &object::getitem(
-                            &object::local(&r#real_home, "real_home"),
-                            &object::str_("stdout"),
+                        &object::call(
+                            &object::name("tests.json_values.as_str"),
+                            Args::new(
+                                vec![object::getitem(
+                                    &object::local(&r#real_home, "real_home"),
+                                    &object::str_("stdout"),
+                                )],
+                                vec![],
+                            ),
                         ),
                         "split",
                         Args::new(vec![], vec![]),
                     ),
                 ),
-                "unit/test_sandbox_hardening.py:380",
+                "unit/test_sandbox_hardening.py:406",
                 None,
             );
         }
@@ -1968,7 +2076,7 @@ fn r#test_jail_real_com_isolamento_exigido_reporta_tudo_aplicado(__args: Args) -
                     (object::str_("rlimits"), Object::Bool(true)),
                 ]),
             ),
-            "unit/test_sandbox_hardening.py:398",
+            "unit/test_sandbox_hardening.py:426",
             None,
         );
         Object::None
@@ -1992,15 +2100,15 @@ fn r#test_bwrap_nao_executa_ioctl_tiocsti_nem_syscalls_negadas(__args: Args) -> 
     );
     object::assert_(
         &object::local(&r#bpf, "bpf"),
-        "unit/test_sandbox_hardening.py:413",
+        "unit/test_sandbox_hardening.py:441",
         None,
     );
-    let __values8 = object::unpack(
+    let __values10 = object::unpack(
         &object::call(&object::name("os.pipe"), Args::new(vec![], vec![])),
         2,
     );
-    r#read_fd = __values8[0].clone();
-    r#write_fd = __values8[1].clone();
+    r#read_fd = __values10[0].clone();
+    r#write_fd = __values10[1].clone();
     object::call(
         &object::name("os.write"),
         Args::new(
@@ -2074,7 +2182,7 @@ fn r#test_bwrap_nao_executa_ioctl_tiocsti_nem_syscalls_negadas(__args: Args) -> 
             &object::getattr(&object::local(&r#run, "run"), "returncode"),
             &Object::Int(0),
         ),
-        "unit/test_sandbox_hardening.py:425",
+        "unit/test_sandbox_hardening.py:453",
         None,
     );
     Object::None
@@ -2223,7 +2331,7 @@ fn r#test_worker_e_recriado_quando_a_pasta_ou_a_politica_mudam(__args: Args) -> 
                 &object::local(&r#mesmo, "mesmo"),
                 &object::local(&r#w1, "w1"),
             ),
-            "unit/test_sandbox_hardening.py:448",
+            "unit/test_sandbox_hardening.py:478",
             None,
         );
         object::assert_(
@@ -2231,7 +2339,7 @@ fn r#test_worker_e_recriado_quando_a_pasta_ou_a_politica_mudam(__args: Args) -> 
                 &object::local(&r#outra_pasta, "outra_pasta"),
                 &object::local(&r#w1, "w1"),
             ),
-            "unit/test_sandbox_hardening.py:449",
+            "unit/test_sandbox_hardening.py:479",
             None,
         );
         object::assert_(
@@ -2242,7 +2350,7 @@ fn r#test_worker_e_recriado_quando_a_pasta_ou_a_politica_mudam(__args: Args) -> 
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_hardening.py:450",
+            "unit/test_sandbox_hardening.py:480",
             None,
         );
         object::assert_(
@@ -2254,7 +2362,7 @@ fn r#test_worker_e_recriado_quando_a_pasta_ou_a_politica_mudam(__args: Args) -> 
                 "exists",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_sandbox_hardening.py:451",
+            "unit/test_sandbox_hardening.py:481",
             None,
         );
         object::assert_(
@@ -2266,7 +2374,7 @@ fn r#test_worker_e_recriado_quando_a_pasta_ou_a_politica_mudam(__args: Args) -> 
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_sandbox_hardening.py:452",
+            "unit/test_sandbox_hardening.py:482",
             None,
         );
         object::assert_(
@@ -2274,7 +2382,7 @@ fn r#test_worker_e_recriado_quando_a_pasta_ou_a_politica_mudam(__args: Args) -> 
                 &object::local(&r#outra_politica, "outra_politica"),
                 &object::local(&r#outra_pasta, "outra_pasta"),
             ),
-            "unit/test_sandbox_hardening.py:453",
+            "unit/test_sandbox_hardening.py:483",
             None,
         );
         Object::None
@@ -2413,6 +2521,21 @@ mod cases {
             || {
                 let __fixture_tmp_path = doubles::tmp_path_fixture();
                 r#test_git_hooks_e_config_ficam_somente_leitura(Args::new(
+                    vec![],
+                    vec![("tmp_path", __fixture_tmp_path.clone())],
+                ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_test_git_dentro_de_pasta_somente_leitura_continua_somente_leitura() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_sandbox_hardening.py::test_git_dentro_de_pasta_somente_leitura_continua_somente_leitura",
+            || {
+                let __fixture_tmp_path = doubles::tmp_path_fixture();
+                r#test_git_dentro_de_pasta_somente_leitura_continua_somente_leitura(Args::new(
                     vec![],
                     vec![("tmp_path", __fixture_tmp_path.clone())],
                 ))

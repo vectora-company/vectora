@@ -101,6 +101,7 @@ fn r#_fake_libc(__args: Args) -> Object {
             let r#restrict_rc = r#restrict_rc.clone();
             let mut r#nr = __args.bind(0, "nr", None);
             let mut r#args = __args.rest(1);
+            let mut r#_kwargs = __args.rest_kw(&["nr"]);
             if object::truthy(&object::cmp_eq(
                 &object::local(&r#nr, "nr"),
                 &object::local(&r#create_nr, "create_nr"),
@@ -182,7 +183,7 @@ fn r#test_arquitetura_nao_mapeada_degrada_sem_chamar_syscall(__args: Args) -> Ob
     );
     object::assert_(
         &object::is(&object::local(&r#result, "result"), &Object::Bool(false)),
-        "unit/test_sandbox_landlock.py:56",
+        "unit/test_sandbox_landlock.py:61",
         None,
     );
     Object::None
@@ -295,7 +296,7 @@ fn r#test_happy_path_aplica_regras_e_restringe(__args: Args) -> Object {
     );
     object::assert_(
         &object::is(&object::local(&r#result, "result"), &Object::Bool(true)),
-        "unit/test_sandbox_landlock.py:70",
+        "unit/test_sandbox_landlock.py:77",
         None,
     );
     object::call_method(
@@ -317,7 +318,7 @@ fn r#test_happy_path_aplica_regras_e_restringe(__args: Args) -> Object {
             &object::getattr(&object::local(&r#close_mock, "close_mock"), "call_count"),
             &Object::Int(3),
         ),
-        "unit/test_sandbox_landlock.py:73",
+        "unit/test_sandbox_landlock.py:80",
         None,
     );
     Object::None
@@ -391,7 +392,7 @@ fn r#test_create_ruleset_falhando_retorna_false_sem_lancar(__args: Args) -> Obje
     );
     object::assert_(
         &object::is(&object::local(&r#result, "result"), &Object::Bool(false)),
-        "unit/test_sandbox_landlock.py:84",
+        "unit/test_sandbox_landlock.py:93",
         None,
     );
     object::call_method(
@@ -507,7 +508,7 @@ fn r#test_restrict_self_falhando_retorna_false(__args: Args) -> Object {
     );
     object::assert_(
         &object::is(&object::local(&r#result, "result"), &Object::Bool(false)),
-        "unit/test_sandbox_landlock.py:98",
+        "unit/test_sandbox_landlock.py:109",
         None,
     );
     Object::None
@@ -635,7 +636,7 @@ fn r#test_path_inexistente_e_ignorado_sem_quebrar_o_resto(__args: Args) -> Objec
     );
     object::assert_(
         &object::is(&object::local(&r#result, "result"), &Object::Bool(true)),
-        "unit/test_sandbox_landlock.py:121",
+        "unit/test_sandbox_landlock.py:134",
         None,
     );
     Object::None
@@ -746,7 +747,7 @@ fn r#test_add_rule_falhando_pra_um_path_nao_impede_restrict_self(__args: Args) -
     );
     object::assert_(
         &object::is(&object::local(&r#result, "result"), &Object::Bool(false)),
-        "unit/test_sandbox_landlock.py:139",
+        "unit/test_sandbox_landlock.py:152",
         None,
     );
     object::call_method(
@@ -780,7 +781,7 @@ fn r#test_access_fs_read_only_nao_inclui_write_nem_make(__args: Args) -> Object 
             ),
             &Object::Int(0),
         ),
-        "unit/test_sandbox_landlock.py:148",
+        "unit/test_sandbox_landlock.py:161",
         None,
     );
     object::assert_(
@@ -791,7 +792,7 @@ fn r#test_access_fs_read_only_nao_inclui_write_nem_make(__args: Args) -> Object 
             ),
             &Object::Int(0),
         ),
-        "unit/test_sandbox_landlock.py:149",
+        "unit/test_sandbox_landlock.py:162",
         None,
     );
     object::assert_(
@@ -802,7 +803,7 @@ fn r#test_access_fs_read_only_nao_inclui_write_nem_make(__args: Args) -> Object 
             ),
             &Object::Int(0),
         ),
-        "unit/test_sandbox_landlock.py:150",
+        "unit/test_sandbox_landlock.py:163",
         None,
     );
     Object::None
@@ -821,7 +822,7 @@ fn r#test_access_fs_v1_all_inclui_todos_os_13_direitos(__args: Args) -> Object {
             let mut r#i = Object::Unbound;
             r#i = __item2;
             __out.push(object::pending(
-                "unit/test_sandbox_landlock.py:154",
+                "unit/test_sandbox_landlock.py:167",
                 "1 << i",
             ));
         }
@@ -840,7 +841,7 @@ fn r#test_access_fs_v1_all_inclui_todos_os_13_direitos(__args: Args) -> Object {
             &object::local(&r#combined, "combined"),
             &object::name("backend.sandbox.landlock.ACCESS_FS_V1_ALL"),
         ),
-        "unit/test_sandbox_landlock.py:158",
+        "unit/test_sandbox_landlock.py:171",
         None,
     );
     Object::None
@@ -890,6 +891,23 @@ fn r#_fake_libc_fs_and_net(__args: Args) -> Object {
             let r#state = r#state.clone();
             let mut r#nr = __args.bind(0, "nr", None);
             let mut r#args = __args.rest(1);
+            let mut r#_kwargs = __args.rest_kw(&["nr"]);
+            if object::truthy(&{
+                let __left = object::cmp_eq(
+                    &object::local(&r#nr, "nr"),
+                    &object::local(&r#create_nr, "create_nr"),
+                );
+                if object::truthy(&__left) {
+                    object::is(
+                        &object::getitem(&object::local(&r#args, "args"), &Object::Int(0)),
+                        &Object::None,
+                    )
+                } else {
+                    __left
+                }
+            }) {
+                return Object::Int(1);
+            }
             if object::truthy(&object::cmp_eq(
                 &object::local(&r#nr, "nr"),
                 &object::local(&r#create_nr, "create_nr"),
@@ -1077,7 +1095,7 @@ fn r#test_allow_tcp_ports_happy_aplica_ruleset_de_rede_separado(__args: Args) ->
     );
     object::assert_(
         &object::is(&object::local(&r#result, "result"), &Object::Bool(true)),
-        "unit/test_sandbox_landlock.py:205",
+        "unit/test_sandbox_landlock.py:223",
         None,
     );
     let __values5 = object::unpack(
@@ -1098,13 +1116,26 @@ fn r#test_allow_tcp_ports_happy_aplica_ruleset_de_rede_separado(__args: Args) ->
         )) {
             let mut r#c = Object::Unbound;
             r#c = __item6;
-            if !object::truthy(&object::cmp_eq(
-                &object::getitem(
-                    &object::getattr(&object::local(&r#c, "c"), "args"),
-                    &Object::Int(0),
-                ),
-                &object::local(&r#create_nr, "create_nr"),
-            )) {
+            if !object::truthy(&{
+                let __left = object::cmp_eq(
+                    &object::getitem(
+                        &object::getattr(&object::local(&r#c, "c"), "args"),
+                        &Object::Int(0),
+                    ),
+                    &object::local(&r#create_nr, "create_nr"),
+                );
+                if object::truthy(&__left) {
+                    object::is_not(
+                        &object::getitem(
+                            &object::getattr(&object::local(&r#c, "c"), "args"),
+                            &Object::Int(1),
+                        ),
+                        &Object::None,
+                    )
+                } else {
+                    __left
+                }
+            }) {
                 continue;
             }
             __out.push(object::local(&r#c, "c"));
@@ -1119,7 +1150,7 @@ fn r#test_allow_tcp_ports_happy_aplica_ruleset_de_rede_separado(__args: Args) ->
             ),
             &Object::Int(2),
         ),
-        "unit/test_sandbox_landlock.py:208",
+        "unit/test_sandbox_landlock.py:230",
         None,
     );
     r#net_port_rule_calls = {
@@ -1167,7 +1198,7 @@ fn r#test_allow_tcp_ports_happy_aplica_ruleset_de_rede_separado(__args: Args) ->
             ),
             &Object::Int(2),
         ),
-        "unit/test_sandbox_landlock.py:215",
+        "unit/test_sandbox_landlock.py:237",
         None,
     );
     Object::None
@@ -1282,7 +1313,7 @@ fn r#test_allow_tcp_ports_kernel_sem_v4_e_fail_closed(__args: Args) -> Object {
     );
     object::assert_(
         &object::is(&object::local(&r#result, "result"), &Object::Bool(false)),
-        "unit/test_sandbox_landlock.py:234",
+        "unit/test_sandbox_landlock.py:258",
         None,
     );
     Object::None
@@ -1395,7 +1426,7 @@ fn r#test_allow_tcp_ports_vazio_nao_tenta_ruleset_de_rede(__args: Args) -> Objec
     );
     object::assert_(
         &object::is(&object::local(&r#result, "result"), &Object::Bool(true)),
-        "unit/test_sandbox_landlock.py:249",
+        "unit/test_sandbox_landlock.py:275",
         None,
     );
     r#create_nr = object::getitem(
@@ -1413,13 +1444,26 @@ fn r#test_allow_tcp_ports_vazio_nao_tenta_ruleset_de_rede(__args: Args) -> Objec
         )) {
             let mut r#c = Object::Unbound;
             r#c = __item8;
-            if !object::truthy(&object::cmp_eq(
-                &object::getitem(
-                    &object::getattr(&object::local(&r#c, "c"), "args"),
-                    &Object::Int(0),
-                ),
-                &object::local(&r#create_nr, "create_nr"),
-            )) {
+            if !object::truthy(&{
+                let __left = object::cmp_eq(
+                    &object::getitem(
+                        &object::getattr(&object::local(&r#c, "c"), "args"),
+                        &Object::Int(0),
+                    ),
+                    &object::local(&r#create_nr, "create_nr"),
+                );
+                if object::truthy(&__left) {
+                    object::is_not(
+                        &object::getitem(
+                            &object::getattr(&object::local(&r#c, "c"), "args"),
+                            &Object::Int(1),
+                        ),
+                        &Object::None,
+                    )
+                } else {
+                    __left
+                }
+            }) {
                 continue;
             }
             __out.push(object::local(&r#c, "c"));
@@ -1434,7 +1478,7 @@ fn r#test_allow_tcp_ports_vazio_nao_tenta_ruleset_de_rede(__args: Args) -> Objec
             ),
             &Object::Int(1),
         ),
-        "unit/test_sandbox_landlock.py:252",
+        "unit/test_sandbox_landlock.py:282",
         None,
     );
     Object::None
@@ -1449,7 +1493,7 @@ fn r#test_access_net_v4_all_inclui_bind_e_connect_tcp(__args: Args) -> Object {
             ),
             &Object::Int(0),
         ),
-        "unit/test_sandbox_landlock.py:256",
+        "unit/test_sandbox_landlock.py:286",
         None,
     );
     object::assert_(
@@ -1460,7 +1504,7 @@ fn r#test_access_net_v4_all_inclui_bind_e_connect_tcp(__args: Args) -> Object {
             ),
             &Object::Int(0),
         ),
-        "unit/test_sandbox_landlock.py:257",
+        "unit/test_sandbox_landlock.py:287",
         None,
     );
     Object::None

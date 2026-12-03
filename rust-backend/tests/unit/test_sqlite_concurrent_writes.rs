@@ -294,7 +294,7 @@ fn r#test_two_concurrent_sessions_write_same_db_without_locking_errors(__args: A
                     ));
                     object::assert_(
                         &object::is_not(&object::local(&r#row_a, "row_a"), &Object::None),
-                        "unit/test_sqlite_concurrent_writes.py:92",
+                        "unit/test_sqlite_concurrent_writes.py:93",
                         None,
                     );
                     r#count_a = object::getitem(&object::local(&r#row_a, "row_a"), &Object::Int(0));
@@ -318,7 +318,7 @@ fn r#test_two_concurrent_sessions_write_same_db_without_locking_errors(__args: A
                     ));
                     object::assert_(
                         &object::is_not(&object::local(&r#row_b, "row_b"), &Object::None),
-                        "unit/test_sqlite_concurrent_writes.py:99",
+                        "unit/test_sqlite_concurrent_writes.py:100",
                         None,
                     );
                     r#count_b = object::getitem(&object::local(&r#row_b, "row_b"), &Object::Int(0));
@@ -360,12 +360,12 @@ fn r#test_two_concurrent_sessions_write_same_db_without_locking_errors(__args: A
         }
         object::assert_(
             &object::cmp_eq(&object::local(&r#count_a, "count_a"), &Object::Int(20)),
-            "unit/test_sqlite_concurrent_writes.py:104",
+            "unit/test_sqlite_concurrent_writes.py:105",
             None,
         );
         object::assert_(
             &object::cmp_eq(&object::local(&r#count_b, "count_b"), &Object::Int(20)),
-            "unit/test_sqlite_concurrent_writes.py:105",
+            "unit/test_sqlite_concurrent_writes.py:106",
             None,
         );
         Object::None
@@ -426,7 +426,7 @@ fn r#test_hardened_connection_has_busy_timeout_and_wal_under_contention(__args: 
                         ));
                         object::assert_(
                             &object::is_not(&object::local(&r#row, "row"), &Object::None),
-                            "unit/test_sqlite_concurrent_writes.py:122",
+                            "unit/test_sqlite_concurrent_writes.py:123",
                             None,
                         );
                         object::assert_(
@@ -434,7 +434,7 @@ fn r#test_hardened_connection_has_busy_timeout_and_wal_under_contention(__args: 
                                 &object::getitem(&object::local(&r#row, "row"), &Object::Int(0)),
                                 &Object::Int(30000),
                             ),
-                            "unit/test_sqlite_concurrent_writes.py:123",
+                            "unit/test_sqlite_concurrent_writes.py:124",
                             None,
                         );
                         r#cur = object::await_(object::call_method(
@@ -449,7 +449,7 @@ fn r#test_hardened_connection_has_busy_timeout_and_wal_under_contention(__args: 
                         ));
                         object::assert_(
                             &object::is_not(&object::local(&r#row, "row"), &Object::None),
-                            "unit/test_sqlite_concurrent_writes.py:127",
+                            "unit/test_sqlite_concurrent_writes.py:128",
                             None,
                         );
                         object::assert_(
@@ -464,7 +464,7 @@ fn r#test_hardened_connection_has_busy_timeout_and_wal_under_contention(__args: 
                                 ),
                                 &object::str_("wal"),
                             ),
-                            "unit/test_sqlite_concurrent_writes.py:128",
+                            "unit/test_sqlite_concurrent_writes.py:129",
                             None,
                         );
                         Flow::Normal
@@ -637,7 +637,7 @@ fn r#test_three_concurrent_sessions_same_workspace_no_exception(__args: Args) ->
                     ));
                     object::assert_(
                         &object::is_not(&object::local(&r#row, "row"), &Object::None),
-                        "unit/test_sqlite_concurrent_writes.py:157",
+                        "unit/test_sqlite_concurrent_writes.py:160",
                         None,
                     );
                     r#total = object::getitem(&object::local(&r#row, "row"), &Object::Int(0));
@@ -679,7 +679,7 @@ fn r#test_three_concurrent_sessions_same_workspace_no_exception(__args: Args) ->
         }
         object::assert_(
             &object::cmp_eq(&object::local(&r#total, "total"), &Object::Int(10)),
-            "unit/test_sqlite_concurrent_writes.py:162",
+            "unit/test_sqlite_concurrent_writes.py:165",
             None,
         );
         Object::None

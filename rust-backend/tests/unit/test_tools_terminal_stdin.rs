@@ -135,7 +135,14 @@ fn r#test_terminal_command_idle_waiting_input_then_resumed_via_stdin(__args: Arg
             "import sys; print('pronto'); sys.stdout.flush(); resp = input(); print('recebido:' + resp)",
         );
         r#command = object::fstring(vec![
-            object::format_value(&object::name("sys.executable"), "", ""),
+            object::format_value(
+                &object::call(
+                    &object::name("shlex.quote"),
+                    Args::new(vec![object::name("sys.executable")], vec![]),
+                ),
+                "",
+                "",
+            ),
             object::str_(" -c \""),
             object::format_value(&object::local(&r#script, "script"), "", ""),
             object::str_("\""),
@@ -173,7 +180,7 @@ fn r#test_terminal_command_idle_waiting_input_then_resumed_via_stdin(__args: Arg
                 &object::str_("esperando input"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_terminal_stdin.py:69",
+            "unit/test_tools_terminal_stdin.py:74",
             None,
         );
         object::assert_(
@@ -181,7 +188,7 @@ fn r#test_terminal_command_idle_waiting_input_then_resumed_via_stdin(__args: Arg
                 &object::str_("t1"),
                 &object::name("backend.tools.fs._pending_terminal"),
             ),
-            "unit/test_tools_terminal_stdin.py:70",
+            "unit/test_tools_terminal_stdin.py:75",
             None,
         );
         r#resumed = object::await_(object::call(
@@ -217,7 +224,7 @@ fn r#test_terminal_command_idle_waiting_input_then_resumed_via_stdin(__args: Arg
                 &object::str_("recebido:ola"),
                 &object::local(&r#resumed, "resumed"),
             ),
-            "unit/test_tools_terminal_stdin.py:76",
+            "unit/test_tools_terminal_stdin.py:81",
             None,
         );
         object::assert_(
@@ -225,7 +232,7 @@ fn r#test_terminal_command_idle_waiting_input_then_resumed_via_stdin(__args: Arg
                 &object::str_("t1"),
                 &object::name("backend.tools.fs._pending_terminal"),
             ),
-            "unit/test_tools_terminal_stdin.py:77",
+            "unit/test_tools_terminal_stdin.py:82",
             None,
         );
         Object::None
@@ -270,7 +277,7 @@ fn r#test_terminal_stdin_input_without_pending_process_returns_error(__args: Arg
                 "startswith",
                 Args::new(vec![object::str_("Error:")], vec![]),
             ),
-            "unit/test_tools_terminal_stdin.py:90",
+            "unit/test_tools_terminal_stdin.py:95",
             None,
         );
         object::assert_(
@@ -278,7 +285,7 @@ fn r#test_terminal_stdin_input_without_pending_process_returns_error(__args: Arg
                 &object::str_("sem-pendencia"),
                 &object::name("backend.tools.fs._pending_terminal"),
             ),
-            "unit/test_tools_terminal_stdin.py:91",
+            "unit/test_tools_terminal_stdin.py:96",
             None,
         );
         Object::None
@@ -320,7 +327,7 @@ fn r#test_terminal_without_command_or_stdin_input_returns_error(__args: Args) ->
                 "startswith",
                 Args::new(vec![object::str_("Error:")], vec![]),
             ),
-            "unit/test_tools_terminal_stdin.py:100",
+            "unit/test_tools_terminal_stdin.py:105",
             None,
         );
         Object::None
@@ -434,7 +441,7 @@ fn r#test_terminal_reuses_attached_workbench_pty(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#data, "data"), &object::str_("shared")),
                 &Object::Bool(true),
             ),
-            "unit/test_tools_terminal_stdin.py:127",
+            "unit/test_tools_terminal_stdin.py:134",
             None,
         );
         r#expected_suffix = if object::truthy(&object::cmp_eq(
@@ -455,7 +462,7 @@ fn r#test_terminal_reuses_attached_workbench_pty(__args: Args) -> Object {
                     &object::local(&r#expected_suffix, "expected_suffix"),
                 ),
             ),
-            "unit/test_tools_terminal_stdin.py:129",
+            "unit/test_tools_terminal_stdin.py:136",
             None,
         );
         Object::None
@@ -485,7 +492,7 @@ fn r#test_shared_terminal_uses_enter_for_windows_pty(__args: Args) -> Object {
             ),
             &object::str_("\r"),
         ),
-        "unit/test_tools_terminal_stdin.py:135",
+        "unit/test_tools_terminal_stdin.py:144",
         None,
     );
     Object::None
@@ -499,7 +506,14 @@ fn r#test_terminal_accepts_output_line_larger_than_asyncio_limit(__args: Args) -
         let mut r#script = Object::Unbound;
         r#script = object::str_("print('x' * 200000, end='')");
         r#command = object::fstring(vec![
-            object::format_value(&object::name("sys.executable"), "", ""),
+            object::format_value(
+                &object::call(
+                    &object::name("shlex.quote"),
+                    Args::new(vec![object::name("sys.executable")], vec![]),
+                ),
+                "",
+                "",
+            ),
             object::str_(" -c \""),
             object::format_value(&object::local(&r#script, "script"), "", ""),
             object::str_("\""),
@@ -540,7 +554,7 @@ fn r#test_terminal_accepts_output_line_larger_than_asyncio_limit(__args: Args) -
                 ),
                 &Object::Int(200000),
             ),
-            "unit/test_tools_terminal_stdin.py:150",
+            "unit/test_tools_terminal_stdin.py:159",
             None,
         );
         Object::None

@@ -2254,7 +2254,7 @@ fn r#TestMarkThreadRead__test_tools_nao_sao_contadas_como_respostas(__args: Args
                 )),
                 &Object::Int(1),
             ),
-            "unit/test_threads_session_store_ownership.py:610",
+            "unit/test_threads_session_store_ownership.py:612",
             None,
         );
         Object::None
@@ -2304,7 +2304,7 @@ fn r#TestMarkThreadRead__test_cursor_isolado_por_usuario(__args: Args) -> Object
                     (object::str_("unread_count"), Object::Int(0)),
                 ]),
             ),
-            "unit/test_threads_session_store_ownership.py:623",
+            "unit/test_threads_session_store_ownership.py:625",
             None,
         );
         object::assert_(
@@ -2318,7 +2318,7 @@ fn r#TestMarkThreadRead__test_cursor_isolado_por_usuario(__args: Args) -> Object
                 )),
                 &Object::Int(0),
             ),
-            "unit/test_threads_session_store_ownership.py:624",
+            "unit/test_threads_session_store_ownership.py:626",
             None,
         );
         object::assert_(
@@ -2332,7 +2332,7 @@ fn r#TestMarkThreadRead__test_cursor_isolado_por_usuario(__args: Args) -> Object
                 )),
                 &Object::Int(2),
             ),
-            "unit/test_threads_session_store_ownership.py:625",
+            "unit/test_threads_session_store_ownership.py:627",
             None,
         );
         Object::None
@@ -2392,7 +2392,7 @@ fn r#TestMarkThreadRead__test_usuario_sem_posse_recebe_404(__args: Args) -> Obje
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_threads_session_store_ownership.py:640",
+            "unit/test_threads_session_store_ownership.py:642",
             None,
         );
         Object::None
@@ -2440,7 +2440,7 @@ fn r#TestMarkThreadRead__test_leitura_de_thread_inexistente_nao_cria_cursor(
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_threads_session_store_ownership.py:651",
+            "unit/test_threads_session_store_ownership.py:653",
             None,
         );
         r#db = object::await_(object::call(
@@ -2469,7 +2469,7 @@ fn r#TestMarkThreadRead__test_leitura_de_thread_inexistente_nao_cria_cursor(
                     )),
                     &Object::None,
                 ),
-                "unit/test_threads_session_store_ownership.py:657",
+                "unit/test_threads_session_store_ownership.py:659",
                 None,
             );
             Flow::Normal
@@ -2523,7 +2523,7 @@ fn r#TestMarkThreadRead__test_listagem_de_runs_de_thread_inexistente_rejeita_usu
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_threads_session_store_ownership.py:668",
+            "unit/test_threads_session_store_ownership.py:670",
             None,
         );
         Object::None
@@ -2583,7 +2583,7 @@ fn r#TestMarkThreadRead__test_repetir_leitura_e_idempotente_e_novas_mensagens_vo
                 )),
                 &Object::Int(0),
             ),
-            "unit/test_threads_session_store_ownership.py:680",
+            "unit/test_threads_session_store_ownership.py:682",
             None,
         );
         object::await_(object::call(
@@ -2601,7 +2601,7 @@ fn r#TestMarkThreadRead__test_repetir_leitura_e_idempotente_e_novas_mensagens_vo
                 )),
                 &Object::Int(1),
             ),
-            "unit/test_threads_session_store_ownership.py:683",
+            "unit/test_threads_session_store_ownership.py:685",
             None,
         );
         Object::None
@@ -2717,7 +2717,7 @@ fn r#TestMarkThreadRead__test_cursor_nao_regride_em_atualizacao_concorrente(
                 &object::local(&r#row, "row"),
                 &object::tuple(vec![Object::Int(3)]),
             ),
-            "unit/test_threads_session_store_ownership.py:709",
+            "unit/test_threads_session_store_ownership.py:711",
             None,
         );
         Object::None
@@ -2981,7 +2981,7 @@ fn r#TestHistoryHttpOwnership__test_historico_de_outro_usuario_responde_404_sem_
                         &object::getattr(&object::local(&r#response, "response"), "status_code"),
                         &object::local(&r#expected_status, "expected_status"),
                     ),
-                    "unit/test_threads_session_store_ownership.py:769",
+                    "unit/test_threads_session_store_ownership.py:771",
                     Some(object::getattr(
                         &object::local(&r#response, "response"),
                         "text",
@@ -2996,7 +2996,7 @@ fn r#TestHistoryHttpOwnership__test_historico_de_outro_usuario_responde_404_sem_
                             &object::str_("segredo da alice"),
                             &object::getattr(&object::local(&r#response, "response"), "text"),
                         ),
-                        "unit/test_threads_session_store_ownership.py:771",
+                        "unit/test_threads_session_store_ownership.py:773",
                         None,
                     );
                     continue;
@@ -3006,7 +3006,7 @@ fn r#TestHistoryHttpOwnership__test_historico_de_outro_usuario_responde_404_sem_
                         &object::str_("segredo da alice"),
                         &object::getattr(&object::local(&r#response, "response"), "text"),
                     ),
-                    "unit/test_threads_session_store_ownership.py:773",
+                    "unit/test_threads_session_store_ownership.py:775",
                     None,
                 );
                 object::assert_(
@@ -3018,7 +3018,7 @@ fn r#TestHistoryHttpOwnership__test_historico_de_outro_usuario_responde_404_sem_
                             Args::new(vec![], vec![]),
                         ),
                     ),
-                    "unit/test_threads_session_store_ownership.py:774",
+                    "unit/test_threads_session_store_ownership.py:776",
                     None,
                 );
                 object::assert_(
@@ -3026,7 +3026,7 @@ fn r#TestHistoryHttpOwnership__test_historico_de_outro_usuario_responde_404_sem_
                         &object::str_("attachments"),
                         &object::getattr(&object::local(&r#response, "response"), "text"),
                     ),
-                    "unit/test_threads_session_store_ownership.py:775",
+                    "unit/test_threads_session_store_ownership.py:777",
                     None,
                 );
             }

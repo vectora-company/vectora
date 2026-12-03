@@ -118,7 +118,7 @@ fn r#test_no_vectora_toml_runs_unsandboxed(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_runner.py:35",
+            "unit/test_sandbox_runner.py:41",
             None,
         );
         object::assert_(
@@ -126,7 +126,7 @@ fn r#test_no_vectora_toml_runs_unsandboxed(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "stdout"),
                 &object::str_("hello\n"),
             ),
-            "unit/test_sandbox_runner.py:36",
+            "unit/test_sandbox_runner.py:42",
             None,
         );
         r#called_args = object::getattr(
@@ -141,7 +141,7 @@ fn r#test_no_vectora_toml_runs_unsandboxed(__args: Args) -> Object {
                 ),
                 &object::str_("echo"),
             ),
-            "unit/test_sandbox_runner.py:39",
+            "unit/test_sandbox_runner.py:45",
             None,
         );
         Object::None
@@ -237,7 +237,7 @@ fn r#test_enabled_local_policy_dispatches_to_bwrap(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_runner.py:53",
+            "unit/test_sandbox_runner.py:61",
             None,
         );
         object::assert_(
@@ -245,7 +245,7 @@ fn r#test_enabled_local_policy_dispatches_to_bwrap(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "stdout"),
                 &object::str_("sandboxed\n"),
             ),
-            "unit/test_sandbox_runner.py:54",
+            "unit/test_sandbox_runner.py:62",
             None,
         );
         r#called_args = object::getattr(
@@ -260,7 +260,7 @@ fn r#test_enabled_local_policy_dispatches_to_bwrap(__args: Args) -> Object {
                 ),
                 &object::str_("bwrap"),
             ),
-            "unit/test_sandbox_runner.py:56",
+            "unit/test_sandbox_runner.py:64",
             None,
         );
         Object::None
@@ -320,7 +320,7 @@ fn r#test_unknown_backend_fails_closed_without_running_anything(__args: Args) ->
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(126),
             ),
-            "unit/test_sandbox_runner.py:71",
+            "unit/test_sandbox_runner.py:79",
             None,
         );
         object::assert_(
@@ -328,7 +328,7 @@ fn r#test_unknown_backend_fails_closed_without_running_anything(__args: Args) ->
                 &object::str_("not-a-real-backend"),
                 &object::getattr(&object::local(&r#result, "result"), "stderr"),
             ),
-            "unit/test_sandbox_runner.py:72",
+            "unit/test_sandbox_runner.py:80",
             None,
         );
         object::call_method(
@@ -408,7 +408,7 @@ fn r#test_docker_backend_dispatches_to_docker_run(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_runner.py:87",
+            "unit/test_sandbox_runner.py:97",
             None,
         );
         object::assert_(
@@ -416,7 +416,7 @@ fn r#test_docker_backend_dispatches_to_docker_run(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "stdout"),
                 &object::str_("in-container\n"),
             ),
-            "unit/test_sandbox_runner.py:88",
+            "unit/test_sandbox_runner.py:98",
             None,
         );
         r#called_args = object::getattr(
@@ -431,7 +431,7 @@ fn r#test_docker_backend_dispatches_to_docker_run(__args: Args) -> Object {
                 ),
                 &object::str_("docker"),
             ),
-            "unit/test_sandbox_runner.py:90",
+            "unit/test_sandbox_runner.py:100",
             None,
         );
         Object::None
@@ -473,7 +473,7 @@ fn r#test_ssh_backend_without_remote_host_fails_closed(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(126),
             ),
-            "unit/test_sandbox_runner.py:101",
+            "unit/test_sandbox_runner.py:111",
             None,
         );
         object::assert_(
@@ -481,7 +481,7 @@ fn r#test_ssh_backend_without_remote_host_fails_closed(__args: Args) -> Object {
                 &object::str_("remote_host"),
                 &object::getattr(&object::local(&r#result, "result"), "stderr"),
             ),
-            "unit/test_sandbox_runner.py:102",
+            "unit/test_sandbox_runner.py:112",
             None,
         );
         Object::None
@@ -545,7 +545,7 @@ fn r#test_disabled_sandbox_section_runs_unsandboxed(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_runner.py:116",
+            "unit/test_sandbox_runner.py:128",
             None,
         );
         r#called_args = object::getattr(
@@ -560,7 +560,7 @@ fn r#test_disabled_sandbox_section_runs_unsandboxed(__args: Args) -> Object {
                 ),
                 &object::str_("true"),
             ),
-            "unit/test_sandbox_runner.py:118",
+            "unit/test_sandbox_runner.py:130",
             None,
         );
         Object::None
@@ -659,7 +659,7 @@ fn r#test_ssh_backend_with_remote_host_dispatches_to_ssh_transport(__args: Args)
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_runner.py:139",
+            "unit/test_sandbox_runner.py:151",
             None,
         );
         object::assert_(
@@ -667,7 +667,7 @@ fn r#test_ssh_backend_with_remote_host_dispatches_to_ssh_transport(__args: Args)
                 &object::getattr(&object::local(&r#result, "result"), "stdout"),
                 &object::str_("remoto\n"),
             ),
-            "unit/test_sandbox_runner.py:140",
+            "unit/test_sandbox_runner.py:152",
             None,
         );
         Object::None
@@ -722,7 +722,7 @@ fn r#test_modal_backend_without_sdk_installed_fails_with_clear_message(__args: A
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(127),
             ),
-            "unit/test_sandbox_runner.py:156",
+            "unit/test_sandbox_runner.py:168",
             None,
         );
         object::assert_(
@@ -734,7 +734,7 @@ fn r#test_modal_backend_without_sdk_installed_fails_with_clear_message(__args: A
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_sandbox_runner.py:157",
+            "unit/test_sandbox_runner.py:169",
             None,
         );
         Object::None
@@ -792,7 +792,7 @@ fn r#test_empty_backend_string_fails_closed(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(126),
             ),
-            "unit/test_sandbox_runner.py:170",
+            "unit/test_sandbox_runner.py:184",
             None,
         );
         object::call_method(
@@ -877,12 +877,12 @@ fn r#test_malformed_vectora_toml_fails_closed_and_never_runs_command(__args: Arg
                 ),
                 &object::str_("bwrap"),
             ),
-            "unit/test_sandbox_runner.py:188",
+            "unit/test_sandbox_runner.py:202",
             None,
         );
         object::assert_(
             &object::is_not(&object::local(&r#result, "result"), &Object::None),
-            "unit/test_sandbox_runner.py:189",
+            "unit/test_sandbox_runner.py:203",
             None,
         );
         Object::None
@@ -972,7 +972,7 @@ fn r#test_timeout_propagates_through_dispatcher_for_unsandboxed_run(__args: Args
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(124),
             ),
-            "unit/test_sandbox_runner.py:212",
+            "unit/test_sandbox_runner.py:226",
             None,
         );
         object::assert_(
@@ -980,7 +980,7 @@ fn r#test_timeout_propagates_through_dispatcher_for_unsandboxed_run(__args: Args
                 &object::getattr(&object::local(&r#result, "result"), "timed_out"),
                 &Object::Bool(true),
             ),
-            "unit/test_sandbox_runner.py:213",
+            "unit/test_sandbox_runner.py:227",
             None,
         );
         Object::None
@@ -1040,7 +1040,7 @@ fn r#test_case_sensitive_backend_name_fails_closed(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(126),
             ),
-            "unit/test_sandbox_runner.py:227",
+            "unit/test_sandbox_runner.py:243",
             None,
         );
         object::assert_(
@@ -1048,7 +1048,7 @@ fn r#test_case_sensitive_backend_name_fails_closed(__args: Args) -> Object {
                 &object::str_("Local"),
                 &object::getattr(&object::local(&r#result, "result"), "stderr"),
             ),
-            "unit/test_sandbox_runner.py:228",
+            "unit/test_sandbox_runner.py:244",
             None,
         );
         object::call_method(
@@ -1105,7 +1105,7 @@ fn r#test_comando_vazio_sem_policy_ainda_dispara_subprocess(__args: Args) -> Obj
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_runner.py:244",
+            "unit/test_sandbox_runner.py:260",
             None,
         );
         object::call_method(
@@ -1210,7 +1210,7 @@ fn r#test_policy_e_relida_do_disco_a_cada_chamada_nao_e_cacheada(__args: Args) -
                 ),
                 &object::str_("ls"),
             ),
-            "unit/test_sandbox_runner.py:269",
+            "unit/test_sandbox_runner.py:285",
             None,
         );
         object::assert_(
@@ -1221,7 +1221,7 @@ fn r#test_policy_e_relida_do_disco_a_cada_chamada_nao_e_cacheada(__args: Args) -
                 ),
                 &object::str_("bwrap"),
             ),
-            "unit/test_sandbox_runner.py:270",
+            "unit/test_sandbox_runner.py:286",
             None,
         );
         Object::None
@@ -1340,7 +1340,7 @@ fn r#test_duas_workspaces_com_policies_diferentes_dispatcham_isoladamente(__args
                 &object::getattr(&object::local(&r#result_a, "result_a"), "exit_code"),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_runner.py:297",
+            "unit/test_sandbox_runner.py:313",
             None,
         );
         object::assert_(
@@ -1348,7 +1348,7 @@ fn r#test_duas_workspaces_com_policies_diferentes_dispatcham_isoladamente(__args
                 &object::getattr(&object::local(&r#result_b, "result_b"), "exit_code"),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_runner.py:298",
+            "unit/test_sandbox_runner.py:314",
             None,
         );
         r#argv_calls = {
@@ -1371,7 +1371,7 @@ fn r#test_duas_workspaces_com_policies_diferentes_dispatcham_isoladamente(__args
                 &object::str_("bwrap"),
                 &object::local(&r#argv_calls, "argv_calls"),
             ),
-            "unit/test_sandbox_runner.py:300",
+            "unit/test_sandbox_runner.py:316",
             None,
         );
         object::assert_(
@@ -1379,7 +1379,7 @@ fn r#test_duas_workspaces_com_policies_diferentes_dispatcham_isoladamente(__args
                 &object::str_("ls"),
                 &object::local(&r#argv_calls, "argv_calls"),
             ),
-            "unit/test_sandbox_runner.py:301",
+            "unit/test_sandbox_runner.py:317",
             None,
         );
         Object::None
@@ -1439,7 +1439,7 @@ fn r#test_backend_none_via_toml_nulo_falha_fechado(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(126),
             ),
-            "unit/test_sandbox_runner.py:317",
+            "unit/test_sandbox_runner.py:335",
             None,
         );
         object::call_method(
@@ -1451,8 +1451,8 @@ fn r#test_backend_none_via_toml_nulo_falha_fechado(__args: Args) -> Object {
     })
 }
 
-fn r#_docker_workspace(__args: Args) -> Object {
-    let mut r#tmp_path = __args.bind(0, "tmp_path", None);
+fn r#_docker_workspace(tmp_path__arg: PathBuf) -> String {
+    let mut r#tmp_path = Object::from(tmp_path__arg);
     object::call_method(
         &object::local(&r#tmp_path, "tmp_path"),
         "mkdir",
@@ -1477,11 +1477,21 @@ fn r#_docker_workspace(__args: Args) -> Object {
             vec![("encoding", object::str_("utf-8"))],
         ),
     );
-    return object::call(
-        &object::name("builtins.str"),
-        Args::new(vec![object::local(&r#tmp_path, "tmp_path")], vec![]),
+    return convert::to::<String>(
+        &object::call(
+            &object::name("builtins.str"),
+            Args::new(vec![object::local(&r#tmp_path, "tmp_path")], vec![]),
+        ),
+        "unit/test_sandbox_runner.py:344",
     );
-    Object::None
+    convert::to::<String>(&Object::None, "unit/test_sandbox_runner.py:339")
+}
+
+fn r#_docker_workspace__call(__args: Args) -> Object {
+    Object::from(r#_docker_workspace(convert::to::<PathBuf>(
+        &__args.bind(0, "tmp_path", None),
+        "unit/test_sandbox_runner.py:339",
+    )))
 }
 
 fn r#_quota_limpa(__args: Args) -> Object {
@@ -1511,7 +1521,7 @@ fn r#test_quota_de_execucoes_batch_rejeita_acima_do_limite(__args: Args) -> Obje
         let mut r#solta = Object::Unbound;
         let mut r#todos_dentro = Object::Unbound;
         let mut r#ws = Object::Unbound;
-        r#ws = r#_docker_workspace(Args::new(
+        r#ws = r#_docker_workspace__call(Args::new(
             vec![object::local(&r#tmp_path, "tmp_path")],
             vec![],
         ));
@@ -1633,7 +1643,7 @@ fn r#test_quota_de_execucoes_batch_rejeita_acima_do_limite(__args: Args) -> Obje
                 &object::getattr(&object::local(&r#excedente, "excedente"), "exit_code"),
                 &Object::Int(126),
             ),
-            "unit/test_sandbox_runner.py:364",
+            "unit/test_sandbox_runner.py:384",
             None,
         );
         object::assert_(
@@ -1641,7 +1651,7 @@ fn r#test_quota_de_execucoes_batch_rejeita_acima_do_limite(__args: Args) -> Obje
                 &object::str_("simultâneas"),
                 &object::getattr(&object::local(&r#excedente, "excedente"), "stderr"),
             ),
-            "unit/test_sandbox_runner.py:365",
+            "unit/test_sandbox_runner.py:385",
             None,
         );
         object::call_method(
@@ -1668,7 +1678,7 @@ fn r#test_quota_de_execucoes_batch_rejeita_acima_do_limite(__args: Args) -> Obje
                 &object::getattr(&object::local(&r#depois, "depois"), "exit_code"),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_runner.py:372",
+            "unit/test_sandbox_runner.py:392",
             None,
         );
         object::assert_(
@@ -1679,7 +1689,7 @@ fn r#test_quota_de_execucoes_batch_rejeita_acima_do_limite(__args: Args) -> Obje
                 ),
                 &Object::None,
             ),
-            "unit/test_sandbox_runner.py:373",
+            "unit/test_sandbox_runner.py:393",
             None,
         );
         Object::None
@@ -1704,14 +1714,14 @@ fn r#test_quota_e_por_workspace_e_nao_atinge_backends_nao_batch(__args: Args) ->
         let mut r#solta = Object::Unbound;
         let mut r#ws_a = Object::Unbound;
         let mut r#ws_b = Object::Unbound;
-        r#ws_a = r#_docker_workspace(Args::new(
+        r#ws_a = r#_docker_workspace__call(Args::new(
             vec![object::div(
                 &object::local(&r#tmp_path, "tmp_path"),
                 &object::str_("a"),
             )],
             vec![],
         ));
-        r#ws_b = r#_docker_workspace(Args::new(
+        r#ws_b = r#_docker_workspace__call(Args::new(
             vec![object::div(
                 &object::local(&r#tmp_path, "tmp_path"),
                 &object::str_("b"),
@@ -1881,7 +1891,7 @@ fn r#test_quota_e_por_workspace_e_nao_atinge_backends_nao_batch(__args: Args) ->
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_sandbox_runner.py:408",
+            "unit/test_sandbox_runner.py:430",
             None,
         );
         object::assert_(
@@ -1892,7 +1902,7 @@ fn r#test_quota_e_por_workspace_e_nao_atinge_backends_nao_batch(__args: Args) ->
                 ),
                 &object::local(&r#limite, "limite"),
             ),
-            "unit/test_sandbox_runner.py:409",
+            "unit/test_sandbox_runner.py:431",
             None,
         );
         object::call_method(
@@ -1924,7 +1934,7 @@ fn r#test_quota_e_por_workspace_e_nao_atinge_backends_nao_batch(__args: Args) ->
                     vec![],
                 ),
             ),
-            "unit/test_sandbox_runner.py:413",
+            "unit/test_sandbox_runner.py:435",
             None,
         );
         r#local_ws = object::div(
@@ -2020,7 +2030,7 @@ fn r#test_quota_e_por_workspace_e_nao_atinge_backends_nao_batch(__args: Args) ->
                 ),
                 &object::dict(vec![]),
             ),
-            "unit/test_sandbox_runner.py:431",
+            "unit/test_sandbox_runner.py:455",
             None,
         );
         Object::None

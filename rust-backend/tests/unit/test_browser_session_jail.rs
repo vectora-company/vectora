@@ -56,7 +56,7 @@ fn r#test_endpoint_cdp_usa_porta_padrao_do_electron(__args: Args) -> Object {
             ),
             &object::str_("http://127.0.0.1:9223"),
         ),
-        "unit/test_browser_session_jail.py:32",
+        "unit/test_browser_session_jail.py:38",
         None,
     );
     Object::None
@@ -83,7 +83,7 @@ fn r#test_endpoint_cdp_usa_url_explicita(__args: Args) -> Object {
             ),
             &object::str_("http://127.0.0.1:9223"),
         ),
-        "unit/test_browser_session_jail.py:37",
+        "unit/test_browser_session_jail.py:43",
         None,
     );
     Object::None
@@ -391,7 +391,7 @@ fn r#test_get_browser_page_conecta_ao_electron_sem_lancar_chromium(__args: Args)
                 &object::local(&r#page, "page"),
                 &object::local(&r#new_page, "new_page"),
             ),
-            "unit/test_browser_session_jail.py:85",
+            "unit/test_browser_session_jail.py:91",
             None,
         );
         object::call_method(
@@ -598,7 +598,7 @@ fn r#test_new_tab_preserva_motivo_de_bloqueio_e_remove_guard(__args: Args) -> Ob
                                         ),
                                         &object::local(&r#handler, "handler"),
                                     ),
-                                    "unit/test_browser_session_jail.py:130",
+                                    "unit/test_browser_session_jail.py:136",
                                     None,
                                 );
                                 object::call_method(
@@ -633,18 +633,9 @@ fn r#test_new_tab_preserva_motivo_de_bloqueio_e_remove_guard(__args: Args) -> Ob
                             object::coroutine(move || {
                                 let mut r#handler = Object::Unbound;
                                 let mut r#route = Object::Unbound;
-                                r#handler = object::call(
-                                    &object::name("typing.cast"),
-                                    Args::new(
-                                        vec![
-                                            object::str_("Callable[[object], Awaitable[object]]"),
-                                            object::getitem(
-                                                &object::local(&r#registered, "registered"),
-                                                &object::str_("**/*"),
-                                            ),
-                                        ],
-                                        vec![],
-                                    ),
+                                r#handler = object::getitem(
+                                    &object::local(&r#registered, "registered"),
+                                    &object::str_("**/*"),
                                 );
                                 r#route = object::call(
                                     &object::name("types.SimpleNamespace"),
@@ -784,7 +775,7 @@ fn r#test_new_tab_preserva_motivo_de_bloqueio_e_remove_guard(__args: Args) -> Ob
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_browser_session_jail.py:162",
+            "unit/test_browser_session_jail.py:168",
             None,
         );
         object::call_method(
@@ -872,18 +863,9 @@ fn r#test_new_tab_mantem_guard_apos_navegacao_e_libera_ao_fechar(__args: Args) -
                             object::coroutine(move || {
                                 let mut r#handler = Object::Unbound;
                                 let mut r#route = Object::Unbound;
-                                r#handler = object::call(
-                                    &object::name("typing.cast"),
-                                    Args::new(
-                                        vec![
-                                            object::str_("Callable[[object], Awaitable[object]]"),
-                                            object::getitem(
-                                                &object::local(&r#registered, "registered"),
-                                                &object::str_("**/*"),
-                                            ),
-                                        ],
-                                        vec![],
-                                    ),
+                                r#handler = object::getitem(
+                                    &object::local(&r#registered, "registered"),
+                                    &object::str_("**/*"),
                                 );
                                 r#route = object::call(
                                     &object::name("types.SimpleNamespace"),
@@ -1026,27 +1008,21 @@ fn r#test_new_tab_mantem_guard_apos_navegacao_e_libera_ao_fechar(__args: Args) -
         ));
         object::assert_(
             &object::local(&r#tab_id, "tab_id"),
-            "unit/test_browser_session_jail.py:215",
+            "unit/test_browser_session_jail.py:221",
             None,
         );
         object::assert_(
-            &object::is(
-                &object::getattr(
-                    &object::call(
-                        &object::name("typing.cast"),
-                        Args::new(
-                            vec![object::str_("Any"), object::local(&r#page, "page")],
-                            vec![],
-                        ),
-                    ),
-                    "_vectora_route_handler",
-                ),
-                &object::getitem(
-                    &object::local(&r#registered, "registered"),
-                    &object::str_("**/*"),
+            &object::call(
+                &object::name("builtins.getattr"),
+                Args::new(
+                    vec![
+                        object::local(&r#page, "page"),
+                        object::str_("_vectora_route_handler"),
+                    ],
+                    vec![],
                 ),
             ),
-            "unit/test_browser_session_jail.py:216",
+            "unit/test_browser_session_jail.py:222",
             None,
         );
         r#tab = object::getitem(
@@ -1077,7 +1053,7 @@ fn r#test_new_tab_mantem_guard_apos_navegacao_e_libera_ao_fechar(__args: Args) -
                     ),
                 ])]),
             ),
-            "unit/test_browser_session_jail.py:219",
+            "unit/test_browser_session_jail.py:225",
             None,
         );
         Object::None
@@ -1149,7 +1125,7 @@ fn r#test_new_tab_instala_guard_no_contexto_antes_do_primeiro_request(__args: Ar
                                         ),
                                         &object::local(&r#handler, "handler"),
                                     ),
-                                    "unit/test_browser_session_jail.py:237",
+                                    "unit/test_browser_session_jail.py:243",
                                     None,
                                 );
                                 object::call_method(
@@ -1171,8 +1147,10 @@ fn r#test_new_tab_instala_guard_no_contexto_antes_do_primeiro_request(__args: Ar
                 (
                     "new_page",
                     object::func("new_page", {
+                        let r#_Page = r#_Page.clone();
                         let r#page = r#page.clone();
                         move |__args: Args| -> Object {
+                            let r#_Page = r#_Page.clone();
                             let r#page = r#page.clone();
                             let mut self__ = __args.bind(0, "self", None);
                             object::coroutine(move || {
@@ -1204,18 +1182,9 @@ fn r#test_new_tab_instala_guard_no_contexto_antes_do_primeiro_request(__args: Ar
                             object::coroutine(move || {
                                 let mut r#handler = Object::Unbound;
                                 let mut r#route = Object::Unbound;
-                                r#handler = object::call(
-                                    &object::name("typing.cast"),
-                                    Args::new(
-                                        vec![
-                                            object::str_("Callable[[object], Awaitable[object]]"),
-                                            object::getitem(
-                                                &object::local(&r#registered, "registered"),
-                                                &object::str_("**/*"),
-                                            ),
-                                        ],
-                                        vec![],
-                                    ),
+                                r#handler = object::getitem(
+                                    &object::local(&r#registered, "registered"),
+                                    &object::str_("**/*"),
                                 );
                                 r#route = object::call(
                                     &object::name("types.SimpleNamespace"),
@@ -1343,7 +1312,7 @@ fn r#test_new_tab_instala_guard_no_contexto_antes_do_primeiro_request(__args: Ar
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_browser_session_jail.py:273",
+            "unit/test_browser_session_jail.py:279",
             None,
         );
         object::call_method(
@@ -1705,7 +1674,7 @@ fn r#test_find_agent_page_rejeita_vectora_app_e_ui(__args: Args) -> Object {
             ),
             &object::local(&r#workbench_tab_page, "workbench_tab_page"),
         ),
-        "unit/test_browser_session_jail.py:337",
+        "unit/test_browser_session_jail.py:343",
         None,
     );
     Object::None
@@ -1726,7 +1695,10 @@ fn r#test_close_tab_da_ultima_aba_libera_guards_antes_de_reusar_a_pagina(__args:
         r#unroutes = object::list(vec![]);
         r#released = object::list(vec![]);
         r#redirect_released = object::list(vec![]);
-        r#handler = object::call(&object::name("builtins.object"), Args::new(vec![], vec![]));
+        r#handler = object::call(
+            &object::name("unittest.mock.AsyncMock"),
+            Args::new(vec![], vec![]),
+        );
         r#_release_redirect = object::func("_release_redirect", {
             let r#_release_redirect = r#_release_redirect.clone();
             let r#redirect_released = r#redirect_released.clone();
@@ -1878,7 +1850,7 @@ fn r#test_close_tab_da_ultima_aba_libera_guards_antes_de_reusar_a_pagina(__args:
                 )),
                 &Object::Bool(false),
             ),
-            "unit/test_browser_session_jail.py:385",
+            "unit/test_browser_session_jail.py:391",
             None,
         );
         object::assert_(
@@ -1886,7 +1858,7 @@ fn r#test_close_tab_da_ultima_aba_libera_guards_antes_de_reusar_a_pagina(__args:
                 &object::local(&r#unroutes, "unroutes"),
                 &object::list(vec![]),
             ),
-            "unit/test_browser_session_jail.py:386",
+            "unit/test_browser_session_jail.py:392",
             None,
         );
         object::assert_(
@@ -1894,7 +1866,7 @@ fn r#test_close_tab_da_ultima_aba_libera_guards_antes_de_reusar_a_pagina(__args:
                 &object::local(&r#released, "released"),
                 &object::list(vec![]),
             ),
-            "unit/test_browser_session_jail.py:387",
+            "unit/test_browser_session_jail.py:393",
             None,
         );
         object::setattr(
@@ -1916,7 +1888,7 @@ fn r#test_close_tab_da_ultima_aba_libera_guards_antes_de_reusar_a_pagina(__args:
                 )),
                 &Object::Bool(false),
             ),
-            "unit/test_browser_session_jail.py:390",
+            "unit/test_browser_session_jail.py:396",
             None,
         );
         object::assert_(
@@ -1924,7 +1896,7 @@ fn r#test_close_tab_da_ultima_aba_libera_guards_antes_de_reusar_a_pagina(__args:
                 &object::local(&r#unroutes, "unroutes"),
                 &object::list(vec![]),
             ),
-            "unit/test_browser_session_jail.py:391",
+            "unit/test_browser_session_jail.py:397",
             None,
         );
         object::assert_(
@@ -1932,7 +1904,7 @@ fn r#test_close_tab_da_ultima_aba_libera_guards_antes_de_reusar_a_pagina(__args:
                 &object::local(&r#released, "released"),
                 &object::list(vec![]),
             ),
-            "unit/test_browser_session_jail.py:392",
+            "unit/test_browser_session_jail.py:398",
             None,
         );
         object::assert_(
@@ -1940,7 +1912,7 @@ fn r#test_close_tab_da_ultima_aba_libera_guards_antes_de_reusar_a_pagina(__args:
                 &object::local(&r#redirect_released, "redirect_released"),
                 &object::list(vec![]),
             ),
-            "unit/test_browser_session_jail.py:393",
+            "unit/test_browser_session_jail.py:399",
             None,
         );
         object::assert_(
@@ -1954,7 +1926,7 @@ fn r#test_close_tab_da_ultima_aba_libera_guards_antes_de_reusar_a_pagina(__args:
                     vec![],
                 ),
             ),
-            "unit/test_browser_session_jail.py:394",
+            "unit/test_browser_session_jail.py:400",
             None,
         );
         object::assert_(
@@ -1968,7 +1940,7 @@ fn r#test_close_tab_da_ultima_aba_libera_guards_antes_de_reusar_a_pagina(__args:
                     &object::str_("tabs"),
                 ),
             ),
-            "unit/test_browser_session_jail.py:395",
+            "unit/test_browser_session_jail.py:401",
             None,
         );
         object::setattr(
@@ -1987,7 +1959,7 @@ fn r#test_close_tab_da_ultima_aba_libera_guards_antes_de_reusar_a_pagina(__args:
                 )),
                 &Object::Bool(true),
             ),
-            "unit/test_browser_session_jail.py:398",
+            "unit/test_browser_session_jail.py:404",
             None,
         );
         object::assert_(
@@ -1998,7 +1970,7 @@ fn r#test_close_tab_da_ultima_aba_libera_guards_antes_de_reusar_a_pagina(__args:
                     object::local(&r#handler, "handler"),
                 ])]),
             ),
-            "unit/test_browser_session_jail.py:399",
+            "unit/test_browser_session_jail.py:405",
             None,
         );
         object::assert_(
@@ -2006,7 +1978,7 @@ fn r#test_close_tab_da_ultima_aba_libera_guards_antes_de_reusar_a_pagina(__args:
                 &object::local(&r#released, "released"),
                 &object::list(vec![object::local(&r#page, "page")]),
             ),
-            "unit/test_browser_session_jail.py:400",
+            "unit/test_browser_session_jail.py:406",
             None,
         );
         object::assert_(
@@ -2014,7 +1986,7 @@ fn r#test_close_tab_da_ultima_aba_libera_guards_antes_de_reusar_a_pagina(__args:
                 &object::local(&r#redirect_released, "redirect_released"),
                 &object::list(vec![object::str_("redirect")]),
             ),
-            "unit/test_browser_session_jail.py:401",
+            "unit/test_browser_session_jail.py:407",
             None,
         );
         object::assert_(
@@ -2028,7 +2000,7 @@ fn r#test_close_tab_da_ultima_aba_libera_guards_antes_de_reusar_a_pagina(__args:
                     vec![],
                 ),
             )),
-            "unit/test_browser_session_jail.py:402",
+            "unit/test_browser_session_jail.py:408",
             None,
         );
         object::call_method(
@@ -2169,6 +2141,7 @@ fn __class__FakeCdp() -> Object {
 fn r#_page_with_cdp(__args: Args) -> Object {
     let mut r#cdp = __args.bind(0, "cdp", None);
     let mut r#new_cdp_session = Object::Unbound;
+    let mut r#page = Object::Unbound;
     r#new_cdp_session = object::func("new_cdp_session", {
         let r#cdp = r#cdp.clone();
         let r#new_cdp_session = r#new_cdp_session.clone();
@@ -2182,25 +2155,19 @@ fn r#_page_with_cdp(__args: Args) -> Object {
             })
         }
     });
-    return object::call(
-        &object::name("types.SimpleNamespace"),
+    r#page = object::call(
+        &object::name("unittest.mock.MagicMock"),
         Args::new(
             vec![],
-            vec![(
-                "context",
-                object::call(
-                    &object::name("types.SimpleNamespace"),
-                    Args::new(
-                        vec![],
-                        vec![(
-                            "new_cdp_session",
-                            object::local(&r#new_cdp_session, "new_cdp_session"),
-                        )],
-                    ),
-                ),
-            )],
+            vec![("spec", object::name("playwright.async_api.Page"))],
         ),
     );
+    object::setattr(
+        &object::getattr(&object::local(&r#page, "page"), "context"),
+        "new_cdp_session",
+        object::local(&r#new_cdp_session, "new_cdp_session"),
+    );
+    return object::local(&r#page, "page");
     Object::None
 }
 
@@ -2248,7 +2215,7 @@ fn r#test_cada_salto_e_validado_e_o_bloqueado_falha_antes_do_envio(__args: Args)
         ));
         object::assert_(
             &object::is_not(&object::local(&r#release, "release"), &Object::None),
-            "unit/test_browser_session_jail.py:453",
+            "unit/test_browser_session_jail.py:461",
             None,
         );
         object::assert_(
@@ -2268,7 +2235,7 @@ fn r#test_cada_salto_e_validado_e_o_bloqueado_falha_antes_do_envio(__args: Args)
                     )]),
                 ]),
             ),
-            "unit/test_browser_session_jail.py:454",
+            "unit/test_browser_session_jail.py:462",
             None,
         );
         object::await_(object::call_method(
@@ -2309,7 +2276,7 @@ fn r#test_cada_salto_e_validado_e_o_bloqueado_falha_antes_do_envio(__args: Args)
                     object::str_("http://interno.local/segredo"),
                 ]),
             ),
-            "unit/test_browser_session_jail.py:460",
+            "unit/test_browser_session_jail.py:468",
             None,
         );
         object::assert_(
@@ -2337,7 +2304,7 @@ fn r#test_cada_salto_e_validado_e_o_bloqueado_falha_antes_do_envio(__args: Args)
                     ]),
                 ]),
             ),
-            "unit/test_browser_session_jail.py:461",
+            "unit/test_browser_session_jail.py:469",
             None,
         );
         object::assert_(
@@ -2348,7 +2315,7 @@ fn r#test_cada_salto_e_validado_e_o_bloqueado_falha_antes_do_envio(__args: Args)
                     object::str_("destino privado"),
                 )]),
             ),
-            "unit/test_browser_session_jail.py:469",
+            "unit/test_browser_session_jail.py:477",
             None,
         );
         object::await_(object::call(
@@ -2360,12 +2327,12 @@ fn r#test_cada_salto_e_validado_e_o_bloqueado_falha_antes_do_envio(__args: Args)
                 &object::tuple(vec![object::str_("Fetch.disable"), object::dict(vec![])]),
                 &object::getattr(&object::local(&r#cdp, "cdp"), "sent"),
             ),
-            "unit/test_browser_session_jail.py:472",
+            "unit/test_browser_session_jail.py:480",
             None,
         );
         object::assert_(
             &object::getattr(&object::local(&r#cdp, "cdp"), "detached"),
-            "unit/test_browser_session_jail.py:473",
+            "unit/test_browser_session_jail.py:481",
             None,
         );
         Object::None
@@ -2423,7 +2390,7 @@ fn r#test_falha_ao_validar_bloqueia_em_vez_de_liberar(__args: Args) -> Object {
                 ),
                 &object::str_("Fetch.failRequest"),
             ),
-            "unit/test_browser_session_jail.py:486",
+            "unit/test_browser_session_jail.py:494",
             None,
         );
         object::assert_(
@@ -2434,7 +2401,7 @@ fn r#test_falha_ao_validar_bloqueia_em_vez_de_liberar(__args: Args) -> Object {
                 ),
                 &object::str_("falha ao validar a URL"),
             ),
-            "unit/test_browser_session_jail.py:487",
+            "unit/test_browser_session_jail.py:495",
             None,
         );
         Object::None
@@ -2473,7 +2440,7 @@ fn r#test_pagina_sem_sessao_cdp_nao_instala_guarda(__args: Args) -> Object {
                 )),
                 &Object::None,
             ),
-            "unit/test_browser_session_jail.py:494",
+            "unit/test_browser_session_jail.py:502",
             None,
         );
         Object::None
@@ -2553,22 +2520,27 @@ fn r#test_navigation_guard_instala_e_libera_a_guarda_de_redirect(__args: Args) -
             __values11[1].clone(),
         );
         r#snapshot = object::call(
-            &object::name("types.SimpleNamespace"),
+            &object::name("unittest.mock.MagicMock"),
             Args::new(
                 vec![],
                 vec![(
-                    "egress_policy",
-                    object::call(
-                        &object::name("types.SimpleNamespace"),
-                        Args::new(
-                            vec![],
-                            vec![(
-                                "allowed_hosts",
-                                object::list(vec![object::str_("permitido.example")]),
-                            )],
-                        ),
-                    ),
+                    "spec",
+                    object::name("backend.services.policy_compiler.PolicySnapshot"),
                 )],
+            ),
+        );
+        object::setattr(
+            &object::local(&r#snapshot, "snapshot"),
+            "egress_policy",
+            object::call(
+                &object::name("types.SimpleNamespace"),
+                Args::new(
+                    vec![],
+                    vec![(
+                        "allowed_hosts",
+                        object::list(vec![object::str_("permitido.example")]),
+                    )],
+                ),
             ),
         );
         r#allowed = object::func("allowed", {
@@ -2629,7 +2601,7 @@ fn r#test_navigation_guard_instala_e_libera_a_guarda_de_redirect(__args: Args) -
                     __left
                 }
             },
-            "unit/test_browser_session_jail.py:525",
+            "unit/test_browser_session_jail.py:532",
             None,
         );
         object::await_(object::call_method(
@@ -2674,7 +2646,7 @@ fn r#test_navigation_guard_instala_e_libera_a_guarda_de_redirect(__args: Args) -
                     object::str_("Fetch.failRequest"),
                 ]),
             ),
-            "unit/test_browser_session_jail.py:529",
+            "unit/test_browser_session_jail.py:536",
             None,
         );
         object::assert_(
@@ -2685,7 +2657,7 @@ fn r#test_navigation_guard_instala_e_libera_a_guarda_de_redirect(__args: Args) -
                 ),
                 &object::str_("fora da allowlist"),
             ),
-            "unit/test_browser_session_jail.py:533",
+            "unit/test_browser_session_jail.py:540",
             None,
         );
         object::await_(object::call(
@@ -2702,7 +2674,7 @@ fn r#test_navigation_guard_instala_e_libera_a_guarda_de_redirect(__args: Args) -
                     __left
                 }
             },
-            "unit/test_browser_session_jail.py:536",
+            "unit/test_browser_session_jail.py:543",
             None,
         );
         Object::None
@@ -3173,7 +3145,7 @@ fn r#_navigate(__args: Args) -> Object {
             ));
             object::assert_(
                 &object::is_not(&object::local(&r#release, "release"), &Object::None),
-                "unit/test_browser_session_jail.py:643",
+                "unit/test_browser_session_jail.py:650",
                 None,
             );
         }
@@ -3327,7 +3299,7 @@ fn r#test_redirect_para_destino_bloqueado_nao_chega_ao_servidor(__args: Args) ->
                         &object::getattr(&object::local(&r#counter, "counter"), "hits"),
                         &Object::Int(1),
                     ),
-                    "unit/test_browser_session_jail.py:673",
+                    "unit/test_browser_session_jail.py:680",
                     None,
                 );
                 object::setattr(
@@ -3353,7 +3325,7 @@ fn r#test_redirect_para_destino_bloqueado_nao_chega_ao_servidor(__args: Args) ->
                         &object::getattr(&object::local(&r#counter, "counter"), "hits"),
                         &Object::Int(0),
                     ),
-                    "unit/test_browser_session_jail.py:677",
+                    "unit/test_browser_session_jail.py:684",
                     None,
                 );
                 object::assert_(
@@ -3369,7 +3341,7 @@ fn r#test_redirect_para_destino_bloqueado_nao_chega_ao_servidor(__args: Args) ->
                             __left
                         }
                     },
-                    "unit/test_browser_session_jail.py:678",
+                    "unit/test_browser_session_jail.py:685",
                     None,
                 );
                 object::assert_(
@@ -3380,7 +3352,7 @@ fn r#test_redirect_para_destino_bloqueado_nao_chega_ao_servidor(__args: Args) ->
                         ),
                         &object::str_("destino privado"),
                     ),
-                    "unit/test_browser_session_jail.py:679",
+                    "unit/test_browser_session_jail.py:686",
                     None,
                 );
                 Flow::Normal
@@ -3484,12 +3456,12 @@ fn r#test_redirect_entre_hosts_permitidos_continua_funcionando(__args: Args) -> 
                 r#blocked = __values22[1].clone();
                 object::assert_(
                     &object::is(&object::local(&r#error, "error"), &Object::None),
-                    "unit/test_browser_session_jail.py:701",
+                    "unit/test_browser_session_jail.py:708",
                     None,
                 );
                 object::assert_(
                     &object::cmp_eq(&object::local(&r#blocked, "blocked"), &object::dict(vec![])),
-                    "unit/test_browser_session_jail.py:702",
+                    "unit/test_browser_session_jail.py:709",
                     None,
                 );
                 object::assert_(
@@ -3497,7 +3469,7 @@ fn r#test_redirect_entre_hosts_permitidos_continua_funcionando(__args: Args) -> 
                         &object::getattr(&object::local(&r#counter, "counter"), "hits"),
                         &Object::Int(1),
                     ),
-                    "unit/test_browser_session_jail.py:703",
+                    "unit/test_browser_session_jail.py:710",
                     None,
                 );
                 Flow::Normal

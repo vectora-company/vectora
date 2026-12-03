@@ -118,7 +118,7 @@ fn r#TestApiShow__test_capabilities_do_modelo_sao_lidas(__args: Args) -> Object 
                 &object::getattr(&object::local(&r#caps, "caps"), "vision"),
                 &Object::Bool(true),
             ),
-            "unit/test_ollama_capabilities.py:55",
+            "unit/test_ollama_capabilities.py:59",
             None,
         );
         object::assert_(
@@ -126,7 +126,7 @@ fn r#TestApiShow__test_capabilities_do_modelo_sao_lidas(__args: Args) -> Object 
                 &object::getattr(&object::local(&r#caps, "caps"), "thinking"),
                 &Object::Bool(true),
             ),
-            "unit/test_ollama_capabilities.py:56",
+            "unit/test_ollama_capabilities.py:60",
             None,
         );
         object::assert_(
@@ -134,7 +134,7 @@ fn r#TestApiShow__test_capabilities_do_modelo_sao_lidas(__args: Args) -> Object 
                 &object::getattr(&object::local(&r#caps, "caps"), "tools"),
                 &Object::Bool(true),
             ),
-            "unit/test_ollama_capabilities.py:57",
+            "unit/test_ollama_capabilities.py:61",
             None,
         );
         object::assert_(
@@ -142,7 +142,7 @@ fn r#TestApiShow__test_capabilities_do_modelo_sao_lidas(__args: Args) -> Object 
                 &object::getattr(&object::local(&r#caps, "caps"), "embedding"),
                 &Object::Bool(false),
             ),
-            "unit/test_ollama_capabilities.py:58",
+            "unit/test_ollama_capabilities.py:62",
             None,
         );
         object::assert_(
@@ -150,7 +150,7 @@ fn r#TestApiShow__test_capabilities_do_modelo_sao_lidas(__args: Args) -> Object 
                 &object::getattr(&object::local(&r#caps, "caps"), "context_length"),
                 &Object::Int(128000),
             ),
-            "unit/test_ollama_capabilities.py:59",
+            "unit/test_ollama_capabilities.py:63",
             None,
         );
         Object::None
@@ -201,7 +201,7 @@ fn r#TestApiShow__test_modelo_de_embedding_e_reconhecido(__args: Args) -> Object
                 &object::getattr(&object::local(&r#caps, "caps"), "embedding"),
                 &Object::Bool(true),
             ),
-            "unit/test_ollama_capabilities.py:68",
+            "unit/test_ollama_capabilities.py:72",
             None,
         );
         object::assert_(
@@ -209,7 +209,7 @@ fn r#TestApiShow__test_modelo_de_embedding_e_reconhecido(__args: Args) -> Object
                 &object::getattr(&object::local(&r#caps, "caps"), "vision"),
                 &Object::Bool(false),
             ),
-            "unit/test_ollama_capabilities.py:69",
+            "unit/test_ollama_capabilities.py:73",
             None,
         );
         Object::None
@@ -263,7 +263,7 @@ fn r#TestApiShow__test_servidor_antigo_sem_capabilities_cai_no_fallback(__args: 
                 &object::getattr(&object::local(&r#caps, "caps"), "vision"),
                 &Object::Bool(true),
             ),
-            "unit/test_ollama_capabilities.py:89",
+            "unit/test_ollama_capabilities.py:93",
             None,
         );
         object::assert_(
@@ -271,7 +271,7 @@ fn r#TestApiShow__test_servidor_antigo_sem_capabilities_cai_no_fallback(__args: 
                 &object::getattr(&object::local(&r#caps, "caps"), "context_length"),
                 &Object::Int(4096),
             ),
-            "unit/test_ollama_capabilities.py:90",
+            "unit/test_ollama_capabilities.py:94",
             None,
         );
         Object::None
@@ -316,7 +316,7 @@ fn r#TestApiShow__test_servidor_fora_do_ar_falha_fechado(__args: Args) -> Object
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_ollama_capabilities.py:102",
+            "unit/test_ollama_capabilities.py:106",
             None,
         );
         object::assert_(
@@ -332,7 +332,7 @@ fn r#TestApiShow__test_servidor_fora_do_ar_falha_fechado(__args: Args) -> Object
                     vec![],
                 ),
             )),
-            "unit/test_ollama_capabilities.py:103",
+            "unit/test_ollama_capabilities.py:107",
             None,
         );
         Object::None
@@ -400,7 +400,7 @@ fn r#TestApiShow__test_resultado_e_cacheado_por_modelo(__args: Args) -> Object {
         ));
         object::assert_(
             &object::cmp_eq(&object::cell_get(&r#chamadas, "chamadas"), &Object::Int(1)),
-            "unit/test_ollama_capabilities.py:118",
+            "unit/test_ollama_capabilities.py:122",
             Some(object::str_(
                 "consultou /api/show duas vezes pro mesmo modelo",
             )),
@@ -479,7 +479,7 @@ fn r#TestApiShow__test_modelos_diferentes_nao_compartilham_cache(__args: Args) -
                 &object::local(&r#vistos, "vistos"),
                 &object::list(vec![object::str_("modelo-a"), object::str_("modelo-b")]),
             ),
-            "unit/test_ollama_capabilities.py:136",
+            "unit/test_ollama_capabilities.py:140",
             None,
         );
         Object::None
@@ -602,7 +602,7 @@ fn r#TestEmbeddings__test_devolve_um_vetor_por_documento(__args: Args) -> Object
                     object::list(vec![Object::Float(0.3), Object::Float(0.4)]),
                 ]),
             ),
-            "unit/test_ollama_capabilities.py:146",
+            "unit/test_ollama_capabilities.py:150",
             None,
         );
         Object::None
@@ -660,7 +660,7 @@ fn r#TestEmbeddings__test_query_devolve_um_vetor_so(__args: Args) -> Object {
                 )),
                 &object::list(vec![Object::Float(0.5)]),
             ),
-            "unit/test_ollama_capabilities.py:154",
+            "unit/test_ollama_capabilities.py:158",
             None,
         );
         Object::None
@@ -859,12 +859,12 @@ fn r#TestEmbeddings__test_lista_vazia_nao_chama_a_api(__args: Args) -> Object {
                 )),
                 &object::list(vec![]),
             ),
-            "unit/test_ollama_capabilities.py:190",
+            "unit/test_ollama_capabilities.py:194",
             None,
         );
         object::assert_(
             &object::not(&object::cell_get(&r#chamou, "chamou")),
-            "unit/test_ollama_capabilities.py:191",
+            "unit/test_ollama_capabilities.py:195",
             None,
         );
         Object::None
@@ -956,7 +956,7 @@ fn r#TestFactoryUsaClienteNativo__test_build_ollama_embeddings_anota_provider_e_
     );
     object::assert_(
         &object::is_not(&object::local(&r#emb, "emb"), &Object::None),
-        "unit/test_ollama_capabilities.py:204",
+        "unit/test_ollama_capabilities.py:210",
         None,
     );
     object::assert_(
@@ -964,7 +964,7 @@ fn r#TestFactoryUsaClienteNativo__test_build_ollama_embeddings_anota_provider_e_
             &object::getattr(&object::local(&r#emb, "emb"), "vectora_provider"),
             &object::str_("ollama"),
         ),
-        "unit/test_ollama_capabilities.py:205",
+        "unit/test_ollama_capabilities.py:211",
         None,
     );
     object::assert_(
@@ -972,7 +972,7 @@ fn r#TestFactoryUsaClienteNativo__test_build_ollama_embeddings_anota_provider_e_
             &object::getattr(&object::local(&r#emb, "emb"), "vectora_model"),
             &object::str_("nomic-embed-text"),
         ),
-        "unit/test_ollama_capabilities.py:206",
+        "unit/test_ollama_capabilities.py:212",
         None,
     );
     object::assert_(
@@ -986,7 +986,7 @@ fn r#TestFactoryUsaClienteNativo__test_build_ollama_embeddings_anota_provider_e_
                 vec![],
             ),
         ),
-        "unit/test_ollama_capabilities.py:207",
+        "unit/test_ollama_capabilities.py:213",
         None,
     );
     object::assert_(
@@ -1000,7 +1000,7 @@ fn r#TestFactoryUsaClienteNativo__test_build_ollama_embeddings_anota_provider_e_
             ),
             &object::str_("http://127.0.0.1:11434"),
         ),
-        "unit/test_ollama_capabilities.py:210",
+        "unit/test_ollama_capabilities.py:216",
         None,
     );
     Object::None
@@ -1029,7 +1029,7 @@ fn r#TestFactoryUsaClienteNativo__test_sem_modelo_configurado_devolve_none(__arg
             ),
             &Object::None,
         ),
-        "unit/test_ollama_capabilities.py:218",
+        "unit/test_ollama_capabilities.py:226",
         None,
     );
     Object::None

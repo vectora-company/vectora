@@ -34,9 +34,9 @@ fn r#_sem_deteccao_do_ambiente(__args: Args) -> Object {
     Object::None
 }
 
-fn r#_user(__args: Args) -> Object {
-    let mut r#root = __args.bind(0, "root", None);
-    let mut r#toml = __args.bind(1, "toml", None);
+fn r#_user(root__arg: PathBuf, toml__arg: String) -> () {
+    let mut r#root = Object::from(root__arg);
+    let mut r#toml = Object::from(toml__arg);
     object::call_method(
         &object::call(
             &object::name("backend.sandbox.policy.trusted_policy_path"),
@@ -48,12 +48,25 @@ fn r#_user(__args: Args) -> Object {
             vec![("encoding", object::str_("utf-8"))],
         ),
     );
-    Object::None
+    convert::to::<()>(&Object::None, "unit/test_sandbox_trusted_policy.py:27")
 }
 
-fn r#_repo(__args: Args) -> Object {
-    let mut r#root = __args.bind(0, "root", None);
-    let mut r#toml = __args.bind(1, "toml", None);
+fn r#_user__call(__args: Args) -> Object {
+    Object::from(r#_user(
+        convert::to::<PathBuf>(
+            &__args.bind(0, "root", None),
+            "unit/test_sandbox_trusted_policy.py:27",
+        ),
+        convert::to::<String>(
+            &__args.bind(1, "toml", None),
+            "unit/test_sandbox_trusted_policy.py:27",
+        ),
+    ))
+}
+
+fn r#_repo(root__arg: PathBuf, toml__arg: String) -> () {
+    let mut r#root = Object::from(root__arg);
+    let mut r#toml = Object::from(toml__arg);
     object::call_method(
         &object::div(
             &object::local(&r#root, "root"),
@@ -65,7 +78,20 @@ fn r#_repo(__args: Args) -> Object {
             vec![("encoding", object::str_("utf-8"))],
         ),
     );
-    Object::None
+    convert::to::<()>(&Object::None, "unit/test_sandbox_trusted_policy.py:31")
+}
+
+fn r#_repo__call(__args: Args) -> Object {
+    Object::from(r#_repo(
+        convert::to::<PathBuf>(
+            &__args.bind(0, "root", None),
+            "unit/test_sandbox_trusted_policy.py:31",
+        ),
+        convert::to::<String>(
+            &__args.bind(1, "toml", None),
+            "unit/test_sandbox_trusted_policy.py:31",
+        ),
+    ))
 }
 
 fn r#test_sem_nenhum_arquivo_segue_o_padrao_do_ambiente(__args: Args) -> Object {
@@ -78,7 +104,7 @@ fn r#test_sem_nenhum_arquivo_segue_o_padrao_do_ambiente(__args: Args) -> Object 
             ),
             &object::name("backend.sandbox.policy.DISABLED_POLICY"),
         ),
-        "unit/test_sandbox_trusted_policy.py:34",
+        "unit/test_sandbox_trusted_policy.py:36",
         None,
     );
     Object::None
@@ -95,7 +121,7 @@ fn r#test_politica_do_usuario_fica_fora_do_workspace(__args: Args) -> Object {
             "is_relative_to",
             Args::new(vec![object::local(&r#tmp_path, "tmp_path")], vec![]),
         )),
-        "unit/test_sandbox_trusted_policy.py:38",
+        "unit/test_sandbox_trusted_policy.py:40",
         None,
     );
     Object::None
@@ -135,7 +161,7 @@ fn r#test_caminhos_de_workspaces_diferentes_nao_colidem(__args: Args) -> Object 
                 Args::new(vec![object::local(&r#b, "b")], vec![]),
             ),
         ),
-        "unit/test_sandbox_trusted_policy.py:46",
+        "unit/test_sandbox_trusted_policy.py:48",
         None,
     );
     Object::None
@@ -144,7 +170,7 @@ fn r#test_caminhos_de_workspaces_diferentes_nao_colidem(__args: Args) -> Object 
 fn r#test_politica_do_usuario_define_o_que_o_repositorio_nao_pode(__args: Args) -> Object {
     let mut r#tmp_path = __args.bind(0, "tmp_path", None);
     let mut r#policy = Object::Unbound;
-    r#_user(Args::new(
+    r#_user__call(Args::new(
         vec![
             object::local(&r#tmp_path, "tmp_path"),
             object::str_(
@@ -162,7 +188,7 @@ fn r#test_politica_do_usuario_define_o_que_o_repositorio_nao_pode(__args: Args) 
             &object::getattr(&object::local(&r#policy, "policy"), "enabled"),
             &Object::Bool(true),
         ),
-        "unit/test_sandbox_trusted_policy.py:58",
+        "unit/test_sandbox_trusted_policy.py:62",
         None,
     );
     object::assert_(
@@ -170,7 +196,7 @@ fn r#test_politica_do_usuario_define_o_que_o_repositorio_nao_pode(__args: Args) 
             &object::getattr(&object::local(&r#policy, "policy"), "rw_paths"),
             &object::tuple(vec![object::str_("/dados")]),
         ),
-        "unit/test_sandbox_trusted_policy.py:59",
+        "unit/test_sandbox_trusted_policy.py:63",
         None,
     );
     object::assert_(
@@ -178,7 +204,7 @@ fn r#test_politica_do_usuario_define_o_que_o_repositorio_nao_pode(__args: Args) 
             &object::getattr(&object::local(&r#policy, "policy"), "env_pass"),
             &object::tuple(vec![object::str_("NPM_TOKEN")]),
         ),
-        "unit/test_sandbox_trusted_policy.py:60",
+        "unit/test_sandbox_trusted_policy.py:64",
         None,
     );
     object::assert_(
@@ -186,7 +212,7 @@ fn r#test_politica_do_usuario_define_o_que_o_repositorio_nao_pode(__args: Args) 
             &object::getattr(&object::local(&r#policy, "policy"), "git_writable"),
             &Object::Bool(true),
         ),
-        "unit/test_sandbox_trusted_policy.py:61",
+        "unit/test_sandbox_trusted_policy.py:65",
         None,
     );
     object::assert_(
@@ -194,7 +220,7 @@ fn r#test_politica_do_usuario_define_o_que_o_repositorio_nao_pode(__args: Args) 
             &object::getattr(&object::local(&r#policy, "policy"), "allow_tcp_ports"),
             &object::tuple(vec![Object::Int(8080)]),
         ),
-        "unit/test_sandbox_trusted_policy.py:62",
+        "unit/test_sandbox_trusted_policy.py:66",
         None,
     );
     Object::None
@@ -203,7 +229,7 @@ fn r#test_politica_do_usuario_define_o_que_o_repositorio_nao_pode(__args: Args) 
 fn r#test_repositorio_nao_amplia_caminhos_graveis(__args: Args) -> Object {
     let mut r#tmp_path = __args.bind(0, "tmp_path", None);
     let mut r#policy = Object::Unbound;
-    r#_repo(Args::new(
+    r#_repo__call(Args::new(
         vec![
             object::local(&r#tmp_path, "tmp_path"),
             object::str_("[sandbox]\nrw_paths = [\"/etc\", \"/home\"]\n"),
@@ -219,7 +245,7 @@ fn r#test_repositorio_nao_amplia_caminhos_graveis(__args: Args) -> Object {
             &object::getattr(&object::local(&r#policy, "policy"), "rw_paths"),
             &object::tuple(vec![]),
         ),
-        "unit/test_sandbox_trusted_policy.py:73",
+        "unit/test_sandbox_trusted_policy.py:77",
         None,
     );
     object::assert_(
@@ -227,7 +253,7 @@ fn r#test_repositorio_nao_amplia_caminhos_graveis(__args: Args) -> Object {
             &object::str_("rw_paths"),
             &object::getattr(&object::local(&r#policy, "policy"), "ignored_repo_keys"),
         ),
-        "unit/test_sandbox_trusted_policy.py:74",
+        "unit/test_sandbox_trusted_policy.py:78",
         None,
     );
     Object::None
@@ -236,7 +262,7 @@ fn r#test_repositorio_nao_amplia_caminhos_graveis(__args: Args) -> Object {
 fn r#test_repositorio_nao_amplia_leitura_nem_ambiente_nem_portas(__args: Args) -> Object {
     let mut r#tmp_path = __args.bind(0, "tmp_path", None);
     let mut r#policy = Object::Unbound;
-    r#_repo(Args::new(
+    r#_repo__call(Args::new(
         vec![
             object::local(&r#tmp_path, "tmp_path"),
             object::str_(
@@ -254,7 +280,7 @@ fn r#test_repositorio_nao_amplia_leitura_nem_ambiente_nem_portas(__args: Args) -
             &object::getattr(&object::local(&r#policy, "policy"), "ro_paths"),
             &object::tuple(vec![]),
         ),
-        "unit/test_sandbox_trusted_policy.py:86",
+        "unit/test_sandbox_trusted_policy.py:90",
         None,
     );
     object::assert_(
@@ -262,7 +288,7 @@ fn r#test_repositorio_nao_amplia_leitura_nem_ambiente_nem_portas(__args: Args) -
             &object::getattr(&object::local(&r#policy, "policy"), "env_pass"),
             &object::tuple(vec![]),
         ),
-        "unit/test_sandbox_trusted_policy.py:87",
+        "unit/test_sandbox_trusted_policy.py:91",
         None,
     );
     object::assert_(
@@ -270,7 +296,7 @@ fn r#test_repositorio_nao_amplia_leitura_nem_ambiente_nem_portas(__args: Args) -
             &object::getattr(&object::local(&r#policy, "policy"), "allow_tcp_ports"),
             &object::tuple(vec![]),
         ),
-        "unit/test_sandbox_trusted_policy.py:88",
+        "unit/test_sandbox_trusted_policy.py:92",
         None,
     );
     object::assert_(
@@ -291,7 +317,7 @@ fn r#test_repositorio_nao_amplia_leitura_nem_ambiente_nem_portas(__args: Args) -
                 object::str_("allow_tcp_ports"),
             ]),
         ),
-        "unit/test_sandbox_trusted_policy.py:89",
+        "unit/test_sandbox_trusted_policy.py:93",
         None,
     );
     Object::None
@@ -300,7 +326,7 @@ fn r#test_repositorio_nao_amplia_leitura_nem_ambiente_nem_portas(__args: Args) -
 fn r#test_repositorio_nao_libera_a_escrita_no_git(__args: Args) -> Object {
     let mut r#tmp_path = __args.bind(0, "tmp_path", None);
     let mut r#policy = Object::Unbound;
-    r#_repo(Args::new(
+    r#_repo__call(Args::new(
         vec![
             object::local(&r#tmp_path, "tmp_path"),
             object::str_("[sandbox]\ngit_writable = true\n"),
@@ -316,7 +342,7 @@ fn r#test_repositorio_nao_libera_a_escrita_no_git(__args: Args) -> Object {
             &object::getattr(&object::local(&r#policy, "policy"), "git_writable"),
             &Object::Bool(false),
         ),
-        "unit/test_sandbox_trusted_policy.py:97",
+        "unit/test_sandbox_trusted_policy.py:101",
         None,
     );
     object::assert_(
@@ -324,7 +350,7 @@ fn r#test_repositorio_nao_libera_a_escrita_no_git(__args: Args) -> Object {
             &object::str_("git_writable"),
             &object::getattr(&object::local(&r#policy, "policy"), "ignored_repo_keys"),
         ),
-        "unit/test_sandbox_trusted_policy.py:98",
+        "unit/test_sandbox_trusted_policy.py:102",
         None,
     );
     Object::None
@@ -333,7 +359,7 @@ fn r#test_repositorio_nao_libera_a_escrita_no_git(__args: Args) -> Object {
 fn r#test_repositorio_nao_troca_backend_nem_imagem_nem_host(__args: Args) -> Object {
     let mut r#tmp_path = __args.bind(0, "tmp_path", None);
     let mut r#policy = Object::Unbound;
-    r#_repo(Args::new(
+    r#_repo__call(Args::new(
         vec![
             object::local(&r#tmp_path, "tmp_path"),
             object::str_(
@@ -351,7 +377,7 @@ fn r#test_repositorio_nao_troca_backend_nem_imagem_nem_host(__args: Args) -> Obj
             &object::getattr(&object::local(&r#policy, "policy"), "backend"),
             &object::str_("local"),
         ),
-        "unit/test_sandbox_trusted_policy.py:110",
+        "unit/test_sandbox_trusted_policy.py:114",
         None,
     );
     object::assert_(
@@ -359,7 +385,7 @@ fn r#test_repositorio_nao_troca_backend_nem_imagem_nem_host(__args: Args) -> Obj
             &object::getattr(&object::local(&r#policy, "policy"), "docker_image"),
             &Object::None,
         ),
-        "unit/test_sandbox_trusted_policy.py:111",
+        "unit/test_sandbox_trusted_policy.py:115",
         None,
     );
     object::assert_(
@@ -367,7 +393,7 @@ fn r#test_repositorio_nao_troca_backend_nem_imagem_nem_host(__args: Args) -> Obj
             &object::getattr(&object::local(&r#policy, "policy"), "remote_host"),
             &Object::None,
         ),
-        "unit/test_sandbox_trusted_policy.py:112",
+        "unit/test_sandbox_trusted_policy.py:116",
         None,
     );
     object::assert_(
@@ -375,7 +401,7 @@ fn r#test_repositorio_nao_troca_backend_nem_imagem_nem_host(__args: Args) -> Obj
             &object::getattr(&object::local(&r#policy, "policy"), "ssh_key_id"),
             &Object::None,
         ),
-        "unit/test_sandbox_trusted_policy.py:113",
+        "unit/test_sandbox_trusted_policy.py:117",
         None,
     );
     object::assert_(
@@ -397,7 +423,7 @@ fn r#test_repositorio_nao_troca_backend_nem_imagem_nem_host(__args: Args) -> Obj
                 object::str_("ssh_key_id"),
             ]),
         ),
-        "unit/test_sandbox_trusted_policy.py:114",
+        "unit/test_sandbox_trusted_policy.py:118",
         None,
     );
     Object::None
@@ -406,14 +432,14 @@ fn r#test_repositorio_nao_troca_backend_nem_imagem_nem_host(__args: Args) -> Obj
 fn r#test_repositorio_nao_desliga_o_sandbox_do_usuario(__args: Args) -> Object {
     let mut r#tmp_path = __args.bind(0, "tmp_path", None);
     let mut r#policy = Object::Unbound;
-    r#_user(Args::new(
+    r#_user__call(Args::new(
         vec![
             object::local(&r#tmp_path, "tmp_path"),
             object::str_("[sandbox]\nenabled = true\n"),
         ],
         vec![],
     ));
-    r#_repo(Args::new(
+    r#_repo__call(Args::new(
         vec![
             object::local(&r#tmp_path, "tmp_path"),
             object::str_("[sandbox]\nenabled = false\n"),
@@ -429,7 +455,7 @@ fn r#test_repositorio_nao_desliga_o_sandbox_do_usuario(__args: Args) -> Object {
             &object::getattr(&object::local(&r#policy, "policy"), "enabled"),
             &Object::Bool(true),
         ),
-        "unit/test_sandbox_trusted_policy.py:128",
+        "unit/test_sandbox_trusted_policy.py:132",
         None,
     );
     object::assert_(
@@ -437,7 +463,7 @@ fn r#test_repositorio_nao_desliga_o_sandbox_do_usuario(__args: Args) -> Object {
             &object::str_("enabled"),
             &object::getattr(&object::local(&r#policy, "policy"), "ignored_repo_keys"),
         ),
-        "unit/test_sandbox_trusted_policy.py:129",
+        "unit/test_sandbox_trusted_policy.py:133",
         None,
     );
     Object::None
@@ -446,14 +472,14 @@ fn r#test_repositorio_nao_desliga_o_sandbox_do_usuario(__args: Args) -> Object {
 fn r#test_repositorio_nao_desliga_lockdown_nem_liga_gpu_do_usuario(__args: Args) -> Object {
     let mut r#tmp_path = __args.bind(0, "tmp_path", None);
     let mut r#policy = Object::Unbound;
-    r#_user(Args::new(
+    r#_user__call(Args::new(
         vec![
             object::local(&r#tmp_path, "tmp_path"),
             object::str_("[sandbox]\nlockdown = true\nno_gpu = true\n"),
         ],
         vec![],
     ));
-    r#_repo(Args::new(
+    r#_repo__call(Args::new(
         vec![
             object::local(&r#tmp_path, "tmp_path"),
             object::str_("[sandbox]\nlockdown = false\nno_gpu = false\n"),
@@ -469,7 +495,7 @@ fn r#test_repositorio_nao_desliga_lockdown_nem_liga_gpu_do_usuario(__args: Args)
             &object::getattr(&object::local(&r#policy, "policy"), "lockdown"),
             &Object::Bool(true),
         ),
-        "unit/test_sandbox_trusted_policy.py:138",
+        "unit/test_sandbox_trusted_policy.py:144",
         None,
     );
     object::assert_(
@@ -477,7 +503,7 @@ fn r#test_repositorio_nao_desliga_lockdown_nem_liga_gpu_do_usuario(__args: Args)
             &object::getattr(&object::local(&r#policy, "policy"), "no_gpu"),
             &Object::Bool(true),
         ),
-        "unit/test_sandbox_trusted_policy.py:139",
+        "unit/test_sandbox_trusted_policy.py:145",
         None,
     );
     object::assert_(
@@ -494,7 +520,7 @@ fn r#test_repositorio_nao_desliga_lockdown_nem_liga_gpu_do_usuario(__args: Args)
             ),
             &object::set(vec![object::str_("lockdown"), object::str_("no_gpu")]),
         ),
-        "unit/test_sandbox_trusted_policy.py:140",
+        "unit/test_sandbox_trusted_policy.py:146",
         None,
     );
     Object::None
@@ -503,7 +529,7 @@ fn r#test_repositorio_nao_desliga_lockdown_nem_liga_gpu_do_usuario(__args: Args)
 fn r#test_repositorio_pode_ligar_o_sandbox_e_o_lockdown(__args: Args) -> Object {
     let mut r#tmp_path = __args.bind(0, "tmp_path", None);
     let mut r#policy = Object::Unbound;
-    r#_repo(Args::new(
+    r#_repo__call(Args::new(
         vec![
             object::local(&r#tmp_path, "tmp_path"),
             object::str_("[sandbox]\nlockdown = true\n"),
@@ -519,7 +545,7 @@ fn r#test_repositorio_pode_ligar_o_sandbox_e_o_lockdown(__args: Args) -> Object 
             &object::getattr(&object::local(&r#policy, "policy"), "enabled"),
             &Object::Bool(true),
         ),
-        "unit/test_sandbox_trusted_policy.py:148",
+        "unit/test_sandbox_trusted_policy.py:154",
         None,
     );
     object::assert_(
@@ -527,7 +553,7 @@ fn r#test_repositorio_pode_ligar_o_sandbox_e_o_lockdown(__args: Args) -> Object 
             &object::getattr(&object::local(&r#policy, "policy"), "lockdown"),
             &Object::Bool(true),
         ),
-        "unit/test_sandbox_trusted_policy.py:149",
+        "unit/test_sandbox_trusted_policy.py:155",
         None,
     );
     object::assert_(
@@ -535,7 +561,7 @@ fn r#test_repositorio_pode_ligar_o_sandbox_e_o_lockdown(__args: Args) -> Object 
             &object::getattr(&object::local(&r#policy, "policy"), "ignored_repo_keys"),
             &object::tuple(vec![]),
         ),
-        "unit/test_sandbox_trusted_policy.py:150",
+        "unit/test_sandbox_trusted_policy.py:156",
         None,
     );
     Object::None
@@ -544,14 +570,14 @@ fn r#test_repositorio_pode_ligar_o_sandbox_e_o_lockdown(__args: Args) -> Object 
 fn r#test_repositorio_acrescenta_mascaras_sem_perder_as_do_usuario(__args: Args) -> Object {
     let mut r#tmp_path = __args.bind(0, "tmp_path", None);
     let mut r#policy = Object::Unbound;
-    r#_user(Args::new(
+    r#_user__call(Args::new(
         vec![
             object::local(&r#tmp_path, "tmp_path"),
             object::str_("[sandbox]\nmask = [\"segredo.txt\"]\n"),
         ],
         vec![],
     ));
-    r#_repo(Args::new(
+    r#_repo__call(Args::new(
         vec![
             object::local(&r#tmp_path, "tmp_path"),
             object::str_("[sandbox]\nmask = [\"outro.key\"]\n"),
@@ -567,7 +593,7 @@ fn r#test_repositorio_acrescenta_mascaras_sem_perder_as_do_usuario(__args: Args)
             &object::getattr(&object::local(&r#policy, "policy"), "mask"),
             &object::tuple(vec![object::str_("segredo.txt"), object::str_("outro.key")]),
         ),
-        "unit/test_sandbox_trusted_policy.py:159",
+        "unit/test_sandbox_trusted_policy.py:167",
         None,
     );
     Object::None
@@ -576,7 +602,7 @@ fn r#test_repositorio_acrescenta_mascaras_sem_perder_as_do_usuario(__args: Args)
 fn r#test_repositorio_pode_estreitar_o_que_o_usuario_permite(__args: Args) -> Object {
     let mut r#tmp_path = __args.bind(0, "tmp_path", None);
     let mut r#policy = Object::Unbound;
-    r#_user(Args::new(
+    r#_user__call(Args::new(
         vec![
             object::local(&r#tmp_path, "tmp_path"),
             object::str_(
@@ -585,7 +611,7 @@ fn r#test_repositorio_pode_estreitar_o_que_o_usuario_permite(__args: Args) -> Ob
         ],
         vec![],
     ));
-    r#_repo(Args::new(
+    r#_repo__call(Args::new(
         vec![
             object::local(&r#tmp_path, "tmp_path"),
             object::str_(
@@ -603,7 +629,7 @@ fn r#test_repositorio_pode_estreitar_o_que_o_usuario_permite(__args: Args) -> Ob
             &object::getattr(&object::local(&r#policy, "policy"), "rw_paths"),
             &object::tuple(vec![object::str_("/a")]),
         ),
-        "unit/test_sandbox_trusted_policy.py:176",
+        "unit/test_sandbox_trusted_policy.py:184",
         None,
     );
     object::assert_(
@@ -611,7 +637,7 @@ fn r#test_repositorio_pode_estreitar_o_que_o_usuario_permite(__args: Args) -> Ob
             &object::getattr(&object::local(&r#policy, "policy"), "env_pass"),
             &object::tuple(vec![object::str_("Y")]),
         ),
-        "unit/test_sandbox_trusted_policy.py:177",
+        "unit/test_sandbox_trusted_policy.py:185",
         None,
     );
     object::assert_(
@@ -619,7 +645,7 @@ fn r#test_repositorio_pode_estreitar_o_que_o_usuario_permite(__args: Args) -> Ob
             &object::getattr(&object::local(&r#policy, "policy"), "git_writable"),
             &Object::Bool(false),
         ),
-        "unit/test_sandbox_trusted_policy.py:178",
+        "unit/test_sandbox_trusted_policy.py:186",
         None,
     );
     object::assert_(
@@ -627,7 +653,7 @@ fn r#test_repositorio_pode_estreitar_o_que_o_usuario_permite(__args: Args) -> Ob
             &object::getattr(&object::local(&r#policy, "policy"), "allow_tcp_ports"),
             &object::tuple(vec![Object::Int(443)]),
         ),
-        "unit/test_sandbox_trusted_policy.py:179",
+        "unit/test_sandbox_trusted_policy.py:187",
         None,
     );
     object::assert_(
@@ -635,7 +661,7 @@ fn r#test_repositorio_pode_estreitar_o_que_o_usuario_permite(__args: Args) -> Ob
             &object::getattr(&object::local(&r#policy, "policy"), "ignored_repo_keys"),
             &object::tuple(vec![]),
         ),
-        "unit/test_sandbox_trusted_policy.py:180",
+        "unit/test_sandbox_trusted_policy.py:188",
         None,
     );
     Object::None
@@ -643,7 +669,7 @@ fn r#test_repositorio_pode_estreitar_o_que_o_usuario_permite(__args: Args) -> Ob
 
 fn r#test_repositorio_pode_exigir_isolamento_completo(__args: Args) -> Object {
     let mut r#tmp_path = __args.bind(0, "tmp_path", None);
-    r#_repo(Args::new(
+    r#_repo__call(Args::new(
         vec![
             object::local(&r#tmp_path, "tmp_path"),
             object::str_("[sandbox]\nrequire_full_isolation = true\n"),
@@ -661,7 +687,7 @@ fn r#test_repositorio_pode_exigir_isolamento_completo(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_sandbox_trusted_policy.py:186",
+        "unit/test_sandbox_trusted_policy.py:194",
         None,
     );
     Object::None
@@ -671,7 +697,7 @@ fn r#test_repositorio_sem_secao_sandbox_mantem_desabilitado_sem_politica_do_usua
     __args: Args,
 ) -> Object {
     let mut r#tmp_path = __args.bind(0, "tmp_path", None);
-    r#_repo(Args::new(
+    r#_repo__call(Args::new(
         vec![
             object::local(&r#tmp_path, "tmp_path"),
             object::str_("[hooks]\npost_file_write = [\"true\"]\n"),
@@ -689,7 +715,7 @@ fn r#test_repositorio_sem_secao_sandbox_mantem_desabilitado_sem_politica_do_usua
             ),
             &Object::Bool(false),
         ),
-        "unit/test_sandbox_trusted_policy.py:194",
+        "unit/test_sandbox_trusted_policy.py:202",
         None,
     );
     Object::None
@@ -698,14 +724,14 @@ fn r#test_repositorio_sem_secao_sandbox_mantem_desabilitado_sem_politica_do_usua
 fn r#test_repositorio_sem_secao_sandbox_nao_mexe_na_politica_do_usuario(__args: Args) -> Object {
     let mut r#tmp_path = __args.bind(0, "tmp_path", None);
     let mut r#policy = Object::Unbound;
-    r#_user(Args::new(
+    r#_user__call(Args::new(
         vec![
             object::local(&r#tmp_path, "tmp_path"),
             object::str_("[sandbox]\nrw_paths = [\"/a\"]\n"),
         ],
         vec![],
     ));
-    r#_repo(Args::new(
+    r#_repo__call(Args::new(
         vec![
             object::local(&r#tmp_path, "tmp_path"),
             object::str_("[hooks]\npost_file_write = [\"true\"]\n"),
@@ -721,7 +747,7 @@ fn r#test_repositorio_sem_secao_sandbox_nao_mexe_na_politica_do_usuario(__args: 
             &object::getattr(&object::local(&r#policy, "policy"), "enabled"),
             &Object::Bool(true),
         ),
-        "unit/test_sandbox_trusted_policy.py:205",
+        "unit/test_sandbox_trusted_policy.py:213",
         None,
     );
     object::assert_(
@@ -729,7 +755,7 @@ fn r#test_repositorio_sem_secao_sandbox_nao_mexe_na_politica_do_usuario(__args: 
             &object::getattr(&object::local(&r#policy, "policy"), "rw_paths"),
             &object::tuple(vec![object::str_("/a")]),
         ),
-        "unit/test_sandbox_trusted_policy.py:206",
+        "unit/test_sandbox_trusted_policy.py:214",
         None,
     );
     Object::None
@@ -738,7 +764,7 @@ fn r#test_repositorio_sem_secao_sandbox_nao_mexe_na_politica_do_usuario(__args: 
 fn r#test_vectora_toml_malformado_vira_lockdown(__args: Args) -> Object {
     let mut r#tmp_path = __args.bind(0, "tmp_path", None);
     let mut r#policy = Object::Unbound;
-    r#_repo(Args::new(
+    r#_repo__call(Args::new(
         vec![
             object::local(&r#tmp_path, "tmp_path"),
             object::str_("[sandbox\nquebrado"),
@@ -754,7 +780,7 @@ fn r#test_vectora_toml_malformado_vira_lockdown(__args: Args) -> Object {
             &object::getattr(&object::local(&r#policy, "policy"), "enabled"),
             &Object::Bool(true),
         ),
-        "unit/test_sandbox_trusted_policy.py:217",
+        "unit/test_sandbox_trusted_policy.py:225",
         None,
     );
     object::assert_(
@@ -762,7 +788,7 @@ fn r#test_vectora_toml_malformado_vira_lockdown(__args: Args) -> Object {
             &object::getattr(&object::local(&r#policy, "policy"), "lockdown"),
             &Object::Bool(true),
         ),
-        "unit/test_sandbox_trusted_policy.py:218",
+        "unit/test_sandbox_trusted_policy.py:226",
         None,
     );
     object::assert_(
@@ -770,7 +796,7 @@ fn r#test_vectora_toml_malformado_vira_lockdown(__args: Args) -> Object {
             &object::getattr(&object::local(&r#policy, "policy"), "rw_paths"),
             &object::tuple(vec![]),
         ),
-        "unit/test_sandbox_trusted_policy.py:219",
+        "unit/test_sandbox_trusted_policy.py:227",
         None,
     );
     Object::None
@@ -779,7 +805,7 @@ fn r#test_vectora_toml_malformado_vira_lockdown(__args: Args) -> Object {
 fn r#test_politica_do_usuario_malformada_vira_lockdown(__args: Args) -> Object {
     let mut r#tmp_path = __args.bind(0, "tmp_path", None);
     let mut r#policy = Object::Unbound;
-    r#_user(Args::new(
+    r#_user__call(Args::new(
         vec![
             object::local(&r#tmp_path, "tmp_path"),
             object::str_("[sandbox\nquebrado"),
@@ -795,7 +821,7 @@ fn r#test_politica_do_usuario_malformada_vira_lockdown(__args: Args) -> Object {
             &object::getattr(&object::local(&r#policy, "policy"), "enabled"),
             &Object::Bool(true),
         ),
-        "unit/test_sandbox_trusted_policy.py:227",
+        "unit/test_sandbox_trusted_policy.py:235",
         None,
     );
     object::assert_(
@@ -803,7 +829,7 @@ fn r#test_politica_do_usuario_malformada_vira_lockdown(__args: Args) -> Object {
             &object::getattr(&object::local(&r#policy, "policy"), "lockdown"),
             &Object::Bool(true),
         ),
-        "unit/test_sandbox_trusted_policy.py:228",
+        "unit/test_sandbox_trusted_policy.py:236",
         None,
     );
     Object::None
@@ -812,7 +838,7 @@ fn r#test_politica_do_usuario_malformada_vira_lockdown(__args: Args) -> Object {
 fn r#test_campo_com_tipo_errado_no_repositorio_vira_lockdown(__args: Args) -> Object {
     let mut r#tmp_path = __args.bind(0, "tmp_path", None);
     let mut r#policy = Object::Unbound;
-    r#_repo(Args::new(
+    r#_repo__call(Args::new(
         vec![
             object::local(&r#tmp_path, "tmp_path"),
             object::str_("[sandbox]\nrw_paths = \"nao-e-lista\"\n"),
@@ -828,7 +854,7 @@ fn r#test_campo_com_tipo_errado_no_repositorio_vira_lockdown(__args: Args) -> Ob
             &object::getattr(&object::local(&r#policy, "policy"), "lockdown"),
             &Object::Bool(true),
         ),
-        "unit/test_sandbox_trusted_policy.py:236",
+        "unit/test_sandbox_trusted_policy.py:244",
         None,
     );
     Object::None
@@ -880,7 +906,7 @@ fn r#test_write_trusted_policy_vai_e_volta(__args: Args) -> Object {
                 Args::new(vec![object::local(&r#tmp_path, "tmp_path")], vec![]),
             ),
         ),
-        "unit/test_sandbox_trusted_policy.py:257",
+        "unit/test_sandbox_trusted_policy.py:265",
         None,
     );
     object::assert_(
@@ -888,7 +914,7 @@ fn r#test_write_trusted_policy_vai_e_volta(__args: Args) -> Object {
             &object::local(&r#relida, "relida"),
             &object::local(&r#original, "original"),
         ),
-        "unit/test_sandbox_trusted_policy.py:258",
+        "unit/test_sandbox_trusted_policy.py:266",
         None,
     );
     Object::None
@@ -948,7 +974,7 @@ fn r#test_policy_toml_persiste_bindings_sem_mover_campos_para_a_tabela(__args: A
             &object::getattr(&object::local(&r#restored, "restored"), "memory_limit_mb"),
             &Object::Int(512),
         ),
-        "unit/test_sandbox_trusted_policy.py:276",
+        "unit/test_sandbox_trusted_policy.py:286",
         None,
     );
     object::assert_(
@@ -959,7 +985,7 @@ fn r#test_policy_toml_persiste_bindings_sem_mover_campos_para_a_tabela(__args: A
             ),
             &object::getattr(&object::local(&r#policy, "policy"), "credential_bindings"),
         ),
-        "unit/test_sandbox_trusted_policy.py:277",
+        "unit/test_sandbox_trusted_policy.py:287",
         None,
     );
     Object::None
@@ -991,12 +1017,12 @@ fn r#test_policy_to_toml_escapa_caminhos_com_aspas_e_unicode(__args: Args) -> Ob
             &object::str_("\"/a \\\"b\\\"\""),
             &object::local(&r#texto, "texto"),
         ),
-        "unit/test_sandbox_trusted_policy.py:283",
+        "unit/test_sandbox_trusted_policy.py:293",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("\"/ção\""), &object::local(&r#texto, "texto")),
-        "unit/test_sandbox_trusted_policy.py:284",
+        "unit/test_sandbox_trusted_policy.py:294",
         None,
     );
     Object::None
@@ -1010,7 +1036,7 @@ fn r#test_aviso_de_chaves_ignoradas_aparece_uma_vez_por_workspace(__args: Args) 
         &object::name("backend.sandbox.policy._logged_ignored.clear"),
         Args::new(vec![], vec![]),
     );
-    r#_repo(Args::new(
+    r#_repo__call(Args::new(
         vec![
             object::local(&r#tmp_path, "tmp_path"),
             object::str_("[sandbox]\nrw_paths = [\"/etc\"]\n"),
@@ -1069,7 +1095,7 @@ fn r#test_aviso_de_chaves_ignoradas_aparece_uma_vez_por_workspace(__args: Args) 
             ),
             &Object::Int(1),
         ),
-        "unit/test_sandbox_trusted_policy.py:298",
+        "unit/test_sandbox_trusted_policy.py:308",
         None,
     );
     Object::None
@@ -1090,7 +1116,7 @@ fn r#test_limites_padrao(__args: Args) -> Object {
             ]),
             &object::tuple(vec![Object::Int(4096), Object::None, Object::Int(1024)]),
         ),
-        "unit/test_sandbox_trusted_policy.py:307",
+        "unit/test_sandbox_trusted_policy.py:317",
         None,
     );
     Object::None
@@ -1127,7 +1153,7 @@ fn r#test_parse_le_os_limites(__args: Args) -> Object {
             ]),
             &object::tuple(vec![Object::Int(100), Object::Int(2048), Object::Int(256)]),
         ),
-        "unit/test_sandbox_trusted_policy.py:322",
+        "unit/test_sandbox_trusted_policy.py:332",
         None,
     );
     Object::None
@@ -1164,7 +1190,7 @@ fn r#test_limite_invalido_falha_fechado(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_sandbox_trusted_policy.py:342",
+        "unit/test_sandbox_trusted_policy.py:352",
         None,
     );
     Object::None
@@ -1208,7 +1234,7 @@ fn r#test_repositorio_so_pode_baixar_os_limites(__args: Args) -> Object {
             &object::getattr(&object::local(&r#policy, "policy"), "max_file_mb"),
             &Object::Int(200),
         ),
-        "unit/test_sandbox_trusted_policy.py:355",
+        "unit/test_sandbox_trusted_policy.py:365",
         None,
     );
     object::assert_(
@@ -1216,7 +1242,7 @@ fn r#test_repositorio_so_pode_baixar_os_limites(__args: Args) -> Object {
             &object::getattr(&object::local(&r#policy, "policy"), "tmp_size_mb"),
             &Object::Int(500),
         ),
-        "unit/test_sandbox_trusted_policy.py:356",
+        "unit/test_sandbox_trusted_policy.py:366",
         None,
     );
     object::assert_(
@@ -1224,7 +1250,7 @@ fn r#test_repositorio_so_pode_baixar_os_limites(__args: Args) -> Object {
             &object::getattr(&object::local(&r#policy, "policy"), "memory_limit_mb"),
             &Object::Int(4000),
         ),
-        "unit/test_sandbox_trusted_policy.py:357",
+        "unit/test_sandbox_trusted_policy.py:367",
         None,
     );
     object::assert_(
@@ -1244,7 +1270,7 @@ fn r#test_repositorio_so_pode_baixar_os_limites(__args: Args) -> Object {
                 object::str_("memory_limit_mb"),
             ]),
         ),
-        "unit/test_sandbox_trusted_policy.py:358",
+        "unit/test_sandbox_trusted_policy.py:368",
         None,
     );
     Object::None
@@ -1275,7 +1301,7 @@ fn r#test_repositorio_pode_impor_limite_de_memoria_quando_o_usuario_nao_tem(
             &object::getattr(&object::local(&r#policy, "policy"), "memory_limit_mb"),
             &Object::Int(1024),
         ),
-        "unit/test_sandbox_trusted_policy.py:368",
+        "unit/test_sandbox_trusted_policy.py:378",
         None,
     );
     object::assert_(
@@ -1283,7 +1309,7 @@ fn r#test_repositorio_pode_impor_limite_de_memoria_quando_o_usuario_nao_tem(
             &object::getattr(&object::local(&r#policy, "policy"), "ignored_repo_keys"),
             &object::tuple(vec![]),
         ),
-        "unit/test_sandbox_trusted_policy.py:369",
+        "unit/test_sandbox_trusted_policy.py:379",
         None,
     );
     Object::None
@@ -1323,7 +1349,7 @@ fn r#test_limites_vao_e_voltam_pelo_toml(__args: Args) -> Object {
             ),
             &object::local(&r#original, "original"),
         ),
-        "unit/test_sandbox_trusted_policy.py:379",
+        "unit/test_sandbox_trusted_policy.py:389",
         None,
     );
     Object::None

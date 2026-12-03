@@ -70,7 +70,7 @@ fn r#test_missing_bwrap_binary_returns_clear_error_not_exception(__args: Args) -
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(127),
             ),
-            "unit/test_sandbox_linux.py:31",
+            "unit/test_sandbox_linux.py:35",
             None,
         );
         object::assert_(
@@ -82,7 +82,7 @@ fn r#test_missing_bwrap_binary_returns_clear_error_not_exception(__args: Args) -
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_sandbox_linux.py:32",
+            "unit/test_sandbox_linux.py:36",
             None,
         );
         Object::None
@@ -176,7 +176,7 @@ fn r#test_timeout_kills_process_and_reports_timed_out(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(124),
             ),
-            "unit/test_sandbox_linux.py:57",
+            "unit/test_sandbox_linux.py:61",
             None,
         );
         object::assert_(
@@ -184,7 +184,7 @@ fn r#test_timeout_kills_process_and_reports_timed_out(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "timed_out"),
                 &Object::Bool(true),
             ),
-            "unit/test_sandbox_linux.py:58",
+            "unit/test_sandbox_linux.py:62",
             None,
         );
         object::call_method(
@@ -268,7 +268,7 @@ fn r#test_successful_run_returns_stdout_stderr_and_exit_code(__args: Args) -> Ob
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_linux.py:77",
+            "unit/test_sandbox_linux.py:81",
             None,
         );
         object::assert_(
@@ -276,7 +276,7 @@ fn r#test_successful_run_returns_stdout_stderr_and_exit_code(__args: Args) -> Ob
                 &object::getattr(&object::local(&r#result, "result"), "stdout"),
                 &object::str_("ok\n"),
             ),
-            "unit/test_sandbox_linux.py:78",
+            "unit/test_sandbox_linux.py:82",
             None,
         );
         object::assert_(
@@ -284,7 +284,7 @@ fn r#test_successful_run_returns_stdout_stderr_and_exit_code(__args: Args) -> Ob
                 &object::getattr(&object::local(&r#result, "result"), "timed_out"),
                 &Object::Bool(false),
             ),
-            "unit/test_sandbox_linux.py:79",
+            "unit/test_sandbox_linux.py:83",
             None,
         );
         Object::None
@@ -366,7 +366,7 @@ fn r#test_nonzero_exit_code_is_propagated(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(2),
             ),
-            "unit/test_sandbox_linux.py:95",
+            "unit/test_sandbox_linux.py:101",
             None,
         );
         object::assert_(
@@ -374,7 +374,7 @@ fn r#test_nonzero_exit_code_is_propagated(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "stderr"),
                 &object::str_("comando falhou\n"),
             ),
-            "unit/test_sandbox_linux.py:96",
+            "unit/test_sandbox_linux.py:102",
             None,
         );
         Object::None
@@ -446,7 +446,7 @@ fn r#test_none_returncode_defaults_to_zero(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_linux.py:114",
+            "unit/test_sandbox_linux.py:122",
             None,
         );
         Object::None
@@ -527,7 +527,7 @@ fn r#test_invalid_utf8_output_is_replaced_not_raised(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_linux.py:132",
+            "unit/test_sandbox_linux.py:140",
             None,
         );
         object::assert_(
@@ -535,7 +535,7 @@ fn r#test_invalid_utf8_output_is_replaced_not_raised(__args: Args) -> Object {
                 &object::str_("invalid"),
                 &object::getattr(&object::local(&r#result, "result"), "stdout"),
             ),
-            "unit/test_sandbox_linux.py:133",
+            "unit/test_sandbox_linux.py:141",
             None,
         );
         Object::None
@@ -597,7 +597,7 @@ fn r#test_permission_denied_returns_clear_error_not_exception(__args: Args) -> O
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_linux.py:153",
+            "unit/test_sandbox_linux.py:161",
             None,
         );
         object::assert_(
@@ -605,7 +605,7 @@ fn r#test_permission_denied_returns_clear_error_not_exception(__args: Args) -> O
                 &object::getattr(&object::local(&r#result, "result"), "stdout"),
                 &object::str_(""),
             ),
-            "unit/test_sandbox_linux.py:154",
+            "unit/test_sandbox_linux.py:162",
             None,
         );
         object::assert_(
@@ -613,7 +613,7 @@ fn r#test_permission_denied_returns_clear_error_not_exception(__args: Args) -> O
                 &object::getattr(&object::local(&r#result, "result"), "stderr"),
                 &object::str_(""),
             ),
-            "unit/test_sandbox_linux.py:155",
+            "unit/test_sandbox_linux.py:163",
             None,
         );
         Object::None
@@ -692,7 +692,7 @@ fn r#test_process_dies_mid_execution_returns_its_exit_code(__args: Args) -> Obje
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &object::neg(&Object::Int(9)),
             ),
-            "unit/test_sandbox_linux.py:173",
+            "unit/test_sandbox_linux.py:181",
             None,
         );
         object::assert_(
@@ -700,7 +700,7 @@ fn r#test_process_dies_mid_execution_returns_its_exit_code(__args: Args) -> Obje
                 &object::getattr(&object::local(&r#result, "result"), "stdout"),
                 &object::str_("parcial\n"),
             ),
-            "unit/test_sandbox_linux.py:174",
+            "unit/test_sandbox_linux.py:182",
             None,
         );
         Object::None
@@ -794,7 +794,7 @@ fn r#test_zero_timeout_still_returns_timed_out_result(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "timed_out"),
                 &Object::Bool(true),
             ),
-            "unit/test_sandbox_linux.py:199",
+            "unit/test_sandbox_linux.py:207",
             None,
         );
         object::assert_(
@@ -802,7 +802,7 @@ fn r#test_zero_timeout_still_returns_timed_out_result(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(124),
             ),
-            "unit/test_sandbox_linux.py:200",
+            "unit/test_sandbox_linux.py:208",
             None,
         );
         Object::None
@@ -883,7 +883,7 @@ fn r#test_comando_bem_sucedido_devolve_stdout_e_exit_code_zero(__args: Args) -> 
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_linux.py:218",
+            "unit/test_sandbox_linux.py:226",
             None,
         );
         object::assert_(
@@ -891,7 +891,7 @@ fn r#test_comando_bem_sucedido_devolve_stdout_e_exit_code_zero(__args: Args) -> 
                 &object::getattr(&object::local(&r#result, "result"), "stdout"),
                 &object::str_("ola mundo\n"),
             ),
-            "unit/test_sandbox_linux.py:219",
+            "unit/test_sandbox_linux.py:227",
             None,
         );
         object::assert_(
@@ -899,7 +899,7 @@ fn r#test_comando_bem_sucedido_devolve_stdout_e_exit_code_zero(__args: Args) -> 
                 &object::getattr(&object::local(&r#result, "result"), "timed_out"),
                 &Object::Bool(false),
             ),
-            "unit/test_sandbox_linux.py:220",
+            "unit/test_sandbox_linux.py:228",
             None,
         );
         Object::None
@@ -971,7 +971,7 @@ fn r#test_returncode_none_apos_communicate_vira_exit_code_zero(__args: Args) -> 
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_linux.py:240",
+            "unit/test_sandbox_linux.py:248",
             None,
         );
         Object::None
@@ -1053,7 +1053,7 @@ fn r#test_comando_com_codigo_de_saida_diferente_de_zero_e_preservado(__args: Arg
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(13),
             ),
-            "unit/test_sandbox_linux.py:258",
+            "unit/test_sandbox_linux.py:266",
             None,
         );
         object::assert_(
@@ -1061,7 +1061,7 @@ fn r#test_comando_com_codigo_de_saida_diferente_de_zero_e_preservado(__args: Arg
                 &object::str_("permission denied"),
                 &object::getattr(&object::local(&r#result, "result"), "stderr"),
             ),
-            "unit/test_sandbox_linux.py:259",
+            "unit/test_sandbox_linux.py:267",
             None,
         );
         Object::None
@@ -1140,7 +1140,7 @@ fn r#test_stdout_com_bytes_invalidos_utf8_nao_quebra_decode(__args: Args) -> Obj
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_linux.py:279",
+            "unit/test_sandbox_linux.py:287",
             None,
         );
         object::assert_(
@@ -1154,7 +1154,7 @@ fn r#test_stdout_com_bytes_invalidos_utf8_nao_quebra_decode(__args: Args) -> Obj
                     vec![],
                 ),
             ),
-            "unit/test_sandbox_linux.py:280",
+            "unit/test_sandbox_linux.py:288",
             None,
         );
         Object::None
@@ -1232,7 +1232,7 @@ fn r#test_comando_vazio_ainda_monta_argv_e_chama_subprocess(__args: Args) -> Obj
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_linux.py:297",
+            "unit/test_sandbox_linux.py:305",
             None,
         );
         object::call_method(
@@ -1333,7 +1333,7 @@ fn r#test_wait_apos_kill_tambem_falha_nao_propaga_excecao_adicional(__args: Args
                 &object::getattr(&object::local(&r#result, "result"), "timed_out"),
                 &Object::Bool(true),
             ),
-            "unit/test_sandbox_linux.py:325",
+            "unit/test_sandbox_linux.py:333",
             None,
         );
         object::call_method(
@@ -1504,7 +1504,7 @@ fn r#test_duas_execucoes_concorrentes_nao_compartilham_estado(__args: Args) -> O
                 &object::getattr(&object::local(&r#result_a, "result_a"), "stdout"),
                 &object::str_("saida-a"),
             ),
-            "unit/test_sandbox_linux.py:358",
+            "unit/test_sandbox_linux.py:366",
             None,
         );
         object::assert_(
@@ -1512,7 +1512,7 @@ fn r#test_duas_execucoes_concorrentes_nao_compartilham_estado(__args: Args) -> O
                 &object::getattr(&object::local(&r#result_a, "result_a"), "exit_code"),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_linux.py:359",
+            "unit/test_sandbox_linux.py:367",
             None,
         );
         object::assert_(
@@ -1520,7 +1520,7 @@ fn r#test_duas_execucoes_concorrentes_nao_compartilham_estado(__args: Args) -> O
                 &object::getattr(&object::local(&r#result_b, "result_b"), "stdout"),
                 &object::str_("saida-b"),
             ),
-            "unit/test_sandbox_linux.py:360",
+            "unit/test_sandbox_linux.py:368",
             None,
         );
         object::assert_(
@@ -1528,7 +1528,7 @@ fn r#test_duas_execucoes_concorrentes_nao_compartilham_estado(__args: Args) -> O
                 &object::getattr(&object::local(&r#result_b, "result_b"), "exit_code"),
                 &Object::Int(1),
             ),
-            "unit/test_sandbox_linux.py:361",
+            "unit/test_sandbox_linux.py:369",
             None,
         );
         Object::None
@@ -1548,6 +1548,11 @@ fn r#_FakeSeccompFilter____init__(__args: Args) -> Object {
         "rules",
         object::list(vec![]),
     );
+    object::setattr(
+        &object::local(&self__, "self"),
+        "conditional",
+        object::list(vec![]),
+    );
     Object::None
 }
 
@@ -1555,6 +1560,7 @@ fn r#_FakeSeccompFilter__add_rule(__args: Args) -> Object {
     let mut self__ = __args.bind(0, "self", None);
     let mut r#action = __args.bind(1, "action", None);
     let mut r#name = __args.bind(2, "name", None);
+    let mut r#conditions = __args.rest(3);
     if object::truthy(&object::cmp_eq(
         &object::local(&r#name, "name"),
         &object::str_("syscall_inexistente"),
@@ -1571,17 +1577,32 @@ fn r#_FakeSeccompFilter__add_rule(__args: Args) -> Object {
             ),
         ));
     }
-    object::call_method(
-        &object::getattr(&object::local(&self__, "self"), "rules"),
-        "append",
-        Args::new(
-            vec![object::tuple(vec![
-                object::local(&r#action, "action"),
-                object::local(&r#name, "name"),
-            ])],
-            vec![],
-        ),
-    );
+    if object::truthy(&{
+        let __left = object::local(&r#conditions, "conditions");
+        if object::truthy(&__left) {
+            __left
+        } else {
+            object::cmp_ne(&object::local(&r#action, "action"), &object::str_("KILL"))
+        }
+    }) {
+        object::call_method(
+            &object::getattr(&object::local(&self__, "self"), "conditional"),
+            "append",
+            Args::new(vec![object::local(&r#name, "name")], vec![]),
+        );
+    } else {
+        object::call_method(
+            &object::getattr(&object::local(&self__, "self"), "rules"),
+            "append",
+            Args::new(
+                vec![object::tuple(vec![
+                    object::local(&r#action, "action"),
+                    object::local(&r#name, "name"),
+                ])],
+                vec![],
+            ),
+        );
+    }
     Object::None
 }
 
@@ -1627,6 +1648,69 @@ fn __class__FakeSeccompFilter() -> Object {
         .clone()
 }
 
+fn r#_fake_seccomp(__args: Args) -> Object {
+    let mut r#factory = __args.bind(0, "factory", None);
+    return object::call(
+        &object::name("types.SimpleNamespace"),
+        Args::new(
+            vec![],
+            vec![
+                ("SyscallFilter", object::local(&r#factory, "factory")),
+                ("ALLOW", object::str_("ALLOW")),
+                ("KILL", object::str_("KILL")),
+                ("EQ", object::str_("EQ")),
+                ("MASKED_EQ", object::str_("MASKED_EQ")),
+                (
+                    "ERRNO",
+                    object::func("<lambda>", {
+                        move |__args: Args| -> Object {
+                            let mut r#code = __args.bind(0, "code", None);
+                            object::fstring(vec![
+                                object::str_("ERRNO("),
+                                object::format_value(&object::local(&r#code, "code"), "", ""),
+                                object::str_(")"),
+                            ])
+                        }
+                    }),
+                ),
+                (
+                    "Arg",
+                    object::func("<lambda>", {
+                        move |__args: Args| -> Object {
+                            let mut r#parts = __args.rest(0);
+                            object::call_method(
+                                &object::str_(" "),
+                                "join",
+                                Args::new(
+                                    vec![{
+                                        let mut __out = Vec::new();
+                                        for __item2 in
+                                            object::iter(&object::local(&r#parts, "parts"))
+                                        {
+                                            let mut r#part = Object::Unbound;
+                                            r#part = __item2;
+                                            __out.push(object::call(
+                                                &object::name("builtins.str"),
+                                                Args::new(
+                                                    vec![object::local(&r#part, "part")],
+                                                    vec![],
+                                                ),
+                                            ));
+                                        }
+                                        object::list(__out)
+                                    }],
+                                    vec![],
+                                ),
+                            )
+                        }
+                    }),
+                ),
+            ],
+        ),
+    );
+    Object::None
+}
+
 fn r#_install_fake_seccomp_module(__args: Args) -> Object {
     let mut r#monkeypatch = __args.bind(0, "monkeypatch", None);
     let mut r#_syscall_filter = Object::Unbound;
@@ -1654,20 +1738,10 @@ fn r#_install_fake_seccomp_module(__args: Args) -> Object {
             Object::None
         }
     });
-    r#fake_module = object::call(
-        &object::name("types.SimpleNamespace"),
-        Args::new(
-            vec![],
-            vec![
-                (
-                    "SyscallFilter",
-                    object::local(&r#_syscall_filter, "_syscall_filter"),
-                ),
-                ("ALLOW", object::str_("ALLOW")),
-                ("KILL", object::str_("KILL")),
-            ],
-        ),
-    );
+    r#fake_module = r#_fake_seccomp(Args::new(
+        vec![object::local(&r#_syscall_filter, "_syscall_filter")],
+        vec![],
+    ));
     object::call_method(
         &object::local(&r#monkeypatch, "monkeypatch"),
         "setitem",
@@ -1729,7 +1803,7 @@ fn r#test_seccomp_ausente_degrada_para_none_sem_lancar(__args: Args) -> Object {
     );
     object::assert_(
         &object::is(&object::local(&r#result, "result"), &Object::None),
-        "unit/test_sandbox_linux.py:409",
+        "unit/test_sandbox_linux.py:436",
         None,
     );
     Object::None
@@ -1756,7 +1830,7 @@ fn r#test_seccomp_real_compila_um_programa_bpf_com_as_regras_condicionais(__args
                 vec![],
             ),
         ),
-        "unit/test_sandbox_linux.py:419",
+        "unit/test_sandbox_linux.py:446",
         None,
     );
     object::assert_(
@@ -1770,7 +1844,7 @@ fn r#test_seccomp_real_compila_um_programa_bpf_com_as_regras_condicionais(__args
             ),
             &Object::Int(0),
         ),
-        "unit/test_sandbox_linux.py:421",
+        "unit/test_sandbox_linux.py:448",
         None,
     );
     object::assert_(
@@ -1790,7 +1864,7 @@ fn r#test_seccomp_real_compila_um_programa_bpf_com_as_regras_condicionais(__args
                 ),
             ),
         ),
-        "unit/test_sandbox_linux.py:422",
+        "unit/test_sandbox_linux.py:449",
         None,
     );
     Object::None
@@ -1817,27 +1891,27 @@ fn r#test_seccomp_presente_nega_todas_as_denied_syscalls(__args: Args) -> Object
                 66u8, 80u8, 70u8, 45u8, 80u8, 82u8, 79u8, 71u8, 82u8, 65u8, 77u8,
             ]),
         ),
-        "unit/test_sandbox_linux.py:430",
+        "unit/test_sandbox_linux.py:459",
         None,
     );
-    let __values2 = object::unpack(&object::local(&r#created, "created"), 1);
-    r#f = __values2[0].clone();
+    let __values3 = object::unpack(&object::local(&r#created, "created"), 1);
+    r#f = __values3[0].clone();
     object::assert_(
         &object::cmp_eq(
             &object::getattr(&object::local(&r#f, "f"), "defaction"),
             &object::str_("ALLOW"),
         ),
-        "unit/test_sandbox_linux.py:432",
+        "unit/test_sandbox_linux.py:461",
         None,
     );
     r#denied_names = {
         let mut __out = Vec::new();
-        for __item3 in object::iter(&object::getattr(&object::local(&r#f, "f"), "rules")) {
+        for __item4 in object::iter(&object::getattr(&object::local(&r#f, "f"), "rules")) {
             let mut r#_action = Object::Unbound;
             let mut r#name = Object::Unbound;
-            let __values4 = object::unpack(&__item3, 2);
-            r#_action = __values4[0].clone();
-            r#name = __values4[1].clone();
+            let __values5 = object::unpack(&__item4, 2);
+            r#_action = __values5[0].clone();
+            r#name = __values5[1].clone();
             __out.push(object::local(&r#name, "name"));
         }
         object::set(__out)
@@ -1853,7 +1927,67 @@ fn r#test_seccomp_presente_nega_todas_as_denied_syscalls(__args: Args) -> Object
                 ),
             ),
         ),
-        "unit/test_sandbox_linux.py:434",
+        "unit/test_sandbox_linux.py:463",
+        None,
+    );
+    Object::None
+}
+
+fn r#test_seccomp_sem_regra_condicional_nao_entrega_filtro_incompleto(__args: Args) -> Object {
+    let mut r#monkeypatch = __args.bind(0, "monkeypatch", None);
+    let mut r#_recusa = Object::Unbound;
+    let mut r#fake_module = Object::Unbound;
+    r#fake_module = r#_fake_seccomp(Args::new(vec![__class__FakeSeccompFilter()], vec![]));
+    r#_recusa = object::func("_recusa", {
+        let r#_recusa = r#_recusa.clone();
+        move |__args: Args| -> Object {
+            let r#_recusa = r#_recusa.clone();
+            let mut r#_parts = __args.rest(0);
+            object::raise(object::call(
+                &object::name("builtins.OSError"),
+                Args::new(vec![object::str_("sem suporte a condições")], vec![]),
+            ));
+            Object::None
+        }
+    });
+    object::setattr(
+        &object::local(&r#fake_module, "fake_module"),
+        "Arg",
+        object::local(&r#_recusa, "_recusa"),
+    );
+    object::call_method(
+        &object::local(&r#monkeypatch, "monkeypatch"),
+        "setitem",
+        Args::new(
+            vec![
+                object::name("sys.modules"),
+                object::str_("pyseccomp"),
+                object::local(&r#fake_module, "fake_module"),
+            ],
+            vec![],
+        ),
+    );
+    object::call_method(
+        &object::local(&r#monkeypatch, "monkeypatch"),
+        "setitem",
+        Args::new(
+            vec![
+                object::name("sys.modules"),
+                object::str_("seccomp"),
+                object::local(&r#fake_module, "fake_module"),
+            ],
+            vec![],
+        ),
+    );
+    object::assert_(
+        &object::is(
+            &object::call(
+                &object::name("backend.sandbox.linux.build_seccomp_filter"),
+                Args::new(vec![], vec![]),
+            ),
+            &Object::None,
+        ),
+        "unit/test_sandbox_linux.py:480",
         None,
     );
     Object::None
@@ -1863,17 +1997,7 @@ fn r#test_seccomp_syscall_desconhecida_na_arch_nao_e_fatal(__args: Args) -> Obje
     let mut r#monkeypatch = __args.bind(0, "monkeypatch", None);
     let mut r#fake_module = Object::Unbound;
     let mut r#result = Object::Unbound;
-    r#fake_module = object::call(
-        &object::name("types.SimpleNamespace"),
-        Args::new(
-            vec![],
-            vec![
-                ("SyscallFilter", __class__FakeSeccompFilter()),
-                ("ALLOW", object::str_("ALLOW")),
-                ("KILL", object::str_("KILL")),
-            ],
-        ),
-    );
+    r#fake_module = r#_fake_seccomp(Args::new(vec![__class__FakeSeccompFilter()], vec![]));
     object::call_method(
         &object::local(&r#monkeypatch, "monkeypatch"),
         "setitem",
@@ -1928,7 +2052,7 @@ fn r#test_seccomp_syscall_desconhecida_na_arch_nao_e_fatal(__args: Args) -> Obje
                 66u8, 80u8, 70u8, 45u8, 80u8, 82u8, 79u8, 71u8, 82u8, 65u8, 77u8,
             ]),
         ),
-        "unit/test_sandbox_linux.py:454",
+        "unit/test_sandbox_linux.py:499",
         None,
     );
     Object::None
@@ -2279,6 +2403,21 @@ mod cases {
             || {
                 let __fixture_monkeypatch = doubles::monkeypatch_fixture();
                 r#test_seccomp_presente_nega_todas_as_denied_syscalls(Args::new(
+                    vec![],
+                    vec![("monkeypatch", __fixture_monkeypatch.clone())],
+                ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_test_seccomp_sem_regra_condicional_nao_entrega_filtro_incompleto() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_sandbox_linux.py::test_seccomp_sem_regra_condicional_nao_entrega_filtro_incompleto",
+            || {
+                let __fixture_monkeypatch = doubles::monkeypatch_fixture();
+                r#test_seccomp_sem_regra_condicional_nao_entrega_filtro_incompleto(Args::new(
                     vec![],
                     vec![("monkeypatch", __fixture_monkeypatch.clone())],
                 ))

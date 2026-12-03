@@ -135,7 +135,7 @@ fn r#TestResolveFfmpeg__test_prioriza_bundle_congelado_sobre_path_e_resources(
                 Args::new(vec![object::local(&r#bundle_bin, "bundle_bin")], vec![]),
             ),
         ),
-        "unit/test_ffmpeg_binary.py:30",
+        "unit/test_ffmpeg_binary.py:34",
         None,
     );
     Object::None
@@ -203,7 +203,7 @@ fn r#TestResolveFfmpeg__test_sem_bundle_usa_path_do_sistema(__args: Args) -> Obj
             ),
             &object::str_("/usr/bin/ffmpeg"),
         ),
-        "unit/test_ffmpeg_binary.py:37",
+        "unit/test_ffmpeg_binary.py:43",
         None,
     );
     Object::None
@@ -296,7 +296,7 @@ fn r#TestResolveFfmpeg__test_sem_bundle_e_sem_path_cai_pro_vectora_resources(
                 Args::new(vec![object::local(&r#ffprobe_bin, "ffprobe_bin")], vec![]),
             ),
         ),
-        "unit/test_ffmpeg_binary.py:51",
+        "unit/test_ffmpeg_binary.py:57",
         None,
     );
     Object::None
@@ -366,7 +366,7 @@ fn r#TestResolveFfmpeg__test_nada_encontrado_em_lugar_nenhum_devolve_none_sem_la
             ),
             &Object::None,
         ),
-        "unit/test_ffmpeg_binary.py:64",
+        "unit/test_ffmpeg_binary.py:70",
         None,
     );
     object::assert_(
@@ -377,7 +377,7 @@ fn r#TestResolveFfmpeg__test_nada_encontrado_em_lugar_nenhum_devolve_none_sem_la
             ),
             &Object::None,
         ),
-        "unit/test_ffmpeg_binary.py:65",
+        "unit/test_ffmpeg_binary.py:71",
         None,
     );
     Object::None

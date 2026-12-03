@@ -34,7 +34,7 @@ fn r#test_quality_gate_result_reason_is_typed_and_backward_compatible(__args: Ar
             &object::getattr(&object::local(&r#legacy, "legacy"), "reason"),
             &Object::None,
         ),
-        "unit/test_verification_engine.py:31",
+        "unit/test_verification_engine.py:32",
         None,
     );
     r#failed = object::call(
@@ -54,7 +54,7 @@ fn r#test_quality_gate_result_reason_is_typed_and_backward_compatible(__args: Ar
             &object::getattr(&object::local(&r#failed, "failed"), "reason"),
             &object::str_("timeout"),
         ),
-        "unit/test_verification_engine.py:36",
+        "unit/test_verification_engine.py:37",
         None,
     );
     let __manager2 = object::call(
@@ -143,7 +143,7 @@ fn r#test_compute_files_snapshot(__args: Args) -> Object {
             ),
             &Object::Int(64),
         ),
-        "unit/test_verification_engine.py:57",
+        "unit/test_verification_engine.py:58",
         None,
     );
     object::assert_(
@@ -151,7 +151,7 @@ fn r#test_compute_files_snapshot(__args: Args) -> Object {
             &object::str_("main.py"),
             &object::local(&r#file_hashes, "file_hashes"),
         ),
-        "unit/test_verification_engine.py:58",
+        "unit/test_verification_engine.py:59",
         None,
     );
     object::assert_(
@@ -159,7 +159,7 @@ fn r#test_compute_files_snapshot(__args: Args) -> Object {
             &object::str_("utils.py"),
             &object::local(&r#file_hashes, "file_hashes"),
         ),
-        "unit/test_verification_engine.py:59",
+        "unit/test_verification_engine.py:60",
         None,
     );
     object::call_method(
@@ -190,7 +190,7 @@ fn r#test_compute_files_snapshot(__args: Args) -> Object {
             &object::local(&r#sha2, "sha2"),
             &object::local(&r#sha, "sha"),
         ),
-        "unit/test_verification_engine.py:64",
+        "unit/test_verification_engine.py:65",
         None,
     );
     object::assert_(
@@ -204,7 +204,7 @@ fn r#test_compute_files_snapshot(__args: Args) -> Object {
                 &object::str_("main.py"),
             ),
         ),
-        "unit/test_verification_engine.py:65",
+        "unit/test_verification_engine.py:66",
         None,
     );
     object::assert_(
@@ -218,7 +218,7 @@ fn r#test_compute_files_snapshot(__args: Args) -> Object {
                 &object::str_("utils.py"),
             ),
         ),
-        "unit/test_verification_engine.py:66",
+        "unit/test_verification_engine.py:67",
         None,
     );
     Object::None
@@ -302,7 +302,7 @@ fn r#test_compute_files_snapshot_unreadable_and_traversal(__args: Args) -> Objec
             ),
             &Object::Int(64),
         ),
-        "unit/test_verification_engine.py:90",
+        "unit/test_verification_engine.py:91",
         None,
     );
     object::assert_(
@@ -313,7 +313,7 @@ fn r#test_compute_files_snapshot_unreadable_and_traversal(__args: Args) -> Objec
             ),
             &object::str_("unreadable"),
         ),
-        "unit/test_verification_engine.py:91",
+        "unit/test_verification_engine.py:92",
         None,
     );
     object::assert_(
@@ -324,7 +324,7 @@ fn r#test_compute_files_snapshot_unreadable_and_traversal(__args: Args) -> Objec
             ),
             &object::str_("unreadable"),
         ),
-        "unit/test_verification_engine.py:92",
+        "unit/test_verification_engine.py:93",
         None,
     );
     object::assert_(
@@ -335,7 +335,7 @@ fn r#test_compute_files_snapshot_unreadable_and_traversal(__args: Args) -> Objec
             ),
             &object::str_("deleted"),
         ),
-        "unit/test_verification_engine.py:94",
+        "unit/test_verification_engine.py:95",
         None,
     );
     object::assert_(
@@ -343,7 +343,7 @@ fn r#test_compute_files_snapshot_unreadable_and_traversal(__args: Args) -> Objec
             &object::str_("../outside.py"),
             &object::local(&r#file_hashes, "file_hashes"),
         ),
-        "unit/test_verification_engine.py:95",
+        "unit/test_verification_engine.py:96",
         None,
     );
     Object::None
@@ -364,7 +364,7 @@ fn r#test_pattern_matching_recursive(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_verification_engine.py:100",
+        "unit/test_verification_engine.py:101",
         None,
     );
     object::assert_(
@@ -381,7 +381,7 @@ fn r#test_pattern_matching_recursive(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_verification_engine.py:101",
+        "unit/test_verification_engine.py:102",
         None,
     );
     object::assert_(
@@ -398,7 +398,7 @@ fn r#test_pattern_matching_recursive(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_verification_engine.py:102",
+        "unit/test_verification_engine.py:103",
         None,
     );
     object::assert_(
@@ -415,7 +415,7 @@ fn r#test_pattern_matching_recursive(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_verification_engine.py:103",
+        "unit/test_verification_engine.py:104",
         None,
     );
     object::assert_(
@@ -432,7 +432,7 @@ fn r#test_pattern_matching_recursive(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_verification_engine.py:104",
+        "unit/test_verification_engine.py:105",
         None,
     );
     Object::None
@@ -497,7 +497,7 @@ fn r#test_run_verification_profile_empty(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#res, "res"), "passed"),
                 &Object::Bool(true),
             ),
-            "unit/test_verification_engine.py:126",
+            "unit/test_verification_engine.py:127",
             None,
         );
         object::assert_(
@@ -505,7 +505,7 @@ fn r#test_run_verification_profile_empty(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#res, "res"), "status"),
                 &object::str_("degraded"),
             ),
-            "unit/test_verification_engine.py:127",
+            "unit/test_verification_engine.py:128",
             None,
         );
         object::assert_(
@@ -513,7 +513,7 @@ fn r#test_run_verification_profile_empty(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#res, "res"), "outcome"),
                 &object::str_("not_run"),
             ),
-            "unit/test_verification_engine.py:128",
+            "unit/test_verification_engine.py:129",
             None,
         );
         object::assert_(
@@ -530,7 +530,7 @@ fn r#test_run_verification_profile_empty(__args: Args) -> Object {
                 ),
                 &Object::Int(64),
             ),
-            "unit/test_verification_engine.py:129",
+            "unit/test_verification_engine.py:130",
             None,
         );
         object::assert_(
@@ -538,7 +538,7 @@ fn r#test_run_verification_profile_empty(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#res, "res"), "gate_results"),
                 &object::list(vec![]),
             ),
-            "unit/test_verification_engine.py:130",
+            "unit/test_verification_engine.py:131",
             None,
         );
         object::assert_(
@@ -546,7 +546,7 @@ fn r#test_run_verification_profile_empty(__args: Args) -> Object {
                 &object::str_("não foi verificada"),
                 &object::getattr(&object::local(&r#res, "res"), "detail"),
             ),
-            "unit/test_verification_engine.py:131",
+            "unit/test_verification_engine.py:132",
             None,
         );
         Object::None
@@ -591,7 +591,7 @@ fn r#test_run_verification_disabled_profile_is_not_verified(__args: Args) -> Obj
                     object::str_("not_run"),
                 ]),
             ),
-            "unit/test_verification_engine.py:140",
+            "unit/test_verification_engine.py:141",
             None,
         );
         Object::None
@@ -657,7 +657,7 @@ fn r#test_run_verification_no_applicable_gate_is_not_verified(__args: Args) -> O
                     object::str_("not_run"),
                 ]),
             ),
-            "unit/test_verification_engine.py:162",
+            "unit/test_verification_engine.py:163",
             None,
         );
         object::assert_(
@@ -665,7 +665,7 @@ fn r#test_run_verification_no_applicable_gate_is_not_verified(__args: Args) -> O
                 &object::getattr(&object::local(&r#res, "res"), "gate_results"),
                 &object::list(vec![]),
             ),
-            "unit/test_verification_engine.py:163",
+            "unit/test_verification_engine.py:164",
             None,
         );
         object::assert_(
@@ -680,7 +680,7 @@ fn r#test_run_verification_no_applicable_gate_is_not_verified(__args: Args) -> O
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_verification_engine.py:164",
+            "unit/test_verification_engine.py:165",
             None,
         );
         Object::None
@@ -746,7 +746,7 @@ fn r#test_run_verification_dirty_git(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#res, "res"), "passed"),
                 &Object::Bool(false),
             ),
-            "unit/test_verification_engine.py:188",
+            "unit/test_verification_engine.py:189",
             None,
         );
         object::assert_(
@@ -754,7 +754,7 @@ fn r#test_run_verification_dirty_git(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#res, "res"), "status"),
                 &object::str_("failed"),
             ),
-            "unit/test_verification_engine.py:189",
+            "unit/test_verification_engine.py:190",
             None,
         );
         object::assert_(
@@ -762,7 +762,7 @@ fn r#test_run_verification_dirty_git(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#res, "res"), "outcome"),
                 &object::str_("blocked"),
             ),
-            "unit/test_verification_engine.py:190",
+            "unit/test_verification_engine.py:191",
             None,
         );
         object::assert_(
@@ -774,7 +774,7 @@ fn r#test_run_verification_dirty_git(__args: Args) -> Object {
                     object::str_("")
                 }
             }),
-            "unit/test_verification_engine.py:191",
+            "unit/test_verification_engine.py:192",
             None,
         );
         Object::None
@@ -827,7 +827,7 @@ fn r#test_run_verification_empty_command_fails(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#res, "res"), "passed"),
                 &Object::Bool(false),
             ),
-            "unit/test_verification_engine.py:211",
+            "unit/test_verification_engine.py:212",
             None,
         );
         object::assert_(
@@ -835,7 +835,7 @@ fn r#test_run_verification_empty_command_fails(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#res, "res"), "status"),
                 &object::str_("failed"),
             ),
-            "unit/test_verification_engine.py:212",
+            "unit/test_verification_engine.py:213",
             None,
         );
         object::assert_(
@@ -843,7 +843,7 @@ fn r#test_run_verification_empty_command_fails(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#res, "res"), "outcome"),
                 &object::str_("infra_error"),
             ),
-            "unit/test_verification_engine.py:213",
+            "unit/test_verification_engine.py:214",
             None,
         );
         object::assert_(
@@ -860,7 +860,7 @@ fn r#test_run_verification_empty_command_fails(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_verification_engine.py:214",
+            "unit/test_verification_engine.py:215",
             None,
         );
         object::assert_(
@@ -874,7 +874,7 @@ fn r#test_run_verification_empty_command_fails(__args: Args) -> Object {
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_verification_engine.py:215",
+            "unit/test_verification_engine.py:216",
             None,
         );
         Object::None
@@ -940,7 +940,7 @@ fn r#test_run_verification_dispatch_error_is_not_approved(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#result, "result"), "outcome"),
                 &object::str_("infra_error"),
             ),
-            "unit/test_verification_engine.py:238",
+            "unit/test_verification_engine.py:239",
             None,
         );
         object::assert_(
@@ -948,7 +948,7 @@ fn r#test_run_verification_dispatch_error_is_not_approved(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#result, "result"), "status"),
                 &object::str_("failed"),
             ),
-            "unit/test_verification_engine.py:239",
+            "unit/test_verification_engine.py:240",
             None,
         );
         object::assert_(
@@ -956,7 +956,7 @@ fn r#test_run_verification_dispatch_error_is_not_approved(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#result, "result"), "passed"),
                 &Object::Bool(false),
             ),
-            "unit/test_verification_engine.py:240",
+            "unit/test_verification_engine.py:241",
             None,
         );
         Object::None
@@ -1022,7 +1022,7 @@ fn r#test_run_verification_timeout_on_degrade_gate_is_not_approved(__args: Args)
                 ),
                 &object::str_("timeout"),
             ),
-            "unit/test_verification_engine.py:262",
+            "unit/test_verification_engine.py:263",
             None,
         );
         object::assert_(
@@ -1030,7 +1030,7 @@ fn r#test_run_verification_timeout_on_degrade_gate_is_not_approved(__args: Args)
                 &object::getattr(&object::local(&r#result, "result"), "outcome"),
                 &object::str_("infra_error"),
             ),
-            "unit/test_verification_engine.py:263",
+            "unit/test_verification_engine.py:264",
             None,
         );
         object::assert_(
@@ -1038,7 +1038,7 @@ fn r#test_run_verification_timeout_on_degrade_gate_is_not_approved(__args: Args)
                 &object::getattr(&object::local(&r#result, "result"), "status"),
                 &object::str_("failed"),
             ),
-            "unit/test_verification_engine.py:264",
+            "unit/test_verification_engine.py:265",
             None,
         );
         object::assert_(
@@ -1046,7 +1046,7 @@ fn r#test_run_verification_timeout_on_degrade_gate_is_not_approved(__args: Args)
                 &object::getattr(&object::local(&r#result, "result"), "passed"),
                 &Object::Bool(false),
             ),
-            "unit/test_verification_engine.py:265",
+            "unit/test_verification_engine.py:266",
             None,
         );
         Object::None
@@ -1247,7 +1247,7 @@ fn r#test_run_verification_records_head_commit_sha(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#res, "res"), "commit_sha"),
                 &object::local(&r#expected, "expected"),
             ),
-            "unit/test_verification_engine.py:311",
+            "unit/test_verification_engine.py:312",
             None,
         );
         r#no_repo = object::div(
@@ -1271,7 +1271,7 @@ fn r#test_run_verification_records_head_commit_sha(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#res_plain, "res_plain"), "commit_sha"),
                 &Object::None,
             ),
-            "unit/test_verification_engine.py:316",
+            "unit/test_verification_engine.py:317",
             None,
         );
         Object::None
@@ -1330,7 +1330,7 @@ fn r#test_run_verification_passing_gate(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#res, "res"), "passed"),
                 &Object::Bool(true),
             ),
-            "unit/test_verification_engine.py:334",
+            "unit/test_verification_engine.py:335",
             None,
         );
         object::assert_(
@@ -1338,7 +1338,7 @@ fn r#test_run_verification_passing_gate(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#res, "res"), "status"),
                 &object::str_("passed"),
             ),
-            "unit/test_verification_engine.py:335",
+            "unit/test_verification_engine.py:336",
             None,
         );
         object::assert_(
@@ -1346,7 +1346,7 @@ fn r#test_run_verification_passing_gate(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#res, "res"), "outcome"),
                 &object::str_("passed"),
             ),
-            "unit/test_verification_engine.py:336",
+            "unit/test_verification_engine.py:337",
             None,
         );
         object::assert_(
@@ -1363,7 +1363,7 @@ fn r#test_run_verification_passing_gate(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_verification_engine.py:337",
+            "unit/test_verification_engine.py:338",
             None,
         );
         object::assert_(
@@ -1377,7 +1377,7 @@ fn r#test_run_verification_passing_gate(__args: Args) -> Object {
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_verification_engine.py:338",
+            "unit/test_verification_engine.py:339",
             None,
         );
         object::assert_(
@@ -1391,7 +1391,7 @@ fn r#test_run_verification_passing_gate(__args: Args) -> Object {
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_verification_engine.py:339",
+            "unit/test_verification_engine.py:340",
             None,
         );
         object::assert_(
@@ -1405,7 +1405,7 @@ fn r#test_run_verification_passing_gate(__args: Args) -> Object {
                 ),
                 &object::str_("passed"),
             ),
-            "unit/test_verification_engine.py:340",
+            "unit/test_verification_engine.py:341",
             None,
         );
         r#evidence = object::call_method(
@@ -1421,7 +1421,7 @@ fn r#test_run_verification_passing_gate(__args: Args) -> Object {
                 ),
                 &object::str_("quality_gate_verification"),
             ),
-            "unit/test_verification_engine.py:343",
+            "unit/test_verification_engine.py:344",
             None,
         );
         object::assert_(
@@ -1432,7 +1432,7 @@ fn r#test_run_verification_passing_gate(__args: Args) -> Object {
                 ),
                 &Object::None,
             ),
-            "unit/test_verification_engine.py:344",
+            "unit/test_verification_engine.py:345",
             None,
         );
         object::assert_(
@@ -1443,7 +1443,7 @@ fn r#test_run_verification_passing_gate(__args: Args) -> Object {
                 ),
                 &Object::None,
             ),
-            "unit/test_verification_engine.py:345",
+            "unit/test_verification_engine.py:346",
             None,
         );
         object::assert_(
@@ -1454,7 +1454,7 @@ fn r#test_run_verification_passing_gate(__args: Args) -> Object {
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_verification_engine.py:346",
+            "unit/test_verification_engine.py:347",
             None,
         );
         object::assert_(
@@ -1465,7 +1465,7 @@ fn r#test_run_verification_passing_gate(__args: Args) -> Object {
                 ),
                 &object::getattr(&object::local(&r#res, "res"), "snapshot_sha256"),
             ),
-            "unit/test_verification_engine.py:347",
+            "unit/test_verification_engine.py:348",
             None,
         );
         object::assert_(
@@ -1492,7 +1492,7 @@ fn r#test_run_verification_passing_gate(__args: Args) -> Object {
                     ),
                 ),
             ),
-            "unit/test_verification_engine.py:348",
+            "unit/test_verification_engine.py:349",
             None,
         );
         object::assert_(
@@ -1503,7 +1503,7 @@ fn r#test_run_verification_passing_gate(__args: Args) -> Object {
                 ),
                 &object::list(vec![]),
             ),
-            "unit/test_verification_engine.py:349",
+            "unit/test_verification_engine.py:350",
             None,
         );
         object::assert_(
@@ -1514,7 +1514,7 @@ fn r#test_run_verification_passing_gate(__args: Args) -> Object {
                 ),
                 &object::getattr(&object::local(&r#res, "res"), "commit_sha"),
             ),
-            "unit/test_verification_engine.py:350",
+            "unit/test_verification_engine.py:351",
             None,
         );
         Object::None
@@ -1565,7 +1565,7 @@ fn r#test_run_verification_preserves_run_and_policy_provenance(__args: Args) -> 
                 ),
                 &object::str_("run-123"),
             ),
-            "unit/test_verification_engine.py:369",
+            "unit/test_verification_engine.py:370",
             None,
         );
         object::assert_(
@@ -1576,7 +1576,7 @@ fn r#test_run_verification_preserves_run_and_policy_provenance(__args: Args) -> 
                 ),
                 &object::str_("policy-v7"),
             ),
-            "unit/test_verification_engine.py:370",
+            "unit/test_verification_engine.py:371",
             None,
         );
         object::assert_(
@@ -1584,7 +1584,7 @@ fn r#test_run_verification_preserves_run_and_policy_provenance(__args: Args) -> 
                 &object::str_("commit_sha"),
                 &object::local(&r#evidence, "evidence"),
             ),
-            "unit/test_verification_engine.py:371",
+            "unit/test_verification_engine.py:372",
             None,
         );
         Object::None
@@ -1657,7 +1657,7 @@ fn r#test_run_verification_runs_patterned_gates_when_paths_are_unknown(__args: A
                 },
                 &object::list(vec![object::str_("python_gate")]),
             ),
-            "unit/test_verification_engine.py:397",
+            "unit/test_verification_engine.py:398",
             None,
         );
         object::assert_(
@@ -1671,7 +1671,7 @@ fn r#test_run_verification_runs_patterned_gates_when_paths_are_unknown(__args: A
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_verification_engine.py:398",
+            "unit/test_verification_engine.py:399",
             None,
         );
         Object::None
@@ -1735,7 +1735,7 @@ fn r#test_run_verification_bounds_gate_output(__args: Args) -> Object {
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_verification_engine.py:418",
+            "unit/test_verification_engine.py:419",
             None,
         );
         object::assert_(
@@ -1758,7 +1758,7 @@ fn r#test_run_verification_bounds_gate_output(__args: Args) -> Object {
                 ),
                 &Object::Int(10000),
             ),
-            "unit/test_verification_engine.py:419",
+            "unit/test_verification_engine.py:420",
             None,
         );
         Object::None
@@ -1819,7 +1819,7 @@ fn r#test_run_verification_blocking_failure(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#res, "res"), "passed"),
                 &Object::Bool(false),
             ),
-            "unit/test_verification_engine.py:442",
+            "unit/test_verification_engine.py:443",
             None,
         );
         object::assert_(
@@ -1827,7 +1827,7 @@ fn r#test_run_verification_blocking_failure(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#res, "res"), "status"),
                 &object::str_("failed"),
             ),
-            "unit/test_verification_engine.py:443",
+            "unit/test_verification_engine.py:444",
             None,
         );
         object::assert_(
@@ -1835,7 +1835,7 @@ fn r#test_run_verification_blocking_failure(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#res, "res"), "outcome"),
                 &object::str_("failed"),
             ),
-            "unit/test_verification_engine.py:444",
+            "unit/test_verification_engine.py:445",
             None,
         );
         object::assert_(
@@ -1852,7 +1852,7 @@ fn r#test_run_verification_blocking_failure(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_verification_engine.py:445",
+            "unit/test_verification_engine.py:446",
             None,
         );
         object::assert_(
@@ -1866,7 +1866,7 @@ fn r#test_run_verification_blocking_failure(__args: Args) -> Object {
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_verification_engine.py:446",
+            "unit/test_verification_engine.py:447",
             None,
         );
         object::assert_(
@@ -1880,7 +1880,7 @@ fn r#test_run_verification_blocking_failure(__args: Args) -> Object {
                 ),
                 &object::str_("assertion_failed"),
             ),
-            "unit/test_verification_engine.py:447",
+            "unit/test_verification_engine.py:448",
             None,
         );
         object::assert_(
@@ -1892,7 +1892,7 @@ fn r#test_run_verification_blocking_failure(__args: Args) -> Object {
                     object::str_("")
                 }
             }),
-            "unit/test_verification_engine.py:448",
+            "unit/test_verification_engine.py:449",
             None,
         );
         Object::None
@@ -1950,7 +1950,7 @@ fn r#test_run_verification_degrading_failure(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#res, "res"), "passed"),
                 &Object::Bool(true),
             ),
-            "unit/test_verification_engine.py:466",
+            "unit/test_verification_engine.py:467",
             None,
         );
         object::assert_(
@@ -1958,7 +1958,7 @@ fn r#test_run_verification_degrading_failure(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#res, "res"), "status"),
                 &object::str_("degraded"),
             ),
-            "unit/test_verification_engine.py:467",
+            "unit/test_verification_engine.py:468",
             None,
         );
         Object::None
@@ -2025,7 +2025,7 @@ fn r#test_corrupted_profile_fail_closed(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#profile, "profile"), "enabled"),
                 &Object::Bool(true),
             ),
-            "unit/test_verification_engine.py:484",
+            "unit/test_verification_engine.py:485",
             None,
         );
         object::assert_(
@@ -2042,7 +2042,7 @@ fn r#test_corrupted_profile_fail_closed(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_verification_engine.py:485",
+            "unit/test_verification_engine.py:486",
             None,
         );
         object::assert_(
@@ -2056,7 +2056,7 @@ fn r#test_corrupted_profile_fail_closed(__args: Args) -> Object {
                 ),
                 &object::str_("corrupted_profile_guard"),
             ),
-            "unit/test_verification_engine.py:486",
+            "unit/test_verification_engine.py:487",
             None,
         );
         r#res = object::await_(object::call(
@@ -2074,7 +2074,7 @@ fn r#test_corrupted_profile_fail_closed(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#res, "res"), "passed"),
                 &Object::Bool(false),
             ),
-            "unit/test_verification_engine.py:489",
+            "unit/test_verification_engine.py:490",
             None,
         );
         object::assert_(
@@ -2082,7 +2082,7 @@ fn r#test_corrupted_profile_fail_closed(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#res, "res"), "status"),
                 &object::str_("failed"),
             ),
-            "unit/test_verification_engine.py:490",
+            "unit/test_verification_engine.py:491",
             None,
         );
         Object::None
@@ -2138,7 +2138,7 @@ fn r#test_save_verification_profile_atomic(__args: Args) -> Object {
             &object::getattr(&object::local(&r#loaded, "loaded"), "workspace_id"),
             &object::str_("atomic_ws"),
         ),
-        "unit/test_verification_engine.py:508",
+        "unit/test_verification_engine.py:509",
         None,
     );
     object::assert_(
@@ -2146,7 +2146,7 @@ fn r#test_save_verification_profile_atomic(__args: Args) -> Object {
             &object::getattr(&object::local(&r#loaded, "loaded"), "enabled"),
             &Object::Bool(true),
         ),
-        "unit/test_verification_engine.py:509",
+        "unit/test_verification_engine.py:510",
         None,
     );
     Object::None
@@ -2189,7 +2189,7 @@ fn r#test_run_verification_target_gate_missing_fails(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#res, "res"), "passed"),
                 &Object::Bool(false),
             ),
-            "unit/test_verification_engine.py:525",
+            "unit/test_verification_engine.py:526",
             None,
         );
         object::assert_(
@@ -2197,7 +2197,7 @@ fn r#test_run_verification_target_gate_missing_fails(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#res, "res"), "status"),
                 &object::str_("failed"),
             ),
-            "unit/test_verification_engine.py:526",
+            "unit/test_verification_engine.py:527",
             None,
         );
         object::assert_(
@@ -2205,7 +2205,7 @@ fn r#test_run_verification_target_gate_missing_fails(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#res, "res"), "outcome"),
                 &object::str_("failed"),
             ),
-            "unit/test_verification_engine.py:527",
+            "unit/test_verification_engine.py:528",
             None,
         );
         object::assert_(
@@ -2217,7 +2217,7 @@ fn r#test_run_verification_target_gate_missing_fails(__args: Args) -> Object {
                     object::str_("")
                 }
             }),
-            "unit/test_verification_engine.py:528",
+            "unit/test_verification_engine.py:529",
             None,
         );
         Object::None
@@ -2308,7 +2308,7 @@ fn r#test_gate_that_rewrites_a_file_degrades_the_result(__args: Args) -> Object 
                 &object::getattr(&object::local(&r#res, "res"), "passed"),
                 &Object::Bool(true),
             ),
-            "unit/test_verification_engine.py:558",
+            "unit/test_verification_engine.py:559",
             None,
         );
         object::assert_(
@@ -2319,7 +2319,7 @@ fn r#test_gate_that_rewrites_a_file_degrades_the_result(__args: Args) -> Object 
                 ]),
                 &object::tuple(vec![object::str_("degraded"), object::str_("degraded")]),
             ),
-            "unit/test_verification_engine.py:559",
+            "unit/test_verification_engine.py:560",
             None,
         );
         object::assert_(
@@ -2327,7 +2327,7 @@ fn r#test_gate_that_rewrites_a_file_degrades_the_result(__args: Args) -> Object 
                 &object::getattr(&object::local(&r#res, "res"), "snapshot_sha256"),
                 &object::local(&r#before_sha, "before_sha"),
             ),
-            "unit/test_verification_engine.py:560",
+            "unit/test_verification_engine.py:561",
             None,
         );
         object::assert_(
@@ -2335,7 +2335,7 @@ fn r#test_gate_that_rewrites_a_file_degrades_the_result(__args: Args) -> Object 
                 &object::getattr(&object::local(&r#res, "res"), "snapshot_after_sha256"),
                 &object::local(&r#before_sha, "before_sha"),
             ),
-            "unit/test_verification_engine.py:561",
+            "unit/test_verification_engine.py:562",
             None,
         );
         object::assert_(
@@ -2343,7 +2343,7 @@ fn r#test_gate_that_rewrites_a_file_degrades_the_result(__args: Args) -> Object 
                 &object::getattr(&object::local(&r#res, "res"), "changed_during_verification"),
                 &object::list(vec![object::str_("main.py")]),
             ),
-            "unit/test_verification_engine.py:562",
+            "unit/test_verification_engine.py:563",
             None,
         );
         object::assert_(
@@ -2355,7 +2355,7 @@ fn r#test_gate_that_rewrites_a_file_degrades_the_result(__args: Args) -> Object 
                     object::str_("")
                 }
             }),
-            "unit/test_verification_engine.py:563",
+            "unit/test_verification_engine.py:564",
             None,
         );
         r#entry = object::call_method(
@@ -2371,7 +2371,7 @@ fn r#test_gate_that_rewrites_a_file_degrades_the_result(__args: Args) -> Object 
                 ),
                 &object::list(vec![object::str_("main.py")]),
             ),
-            "unit/test_verification_engine.py:565",
+            "unit/test_verification_engine.py:566",
             None,
         );
         object::assert_(
@@ -2382,7 +2382,7 @@ fn r#test_gate_that_rewrites_a_file_degrades_the_result(__args: Args) -> Object 
                 ),
                 &object::getattr(&object::local(&r#res, "res"), "snapshot_after_sha256"),
             ),
-            "unit/test_verification_engine.py:566",
+            "unit/test_verification_engine.py:567",
             None,
         );
         Object::None
@@ -2432,7 +2432,7 @@ fn r#test_neutral_gate_keeps_snapshot_and_passes(__args: Args) -> Object {
                 ]),
                 &object::tuple(vec![object::str_("passed"), object::str_("passed")]),
             ),
-            "unit/test_verification_engine.py:577",
+            "unit/test_verification_engine.py:578",
             None,
         );
         object::assert_(
@@ -2440,7 +2440,7 @@ fn r#test_neutral_gate_keeps_snapshot_and_passes(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#res, "res"), "changed_during_verification"),
                 &object::list(vec![]),
             ),
-            "unit/test_verification_engine.py:578",
+            "unit/test_verification_engine.py:579",
             None,
         );
         object::assert_(
@@ -2448,7 +2448,7 @@ fn r#test_neutral_gate_keeps_snapshot_and_passes(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#res, "res"), "snapshot_sha256"),
                 &object::getattr(&object::local(&r#res, "res"), "snapshot_after_sha256"),
             ),
-            "unit/test_verification_engine.py:579",
+            "unit/test_verification_engine.py:580",
             None,
         );
         Object::None
@@ -2501,7 +2501,7 @@ fn r#test_failing_gate_stays_failed_even_if_files_changed(__args: Args) -> Objec
                 ]),
                 &object::tuple(vec![Object::Bool(false), object::str_("failed")]),
             ),
-            "unit/test_verification_engine.py:599",
+            "unit/test_verification_engine.py:600",
             None,
         );
         object::assert_(
@@ -2509,7 +2509,7 @@ fn r#test_failing_gate_stays_failed_even_if_files_changed(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#res, "res"), "changed_during_verification"),
                 &object::list(vec![object::str_("main.py")]),
             ),
-            "unit/test_verification_engine.py:600",
+            "unit/test_verification_engine.py:601",
             None,
         );
         Object::None
@@ -2559,7 +2559,7 @@ fn r#test_deleted_touched_file_is_recorded(__args: Args) -> Object {
             &object::local(&r#hashes, "hashes"),
             &object::dict(vec![(object::str_("main.py"), object::str_("deleted"))]),
         ),
-        "unit/test_verification_engine.py:607",
+        "unit/test_verification_engine.py:608",
         None,
     );
     object::assert_(
@@ -2567,7 +2567,7 @@ fn r#test_deleted_touched_file_is_recorded(__args: Args) -> Object {
             &object::local(&r#sha_without, "sha_without"),
             &object::local(&r#sha_with, "sha_with"),
         ),
-        "unit/test_verification_engine.py:608",
+        "unit/test_verification_engine.py:609",
         None,
     );
     Object::None
@@ -2636,7 +2636,7 @@ fn r#test_run_verification_sem_arquivo_tocado_nao_varre_o_workspace(__args: Args
                 ]),
                 &object::tuple(vec![object::str_("degraded"), object::str_("not_run")]),
             ),
-            "unit/test_verification_engine.py:625",
+            "unit/test_verification_engine.py:626",
             None,
         );
         object::assert_(
@@ -2653,7 +2653,7 @@ fn r#test_run_verification_sem_arquivo_tocado_nao_varre_o_workspace(__args: Args
                 ),
                 &Object::Int(64),
             ),
-            "unit/test_verification_engine.py:626",
+            "unit/test_verification_engine.py:627",
             None,
         );
         object::assert_(
@@ -2661,7 +2661,7 @@ fn r#test_run_verification_sem_arquivo_tocado_nao_varre_o_workspace(__args: Args
                 &object::getattr(&object::local(&r#res, "res"), "file_hashes"),
                 &object::dict(vec![]),
             ),
-            "unit/test_verification_engine.py:627",
+            "unit/test_verification_engine.py:628",
             None,
         );
         Object::None
@@ -2716,7 +2716,7 @@ fn r#test_snapshot_do_workspace_nao_inclui_o_git(__args: Args) -> Object {
             ),
             &object::list(vec![object::str_("a.py")]),
         ),
-        "unit/test_verification_engine.py:637",
+        "unit/test_verification_engine.py:638",
         None,
     );
     Object::None

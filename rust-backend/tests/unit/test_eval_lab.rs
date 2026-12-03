@@ -533,7 +533,7 @@ fn r#test_comparison_rejects_missing_decision_evidence_on_one_side(__args: Args)
             &object::getattr(&object::local(&r#report, "report"), "accuracy"),
             &Object::Int(0),
         ),
-        "unit/test_eval_lab.py:135",
+        "unit/test_eval_lab.py:137",
         None,
     );
     object::assert_(
@@ -547,7 +547,7 @@ fn r#test_comparison_rejects_missing_decision_evidence_on_one_side(__args: Args)
             ),
             &Object::Bool(false),
         ),
-        "unit/test_eval_lab.py:136",
+        "unit/test_eval_lab.py:138",
         None,
     );
     Object::None
@@ -630,7 +630,7 @@ fn r#test_cassette_save_and_load_with_redaction(__args: Args) -> Object {
             &object::str_("sk-1234567890abcdef12345678"),
             &object::local(&r#raw_content, "raw_content"),
         ),
-        "unit/test_eval_lab.py:165",
+        "unit/test_eval_lab.py:167",
         None,
     );
     object::assert_(
@@ -638,7 +638,7 @@ fn r#test_cassette_save_and_load_with_redaction(__args: Args) -> Object {
             &object::str_("private-decision-key"),
             &object::local(&r#raw_content, "raw_content"),
         ),
-        "unit/test_eval_lab.py:166",
+        "unit/test_eval_lab.py:168",
         None,
     );
     object::assert_(
@@ -646,7 +646,7 @@ fn r#test_cassette_save_and_load_with_redaction(__args: Args) -> Object {
             &object::str_("[REDACTED]"),
             &object::local(&r#raw_content, "raw_content"),
         ),
-        "unit/test_eval_lab.py:167",
+        "unit/test_eval_lab.py:169",
         None,
     );
     object::assert_(
@@ -654,7 +654,7 @@ fn r#test_cassette_save_and_load_with_redaction(__args: Args) -> Object {
             &object::str_("segredo_interno"),
             &object::local(&r#raw_content, "raw_content"),
         ),
-        "unit/test_eval_lab.py:169",
+        "unit/test_eval_lab.py:171",
         None,
     );
     object::assert_(
@@ -662,7 +662,7 @@ fn r#test_cassette_save_and_load_with_redaction(__args: Args) -> Object {
             &object::str_("minha chave e [REDACTED]"),
             &object::local(&r#raw_content, "raw_content"),
         ),
-        "unit/test_eval_lab.py:170",
+        "unit/test_eval_lab.py:172",
         None,
     );
     r#loaded = object::call(
@@ -674,7 +674,7 @@ fn r#test_cassette_save_and_load_with_redaction(__args: Args) -> Object {
             &object::getattr(&object::local(&r#loaded, "loaded"), "cassette_id"),
             &object::str_("cas-001"),
         ),
-        "unit/test_eval_lab.py:173",
+        "unit/test_eval_lab.py:175",
         None,
     );
     object::assert_(
@@ -691,7 +691,7 @@ fn r#test_cassette_save_and_load_with_redaction(__args: Args) -> Object {
             ),
             &Object::Int(1),
         ),
-        "unit/test_eval_lab.py:174",
+        "unit/test_eval_lab.py:176",
         None,
     );
     object::assert_(
@@ -705,7 +705,7 @@ fn r#test_cassette_save_and_load_with_redaction(__args: Args) -> Object {
             ),
             &Object::Int(120),
         ),
-        "unit/test_eval_lab.py:175",
+        "unit/test_eval_lab.py:177",
         None,
     );
     object::assert_(
@@ -722,7 +722,7 @@ fn r#test_cassette_save_and_load_with_redaction(__args: Args) -> Object {
                 (object::str_("output"), Object::Int(10)),
             ]),
         ),
-        "unit/test_eval_lab.py:176",
+        "unit/test_eval_lab.py:178",
         None,
     );
     Object::None
@@ -816,7 +816,7 @@ fn r#test_replay_chat_client(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#res, "res"), "role"),
                 &object::name("backend.vtypes.message.MessageRole.ASSISTANT"),
             ),
-            "unit/test_eval_lab.py:203",
+            "unit/test_eval_lab.py:205",
             None,
         );
         object::assert_(
@@ -828,7 +828,7 @@ fn r#test_replay_chat_client(__args: Args) -> Object {
                 ),
                 &object::str_("Vou listar os arquivos"),
             ),
-            "unit/test_eval_lab.py:204",
+            "unit/test_eval_lab.py:206",
             None,
         );
         object::assert_(
@@ -842,7 +842,7 @@ fn r#test_replay_chat_client(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_eval_lab.py:205",
+            "unit/test_eval_lab.py:207",
             None,
         );
         object::assert_(
@@ -856,7 +856,7 @@ fn r#test_replay_chat_client(__args: Args) -> Object {
                 ),
                 &object::str_("file_read"),
             ),
-            "unit/test_eval_lab.py:206",
+            "unit/test_eval_lab.py:208",
             None,
         );
         object::call_method(
@@ -888,7 +888,7 @@ fn r#test_replay_chat_client(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_eval_lab.py:211",
+            "unit/test_eval_lab.py:213",
             None,
         );
         object::assert_(
@@ -910,7 +910,7 @@ fn r#test_replay_chat_client(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_eval_lab.py:212",
+            "unit/test_eval_lab.py:214",
             None,
         );
         Object::None
@@ -1077,7 +1077,7 @@ fn r#test_replay_chat_client_accepts_native_usage_keys(__args: Args) -> Object {
                 ),
                 &Object::Int(12),
             ),
-            "unit/test_eval_lab.py:250",
+            "unit/test_eval_lab.py:252",
             None,
         );
         object::assert_(
@@ -1088,7 +1088,7 @@ fn r#test_replay_chat_client_accepts_native_usage_keys(__args: Args) -> Object {
                 ),
                 &Object::Int(3),
             ),
-            "unit/test_eval_lab.py:251",
+            "unit/test_eval_lab.py:253",
             None,
         );
         object::assert_(
@@ -1099,7 +1099,7 @@ fn r#test_replay_chat_client_accepts_native_usage_keys(__args: Args) -> Object {
                 ),
                 &Object::Int(15),
             ),
-            "unit/test_eval_lab.py:252",
+            "unit/test_eval_lab.py:254",
             None,
         );
         Object::None
@@ -1222,7 +1222,7 @@ fn r#test_compare_cassettes(__args: Args) -> Object {
             &object::getattr(&object::local(&r#report, "report"), "total_cases"),
             &Object::Int(1),
         ),
-        "unit/test_eval_lab.py:298",
+        "unit/test_eval_lab.py:300",
         None,
     );
     object::assert_(
@@ -1230,7 +1230,7 @@ fn r#test_compare_cassettes(__args: Args) -> Object {
             &object::getattr(&object::local(&r#report, "report"), "matches"),
             &Object::Int(1),
         ),
-        "unit/test_eval_lab.py:299",
+        "unit/test_eval_lab.py:301",
         None,
     );
     object::assert_(
@@ -1238,7 +1238,7 @@ fn r#test_compare_cassettes(__args: Args) -> Object {
             &object::getattr(&object::local(&r#report, "report"), "accuracy"),
             &Object::Float(1.0),
         ),
-        "unit/test_eval_lab.py:300",
+        "unit/test_eval_lab.py:302",
         None,
     );
     object::assert_(
@@ -1249,7 +1249,7 @@ fn r#test_compare_cassettes(__args: Args) -> Object {
             ),
             &Object::Float(90.0),
         ),
-        "unit/test_eval_lab.py:301",
+        "unit/test_eval_lab.py:303",
         None,
     );
     object::assert_(
@@ -1257,7 +1257,7 @@ fn r#test_compare_cassettes(__args: Args) -> Object {
             &object::getattr(&object::local(&r#report, "report"), "token_savings_pct"),
             &Object::Float(80.0),
         ),
-        "unit/test_eval_lab.py:302",
+        "unit/test_eval_lab.py:304",
         None,
     );
     object::assert_(
@@ -1276,7 +1276,7 @@ fn r#test_compare_cassettes(__args: Args) -> Object {
                 (object::str_("policy_digest"), object::str_("sha256:policy")),
             ]),
         ),
-        "unit/test_eval_lab.py:303",
+        "unit/test_eval_lab.py:305",
         None,
     );
     Object::None
@@ -1405,7 +1405,7 @@ fn r#test_compare_cassettes_unequal_lengths(__args: Args) -> Object {
             &object::getattr(&object::local(&r#report, "report"), "total_cases"),
             &Object::Int(2),
         ),
-        "unit/test_eval_lab.py:349",
+        "unit/test_eval_lab.py:351",
         None,
     );
     object::assert_(
@@ -1413,7 +1413,7 @@ fn r#test_compare_cassettes_unequal_lengths(__args: Args) -> Object {
             &object::getattr(&object::local(&r#report, "report"), "matches"),
             &Object::Int(1),
         ),
-        "unit/test_eval_lab.py:350",
+        "unit/test_eval_lab.py:352",
         None,
     );
     object::assert_(
@@ -1421,7 +1421,7 @@ fn r#test_compare_cassettes_unequal_lengths(__args: Args) -> Object {
             &object::getattr(&object::local(&r#report, "report"), "accuracy"),
             &Object::Float(0.5),
         ),
-        "unit/test_eval_lab.py:351",
+        "unit/test_eval_lab.py:353",
         None,
     );
     object::assert_(
@@ -1438,7 +1438,7 @@ fn r#test_compare_cassettes_unequal_lengths(__args: Args) -> Object {
             ),
             &Object::Int(2),
         ),
-        "unit/test_eval_lab.py:352",
+        "unit/test_eval_lab.py:354",
         None,
     );
     object::assert_(
@@ -1453,7 +1453,7 @@ fn r#test_compare_cassettes_unequal_lengths(__args: Args) -> Object {
             ),
             &object::str_("candidate"),
         ),
-        "unit/test_eval_lab.py:353",
+        "unit/test_eval_lab.py:355",
         None,
     );
     Object::None
@@ -1550,7 +1550,7 @@ fn r#test_compare_cassettes_rejects_different_tool_arguments(__args: Args) -> Ob
             &object::getattr(&object::local(&r#report, "report"), "matches"),
             &Object::Int(0),
         ),
-        "unit/test_eval_lab.py:383",
+        "unit/test_eval_lab.py:385",
         None,
     );
     object::assert_(
@@ -1564,7 +1564,7 @@ fn r#test_compare_cassettes_rejects_different_tool_arguments(__args: Args) -> Ob
             ),
             &Object::Bool(true),
         ),
-        "unit/test_eval_lab.py:384",
+        "unit/test_eval_lab.py:386",
         None,
     );
     object::assert_(
@@ -1578,7 +1578,7 @@ fn r#test_compare_cassettes_rejects_different_tool_arguments(__args: Args) -> Ob
             ),
             &Object::Bool(false),
         ),
-        "unit/test_eval_lab.py:385",
+        "unit/test_eval_lab.py:387",
         None,
     );
     Object::None
@@ -1649,7 +1649,7 @@ fn r#test_compare_cassettes_rejects_divergent_response_without_tools(__args: Arg
             &object::getattr(&object::local(&r#report, "report"), "matches"),
             &Object::Int(0),
         ),
-        "unit/test_eval_lab.py:405",
+        "unit/test_eval_lab.py:407",
         None,
     );
     object::assert_(
@@ -1657,7 +1657,7 @@ fn r#test_compare_cassettes_rejects_divergent_response_without_tools(__args: Arg
             &object::getattr(&object::local(&r#report, "report"), "accuracy"),
             &Object::Float(0.0),
         ),
-        "unit/test_eval_lab.py:406",
+        "unit/test_eval_lab.py:408",
         None,
     );
     object::assert_(
@@ -1671,7 +1671,7 @@ fn r#test_compare_cassettes_rejects_divergent_response_without_tools(__args: Arg
             ),
             &Object::Bool(false),
         ),
-        "unit/test_eval_lab.py:407",
+        "unit/test_eval_lab.py:409",
         None,
     );
     Object::None
@@ -1769,7 +1769,7 @@ fn r#test_compare_cassettes_detects_decision_evidence_divergence(__args: Args) -
             &object::getattr(&object::local(&r#report, "report"), "matches"),
             &Object::Int(0),
         ),
-        "unit/test_eval_lab.py:449",
+        "unit/test_eval_lab.py:451",
         None,
     );
     object::assert_(
@@ -1777,7 +1777,7 @@ fn r#test_compare_cassettes_detects_decision_evidence_divergence(__args: Args) -
             &object::getattr(&object::local(&r#report, "report"), "accuracy"),
             &Object::Float(0.0),
         ),
-        "unit/test_eval_lab.py:450",
+        "unit/test_eval_lab.py:452",
         None,
     );
     object::assert_(
@@ -1791,7 +1791,7 @@ fn r#test_compare_cassettes_detects_decision_evidence_divergence(__args: Args) -
             ),
             &Object::Bool(false),
         ),
-        "unit/test_eval_lab.py:451",
+        "unit/test_eval_lab.py:453",
         None,
     );
     r#baseline_evidence = object::getitem(
@@ -1812,7 +1812,7 @@ fn r#test_compare_cassettes_detects_decision_evidence_divergence(__args: Args) -
                 vec![],
             ),
         ),
-        "unit/test_eval_lab.py:453",
+        "unit/test_eval_lab.py:455",
         None,
     );
     object::assert_(
@@ -1824,7 +1824,7 @@ fn r#test_compare_cassettes_detects_decision_evidence_divergence(__args: Args) -
             ),
             &object::str_("sha256:policy-a"),
         ),
-        "unit/test_eval_lab.py:454",
+        "unit/test_eval_lab.py:456",
         None,
     );
     Object::None
@@ -1917,7 +1917,7 @@ fn r#test_compare_cassettes_ignores_decision_execution_identity(__args: Args) ->
             &object::getattr(&object::local(&r#report, "report"), "matches"),
             &Object::Int(1),
         ),
-        "unit/test_eval_lab.py:492",
+        "unit/test_eval_lab.py:494",
         None,
     );
     object::assert_(
@@ -1931,7 +1931,7 @@ fn r#test_compare_cassettes_ignores_decision_execution_identity(__args: Args) ->
             ),
             &Object::Bool(true),
         ),
-        "unit/test_eval_lab.py:493",
+        "unit/test_eval_lab.py:495",
         None,
     );
     Object::None
@@ -2074,7 +2074,7 @@ fn r#test_cassette_preserves_structured_decision_evidence_and_redacts_secrets(
     );
     object::assert_(
         &object::not_in(&object::str_("secret-token"), &object::local(&r#raw, "raw")),
-        "unit/test_eval_lab.py:539",
+        "unit/test_eval_lab.py:541",
         None,
     );
     r#loaded = object::call(
@@ -2095,7 +2095,7 @@ fn r#test_cassette_preserves_structured_decision_evidence_and_redacts_secrets(
                     && object::truthy(&object::cmp_eq(&__c1, &__c2)),
             )
         },
-        "unit/test_eval_lab.py:542",
+        "unit/test_eval_lab.py:544",
         None,
     );
     object::assert_(
@@ -2106,7 +2106,7 @@ fn r#test_cassette_preserves_structured_decision_evidence_and_redacts_secrets(
             ),
             &object::str_("requires_human"),
         ),
-        "unit/test_eval_lab.py:543",
+        "unit/test_eval_lab.py:545",
         None,
     );
     object::assert_(
@@ -2117,7 +2117,7 @@ fn r#test_cassette_preserves_structured_decision_evidence_and_redacts_secrets(
             ),
             &Object::None,
         ),
-        "unit/test_eval_lab.py:544",
+        "unit/test_eval_lab.py:546",
         None,
     );
     object::assert_(
@@ -2131,7 +2131,7 @@ fn r#test_cassette_preserves_structured_decision_evidence_and_redacts_secrets(
             ),
             &object::str_("requires_human"),
         ),
-        "unit/test_eval_lab.py:545",
+        "unit/test_eval_lab.py:547",
         None,
     );
     object::assert_(
@@ -2145,7 +2145,7 @@ fn r#test_cassette_preserves_structured_decision_evidence_and_redacts_secrets(
             ),
             &object::str_("sha256:policy"),
         ),
-        "unit/test_eval_lab.py:546",
+        "unit/test_eval_lab.py:548",
         None,
     );
     object::assert_(
@@ -2165,7 +2165,7 @@ fn r#test_cassette_preserves_structured_decision_evidence_and_redacts_secrets(
                 ),
             ),
         ),
-        "unit/test_eval_lab.py:547",
+        "unit/test_eval_lab.py:549",
         None,
     );
     Object::None
@@ -2207,7 +2207,7 @@ fn r#test_cassette_load_keeps_legacy_decision_string_compatible(__args: Args) ->
             ),
             &object::str_("allow"),
         ),
-        "unit/test_eval_lab.py:563",
+        "unit/test_eval_lab.py:565",
         None,
     );
     object::assert_(
@@ -2218,7 +2218,7 @@ fn r#test_cassette_load_keeps_legacy_decision_string_compatible(__args: Args) ->
             ),
             &Object::None,
         ),
-        "unit/test_eval_lab.py:564",
+        "unit/test_eval_lab.py:566",
         None,
     );
     Object::None
@@ -2233,7 +2233,7 @@ fn r#test_total_tokens_helper(__args: Args) -> Object {
             ),
             &Object::Int(0),
         ),
-        "unit/test_eval_lab.py:569",
+        "unit/test_eval_lab.py:571",
         None,
     );
     object::assert_(
@@ -2250,7 +2250,7 @@ fn r#test_total_tokens_helper(__args: Args) -> Object {
             ),
             &Object::Int(120),
         ),
-        "unit/test_eval_lab.py:570",
+        "unit/test_eval_lab.py:572",
         None,
     );
     object::assert_(
@@ -2267,7 +2267,7 @@ fn r#test_total_tokens_helper(__args: Args) -> Object {
             ),
             &Object::Int(150),
         ),
-        "unit/test_eval_lab.py:571",
+        "unit/test_eval_lab.py:573",
         None,
     );
     object::assert_(
@@ -2284,7 +2284,7 @@ fn r#test_total_tokens_helper(__args: Args) -> Object {
             ),
             &Object::Int(100),
         ),
-        "unit/test_eval_lab.py:572",
+        "unit/test_eval_lab.py:574",
         None,
     );
     object::assert_(
@@ -2302,7 +2302,7 @@ fn r#test_total_tokens_helper(__args: Args) -> Object {
             ),
             &Object::Int(100),
         ),
-        "unit/test_eval_lab.py:573",
+        "unit/test_eval_lab.py:575",
         None,
     );
     Object::None
@@ -2370,7 +2370,7 @@ fn r#test_cli_eval_compare(__args: Args) -> Object {
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#code, "code"), &Object::Int(0)),
-        "unit/test_eval_lab.py:590",
+        "unit/test_eval_lab.py:592",
         None,
     );
     r#captured = object::call_method(
@@ -2383,7 +2383,7 @@ fn r#test_cli_eval_compare(__args: Args) -> Object {
             &object::str_("Relatório de Avaliação"),
             &object::getattr(&object::local(&r#captured, "captured"), "out"),
         ),
-        "unit/test_eval_lab.py:592",
+        "unit/test_eval_lab.py:594",
         None,
     );
     Object::None
@@ -2472,7 +2472,7 @@ fn r#test_cli_eval_run(__args: Args) -> Object {
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#code, "code"), &Object::Int(0)),
-        "unit/test_eval_lab.py:619",
+        "unit/test_eval_lab.py:621",
         None,
     );
     r#captured = object::call_method(
@@ -2485,7 +2485,7 @@ fn r#test_cli_eval_run(__args: Args) -> Object {
             &object::str_("Replay da cassete 'my-suite': replayed"),
             &object::getattr(&object::local(&r#captured, "captured"), "out"),
         ),
-        "unit/test_eval_lab.py:621",
+        "unit/test_eval_lab.py:623",
         None,
     );
     object::assert_(
@@ -2493,7 +2493,7 @@ fn r#test_cli_eval_run(__args: Args) -> Object {
             &object::str_("não testa app instalado"),
             &object::getattr(&object::local(&r#captured, "captured"), "out"),
         ),
-        "unit/test_eval_lab.py:622",
+        "unit/test_eval_lab.py:624",
         None,
     );
     r#args_json = object::call(
@@ -2519,7 +2519,7 @@ fn r#test_cli_eval_run(__args: Args) -> Object {
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#code_json, "code_json"), &Object::Int(0)),
-        "unit/test_eval_lab.py:631",
+        "unit/test_eval_lab.py:633",
         None,
     );
     r#captured_json = object::call_method(
@@ -2545,7 +2545,7 @@ fn r#test_cli_eval_run(__args: Args) -> Object {
             ),
             &object::str_("fixture_replay"),
         ),
-        "unit/test_eval_lab.py:634",
+        "unit/test_eval_lab.py:636",
         None,
     );
     object::assert_(
@@ -2556,7 +2556,7 @@ fn r#test_cli_eval_run(__args: Args) -> Object {
             ),
             &object::str_("fixture_replay"),
         ),
-        "unit/test_eval_lab.py:635",
+        "unit/test_eval_lab.py:637",
         None,
     );
     object::assert_(
@@ -2567,7 +2567,7 @@ fn r#test_cli_eval_run(__args: Args) -> Object {
             ),
             &object::str_("replayed"),
         ),
-        "unit/test_eval_lab.py:636",
+        "unit/test_eval_lab.py:638",
         None,
     );
     object::assert_(
@@ -2578,7 +2578,7 @@ fn r#test_cli_eval_run(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_eval_lab.py:637",
+        "unit/test_eval_lab.py:639",
         None,
     );
     object::assert_(
@@ -2589,7 +2589,7 @@ fn r#test_cli_eval_run(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_eval_lab.py:638",
+        "unit/test_eval_lab.py:640",
         None,
     );
     object::assert_(
@@ -2600,7 +2600,7 @@ fn r#test_cli_eval_run(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_eval_lab.py:639",
+        "unit/test_eval_lab.py:641",
         None,
     );
     object::assert_(
@@ -2608,7 +2608,7 @@ fn r#test_cli_eval_run(__args: Args) -> Object {
             &object::str_("olá mundo"),
             &object::getattr(&object::local(&r#captured_json, "captured_json"), "out"),
         ),
-        "unit/test_eval_lab.py:640",
+        "unit/test_eval_lab.py:642",
         None,
     );
     r#report_dir = object::div(
@@ -2647,7 +2647,7 @@ fn r#test_cli_eval_run(__args: Args) -> Object {
             ),
             &Object::Int(0),
         ),
-        "unit/test_eval_lab.py:649",
+        "unit/test_eval_lab.py:651",
         None,
     );
     object::assert_(
@@ -2659,7 +2659,7 @@ fn r#test_cli_eval_run(__args: Args) -> Object {
             "is_file",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_eval_lab.py:650",
+        "unit/test_eval_lab.py:652",
         None,
     );
     r#markdown = object::call_method(
@@ -2675,7 +2675,7 @@ fn r#test_cli_eval_run(__args: Args) -> Object {
             &object::str_("Relatório de replay determinístico"),
             &object::local(&r#markdown, "markdown"),
         ),
-        "unit/test_eval_lab.py:652",
+        "unit/test_eval_lab.py:654",
         None,
     );
     object::assert_(
@@ -2683,7 +2683,7 @@ fn r#test_cli_eval_run(__args: Args) -> Object {
             &object::str_("| `int-1` | replayed |"),
             &object::local(&r#markdown, "markdown"),
         ),
-        "unit/test_eval_lab.py:653",
+        "unit/test_eval_lab.py:655",
         None,
     );
     object::assert_(
@@ -2691,7 +2691,7 @@ fn r#test_cli_eval_run(__args: Args) -> Object {
             &object::str_("olá mundo"),
             &object::local(&r#markdown, "markdown"),
         ),
-        "unit/test_eval_lab.py:654",
+        "unit/test_eval_lab.py:656",
         None,
     );
     object::assert_(
@@ -2702,7 +2702,7 @@ fn r#test_cli_eval_run(__args: Args) -> Object {
             ),
             &Object::Int(1),
         ),
-        "unit/test_eval_lab.py:657",
+        "unit/test_eval_lab.py:659",
         None,
     );
     object::assert_(
@@ -2717,7 +2717,7 @@ fn r#test_cli_eval_run(__args: Args) -> Object {
                 "err",
             ),
         ),
-        "unit/test_eval_lab.py:658",
+        "unit/test_eval_lab.py:660",
         None,
     );
     r#list_path = object::div(
@@ -2769,7 +2769,7 @@ fn r#test_cli_eval_run(__args: Args) -> Object {
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#code_list, "code_list"), &Object::Int(1)),
-        "unit/test_eval_lab.py:668",
+        "unit/test_eval_lab.py:670",
         None,
     );
     object::assert_(
@@ -2784,7 +2784,7 @@ fn r#test_cli_eval_run(__args: Args) -> Object {
                 "err",
             ),
         ),
-        "unit/test_eval_lab.py:669",
+        "unit/test_eval_lab.py:671",
         None,
     );
     Object::None
@@ -2812,7 +2812,7 @@ fn r#test_cli_eval_missing_suite(__args: Args) -> Object {
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#code, "code"), &Object::Int(1)),
-        "unit/test_eval_lab.py:680",
+        "unit/test_eval_lab.py:682",
         None,
     );
     r#captured = object::call_method(
@@ -2825,7 +2825,7 @@ fn r#test_cli_eval_missing_suite(__args: Args) -> Object {
             &object::str_("obrigatório"),
             &object::getattr(&object::local(&r#captured, "captured"), "err"),
         ),
-        "unit/test_eval_lab.py:682",
+        "unit/test_eval_lab.py:684",
         None,
     );
     Object::None
@@ -2897,7 +2897,7 @@ fn r#test_empty_cassette_is_unsupported_not_success(__args: Args) -> Object {
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#result, "result"), &Object::Int(2)),
-        "unit/test_eval_lab.py:699",
+        "unit/test_eval_lab.py:701",
         None,
     );
     object::assert_(
@@ -2917,7 +2917,7 @@ fn r#test_empty_cassette_is_unsupported_not_success(__args: Args) -> Object {
             ),
             &object::str_("unsupported"),
         ),
-        "unit/test_eval_lab.py:700",
+        "unit/test_eval_lab.py:702",
         None,
     );
     Object::None
@@ -2999,7 +2999,7 @@ fn r#test_fixture_replay_reports_failed_case_and_continues_later_cases(__args: A
             &object::getattr(&object::local(&r#report, "report"), "status"),
             &object::str_("failed"),
         ),
-        "unit/test_eval_lab.py:724",
+        "unit/test_eval_lab.py:726",
         None,
     );
     object::assert_(
@@ -3018,7 +3018,7 @@ fn r#test_fixture_replay_reports_failed_case_and_continues_later_cases(__args: A
             },
             &object::list(vec![object::str_("failed"), object::str_("replayed")]),
         ),
-        "unit/test_eval_lab.py:725",
+        "unit/test_eval_lab.py:727",
         None,
     );
     object::assert_(
@@ -3026,7 +3026,7 @@ fn r#test_fixture_replay_reports_failed_case_and_continues_later_cases(__args: A
             &object::getattr(&object::local(&r#report, "report"), "app_installed_tested"),
             &Object::Bool(false),
         ),
-        "unit/test_eval_lab.py:726",
+        "unit/test_eval_lab.py:728",
         None,
     );
     object::assert_(
@@ -3034,7 +3034,7 @@ fn r#test_fixture_replay_reports_failed_case_and_continues_later_cases(__args: A
             &object::getattr(&object::local(&r#report, "report"), "real_provider_tested"),
             &Object::Bool(false),
         ),
-        "unit/test_eval_lab.py:727",
+        "unit/test_eval_lab.py:729",
         None,
     );
     Object::None
@@ -3139,7 +3139,7 @@ fn r#test_fixture_replay_requires_a_complete_human_approval_audit(__args: Args) 
             ),
             &object::local(&r#expected_status, "expected_status"),
         ),
-        "unit/test_eval_lab.py:797",
+        "unit/test_eval_lab.py:801",
         None,
     );
     object::assert_(
@@ -3153,7 +3153,7 @@ fn r#test_fixture_replay_requires_a_complete_human_approval_audit(__args: Args) 
             ),
             &object::local(&r#expected_reason, "expected_reason"),
         ),
-        "unit/test_eval_lab.py:798",
+        "unit/test_eval_lab.py:802",
         None,
     );
     Object::None
@@ -3250,7 +3250,7 @@ fn r#test_cassette_export_keeps_approval_evidence_for_related_tool_calls(__args:
             ),
             &Object::None,
         ),
-        "unit/test_eval_lab.py:837",
+        "unit/test_eval_lab.py:841",
         None,
     );
     object::assert_(
@@ -3267,7 +3267,7 @@ fn r#test_cassette_export_keeps_approval_evidence_for_related_tool_calls(__args:
             ),
             &object::list(vec![object::local(&r#approval, "approval")]),
         ),
-        "unit/test_eval_lab.py:838",
+        "unit/test_eval_lab.py:842",
         None,
     );
     Object::None
@@ -3376,7 +3376,7 @@ fn r#test_fixture_replay_does_not_create_temporary_execution_directories(__args:
             ),
             &Object::Int(0),
         ),
-        "unit/test_eval_lab.py:860",
+        "unit/test_eval_lab.py:864",
         None,
     );
     object::assert_(
@@ -3403,7 +3403,7 @@ fn r#test_fixture_replay_does_not_create_temporary_execution_directories(__args:
             ),
             &object::local(&r#before, "before"),
         ),
-        "unit/test_eval_lab.py:872",
+        "unit/test_eval_lab.py:876",
         None,
     );
     Object::None
@@ -3551,7 +3551,7 @@ fn r#test_fixture_report_directory_is_removed_when_markdown_write_fails(__args: 
             "exists",
             Args::new(vec![], vec![]),
         )),
-        "unit/test_eval_lab.py:921",
+        "unit/test_eval_lab.py:925",
         None,
     );
     Object::None
@@ -3599,7 +3599,7 @@ fn r#test_cli_eval_corrupted_file(__args: Args) -> Object {
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#code, "code"), &Object::Int(1)),
-        "unit/test_eval_lab.py:937",
+        "unit/test_eval_lab.py:941",
         None,
     );
     r#captured = object::call_method(
@@ -3612,7 +3612,7 @@ fn r#test_cli_eval_corrupted_file(__args: Args) -> Object {
             &object::str_("Erro ao carregar cassete"),
             &object::getattr(&object::local(&r#captured, "captured"), "err"),
         ),
-        "unit/test_eval_lab.py:939",
+        "unit/test_eval_lab.py:943",
         None,
     );
     Object::None
@@ -3712,7 +3712,7 @@ fn r#test_cli_reports_invalid_cassette_without_traceback(__args: Args) -> Object
             ),
             &Object::Int(1),
         ),
-        "unit/test_eval_lab.py:972",
+        "unit/test_eval_lab.py:976",
         None,
     );
     r#output = object::call_method(
@@ -3725,7 +3725,7 @@ fn r#test_cli_reports_invalid_cassette_without_traceback(__args: Args) -> Object
             &object::str_("Erro ao carregar"),
             &object::getattr(&object::local(&r#output, "output"), "err"),
         ),
-        "unit/test_eval_lab.py:974",
+        "unit/test_eval_lab.py:978",
         None,
     );
     object::assert_(
@@ -3733,7 +3733,7 @@ fn r#test_cli_reports_invalid_cassette_without_traceback(__args: Args) -> Object
             &object::str_("Traceback"),
             &object::getattr(&object::local(&r#output, "output"), "err"),
         ),
-        "unit/test_eval_lab.py:975",
+        "unit/test_eval_lab.py:979",
         None,
     );
     object::assert_(
@@ -3748,7 +3748,7 @@ fn r#test_cli_reports_invalid_cassette_without_traceback(__args: Args) -> Object
             },
             &object::getattr(&object::local(&r#output, "output"), "err"),
         ),
-        "unit/test_eval_lab.py:976",
+        "unit/test_eval_lab.py:980",
         None,
     );
     Object::None
@@ -3883,7 +3883,7 @@ fn r#test_cli_compare_reports_incomparable_cassettes_without_traceback(__args: A
             ),
             &Object::Int(0),
         ),
-        "unit/test_eval_lab.py:1008",
+        "unit/test_eval_lab.py:1012",
         None,
     );
     object::call_method(
@@ -3899,7 +3899,7 @@ fn r#test_cli_compare_reports_incomparable_cassettes_without_traceback(__args: A
             ),
             &Object::Int(1),
         ),
-        "unit/test_eval_lab.py:1011",
+        "unit/test_eval_lab.py:1015",
         None,
     );
     r#output = object::call_method(
@@ -3912,7 +3912,7 @@ fn r#test_cli_compare_reports_incomparable_cassettes_without_traceback(__args: A
             &object::str_("Erro ao comparar cassetes"),
             &object::getattr(&object::local(&r#output, "output"), "err"),
         ),
-        "unit/test_eval_lab.py:1013",
+        "unit/test_eval_lab.py:1017",
         None,
     );
     object::assert_(
@@ -3920,7 +3920,7 @@ fn r#test_cli_compare_reports_incomparable_cassettes_without_traceback(__args: A
             &object::str_("interaction_id duplicado"),
             &object::getattr(&object::local(&r#output, "output"), "err"),
         ),
-        "unit/test_eval_lab.py:1014",
+        "unit/test_eval_lab.py:1018",
         None,
     );
     object::assert_(
@@ -3928,7 +3928,7 @@ fn r#test_cli_compare_reports_incomparable_cassettes_without_traceback(__args: A
             &object::str_("Traceback"),
             &object::getattr(&object::local(&r#output, "output"), "err"),
         ),
-        "unit/test_eval_lab.py:1015",
+        "unit/test_eval_lab.py:1019",
         None,
     );
     object::assert_(
@@ -3936,7 +3936,7 @@ fn r#test_cli_compare_reports_incomparable_cassettes_without_traceback(__args: A
             &object::getattr(&object::local(&r#output, "output"), "out"),
             &object::str_(""),
         ),
-        "unit/test_eval_lab.py:1016",
+        "unit/test_eval_lab.py:1020",
         None,
     );
     Object::None
@@ -4063,7 +4063,7 @@ fn r#test_recorded_run_export_survives_store_restart_and_session_purge(__args: A
                 ));
                 object::assert_(
                     &object::is_not(&object::local(&r#run, "run"), &Object::None),
-                    "unit/test_eval_lab.py:1054",
+                    "unit/test_eval_lab.py:1058",
                     None,
                 );
                 r#cassette = object::call(
@@ -4084,7 +4084,7 @@ fn r#test_recorded_run_export_survives_store_restart_and_session_purge(__args: A
                         ),
                         &object::str_("recorded"),
                     ),
-                    "unit/test_eval_lab.py:1056",
+                    "unit/test_eval_lab.py:1060",
                     None,
                 );
                 r#replay = object::await_(object::call(
@@ -4106,7 +4106,7 @@ fn r#test_recorded_run_export_survives_store_restart_and_session_purge(__args: A
                         &object::getattr(&object::local(&r#replay, "replay"), "status"),
                         &object::str_("replayed"),
                     ),
-                    "unit/test_eval_lab.py:1060",
+                    "unit/test_eval_lab.py:1064",
                     None,
                 );
                 object::await_(object::call_method(
@@ -4123,7 +4123,7 @@ fn r#test_recorded_run_export_survives_store_restart_and_session_purge(__args: A
                         )),
                         &Object::None,
                     ),
-                    "unit/test_eval_lab.py:1062",
+                    "unit/test_eval_lab.py:1066",
                     None,
                 );
                 Flow::Normal

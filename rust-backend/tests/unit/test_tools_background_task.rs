@@ -36,8 +36,49 @@ fn r#_ctx(__args: Args) -> Object {
     Object::None
 }
 
-fn r#_tool_extras(name__arg: String) -> Object {
-    let mut r#name = Object::from(name__arg);
+fn r#_task(__args: Args) -> Object {
+    let mut r#task_id = __args.bind(0, "task_id", None);
+    let mut r#name = __args.bind(18446744073709551615, "name", Some(object::str_("n")));
+    let mut r#trigger_type = __args.bind(
+        18446744073709551615,
+        "trigger_type",
+        Some(object::str_("manual")),
+    );
+    let mut r#trigger_config =
+        __args.bind(18446744073709551615, "trigger_config", Some(Object::None));
+    let mut r#next_run_at = __args.bind(18446744073709551615, "next_run_at", Some(Object::None));
+    return object::call(
+        &object::name("backend.scheduling.background_tasks.BackgroundTask"),
+        Args::new(
+            vec![],
+            vec![
+                ("id", object::local(&r#task_id, "task_id")),
+                ("session_id", object::str_("t1")),
+                ("user_id", object::str_("u1")),
+                ("kind", object::str_("routine")),
+                ("name", object::local(&r#name, "name")),
+                ("instruction", object::str_("")),
+                (
+                    "trigger_type",
+                    object::local(&r#trigger_type, "trigger_type"),
+                ),
+                ("trigger_config", {
+                    let __left = object::local(&r#trigger_config, "trigger_config");
+                    if object::truthy(&__left) {
+                        __left
+                    } else {
+                        object::dict(vec![])
+                    }
+                }),
+                ("next_run_at", object::local(&r#next_run_at, "next_run_at")),
+            ],
+        ),
+    );
+    Object::None
+}
+
+fn r#_tool_extras(__args: Args) -> Object {
+    let mut r#name = __args.bind(0, "name", None);
     let mut r#spec = Object::Unbound;
     r#spec = object::call(
         &object::name("backend.tools.registry.TOOL_REGISTRY.get"),
@@ -45,111 +86,27 @@ fn r#_tool_extras(name__arg: String) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-        "unit/test_tools_background_task.py:39",
+        "unit/test_tools_background_task.py:61",
         Some(object::fstring(vec![
             object::str_("tool "),
             object::format_value(&object::local(&r#name, "name"), "r", ""),
             object::str_(" não registrada"),
         ])),
     );
-    return convert::to::<Object>(
-        &object::getattr(&object::local(&r#spec, "spec"), "extras"),
-        "unit/test_tools_background_task.py:40",
-    );
-    convert::to::<Object>(&Object::None, "unit/test_tools_background_task.py:37")
+    return object::getattr(&object::local(&r#spec, "spec"), "extras");
+    Object::None
 }
 
-fn r#_tool_extras__call(__args: Args) -> Object {
-    Object::from(r#_tool_extras(convert::to::<String>(
-        &__args.bind(0, "name", None),
-        "unit/test_tools_background_task.py:37",
-    )))
-}
-
-fn r#_fake_task(task_name__arg: String) -> Object {
-    let mut r#task_name = Object::from(task_name__arg);
-    let mut r#_FakeTask = Object::Unbound;
-    r#_FakeTask = classes::class(
-        "_FakeTask",
-        vec![],
+fn r#_fake_task(__args: Args) -> Object {
+    let mut r#task_name = __args.bind(0, "task_name", Some(object::str_("Minha tarefa")));
+    return r#_task(Args::new(
+        vec![object::str_("task-123")],
         vec![
-            (
-                "__init__",
-                object::func("__init__", {
-                    let r#task_name = r#task_name.clone();
-                    move |__args: Args| -> Object {
-                        let r#task_name = r#task_name.clone();
-                        let mut self__ = __args.bind(0, "self", None);
-                        object::setattr(
-                            &object::local(&self__, "self"),
-                            "id",
-                            object::str_("task-123"),
-                        );
-                        object::setattr(
-                            &object::local(&self__, "self"),
-                            "session_id",
-                            object::str_("t1"),
-                        );
-                        object::setattr(
-                            &object::local(&self__, "self"),
-                            "user_id",
-                            object::str_("u1"),
-                        );
-                        object::setattr(
-                            &object::local(&self__, "self"),
-                            "name",
-                            object::local(&r#task_name, "task_name"),
-                        );
-                        object::setattr(
-                            &object::local(&self__, "self"),
-                            "kind",
-                            object::str_("routine"),
-                        );
-                        object::setattr(
-                            &object::local(&self__, "self"),
-                            "trigger_type",
-                            object::str_("interval"),
-                        );
-                        Object::None
-                    }
-                }),
-            ),
-            (
-                "to_dict",
-                object::func("to_dict", {
-                    move |__args: Args| -> Object {
-                        let mut self__ = __args.bind(0, "self", None);
-                        return object::dict(vec![
-                            (
-                                object::str_("id"),
-                                object::getattr(&object::local(&self__, "self"), "id"),
-                            ),
-                            (
-                                object::str_("name"),
-                                object::getattr(&object::local(&self__, "self"), "name"),
-                            ),
-                        ]);
-                        Object::None
-                    }
-                }),
-            ),
+            ("name", object::local(&r#task_name, "task_name")),
+            ("trigger_type", object::str_("interval")),
         ],
-    );
-    return convert::to::<Object>(
-        &object::call(
-            &object::local(&r#_FakeTask, "_FakeTask"),
-            Args::new(vec![], vec![]),
-        ),
-        "unit/test_tools_background_task.py:56",
-    );
-    convert::to::<Object>(&Object::None, "unit/test_tools_background_task.py:43")
-}
-
-fn r#_fake_task__call(__args: Args) -> Object {
-    Object::from(r#_fake_task(convert::to::<String>(
-        &__args.bind(0, "task_name", Some(object::str_("Minha tarefa"))),
-        "unit/test_tools_background_task.py:43",
-    )))
+    ));
+    Object::None
 }
 
 fn r#test_cria_tarefa_rotina(__args: Args) -> Object {
@@ -170,7 +127,7 @@ fn r#test_cria_tarefa_rotina(__args: Args) -> Object {
             object::setattr(
                 &object::local(&r#mock_create, "mock_create"),
                 "return_value",
-                r#_fake_task__call(Args::new(vec![object::str_("Tarefa teste")], vec![])),
+                r#_fake_task(Args::new(vec![object::str_("Tarefa teste")], vec![])),
             );
             r#result = object::call(
                 &object::name("json.loads"),
@@ -211,7 +168,7 @@ fn r#test_cria_tarefa_rotina(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("created"),
             ),
-            "unit/test_tools_background_task.py:84",
+            "unit/test_tools_background_task.py:94",
             None,
         );
         object::assert_(
@@ -222,7 +179,7 @@ fn r#test_cria_tarefa_rotina(__args: Args) -> Object {
                 ),
                 &object::str_("task-123"),
             ),
-            "unit/test_tools_background_task.py:85",
+            "unit/test_tools_background_task.py:95",
             None,
         );
         Object::None
@@ -257,7 +214,7 @@ fn r#test_kind_invalido_retorna_erro(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_background_task.py:106",
+            "unit/test_tools_background_task.py:116",
             None,
         );
         Object::None
@@ -292,7 +249,7 @@ fn r#test_trigger_invalido_retorna_erro(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_background_task.py:127",
+            "unit/test_tools_background_task.py:137",
             None,
         );
         Object::None
@@ -333,7 +290,7 @@ fn r#test_sem_sessao_retorna_erro(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_background_task.py:148",
+            "unit/test_tools_background_task.py:158",
             None,
         );
         Object::None
@@ -342,7 +299,7 @@ fn r#test_sem_sessao_retorna_erro(__args: Args) -> Object {
 
 fn r#test_create_background_task_invalida_tasks(__args: Args) -> Object {
     let mut r#extras = Object::Unbound;
-    r#extras = r#_tool_extras__call(Args::new(
+    r#extras = r#_tool_extras(Args::new(
         vec![object::str_("create_background_task")],
         vec![],
     ));
@@ -351,7 +308,7 @@ fn r#test_create_background_task_invalida_tasks(__args: Args) -> Object {
             &object::str_("tasks"),
             &object::getattr(&object::local(&r#extras, "extras"), "invalidates"),
         ),
-        "unit/test_tools_background_task.py:159",
+        "unit/test_tools_background_task.py:169",
         None,
     );
     Object::None
@@ -359,7 +316,7 @@ fn r#test_create_background_task_invalida_tasks(__args: Args) -> Object {
 
 fn r#test_create_background_task_e_destrutiva(__args: Args) -> Object {
     let mut r#extras = Object::Unbound;
-    r#extras = r#_tool_extras__call(Args::new(
+    r#extras = r#_tool_extras(Args::new(
         vec![object::str_("create_background_task")],
         vec![],
     ));
@@ -368,7 +325,7 @@ fn r#test_create_background_task_e_destrutiva(__args: Args) -> Object {
             &object::getattr(&object::local(&r#extras, "extras"), "destructive"),
             &Object::Bool(false),
         ),
-        "unit/test_tools_background_task.py:164",
+        "unit/test_tools_background_task.py:174",
         None,
     );
     Object::None
@@ -380,7 +337,7 @@ fn r#test_schedule_task_parses_natural_language_and_creates_routine(__args: Args
         let mut r#fake = Object::Unbound;
         let mut r#mock_create = Object::Unbound;
         let mut r#result = Object::Unbound;
-        r#fake = r#_fake_task__call(Args::new(vec![object::str_("Resumo diário")], vec![]));
+        r#fake = r#_fake_task(Args::new(vec![object::str_("Resumo diário")], vec![]));
         object::setattr(
             &object::local(&r#fake, "fake"),
             "next_run_at",
@@ -425,7 +382,7 @@ fn r#test_schedule_task_parses_natural_language_and_creates_routine(__args: Args
                     &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                     &object::str_("created"),
                 ),
-                "unit/test_tools_background_task.py:191",
+                "unit/test_tools_background_task.py:201",
                 None,
             );
             object::assert_(
@@ -436,7 +393,7 @@ fn r#test_schedule_task_parses_natural_language_and_creates_routine(__args: Args
                     ),
                     &object::str_("0 9 * * *"),
                 ),
-                "unit/test_tools_background_task.py:192",
+                "unit/test_tools_background_task.py:202",
                 None,
             );
             object::assert_(
@@ -447,7 +404,7 @@ fn r#test_schedule_task_parses_natural_language_and_creates_routine(__args: Args
                     ),
                     &object::str_("2026-07-22T09:00:00+00:00"),
                 ),
-                "unit/test_tools_background_task.py:193",
+                "unit/test_tools_background_task.py:203",
                 None,
             );
             object::call_method(
@@ -467,7 +424,7 @@ fn r#test_schedule_task_parses_natural_language_and_creates_routine(__args: Args
                     ),
                     &object::str_("interval"),
                 ),
-                "unit/test_tools_background_task.py:196",
+                "unit/test_tools_background_task.py:206",
                 None,
             );
             object::assert_(
@@ -478,7 +435,7 @@ fn r#test_schedule_task_parses_natural_language_and_creates_routine(__args: Args
                     ),
                     &object::dict(vec![(object::str_("cron_expr"), object::str_("0 9 * * *"))]),
                 ),
-                "unit/test_tools_background_task.py:197",
+                "unit/test_tools_background_task.py:207",
                 None,
             );
             object::assert_(
@@ -489,7 +446,7 @@ fn r#test_schedule_task_parses_natural_language_and_creates_routine(__args: Args
                     ),
                     &object::str_("routine"),
                 ),
-                "unit/test_tools_background_task.py:198",
+                "unit/test_tools_background_task.py:208",
                 None,
             );
             Flow::Normal
@@ -542,7 +499,7 @@ fn r#test_schedule_task_ambiguous_when_returns_error_without_creating(__args: Ar
                     &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                     &object::str_("error"),
                 ),
-                "unit/test_tools_background_task.py:218",
+                "unit/test_tools_background_task.py:228",
                 None,
             );
             object::call_method(
@@ -594,69 +551,25 @@ fn r#test_schedule_task_missing_session_returns_error(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_background_task.py:233",
+            "unit/test_tools_background_task.py:243",
             None,
         );
         Object::None
     })
 }
 
-fn r#_fake_subagent_task(task_id__arg: String, next_run_at__arg: String) -> Object {
-    let mut r#task_id = Object::from(task_id__arg);
-    let mut r#next_run_at = Object::from(next_run_at__arg);
-    let mut r#_FakeTask = Object::Unbound;
-    r#_FakeTask = classes::class(
-        "_FakeTask",
-        vec![],
-        vec![(
-            "__init__",
-            object::func("__init__", {
-                let r#next_run_at = r#next_run_at.clone();
-                let r#task_id = r#task_id.clone();
-                move |__args: Args| -> Object {
-                    let r#next_run_at = r#next_run_at.clone();
-                    let r#task_id = r#task_id.clone();
-                    let mut self__ = __args.bind(0, "self", None);
-                    object::setattr(
-                        &object::local(&self__, "self"),
-                        "id",
-                        object::local(&r#task_id, "task_id"),
-                    );
-                    object::setattr(
-                        &object::local(&self__, "self"),
-                        "next_run_at",
-                        object::local(&r#next_run_at, "next_run_at"),
-                    );
-                    Object::None
-                }
-            }),
-        )],
+fn r#_fake_subagent_task(__args: Args) -> Object {
+    let mut r#task_id = __args.bind(0, "task_id", Some(object::str_("task-sub-1")));
+    let mut r#next_run_at = __args.bind(
+        1,
+        "next_run_at",
+        Some(object::str_("2026-07-23T12:00:00+00:00")),
     );
-    return convert::to::<Object>(
-        &object::call(
-            &object::local(&r#_FakeTask, "_FakeTask"),
-            Args::new(vec![], vec![]),
-        ),
-        "unit/test_tools_background_task.py:249",
-    );
-    convert::to::<Object>(&Object::None, "unit/test_tools_background_task.py:241")
-}
-
-fn r#_fake_subagent_task__call(__args: Args) -> Object {
-    Object::from(r#_fake_subagent_task(
-        convert::to::<String>(
-            &__args.bind(0, "task_id", Some(object::str_("task-sub-1"))),
-            "unit/test_tools_background_task.py:241",
-        ),
-        convert::to::<String>(
-            &__args.bind(
-                1,
-                "next_run_at",
-                Some(object::str_("2026-07-23T12:00:00+00:00")),
-            ),
-            "unit/test_tools_background_task.py:241",
-        ),
-    ))
+    return r#_task(Args::new(
+        vec![object::local(&r#task_id, "task_id")],
+        vec![("next_run_at", object::local(&r#next_run_at, "next_run_at"))],
+    ));
+    Object::None
 }
 
 fn r#test_schedule_subagent_task_agenda_coder_com_sucesso(__args: Args) -> Object {
@@ -679,7 +592,7 @@ fn r#test_schedule_subagent_task_agenda_coder_com_sucesso(__args: Args) -> Objec
                             vec![],
                             vec![(
                                 "return_value",
-                                r#_fake_subagent_task__call(Args::new(vec![], vec![])),
+                                r#_fake_subagent_task(Args::new(vec![], vec![])),
                             )],
                         ),
                     ),
@@ -711,7 +624,7 @@ fn r#test_schedule_subagent_task_agenda_coder_com_sucesso(__args: Args) -> Objec
                     &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                     &object::str_("created"),
                 ),
-                "unit/test_tools_background_task.py:267",
+                "unit/test_tools_background_task.py:272",
                 None,
             );
             object::assert_(
@@ -722,7 +635,7 @@ fn r#test_schedule_subagent_task_agenda_coder_com_sucesso(__args: Args) -> Objec
                     ),
                     &object::str_("task-sub-1"),
                 ),
-                "unit/test_tools_background_task.py:268",
+                "unit/test_tools_background_task.py:273",
                 None,
             );
             object::assert_(
@@ -733,7 +646,7 @@ fn r#test_schedule_subagent_task_agenda_coder_com_sucesso(__args: Args) -> Objec
                     ),
                     &object::str_("coder"),
                 ),
-                "unit/test_tools_background_task.py:269",
+                "unit/test_tools_background_task.py:274",
                 None,
             );
             object::assert_(
@@ -741,7 +654,7 @@ fn r#test_schedule_subagent_task_agenda_coder_com_sucesso(__args: Args) -> Objec
                     &object::getitem(&object::local(&r#result, "result"), &object::str_("run_at")),
                     &object::str_("2026-07-23T12:00:00+00:00"),
                 ),
-                "unit/test_tools_background_task.py:270",
+                "unit/test_tools_background_task.py:275",
                 None,
             );
             let __values8 = object::unpack(
@@ -758,7 +671,7 @@ fn r#test_schedule_subagent_task_agenda_coder_com_sucesso(__args: Args) -> Objec
                     ),
                     &object::str_("once"),
                 ),
-                "unit/test_tools_background_task.py:272",
+                "unit/test_tools_background_task.py:277",
                 None,
             );
             object::assert_(
@@ -769,7 +682,7 @@ fn r#test_schedule_subagent_task_agenda_coder_com_sucesso(__args: Args) -> Objec
                     ),
                     &object::dict(vec![(object::str_("subagent_type"), object::str_("coder"))]),
                 ),
-                "unit/test_tools_background_task.py:273",
+                "unit/test_tools_background_task.py:278",
                 None,
             );
             object::assert_(
@@ -780,7 +693,7 @@ fn r#test_schedule_subagent_task_agenda_coder_com_sucesso(__args: Args) -> Objec
                     ),
                     &Object::None,
                 ),
-                "unit/test_tools_background_task.py:274",
+                "unit/test_tools_background_task.py:279",
                 None,
             );
             Flow::Normal
@@ -816,7 +729,7 @@ fn r#test_schedule_subagent_task_agenda_qualquer_soul_do_catalogo(__args: Args) 
                             vec![],
                             vec![(
                                 "return_value",
-                                r#_fake_subagent_task__call(Args::new(vec![], vec![])),
+                                r#_fake_subagent_task(Args::new(vec![], vec![])),
                             )],
                         ),
                     ),
@@ -848,7 +761,7 @@ fn r#test_schedule_subagent_task_agenda_qualquer_soul_do_catalogo(__args: Args) 
                     &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                     &object::str_("created"),
                 ),
-                "unit/test_tools_background_task.py:299",
+                "unit/test_tools_background_task.py:304",
                 None,
             );
             object::assert_(
@@ -859,7 +772,7 @@ fn r#test_schedule_subagent_task_agenda_qualquer_soul_do_catalogo(__args: Args) 
                     ),
                     &object::local(&r#soul, "soul"),
                 ),
-                "unit/test_tools_background_task.py:300",
+                "unit/test_tools_background_task.py:305",
                 None,
             );
             let __values11 = object::unpack(
@@ -879,7 +792,7 @@ fn r#test_schedule_subagent_task_agenda_qualquer_soul_do_catalogo(__args: Args) 
                         object::local(&r#soul, "soul"),
                     )]),
                 ),
-                "unit/test_tools_background_task.py:302",
+                "unit/test_tools_background_task.py:307",
                 None,
             );
             Flow::Normal
@@ -938,7 +851,7 @@ fn r#test_schedule_subagent_task_tipo_invalido_nao_cria_tarefa(__args: Args) -> 
                     &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                     &object::str_("error"),
                 ),
-                "unit/test_tools_background_task.py:320",
+                "unit/test_tools_background_task.py:325",
                 None,
             );
             object::assert_(
@@ -946,7 +859,7 @@ fn r#test_schedule_subagent_task_tipo_invalido_nao_cria_tarefa(__args: Args) -> 
                     &object::str_("subagent_type inválido"),
                     &object::getitem(&object::local(&r#result, "result"), &object::str_("error")),
                 ),
-                "unit/test_tools_background_task.py:321",
+                "unit/test_tools_background_task.py:326",
                 None,
             );
             object::call_method(
@@ -1010,7 +923,7 @@ fn r#test_schedule_subagent_task_horario_nao_reconhecido_retorna_erro(__args: Ar
                     &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                     &object::str_("error"),
                 ),
-                "unit/test_tools_background_task.py:340",
+                "unit/test_tools_background_task.py:345",
                 None,
             );
             object::call_method(
@@ -1062,7 +975,7 @@ fn r#test_schedule_subagent_task_missing_session_returns_error(__args: Args) -> 
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_background_task.py:355",
+            "unit/test_tools_background_task.py:360",
             None,
         );
         Object::None
@@ -1086,7 +999,7 @@ fn r#test_schedule_subagent_task_devolve_capability_token_valido(__args: Args) -
                             vec![],
                             vec![(
                                 "return_value",
-                                r#_fake_subagent_task__call(Args::new(
+                                r#_fake_subagent_task(Args::new(
                                     vec![],
                                     vec![("task_id", object::str_("task-sub-tok"))],
                                 )),
@@ -1134,7 +1047,7 @@ fn r#test_schedule_subagent_task_devolve_capability_token_valido(__args: Args) -
                     Args::new(vec![object::str_("task-sub-tok")], vec![]),
                 ),
             ),
-            "unit/test_tools_background_task.py:373",
+            "unit/test_tools_background_task.py:378",
             None,
         );
         Object::None
@@ -1146,7 +1059,7 @@ fn r#test_schedule_subagent_task_correlation_id_dedupa_sem_criar_duplicata(__arg
         let mut r#existing = Object::Unbound;
         let mut r#mock_create = Object::Unbound;
         let mut r#result = Object::Unbound;
-        r#existing = r#_fake_subagent_task__call(Args::new(
+        r#existing = r#_fake_subagent_task(Args::new(
             vec![],
             vec![("task_id", object::str_("task-existing"))],
         ));
@@ -1240,7 +1153,7 @@ fn r#test_schedule_subagent_task_correlation_id_dedupa_sem_criar_duplicata(__arg
                 ),
                 &object::str_("task-existing"),
             ),
-            "unit/test_tools_background_task.py:405",
+            "unit/test_tools_background_task.py:410",
             None,
         );
         object::assert_(
@@ -1252,7 +1165,7 @@ fn r#test_schedule_subagent_task_correlation_id_dedupa_sem_criar_duplicata(__arg
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_tools_background_task.py:406",
+            "unit/test_tools_background_task.py:411",
             None,
         );
         object::call_method(
@@ -1298,7 +1211,7 @@ fn r#test_schedule_subagent_task_correlation_id_ausente_nao_tenta_dedupar(__args
                                 vec![],
                                 vec![(
                                     "return_value",
-                                    r#_fake_subagent_task__call(Args::new(vec![], vec![])),
+                                    r#_fake_subagent_task(Args::new(vec![], vec![])),
                                 )],
                             ),
                         ),
@@ -1346,55 +1259,13 @@ fn r#test_schedule_subagent_task_correlation_id_ausente_nao_tenta_dedupar(__args
 fn r#_fake_task_status(__args: Args) -> Object {
     let mut r#task_id = __args.bind(0, "task_id", None);
     let mut r#trigger_config = __args.bind(1, "trigger_config", None);
-    let mut r#_FakeTask = Object::Unbound;
-    r#_FakeTask = classes::class(
-        "_FakeTask",
-        vec![],
+    return r#_task(Args::new(
+        vec![object::local(&r#task_id, "task_id")],
         vec![(
-            "__init__",
-            object::func("__init__", {
-                let r#task_id = r#task_id.clone();
-                let r#trigger_config = r#trigger_config.clone();
-                move |__args: Args| -> Object {
-                    let r#task_id = r#task_id.clone();
-                    let r#trigger_config = r#trigger_config.clone();
-                    let mut self__ = __args.bind(0, "self", None);
-                    object::setattr(
-                        &object::local(&self__, "self"),
-                        "id",
-                        object::local(&r#task_id, "task_id"),
-                    );
-                    object::setattr(
-                        &object::local(&self__, "self"),
-                        "session_id",
-                        object::str_("t1"),
-                    );
-                    object::setattr(&object::local(&self__, "self"), "name", object::str_("n"));
-                    object::setattr(
-                        &object::local(&self__, "self"),
-                        "kind",
-                        object::str_("routine"),
-                    );
-                    object::setattr(
-                        &object::local(&self__, "self"),
-                        "enabled",
-                        Object::Bool(true),
-                    );
-                    object::setattr(&object::local(&self__, "self"), "last_run_at", Object::None);
-                    object::setattr(
-                        &object::local(&self__, "self"),
-                        "trigger_config",
-                        object::local(&r#trigger_config, "trigger_config"),
-                    );
-                    Object::None
-                }
-            }),
+            "trigger_config",
+            object::local(&r#trigger_config, "trigger_config"),
         )],
-    );
-    return object::call(
-        &object::local(&r#_FakeTask, "_FakeTask"),
-        Args::new(vec![], vec![]),
-    );
+    ));
     Object::None
 }
 
@@ -1478,7 +1349,7 @@ fn r#test_get_task_status_sem_subagent_type_nao_exige_token(__args: Args) -> Obj
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_tools_background_task.py:468",
+            "unit/test_tools_background_task.py:463",
             None,
         );
         Object::None
@@ -1615,7 +1486,7 @@ fn r#test_get_task_status_com_subagent_type_exige_token_valido(__args: Args) -> 
                 ),
                 &object::str_("error"),
             ),
-            "unit/test_tools_background_task.py:498",
+            "unit/test_tools_background_task.py:493",
             None,
         );
         object::assert_(
@@ -1626,7 +1497,7 @@ fn r#test_get_task_status_com_subagent_type_exige_token_valido(__args: Args) -> 
                 ),
                 &object::str_("error"),
             ),
-            "unit/test_tools_background_task.py:499",
+            "unit/test_tools_background_task.py:494",
             None,
         );
         object::assert_(
@@ -1637,7 +1508,7 @@ fn r#test_get_task_status_com_subagent_type_exige_token_valido(__args: Args) -> 
                 ),
                 &object::str_("ok"),
             ),
-            "unit/test_tools_background_task.py:500",
+            "unit/test_tools_background_task.py:495",
             None,
         );
         Object::None
@@ -1736,7 +1607,7 @@ fn r#test_get_task_status_token_de_outra_task_e_rejeitado(__args: Args) -> Objec
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_background_task.py:526",
+            "unit/test_tools_background_task.py:521",
             None,
         );
         Object::None
@@ -1831,7 +1702,7 @@ fn r#test_get_task_result_sem_subagent_type_nao_exige_token(__args: Args) -> Obj
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_tools_background_task.py:551",
+            "unit/test_tools_background_task.py:546",
             None,
         );
         Object::None
@@ -1958,7 +1829,7 @@ fn r#test_get_task_result_com_subagent_type_exige_token_valido(__args: Args) -> 
                 ),
                 &object::str_("error"),
             ),
-            "unit/test_tools_background_task.py:583",
+            "unit/test_tools_background_task.py:578",
             None,
         );
         object::assert_(
@@ -1969,7 +1840,7 @@ fn r#test_get_task_result_com_subagent_type_exige_token_valido(__args: Args) -> 
                 ),
                 &object::str_("ok"),
             ),
-            "unit/test_tools_background_task.py:584",
+            "unit/test_tools_background_task.py:579",
             None,
         );
         Object::None
@@ -1981,7 +1852,7 @@ fn r#test_toggle_desativa_tarefa(__args: Args) -> Object {
         let mut r#fake = Object::Unbound;
         let mut r#mock_update = Object::Unbound;
         let mut r#result = Object::Unbound;
-        r#fake = r#_fake_task__call(Args::new(vec![object::str_("Rotina X")], vec![]));
+        r#fake = r#_fake_task(Args::new(vec![object::str_("Rotina X")], vec![]));
         object::setattr(
             &object::local(&r#fake, "fake"),
             "enabled",
@@ -2040,7 +1911,7 @@ fn r#test_toggle_desativa_tarefa(__args: Args) -> Object {
                     (object::str_("enabled"), Object::Bool(false)),
                 ]),
             ),
-            "unit/test_tools_background_task.py:604",
+            "unit/test_tools_background_task.py:599",
             None,
         );
         object::call_method(
@@ -2103,7 +1974,7 @@ fn r#test_toggle_tarefa_inexistente_retorna_erro(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_background_task.py:618",
+            "unit/test_tools_background_task.py:613",
             None,
         );
         Object::None
@@ -2157,7 +2028,7 @@ fn r#test_delete_remove_tarefa(__args: Args) -> Object {
                     (object::str_("task_id"), object::str_("task-123")),
                 ]),
             ),
-            "unit/test_tools_background_task.py:634",
+            "unit/test_tools_background_task.py:629",
             None,
         );
         object::call_method(
@@ -2211,7 +2082,7 @@ fn r#test_delete_e_idempotente_ja_removida_nao_lanca(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("ok"),
             ),
-            "unit/test_tools_background_task.py:648",
+            "unit/test_tools_background_task.py:643",
             None,
         );
         Object::None
@@ -2225,7 +2096,7 @@ fn r#test_run_now_dispara_execucao_em_background(__args: Args) -> Object {
         let mut r#mock_log = Object::Unbound;
         let mut r#mock_run = Object::Unbound;
         let mut r#result = Object::Unbound;
-        r#fake = r#_fake_task__call(Args::new(vec![object::str_("Rotina Y")], vec![]));
+        r#fake = r#_fake_task(Args::new(vec![object::str_("Rotina Y")], vec![]));
         let __manager60 = object::call(
             &object::name("unittest.mock.patch"),
             Args::new(
@@ -2323,7 +2194,7 @@ fn r#test_run_now_dispara_execucao_em_background(__args: Args) -> Object {
                     (object::str_("task_id"), object::str_("task-123")),
                 ]),
             ),
-            "unit/test_tools_background_task.py:675",
+            "unit/test_tools_background_task.py:670",
             None,
         );
         object::call_method(
@@ -2354,7 +2225,7 @@ fn r#test_run_now_dispara_execucao_em_background(__args: Args) -> Object {
                     (object::str_("user_id"), object::str_("u1")),
                 ]),
             ),
-            "unit/test_tools_background_task.py:678",
+            "unit/test_tools_background_task.py:673",
             None,
         );
         Object::None
@@ -2435,7 +2306,7 @@ fn r#test_run_now_tarefa_inexistente_retorna_erro_sem_disparar(__args: Args) -> 
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_background_task.py:702",
+            "unit/test_tools_background_task.py:697",
             None,
         );
         object::call_method(
@@ -2452,7 +2323,7 @@ fn r#test_run_now_recusa_tarefa_de_outra_sessao(__args: Args) -> Object {
         let mut r#fake = Object::Unbound;
         let mut r#mock_run = Object::Unbound;
         let mut r#result = Object::Unbound;
-        r#fake = r#_fake_task__call(Args::new(vec![object::str_("Rotina estrangeira")], vec![]));
+        r#fake = r#_fake_task(Args::new(vec![object::str_("Rotina estrangeira")], vec![]));
         let __manager68 = object::call(
             &object::name("unittest.mock.patch"),
             Args::new(
@@ -2535,7 +2406,7 @@ fn r#test_run_now_recusa_tarefa_de_outra_sessao(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_tools_background_task.py:725",
+            "unit/test_tools_background_task.py:720",
             None,
         );
         object::assert_(
@@ -2543,7 +2414,7 @@ fn r#test_run_now_recusa_tarefa_de_outra_sessao(__args: Args) -> Object {
                 &object::str_("não pertence"),
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("error")),
             ),
-            "unit/test_tools_background_task.py:726",
+            "unit/test_tools_background_task.py:721",
             None,
         );
         object::call_method(

@@ -59,7 +59,7 @@ fn r#TestBuildSoftEnv__test_descarta_segredos_mas_mantem_essenciais(__args: Args
             ),
             &object::str_("C:\\Windows"),
         ),
-        "unit/test_sandbox_windows.py:34",
+        "unit/test_sandbox_windows.py:40",
         None,
     );
     object::assert_(
@@ -67,7 +67,7 @@ fn r#TestBuildSoftEnv__test_descarta_segredos_mas_mantem_essenciais(__args: Args
             &object::getitem(&object::local(&r#result, "result"), &object::str_("PATH")),
             &object::getitem(&object::local(&r#env, "env"), &object::str_("PATH")),
         ),
-        "unit/test_sandbox_windows.py:35",
+        "unit/test_sandbox_windows.py:41",
         None,
     );
     object::assert_(
@@ -78,7 +78,7 @@ fn r#TestBuildSoftEnv__test_descarta_segredos_mas_mantem_essenciais(__args: Args
             ),
             &object::str_("0"),
         ),
-        "unit/test_sandbox_windows.py:36",
+        "unit/test_sandbox_windows.py:42",
         None,
     );
     object::assert_(
@@ -86,7 +86,7 @@ fn r#TestBuildSoftEnv__test_descarta_segredos_mas_mantem_essenciais(__args: Args
             &object::str_("OPENAI_API_KEY"),
             &object::local(&r#result, "result"),
         ),
-        "unit/test_sandbox_windows.py:37",
+        "unit/test_sandbox_windows.py:43",
         None,
     );
     object::assert_(
@@ -94,7 +94,7 @@ fn r#TestBuildSoftEnv__test_descarta_segredos_mas_mantem_essenciais(__args: Args
             &object::str_("VECTORA_TOKEN"),
             &object::local(&r#result, "result"),
         ),
-        "unit/test_sandbox_windows.py:38",
+        "unit/test_sandbox_windows.py:44",
         None,
     );
     object::assert_(
@@ -102,7 +102,7 @@ fn r#TestBuildSoftEnv__test_descarta_segredos_mas_mantem_essenciais(__args: Args
             &object::str_("AWS_SECRET_ACCESS_KEY"),
             &object::local(&r#result, "result"),
         ),
-        "unit/test_sandbox_windows.py:39",
+        "unit/test_sandbox_windows.py:45",
         None,
     );
     Object::None
@@ -145,7 +145,7 @@ fn r#TestBuildSoftEnv__test_mantem_todas_as_vars_vectora_sandbox(__args: Args) -
             ),
             &object::str_("1"),
         ),
-        "unit/test_sandbox_windows.py:50",
+        "unit/test_sandbox_windows.py:58",
         None,
     );
     object::assert_(
@@ -156,7 +156,7 @@ fn r#TestBuildSoftEnv__test_mantem_todas_as_vars_vectora_sandbox(__args: Args) -
             ),
             &object::str_("C:\\ws"),
         ),
-        "unit/test_sandbox_windows.py:51",
+        "unit/test_sandbox_windows.py:59",
         None,
     );
     Object::None
@@ -196,7 +196,7 @@ fn r#TestBuildSoftEnv__test_merge_extra_sobrescreve(__args: Args) -> Object {
             ),
             &object::str_("1"),
         ),
-        "unit/test_sandbox_windows.py:56",
+        "unit/test_sandbox_windows.py:64",
         None,
     );
     Object::None
@@ -285,7 +285,7 @@ fn r#TestAssignJobObject__test_degrada_pra_none_quando_kernel32_indisponivel(
             ),
             &Object::None,
         ),
-        "unit/test_sandbox_windows.py:67",
+        "unit/test_sandbox_windows.py:77",
         None,
     );
     Object::None
@@ -473,7 +473,7 @@ fn r#TestAssignJobObject__test_associa_processo_quando_tudo_disponivel(__args: A
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#handle, "handle"), &Object::Int(111)),
-        "unit/test_sandbox_windows.py:107",
+        "unit/test_sandbox_windows.py:121",
         None,
     );
     object::assert_(
@@ -481,7 +481,7 @@ fn r#TestAssignJobObject__test_associa_processo_quando_tudo_disponivel(__args: A
             &object::getitem(&object::local(&r#calls, "calls"), &object::str_("assign")),
             &object::tuple(vec![Object::Int(111), Object::Int(222)]),
         ),
-        "unit/test_sandbox_windows.py:108",
+        "unit/test_sandbox_windows.py:122",
         None,
     );
     object::assert_(
@@ -489,7 +489,7 @@ fn r#TestAssignJobObject__test_associa_processo_quando_tudo_disponivel(__args: A
             &object::local(&r#closed_handles, "closed_handles"),
             &object::list(vec![Object::Int(222)]),
         ),
-        "unit/test_sandbox_windows.py:110",
+        "unit/test_sandbox_windows.py:124",
         None,
     );
     Object::None

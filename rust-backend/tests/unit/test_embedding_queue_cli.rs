@@ -83,7 +83,7 @@ fn r#test_cutover_requires_offline_flag(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_embedding_queue_cli.py:19",
+            "unit/test_embedding_queue_cli.py:22",
             None,
         );
         object::call_method(
@@ -143,7 +143,7 @@ fn r#test_cutover_invokes_resolver_and_closes_pool(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#migrate, "migrate"), "await_args"),
                 &Object::None,
             ),
-            "unit/test_embedding_queue_cli.py:32",
+            "unit/test_embedding_queue_cli.py:35",
             None,
         );
         r#kwargs = object::getattr(
@@ -158,7 +158,7 @@ fn r#test_cutover_invokes_resolver_and_closes_pool(__args: Args) -> Object {
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_embedding_queue_cli.py:34",
+            "unit/test_embedding_queue_cli.py:37",
             None,
         );
         object::assert_(
@@ -169,7 +169,7 @@ fn r#test_cutover_invokes_resolver_and_closes_pool(__args: Args) -> Object {
                 ),
                 &object::str_("complete"),
             ),
-            "unit/test_embedding_queue_cli.py:35",
+            "unit/test_embedding_queue_cli.py:38",
             None,
         );
         object::call_method(

@@ -331,7 +331,7 @@ fn r#TestRagSettingsEndpoints__test_get_returns_runtime_settings(__args: Args) -
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_rag_handler.py:88",
+            "unit/test_rag_handler.py:98",
             None,
         );
         object::assert_(
@@ -342,7 +342,7 @@ fn r#TestRagSettingsEndpoints__test_get_returns_runtime_settings(__args: Args) -
                 ),
                 &Object::Int(5),
             ),
-            "unit/test_rag_handler.py:89",
+            "unit/test_rag_handler.py:99",
             None,
         );
         object::assert_(
@@ -350,7 +350,7 @@ fn r#TestRagSettingsEndpoints__test_get_returns_runtime_settings(__args: Args) -
                 &object::getitem(&object::local(&r#out, "out"), &object::str_("embed_model")),
                 &object::str_(""),
             ),
-            "unit/test_rag_handler.py:90",
+            "unit/test_rag_handler.py:100",
             None,
         );
         object::assert_(
@@ -358,7 +358,7 @@ fn r#TestRagSettingsEndpoints__test_get_returns_runtime_settings(__args: Args) -
                 &object::getitem(&object::local(&r#out, "out"), &object::str_("rerank_model")),
                 &object::str_(""),
             ),
-            "unit/test_rag_handler.py:91",
+            "unit/test_rag_handler.py:101",
             None,
         );
         object::assert_(
@@ -366,7 +366,7 @@ fn r#TestRagSettingsEndpoints__test_get_returns_runtime_settings(__args: Args) -
                 &object::str_("embed_provider"),
                 &object::local(&r#out, "out"),
             ),
-            "unit/test_rag_handler.py:92",
+            "unit/test_rag_handler.py:102",
             None,
         );
         object::assert_(
@@ -374,7 +374,7 @@ fn r#TestRagSettingsEndpoints__test_get_returns_runtime_settings(__args: Args) -
                 &object::str_("rerank_provider"),
                 &object::local(&r#out, "out"),
             ),
-            "unit/test_rag_handler.py:93",
+            "unit/test_rag_handler.py:103",
             None,
         );
         object::assert_(
@@ -382,7 +382,7 @@ fn r#TestRagSettingsEndpoints__test_get_returns_runtime_settings(__args: Args) -
                 &object::str_("rerank_provider_available"),
                 &object::local(&r#out, "out"),
             ),
-            "unit/test_rag_handler.py:94",
+            "unit/test_rag_handler.py:104",
             None,
         );
         Object::None
@@ -451,7 +451,7 @@ fn r#TestRagSettingsEndpoints__test_patch_updates_and_returns(__args: Args) -> O
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_rag_handler.py:108",
+            "unit/test_rag_handler.py:118",
             None,
         );
         object::assert_(
@@ -462,7 +462,7 @@ fn r#TestRagSettingsEndpoints__test_patch_updates_and_returns(__args: Args) -> O
                 ),
                 &Object::Int(9),
             ),
-            "unit/test_rag_handler.py:109",
+            "unit/test_rag_handler.py:119",
             None,
         );
         Object::None
@@ -540,7 +540,7 @@ fn r#TestRagCollections__test_list_empty_when_backend_has_no_collections(__args:
                 &object::local(&r#out, "out"),
                 &object::dict(vec![(object::str_("collections"), object::list(vec![]))]),
             ),
-            "unit/test_rag_handler.py:123",
+            "unit/test_rag_handler.py:133",
             None,
         );
         Object::None
@@ -607,7 +607,7 @@ fn r#TestRagCollections__test_delete_raises_404_when_collection_missing(__args: 
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_rag_handler.py:138",
+            "unit/test_rag_handler.py:148",
             None,
         );
         Object::None
@@ -691,7 +691,7 @@ fn r#TestWorkspaceRagSummary__test_empty_when_no_collections(__args: Args) -> Ob
                 &object::local(&r#out, "out"),
                 &object::dict(vec![(object::str_("collections"), object::list(vec![]))]),
             ),
-            "unit/test_rag_handler.py:159",
+            "unit/test_rag_handler.py:169",
             None,
         );
         Object::None
@@ -793,7 +793,7 @@ fn r#TestWorkspaceRagSummary__test_counts_only_rows_matching_workspace_id(__args
                     ])]),
                 )]),
             ),
-            "unit/test_rag_handler.py:180",
+            "unit/test_rag_handler.py:190",
             None,
         );
         Object::None
@@ -867,7 +867,7 @@ fn r#TestWorkspaceRagSummary__test_omits_collections_with_zero_matches(__args: A
                 &object::local(&r#out, "out"),
                 &object::dict(vec![(object::str_("collections"), object::list(vec![]))]),
             ),
-            "unit/test_rag_handler.py:195",
+            "unit/test_rag_handler.py:205",
             None,
         );
         Object::None
@@ -955,7 +955,7 @@ fn r#TestWorkspaceRagSummary__test_tolerates_one_broken_collection_and_still_rep
                     ])]),
                 )]),
             ),
-            "unit/test_rag_handler.py:217",
+            "unit/test_rag_handler.py:227",
             None,
         );
         Object::None
@@ -1043,7 +1043,7 @@ fn r#TestRagSearch__test_search_with_explicit_collection_returns_sorted_results(
                 &object::getitem(&object::local(&r#out, "out"), &object::str_("query")),
                 &object::str_("oi"),
             ),
-            "unit/test_rag_handler.py:245",
+            "unit/test_rag_handler.py:255",
             None,
         );
         object::assert_(
@@ -1065,7 +1065,7 @@ fn r#TestRagSearch__test_search_with_explicit_collection_returns_sorted_results(
                 },
                 &object::list(vec![object::str_("a"), object::str_("b")]),
             ),
-            "unit/test_rag_handler.py:246",
+            "unit/test_rag_handler.py:256",
             None,
         );
         object::assert_(
@@ -1093,7 +1093,7 @@ fn r#TestRagSearch__test_search_with_explicit_collection_returns_sorted_results(
                     vec![],
                 ),
             ),
-            "unit/test_rag_handler.py:247",
+            "unit/test_rag_handler.py:257",
             None,
         );
         Object::None
@@ -1167,7 +1167,7 @@ fn r#TestRagSearch__test_search_without_collection_or_workspace_falls_back_to_ar
                 &object::getitem(&object::local(&r#kwargs, "kwargs"), &object::str_("query")),
                 &object::str_("oi"),
             ),
-            "unit/test_rag_handler.py:262",
+            "unit/test_rag_handler.py:272",
             None,
         );
         object::assert_(
@@ -1178,7 +1178,7 @@ fn r#TestRagSearch__test_search_without_collection_or_workspace_falls_back_to_ar
                 ),
                 &object::str_("articles"),
             ),
-            "unit/test_rag_handler.py:263",
+            "unit/test_rag_handler.py:273",
             None,
         );
         object::assert_(
@@ -1186,7 +1186,7 @@ fn r#TestRagSearch__test_search_without_collection_or_workspace_falls_back_to_ar
                 &object::getitem(&object::local(&r#kwargs, "kwargs"), &object::str_("limit")),
                 &Object::Int(5),
             ),
-            "unit/test_rag_handler.py:264",
+            "unit/test_rag_handler.py:274",
             None,
         );
         object::assert_(
@@ -1194,7 +1194,7 @@ fn r#TestRagSearch__test_search_without_collection_or_workspace_falls_back_to_ar
                 &object::getitem(&object::local(&r#out, "out"), &object::str_("results")),
                 &object::list(vec![]),
             ),
-            "unit/test_rag_handler.py:265",
+            "unit/test_rag_handler.py:275",
             None,
         );
         Object::None
@@ -1292,7 +1292,7 @@ fn r#TestRagSearch__test_search_with_workspace_but_nothing_indexed_returns_empty
                 &object::local(&r#out, "out"),
                 &object::dict(vec![(object::str_("results"), object::list(vec![]))]),
             ),
-            "unit/test_rag_handler.py:288",
+            "unit/test_rag_handler.py:298",
             None,
         );
         Object::None
@@ -1457,7 +1457,7 @@ fn r#TestRagCollectionsRealLanceDB__test_list_collections_shape_with_real_table(
                     vec![],
                 ),
             ),
-            "unit/test_rag_handler.py:355",
+            "unit/test_rag_handler.py:367",
             None,
         );
         object::assert_(
@@ -1474,7 +1474,7 @@ fn r#TestRagCollectionsRealLanceDB__test_list_collections_shape_with_real_table(
                     vec![],
                 ),
             ),
-            "unit/test_rag_handler.py:356",
+            "unit/test_rag_handler.py:368",
             None,
         );
         object::assert_(
@@ -1491,7 +1491,7 @@ fn r#TestRagCollectionsRealLanceDB__test_list_collections_shape_with_real_table(
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_rag_handler.py:357",
+            "unit/test_rag_handler.py:369",
             None,
         );
         r#collection = object::getitem(
@@ -1512,7 +1512,7 @@ fn r#TestRagCollectionsRealLanceDB__test_list_collections_shape_with_real_table(
                     vec![],
                 ),
             ),
-            "unit/test_rag_handler.py:359",
+            "unit/test_rag_handler.py:371",
             None,
         );
         object::assert_(
@@ -1529,7 +1529,7 @@ fn r#TestRagCollectionsRealLanceDB__test_list_collections_shape_with_real_table(
                     vec![],
                 ),
             ),
-            "unit/test_rag_handler.py:360",
+            "unit/test_rag_handler.py:372",
             None,
         );
         Object::None
@@ -1675,7 +1675,7 @@ fn r#TestRagCollectionsRealLanceDB__test_workspace_summary_shape_with_real_table
                     vec![],
                 ),
             ),
-            "unit/test_rag_handler.py:389",
+            "unit/test_rag_handler.py:403",
             None,
         );
         object::assert_(
@@ -1692,7 +1692,7 @@ fn r#TestRagCollectionsRealLanceDB__test_workspace_summary_shape_with_real_table
                     vec![],
                 ),
             ),
-            "unit/test_rag_handler.py:390",
+            "unit/test_rag_handler.py:404",
             None,
         );
         for __item36 in object::iter(&object::getitem(
@@ -1715,7 +1715,7 @@ fn r#TestRagCollectionsRealLanceDB__test_workspace_summary_shape_with_real_table
                     ),
                     &object::set(vec![object::str_("name"), object::str_("count")]),
                 ),
-                "unit/test_rag_handler.py:392",
+                "unit/test_rag_handler.py:406",
                 None,
             );
             object::assert_(
@@ -1732,7 +1732,7 @@ fn r#TestRagCollectionsRealLanceDB__test_workspace_summary_shape_with_real_table
                         vec![],
                     ),
                 ),
-                "unit/test_rag_handler.py:393",
+                "unit/test_rag_handler.py:407",
                 None,
             );
             object::assert_(
@@ -1749,7 +1749,7 @@ fn r#TestRagCollectionsRealLanceDB__test_workspace_summary_shape_with_real_table
                         vec![],
                     ),
                 ),
-                "unit/test_rag_handler.py:394",
+                "unit/test_rag_handler.py:408",
                 None,
             );
         }
@@ -1767,7 +1767,7 @@ fn r#TestRagCollectionsRealLanceDB__test_workspace_summary_shape_with_real_table
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_rag_handler.py:396",
+            "unit/test_rag_handler.py:410",
             None,
         );
         Object::None

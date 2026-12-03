@@ -340,7 +340,7 @@ fn r#test_backup_restore_exige_confirmacao_explicita(__args: Args) -> Object {
             &object::getattr(&object::local(&r#response, "response"), "status_code"),
             &Object::Int(400),
         ),
-        "unit/test_api_backup.py:80",
+        "unit/test_api_backup.py:82",
         None,
     );
     object::assert_(
@@ -355,7 +355,7 @@ fn r#test_backup_restore_exige_confirmacao_explicita(__args: Args) -> Object {
                 &object::str_("detail"),
             ),
         ),
-        "unit/test_api_backup.py:81",
+        "unit/test_api_backup.py:83",
         None,
     );
     Object::None

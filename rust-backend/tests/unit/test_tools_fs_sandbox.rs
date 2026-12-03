@@ -90,8 +90,8 @@ fn r#trusted_ws(__args: Args) -> Object {
     Object::None
 }
 
-fn r#_write_sandbox_toml(__args: Args) -> Object {
-    let mut r#tmp_path = __args.bind(0, "tmp_path", None);
+fn r#_write_sandbox_toml(tmp_path__arg: PathBuf) -> () {
+    let mut r#tmp_path = Object::from(tmp_path__arg);
     object::call_method(
         &object::div(
             &object::local(&r#tmp_path, "tmp_path"),
@@ -103,7 +103,14 @@ fn r#_write_sandbox_toml(__args: Args) -> Object {
             vec![("encoding", object::str_("utf-8"))],
         ),
     );
-    Object::None
+    convert::to::<()>(&Object::None, "unit/test_tools_fs_sandbox.py:39")
+}
+
+fn r#_write_sandbox_toml__call(__args: Args) -> Object {
+    Object::from(r#_write_sandbox_toml(convert::to::<PathBuf>(
+        &__args.bind(0, "tmp_path", None),
+        "unit/test_tools_fs_sandbox.py:39",
+    )))
 }
 
 fn r#_FakeWorker____init__(__args: Args) -> Object {
@@ -177,7 +184,7 @@ fn r#TestFileWriteSandboxed__test_routes_through_jail_worker_when_enabled(__args
     object::coroutine(move || {
         let mut r#result = Object::Unbound;
         let mut r#worker = Object::Unbound;
-        r#_write_sandbox_toml(Args::new(
+        r#_write_sandbox_toml__call(Args::new(
             vec![object::local(&r#tmp_path, "tmp_path")],
             vec![],
         ));
@@ -228,7 +235,7 @@ fn r#TestFileWriteSandboxed__test_routes_through_jail_worker_when_enabled(__args
         ));
         object::assert_(
             &object::in_(&object::str_("[OK]"), &object::local(&r#result, "result")),
-            "unit/test_tools_fs_sandbox.py:65",
+            "unit/test_tools_fs_sandbox.py:72",
             None,
         );
         object::assert_(
@@ -254,7 +261,7 @@ fn r#TestFileWriteSandboxed__test_routes_through_jail_worker_when_enabled(__args
                     ]),
                 ])]),
             ),
-            "unit/test_tools_fs_sandbox.py:66",
+            "unit/test_tools_fs_sandbox.py:73",
             None,
         );
         object::assert_(
@@ -266,7 +273,7 @@ fn r#TestFileWriteSandboxed__test_routes_through_jail_worker_when_enabled(__args
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_tools_fs_sandbox.py:74",
+            "unit/test_tools_fs_sandbox.py:81",
             None,
         );
         Object::None
@@ -298,7 +305,7 @@ fn r#TestFileWriteSandboxed__test_without_sandbox_config_writes_directly(__args:
         ));
         object::assert_(
             &object::in_(&object::str_("[OK]"), &object::local(&r#result, "result")),
-            "unit/test_tools_fs_sandbox.py:83",
+            "unit/test_tools_fs_sandbox.py:90",
             None,
         );
         object::assert_(
@@ -313,7 +320,7 @@ fn r#TestFileWriteSandboxed__test_without_sandbox_config_writes_directly(__args:
                 ),
                 &object::str_("sem jail"),
             ),
-            "unit/test_tools_fs_sandbox.py:84",
+            "unit/test_tools_fs_sandbox.py:91",
             None,
         );
         Object::None
@@ -329,7 +336,7 @@ fn r#TestFileWriteSandboxed__test_worker_spawn_error_returns_clear_message_not_e
     let mut r#monkeypatch = __args.bind(3, "monkeypatch", None);
     object::coroutine(move || {
         let mut r#result = Object::Unbound;
-        r#_write_sandbox_toml(Args::new(
+        r#_write_sandbox_toml__call(Args::new(
             vec![object::local(&r#tmp_path, "tmp_path")],
             vec![],
         ));
@@ -385,12 +392,12 @@ fn r#TestFileWriteSandboxed__test_worker_spawn_error_returns_clear_message_not_e
                 "startswith",
                 Args::new(vec![object::str_("Error:")], vec![]),
             ),
-            "unit/test_tools_fs_sandbox.py:100",
+            "unit/test_tools_fs_sandbox.py:110",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("bwrap"), &object::local(&r#result, "result")),
-            "unit/test_tools_fs_sandbox.py:101",
+            "unit/test_tools_fs_sandbox.py:111",
             None,
         );
         object::assert_(
@@ -402,7 +409,7 @@ fn r#TestFileWriteSandboxed__test_worker_spawn_error_returns_clear_message_not_e
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_tools_fs_sandbox.py:102",
+            "unit/test_tools_fs_sandbox.py:112",
             None,
         );
         Object::None
@@ -422,7 +429,7 @@ fn r#TestFileEditSandboxed__test_edit_reads_and_writes_through_worker(__args: Ar
     object::coroutine(move || {
         let mut r#result = Object::Unbound;
         let mut r#worker = Object::Unbound;
-        r#_write_sandbox_toml(Args::new(
+        r#_write_sandbox_toml__call(Args::new(
             vec![object::local(&r#tmp_path, "tmp_path")],
             vec![],
         ));
@@ -474,7 +481,7 @@ fn r#TestFileEditSandboxed__test_edit_reads_and_writes_through_worker(__args: Ar
         ));
         object::assert_(
             &object::in_(&object::str_("[OK]"), &object::local(&r#result, "result")),
-            "unit/test_tools_fs_sandbox.py:127",
+            "unit/test_tools_fs_sandbox.py:140",
             None,
         );
         object::assert_(
@@ -488,7 +495,7 @@ fn r#TestFileEditSandboxed__test_edit_reads_and_writes_through_worker(__args: Ar
                 ),
                 &object::str_("read_file"),
             ),
-            "unit/test_tools_fs_sandbox.py:128",
+            "unit/test_tools_fs_sandbox.py:141",
             None,
         );
         object::assert_(
@@ -517,7 +524,7 @@ fn r#TestFileEditSandboxed__test_edit_reads_and_writes_through_worker(__args: Ar
                     ]),
                 ]),
             ),
-            "unit/test_tools_fs_sandbox.py:129",
+            "unit/test_tools_fs_sandbox.py:142",
             None,
         );
         object::assert_(
@@ -529,7 +536,7 @@ fn r#TestFileEditSandboxed__test_edit_reads_and_writes_through_worker(__args: Ar
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_tools_fs_sandbox.py:133",
+            "unit/test_tools_fs_sandbox.py:146",
             None,
         );
         Object::None
@@ -546,7 +553,7 @@ fn r#TestFileEditSandboxed__test_edit_creates_file_when_missing_and_old_text_emp
     object::coroutine(move || {
         let mut r#result = Object::Unbound;
         let mut r#worker = Object::Unbound;
-        r#_write_sandbox_toml(Args::new(
+        r#_write_sandbox_toml__call(Args::new(
             vec![object::local(&r#tmp_path, "tmp_path")],
             vec![],
         ));
@@ -608,7 +615,7 @@ fn r#TestFileEditSandboxed__test_edit_creates_file_when_missing_and_old_text_emp
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_tools_fs_sandbox.py:156",
+            "unit/test_tools_fs_sandbox.py:172",
             None,
         );
         object::assert_(
@@ -637,7 +644,7 @@ fn r#TestFileEditSandboxed__test_edit_creates_file_when_missing_and_old_text_emp
                     ]),
                 ]),
             ),
-            "unit/test_tools_fs_sandbox.py:157",
+            "unit/test_tools_fs_sandbox.py:173",
             None,
         );
         Object::None
@@ -654,7 +661,7 @@ fn r#TestFileEditSandboxed__test_edit_missing_file_and_old_text_not_empty_return
     object::coroutine(move || {
         let mut r#result = Object::Unbound;
         let mut r#worker = Object::Unbound;
-        r#_write_sandbox_toml(Args::new(
+        r#_write_sandbox_toml__call(Args::new(
             vec![object::local(&r#tmp_path, "tmp_path")],
             vec![],
         ));
@@ -709,7 +716,7 @@ fn r#TestFileEditSandboxed__test_edit_missing_file_and_old_text_not_empty_return
                 &object::local(&r#result, "result"),
                 &object::str_("Error: Text not found in file"),
             ),
-            "unit/test_tools_fs_sandbox.py:178",
+            "unit/test_tools_fs_sandbox.py:197",
             None,
         );
         Object::None
@@ -729,7 +736,7 @@ fn r#TestTerminalSandboxed__test_routes_through_jail_worker_when_enabled(__args:
     object::coroutine(move || {
         let mut r#result = Object::Unbound;
         let mut r#worker = Object::Unbound;
-        r#_write_sandbox_toml(Args::new(
+        r#_write_sandbox_toml__call(Args::new(
             vec![object::local(&r#tmp_path, "tmp_path")],
             vec![],
         ));
@@ -787,7 +794,7 @@ fn r#TestTerminalSandboxed__test_routes_through_jail_worker_when_enabled(__args:
                 ),
                 &object::str_("ok"),
             ),
-            "unit/test_tools_fs_sandbox.py:196",
+            "unit/test_tools_fs_sandbox.py:218",
             None,
         );
         object::assert_(
@@ -805,7 +812,7 @@ fn r#TestTerminalSandboxed__test_routes_through_jail_worker_when_enabled(__args:
                     )]),
                 ])]),
             ),
-            "unit/test_tools_fs_sandbox.py:197",
+            "unit/test_tools_fs_sandbox.py:219",
             None,
         );
         Object::None
@@ -819,7 +826,7 @@ fn r#TestTerminalSandboxed__test_worker_spawn_error_returns_clear_message(__args
     let mut r#monkeypatch = __args.bind(3, "monkeypatch", None);
     object::coroutine(move || {
         let mut r#result = Object::Unbound;
-        r#_write_sandbox_toml(Args::new(
+        r#_write_sandbox_toml__call(Args::new(
             vec![object::local(&r#tmp_path, "tmp_path")],
             vec![],
         ));
@@ -874,12 +881,12 @@ fn r#TestTerminalSandboxed__test_worker_spawn_error_returns_clear_message(__args
                 "startswith",
                 Args::new(vec![object::str_("Error:")], vec![]),
             ),
-            "unit/test_tools_fs_sandbox.py:214",
+            "unit/test_tools_fs_sandbox.py:239",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("bwrap"), &object::local(&r#result, "result")),
-            "unit/test_tools_fs_sandbox.py:215",
+            "unit/test_tools_fs_sandbox.py:240",
             None,
         );
         Object::None
@@ -896,7 +903,7 @@ fn r#TestTerminalSandboxed__test_stdin_input_without_sandbox_pending_returns_cle
     object::coroutine(move || {
         let mut r#result = Object::Unbound;
         let mut r#worker = Object::Unbound;
-        r#_write_sandbox_toml(Args::new(
+        r#_write_sandbox_toml__call(Args::new(
             vec![object::local(&r#tmp_path, "tmp_path")],
             vec![],
         ));
@@ -966,7 +973,7 @@ fn r#TestTerminalSandboxed__test_stdin_input_without_sandbox_pending_returns_cle
                 &object::str_("não há comando pendente"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_fs_sandbox.py:234",
+            "unit/test_tools_fs_sandbox.py:262",
             None,
         );
         Object::None

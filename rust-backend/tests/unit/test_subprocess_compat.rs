@@ -88,7 +88,7 @@ fn r#test_executes_shebangless_shell_launcher_through_sh(__args: Args) -> Object
                 ),
             ]),
         ),
-        "unit/test_subprocess_compat.py:23",
+        "unit/test_subprocess_compat.py:24",
         None,
     );
     object::assert_(
@@ -96,7 +96,7 @@ fn r#test_executes_shebangless_shell_launcher_through_sh(__args: Args) -> Object
             &object::getattr(&object::local(&r#result, "result"), "stdout"),
             &object::str_("ok\n"),
         ),
-        "unit/test_subprocess_compat.py:24",
+        "unit/test_subprocess_compat.py:25",
         None,
     );
     Object::None
@@ -142,7 +142,7 @@ fn r#test_leaves_shebang_launchers_unchanged(__args: Args) -> Object {
                 object::str_("install"),
             ]),
         ),
-        "unit/test_subprocess_compat.py:33",
+        "unit/test_subprocess_compat.py:34",
         None,
     );
     Object::None

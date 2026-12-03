@@ -48,7 +48,7 @@ fn r#TestGatewayRedirectUri__test_usa_gateway_quando_token_existe(__args: Args) 
             &object::local(&r#url, "url"),
             &object::str_("https://abc123.vectora.chat/auth/github/callback"),
         ),
-        "unit/test_oauth_gateway_redirect.py:24",
+        "unit/test_oauth_gateway_redirect.py:26",
         None,
     );
     Object::None
@@ -70,7 +70,7 @@ fn r#TestGatewayRedirectUri__test_retorna_none_sem_token(__args: Args) -> Object
     );
     object::assert_(
         &object::is(&object::local(&r#url, "url"), &Object::None),
-        "unit/test_oauth_gateway_redirect.py:30",
+        "unit/test_oauth_gateway_redirect.py:32",
         None,
     );
     Object::None
@@ -100,7 +100,7 @@ fn r#TestGatewayRedirectUri__test_funciona_com_providers_oauth_centralizados(
             ),
             &object::str_("https://xyz789.vectora.chat/auth/google/callback"),
         ),
-        "unit/test_oauth_gateway_redirect.py:38",
+        "unit/test_oauth_gateway_redirect.py:40",
         None,
     );
     Object::None
@@ -183,7 +183,7 @@ fn r#TestGithubCfgRedirect__test_env_var_tem_prioridade_sobre_gateway(__args: Ar
             &object::local(&r#redirect_uri, "redirect_uri"),
             &object::str_("https://custom.example.com/auth/github/callback"),
         ),
-        "unit/test_oauth_gateway_redirect.py:60",
+        "unit/test_oauth_gateway_redirect.py:62",
         None,
     );
     Object::None
@@ -272,7 +272,7 @@ fn r#TestGithubCfgRedirect__test_usa_gateway_quando_nao_ha_env_var(__args: Args)
             &object::local(&r#redirect_uri, "redirect_uri"),
             &object::str_("https://abc123.vectora.chat/auth/github/callback"),
         ),
-        "unit/test_oauth_gateway_redirect.py:77",
+        "unit/test_oauth_gateway_redirect.py:79",
         None,
     );
     Object::None
@@ -348,7 +348,7 @@ fn r#TestGithubCfgRedirect__test_usa_localhost_sem_gateway_sem_env_var(__args: A
             &object::local(&r#redirect_uri, "redirect_uri"),
             &object::str_("http://localhost:8080/auth/github/callback"),
         ),
-        "unit/test_oauth_gateway_redirect.py:94",
+        "unit/test_oauth_gateway_redirect.py:96",
         None,
     );
     Object::None
@@ -449,7 +449,7 @@ fn r#TestBrokerTransaction__test_remove_transacoes_expiradas_antes_de_consultar(
                 vec![],
             ),
         )),
-        "unit/test_oauth_gateway_redirect.py:116",
+        "unit/test_oauth_gateway_redirect.py:118",
         None,
     );
     object::assert_(
@@ -457,7 +457,7 @@ fn r#TestBrokerTransaction__test_remove_transacoes_expiradas_antes_de_consultar(
             &object::str_("expired"),
             &object::name("backend.api.handlers.oauth._broker_transactions"),
         ),
-        "unit/test_oauth_gateway_redirect.py:119",
+        "unit/test_oauth_gateway_redirect.py:121",
         None,
     );
     Object::None
@@ -575,7 +575,7 @@ fn r#TestBrokerTransaction__test_gateway_ausente_remove_transacao_criada(__args:
                 &object::name("backend.api.handlers.oauth._broker_transactions"),
                 &object::dict(vec![]),
             ),
-            "unit/test_oauth_gateway_redirect.py:137",
+            "unit/test_oauth_gateway_redirect.py:139",
             None,
         );
         Object::None
@@ -696,7 +696,9 @@ fn r#TestBrokerTransaction__test_falha_de_transporte_remove_transacao_criada(
                         move |__args: Args| -> Object {
                             let self__ = self__.clone();
                             let mut self__ = __args.bind(0, "self", None);
-                            let mut r#_args = __args.rest(1);
+                            let mut r#_exc_type = __args.bind(1, "_exc_type", None);
+                            let mut r#_exc = __args.bind(2, "_exc", None);
+                            let mut r#_traceback = __args.bind(3, "_traceback", None);
                             object::coroutine(move || {
                                 return Object::None;
                                 Object::None
@@ -772,7 +774,7 @@ fn r#TestBrokerTransaction__test_falha_de_transporte_remove_transacao_criada(
                 &object::name("backend.api.handlers.oauth._broker_transactions"),
                 &object::dict(vec![]),
             ),
-            "unit/test_oauth_gateway_redirect.py:173",
+            "unit/test_oauth_gateway_redirect.py:180",
             None,
         );
         Object::None
@@ -838,7 +840,7 @@ fn r#TestBrokerTransaction__test_transacao_eh_one_shot_e_vinculada_a_prova_do_ca
                 vec![],
             ),
         ),
-        "unit/test_oauth_gateway_redirect.py:198",
+        "unit/test_oauth_gateway_redirect.py:205",
         None,
     );
     object::assert_(
@@ -854,7 +856,7 @@ fn r#TestBrokerTransaction__test_transacao_eh_one_shot_e_vinculada_a_prova_do_ca
                 vec![],
             ),
         )),
-        "unit/test_oauth_gateway_redirect.py:201",
+        "unit/test_oauth_gateway_redirect.py:208",
         None,
     );
     Object::None

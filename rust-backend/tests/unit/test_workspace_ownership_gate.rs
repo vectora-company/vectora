@@ -58,16 +58,29 @@ fn r#gate_client(__args: Args) -> Object {
                                 (
                                     "role",
                                     object::call_method(
-                                        &object::getattr(
-                                            &object::local(&r#request, "request"),
-                                            "headers",
+                                        &object::call(
+                                            &object::name("pydantic.TypeAdapter"),
+                                            Args::new(
+                                                vec![object::name("backend.rbac.auth.Role")],
+                                                vec![],
+                                            ),
                                         ),
-                                        "get",
+                                        "validate_python",
                                         Args::new(
-                                            vec![
-                                                object::str_("X-Test-User-Role"),
-                                                object::str_("member"),
-                                            ],
+                                            vec![object::call_method(
+                                                &object::getattr(
+                                                    &object::local(&r#request, "request"),
+                                                    "headers",
+                                                ),
+                                                "get",
+                                                Args::new(
+                                                    vec![
+                                                        object::str_("X-Test-User-Role"),
+                                                        object::str_("member"),
+                                                    ],
+                                                    vec![],
+                                                ),
+                                            )],
                                             vec![],
                                         ),
                                     ),
@@ -128,11 +141,11 @@ fn r#_headers(user_id__arg: String, role__arg: String) -> BTreeMap<String, Strin
                 object::local(&r#role, "role"),
             ),
         ]),
-        "unit/test_workspace_ownership_gate.py:69",
+        "unit/test_workspace_ownership_gate.py:77",
     );
     convert::to::<BTreeMap<String, String>>(
         &Object::None,
-        "unit/test_workspace_ownership_gate.py:68",
+        "unit/test_workspace_ownership_gate.py:76",
     )
 }
 
@@ -140,11 +153,11 @@ fn r#_headers__call(__args: Args) -> Object {
     Object::from(r#_headers(
         convert::to::<String>(
             &__args.bind(0, "user_id", None),
-            "unit/test_workspace_ownership_gate.py:68",
+            "unit/test_workspace_ownership_gate.py:76",
         ),
         convert::to::<String>(
             &__args.bind(1, "role", Some(object::str_("member"))),
-            "unit/test_workspace_ownership_gate.py:68",
+            "unit/test_workspace_ownership_gate.py:76",
         ),
     ))
 }
@@ -251,7 +264,7 @@ fn r#TestWorkspaceOwnershipGate__test_dono_acessa_normalmente(__args: Args) -> O
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_workspace_ownership_gate.py:100",
+        "unit/test_workspace_ownership_gate.py:115",
         None,
     );
     object::assert_(
@@ -259,7 +272,7 @@ fn r#TestWorkspaceOwnershipGate__test_dono_acessa_normalmente(__args: Args) -> O
             &object::str_("entries"),
             &object::call_method(&object::local(&r#r, "r"), "json", Args::new(vec![], vec![])),
         ),
-        "unit/test_workspace_ownership_gate.py:101",
+        "unit/test_workspace_ownership_gate.py:116",
         None,
     );
     Object::None
@@ -298,7 +311,7 @@ fn r#TestWorkspaceOwnershipGate__test_outro_usuario_recebe_403_sem_handler_rodar
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(403),
         ),
-        "unit/test_workspace_ownership_gate.py:110",
+        "unit/test_workspace_ownership_gate.py:125",
         None,
     );
     object::assert_(
@@ -306,7 +319,7 @@ fn r#TestWorkspaceOwnershipGate__test_outro_usuario_recebe_403_sem_handler_rodar
             &object::str_("entries"),
             &object::call_method(&object::local(&r#r, "r"), "json", Args::new(vec![], vec![])),
         ),
-        "unit/test_workspace_ownership_gate.py:113",
+        "unit/test_workspace_ownership_gate.py:128",
         None,
     );
     Object::None
@@ -345,7 +358,7 @@ fn r#TestWorkspaceOwnershipGate__test_workspace_sem_owner_id_continua_livre(
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_workspace_ownership_gate.py:127",
+        "unit/test_workspace_ownership_gate.py:142",
         None,
     );
     Object::None
@@ -391,7 +404,7 @@ fn r#TestWorkspaceOwnershipGate__test_workspace_inexistente_mantem_404_do_handle
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(404),
         ),
-        "unit/test_workspace_ownership_gate.py:143",
+        "unit/test_workspace_ownership_gate.py:158",
         None,
     );
     Object::None
@@ -431,7 +444,7 @@ fn r#TestWorkspaceOwnershipGate__test_admin_acessa_qualquer_workspace(__args: Ar
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_workspace_ownership_gate.py:157",
+        "unit/test_workspace_ownership_gate.py:172",
         None,
     );
     Object::None

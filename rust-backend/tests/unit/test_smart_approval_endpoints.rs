@@ -334,7 +334,7 @@ fn r#test_add_e_remove_via_endpoint(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_smart_approval_endpoints.py:104",
+            "unit/test_smart_approval_endpoints.py:115",
             None,
         );
         r#listado = object::await_(object::call(
@@ -352,7 +352,7 @@ fn r#test_add_e_remove_via_endpoint(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#listado, "listado"), "allowlist"),
                 &object::getattr(&object::local(&r#resposta, "resposta"), "allowlist"),
             ),
-            "unit/test_smart_approval_endpoints.py:107",
+            "unit/test_smart_approval_endpoints.py:118",
             None,
         );
         r#removida = object::await_(object::call(
@@ -393,7 +393,7 @@ fn r#test_add_e_remove_via_endpoint(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#removida, "removida"), "allowlist"),
                 &object::list(vec![]),
             ),
-            "unit/test_smart_approval_endpoints.py:115",
+            "unit/test_smart_approval_endpoints.py:126",
             None,
         );
         Object::None
@@ -435,7 +435,7 @@ fn r#test_get_workspace_desconhecido_no_modo_local_usa_store(__args: Args) -> Ob
                 ),
                 &object::str_("Concessão 1"),
             ),
-            "unit/test_smart_approval_endpoints.py:128",
+            "unit/test_smart_approval_endpoints.py:139",
             None,
         );
         object::assert_(
@@ -446,7 +446,7 @@ fn r#test_get_workspace_desconhecido_no_modo_local_usa_store(__args: Args) -> Ob
                 ),
                 "id",
             ),
-            "unit/test_smart_approval_endpoints.py:129",
+            "unit/test_smart_approval_endpoints.py:140",
             None,
         );
         Object::None
@@ -499,7 +499,7 @@ fn r#test_regra_longa_usa_id_opaco_e_pode_ser_revogada(__args: Args) -> Object {
                 ),
                 &Object::Int(64),
             ),
-            "unit/test_smart_approval_endpoints.py:140",
+            "unit/test_smart_approval_endpoints.py:151",
             None,
         );
         object::assert_(
@@ -511,7 +511,7 @@ fn r#test_regra_longa_usa_id_opaco_e_pode_ser_revogada(__args: Args) -> Object {
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_smart_approval_endpoints.py:141",
+            "unit/test_smart_approval_endpoints.py:152",
             None,
         );
         r#removida = object::await_(object::call(
@@ -543,7 +543,7 @@ fn r#test_regra_longa_usa_id_opaco_e_pode_ser_revogada(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#removida, "removida"), "allowlist"),
                 &object::list(vec![]),
             ),
-            "unit/test_smart_approval_endpoints.py:147",
+            "unit/test_smart_approval_endpoints.py:158",
             None,
         );
         Object::None
@@ -595,7 +595,7 @@ fn r#test_workspace_vazio_vira_400_nao_500(__args: Args) -> Object {
                 ),
                 &Object::Int(400),
             ),
-            "unit/test_smart_approval_endpoints.py:163",
+            "unit/test_smart_approval_endpoints.py:176",
             None,
         );
         Object::None
@@ -903,7 +903,7 @@ fn r#test_persistence_failure_returns_503_and_rolls_back(__args: Args) -> Object
                     &object::getattr(&object::local(&r#response, "response"), "status_code"),
                     &Object::Int(503),
                 ),
-                "unit/test_smart_approval_endpoints.py:222",
+                "unit/test_smart_approval_endpoints.py:235",
                 None,
             );
             object::assert_(
@@ -911,7 +911,7 @@ fn r#test_persistence_failure_returns_503_and_rolls_back(__args: Args) -> Object
                     &object::getattr(&object::local(&r#settings, "settings"), "_data"),
                     &object::local(&r#cached_before, "cached_before"),
                 ),
-                "unit/test_smart_approval_endpoints.py:223",
+                "unit/test_smart_approval_endpoints.py:236",
                 None,
             );
             object::assert_(
@@ -919,7 +919,7 @@ fn r#test_persistence_failure_returns_503_and_rolls_back(__args: Args) -> Object
                     &object::local(&r#connection, "connection"),
                     "in_transaction",
                 )),
-                "unit/test_smart_approval_endpoints.py:224",
+                "unit/test_smart_approval_endpoints.py:237",
                 None,
             );
             object::assert_(
@@ -936,7 +936,7 @@ fn r#test_persistence_failure_returns_503_and_rolls_back(__args: Args) -> Object
                     ),
                     &object::local(&r#before, "before"),
                 ),
-                "unit/test_smart_approval_endpoints.py:225",
+                "unit/test_smart_approval_endpoints.py:238",
                 None,
             );
             Flow::Normal
@@ -966,7 +966,7 @@ fn r#test_persistence_failure_returns_503_and_rolls_back(__args: Args) -> Object
                 ),
                 &object::local(&r#before, "before"),
             ),
-            "unit/test_smart_approval_endpoints.py:228",
+            "unit/test_smart_approval_endpoints.py:241",
             None,
         );
         r#other = object::call(
@@ -986,7 +986,7 @@ fn r#test_persistence_failure_returns_503_and_rolls_back(__args: Args) -> Object
                         &object::getattr(&object::local(&r#other, "other"), "_data"),
                         &object::getattr(&object::local(&r#settings, "settings"), "_data"),
                     ),
-                    "unit/test_smart_approval_endpoints.py:231",
+                    "unit/test_smart_approval_endpoints.py:244",
                     None,
                 );
                 Flow::Normal
@@ -1052,7 +1052,7 @@ fn r#test_persistence_failure_returns_503_and_rolls_back(__args: Args) -> Object
                 ),
                 &object::list(vec![object::str_("ok")]),
             ),
-            "unit/test_smart_approval_endpoints.py:237",
+            "unit/test_smart_approval_endpoints.py:250",
             None,
         );
         Object::None
@@ -1116,7 +1116,7 @@ fn r#test_endpoints_rejeitam_workspace_nao_autorizado(__args: Args) -> Object {
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_smart_approval_endpoints.py:252",
+            "unit/test_smart_approval_endpoints.py:267",
             None,
         );
         let __manager10 = object::call(
@@ -1154,7 +1154,7 @@ fn r#test_endpoints_rejeitam_workspace_nao_autorizado(__args: Args) -> Object {
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_smart_approval_endpoints.py:259",
+            "unit/test_smart_approval_endpoints.py:274",
             None,
         );
         let __manager12 = object::call(
@@ -1200,7 +1200,7 @@ fn r#test_endpoints_rejeitam_workspace_nao_autorizado(__args: Args) -> Object {
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_smart_approval_endpoints.py:266",
+            "unit/test_smart_approval_endpoints.py:281",
             None,
         );
         Object::None
@@ -1288,7 +1288,7 @@ fn r#test_endpoints_rejeitam_workspace_de_outro_usuario(__args: Args) -> Object 
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_smart_approval_endpoints.py:293",
+            "unit/test_smart_approval_endpoints.py:308",
             None,
         );
         let __manager16 = object::call(
@@ -1335,7 +1335,7 @@ fn r#test_endpoints_rejeitam_workspace_de_outro_usuario(__args: Args) -> Object 
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_smart_approval_endpoints.py:300",
+            "unit/test_smart_approval_endpoints.py:315",
             None,
         );
         let __manager18 = object::call(
@@ -1381,7 +1381,7 @@ fn r#test_endpoints_rejeitam_workspace_de_outro_usuario(__args: Args) -> Object 
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_smart_approval_endpoints.py:309",
+            "unit/test_smart_approval_endpoints.py:324",
             None,
         );
         object::assert_(
@@ -1392,7 +1392,7 @@ fn r#test_endpoints_rejeitam_workspace_de_outro_usuario(__args: Args) -> Object 
                 ),
                 &object::local(&r#antes, "antes"),
             ),
-            "unit/test_smart_approval_endpoints.py:310",
+            "unit/test_smart_approval_endpoints.py:325",
             None,
         );
         Object::None
@@ -1487,7 +1487,7 @@ fn r#test_mutacoes_concorrentes_preservam_todas_as_regras(__args: Args) -> Objec
                 ),
                 &Object::Int(8),
             ),
-            "unit/test_smart_approval_endpoints.py:330",
+            "unit/test_smart_approval_endpoints.py:345",
             None,
         );
         Object::None
@@ -1530,8 +1530,8 @@ fn r#test_auditoria_de_mutacao_nao_expoe_assinatura(__args: Args) -> Object {
                 let r#fake_db = r#fake_db.clone();
                 object::coroutine(move || {
                     return object::call(
-                        &object::name("builtins.object"),
-                        Args::new(vec![], vec![]),
+                        &object::name("unittest.mock.MagicMock"),
+                        Args::new(vec![], vec![("spec", object::name("aiosqlite.Connection"))]),
                     );
                     Object::None
                 })
@@ -1667,7 +1667,7 @@ fn r#test_auditoria_de_mutacao_nao_expoe_assinatura(__args: Args) -> Object {
                     object::str_("smart_approval.remove"),
                 ]),
             ),
-            "unit/test_smart_approval_endpoints.py:365",
+            "unit/test_smart_approval_endpoints.py:387",
             None,
         );
         object::assert_(
@@ -1689,7 +1689,7 @@ fn r#test_auditoria_de_mutacao_nao_expoe_assinatura(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_smart_approval_endpoints.py:369",
+            "unit/test_smart_approval_endpoints.py:391",
             None,
         );
         Object::None
@@ -2084,7 +2084,7 @@ fn r#test_authenticated_http_grant_reaches_durable_executor_without_auth_bypass(
                         ),
                         &Object::Int(401),
                     ),
-                    "unit/test_smart_approval_endpoints.py:460",
+                    "unit/test_smart_approval_endpoints.py:482",
                     None,
                 );
                 r#other_headers = object::dict(vec![(
@@ -2117,7 +2117,7 @@ fn r#test_authenticated_http_grant_reaches_durable_executor_without_auth_bypass(
                         &object::getattr(&object::local(&r#denied, "denied"), "status_code"),
                         &Object::Int(403),
                     ),
-                    "unit/test_smart_approval_endpoints.py:469",
+                    "unit/test_smart_approval_endpoints.py:491",
                     None,
                 );
                 r#headers = object::dict(vec![(
@@ -2150,7 +2150,7 @@ fn r#test_authenticated_http_grant_reaches_durable_executor_without_auth_bypass(
                         &object::getattr(&object::local(&r#created, "created"), "status_code"),
                         &Object::Int(200),
                     ),
-                    "unit/test_smart_approval_endpoints.py:474",
+                    "unit/test_smart_approval_endpoints.py:496",
                     Some(object::getattr(
                         &object::local(&r#created, "created"),
                         "text",
@@ -2208,7 +2208,7 @@ fn r#test_authenticated_http_grant_reaches_durable_executor_without_auth_bypass(
                         ),
                         &object::local(&r#grant_id, "grant_id"),
                     ),
-                    "unit/test_smart_approval_endpoints.py:481",
+                    "unit/test_smart_approval_endpoints.py:503",
                     None,
                 );
                 r#altered = object::dict_spread(vec![
@@ -2240,7 +2240,7 @@ fn r#test_authenticated_http_grant_reaches_durable_executor_without_auth_bypass(
                         ),
                         &Object::Int(409),
                     ),
-                    "unit/test_smart_approval_endpoints.py:483",
+                    "unit/test_smart_approval_endpoints.py:505",
                     None,
                 );
                 r#context = object::call(
@@ -2301,7 +2301,7 @@ fn r#test_authenticated_http_grant_reaches_durable_executor_without_auth_bypass(
                             ],
                         ),
                     )),
-                    "unit/test_smart_approval_endpoints.py:495",
+                    "unit/test_smart_approval_endpoints.py:517",
                     None,
                 );
                 object::assert_(
@@ -2321,7 +2321,7 @@ fn r#test_authenticated_http_grant_reaches_durable_executor_without_auth_bypass(
                             ],
                         ),
                     ))),
-                    "unit/test_smart_approval_endpoints.py:498",
+                    "unit/test_smart_approval_endpoints.py:520",
                     None,
                 );
                 r#run = object::await_(object::call_method(
@@ -2334,7 +2334,7 @@ fn r#test_authenticated_http_grant_reaches_durable_executor_without_auth_bypass(
                 ));
                 object::assert_(
                     &object::is_not(&object::local(&r#run, "run"), &Object::None),
-                    "unit/test_smart_approval_endpoints.py:502",
+                    "unit/test_smart_approval_endpoints.py:524",
                     None,
                 );
                 object::assert_(
@@ -2363,7 +2363,7 @@ fn r#test_authenticated_http_grant_reaches_durable_executor_without_auth_bypass(
                             vec![],
                         ),
                     ),
-                    "unit/test_smart_approval_endpoints.py:503",
+                    "unit/test_smart_approval_endpoints.py:525",
                     None,
                 );
                 object::assert_(
@@ -2391,7 +2391,7 @@ fn r#test_authenticated_http_grant_reaches_durable_executor_without_auth_bypass(
                         ),
                         &Object::Int(200),
                     ),
-                    "unit/test_smart_approval_endpoints.py:505",
+                    "unit/test_smart_approval_endpoints.py:527",
                     None,
                 );
                 r#revoked = object::await_(object::call_method(
@@ -2428,7 +2428,7 @@ fn r#test_authenticated_http_grant_reaches_durable_executor_without_auth_bypass(
                         &object::getattr(&object::local(&r#revoked, "revoked"), "status_code"),
                         &Object::Int(200),
                     ),
-                    "unit/test_smart_approval_endpoints.py:516",
+                    "unit/test_smart_approval_endpoints.py:538",
                     None,
                 );
                 object::assert_(
@@ -2443,7 +2443,7 @@ fn r#test_authenticated_http_grant_reaches_durable_executor_without_auth_bypass(
                         ),
                         &object::list(vec![]),
                     ),
-                    "unit/test_smart_approval_endpoints.py:517",
+                    "unit/test_smart_approval_endpoints.py:539",
                     None,
                 );
                 object::assert_(
@@ -2463,7 +2463,7 @@ fn r#test_authenticated_http_grant_reaches_durable_executor_without_auth_bypass(
                             ],
                         ),
                     ))),
-                    "unit/test_smart_approval_endpoints.py:518",
+                    "unit/test_smart_approval_endpoints.py:540",
                     None,
                 );
                 Flow::Normal

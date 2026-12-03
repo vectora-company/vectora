@@ -130,7 +130,7 @@ fn r#test_with_seccomp_poe_o_descritor_herdavel_depois_do_bwrap(__args: Args) ->
             ),
             &object::list(vec![object::str_("bwrap"), object::str_("--seccomp")]),
         ),
-        "unit/test_sandbox_mcp_launcher.py:46",
+        "unit/test_sandbox_mcp_launcher.py:55",
         None,
     );
     r#fd = object::call(
@@ -151,7 +151,7 @@ fn r#test_with_seccomp_poe_o_descritor_herdavel_depois_do_bwrap(__args: Args) ->
             ),
             &Object::Bool(true),
         ),
-        "unit/test_sandbox_mcp_launcher.py:48",
+        "unit/test_sandbox_mcp_launcher.py:57",
         None,
     );
     object::assert_(
@@ -165,7 +165,7 @@ fn r#test_with_seccomp_poe_o_descritor_herdavel_depois_do_bwrap(__args: Args) ->
             ),
             &object::bytes(&[66u8, 80u8, 70u8, 33u8]),
         ),
-        "unit/test_sandbox_mcp_launcher.py:49",
+        "unit/test_sandbox_mcp_launcher.py:58",
         None,
     );
     object::assert_(
@@ -181,7 +181,7 @@ fn r#test_with_seccomp_poe_o_descritor_herdavel_depois_do_bwrap(__args: Args) ->
                 object::str_("true"),
             ]),
         ),
-        "unit/test_sandbox_mcp_launcher.py:50",
+        "unit/test_sandbox_mcp_launcher.py:59",
         None,
     );
     object::call(
@@ -222,7 +222,7 @@ fn r#test_sem_seccomp_segue_parcial_e_avisa(__args: Args) -> Object {
             ),
             &object::local(&r#argv, "argv"),
         ),
-        "unit/test_sandbox_mcp_launcher.py:58",
+        "unit/test_sandbox_mcp_launcher.py:69",
         None,
     );
     object::assert_(
@@ -237,7 +237,7 @@ fn r#test_sem_seccomp_segue_parcial_e_avisa(__args: Args) -> Object {
                 "err",
             ),
         ),
-        "unit/test_sandbox_mcp_launcher.py:59",
+        "unit/test_sandbox_mcp_launcher.py:70",
         None,
     );
     Object::None
@@ -294,7 +294,7 @@ fn r#test_sem_seccomp_com_exigencia_recusa_iniciar(__args: Args) -> Object {
             ),
             &Object::Int(70),
         ),
-        "unit/test_sandbox_mcp_launcher.py:68",
+        "unit/test_sandbox_mcp_launcher.py:81",
         None,
     );
     object::assert_(
@@ -309,7 +309,7 @@ fn r#test_sem_seccomp_com_exigencia_recusa_iniciar(__args: Args) -> Object {
                 "err",
             ),
         ),
-        "unit/test_sandbox_mcp_launcher.py:69",
+        "unit/test_sandbox_mcp_launcher.py:82",
         None,
     );
     Object::None
@@ -336,7 +336,7 @@ fn r#test_politica_do_mcp_e_rede_filtrada_sem_nada_gravavel_alem_da_pasta(__args
                 __left
             }
         },
-        "unit/test_sandbox_mcp_launcher.py:78",
+        "unit/test_sandbox_mcp_launcher.py:91",
         None,
     );
     object::assert_(
@@ -344,7 +344,7 @@ fn r#test_politica_do_mcp_e_rede_filtrada_sem_nada_gravavel_alem_da_pasta(__args
             &object::getattr(&object::local(&r#policy, "policy"), "allow_hosts"),
             &object::tuple(vec![object::str_("api.exemplo.com")]),
         ),
-        "unit/test_sandbox_mcp_launcher.py:79",
+        "unit/test_sandbox_mcp_launcher.py:92",
         None,
     );
     object::assert_(
@@ -362,7 +362,7 @@ fn r#test_politica_do_mcp_e_rede_filtrada_sem_nada_gravavel_alem_da_pasta(__args
                 __left
             }
         },
-        "unit/test_sandbox_mcp_launcher.py:80",
+        "unit/test_sandbox_mcp_launcher.py:93",
         None,
     );
     Object::None
@@ -390,7 +390,7 @@ fn r#test_pasta_do_servidor_fica_em_vectora_home_e_o_nome_e_sanitizado(__args: A
                 vec![],
             ),
         ),
-        "unit/test_sandbox_mcp_launcher.py:86",
+        "unit/test_sandbox_mcp_launcher.py:101",
         None,
     );
     object::assert_(
@@ -398,7 +398,7 @@ fn r#test_pasta_do_servidor_fica_em_vectora_home_e_o_nome_e_sanitizado(__args: A
             &object::getattr(&object::local(&r#pasta, "pasta"), "name"),
             &object::str_(".._.._etc_passwd"),
         ),
-        "unit/test_sandbox_mcp_launcher.py:87",
+        "unit/test_sandbox_mcp_launcher.py:102",
         None,
     );
     object::assert_(
@@ -422,7 +422,7 @@ fn r#test_pasta_do_servidor_fica_em_vectora_home_e_o_nome_e_sanitizado(__args: A
             ),
             &object::str_("0o700"),
         ),
-        "unit/test_sandbox_mcp_launcher.py:88",
+        "unit/test_sandbox_mcp_launcher.py:103",
         None,
     );
     Object::None
@@ -492,7 +492,7 @@ fn r#test_comando_roda_o_bwrap_pelo_lancador_com_ambiente_herdado(__args: Args) 
                 &object::getattr(&object::local(&r#launch, "launch"), "command"),
                 &object::name("sys.executable"),
             ),
-            "unit/test_sandbox_mcp_launcher.py:106",
+            "unit/test_sandbox_mcp_launcher.py:121",
             None,
         );
         object::assert_(
@@ -508,7 +508,7 @@ fn r#test_comando_roda_o_bwrap_pelo_lancador_com_ambiente_herdado(__args: Args) 
                     object::str_("--"),
                 ]),
             ),
-            "unit/test_sandbox_mcp_launcher.py:107",
+            "unit/test_sandbox_mcp_launcher.py:122",
             None,
         );
         r#bwrap = object::slice(
@@ -521,7 +521,7 @@ fn r#test_comando_roda_o_bwrap_pelo_lancador_com_ambiente_herdado(__args: Args) 
                 &object::getitem(&object::local(&r#bwrap, "bwrap"), &Object::Int(0)),
                 &object::str_("bwrap"),
             ),
-            "unit/test_sandbox_mcp_launcher.py:109",
+            "unit/test_sandbox_mcp_launcher.py:124",
             None,
         );
         object::assert_(
@@ -529,7 +529,7 @@ fn r#test_comando_roda_o_bwrap_pelo_lancador_com_ambiente_herdado(__args: Args) 
                 &object::str_("--clearenv"),
                 &object::local(&r#bwrap, "bwrap"),
             ),
-            "unit/test_sandbox_mcp_launcher.py:112",
+            "unit/test_sandbox_mcp_launcher.py:127",
             None,
         );
         object::assert_(
@@ -537,12 +537,12 @@ fn r#test_comando_roda_o_bwrap_pelo_lancador_com_ambiente_herdado(__args: Args) 
                 &object::str_("--unshare-net"),
                 &object::local(&r#bwrap, "bwrap"),
             ),
-            "unit/test_sandbox_mcp_launcher.py:113",
+            "unit/test_sandbox_mcp_launcher.py:128",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("--harden"), &object::local(&r#bwrap, "bwrap")),
-            "unit/test_sandbox_mcp_launcher.py:114",
+            "unit/test_sandbox_mcp_launcher.py:129",
             None,
         );
         object::assert_(
@@ -558,7 +558,7 @@ fn r#test_comando_roda_o_bwrap_pelo_lancador_com_ambiente_herdado(__args: Args) 
                     object::str_("algo"),
                 ]),
             ),
-            "unit/test_sandbox_mcp_launcher.py:115",
+            "unit/test_sandbox_mcp_launcher.py:130",
             None,
         );
         object::assert_(
@@ -566,7 +566,7 @@ fn r#test_comando_roda_o_bwrap_pelo_lancador_com_ambiente_herdado(__args: Args) 
                 &object::getattr(&object::local(&r#launch, "launch"), "egress_key"),
                 &object::str_("mcp:srv"),
             ),
-            "unit/test_sandbox_mcp_launcher.py:116",
+            "unit/test_sandbox_mcp_launcher.py:131",
             None,
         );
         Object::None
@@ -704,7 +704,7 @@ fn r#test_programa_fora_do_sistema_tem_a_pasta_de_instalacao_somente_leitura(
                 ),
                 &object::str_("--ro-bind"),
             ),
-            "unit/test_sandbox_mcp_launcher.py:137",
+            "unit/test_sandbox_mcp_launcher.py:152",
             None,
         );
         object::assert_(
@@ -718,7 +718,7 @@ fn r#test_programa_fora_do_sistema_tem_a_pasta_de_instalacao_somente_leitura(
                     Args::new(vec![object::local(&r#instalacao, "instalacao")], vec![]),
                 ),
             ),
-            "unit/test_sandbox_mcp_launcher.py:138",
+            "unit/test_sandbox_mcp_launcher.py:153",
             None,
         );
         Object::None
@@ -862,7 +862,7 @@ fn r#test_release_encerra_o_proxy_do_servidor(__args: Args) -> Object {
                 ),
                 &Object::None,
             ),
-            "unit/test_sandbox_mcp_launcher.py:161",
+            "unit/test_sandbox_mcp_launcher.py:182",
             None,
         );
         object::await_(object::call(
@@ -877,7 +877,7 @@ fn r#test_release_encerra_o_proxy_do_servidor(__args: Args) -> Object {
                 ),
                 &Object::None,
             ),
-            "unit/test_sandbox_mcp_launcher.py:165",
+            "unit/test_sandbox_mcp_launcher.py:186",
             None,
         );
         Object::None
@@ -924,7 +924,7 @@ fn r#test_sandbox_embutido_conta_como_disponivel(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_sandbox_mcp_launcher.py:172",
+        "unit/test_sandbox_mcp_launcher.py:195",
         None,
     );
     object::call_method(
@@ -949,7 +949,7 @@ fn r#test_sandbox_embutido_conta_como_disponivel(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_sandbox_mcp_launcher.py:175",
+        "unit/test_sandbox_mcp_launcher.py:198",
         None,
     );
     Object::None
@@ -1110,7 +1110,7 @@ fn r#test_servidor_mcp_nao_verificado_roda_isolado_de_ponta_a_ponta(__args: Args
         }
         object::assert_(
             &object::cmp_eq(&object::local(&r#eco, "eco"), &object::str_("echo: ola")),
-            "unit/test_sandbox_mcp_launcher.py:213",
+            "unit/test_sandbox_mcp_launcher.py:236",
             None,
         );
         object::assert_(
@@ -1118,7 +1118,7 @@ fn r#test_servidor_mcp_nao_verificado_roda_isolado_de_ponta_a_ponta(__args: Args
                 &object::str_("valor-aprovado"),
                 &object::local(&r#declarada, "declarada"),
             ),
-            "unit/test_sandbox_mcp_launcher.py:215",
+            "unit/test_sandbox_mcp_launcher.py:238",
             None,
         );
         object::assert_(
@@ -1126,7 +1126,7 @@ fn r#test_servidor_mcp_nao_verificado_roda_isolado_de_ponta_a_ponta(__args: Args
                 &object::str_("nao-deveria-vazar"),
                 &object::local(&r#segredo, "segredo"),
             ),
-            "unit/test_sandbox_mcp_launcher.py:216",
+            "unit/test_sandbox_mcp_launcher.py:239",
             None,
         );
         object::assert_(
@@ -1134,7 +1134,7 @@ fn r#test_servidor_mcp_nao_verificado_roda_isolado_de_ponta_a_ponta(__args: Args
                 &object::str_("/home/vectora-worker"),
                 &object::local(&r#home, "home"),
             ),
-            "unit/test_sandbox_mcp_launcher.py:217",
+            "unit/test_sandbox_mcp_launcher.py:240",
             None,
         );
         object::assert_(
@@ -1145,7 +1145,7 @@ fn r#test_servidor_mcp_nao_verificado_roda_isolado_de_ponta_a_ponta(__args: Args
                 ),
                 &Object::None,
             ),
-            "unit/test_sandbox_mcp_launcher.py:218",
+            "unit/test_sandbox_mcp_launcher.py:241",
             None,
         );
         Object::None
@@ -1249,7 +1249,7 @@ fn r#test_servidor_mcp_isolado_nao_alcanca_a_rede_pelo_caminho_direto(__args: Ar
                 &object::local(&r#resultado, "resultado"),
                 &object::str_("sem-rota"),
             ),
-            "unit/test_sandbox_mcp_launcher.py:258",
+            "unit/test_sandbox_mcp_launcher.py:281",
             None,
         );
         Object::None
@@ -1289,7 +1289,7 @@ fn r#test_servidor_mcp_declara_destinos_validos_e_eles_chegam_a_conexao(__args: 
                 object::str_("*.cdn.exemplo.com"),
             ]),
         ),
-        "unit/test_sandbox_mcp_launcher.py:271",
+        "unit/test_sandbox_mcp_launcher.py:294",
         None,
     );
     Object::None
@@ -1348,7 +1348,7 @@ fn r#test_servidor_antigo_sem_allow_hosts_continua_valido(__args: Args) -> Objec
             ),
             &object::list(vec![]),
         ),
-        "unit/test_sandbox_mcp_launcher.py:292",
+        "unit/test_sandbox_mcp_launcher.py:315",
         None,
     );
     Object::None
@@ -1357,6 +1357,7 @@ fn r#test_servidor_antigo_sem_allow_hosts_continua_valido(__args: Args) -> Objec
 fn r#test_cliente_passa_os_destinos_do_servidor_ao_jail(__args: Args) -> Object {
     let mut r#monkeypatch = __args.bind(0, "monkeypatch", None);
     object::coroutine(move || {
+        let mut r#_S = Object::Unbound;
         let mut r#capturado = Object::Unbound;
         let mut r#client = Object::Unbound;
         let mut r#falso = Object::Unbound;
@@ -1409,11 +1410,11 @@ fn r#test_cliente_passa_os_destinos_do_servidor_ao_jail(__args: Args) -> Object 
                         object::generator(move |__yield| {
                             __yield.send(object::tuple(vec![
                                 object::call(
-                                    &object::name("builtins.object"),
+                                    &object::name("unittest.mock.MagicMock"),
                                     Args::new(vec![], vec![]),
                                 ),
                                 object::call(
-                                    &object::name("builtins.object"),
+                                    &object::name("unittest.mock.MagicMock"),
                                     Args::new(vec![], vec![]),
                                 ),
                             ]));
@@ -1424,33 +1425,34 @@ fn r#test_cliente_passa_os_destinos_do_servidor_ao_jail(__args: Args) -> Object 
                 vec![],
             ),
         );
+        r#_S = classes::class(
+            "_S",
+            vec![],
+            vec![(
+                "initialize",
+                object::func("initialize", {
+                    move |__args: Args| -> Object {
+                        let mut self__ = __args.bind(0, "self", None);
+                        object::coroutine(move || {
+                            return Object::None;
+                            Object::None
+                        })
+                    }
+                }),
+            )],
+        );
         r#sessao = object::call(
             &object::name("contextlib.asynccontextmanager"),
             Args::new(
                 vec![object::func("sessao", {
+                    let r#_S = r#_S.clone();
                     let r#sessao = r#sessao.clone();
                     move |__args: Args| -> Object {
+                        let r#_S = r#_S.clone();
                         let r#sessao = r#sessao.clone();
                         let mut r#_r = __args.bind(0, "_r", None);
                         let mut r#_w = __args.bind(1, "_w", None);
                         object::generator(move |__yield| {
-                            let mut r#_S = Object::Unbound;
-                            r#_S = classes::class(
-                                "_S",
-                                vec![],
-                                vec![(
-                                    "initialize",
-                                    object::func("initialize", {
-                                        move |__args: Args| -> Object {
-                                            let mut self__ = __args.bind(0, "self", None);
-                                            object::coroutine(move || {
-                                                return Object::None;
-                                                Object::None
-                                            })
-                                        }
-                                    }),
-                                )],
-                            );
                             __yield.send(object::call(
                                 &object::local(&r#_S, "_S"),
                                 Args::new(vec![], vec![]),
@@ -1582,7 +1584,7 @@ fn r#test_cliente_passa_os_destinos_do_servidor_ao_jail(__args: Args) -> Object 
                 ),
                 &object::tuple(vec![object::str_("api.exemplo.com")]),
             ),
-            "unit/test_sandbox_mcp_launcher.py:339",
+            "unit/test_sandbox_mcp_launcher.py:376",
             None,
         );
         Object::None

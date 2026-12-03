@@ -172,7 +172,7 @@ fn r#TestSessionPinsPersistence__test_set_then_get_roundtrip(__args: Args) -> Ob
                 &object::local(&r#pins, "pins"),
                 &object::list(vec![object::str_("src/a.py"), object::str_("README.md")]),
             ),
-            "unit/test_pins.py:63",
+            "unit/test_pins.py:67",
             None,
         );
         Object::None
@@ -209,7 +209,7 @@ fn r#TestSessionPinsPersistence__test_get_missing_thread_is_empty(__args: Args) 
                     )),
                     &object::list(vec![]),
                 ),
-                "unit/test_pins.py:68",
+                "unit/test_pins.py:72",
                 None,
             );
             Flow::Normal
@@ -282,7 +282,7 @@ fn r#TestSessionPinsPersistence__test_set_preserves_other_extra_keys(__args: Arg
                 &object::getitem(&object::local(&r#extra, "extra"), &object::str_("title")),
                 &object::str_("Olá"),
             ),
-            "unit/test_pins.py:78",
+            "unit/test_pins.py:82",
             None,
         );
         object::assert_(
@@ -293,7 +293,7 @@ fn r#TestSessionPinsPersistence__test_set_preserves_other_extra_keys(__args: Arg
                 ),
                 &object::str_("ws1"),
             ),
-            "unit/test_pins.py:79",
+            "unit/test_pins.py:83",
             None,
         );
         object::assert_(
@@ -301,7 +301,7 @@ fn r#TestSessionPinsPersistence__test_set_preserves_other_extra_keys(__args: Arg
                 &object::getitem(&object::local(&r#extra, "extra"), &object::str_("mode")),
                 &object::str_("dev"),
             ),
-            "unit/test_pins.py:80",
+            "unit/test_pins.py:84",
             None,
         );
         object::assert_(
@@ -309,7 +309,7 @@ fn r#TestSessionPinsPersistence__test_set_preserves_other_extra_keys(__args: Arg
                 &object::getitem(&object::local(&r#extra, "extra"), &object::str_("pins")),
                 &object::list(vec![object::str_("a.py")]),
             ),
-            "unit/test_pins.py:81",
+            "unit/test_pins.py:85",
             None,
         );
         Object::None
@@ -371,7 +371,7 @@ fn r#TestSessionPinsPersistence__test_normalizes_dedup_trim_slash_and_drops_empt
                 &object::local(&r#cleaned, "cleaned"),
                 &object::list(vec![object::str_("src/a.py"), object::str_("b.py")]),
             ),
-            "unit/test_pins.py:90",
+            "unit/test_pins.py:96",
             None,
         );
         Object::None
@@ -419,7 +419,7 @@ fn r#TestSessionPinsPersistence__test_set_empty_clears(__args: Args) -> Object {
                     )),
                     &object::list(vec![]),
                 ),
-                "unit/test_pins.py:97",
+                "unit/test_pins.py:103",
                 None,
             );
             Flow::Normal
@@ -505,7 +505,7 @@ fn r#TestThreadPinsEndpoints__test_set_and_get_via_rpc(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#set_resp, "set_resp"), "pins"),
                 &object::list(vec![object::str_("x.py")]),
             ),
-            "unit/test_pins.py:116",
+            "unit/test_pins.py:122",
             None,
         );
         object::assert_(
@@ -513,7 +513,7 @@ fn r#TestThreadPinsEndpoints__test_set_and_get_via_rpc(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#get_resp, "get_resp"), "thread_id"),
                 &object::str_("t5"),
             ),
-            "unit/test_pins.py:117",
+            "unit/test_pins.py:123",
             None,
         );
         object::assert_(
@@ -521,7 +521,7 @@ fn r#TestThreadPinsEndpoints__test_set_and_get_via_rpc(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#get_resp, "get_resp"), "pins"),
                 &object::list(vec![object::str_("x.py")]),
             ),
-            "unit/test_pins.py:118",
+            "unit/test_pins.py:124",
             None,
         );
         Object::None
@@ -574,7 +574,7 @@ fn r#TestThreadPinsEndpoints__test_get_via_rpc_missing_thread(__args: Args) -> O
                 &object::getattr(&object::local(&r#resp, "resp"), "pins"),
                 &object::list(vec![]),
             ),
-            "unit/test_pins.py:125",
+            "unit/test_pins.py:131",
             None,
         );
         object::assert_(
@@ -582,7 +582,7 @@ fn r#TestThreadPinsEndpoints__test_get_via_rpc_missing_thread(__args: Args) -> O
                 &object::getattr(&object::local(&r#resp, "resp"), "thread_id"),
                 &object::str_("zzz"),
             ),
-            "unit/test_pins.py:126",
+            "unit/test_pins.py:132",
             None,
         );
         Object::None
@@ -649,7 +649,7 @@ fn r#TestThreadPinsEndpoints__test_set_via_rpc_normalizes_and_dedups(__args: Arg
                 &object::getattr(&object::local(&r#resp, "resp"), "pins"),
                 &object::list(vec![object::str_("a/b.py")]),
             ),
-            "unit/test_pins.py:137",
+            "unit/test_pins.py:143",
             None,
         );
         Object::None
@@ -702,7 +702,7 @@ fn r#TestThreadPinsEndpoints__test_set_via_rpc_default_empty_pins(__args: Args) 
                 &object::getattr(&object::local(&r#resp, "resp"), "pins"),
                 &object::list(vec![]),
             ),
-            "unit/test_pins.py:144",
+            "unit/test_pins.py:150",
             None,
         );
         Object::None
@@ -780,7 +780,7 @@ fn r#TestThreadPinsEndpoints__test_set_overwrites_previous(__args: Args) -> Obje
                 &object::getattr(&object::local(&r#resp, "resp"), "pins"),
                 &object::list(vec![object::str_("c.py")]),
             ),
-            "unit/test_pins.py:156",
+            "unit/test_pins.py:162",
             None,
         );
         Object::None
@@ -846,7 +846,7 @@ fn r#TestNormalizePins__test_empty_list(__args: Args) -> Object {
             ),
             &object::list(vec![]),
         ),
-        "unit/test_pins.py:166",
+        "unit/test_pins.py:172",
         None,
     );
     Object::None
@@ -865,7 +865,7 @@ fn r#TestNormalizePins__test_backslash_to_posix(__args: Args) -> Object {
             ),
             &object::list(vec![object::str_("src/a/b.py")]),
         ),
-        "unit/test_pins.py:169",
+        "unit/test_pins.py:175",
         None,
     );
     Object::None
@@ -887,7 +887,7 @@ fn r#TestNormalizePins__test_trims_whitespace(__args: Args) -> Object {
             ),
             &object::list(vec![object::str_("a.py"), object::str_("b.py")]),
         ),
-        "unit/test_pins.py:172",
+        "unit/test_pins.py:178",
         None,
     );
     Object::None
@@ -911,7 +911,7 @@ fn r#TestNormalizePins__test_drops_empty_and_blank(__args: Args) -> Object {
             ),
             &object::list(vec![object::str_("a.py")]),
         ),
-        "unit/test_pins.py:175",
+        "unit/test_pins.py:181",
         None,
     );
     Object::None
@@ -935,7 +935,7 @@ fn r#TestNormalizePins__test_dedup_preserves_first_order(__args: Args) -> Object
             ),
             &object::list(vec![object::str_("b.py"), object::str_("a.py")]),
         ),
-        "unit/test_pins.py:178",
+        "unit/test_pins.py:184",
         None,
     );
     Object::None
@@ -957,7 +957,7 @@ fn r#TestNormalizePins__test_dedup_after_normalization(__args: Args) -> Object {
             ),
             &object::list(vec![object::str_("a/b.py")]),
         ),
-        "unit/test_pins.py:185",
+        "unit/test_pins.py:191",
         None,
     );
     Object::None
@@ -984,7 +984,7 @@ fn r#TestNormalizePins__test_keeps_distinct(__args: Args) -> Object {
                 object::str_("c.py"),
             ]),
         ),
-        "unit/test_pins.py:188",
+        "unit/test_pins.py:194",
         None,
     );
     Object::None
@@ -1036,7 +1036,7 @@ fn r#TestNormalizePins__test_many_with_duplicates(__args: Args) -> Object {
                 object::list(__out)
             },
         ),
-        "unit/test_pins.py:196",
+        "unit/test_pins.py:202",
         None,
     );
     Object::None
@@ -1239,7 +1239,7 @@ fn r#TestBuildPinnedContext__test_single_pin_includes_content(__args: Args) -> O
                 &object::str_("<pinned_files>"),
                 &object::local(&r#block, "block"),
             ),
-            "unit/test_pins.py:219",
+            "unit/test_pins.py:229",
             None,
         );
         object::assert_(
@@ -1247,7 +1247,7 @@ fn r#TestBuildPinnedContext__test_single_pin_includes_content(__args: Args) -> O
                 &object::str_("</pinned_files>"),
                 &object::local(&r#block, "block"),
             ),
-            "unit/test_pins.py:220",
+            "unit/test_pins.py:230",
             None,
         );
         object::assert_(
@@ -1255,7 +1255,7 @@ fn r#TestBuildPinnedContext__test_single_pin_includes_content(__args: Args) -> O
                 &object::str_("<file path=\"a.py\">"),
                 &object::local(&r#block, "block"),
             ),
-            "unit/test_pins.py:221",
+            "unit/test_pins.py:231",
             None,
         );
         object::assert_(
@@ -1263,7 +1263,7 @@ fn r#TestBuildPinnedContext__test_single_pin_includes_content(__args: Args) -> O
                 &object::str_("print('oi')"),
                 &object::local(&r#block, "block"),
             ),
-            "unit/test_pins.py:222",
+            "unit/test_pins.py:232",
             None,
         );
         Object::None
@@ -1327,7 +1327,7 @@ fn r#TestBuildPinnedContext__test_multiple_pins_in_order(__args: Args) -> Object
                     Args::new(vec![object::str_("path=\"b.py\"")], vec![]),
                 ),
             ),
-            "unit/test_pins.py:229",
+            "unit/test_pins.py:241",
             None,
         );
         object::assert_(
@@ -1339,7 +1339,7 @@ fn r#TestBuildPinnedContext__test_multiple_pins_in_order(__args: Args) -> Object
                     __left
                 }
             },
-            "unit/test_pins.py:230",
+            "unit/test_pins.py:242",
             None,
         );
         Object::None
@@ -1362,7 +1362,7 @@ fn r#TestBuildPinnedContext__test_no_pins_returns_empty(__args: Args) -> Object 
         )));
         object::assert_(
             &object::cmp_eq(&object::local(&r#block, "block"), &object::str_("")),
-            "unit/test_pins.py:234",
+            "unit/test_pins.py:248",
             None,
         );
         Object::None
@@ -1394,7 +1394,7 @@ fn r#TestBuildPinnedContext__test_no_workspace_returns_empty(__args: Args) -> Ob
                 ))),
                 &object::str_(""),
             ),
-            "unit/test_pins.py:238",
+            "unit/test_pins.py:254",
             None,
         );
         object::assert_(
@@ -1409,7 +1409,7 @@ fn r#TestBuildPinnedContext__test_no_workspace_returns_empty(__args: Args) -> Ob
                 ))),
                 &object::str_(""),
             ),
-            "unit/test_pins.py:239",
+            "unit/test_pins.py:255",
             None,
         );
         Object::None
@@ -1451,12 +1451,12 @@ fn r#TestBuildPinnedContext__test_missing_file_skipped(__args: Args) -> Object {
         )));
         object::assert_(
             &object::in_(&object::str_("HERE"), &object::local(&r#block, "block")),
-            "unit/test_pins.py:245",
+            "unit/test_pins.py:263",
             None,
         );
         object::assert_(
             &object::not_in(&object::str_("ghost.py"), &object::local(&r#block, "block")),
-            "unit/test_pins.py:246",
+            "unit/test_pins.py:264",
             None,
         );
         Object::None
@@ -1511,12 +1511,12 @@ fn r#TestBuildPinnedContext__test_binary_file_skipped(__args: Args) -> Object {
         )));
         object::assert_(
             &object::in_(&object::str_("OK"), &object::local(&r#block, "block")),
-            "unit/test_pins.py:253",
+            "unit/test_pins.py:273",
             None,
         );
         object::assert_(
             &object::not_in(&object::str_("bin.dat"), &object::local(&r#block, "block")),
-            "unit/test_pins.py:254",
+            "unit/test_pins.py:274",
             None,
         );
         Object::None
@@ -1561,7 +1561,7 @@ fn r#TestBuildPinnedContext__test_large_file_truncated(__args: Args) -> Object {
                 &object::str_("… (truncado)"),
                 &object::local(&r#block, "block"),
             ),
-            "unit/test_pins.py:260",
+            "unit/test_pins.py:282",
             None,
         );
         object::assert_(
@@ -1573,7 +1573,7 @@ fn r#TestBuildPinnedContext__test_large_file_truncated(__args: Args) -> Object {
                 ),
                 &Object::Int(200),
             ),
-            "unit/test_pins.py:261",
+            "unit/test_pins.py:283",
             None,
         );
         Object::None
@@ -1623,7 +1623,7 @@ fn r#TestBuildPinnedContext__test_directory_pin_skipped(__args: Args) -> Object 
         )));
         object::assert_(
             &object::in_(&object::str_("F"), &object::local(&r#block, "block")),
-            "unit/test_pins.py:268",
+            "unit/test_pins.py:292",
             None,
         );
         object::assert_(
@@ -1631,7 +1631,7 @@ fn r#TestBuildPinnedContext__test_directory_pin_skipped(__args: Args) -> Object 
                 &object::str_("path=\"sub\""),
                 &object::local(&r#block, "block"),
             ),
-            "unit/test_pins.py:269",
+            "unit/test_pins.py:293",
             None,
         );
         Object::None
@@ -1684,7 +1684,7 @@ fn r#TestBuildPinnedContext__test_nested_file_read(__args: Args) -> Object {
         )));
         object::assert_(
             &object::in_(&object::str_("DEEP"), &object::local(&r#block, "block")),
-            "unit/test_pins.py:276",
+            "unit/test_pins.py:300",
             None,
         );
         Object::None
@@ -1730,12 +1730,12 @@ fn r#TestBuildPinnedContext__test_path_traversal_skipped(__args: Args) -> Object
                 )));
                 object::assert_(
                     &object::not_in(&object::str_("SECRET"), &object::local(&r#block, "block")),
-                    "unit/test_pins.py:284",
+                    "unit/test_pins.py:310",
                     None,
                 );
                 object::assert_(
                     &object::cmp_eq(&object::local(&r#block, "block"), &object::str_("")),
-                    "unit/test_pins.py:285",
+                    "unit/test_pins.py:311",
                     None,
                 );
                 Flow::Normal
@@ -1808,7 +1808,7 @@ fn r#TestBuildPinnedContext__test_unicode_preserved(__args: Args) -> Object {
                 &object::str_("café ☕ 日本語"),
                 &object::local(&r#block, "block"),
             ),
-            "unit/test_pins.py:293",
+            "unit/test_pins.py:319",
             None,
         );
         Object::None
@@ -1853,7 +1853,7 @@ fn r#TestBuildPinnedContext__test_empty_file_still_block(__args: Args) -> Object
                 &object::str_("<file path=\"empty.py\">"),
                 &object::local(&r#block, "block"),
             ),
-            "unit/test_pins.py:299",
+            "unit/test_pins.py:327",
             None,
         );
         Object::None
@@ -1885,7 +1885,7 @@ fn r#TestBuildPinnedContext__test_all_invalid_returns_empty(__args: Args) -> Obj
                 ))),
                 &object::str_(""),
             ),
-            "unit/test_pins.py:303",
+            "unit/test_pins.py:333",
             None,
         );
         Object::None
@@ -1938,7 +1938,7 @@ fn r#TestBuildPinnedContext__test_get_pins_raises_returns_empty(__args: Args) ->
         }
         object::assert_(
             &object::cmp_eq(&object::local(&r#block, "block"), &object::str_("")),
-            "unit/test_pins.py:310",
+            "unit/test_pins.py:340",
             None,
         );
         Object::None
@@ -1983,7 +1983,7 @@ fn r#TestBuildPinnedContext__test_cap_default_applies(__args: Args) -> Object {
                 &object::str_("… (truncado)"),
                 &object::local(&r#block, "block"),
             ),
-            "unit/test_pins.py:316",
+            "unit/test_pins.py:348",
             None,
         );
         Object::None
@@ -2156,7 +2156,7 @@ fn r#TestPrependTextContext__test_prepends_text_block(__args: Args) -> Object {
             ),
             &Object::Int(2),
         ),
-        "unit/test_pins.py:334",
+        "unit/test_pins.py:366",
         None,
     );
     object::assert_(
@@ -2170,7 +2170,7 @@ fn r#TestPrependTextContext__test_prepends_text_block(__args: Args) -> Object {
             ),
             &object::str_("text"),
         ),
-        "unit/test_pins.py:335",
+        "unit/test_pins.py:367",
         None,
     );
     object::assert_(
@@ -2184,7 +2184,7 @@ fn r#TestPrependTextContext__test_prepends_text_block(__args: Args) -> Object {
             ),
             &object::str_("CTX"),
         ),
-        "unit/test_pins.py:336",
+        "unit/test_pins.py:368",
         None,
     );
     object::assert_(
@@ -2198,7 +2198,7 @@ fn r#TestPrependTextContext__test_prepends_text_block(__args: Args) -> Object {
             ),
             &object::str_("pergunta"),
         ),
-        "unit/test_pins.py:337",
+        "unit/test_pins.py:369",
         None,
     );
     Object::None
@@ -2260,7 +2260,7 @@ fn r#TestPrependTextContext__test_text_part_first_preserves_multimodal(__args: A
             ),
             &object::str_("text"),
         ),
-        "unit/test_pins.py:351",
+        "unit/test_pins.py:383",
         None,
     );
     object::assert_(
@@ -2274,7 +2274,7 @@ fn r#TestPrependTextContext__test_text_part_first_preserves_multimodal(__args: A
             ),
             &object::str_("CTX"),
         ),
-        "unit/test_pins.py:352",
+        "unit/test_pins.py:384",
         None,
     );
     object::assert_(
@@ -2288,7 +2288,7 @@ fn r#TestPrependTextContext__test_text_part_first_preserves_multimodal(__args: A
             ),
             &object::str_("text"),
         ),
-        "unit/test_pins.py:353",
+        "unit/test_pins.py:385",
         None,
     );
     object::assert_(
@@ -2302,7 +2302,7 @@ fn r#TestPrependTextContext__test_text_part_first_preserves_multimodal(__args: A
             ),
             &object::str_("oi"),
         ),
-        "unit/test_pins.py:354",
+        "unit/test_pins.py:386",
         None,
     );
     object::assert_(
@@ -2316,7 +2316,7 @@ fn r#TestPrependTextContext__test_text_part_first_preserves_multimodal(__args: A
             ),
             &object::str_("image_url"),
         ),
-        "unit/test_pins.py:355",
+        "unit/test_pins.py:387",
         None,
     );
     Object::None
@@ -2383,7 +2383,7 @@ fn r#TestPrependTextContext__test_preserves_all_parts(__args: Args) -> Object {
             ),
             &Object::Int(6),
         ),
-        "unit/test_pins.py:366",
+        "unit/test_pins.py:398",
         None,
     );
     object::assert_(
@@ -2397,7 +2397,7 @@ fn r#TestPrependTextContext__test_preserves_all_parts(__args: Args) -> Object {
             ),
             &object::str_("C"),
         ),
-        "unit/test_pins.py:367",
+        "unit/test_pins.py:399",
         None,
     );
     object::assert_(
@@ -2431,7 +2431,7 @@ fn r#TestPrependTextContext__test_preserves_all_parts(__args: Args) -> Object {
                 object::list(__out)
             },
         ),
-        "unit/test_pins.py:368",
+        "unit/test_pins.py:400",
         None,
     );
     Object::None

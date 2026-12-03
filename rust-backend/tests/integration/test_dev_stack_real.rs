@@ -59,7 +59,7 @@ fn r#test_stack_up_sobe_infra_e_status_reflete(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "ok"),
             &Object::Bool(true),
         ),
-        "integration/test_dev_stack_real.py:40",
+        "integration/test_dev_stack_real.py:42",
         Some(object::fstring(vec![
             object::str_("stack_up() falhou: "),
             object::format_value(
@@ -78,7 +78,7 @@ fn r#test_stack_up_sobe_infra_e_status_reflete(__args: Args) -> Object {
             &object::getattr(&object::local(&r#status, "status"), "ok"),
             &Object::Bool(true),
         ),
-        "integration/test_dev_stack_real.py:43",
+        "integration/test_dev_stack_real.py:45",
         None,
     );
     for __item1 in object::iter(&object::name("backend.storage.dev_stack.SERVICES")) {
@@ -105,7 +105,7 @@ fn r#test_stack_up_sobe_infra_e_status_reflete(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "integration/test_dev_stack_real.py:49",
+            "integration/test_dev_stack_real.py:51",
             Some(object::fstring(vec![
                 object::format_value(
                     &object::getattr(&object::local(&r#spec, "spec"), "name"),
@@ -133,7 +133,7 @@ fn r#test_stack_up_sobe_infra_e_status_reflete(__args: Args) -> Object {
             &object::getattr(&object::local(&r#down_result, "down_result"), "ok"),
             &Object::Bool(true),
         ),
-        "integration/test_dev_stack_real.py:58",
+        "integration/test_dev_stack_real.py:60",
         Some(object::fstring(vec![
             object::str_("stack_down() falhou: "),
             object::format_value(
@@ -159,7 +159,7 @@ fn r#test_stack_up_idempotente_com_stack_ja_rodando(__args: Args) -> Object {
             &object::getattr(&object::local(&r#first, "first"), "ok"),
             &Object::Bool(true),
         ),
-        "integration/test_dev_stack_real.py:63",
+        "integration/test_dev_stack_real.py:65",
         None,
     );
     r#second = object::call(
@@ -171,7 +171,7 @@ fn r#test_stack_up_idempotente_com_stack_ja_rodando(__args: Args) -> Object {
             &object::getattr(&object::local(&r#second, "second"), "ok"),
             &Object::Bool(true),
         ),
-        "integration/test_dev_stack_real.py:66",
+        "integration/test_dev_stack_real.py:68",
         Some(object::fstring(vec![
             object::str_("segunda chamada a stack_up() com stack já rodando falhou: "),
             object::format_value(
@@ -198,7 +198,7 @@ fn r#test_stack_status_com_docker_de_pe_nunca_lanca_e_lista_todos_os_servicos(
             &object::getattr(&object::local(&r#status, "status"), "ok"),
             &Object::Bool(true),
         ),
-        "integration/test_dev_stack_real.py:77",
+        "integration/test_dev_stack_real.py:79",
         None,
     );
     for __item3 in object::iter(&object::name("backend.storage.dev_stack.SERVICES")) {
@@ -225,7 +225,7 @@ fn r#test_stack_status_com_docker_de_pe_nunca_lanca_e_lista_todos_os_servicos(
                     vec![],
                 ),
             ),
-            "integration/test_dev_stack_real.py:79",
+            "integration/test_dev_stack_real.py:81",
             Some(object::fstring(vec![
                 object::format_value(
                     &object::getattr(&object::local(&r#spec, "spec"), "name"),
@@ -256,7 +256,7 @@ fn r#test_stack_down_sem_containers_existentes_e_noop_sem_lancar(__args: Args) -
             &object::getattr(&object::local(&r#result, "result"), "ok"),
             &Object::Bool(true),
         ),
-        "integration/test_dev_stack_real.py:93",
+        "integration/test_dev_stack_real.py:95",
         None,
     );
     object::assert_(
@@ -273,7 +273,7 @@ fn r#test_stack_down_sem_containers_existentes_e_noop_sem_lancar(__args: Args) -
             ),
             &Object::Int(1),
         ),
-        "integration/test_dev_stack_real.py:94",
+        "integration/test_dev_stack_real.py:96",
         None,
     );
     Object::None

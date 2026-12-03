@@ -335,7 +335,7 @@ fn r#test_subagent_run_creates_child_agent_run(__args: Args) -> Object {
                 &object::local(&r#result, "result"),
                 &object::str_("Resultado do subagente"),
             ),
-            "unit/test_subagent_dag.py:136",
+            "unit/test_subagent_dag.py:141",
             None,
         );
         let __manager2 = object::call_method(
@@ -377,7 +377,7 @@ fn r#test_subagent_run_creates_child_agent_run(__args: Args) -> Object {
                     ),
                     &Object::Int(1),
                 ),
-                "unit/test_subagent_dag.py:145",
+                "unit/test_subagent_dag.py:150",
                 None,
             );
             object::assert_(
@@ -388,7 +388,7 @@ fn r#test_subagent_run_creates_child_agent_run(__args: Args) -> Object {
                     ),
                     &object::str_("run-parent-99"),
                 ),
-                "unit/test_subagent_dag.py:146",
+                "unit/test_subagent_dag.py:151",
                 None,
             );
             object::assert_(
@@ -399,7 +399,7 @@ fn r#test_subagent_run_creates_child_agent_run(__args: Args) -> Object {
                     ),
                     &object::str_("corr-child-101"),
                 ),
-                "unit/test_subagent_dag.py:147",
+                "unit/test_subagent_dag.py:152",
                 None,
             );
             Flow::Normal
@@ -435,7 +435,7 @@ fn r#test_subagent_run_creates_child_agent_run(__args: Args) -> Object {
             ));
             object::assert_(
                 &object::is_not(&object::local(&r#child_row, "child_row"), &Object::None),
-                "unit/test_subagent_dag.py:154",
+                "unit/test_subagent_dag.py:159",
                 None,
             );
             r#child = object::await_(object::call_method(
@@ -459,7 +459,7 @@ fn r#test_subagent_run_creates_child_agent_run(__args: Args) -> Object {
         }
         object::assert_(
             &object::is_not(&object::local(&r#child, "child"), &Object::None),
-            "unit/test_subagent_dag.py:156",
+            "unit/test_subagent_dag.py:161",
             None,
         );
         object::assert_(
@@ -467,7 +467,7 @@ fn r#test_subagent_run_creates_child_agent_run(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#child, "child"), "status"),
                 &object::str_("degraded"),
             ),
-            "unit/test_subagent_dag.py:159",
+            "unit/test_subagent_dag.py:164",
             None,
         );
         r#outcomes = {
@@ -514,7 +514,7 @@ fn r#test_subagent_run_creates_child_agent_run(__args: Args) -> Object {
                 &object::local(&r#outcomes, "outcomes"),
                 &object::list(vec![object::str_("not_run")]),
             ),
-            "unit/test_subagent_dag.py:165",
+            "unit/test_subagent_dag.py:170",
             None,
         );
         Object::None
@@ -597,7 +597,7 @@ fn r#test_subagent_permission_intersection_blocks_disabled_tool(__args: Args) ->
                 ),
                 &object::local(&r#res, "res"),
             ),
-            "unit/test_subagent_dag.py:198",
+            "unit/test_subagent_dag.py:203",
             None,
         );
         object::assert_(
@@ -605,7 +605,7 @@ fn r#test_subagent_permission_intersection_blocks_disabled_tool(__args: Args) ->
                 &object::str_("custom_delete"),
                 &object::local(&r#res, "res"),
             ),
-            "unit/test_subagent_dag.py:202",
+            "unit/test_subagent_dag.py:207",
             None,
         );
         Object::None
@@ -628,29 +628,16 @@ fn r#test_subagent_reuses_parent_policy_snapshot(__args: Args) -> Object {
             move |__args: Args| -> Object {
                 let r#fake_run_conversation = r#fake_run_conversation.clone();
                 let r#seen = r#seen.clone();
-                let mut r#_args = __args.rest(0);
                 let mut r#kwargs = __args.rest_kw(&[]);
                 object::coroutine(move || {
                     object::call_method(
                         &object::local(&r#seen, "seen"),
                         "append",
                         Args::new(
-                            vec![object::call(
-                                &object::name("typing.cast"),
-                                Args::new(
-                                    vec![
-                                        object::str_("PolicySnapshot | None"),
-                                        object::call_method(
-                                            &object::local(&r#kwargs, "kwargs"),
-                                            "get",
-                                            Args::new(
-                                                vec![object::str_("policy_snapshot")],
-                                                vec![],
-                                            ),
-                                        ),
-                                    ],
-                                    vec![],
-                                ),
+                            vec![object::call_method(
+                                &object::local(&r#kwargs, "kwargs"),
+                                "get",
+                                Args::new(vec![object::str_("policy_snapshot")], vec![]),
                             )],
                             vec![],
                         ),
@@ -770,7 +757,7 @@ fn r#test_subagent_reuses_parent_policy_snapshot(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_subagent_dag.py:246",
+            "unit/test_subagent_dag.py:253",
             None,
         );
         r#child_policy = object::getitem(&object::local(&r#seen, "seen"), &Object::Int(0));
@@ -779,7 +766,7 @@ fn r#test_subagent_reuses_parent_policy_snapshot(__args: Args) -> Object {
                 &object::local(&r#child_policy, "child_policy"),
                 &Object::None,
             ),
-            "unit/test_subagent_dag.py:248",
+            "unit/test_subagent_dag.py:255",
             None,
         );
         object::assert_(
@@ -787,7 +774,7 @@ fn r#test_subagent_reuses_parent_policy_snapshot(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#child_policy, "child_policy"), "user_id"),
                 &object::getattr(&object::local(&r#parent_policy, "parent_policy"), "user_id"),
             ),
-            "unit/test_subagent_dag.py:249",
+            "unit/test_subagent_dag.py:256",
             None,
         );
         object::assert_(
@@ -801,7 +788,7 @@ fn r#test_subagent_reuses_parent_policy_snapshot(__args: Args) -> Object {
                     "workspace_id",
                 ),
             ),
-            "unit/test_subagent_dag.py:250",
+            "unit/test_subagent_dag.py:257",
             None,
         );
         object::assert_(
@@ -809,7 +796,7 @@ fn r#test_subagent_reuses_parent_policy_snapshot(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#child_policy, "child_policy"), "version"),
                 &object::getattr(&object::local(&r#parent_policy, "parent_policy"), "version"),
             ),
-            "unit/test_subagent_dag.py:251",
+            "unit/test_subagent_dag.py:258",
             None,
         );
         Object::None
@@ -970,7 +957,7 @@ fn r#test_subagent_untrusted_content_blocks_destructive_tool(__args: Args) -> Ob
                         ),
                         &object::local(&r#res, "res"),
                     ),
-                    "unit/test_subagent_dag.py:312",
+                    "unit/test_subagent_dag.py:319",
                     None,
                 );
                 object::assert_(
@@ -978,7 +965,7 @@ fn r#test_subagent_untrusted_content_blocks_destructive_tool(__args: Args) -> Ob
                         &object::str_("fake_terminal"),
                         &object::local(&r#res, "res"),
                     ),
-                    "unit/test_subagent_dag.py:316",
+                    "unit/test_subagent_dag.py:323",
                     None,
                 );
                 Flow::Normal
@@ -1123,7 +1110,7 @@ fn r#test_subagent_liveness_marks_child_cancelled(__args: Args) -> Object {
                 &object::str_("cancelado por inatividade"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_subagent_dag.py:355",
+            "unit/test_subagent_dag.py:362",
             None,
         );
         let __manager9 = object::call_method(
@@ -1168,7 +1155,7 @@ fn r#test_subagent_liveness_marks_child_cancelled(__args: Args) -> Object {
                     ),
                     &Object::Int(1),
                 ),
-                "unit/test_subagent_dag.py:363",
+                "unit/test_subagent_dag.py:370",
                 None,
             );
             object::assert_(
@@ -1179,7 +1166,7 @@ fn r#test_subagent_liveness_marks_child_cancelled(__args: Args) -> Object {
                     ),
                     &object::getattr(&object::local(&r#ctx, "ctx"), "run_id"),
                 ),
-                "unit/test_subagent_dag.py:364",
+                "unit/test_subagent_dag.py:371",
                 None,
             );
             object::assert_(
@@ -1190,7 +1177,7 @@ fn r#test_subagent_liveness_marks_child_cancelled(__args: Args) -> Object {
                     ),
                     &object::str_("cancelled"),
                 ),
-                "unit/test_subagent_dag.py:365",
+                "unit/test_subagent_dag.py:372",
                 None,
             );
             Flow::Normal
@@ -1320,7 +1307,7 @@ fn r#test_subagent_hard_interrupt_marks_child_cancelled(__args: Args) -> Object 
                     vec![],
                 ),
             )),
-            "unit/test_subagent_dag.py:402",
+            "unit/test_subagent_dag.py:409",
             None,
         );
         object::assert_(
@@ -1337,7 +1324,7 @@ fn r#test_subagent_hard_interrupt_marks_child_cancelled(__args: Args) -> Object 
                     vec![],
                 ),
             ),
-            "unit/test_subagent_dag.py:403",
+            "unit/test_subagent_dag.py:410",
             None,
         );
         r#result = object::await_(object::local(&r#task, "task"));
@@ -1346,7 +1333,7 @@ fn r#test_subagent_hard_interrupt_marks_child_cancelled(__args: Args) -> Object 
                 &object::str_("hard interrupt"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_subagent_dag.py:405",
+            "unit/test_subagent_dag.py:412",
             None,
         );
         let __manager11 = object::call_method(
@@ -1397,7 +1384,7 @@ fn r#test_subagent_hard_interrupt_marks_child_cancelled(__args: Args) -> Object 
                     ),
                     &Object::Int(1),
                 ),
-                "unit/test_subagent_dag.py:414",
+                "unit/test_subagent_dag.py:421",
                 None,
             );
             Flow::Normal
@@ -1540,7 +1527,7 @@ fn r#test_subagent_exception_marks_child_failed_and_propagates(__args: Args) -> 
                     ),
                     &Object::Int(1),
                 ),
-                "unit/test_subagent_dag.py:452",
+                "unit/test_subagent_dag.py:459",
                 None,
             );
             object::assert_(
@@ -1551,7 +1538,7 @@ fn r#test_subagent_exception_marks_child_failed_and_propagates(__args: Args) -> 
                     ),
                     &object::getattr(&object::local(&r#ctx, "ctx"), "run_id"),
                 ),
-                "unit/test_subagent_dag.py:453",
+                "unit/test_subagent_dag.py:460",
                 None,
             );
             object::assert_(
@@ -1562,7 +1549,7 @@ fn r#test_subagent_exception_marks_child_failed_and_propagates(__args: Args) -> 
                     ),
                     &object::str_("failed"),
                 ),
-                "unit/test_subagent_dag.py:454",
+                "unit/test_subagent_dag.py:461",
                 None,
             );
             Flow::Normal

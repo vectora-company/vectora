@@ -82,7 +82,7 @@ fn r#TestGeminiSafetySettings__test_provider_sem_suporte_nao_recebe_safety_setti
                 vec![],
             ),
         ),
-        "unit/test_no_content_guardrails.py:46",
+        "unit/test_no_content_guardrails.py:48",
         None,
     );
     object::assert_(
@@ -96,7 +96,7 @@ fn r#TestGeminiSafetySettings__test_provider_sem_suporte_nao_recebe_safety_setti
                 vec![],
             ),
         )),
-        "unit/test_no_content_guardrails.py:47",
+        "unit/test_no_content_guardrails.py:49",
         None,
     );
     Object::None
@@ -184,7 +184,7 @@ fn r#TestPromptsSemRecusaDeConteudo__test_nenhum_prompt_instrui_recusa_de_conteu
                         vec![],
                     ),
                 )),
-                "unit/test_no_content_guardrails.py:79",
+                "unit/test_no_content_guardrails.py:81",
                 Some(object::fstring(vec![
                     object::format_value(
                         &object::getattr(&object::local(&r#arquivo, "arquivo"), "name"),
@@ -236,7 +236,7 @@ fn r#TestPromptsSemRecusaDeConteudo__test_o_detector_pega_uma_instrucao_plantada
                 vec![],
             ),
         ),
-        "unit/test_no_content_guardrails.py:88",
+        "unit/test_no_content_guardrails.py:90",
         Some(object::str_(
             "o detector não pega nem uma instrução óbvia — invariante sem valor",
         )),

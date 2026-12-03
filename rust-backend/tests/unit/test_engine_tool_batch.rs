@@ -28,8 +28,10 @@ fn r#public_dns(__args: Args) -> Object {
             let r#resolve = r#resolve.clone();
             let mut r#host = __args.bind(0, "host", None);
             let mut r#port = __args.bind(1, "port", None);
-            let mut r#args = __args.rest(2);
-            let mut r#kwargs = __args.rest_kw(&["host", "port"]);
+            let mut r#family = __args.bind(2, "family", Some(Object::Int(0)));
+            let mut r#type = __args.bind(3, "type", Some(Object::Int(0)));
+            let mut r#proto = __args.bind(4, "proto", Some(Object::Int(0)));
+            let mut r#flags = __args.bind(5, "flags", Some(Object::Int(0)));
             if object::truthy(&object::cmp_eq(
                 &object::local(&r#host, "host"),
                 &object::str_("example.com"),
@@ -51,12 +53,12 @@ fn r#public_dns(__args: Args) -> Object {
                     vec![
                         object::local(&r#host, "host"),
                         object::local(&r#port, "port"),
+                        object::local(&r#family, "family"),
+                        object::local(&r#type, "type"),
+                        object::local(&r#proto, "proto"),
+                        object::local(&r#flags, "flags"),
                     ],
                     vec![],
-                )
-                .spread(
-                    Some(object::local(&r#args, "args")),
-                    Some(object::local(&r#kwargs, "kwargs")),
                 ),
             );
             Object::None
@@ -87,7 +89,7 @@ fn r#_register(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-        "unit/test_engine_tool_batch.py:60",
+        "unit/test_engine_tool_batch.py:70",
         None,
     );
     object::call_method(
@@ -228,7 +230,7 @@ fn r#TestDespachoParaleloSequencial__test_workspace_effects_are_attributed_only_
         );
         object::assert_(
             &object::is_not(&object::local(&r#snapshot, "snapshot"), &Object::None),
-            "unit/test_engine_tool_batch.py:101",
+            "unit/test_engine_tool_batch.py:111",
             None,
         );
         r#edit_file = object::func("edit_file", {
@@ -245,7 +247,7 @@ fn r#TestDespachoParaleloSequencial__test_workspace_effects_are_attributed_only_
                             &object::getattr(&object::local(&r#ctx, "ctx"), "workspace_id"),
                             &object::str_("workspace"),
                         ),
-                        "unit/test_engine_tool_batch.py:104",
+                        "unit/test_engine_tool_batch.py:114",
                         None,
                     );
                     object::call_method(
@@ -372,7 +374,7 @@ fn r#TestDespachoParaleloSequencial__test_workspace_effects_are_attributed_only_
                 ),
                 &object::local(&r#expected_error, "expected_error"),
             ),
-            "unit/test_engine_tool_batch.py:139",
+            "unit/test_engine_tool_batch.py:149",
             None,
         );
         r#changes = object::call(
@@ -392,7 +394,7 @@ fn r#TestDespachoParaleloSequencial__test_workspace_effects_are_attributed_only_
                 },
                 &object::list(vec![object::str_("README.md")]),
             ),
-            "unit/test_engine_tool_batch.py:141",
+            "unit/test_engine_tool_batch.py:151",
             None,
         );
         object::assert_(
@@ -403,7 +405,7 @@ fn r#TestDespachoParaleloSequencial__test_workspace_effects_are_attributed_only_
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_engine_tool_batch.py:142",
+            "unit/test_engine_tool_batch.py:152",
             None,
         );
         Object::None
@@ -527,7 +529,7 @@ fn r#TestDespachoParaleloSequencial__test_unavailable_shared_policy_prevents_too
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_engine_tool_batch.py:170",
+            "unit/test_engine_tool_batch.py:180",
             None,
         );
         object::assert_(
@@ -539,7 +541,7 @@ fn r#TestDespachoParaleloSequencial__test_unavailable_shared_policy_prevents_too
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_engine_tool_batch.py:171",
+            "unit/test_engine_tool_batch.py:181",
             None,
         );
         object::call_method(
@@ -590,7 +592,7 @@ fn r#TestDespachoParaleloSequencial__test_decision_summary_preserves_action_cont
                 (object::str_("workspace"), object::str_("alpha")),
             ]),
         ),
-        "unit/test_engine_tool_batch.py:193",
+        "unit/test_engine_tool_batch.py:203",
         None,
     );
     Object::None
@@ -629,7 +631,7 @@ fn r#TestDespachoParaleloSequencial__test_risk_failure_never_executes_without_ap
                     object::cell_set(&r#invoked, Object::Bool(true));
                     object::assert_(
                         &object::cmp_eq(&object::local(&r#value, "value"), &object::str_("x")),
-                        "unit/test_engine_tool_batch.py:234",
+                        "unit/test_engine_tool_batch.py:244",
                         None,
                     );
                     return object::str_("mutated");
@@ -684,6 +686,7 @@ fn r#TestDespachoParaleloSequencial__test_risk_failure_never_executes_without_ap
                             let r#failure = r#failure.clone();
                             let self__ = self__.clone();
                             let mut self__ = __args.bind(0, "self", None);
+                            let mut r#_args = __args.rest(1);
                             let mut r#_kwargs = __args.rest_kw(&["self"]);
                             object::coroutine(move || {
                                 let mut r#answer = Object::Unbound;
@@ -992,7 +995,7 @@ fn r#TestDespachoParaleloSequencial__test_risk_failure_never_executes_without_ap
                 &object::local(&r#elevated, "elevated"),
                 &object::local(&r#blocked, "blocked"),
             ),
-            "unit/test_engine_tool_batch.py:326",
+            "unit/test_engine_tool_batch.py:338",
             None,
         );
         object::assert_(
@@ -1003,7 +1006,7 @@ fn r#TestDespachoParaleloSequencial__test_risk_failure_never_executes_without_ap
                 ),
                 &object::local(&r#reason, "reason"),
             ),
-            "unit/test_engine_tool_batch.py:327",
+            "unit/test_engine_tool_batch.py:339",
             None,
         );
         object::assert_(
@@ -1022,7 +1025,7 @@ fn r#TestDespachoParaleloSequencial__test_risk_failure_never_executes_without_ap
                 ),
                 &object::local(&r#blocked, "blocked"),
             ),
-            "unit/test_engine_tool_batch.py:328",
+            "unit/test_engine_tool_batch.py:340",
             None,
         );
         r#result = object::await_(object::call(
@@ -1040,7 +1043,7 @@ fn r#TestDespachoParaleloSequencial__test_risk_failure_never_executes_without_ap
                 &object::cell_get(&r#invoked, "invoked"),
                 &object::local(&r#blocked, "blocked"),
             ),
-            "unit/test_engine_tool_batch.py:331",
+            "unit/test_engine_tool_batch.py:343",
             None,
         );
         object::assert_(
@@ -1051,7 +1054,7 @@ fn r#TestDespachoParaleloSequencial__test_risk_failure_never_executes_without_ap
                 ),
                 &object::local(&r#blocked, "blocked"),
             ),
-            "unit/test_engine_tool_batch.py:332",
+            "unit/test_engine_tool_batch.py:344",
             None,
         );
         Object::None
@@ -1207,7 +1210,7 @@ fn r#TestDespachoParaleloSequencial__test_disabled_surface_is_recorded_but_does_
                 &object::local(&r#elevated, "elevated"),
                 &Object::Bool(false),
             ),
-            "unit/test_engine_tool_batch.py:380",
+            "unit/test_engine_tool_batch.py:392",
             None,
         );
         object::assert_(
@@ -1227,7 +1230,7 @@ fn r#TestDespachoParaleloSequencial__test_disabled_surface_is_recorded_but_does_
                     ),
                 ]),
             ),
-            "unit/test_engine_tool_batch.py:381",
+            "unit/test_engine_tool_batch.py:393",
             None,
         );
         object::assert_(
@@ -1246,7 +1249,7 @@ fn r#TestDespachoParaleloSequencial__test_disabled_surface_is_recorded_but_does_
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_engine_tool_batch.py:388",
+            "unit/test_engine_tool_batch.py:400",
             None,
         );
         r#registry = object::call(
@@ -1313,7 +1316,7 @@ fn r#TestDespachoParaleloSequencial__test_disabled_surface_is_recorded_but_does_
                 &object::cell_get(&r#invoked, "invoked"),
                 &Object::Bool(true),
             ),
-            "unit/test_engine_tool_batch.py:403",
+            "unit/test_engine_tool_batch.py:415",
             None,
         );
         object::assert_(
@@ -1324,7 +1327,7 @@ fn r#TestDespachoParaleloSequencial__test_disabled_surface_is_recorded_but_does_
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_engine_tool_batch.py:404",
+            "unit/test_engine_tool_batch.py:416",
             None,
         );
         Object::None
@@ -1468,6 +1471,7 @@ fn r#TestDespachoParaleloSequencial__test_revocation_during_risk_assessment_bloc
                             let r#preferences = r#preferences.clone();
                             let self__ = self__.clone();
                             let mut self__ = __args.bind(0, "self", None);
+                            let mut r#_args = __args.rest(1);
                             let mut r#_kwargs = __args.rest_kw(&["self"]);
                             object::coroutine(move || {
                                 object::setitem(
@@ -1741,7 +1745,7 @@ fn r#TestDespachoParaleloSequencial__test_revocation_during_risk_assessment_bloc
                 ),
                 &object::str_("decision_model_revoked"),
             ),
-            "unit/test_engine_tool_batch.py:517",
+            "unit/test_engine_tool_batch.py:533",
             None,
         );
         object::assert_(
@@ -1758,7 +1762,7 @@ fn r#TestDespachoParaleloSequencial__test_revocation_during_risk_assessment_bloc
                 ),
                 &object::str_("requires_human"),
             ),
-            "unit/test_engine_tool_batch.py:520",
+            "unit/test_engine_tool_batch.py:536",
             None,
         );
         object::assert_(
@@ -1777,7 +1781,7 @@ fn r#TestDespachoParaleloSequencial__test_revocation_during_risk_assessment_bloc
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_engine_tool_batch.py:521",
+            "unit/test_engine_tool_batch.py:537",
             None,
         );
         r#result = object::await_(object::call(
@@ -1795,7 +1799,7 @@ fn r#TestDespachoParaleloSequencial__test_revocation_during_risk_assessment_bloc
                 &object::cell_get(&r#invoked, "invoked"),
                 &Object::Bool(false),
             ),
-            "unit/test_engine_tool_batch.py:524",
+            "unit/test_engine_tool_batch.py:540",
             None,
         );
         object::assert_(
@@ -1806,7 +1810,7 @@ fn r#TestDespachoParaleloSequencial__test_revocation_during_risk_assessment_bloc
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_engine_tool_batch.py:525",
+            "unit/test_engine_tool_batch.py:541",
             None,
         );
         Object::None
@@ -2045,7 +2049,7 @@ fn r#TestDespachoParaleloSequencial__test_provider_configuration_change_revokes_
                 ),
                 &object::local(&r#prior_fingerprint, "prior_fingerprint"),
             ),
-            "unit/test_engine_tool_batch.py:597",
+            "unit/test_engine_tool_batch.py:615",
             None,
         );
         r#call = object::call(
@@ -2112,7 +2116,7 @@ fn r#TestDespachoParaleloSequencial__test_provider_configuration_change_revokes_
         );
         object::assert_(
             &object::is(&object::local(&r#elevated, "elevated"), &Object::Bool(true)),
-            "unit/test_engine_tool_batch.py:614",
+            "unit/test_engine_tool_batch.py:632",
             None,
         );
         object::assert_(
@@ -2123,7 +2127,7 @@ fn r#TestDespachoParaleloSequencial__test_provider_configuration_change_revokes_
                 ),
                 &object::str_("requires_human"),
             ),
-            "unit/test_engine_tool_batch.py:615",
+            "unit/test_engine_tool_batch.py:633",
             None,
         );
         object::assert_(
@@ -2134,7 +2138,7 @@ fn r#TestDespachoParaleloSequencial__test_provider_configuration_change_revokes_
                 ),
                 &object::str_("decision_model_revoked"),
             ),
-            "unit/test_engine_tool_batch.py:616",
+            "unit/test_engine_tool_batch.py:634",
             None,
         );
         object::assert_(
@@ -2142,7 +2146,7 @@ fn r#TestDespachoParaleloSequencial__test_provider_configuration_change_revokes_
                 &object::cell_get(&r#provider_called, "provider_called"),
                 &Object::Bool(false),
             ),
-            "unit/test_engine_tool_batch.py:617",
+            "unit/test_engine_tool_batch.py:635",
             None,
         );
         object::assert_(
@@ -2161,7 +2165,7 @@ fn r#TestDespachoParaleloSequencial__test_provider_configuration_change_revokes_
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_engine_tool_batch.py:618",
+            "unit/test_engine_tool_batch.py:636",
             None,
         );
         Object::None
@@ -2400,7 +2404,7 @@ fn r#TestDespachoParaleloSequencial__test_revocation_before_risk_assessment_bloc
                 ),
                 &object::str_("requires_human"),
             ),
-            "unit/test_engine_tool_batch.py:690",
+            "unit/test_engine_tool_batch.py:710",
             None,
         );
         object::assert_(
@@ -2411,7 +2415,7 @@ fn r#TestDespachoParaleloSequencial__test_revocation_before_risk_assessment_bloc
                 ),
                 &object::str_("decision_model_revoked"),
             ),
-            "unit/test_engine_tool_batch.py:691",
+            "unit/test_engine_tool_batch.py:711",
             None,
         );
         object::assert_(
@@ -2430,7 +2434,7 @@ fn r#TestDespachoParaleloSequencial__test_revocation_before_risk_assessment_bloc
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_engine_tool_batch.py:692",
+            "unit/test_engine_tool_batch.py:712",
             None,
         );
         Object::None
@@ -2561,7 +2565,7 @@ fn r#TestDespachoParaleloSequencial__test_veto_do_decision_model_impede_handler(
                 &object::cell_get(&r#invoked, "invoked"),
                 &Object::Bool(false),
             ),
-            "unit/test_engine_tool_batch.py:728",
+            "unit/test_engine_tool_batch.py:748",
             None,
         );
         object::assert_(
@@ -2572,7 +2576,7 @@ fn r#TestDespachoParaleloSequencial__test_veto_do_decision_model_impede_handler(
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_engine_tool_batch.py:729",
+            "unit/test_engine_tool_batch.py:749",
             None,
         );
         object::assert_(
@@ -2584,7 +2588,7 @@ fn r#TestDespachoParaleloSequencial__test_veto_do_decision_model_impede_handler(
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_engine_tool_batch.py:730",
+            "unit/test_engine_tool_batch.py:750",
             None,
         );
         Object::None
@@ -2932,7 +2936,7 @@ fn r#TestDespachoParaleloSequencial__test_revogacao_apos_allow_bloqueia_handler(
                             &object::local(&r#phase, "phase"),
                             &object::str_("billing"),
                         ),
-                        "unit/test_engine_tool_batch.py:833",
+                        "unit/test_engine_tool_batch.py:853",
                         None,
                     );
                     object::setitem(
@@ -2975,7 +2979,7 @@ fn r#TestDespachoParaleloSequencial__test_revogacao_apos_allow_bloqueia_handler(
                 &object::cell_get(&r#invoked, "invoked"),
                 &Object::Bool(false),
             ),
-            "unit/test_engine_tool_batch.py:848",
+            "unit/test_engine_tool_batch.py:868",
             None,
         );
         object::assert_(
@@ -2986,7 +2990,7 @@ fn r#TestDespachoParaleloSequencial__test_revogacao_apos_allow_bloqueia_handler(
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_engine_tool_batch.py:849",
+            "unit/test_engine_tool_batch.py:869",
             None,
         );
         object::assert_(
@@ -2998,7 +3002,7 @@ fn r#TestDespachoParaleloSequencial__test_revogacao_apos_allow_bloqueia_handler(
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_engine_tool_batch.py:850",
+            "unit/test_engine_tool_batch.py:870",
             None,
         );
         object::assert_(
@@ -3009,7 +3013,7 @@ fn r#TestDespachoParaleloSequencial__test_revogacao_apos_allow_bloqueia_handler(
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_engine_tool_batch.py:851",
+            "unit/test_engine_tool_batch.py:871",
             None,
         );
         Object::None
@@ -3036,7 +3040,7 @@ fn r#TestDespachoParaleloSequencial__test_json_recursivo_nao_classifica_resultad
             ),
             &Object::Bool(false),
         ),
-        "unit/test_engine_tool_batch.py:856",
+        "unit/test_engine_tool_batch.py:876",
         None,
     );
     Object::None
@@ -3140,7 +3144,7 @@ fn r#TestDespachoParaleloSequencial__test_json_recursivo_preserva_texto_e_is_err
                 ),
                 &object::local(&r#raw, "raw"),
             ),
-            "unit/test_engine_tool_batch.py:885",
+            "unit/test_engine_tool_batch.py:905",
             None,
         );
         object::assert_(
@@ -3151,7 +3155,7 @@ fn r#TestDespachoParaleloSequencial__test_json_recursivo_preserva_texto_e_is_err
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_engine_tool_batch.py:886",
+            "unit/test_engine_tool_batch.py:906",
             None,
         );
         Object::None
@@ -3235,7 +3239,7 @@ fn r#TestDespachoParaleloSequencial__test_browser_redirect_blocked_is_error_in_b
         );
         object::assert_(
             &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-            "unit/test_engine_tool_batch.py:907",
+            "unit/test_engine_tool_batch.py:927",
             None,
         );
         object::call_method(
@@ -3277,7 +3281,7 @@ fn r#TestDespachoParaleloSequencial__test_browser_redirect_blocked_is_error_in_b
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_engine_tool_batch.py:922",
+            "unit/test_engine_tool_batch.py:942",
             None,
         );
         object::assert_(
@@ -3289,7 +3293,7 @@ fn r#TestDespachoParaleloSequencial__test_browser_redirect_blocked_is_error_in_b
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_engine_tool_batch.py:923",
+            "unit/test_engine_tool_batch.py:943",
             None,
         );
         Object::None
@@ -3428,7 +3432,7 @@ fn r#TestDespachoParaleloSequencial__test_egress_bloqueada_nao_invoca_handler(
                 &object::cell_get(&r#executada, "executada"),
                 &Object::Bool(false),
             ),
-            "unit/test_engine_tool_batch.py:961",
+            "unit/test_engine_tool_batch.py:981",
             None,
         );
         object::assert_(
@@ -3439,7 +3443,7 @@ fn r#TestDespachoParaleloSequencial__test_egress_bloqueada_nao_invoca_handler(
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_engine_tool_batch.py:962",
+            "unit/test_engine_tool_batch.py:982",
             None,
         );
         object::assert_(
@@ -3451,7 +3455,7 @@ fn r#TestDespachoParaleloSequencial__test_egress_bloqueada_nao_invoca_handler(
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_engine_tool_batch.py:963",
+            "unit/test_engine_tool_batch.py:983",
             None,
         );
         Object::None
@@ -3559,7 +3563,7 @@ fn r#TestDespachoParaleloSequencial__test_falha_na_notificacao_de_inicio_nao_int
                 &object::cell_get(&r#executada, "executada"),
                 &Object::Bool(true),
             ),
-            "unit/test_engine_tool_batch.py:993",
+            "unit/test_engine_tool_batch.py:1013",
             None,
         );
         object::assert_(
@@ -3570,7 +3574,7 @@ fn r#TestDespachoParaleloSequencial__test_falha_na_notificacao_de_inicio_nao_int
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_engine_tool_batch.py:994",
+            "unit/test_engine_tool_batch.py:1014",
             None,
         );
         object::assert_(
@@ -3582,7 +3586,7 @@ fn r#TestDespachoParaleloSequencial__test_falha_na_notificacao_de_inicio_nao_int
                 ),
                 &object::str_("resultado"),
             ),
-            "unit/test_engine_tool_batch.py:995",
+            "unit/test_engine_tool_batch.py:1015",
             None,
         );
         Object::None
@@ -3750,7 +3754,7 @@ fn r#TestDespachoParaleloSequencial__test_lote_sem_destrutiva_roda_em_paralelo(
                     object::str_("resultado b"),
                 ]),
             ),
-            "unit/test_engine_tool_batch.py:1023",
+            "unit/test_engine_tool_batch.py:1043",
             None,
         );
         object::assert_(
@@ -3761,7 +3765,7 @@ fn r#TestDespachoParaleloSequencial__test_lote_sem_destrutiva_roda_em_paralelo(
                 ),
                 &object::set(vec![object::str_("a"), object::str_("b")]),
             ),
-            "unit/test_engine_tool_batch.py:1024",
+            "unit/test_engine_tool_batch.py:1044",
             None,
         );
         Object::None
@@ -3910,7 +3914,7 @@ fn r#TestDespachoParaleloSequencial__test_lote_com_destrutiva_roda_sequencial_ma
                 },
                 &object::list(vec![object::str_("lido"), object::str_("escrito")]),
             ),
-            "unit/test_engine_tool_batch.py:1052",
+            "unit/test_engine_tool_batch.py:1072",
             None,
         );
         Object::None
@@ -3960,7 +3964,7 @@ fn r#TestDespachoParaleloSequencial__test_tool_inexistente_no_registry_vira_erro
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_engine_tool_batch.py:1061",
+            "unit/test_engine_tool_batch.py:1083",
             None,
         );
         object::assert_(
@@ -3971,7 +3975,7 @@ fn r#TestDespachoParaleloSequencial__test_tool_inexistente_no_registry_vira_erro
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_engine_tool_batch.py:1062",
+            "unit/test_engine_tool_batch.py:1084",
             None,
         );
         object::assert_(
@@ -3983,7 +3987,7 @@ fn r#TestDespachoParaleloSequencial__test_tool_inexistente_no_registry_vira_erro
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_engine_tool_batch.py:1063",
+            "unit/test_engine_tool_batch.py:1085",
             None,
         );
         Object::None
@@ -4043,7 +4047,7 @@ fn r#TestDespachoParaleloSequencial__test_falha_localizada_de_tool_mcp_vira_erro
         );
         object::assert_(
             &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-            "unit/test_engine_tool_batch.py:1075",
+            "unit/test_engine_tool_batch.py:1099",
             None,
         );
         object::call_method(
@@ -4079,7 +4083,7 @@ fn r#TestDespachoParaleloSequencial__test_falha_localizada_de_tool_mcp_vira_erro
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_engine_tool_batch.py:1083",
+            "unit/test_engine_tool_batch.py:1107",
             None,
         );
         Object::None
@@ -4191,7 +4195,7 @@ fn r#TestTurnBudget__test_chamada_alem_do_teto_vira_erro_sem_executar(__args: Ar
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_engine_tool_batch.py:1108",
+            "unit/test_engine_tool_batch.py:1134",
             None,
         );
         object::assert_(
@@ -4203,7 +4207,7 @@ fn r#TestTurnBudget__test_chamada_alem_do_teto_vira_erro_sem_executar(__args: Ar
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_engine_tool_batch.py:1109",
+            "unit/test_engine_tool_batch.py:1135",
             None,
         );
         object::assert_(
@@ -4211,7 +4215,7 @@ fn r#TestTurnBudget__test_chamada_alem_do_teto_vira_erro_sem_executar(__args: Ar
                 &object::cell_get(&r#executada, "executada"),
                 &Object::Bool(false),
             ),
-            "unit/test_engine_tool_batch.py:1110",
+            "unit/test_engine_tool_batch.py:1136",
             None,
         );
         Object::None
@@ -4259,7 +4263,7 @@ fn r#TestRedacaoDeSegredosPosExecucao__test_redact_secrets_mascara_padroes_conhe
             &object::str_("sk-abcdefghijklmnopqrstuvwx"),
             &object::local(&r#resultado, "resultado"),
         ),
-        "unit/test_engine_tool_batch.py:1131",
+        "unit/test_engine_tool_batch.py:1157",
         None,
     );
     object::assert_(
@@ -4270,7 +4274,7 @@ fn r#TestRedacaoDeSegredosPosExecucao__test_redact_secrets_mascara_padroes_conhe
             ),
             &object::local(&r#resultado, "resultado"),
         ),
-        "unit/test_engine_tool_batch.py:1132",
+        "unit/test_engine_tool_batch.py:1158",
         None,
     );
     object::assert_(
@@ -4278,7 +4282,7 @@ fn r#TestRedacaoDeSegredosPosExecucao__test_redact_secrets_mascara_padroes_conhe
             &object::str_("AKIAABCDEFGHIJKLMNOP"),
             &object::local(&r#resultado, "resultado"),
         ),
-        "unit/test_engine_tool_batch.py:1133",
+        "unit/test_engine_tool_batch.py:1159",
         None,
     );
     object::assert_(
@@ -4290,7 +4294,7 @@ fn r#TestRedacaoDeSegredosPosExecucao__test_redact_secrets_mascara_padroes_conhe
             ),
             &Object::Int(3),
         ),
-        "unit/test_engine_tool_batch.py:1134",
+        "unit/test_engine_tool_batch.py:1160",
         None,
     );
     object::assert_(
@@ -4298,7 +4302,7 @@ fn r#TestRedacaoDeSegredosPosExecucao__test_redact_secrets_mascara_padroes_conhe
             &object::str_("texto normal sem segredo nenhum"),
             &object::local(&r#resultado, "resultado"),
         ),
-        "unit/test_engine_tool_batch.py:1135",
+        "unit/test_engine_tool_batch.py:1161",
         None,
     );
     Object::None
@@ -4318,7 +4322,7 @@ fn r#TestRedacaoDeSegredosPosExecucao__test_redact_secrets_texto_sem_segredo_fic
             ),
             &object::local(&r#texto, "texto"),
         ),
-        "unit/test_engine_tool_batch.py:1143",
+        "unit/test_engine_tool_batch.py:1169",
         None,
     );
     Object::None
@@ -4406,7 +4410,7 @@ fn r#TestRedacaoDeSegredosPosExecucao__test_segredo_vazado_por_tool_e_redigido_a
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_engine_tool_batch.py:1164",
+            "unit/test_engine_tool_batch.py:1190",
             None,
         );
         object::assert_(
@@ -4418,7 +4422,7 @@ fn r#TestRedacaoDeSegredosPosExecucao__test_segredo_vazado_por_tool_e_redigido_a
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_engine_tool_batch.py:1165",
+            "unit/test_engine_tool_batch.py:1191",
             None,
         );
         Object::None
@@ -4687,7 +4691,7 @@ fn r#TestRedacaoDeSegredosPosExecucao__test_validacao_de_policy_nao_bloqueia_o_e
                 ),
                 &object::str_("ok"),
             ),
-            "unit/test_engine_tool_batch.py:1216",
+            "unit/test_engine_tool_batch.py:1244",
             None,
         );
         object::assert_(
@@ -4695,7 +4699,7 @@ fn r#TestRedacaoDeSegredosPosExecucao__test_validacao_de_policy_nao_bloqueia_o_e
                 &object::local(&r#ticks_while_validating, "ticks_while_validating"),
                 &Object::Int(10),
             ),
-            "unit/test_engine_tool_batch.py:1217",
+            "unit/test_engine_tool_batch.py:1245",
             None,
         );
         object::assert_(
@@ -4707,7 +4711,7 @@ fn r#TestRedacaoDeSegredosPosExecucao__test_validacao_de_policy_nao_bloqueia_o_e
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_engine_tool_batch.py:1218",
+            "unit/test_engine_tool_batch.py:1246",
             None,
         );
         object::assert_(
@@ -4715,7 +4719,7 @@ fn r#TestRedacaoDeSegredosPosExecucao__test_validacao_de_policy_nao_bloqueia_o_e
                 &object::local(&r#ran, "ran"),
                 &object::list(vec![object::str_("executou")]),
             ),
-            "unit/test_engine_tool_batch.py:1219",
+            "unit/test_engine_tool_batch.py:1247",
             None,
         );
         Object::None
@@ -4842,7 +4846,7 @@ fn r#TestRedacaoDeSegredosPosExecucao__test_propagates_immutable_policy_snapshot
                 ),
                 &object::str_("ok"),
             ),
-            "unit/test_engine_tool_batch.py:1246",
+            "unit/test_engine_tool_batch.py:1274",
             None,
         );
         object::assert_(
@@ -4850,7 +4854,7 @@ fn r#TestRedacaoDeSegredosPosExecucao__test_propagates_immutable_policy_snapshot
                 &object::local(&r#seen, "seen"),
                 &object::list(vec![object::local(&r#snapshot, "snapshot")]),
             ),
-            "unit/test_engine_tool_batch.py:1247",
+            "unit/test_engine_tool_batch.py:1275",
             None,
         );
         Object::None
@@ -4879,7 +4883,7 @@ fn r#test_envelopes_git_sem_sucesso_contam_como_erro(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_engine_tool_batch.py:1258",
+        "unit/test_engine_tool_batch.py:1286",
         None,
     );
     object::assert_(
@@ -4893,7 +4897,7 @@ fn r#test_envelopes_git_sem_sucesso_contam_como_erro(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_engine_tool_batch.py:1259",
+        "unit/test_engine_tool_batch.py:1287",
         None,
     );
     Object::None
@@ -5054,7 +5058,7 @@ fn r#test_policy_is_rechecked_after_last_pre_execute_hook(__args: Args) -> Objec
                 &object::local(&r#calls, "calls"),
                 &object::list(vec![object::str_("probe")]),
             ),
-            "unit/test_engine_tool_batch.py:1301",
+            "unit/test_engine_tool_batch.py:1331",
             None,
         );
         object::assert_(
@@ -5065,7 +5069,7 @@ fn r#test_policy_is_rechecked_after_last_pre_execute_hook(__args: Args) -> Objec
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_engine_tool_batch.py:1302",
+            "unit/test_engine_tool_batch.py:1332",
             None,
         );
         object::assert_(
@@ -5077,7 +5081,7 @@ fn r#test_policy_is_rechecked_after_last_pre_execute_hook(__args: Args) -> Objec
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_engine_tool_batch.py:1303",
+            "unit/test_engine_tool_batch.py:1333",
             None,
         );
         Object::None
@@ -5173,7 +5177,7 @@ fn r#test_invalid_decision_contract_blocks_handler(__args: Args) -> Object {
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_engine_tool_batch.py:1335",
+            "unit/test_engine_tool_batch.py:1367",
             None,
         );
         object::assert_(
@@ -5185,7 +5189,7 @@ fn r#test_invalid_decision_contract_blocks_handler(__args: Args) -> Object {
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_engine_tool_batch.py:1336",
+            "unit/test_engine_tool_batch.py:1368",
             None,
         );
         Object::None

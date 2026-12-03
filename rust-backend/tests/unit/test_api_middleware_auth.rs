@@ -25,7 +25,7 @@ fn r#TestIsPublicRoute__test_auth_prefix_is_public(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_api_middleware_auth.py:26",
+        "unit/test_api_middleware_auth.py:32",
         None,
     );
     object::assert_(
@@ -36,7 +36,7 @@ fn r#TestIsPublicRoute__test_auth_prefix_is_public(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_api_middleware_auth.py:27",
+        "unit/test_api_middleware_auth.py:33",
         None,
     );
     object::assert_(
@@ -47,7 +47,7 @@ fn r#TestIsPublicRoute__test_auth_prefix_is_public(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_api_middleware_auth.py:28",
+        "unit/test_api_middleware_auth.py:34",
         None,
     );
     object::assert_(
@@ -58,7 +58,7 @@ fn r#TestIsPublicRoute__test_auth_prefix_is_public(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_api_middleware_auth.py:29",
+        "unit/test_api_middleware_auth.py:35",
         None,
     );
     Object::None
@@ -74,7 +74,7 @@ fn r#TestIsPublicRoute__test_health_is_public(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_api_middleware_auth.py:34",
+        "unit/test_api_middleware_auth.py:40",
         None,
     );
     Object::None
@@ -90,7 +90,7 @@ fn r#TestIsPublicRoute__test_docs_is_public(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_api_middleware_auth.py:39",
+        "unit/test_api_middleware_auth.py:45",
         None,
     );
     object::assert_(
@@ -101,7 +101,7 @@ fn r#TestIsPublicRoute__test_docs_is_public(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_api_middleware_auth.py:40",
+        "unit/test_api_middleware_auth.py:46",
         None,
     );
     Object::None
@@ -117,7 +117,7 @@ fn r#TestIsPublicRoute__test_static_files_are_public(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_api_middleware_auth.py:45",
+        "unit/test_api_middleware_auth.py:51",
         None,
     );
     object::assert_(
@@ -128,7 +128,7 @@ fn r#TestIsPublicRoute__test_static_files_are_public(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_api_middleware_auth.py:46",
+        "unit/test_api_middleware_auth.py:52",
         None,
     );
     object::assert_(
@@ -139,7 +139,7 @@ fn r#TestIsPublicRoute__test_static_files_are_public(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_api_middleware_auth.py:47",
+        "unit/test_api_middleware_auth.py:53",
         None,
     );
     Object::None
@@ -158,7 +158,7 @@ fn r#TestIsPublicRoute__test_chat_endpoints_are_private(__args: Args) -> Object 
             ),
             &Object::Bool(false),
         ),
-        "unit/test_api_middleware_auth.py:52",
+        "unit/test_api_middleware_auth.py:58",
         None,
     );
     object::assert_(
@@ -172,7 +172,7 @@ fn r#TestIsPublicRoute__test_chat_endpoints_are_private(__args: Args) -> Object 
             ),
             &Object::Bool(false),
         ),
-        "unit/test_api_middleware_auth.py:53",
+        "unit/test_api_middleware_auth.py:59",
         None,
     );
     Object::None
@@ -188,7 +188,7 @@ fn r#TestIsPublicRoute__test_metrics_is_private(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_api_middleware_auth.py:58",
+        "unit/test_api_middleware_auth.py:64",
         None,
     );
     Object::None
@@ -207,7 +207,7 @@ fn r#TestIsPublicRoute__test_provider_routing_is_private(__args: Args) -> Object
             ),
             &Object::Bool(false),
         ),
-        "unit/test_api_middleware_auth.py:63",
+        "unit/test_api_middleware_auth.py:69",
         None,
     );
     Object::None
@@ -223,7 +223,7 @@ fn r#TestIsPublicRoute__test_update_changelog_is_private(__args: Args) -> Object
             ),
             &Object::Bool(false),
         ),
-        "unit/test_api_middleware_auth.py:68",
+        "unit/test_api_middleware_auth.py:74",
         None,
     );
     Object::None
@@ -242,7 +242,7 @@ fn r#TestIsPublicRoute__test_sessions_background_tasks_are_private(__args: Args)
             ),
             &Object::Bool(false),
         ),
-        "unit/test_api_middleware_auth.py:77",
+        "unit/test_api_middleware_auth.py:83",
         None,
     );
     object::assert_(
@@ -256,7 +256,7 @@ fn r#TestIsPublicRoute__test_sessions_background_tasks_are_private(__args: Args)
             ),
             &Object::Bool(false),
         ),
-        "unit/test_api_middleware_auth.py:78",
+        "unit/test_api_middleware_auth.py:84",
         None,
     );
     object::assert_(
@@ -270,7 +270,7 @@ fn r#TestIsPublicRoute__test_sessions_background_tasks_are_private(__args: Args)
             ),
             &Object::Bool(false),
         ),
-        "unit/test_api_middleware_auth.py:79",
+        "unit/test_api_middleware_auth.py:85",
         None,
     );
     Object::None
@@ -291,7 +291,7 @@ fn r#TestIsPublicRoute__test_session_artifacts_and_boards_are_private_even_with_
             ),
             &Object::Bool(false),
         ),
-        "unit/test_api_middleware_auth.py:86",
+        "unit/test_api_middleware_auth.py:92",
         None,
     );
     object::assert_(
@@ -302,7 +302,7 @@ fn r#TestIsPublicRoute__test_session_artifacts_and_boards_are_private_even_with_
             ),
             &Object::Bool(false),
         ),
-        "unit/test_api_middleware_auth.py:87",
+        "unit/test_api_middleware_auth.py:93",
         None,
     );
     Object::None
@@ -318,7 +318,7 @@ fn r#TestIsPublicRoute__test_agent_run_routes_are_private(__args: Args) -> Objec
             ),
             &Object::Bool(false),
         ),
-        "unit/test_api_middleware_auth.py:92",
+        "unit/test_api_middleware_auth.py:98",
         None,
     );
     object::assert_(
@@ -329,7 +329,7 @@ fn r#TestIsPublicRoute__test_agent_run_routes_are_private(__args: Args) -> Objec
             ),
             &Object::Bool(false),
         ),
-        "unit/test_api_middleware_auth.py:93",
+        "unit/test_api_middleware_auth.py:99",
         None,
     );
     Object::None
@@ -345,7 +345,7 @@ fn r#TestIsPublicRoute__test_root_path_is_public_frontend(__args: Args) -> Objec
             ),
             &Object::Bool(true),
         ),
-        "unit/test_api_middleware_auth.py:101",
+        "unit/test_api_middleware_auth.py:107",
         None,
     );
     Object::None
@@ -409,7 +409,7 @@ fn r#TestAuthEnabled__test_true_by_default(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_api_middleware_auth.py:125",
+        "unit/test_api_middleware_auth.py:137",
         None,
     );
     Object::None
@@ -434,7 +434,7 @@ fn r#TestAuthEnabled__test_false_when_set_false(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_api_middleware_auth.py:131",
+        "unit/test_api_middleware_auth.py:143",
         None,
     );
     Object::None
@@ -459,7 +459,7 @@ fn r#TestAuthEnabled__test_false_when_set_0(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_api_middleware_auth.py:137",
+        "unit/test_api_middleware_auth.py:149",
         None,
     );
     Object::None
@@ -484,7 +484,7 @@ fn r#TestAuthEnabled__test_true_when_set_true(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_api_middleware_auth.py:143",
+        "unit/test_api_middleware_auth.py:155",
         None,
     );
     Object::None
@@ -509,7 +509,7 @@ fn r#TestAuthEnabled__test_case_insensitive(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_api_middleware_auth.py:149",
+        "unit/test_api_middleware_auth.py:161",
         None,
     );
     Object::None
@@ -540,7 +540,7 @@ fn r#TestAuthEnabled__test_sem_env_var_cai_no_runtime_settings(__args: Args) -> 
             ),
             &Object::Bool(false),
         ),
-        "unit/test_api_middleware_auth.py:161",
+        "unit/test_api_middleware_auth.py:175",
         None,
     );
     Object::None
@@ -571,7 +571,7 @@ fn r#TestAuthEnabled__test_env_var_tem_prioridade_sobre_runtime_settings(__args:
             ),
             &Object::Bool(true),
         ),
-        "unit/test_api_middleware_auth.py:172",
+        "unit/test_api_middleware_auth.py:188",
         None,
     );
     Object::None
@@ -653,7 +653,7 @@ fn r#TestGetVirtualLocalUser__test_sem_nome_configurado_usa_fallback(__args: Arg
             &object::getattr(&object::local(&r#user, "user"), "name"),
             &object::str_("Local User"),
         ),
-        "unit/test_api_middleware_auth.py:187",
+        "unit/test_api_middleware_auth.py:203",
         None,
     );
     object::assert_(
@@ -661,7 +661,7 @@ fn r#TestGetVirtualLocalUser__test_sem_nome_configurado_usa_fallback(__args: Arg
             &object::getattr(&object::local(&r#user, "user"), "id"),
             &object::str_("local"),
         ),
-        "unit/test_api_middleware_auth.py:188",
+        "unit/test_api_middleware_auth.py:204",
         None,
     );
     object::assert_(
@@ -669,7 +669,7 @@ fn r#TestGetVirtualLocalUser__test_sem_nome_configurado_usa_fallback(__args: Arg
             &object::getattr(&object::local(&r#user, "user"), "role"),
             &object::str_("root"),
         ),
-        "unit/test_api_middleware_auth.py:189",
+        "unit/test_api_middleware_auth.py:205",
         None,
     );
     Object::None
@@ -693,7 +693,7 @@ fn r#TestGetVirtualLocalUser__test_usa_nome_persistido_em_runtime_settings(__arg
             &object::getattr(&object::local(&r#user, "user"), "name"),
             &object::str_("Bruno"),
         ),
-        "unit/test_api_middleware_auth.py:198",
+        "unit/test_api_middleware_auth.py:214",
         None,
     );
     object::assert_(
@@ -701,7 +701,7 @@ fn r#TestGetVirtualLocalUser__test_usa_nome_persistido_em_runtime_settings(__arg
             &object::getattr(&object::local(&r#user, "user"), "username"),
             &object::str_("bruno"),
         ),
-        "unit/test_api_middleware_auth.py:199",
+        "unit/test_api_middleware_auth.py:215",
         None,
     );
     Object::None
@@ -728,7 +728,7 @@ fn r#TestGetVirtualLocalUser__test_usa_username_persistido_quando_presente(__arg
             &object::getattr(&object::local(&r#user, "user"), "username"),
             &object::str_("brunosoares"),
         ),
-        "unit/test_api_middleware_auth.py:212",
+        "unit/test_api_middleware_auth.py:228",
         None,
     );
     Object::None
@@ -752,7 +752,7 @@ fn r#TestGetVirtualLocalUser__test_sem_username_cai_no_slugify_do_nome(__args: A
             &object::getattr(&object::local(&r#user, "user"), "username"),
             &object::str_("adalovelace"),
         ),
-        "unit/test_api_middleware_auth.py:221",
+        "unit/test_api_middleware_auth.py:237",
         None,
     );
     Object::None
@@ -961,7 +961,7 @@ fn r#TestAuthMiddlewareIntegration__test_public_route_passes_without_token(__arg
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_middleware_auth.py:280",
+        "unit/test_api_middleware_auth.py:298",
         None,
     );
     Object::None
@@ -981,7 +981,7 @@ fn r#TestAuthMiddlewareIntegration__test_auth_route_passes_without_token(__args:
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_middleware_auth.py:284",
+        "unit/test_api_middleware_auth.py:302",
         None,
     );
     Object::None
@@ -1003,7 +1003,7 @@ fn r#TestAuthMiddlewareIntegration__test_private_route_without_token_returns_401
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(401),
         ),
-        "unit/test_api_middleware_auth.py:288",
+        "unit/test_api_middleware_auth.py:308",
         None,
     );
     Object::None
@@ -1034,7 +1034,7 @@ fn r#TestAuthMiddlewareIntegration__test_feedback_without_token_returns_401(
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(401),
         ),
-        "unit/test_api_middleware_auth.py:292",
+        "unit/test_api_middleware_auth.py:312",
         None,
     );
     Object::None
@@ -1056,7 +1056,7 @@ fn r#TestAuthMiddlewareIntegration__test_update_changelog_without_token_returns_
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(401),
         ),
-        "unit/test_api_middleware_auth.py:296",
+        "unit/test_api_middleware_auth.py:318",
         None,
     );
     Object::None
@@ -1087,7 +1087,7 @@ fn r#TestAuthMiddlewareIntegration__test_private_route_with_invalid_bearer_retur
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(401),
         ),
-        "unit/test_api_middleware_auth.py:302",
+        "unit/test_api_middleware_auth.py:326",
         None,
     );
     Object::None
@@ -1120,7 +1120,7 @@ fn r#TestAuthMiddlewareIntegration__test_private_route_with_valid_token_passes(
             &object::getattr(&object::local(&r#r_signup, "r_signup"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_middleware_auth.py:310",
+        "unit/test_api_middleware_auth.py:336",
         None,
     );
     r#access = object::getitem(
@@ -1153,7 +1153,7 @@ fn r#TestAuthMiddlewareIntegration__test_private_route_with_valid_token_passes(
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_middleware_auth.py:314",
+        "unit/test_api_middleware_auth.py:340",
         None,
     );
     object::assert_(
@@ -1164,7 +1164,7 @@ fn r#TestAuthMiddlewareIntegration__test_private_route_with_valid_token_passes(
             ),
             &object::str_("mw@test.com"),
         ),
-        "unit/test_api_middleware_auth.py:315",
+        "unit/test_api_middleware_auth.py:341",
         None,
     );
     Object::None
@@ -1186,7 +1186,7 @@ fn r#TestAuthMiddlewareIntegration__test_tool_usage_requires_authentication(
             &object::getattr(&object::local(&r#response, "response"), "status_code"),
             &Object::Int(401),
         ),
-        "unit/test_api_middleware_auth.py:320",
+        "unit/test_api_middleware_auth.py:346",
         None,
     );
     Object::None
@@ -1211,7 +1211,7 @@ fn r#TestAuthMiddlewareIntegration__test_url_preview_requires_authentication(
             &object::getattr(&object::local(&r#response, "response"), "status_code"),
             &Object::Int(401),
         ),
-        "unit/test_api_middleware_auth.py:325",
+        "unit/test_api_middleware_auth.py:351",
         None,
     );
     Object::None
@@ -1242,7 +1242,7 @@ fn r#TestAuthMiddlewareIntegration__test_memory_bucket_install_requires_authenti
             &object::getattr(&object::local(&r#response, "response"), "status_code"),
             &Object::Int(401),
         ),
-        "unit/test_api_middleware_auth.py:334",
+        "unit/test_api_middleware_auth.py:360",
         None,
     );
     Object::None
@@ -1281,7 +1281,7 @@ fn r#TestAuthMiddlewareIntegration__test_tool_usage_contract_is_user_scoped_and_
             &object::getattr(&object::local(&r#signup, "signup"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_middleware_auth.py:347",
+        "unit/test_api_middleware_auth.py:373",
         None,
     );
     r#access_token = object::getitem(
@@ -1365,7 +1365,7 @@ fn r#TestAuthMiddlewareIntegration__test_tool_usage_contract_is_user_scoped_and_
             &object::getattr(&object::local(&r#response, "response"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_middleware_auth.py:371",
+        "unit/test_api_middleware_auth.py:397",
         None,
     );
     object::assert_(
@@ -1383,7 +1383,7 @@ fn r#TestAuthMiddlewareIntegration__test_tool_usage_contract_is_user_scoped_and_
                 &object::str_("id"),
             )]),
         ),
-        "unit/test_api_middleware_auth.py:372",
+        "unit/test_api_middleware_auth.py:398",
         None,
     );
     object::assert_(
@@ -1404,7 +1404,7 @@ fn r#TestAuthMiddlewareIntegration__test_tool_usage_contract_is_user_scoped_and_
                 ),
             ]),
         ),
-        "unit/test_api_middleware_auth.py:373",
+        "unit/test_api_middleware_auth.py:399",
         None,
     );
     object::assert_(
@@ -1425,7 +1425,7 @@ fn r#TestAuthMiddlewareIntegration__test_tool_usage_contract_is_user_scoped_and_
                 vec![],
             ),
         )),
-        "unit/test_api_middleware_auth.py:377",
+        "unit/test_api_middleware_auth.py:403",
         None,
     );
     Object::None
@@ -1463,7 +1463,7 @@ fn r#TestAuthMiddlewareIntegration__test_tool_usage_returns_zero_for_tools_witho
             &object::getattr(&object::local(&r#signup, "signup"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_middleware_auth.py:391",
+        "unit/test_api_middleware_auth.py:417",
         None,
     );
     r#access_token = object::getitem(
@@ -1539,7 +1539,7 @@ fn r#TestAuthMiddlewareIntegration__test_tool_usage_returns_zero_for_tools_witho
             &object::getattr(&object::local(&r#response, "response"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_middleware_auth.py:410",
+        "unit/test_api_middleware_auth.py:436",
         None,
     );
     object::assert_(
@@ -1560,7 +1560,7 @@ fn r#TestAuthMiddlewareIntegration__test_tool_usage_returns_zero_for_tools_witho
                 ),
             ]),
         ),
-        "unit/test_api_middleware_auth.py:411",
+        "unit/test_api_middleware_auth.py:437",
         None,
     );
     Object::None
@@ -1611,7 +1611,7 @@ fn r#TestAuthMiddlewareIntegration__test_private_route_with_cookie_token_passes(
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_middleware_auth.py:428",
+        "unit/test_api_middleware_auth.py:456",
         None,
     );
     r#r_me = object::call_method(
@@ -1624,7 +1624,7 @@ fn r#TestAuthMiddlewareIntegration__test_private_route_with_cookie_token_passes(
             &object::getattr(&object::local(&r#r_me, "r_me"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_middleware_auth.py:431",
+        "unit/test_api_middleware_auth.py:459",
         None,
     );
     Object::None
@@ -1705,7 +1705,7 @@ fn r#TestAuthMiddlewareIntegration__test_private_route_with_valid_service_token_
             &object::getattr(&object::local(&r#r, "r"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_middleware_auth.py:452",
+        "unit/test_api_middleware_auth.py:482",
         None,
     );
     object::assert_(
@@ -1717,7 +1717,7 @@ fn r#TestAuthMiddlewareIntegration__test_private_route_with_valid_service_token_
             "startswith",
             Args::new(vec![object::str_("service:")], vec![]),
         ),
-        "unit/test_api_middleware_auth.py:453",
+        "unit/test_api_middleware_auth.py:483",
         None,
     );
     r#_revogar = object::func("_revogar", {
@@ -1798,7 +1798,7 @@ fn r#TestAuthMiddlewareIntegration__test_private_route_with_valid_service_token_
             &object::getattr(&object::local(&r#r_revogado, "r_revogado"), "status_code"),
             &Object::Int(401),
         ),
-        "unit/test_api_middleware_auth.py:464",
+        "unit/test_api_middleware_auth.py:494",
         None,
     );
     Object::None
@@ -1888,7 +1888,7 @@ fn r#TestAuthMiddlewareIntegration__test_service_token_scopes_are_preserved_and_
             ),
             &Object::Int(403),
         ),
-        "unit/test_api_middleware_auth.py:478",
+        "unit/test_api_middleware_auth.py:510",
         None,
     );
     object::assert_(
@@ -1919,7 +1919,7 @@ fn r#TestAuthMiddlewareIntegration__test_service_token_scopes_are_preserved_and_
             ),
             &Object::Int(403),
         ),
-        "unit/test_api_middleware_auth.py:484",
+        "unit/test_api_middleware_auth.py:516",
         None,
     );
     r#auth_reader = object::call(
@@ -1954,7 +1954,7 @@ fn r#TestAuthMiddlewareIntegration__test_service_token_scopes_are_preserved_and_
             &object::getattr(&object::local(&r#response, "response"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_middleware_auth.py:495",
+        "unit/test_api_middleware_auth.py:527",
         None,
     );
     object::assert_(
@@ -1970,7 +1970,7 @@ fn r#TestAuthMiddlewareIntegration__test_service_token_scopes_are_preserved_and_
             "startswith",
             Args::new(vec![object::str_("service:")], vec![]),
         ),
-        "unit/test_api_middleware_auth.py:496",
+        "unit/test_api_middleware_auth.py:528",
         None,
     );
     Object::None
@@ -2051,7 +2051,7 @@ fn r#TestAuthMiddlewareIntegration__test_service_token_unknown_route_is_denied_b
             &object::getattr(&object::local(&r#response, "response"), "status_code"),
             &Object::Int(403),
         ),
-        "unit/test_api_middleware_auth.py:515",
+        "unit/test_api_middleware_auth.py:547",
         None,
     );
     Object::None

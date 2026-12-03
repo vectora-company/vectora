@@ -117,7 +117,7 @@ fn r#TestAdminStorageGet__test_endpoint_exists(__args: Args) -> Object {
                     Object::Int(404),
                 ]),
             ),
-            "unit/test_admin_storage.py:50",
+            "unit/test_admin_storage.py:53",
             None,
         );
         Object::None
@@ -144,7 +144,7 @@ fn r#TestAdminStorageGet__test_response_is_json(__args: Args) -> Object {
                     Object::Int(404),
                 ]),
             ),
-            "unit/test_admin_storage.py:56",
+            "unit/test_admin_storage.py:59",
             None,
         );
         Object::None
@@ -199,7 +199,7 @@ fn r#TestAdminStorageDefaults__test_endpoint_exists(__args: Args) -> Object {
                     Object::Int(404),
                 ]),
             ),
-            "unit/test_admin_storage.py:66",
+            "unit/test_admin_storage.py:69",
             None,
         );
         Object::None
@@ -226,7 +226,7 @@ fn r#TestAdminStorageDefaults__test_connection_defaults_shape(__args: Args) -> O
                 object::str_("qdrant"),
             ]),
         ),
-        "unit/test_admin_storage.py:77",
+        "unit/test_admin_storage.py:80",
         None,
     );
     for __item5 in object::iter(&object::tuple(vec![
@@ -243,7 +243,7 @@ fn r#TestAdminStorageDefaults__test_connection_defaults_shape(__args: Args) -> O
                 ),
                 &object::str_("url"),
             ),
-            "unit/test_admin_storage.py:79",
+            "unit/test_admin_storage.py:82",
             None,
         );
         object::assert_(
@@ -257,7 +257,7 @@ fn r#TestAdminStorageDefaults__test_connection_defaults_shape(__args: Args) -> O
                     &object::str_("start_command"),
                 ),
             ),
-            "unit/test_admin_storage.py:80",
+            "unit/test_admin_storage.py:83",
             None,
         );
     }
@@ -272,7 +272,7 @@ fn r#TestAdminStorageDefaults__test_connection_defaults_shape(__args: Args) -> O
             ),
             &object::str_("vectora"),
         ),
-        "unit/test_admin_storage.py:82",
+        "unit/test_admin_storage.py:85",
         None,
     );
     object::assert_(
@@ -283,7 +283,7 @@ fn r#TestAdminStorageDefaults__test_connection_defaults_shape(__args: Args) -> O
                 &object::str_("redis"),
             ),
         ),
-        "unit/test_admin_storage.py:83",
+        "unit/test_admin_storage.py:86",
         None,
     );
     Object::None
@@ -358,7 +358,7 @@ fn r#TestAdminStorageTest__test_sqlite_dsn_accepted(__args: Args) -> Object {
                     Object::Int(422),
                 ]),
             ),
-            "unit/test_admin_storage.py:97",
+            "unit/test_admin_storage.py:102",
             None,
         );
         Object::None
@@ -397,7 +397,7 @@ fn r#TestAdminStorageTest__test_invalid_dsn_handled(__args: Args) -> Object {
                     Object::Int(500),
                 ]),
             ),
-            "unit/test_admin_storage.py:106",
+            "unit/test_admin_storage.py:111",
             None,
         );
         if object::truthy(&object::cmp_eq(
@@ -427,7 +427,7 @@ fn r#TestAdminStorageTest__test_invalid_dsn_handled(__args: Args) -> Object {
                         )
                     }
                 },
-                "unit/test_admin_storage.py:110",
+                "unit/test_admin_storage.py:115",
                 None,
             );
         }
@@ -489,7 +489,7 @@ fn r#TestAdminStoragePatch__test_patch_storage_mode(__args: Args) -> Object {
                     Object::Int(422),
                 ]),
             ),
-            "unit/test_admin_storage.py:122",
+            "unit/test_admin_storage.py:127",
             None,
         );
         Object::None
@@ -565,12 +565,12 @@ fn r#TestAdminStoragePatch__test_patch_storage_mode_nao_grava_no_event_loop(
                 &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
                 &Object::Int(200),
             ),
-            "unit/test_admin_storage.py:144",
+            "unit/test_admin_storage.py:149",
             None,
         );
         object::assert_(
             &object::local(&r#writers, "writers"),
-            "unit/test_admin_storage.py:145",
+            "unit/test_admin_storage.py:150",
             None,
         );
         object::assert_(
@@ -578,7 +578,7 @@ fn r#TestAdminStoragePatch__test_patch_storage_mode_nao_grava_no_event_loop(
                 &object::local(&r#loop_thread, "loop_thread"),
                 &object::local(&r#writers, "writers"),
             ),
-            "unit/test_admin_storage.py:146",
+            "unit/test_admin_storage.py:151",
             None,
         );
         Object::None
@@ -616,7 +616,7 @@ fn r#TestAdminStoragePatch__test_patch_invalid_mode(__args: Args) -> Object {
                     Object::Int(500),
                 ]),
             ),
-            "unit/test_admin_storage.py:156",
+            "unit/test_admin_storage.py:161",
             None,
         );
         Object::None
@@ -711,7 +711,7 @@ fn r#TestStorageHealthUnit__test_health_returns_dict(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_admin_storage.py:183",
+            "unit/test_admin_storage.py:190",
             None,
         );
         object::assert_(
@@ -722,7 +722,7 @@ fn r#TestStorageHealthUnit__test_health_returns_dict(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_admin_storage.py:185",
+            "unit/test_admin_storage.py:192",
             None,
         );
         Object::None
@@ -817,7 +817,7 @@ fn r#TestStorageHealthUnit__test_health_sqlite_ok_on_lite(__args: Args) -> Objec
                     ),
                     &Object::Bool(true),
                 ),
-                "unit/test_admin_storage.py:210",
+                "unit/test_admin_storage.py:219",
                 None,
             );
         } else if object::truthy(&object::in_(
@@ -836,7 +836,7 @@ fn r#TestStorageHealthUnit__test_health_sqlite_ok_on_lite(__args: Args) -> Objec
                     ),
                     &Object::Bool(true),
                 ),
-                "unit/test_admin_storage.py:212",
+                "unit/test_admin_storage.py:221",
                 None,
             );
         }
@@ -934,7 +934,7 @@ fn r#TestImageFallbackModelEndpoint__test_get_vazio_por_padrao(__args: Args) -> 
                 &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
                 &object::tuple(vec![Object::Int(200), Object::Int(401), Object::Int(403)]),
             ),
-            "unit/test_admin_storage.py:234",
+            "unit/test_admin_storage.py:245",
             None,
         );
         if object::truthy(&object::cmp_eq(
@@ -953,7 +953,7 @@ fn r#TestImageFallbackModelEndpoint__test_get_vazio_por_padrao(__args: Args) -> 
                     ),
                     &object::str_(""),
                 ),
-                "unit/test_admin_storage.py:236",
+                "unit/test_admin_storage.py:247",
                 None,
             );
         }
@@ -1004,7 +1004,7 @@ fn r#TestImageFallbackModelEndpoint__test_patch_seta_e_get_reflete(__args: Args)
                     Object::Int(422),
                 ]),
             ),
-            "unit/test_admin_storage.py:247",
+            "unit/test_admin_storage.py:258",
             None,
         );
         if object::truthy(&object::cmp_eq(
@@ -1023,7 +1023,7 @@ fn r#TestImageFallbackModelEndpoint__test_patch_seta_e_get_reflete(__args: Args)
                     ),
                     &object::str_("google-genai:gemini-2.5-flash"),
                 ),
-                "unit/test_admin_storage.py:249",
+                "unit/test_admin_storage.py:260",
                 None,
             );
             r#get_resp = object::await_(object::call_method(
@@ -1043,7 +1043,7 @@ fn r#TestImageFallbackModelEndpoint__test_patch_seta_e_get_reflete(__args: Args)
                     ),
                     &object::str_("google-genai:gemini-2.5-flash"),
                 ),
-                "unit/test_admin_storage.py:251",
+                "unit/test_admin_storage.py:262",
                 None,
             );
         }
@@ -1108,7 +1108,7 @@ fn r#TestImageFallbackModelEndpoint__test_patch_string_vazia_limpa(__args: Args)
                     ),
                     &object::str_(""),
                 ),
-                "unit/test_admin_storage.py:265",
+                "unit/test_admin_storage.py:276",
                 None,
             );
             object::assert_(
@@ -1120,7 +1120,7 @@ fn r#TestImageFallbackModelEndpoint__test_patch_string_vazia_limpa(__args: Args)
                     ),
                     &object::str_(""),
                 ),
-                "unit/test_admin_storage.py:266",
+                "unit/test_admin_storage.py:277",
                 None,
             );
         }
@@ -1176,7 +1176,7 @@ fn r#TestImageFallbackModelEndpoint__test_patch_rejects_incomplete_image_model_i
                 &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
                 &Object::Int(422),
             ),
-            "unit/test_admin_storage.py:282",
+            "unit/test_admin_storage.py:293",
             None,
         );
         Object::None
@@ -1246,7 +1246,7 @@ fn r#TestImageFallbackModelEndpoint__test_patch_rejects_nine_router_without_base
                 &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
                 &Object::Int(422),
             ),
-            "unit/test_admin_storage.py:299",
+            "unit/test_admin_storage.py:310",
             None,
         );
         Object::None
@@ -1412,7 +1412,7 @@ fn r#TestPatchStorageFree__test_free_pode_ligar_modo_completo(__args: Args) -> O
                 ),
                 &object::str_("complete"),
             ),
-            "unit/test_admin_storage.py:349",
+            "unit/test_admin_storage.py:364",
             None,
         );
         object::assert_(
@@ -1420,7 +1420,7 @@ fn r#TestPatchStorageFree__test_free_pode_ligar_modo_completo(__args: Args) -> O
                 &object::name("backend.settings.settings.storage_mode"),
                 &object::str_("complete"),
             ),
-            "unit/test_admin_storage.py:350",
+            "unit/test_admin_storage.py:365",
             None,
         );
         object::assert_(
@@ -1428,7 +1428,7 @@ fn r#TestPatchStorageFree__test_free_pode_ligar_modo_completo(__args: Args) -> O
                 &object::name("backend.workspace.runtime_settings.runtime_settings.storage_mode"),
                 &object::str_("complete"),
             ),
-            "unit/test_admin_storage.py:351",
+            "unit/test_admin_storage.py:366",
             None,
         );
         Object::None
@@ -1514,7 +1514,7 @@ fn r#TestPatchStorageFree__test_free_pode_configurar_conexoes_do_modo_completo(
                 ),
                 &object::str_("***"),
             ),
-            "unit/test_admin_storage.py:377",
+            "unit/test_admin_storage.py:392",
             None,
         );
         object::assert_(
@@ -1525,7 +1525,7 @@ fn r#TestPatchStorageFree__test_free_pode_configurar_conexoes_do_modo_completo(
                 ),
                 &object::str_("***"),
             ),
-            "unit/test_admin_storage.py:378",
+            "unit/test_admin_storage.py:393",
             None,
         );
         object::assert_(
@@ -1536,7 +1536,7 @@ fn r#TestPatchStorageFree__test_free_pode_configurar_conexoes_do_modo_completo(
                 ),
                 &object::str_("http://operator:6333"),
             ),
-            "unit/test_admin_storage.py:379",
+            "unit/test_admin_storage.py:394",
             None,
         );
         object::assert_(
@@ -1547,7 +1547,7 @@ fn r#TestPatchStorageFree__test_free_pode_configurar_conexoes_do_modo_completo(
                 ),
                 &object::str_("***"),
             ),
-            "unit/test_admin_storage.py:380",
+            "unit/test_admin_storage.py:395",
             None,
         );
         object::assert_(
@@ -1555,7 +1555,7 @@ fn r#TestPatchStorageFree__test_free_pode_configurar_conexoes_do_modo_completo(
                 &object::name("backend.settings.settings.postgres_dsn"),
                 &object::str_("postgresql://operator/db"),
             ),
-            "unit/test_admin_storage.py:381",
+            "unit/test_admin_storage.py:396",
             None,
         );
         object::assert_(
@@ -1563,7 +1563,7 @@ fn r#TestPatchStorageFree__test_free_pode_configurar_conexoes_do_modo_completo(
                 &object::name("backend.settings.settings.redis_url"),
                 &object::str_("redis://operator:6379"),
             ),
-            "unit/test_admin_storage.py:382",
+            "unit/test_admin_storage.py:397",
             None,
         );
         object::assert_(
@@ -1571,7 +1571,7 @@ fn r#TestPatchStorageFree__test_free_pode_configurar_conexoes_do_modo_completo(
                 &object::name("backend.settings.settings.qdrant_url"),
                 &object::str_("http://operator:6333"),
             ),
-            "unit/test_admin_storage.py:383",
+            "unit/test_admin_storage.py:398",
             None,
         );
         object::assert_(
@@ -1579,7 +1579,7 @@ fn r#TestPatchStorageFree__test_free_pode_configurar_conexoes_do_modo_completo(
                 &object::name("backend.settings.settings.qdrant_api_key"),
                 &object::str_("operator-key"),
             ),
-            "unit/test_admin_storage.py:384",
+            "unit/test_admin_storage.py:399",
             None,
         );
         object::assert_(
@@ -1591,7 +1591,7 @@ fn r#TestPatchStorageFree__test_free_pode_configurar_conexoes_do_modo_completo(
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_admin_storage.py:385",
+            "unit/test_admin_storage.py:400",
             None,
         );
         object::assert_(
@@ -1603,7 +1603,7 @@ fn r#TestPatchStorageFree__test_free_pode_configurar_conexoes_do_modo_completo(
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_admin_storage.py:386",
+            "unit/test_admin_storage.py:401",
             None,
         );
         object::assert_(
@@ -1615,7 +1615,7 @@ fn r#TestPatchStorageFree__test_free_pode_configurar_conexoes_do_modo_completo(
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_admin_storage.py:387",
+            "unit/test_admin_storage.py:402",
             None,
         );
         Object::None
@@ -1689,7 +1689,7 @@ fn r#TestPatchStorageFree__test_free_pode_voltar_pra_lite(__args: Args) -> Objec
                 ),
                 &object::str_("lite"),
             ),
-            "unit/test_admin_storage.py:402",
+            "unit/test_admin_storage.py:419",
             None,
         );
         object::assert_(
@@ -1697,7 +1697,7 @@ fn r#TestPatchStorageFree__test_free_pode_voltar_pra_lite(__args: Args) -> Objec
                 &object::name("backend.settings.settings.storage_mode"),
                 &object::str_("lite"),
             ),
-            "unit/test_admin_storage.py:403",
+            "unit/test_admin_storage.py:420",
             None,
         );
         Object::None
@@ -1771,7 +1771,7 @@ fn r#TestPatchStorageFree__test_pro_liga_modo_completo(__args: Args) -> Object {
                 ),
                 &object::str_("complete"),
             ),
-            "unit/test_admin_storage.py:418",
+            "unit/test_admin_storage.py:437",
             None,
         );
         object::assert_(
@@ -1779,7 +1779,7 @@ fn r#TestPatchStorageFree__test_pro_liga_modo_completo(__args: Args) -> Object {
                 &object::name("backend.settings.settings.storage_mode"),
                 &object::str_("complete"),
             ),
-            "unit/test_admin_storage.py:419",
+            "unit/test_admin_storage.py:438",
             None,
         );
         Object::None

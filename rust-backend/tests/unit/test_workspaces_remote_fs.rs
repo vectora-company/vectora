@@ -153,7 +153,7 @@ fn r#test_remote_tree_lists_workspace_entries(__args: Args) -> Object {
                 ),
                 &object::str_("src/a.txt"),
             ),
-            "unit/test_workspaces_remote_fs.py:47",
+            "unit/test_workspaces_remote_fs.py:51",
             None,
         );
         object::assert_(
@@ -167,7 +167,7 @@ fn r#test_remote_tree_lists_workspace_entries(__args: Args) -> Object {
                 ),
                 &Object::Int(4),
             ),
-            "unit/test_workspaces_remote_fs.py:48",
+            "unit/test_workspaces_remote_fs.py:52",
             None,
         );
         object::call_method(
@@ -241,7 +241,7 @@ fn r#test_remote_file_preview_and_hash(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "content"),
                 &object::str_("remote"),
             ),
-            "unit/test_workspaces_remote_fs.py:64",
+            "unit/test_workspaces_remote_fs.py:70",
             None,
         );
         object::assert_(
@@ -256,7 +256,7 @@ fn r#test_remote_file_preview_and_hash(__args: Args) -> Object {
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_workspaces_remote_fs.py:65",
+            "unit/test_workspaces_remote_fs.py:71",
             None,
         );
         Object::None
@@ -355,7 +355,7 @@ fn r#test_remote_update_uses_optimistic_hash(__args: Args) -> Object {
                 ),
                 &Object::Int(412),
             ),
-            "unit/test_workspaces_remote_fs.py:85",
+            "unit/test_workspaces_remote_fs.py:93",
             None,
         );
         object::call_method(
@@ -422,7 +422,7 @@ fn r#test_remote_create_file_uses_transport(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "status"),
                 &object::str_("ok"),
             ),
-            "unit/test_workspaces_remote_fs.py:101",
+            "unit/test_workspaces_remote_fs.py:111",
             None,
         );
         object::call_method(
@@ -485,7 +485,7 @@ fn r#test_remote_create_directory_uses_confined_path(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "status"),
                 &object::str_("ok"),
             ),
-            "unit/test_workspaces_remote_fs.py:116",
+            "unit/test_workspaces_remote_fs.py:128",
             None,
         );
         object::call_method(
@@ -529,7 +529,7 @@ fn r#test_remote_delete_requires_explicit_permanent_confirmation(__args: Args) -
                 &object::getattr(&object::local(&r#result, "result"), "status"),
                 &object::str_("error"),
             ),
-            "unit/test_workspaces_remote_fs.py:130",
+            "unit/test_workspaces_remote_fs.py:144",
             None,
         );
         object::assert_(
@@ -537,7 +537,7 @@ fn r#test_remote_delete_requires_explicit_permanent_confirmation(__args: Args) -
                 &object::str_("lixeira"),
                 &object::getattr(&object::local(&r#result, "result"), "message"),
             ),
-            "unit/test_workspaces_remote_fs.py:131",
+            "unit/test_workspaces_remote_fs.py:145",
             None,
         );
         object::call_method(
@@ -630,7 +630,7 @@ fn r#test_remote_move_checks_conflicts_and_runs_rename(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "status"),
                 &object::str_("ok"),
             ),
-            "unit/test_workspaces_remote_fs.py:151",
+            "unit/test_workspaces_remote_fs.py:165",
             None,
         );
         object::call_method(
@@ -743,7 +743,7 @@ fn r#test_remote_update_writes_new_content_after_hash_check(__args: Args) -> Obj
                 &object::getattr(&object::local(&r#result, "result"), "status"),
                 &object::str_("ok"),
             ),
-            "unit/test_workspaces_remote_fs.py:182",
+            "unit/test_workspaces_remote_fs.py:196",
             None,
         );
         object::assert_(
@@ -765,7 +765,7 @@ fn r#test_remote_update_writes_new_content_after_hash_check(__args: Args) -> Obj
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_workspaces_remote_fs.py:183",
+            "unit/test_workspaces_remote_fs.py:197",
             None,
         );
         object::call_method(
@@ -857,7 +857,7 @@ fn r#test_remote_search_returns_relative_matches(__args: Args) -> Object {
                 ),
                 &object::str_("a.txt"),
             ),
-            "unit/test_workspaces_remote_fs.py:208",
+            "unit/test_workspaces_remote_fs.py:224",
             None,
         );
         object::assert_(
@@ -871,7 +871,7 @@ fn r#test_remote_search_returns_relative_matches(__args: Args) -> Object {
                 ),
                 &Object::Int(3),
             ),
-            "unit/test_workspaces_remote_fs.py:209",
+            "unit/test_workspaces_remote_fs.py:225",
             None,
         );
         Object::None
@@ -913,7 +913,7 @@ fn r#test_remote_path_resolver_rejects_traversal_without_transport_call(__args: 
         r#error = __values12[1].clone();
         object::assert_(
             &object::is(&object::local(&r#resolved, "resolved"), &Object::None),
-            "unit/test_workspaces_remote_fs.py:220",
+            "unit/test_workspaces_remote_fs.py:236",
             None,
         );
         object::assert_(
@@ -925,7 +925,7 @@ fn r#test_remote_path_resolver_rejects_traversal_without_transport_call(__args: 
                     object::str_("")
                 }
             }),
-            "unit/test_workspaces_remote_fs.py:221",
+            "unit/test_workspaces_remote_fs.py:237",
             None,
         );
         object::call_method(
@@ -983,7 +983,7 @@ fn r#test_remote_path_resolver_checks_canonical_symlink_target(__args: Args) -> 
         r#error = __values13[1].clone();
         object::assert_(
             &object::is(&object::local(&r#resolved, "resolved"), &Object::None),
-            "unit/test_workspaces_remote_fs.py:234",
+            "unit/test_workspaces_remote_fs.py:250",
             None,
         );
         object::assert_(
@@ -995,7 +995,7 @@ fn r#test_remote_path_resolver_checks_canonical_symlink_target(__args: Args) -> 
                     object::str_("")
                 }
             }),
-            "unit/test_workspaces_remote_fs.py:235",
+            "unit/test_workspaces_remote_fs.py:251",
             None,
         );
         Object::None

@@ -223,7 +223,7 @@ fn r#test_imagem_anexada_chega_ao_provider_apos_o_historico(__args: Args) -> Obj
                 &object::getattr(&object::local(&r#stored_block, "stored_block"), "kind"),
                 &object::str_("image_url"),
             ),
-            "unit/test_media_hydration.py:70",
+            "unit/test_media_hydration.py:73",
             None,
         );
         object::assert_(
@@ -231,12 +231,12 @@ fn r#test_imagem_anexada_chega_ao_provider_apos_o_historico(__args: Args) -> Obj
                 &object::getattr(&object::local(&r#stored_block, "stored_block"), "image_url"),
                 &Object::None,
             ),
-            "unit/test_media_hydration.py:71",
+            "unit/test_media_hydration.py:74",
             None,
         );
         object::assert_(
             &object::getattr(&object::local(&r#stored_block, "stored_block"), "asset_id"),
-            "unit/test_media_hydration.py:72",
+            "unit/test_media_hydration.py:75",
             None,
         );
         r#sent = object::call(
@@ -278,7 +278,7 @@ fn r#test_imagem_anexada_chega_ao_provider_apos_o_historico(__args: Args) -> Obj
                 ),
                 &object::local(&r#expected, "expected"),
             ),
-            "unit/test_media_hydration.py:78",
+            "unit/test_media_hydration.py:81",
             None,
         );
         object::assert_(
@@ -305,7 +305,7 @@ fn r#test_imagem_anexada_chega_ao_provider_apos_o_historico(__args: Args) -> Obj
                 ),
                 &Object::None,
             ),
-            "unit/test_media_hydration.py:80",
+            "unit/test_media_hydration.py:83",
             None,
         );
         Object::None
@@ -411,7 +411,7 @@ fn r#test_asset_de_outro_usuario_vira_aviso_e_nao_vaza(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#block, "block"), "kind"),
                 &object::str_("text"),
             ),
-            "unit/test_media_hydration.py:111",
+            "unit/test_media_hydration.py:114",
             None,
         );
         object::assert_(
@@ -429,7 +429,7 @@ fn r#test_asset_de_outro_usuario_vira_aviso_e_nao_vaza(__args: Args) -> Object {
                     __left
                 }
             },
-            "unit/test_media_hydration.py:112",
+            "unit/test_media_hydration.py:115",
             None,
         );
         Object::None
@@ -516,7 +516,7 @@ fn r#test_bloco_sem_asset_vira_aviso_e_mensagens_sem_midia_sao_reusadas(__args: 
             &object::getitem(&object::local(&r#sent, "sent"), &Object::Int(0)),
             &object::local(&r#plain, "plain"),
         ),
-        "unit/test_media_hydration.py:130",
+        "unit/test_media_hydration.py:133",
         None,
     );
     object::assert_(
@@ -533,7 +533,7 @@ fn r#test_bloco_sem_asset_vira_aviso_e_mensagens_sem_midia_sao_reusadas(__args: 
             ),
             &object::str_("text"),
         ),
-        "unit/test_media_hydration.py:131",
+        "unit/test_media_hydration.py:134",
         None,
     );
     object::assert_(
@@ -550,7 +550,7 @@ fn r#test_bloco_sem_asset_vira_aviso_e_mensagens_sem_midia_sao_reusadas(__args: 
             ),
             &object::str_("[Imagem anexada indisponível: a.png]"),
         ),
-        "unit/test_media_hydration.py:132",
+        "unit/test_media_hydration.py:135",
         None,
     );
     Object::None
@@ -615,7 +615,7 @@ fn r#test_url_inline_e_remota_nao_sao_alteradas(__args: Args) -> Object {
             ),
             &object::list(vec![object::local(&r#message, "message")]),
         ),
-        "unit/test_media_hydration.py:142",
+        "unit/test_media_hydration.py:145",
         None,
     );
     Object::None
@@ -859,7 +859,7 @@ fn r#test_loop_envia_a_imagem_do_historico_ao_chat_client(__args: Args) -> Objec
                     ),
                 )]),
             ),
-            "unit/test_media_hydration.py:202",
+            "unit/test_media_hydration.py:215",
             None,
         );
         Object::None
@@ -1251,7 +1251,7 @@ fn r#test_anexos_sobrevivem_tool_call_e_recarga_do_historico(__args: Args) -> Ob
                 &object::local(&r#tool_calls, "tool_calls"),
                 &object::list(vec![object::str_("called")]),
             ),
-            "unit/test_media_hydration.py:305",
+            "unit/test_media_hydration.py:328",
             None,
         );
         object::assert_(
@@ -1262,7 +1262,7 @@ fn r#test_anexos_sobrevivem_tool_call_e_recarga_do_historico(__args: Args) -> Ob
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_media_hydration.py:306",
+            "unit/test_media_hydration.py:329",
             None,
         );
         r#second_request =
@@ -1319,7 +1319,7 @@ fn r#test_anexos_sobrevivem_tool_call_e_recarga_do_historico(__args: Args) -> Ob
                     ),
                 ]),
             ),
-            "unit/test_media_hydration.py:314",
+            "unit/test_media_hydration.py:337",
             None,
         );
         r#text_blocks = {
@@ -1369,7 +1369,7 @@ fn r#test_anexos_sobrevivem_tool_call_e_recarga_do_historico(__args: Args) -> Ob
                     vec![],
                 ),
             ),
-            "unit/test_media_hydration.py:324",
+            "unit/test_media_hydration.py:347",
             None,
         );
         object::assert_(
@@ -1391,7 +1391,7 @@ fn r#test_anexos_sobrevivem_tool_call_e_recarga_do_historico(__args: Args) -> Ob
                     vec![],
                 ),
             ),
-            "unit/test_media_hydration.py:325",
+            "unit/test_media_hydration.py:348",
             None,
         );
         object::assert_(
@@ -1429,7 +1429,7 @@ fn r#test_anexos_sobrevivem_tool_call_e_recarga_do_historico(__args: Args) -> Ob
                     vec![],
                 ),
             ),
-            "unit/test_media_hydration.py:326",
+            "unit/test_media_hydration.py:349",
             None,
         );
         r#reloaded = object::await_(object::call_method(
@@ -1487,7 +1487,7 @@ fn r#test_anexos_sobrevivem_tool_call_e_recarga_do_historico(__args: Args) -> Ob
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_media_hydration.py:335",
+            "unit/test_media_hydration.py:358",
             None,
         );
         object::assert_(
@@ -1522,7 +1522,7 @@ fn r#test_anexos_sobrevivem_tool_call_e_recarga_do_historico(__args: Args) -> Ob
                     vec![],
                 ),
             ),
-            "unit/test_media_hydration.py:336",
+            "unit/test_media_hydration.py:359",
             None,
         );
         object::assert_(
@@ -1564,7 +1564,7 @@ fn r#test_anexos_sobrevivem_tool_call_e_recarga_do_historico(__args: Args) -> Ob
                     vec![],
                 ),
             ),
-            "unit/test_media_hydration.py:337",
+            "unit/test_media_hydration.py:360",
             None,
         );
         object::assert_(
@@ -1586,7 +1586,7 @@ fn r#test_anexos_sobrevivem_tool_call_e_recarga_do_historico(__args: Args) -> Ob
                     vec![],
                 ),
             ),
-            "unit/test_media_hydration.py:341",
+            "unit/test_media_hydration.py:364",
             None,
         );
         object::assert_(
@@ -1622,7 +1622,7 @@ fn r#test_anexos_sobrevivem_tool_call_e_recarga_do_historico(__args: Args) -> Ob
                     vec![],
                 ),
             ),
-            "unit/test_media_hydration.py:342",
+            "unit/test_media_hydration.py:365",
             None,
         );
         r#after_reload = object::call(
@@ -1682,7 +1682,7 @@ fn r#test_anexos_sobrevivem_tool_call_e_recarga_do_historico(__args: Args) -> Ob
                 },
                 &object::local(&r#images, "images"),
             ),
-            "unit/test_media_hydration.py:355",
+            "unit/test_media_hydration.py:378",
             None,
         );
         Object::None

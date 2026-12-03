@@ -154,7 +154,7 @@ fn r#test_allow_all_by_default(__args: Args) -> Object {
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_services_tool_policy.py:41",
+            "unit/test_services_tool_policy.py:42",
             None,
         );
         object::assert_(
@@ -165,7 +165,7 @@ fn r#test_allow_all_by_default(__args: Args) -> Object {
                 ),
                 &object::list(vec![]),
             ),
-            "unit/test_services_tool_policy.py:42",
+            "unit/test_services_tool_policy.py:43",
             None,
         );
         Object::None
@@ -192,7 +192,7 @@ fn r#test_disable_tool(__args: Args) -> Object {
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_services_tool_policy.py:47",
+            "unit/test_services_tool_policy.py:48",
             None,
         );
         object::assert_(
@@ -203,7 +203,7 @@ fn r#test_disable_tool(__args: Args) -> Object {
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_services_tool_policy.py:48",
+            "unit/test_services_tool_policy.py:49",
             None,
         );
         Object::None
@@ -236,7 +236,7 @@ fn r#test_get_disabled_returns_list(__args: Args) -> Object {
                 ),
                 &object::set(vec![object::str_("terminal"), object::str_("file_write")]),
             ),
-            "unit/test_services_tool_policy.py:53",
+            "unit/test_services_tool_policy.py:54",
             None,
         );
         Object::None
@@ -267,7 +267,7 @@ fn r#test_reenable_by_setting_empty(__args: Args) -> Object {
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_services_tool_policy.py:59",
+            "unit/test_services_tool_policy.py:60",
             None,
         );
         Object::None
@@ -294,7 +294,7 @@ fn r#test_users_isolated(__args: Args) -> Object {
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_services_tool_policy.py:64",
+            "unit/test_services_tool_policy.py:65",
             None,
         );
         object::assert_(
@@ -305,7 +305,7 @@ fn r#test_users_isolated(__args: Args) -> Object {
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_services_tool_policy.py:65",
+            "unit/test_services_tool_policy.py:66",
             None,
         );
         Object::None
@@ -329,7 +329,7 @@ fn r#test_persists_across_reads(__args: Args) -> Object {
                 ),
                 &object::list(vec![object::str_("grep")]),
             ),
-            "unit/test_services_tool_policy.py:71",
+            "unit/test_services_tool_policy.py:72",
             None,
         );
         Object::None
@@ -356,7 +356,7 @@ fn r#test_global_disable_blocks_any_user(__args: Args) -> Object {
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_services_tool_policy.py:81",
+            "unit/test_services_tool_policy.py:82",
             None,
         );
         object::assert_(
@@ -367,7 +367,7 @@ fn r#test_global_disable_blocks_any_user(__args: Args) -> Object {
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_services_tool_policy.py:82",
+            "unit/test_services_tool_policy.py:83",
             None,
         );
         object::assert_(
@@ -381,7 +381,7 @@ fn r#test_global_disable_blocks_any_user(__args: Args) -> Object {
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_services_tool_policy.py:83",
+            "unit/test_services_tool_policy.py:84",
             None,
         );
         Object::None
@@ -408,7 +408,7 @@ fn r#test_global_disable_does_not_block_other_tools(__args: Args) -> Object {
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_services_tool_policy.py:88",
+            "unit/test_services_tool_policy.py:89",
             None,
         );
         Object::None
@@ -445,7 +445,7 @@ fn r#test_global_reenable_by_setting_empty(__args: Args) -> Object {
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_services_tool_policy.py:94",
+            "unit/test_services_tool_policy.py:95",
             None,
         );
         Object::None
@@ -479,7 +479,7 @@ fn r#test_effective_disabled_unions_global_and_user(__args: Args) -> Object {
                 ),
                 &object::set(vec![object::str_("terminal"), object::str_("grep")]),
             ),
-            "unit/test_services_tool_policy.py:100",
+            "unit/test_services_tool_policy.py:101",
             None,
         );
         object::assert_(
@@ -490,7 +490,7 @@ fn r#test_effective_disabled_unions_global_and_user(__args: Args) -> Object {
                 ),
                 &object::set(vec![object::str_("terminal")]),
             ),
-            "unit/test_services_tool_policy.py:102",
+            "unit/test_services_tool_policy.py:103",
             None,
         );
         Object::None
@@ -517,7 +517,7 @@ fn r#test_effective_disabled_without_user_id_is_global_only(__args: Args) -> Obj
                 ),
                 &object::set(vec![object::str_("terminal")]),
             ),
-            "unit/test_services_tool_policy.py:107",
+            "unit/test_services_tool_policy.py:108",
             None,
         );
         Object::None
@@ -534,7 +534,7 @@ fn r#test_effective_disabled_empty_by_default(__args: Args) -> Object {
                 ),
                 &object::call(&object::name("builtins.set"), Args::new(vec![], vec![])),
             ),
-            "unit/test_services_tool_policy.py:111",
+            "unit/test_services_tool_policy.py:112",
             None,
         );
         object::assert_(
@@ -545,7 +545,7 @@ fn r#test_effective_disabled_empty_by_default(__args: Args) -> Object {
                 ),
                 &object::call(&object::name("builtins.set"), Args::new(vec![], vec![])),
             ),
-            "unit/test_services_tool_policy.py:112",
+            "unit/test_services_tool_policy.py:113",
             None,
         );
         Object::None
@@ -577,7 +577,7 @@ fn r#test_versao_gravada_no_banco_sobrevive_ao_reinicio(__args: Args) -> Object 
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_services_tool_policy.py:120",
+            "unit/test_services_tool_policy.py:121",
             None,
         );
         object::assert_(
@@ -589,7 +589,7 @@ fn r#test_versao_gravada_no_banco_sobrevive_ao_reinicio(__args: Args) -> Object 
                 )),
                 &object::dict(vec![(object::str_("u1"), Object::Int(2))]),
             ),
-            "unit/test_services_tool_policy.py:121",
+            "unit/test_services_tool_policy.py:122",
             None,
         );
         object::call(
@@ -604,7 +604,7 @@ fn r#test_versao_gravada_no_banco_sobrevive_ao_reinicio(__args: Args) -> Object 
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_services_tool_policy.py:124",
+            "unit/test_services_tool_policy.py:125",
             None,
         );
         object::await_(object::call(
@@ -619,7 +619,7 @@ fn r#test_versao_gravada_no_banco_sobrevive_ao_reinicio(__args: Args) -> Object 
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_services_tool_policy.py:126",
+            "unit/test_services_tool_policy.py:127",
             None,
         );
         Object::None
@@ -672,7 +672,7 @@ fn r#test_revogacao_feita_em_outra_replica_invalida_snapshot_existente(__args: A
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_services_tool_policy.py:138",
+            "unit/test_services_tool_policy.py:139",
             None,
         );
         object::await_(object::call_method(
@@ -689,7 +689,7 @@ fn r#test_revogacao_feita_em_outra_replica_invalida_snapshot_existente(__args: A
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_services_tool_policy.py:142",
+            "unit/test_services_tool_policy.py:143",
             None,
         );
         object::await_(object::call(
@@ -705,7 +705,7 @@ fn r#test_revogacao_feita_em_outra_replica_invalida_snapshot_existente(__args: A
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_services_tool_policy.py:145",
+            "unit/test_services_tool_policy.py:146",
             None,
         );
         Object::None
@@ -735,7 +735,7 @@ fn r#test_falha_do_banco_mantem_ultima_versao_lida(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_services_tool_policy.py:152",
+            "unit/test_services_tool_policy.py:153",
             None,
         );
         r#_indisponivel = object::func("_indisponivel", {
@@ -743,6 +743,7 @@ fn r#test_falha_do_banco_mantem_ultima_versao_lida(__args: Args) -> Object {
             move |__args: Args| -> Object {
                 let r#_indisponivel = r#_indisponivel.clone();
                 let mut r#_args = __args.rest(0);
+                let mut r#_kwargs = __args.rest_kw(&[]);
                 object::coroutine(move || {
                     let mut r#msg = Object::Unbound;
                     r#msg = object::str_("banco fora do ar");
@@ -778,7 +779,7 @@ fn r#test_falha_do_banco_mantem_ultima_versao_lida(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_services_tool_policy.py:160",
+            "unit/test_services_tool_policy.py:161",
             None,
         );
         Object::None
@@ -795,6 +796,7 @@ fn r#test_set_disabled_com_banco_fora_ainda_grava_arquivo_e_avanca_local(__args:
             move |__args: Args| -> Object {
                 let r#_indisponivel = r#_indisponivel.clone();
                 let mut r#_args = __args.rest(0);
+                let mut r#_kwargs = __args.rest_kw(&[]);
                 object::coroutine(move || {
                     let mut r#msg = Object::Unbound;
                     r#msg = object::str_("banco fora do ar");
@@ -836,7 +838,7 @@ fn r#test_set_disabled_com_banco_fora_ainda_grava_arquivo_e_avanca_local(__args:
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_services_tool_policy.py:172",
+            "unit/test_services_tool_policy.py:173",
             None,
         );
         object::assert_(
@@ -847,7 +849,7 @@ fn r#test_set_disabled_com_banco_fora_ainda_grava_arquivo_e_avanca_local(__args:
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_services_tool_policy.py:173",
+            "unit/test_services_tool_policy.py:174",
             None,
         );
         Object::None
@@ -911,7 +913,7 @@ fn r#test_sem_restricao_todos_os_roles_usam(__args: Args) -> Object {
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_services_tool_policy.py:189",
+            "unit/test_services_tool_policy.py:190",
             None,
         );
         Object::None
@@ -950,7 +952,7 @@ fn r#test_tool_liberada_so_para_member_bloqueia_viewer(__args: Args) -> Object {
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_services_tool_policy.py:196",
+            "unit/test_services_tool_policy.py:199",
             None,
         );
         object::assert_(
@@ -961,7 +963,7 @@ fn r#test_tool_liberada_so_para_member_bloqueia_viewer(__args: Args) -> Object {
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_services_tool_policy.py:197",
+            "unit/test_services_tool_policy.py:200",
             None,
         );
         object::assert_(
@@ -972,7 +974,7 @@ fn r#test_tool_liberada_so_para_member_bloqueia_viewer(__args: Args) -> Object {
                     Args::new(vec![object::str_("v")], vec![]),
                 ),
             ),
-            "unit/test_services_tool_policy.py:198",
+            "unit/test_services_tool_policy.py:201",
             None,
         );
         object::assert_(
@@ -983,7 +985,7 @@ fn r#test_tool_liberada_so_para_member_bloqueia_viewer(__args: Args) -> Object {
                     Args::new(vec![object::str_("m")], vec![]),
                 ),
             ),
-            "unit/test_services_tool_policy.py:199",
+            "unit/test_services_tool_policy.py:202",
             None,
         );
         Object::None
@@ -1022,7 +1024,7 @@ fn r#test_admin_e_root_sempre_tem_acesso(__args: Args) -> Object {
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_services_tool_policy.py:206",
+            "unit/test_services_tool_policy.py:209",
             None,
         );
         object::assert_(
@@ -1033,7 +1035,7 @@ fn r#test_admin_e_root_sempre_tem_acesso(__args: Args) -> Object {
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_services_tool_policy.py:207",
+            "unit/test_services_tool_policy.py:210",
             None,
         );
         Object::None
@@ -1064,7 +1066,7 @@ fn r#test_role_desconhecido_nao_usa_tool_restrita(__args: Args) -> Object {
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_services_tool_policy.py:213",
+            "unit/test_services_tool_policy.py:216",
             None,
         );
         object::assert_(
@@ -1078,7 +1080,7 @@ fn r#test_role_desconhecido_nao_usa_tool_restrita(__args: Args) -> Object {
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_services_tool_policy.py:214",
+            "unit/test_services_tool_policy.py:217",
             None,
         );
         Object::None
@@ -1121,7 +1123,7 @@ fn r#test_liberar_todos_os_roles_remove_a_restricao(__args: Args) -> Object {
                 ),
                 &object::dict(vec![]),
             ),
-            "unit/test_services_tool_policy.py:222",
+            "unit/test_services_tool_policy.py:225",
             None,
         );
         object::assert_(
@@ -1132,7 +1134,7 @@ fn r#test_liberar_todos_os_roles_remove_a_restricao(__args: Args) -> Object {
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_services_tool_policy.py:223",
+            "unit/test_services_tool_policy.py:226",
             None,
         );
         Object::None
@@ -1181,7 +1183,7 @@ fn r#test_usuario_pode_remover_o_proprio_acesso_mas_nao_recuperar_o_bloqueado(
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_services_tool_policy.py:235",
+            "unit/test_services_tool_policy.py:238",
             None,
         );
         object::await_(object::call(
@@ -1202,7 +1204,7 @@ fn r#test_usuario_pode_remover_o_proprio_acesso_mas_nao_recuperar_o_bloqueado(
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_services_tool_policy.py:238",
+            "unit/test_services_tool_policy.py:241",
             None,
         );
         Object::None
@@ -1219,7 +1221,7 @@ fn r#test_sessao_local_sem_login_vale_como_root(__args: Args) -> Object {
                 ),
                 &object::str_("root"),
             ),
-            "unit/test_services_tool_policy.py:242",
+            "unit/test_services_tool_policy.py:245",
             None,
         );
         object::assert_(
@@ -1230,7 +1232,7 @@ fn r#test_sessao_local_sem_login_vale_como_root(__args: Args) -> Object {
                 ),
                 &object::str_("root"),
             ),
-            "unit/test_services_tool_policy.py:243",
+            "unit/test_services_tool_policy.py:246",
             None,
         );
         object::await_(object::call(
@@ -1254,7 +1256,7 @@ fn r#test_sessao_local_sem_login_vale_como_root(__args: Args) -> Object {
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_services_tool_policy.py:245",
+            "unit/test_services_tool_policy.py:248",
             None,
         );
         Object::None
@@ -1292,7 +1294,7 @@ fn r#test_alteracao_de_role_sobe_a_versao_global(__args: Args) -> Object {
                 ),
                 &object::add(&object::local(&r#before, "before"), &Object::Int(1)),
             ),
-            "unit/test_services_tool_policy.py:251",
+            "unit/test_services_tool_policy.py:254",
             None,
         );
         Object::None

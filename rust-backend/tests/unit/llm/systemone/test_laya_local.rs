@@ -102,7 +102,7 @@ fn r#test_laya_serializes_typed_questions_and_normalizes_response(__args: Args) 
     object::coroutine(move || {
         let mut r#client = Object::Unbound;
         let mut r#handler = Object::Unbound;
-        let mut r#payload = Object::Unbound;
+        let mut r#questions = Object::Unbound;
         let mut r#response = Object::Unbound;
         let mut r#seen = Object::Unbound;
         r#seen = object::dict(vec![]);
@@ -233,52 +233,47 @@ fn r#test_laya_serializes_typed_questions_and_normalizes_response(__args: Args) 
             Flow::Continue => {}
             Flow::Normal => {}
         }
-        r#payload = object::getitem(&object::local(&r#seen, "seen"), &object::str_("payload"));
-        object::assert_(
-            &object::call(
-                &object::name("builtins.isinstance"),
-                Args::new(
-                    vec![
-                        object::local(&r#payload, "payload"),
-                        object::name("builtins.dict"),
-                    ],
-                    vec![],
-                ),
+        r#questions = object::call(
+            &object::name("tests.json_values.dig"),
+            Args::new(
+                vec![
+                    object::getitem(&object::local(&r#seen, "seen"), &object::str_("payload")),
+                    object::str_("questions"),
+                ],
+                vec![],
             ),
-            "unit/llm/systemone/test_laya_local.py:75",
-            None,
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::getitem(
-                        &object::getitem(
-                            &object::getitem(
-                                &object::local(&r#payload, "payload"),
-                                &object::str_("questions"),
-                            ),
-                            &object::str_("department"),
-                        ),
-                        &object::str_("criteria"),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#questions, "questions"),
+                            object::str_("department"),
+                            object::str_("criteria"),
+                            object::str_("infra"),
+                        ],
+                        vec![],
                     ),
-                    &object::str_("infra"),
                 ),
                 &object::str_("incidentes e indisponibilidade"),
             ),
-            "unit/llm/systemone/test_laya_local.py:76",
+            "unit/llm/systemone/test_laya_local.py:77",
             None,
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::getitem(
-                        &object::getitem(
-                            &object::local(&r#payload, "payload"),
-                            &object::str_("questions"),
-                        ),
-                        &object::str_("urgency"),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#questions, "questions"),
+                            object::str_("urgency"),
+                            object::str_("criteria"),
+                        ],
+                        vec![],
                     ),
-                    &object::str_("criteria"),
                 ),
                 &object::list(vec![
                     object::str_("baixa"),
@@ -286,7 +281,7 @@ fn r#test_laya_serializes_typed_questions_and_normalizes_response(__args: Args) 
                     object::str_("crítica"),
                 ]),
             ),
-            "unit/llm/systemone/test_laya_local.py:79",
+            "unit/llm/systemone/test_laya_local.py:80",
             None,
         );
         object::assert_(
@@ -303,7 +298,7 @@ fn r#test_laya_serializes_typed_questions_and_normalizes_response(__args: Args) 
                     vec![],
                 ),
             ),
-            "unit/llm/systemone/test_laya_local.py:80",
+            "unit/llm/systemone/test_laya_local.py:81",
             None,
         );
         object::assert_(
@@ -317,7 +312,7 @@ fn r#test_laya_serializes_typed_questions_and_normalizes_response(__args: Args) 
                 ),
                 &object::str_("infra"),
             ),
-            "unit/llm/systemone/test_laya_local.py:81",
+            "unit/llm/systemone/test_laya_local.py:82",
             None,
         );
         object::assert_(
@@ -334,7 +329,7 @@ fn r#test_laya_serializes_typed_questions_and_normalizes_response(__args: Args) 
                     vec![],
                 ),
             ),
-            "unit/llm/systemone/test_laya_local.py:82",
+            "unit/llm/systemone/test_laya_local.py:83",
             None,
         );
         object::assert_(
@@ -348,7 +343,7 @@ fn r#test_laya_serializes_typed_questions_and_normalizes_response(__args: Args) 
                 ),
                 &Object::Int(2),
             ),
-            "unit/llm/systemone/test_laya_local.py:83",
+            "unit/llm/systemone/test_laya_local.py:84",
             None,
         );
         object::assert_(
@@ -365,7 +360,7 @@ fn r#test_laya_serializes_typed_questions_and_normalizes_response(__args: Args) 
                     vec![],
                 ),
             ),
-            "unit/llm/systemone/test_laya_local.py:84",
+            "unit/llm/systemone/test_laya_local.py:85",
             None,
         );
         object::assert_(
@@ -379,7 +374,7 @@ fn r#test_laya_serializes_typed_questions_and_normalizes_response(__args: Args) 
                 ),
                 &Object::Float(0.8),
             ),
-            "unit/llm/systemone/test_laya_local.py:85",
+            "unit/llm/systemone/test_laya_local.py:86",
             None,
         );
         object::assert_(
@@ -393,7 +388,7 @@ fn r#test_laya_serializes_typed_questions_and_normalizes_response(__args: Args) 
                 ),
                 &Object::Int(12),
             ),
-            "unit/llm/systemone/test_laya_local.py:86",
+            "unit/llm/systemone/test_laya_local.py:87",
             None,
         );
         object::assert_(
@@ -407,7 +402,7 @@ fn r#test_laya_serializes_typed_questions_and_normalizes_response(__args: Args) 
                 ),
                 &Object::Int(3),
             ),
-            "unit/llm/systemone/test_laya_local.py:87",
+            "unit/llm/systemone/test_laya_local.py:88",
             None,
         );
         Object::None
@@ -482,7 +477,7 @@ fn r#test_laya_provider_factory(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/llm/systemone/test_laya_local.py:104",
+        "unit/llm/systemone/test_laya_local.py:105",
         None,
     );
     object::assert_(
@@ -490,7 +485,7 @@ fn r#test_laya_provider_factory(__args: Args) -> Object {
             &object::getattr(&object::local(&r#provider, "provider"), "provider_id"),
             &object::str_("laya-local"),
         ),
-        "unit/llm/systemone/test_laya_local.py:105",
+        "unit/llm/systemone/test_laya_local.py:106",
         None,
     );
     Object::None
@@ -560,7 +555,7 @@ fn r#test_laya_normalizes_normalized_score_without_levels(__args: Args) -> Objec
                 vec![],
             ),
         ),
-        "unit/llm/systemone/test_laya_local.py:123",
+        "unit/llm/systemone/test_laya_local.py:124",
         None,
     );
     r#score = object::getitem(
@@ -578,7 +573,7 @@ fn r#test_laya_normalizes_normalized_score_without_levels(__args: Args) -> Objec
                 vec![],
             ),
         ),
-        "unit/llm/systemone/test_laya_local.py:125",
+        "unit/llm/systemone/test_laya_local.py:126",
         None,
     );
     object::assert_(
@@ -586,7 +581,7 @@ fn r#test_laya_normalizes_normalized_score_without_levels(__args: Args) -> Objec
             &object::getitem(&object::local(&r#score, "score"), &object::str_("score")),
             &Object::Float(3.0),
         ),
-        "unit/llm/systemone/test_laya_local.py:126",
+        "unit/llm/systemone/test_laya_local.py:127",
         None,
     );
     Object::None

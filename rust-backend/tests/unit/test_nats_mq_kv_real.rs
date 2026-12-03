@@ -24,7 +24,7 @@ fn r#sidecar_url(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#url, "url"), &Object::None),
-            "unit/test_nats_mq_kv_real.py:40",
+            "unit/test_nats_mq_kv_real.py:41",
             Some(object::str_(
                 "nats-server presente no PATH mas o sidecar não subiu",
             )),
@@ -71,12 +71,12 @@ fn r#test_nats_mq_enqueue_returns_nonempty_string_id(__args: Args) -> Object {
                             vec![],
                         ),
                     ),
-                    "unit/test_nats_mq_kv_real.py:50",
+                    "unit/test_nats_mq_kv_real.py:51",
                     None,
                 );
                 object::assert_(
                     &object::cmp_ne(&object::local(&r#msg_id, "msg_id"), &object::str_("")),
-                    "unit/test_nats_mq_kv_real.py:51",
+                    "unit/test_nats_mq_kv_real.py:52",
                     None,
                 );
                 Flow::Normal
@@ -222,7 +222,7 @@ fn r#test_nats_mq_consume_delivers_stream_message_shape(__args: Args) -> Object 
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_nats_mq_kv_real.py:77",
+            "unit/test_nats_mq_kv_real.py:78",
             None,
         );
         r#msg = object::getitem(&object::local(&r#received, "received"), &Object::Int(0));
@@ -237,7 +237,7 @@ fn r#test_nats_mq_consume_delivers_stream_message_shape(__args: Args) -> Object 
                     vec![],
                 ),
             ),
-            "unit/test_nats_mq_kv_real.py:79",
+            "unit/test_nats_mq_kv_real.py:80",
             None,
         );
         object::assert_(
@@ -251,7 +251,7 @@ fn r#test_nats_mq_consume_delivers_stream_message_shape(__args: Args) -> Object 
                     vec![],
                 ),
             ),
-            "unit/test_nats_mq_kv_real.py:80",
+            "unit/test_nats_mq_kv_real.py:81",
             None,
         );
         Object::None
@@ -288,7 +288,7 @@ fn r#test_nats_kv_get_set_delete_round_trip_real(__args: Args) -> Object {
                         &object::local(&r#value, "value"),
                         &object::str_("real-value"),
                     ),
-                    "unit/test_nats_mq_kv_real.py:89",
+                    "unit/test_nats_mq_kv_real.py:90",
                     None,
                 );
                 object::await_(object::call_method(
@@ -306,7 +306,7 @@ fn r#test_nats_kv_get_set_delete_round_trip_real(__args: Args) -> Object {
                         &object::local(&r#after_delete, "after_delete"),
                         &Object::None,
                     ),
-                    "unit/test_nats_mq_kv_real.py:93",
+                    "unit/test_nats_mq_kv_real.py:94",
                     None,
                 );
                 Flow::Normal
@@ -359,7 +359,7 @@ fn r#test_nats_kv_get_missing_key_returns_none_type(__args: Args) -> Object {
                 ));
                 object::assert_(
                     &object::is(&object::local(&r#value, "value"), &Object::None),
-                    "unit/test_nats_mq_kv_real.py:103",
+                    "unit/test_nats_mq_kv_real.py:104",
                     None,
                 );
                 Flow::Normal

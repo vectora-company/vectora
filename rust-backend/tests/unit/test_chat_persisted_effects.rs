@@ -195,7 +195,7 @@ fn r#_turno(__args: Args) -> Object {
         ));
         object::assert_(
             &object::local(&r#parent, "parent"),
-            "unit/test_chat_persisted_effects.py:57",
+            "unit/test_chat_persisted_effects.py:76",
             None,
         );
         r#_run = object::func("_run", {
@@ -345,7 +345,7 @@ fn r#test_turno_concluido_grava_uma_resposta_com_o_texto_completo(__args: Args) 
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_chat_persisted_effects.py:85",
+            "unit/test_chat_persisted_effects.py:104",
             None,
         );
         object::assert_(
@@ -360,7 +360,7 @@ fn r#test_turno_concluido_grava_uma_resposta_com_o_texto_completo(__args: Args) 
                 ),
                 &object::str_("Olá mundo"),
             ),
-            "unit/test_chat_persisted_effects.py:86",
+            "unit/test_chat_persisted_effects.py:105",
             None,
         );
         object::assert_(
@@ -371,7 +371,7 @@ fn r#test_turno_concluido_grava_uma_resposta_com_o_texto_completo(__args: Args) 
                 ),
                 &object::str_("done"),
             ),
-            "unit/test_chat_persisted_effects.py:87",
+            "unit/test_chat_persisted_effects.py:106",
             None,
         );
         object::assert_(
@@ -390,7 +390,7 @@ fn r#test_turno_concluido_grava_uma_resposta_com_o_texto_completo(__args: Args) 
                     object::name("backend.vtypes.message.MessageRole.ASSISTANT"),
                 ]),
             ),
-            "unit/test_chat_persisted_effects.py:88",
+            "unit/test_chat_persisted_effects.py:107",
             None,
         );
         Object::None
@@ -435,7 +435,7 @@ fn r#test_repetir_o_turn_id_nao_duplica_a_mensagem_do_usuario(__args: Args) -> O
                 &object::local(&r#existente, "existente"),
                 &object::local(&r#primeiro, "primeiro"),
             ),
-            "unit/test_chat_persisted_effects.py:98",
+            "unit/test_chat_persisted_effects.py:117",
             None,
         );
         r#segundo = object::await_(object::call_method(
@@ -463,7 +463,7 @@ fn r#test_repetir_o_turn_id_nao_duplica_a_mensagem_do_usuario(__args: Args) -> O
                 &object::local(&r#segundo, "segundo"),
                 &object::local(&r#primeiro, "primeiro"),
             ),
-            "unit/test_chat_persisted_effects.py:103",
+            "unit/test_chat_persisted_effects.py:122",
             None,
         );
         r#historico = object::await_(object::call_method(
@@ -494,7 +494,7 @@ fn r#test_repetir_o_turn_id_nao_duplica_a_mensagem_do_usuario(__args: Args) -> O
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_chat_persisted_effects.py:106",
+            "unit/test_chat_persisted_effects.py:125",
             None,
         );
         Object::None
@@ -555,7 +555,7 @@ fn r#test_cursores_do_stream_sao_contiguos_e_apontam_para_o_run_gravado(__args: 
                     ),
                 ),
             ),
-            "unit/test_chat_persisted_effects.py:114",
+            "unit/test_chat_persisted_effects.py:133",
             None,
         );
         r#run_ids = {
@@ -565,7 +565,16 @@ fn r#test_cursores_do_stream_sao_contiguos_e_apontam_para_o_run_gravado(__args: 
                 r#e = __item8;
                 __out.push(object::getitem(
                     &object::call_method(
-                        &object::getitem(&object::local(&r#e, "e"), &object::str_("event_id")),
+                        &object::call(
+                            &object::name("tests.json_values.as_str"),
+                            Args::new(
+                                vec![object::getitem(
+                                    &object::local(&r#e, "e"),
+                                    &object::str_("event_id"),
+                                )],
+                                vec![],
+                            ),
+                        ),
                         "rsplit",
                         Args::new(vec![object::str_(":"), Object::Int(1)], vec![]),
                     ),
@@ -582,7 +591,7 @@ fn r#test_cursores_do_stream_sao_contiguos_e_apontam_para_o_run_gravado(__args: 
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_chat_persisted_effects.py:116",
+            "unit/test_chat_persisted_effects.py:135",
             None,
         );
         object::assert_(
@@ -612,7 +621,7 @@ fn r#test_cursores_do_stream_sao_contiguos_e_apontam_para_o_run_gravado(__args: 
                     ),
                 ]),
             ),
-            "unit/test_chat_persisted_effects.py:117",
+            "unit/test_chat_persisted_effects.py:136",
             None,
         );
         object::assert_(
@@ -623,7 +632,7 @@ fn r#test_cursores_do_stream_sao_contiguos_e_apontam_para_o_run_gravado(__args: 
                 ),
                 &object::str_("done"),
             ),
-            "unit/test_chat_persisted_effects.py:118",
+            "unit/test_chat_persisted_effects.py:137",
             None,
         );
         Object::None

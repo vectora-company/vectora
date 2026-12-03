@@ -41,7 +41,7 @@ fn r#TestBuildSeatbeltProfile__test_starts_with_version_and_deny_default(__args:
             "startswith",
             Args::new(vec![object::str_("(version 1)\n(deny default)")], vec![]),
         ),
-        "unit/test_sandbox_macos.py:24",
+        "unit/test_sandbox_macos.py:26",
         None,
     );
     Object::None
@@ -87,7 +87,7 @@ fn r#TestBuildSeatbeltProfile__test_allows_workspace_read_and_write(__args: Args
             ]),
             &object::local(&r#profile, "profile"),
         ),
-        "unit/test_sandbox_macos.py:30",
+        "unit/test_sandbox_macos.py:32",
         None,
     );
     object::assert_(
@@ -99,7 +99,7 @@ fn r#TestBuildSeatbeltProfile__test_allows_workspace_read_and_write(__args: Args
             ]),
             &object::local(&r#profile, "profile"),
         ),
-        "unit/test_sandbox_macos.py:31",
+        "unit/test_sandbox_macos.py:33",
         None,
     );
     Object::None
@@ -167,7 +167,7 @@ fn r#TestBuildSeatbeltProfile__test_ro_paths_never_get_write_allow(__args: Args)
             ]),
             &object::local(&r#profile, "profile"),
         ),
-        "unit/test_sandbox_macos.py:41",
+        "unit/test_sandbox_macos.py:43",
         None,
     );
     object::assert_(
@@ -179,7 +179,7 @@ fn r#TestBuildSeatbeltProfile__test_ro_paths_never_get_write_allow(__args: Args)
             ]),
             &object::local(&r#profile, "profile"),
         ),
-        "unit/test_sandbox_macos.py:42",
+        "unit/test_sandbox_macos.py:44",
         None,
     );
     Object::None
@@ -247,7 +247,7 @@ fn r#TestBuildSeatbeltProfile__test_rw_paths_get_both_read_and_write(__args: Arg
             ]),
             &object::local(&r#profile, "profile"),
         ),
-        "unit/test_sandbox_macos.py:52",
+        "unit/test_sandbox_macos.py:54",
         None,
     );
     object::assert_(
@@ -259,7 +259,7 @@ fn r#TestBuildSeatbeltProfile__test_rw_paths_get_both_read_and_write(__args: Arg
             ]),
             &object::local(&r#profile, "profile"),
         ),
-        "unit/test_sandbox_macos.py:53",
+        "unit/test_sandbox_macos.py:55",
         None,
     );
     Object::None
@@ -296,7 +296,7 @@ fn r#TestBuildSeatbeltProfile__test_lockdown_denies_network(__args: Args) -> Obj
             &object::str_("(deny network-outbound)"),
             &object::local(&r#profile, "profile"),
         ),
-        "unit/test_sandbox_macos.py:60",
+        "unit/test_sandbox_macos.py:62",
         None,
     );
     object::assert_(
@@ -304,7 +304,7 @@ fn r#TestBuildSeatbeltProfile__test_lockdown_denies_network(__args: Args) -> Obj
             &object::str_("(allow network-outbound)"),
             &object::local(&r#profile, "profile"),
         ),
-        "unit/test_sandbox_macos.py:61",
+        "unit/test_sandbox_macos.py:63",
         None,
     );
     Object::None
@@ -341,7 +341,7 @@ fn r#TestBuildSeatbeltProfile__test_no_lockdown_allows_network(__args: Args) -> 
             &object::str_("(allow network-outbound)"),
             &object::local(&r#profile, "profile"),
         ),
-        "unit/test_sandbox_macos.py:68",
+        "unit/test_sandbox_macos.py:70",
         None,
     );
     Object::None
@@ -397,7 +397,7 @@ fn r#TestBuildSeatbeltProfile__test_env_file_masked_by_default(__args: Args) -> 
             ]),
             &object::local(&r#profile, "profile"),
         ),
-        "unit/test_sandbox_macos.py:76",
+        "unit/test_sandbox_macos.py:78",
         None,
     );
     object::assert_(
@@ -409,7 +409,7 @@ fn r#TestBuildSeatbeltProfile__test_env_file_masked_by_default(__args: Args) -> 
             ]),
             &object::local(&r#profile, "profile"),
         ),
-        "unit/test_sandbox_macos.py:77",
+        "unit/test_sandbox_macos.py:79",
         None,
     );
     Object::None
@@ -473,7 +473,7 @@ fn r#TestBuildSeatbeltProfile__test_vectora_toml_always_masked_even_without_expl
             ]),
             &object::local(&r#profile, "profile"),
         ),
-        "unit/test_sandbox_macos.py:91",
+        "unit/test_sandbox_macos.py:93",
         None,
     );
     Object::None
@@ -562,7 +562,7 @@ fn r#TestBuildSeatbeltProfile__test_mask_deny_comes_after_workspace_allow(__args
             &object::local(&r#deny_idx, "deny_idx"),
             &object::local(&r#allow_idx, "allow_idx"),
         ),
-        "unit/test_sandbox_macos.py:105",
+        "unit/test_sandbox_macos.py:107",
         None,
     );
     Object::None
@@ -610,7 +610,7 @@ fn r#TestBuildSeatbeltProfile__test_quotes_in_path_are_escaped(__args: Args) -> 
     );
     object::assert_(
         &object::in_(&object::str_("\\\""), &object::local(&r#profile, "profile")),
-        "unit/test_sandbox_macos.py:115",
+        "unit/test_sandbox_macos.py:117",
         None,
     );
     object::assert_(
@@ -618,7 +618,7 @@ fn r#TestBuildSeatbeltProfile__test_quotes_in_path_are_escaped(__args: Args) -> 
             &object::str_("weird\"name"),
             &object::local(&r#profile, "profile"),
         ),
-        "unit/test_sandbox_macos.py:116",
+        "unit/test_sandbox_macos.py:118",
         None,
     );
     Object::None
@@ -673,7 +673,7 @@ fn r#test_missing_sandbox_exec_returns_clear_error(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(127),
             ),
-            "unit/test_sandbox_macos.py:127",
+            "unit/test_sandbox_macos.py:131",
             None,
         );
         object::assert_(
@@ -685,7 +685,7 @@ fn r#test_missing_sandbox_exec_returns_clear_error(__args: Args) -> Object {
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_sandbox_macos.py:128",
+            "unit/test_sandbox_macos.py:132",
             None,
         );
         Object::None
@@ -787,7 +787,7 @@ fn r#test_successful_run_returns_output(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(0),
             ),
-            "unit/test_sandbox_macos.py:150",
+            "unit/test_sandbox_macos.py:156",
             None,
         );
         object::assert_(
@@ -795,7 +795,7 @@ fn r#test_successful_run_returns_output(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "stdout"),
                 &object::str_("hi\n"),
             ),
-            "unit/test_sandbox_macos.py:151",
+            "unit/test_sandbox_macos.py:157",
             None,
         );
         Object::None
@@ -883,7 +883,7 @@ fn r#test_permission_denied_returns_clear_error_not_exception(__args: Args) -> O
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(126),
             ),
-            "unit/test_sandbox_macos.py:176",
+            "unit/test_sandbox_macos.py:182",
             None,
         );
         object::assert_(
@@ -895,7 +895,7 @@ fn r#test_permission_denied_returns_clear_error_not_exception(__args: Args) -> O
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_sandbox_macos.py:177",
+            "unit/test_sandbox_macos.py:183",
             None,
         );
         Object::None
@@ -1012,7 +1012,7 @@ fn r#test_timeout_kills_process_and_reports_timed_out(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(124),
             ),
-            "unit/test_sandbox_macos.py:208",
+            "unit/test_sandbox_macos.py:214",
             None,
         );
         object::assert_(
@@ -1020,7 +1020,7 @@ fn r#test_timeout_kills_process_and_reports_timed_out(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "timed_out"),
                 &Object::Bool(true),
             ),
-            "unit/test_sandbox_macos.py:209",
+            "unit/test_sandbox_macos.py:215",
             None,
         );
         object::call_method(

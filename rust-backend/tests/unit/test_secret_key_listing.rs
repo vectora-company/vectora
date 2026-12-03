@@ -70,7 +70,7 @@ fn r#test_secret_key_listing_requires_authentication(__args: Args) -> Object {
                 ),
                 &Object::Int(401),
             ),
-            "unit/test_secret_key_listing.py:23",
+            "unit/test_secret_key_listing.py:24",
             None,
         );
         Object::None
@@ -143,7 +143,7 @@ fn r#test_secret_key_listing_returns_only_names_for_current_user(__args: Args) -
                     object::list(vec![object::str_("TOKEN_A"), object::str_("TOKEN_B")]),
                 )]),
             ),
-            "unit/test_secret_key_listing.py:38",
+            "unit/test_secret_key_listing.py:39",
             None,
         );
         object::call_method(
@@ -234,7 +234,7 @@ fn r#test_secret_key_listing_reports_locked_vault(__args: Args) -> Object {
                 ),
                 &Object::Int(423),
             ),
-            "unit/test_secret_key_listing.py:53",
+            "unit/test_secret_key_listing.py:56",
             None,
         );
         object::assert_(
@@ -245,7 +245,7 @@ fn r#test_secret_key_listing_reports_locked_vault(__args: Args) -> Object {
                     "detail",
                 ),
             ),
-            "unit/test_secret_key_listing.py:54",
+            "unit/test_secret_key_listing.py:57",
             None,
         );
         Object::None
@@ -485,7 +485,7 @@ fn r#test_secret_key_listing_isolated_between_real_internal_vaults(__args: Args)
                             object::list(vec![object::str_("ALICE_TOKEN")]),
                         )]),
                     ),
-                    "unit/test_secret_key_listing.py:95",
+                    "unit/test_secret_key_listing.py:98",
                     None,
                 );
                 object::assert_(
@@ -496,7 +496,7 @@ fn r#test_secret_key_listing_isolated_between_real_internal_vaults(__args: Args)
                             Args::new(vec![object::local(&r#result, "result")], vec![]),
                         ),
                     ),
-                    "unit/test_secret_key_listing.py:96",
+                    "unit/test_secret_key_listing.py:99",
                     None,
                 );
                 object::assert_(
@@ -507,7 +507,7 @@ fn r#test_secret_key_listing_isolated_between_real_internal_vaults(__args: Args)
                             Args::new(vec![object::local(&r#result, "result")], vec![]),
                         ),
                     ),
-                    "unit/test_secret_key_listing.py:97",
+                    "unit/test_secret_key_listing.py:100",
                     None,
                 );
                 object::assert_(
@@ -519,7 +519,7 @@ fn r#test_secret_key_listing_isolated_between_real_internal_vaults(__args: Args)
                         )),
                         &object::list(vec![object::str_("BOB_TOKEN")]),
                     ),
-                    "unit/test_secret_key_listing.py:98",
+                    "unit/test_secret_key_listing.py:101",
                     None,
                 );
                 Flow::Normal

@@ -27,7 +27,7 @@ fn r#_request(__args: Args) -> Object {
         Object::None
     };
     return object::call(
-        &object::name("types.SimpleNamespace"),
+        &object::name("tests.fake_requests.fake_request"),
         Args::new(
             vec![],
             vec![(
@@ -180,7 +180,7 @@ fn r#test_checks_summary_counts_each_outcome(__args: Args) -> Object {
             ]),
             &object::tuple(vec![Object::Int(2), Object::Int(1), Object::Int(2)]),
         ),
-        "unit/test_github_handler.py:50",
+        "unit/test_github_handler.py:59",
         None,
     );
     object::assert_(
@@ -194,7 +194,7 @@ fn r#test_checks_summary_counts_each_outcome(__args: Args) -> Object {
             ),
             &Object::Int(0),
         ),
-        "unit/test_github_handler.py:51",
+        "unit/test_github_handler.py:60",
         None,
     );
     Object::None
@@ -267,7 +267,7 @@ fn r#test_pulls_are_listed_with_review_and_without_checks_payload(__args: Args) 
                 &object::getattr(&object::local(&r#response, "response"), "state"),
                 &object::str_("loaded"),
             ),
-            "unit/test_github_handler.py:75",
+            "unit/test_github_handler.py:84",
             None,
         );
         object::assert_(
@@ -284,7 +284,7 @@ fn r#test_pulls_are_listed_with_review_and_without_checks_payload(__args: Args) 
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_github_handler.py:76",
+            "unit/test_github_handler.py:85",
             None,
         );
         object::assert_(
@@ -292,7 +292,7 @@ fn r#test_pulls_are_listed_with_review_and_without_checks_payload(__args: Args) 
                 &object::getattr(&object::local(&r#response, "response"), "status"),
                 &object::str_("ok"),
             ),
-            "unit/test_github_handler.py:77",
+            "unit/test_github_handler.py:86",
             None,
         );
         object::assert_(
@@ -300,7 +300,7 @@ fn r#test_pulls_are_listed_with_review_and_without_checks_payload(__args: Args) 
                 &object::getattr(&object::local(&r#response, "response"), "pulls"),
                 &object::getattr(&object::local(&r#response, "response"), "items"),
             ),
-            "unit/test_github_handler.py:78",
+            "unit/test_github_handler.py:87",
             None,
         );
         r#pull = object::getitem(
@@ -320,7 +320,7 @@ fn r#test_pulls_are_listed_with_review_and_without_checks_payload(__args: Args) 
                     Object::Bool(true),
                 ]),
             ),
-            "unit/test_github_handler.py:80",
+            "unit/test_github_handler.py:89",
             None,
         );
         object::assert_(
@@ -328,7 +328,7 @@ fn r#test_pulls_are_listed_with_review_and_without_checks_payload(__args: Args) 
                 &object::getattr(&object::local(&r#pull, "pull"), "review_decision"),
                 &object::str_(""),
             ),
-            "unit/test_github_handler.py:81",
+            "unit/test_github_handler.py:90",
             None,
         );
         object::assert_(
@@ -339,7 +339,7 @@ fn r#test_pulls_are_listed_with_review_and_without_checks_payload(__args: Args) 
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_github_handler.py:82",
+            "unit/test_github_handler.py:91",
             None,
         );
         object::assert_(
@@ -357,7 +357,7 @@ fn r#test_pulls_are_listed_with_review_and_without_checks_payload(__args: Args) 
                     ),
                 ),
             ),
-            "unit/test_github_handler.py:84",
+            "unit/test_github_handler.py:93",
             None,
         );
         object::assert_(
@@ -376,7 +376,7 @@ fn r#test_pulls_are_listed_with_review_and_without_checks_payload(__args: Args) 
                     object::str_("repos/o/r/pulls"),
                 ]),
             ),
-            "unit/test_github_handler.py:85",
+            "unit/test_github_handler.py:94",
             None,
         );
         object::assert_(
@@ -387,7 +387,7 @@ fn r#test_pulls_are_listed_with_review_and_without_checks_payload(__args: Args) 
                 ),
                 &object::str_("alice"),
             ),
-            "unit/test_github_handler.py:86",
+            "unit/test_github_handler.py:95",
             None,
         );
         Object::None
@@ -449,7 +449,7 @@ fn r#test_issues_are_listed_with_labels_and_comment_count(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#response, "response"), "state"),
                 &object::str_("loaded"),
             ),
-            "unit/test_github_handler.py:105",
+            "unit/test_github_handler.py:116",
             None,
         );
         object::assert_(
@@ -457,7 +457,7 @@ fn r#test_issues_are_listed_with_labels_and_comment_count(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#response, "response"), "status"),
                 &object::str_("ok"),
             ),
-            "unit/test_github_handler.py:106",
+            "unit/test_github_handler.py:117",
             None,
         );
         object::assert_(
@@ -465,7 +465,7 @@ fn r#test_issues_are_listed_with_labels_and_comment_count(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#response, "response"), "issues"),
                 &object::getattr(&object::local(&r#response, "response"), "items"),
             ),
-            "unit/test_github_handler.py:107",
+            "unit/test_github_handler.py:118",
             None,
         );
         object::assert_(
@@ -479,7 +479,7 @@ fn r#test_issues_are_listed_with_labels_and_comment_count(__args: Args) -> Objec
                 ),
                 &object::list(vec![object::str_("bug"), object::str_("frontend")]),
             ),
-            "unit/test_github_handler.py:108",
+            "unit/test_github_handler.py:119",
             None,
         );
         object::assert_(
@@ -493,7 +493,7 @@ fn r#test_issues_are_listed_with_labels_and_comment_count(__args: Args) -> Objec
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_github_handler.py:109",
+            "unit/test_github_handler.py:120",
             None,
         );
         object::assert_(
@@ -507,7 +507,7 @@ fn r#test_issues_are_listed_with_labels_and_comment_count(__args: Args) -> Objec
                 ),
                 &object::str_("search/issues"),
             ),
-            "unit/test_github_handler.py:110",
+            "unit/test_github_handler.py:121",
             None,
         );
         object::assert_(
@@ -518,7 +518,7 @@ fn r#test_issues_are_listed_with_labels_and_comment_count(__args: Args) -> Objec
                     &Object::Int(0),
                 ),
             ),
-            "unit/test_github_handler.py:111",
+            "unit/test_github_handler.py:122",
             None,
         );
         Object::None
@@ -554,7 +554,7 @@ fn r#test_empty_repository_list_is_distinct_from_unknown(__args: Args) -> Object
                 &object::getattr(&object::local(&r#response, "response"), "state"),
                 &object::str_("empty"),
             ),
-            "unit/test_github_handler.py:119",
+            "unit/test_github_handler.py:132",
             None,
         );
         object::assert_(
@@ -562,7 +562,7 @@ fn r#test_empty_repository_list_is_distinct_from_unknown(__args: Args) -> Object
                 &object::getattr(&object::local(&r#response, "response"), "items"),
                 &object::list(vec![]),
             ),
-            "unit/test_github_handler.py:120",
+            "unit/test_github_handler.py:133",
             None,
         );
         object::assert_(
@@ -570,7 +570,7 @@ fn r#test_empty_repository_list_is_distinct_from_unknown(__args: Args) -> Object
                 &object::getattr(&object::local(&r#response, "response"), "status"),
                 &object::str_("ok"),
             ),
-            "unit/test_github_handler.py:121",
+            "unit/test_github_handler.py:134",
             None,
         );
         object::assert_(
@@ -578,7 +578,7 @@ fn r#test_empty_repository_list_is_distinct_from_unknown(__args: Args) -> Object
                 &object::getattr(&object::local(&r#response, "response"), "pulls"),
                 &object::list(vec![]),
             ),
-            "unit/test_github_handler.py:122",
+            "unit/test_github_handler.py:135",
             None,
         );
         Object::None
@@ -619,7 +619,7 @@ fn r#test_gh_failures_are_classified(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#response, "response"), "state"),
                 &object::str_("unknown"),
             ),
-            "unit/test_github_handler.py:138",
+            "unit/test_github_handler.py:153",
             None,
         );
         object::assert_(
@@ -627,7 +627,7 @@ fn r#test_gh_failures_are_classified(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#response, "response"), "error"),
                 &object::local(&r#message, "message"),
             ),
-            "unit/test_github_handler.py:139",
+            "unit/test_github_handler.py:154",
             None,
         );
         object::assert_(
@@ -635,7 +635,7 @@ fn r#test_gh_failures_are_classified(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#response, "response"), "items"),
                 &object::list(vec![]),
             ),
-            "unit/test_github_handler.py:140",
+            "unit/test_github_handler.py:155",
             None,
         );
         object::assert_(
@@ -643,7 +643,7 @@ fn r#test_gh_failures_are_classified(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#response, "response"), "status"),
                 &object::local(&r#expected, "expected"),
             ),
-            "unit/test_github_handler.py:141",
+            "unit/test_github_handler.py:156",
             None,
         );
         object::assert_(
@@ -651,7 +651,7 @@ fn r#test_gh_failures_are_classified(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#response, "response"), "message"),
                 &object::local(&r#message, "message"),
             ),
-            "unit/test_github_handler.py:142",
+            "unit/test_github_handler.py:157",
             None,
         );
         Object::None
@@ -687,7 +687,7 @@ fn r#test_invalid_gh_output_is_an_error(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#response, "response"), "state"),
                 &object::str_("unknown"),
             ),
-            "unit/test_github_handler.py:150",
+            "unit/test_github_handler.py:165",
             None,
         );
         object::assert_(
@@ -695,7 +695,7 @@ fn r#test_invalid_gh_output_is_an_error(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#response, "response"), "code"),
                 &object::str_("invalid_response"),
             ),
-            "unit/test_github_handler.py:151",
+            "unit/test_github_handler.py:166",
             None,
         );
         Object::None
@@ -737,7 +737,7 @@ fn r#test_requires_an_authenticated_user(__args: Args) -> Object {
                 ),
                 &Object::Int(401),
             ),
-            "unit/test_github_handler.py:158",
+            "unit/test_github_handler.py:173",
             None,
         );
         Object::None
@@ -844,7 +844,7 @@ fn r#test_rate_gate_stops_repeated_github_cli_reads(__args: Args) -> Object {
         ));
         object::assert_(
             &object::cmp_eq(&object::cell_get(&r#calls, "calls"), &Object::Int(1)),
-            "unit/test_github_handler.py:180",
+            "unit/test_github_handler.py:197",
             None,
         );
         object::assert_(
@@ -859,7 +859,7 @@ fn r#test_rate_gate_stops_repeated_github_cli_reads(__args: Args) -> Object {
                         && object::truthy(&object::cmp_eq(&__c1, &__c2)),
                 )
             },
-            "unit/test_github_handler.py:181",
+            "unit/test_github_handler.py:198",
             None,
         );
         object::assert_(
@@ -870,7 +870,7 @@ fn r#test_rate_gate_stops_repeated_github_cli_reads(__args: Args) -> Object {
                 ),
                 &object::getitem(&object::local(&r#first, "first"), &object::str_("reset_at")),
             ),
-            "unit/test_github_handler.py:182",
+            "unit/test_github_handler.py:199",
             None,
         );
         Object::None
@@ -1040,7 +1040,7 @@ fn r#test_pull_detail_returns_body_comments_commits_and_files(__args: Args) -> O
                     object::str_("7"),
                 ]),
             ),
-            "unit/test_github_handler.py:234",
+            "unit/test_github_handler.py:251",
             None,
         );
         r#pull = object::getattr(&object::local(&r#response, "response"), "pull");
@@ -1056,7 +1056,7 @@ fn r#test_pull_detail_returns_body_comments_commits_and_files(__args: Args) -> O
                     __left
                 }
             },
-            "unit/test_github_handler.py:236",
+            "unit/test_github_handler.py:253",
             None,
         );
         object::assert_(
@@ -1074,7 +1074,7 @@ fn r#test_pull_detail_returns_body_comments_commits_and_files(__args: Args) -> O
                     object::str_("master"),
                 ]),
             ),
-            "unit/test_github_handler.py:237",
+            "unit/test_github_handler.py:254",
             None,
         );
         object::assert_(
@@ -1082,7 +1082,7 @@ fn r#test_pull_detail_returns_body_comments_commits_and_files(__args: Args) -> O
                 &object::getattr(&object::local(&r#pull, "pull"), "labels"),
                 &object::list(vec![object::str_("bug"), object::str_("frontend")]),
             ),
-            "unit/test_github_handler.py:243",
+            "unit/test_github_handler.py:260",
             None,
         );
         object::assert_(
@@ -1090,7 +1090,7 @@ fn r#test_pull_detail_returns_body_comments_commits_and_files(__args: Args) -> O
                 &object::getattr(&object::local(&r#pull, "pull"), "reviewers"),
                 &object::list(vec![object::str_("bia"), object::str_("time-ui")]),
             ),
-            "unit/test_github_handler.py:244",
+            "unit/test_github_handler.py:261",
             None,
         );
         object::assert_(
@@ -1098,7 +1098,7 @@ fn r#test_pull_detail_returns_body_comments_commits_and_files(__args: Args) -> O
                 &object::getattr(&object::local(&r#pull, "pull"), "milestone"),
                 &object::str_("0.2"),
             ),
-            "unit/test_github_handler.py:245",
+            "unit/test_github_handler.py:262",
             None,
         );
         object::assert_(
@@ -1110,7 +1110,7 @@ fn r#test_pull_detail_returns_body_comments_commits_and_files(__args: Args) -> O
                 ]),
                 &object::tuple(vec![Object::Int(56), Object::Int(32), Object::Int(2)]),
             ),
-            "unit/test_github_handler.py:246",
+            "unit/test_github_handler.py:263",
             None,
         );
         object::assert_(
@@ -1127,7 +1127,7 @@ fn r#test_pull_detail_returns_body_comments_commits_and_files(__args: Args) -> O
                 ]),
                 &object::tuple(vec![Object::Int(1), Object::Int(1)]),
             ),
-            "unit/test_github_handler.py:247",
+            "unit/test_github_handler.py:264",
             None,
         );
         object::assert_(
@@ -1146,7 +1146,7 @@ fn r#test_pull_detail_returns_body_comments_commits_and_files(__args: Args) -> O
                 },
                 &object::list(vec![object::str_("bia")]),
             ),
-            "unit/test_github_handler.py:248",
+            "unit/test_github_handler.py:265",
             None,
         );
         object::assert_(
@@ -1160,7 +1160,7 @@ fn r#test_pull_detail_returns_body_comments_commits_and_files(__args: Args) -> O
                 ),
                 &object::str_("abc1234"),
             ),
-            "unit/test_github_handler.py:249",
+            "unit/test_github_handler.py:266",
             None,
         );
         object::assert_(
@@ -1174,7 +1174,7 @@ fn r#test_pull_detail_returns_body_comments_commits_and_files(__args: Args) -> O
                 ),
                 &object::str_("ana"),
             ),
-            "unit/test_github_handler.py:250",
+            "unit/test_github_handler.py:267",
             None,
         );
         object::assert_(
@@ -1198,7 +1198,7 @@ fn r#test_pull_detail_returns_body_comments_commits_and_files(__args: Args) -> O
                     Object::Int(30),
                 ])]),
             ),
-            "unit/test_github_handler.py:251",
+            "unit/test_github_handler.py:268",
             None,
         );
         Object::None
@@ -1248,7 +1248,7 @@ fn r#test_pull_detail_survives_missing_optional_fields(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#response, "response"), "pull"),
                 &Object::None,
             ),
-            "unit/test_github_handler.py:265",
+            "unit/test_github_handler.py:284",
             None,
         );
         object::assert_(
@@ -1259,7 +1259,7 @@ fn r#test_pull_detail_survives_missing_optional_fields(__args: Args) -> Object {
                 ),
                 &object::str_(""),
             ),
-            "unit/test_github_handler.py:266",
+            "unit/test_github_handler.py:285",
             None,
         );
         object::assert_(
@@ -1270,7 +1270,7 @@ fn r#test_pull_detail_survives_missing_optional_fields(__args: Args) -> Object {
                 ),
                 &object::list(vec![]),
             ),
-            "unit/test_github_handler.py:267",
+            "unit/test_github_handler.py:286",
             None,
         );
         object::assert_(
@@ -1281,7 +1281,7 @@ fn r#test_pull_detail_survives_missing_optional_fields(__args: Args) -> Object {
                 ),
                 &object::list(vec![]),
             ),
-            "unit/test_github_handler.py:268",
+            "unit/test_github_handler.py:287",
             None,
         );
         Object::None
@@ -1321,7 +1321,7 @@ fn r#test_pull_detail_reports_gh_unavailable_not_an_empty_pull(__args: Args) -> 
                 &object::getattr(&object::local(&r#response, "response"), "status"),
                 &object::str_("unavailable"),
             ),
-            "unit/test_github_handler.py:278",
+            "unit/test_github_handler.py:297",
             None,
         );
         object::assert_(
@@ -1329,7 +1329,7 @@ fn r#test_pull_detail_reports_gh_unavailable_not_an_empty_pull(__args: Args) -> 
                 &object::getattr(&object::local(&r#response, "response"), "pull"),
                 &Object::None,
             ),
-            "unit/test_github_handler.py:279",
+            "unit/test_github_handler.py:298",
             None,
         );
         Object::None
@@ -1367,7 +1367,7 @@ fn r#test_pull_detail_rejects_invalid_payloads(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#response, "response"), "status"),
                 &object::str_("error"),
             ),
-            "unit/test_github_handler.py:288",
+            "unit/test_github_handler.py:309",
             None,
         );
         object::assert_(
@@ -1375,7 +1375,7 @@ fn r#test_pull_detail_rejects_invalid_payloads(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#response, "response"), "pull"),
                 &Object::None,
             ),
-            "unit/test_github_handler.py:289",
+            "unit/test_github_handler.py:310",
             None,
         );
         Object::None
@@ -1429,7 +1429,7 @@ fn r#test_pull_detail_requires_an_authenticated_user(__args: Args) -> Object {
                 ),
                 &Object::Int(401),
             ),
-            "unit/test_github_handler.py:298",
+            "unit/test_github_handler.py:321",
             None,
         );
         Object::None
@@ -1534,7 +1534,7 @@ fn r#test_issue_detail_returns_body_labels_and_comments(__args: Args) -> Object 
                     object::str_("3"),
                 ]),
             ),
-            "unit/test_github_handler.py:320",
+            "unit/test_github_handler.py:345",
             None,
         );
         r#issue = object::getattr(&object::local(&r#response, "response"), "issue");
@@ -1550,7 +1550,7 @@ fn r#test_issue_detail_returns_body_labels_and_comments(__args: Args) -> Object 
                     __left
                 }
             },
-            "unit/test_github_handler.py:322",
+            "unit/test_github_handler.py:347",
             None,
         );
         object::assert_(
@@ -1568,7 +1568,7 @@ fn r#test_issue_detail_returns_body_labels_and_comments(__args: Args) -> Object 
                     object::list(vec![object::str_("bia")]),
                 ]),
             ),
-            "unit/test_github_handler.py:323",
+            "unit/test_github_handler.py:348",
             None,
         );
         object::assert_(
@@ -1576,7 +1576,7 @@ fn r#test_issue_detail_returns_body_labels_and_comments(__args: Args) -> Object 
                 &object::getattr(&object::local(&r#issue, "issue"), "milestone"),
                 &object::str_(""),
             ),
-            "unit/test_github_handler.py:329",
+            "unit/test_github_handler.py:354",
             None,
         );
         object::assert_(
@@ -1595,7 +1595,7 @@ fn r#test_issue_detail_returns_body_labels_and_comments(__args: Args) -> Object 
                 },
                 &object::list(vec![object::str_("ok")]),
             ),
-            "unit/test_github_handler.py:330",
+            "unit/test_github_handler.py:355",
             None,
         );
         Object::None
@@ -1632,7 +1632,7 @@ fn r#test_issue_detail_reports_errors(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#response, "response"), "status"),
                 &object::str_("error"),
             ),
-            "unit/test_github_handler.py:338",
+            "unit/test_github_handler.py:363",
             None,
         );
         object::assert_(
@@ -1640,7 +1640,7 @@ fn r#test_issue_detail_reports_errors(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#response, "response"), "issue"),
                 &Object::None,
             ),
-            "unit/test_github_handler.py:339",
+            "unit/test_github_handler.py:364",
             None,
         );
         Object::None
@@ -1687,7 +1687,7 @@ fn r#test_comment_list_is_capped(__args: Args) -> Object {
             ),
             &Object::Int(100),
         ),
-        "unit/test_github_handler.py:347",
+        "unit/test_github_handler.py:372",
         None,
     );
     Object::None
@@ -1728,7 +1728,7 @@ fn r#test_leitura_repetida_usa_o_cache_e_chama_o_gh_uma_vez(__args: Args) -> Obj
                 &object::local(&r#first, "first"),
                 &object::local(&r#second, "second"),
             ),
-            "unit/test_github_handler.py:360",
+            "unit/test_github_handler.py:387",
             None,
         );
         object::assert_(
@@ -1739,7 +1739,7 @@ fn r#test_leitura_repetida_usa_o_cache_e_chama_o_gh_uma_vez(__args: Args) -> Obj
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_github_handler.py:361",
+            "unit/test_github_handler.py:388",
             None,
         );
         Object::None
@@ -1792,7 +1792,7 @@ fn r#test_cache_nao_mistura_usuarios_nem_argumentos(__args: Args) -> Object {
                 ),
                 &Object::Int(3),
             ),
-            "unit/test_github_handler.py:372",
+            "unit/test_github_handler.py:401",
             None,
         );
         Object::None
@@ -1835,7 +1835,7 @@ fn r#test_erro_nao_fica_em_cache(__args: Args) -> Object {
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_github_handler.py:382",
+            "unit/test_github_handler.py:411",
             None,
         );
         Object::None
@@ -1914,7 +1914,7 @@ fn r#test_chamadas_simultaneas_iguais_compartilham_uma_execucao(__args: Args) ->
         ));
         object::assert_(
             &object::cmp_eq(&object::cell_get(&r#started, "started"), &Object::Int(1)),
-            "unit/test_github_handler.py:405",
+            "unit/test_github_handler.py:439",
             None,
         );
         Object::None
@@ -1988,7 +1988,7 @@ fn r#test_cache_expira_depois_do_ttl(__args: Args) -> Object {
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_github_handler.py:418",
+            "unit/test_github_handler.py:452",
             None,
         );
         Object::None
@@ -2002,6 +2002,7 @@ fn r#test_failure_uses_structured_gh_unavailable_code(__args: Args) -> Object {
                 &object::name("backend.api.handlers.github._failure"),
                 Args::new(
                     vec![object::dict(vec![
+                        (object::str_("status"), object::str_("error")),
                         (object::str_("code"), object::str_("gh_unavailable")),
                         (object::str_("message"), object::str_("gh missing")),
                     ])],
@@ -2013,7 +2014,7 @@ fn r#test_failure_uses_structured_gh_unavailable_code(__args: Args) -> Object {
                 object::str_("gh missing"),
             ]),
         ),
-        "unit/test_github_handler.py:422",
+        "unit/test_github_handler.py:456",
         None,
     );
     Object::None
@@ -2162,7 +2163,7 @@ fn r#test_github_list_sends_etag_and_reuses_body_on_not_modified(__args: Args) -
                         && object::truthy(&object::is(&__c1, &__c2)),
                 )
             },
-            "unit/test_github_handler.py:460",
+            "unit/test_github_handler.py:501",
             None,
         );
         object::assert_(
@@ -2178,7 +2179,7 @@ fn r#test_github_list_sends_etag_and_reuses_body_on_not_modified(__args: Args) -
                         && object::truthy(&object::cmp_eq(&__c1, &__c2)),
                 )
             },
-            "unit/test_github_handler.py:461",
+            "unit/test_github_handler.py:502",
             None,
         );
         object::assert_(
@@ -2186,7 +2187,7 @@ fn r#test_github_list_sends_etag_and_reuses_body_on_not_modified(__args: Args) -
                 &object::str_("--header"),
                 &object::getitem(&object::local(&r#calls, "calls"), &Object::Int(0)),
             ),
-            "unit/test_github_handler.py:462",
+            "unit/test_github_handler.py:503",
             None,
         );
         object::assert_(
@@ -2201,7 +2202,7 @@ fn r#test_github_list_sends_etag_and_reuses_body_on_not_modified(__args: Args) -
                     object::str_("If-None-Match: \"v1\""),
                 ]),
             ),
-            "unit/test_github_handler.py:463",
+            "unit/test_github_handler.py:504",
             None,
         );
         Object::None
@@ -2351,7 +2352,7 @@ fn r#test_github_etag_cache_is_isolated_by_credential_epoch(__args: Args) -> Obj
                     vec![],
                 ),
             ),
-            "unit/test_github_handler.py:488",
+            "unit/test_github_handler.py:536",
             None,
         );
         Object::None
@@ -2486,7 +2487,7 @@ fn r#test_github_api_rate_gate_uses_reset_time(__args: Args) -> Object {
         r#second_error = __values14[1].clone();
         object::assert_(
             &object::cmp_eq(&object::cell_get(&r#calls, "calls"), &Object::Int(1)),
-            "unit/test_github_handler.py:513",
+            "unit/test_github_handler.py:563",
             None,
         );
         object::assert_(
@@ -2502,7 +2503,7 @@ fn r#test_github_api_rate_gate_uses_reset_time(__args: Args) -> Object {
                     __left
                 }
             },
-            "unit/test_github_handler.py:514",
+            "unit/test_github_handler.py:564",
             None,
         );
         object::assert_(
@@ -2516,7 +2517,7 @@ fn r#test_github_api_rate_gate_uses_reset_time(__args: Args) -> Object {
                     &object::str_("reset_at"),
                 ),
             ),
-            "unit/test_github_handler.py:515",
+            "unit/test_github_handler.py:565",
             None,
         );
         Object::None

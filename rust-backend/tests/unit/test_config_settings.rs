@@ -599,7 +599,7 @@ fn r#test_cohere_in_get_llm_model_when_provider_set(__args: Args) -> Object {
             &object::getattr(&object::local(&r#s, "s"), "cohere_chat_model"),
             &Object::None,
         ),
-        "unit/test_config_settings.py:143",
+        "unit/test_config_settings.py:145",
         None,
     );
     object::assert_(
@@ -613,7 +613,7 @@ fn r#test_cohere_in_get_llm_model_when_provider_set(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_config_settings.py:144",
+        "unit/test_config_settings.py:146",
         None,
     );
     Object::None
@@ -648,7 +648,7 @@ fn r#test_cohere_available_when_api_key_set(__args: Args) -> Object {
             &object::str_("cohere"),
             &object::local(&r#providers, "providers"),
         ),
-        "unit/test_config_settings.py:151",
+        "unit/test_config_settings.py:153",
         None,
     );
     Object::None
@@ -684,7 +684,7 @@ fn r#test_cohere_not_available_without_api_key(__args: Args) -> Object {
                 &object::str_("cohere"),
                 &object::local(&r#providers, "providers"),
             ),
-            "unit/test_config_settings.py:161",
+            "unit/test_config_settings.py:163",
             None,
         );
     }
@@ -774,7 +774,7 @@ fn r#test_available_providers_includes_configured_local_runtimes(__args: Args) -
             "issubset",
             Args::new(vec![object::local(&r#providers, "providers")], vec![]),
         ),
-        "unit/test_config_settings.py:174",
+        "unit/test_config_settings.py:176",
         None,
     );
     Object::None
@@ -802,7 +802,7 @@ fn r#test_set_model_cohere(__args: Args) -> Object {
             &object::getattr(&object::local(&r#s, "s"), "cohere_chat_model"),
             &object::str_("command-r-plus-08-2024"),
         ),
-        "unit/test_config_settings.py:180",
+        "unit/test_config_settings.py:182",
         None,
     );
     Object::None
@@ -827,7 +827,7 @@ fn r#test_set_model_cohere_default_model(__args: Args) -> Object {
             &object::getattr(&object::local(&r#s, "s"), "cohere_chat_model"),
             &object::str_("command-a-03-2025"),
         ),
-        "unit/test_config_settings.py:186",
+        "unit/test_config_settings.py:188",
         None,
     );
     Object::None
@@ -850,7 +850,7 @@ fn r#test_openai_model_default_is_valid(__args: Args) -> Object {
             &object::getattr(&object::local(&r#s, "s"), "openai_model"),
             &object::local(&r#invalid_models, "invalid_models"),
         ),
-        "unit/test_config_settings.py:197",
+        "unit/test_config_settings.py:199",
         Some(object::fstring(vec![
             object::str_("openai_model='"),
             object::format_value(
@@ -875,7 +875,7 @@ fn r#test_openai_model_default_is_gpt4o(__args: Args) -> Object {
             &object::getattr(&object::local(&r#s, "s"), "openai_model"),
             &object::str_("gpt-4o"),
         ),
-        "unit/test_config_settings.py:204",
+        "unit/test_config_settings.py:206",
         None,
     );
     Object::None
@@ -901,7 +901,7 @@ fn r#test_get_llm_model_google(__args: Args) -> Object {
             ),
             &object::getattr(&object::local(&r#s, "s"), "google_model"),
         ),
-        "unit/test_config_settings.py:216",
+        "unit/test_config_settings.py:218",
         None,
     );
     Object::None
@@ -927,7 +927,7 @@ fn r#test_get_llm_model_openai(__args: Args) -> Object {
             ),
             &object::getattr(&object::local(&r#s, "s"), "openai_model"),
         ),
-        "unit/test_config_settings.py:223",
+        "unit/test_config_settings.py:225",
         None,
     );
     Object::None
@@ -953,7 +953,7 @@ fn r#test_get_llm_model_cohere(__args: Args) -> Object {
             ),
             &object::getattr(&object::local(&r#s, "s"), "cohere_chat_model"),
         ),
-        "unit/test_config_settings.py:230",
+        "unit/test_config_settings.py:232",
         None,
     );
     Object::None
@@ -975,7 +975,7 @@ fn r#test_llm_provider_literal_accepts_cohere(__args: Args) -> Object {
             &object::getattr(&object::local(&r#s, "s"), "llm_provider"),
             &object::str_("cohere"),
         ),
-        "unit/test_config_settings.py:242",
+        "unit/test_config_settings.py:244",
         None,
     );
     Object::None
@@ -1001,7 +1001,7 @@ fn r#test_voyage_api_key_default_none(__args: Args) -> Object {
             &object::getattr(&object::local(&r#s, "s"), "voyage_api_key"),
             &Object::None,
         ),
-        "unit/test_config_settings.py:253",
+        "unit/test_config_settings.py:255",
         None,
     );
     Object::None
@@ -1018,7 +1018,7 @@ fn r#test_voyage_embedding_model_default(__args: Args) -> Object {
             &object::getattr(&object::local(&r#s, "s"), "voyage_embedding_model"),
             &object::str_("voyage-3"),
         ),
-        "unit/test_config_settings.py:258",
+        "unit/test_config_settings.py:260",
         None,
     );
     Object::None
@@ -1035,7 +1035,7 @@ fn r#test_voyage_rerank_model_default(__args: Args) -> Object {
             &object::getattr(&object::local(&r#s, "s"), "voyage_rerank_model"),
             &object::str_("rerank-2"),
         ),
-        "unit/test_config_settings.py:263",
+        "unit/test_config_settings.py:265",
         None,
     );
     Object::None
@@ -1064,7 +1064,7 @@ fn r#test_voyage_api_key_from_env(__args: Args) -> Object {
             &object::getattr(&object::local(&r#s, "s"), "voyage_api_key"),
             &object::str_("voy-secret-123"),
         ),
-        "unit/test_config_settings.py:269",
+        "unit/test_config_settings.py:271",
         None,
     );
     Object::None
@@ -1093,7 +1093,7 @@ fn r#test_voyage_embedding_model_from_env(__args: Args) -> Object {
             &object::getattr(&object::local(&r#s, "s"), "voyage_embedding_model"),
             &object::str_("voyage-3-large"),
         ),
-        "unit/test_config_settings.py:275",
+        "unit/test_config_settings.py:277",
         None,
     );
     Object::None
@@ -1122,7 +1122,7 @@ fn r#test_voyage_rerank_model_from_env(__args: Args) -> Object {
             &object::getattr(&object::local(&r#s, "s"), "voyage_rerank_model"),
             &object::str_("rerank-2-lite"),
         ),
-        "unit/test_config_settings.py:281",
+        "unit/test_config_settings.py:283",
         None,
     );
     Object::None
@@ -1148,7 +1148,7 @@ fn r#test_voyage_key_independent_from_cohere(__args: Args) -> Object {
             &object::getattr(&object::local(&r#s, "s"), "voyage_api_key"),
             &object::str_("voy-1"),
         ),
-        "unit/test_config_settings.py:288",
+        "unit/test_config_settings.py:290",
         None,
     );
     object::assert_(
@@ -1156,7 +1156,7 @@ fn r#test_voyage_key_independent_from_cohere(__args: Args) -> Object {
             &object::getattr(&object::local(&r#s, "s"), "voyage_api_key"),
             &object::getattr(&object::local(&r#s, "s"), "cohere_api_key"),
         ),
-        "unit/test_config_settings.py:289",
+        "unit/test_config_settings.py:291",
         None,
     );
     Object::None
@@ -1231,7 +1231,7 @@ fn r#TestConfiguredLlmProviders__test_only_configured_providers_listed(__args: A
             ),
             &object::list(vec![object::str_("google-genai"), object::str_("cohere")]),
         ),
-        "unit/test_config_settings.py:319",
+        "unit/test_config_settings.py:323",
         None,
     );
     Object::None
@@ -1272,7 +1272,7 @@ fn r#TestConfiguredLlmProviders__test_no_keys_returns_empty(__args: Args) -> Obj
                     ),
                     &object::list(vec![]),
                 ),
-                "unit/test_config_settings.py:336",
+                "unit/test_config_settings.py:340",
                 None,
             );
             Flow::Normal
@@ -1354,7 +1354,7 @@ fn r#TestConfiguredLlmProviders__test_openai_and_anthropic_when_keyed(__args: Ar
                     ),
                     &object::list(vec![object::str_("openai"), object::str_("anthropic")]),
                 ),
-                "unit/test_config_settings.py:355",
+                "unit/test_config_settings.py:359",
                 None,
             );
             Flow::Normal
@@ -1432,7 +1432,7 @@ fn r#TestConfiguredLlmProviders__test_ollama_listed_when_base_url_set(__args: Ar
                     ),
                     &object::list(vec![object::str_("ollama")]),
                 ),
-                "unit/test_config_settings.py:374",
+                "unit/test_config_settings.py:378",
                 None,
             );
             Flow::Normal
@@ -1638,7 +1638,7 @@ fn r#TestLlmKeyPrecedence__test_user_env_llm_key_wins_over_project_env(__args: A
             &object::getitem(&object::name("os.environ"), &object::str_("GOOGLE_API_KEY")),
             &object::str_("user-real-paid-key"),
         ),
-        "unit/test_config_settings.py:417",
+        "unit/test_config_settings.py:424",
         None,
     );
     object::assert_(
@@ -1663,7 +1663,7 @@ fn r#TestLlmKeyPrecedence__test_user_env_llm_key_wins_over_project_env(__args: A
                 vec![],
             ),
         ),
-        "unit/test_config_settings.py:418",
+        "unit/test_config_settings.py:425",
         None,
     );
     Object::None
@@ -1789,7 +1789,7 @@ fn r#TestLlmKeyPrecedence__test_no_warning_when_project_env_agrees_with_user_env
             &object::getitem(&object::name("os.environ"), &object::str_("GOOGLE_API_KEY")),
             &object::str_("same-key"),
         ),
-        "unit/test_config_settings.py:446",
+        "unit/test_config_settings.py:456",
         None,
     );
     object::assert_(
@@ -1814,7 +1814,7 @@ fn r#TestLlmKeyPrecedence__test_no_warning_when_project_env_agrees_with_user_env
                 vec![],
             ),
         )),
-        "unit/test_config_settings.py:447",
+        "unit/test_config_settings.py:457",
         None,
     );
     Object::None

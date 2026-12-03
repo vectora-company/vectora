@@ -141,7 +141,7 @@ fn r#TestEmbeddings__test_devolve_um_vetor_por_documento_na_ordem(__args: Args) 
                     ]),
                 ]),
             ),
-            "unit/test_openrouter_embeddings_rerank.py:48",
+            "unit/test_openrouter_embeddings_rerank.py:52",
             None,
         );
         Object::None
@@ -223,7 +223,7 @@ fn r#TestEmbeddings__test_resposta_fora_de_ordem_e_reordenada_pelo_index(__args:
                     object::list(vec![Object::Float(9.0)]),
                 ]),
             ),
-            "unit/test_openrouter_embeddings_rerank.py:68",
+            "unit/test_openrouter_embeddings_rerank.py:72",
             None,
         );
         Object::None
@@ -453,7 +453,7 @@ fn r#TestEmbeddings__test_input_type_diferencia_query_de_documento(__args: Args)
                 ),
                 &object::str_("document"),
             ),
-            "unit/test_openrouter_embeddings_rerank.py:109",
+            "unit/test_openrouter_embeddings_rerank.py:113",
             None,
         );
         object::assert_(
@@ -465,7 +465,7 @@ fn r#TestEmbeddings__test_input_type_diferencia_query_de_documento(__args: Args)
                 ),
                 &object::str_("query"),
             ),
-            "unit/test_openrouter_embeddings_rerank.py:110",
+            "unit/test_openrouter_embeddings_rerank.py:114",
             None,
         );
         Object::None
@@ -638,7 +638,7 @@ fn r#TestRerank__test_ordem_segue_o_relevance_score(__args: Args) -> Object {
                     object::str_("irrelevante"),
                 ]),
             ),
-            "unit/test_openrouter_embeddings_rerank.py:146",
+            "unit/test_openrouter_embeddings_rerank.py:152",
             None,
         );
         Object::None
@@ -696,7 +696,7 @@ fn r#TestRerank__test_score_vai_no_metadata_pra_ui_poder_mostrar(__args: Args) -
                     Args::new(vec![Object::Float(0.98)], vec![]),
                 ),
             ),
-            "unit/test_openrouter_embeddings_rerank.py:157",
+            "unit/test_openrouter_embeddings_rerank.py:163",
             None,
         );
         Object::None
@@ -748,7 +748,7 @@ fn r#TestRerank__test_top_n_maior_que_os_documentos_nao_estoura(__args: Args) ->
                 ),
                 &Object::Int(3),
             ),
-            "unit/test_openrouter_embeddings_rerank.py:166",
+            "unit/test_openrouter_embeddings_rerank.py:172",
             None,
         );
         Object::None
@@ -830,7 +830,7 @@ fn r#TestRerank__test_results_vazio_degrada_pra_ordem_original(__args: Args) -> 
                     object::list(__out)
                 },
             ),
-            "unit/test_openrouter_embeddings_rerank.py:179",
+            "unit/test_openrouter_embeddings_rerank.py:185",
             None,
         );
         Object::None
@@ -914,7 +914,7 @@ fn r#TestRerank__test_index_fora_do_intervalo_e_ignorado(__args: Args) -> Object
                 },
                 &object::list(vec![object::str_("irrelevante")]),
             ),
-            "unit/test_openrouter_embeddings_rerank.py:200",
+            "unit/test_openrouter_embeddings_rerank.py:206",
             None,
         );
         Object::None
@@ -976,12 +976,12 @@ fn r#TestRerank__test_lista_vazia_de_documentos_nem_chama_a_api(__args: Args) ->
                 )),
                 &object::list(vec![]),
             ),
-            "unit/test_openrouter_embeddings_rerank.py:212",
+            "unit/test_openrouter_embeddings_rerank.py:218",
             None,
         );
         object::assert_(
             &object::not(&object::cell_get(&r#chamou, "chamou")),
-            "unit/test_openrouter_embeddings_rerank.py:213",
+            "unit/test_openrouter_embeddings_rerank.py:219",
             Some(object::str_("gastou crédito reordenando lista vazia")),
         );
         Object::None
@@ -1086,7 +1086,7 @@ fn r#TestRerankerTypeAceitaOpenRouter__test_literal_inclui_openrouter(__args: Ar
             &object::getattr(&object::local(&r#s, "s"), "reranker_type"),
             &object::str_("openrouter"),
         ),
-        "unit/test_openrouter_embeddings_rerank.py:223",
+        "unit/test_openrouter_embeddings_rerank.py:229",
         None,
     );
     Object::None

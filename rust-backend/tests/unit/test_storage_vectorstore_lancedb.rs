@@ -156,7 +156,7 @@ fn r#TestLanceDBBackendSearchText__test_search_text_retorna_hits_do_indice_fts(
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_storage_vectorstore_lancedb.py:72",
+            "unit/test_storage_vectorstore_lancedb.py:73",
             None,
         );
         object::assert_(
@@ -167,7 +167,7 @@ fn r#TestLanceDBBackendSearchText__test_search_text_retorna_hits_do_indice_fts(
                 ),
                 &object::str_("doc-1"),
             ),
-            "unit/test_storage_vectorstore_lancedb.py:73",
+            "unit/test_storage_vectorstore_lancedb.py:74",
             None,
         );
         object::assert_(
@@ -181,7 +181,7 @@ fn r#TestLanceDBBackendSearchText__test_search_text_retorna_hits_do_indice_fts(
                     Args::new(vec![Object::Float(3.5)], vec![]),
                 ),
             ),
-            "unit/test_storage_vectorstore_lancedb.py:74",
+            "unit/test_storage_vectorstore_lancedb.py:75",
             None,
         );
         object::assert_(
@@ -192,7 +192,7 @@ fn r#TestLanceDBBackendSearchText__test_search_text_retorna_hits_do_indice_fts(
                 ),
                 &object::str_("erro de autenticação JWT"),
             ),
-            "unit/test_storage_vectorstore_lancedb.py:75",
+            "unit/test_storage_vectorstore_lancedb.py:76",
             None,
         );
         object::call_method(
@@ -230,7 +230,7 @@ fn r#TestLanceDBBackendSearchText__test_search_text_colecao_inexistente_retorna_
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#hits, "hits"), &object::list(vec![])),
-            "unit/test_storage_vectorstore_lancedb.py:87",
+            "unit/test_storage_vectorstore_lancedb.py:88",
             None,
         );
         Object::None
@@ -315,7 +315,7 @@ fn r#TestLanceDBBackendSearchText__test_search_text_create_index_falhando_ainda_
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_storage_vectorstore_lancedb.py:105",
+            "unit/test_storage_vectorstore_lancedb.py:106",
             None,
         );
         Object::None
@@ -375,7 +375,7 @@ fn r#TestLanceDBBackendSearchText__test_search_text_fts_indisponivel_retorna_vaz
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#hits, "hits"), &object::list(vec![])),
-            "unit/test_storage_vectorstore_lancedb.py:119",
+            "unit/test_storage_vectorstore_lancedb.py:120",
             None,
         );
         Object::None
@@ -476,7 +476,7 @@ fn r#TestLanceDBBackendSearchTextRealTable__test_busca_fts_retorna_hits_reais_po
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_storage_vectorstore_lancedb.py:161",
+            "unit/test_storage_vectorstore_lancedb.py:162",
             None,
         );
         object::assert_(
@@ -487,7 +487,7 @@ fn r#TestLanceDBBackendSearchTextRealTable__test_busca_fts_retorna_hits_reais_po
                 ),
                 &object::str_("doc-1"),
             ),
-            "unit/test_storage_vectorstore_lancedb.py:162",
+            "unit/test_storage_vectorstore_lancedb.py:163",
             None,
         );
         Object::None
@@ -570,7 +570,7 @@ fn r#TestLanceDBBackendListRows__test_linha_com_vetor_multi_elemento_nao_lanca(
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_storage_vectorstore_lancedb.py:192",
+            "unit/test_storage_vectorstore_lancedb.py:193",
             None,
         );
         object::assert_(
@@ -591,7 +591,7 @@ fn r#TestLanceDBBackendListRows__test_linha_com_vetor_multi_elemento_nao_lanca(
                     ),
                 ),
             ),
-            "unit/test_storage_vectorstore_lancedb.py:193",
+            "unit/test_storage_vectorstore_lancedb.py:194",
             None,
         );
         Object::None
@@ -660,7 +660,7 @@ fn r#TestLanceDBBackendListRows__test_linha_sem_vetor_vira_lista_vazia(__args: A
                 ),
                 &object::list(vec![]),
             ),
-            "unit/test_storage_vectorstore_lancedb.py:215",
+            "unit/test_storage_vectorstore_lancedb.py:218",
             None,
         );
         Object::None
@@ -699,7 +699,7 @@ fn r#TestLanceDBBackendListRows__test_colecao_inexistente_retorna_vazio_sem_prop
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#rows, "rows"), &object::list(vec![])),
-            "unit/test_storage_vectorstore_lancedb.py:226",
+            "unit/test_storage_vectorstore_lancedb.py:229",
             None,
         );
         Object::None
@@ -943,7 +943,7 @@ fn r#TestLanceDBBackendUpsert__test_upsert_remove_ids_duplicados_legados_antes_d
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_storage_vectorstore_lancedb.py:281",
+            "unit/test_storage_vectorstore_lancedb.py:284",
             None,
         );
         object::call_method(
@@ -965,7 +965,7 @@ fn r#TestLanceDBBackendUpsert__test_upsert_remove_ids_duplicados_legados_antes_d
                 ),
                 &Object::None,
             ),
-            "unit/test_storage_vectorstore_lancedb.py:285",
+            "unit/test_storage_vectorstore_lancedb.py:288",
             None,
         );
         r#docs = object::getitem(
@@ -994,7 +994,7 @@ fn r#TestLanceDBBackendUpsert__test_upsert_remove_ids_duplicados_legados_antes_d
                 },
                 &object::set(vec![object::str_("legacy"), object::str_("fresh")]),
             ),
-            "unit/test_storage_vectorstore_lancedb.py:287",
+            "unit/test_storage_vectorstore_lancedb.py:290",
             None,
         );
         Object::None

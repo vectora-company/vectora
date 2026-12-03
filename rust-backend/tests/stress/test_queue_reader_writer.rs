@@ -144,7 +144,7 @@ fn r#test_queue_reader_writer_contention(__args: Args) -> Object {
         };
         object::assert_(
             &object::not(&object::local(&r#errors, "errors")),
-            "stress/test_queue_reader_writer.py:53",
+            "stress/test_queue_reader_writer.py:54",
             Some(object::fstring(vec![
                 object::str_("Exceções durante contenção R/W: "),
                 object::format_value(&object::local(&r#errors, "errors"), "", ""),
@@ -160,7 +160,7 @@ fn r#test_queue_reader_writer_contention(__args: Args) -> Object {
                 &object::local(&r#pending, "pending"),
                 &object::local(&r#N_WRITES, "N_WRITES"),
             ),
-            "stress/test_queue_reader_writer.py:57",
+            "stress/test_queue_reader_writer.py:58",
             Some(object::fstring(vec![
                 object::str_("Esperado "),
                 object::format_value(&object::local(&r#N_WRITES, "N_WRITES"), "", ""),
@@ -170,7 +170,7 @@ fn r#test_queue_reader_writer_contention(__args: Args) -> Object {
         );
         object::assert_(
             &object::lt(&object::local(&r#elapsed, "elapsed"), &Object::Float(10.0)),
-            "stress/test_queue_reader_writer.py:60",
+            "stress/test_queue_reader_writer.py:61",
             Some(object::fstring(vec![
                 object::str_("Tempo excessivo: "),
                 object::format_value(&object::local(&r#elapsed, "elapsed"), "", ".2f"),
@@ -300,7 +300,7 @@ fn r#test_queue_reader_writer_various_ratios(__args: Args) -> Object {
         };
         object::assert_(
             &object::not(&object::local(&r#errors, "errors")),
-            "stress/test_queue_reader_writer.py:89",
+            "stress/test_queue_reader_writer.py:92",
             Some(object::fstring(vec![
                 object::str_("Exceções durante contenção R/W: "),
                 object::format_value(&object::local(&r#errors, "errors"), "", ""),
@@ -315,7 +315,7 @@ fn r#test_queue_reader_writer_various_ratios(__args: Args) -> Object {
                 )),
                 &object::local(&r#writers, "writers"),
             ),
-            "stress/test_queue_reader_writer.py:90",
+            "stress/test_queue_reader_writer.py:93",
             None,
         );
         Object::None
@@ -455,7 +455,7 @@ fn r#test_queue_reader_writer_sequential_waves(__args: Args) -> Object {
             };
             object::assert_(
                 &object::not(&object::local(&r#errors, "errors")),
-                "stress/test_queue_reader_writer.py:117",
+                "stress/test_queue_reader_writer.py:120",
                 Some(object::fstring(vec![
                     object::str_("Exceções na onda "),
                     object::format_value(&object::local(&r#wave, "wave"), "", ""),
@@ -476,7 +476,7 @@ fn r#test_queue_reader_writer_sequential_waves(__args: Args) -> Object {
                     &object::local(&r#per_wave, "per_wave"),
                 ),
             ),
-            "stress/test_queue_reader_writer.py:119",
+            "stress/test_queue_reader_writer.py:122",
             None,
         );
         Object::None
@@ -653,7 +653,7 @@ fn r#test_queue_mixed_read_write_mark_concurrency(__args: Args) -> Object {
         };
         object::assert_(
             &object::not(&object::local(&r#errors, "errors")),
-            "stress/test_queue_reader_writer.py:154",
+            "stress/test_queue_reader_writer.py:157",
             Some(object::fstring(vec![
                 object::str_("Exceções na concorrência mista: "),
                 object::format_value(&object::local(&r#errors, "errors"), "", ""),
@@ -668,7 +668,7 @@ fn r#test_queue_mixed_read_write_mark_concurrency(__args: Args) -> Object {
                 )),
                 &object::local(&r#half, "half"),
             ),
-            "stress/test_queue_reader_writer.py:155",
+            "stress/test_queue_reader_writer.py:158",
             None,
         );
         Object::None
@@ -795,7 +795,7 @@ fn r#test_queue_reader_only_concurrency(__args: Args) -> Object {
         };
         object::assert_(
             &object::not(&object::local(&r#errors, "errors")),
-            "stress/test_queue_reader_writer.py:177",
+            "stress/test_queue_reader_writer.py:180",
             Some(object::fstring(vec![
                 object::str_("Exceções em leitura concorrente pura: "),
                 object::format_value(&object::local(&r#errors, "errors"), "", ""),

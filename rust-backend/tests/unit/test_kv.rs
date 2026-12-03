@@ -52,7 +52,7 @@ fn r#test_memory_kv_set_get_delete(__args: Args) -> Object {
                 )),
                 &object::str_("v"),
             ),
-            "unit/test_kv.py:36",
+            "unit/test_kv.py:38",
             None,
         );
         object::await_(object::call_method(
@@ -69,7 +69,7 @@ fn r#test_memory_kv_set_get_delete(__args: Args) -> Object {
                 )),
                 &Object::None,
             ),
-            "unit/test_kv.py:38",
+            "unit/test_kv.py:40",
             None,
         );
         Object::None
@@ -128,7 +128,7 @@ fn r#test_memory_kv_ttl_expira(__args: Args) -> Object {
                 )),
                 &Object::None,
             ),
-            "unit/test_kv.py:46",
+            "unit/test_kv.py:48",
             None,
         );
         Object::None
@@ -221,7 +221,7 @@ fn r#test_memory_kv_pubsub_sync_e_async(__args: Args) -> Object {
                 &object::local(&r#received, "received"),
                 &object::list(vec![object::str_("sync:olá"), object::str_("async:olá")]),
             ),
-            "unit/test_kv.py:64",
+            "unit/test_kv.py:66",
             None,
         );
         Object::None
@@ -279,7 +279,7 @@ fn r#test_memory_kv_subscriber_com_erro_nao_propaga(__args: Args) -> Object {
                 &object::local(&r#received, "received"),
                 &object::list(vec![object::str_("x")]),
             ),
-            "unit/test_kv.py:79",
+            "unit/test_kv.py:81",
             None,
         );
         Object::None
@@ -340,7 +340,7 @@ fn r#test_redis_kv_set_get_delete(__args: Args) -> Object {
                 )),
                 &object::str_("v"),
             ),
-            "unit/test_kv.py:102",
+            "unit/test_kv.py:104",
             None,
         );
         object::await_(object::call_method(
@@ -357,7 +357,7 @@ fn r#test_redis_kv_set_get_delete(__args: Args) -> Object {
                 )),
                 &Object::None,
             ),
-            "unit/test_kv.py:104",
+            "unit/test_kv.py:106",
             None,
         );
         object::await_(object::call_method(
@@ -415,7 +415,7 @@ fn r#test_redis_kv_pubsub_dispatch(__args: Args) -> Object {
                 &object::local(&r#received, "received"),
                 &object::list(vec![object::str_("msg")]),
             ),
-            "unit/test_kv.py:120",
+            "unit/test_kv.py:122",
             None,
         );
         object::await_(object::call_method(
@@ -456,7 +456,7 @@ fn r#test_get_kv_default_memoria(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_kv.py:134",
+            "unit/test_kv.py:136",
             None,
         );
         Object::None
@@ -489,7 +489,7 @@ fn r#test_get_kv_singleton(__args: Args) -> Object {
                     Args::new(vec![], vec![]),
                 )),
             ),
-            "unit/test_kv.py:142",
+            "unit/test_kv.py:144",
             None,
         );
         Object::None
@@ -567,7 +567,7 @@ fn r#test_get_kv_lite_ignora_redis(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_kv.py:157",
+            "unit/test_kv.py:159",
             None,
         );
         Object::None
@@ -647,7 +647,7 @@ fn r#test_get_kv_complete_redis_inacessivel_tenta_nats_e_cai_em_memoria(__args: 
                     vec![],
                 ),
             ),
-            "unit/test_kv.py:176",
+            "unit/test_kv.py:178",
             None,
         );
         Object::None
@@ -715,7 +715,7 @@ fn r#test_get_kv_sem_redis_usa_nats_quando_sidecar_disponivel(__args: Args) -> O
                     vec![],
                 ),
             ),
-            "unit/test_kv.py:197",
+            "unit/test_kv.py:199",
             None,
         );
         Object::None
@@ -768,7 +768,7 @@ fn r#test_publish_soon_entrega_no_loop(__args: Args) -> Object {
                 &object::local(&r#received, "received"),
                 &object::list(vec![object::str_("payload")]),
             ),
-            "unit/test_kv.py:210",
+            "unit/test_kv.py:212",
             None,
         );
         Object::None
@@ -793,7 +793,7 @@ fn r#TestKvInitialized__test_false_antes_de_qualquer_get_kv(__args: Args) -> Obj
             ),
             &Object::Bool(false),
         ),
-        "unit/test_kv.py:223",
+        "unit/test_kv.py:225",
         None,
     );
     Object::None
@@ -827,7 +827,7 @@ fn r#TestKvInitialized__test_true_depois_de_get_kv(__args: Args) -> Object {
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_kv.py:231",
+            "unit/test_kv.py:233",
             None,
         );
         Object::None
@@ -848,7 +848,7 @@ fn r#TestKvInitialized__test_false_de_novo_depois_de_reset(__args: Args) -> Obje
             ),
             &Object::Bool(false),
         ),
-        "unit/test_kv.py:235",
+        "unit/test_kv.py:237",
         None,
     );
     Object::None

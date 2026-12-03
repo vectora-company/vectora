@@ -108,7 +108,7 @@ fn r#TestAuth__test_manda_bearer_com_o_prefixo_tvly(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#visto, "visto"), &object::str_("auth")),
                 &object::str_("Bearer tvly-test"),
             ),
-            "unit/test_tavily_client.py:43",
+            "unit/test_tavily_client.py:47",
             None,
         );
         Object::None
@@ -356,7 +356,7 @@ fn r#TestSearch__test_resultados_saem_na_forma_esperada_pelas_tools(__args: Args
                 ),
                 &object::str_("https://vectora.chat"),
             ),
-            "unit/test_tavily_client.py:92",
+            "unit/test_tavily_client.py:96",
             None,
         );
         object::assert_(
@@ -367,7 +367,7 @@ fn r#TestSearch__test_resultados_saem_na_forma_esperada_pelas_tools(__args: Args
                 ),
                 &object::str_("Vectora"),
             ),
-            "unit/test_tavily_client.py:93",
+            "unit/test_tavily_client.py:97",
             None,
         );
         Object::None
@@ -454,7 +454,7 @@ fn r#TestSearch__test_parametros_por_chamada_e_nao_por_instanciacao(__args: Args
                 ),
                 &object::str_("news"),
             ),
-            "unit/test_tavily_client.py:117",
+            "unit/test_tavily_client.py:121",
             None,
         );
         object::assert_(
@@ -465,7 +465,7 @@ fn r#TestSearch__test_parametros_por_chamada_e_nao_por_instanciacao(__args: Args
                 ),
                 &object::str_("week"),
             ),
-            "unit/test_tavily_client.py:118",
+            "unit/test_tavily_client.py:122",
             None,
         );
         object::assert_(
@@ -476,7 +476,7 @@ fn r#TestSearch__test_parametros_por_chamada_e_nao_por_instanciacao(__args: Args
                 ),
                 &Object::Int(3),
             ),
-            "unit/test_tavily_client.py:119",
+            "unit/test_tavily_client.py:123",
             None,
         );
         object::assert_(
@@ -487,7 +487,7 @@ fn r#TestSearch__test_parametros_por_chamada_e_nao_por_instanciacao(__args: Args
                 ),
                 &object::str_("advanced"),
             ),
-            "unit/test_tavily_client.py:120",
+            "unit/test_tavily_client.py:124",
             None,
         );
         object::assert_(
@@ -498,7 +498,7 @@ fn r#TestSearch__test_parametros_por_chamada_e_nao_por_instanciacao(__args: Args
                 ),
                 &object::list(vec![object::str_("github.com")]),
             ),
-            "unit/test_tavily_client.py:121",
+            "unit/test_tavily_client.py:125",
             None,
         );
         Object::None
@@ -570,7 +570,7 @@ fn r#TestSearch__test_filtro_nao_informado_fica_ausente_do_payload(__args: Args)
                 &object::str_("include_domains"),
                 &object::local(&r#capturado, "capturado"),
             ),
-            "unit/test_tavily_client.py:138",
+            "unit/test_tavily_client.py:142",
             None,
         );
         object::assert_(
@@ -578,7 +578,7 @@ fn r#TestSearch__test_filtro_nao_informado_fica_ausente_do_payload(__args: Args)
                 &object::str_("time_range"),
                 &object::local(&r#capturado, "capturado"),
             ),
-            "unit/test_tavily_client.py:139",
+            "unit/test_tavily_client.py:143",
             None,
         );
         Object::None
@@ -623,7 +623,7 @@ fn r#TestSearch__test_busca_sem_resultado_devolve_lista_vazia_sem_lancar(__args:
                     )),
                     &object::list(vec![]),
                 ),
-                "unit/test_tavily_client.py:147",
+                "unit/test_tavily_client.py:151",
                 None,
             );
             Flow::Normal
@@ -814,7 +814,7 @@ fn r#TestExtract__test_extrai_conteudo_das_urls(__args: Args) -> Object {
                 ),
                 &object::str_("conteúdo"),
             ),
-            "unit/test_tavily_client.py:177",
+            "unit/test_tavily_client.py:181",
             None,
         );
         Object::None
@@ -941,7 +941,7 @@ fn r#TestExtract__test_lista_de_urls_vazia_nem_chama_a_api(__args: Args) -> Obje
                     )),
                     &object::list(vec![]),
                 ),
-                "unit/test_tavily_client.py:209",
+                "unit/test_tavily_client.py:213",
                 None,
             );
             Flow::Normal
@@ -954,7 +954,7 @@ fn r#TestExtract__test_lista_de_urls_vazia_nem_chama_a_api(__args: Args) -> Obje
         }
         object::assert_(
             &object::not(&object::cell_get(&r#chamou, "chamou")),
-            "unit/test_tavily_client.py:210",
+            "unit/test_tavily_client.py:214",
             None,
         );
         Object::None
@@ -1012,7 +1012,7 @@ fn r#TestUsage__test_usage_devolve_consumo_da_key_e_do_plano(__args: Args) -> Ob
                         &object::getattr(&object::local(&r#req, "req"), "method"),
                         &object::str_("GET"),
                     ),
-                    "unit/test_tavily_client.py:220",
+                    "unit/test_tavily_client.py:224",
                     None,
                 );
                 return object::call(
@@ -1081,7 +1081,7 @@ fn r#TestUsage__test_usage_devolve_consumo_da_key_e_do_plano(__args: Args) -> Ob
                 ),
                 &Object::Int(120),
             ),
-            "unit/test_tavily_client.py:236",
+            "unit/test_tavily_client.py:240",
             None,
         );
         object::assert_(
@@ -1101,7 +1101,7 @@ fn r#TestUsage__test_usage_devolve_consumo_da_key_e_do_plano(__args: Args) -> Ob
                 ),
                 &object::str_("researcher"),
             ),
-            "unit/test_tavily_client.py:237",
+            "unit/test_tavily_client.py:241",
             None,
         );
         Object::None

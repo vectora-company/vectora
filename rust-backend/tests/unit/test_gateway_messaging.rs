@@ -56,7 +56,7 @@ fn r#test_resolve_thread_id_reuses_existing_mapping(__args: Args) -> Object {
                             ]),
                             &object::tuple(vec![object::str_("telegram"), object::str_("123")]),
                         ),
-                        "unit/test_gateway_messaging.py:32",
+                        "unit/test_gateway_messaging.py:33",
                         None,
                     );
                     return object::str_("thread-existing");
@@ -97,7 +97,7 @@ fn r#test_resolve_thread_id_reuses_existing_mapping(__args: Args) -> Object {
                 &object::local(&r#thread_id, "thread_id"),
                 &object::str_("thread-existing"),
             ),
-            "unit/test_gateway_messaging.py:40",
+            "unit/test_gateway_messaging.py:41",
             None,
         );
         Object::None
@@ -148,7 +148,7 @@ fn r#test_resolve_thread_id_creates_new_thread_on_first_message(__args: Args) ->
                 &object::local(&r#thread_id, "thread_id"),
                 &object::str_("thread-new"),
             ),
-            "unit/test_gateway_messaging.py:53",
+            "unit/test_gateway_messaging.py:54",
             None,
         );
         Object::None
@@ -200,12 +200,12 @@ fn r#test_handle_incoming_message_returns_agent_reply(__args: Args) -> Object {
                             &object::local(&r#thread_id, "thread_id"),
                             &object::str_("thread-1"),
                         ),
-                        "unit/test_gateway_messaging.py:65",
+                        "unit/test_gateway_messaging.py:66",
                         None,
                     );
                     object::assert_(
                         &object::cmp_eq(&object::local(&r#text, "text"), &object::str_("oi")),
-                        "unit/test_gateway_messaging.py:66",
+                        "unit/test_gateway_messaging.py:67",
                         None,
                     );
                     return object::str_("resposta do agente");
@@ -229,7 +229,7 @@ fn r#test_handle_incoming_message_returns_agent_reply(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "platform"),
                 &object::str_("telegram"),
             ),
-            "unit/test_gateway_messaging.py:73",
+            "unit/test_gateway_messaging.py:74",
             None,
         );
         object::assert_(
@@ -237,7 +237,7 @@ fn r#test_handle_incoming_message_returns_agent_reply(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "platform_user_id"),
                 &object::str_("123"),
             ),
-            "unit/test_gateway_messaging.py:74",
+            "unit/test_gateway_messaging.py:75",
             None,
         );
         object::assert_(
@@ -245,7 +245,7 @@ fn r#test_handle_incoming_message_returns_agent_reply(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "text"),
                 &object::str_("resposta do agente"),
             ),
-            "unit/test_gateway_messaging.py:75",
+            "unit/test_gateway_messaging.py:76",
             None,
         );
         Object::None
@@ -312,7 +312,7 @@ fn r#test_handle_incoming_message_agent_failure_returns_friendly_error_not_excep
         ));
         object::assert_(
             &object::getattr(&object::local(&r#result, "result"), "text"),
-            "unit/test_gateway_messaging.py:97",
+            "unit/test_gateway_messaging.py:98",
             None,
         );
         object::assert_(
@@ -324,7 +324,7 @@ fn r#test_handle_incoming_message_agent_failure_returns_friendly_error_not_excep
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_gateway_messaging.py:98",
+            "unit/test_gateway_messaging.py:99",
             None,
         );
         Object::None
@@ -380,7 +380,7 @@ fn r#test_resolve_thread_id_string_vazia_e_tratada_como_existente_nao_none(__arg
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#thread_id, "thread_id"), &object::str_("")),
-            "unit/test_gateway_messaging.py:115",
+            "unit/test_gateway_messaging.py:116",
             None,
         );
         Object::None
@@ -591,7 +591,7 @@ fn r#test_handle_incoming_message_falha_no_lookup_tambem_gera_resposta_amigavel(
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_gateway_messaging.py:165",
+            "unit/test_gateway_messaging.py:166",
             None,
         );
         object::assert_(
@@ -599,7 +599,7 @@ fn r#test_handle_incoming_message_falha_no_lookup_tambem_gera_resposta_amigavel(
                 &object::getattr(&object::local(&r#result, "result"), "platform"),
                 &object::str_("telegram"),
             ),
-            "unit/test_gateway_messaging.py:166",
+            "unit/test_gateway_messaging.py:167",
             None,
         );
         object::assert_(
@@ -607,7 +607,7 @@ fn r#test_handle_incoming_message_falha_no_lookup_tambem_gera_resposta_amigavel(
                 &object::getattr(&object::local(&r#result, "result"), "platform_user_id"),
                 &object::str_("123"),
             ),
-            "unit/test_gateway_messaging.py:167",
+            "unit/test_gateway_messaging.py:168",
             None,
         );
         Object::None
@@ -687,7 +687,7 @@ fn r#test_handle_incoming_message_com_texto_vazio_ainda_chama_o_agente(__args: A
                 &object::local(&r#calls, "calls"),
                 &object::list(vec![object::str_("")]),
             ),
-            "unit/test_gateway_messaging.py:190",
+            "unit/test_gateway_messaging.py:191",
             None,
         );
         object::assert_(
@@ -695,7 +695,7 @@ fn r#test_handle_incoming_message_com_texto_vazio_ainda_chama_o_agente(__args: A
                 &object::getattr(&object::local(&r#result, "result"), "text"),
                 &object::str_("recebi algo sem texto"),
             ),
-            "unit/test_gateway_messaging.py:191",
+            "unit/test_gateway_messaging.py:192",
             None,
         );
         Object::None
@@ -763,7 +763,7 @@ fn r#test_handle_incoming_message_resposta_vazia_do_agente_e_preservada(__args: 
                 &object::getattr(&object::local(&r#result, "result"), "text"),
                 &object::str_(""),
             ),
-            "unit/test_gateway_messaging.py:212",
+            "unit/test_gateway_messaging.py:213",
             None,
         );
         Object::None
@@ -778,7 +778,7 @@ fn r#test_incoming_message_sem_attachments_usa_tupla_vazia_default(__args: Args)
             &object::getattr(&object::local(&r#incoming, "incoming"), "attachments"),
             &object::tuple(vec![]),
         ),
-        "unit/test_gateway_messaging.py:218",
+        "unit/test_gateway_messaging.py:219",
         None,
     );
     Object::None
@@ -806,7 +806,7 @@ fn r#test_incoming_message_com_attachments_preserva_ordem(__args: Args) -> Objec
             &object::getattr(&object::local(&r#incoming, "incoming"), "attachments"),
             &object::tuple(vec![object::str_("foto2.jpg"), object::str_("foto1.jpg")]),
         ),
-        "unit/test_gateway_messaging.py:231",
+        "unit/test_gateway_messaging.py:232",
         None,
     );
     Object::None
@@ -911,7 +911,7 @@ fn r#test_resolucao_concorrente_de_dois_usuarios_diferentes_nao_colide(__args: A
                 &object::local(&r#result_a, "result_a"),
                 &object::str_("thread-111"),
             ),
-            "unit/test_gateway_messaging.py:258",
+            "unit/test_gateway_messaging.py:259",
             None,
         );
         object::assert_(
@@ -919,7 +919,7 @@ fn r#test_resolucao_concorrente_de_dois_usuarios_diferentes_nao_colide(__args: A
                 &object::local(&r#result_b, "result_b"),
                 &object::str_("thread-new-222"),
             ),
-            "unit/test_gateway_messaging.py:259",
+            "unit/test_gateway_messaging.py:260",
             None,
         );
         Object::None
@@ -1022,7 +1022,7 @@ fn r#test_mesmo_platform_user_id_em_plataformas_diferentes_nao_compartilha_threa
                 &object::local(&r#result_telegram, "result_telegram"),
                 &object::str_("thread-telegram-123"),
             ),
-            "unit/test_gateway_messaging.py:289",
+            "unit/test_gateway_messaging.py:290",
             None,
         );
         object::assert_(
@@ -1030,7 +1030,7 @@ fn r#test_mesmo_platform_user_id_em_plataformas_diferentes_nao_compartilha_threa
                 &object::local(&r#result_discord, "result_discord"),
                 &object::str_("thread-discord-123"),
             ),
-            "unit/test_gateway_messaging.py:290",
+            "unit/test_gateway_messaging.py:291",
             None,
         );
         object::assert_(
@@ -1038,7 +1038,7 @@ fn r#test_mesmo_platform_user_id_em_plataformas_diferentes_nao_compartilha_threa
                 &object::local(&r#result_telegram, "result_telegram"),
                 &object::local(&r#result_discord, "result_discord"),
             ),
-            "unit/test_gateway_messaging.py:291",
+            "unit/test_gateway_messaging.py:292",
             None,
         );
         Object::None
@@ -1118,7 +1118,7 @@ fn r#test_handle_incoming_message_create_thread_failure_still_returns_friendly_e
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_gateway_messaging.py:313",
+            "unit/test_gateway_messaging.py:314",
             None,
         );
         Object::None
@@ -1204,7 +1204,7 @@ fn r#test_handle_incoming_message_com_attachments_preserva_no_retorno_via_incomi
                 &object::getattr(&object::local(&r#result, "result"), "text"),
                 &object::str_("recebido"),
             ),
-            "unit/test_gateway_messaging.py:342",
+            "unit/test_gateway_messaging.py:343",
             None,
         );
         Object::None
@@ -1327,7 +1327,7 @@ fn r#test_handle_incoming_message_texto_muito_longo_ainda_e_repassado_intacto(
                 ),
                 &Object::Int(10000),
             ),
-            "unit/test_gateway_messaging.py:378",
+            "unit/test_gateway_messaging.py:379",
             None,
         );
         Object::None

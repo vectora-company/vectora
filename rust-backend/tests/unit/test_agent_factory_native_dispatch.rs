@@ -136,7 +136,7 @@ fn r#TestGetNativeAgent__test_dev_mode_inclui_delegate_to_subagent_e_catalogo_de
                 &object::str_("file_read"),
                 &object::local(&r#nomes, "nomes"),
             ),
-            "unit/test_agent_factory_native_dispatch.py:51",
+            "unit/test_agent_factory_native_dispatch.py:53",
             None,
         );
         object::assert_(
@@ -144,7 +144,7 @@ fn r#TestGetNativeAgent__test_dev_mode_inclui_delegate_to_subagent_e_catalogo_de
                 &object::str_("web_search"),
                 &object::local(&r#nomes, "nomes"),
             ),
-            "unit/test_agent_factory_native_dispatch.py:52",
+            "unit/test_agent_factory_native_dispatch.py:54",
             None,
         );
         object::assert_(
@@ -152,7 +152,7 @@ fn r#TestGetNativeAgent__test_dev_mode_inclui_delegate_to_subagent_e_catalogo_de
                 &object::str_("delegate_to_subagent"),
                 &object::local(&r#nomes, "nomes"),
             ),
-            "unit/test_agent_factory_native_dispatch.py:53",
+            "unit/test_agent_factory_native_dispatch.py:55",
             None,
         );
         object::assert_(
@@ -180,7 +180,7 @@ fn r#TestGetNativeAgent__test_dev_mode_inclui_delegate_to_subagent_e_catalogo_de
                     object::str_("planner"),
                 ]),
             ),
-            "unit/test_agent_factory_native_dispatch.py:55",
+            "unit/test_agent_factory_native_dispatch.py:57",
             None,
         );
         r#coder = object::getitem(
@@ -209,7 +209,7 @@ fn r#TestGetNativeAgent__test_dev_mode_inclui_delegate_to_subagent_e_catalogo_de
                     vec![],
                 ),
             ),
-            "unit/test_agent_factory_native_dispatch.py:68",
+            "unit/test_agent_factory_native_dispatch.py:70",
             None,
         );
         object::assert_(
@@ -234,7 +234,7 @@ fn r#TestGetNativeAgent__test_dev_mode_inclui_delegate_to_subagent_e_catalogo_de
                     vec![],
                 ),
             ),
-            "unit/test_agent_factory_native_dispatch.py:70",
+            "unit/test_agent_factory_native_dispatch.py:72",
             None,
         );
         Object::None
@@ -276,7 +276,7 @@ fn r#TestGetNativeAgent__test_chat_mode_restringe_tools_e_nao_tem_subagentes(
                 &object::str_("web_search"),
                 &object::local(&r#nomes, "nomes"),
             ),
-            "unit/test_agent_factory_native_dispatch.py:76",
+            "unit/test_agent_factory_native_dispatch.py:78",
             None,
         );
         object::assert_(
@@ -284,7 +284,7 @@ fn r#TestGetNativeAgent__test_chat_mode_restringe_tools_e_nao_tem_subagentes(
                 &object::str_("file_write"),
                 &object::local(&r#nomes, "nomes"),
             ),
-            "unit/test_agent_factory_native_dispatch.py:77",
+            "unit/test_agent_factory_native_dispatch.py:79",
             None,
         );
         object::assert_(
@@ -292,7 +292,7 @@ fn r#TestGetNativeAgent__test_chat_mode_restringe_tools_e_nao_tem_subagentes(
                 &object::str_("delegate_to_subagent"),
                 &object::local(&r#nomes, "nomes"),
             ),
-            "unit/test_agent_factory_native_dispatch.py:78",
+            "unit/test_agent_factory_native_dispatch.py:80",
             None,
         );
         object::assert_(
@@ -300,7 +300,7 @@ fn r#TestGetNativeAgent__test_chat_mode_restringe_tools_e_nao_tem_subagentes(
                 &object::getattr(&object::local(&r#agent, "agent"), "subagent_catalog"),
                 &object::dict(vec![]),
             ),
-            "unit/test_agent_factory_native_dispatch.py:79",
+            "unit/test_agent_factory_native_dispatch.py:81",
             None,
         );
         Object::None
@@ -364,7 +364,7 @@ fn r#TestGetNativeAgent__test_native_agent_catalog_matches_node_contract(__args:
                 if !object::truthy(&{
                     let __left = object::is_not(
                         &object::pending(
-                            "unit/test_agent_factory_native_dispatch.py:95",
+                            "unit/test_agent_factory_native_dispatch.py:97",
                             "spec := TOOL_REGISTRY.get(name)",
                         ),
                         &Object::None,
@@ -408,7 +408,7 @@ fn r#TestGetNativeAgent__test_native_agent_catalog_matches_node_contract(__args:
                 __items.push(object::name("backend.tools.toolsets.ENABLE_TOOLSET_TOOL"));
                 object::set(__items)
             }),
-            "unit/test_agent_factory_native_dispatch.py:98",
+            "unit/test_agent_factory_native_dispatch.py:100",
             None,
         );
         r#chat_agent = object::await_(object::call(
@@ -445,7 +445,7 @@ fn r#TestGetNativeAgent__test_native_agent_catalog_matches_node_contract(__args:
                     ),
                 ),
             ),
-            "unit/test_agent_factory_native_dispatch.py:106",
+            "unit/test_agent_factory_native_dispatch.py:108",
             None,
         );
         Object::None
@@ -490,12 +490,12 @@ fn r#TestGetNativeAgent__test_cache_por_user_chat_mode_workspace(__args: Args) -
         ));
         object::assert_(
             &object::is(&object::local(&r#a1, "a1"), &object::local(&r#a2, "a2")),
-            "unit/test_agent_factory_native_dispatch.py:113",
+            "unit/test_agent_factory_native_dispatch.py:115",
             None,
         );
         object::assert_(
             &object::is_not(&object::local(&r#a1, "a1"), &object::local(&r#a3, "a3")),
-            "unit/test_agent_factory_native_dispatch.py:114",
+            "unit/test_agent_factory_native_dispatch.py:116",
             None,
         );
         Object::None
@@ -555,7 +555,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("browser_navigate"),
             &object::local(&r#coder, "coder"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:126",
+        "unit/test_agent_factory_native_dispatch.py:128",
         None,
     );
     object::assert_(
@@ -563,7 +563,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("gh_pr_merge"),
             &object::local(&r#coder, "coder"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:127",
+        "unit/test_agent_factory_native_dispatch.py:129",
         None,
     );
     object::assert_(
@@ -571,7 +571,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("git_merge"),
             &object::local(&r#coder, "coder"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:128",
+        "unit/test_agent_factory_native_dispatch.py:130",
         None,
     );
     object::assert_(
@@ -579,7 +579,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("git_revert"),
             &object::local(&r#coder, "coder"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:129",
+        "unit/test_agent_factory_native_dispatch.py:131",
         None,
     );
     r#reviewer = object::call(
@@ -603,7 +603,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
                 object::str_("ask_parent_agent"),
             ]),
         ),
-        "unit/test_agent_factory_native_dispatch.py:132",
+        "unit/test_agent_factory_native_dispatch.py:134",
         None,
     );
     r#writer = object::call(
@@ -615,7 +615,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("terminal"),
             &object::local(&r#writer, "writer"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:147",
+        "unit/test_agent_factory_native_dispatch.py:149",
         None,
     );
     object::assert_(
@@ -623,7 +623,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("file_delete"),
             &object::local(&r#writer, "writer"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:148",
+        "unit/test_agent_factory_native_dispatch.py:150",
         None,
     );
     object::assert_(
@@ -631,7 +631,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("file_move"),
             &object::local(&r#writer, "writer"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:149",
+        "unit/test_agent_factory_native_dispatch.py:151",
         None,
     );
     object::assert_(
@@ -639,7 +639,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("git_commit"),
             &object::local(&r#writer, "writer"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:150",
+        "unit/test_agent_factory_native_dispatch.py:152",
         None,
     );
     r#planner = object::call(
@@ -651,7 +651,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("file_write"),
             &object::local(&r#planner, "planner"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:153",
+        "unit/test_agent_factory_native_dispatch.py:155",
         None,
     );
     object::assert_(
@@ -659,7 +659,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("terminal"),
             &object::local(&r#planner, "planner"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:154",
+        "unit/test_agent_factory_native_dispatch.py:156",
         None,
     );
     object::assert_(
@@ -667,7 +667,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("git_commit"),
             &object::local(&r#planner, "planner"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:155",
+        "unit/test_agent_factory_native_dispatch.py:157",
         None,
     );
     r#search = object::call(
@@ -679,7 +679,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("vector_search"),
             &object::local(&r#search, "search"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:158",
+        "unit/test_agent_factory_native_dispatch.py:160",
         None,
     );
     object::assert_(
@@ -687,7 +687,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("ingest_docs"),
             &object::local(&r#search, "search"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:159",
+        "unit/test_agent_factory_native_dispatch.py:161",
         None,
     );
     object::assert_(
@@ -695,7 +695,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("embedding"),
             &object::local(&r#search, "search"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:160",
+        "unit/test_agent_factory_native_dispatch.py:162",
         None,
     );
     object::assert_(
@@ -703,7 +703,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("manage_retriever"),
             &object::local(&r#search, "search"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:161",
+        "unit/test_agent_factory_native_dispatch.py:163",
         None,
     );
     r#security = object::call(
@@ -715,7 +715,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("git_branch"),
             &object::local(&r#security, "security"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:164",
+        "unit/test_agent_factory_native_dispatch.py:166",
         None,
     );
     object::assert_(
@@ -723,7 +723,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("file_write"),
             &object::local(&r#security, "security"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:165",
+        "unit/test_agent_factory_native_dispatch.py:167",
         None,
     );
     object::assert_(
@@ -731,7 +731,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("manage_retriever"),
             &object::local(&r#security, "security"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:166",
+        "unit/test_agent_factory_native_dispatch.py:168",
         None,
     );
     r#analyst = object::call(
@@ -743,7 +743,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("write_terminal"),
             &object::local(&r#analyst, "analyst"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:169",
+        "unit/test_agent_factory_native_dispatch.py:171",
         None,
     );
     object::assert_(
@@ -751,7 +751,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("terminal"),
             &object::local(&r#analyst, "analyst"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:170",
+        "unit/test_agent_factory_native_dispatch.py:172",
         None,
     );
     object::assert_(
@@ -759,7 +759,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("file_write"),
             &object::local(&r#analyst, "analyst"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:171",
+        "unit/test_agent_factory_native_dispatch.py:173",
         None,
     );
     r#readonly_git = object::set(vec![
@@ -780,7 +780,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
                     Args::new(vec![object::local(&r#soul_name, "soul_name")], vec![]),
                 ),
             ),
-            "unit/test_agent_factory_native_dispatch.py:182",
+            "unit/test_agent_factory_native_dispatch.py:184",
             Some(object::local(&r#soul_name, "soul_name")),
         );
     }
@@ -850,7 +850,7 @@ fn r#TestNativeSubagentCatalogAbac__test_coder_nao_reescreve_historico_via_amend
                 "startswith",
                 Args::new(vec![object::str_("Error:")], vec![]),
             ),
-            "unit/test_agent_factory_native_dispatch.py:194",
+            "unit/test_agent_factory_native_dispatch.py:196",
             None,
         );
         object::assert_(
@@ -858,7 +858,7 @@ fn r#TestNativeSubagentCatalogAbac__test_coder_nao_reescreve_historico_via_amend
                 &object::str_("amend"),
                 &object::local(&r#resultado, "resultado"),
             ),
-            "unit/test_agent_factory_native_dispatch.py:195",
+            "unit/test_agent_factory_native_dispatch.py:197",
             None,
         );
         Object::None
@@ -913,7 +913,7 @@ fn r#TestNativeSubagentCatalogAbac__test_disabled_tools_filtradas_do_catalogo(
             &object::str_("file_write"),
             &object::local(&r#coder_tools, "coder_tools"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:208",
+        "unit/test_agent_factory_native_dispatch.py:212",
         None,
     );
     object::assert_(
@@ -921,7 +921,7 @@ fn r#TestNativeSubagentCatalogAbac__test_disabled_tools_filtradas_do_catalogo(
             &object::str_("terminal"),
             &object::local(&r#coder_tools, "coder_tools"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:209",
+        "unit/test_agent_factory_native_dispatch.py:213",
         None,
     );
     object::assert_(
@@ -929,7 +929,7 @@ fn r#TestNativeSubagentCatalogAbac__test_disabled_tools_filtradas_do_catalogo(
             &object::str_("ask_parent_agent"),
             &object::local(&r#coder_tools, "coder_tools"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:211",
+        "unit/test_agent_factory_native_dispatch.py:215",
         None,
     );
     Object::None
@@ -983,7 +983,7 @@ fn r#TestNativeSubagentCatalogAbac__test_soul_readonly_nunca_ganha_tool_de_escri
             &object::str_("file_write"),
             &object::local(&r#reviewer_tools, "reviewer_tools"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:228",
+        "unit/test_agent_factory_native_dispatch.py:232",
         None,
     );
     object::assert_(
@@ -991,7 +991,7 @@ fn r#TestNativeSubagentCatalogAbac__test_soul_readonly_nunca_ganha_tool_de_escri
             &object::str_("file_edit"),
             &object::local(&r#reviewer_tools, "reviewer_tools"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:229",
+        "unit/test_agent_factory_native_dispatch.py:233",
         None,
     );
     object::assert_(
@@ -999,7 +999,7 @@ fn r#TestNativeSubagentCatalogAbac__test_soul_readonly_nunca_ganha_tool_de_escri
             &object::str_("terminal"),
             &object::local(&r#reviewer_tools, "reviewer_tools"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:230",
+        "unit/test_agent_factory_native_dispatch.py:234",
         None,
     );
     object::assert_(
@@ -1007,7 +1007,7 @@ fn r#TestNativeSubagentCatalogAbac__test_soul_readonly_nunca_ganha_tool_de_escri
             &object::str_("git_status"),
             &object::local(&r#reviewer_tools, "reviewer_tools"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:231",
+        "unit/test_agent_factory_native_dispatch.py:235",
         None,
     );
     object::assert_(
@@ -1015,7 +1015,7 @@ fn r#TestNativeSubagentCatalogAbac__test_soul_readonly_nunca_ganha_tool_de_escri
             &object::str_("ask_parent_agent"),
             &object::local(&r#reviewer_tools, "reviewer_tools"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:232",
+        "unit/test_agent_factory_native_dispatch.py:236",
         None,
     );
     Object::None
@@ -1155,7 +1155,7 @@ fn r#TestAgetThreadMessagesNativePrimeiro__test_thread_com_historico_nativo_usa_
                     object::tuple(vec![object::str_("assistant"), object::str_("olá!")]),
                 ]),
             ),
-            "unit/test_agent_factory_native_dispatch.py:257",
+            "unit/test_agent_factory_native_dispatch.py:261",
             None,
         );
         object::assert_(
@@ -1169,7 +1169,7 @@ fn r#TestAgetThreadMessagesNativePrimeiro__test_thread_com_historico_nativo_usa_
                     Args::new(vec![object::local(&r#id_user, "id_user")], vec![]),
                 ),
             ),
-            "unit/test_agent_factory_native_dispatch.py:260",
+            "unit/test_agent_factory_native_dispatch.py:264",
             None,
         );
         Object::None
@@ -1294,7 +1294,7 @@ fn r#TestAgetThreadMessagesNativePrimeiro__test_filtra_mensagens_de_tool_e_syste
         }
         object::assert_(
             &object::cmp_eq(&object::local(&r#pairs, "pairs"), &object::list(vec![])),
-            "unit/test_agent_factory_native_dispatch.py:290",
+            "unit/test_agent_factory_native_dispatch.py:294",
             None,
         );
         Object::None
@@ -1396,7 +1396,7 @@ fn r#TestAgetThreadMessagesNativePrimeiro__test_preserva_mensagem_com_apenas_ima
                 ),
                 &object::str_(""),
             ),
-            "unit/test_agent_factory_native_dispatch.py:315",
+            "unit/test_agent_factory_native_dispatch.py:319",
             None,
         );
         object::assert_(
@@ -1417,7 +1417,7 @@ fn r#TestAgetThreadMessagesNativePrimeiro__test_preserva_mensagem_com_apenas_ima
                     (object::str_("asset_id"), object::str_("asset-1")),
                 ])]),
             ),
-            "unit/test_agent_factory_native_dispatch.py:316",
+            "unit/test_agent_factory_native_dispatch.py:320",
             None,
         );
         Object::None
@@ -1525,7 +1525,7 @@ fn r#TestAgetThreadMessagesNativePrimeiro__test_reidrata_anexo_legado_por_filena
                     (object::str_("attachment_name"), object::str_("old.png")),
                 ])]),
             ),
-            "unit/test_agent_factory_native_dispatch.py:344",
+            "unit/test_agent_factory_native_dispatch.py:348",
             None,
         );
         Object::None
@@ -1634,7 +1634,7 @@ fn r#TestAgetThreadMessagesNativePrimeiro__test_preserva_url_legada_sem_metadado
                 ),
                 &object::str_("https://cdn.example.test/legacy.png"),
             ),
-            "unit/test_agent_factory_native_dispatch.py:377",
+            "unit/test_agent_factory_native_dispatch.py:381",
             None,
         );
         Object::None
@@ -1683,7 +1683,7 @@ fn r#TestAgetThreadMessagesNativePrimeiro__test_thread_sem_mensagem_nativa_devol
         }
         object::assert_(
             &object::cmp_eq(&object::local(&r#pairs, "pairs"), &object::list(vec![])),
-            "unit/test_agent_factory_native_dispatch.py:389",
+            "unit/test_agent_factory_native_dispatch.py:393",
             None,
         );
         Object::None
@@ -1774,7 +1774,7 @@ fn r#TestAgetThreadPendingInterruptNativePrimeiro__test_pendencia_nativa_e_devol
                     (object::str_("expires_at"), Object::None),
                 ]),
             ),
-            "unit/test_agent_factory_native_dispatch.py:410",
+            "unit/test_agent_factory_native_dispatch.py:414",
             None,
         );
         Object::None
@@ -1823,7 +1823,7 @@ fn r#TestAgetThreadPendingInterruptNativePrimeiro__test_sem_pendencia_nativa_dev
         }
         object::assert_(
             &object::is(&object::local(&r#pending, "pending"), &Object::None),
-            "unit/test_agent_factory_native_dispatch.py:427",
+            "unit/test_agent_factory_native_dispatch.py:431",
             None,
         );
         Object::None
@@ -2004,7 +2004,7 @@ fn r#TestAgetThreadTodosNativo__test_devolve_o_snapshot_da_ultima_chamada_de_wri
                     ]),
                 ]),
             ),
-            "unit/test_agent_factory_native_dispatch.py:469",
+            "unit/test_agent_factory_native_dispatch.py:473",
             None,
         );
         Object::None
@@ -2201,7 +2201,7 @@ fn r#TestAgetThreadTodosNativo__test_usa_a_chamada_mais_recente_quando_ha_varias
                     (object::str_("status"), object::str_("completed")),
                 ])]),
             ),
-            "unit/test_agent_factory_native_dispatch.py:511",
+            "unit/test_agent_factory_native_dispatch.py:515",
             None,
         );
         Object::None
@@ -2278,7 +2278,7 @@ fn r#TestAgetThreadTodosNativo__test_thread_sem_chamada_de_write_todos_devolve_l
         }
         object::assert_(
             &object::cmp_eq(&object::local(&r#todos, "todos"), &object::list(vec![])),
-            "unit/test_agent_factory_native_dispatch.py:528",
+            "unit/test_agent_factory_native_dispatch.py:532",
             None,
         );
         Object::None
@@ -2527,7 +2527,7 @@ fn r#TestAgetThreadTodosNativo__test_ultima_chamada_com_erro_e_ignorada_usa_a_an
                     (object::str_("status"), object::str_("pending")),
                 ])]),
             ),
-            "unit/test_agent_factory_native_dispatch.py:582",
+            "unit/test_agent_factory_native_dispatch.py:586",
             None,
         );
         Object::None
@@ -2554,7 +2554,7 @@ fn r#test_soul_prompts_preserve_tool_boundaries(__args: Args) -> Object {
             &object::str_("unrestricted"),
             &object::local(&r#coder, "coder"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:590",
+        "unit/test_agent_factory_native_dispatch.py:594",
         None,
     );
     object::assert_(
@@ -2562,7 +2562,7 @@ fn r#test_soul_prompts_preserve_tool_boundaries(__args: Args) -> Object {
             &object::str_("browser_navigate"),
             &object::local(&r#coder, "coder"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:591",
+        "unit/test_agent_factory_native_dispatch.py:595",
         None,
     );
     object::assert_(
@@ -2570,7 +2570,7 @@ fn r#test_soul_prompts_preserve_tool_boundaries(__args: Args) -> Object {
             &object::str_("The Coder Agent has no browser tools"),
             &object::local(&r#coder, "coder"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:592",
+        "unit/test_agent_factory_native_dispatch.py:596",
         None,
     );
     object::assert_(
@@ -2578,7 +2578,7 @@ fn r#test_soul_prompts_preserve_tool_boundaries(__args: Args) -> Object {
             &object::str_("### Git and terminal boundary"),
             &object::local(&r#coder, "coder"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:593",
+        "unit/test_agent_factory_native_dispatch.py:597",
         None,
     );
     object::assert_(
@@ -2586,7 +2586,7 @@ fn r#test_soul_prompts_preserve_tool_boundaries(__args: Args) -> Object {
             &object::str_("`file_read`, `file_edit`, `file_write`"),
             &object::local(&r#coder, "coder"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:594",
+        "unit/test_agent_factory_native_dispatch.py:598",
         None,
     );
     object::assert_(
@@ -2594,7 +2594,7 @@ fn r#test_soul_prompts_preserve_tool_boundaries(__args: Args) -> Object {
             &object::str_("`save_memory`, `get_memory`, `delete_memory`"),
             &object::local(&r#coder, "coder"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:595",
+        "unit/test_agent_factory_native_dispatch.py:599",
         None,
     );
     r#search = object::getattr(
@@ -2609,7 +2609,7 @@ fn r#test_soul_prompts_preserve_tool_boundaries(__args: Args) -> Object {
             &object::str_("manage_retriever"),
             &object::local(&r#search, "search"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:597",
+        "unit/test_agent_factory_native_dispatch.py:601",
         None,
     );
     object::assert_(
@@ -2617,7 +2617,7 @@ fn r#test_soul_prompts_preserve_tool_boundaries(__args: Args) -> Object {
             &object::str_("cleanup to the Coder Agent"),
             &object::local(&r#search, "search"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:598",
+        "unit/test_agent_factory_native_dispatch.py:602",
         None,
     );
     object::assert_(
@@ -2625,7 +2625,7 @@ fn r#test_soul_prompts_preserve_tool_boundaries(__args: Args) -> Object {
             &object::str_("### Read-only RAG-first strategy"),
             &object::local(&r#search, "search"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:599",
+        "unit/test_agent_factory_native_dispatch.py:603",
         None,
     );
     Object::None

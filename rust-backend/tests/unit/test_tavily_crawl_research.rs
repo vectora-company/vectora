@@ -125,7 +125,7 @@ fn r#TestCrawlEMap__test_crawl_devolve_as_paginas_varridas(__args: Args) -> Obje
                 &object::getitem(&object::local(&r#first, "first"), &object::str_("url")),
                 &object::str_("https://docs.test/a"),
             ),
-            "unit/test_tavily_crawl_research.py:47",
+            "unit/test_tavily_crawl_research.py:51",
             None,
         );
         Object::None
@@ -210,7 +210,7 @@ fn r#TestCrawlEMap__test_parametros_de_crawl_vao_no_payload(__args: Args) -> Obj
                 ),
                 &Object::Int(3),
             ),
-            "unit/test_tavily_crawl_research.py:67",
+            "unit/test_tavily_crawl_research.py:71",
             None,
         );
         object::assert_(
@@ -221,7 +221,7 @@ fn r#TestCrawlEMap__test_parametros_de_crawl_vao_no_payload(__args: Args) -> Obj
                 ),
                 &Object::Int(20),
             ),
-            "unit/test_tavily_crawl_research.py:68",
+            "unit/test_tavily_crawl_research.py:72",
             None,
         );
         object::assert_(
@@ -232,7 +232,7 @@ fn r#TestCrawlEMap__test_parametros_de_crawl_vao_no_payload(__args: Args) -> Obj
                 ),
                 &object::list(vec![object::str_("/blog/.*")]),
             ),
-            "unit/test_tavily_crawl_research.py:69",
+            "unit/test_tavily_crawl_research.py:73",
             None,
         );
         Object::None
@@ -293,7 +293,7 @@ fn r#TestCrawlEMap__test_map_devolve_a_estrutura_de_links(__args: Args) -> Objec
                 &object::getitem(&object::local(&r#saida, "saida"), &object::str_("results")),
                 &object::list(vec![object::str_("/a"), object::str_("/b")]),
             ),
-            "unit/test_tavily_crawl_research.py:81",
+            "unit/test_tavily_crawl_research.py:85",
             None,
         );
         Object::None
@@ -342,7 +342,7 @@ fn r#TestCrawlEMapExigemAprovacao__test_estao_em_require_approval(__args: Args) 
             &object::str_("web_crawl"),
             &object::name("backend.engine.hitl.REQUIRE_APPROVAL"),
         ),
-        "unit/test_tavily_crawl_research.py:90",
+        "unit/test_tavily_crawl_research.py:94",
         None,
     );
     object::assert_(
@@ -350,7 +350,7 @@ fn r#TestCrawlEMapExigemAprovacao__test_estao_em_require_approval(__args: Args) 
             &object::str_("web_map"),
             &object::name("backend.engine.hitl.REQUIRE_APPROVAL"),
         ),
-        "unit/test_tavily_crawl_research.py:91",
+        "unit/test_tavily_crawl_research.py:95",
         None,
     );
     Object::None
@@ -363,7 +363,7 @@ fn r#TestCrawlEMapExigemAprovacao__test_busca_simples_continua_sem_hitl(__args: 
             &object::str_("web_search"),
             &object::name("backend.engine.hitl.REQUIRE_APPROVAL"),
         ),
-        "unit/test_tavily_crawl_research.py:98",
+        "unit/test_tavily_crawl_research.py:102",
         None,
     );
     object::assert_(
@@ -371,7 +371,7 @@ fn r#TestCrawlEMapExigemAprovacao__test_busca_simples_continua_sem_hitl(__args: 
             &object::str_("fetch_url"),
             &object::name("backend.engine.hitl.REQUIRE_APPROVAL"),
         ),
-        "unit/test_tavily_crawl_research.py:99",
+        "unit/test_tavily_crawl_research.py:103",
         None,
     );
     Object::None
@@ -569,7 +569,7 @@ fn r#TestResearchAssincrono__test_201_seguido_de_polling_ate_completed(__args: A
                 ),
                 &object::str_("a resposta"),
             ),
-            "unit/test_tavily_crawl_research.py:130",
+            "unit/test_tavily_crawl_research.py:136",
             None,
         );
         Object::None
@@ -839,7 +839,7 @@ fn r#TestResearchAssincrono__test_polling_que_nunca_conclui_respeita_o_teto(
                 &object::cell_get(&r#consultas, "consultas"),
                 &Object::Int(0),
             ),
-            "unit/test_tavily_crawl_research.py:176",
+            "unit/test_tavily_crawl_research.py:182",
             Some(object::str_("desistiu antes de consultar uma vez")),
         );
         Object::None

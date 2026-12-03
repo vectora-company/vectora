@@ -247,7 +247,7 @@ fn r#test_envia_perguntas_no_formato_do_openrouter_e_converte_respostas(__args: 
                 &object::getitem(&object::local(&r#seen, "seen"), &object::str_("url")),
                 &object::str_("https://openrouter.ai/api/alpha/decisions"),
             ),
-            "unit/test_openrouter_decision_adapter.py:74",
+            "unit/test_openrouter_decision_adapter.py:82",
             None,
         );
         object::assert_(
@@ -255,15 +255,24 @@ fn r#test_envia_perguntas_no_formato_do_openrouter_e_converte_respostas(__args: 
                 &object::getitem(&object::local(&r#seen, "seen"), &object::str_("auth")),
                 &object::str_("Bearer sk-test"),
             ),
-            "unit/test_openrouter_decision_adapter.py:75",
+            "unit/test_openrouter_decision_adapter.py:83",
             None,
         );
         object::assert_(
             &object::in_(
                 &object::str_("\"criteria\":{\"billing\":\"cobrança\",\"suporte\":\"bugs\"}"),
-                &object::getitem(&object::local(&r#seen, "seen"), &object::str_("body")),
+                &object::call(
+                    &object::name("tests.json_values.as_container"),
+                    Args::new(
+                        vec![object::getitem(
+                            &object::local(&r#seen, "seen"),
+                            &object::str_("body"),
+                        )],
+                        vec![],
+                    ),
+                ),
             ),
-            "unit/test_openrouter_decision_adapter.py:76",
+            "unit/test_openrouter_decision_adapter.py:84",
             None,
         );
         r#churn = object::getitem(
@@ -289,7 +298,7 @@ fn r#test_envia_perguntas_no_formato_do_openrouter_e_converte_respostas(__args: 
                     vec![],
                 ),
             ),
-            "unit/test_openrouter_decision_adapter.py:80",
+            "unit/test_openrouter_decision_adapter.py:90",
             None,
         );
         object::assert_(
@@ -303,7 +312,7 @@ fn r#test_envia_perguntas_no_formato_do_openrouter_e_converte_respostas(__args: 
                     vec![],
                 ),
             ),
-            "unit/test_openrouter_decision_adapter.py:81",
+            "unit/test_openrouter_decision_adapter.py:91",
             None,
         );
         object::assert_(
@@ -317,7 +326,7 @@ fn r#test_envia_perguntas_no_formato_do_openrouter_e_converte_respostas(__args: 
                     vec![],
                 ),
             ),
-            "unit/test_openrouter_decision_adapter.py:82",
+            "unit/test_openrouter_decision_adapter.py:92",
             None,
         );
         object::assert_(
@@ -325,7 +334,7 @@ fn r#test_envia_perguntas_no_formato_do_openrouter_e_converte_respostas(__args: 
                 &object::getattr(&object::local(&r#churn, "churn"), "probability"),
                 &Object::Float(0.04),
             ),
-            "unit/test_openrouter_decision_adapter.py:83",
+            "unit/test_openrouter_decision_adapter.py:93",
             None,
         );
         object::assert_(
@@ -333,7 +342,7 @@ fn r#test_envia_perguntas_no_formato_do_openrouter_e_converte_respostas(__args: 
                 &object::getattr(&object::local(&r#dept, "dept"), "selection"),
                 &object::str_("billing"),
             ),
-            "unit/test_openrouter_decision_adapter.py:84",
+            "unit/test_openrouter_decision_adapter.py:94",
             None,
         );
         object::assert_(
@@ -344,7 +353,7 @@ fn r#test_envia_perguntas_no_formato_do_openrouter_e_converte_respostas(__args: 
                     Args::new(vec![Object::Float(1.0)], vec![]),
                 ),
             ),
-            "unit/test_openrouter_decision_adapter.py:86",
+            "unit/test_openrouter_decision_adapter.py:96",
             None,
         );
         object::assert_(
@@ -358,7 +367,7 @@ fn r#test_envia_perguntas_no_formato_do_openrouter_e_converte_respostas(__args: 
                 ),
                 &Object::Int(128),
             ),
-            "unit/test_openrouter_decision_adapter.py:87",
+            "unit/test_openrouter_decision_adapter.py:97",
             None,
         );
         Object::None
@@ -549,7 +558,7 @@ fn r#test_health_usa_o_endpoint_da_chave(__args: Args) -> Object {
                         ),
                         &object::str_("/api/v1/key"),
                     ),
-                    "unit/test_openrouter_decision_adapter.py:124",
+                    "unit/test_openrouter_decision_adapter.py:134",
                     None,
                 );
                 return object::call(
@@ -574,7 +583,7 @@ fn r#test_health_usa_o_endpoint_da_chave(__args: Args) -> Object {
                 )),
                 &Object::Bool(true),
             ),
-            "unit/test_openrouter_decision_adapter.py:127",
+            "unit/test_openrouter_decision_adapter.py:137",
             None,
         );
         let __manager8 = object::call(

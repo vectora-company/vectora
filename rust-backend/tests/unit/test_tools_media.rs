@@ -80,11 +80,12 @@ fn r#test_byok_nao_reserva_quota_nem_altera_uso(__args: Args) -> Object {
             move |__args: Args| -> Object {
                 let r#_reserve = r#_reserve.clone();
                 let r#called = r#called.clone();
+                let mut r#_args = __args.rest(0);
                 let mut r#_kwargs = __args.rest_kw(&[]);
                 object::coroutine(move || {
                     object::cell_set(&r#called, Object::Bool(true));
                     return object::call(
-                        &object::name("builtins.object"),
+                        &object::name("types.SimpleNamespace"),
                         Args::new(vec![], vec![]),
                     );
                     Object::None
@@ -148,17 +149,17 @@ fn r#test_byok_nao_reserva_quota_nem_altera_uso(__args: Args) -> Object {
         r#error = __values1[1].clone();
         object::assert_(
             &object::is(&object::local(&r#result, "result"), &Object::None),
-            "unit/test_tools_media.py:61",
+            "unit/test_tools_media.py:71",
             None,
         );
         object::assert_(
             &object::is(&object::local(&r#error, "error"), &Object::None),
-            "unit/test_tools_media.py:62",
+            "unit/test_tools_media.py:72",
             None,
         );
         object::assert_(
             &object::is(&object::cell_get(&r#called, "called"), &Object::Bool(false)),
-            "unit/test_tools_media.py:63",
+            "unit/test_tools_media.py:73",
             None,
         );
         object::assert_(
@@ -166,7 +167,7 @@ fn r#test_byok_nao_reserva_quota_nem_altera_uso(__args: Args) -> Object {
                 &object::cell_get(&r#summary_called, "summary_called"),
                 &Object::Bool(false),
             ),
-            "unit/test_tools_media.py:64",
+            "unit/test_tools_media.py:74",
             None,
         );
         Object::None
@@ -190,6 +191,7 @@ fn r#test_credencial_ausente_nao_recebe_isencao(__args: Args) -> Object {
             move |__args: Args| -> Object {
                 let r#_reserve = r#_reserve.clone();
                 let r#called = r#called.clone();
+                let mut r#_args = __args.rest(0);
                 let mut r#_kwargs = __args.rest_kw(&[]);
                 object::coroutine(move || {
                     object::cell_set(&r#called, Object::Bool(true));
@@ -241,17 +243,17 @@ fn r#test_credencial_ausente_nao_recebe_isencao(__args: Args) -> Object {
         r#error = __values2[1].clone();
         object::assert_(
             &object::is(&object::cell_get(&r#called, "called"), &Object::Bool(true)),
-            "unit/test_tools_media.py:88",
+            "unit/test_tools_media.py:100",
             None,
         );
         object::assert_(
             &object::is(&object::local(&r#result, "result"), &Object::None),
-            "unit/test_tools_media.py:89",
+            "unit/test_tools_media.py:101",
             None,
         );
         object::assert_(
             &object::is_not(&object::local(&r#error, "error"), &Object::None),
-            "unit/test_tools_media.py:90",
+            "unit/test_tools_media.py:102",
             None,
         );
         Object::None
@@ -283,6 +285,7 @@ fn r#test_quota_esgotada_devolve_resumo_sem_chamar_provider(__args: Args) -> Obj
             let r#reject_reservation = r#reject_reservation.clone();
             move |__args: Args| -> Object {
                 let r#reject_reservation = r#reject_reservation.clone();
+                let mut r#_args = __args.rest(0);
                 let mut r#_kwargs = __args.rest_kw(&[]);
                 object::coroutine(move || {
                     return Object::None;
@@ -408,7 +411,7 @@ fn r#test_quota_esgotada_devolve_resumo_sem_chamar_provider(__args: Args) -> Obj
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("error")),
                 &object::str_("quota mensal de mídia esgotada"),
             ),
-            "unit/test_tools_media.py:144",
+            "unit/test_tools_media.py:156",
             None,
         );
         object::assert_(
@@ -419,7 +422,7 @@ fn r#test_quota_esgotada_devolve_resumo_sem_chamar_provider(__args: Args) -> Obj
                 ),
                 &object::local(&r#operation, "operation"),
             ),
-            "unit/test_tools_media.py:145",
+            "unit/test_tools_media.py:157",
             None,
         );
         object::assert_(
@@ -430,7 +433,7 @@ fn r#test_quota_esgotada_devolve_resumo_sem_chamar_provider(__args: Args) -> Obj
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_tools_media.py:146",
+            "unit/test_tools_media.py:158",
             None,
         );
         object::assert_(
@@ -438,7 +441,7 @@ fn r#test_quota_esgotada_devolve_resumo_sem_chamar_provider(__args: Args) -> Obj
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("limit")),
                 &Object::Int(10),
             ),
-            "unit/test_tools_media.py:147",
+            "unit/test_tools_media.py:159",
             None,
         );
         object::assert_(
@@ -446,7 +449,7 @@ fn r#test_quota_esgotada_devolve_resumo_sem_chamar_provider(__args: Args) -> Obj
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("period")),
                 &object::str_("2026-09"),
             ),
-            "unit/test_tools_media.py:148",
+            "unit/test_tools_media.py:160",
             None,
         );
         object::assert_(
@@ -457,7 +460,7 @@ fn r#test_quota_esgotada_devolve_resumo_sem_chamar_provider(__args: Args) -> Obj
                 ),
                 &object::str_("aguarde a renovação do período ou atualize seu plano"),
             ),
-            "unit/test_tools_media.py:149",
+            "unit/test_tools_media.py:161",
             None,
         );
         Object::None
@@ -473,7 +476,7 @@ fn r#test_provider_supports_resolve_capacidade_por_provider_fixo(__args: Args) -
             ),
             &Object::Bool(true),
         ),
-        "unit/test_tools_media.py:159",
+        "unit/test_tools_media.py:171",
         None,
     );
     object::assert_(
@@ -487,7 +490,7 @@ fn r#test_provider_supports_resolve_capacidade_por_provider_fixo(__args: Args) -
             ),
             &Object::Bool(true),
         ),
-        "unit/test_tools_media.py:160",
+        "unit/test_tools_media.py:172",
         None,
     );
     object::assert_(
@@ -501,7 +504,7 @@ fn r#test_provider_supports_resolve_capacidade_por_provider_fixo(__args: Args) -
             ),
             &Object::Bool(true),
         ),
-        "unit/test_tools_media.py:161",
+        "unit/test_tools_media.py:173",
         None,
     );
     object::assert_(
@@ -515,7 +518,7 @@ fn r#test_provider_supports_resolve_capacidade_por_provider_fixo(__args: Args) -
             ),
             &Object::Bool(false),
         ),
-        "unit/test_tools_media.py:165",
+        "unit/test_tools_media.py:177",
         None,
     );
     object::assert_(
@@ -526,7 +529,7 @@ fn r#test_provider_supports_resolve_capacidade_por_provider_fixo(__args: Args) -
             ),
             &Object::Bool(false),
         ),
-        "unit/test_tools_media.py:166",
+        "unit/test_tools_media.py:178",
         None,
     );
     object::assert_(
@@ -543,7 +546,7 @@ fn r#test_provider_supports_resolve_capacidade_por_provider_fixo(__args: Args) -
             ),
             &Object::Bool(false),
         ),
-        "unit/test_tools_media.py:167",
+        "unit/test_tools_media.py:179",
         None,
     );
     Object::None
@@ -571,7 +574,7 @@ fn r#test_provider_supports_gateway_depende_do_modelo_configurado(__args: Args) 
             ),
             &Object::Bool(false),
         ),
-        "unit/test_tools_media.py:175",
+        "unit/test_tools_media.py:189",
         None,
     );
     object::call_method(
@@ -594,7 +597,7 @@ fn r#test_provider_supports_gateway_depende_do_modelo_configurado(__args: Args) 
             ),
             &Object::Bool(true),
         ),
-        "unit/test_tools_media.py:179",
+        "unit/test_tools_media.py:193",
         None,
     );
     object::assert_(
@@ -605,7 +608,7 @@ fn r#test_provider_supports_gateway_depende_do_modelo_configurado(__args: Args) 
             ),
             &Object::Bool(false),
         ),
-        "unit/test_tools_media.py:183",
+        "unit/test_tools_media.py:197",
         None,
     );
     object::call_method(
@@ -631,7 +634,7 @@ fn r#test_provider_supports_gateway_depende_do_modelo_configurado(__args: Args) 
             ),
             &Object::Bool(false),
         ),
-        "unit/test_tools_media.py:187",
+        "unit/test_tools_media.py:201",
         None,
     );
     Object::None
@@ -697,7 +700,7 @@ fn r#test_generate_image_provider_sem_suporte_avisa_e_nao_chama_sdk(__args: Args
         );
         object::assert_(
             &object::in_(&object::str_("error"), &object::local(&r#out, "out")),
-            "unit/test_tools_media.py:210",
+            "unit/test_tools_media.py:224",
             None,
         );
         object::assert_(
@@ -705,7 +708,7 @@ fn r#test_generate_image_provider_sem_suporte_avisa_e_nao_chama_sdk(__args: Args
                 &object::str_("não suporta"),
                 &object::getitem(&object::local(&r#out, "out"), &object::str_("error")),
             ),
-            "unit/test_tools_media.py:211",
+            "unit/test_tools_media.py:225",
             None,
         );
         object::assert_(
@@ -713,7 +716,7 @@ fn r#test_generate_image_provider_sem_suporte_avisa_e_nao_chama_sdk(__args: Args
                 &object::getitem(&object::local(&r#chamou, "chamou"), &object::str_("sdk")),
                 &Object::Bool(false),
             ),
-            "unit/test_tools_media.py:214",
+            "unit/test_tools_media.py:228",
             None,
         );
         Object::None
@@ -787,7 +790,7 @@ fn r#test_generate_image_happy_path_persiste_arquivo(__args: Args) -> Object {
         );
         object::assert_(
             &object::not_in(&object::str_("error"), &object::local(&r#out, "out")),
-            "unit/test_tools_media.py:227",
+            "unit/test_tools_media.py:241",
             None,
         );
         object::assert_(
@@ -795,7 +798,7 @@ fn r#test_generate_image_happy_path_persiste_arquivo(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#out, "out"), &object::str_("provider")),
                 &object::str_("openai"),
             ),
-            "unit/test_tools_media.py:228",
+            "unit/test_tools_media.py:242",
             None,
         );
         object::assert_(
@@ -811,7 +814,7 @@ fn r#test_generate_image_happy_path_persiste_arquivo(__args: Args) -> Object {
                     ),
                 ),
             ),
-            "unit/test_tools_media.py:229",
+            "unit/test_tools_media.py:243",
             None,
         );
         object::assert_(
@@ -832,7 +835,7 @@ fn r#test_generate_image_happy_path_persiste_arquivo(__args: Args) -> Object {
                 ),
                 &object::bytes(&[137u8, 80u8, 78u8, 71u8, 45u8, 102u8, 97u8, 107u8, 101u8]),
             ),
-            "unit/test_tools_media.py:232",
+            "unit/test_tools_media.py:246",
             None,
         );
         object::assert_(
@@ -859,7 +862,7 @@ fn r#test_generate_image_happy_path_persiste_arquivo(__args: Args) -> Object {
                     ),
                 ]),
             ),
-            "unit/test_tools_media.py:235",
+            "unit/test_tools_media.py:249",
             None,
         );
         Object::None
@@ -876,7 +879,7 @@ fn r#test_generate_image_render_hint_bate_com_chave_reconhecida_pelo_frontend(
     );
     object::assert_(
         &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-        "unit/test_tools_media.py:248",
+        "unit/test_tools_media.py:262",
         None,
     );
     object::assert_(
@@ -887,7 +890,7 @@ fn r#test_generate_image_render_hint_bate_com_chave_reconhecida_pelo_frontend(
             ),
             &object::str_("image_preview"),
         ),
-        "unit/test_tools_media.py:249",
+        "unit/test_tools_media.py:263",
         None,
     );
     Object::None
@@ -944,7 +947,7 @@ fn r#test_generate_image_prompt_vazio_e_sdk_quebrado_viram_erro_tipado(__args: A
         );
         object::assert_(
             &object::in_(&object::str_("error"), &object::local(&r#vazio, "vazio")),
-            "unit/test_tools_media.py:261",
+            "unit/test_tools_media.py:275",
             None,
         );
         r#_explode = object::func("_explode", {
@@ -995,7 +998,7 @@ fn r#test_generate_image_prompt_vazio_e_sdk_quebrado_viram_erro_tipado(__args: A
                 &object::str_("error"),
                 &object::local(&r#quebrado, "quebrado"),
             ),
-            "unit/test_tools_media.py:272",
+            "unit/test_tools_media.py:286",
             None,
         );
         object::assert_(
@@ -1006,7 +1009,7 @@ fn r#test_generate_image_prompt_vazio_e_sdk_quebrado_viram_erro_tipado(__args: A
                     &object::str_("error"),
                 ),
             ),
-            "unit/test_tools_media.py:273",
+            "unit/test_tools_media.py:287",
             None,
         );
         object::call_method(
@@ -1050,7 +1053,7 @@ fn r#test_generate_image_prompt_vazio_e_sdk_quebrado_viram_erro_tipado(__args: A
                 &object::str_("error"),
                 &object::local(&r#vazio_sdk, "vazio_sdk"),
             ),
-            "unit/test_tools_media.py:280",
+            "unit/test_tools_media.py:294",
             None,
         );
         Object::None
@@ -1106,7 +1109,7 @@ fn r#test_text_to_speech_sem_suporte_avisa_com_suporte_persiste(__args: Args) ->
         );
         object::assert_(
             &object::in_(&object::str_("error"), &object::local(&r#negado, "negado")),
-            "unit/test_tools_media.py:297",
+            "unit/test_tools_media.py:311",
             None,
         );
         object::call_method(
@@ -1147,7 +1150,7 @@ fn r#test_text_to_speech_sem_suporte_avisa_com_suporte_persiste(__args: Args) ->
         );
         object::assert_(
             &object::not_in(&object::str_("error"), &object::local(&r#ok, "ok")),
-            "unit/test_tools_media.py:302",
+            "unit/test_tools_media.py:316",
             None,
         );
         object::assert_(
@@ -1163,7 +1166,7 @@ fn r#test_text_to_speech_sem_suporte_avisa_com_suporte_persiste(__args: Args) ->
                     ),
                 ),
             ),
-            "unit/test_tools_media.py:303",
+            "unit/test_tools_media.py:317",
             None,
         );
         Object::None
@@ -1219,7 +1222,7 @@ fn r#test_text_to_speech_texto_vazio_e_audio_vazio_sao_rejeitados(__args: Args) 
         );
         object::assert_(
             &object::in_(&object::str_("error"), &object::local(&r#vazio, "vazio")),
-            "unit/test_tools_media.py:312",
+            "unit/test_tools_media.py:326",
             None,
         );
         object::call_method(
@@ -1263,7 +1266,7 @@ fn r#test_text_to_speech_texto_vazio_e_audio_vazio_sao_rejeitados(__args: Args) 
                 &object::str_("error"),
                 &object::local(&r#sem_audio, "sem_audio"),
             ),
-            "unit/test_tools_media.py:318",
+            "unit/test_tools_media.py:332",
             None,
         );
         Object::None
@@ -1306,7 +1309,7 @@ fn r#test_provider_vem_do_config_da_sessao_nao_do_global(__args: Args) -> Object
             ),
             &object::str_("openai"),
         ),
-        "unit/test_tools_media.py:338",
+        "unit/test_tools_media.py:354",
         None,
     );
     object::assert_(
@@ -1323,7 +1326,7 @@ fn r#test_provider_vem_do_config_da_sessao_nao_do_global(__args: Args) -> Object
             ),
             &object::str_("cohere"),
         ),
-        "unit/test_tools_media.py:342",
+        "unit/test_tools_media.py:358",
         None,
     );
     object::assert_(
@@ -1337,7 +1340,7 @@ fn r#test_provider_vem_do_config_da_sessao_nao_do_global(__args: Args) -> Object
             ),
             &object::str_("cohere"),
         ),
-        "unit/test_tools_media.py:343",
+        "unit/test_tools_media.py:359",
         None,
     );
     Object::None
@@ -1409,12 +1412,12 @@ fn r#test_nenhuma_tool_de_midia_troca_de_provider_sozinha(__args: Args) -> Objec
         );
         object::assert_(
             &object::in_(&object::str_("error"), &object::local(&r#out, "out")),
-            "unit/test_tools_media.py:362",
+            "unit/test_tools_media.py:378",
             None,
         );
         object::assert_(
             &object::not_in(&object::str_("path"), &object::local(&r#out, "out")),
-            "unit/test_tools_media.py:367",
+            "unit/test_tools_media.py:383",
             None,
         );
         object::assert_(
@@ -1426,7 +1429,7 @@ fn r#test_nenhuma_tool_de_midia_troca_de_provider_sozinha(__args: Args) -> Objec
                 ),
                 &Object::None,
             ),
-            "unit/test_tools_media.py:368",
+            "unit/test_tools_media.py:384",
             None,
         );
         Object::None
@@ -1486,7 +1489,7 @@ fn r#test_escolha_da_ui_vence_a_env_var(__args: Args) -> Object {
             ),
             &object::str_("modelo-da-env"),
         ),
-        "unit/test_tools_media.py:389",
+        "unit/test_tools_media.py:405",
         None,
     );
     object::call_method(
@@ -1531,7 +1534,7 @@ fn r#test_escolha_da_ui_vence_a_env_var(__args: Args) -> Object {
             ),
             &object::str_("modelo-da-ui"),
         ),
-        "unit/test_tools_media.py:397",
+        "unit/test_tools_media.py:413",
         None,
     );
     object::call_method(
@@ -1576,7 +1579,7 @@ fn r#test_escolha_da_ui_vence_a_env_var(__args: Args) -> Object {
             ),
             &object::str_("modelo-da-env"),
         ),
-        "unit/test_tools_media.py:406",
+        "unit/test_tools_media.py:422",
         None,
     );
     object::call_method(
@@ -1630,7 +1633,7 @@ fn r#test_escolha_da_ui_vence_a_env_var(__args: Args) -> Object {
             ),
             &object::str_(""),
         ),
-        "unit/test_tools_media.py:413",
+        "unit/test_tools_media.py:429",
         None,
     );
     object::assert_(
@@ -1641,7 +1644,7 @@ fn r#test_escolha_da_ui_vence_a_env_var(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_tools_media.py:416",
+        "unit/test_tools_media.py:432",
         None,
     );
     Object::None
@@ -1704,7 +1707,7 @@ fn r#test_runtime_settings_indisponivel_cai_na_env_sem_estourar(__args: Args) ->
             ),
             &object::str_("voz-da-env"),
         ),
-        "unit/test_tools_media.py:433",
+        "unit/test_tools_media.py:451",
         None,
     );
     Object::None
@@ -1723,7 +1726,7 @@ fn r#test_reranker_type_recusa_provider_sem_api_de_rerank(__args: Args) -> Objec
             ),
             &object::str_("cohere"),
         ),
-        "unit/test_tools_media.py:448",
+        "unit/test_tools_media.py:466",
         None,
     );
     object::assert_(
@@ -1737,7 +1740,7 @@ fn r#test_reranker_type_recusa_provider_sem_api_de_rerank(__args: Args) -> Objec
             ),
             &object::str_("voyage"),
         ),
-        "unit/test_tools_media.py:449",
+        "unit/test_tools_media.py:467",
         None,
     );
     object::assert_(
@@ -1751,7 +1754,7 @@ fn r#test_reranker_type_recusa_provider_sem_api_de_rerank(__args: Args) -> Objec
             ),
             &object::str_("openrouter"),
         ),
-        "unit/test_tools_media.py:450",
+        "unit/test_tools_media.py:468",
         None,
     );
     for __item3 in object::iter(&object::tuple(vec![
@@ -1849,7 +1852,7 @@ fn r#TestOpenRouterLigadoNasTools__test_imagem_via_openrouter_chama_o_cliente_na
                         &object::local(&r#model, "model"),
                         &object::str_("openai/gpt-image-1"),
                     ),
-                    "unit/test_tools_media.py:480",
+                    "unit/test_tools_media.py:506",
                     None,
                 );
                 object::assert_(
@@ -1857,7 +1860,7 @@ fn r#TestOpenRouterLigadoNasTools__test_imagem_via_openrouter_chama_o_cliente_na
                         &object::local(&r#prompt, "prompt"),
                         &object::str_("um gato"),
                     ),
-                    "unit/test_tools_media.py:481",
+                    "unit/test_tools_media.py:507",
                     None,
                 );
                 return object::bytes(&[137u8, 80u8, 78u8, 71u8, 45u8, 102u8, 97u8, 107u8, 101u8]);
@@ -1887,7 +1890,7 @@ fn r#TestOpenRouterLigadoNasTools__test_imagem_via_openrouter_chama_o_cliente_na
             ),
             &object::bytes(&[137u8, 80u8, 78u8, 71u8, 45u8, 102u8, 97u8, 107u8, 101u8]),
         ),
-        "unit/test_tools_media.py:486",
+        "unit/test_tools_media.py:512",
         None,
     );
     Object::None
@@ -1940,7 +1943,7 @@ fn r#TestOpenRouterLigadoNasTools__test_tts_via_openrouter_chama_o_cliente_nativ
             object::coroutine(move || {
                 object::assert_(
                     &object::cmp_eq(&object::local(&r#voice, "voice"), &object::str_("alloy")),
-                    "unit/test_tools_media.py:499",
+                    "unit/test_tools_media.py:534",
                     None,
                 );
                 return object::bytes(&[
@@ -1976,7 +1979,7 @@ fn r#TestOpenRouterLigadoNasTools__test_tts_via_openrouter_chama_o_cliente_nativ
             ),
             &object::bytes(&[97u8, 117u8, 100u8, 105u8, 111u8, 45u8, 99u8, 114u8, 117u8]),
         ),
-        "unit/test_tools_media.py:506",
+        "unit/test_tools_media.py:541",
         None,
     );
     Object::None

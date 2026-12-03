@@ -55,7 +55,7 @@ fn r#reg(__args: Args) -> Object {
 fn r#_req(__args: Args) -> Object {
     let mut r#user = __args.bind(0, "user", Some(Object::None));
     return object::call(
-        &object::name("types.SimpleNamespace"),
+        &object::name("tests.fake_requests.fake_request"),
         Args::new(
             vec![],
             vec![(
@@ -101,7 +101,7 @@ fn r#TestTrust__test_added_folder_starts_untrusted(__args: Args) -> Object {
             &object::getattr(&object::local(&r#ws, "ws"), "trusted"),
             &Object::Bool(false),
         ),
-        "unit/test_workspace_q.py:48",
+        "unit/test_workspace_q.py:55",
         None,
     );
     Object::None
@@ -111,6 +111,7 @@ fn r#TestTrust__test_trust_marks_trusted(__args: Args) -> Object {
     let mut self__ = __args.bind(0, "self", None);
     let mut r#reg = __args.bind(1, "reg", None);
     let mut r#tmp_path = __args.bind(2, "tmp_path", None);
+    let mut r#saved = Object::Unbound;
     let mut r#ws = Object::Unbound;
     r#ws = object::call_method(
         &object::local(&r#reg, "reg"),
@@ -138,61 +139,46 @@ fn r#TestTrust__test_trust_marks_trusted(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_workspace_q.py:52",
+        "unit/test_workspace_q.py:59",
         None,
     );
-    object::assert_(
-        &object::is(
-            &object::getattr(
-                &object::call_method(
-                    &object::local(&r#reg, "reg"),
-                    "get",
-                    Args::new(
-                        vec![object::getattr(&object::local(&r#ws, "ws"), "id")],
-                        vec![],
-                    ),
-                ),
-                "trusted",
-            ),
-            &Object::Bool(true),
+    r#saved = object::call_method(
+        &object::local(&r#reg, "reg"),
+        "get",
+        Args::new(
+            vec![object::getattr(&object::local(&r#ws, "ws"), "id")],
+            vec![],
         ),
-        "unit/test_workspace_q.py:53",
+    );
+    object::assert_(
+        &{
+            let __left = object::is_not(&object::local(&r#saved, "saved"), &Object::None);
+            if object::truthy(&__left) {
+                object::is(
+                    &object::getattr(&object::local(&r#saved, "saved"), "trusted"),
+                    &Object::Bool(true),
+                )
+            } else {
+                __left
+            }
+        },
+        "unit/test_workspace_q.py:61",
         None,
     );
     object::assert_(
         &object::cmp_eq(
-            &object::getattr(
-                &object::call_method(
-                    &object::local(&r#reg, "reg"),
-                    "get",
-                    Args::new(
-                        vec![object::getattr(&object::local(&r#ws, "ws"), "id")],
-                        vec![],
-                    ),
-                ),
-                "trusted_by",
-            ),
+            &object::getattr(&object::local(&r#saved, "saved"), "trusted_by"),
             &object::str_("user1"),
         ),
-        "unit/test_workspace_q.py:54",
+        "unit/test_workspace_q.py:62",
         None,
     );
     object::assert_(
         &object::is_not(
-            &object::getattr(
-                &object::call_method(
-                    &object::local(&r#reg, "reg"),
-                    "get",
-                    Args::new(
-                        vec![object::getattr(&object::local(&r#ws, "ws"), "id")],
-                        vec![],
-                    ),
-                ),
-                "trusted_at",
-            ),
+            &object::getattr(&object::local(&r#saved, "saved"), "trusted_at"),
             &Object::None,
         ),
-        "unit/test_workspace_q.py:55",
+        "unit/test_workspace_q.py:63",
         None,
     );
     Object::None
@@ -213,7 +199,7 @@ fn r#TestTrust__test_trust_unknown_returns_false(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_workspace_q.py:58",
+        "unit/test_workspace_q.py:66",
         None,
     );
     Object::None
@@ -247,7 +233,7 @@ fn r#TestTrust__test_is_trusted(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_workspace_q.py:62",
+        "unit/test_workspace_q.py:70",
         None,
     );
     object::call_method(
@@ -270,7 +256,7 @@ fn r#TestTrust__test_is_trusted(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_workspace_q.py:64",
+        "unit/test_workspace_q.py:72",
         None,
     );
     Object::None
@@ -300,7 +286,7 @@ fn r#TestTrust__test_create_with_trust(__args: Args) -> Object {
             &object::getattr(&object::local(&r#ws, "ws"), "trusted"),
             &Object::Bool(true),
         ),
-        "unit/test_workspace_q.py:68",
+        "unit/test_workspace_q.py:76",
         None,
     );
     Object::None
@@ -392,7 +378,7 @@ fn r#TestSessionWorkspace__test_session_root_can_be_configured_independently_fro
                 Args::new(vec![], vec![]),
             ),
         ),
-        "unit/test_workspace_q.py:79",
+        "unit/test_workspace_q.py:87",
         None,
     );
     Object::None
@@ -437,7 +423,7 @@ fn r#TestSessionWorkspace__test_registers_workspace_without_creating_folder(
             "endswith",
             Args::new(vec![object::str_("thread123")], vec![]),
         ),
-        "unit/test_workspace_q.py:91",
+        "unit/test_workspace_q.py:99",
         None,
     );
     object::assert_(
@@ -452,7 +438,7 @@ fn r#TestSessionWorkspace__test_registers_workspace_without_creating_folder(
             "exists",
             Args::new(vec![], vec![]),
         )),
-        "unit/test_workspace_q.py:93",
+        "unit/test_workspace_q.py:101",
         None,
     );
     Object::None
@@ -494,7 +480,7 @@ fn r#TestSessionWorkspace__test_session_workspace_is_trusted(__args: Args) -> Ob
             &object::getattr(&object::local(&r#ws, "ws"), "trusted"),
             &Object::Bool(true),
         ),
-        "unit/test_workspace_q.py:101",
+        "unit/test_workspace_q.py:111",
         None,
     );
     Object::None
@@ -542,7 +528,7 @@ fn r#TestSessionWorkspace__test_session_workspace_is_idempotent(__args: Args) ->
             &object::getattr(&object::local(&r#a, "a"), "id"),
             &object::getattr(&object::local(&r#b, "b"), "id"),
         ),
-        "unit/test_workspace_q.py:110",
+        "unit/test_workspace_q.py:122",
         None,
     );
     Object::None
@@ -572,7 +558,7 @@ fn r#TestGitInit__test_init_empty_dir(__args: Args) -> Object {
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("ok"),
         ),
-        "unit/test_workspace_q.py:123",
+        "unit/test_workspace_q.py:135",
         None,
     );
     object::assert_(
@@ -584,7 +570,7 @@ fn r#TestGitInit__test_init_empty_dir(__args: Args) -> Object {
             "exists",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_workspace_q.py:124",
+        "unit/test_workspace_q.py:136",
         None,
     );
     Object::None
@@ -619,7 +605,7 @@ fn r#TestGitInit__test_init_is_idempotent(__args: Args) -> Object {
             &object::getitem(&object::local(&r#again, "again"), &object::str_("status")),
             &object::str_("already"),
         ),
-        "unit/test_workspace_q.py:131",
+        "unit/test_workspace_q.py:143",
         None,
     );
     Object::None
@@ -646,7 +632,7 @@ fn r#TestGitInit__test_detect_reflects_init(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_workspace_q.py:136",
+        "unit/test_workspace_q.py:148",
         None,
     );
     object::call(
@@ -677,7 +663,7 @@ fn r#TestGitInit__test_detect_reflects_init(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_workspace_q.py:138",
+        "unit/test_workspace_q.py:150",
         None,
     );
     Object::None
@@ -830,7 +816,7 @@ fn r#TestWorktree__test_add_creates_worktree(__args: Args) -> Object {
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("ok"),
         ),
-        "unit/test_workspace_q.py:172",
+        "unit/test_workspace_q.py:184",
         None,
     );
     object::assert_(
@@ -838,7 +824,7 @@ fn r#TestWorktree__test_add_creates_worktree(__args: Args) -> Object {
             &object::getitem(&object::local(&r#result, "result"), &object::str_("name")),
             &object::str_("feat-x"),
         ),
-        "unit/test_workspace_q.py:173",
+        "unit/test_workspace_q.py:185",
         None,
     );
     Object::None
@@ -878,7 +864,7 @@ fn r#TestWorktree__test_list_includes_added_worktree(__args: Args) -> Object {
             &object::getitem(&object::local(&r#listed, "listed"), &object::str_("status")),
             &object::str_("ok"),
         ),
-        "unit/test_workspace_q.py:182",
+        "unit/test_workspace_q.py:194",
         None,
     );
     r#paths = object::call_method(
@@ -921,7 +907,7 @@ fn r#TestWorktree__test_list_includes_added_worktree(__args: Args) -> Object {
     );
     object::assert_(
         &object::in_(&object::str_("feat-y"), &object::local(&r#paths, "paths")),
-        "unit/test_workspace_q.py:186",
+        "unit/test_workspace_q.py:198",
         None,
     );
     Object::None
@@ -946,7 +932,7 @@ fn r#TestWorktree__test_add_without_name_errors(__args: Args) -> Object {
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("error"),
         ),
-        "unit/test_workspace_q.py:192",
+        "unit/test_workspace_q.py:204",
         None,
     );
     Object::None
@@ -971,7 +957,7 @@ fn r#TestWorktree__test_unknown_action_errors(__args: Args) -> Object {
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("error"),
         ),
-        "unit/test_workspace_q.py:198",
+        "unit/test_workspace_q.py:210",
         None,
     );
     Object::None
@@ -1059,7 +1045,7 @@ fn r#TestWorkspaceHandlers__test_create_then_list(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#created, "created"), "status"),
                 &object::str_("ok"),
             ),
-            "unit/test_workspace_q.py:217",
+            "unit/test_workspace_q.py:231",
             None,
         );
         object::assert_(
@@ -1067,7 +1053,7 @@ fn r#TestWorkspaceHandlers__test_create_then_list(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#created, "created"), "workspace"),
                 &Object::None,
             ),
-            "unit/test_workspace_q.py:218",
+            "unit/test_workspace_q.py:232",
             None,
         );
         object::assert_(
@@ -1078,7 +1064,7 @@ fn r#TestWorkspaceHandlers__test_create_then_list(__args: Args) -> Object {
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_workspace_q.py:219",
+            "unit/test_workspace_q.py:233",
             None,
         );
         r#listing = object::await_(object::call(
@@ -1105,7 +1091,7 @@ fn r#TestWorkspaceHandlers__test_create_then_list(__args: Args) -> Object {
                 ),
                 &object::local(&r#ids, "ids"),
             ),
-            "unit/test_workspace_q.py:223",
+            "unit/test_workspace_q.py:237",
             None,
         );
         object::assert_(
@@ -1116,7 +1102,7 @@ fn r#TestWorkspaceHandlers__test_create_then_list(__args: Args) -> Object {
                     "id",
                 ),
             ),
-            "unit/test_workspace_q.py:224",
+            "unit/test_workspace_q.py:238",
             None,
         );
         Object::None
@@ -1164,7 +1150,7 @@ fn r#TestWorkspaceHandlers__test_create_nonexistent_path(__args: Args) -> Object
                 &object::getattr(&object::local(&r#result, "result"), "status"),
                 &object::str_("error"),
             ),
-            "unit/test_workspace_q.py:235",
+            "unit/test_workspace_q.py:251",
             None,
         );
         Object::None
@@ -1213,7 +1199,7 @@ fn r#TestWorkspaceHandlers__test_trust_handler(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "status"),
                 &object::str_("ok"),
             ),
-            "unit/test_workspace_q.py:246",
+            "unit/test_workspace_q.py:262",
             None,
         );
         object::assert_(
@@ -1221,7 +1207,7 @@ fn r#TestWorkspaceHandlers__test_trust_handler(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "workspace"),
                 &Object::None,
             ),
-            "unit/test_workspace_q.py:247",
+            "unit/test_workspace_q.py:263",
             None,
         );
         object::assert_(
@@ -1232,7 +1218,7 @@ fn r#TestWorkspaceHandlers__test_trust_handler(__args: Args) -> Object {
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_workspace_q.py:248",
+            "unit/test_workspace_q.py:264",
             None,
         );
         Object::None
@@ -1262,7 +1248,7 @@ fn r#TestWorkspaceHandlers__test_set_active_unknown(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "status"),
                 &object::str_("error"),
             ),
-            "unit/test_workspace_q.py:260",
+            "unit/test_workspace_q.py:276",
             None,
         );
         Object::None
@@ -1344,17 +1330,17 @@ fn r#TestWorkspaceHandlers__test_browse_lists_subdirs(__args: Args) -> Object {
         };
         object::assert_(
             &object::in_(&object::str_("alpha"), &object::local(&r#names, "names")),
-            "unit/test_workspace_q.py:280",
+            "unit/test_workspace_q.py:296",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("beta"), &object::local(&r#names, "names")),
-            "unit/test_workspace_q.py:281",
+            "unit/test_workspace_q.py:297",
             None,
         );
         object::assert_(
             &object::not_in(&object::str_("file.txt"), &object::local(&r#names, "names")),
-            "unit/test_workspace_q.py:283",
+            "unit/test_workspace_q.py:299",
             None,
         );
         r#file_result = object::await_(object::call(
@@ -1395,7 +1381,7 @@ fn r#TestWorkspaceHandlers__test_browse_lists_subdirs(__args: Args) -> Object {
                 }
                 object::set(__out)
             }),
-            "unit/test_workspace_q.py:288",
+            "unit/test_workspace_q.py:304",
             None,
         );
         Object::None
@@ -1464,7 +1450,7 @@ fn r#TestWorkspaceHandlers__test_browse_file_returns_selected_file(__args: Args)
                     32u8, 109u8, 97u8, 110u8, 97u8, 103u8, 101u8, 114u8,
                 ]),
             ),
-            "unit/test_workspace_q.py:303",
+            "unit/test_workspace_q.py:319",
             None,
         );
         object::assert_(
@@ -1472,7 +1458,7 @@ fn r#TestWorkspaceHandlers__test_browse_file_returns_selected_file(__args: Args)
                 &object::getattr(&object::local(&r#response, "response"), "media_type"),
                 &object::str_("text/plain"),
             ),
-            "unit/test_workspace_q.py:304",
+            "unit/test_workspace_q.py:320",
             None,
         );
         Object::None
@@ -1533,7 +1519,7 @@ fn r#TestWorkspaceHandlers__test_browse_file_rejects_directories(__args: Args) -
                 ),
                 &Object::Int(400),
             ),
-            "unit/test_workspace_q.py:317",
+            "unit/test_workspace_q.py:333",
             None,
         );
         Object::None
@@ -1641,7 +1627,7 @@ fn r#TestWorkspaceHandlers__test_browse_file_rejects_symlink_outside_selected_di
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_workspace_q.py:340",
+            "unit/test_workspace_q.py:356",
             None,
         );
         Object::None
@@ -1760,7 +1746,7 @@ fn r#TestWorkspaceHandlers__test_browse_file_enforces_safe_roots(__args: Args) -
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_workspace_q.py:363",
+            "unit/test_workspace_q.py:381",
             None,
         );
         Object::None
@@ -1885,7 +1871,7 @@ fn r#TestWorkspaceHandlers__test_resolve_dir_rejects_paths_outside_safe_roots_be
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_workspace_q.py:397",
+            "unit/test_workspace_q.py:415",
             None,
         );
         object::assert_(
@@ -1893,7 +1879,7 @@ fn r#TestWorkspaceHandlers__test_resolve_dir_rejects_paths_outside_safe_roots_be
                 &object::local(&r#filesystem_probes, "filesystem_probes"),
                 &object::list(vec![]),
             ),
-            "unit/test_workspace_q.py:398",
+            "unit/test_workspace_q.py:416",
             None,
         );
         Object::None
@@ -1986,7 +1972,7 @@ fn r#TestWorkspaceHandlers__test_resolve_dir_allows_member_inside_safe_root(
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_workspace_q.py:418",
+            "unit/test_workspace_q.py:438",
             None,
         );
         object::assert_(
@@ -1994,7 +1980,7 @@ fn r#TestWorkspaceHandlers__test_resolve_dir_allows_member_inside_safe_root(
                 &object::local(&r#root_id, "root_id"),
                 &object::str_("safe-root"),
             ),
-            "unit/test_workspace_q.py:419",
+            "unit/test_workspace_q.py:439",
             None,
         );
         Object::None
@@ -2057,7 +2043,7 @@ fn r#TestWorkspaceHandlers__test_mkdir_creates_subdir_then_relists(__args: Args)
                 "is_dir",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_workspace_q.py:431",
+            "unit/test_workspace_q.py:451",
             None,
         );
         object::assert_(
@@ -2073,7 +2059,7 @@ fn r#TestWorkspaceHandlers__test_mkdir_creates_subdir_then_relists(__args: Args)
                 }
                 object::set(__out)
             }),
-            "unit/test_workspace_q.py:432",
+            "unit/test_workspace_q.py:452",
             None,
         );
         object::assert_(
@@ -2090,7 +2076,7 @@ fn r#TestWorkspaceHandlers__test_mkdir_creates_subdir_then_relists(__args: Args)
                     ),
                 ),
             ),
-            "unit/test_workspace_q.py:433",
+            "unit/test_workspace_q.py:453",
             None,
         );
         Object::None
@@ -2166,7 +2152,7 @@ fn r#TestWorkspaceHandlers__test_mkdir_rejeita_traversal(__args: Args) -> Object
                 ),
                 &Object::Int(400),
             ),
-            "unit/test_workspace_q.py:447",
+            "unit/test_workspace_q.py:467",
             None,
         );
         Object::None
@@ -2250,7 +2236,7 @@ fn r#TestWorkspaceHandlers__test_mkdir_rejeita_conflito(__args: Args) -> Object 
                 ),
                 &Object::Int(409),
             ),
-            "unit/test_workspace_q.py:462",
+            "unit/test_workspace_q.py:482",
             None,
         );
         Object::None
@@ -2326,7 +2312,7 @@ fn r#TestWorkspaceHandlers__test_mkdir_rejeita_nome_vazio(__args: Args) -> Objec
                 ),
                 &Object::Int(400),
             ),
-            "unit/test_workspace_q.py:476",
+            "unit/test_workspace_q.py:496",
             None,
         );
         object::assert_(
@@ -2344,7 +2330,7 @@ fn r#TestWorkspaceHandlers__test_mkdir_rejeita_nome_vazio(__args: Args) -> Objec
                 ),
                 &object::list(vec![]),
             ),
-            "unit/test_workspace_q.py:477",
+            "unit/test_workspace_q.py:497",
             None,
         );
         Object::None
@@ -2408,7 +2394,7 @@ fn r#TestWorkspaceHandlers__test_mkdir_rejeita_caminho_vazio(__args: Args) -> Ob
                 ),
                 &Object::Int(400),
             ),
-            "unit/test_workspace_q.py:491",
+            "unit/test_workspace_q.py:511",
             None,
         );
         Object::None
@@ -2494,7 +2480,7 @@ fn r#TestWorkspaceHandlers__test_mkdir_rejeita_pai_stale_sem_redirecionar_para_h
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_workspace_q.py:508",
+            "unit/test_workspace_q.py:528",
             None,
         );
         object::assert_(
@@ -2503,7 +2489,7 @@ fn r#TestWorkspaceHandlers__test_mkdir_rejeita_pai_stale_sem_redirecionar_para_h
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_workspace_q.py:509",
+            "unit/test_workspace_q.py:529",
             None,
         );
         Object::None
@@ -2596,7 +2582,7 @@ fn r#TestWorkspaceHandlers__test_mkdir_common_user_outside_safe_root_forbidden(
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_workspace_q.py:529",
+            "unit/test_workspace_q.py:549",
             None,
         );
         Object::None
@@ -2658,7 +2644,7 @@ fn r#TestWorkspaceHandlers__test_mkdir_rejects_empty_name(__args: Args) -> Objec
                 ),
                 &Object::Int(400),
             ),
-            "unit/test_workspace_q.py:542",
+            "unit/test_workspace_q.py:562",
             None,
         );
         object::assert_(
@@ -2676,7 +2662,7 @@ fn r#TestWorkspaceHandlers__test_mkdir_rejects_empty_name(__args: Args) -> Objec
                 ),
                 &object::list(vec![]),
             ),
-            "unit/test_workspace_q.py:543",
+            "unit/test_workspace_q.py:563",
             None,
         );
         Object::None
@@ -2726,7 +2712,7 @@ fn r#TestWorkspaceHandlers__test_mkdir_rejects_empty_path(__args: Args) -> Objec
                 ),
                 &Object::Int(400),
             ),
-            "unit/test_workspace_q.py:553",
+            "unit/test_workspace_q.py:573",
             None,
         );
         object::assert_(
@@ -2738,7 +2724,7 @@ fn r#TestWorkspaceHandlers__test_mkdir_rejects_empty_path(__args: Args) -> Objec
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_workspace_q.py:554",
+            "unit/test_workspace_q.py:574",
             None,
         );
         Object::None
@@ -2771,7 +2757,7 @@ fn r#TestWorkspaceOwnership__test_create_claims_ownership_for_first_user(__args:
             &object::getattr(&object::local(&r#ws, "ws"), "owner_id"),
             &object::str_("alice"),
         ),
-        "unit/test_workspace_q.py:565",
+        "unit/test_workspace_q.py:587",
         None,
     );
     Object::None
@@ -2809,7 +2795,7 @@ fn r#TestWorkspaceOwnership__test_create_does_not_reassign_existing_owner(__args
             &object::getattr(&object::local(&r#ws, "ws"), "owner_id"),
             &object::str_("alice"),
         ),
-        "unit/test_workspace_q.py:570",
+        "unit/test_workspace_q.py:594",
         None,
     );
     Object::None
@@ -2838,7 +2824,7 @@ fn r#TestWorkspaceOwnership__test_legacy_workspace_without_owner_stays_open(
             &object::getattr(&object::local(&r#ws, "ws"), "owner_id"),
             &Object::None,
         ),
-        "unit/test_workspace_q.py:576",
+        "unit/test_workspace_q.py:602",
         None,
     );
     Object::None
@@ -2885,7 +2871,7 @@ fn r#TestWorkspaceOwnership__test_can_access_workspace_owner_allowed(__args: Arg
             ),
             &Object::Bool(true),
         ),
-        "unit/test_workspace_q.py:583",
+        "unit/test_workspace_q.py:611",
         None,
     );
     Object::None
@@ -2932,7 +2918,7 @@ fn r#TestWorkspaceOwnership__test_can_access_workspace_other_user_denied(__args:
             ),
             &Object::Bool(false),
         ),
-        "unit/test_workspace_q.py:590",
+        "unit/test_workspace_q.py:620",
         None,
     );
     Object::None
@@ -2978,7 +2964,7 @@ fn r#TestWorkspaceOwnership__test_can_access_workspace_root_bypasses_ownership(
             ),
             &Object::Bool(true),
         ),
-        "unit/test_workspace_q.py:597",
+        "unit/test_workspace_q.py:629",
         None,
     );
     Object::None
@@ -3027,7 +3013,7 @@ fn r#TestWorkspaceOwnership__test_can_access_workspace_no_owner_open_to_anyone(
             ),
             &Object::Bool(true),
         ),
-        "unit/test_workspace_q.py:604",
+        "unit/test_workspace_q.py:638",
         None,
     );
     Object::None
@@ -3065,7 +3051,7 @@ fn r#TestWorkspaceOwnership__test_can_access_workspace_no_authenticated_user_tre
             ),
             &Object::Bool(true),
         ),
-        "unit/test_workspace_q.py:613",
+        "unit/test_workspace_q.py:647",
         None,
     );
     Object::None
@@ -3136,7 +3122,7 @@ fn r#TestWorkspaceOwnership__test_require_workspace_access_raises_403_for_other_
             ),
             &Object::Int(403),
         ),
-        "unit/test_workspace_q.py:626",
+        "unit/test_workspace_q.py:660",
         None,
     );
     Object::None
@@ -3161,7 +3147,7 @@ fn r#TestWorkspaceOwnership__test_require_workspace_access_returns_none_for_unkn
             ),
             &Object::None,
         ),
-        "unit/test_workspace_q.py:633",
+        "unit/test_workspace_q.py:667",
         None,
     );
     Object::None
@@ -3210,7 +3196,7 @@ fn r#TestWorkspaceOwnership__test_require_workspace_access_allows_owner(__args: 
     );
     object::assert_(
         &object::is_not(&object::local(&r#allowed, "allowed"), &Object::None),
-        "unit/test_workspace_q.py:641",
+        "unit/test_workspace_q.py:677",
         None,
     );
     object::assert_(
@@ -3218,7 +3204,7 @@ fn r#TestWorkspaceOwnership__test_require_workspace_access_allows_owner(__args: 
             &object::getattr(&object::local(&r#allowed, "allowed"), "id"),
             &object::getattr(&object::local(&r#ws, "ws"), "id"),
         ),
-        "unit/test_workspace_q.py:642",
+        "unit/test_workspace_q.py:678",
         None,
     );
     Object::None
@@ -3314,7 +3300,7 @@ fn r#TestWorkspaceOwnership__test_list_workspaces_filters_out_other_users_worksp
                 ),
                 &object::local(&r#ids, "ids"),
             ),
-            "unit/test_workspace_q.py:661",
+            "unit/test_workspace_q.py:697",
             None,
         );
         object::assert_(
@@ -3332,7 +3318,7 @@ fn r#TestWorkspaceOwnership__test_list_workspaces_filters_out_other_users_worksp
                 ),
                 &object::local(&r#ids, "ids"),
             ),
-            "unit/test_workspace_q.py:662",
+            "unit/test_workspace_q.py:698",
             None,
         );
         Object::None
@@ -3421,7 +3407,7 @@ fn r#TestWorkspaceOwnership__test_set_active_workspace_forbidden_for_other_user(
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_workspace_q.py:677",
+            "unit/test_workspace_q.py:713",
             None,
         );
         Object::None

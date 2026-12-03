@@ -231,7 +231,7 @@ fn r#test_list_registry_uses_only_canonical_catalog(__args: Args) -> Object {
                 },
                 &object::list(vec![object::str_("beta"), object::str_("alpha")]),
             ),
-            "unit/test_api_mcp_marketplace.py:89",
+            "unit/test_api_mcp_marketplace.py:92",
             None,
         );
         object::call_method(
@@ -289,7 +289,7 @@ fn r#test_list_registry_preserves_metadata_and_filters_malformed(__args: Args) -
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_api_mcp_marketplace.py:107",
+            "unit/test_api_mcp_marketplace.py:110",
             None,
         );
         object::assert_(
@@ -300,7 +300,7 @@ fn r#test_list_registry_preserves_metadata_and_filters_malformed(__args: Args) -
                 ),
                 &object::str_("https://example.com/icon.png"),
             ),
-            "unit/test_api_mcp_marketplace.py:108",
+            "unit/test_api_mcp_marketplace.py:111",
             None,
         );
         object::assert_(
@@ -311,7 +311,7 @@ fn r#test_list_registry_preserves_metadata_and_filters_malformed(__args: Args) -
                 ),
                 &object::str_("example"),
             ),
-            "unit/test_api_mcp_marketplace.py:109",
+            "unit/test_api_mcp_marketplace.py:112",
             None,
         );
         object::assert_(
@@ -322,7 +322,7 @@ fn r#test_list_registry_preserves_metadata_and_filters_malformed(__args: Args) -
                 ),
                 &Object::Int(5),
             ),
-            "unit/test_api_mcp_marketplace.py:110",
+            "unit/test_api_mcp_marketplace.py:113",
             None,
         );
         Object::None
@@ -385,7 +385,7 @@ fn r#test_list_registry_ignores_non_official_sources(__args: Args) -> Object {
                 },
                 &object::list(vec![object::str_("official")]),
             ),
-            "unit/test_api_mcp_marketplace.py:127",
+            "unit/test_api_mcp_marketplace.py:130",
             None,
         );
         Object::None
@@ -440,7 +440,7 @@ fn r#test_list_registry_keeps_official_curator_flag(__args: Args) -> Object {
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_api_mcp_marketplace.py:143",
+            "unit/test_api_mcp_marketplace.py:146",
             None,
         );
         Object::None
@@ -473,7 +473,7 @@ fn r#TestFilterRegistry__test_sem_filtro_devolve_tudo(__args: Args) -> Object {
             ),
             &object::local(&r#connectors, "connectors"),
         ),
-        "unit/test_api_mcp_marketplace.py:151",
+        "unit/test_api_mcp_marketplace.py:154",
         None,
     );
     Object::None
@@ -527,7 +527,7 @@ fn r#TestFilterRegistry__test_filtra_nome_descricao_e_categoria(__args: Args) ->
             },
             &object::list(vec![object::str_("a")]),
         ),
-        "unit/test_api_mcp_marketplace.py:160",
+        "unit/test_api_mcp_marketplace.py:163",
         None,
     );
     object::assert_(
@@ -549,7 +549,7 @@ fn r#TestFilterRegistry__test_filtra_nome_descricao_e_categoria(__args: Args) ->
             },
             &object::list(vec![object::str_("b")]),
         ),
-        "unit/test_api_mcp_marketplace.py:163",
+        "unit/test_api_mcp_marketplace.py:166",
         None,
     );
     Object::None
@@ -593,7 +593,7 @@ fn r#test_get_registry_aplica_filtro_de_query(__args: Args) -> Object {
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#result, "result"), &object::list(vec![])),
-            "unit/test_api_mcp_marketplace.py:171",
+            "unit/test_api_mcp_marketplace.py:174",
             None,
         );
         Object::None
@@ -625,7 +625,7 @@ fn r#test_install_resolves_only_catalog_entry(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("installed"),
             ),
-            "unit/test_api_mcp_marketplace.py:177",
+            "unit/test_api_mcp_marketplace.py:182",
             None,
         );
         object::assert_(
@@ -651,7 +651,7 @@ fn r#test_install_resolves_only_catalog_entry(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_api_mcp_marketplace.py:178",
+            "unit/test_api_mcp_marketplace.py:183",
             None,
         );
         Object::None
@@ -677,7 +677,7 @@ fn r#test_install_unknown_connector_returns_error(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_api_mcp_marketplace.py:186",
+            "unit/test_api_mcp_marketplace.py:193",
             None,
         );
         object::assert_(
@@ -689,7 +689,7 @@ fn r#test_install_unknown_connector_returns_error(__args: Args) -> Object {
                 ),
                 &object::list(vec![]),
             ),
-            "unit/test_api_mcp_marketplace.py:187",
+            "unit/test_api_mcp_marketplace.py:194",
             None,
         );
         Object::None
@@ -734,7 +734,7 @@ fn r#test_uninstall_removes_from_functional_store(__args: Args) -> Object {
                 ),
                 &object::str_("removed"),
             ),
-            "unit/test_api_mcp_marketplace.py:194",
+            "unit/test_api_mcp_marketplace.py:203",
             None,
         );
         object::assert_(
@@ -754,7 +754,7 @@ fn r#test_uninstall_removes_from_functional_store(__args: Args) -> Object {
                     (object::str_("mcp_id"), object::str_("alpha")),
                 ]),
             ),
-            "unit/test_api_mcp_marketplace.py:195",
+            "unit/test_api_mcp_marketplace.py:204",
             None,
         );
         Object::None
@@ -787,7 +787,7 @@ fn r#test_connector_to_server_supports_http_transport(__args: Args) -> Object {
             &object::getattr(&object::local(&r#server, "server"), "command"),
             &object::str_(""),
         ),
-        "unit/test_api_mcp_marketplace.py:211",
+        "unit/test_api_mcp_marketplace.py:220",
         None,
     );
     object::assert_(
@@ -795,7 +795,7 @@ fn r#test_connector_to_server_supports_http_transport(__args: Args) -> Object {
             &object::getattr(&object::local(&r#server, "server"), "url"),
             &object::str_("https://example.com/mcp"),
         ),
-        "unit/test_api_mcp_marketplace.py:212",
+        "unit/test_api_mcp_marketplace.py:221",
         None,
     );
     Object::None
@@ -825,7 +825,7 @@ fn r#test_connector_to_server_com_install_cmd_vazio(__args: Args) -> Object {
             &object::getattr(&object::local(&r#server, "server"), "command"),
             &object::str_("npx"),
         ),
-        "unit/test_api_mcp_marketplace.py:219",
+        "unit/test_api_mcp_marketplace.py:228",
         None,
     );
     object::assert_(
@@ -833,7 +833,7 @@ fn r#test_connector_to_server_com_install_cmd_vazio(__args: Args) -> Object {
             &object::getattr(&object::local(&r#server, "server"), "args"),
             &object::list(vec![]),
         ),
-        "unit/test_api_mcp_marketplace.py:220",
+        "unit/test_api_mcp_marketplace.py:229",
         None,
     );
     Object::None
@@ -897,7 +897,7 @@ fn r#test_req_user_id_extrai_do_request_state_ou_usa_fallback_local(__args: Args
             ),
             &object::str_("uuid-123"),
         ),
-        "unit/test_api_mcp_marketplace.py:228",
+        "unit/test_api_mcp_marketplace.py:237",
         None,
     );
     object::assert_(
@@ -920,7 +920,7 @@ fn r#test_req_user_id_extrai_do_request_state_ou_usa_fallback_local(__args: Args
             ),
             &object::str_("local"),
         ),
-        "unit/test_api_mcp_marketplace.py:229",
+        "unit/test_api_mcp_marketplace.py:238",
         None,
     );
     Object::None
@@ -996,18 +996,24 @@ fn r#test_install_uninstall_tratam_excecao_do_store(__args: Args) -> Object {
                 ),
                 &object::str_("error"),
             ),
-            "unit/test_api_mcp_marketplace.py:246",
+            "unit/test_api_mcp_marketplace.py:255",
             None,
         );
         object::assert_(
             &object::in_(
                 &object::str_("disco cheio"),
-                &object::getitem(
-                    &object::local(&r#out_install, "out_install"),
-                    &object::str_("error"),
+                &object::call(
+                    &object::name("tests.json_values.as_container"),
+                    Args::new(
+                        vec![object::getitem(
+                            &object::local(&r#out_install, "out_install"),
+                            &object::str_("error"),
+                        )],
+                        vec![],
+                    ),
                 ),
             ),
-            "unit/test_api_mcp_marketplace.py:247",
+            "unit/test_api_mcp_marketplace.py:256",
             None,
         );
         object::call_method(
@@ -1040,18 +1046,24 @@ fn r#test_install_uninstall_tratam_excecao_do_store(__args: Args) -> Object {
                 ),
                 &object::str_("error"),
             ),
-            "unit/test_api_mcp_marketplace.py:251",
+            "unit/test_api_mcp_marketplace.py:260",
             None,
         );
         object::assert_(
             &object::in_(
                 &object::str_("arquivo corrompido"),
-                &object::getitem(
-                    &object::local(&r#out_uninstall, "out_uninstall"),
-                    &object::str_("error"),
+                &object::call(
+                    &object::name("tests.json_values.as_container"),
+                    Args::new(
+                        vec![object::getitem(
+                            &object::local(&r#out_uninstall, "out_uninstall"),
+                            &object::str_("error"),
+                        )],
+                        vec![],
+                    ),
                 ),
             ),
-            "unit/test_api_mcp_marketplace.py:252",
+            "unit/test_api_mcp_marketplace.py:261",
             None,
         );
         Object::None
@@ -1155,7 +1167,7 @@ fn r#test_install_audita_negacao_da_allowlist(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_api_mcp_marketplace.py:276",
+            "unit/test_api_mcp_marketplace.py:287",
             None,
         );
         object::assert_(
@@ -1170,7 +1182,7 @@ fn r#test_install_audita_negacao_da_allowlist(__args: Args) -> Object {
                     object::str_("policy_blocked")
                 },
             ),
-            "unit/test_api_mcp_marketplace.py:277",
+            "unit/test_api_mcp_marketplace.py:288",
             None,
         );
         object::call_method(

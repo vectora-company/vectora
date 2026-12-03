@@ -187,55 +187,49 @@ fn r#_stream_chat(__args: Args) -> Object {
     })
 }
 
-fn r#_assembled_text(events__arg: Vec<BTreeMap<String, Object>>) -> String {
-    let mut r#events = Object::from(events__arg);
-    return convert::to::<String>(
-        &object::call_method(
-            &object::str_(""),
-            "join",
-            Args::new(
-                vec![{
-                    let mut __out = Vec::new();
-                    for __item6 in object::iter(&object::local(&r#events, "events")) {
-                        let mut r#e = Object::Unbound;
-                        r#e = __item6;
-                        if !object::truthy(&object::cmp_eq(
-                            &object::call_method(
-                                &object::local(&r#e, "e"),
-                                "get",
-                                Args::new(vec![object::str_("type")], vec![]),
-                            ),
-                            &object::str_("token"),
-                        )) {
-                            continue;
-                        }
-                        __out.push(object::call_method(
+fn r#_assembled_text(__args: Args) -> Object {
+    let mut r#events = __args.bind(0, "events", None);
+    return object::call_method(
+        &object::str_(""),
+        "join",
+        Args::new(
+            vec![{
+                let mut __out = Vec::new();
+                for __item6 in object::iter(&object::local(&r#events, "events")) {
+                    let mut r#e = Object::Unbound;
+                    r#e = __item6;
+                    if !object::truthy(&object::cmp_eq(
+                        &object::call_method(
                             &object::local(&r#e, "e"),
                             "get",
-                            Args::new(vec![object::str_("content"), object::str_("")], vec![]),
-                        ));
+                            Args::new(vec![object::str_("type")], vec![]),
+                        ),
+                        &object::str_("token"),
+                    )) {
+                        continue;
                     }
-                    object::list(__out)
-                }],
-                vec![],
-            ),
+                    __out.push(object::call(
+                        &object::name("tests.json_values.as_str"),
+                        Args::new(
+                            vec![object::call_method(
+                                &object::local(&r#e, "e"),
+                                "get",
+                                Args::new(vec![object::str_("content"), object::str_("")], vec![]),
+                            )],
+                            vec![],
+                        ),
+                    ));
+                }
+                object::list(__out)
+            }],
+            vec![],
         ),
-        "e2e/test_agent_live_runs.py:71",
     );
-    convert::to::<String>(&Object::None, "e2e/test_agent_live_runs.py:70")
+    Object::None
 }
 
-fn r#_assembled_text__call(__args: Args) -> Object {
-    Object::from(r#_assembled_text(convert::to::<
-        Vec<BTreeMap<String, Object>>,
-    >(
-        &__args.bind(0, "events", None),
-        "e2e/test_agent_live_runs.py:70",
-    )))
-}
-
-fn r#_thread_id_of(events__arg: Vec<BTreeMap<String, Object>>) -> String {
-    let mut r#events = Object::from(events__arg);
+fn r#_thread_id_of(__args: Args) -> Object {
+    let mut r#events = __args.bind(0, "events", None);
     let mut r#e = Object::Unbound;
     for __item7 in object::iter(&object::local(&r#events, "events")) {
         r#e = __item7;
@@ -247,18 +241,15 @@ fn r#_thread_id_of(events__arg: Vec<BTreeMap<String, Object>>) -> String {
             ),
             &object::str_("thread"),
         )) {
-            return convert::to::<String>(
-                &object::call(
-                    &object::name("builtins.str"),
-                    Args::new(
-                        vec![object::getitem(
-                            &object::local(&r#e, "e"),
-                            &object::str_("thread_id"),
-                        )],
-                        vec![],
-                    ),
+            return object::call(
+                &object::name("builtins.str"),
+                Args::new(
+                    vec![object::getitem(
+                        &object::local(&r#e, "e"),
+                        &object::str_("thread_id"),
+                    )],
+                    vec![],
                 ),
-                "e2e/test_agent_live_runs.py:77",
             );
         }
     }
@@ -272,16 +263,7 @@ fn r#_thread_id_of(events__arg: Vec<BTreeMap<String, Object>>) -> String {
             vec![],
         ),
     ));
-    convert::to::<String>(&Object::None, "e2e/test_agent_live_runs.py:74")
-}
-
-fn r#_thread_id_of__call(__args: Args) -> Object {
-    Object::from(r#_thread_id_of(
-        convert::to::<Vec<BTreeMap<String, Object>>>(
-            &__args.bind(0, "events", None),
-            "e2e/test_agent_live_runs.py:74",
-        ),
-    ))
+    Object::None
 }
 
 fn r#test_qa_simples_real(__args: Args) -> Object {
@@ -319,7 +301,7 @@ fn r#test_qa_simples_real(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "e2e/test_agent_live_runs.py:91",
+            "e2e/test_agent_live_runs.py:95",
             None,
         );
         object::assert_(
@@ -345,23 +327,22 @@ fn r#test_qa_simples_real(__args: Args) -> Object {
                     vec![],
                 ),
             )),
-            "e2e/test_agent_live_runs.py:92",
+            "e2e/test_agent_live_runs.py:96",
             None,
         );
-        r#text =
-            r#_assembled_text__call(Args::new(vec![object::local(&r#events, "events")], vec![]));
+        r#text = r#_assembled_text(Args::new(vec![object::local(&r#events, "events")], vec![]));
         object::assert_(
             &object::call_method(
                 &object::local(&r#text, "text"),
                 "strip",
                 Args::new(vec![], vec![]),
             ),
-            "e2e/test_agent_live_runs.py:94",
+            "e2e/test_agent_live_runs.py:98",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("42"), &object::local(&r#text, "text")),
-            "e2e/test_agent_live_runs.py:95",
+            "e2e/test_agent_live_runs.py:99",
             None,
         );
         Object::None
@@ -415,7 +396,7 @@ fn r#test_qa_content_ausente_erro_422(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
                 &Object::Int(422),
             ),
-            "e2e/test_agent_live_runs.py:106",
+            "e2e/test_agent_live_runs.py:110",
             None,
         );
         Object::None
@@ -463,7 +444,7 @@ fn r#test_tool_call_busca_web_real(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "e2e/test_agent_live_runs.py:125",
+            "e2e/test_agent_live_runs.py:129",
             None,
         );
         r#tool_calls = {
@@ -508,7 +489,7 @@ fn r#test_tool_call_busca_web_real(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "e2e/test_agent_live_runs.py:127",
+            "e2e/test_agent_live_runs.py:131",
             Some(object::fstring(vec![
                 object::str_("esperava uma chamada real a web_search, eventos: "),
                 object::format_value(&object::local(&r#events, "events"), "r", ""),
@@ -558,19 +539,16 @@ fn r#test_tool_call_busca_web_real(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "e2e/test_agent_live_runs.py:131",
+            "e2e/test_agent_live_runs.py:135",
             None,
         );
         object::assert_(
             &object::call_method(
-                &r#_assembled_text__call(Args::new(
-                    vec![object::local(&r#events, "events")],
-                    vec![],
-                )),
+                &r#_assembled_text(Args::new(vec![object::local(&r#events, "events")], vec![])),
                 "strip",
                 Args::new(vec![], vec![]),
             ),
-            "e2e/test_agent_live_runs.py:132",
+            "e2e/test_agent_live_runs.py:136",
             None,
         );
         Object::None
@@ -651,7 +629,7 @@ fn r#test_leitura_escrita_arquivo_real(__args: Args) -> Object {
                     &object::getitem(&object::local(&r#body, "body"), &object::str_("status")),
                     &object::str_("ok"),
                 ),
-                "e2e/test_agent_live_runs.py:152",
+                "e2e/test_agent_live_runs.py:156",
                 Some(object::local(&r#body, "body")),
             );
             r#workspace_id = object::getitem(
@@ -730,7 +708,7 @@ fn r#test_leitura_escrita_arquivo_real(__args: Args) -> Object {
                             vec![],
                         ),
                     ),
-                    "e2e/test_agent_live_runs.py:167",
+                    "e2e/test_agent_live_runs.py:171",
                     None,
                 );
                 object::assert_(
@@ -756,7 +734,7 @@ fn r#test_leitura_escrita_arquivo_real(__args: Args) -> Object {
                             vec![],
                         ),
                     )),
-                    "e2e/test_agent_live_runs.py:168",
+                    "e2e/test_agent_live_runs.py:172",
                     None,
                 );
                 r#written = object::div(
@@ -769,7 +747,7 @@ fn r#test_leitura_escrita_arquivo_real(__args: Args) -> Object {
                         "exists",
                         Args::new(vec![], vec![]),
                     ),
-                    "e2e/test_agent_live_runs.py:171",
+                    "e2e/test_agent_live_runs.py:175",
                     Some(object::fstring(vec![
                         object::str_("agente não criou nota.txt em "),
                         object::format_value(
@@ -790,7 +768,7 @@ fn r#test_leitura_escrita_arquivo_real(__args: Args) -> Object {
                             Args::new(vec![], vec![("encoding", object::str_("utf-8"))]),
                         ),
                     ),
-                    "e2e/test_agent_live_runs.py:174",
+                    "e2e/test_agent_live_runs.py:178",
                     None,
                 );
                 Flow::Normal
@@ -857,8 +835,7 @@ fn r#test_multiturno_com_contexto_real(__args: Args) -> Object {
                 ]),
             )],
         )));
-        r#thread_id =
-            r#_thread_id_of__call(Args::new(vec![object::local(&r#first, "first")], vec![]));
+        r#thread_id = r#_thread_id_of(Args::new(vec![object::local(&r#first, "first")], vec![]));
         object::assert_(
             &object::call(
                 &object::name("builtins.any"),
@@ -882,7 +859,7 @@ fn r#test_multiturno_com_contexto_real(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "e2e/test_agent_live_runs.py:199",
+            "e2e/test_agent_live_runs.py:203",
             None,
         );
         r#second = object::await_(r#_stream_chat(Args::new(
@@ -920,18 +897,15 @@ fn r#test_multiturno_com_contexto_real(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "e2e/test_agent_live_runs.py:206",
+            "e2e/test_agent_live_runs.py:210",
             None,
         );
         object::assert_(
             &object::in_(
                 &object::local(&r#codeword, "codeword"),
-                &r#_assembled_text__call(Args::new(
-                    vec![object::local(&r#second, "second")],
-                    vec![],
-                )),
+                &r#_assembled_text(Args::new(vec![object::local(&r#second, "second")], vec![])),
             ),
-            "e2e/test_agent_live_runs.py:207",
+            "e2e/test_agent_live_runs.py:211",
             None,
         );
         Object::None
@@ -1060,7 +1034,7 @@ fn r#test_erro_recuperavel_tool_args_invalidos_real(__args: Args) -> Object {
                             vec![],
                         ),
                     ),
-                    "e2e/test_agent_live_runs.py:244",
+                    "e2e/test_agent_live_runs.py:248",
                     None,
                 );
                 object::assert_(
@@ -1086,19 +1060,19 @@ fn r#test_erro_recuperavel_tool_args_invalidos_real(__args: Args) -> Object {
                             vec![],
                         ),
                     )),
-                    "e2e/test_agent_live_runs.py:245",
+                    "e2e/test_agent_live_runs.py:249",
                     None,
                 );
                 object::assert_(
                     &object::call_method(
-                        &r#_assembled_text__call(Args::new(
+                        &r#_assembled_text(Args::new(
                             vec![object::local(&r#events, "events")],
                             vec![],
                         )),
                         "strip",
                         Args::new(vec![], vec![]),
                     ),
-                    "e2e/test_agent_live_runs.py:246",
+                    "e2e/test_agent_live_runs.py:250",
                     None,
                 );
                 Flow::Normal
@@ -1144,7 +1118,7 @@ mod cases {
             || {
                 doubles::apply_decorator(&__const_requires_google());
                 let __fixture_live_backend = object::pending(
-                    "e2e/test_agent_live_runs.py:87",
+                    "e2e/test_agent_live_runs.py:91",
                     "async def test_qa_simples_real(live_backend: str) -> None:",
                 );
                 r#test_qa_simples_real(Args::new(
@@ -1162,7 +1136,7 @@ mod cases {
             "e2e/test_agent_live_runs.py::test_qa_content_ausente_erro_422",
             || {
                 let __fixture_live_backend = object::pending(
-                    "e2e/test_agent_live_runs.py:98",
+                    "e2e/test_agent_live_runs.py:102",
                     "async def test_qa_content_ausente_erro_422(live_backend: str) -> None:",
                 );
                 r#test_qa_content_ausente_erro_422(Args::new(
@@ -1182,7 +1156,7 @@ mod cases {
                 doubles::apply_decorator(&__const_requires_google());
                 doubles::apply_decorator(&__const_requires_tavily());
                 let __fixture_live_backend = object::pending(
-                    "e2e/test_agent_live_runs.py:116",
+                    "e2e/test_agent_live_runs.py:120",
                     "async def test_tool_call_busca_web_real(live_backend: str) -> None:",
                 );
                 r#test_tool_call_busca_web_real(Args::new(
@@ -1201,8 +1175,8 @@ mod cases {
             || {
                 doubles::apply_decorator(&__const_requires_google());
                 let __fixture_live_backend = object::pending(
-                    "e2e/test_agent_live_runs.py:141",
-                    "async def test_leitura_escrita_arquivo_real(live_backend: str, tmp_path) -> None:",
+                    "e2e/test_agent_live_runs.py:145",
+                    "async def test_leitura_escrita_arquivo_real(live_backend: str, tmp_path: Path) -> None:",
                 );
                 let __fixture_tmp_path = doubles::tmp_path_fixture();
                 r#test_leitura_escrita_arquivo_real(Args::new(
@@ -1224,7 +1198,7 @@ mod cases {
             || {
                 doubles::apply_decorator(&__const_requires_google());
                 let __fixture_live_backend = object::pending(
-                    "e2e/test_agent_live_runs.py:189",
+                    "e2e/test_agent_live_runs.py:193",
                     "async def test_multiturno_com_contexto_real(live_backend: str) -> None:",
                 );
                 r#test_multiturno_com_contexto_real(Args::new(
@@ -1243,7 +1217,7 @@ mod cases {
             || {
                 doubles::apply_decorator(&__const_requires_google());
                 let __fixture_live_backend = object::pending(
-                    "e2e/test_agent_live_runs.py:216",
+                    "e2e/test_agent_live_runs.py:220",
                     "async def test_erro_recuperavel_tool_args_invalidos_real(",
                 );
                 let __fixture_tmp_path = doubles::tmp_path_fixture();

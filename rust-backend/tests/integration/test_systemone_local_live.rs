@@ -93,7 +93,7 @@ fn r#_laya_model() -> String {
     if object::truthy(&object::local(&r#configured, "configured")) {
         return convert::to::<String>(
             &object::local(&r#configured, "configured"),
-            "integration/test_systemone_local_live.py:44",
+            "integration/test_systemone_local_live.py:46",
         );
     }
     return convert::to::<String>(
@@ -105,9 +105,9 @@ fn r#_laya_model() -> String {
                 object::str_("multilingual")
             }
         },
-        "integration/test_systemone_local_live.py:48",
+        "integration/test_systemone_local_live.py:50",
     );
-    convert::to::<String>(&Object::None, "integration/test_systemone_local_live.py:40")
+    convert::to::<String>(&Object::None, "integration/test_systemone_local_live.py:42")
 }
 
 fn r#_laya_model__call(__args: Args) -> Object {
@@ -137,9 +137,9 @@ fn r#_laya_api_key() -> Option<String> {
                 )
             }
         },
-        "integration/test_systemone_local_live.py:55",
+        "integration/test_systemone_local_live.py:57",
     );
-    convert::to::<Option<String>>(&Object::None, "integration/test_systemone_local_live.py:51")
+    convert::to::<Option<String>>(&Object::None, "integration/test_systemone_local_live.py:53")
 }
 
 fn r#_laya_api_key__call(__args: Args) -> Object {
@@ -149,7 +149,7 @@ fn r#_laya_api_key__call(__args: Args) -> Object {
 fn r#_laya_adapter(__args: Args) -> Object {
     object::assert_(
         &object::is_not(&__const__LAYA_URL(), &Object::None),
-        "integration/test_systemone_local_live.py:64",
+        "integration/test_systemone_local_live.py:66",
         None,
     );
     return object::call(
@@ -181,6 +181,7 @@ fn __class__ToolArgs() -> Object {
 }
 
 fn r#_read_fixture(__args: Args) -> Object {
+    let mut r#_args = __args.rest(0);
     let mut ___ = __args.rest_kw(&[]);
     object::coroutine(move || {
         return object::str_("fixture");
@@ -199,7 +200,7 @@ fn r#test_ollama_local_chat_contract(__args: Args) -> Object {
         let mut r#version = Object::Unbound;
         object::assert_(
             &object::is_not(&__const__OLLAMA_URL(), &Object::None),
-            "integration/test_systemone_local_live.py:89",
+            "integration/test_systemone_local_live.py:91",
             None,
         );
         r#base_url = object::call_method(
@@ -229,7 +230,7 @@ fn r#test_ollama_local_chat_contract(__args: Args) -> Object {
                     &object::getattr(&object::local(&r#version, "version"), "status_code"),
                     &Object::Int(200),
                 ),
-                "integration/test_systemone_local_live.py:93",
+                "integration/test_systemone_local_live.py:95",
                 Some(object::getattr(
                     &object::local(&r#version, "version"),
                     "text",
@@ -245,7 +246,7 @@ fn r#test_ollama_local_chat_contract(__args: Args) -> Object {
                     &object::getattr(&object::local(&r#tags, "tags"), "status_code"),
                     &Object::Int(200),
                 ),
-                "integration/test_systemone_local_live.py:95",
+                "integration/test_systemone_local_live.py:97",
                 Some(object::getattr(&object::local(&r#tags, "tags"), "text")),
             );
             r#names = {
@@ -271,7 +272,7 @@ fn r#test_ollama_local_chat_contract(__args: Args) -> Object {
             };
             object::assert_(
                 &object::in_(&__const__OLLAMA_MODEL(), &object::local(&r#names, "names")),
-                "integration/test_systemone_local_live.py:97",
+                "integration/test_systemone_local_live.py:99",
                 Some(object::fstring(vec![
                     object::str_("Modelo "),
                     object::format_value(&__const__OLLAMA_MODEL(), "r", ""),
@@ -314,7 +315,7 @@ fn r#test_ollama_local_chat_contract(__args: Args) -> Object {
                     &object::getattr(&object::local(&r#response, "response"), "status_code"),
                     &Object::Int(200),
                 ),
-                "integration/test_systemone_local_live.py:107",
+                "integration/test_systemone_local_live.py:109",
                 Some(object::getattr(
                     &object::local(&r#response, "response"),
                     "text",
@@ -355,7 +356,7 @@ fn r#test_ollama_local_chat_contract(__args: Args) -> Object {
                         __left
                     }
                 },
-                "integration/test_systemone_local_live.py:109",
+                "integration/test_systemone_local_live.py:111",
                 None,
             );
             Flow::Normal
@@ -378,7 +379,7 @@ fn r#test_ollama_local_preserves_vectora_identity(__args: Args) -> Object {
         let mut r#response = Object::Unbound;
         object::assert_(
             &object::is_not(&__const__OLLAMA_URL(), &Object::None),
-            "integration/test_systemone_local_live.py:124",
+            "integration/test_systemone_local_live.py:126",
             None,
         );
         let __manager5 = object::call(
@@ -444,7 +445,7 @@ fn r#test_ollama_local_preserves_vectora_identity(__args: Args) -> Object {
                     &object::getattr(&object::local(&r#response, "response"), "status_code"),
                     &Object::Int(200),
                 ),
-                "integration/test_systemone_local_live.py:147",
+                "integration/test_systemone_local_live.py:149",
                 Some(object::getattr(
                     &object::local(&r#response, "response"),
                     "text",
@@ -485,7 +486,7 @@ fn r#test_ollama_local_preserves_vectora_identity(__args: Args) -> Object {
                         __left
                     }
                 },
-                "integration/test_systemone_local_live.py:149",
+                "integration/test_systemone_local_live.py:151",
                 None,
             );
             r#normalized = object::call_method(
@@ -509,7 +510,7 @@ fn r#test_ollama_local_preserves_vectora_identity(__args: Args) -> Object {
                     &object::local(&r#normalized, "normalized"),
                     &object::set(vec![object::str_("sável"), object::str_("sável!")]),
                 ),
-                "integration/test_systemone_local_live.py:151",
+                "integration/test_systemone_local_live.py:153",
                 None,
             );
             object::assert_(
@@ -517,7 +518,7 @@ fn r#test_ollama_local_preserves_vectora_identity(__args: Args) -> Object {
                     &object::str_("vectora"),
                     &object::local(&r#normalized, "normalized"),
                 ),
-                "integration/test_systemone_local_live.py:152",
+                "integration/test_systemone_local_live.py:154",
                 None,
             );
             Flow::Normal
@@ -539,12 +540,12 @@ fn r#test_ollama_chat_client_executes_a_real_structured_tool_call(__args: Args) 
         let mut r#tool = Object::Unbound;
         object::assert_(
             &object::is_not(&__const__OLLAMA_URL(), &Object::None),
-            "integration/test_systemone_local_live.py:166",
+            "integration/test_systemone_local_live.py:168",
             None,
         );
         object::assert_(
             &object::is_not(&__const__OLLAMA_TOOLS_MODEL(), &Object::None),
-            "integration/test_systemone_local_live.py:167",
+            "integration/test_systemone_local_live.py:169",
             None,
         );
         r#tool = object::call(
@@ -703,7 +704,7 @@ fn r#test_ollama_chat_client_executes_a_real_structured_tool_call(__args: Args) 
                 &object::getattr(&object::local(&r#response, "response"), "finish_reason"),
                 &object::str_("tool_calls"),
             ),
-            "integration/test_systemone_local_live.py:208",
+            "integration/test_systemone_local_live.py:210",
             None,
         );
         object::assert_(
@@ -720,7 +721,7 @@ fn r#test_ollama_chat_client_executes_a_real_structured_tool_call(__args: Args) 
                 ),
                 &Object::Int(1),
             ),
-            "integration/test_systemone_local_live.py:209",
+            "integration/test_systemone_local_live.py:211",
             None,
         );
         object::assert_(
@@ -734,7 +735,7 @@ fn r#test_ollama_chat_client_executes_a_real_structured_tool_call(__args: Args) 
                 ),
                 &object::str_("file_read"),
             ),
-            "integration/test_systemone_local_live.py:210",
+            "integration/test_systemone_local_live.py:212",
             None,
         );
         object::assert_(
@@ -751,7 +752,7 @@ fn r#test_ollama_chat_client_executes_a_real_structured_tool_call(__args: Args) 
                     object::str_("/workspace/prova.txt"),
                 )]),
             ),
-            "integration/test_systemone_local_live.py:211",
+            "integration/test_systemone_local_live.py:213",
             None,
         );
         Object::None
@@ -766,7 +767,7 @@ fn r#test_laya_local_systemone_contract(__args: Args) -> Object {
         let mut r#response = Object::Unbound;
         object::assert_(
             &object::is_not(&__const__LAYA_URL(), &Object::None),
-            "integration/test_systemone_local_live.py:221",
+            "integration/test_systemone_local_live.py:223",
             None,
         );
         r#request = object::call(
@@ -834,7 +835,7 @@ fn r#test_laya_local_systemone_contract(__args: Args) -> Object {
                 )),
                 &Object::Bool(true),
             ),
-            "integration/test_systemone_local_live.py:237",
+            "integration/test_systemone_local_live.py:239",
             None,
         );
         r#response = object::await_(object::call_method(
@@ -851,7 +852,7 @@ fn r#test_laya_local_systemone_contract(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#answer, "answer"), "type"),
                 &object::str_("choice"),
             ),
-            "integration/test_systemone_local_live.py:240",
+            "integration/test_systemone_local_live.py:242",
             None,
         );
         object::assert_(
@@ -869,7 +870,7 @@ fn r#test_laya_local_systemone_contract(__args: Args) -> Object {
                 ),
                 &object::set(vec![object::str_("technical"), object::str_("billing")]),
             ),
-            "integration/test_systemone_local_live.py:241",
+            "integration/test_systemone_local_live.py:243",
             None,
         );
         Object::None
@@ -884,7 +885,7 @@ fn r#test_ollama_structured_decision_contract(__args: Args) -> Object {
         let mut r#schema = Object::Unbound;
         object::assert_(
             &object::is_not(&__const__OLLAMA_URL(), &Object::None),
-            "integration/test_systemone_local_live.py:247",
+            "integration/test_systemone_local_live.py:249",
             None,
         );
         r#schema = object::dict(vec![
@@ -986,7 +987,7 @@ fn r#test_ollama_structured_decision_contract(__args: Args) -> Object {
                     &object::getattr(&object::local(&r#response, "response"), "status_code"),
                     &Object::Int(200),
                 ),
-                "integration/test_systemone_local_live.py:275",
+                "integration/test_systemone_local_live.py:277",
                 Some(object::getattr(
                     &object::local(&r#response, "response"),
                     "text",
@@ -1019,7 +1020,7 @@ fn r#test_ollama_structured_decision_contract(__args: Args) -> Object {
                     ),
                     &object::set(vec![object::str_("technical"), object::str_("billing")]),
                 ),
-                "integration/test_systemone_local_live.py:277",
+                "integration/test_systemone_local_live.py:279",
                 None,
             );
             object::assert_(
@@ -1041,7 +1042,7 @@ fn r#test_ollama_structured_decision_contract(__args: Args) -> Object {
                             && object::truthy(&object::le(&__c1, &__c2)),
                     )
                 },
-                "integration/test_systemone_local_live.py:278",
+                "integration/test_systemone_local_live.py:280",
                 None,
             );
             object::assert_(
@@ -1072,7 +1073,7 @@ fn r#test_ollama_structured_decision_contract(__args: Args) -> Object {
                         __left
                     }
                 },
-                "integration/test_systemone_local_live.py:279",
+                "integration/test_systemone_local_live.py:281",
                 None,
             );
             Flow::Normal
@@ -1094,7 +1095,7 @@ fn r#test_laya_returns_all_typed_decision_kinds(__args: Args) -> Object {
         let mut r#response = Object::Unbound;
         object::assert_(
             &object::is_not(&__const__LAYA_URL(), &Object::None),
-            "integration/test_systemone_local_live.py:285",
+            "integration/test_systemone_local_live.py:287",
             None,
         );
         r#request = object::call(
@@ -1212,7 +1213,7 @@ fn r#test_laya_returns_all_typed_decision_kinds(__args: Args) -> Object {
                     ),
                 ),
             ),
-            "integration/test_systemone_local_live.py:308",
+            "integration/test_systemone_local_live.py:310",
             None,
         );
         object::assert_(
@@ -1226,7 +1227,7 @@ fn r#test_laya_returns_all_typed_decision_kinds(__args: Args) -> Object {
                 ),
                 &object::str_("choice"),
             ),
-            "integration/test_systemone_local_live.py:309",
+            "integration/test_systemone_local_live.py:311",
             None,
         );
         object::assert_(
@@ -1240,7 +1241,7 @@ fn r#test_laya_returns_all_typed_decision_kinds(__args: Args) -> Object {
                 ),
                 &object::str_("score"),
             ),
-            "integration/test_systemone_local_live.py:310",
+            "integration/test_systemone_local_live.py:312",
             None,
         );
         object::assert_(
@@ -1254,7 +1255,7 @@ fn r#test_laya_returns_all_typed_decision_kinds(__args: Args) -> Object {
                 ),
                 &object::str_("noul"),
             ),
-            "integration/test_systemone_local_live.py:311",
+            "integration/test_systemone_local_live.py:313",
             None,
         );
         for __item8 in object::iter(&object::call_method(
@@ -1278,7 +1279,7 @@ fn r#test_laya_returns_all_typed_decision_kinds(__args: Args) -> Object {
                                 && object::truthy(&object::le(&__c1, &__c2)),
                         )
                     },
-                    "integration/test_systemone_local_live.py:314",
+                    "integration/test_systemone_local_live.py:316",
                     None,
                 );
             }
@@ -1478,7 +1479,7 @@ fn r#test_selected_decision_adapter_live_contract(__args: Args) -> Object {
                 "is_ready",
                 Args::new(vec![], vec![]),
             )),
-            "integration/test_systemone_local_live.py:356",
+            "integration/test_systemone_local_live.py:361",
             Some(object::str_("configured adapter must be healthy")),
         );
         object::call_method(
@@ -1667,7 +1668,7 @@ fn r#test_selected_decision_adapter_live_contract(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "response"),
                 &Object::None,
             ),
-            "integration/test_systemone_local_live.py:383",
+            "integration/test_systemone_local_live.py:388",
             Some(object::str_("live evaluation must produce typed evidence")),
         );
         r#answer = object::getitem(
@@ -1688,7 +1689,7 @@ fn r#test_selected_decision_adapter_live_contract(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "integration/test_systemone_local_live.py:385",
+            "integration/test_systemone_local_live.py:390",
             None,
         );
         object::assert_(
@@ -1701,7 +1702,7 @@ fn r#test_selected_decision_adapter_live_contract(__args: Args) -> Object {
                         && object::truthy(&object::le(&__c1, &__c2)),
                 )
             },
-            "integration/test_systemone_local_live.py:386",
+            "integration/test_systemone_local_live.py:391",
             None,
         );
         object::assert_(
@@ -1709,7 +1710,7 @@ fn r#test_selected_decision_adapter_live_contract(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#answer, "answer"), "confidence"),
                 &Object::None,
             ),
-            "integration/test_systemone_local_live.py:387",
+            "integration/test_systemone_local_live.py:392",
             None,
         );
         object::assert_(
@@ -1722,7 +1723,7 @@ fn r#test_selected_decision_adapter_live_contract(__args: Args) -> Object {
                         && object::truthy(&object::le(&__c1, &__c2)),
                 )
             },
-            "integration/test_systemone_local_live.py:388",
+            "integration/test_systemone_local_live.py:393",
             None,
         );
         object::assert_(
@@ -1734,7 +1735,7 @@ fn r#test_selected_decision_adapter_live_contract(__args: Args) -> Object {
                     __left
                 }
             },
-            "integration/test_systemone_local_live.py:389",
+            "integration/test_systemone_local_live.py:394",
             None,
         );
         Object::None
@@ -1873,7 +1874,7 @@ mod cases {
             || {
                 let __fixture_monkeypatch = doubles::monkeypatch_fixture();
                 let __fixture_record_testsuite_property = object::pending(
-                    "integration/test_systemone_local_live.py:321",
+                    "integration/test_systemone_local_live.py:323",
                     "async def test_selected_decision_adapter_live_contract(",
                 );
                 r#test_selected_decision_adapter_live_contract(Args::new(
@@ -1900,7 +1901,7 @@ mod cases {
             || {
                 let __fixture_monkeypatch = doubles::monkeypatch_fixture();
                 let __fixture_record_testsuite_property = object::pending(
-                    "integration/test_systemone_local_live.py:321",
+                    "integration/test_systemone_local_live.py:323",
                     "async def test_selected_decision_adapter_live_contract(",
                 );
                 r#test_selected_decision_adapter_live_contract(Args::new(
@@ -1927,7 +1928,7 @@ mod cases {
             || {
                 let __fixture_monkeypatch = doubles::monkeypatch_fixture();
                 let __fixture_record_testsuite_property = object::pending(
-                    "integration/test_systemone_local_live.py:321",
+                    "integration/test_systemone_local_live.py:323",
                     "async def test_selected_decision_adapter_live_contract(",
                 );
                 r#test_selected_decision_adapter_live_contract(Args::new(
@@ -1954,7 +1955,7 @@ mod cases {
             || {
                 let __fixture_monkeypatch = doubles::monkeypatch_fixture();
                 let __fixture_record_testsuite_property = object::pending(
-                    "integration/test_systemone_local_live.py:321",
+                    "integration/test_systemone_local_live.py:323",
                     "async def test_selected_decision_adapter_live_contract(",
                 );
                 r#test_selected_decision_adapter_live_contract(Args::new(
@@ -1981,7 +1982,7 @@ mod cases {
             || {
                 let __fixture_monkeypatch = doubles::monkeypatch_fixture();
                 let __fixture_record_testsuite_property = object::pending(
-                    "integration/test_systemone_local_live.py:321",
+                    "integration/test_systemone_local_live.py:323",
                     "async def test_selected_decision_adapter_live_contract(",
                 );
                 r#test_selected_decision_adapter_live_contract(Args::new(
@@ -2008,7 +2009,7 @@ mod cases {
             || {
                 let __fixture_monkeypatch = doubles::monkeypatch_fixture();
                 let __fixture_record_testsuite_property = object::pending(
-                    "integration/test_systemone_local_live.py:321",
+                    "integration/test_systemone_local_live.py:323",
                     "async def test_selected_decision_adapter_live_contract(",
                 );
                 r#test_selected_decision_adapter_live_contract(Args::new(
@@ -2035,7 +2036,7 @@ mod cases {
             || {
                 let __fixture_monkeypatch = doubles::monkeypatch_fixture();
                 let __fixture_record_testsuite_property = object::pending(
-                    "integration/test_systemone_local_live.py:321",
+                    "integration/test_systemone_local_live.py:323",
                     "async def test_selected_decision_adapter_live_contract(",
                 );
                 r#test_selected_decision_adapter_live_contract(Args::new(
@@ -2062,7 +2063,7 @@ mod cases {
             || {
                 let __fixture_monkeypatch = doubles::monkeypatch_fixture();
                 let __fixture_record_testsuite_property = object::pending(
-                    "integration/test_systemone_local_live.py:321",
+                    "integration/test_systemone_local_live.py:323",
                     "async def test_selected_decision_adapter_live_contract(",
                 );
                 r#test_selected_decision_adapter_live_contract(Args::new(

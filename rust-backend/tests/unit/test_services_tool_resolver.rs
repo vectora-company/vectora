@@ -111,7 +111,7 @@ fn r#test_local_user_gets_all_tools(__args: Args) -> Object {
                     object::str_("grep"),
                 ]),
             ),
-            "unit/test_services_tool_resolver.py:34",
+            "unit/test_services_tool_resolver.py:39",
             None,
         );
         Object::None
@@ -183,7 +183,7 @@ fn r#test_filters_disabled_tools(__args: Args) -> Object {
         };
         object::assert_(
             &object::not_in(&object::str_("terminal"), &object::local(&r#names, "names")),
-            "unit/test_services_tool_resolver.py:51",
+            "unit/test_services_tool_resolver.py:58",
             None,
         );
         object::assert_(
@@ -191,12 +191,12 @@ fn r#test_filters_disabled_tools(__args: Args) -> Object {
                 &object::str_("file_read"),
                 &object::local(&r#names, "names"),
             ),
-            "unit/test_services_tool_resolver.py:52",
+            "unit/test_services_tool_resolver.py:59",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("grep"), &object::local(&r#names, "names")),
-            "unit/test_services_tool_resolver.py:53",
+            "unit/test_services_tool_resolver.py:60",
             None,
         );
         Object::None
@@ -271,7 +271,7 @@ fn r#test_appends_mcp_tools(__args: Args) -> Object {
                 &object::str_("mcp_search"),
                 &object::local(&r#names, "names"),
             ),
-            "unit/test_services_tool_resolver.py:67",
+            "unit/test_services_tool_resolver.py:76",
             None,
         );
         object::assert_(
@@ -283,7 +283,7 @@ fn r#test_appends_mcp_tools(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_services_tool_resolver.py:68",
+            "unit/test_services_tool_resolver.py:77",
             None,
         );
         object::assert_(
@@ -291,7 +291,7 @@ fn r#test_appends_mcp_tools(__args: Args) -> Object {
                 &object::str_("file_read"),
                 &object::local(&r#names, "names"),
             ),
-            "unit/test_services_tool_resolver.py:70",
+            "unit/test_services_tool_resolver.py:79",
             None,
         );
         Object::None
@@ -368,7 +368,7 @@ fn r#test_mcp_failure_degrades_to_builtins(__args: Args) -> Object {
                     object::str_("grep"),
                 ]),
             ),
-            "unit/test_services_tool_resolver.py:84",
+            "unit/test_services_tool_resolver.py:95",
             None,
         );
         Object::None
@@ -404,6 +404,7 @@ fn r#test_workspace_skill_resolution_usa_diretorio_autorizado(__args: Args) -> O
             move |__args: Args| -> Object {
                 let r#_no_mcp = r#_no_mcp.clone();
                 let mut r#_uid = __args.bind(0, "_uid", None);
+                let mut r#_args = __args.rest(1);
                 let mut r#_kwargs = __args.rest_kw(&["_uid"]);
                 object::coroutine(move || {
                     return object::list(vec![]);
@@ -491,7 +492,7 @@ fn r#test_workspace_skill_resolution_usa_diretorio_autorizado(__args: Args) -> O
                 ),
                 &object::str_("C:/workspaces/demo"),
             ),
-            "unit/test_services_tool_resolver.py:111",
+            "unit/test_services_tool_resolver.py:124",
             None,
         );
         Object::None

@@ -77,7 +77,7 @@ fn r#TestSpanContextManager__test_span_records_on_success(__args: Args) -> Objec
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_services_tracer.py:37",
+            "unit/test_services_tracer.py:40",
             None,
         );
         object::assert_(
@@ -88,7 +88,7 @@ fn r#TestSpanContextManager__test_span_records_on_success(__args: Args) -> Objec
                 ),
                 &object::str_("test_node"),
             ),
-            "unit/test_services_tracer.py:38",
+            "unit/test_services_tracer.py:41",
             None,
         );
         object::assert_(
@@ -99,7 +99,7 @@ fn r#TestSpanContextManager__test_span_records_on_success(__args: Args) -> Objec
                 ),
                 &object::str_("call"),
             ),
-            "unit/test_services_tracer.py:39",
+            "unit/test_services_tracer.py:42",
             None,
         );
         object::assert_(
@@ -110,7 +110,7 @@ fn r#TestSpanContextManager__test_span_records_on_success(__args: Args) -> Objec
                 ),
                 &object::str_("ok"),
             ),
-            "unit/test_services_tracer.py:40",
+            "unit/test_services_tracer.py:43",
             None,
         );
         object::assert_(
@@ -121,7 +121,7 @@ fn r#TestSpanContextManager__test_span_records_on_success(__args: Args) -> Objec
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_services_tracer.py:41",
+            "unit/test_services_tracer.py:44",
             None,
         );
         Object::None
@@ -160,13 +160,19 @@ fn r#TestSpanContextManager__test_span_records_duration(__args: Args) -> Object 
         ));
         object::assert_(
             &object::ge(
-                &object::getitem(
-                    &object::getitem(&object::local(&r#spans, "spans"), &Object::Int(0)),
-                    &object::str_("duration_ms"),
+                &object::call(
+                    &object::name("backend.vtypes.contracts.as_int"),
+                    Args::new(
+                        vec![object::getitem(
+                            &object::getitem(&object::local(&r#spans, "spans"), &Object::Int(0)),
+                            &object::str_("duration_ms"),
+                        )],
+                        vec![],
+                    ),
                 ),
                 &Object::Int(5),
             ),
-            "unit/test_services_tracer.py:49",
+            "unit/test_services_tracer.py:52",
             None,
         );
         Object::None
@@ -225,15 +231,21 @@ fn r#TestSpanContextManager__test_span_marks_error_on_exception(__args: Args) ->
                 ),
                 &object::str_("error"),
             ),
-            "unit/test_services_tracer.py:58",
+            "unit/test_services_tracer.py:61",
             None,
         );
         r#meta = object::call(
             &object::name("json.loads"),
             Args::new(
-                vec![object::getitem(
-                    &object::getitem(&object::local(&r#spans, "spans"), &Object::Int(0)),
-                    &object::str_("metadata"),
+                vec![object::call(
+                    &object::name("tests.json_values.as_str"),
+                    Args::new(
+                        vec![object::getitem(
+                            &object::getitem(&object::local(&r#spans, "spans"), &Object::Int(0)),
+                            &object::str_("metadata"),
+                        )],
+                        vec![],
+                    ),
                 )],
                 vec![],
             ),
@@ -247,7 +259,7 @@ fn r#TestSpanContextManager__test_span_marks_error_on_exception(__args: Args) ->
                 ),
                 &object::str_("ValueError"),
             ),
-            "unit/test_services_tracer.py:60",
+            "unit/test_services_tracer.py:63",
             None,
         );
         Object::None
@@ -299,9 +311,15 @@ fn r#TestSpanContextManager__test_span_set_stores_metadata(__args: Args) -> Obje
         r#meta = object::call(
             &object::name("json.loads"),
             Args::new(
-                vec![object::getitem(
-                    &object::getitem(&object::local(&r#spans, "spans"), &Object::Int(0)),
-                    &object::str_("metadata"),
+                vec![object::call(
+                    &object::name("tests.json_values.as_str"),
+                    Args::new(
+                        vec![object::getitem(
+                            &object::getitem(&object::local(&r#spans, "spans"), &Object::Int(0)),
+                            &object::str_("metadata"),
+                        )],
+                        vec![],
+                    ),
                 )],
                 vec![],
             ),
@@ -311,7 +329,7 @@ fn r#TestSpanContextManager__test_span_set_stores_metadata(__args: Args) -> Obje
                 &object::getitem(&object::local(&r#meta, "meta"), &object::str_("routing")),
                 &object::str_("search"),
             ),
-            "unit/test_services_tracer.py:69",
+            "unit/test_services_tracer.py:72",
             None,
         );
         object::assert_(
@@ -319,7 +337,7 @@ fn r#TestSpanContextManager__test_span_set_stores_metadata(__args: Args) -> Obje
                 &object::getitem(&object::local(&r#meta, "meta"), &object::str_("query_len")),
                 &Object::Int(50),
             ),
-            "unit/test_services_tracer.py:70",
+            "unit/test_services_tracer.py:73",
             None,
         );
         Object::None
@@ -374,7 +392,7 @@ fn r#TestSpanContextManager__test_span_set_in_out_tokens(__args: Args) -> Object
                 ),
                 &Object::Int(100),
             ),
-            "unit/test_services_tracer.py:78",
+            "unit/test_services_tracer.py:81",
             None,
         );
         object::assert_(
@@ -385,7 +403,7 @@ fn r#TestSpanContextManager__test_span_set_in_out_tokens(__args: Args) -> Object
                 ),
                 &Object::Int(40),
             ),
-            "unit/test_services_tracer.py:79",
+            "unit/test_services_tracer.py:82",
             None,
         );
         Object::None
@@ -431,7 +449,7 @@ fn r#TestSpanContextManager__test_span_set_custom_status(__args: Args) -> Object
                 ),
                 &object::str_("quota_error"),
             ),
-            "unit/test_services_tracer.py:87",
+            "unit/test_services_tracer.py:90",
             None,
         );
         Object::None
@@ -472,7 +490,7 @@ fn r#TestSpanContextManager__test_span_no_session_id(__args: Args) -> Object {
                 ),
                 &Object::None,
             ),
-            "unit/test_services_tracer.py:95",
+            "unit/test_services_tracer.py:98",
             None,
         );
         Object::None
@@ -543,7 +561,7 @@ fn r#TestSpanContextManager__test_multiple_spans_same_session(__args: Args) -> O
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_services_tracer.py:107",
+            "unit/test_services_tracer.py:110",
             None,
         );
         r#nodes = {
@@ -563,7 +581,7 @@ fn r#TestSpanContextManager__test_multiple_spans_same_session(__args: Args) -> O
                 &object::local(&r#nodes, "nodes"),
                 &object::set(vec![object::str_("a"), object::str_("b")]),
             ),
-            "unit/test_services_tracer.py:109",
+            "unit/test_services_tracer.py:112",
             None,
         );
         Object::None
@@ -687,7 +705,7 @@ fn r#TestRecordSync__test_record_sync_creates_span(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_services_tracer.py:118",
+            "unit/test_services_tracer.py:121",
             None,
         );
         object::assert_(
@@ -701,7 +719,7 @@ fn r#TestRecordSync__test_record_sync_creates_span(__args: Args) -> Object {
                     Args::new(vec![Object::Float(500.0)], vec![("abs", Object::Int(1))]),
                 ),
             ),
-            "unit/test_services_tracer.py:119",
+            "unit/test_services_tracer.py:122",
             None,
         );
         Object::None
@@ -754,7 +772,7 @@ fn r#TestRecordSync__test_record_sync_with_status_error(__args: Args) -> Object 
                 ),
                 &object::str_("error"),
             ),
-            "unit/test_services_tracer.py:126",
+            "unit/test_services_tracer.py:129",
             None,
         );
         Object::None
@@ -791,7 +809,7 @@ fn r#TestRecordSync__test_record_sync_with_session_id(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_services_tracer.py:132",
+            "unit/test_services_tracer.py:135",
             None,
         );
         Object::None
@@ -923,7 +941,7 @@ fn r#TestQueryMethods__test_get_session_returns_only_matching(__args: Args) -> O
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_services_tracer.py:151",
+            "unit/test_services_tracer.py:154",
             None,
         );
         object::assert_(
@@ -934,7 +952,7 @@ fn r#TestQueryMethods__test_get_session_returns_only_matching(__args: Args) -> O
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_services_tracer.py:152",
+            "unit/test_services_tracer.py:155",
             None,
         );
         Object::None
@@ -978,7 +996,7 @@ fn r#TestQueryMethods__test_get_recent_respects_limit(__args: Args) -> Object {
                 ),
                 &Object::Int(3),
             ),
-            "unit/test_services_tracer.py:161",
+            "unit/test_services_tracer.py:164",
             None,
         );
         Object::None
@@ -997,7 +1015,7 @@ fn r#TestQueryMethods__test_get_session_empty_returns_empty(__args: Args) -> Obj
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#spans, "spans"), &object::list(vec![])),
-            "unit/test_services_tracer.py:166",
+            "unit/test_services_tracer.py:169",
             None,
         );
         Object::None
@@ -1016,7 +1034,7 @@ fn r#TestQueryMethods__test_get_recent_on_empty_db_returns_empty(__args: Args) -
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#spans, "spans"), &object::list(vec![])),
-            "unit/test_services_tracer.py:171",
+            "unit/test_services_tracer.py:176",
             None,
         );
         Object::None
@@ -1049,7 +1067,7 @@ fn r#TestQueryMethods__test_get_recent_on_missing_db_returns_empty(__args: Args)
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#spans, "spans"), &object::list(vec![])),
-            "unit/test_services_tracer.py:178",
+            "unit/test_services_tracer.py:183",
             None,
         );
         Object::None
@@ -1147,7 +1165,7 @@ fn r#TestClearMethods__test_clear_session_removes_only_target(__args: Args) -> O
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#removed, "removed"), &Object::Int(1)),
-            "unit/test_services_tracer.py:190",
+            "unit/test_services_tracer.py:195",
             None,
         );
         object::assert_(
@@ -1159,7 +1177,7 @@ fn r#TestClearMethods__test_clear_session_removes_only_target(__args: Args) -> O
                 )),
                 &object::list(vec![]),
             ),
-            "unit/test_services_tracer.py:191",
+            "unit/test_services_tracer.py:196",
             None,
         );
         object::assert_(
@@ -1177,7 +1195,7 @@ fn r#TestClearMethods__test_clear_session_removes_only_target(__args: Args) -> O
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_services_tracer.py:192",
+            "unit/test_services_tracer.py:197",
             None,
         );
         Object::None
@@ -1226,7 +1244,7 @@ fn r#TestClearMethods__test_clear_all_removes_everything(__args: Args) -> Object
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#removed, "removed"), &Object::Int(2)),
-            "unit/test_services_tracer.py:202",
+            "unit/test_services_tracer.py:207",
             None,
         );
         object::assert_(
@@ -1238,7 +1256,7 @@ fn r#TestClearMethods__test_clear_all_removes_everything(__args: Args) -> Object
                 )),
                 &object::list(vec![]),
             ),
-            "unit/test_services_tracer.py:203",
+            "unit/test_services_tracer.py:208",
             None,
         );
         Object::None
@@ -1257,7 +1275,7 @@ fn r#TestClearMethods__test_clear_session_nonexistent_returns_zero(__args: Args)
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#removed, "removed"), &Object::Int(0)),
-            "unit/test_services_tracer.py:208",
+            "unit/test_services_tracer.py:215",
             None,
         );
         Object::None
@@ -1290,7 +1308,7 @@ fn r#TestClearMethods__test_clear_all_on_missing_db_returns_zero(__args: Args) -
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#removed, "removed"), &Object::Int(0)),
-            "unit/test_services_tracer.py:214",
+            "unit/test_services_tracer.py:221",
             None,
         );
         Object::None
@@ -1352,7 +1370,7 @@ fn r#TestSingleton__test_module_singleton_exists(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_services_tracer.py:220",
+        "unit/test_services_tracer.py:227",
         None,
     );
     Object::None
@@ -1365,7 +1383,7 @@ fn r#TestSingleton__test_two_imports_same_object(__args: Args) -> Object {
             &object::name("backend.persistence.tracer.tracer"),
             &object::name("backend.persistence.tracer.tracer"),
         ),
-        "unit/test_services_tracer.py:226",
+        "unit/test_services_tracer.py:233",
         None,
     );
     Object::None
@@ -1418,7 +1436,7 @@ fn r#TestSingleton__test_singleton_can_record_and_query(__args: Args) -> Object 
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_services_tracer.py:235",
+            "unit/test_services_tracer.py:242",
             None,
         );
         object::assert_(
@@ -1429,7 +1447,7 @@ fn r#TestSingleton__test_singleton_can_record_and_query(__args: Args) -> Object 
                 ),
                 &object::str_("singleton_node"),
             ),
-            "unit/test_services_tracer.py:236",
+            "unit/test_services_tracer.py:243",
             None,
         );
         Object::None

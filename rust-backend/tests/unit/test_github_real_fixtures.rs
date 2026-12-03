@@ -102,15 +102,15 @@ fn r#_raw(name__arg: String) -> String {
             "read_text",
             Args::new(vec![], vec![("encoding", object::str_("utf-8"))]),
         ),
-        "unit/test_github_real_fixtures.py:46",
+        "unit/test_github_real_fixtures.py:51",
     );
-    convert::to::<String>(&Object::None, "unit/test_github_real_fixtures.py:45")
+    convert::to::<String>(&Object::None, "unit/test_github_real_fixtures.py:50")
 }
 
 fn r#_raw__call(__args: Args) -> Object {
     Object::from(r#_raw(convert::to::<String>(
         &__args.bind(0, "name", None),
-        "unit/test_github_real_fixtures.py:45",
+        "unit/test_github_real_fixtures.py:50",
     )))
 }
 
@@ -132,7 +132,7 @@ fn r#_api(__args: Args) -> Object {
 
 fn r#_request(__args: Args) -> Object {
     return object::call(
-        &object::name("types.SimpleNamespace"),
+        &object::name("tests.fake_requests.fake_request"),
         Args::new(
             vec![],
             vec![(
@@ -208,7 +208,7 @@ fn r#gh_output(__args: Args) -> Object {
                         ),
                         &__const_READ_ONLY(),
                     ),
-                    "unit/test_github_real_fixtures.py:65",
+                    "unit/test_github_real_fixtures.py:75",
                     Some(object::fstring(vec![
                         object::str_("operação fora da leitura: "),
                         object::format_value(&object::local(&r#args, "args"), "", ""),
@@ -637,7 +637,7 @@ fn r#test_run_list_real_has_a_finished_and_an_in_progress_run(__args: Args) -> O
                 &object::getattr(&object::local(&r#response, "response"), "status"),
                 &object::str_("ok"),
             ),
-            "unit/test_github_real_fixtures.py:123",
+            "unit/test_github_real_fixtures.py:135",
             None,
         );
         r#by_status = {
@@ -666,7 +666,7 @@ fn r#test_run_list_real_has_a_finished_and_an_in_progress_run(__args: Args) -> O
                 ),
                 &object::str_("success"),
             ),
-            "unit/test_github_real_fixtures.py:125",
+            "unit/test_github_real_fixtures.py:137",
             None,
         );
         object::assert_(
@@ -680,7 +680,7 @@ fn r#test_run_list_real_has_a_finished_and_an_in_progress_run(__args: Args) -> O
                 ),
                 &object::str_(""),
             ),
-            "unit/test_github_real_fixtures.py:127",
+            "unit/test_github_real_fixtures.py:139",
             None,
         );
         object::assert_(
@@ -719,7 +719,7 @@ fn r#test_run_list_real_has_a_finished_and_an_in_progress_run(__args: Args) -> O
                     vec![],
                 ),
             ),
-            "unit/test_github_real_fixtures.py:128",
+            "unit/test_github_real_fixtures.py:140",
             None,
         );
         Object::None
@@ -778,7 +778,7 @@ fn r#test_run_detail_real_maps_jobs_and_steps(__args: Args) -> Object {
                     __left
                 }
             },
-            "unit/test_github_real_fixtures.py:137",
+            "unit/test_github_real_fixtures.py:151",
             None,
         );
         r#run = object::getattr(&object::local(&r#response, "response"), "run");
@@ -795,7 +795,7 @@ fn r#test_run_detail_real_maps_jobs_and_steps(__args: Args) -> Object {
                     Object::Int(1),
                 ]),
             ),
-            "unit/test_github_real_fixtures.py:139",
+            "unit/test_github_real_fixtures.py:153",
             None,
         );
         object::assert_(
@@ -809,7 +809,7 @@ fn r#test_run_detail_real_maps_jobs_and_steps(__args: Args) -> Object {
                 ),
                 &Object::Int(5),
             ),
-            "unit/test_github_real_fixtures.py:140",
+            "unit/test_github_real_fixtures.py:154",
             None,
         );
         r#with_steps = {
@@ -826,7 +826,7 @@ fn r#test_run_detail_real_maps_jobs_and_steps(__args: Args) -> Object {
         };
         object::assert_(
             &object::local(&r#with_steps, "with_steps"),
-            "unit/test_github_real_fixtures.py:142",
+            "unit/test_github_real_fixtures.py:156",
             None,
         );
         for __item5 in object::iter(&object::local(&r#with_steps, "with_steps")) {
@@ -863,7 +863,7 @@ fn r#test_run_detail_real_maps_jobs_and_steps(__args: Args) -> Object {
                         __left
                     }
                 },
-                "unit/test_github_real_fixtures.py:145",
+                "unit/test_github_real_fixtures.py:159",
                 None,
             );
             object::assert_(
@@ -886,7 +886,7 @@ fn r#test_run_detail_real_maps_jobs_and_steps(__args: Args) -> Object {
                         vec![],
                     ),
                 ),
-                "unit/test_github_real_fixtures.py:146",
+                "unit/test_github_real_fixtures.py:160",
                 None,
             );
             object::assert_(
@@ -911,7 +911,7 @@ fn r#test_run_detail_real_maps_jobs_and_steps(__args: Args) -> Object {
                         vec![],
                     ),
                 ),
-                "unit/test_github_real_fixtures.py:147",
+                "unit/test_github_real_fixtures.py:161",
                 None,
             );
         }
@@ -958,7 +958,7 @@ fn r#test_run_detail_real_skipped_jobs_have_no_steps_and_do_not_break(__args: Ar
                 &object::getattr(&object::local(&r#response, "response"), "run"),
                 &Object::None,
             ),
-            "unit/test_github_real_fixtures.py:158",
+            "unit/test_github_real_fixtures.py:172",
             None,
         );
         r#skipped = {
@@ -1006,7 +1006,7 @@ fn r#test_run_detail_real_skipped_jobs_have_no_steps_and_do_not_break(__args: Ar
                     __left
                 }
             },
-            "unit/test_github_real_fixtures.py:160",
+            "unit/test_github_real_fixtures.py:174",
             None,
         );
         Object::None
@@ -1033,7 +1033,7 @@ fn r#test_workflows_real_are_listed(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#response, "response"), "status"),
                 &object::str_("ok"),
             ),
-            "unit/test_github_real_fixtures.py:168",
+            "unit/test_github_real_fixtures.py:184",
             None,
         );
         object::assert_(
@@ -1072,7 +1072,7 @@ fn r#test_workflows_real_are_listed(__args: Args) -> Object {
                     __left
                 }
             },
-            "unit/test_github_real_fixtures.py:169",
+            "unit/test_github_real_fixtures.py:185",
             None,
         );
         Object::None
@@ -1115,7 +1115,7 @@ fn r#test_job_log_real_keeps_the_text_as_gh_prints_it(__args: Args) -> Object {
                     __left
                 }
             },
-            "unit/test_github_real_fixtures.py:177",
+            "unit/test_github_real_fixtures.py:195",
             None,
         );
         object::assert_(
@@ -1126,7 +1126,7 @@ fn r#test_job_log_real_keeps_the_text_as_gh_prints_it(__args: Args) -> Object {
                     vec![],
                 )),
             ),
-            "unit/test_github_real_fixtures.py:178",
+            "unit/test_github_real_fixtures.py:196",
             None,
         );
         r#first = object::getitem(
@@ -1157,7 +1157,7 @@ fn r#test_job_log_real_keeps_the_text_as_gh_prints_it(__args: Args) -> Object {
                     )
                 }
             },
-            "unit/test_github_real_fixtures.py:181",
+            "unit/test_github_real_fixtures.py:199",
             None,
         );
         object::assert_(
@@ -1190,7 +1190,7 @@ fn r#test_job_log_real_keeps_the_text_as_gh_prints_it(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_github_real_fixtures.py:182",
+            "unit/test_github_real_fixtures.py:200",
             None,
         );
         Object::None
@@ -1229,7 +1229,7 @@ fn r#test_pull_list_real_without_checks_payload(__args: Args) -> Object {
                     __left
                 }
             },
-            "unit/test_github_real_fixtures.py:190",
+            "unit/test_github_real_fixtures.py:210",
             None,
         );
         r#pull = object::getitem(
@@ -1252,7 +1252,7 @@ fn r#test_pull_list_real_without_checks_payload(__args: Args) -> Object {
                     __left
                 }
             },
-            "unit/test_github_real_fixtures.py:192",
+            "unit/test_github_real_fixtures.py:212",
             None,
         );
         object::assert_(
@@ -1289,7 +1289,7 @@ fn r#test_pull_list_real_without_checks_payload(__args: Args) -> Object {
                     __left
                 }
             },
-            "unit/test_github_real_fixtures.py:194",
+            "unit/test_github_real_fixtures.py:214",
             None,
         );
         Object::None
@@ -1345,7 +1345,7 @@ fn r#test_pull_detail_real_maps_commits_files_comments_and_milestone(__args: Arg
                     __left
                 }
             },
-            "unit/test_github_real_fixtures.py:207",
+            "unit/test_github_real_fixtures.py:227",
             None,
         );
         r#pull = object::getattr(&object::local(&r#response, "response"), "pull");
@@ -1354,7 +1354,7 @@ fn r#test_pull_detail_real_maps_commits_files_comments_and_milestone(__args: Arg
                 &object::getattr(&object::local(&r#pull, "pull"), "number"),
                 &object::local(&r#number, "number"),
             ),
-            "unit/test_github_real_fixtures.py:209",
+            "unit/test_github_real_fixtures.py:229",
             None,
         );
         object::assert_(
@@ -1385,7 +1385,7 @@ fn r#test_pull_detail_real_maps_commits_files_comments_and_milestone(__args: Arg
                     __left
                 }
             },
-            "unit/test_github_real_fixtures.py:210",
+            "unit/test_github_real_fixtures.py:230",
             None,
         );
         object::assert_(
@@ -1403,7 +1403,7 @@ fn r#test_pull_detail_real_maps_commits_files_comments_and_milestone(__args: Arg
                     __left
                 }
             },
-            "unit/test_github_real_fixtures.py:211",
+            "unit/test_github_real_fixtures.py:231",
             None,
         );
         object::assert_(
@@ -1421,12 +1421,12 @@ fn r#test_pull_detail_real_maps_commits_files_comments_and_milestone(__args: Arg
                     __left
                 }
             },
-            "unit/test_github_real_fixtures.py:212",
+            "unit/test_github_real_fixtures.py:232",
             None,
         );
         object::assert_(
             &object::getattr(&object::local(&r#pull, "pull"), "milestone"),
-            "unit/test_github_real_fixtures.py:213",
+            "unit/test_github_real_fixtures.py:233",
             None,
         );
         object::assert_(
@@ -1438,7 +1438,7 @@ fn r#test_pull_detail_real_maps_commits_files_comments_and_milestone(__args: Arg
                     object::str_("UNKNOWN"),
                 ]),
             ),
-            "unit/test_github_real_fixtures.py:214",
+            "unit/test_github_real_fixtures.py:234",
             None,
         );
         object::assert_(
@@ -1449,7 +1449,7 @@ fn r#test_pull_detail_real_maps_commits_files_comments_and_milestone(__args: Arg
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_github_real_fixtures.py:215",
+            "unit/test_github_real_fixtures.py:235",
             None,
         );
         Object::None
@@ -1489,7 +1489,7 @@ fn r#test_issue_list_and_detail_real(__args: Args) -> Object {
                     __left
                 }
             },
-            "unit/test_github_real_fixtures.py:221",
+            "unit/test_github_real_fixtures.py:243",
             None,
         );
         object::assert_(
@@ -1500,7 +1500,7 @@ fn r#test_issue_list_and_detail_real(__args: Args) -> Object {
                 ),
                 "author",
             ),
-            "unit/test_github_real_fixtures.py:222",
+            "unit/test_github_real_fixtures.py:244",
             None,
         );
         object::call(
@@ -1546,7 +1546,7 @@ fn r#test_issue_list_and_detail_real(__args: Args) -> Object {
                     __left
                 }
             },
-            "unit/test_github_real_fixtures.py:228",
+            "unit/test_github_real_fixtures.py:250",
             None,
         );
         object::assert_(
@@ -1564,7 +1564,7 @@ fn r#test_issue_list_and_detail_real(__args: Args) -> Object {
                     __left
                 }
             },
-            "unit/test_github_real_fixtures.py:229",
+            "unit/test_github_real_fixtures.py:251",
             None,
         );
         object::assert_(
@@ -1572,7 +1572,7 @@ fn r#test_issue_list_and_detail_real(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#detail, "detail"), "issue"),
                 "milestone",
             ),
-            "unit/test_github_real_fixtures.py:230",
+            "unit/test_github_real_fixtures.py:252",
             None,
         );
         Object::None
@@ -1606,7 +1606,7 @@ fn r#_compare(__args: Args) -> Object {
                     vec![],
                 )),
             ),
-            "unit/test_github_real_fixtures.py:241",
+            "unit/test_github_real_fixtures.py:268",
             Some(object::fstring(vec![
                 object::format_value(&object::local(&r#api_name, "api_name"), "", ""),
                 object::str_(" desatualizado em relação a "),
@@ -1907,7 +1907,7 @@ fn r#test_every_raw_fixture_has_an_api_counterpart(__args: Args) -> Object {
                 object::str_("workflows.json"),
             ]),
         ),
-        "unit/test_github_real_fixtures.py:304",
+        "unit/test_github_real_fixtures.py:333",
         None,
     );
     Object::None
@@ -1948,7 +1948,7 @@ fn r#test_fixtures_never_contain_an_email_address(__args: Args) -> Object {
             ),
             &object::list(vec![]),
         ),
-        "unit/test_github_real_fixtures.py:330",
+        "unit/test_github_real_fixtures.py:359",
         None,
     );
     Object::None
@@ -1971,7 +1971,7 @@ fn r#test_raw_fixtures_are_valid_json(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/test_github_real_fixtures.py:335",
+        "unit/test_github_real_fixtures.py:364",
         None,
     );
     Object::None
@@ -2065,7 +2065,7 @@ fn r#test_truncated_real_output_is_an_error_not_a_crash(__args: Args) -> Object 
                     __left
                 }
             },
-            "unit/test_github_real_fixtures.py:354",
+            "unit/test_github_real_fixtures.py:390",
             None,
         );
         Object::None
@@ -2145,7 +2145,7 @@ fn r#test_a_run_list_payload_is_not_accepted_as_a_run_detail(__args: Args) -> Ob
                 &object::getattr(&object::local(&r#response, "response"), "status"),
                 &object::str_("error"),
             ),
-            "unit/test_github_real_fixtures.py:366",
+            "unit/test_github_real_fixtures.py:409",
             None,
         );
         Object::None
@@ -2343,11 +2343,11 @@ mod cases {
             "unit/test_github_real_fixtures.py::test_fixtures_never_contain_an_email_address",
             || {
                 object::pending(
-                    "unit/test_github_real_fixtures.py:324",
+                    "unit/test_github_real_fixtures.py:353",
                     "@pytest.mark.parametrize(",
                 );
                 let __fixture_path = object::pending(
-                    "unit/test_github_real_fixtures.py:329",
+                    "unit/test_github_real_fixtures.py:358",
                     "def test_fixtures_never_contain_an_email_address(path: Path) -> None:",
                 );
                 r#test_fixtures_never_contain_an_email_address(Args::new(
@@ -2365,11 +2365,11 @@ mod cases {
             "unit/test_github_real_fixtures.py::test_raw_fixtures_are_valid_json",
             || {
                 object::pending(
-                    "unit/test_github_real_fixtures.py:333",
+                    "unit/test_github_real_fixtures.py:362",
                     "@pytest.mark.parametrize(\"path\", sorted(RAW.glob(\"gh_*.json\")), ids=lambda p: p.name)",
                 );
                 let __fixture_path = object::pending(
-                    "unit/test_github_real_fixtures.py:334",
+                    "unit/test_github_real_fixtures.py:363",
                     "def test_raw_fixtures_are_valid_json(path: Path) -> None:",
                 );
                 r#test_raw_fixtures_are_valid_json(Args::new(

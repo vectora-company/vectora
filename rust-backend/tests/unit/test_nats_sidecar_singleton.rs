@@ -57,10 +57,10 @@ fn r#_sidecar_limpo(__args: Args) -> Object {
     Object::None
 }
 
-fn r#_registra(__args: Args) -> Object {
-    let mut r#store_dir = __args.bind(0, "store_dir", None);
-    let mut r#pid = __args.bind(1, "pid", None);
-    let mut r#url = __args.bind(2, "url", Some(object::str_("")));
+fn r#_registra(store_dir__arg: PathBuf, pid__arg: i64, url__arg: String) -> () {
+    let mut r#store_dir = Object::from(store_dir__arg);
+    let mut r#pid = Object::from(pid__arg);
+    let mut r#url = Object::from(url__arg);
     let mut r#payload = Object::Unbound;
     object::call_method(
         &object::local(&r#store_dir, "store_dir"),
@@ -98,7 +98,24 @@ fn r#_registra(__args: Args) -> Object {
             vec![("encoding", object::str_("utf-8"))],
         ),
     );
-    Object::None
+    convert::to::<()>(&Object::None, "unit/test_nats_sidecar_singleton.py:34")
+}
+
+fn r#_registra__call(__args: Args) -> Object {
+    Object::from(r#_registra(
+        convert::to::<PathBuf>(
+            &__args.bind(0, "store_dir", None),
+            "unit/test_nats_sidecar_singleton.py:34",
+        ),
+        convert::to::<i64>(
+            &__args.bind(1, "pid", None),
+            "unit/test_nats_sidecar_singleton.py:34",
+        ),
+        convert::to::<String>(
+            &__args.bind(2, "url", Some(object::str_(""))),
+            "unit/test_nats_sidecar_singleton.py:34",
+        ),
+    ))
 }
 
 fn r#test_sidecar_vivo_e_respondendo_e_reusado_nunca_morto(__args: Args) -> Object {
@@ -115,7 +132,7 @@ fn r#test_sidecar_vivo_e_respondendo_e_reusado_nunca_morto(__args: Args) -> Obje
             &object::local(&r#tmp_path, "tmp_path"),
             &object::str_("nats"),
         );
-        r#_registra(Args::new(
+        r#_registra__call(Args::new(
             vec![
                 object::local(&r#store, "store"),
                 Object::Int(1144),
@@ -250,12 +267,12 @@ fn r#test_sidecar_vivo_e_respondendo_e_reusado_nunca_morto(__args: Args) -> Obje
                 &object::local(&r#url, "url"),
                 &object::str_("nats://127.0.0.1:4222"),
             ),
-            "unit/test_nats_sidecar_singleton.py:67",
+            "unit/test_nats_sidecar_singleton.py:71",
             None,
         );
         object::assert_(
             &object::cmp_eq(&object::local(&r#mortos, "mortos"), &object::list(vec![])),
-            "unit/test_nats_sidecar_singleton.py:68",
+            "unit/test_nats_sidecar_singleton.py:72",
             Some(object::fstring(vec![
                 object::str_("matou um sidecar vivo e saudável: "),
                 object::format_value(&object::local(&r#mortos, "mortos"), "", ""),
@@ -269,7 +286,7 @@ fn r#test_sidecar_vivo_e_respondendo_e_reusado_nunca_morto(__args: Args) -> Obje
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_nats_sidecar_singleton.py:69",
+            "unit/test_nats_sidecar_singleton.py:73",
             Some(object::str_("subiu um segundo servidor no mesmo store")),
         );
         Object::None
@@ -288,7 +305,7 @@ fn r#test_pid_vivo_mas_mudo_e_descartado(__args: Args) -> Object {
             &object::local(&r#tmp_path, "tmp_path"),
             &object::str_("nats"),
         );
-        r#_registra(Args::new(
+        r#_registra__call(Args::new(
             vec![
                 object::local(&r#store, "store"),
                 Object::Int(999),
@@ -413,7 +430,7 @@ fn r#test_pid_vivo_mas_mudo_e_descartado(__args: Args) -> Object {
                 &object::local(&r#mortos, "mortos"),
                 &object::list(vec![Object::Int(999)]),
             ),
-            "unit/test_nats_sidecar_singleton.py:98",
+            "unit/test_nats_sidecar_singleton.py:104",
             None,
         );
         Object::None
@@ -432,7 +449,7 @@ fn r#test_pid_file_legado_sem_url_nao_reusa_as_cegas(__args: Args) -> Object {
             &object::local(&r#tmp_path, "tmp_path"),
             &object::str_("nats"),
         );
-        r#_registra(Args::new(
+        r#_registra__call(Args::new(
             vec![object::local(&r#store, "store"), Object::Int(777)],
             vec![],
         ));
@@ -553,7 +570,7 @@ fn r#test_pid_file_legado_sem_url_nao_reusa_as_cegas(__args: Args) -> Object {
                 &object::local(&r#mortos, "mortos"),
                 &object::list(vec![Object::Int(777)]),
             ),
-            "unit/test_nats_sidecar_singleton.py:128",
+            "unit/test_nats_sidecar_singleton.py:134",
             None,
         );
         Object::None
@@ -590,7 +607,7 @@ fn r#test_url_e_persistida_no_pid_file(__args: Args) -> Object {
             ),
             &object::list(vec![Object::Int(42)]),
         ),
-        "unit/test_nats_sidecar_singleton.py:136",
+        "unit/test_nats_sidecar_singleton.py:142",
         None,
     );
     object::assert_(
@@ -601,7 +618,7 @@ fn r#test_url_e_persistida_no_pid_file(__args: Args) -> Object {
             ),
             &object::str_("nats://127.0.0.1:5555"),
         ),
-        "unit/test_nats_sidecar_singleton.py:137",
+        "unit/test_nats_sidecar_singleton.py:143",
         None,
     );
     object::call(
@@ -622,7 +639,7 @@ fn r#test_url_e_persistida_no_pid_file(__args: Args) -> Object {
             ),
             &object::str_(""),
         ),
-        "unit/test_nats_sidecar_singleton.py:142",
+        "unit/test_nats_sidecar_singleton.py:148",
         None,
     );
     Object::None
@@ -637,7 +654,7 @@ fn r#test_responds_nega_url_invalida_e_porta_fechada(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_nats_sidecar_singleton.py:146",
+        "unit/test_nats_sidecar_singleton.py:152",
         None,
     );
     object::assert_(
@@ -648,7 +665,7 @@ fn r#test_responds_nega_url_invalida_e_porta_fechada(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_nats_sidecar_singleton.py:147",
+        "unit/test_nats_sidecar_singleton.py:153",
         None,
     );
     object::assert_(
@@ -662,13 +679,14 @@ fn r#test_responds_nega_url_invalida_e_porta_fechada(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_nats_sidecar_singleton.py:149",
+        "unit/test_nats_sidecar_singleton.py:155",
         None,
     );
     Object::None
 }
 
 fn r#test_consumo_para_quando_a_conexao_morre_de_vez(__args: Args) -> Object {
+    let mut r#monkeypatch = __args.bind(0, "monkeypatch", None);
     object::coroutine(move || {
         let mut r#_JS = Object::Unbound;
         let mut r#_SubMorta = Object::Unbound;
@@ -776,10 +794,17 @@ fn r#test_consumo_para_quando_a_conexao_morre_de_vez(__args: Args) -> Object {
                 })
             }
         });
-        object::setattr(
-            &object::local(&r#mq, "mq"),
-            "_connect",
-            object::local(&r#_connect, "_connect"),
+        object::call_method(
+            &object::local(&r#monkeypatch, "monkeypatch"),
+            "setattr",
+            Args::new(
+                vec![
+                    object::local(&r#mq, "mq"),
+                    object::str_("_connect"),
+                    object::local(&r#_connect, "_connect"),
+                ],
+                vec![],
+            ),
         );
         object::setattr(&object::local(&r#mq, "mq"), "_failed", Object::Bool(true));
         r#_handler = object::func("_handler", {
@@ -819,7 +844,7 @@ fn r#test_consumo_para_quando_a_conexao_morre_de_vez(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#_SubMorta, "_SubMorta"), "tentativas"),
                 &Object::Int(1),
             ),
-            "unit/test_nats_sidecar_singleton.py:188",
+            "unit/test_nats_sidecar_singleton.py:196",
             Some(object::str_("insistiu numa conexão morta")),
         );
         Object::None
@@ -972,7 +997,10 @@ mod cases {
                     ],
                 )));
                 let _ = __fixture__sidecar_limpo.clone();
-                r#test_consumo_para_quando_a_conexao_morre_de_vez(Args::new(vec![], vec![]))
+                r#test_consumo_para_quando_a_conexao_morre_de_vez(Args::new(
+                    vec![],
+                    vec![("monkeypatch", __fixture_monkeypatch.clone())],
+                ))
             },
         );
     }

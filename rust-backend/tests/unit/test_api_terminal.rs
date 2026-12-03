@@ -411,22 +411,37 @@ fn r#test_list_route_filters_user_and_workspace_but_shares_threads(__args: Args)
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item1 in object::iter(&object::getitem(
-                        &object::local(&r#result, "result"),
-                        &object::str_("terminals"),
+                    for __item1 in object::iter(&object::call(
+                        &object::name("tests.json_values.as_list"),
+                        Args::new(
+                            vec![object::call(
+                                &object::name("tests.json_values.dig"),
+                                Args::new(
+                                    vec![
+                                        object::local(&r#result, "result"),
+                                        object::str_("terminals"),
+                                    ],
+                                    vec![],
+                                ),
+                            )],
+                            vec![],
+                        ),
                     )) {
                         let mut r#item = Object::Unbound;
                         r#item = __item1;
-                        __out.push(object::getitem(
-                            &object::local(&r#item, "item"),
-                            &object::str_("terminal_id"),
+                        __out.push(object::call(
+                            &object::name("tests.json_values.dig"),
+                            Args::new(
+                                vec![object::local(&r#item, "item"), object::str_("terminal_id")],
+                                vec![],
+                            ),
                         ));
                     }
                     object::list(__out)
                 },
                 &object::list(vec![object::str_("other-thread"), object::str_("owned")]),
             ),
-            "unit/test_api_terminal.py:143",
+            "unit/test_api_terminal.py:151",
             None,
         );
         Object::None
@@ -501,7 +516,7 @@ fn r#test_close_route_rejects_user_or_workspace_mismatch(__args: Args) -> Object
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_api_terminal.py:179",
+            "unit/test_api_terminal.py:187",
             None,
         );
         object::assert_(
@@ -512,7 +527,7 @@ fn r#test_close_route_rejects_user_or_workspace_mismatch(__args: Args) -> Object
                 ),
                 &Object::None,
             ),
-            "unit/test_api_terminal.py:180",
+            "unit/test_api_terminal.py:188",
             None,
         );
         Object::None
@@ -564,7 +579,7 @@ fn r#test_close_route_closes_only_matching_context(__args: Args) -> Object {
                     (object::str_("terminal_id"), object::str_("owned")),
                 ]),
             ),
-            "unit/test_api_terminal.py:203",
+            "unit/test_api_terminal.py:211",
             None,
         );
         object::assert_(
@@ -575,7 +590,7 @@ fn r#test_close_route_closes_only_matching_context(__args: Args) -> Object {
                 ),
                 &Object::None,
             ),
-            "unit/test_api_terminal.py:204",
+            "unit/test_api_terminal.py:212",
             None,
         );
         Object::None
@@ -624,22 +639,37 @@ fn r#test_list_route_thread_scope_returns_only_this_conversation(__args: Args) -
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item6 in object::iter(&object::getitem(
-                        &object::local(&r#result, "result"),
-                        &object::str_("terminals"),
+                    for __item6 in object::iter(&object::call(
+                        &object::name("tests.json_values.as_list"),
+                        Args::new(
+                            vec![object::call(
+                                &object::name("tests.json_values.dig"),
+                                Args::new(
+                                    vec![
+                                        object::local(&r#result, "result"),
+                                        object::str_("terminals"),
+                                    ],
+                                    vec![],
+                                ),
+                            )],
+                            vec![],
+                        ),
                     )) {
                         let mut r#item = Object::Unbound;
                         r#item = __item6;
-                        __out.push(object::getitem(
-                            &object::local(&r#item, "item"),
-                            &object::str_("terminal_id"),
+                        __out.push(object::call(
+                            &object::name("tests.json_values.dig"),
+                            Args::new(
+                                vec![object::local(&r#item, "item"), object::str_("terminal_id")],
+                                vec![],
+                            ),
                         ));
                     }
                     object::list(__out)
                 },
                 &object::list(vec![object::str_("here")]),
             ),
-            "unit/test_api_terminal.py:226",
+            "unit/test_api_terminal.py:234",
             None,
         );
         Object::None
@@ -706,7 +736,7 @@ fn r#test_close_route_thread_scope_rejects_terminal_from_another_thread(__args: 
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_api_terminal.py:251",
+            "unit/test_api_terminal.py:261",
             None,
         );
         object::assert_(
@@ -717,7 +747,7 @@ fn r#test_close_route_thread_scope_rejects_terminal_from_another_thread(__args: 
                 ),
                 &Object::None,
             ),
-            "unit/test_api_terminal.py:252",
+            "unit/test_api_terminal.py:262",
             None,
         );
         Object::None
@@ -954,7 +984,7 @@ fn r#test_terminal_websocket_creates_interactive_pty_for_trusted_local_workspace
                     ),
                 ),
             ),
-            "unit/test_api_terminal.py:301",
+            "unit/test_api_terminal.py:311",
             None,
         );
         object::assert_(
@@ -965,7 +995,7 @@ fn r#test_terminal_websocket_creates_interactive_pty_for_trusted_local_workspace
                 ),
                 &object::getattr(&object::local(&r#workspace, "workspace"), "id"),
             ),
-            "unit/test_api_terminal.py:302",
+            "unit/test_api_terminal.py:312",
             None,
         );
         object::assert_(
@@ -976,7 +1006,7 @@ fn r#test_terminal_websocket_creates_interactive_pty_for_trusted_local_workspace
                 ),
                 &object::str_("thread"),
             ),
-            "unit/test_api_terminal.py:303",
+            "unit/test_api_terminal.py:313",
             None,
         );
         object::assert_(
@@ -987,7 +1017,7 @@ fn r#test_terminal_websocket_creates_interactive_pty_for_trusted_local_workspace
                 ),
                 &object::str_("workspace-policy"),
             ),
-            "unit/test_api_terminal.py:304",
+            "unit/test_api_terminal.py:314",
             None,
         );
         object::assert_(
@@ -1004,7 +1034,7 @@ fn r#test_terminal_websocket_creates_interactive_pty_for_trusted_local_workspace
                 ),
                 &object::local(&r#session, "session"),
             ),
-            "unit/test_api_terminal.py:305",
+            "unit/test_api_terminal.py:315",
             None,
         );
         object::assert_(
@@ -1028,7 +1058,7 @@ fn r#test_terminal_websocket_creates_interactive_pty_for_trusted_local_workspace
                 },
                 &object::list(vec![object::str_("connected")]),
             ),
-            "unit/test_api_terminal.py:306",
+            "unit/test_api_terminal.py:316",
             None,
         );
         Object::None
@@ -1074,6 +1104,7 @@ fn r#test_terminal_websocket_returns_pty_creation_error_to_client(__args: Args) 
             let r#fail_to_create = r#fail_to_create.clone();
             move |__args: Args| -> Object {
                 let r#fail_to_create = r#fail_to_create.clone();
+                let mut r#_args = __args.rest(0);
                 let mut r#_kwargs = __args.rest_kw(&[]);
                 object::raise(object::call(
                     &object::name("builtins.RuntimeError"),
@@ -1224,7 +1255,7 @@ fn r#test_terminal_websocket_returns_pty_creation_error_to_client(__args: Args) 
                     ),
                 ]),
             ),
-            "unit/test_api_terminal.py:345",
+            "unit/test_api_terminal.py:355",
             None,
         );
         object::assert_(
@@ -1232,7 +1263,7 @@ fn r#test_terminal_websocket_returns_pty_creation_error_to_client(__args: Args) 
                 &object::getattr(&object::local(&r#ws, "ws"), "close_code"),
                 &Object::Int(1011),
             ),
-            "unit/test_api_terminal.py:349",
+            "unit/test_api_terminal.py:359",
             None,
         );
         Object::None

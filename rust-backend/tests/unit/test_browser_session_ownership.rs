@@ -126,7 +126,7 @@ fn r#test_browser_page_wrappers_with_same_target_id_cannot_cross_claim(__args: A
                 ),
             ),
         ),
-        "unit/test_browser_session_ownership.py:37",
+        "unit/test_browser_session_ownership.py:40",
         None,
     );
     object::call(
@@ -292,7 +292,7 @@ fn r#test_create_tab_state_assigns_cdp_target_id(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#mock_page, "mock_page"), "_target_id"),
                 &object::str_("cdp-target-abc-123"),
             ),
-            "unit/test_browser_session_ownership.py:74",
+            "unit/test_browser_session_ownership.py:79",
             None,
         );
         object::assert_(
@@ -300,7 +300,7 @@ fn r#test_create_tab_state_assigns_cdp_target_id(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#tab, "tab"), "cdp"),
                 &Object::None,
             ),
-            "unit/test_browser_session_ownership.py:75",
+            "unit/test_browser_session_ownership.py:80",
             None,
         );
         Object::None
@@ -421,7 +421,7 @@ fn r#test_create_tab_state_rejects_missing_or_empty_target_id(__args: Args) -> O
                 &object::getattr(&object::local(&r#cdp, "cdp"), "detached"),
                 &Object::Bool(true),
             ),
-            "unit/test_browser_session_ownership.py:100",
+            "unit/test_browser_session_ownership.py:107",
             None,
         );
         Object::None
@@ -539,7 +539,7 @@ fn r#test_create_tab_state_rejects_cdp_exception_and_detaches(__args: Args) -> O
                 &object::getattr(&object::local(&r#cdp, "cdp"), "detached"),
                 &Object::Bool(true),
             ),
-            "unit/test_browser_session_ownership.py:125",
+            "unit/test_browser_session_ownership.py:134",
             None,
         );
         Object::None

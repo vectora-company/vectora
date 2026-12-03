@@ -97,7 +97,7 @@ fn r#TestStoragePool__test_pool_lite_pragma_wal(__args: Args) -> Object {
                     ));
                     object::assert_(
                         &object::is_not(&object::local(&r#row, "row"), &Object::None),
-                        "unit/test_storage_pool.py:47",
+                        "unit/test_storage_pool.py:50",
                         None,
                     );
                     object::assert_(
@@ -109,7 +109,7 @@ fn r#TestStoragePool__test_pool_lite_pragma_wal(__args: Args) -> Object {
                             ),
                             &object::str_("wal"),
                         ),
-                        "unit/test_storage_pool.py:48",
+                        "unit/test_storage_pool.py:51",
                         None,
                     );
                     r#cur = object::await_(object::call_method(
@@ -124,7 +124,7 @@ fn r#TestStoragePool__test_pool_lite_pragma_wal(__args: Args) -> Object {
                     ));
                     object::assert_(
                         &object::is_not(&object::local(&r#row, "row"), &Object::None),
-                        "unit/test_storage_pool.py:52",
+                        "unit/test_storage_pool.py:55",
                         None,
                     );
                     object::assert_(
@@ -132,7 +132,7 @@ fn r#TestStoragePool__test_pool_lite_pragma_wal(__args: Args) -> Object {
                             &object::getitem(&object::local(&r#row, "row"), &Object::Int(0)),
                             &Object::Int(30000),
                         ),
-                        "unit/test_storage_pool.py:53",
+                        "unit/test_storage_pool.py:56",
                         None,
                     );
                     Flow::Normal
@@ -233,7 +233,7 @@ fn r#TestStoragePool__test_pool_multiple_connections(__args: Args) -> Object {
                         ));
                         object::assert_(
                             &object::is_not(&object::local(&r#row, "row"), &Object::None),
-                            "unit/test_storage_pool.py:71",
+                            "unit/test_storage_pool.py:74",
                             None,
                         );
                         Flow::Normal
@@ -350,7 +350,7 @@ fn r#TestGetStore__test_lite_store_setup(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#store, "store"), &Object::None),
-            "unit/test_storage_pool.py:90",
+            "unit/test_storage_pool.py:95",
             None,
         );
         Object::None
@@ -407,7 +407,7 @@ fn r#TestGetStore__test_store_singleton(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is(&object::local(&r#s1, "s1"), &object::local(&r#s2, "s2")),
-            "unit/test_storage_pool.py:105",
+            "unit/test_storage_pool.py:112",
             None,
         );
         Object::None

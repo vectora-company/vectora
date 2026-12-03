@@ -110,7 +110,7 @@ fn r#TestFindNatsServerPidsWin32__test_parsing_feliz_da_saida_do_tasklist(__args
             &object::local(&r#pids, "pids"),
             &object::list(vec![Object::Int(12345), Object::Int(9999)]),
         ),
-        "unit/test_doctor.py:36",
+        "unit/test_doctor.py:39",
         None,
     );
     Object::None
@@ -152,7 +152,7 @@ fn r#TestFindNatsServerPidsWin32__test_tasklist_ausente_retorna_lista_vazia(
                 ),
                 &object::list(vec![]),
             ),
-            "unit/test_doctor.py:41",
+            "unit/test_doctor.py:46",
             None,
         );
         Flow::Normal
@@ -219,7 +219,7 @@ fn r#TestFindNatsServerPidsWin32__test_subprocess_lancando_retorna_lista_vazia(
                     ),
                     &object::list(vec![]),
                 ),
-                "unit/test_doctor.py:51",
+                "unit/test_doctor.py:58",
                 None,
             );
             Flow::Normal
@@ -294,7 +294,7 @@ fn r#TestFindNatsServerPidsWin32__test_saida_sem_processos_retorna_lista_vazia(
                     ),
                     &object::list(vec![]),
                 ),
-                "unit/test_doctor.py:63",
+                "unit/test_doctor.py:72",
                 None,
             );
             Flow::Normal
@@ -387,7 +387,7 @@ fn r#TestFindNatsServerPidsPosix__test_parsing_feliz_da_saida_do_pgrep(__args: A
             &object::local(&r#pids, "pids"),
             &object::list(vec![Object::Int(111), Object::Int(222)]),
         ),
-        "unit/test_doctor.py:75",
+        "unit/test_doctor.py:86",
         None,
     );
     Object::None
@@ -427,7 +427,7 @@ fn r#TestFindNatsServerPidsPosix__test_pgrep_ausente_retorna_lista_vazia(__args:
                 ),
                 &object::list(vec![]),
             ),
-            "unit/test_doctor.py:80",
+            "unit/test_doctor.py:93",
             None,
         );
         Flow::Normal
@@ -619,7 +619,7 @@ fn r#TestRunDoctor__test_com_yes_mata_sem_perguntar(__args: Args) -> Object {
             &object::getattr(&object::local(&r#kill_mock, "kill_mock"), "call_count"),
             &Object::Int(2),
         ),
-        "unit/test_doctor.py:108",
+        "unit/test_doctor.py:121",
         None,
     );
     object::call_method(
@@ -844,7 +844,7 @@ fn r#TestReportSandboxStatus__test_no_linux_com_singularity_informa_alternativa(
                 &object::str_("singularity"),
                 &object::local(&r#printed, "printed"),
             ),
-            "unit/test_doctor.py:157",
+            "unit/test_doctor.py:172",
             None,
         );
         object::assert_(
@@ -852,7 +852,7 @@ fn r#TestReportSandboxStatus__test_no_linux_com_singularity_informa_alternativa(
                 &object::str_("backend = \"singularity\""),
                 &object::local(&r#printed, "printed"),
             ),
-            "unit/test_doctor.py:158",
+            "unit/test_doctor.py:173",
             None,
         );
         Object::None
@@ -944,7 +944,7 @@ fn r#TestReportSandboxStatus__test_no_linux_com_apptainer_informa_alternativa(
                 &object::str_("apptainer"),
                 &object::local(&r#printed, "printed"),
             ),
-            "unit/test_doctor.py:177",
+            "unit/test_doctor.py:192",
             None,
         );
         object::assert_(
@@ -952,7 +952,7 @@ fn r#TestReportSandboxStatus__test_no_linux_com_apptainer_informa_alternativa(
                 &object::str_("backend = \"singularity\""),
                 &object::local(&r#printed, "printed"),
             ),
-            "unit/test_doctor.py:178",
+            "unit/test_doctor.py:193",
             None,
         );
         Object::None
@@ -1063,7 +1063,7 @@ fn r#TestReportSandboxStatus__test_macos_sem_sandbox_exec_recomenda_alternativas
                 &object::str_("macOS"),
                 &object::local(&r#printed, "printed"),
             ),
-            "unit/test_doctor.py:200",
+            "unit/test_doctor.py:215",
             None,
         );
         object::assert_(
@@ -1071,7 +1071,7 @@ fn r#TestReportSandboxStatus__test_macos_sem_sandbox_exec_recomenda_alternativas
                 &object::str_("docker"),
                 &object::local(&r#printed, "printed"),
             ),
-            "unit/test_doctor.py:201",
+            "unit/test_doctor.py:216",
             None,
         );
         object::assert_(
@@ -1079,7 +1079,7 @@ fn r#TestReportSandboxStatus__test_macos_sem_sandbox_exec_recomenda_alternativas
                 &object::str_("indisponível"),
                 &object::local(&r#printed, "printed"),
             ),
-            "unit/test_doctor.py:202",
+            "unit/test_doctor.py:217",
             None,
         );
         Object::None
@@ -1197,7 +1197,7 @@ fn r#TestReportSandboxStatus__test_macos_com_sandbox_exec_recomenda_backend_nati
                 &object::str_("sandbox-exec disponível"),
                 &object::local(&r#printed, "printed"),
             ),
-            "unit/test_doctor.py:225",
+            "unit/test_doctor.py:240",
             None,
         );
         object::assert_(
@@ -1205,7 +1205,7 @@ fn r#TestReportSandboxStatus__test_macos_com_sandbox_exec_recomenda_backend_nati
                 &object::str_("backend = \"macos\""),
                 &object::local(&r#printed, "printed"),
             ),
-            "unit/test_doctor.py:226",
+            "unit/test_doctor.py:241",
             None,
         );
         Object::None
@@ -1285,7 +1285,7 @@ fn r#TestReportSandboxStatus__test_sem_wsl2_orienta_a_instalar(__args: Args) -> 
                 &object::str_("wsl --install"),
                 &object::local(&r#printed, "printed"),
             ),
-            "unit/test_doctor.py:239",
+            "unit/test_doctor.py:256",
             None,
         );
         Object::None
@@ -1379,7 +1379,7 @@ fn r#TestReportSandboxStatus__test_com_wsl2_e_bwrap_reporta_tudo_ok(__args: Args
                 &object::str_("Ubuntu"),
                 &object::local(&r#printed, "printed"),
             ),
-            "unit/test_doctor.py:256",
+            "unit/test_doctor.py:275",
             None,
         );
         object::assert_(
@@ -1387,7 +1387,7 @@ fn r#TestReportSandboxStatus__test_com_wsl2_e_bwrap_reporta_tudo_ok(__args: Args
                 &object::str_("bwrap instalado"),
                 &object::local(&r#printed, "printed"),
             ),
-            "unit/test_doctor.py:257",
+            "unit/test_doctor.py:276",
             None,
         );
         Object::None
@@ -1483,7 +1483,7 @@ fn r#TestReportSandboxStatus__test_com_wsl2_mas_sem_bwrap_na_distro_orienta_inst
                 &object::str_("apt install bubblewrap"),
                 &object::local(&r#printed, "printed"),
             ),
-            "unit/test_doctor.py:276",
+            "unit/test_doctor.py:295",
             None,
         );
         Object::None

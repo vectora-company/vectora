@@ -31,7 +31,7 @@ fn r#TestIsMcpConfigPath__test_mcp_json(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_context_graph_mcp_ingest.py:17",
+        "unit/test_context_graph_mcp_ingest.py:20",
         None,
     );
     Object::None
@@ -53,7 +53,7 @@ fn r#TestIsMcpConfigPath__test_claude_desktop_config(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_context_graph_mcp_ingest.py:22",
+        "unit/test_context_graph_mcp_ingest.py:25",
         None,
     );
     Object::None
@@ -75,7 +75,7 @@ fn r#TestIsMcpConfigPath__test_mcp_servers_json(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_context_graph_mcp_ingest.py:27",
+        "unit/test_context_graph_mcp_ingest.py:30",
         None,
     );
     Object::None
@@ -97,7 +97,7 @@ fn r#TestIsMcpConfigPath__test_mcp_plain(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_context_graph_mcp_ingest.py:32",
+        "unit/test_context_graph_mcp_ingest.py:35",
         None,
     );
     Object::None
@@ -119,7 +119,7 @@ fn r#TestIsMcpConfigPath__test_random_json_not_mcp(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_context_graph_mcp_ingest.py:37",
+        "unit/test_context_graph_mcp_ingest.py:40",
         None,
     );
     Object::None
@@ -141,7 +141,7 @@ fn r#TestIsMcpConfigPath__test_non_json_not_mcp(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_context_graph_mcp_ingest.py:42",
+        "unit/test_context_graph_mcp_ingest.py:45",
         None,
     );
     Object::None
@@ -287,7 +287,7 @@ fn r#TestExtractMcpConfig__test_basic_mcp_servers(__args: Args) -> Object {
             ),
             &Object::Int(2),
         ),
-        "unit/test_context_graph_mcp_ingest.py:70",
+        "unit/test_context_graph_mcp_ingest.py:75",
         None,
     );
     r#labels = {
@@ -310,12 +310,12 @@ fn r#TestExtractMcpConfig__test_basic_mcp_servers(__args: Args) -> Object {
             &object::str_("filesystem"),
             &object::local(&r#labels, "labels"),
         ),
-        "unit/test_context_graph_mcp_ingest.py:72",
+        "unit/test_context_graph_mcp_ingest.py:77",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("github"), &object::local(&r#labels, "labels")),
-        "unit/test_context_graph_mcp_ingest.py:73",
+        "unit/test_context_graph_mcp_ingest.py:78",
         None,
     );
     Object::None
@@ -378,7 +378,7 @@ fn r#TestExtractMcpConfig__test_nested_mcp_servers(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_context_graph_mcp_ingest.py:89",
+        "unit/test_context_graph_mcp_ingest.py:94",
         None,
     );
     Object::None
@@ -429,7 +429,7 @@ fn r#TestExtractMcpConfig__test_env_vars_not_exposed(__args: Args) -> Object {
             &object::str_("supersecret123"),
             &object::local(&r#text, "text"),
         ),
-        "unit/test_context_graph_mcp_ingest.py:110",
+        "unit/test_context_graph_mcp_ingest.py:115",
         None,
     );
     object::assert_(
@@ -437,7 +437,7 @@ fn r#TestExtractMcpConfig__test_env_vars_not_exposed(__args: Args) -> Object {
             &object::str_("postgres://"),
             &object::local(&r#text, "text"),
         ),
-        "unit/test_context_graph_mcp_ingest.py:111",
+        "unit/test_context_graph_mcp_ingest.py:116",
         None,
     );
     Object::None
@@ -485,7 +485,7 @@ fn r#TestExtractMcpConfig__test_env_var_names_may_appear(__args: Args) -> Object
     );
     object::assert_(
         &object::not_in(&object::str_("secret"), &object::local(&r#text, "text")),
-        "unit/test_context_graph_mcp_ingest.py:130",
+        "unit/test_context_graph_mcp_ingest.py:135",
         None,
     );
     Object::None
@@ -506,7 +506,7 @@ fn r#TestExtractMcpConfig__test_file_not_found_returns_error(__args: Args) -> Ob
     );
     object::assert_(
         &object::in_(&object::str_("error"), &object::local(&r#result, "result")),
-        "unit/test_context_graph_mcp_ingest.py:137",
+        "unit/test_context_graph_mcp_ingest.py:142",
         None,
     );
     Object::None
@@ -544,7 +544,7 @@ fn r#TestExtractMcpConfig__test_file_too_large_returns_error(__args: Args) -> Ob
     );
     object::assert_(
         &object::in_(&object::str_("error"), &object::local(&r#result, "result")),
-        "unit/test_context_graph_mcp_ingest.py:148",
+        "unit/test_context_graph_mcp_ingest.py:153",
         None,
     );
     Object::None
@@ -573,7 +573,7 @@ fn r#TestExtractMcpConfig__test_invalid_json_returns_error(__args: Args) -> Obje
     );
     object::assert_(
         &object::in_(&object::str_("error"), &object::local(&r#result, "result")),
-        "unit/test_context_graph_mcp_ingest.py:156",
+        "unit/test_context_graph_mcp_ingest.py:161",
         None,
     );
     Object::None
@@ -602,7 +602,7 @@ fn r#TestExtractMcpConfig__test_root_not_object_returns_error(__args: Args) -> O
     );
     object::assert_(
         &object::in_(&object::str_("error"), &object::local(&r#result, "result")),
-        "unit/test_context_graph_mcp_ingest.py:164",
+        "unit/test_context_graph_mcp_ingest.py:169",
         None,
     );
     Object::None
@@ -630,7 +630,7 @@ fn r#TestExtractMcpConfig__test_no_mcp_servers_returns_error(__args: Args) -> Ob
     );
     object::assert_(
         &object::in_(&object::str_("error"), &object::local(&r#result, "result")),
-        "unit/test_context_graph_mcp_ingest.py:171",
+        "unit/test_context_graph_mcp_ingest.py:176",
         None,
     );
     Object::None
@@ -715,7 +715,7 @@ fn r#TestExtractMcpConfig__test_max_servers_limit(__args: Args) -> Object {
             ),
             &object::name("backend.context_graph.mcp_ingest._MAX_SERVERS_PER_FILE"),
         ),
-        "unit/test_context_graph_mcp_ingest.py:186",
+        "unit/test_context_graph_mcp_ingest.py:191",
         None,
     );
     Object::None
@@ -767,7 +767,7 @@ fn r#TestExtractMcpConfig__test_server_edges_to_config_file(__args: Args) -> Obj
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_graph_mcp_ingest.py:200",
+        "unit/test_context_graph_mcp_ingest.py:205",
         None,
     );
     Object::None
@@ -820,12 +820,12 @@ fn r#TestExtractMcpConfig__test_non_dict_server_entry_skipped(__args: Args) -> O
     };
     object::assert_(
         &object::in_(&object::str_("good"), &object::local(&r#labels, "labels")),
-        "unit/test_context_graph_mcp_ingest.py:216",
+        "unit/test_context_graph_mcp_ingest.py:221",
         None,
     );
     object::assert_(
         &object::not_in(&object::str_("bad"), &object::local(&r#labels, "labels")),
-        "unit/test_context_graph_mcp_ingest.py:217",
+        "unit/test_context_graph_mcp_ingest.py:222",
         None,
     );
     Object::None
@@ -901,7 +901,7 @@ fn r#TestExtractMcpConfig__test_server_name_with_special_chars_produces_node(
                 vec![],
             ),
         ),
-        "unit/test_context_graph_mcp_ingest.py:232",
+        "unit/test_context_graph_mcp_ingest.py:237",
         None,
     );
     Object::None

@@ -22,6 +22,20 @@ fn r#_fake_table(__args: Args) -> Object {
         &object::name("unit_lancedb_fakes.fake_async_table"),
         Args::new(vec![], vec![]),
     );
+    object::assert_(
+        &object::call(
+            &object::name("builtins.isinstance"),
+            Args::new(
+                vec![
+                    object::local(&r#table, "table"),
+                    object::name("unittest.mock.NonCallableMagicMock"),
+                ],
+                vec![],
+            ),
+        ),
+        "unit/test_storage_lancedb_index.py:32",
+        None,
+    );
     object::setattr(
         &object::local(&r#table, "table"),
         "count_rows",
@@ -54,7 +68,7 @@ fn r#TestCreateIvfIndex__test_cria_indice_quando_atinge_min_rows(__args: Args) -
         ));
         object::assert_(
             &object::is(&object::local(&r#created, "created"), &Object::Bool(true)),
-            "unit/test_storage_lancedb_index.py:40",
+            "unit/test_storage_lancedb_index.py:43",
             None,
         );
         object::call_method(
@@ -70,7 +84,7 @@ fn r#TestCreateIvfIndex__test_cria_indice_quando_atinge_min_rows(__args: Args) -
                 ),
                 &Object::None,
             ),
-            "unit/test_storage_lancedb_index.py:42",
+            "unit/test_storage_lancedb_index.py:45",
             None,
         );
         let __values1 = object::unpack(
@@ -96,7 +110,7 @@ fn r#TestCreateIvfIndex__test_cria_indice_quando_atinge_min_rows(__args: Args) -
                     vec![],
                 ),
             ),
-            "unit/test_storage_lancedb_index.py:44",
+            "unit/test_storage_lancedb_index.py:47",
             None,
         );
         Object::None
@@ -118,7 +132,7 @@ fn r#TestCreateIvfIndex__test_abaixo_do_minimo_pula_sem_erro(__args: Args) -> Ob
         ));
         object::assert_(
             &object::is(&object::local(&r#created, "created"), &Object::Bool(false)),
-            "unit/test_storage_lancedb_index.py:51",
+            "unit/test_storage_lancedb_index.py:54",
             None,
         );
         object::call_method(
@@ -162,7 +176,7 @@ fn r#TestCreateIvfIndex__test_indice_ja_existente_nao_propaga(__args: Args) -> O
         ));
         object::assert_(
             &object::is(&object::local(&r#created, "created"), &Object::Bool(false)),
-            "unit/test_storage_lancedb_index.py:60",
+            "unit/test_storage_lancedb_index.py:63",
             None,
         );
         Object::None
@@ -201,7 +215,7 @@ fn r#TestCreateIvfIndex__test_count_rows_falhando_retorna_false_sem_lancar(__arg
         ));
         object::assert_(
             &object::is(&object::local(&r#created, "created"), &Object::Bool(false)),
-            "unit/test_storage_lancedb_index.py:68",
+            "unit/test_storage_lancedb_index.py:71",
             None,
         );
         Object::None
@@ -267,7 +281,7 @@ fn r#TestCreateFtsIndex__test_cria_via_create_index_com_config_fts(__args: Args)
         ));
         object::assert_(
             &object::is(&object::local(&r#created, "created"), &Object::Bool(true)),
-            "unit/test_storage_lancedb_index.py:77",
+            "unit/test_storage_lancedb_index.py:80",
             None,
         );
         object::call_method(
@@ -283,7 +297,7 @@ fn r#TestCreateFtsIndex__test_cria_via_create_index_com_config_fts(__args: Args)
                 ),
                 &Object::None,
             ),
-            "unit/test_storage_lancedb_index.py:79",
+            "unit/test_storage_lancedb_index.py:82",
             None,
         );
         let __values2 = object::unpack(
@@ -300,7 +314,7 @@ fn r#TestCreateFtsIndex__test_cria_via_create_index_com_config_fts(__args: Args)
                 &object::getitem(&object::local(&r#args, "args"), &Object::Int(0)),
                 &object::str_("text"),
             ),
-            "unit/test_storage_lancedb_index.py:81",
+            "unit/test_storage_lancedb_index.py:84",
             None,
         );
         object::assert_(
@@ -311,7 +325,7 @@ fn r#TestCreateFtsIndex__test_cria_via_create_index_com_config_fts(__args: Args)
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_storage_lancedb_index.py:82",
+            "unit/test_storage_lancedb_index.py:85",
             None,
         );
         object::assert_(
@@ -322,7 +336,7 @@ fn r#TestCreateFtsIndex__test_cria_via_create_index_com_config_fts(__args: Args)
                 ),
                 &object::str_("English"),
             ),
-            "unit/test_storage_lancedb_index.py:83",
+            "unit/test_storage_lancedb_index.py:86",
             None,
         );
         object::assert_(
@@ -336,7 +350,7 @@ fn r#TestCreateFtsIndex__test_cria_via_create_index_com_config_fts(__args: Args)
                     vec![],
                 ),
             )),
-            "unit/test_storage_lancedb_index.py:87",
+            "unit/test_storage_lancedb_index.py:90",
             None,
         );
         Object::None
@@ -365,7 +379,7 @@ fn r#TestCreateFtsIndex__test_idioma_customizado_repassado_pro_fts_config(__args
                 ),
                 &Object::None,
             ),
-            "unit/test_storage_lancedb_index.py:94",
+            "unit/test_storage_lancedb_index.py:97",
             None,
         );
         let __values3 = object::unpack(
@@ -385,7 +399,7 @@ fn r#TestCreateFtsIndex__test_idioma_customizado_repassado_pro_fts_config(__args
                 ),
                 &object::str_("Portuguese"),
             ),
-            "unit/test_storage_lancedb_index.py:96",
+            "unit/test_storage_lancedb_index.py:99",
             None,
         );
         Object::None
@@ -424,7 +438,7 @@ fn r#TestCreateFtsIndex__test_indice_ja_existente_nao_propaga(__args: Args) -> O
         ));
         object::assert_(
             &object::is(&object::local(&r#created, "created"), &Object::Bool(false)),
-            "unit/test_storage_lancedb_index.py:104",
+            "unit/test_storage_lancedb_index.py:107",
             None,
         );
         Object::None
@@ -463,7 +477,7 @@ fn r#TestCreateFtsIndex__test_falha_generica_nao_propaga(__args: Args) -> Object
         ));
         object::assert_(
             &object::is(&object::local(&r#created, "created"), &Object::Bool(false)),
-            "unit/test_storage_lancedb_index.py:112",
+            "unit/test_storage_lancedb_index.py:115",
             None,
         );
         Object::None
@@ -639,7 +653,7 @@ fn r#TestCreateIvfIndexRealTable__test_cria_indice_ivf_pq_de_verdade_em_tabela_r
         ));
         object::assert_(
             &object::is(&object::local(&r#created, "created"), &Object::Bool(true)),
-            "unit/test_storage_lancedb_index.py:148",
+            "unit/test_storage_lancedb_index.py:153",
             None,
         );
         Object::None

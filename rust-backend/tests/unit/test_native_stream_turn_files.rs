@@ -77,7 +77,7 @@ fn r#test_slow_scan_is_abandoned_at_deadline(__args: Args) -> Object {
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#result, "result"), &object::list(vec![])),
-            "unit/test_native_stream_turn_files.py:27",
+            "unit/test_native_stream_turn_files.py:30",
             None,
         );
         object::assert_(
@@ -88,7 +88,7 @@ fn r#test_slow_scan_is_abandoned_at_deadline(__args: Args) -> Object {
                 ),
                 &Object::Float(0.25),
             ),
-            "unit/test_native_stream_turn_files.py:28",
+            "unit/test_native_stream_turn_files.py:31",
             None,
         );
         Object::None
@@ -118,7 +118,7 @@ fn r#test_fast_scan_returns_changes(__args: Args) -> Object {
                 &object::local(&r#result, "result"),
                 &object::list(vec![__const__CHANGE()]),
             ),
-            "unit/test_native_stream_turn_files.py:34",
+            "unit/test_native_stream_turn_files.py:37",
             None,
         );
         Object::None
@@ -283,7 +283,7 @@ fn r#test_finalize_and_attach_returns_list_and_schedules_persistence(__args: Arg
                     object::str_("a.py"),
                 )])]),
             ),
-            "unit/test_native_stream_turn_files.py:74",
+            "unit/test_native_stream_turn_files.py:81",
             None,
         );
         object::assert_(
@@ -298,7 +298,7 @@ fn r#test_finalize_and_attach_returns_list_and_schedules_persistence(__args: Arg
                     )])]),
                 ])]),
             ),
-            "unit/test_native_stream_turn_files.py:75",
+            "unit/test_native_stream_turn_files.py:82",
             None,
         );
         Object::None
@@ -359,7 +359,7 @@ fn r#test_finalize_and_attach_without_changes_does_not_persist(__args: Args) -> 
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#payload, "payload"), &object::list(vec![])),
-            "unit/test_native_stream_turn_files.py:93",
+            "unit/test_native_stream_turn_files.py:100",
             None,
         );
         object::assert_(
@@ -367,7 +367,7 @@ fn r#test_finalize_and_attach_without_changes_does_not_persist(__args: Args) -> 
                 &object::local(&r#scheduled, "scheduled"),
                 &object::list(vec![]),
             ),
-            "unit/test_native_stream_turn_files.py:94",
+            "unit/test_native_stream_turn_files.py:101",
             None,
         );
         Object::None

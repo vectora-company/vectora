@@ -37,7 +37,7 @@ fn r#test_build_prompt_includes_all_threads(__args: Args) -> Object {
     );
     object::assert_(
         &object::in_(&object::str_("oi"), &object::local(&r#prompt, "prompt")),
-        "unit/test_services_memory_consolidation.py:39",
+        "unit/test_services_memory_consolidation.py:40",
         None,
     );
     object::assert_(
@@ -45,7 +45,7 @@ fn r#test_build_prompt_includes_all_threads(__args: Args) -> Object {
             &object::str_("corrigi o JWT"),
             &object::local(&r#prompt, "prompt"),
         ),
-        "unit/test_services_memory_consolidation.py:40",
+        "unit/test_services_memory_consolidation.py:41",
         None,
     );
     Object::None
@@ -68,7 +68,7 @@ fn r#test_build_prompt_empty_threads_returns_valid_string(__args: Args) -> Objec
                 vec![],
             ),
         ),
-        "unit/test_services_memory_consolidation.py:46",
+        "unit/test_services_memory_consolidation.py:47",
         None,
     );
     object::assert_(
@@ -79,7 +79,7 @@ fn r#test_build_prompt_empty_threads_returns_valid_string(__args: Args) -> Objec
             ),
             &Object::Int(0),
         ),
-        "unit/test_services_memory_consolidation.py:47",
+        "unit/test_services_memory_consolidation.py:48",
         None,
     );
     Object::None
@@ -121,7 +121,7 @@ fn r#test_build_prompt_caps_per_thread(__args: Args) -> Object {
                 &Object::Int(5000),
             ),
         ),
-        "unit/test_services_memory_consolidation.py:58",
+        "unit/test_services_memory_consolidation.py:59",
         None,
     );
     Object::None
@@ -140,7 +140,7 @@ fn r#test_parse_llm_output_returns_stripped_text(__args: Args) -> Object {
             &object::local(&r#result, "result"),
             &object::str_("Aprendi que o projeto usa SQLite."),
         ),
-        "unit/test_services_memory_consolidation.py:69",
+        "unit/test_services_memory_consolidation.py:70",
         None,
     );
     Object::None
@@ -156,7 +156,7 @@ fn r#test_parse_llm_output_strips_markdown_fences(__args: Args) -> Object {
     );
     object::assert_(
         &object::not_in(&object::str_("```"), &object::local(&r#result, "result")),
-        "unit/test_services_memory_consolidation.py:75",
+        "unit/test_services_memory_consolidation.py:76",
         None,
     );
     object::assert_(
@@ -164,7 +164,7 @@ fn r#test_parse_llm_output_strips_markdown_fences(__args: Args) -> Object {
             &object::str_("Conteúdo"),
             &object::local(&r#result, "result"),
         ),
-        "unit/test_services_memory_consolidation.py:76",
+        "unit/test_services_memory_consolidation.py:77",
         None,
     );
     Object::None
@@ -179,7 +179,7 @@ fn r#test_parse_llm_output_empty_returns_empty(__args: Args) -> Object {
             ),
             &object::str_(""),
         ),
-        "unit/test_services_memory_consolidation.py:80",
+        "unit/test_services_memory_consolidation.py:81",
         None,
     );
     object::assert_(
@@ -190,7 +190,7 @@ fn r#test_parse_llm_output_empty_returns_empty(__args: Args) -> Object {
             ),
             &object::str_(""),
         ),
-        "unit/test_services_memory_consolidation.py:81",
+        "unit/test_services_memory_consolidation.py:82",
         None,
     );
     Object::None
@@ -222,7 +222,7 @@ fn r#TestSplitByCategory__test_parses_all_three_sections(__args: Args) -> Object
                 ),
             ]),
         ),
-        "unit/test_services_memory_consolidation.py:97",
+        "unit/test_services_memory_consolidation.py:98",
         None,
     );
     Object::None
@@ -245,7 +245,7 @@ fn r#TestSplitByCategory__test_missing_section_is_simply_absent(__args: Args) ->
                 object::str_("Usar Postgres."),
             )]),
         ),
-        "unit/test_services_memory_consolidation.py:107",
+        "unit/test_services_memory_consolidation.py:108",
         None,
     );
     object::assert_(
@@ -253,7 +253,7 @@ fn r#TestSplitByCategory__test_missing_section_is_simply_absent(__args: Args) ->
             &object::str_("gotchas"),
             &object::local(&r#sections, "sections"),
         ),
-        "unit/test_services_memory_consolidation.py:108",
+        "unit/test_services_memory_consolidation.py:109",
         None,
     );
     object::assert_(
@@ -261,7 +261,7 @@ fn r#TestSplitByCategory__test_missing_section_is_simply_absent(__args: Args) ->
             &object::str_("preferences"),
             &object::local(&r#sections, "sections"),
         ),
-        "unit/test_services_memory_consolidation.py:109",
+        "unit/test_services_memory_consolidation.py:110",
         None,
     );
     Object::None
@@ -281,7 +281,7 @@ fn r#TestSplitByCategory__test_header_without_content_is_dropped(__args: Args) -
             &object::str_("decisions"),
             &object::local(&r#sections, "sections"),
         ),
-        "unit/test_services_memory_consolidation.py:115",
+        "unit/test_services_memory_consolidation.py:116",
         None,
     );
     object::assert_(
@@ -292,7 +292,7 @@ fn r#TestSplitByCategory__test_header_without_content_is_dropped(__args: Args) -
             ),
             &object::str_("Conteúdo real."),
         ),
-        "unit/test_services_memory_consolidation.py:116",
+        "unit/test_services_memory_consolidation.py:117",
         None,
     );
     Object::None
@@ -313,7 +313,7 @@ fn r#TestSplitByCategory__test_text_without_any_known_header_returns_empty_dict(
             ),
             &object::dict(vec![]),
         ),
-        "unit/test_services_memory_consolidation.py:120",
+        "unit/test_services_memory_consolidation.py:121",
         None,
     );
     Object::None
@@ -379,7 +379,7 @@ fn r#TestApplyConsolidationSections__test_writes_section_and_archives_previous_v
             &object::local(&r#changed, "changed"),
             &object::list(vec![object::str_("decisions")]),
         ),
-        "unit/test_services_memory_consolidation.py:139",
+        "unit/test_services_memory_consolidation.py:140",
         None,
     );
     object::assert_(
@@ -395,7 +395,7 @@ fn r#TestApplyConsolidationSections__test_writes_section_and_archives_previous_v
             ),
             &object::str_("Versão nova."),
         ),
-        "unit/test_services_memory_consolidation.py:140",
+        "unit/test_services_memory_consolidation.py:141",
         None,
     );
     r#history_files = object::call(
@@ -423,7 +423,7 @@ fn r#TestApplyConsolidationSections__test_writes_section_and_archives_previous_v
             ),
             &Object::Int(1),
         ),
-        "unit/test_services_memory_consolidation.py:142",
+        "unit/test_services_memory_consolidation.py:143",
         None,
     );
     object::assert_(
@@ -438,7 +438,7 @@ fn r#TestApplyConsolidationSections__test_writes_section_and_archives_previous_v
             ),
             &object::str_("Versão antiga."),
         ),
-        "unit/test_services_memory_consolidation.py:143",
+        "unit/test_services_memory_consolidation.py:144",
         None,
     );
     Object::None
@@ -496,7 +496,7 @@ fn r#TestApplyConsolidationSections__test_unchanged_content_does_not_touch_histo
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#changed, "changed"), &object::list(vec![])),
-        "unit/test_services_memory_consolidation.py:154",
+        "unit/test_services_memory_consolidation.py:155",
         None,
     );
     r#history_dir = object::div(
@@ -526,7 +526,7 @@ fn r#TestApplyConsolidationSections__test_unchanged_content_does_not_touch_histo
                 ))
             }
         },
-        "unit/test_services_memory_consolidation.py:156",
+        "unit/test_services_memory_consolidation.py:157",
         None,
     );
     Object::None
@@ -551,7 +551,7 @@ fn r#TestApplyConsolidationSections__test_unknown_category_is_ignored(__args: Ar
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#changed, "changed"), &object::list(vec![])),
-        "unit/test_services_memory_consolidation.py:164",
+        "unit/test_services_memory_consolidation.py:165",
         None,
     );
     object::assert_(
@@ -566,7 +566,7 @@ fn r#TestApplyConsolidationSections__test_unknown_category_is_ignored(__args: Ar
                 vec![],
             ),
         )),
-        "unit/test_services_memory_consolidation.py:165",
+        "unit/test_services_memory_consolidation.py:166",
         None,
     );
     Object::None
@@ -628,7 +628,7 @@ fn r#TestApplyConsolidationSections__test_recovering_history_across_two_differen
             ),
             &object::str_("Segunda versão."),
         ),
-        "unit/test_services_memory_consolidation.py:177",
+        "unit/test_services_memory_consolidation.py:178",
         None,
     );
     r#history_files = object::call(
@@ -656,7 +656,7 @@ fn r#TestApplyConsolidationSections__test_recovering_history_across_two_differen
             ),
             &Object::Int(1),
         ),
-        "unit/test_services_memory_consolidation.py:179",
+        "unit/test_services_memory_consolidation.py:180",
         None,
     );
     object::assert_(
@@ -675,7 +675,7 @@ fn r#TestApplyConsolidationSections__test_recovering_history_across_two_differen
             ),
             &object::str_("Primeira versão."),
         ),
-        "unit/test_services_memory_consolidation.py:180",
+        "unit/test_services_memory_consolidation.py:181",
         None,
     );
     Object::None
@@ -700,7 +700,7 @@ fn r#TestApplyConsolidationSections__test_all_categories_covered(__args: Args) -
                 object::str_("preferences"),
             ]),
         ),
-        "unit/test_services_memory_consolidation.py:185",
+        "unit/test_services_memory_consolidation.py:186",
         None,
     );
     Object::None
@@ -1469,7 +1469,7 @@ fn r#test_consolidate_memory_writes_directly_when_approval_not_required(__args: 
                 "exists",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_services_memory_consolidation.py:360",
+            "unit/test_services_memory_consolidation.py:361",
             None,
         );
         object::assert_(
@@ -1481,7 +1481,7 @@ fn r#test_consolidate_memory_writes_directly_when_approval_not_required(__args: 
                     Args::new(vec![], vec![("encoding", object::str_("utf-8"))]),
                 ),
             ),
-            "unit/test_services_memory_consolidation.py:361",
+            "unit/test_services_memory_consolidation.py:362",
             None,
         );
         Object::None
@@ -1592,7 +1592,7 @@ fn r#TestRunConsolidationForAllUsers__test_consolida_cada_usuario_ativo_encontra
                 &object::local(&r#called_users, "called_users"),
                 &object::list(vec![object::str_("alice"), object::str_("bob")]),
             ),
-            "unit/test_services_memory_consolidation.py:392",
+            "unit/test_services_memory_consolidation.py:393",
             None,
         );
         Object::None

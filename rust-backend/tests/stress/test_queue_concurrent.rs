@@ -111,7 +111,7 @@ fn r#test_queue_concurrent_enqueue(__args: Args) -> Object {
                 ),
                 &object::local(&r#N, "N"),
             ),
-            "stress/test_queue_concurrent.py:42",
+            "stress/test_queue_concurrent.py:43",
             Some(object::str_("Colisão de queue_id detectada")),
         );
         r#pending = object::await_(object::call_method(
@@ -124,7 +124,7 @@ fn r#test_queue_concurrent_enqueue(__args: Args) -> Object {
                 &object::local(&r#pending, "pending"),
                 &object::local(&r#N, "N"),
             ),
-            "stress/test_queue_concurrent.py:46",
+            "stress/test_queue_concurrent.py:47",
             Some(object::fstring(vec![
                 object::str_("Esperado "),
                 object::format_value(&object::local(&r#N, "N"), "", ""),
@@ -134,7 +134,7 @@ fn r#test_queue_concurrent_enqueue(__args: Args) -> Object {
         );
         object::assert_(
             &object::lt(&object::local(&r#elapsed, "elapsed"), &Object::Float(10.0)),
-            "stress/test_queue_concurrent.py:49",
+            "stress/test_queue_concurrent.py:50",
             Some(object::fstring(vec![
                 object::str_("Tempo excessivo: "),
                 object::format_value(&object::local(&r#elapsed, "elapsed"), "", ".2f"),
@@ -222,7 +222,7 @@ fn r#test_queue_concurrent_enqueue_scales(__args: Args) -> Object {
                 ),
                 &object::local(&r#n, "n"),
             ),
-            "stress/test_queue_concurrent.py:65",
+            "stress/test_queue_concurrent.py:66",
             None,
         );
         object::assert_(
@@ -234,7 +234,7 @@ fn r#test_queue_concurrent_enqueue_scales(__args: Args) -> Object {
                 )),
                 &object::local(&r#n, "n"),
             ),
-            "stress/test_queue_concurrent.py:66",
+            "stress/test_queue_concurrent.py:67",
             None,
         );
         Object::None
@@ -314,7 +314,7 @@ fn r#test_queue_concurrent_enqueue_various_text_lengths(__args: Args) -> Object 
                 ),
                 &object::local(&r#N, "N"),
             ),
-            "stress/test_queue_concurrent.py:86",
+            "stress/test_queue_concurrent.py:87",
             None,
         );
         object::assert_(
@@ -326,7 +326,7 @@ fn r#test_queue_concurrent_enqueue_various_text_lengths(__args: Args) -> Object 
                 )),
                 &object::local(&r#N, "N"),
             ),
-            "stress/test_queue_concurrent.py:87",
+            "stress/test_queue_concurrent.py:88",
             None,
         );
         Object::None
@@ -432,7 +432,7 @@ fn r#test_queue_concurrent_enqueue_across_collections(__args: Args) -> Object {
                 ),
                 &object::local(&r#total, "total"),
             ),
-            "stress/test_queue_concurrent.py:112",
+            "stress/test_queue_concurrent.py:113",
             None,
         );
         object::assert_(
@@ -444,7 +444,7 @@ fn r#test_queue_concurrent_enqueue_across_collections(__args: Args) -> Object {
                 )),
                 &object::local(&r#total, "total"),
             ),
-            "stress/test_queue_concurrent.py:113",
+            "stress/test_queue_concurrent.py:114",
             None,
         );
         Object::None
@@ -535,7 +535,7 @@ fn r#test_queue_concurrent_burst_pattern(__args: Args) -> Object {
                     ),
                     &Object::Int(100),
                 ),
-                "stress/test_queue_concurrent.py:129",
+                "stress/test_queue_concurrent.py:130",
                 None,
             );
             r#total = object::add(&object::local(&r#total, "total"), &Object::Int(100));
@@ -549,7 +549,7 @@ fn r#test_queue_concurrent_burst_pattern(__args: Args) -> Object {
                 )),
                 &object::local(&r#total, "total"),
             ),
-            "stress/test_queue_concurrent.py:132",
+            "stress/test_queue_concurrent.py:133",
             None,
         );
         Object::None
@@ -628,7 +628,7 @@ fn r#test_queue_concurrent_no_id_collision_high_volume(__args: Args) -> Object {
                 ),
                 &object::local(&r#N, "N"),
             ),
-            "stress/test_queue_concurrent.py:148",
+            "stress/test_queue_concurrent.py:149",
             None,
         );
         Object::None
@@ -707,7 +707,7 @@ fn r#test_queue_concurrent_enqueue_same_text_repeated(__args: Args) -> Object {
                 ),
                 &object::local(&r#n, "n"),
             ),
-            "stress/test_queue_concurrent.py:164",
+            "stress/test_queue_concurrent.py:167",
             None,
         );
         object::assert_(
@@ -719,7 +719,7 @@ fn r#test_queue_concurrent_enqueue_same_text_repeated(__args: Args) -> Object {
                 )),
                 &object::local(&r#n, "n"),
             ),
-            "stress/test_queue_concurrent.py:165",
+            "stress/test_queue_concurrent.py:168",
             None,
         );
         Object::None

@@ -163,7 +163,7 @@ fn r#test_dag_dispatches_only_dependency_ready_stage_then_advances(__args: Args)
                                     &object::local(&r#run_id, "run_id"),
                                     &object::str_("origin-run"),
                                 ),
-                                "unit/test_dag_runner.py:46",
+                                "unit/test_dag_runner.py:49",
                                 None,
                             );
                             return object::call(
@@ -247,54 +247,89 @@ fn r#test_dag_dispatches_only_dependency_ready_stage_then_advances(__args: Args)
                 )),
                 &Object::Int(1),
             ),
-            "unit/test_dag_runner.py:64",
+            "unit/test_dag_runner.py:67",
             None,
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::getitem(&object::local(&r#scheduled, "scheduled"), &Object::Int(0)),
-                    &object::str_("session_id"),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#scheduled, "scheduled"),
+                            Object::Int(0),
+                            object::str_("session_id"),
+                        ],
+                        vec![],
+                    ),
                 ),
                 &object::str_("parent-thread"),
             ),
-            "unit/test_dag_runner.py:65",
+            "unit/test_dag_runner.py:68",
             None,
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::getitem(
-                        &object::getitem(
-                            &object::local(&r#scheduled, "scheduled"),
-                            &Object::Int(0),
-                        ),
-                        &object::str_("trigger_config"),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#scheduled, "scheduled"),
+                            Object::Int(0),
+                            object::str_("trigger_config"),
+                            object::str_("dag_stage_id"),
+                        ],
+                        vec![],
                     ),
-                    &object::str_("dag_stage_id"),
                 ),
                 &object::str_("first"),
             ),
-            "unit/test_dag_runner.py:66",
+            "unit/test_dag_runner.py:69",
             None,
         );
         object::assert_(
             &object::in_(
                 &object::str_("Primeira etapa"),
-                &object::getitem(
-                    &object::getitem(&object::local(&r#scheduled, "scheduled"), &Object::Int(0)),
-                    &object::str_("instruction"),
+                &object::call(
+                    &object::name("tests.json_values.as_container"),
+                    Args::new(
+                        vec![object::call(
+                            &object::name("tests.json_values.dig"),
+                            Args::new(
+                                vec![
+                                    object::local(&r#scheduled, "scheduled"),
+                                    Object::Int(0),
+                                    object::str_("instruction"),
+                                ],
+                                vec![],
+                            ),
+                        )],
+                        vec![],
+                    ),
                 ),
             ),
-            "unit/test_dag_runner.py:67",
+            "unit/test_dag_runner.py:70",
             None,
         );
         object::await_(object::call(
             &object::name("backend.scheduling.dag_runner.finish_stage_from_task"),
             Args::new(
-                vec![object::getitem(
-                    &object::getitem(&object::local(&r#scheduled, "scheduled"), &Object::Int(0)),
-                    &object::str_("trigger_config"),
+                vec![object::call(
+                    &object::name("tests.json_values.as_object"),
+                    Args::new(
+                        vec![object::call(
+                            &object::name("tests.json_values.dig"),
+                            Args::new(
+                                vec![
+                                    object::local(&r#scheduled, "scheduled"),
+                                    Object::Int(0),
+                                    object::str_("trigger_config"),
+                                ],
+                                vec![],
+                            ),
+                        )],
+                        vec![],
+                    ),
                 )],
                 vec![
                     ("passed", Object::Bool(true)),
@@ -310,35 +345,50 @@ fn r#test_dag_dispatches_only_dependency_ready_stage_then_advances(__args: Args)
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_dag_runner.py:72",
+            "unit/test_dag_runner.py:77",
             None,
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::getitem(
-                        &object::getitem(
-                            &object::local(&r#scheduled, "scheduled"),
-                            &Object::Int(1),
-                        ),
-                        &object::str_("trigger_config"),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#scheduled, "scheduled"),
+                            Object::Int(1),
+                            object::str_("trigger_config"),
+                            object::str_("dag_stage_id"),
+                        ],
+                        vec![],
                     ),
-                    &object::str_("dag_stage_id"),
                 ),
                 &object::str_("second"),
             ),
-            "unit/test_dag_runner.py:73",
+            "unit/test_dag_runner.py:78",
             None,
         );
         object::assert_(
             &object::in_(
                 &object::str_("resultado primeiro"),
-                &object::getitem(
-                    &object::getitem(&object::local(&r#scheduled, "scheduled"), &Object::Int(1)),
-                    &object::str_("instruction"),
+                &object::call(
+                    &object::name("tests.json_values.as_container"),
+                    Args::new(
+                        vec![object::call(
+                            &object::name("tests.json_values.dig"),
+                            Args::new(
+                                vec![
+                                    object::local(&r#scheduled, "scheduled"),
+                                    Object::Int(1),
+                                    object::str_("instruction"),
+                                ],
+                                vec![],
+                            ),
+                        )],
+                        vec![],
+                    ),
                 ),
             ),
-            "unit/test_dag_runner.py:74",
+            "unit/test_dag_runner.py:79",
             None,
         );
         Object::None
@@ -437,7 +487,7 @@ fn r#test_cancel_stops_a_claimed_stage_before_its_worker_starts(__args: Args) ->
         ));
         object::assert_(
             &object::is_not(&object::local(&r#claim, "claim"), &Object::None),
-            "unit/test_dag_runner.py:93",
+            "unit/test_dag_runner.py:98",
             None,
         );
         object::await_(object::call_method(
@@ -501,7 +551,7 @@ fn r#test_cancel_stops_a_claimed_stage_before_its_worker_starts(__args: Args) ->
                 &object::name("backend.scheduling.dag_runner.execution_cancelling_for_task"),
                 Args::new(vec![object::local(&r#config, "config")], vec![]),
             )),
-            "unit/test_dag_runner.py:106",
+            "unit/test_dag_runner.py:111",
             None,
         );
         object::await_(object::call(
@@ -531,7 +581,7 @@ fn r#test_cancel_stops_a_claimed_stage_before_its_worker_starts(__args: Args) ->
         ));
         object::assert_(
             &object::is_not(&object::local(&r#plan, "plan"), &Object::None),
-            "unit/test_dag_runner.py:112",
+            "unit/test_dag_runner.py:117",
             None,
         );
         r#execution_view =
@@ -541,7 +591,7 @@ fn r#test_cancel_stops_a_claimed_stage_before_its_worker_starts(__args: Args) ->
                 &object::local(&r#execution_view, "execution_view"),
                 &Object::None,
             ),
-            "unit/test_dag_runner.py:114",
+            "unit/test_dag_runner.py:119",
             None,
         );
         object::assert_(
@@ -552,7 +602,7 @@ fn r#test_cancel_stops_a_claimed_stage_before_its_worker_starts(__args: Args) ->
                 ),
                 &object::str_("cancelled"),
             ),
-            "unit/test_dag_runner.py:115",
+            "unit/test_dag_runner.py:120",
             None,
         );
         object::assert_(
@@ -570,7 +620,7 @@ fn r#test_cancel_stops_a_claimed_stage_before_its_worker_starts(__args: Args) ->
                 ),
                 &object::str_("cancelled"),
             ),
-            "unit/test_dag_runner.py:116",
+            "unit/test_dag_runner.py:121",
             None,
         );
         object::await_(object::call_method(

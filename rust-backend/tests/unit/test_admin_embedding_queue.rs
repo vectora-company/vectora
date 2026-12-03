@@ -175,8 +175,9 @@ fn __class_FakeQueue() -> Object {
         .clone()
 }
 
-fn r#_request(role__arg: String) -> Object {
-    let mut r#role = Object::from(role__arg);
+fn r#_request(__args: Args) -> Object {
+    let mut r#role = __args.bind(0, "role", Some(object::str_("admin")));
+    let mut r#request = Object::Unbound;
     let mut r#user = Object::Unbound;
     r#user = object::call(
         &object::name("types.SimpleNamespace"),
@@ -188,30 +189,23 @@ fn r#_request(role__arg: String) -> Object {
             ],
         ),
     );
-    return convert::to::<Object>(
-        &object::call(
-            &object::name("types.SimpleNamespace"),
-            Args::new(
-                vec![],
-                vec![(
-                    "state",
-                    object::call(
-                        &object::name("types.SimpleNamespace"),
-                        Args::new(vec![], vec![("user", object::local(&r#user, "user"))]),
-                    ),
-                )],
-            ),
+    r#request = object::call(
+        &object::name("unittest.mock.MagicMock"),
+        Args::new(
+            vec![],
+            vec![("spec", object::name("starlette.requests.Request"))],
         ),
-        "unit/test_admin_embedding_queue.py:50",
     );
-    convert::to::<Object>(&Object::None, "unit/test_admin_embedding_queue.py:48")
-}
-
-fn r#_request__call(__args: Args) -> Object {
-    Object::from(r#_request(convert::to::<String>(
-        &__args.bind(0, "role", Some(object::str_("admin"))),
-        "unit/test_admin_embedding_queue.py:48",
-    )))
+    object::setattr(
+        &object::local(&r#request, "request"),
+        "state",
+        object::call(
+            &object::name("types.SimpleNamespace"),
+            Args::new(vec![], vec![("user", object::local(&r#user, "user"))]),
+        ),
+    );
+    return object::local(&r#request, "request");
+    Object::None
 }
 
 fn r#queue(__args: Args) -> Object {
@@ -254,7 +248,7 @@ fn r#test_state_reports_stats_and_truncates_errors(__args: Args) -> Object {
         r#state = object::await_(object::call(
             &object::name("backend.api.handlers.admin.get_embedding_queue_state"),
             Args::new(
-                vec![r#_request__call(Args::new(vec![], vec![])), Object::Int(5)],
+                vec![r#_request(Args::new(vec![], vec![])), Object::Int(5)],
                 vec![],
             ),
         ));
@@ -266,7 +260,7 @@ fn r#test_state_reports_stats_and_truncates_errors(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_admin_embedding_queue.py:67",
+            "unit/test_admin_embedding_queue.py:74",
             None,
         );
         object::assert_(
@@ -274,7 +268,7 @@ fn r#test_state_reports_stats_and_truncates_errors(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#state, "state"), "pending"),
                 &Object::Int(3),
             ),
-            "unit/test_admin_embedding_queue.py:68",
+            "unit/test_admin_embedding_queue.py:75",
             None,
         );
         object::assert_(
@@ -294,7 +288,7 @@ fn r#test_state_reports_stats_and_truncates_errors(__args: Args) -> Object {
                 ),
                 &Object::Int(300),
             ),
-            "unit/test_admin_embedding_queue.py:69",
+            "unit/test_admin_embedding_queue.py:76",
             None,
         );
         object::assert_(
@@ -302,7 +296,7 @@ fn r#test_state_reports_stats_and_truncates_errors(__args: Args) -> Object {
                 &object::tuple(vec![object::str_("list_failures"), Object::Int(5)]),
                 &object::getattr(&object::local(&r#queue, "queue"), "calls"),
             ),
-            "unit/test_admin_embedding_queue.py:70",
+            "unit/test_admin_embedding_queue.py:77",
             None,
         );
         Object::None
@@ -319,7 +313,7 @@ fn r#test_retry_cleanup_and_discard_call_the_queue(__args: Args) -> Object {
             &object::name("backend.api.handlers.admin.retry_embedding_queue"),
             Args::new(
                 vec![
-                    r#_request__call(Args::new(vec![], vec![])),
+                    r#_request(Args::new(vec![], vec![])),
                     object::call(
                         &object::name("backend.api.handlers.admin.EmbeddingQueueRetryBody"),
                         Args::new(vec![], vec![("limit", Object::Int(10))]),
@@ -332,7 +326,7 @@ fn r#test_retry_cleanup_and_discard_call_the_queue(__args: Args) -> Object {
             &object::name("backend.api.handlers.admin.cleanup_embedding_queue"),
             Args::new(
                 vec![
-                    r#_request__call(Args::new(vec![], vec![])),
+                    r#_request(Args::new(vec![], vec![])),
                     object::call(
                         &object::name("backend.api.handlers.admin.EmbeddingQueueCleanupBody"),
                         Args::new(vec![], vec![("days", Object::Int(7))]),
@@ -344,10 +338,7 @@ fn r#test_retry_cleanup_and_discard_call_the_queue(__args: Args) -> Object {
         r#discarded = object::await_(object::call(
             &object::name("backend.api.handlers.admin.discard_embedding_queue_item"),
             Args::new(
-                vec![
-                    r#_request__call(Args::new(vec![], vec![])),
-                    object::str_("q1"),
-                ],
+                vec![r#_request(Args::new(vec![], vec![])), object::str_("q1")],
                 vec![],
             ),
         ));
@@ -356,7 +347,7 @@ fn r#test_retry_cleanup_and_discard_call_the_queue(__args: Args) -> Object {
                 &object::local(&r#moved, "moved"),
                 &object::dict(vec![(object::str_("moved"), Object::Int(2))]),
             ),
-            "unit/test_admin_embedding_queue.py:82",
+            "unit/test_admin_embedding_queue.py:89",
             None,
         );
         object::assert_(
@@ -364,7 +355,7 @@ fn r#test_retry_cleanup_and_discard_call_the_queue(__args: Args) -> Object {
                 &object::local(&r#removed, "removed"),
                 &object::dict(vec![(object::str_("deleted"), Object::Int(4))]),
             ),
-            "unit/test_admin_embedding_queue.py:83",
+            "unit/test_admin_embedding_queue.py:90",
             None,
         );
         object::assert_(
@@ -375,7 +366,7 @@ fn r#test_retry_cleanup_and_discard_call_the_queue(__args: Args) -> Object {
                     (object::str_("queue_id"), object::str_("q1")),
                 ]),
             ),
-            "unit/test_admin_embedding_queue.py:84",
+            "unit/test_admin_embedding_queue.py:91",
             None,
         );
         object::assert_(
@@ -383,7 +374,7 @@ fn r#test_retry_cleanup_and_discard_call_the_queue(__args: Args) -> Object {
                 &object::tuple(vec![object::str_("retry"), Object::Int(10)]),
                 &object::getattr(&object::local(&r#queue, "queue"), "calls"),
             ),
-            "unit/test_admin_embedding_queue.py:85",
+            "unit/test_admin_embedding_queue.py:92",
             None,
         );
         object::assert_(
@@ -391,7 +382,7 @@ fn r#test_retry_cleanup_and_discard_call_the_queue(__args: Args) -> Object {
                 &object::tuple(vec![object::str_("cleanup"), Object::Int(7)]),
                 &object::getattr(&object::local(&r#queue, "queue"), "calls"),
             ),
-            "unit/test_admin_embedding_queue.py:86",
+            "unit/test_admin_embedding_queue.py:93",
             None,
         );
         object::assert_(
@@ -402,7 +393,7 @@ fn r#test_retry_cleanup_and_discard_call_the_queue(__args: Args) -> Object {
                 ]),
                 &object::getattr(&object::local(&r#queue, "queue"), "calls"),
             ),
-            "unit/test_admin_embedding_queue.py:87",
+            "unit/test_admin_embedding_queue.py:94",
             None,
         );
         Object::None
@@ -424,7 +415,7 @@ fn r#test_non_admin_is_denied(__args: Args) -> Object {
                 &object::name("backend.api.handlers.admin.retry_embedding_queue"),
                 Args::new(
                     vec![
-                        r#_request__call(Args::new(vec![object::local(&r#role, "role")], vec![])),
+                        r#_request(Args::new(vec![object::local(&r#role, "role")], vec![])),
                         object::call(
                             &object::name("backend.api.handlers.admin.EmbeddingQueueRetryBody"),
                             Args::new(vec![], vec![]),
@@ -449,7 +440,7 @@ fn r#test_non_admin_is_denied(__args: Args) -> Object {
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_admin_embedding_queue.py:97",
+            "unit/test_admin_embedding_queue.py:104",
             None,
         );
         object::assert_(
@@ -457,7 +448,7 @@ fn r#test_non_admin_is_denied(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#queue, "queue"), "calls"),
                 &object::list(vec![]),
             ),
-            "unit/test_admin_embedding_queue.py:98",
+            "unit/test_admin_embedding_queue.py:105",
             None,
         );
         Object::None
@@ -503,7 +494,7 @@ fn r#test_unavailable_queue_returns_503(__args: Args) -> Object {
             object::await_(object::call(
                 &object::name("backend.api.handlers.admin.get_embedding_queue_state"),
                 Args::new(
-                    vec![r#_request__call(Args::new(vec![], vec![])), Object::Int(5)],
+                    vec![r#_request(Args::new(vec![], vec![])), Object::Int(5)],
                     vec![],
                 ),
             ));
@@ -523,7 +514,7 @@ fn r#test_unavailable_queue_returns_503(__args: Args) -> Object {
                 ),
                 &Object::Int(503),
             ),
-            "unit/test_admin_embedding_queue.py:110",
+            "unit/test_admin_embedding_queue.py:117",
             None,
         );
         Object::None

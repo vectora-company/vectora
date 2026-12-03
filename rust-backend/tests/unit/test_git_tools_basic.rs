@@ -234,7 +234,7 @@ fn r#_tool_extras(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-        "unit/test_git_tools_basic.py:77",
+        "unit/test_git_tools_basic.py:80",
         Some(object::fstring(vec![
             object::str_("tool "),
             object::format_value(&object::local(&r#name, "name"), "r", ""),
@@ -254,7 +254,7 @@ fn r#TestGitToolMetadata__test_git_status_metadata(__args: Args) -> Object {
             &object::getattr(&object::local(&r#extras, "extras"), "render_hint"),
             &object::str_("code_block"),
         ),
-        "unit/test_git_tools_basic.py:86",
+        "unit/test_git_tools_basic.py:89",
         None,
     );
     object::assert_(
@@ -262,7 +262,7 @@ fn r#TestGitToolMetadata__test_git_status_metadata(__args: Args) -> Object {
             &object::getattr(&object::local(&r#extras, "extras"), "category"),
             &object::str_("git"),
         ),
-        "unit/test_git_tools_basic.py:87",
+        "unit/test_git_tools_basic.py:90",
         None,
     );
     object::assert_(
@@ -270,7 +270,7 @@ fn r#TestGitToolMetadata__test_git_status_metadata(__args: Args) -> Object {
             &object::getattr(&object::local(&r#extras, "extras"), "destructive"),
             &Object::Bool(false),
         ),
-        "unit/test_git_tools_basic.py:88",
+        "unit/test_git_tools_basic.py:91",
         None,
     );
     Object::None
@@ -285,7 +285,7 @@ fn r#TestGitToolMetadata__test_git_log_metadata(__args: Args) -> Object {
             &object::getattr(&object::local(&r#extras, "extras"), "render_hint"),
             &object::str_("table"),
         ),
-        "unit/test_git_tools_basic.py:92",
+        "unit/test_git_tools_basic.py:95",
         None,
     );
     object::assert_(
@@ -293,7 +293,7 @@ fn r#TestGitToolMetadata__test_git_log_metadata(__args: Args) -> Object {
             &object::getattr(&object::local(&r#extras, "extras"), "destructive"),
             &Object::Bool(false),
         ),
-        "unit/test_git_tools_basic.py:93",
+        "unit/test_git_tools_basic.py:96",
         None,
     );
     Object::None
@@ -308,7 +308,7 @@ fn r#TestGitToolMetadata__test_git_diff_metadata(__args: Args) -> Object {
             &object::getattr(&object::local(&r#extras, "extras"), "render_hint"),
             &object::str_("diff"),
         ),
-        "unit/test_git_tools_basic.py:97",
+        "unit/test_git_tools_basic.py:100",
         None,
     );
     object::assert_(
@@ -316,7 +316,7 @@ fn r#TestGitToolMetadata__test_git_diff_metadata(__args: Args) -> Object {
             &object::getattr(&object::local(&r#extras, "extras"), "destructive"),
             &Object::Bool(false),
         ),
-        "unit/test_git_tools_basic.py:98",
+        "unit/test_git_tools_basic.py:101",
         None,
     );
     Object::None
@@ -331,7 +331,7 @@ fn r#TestGitToolMetadata__test_git_branch_metadata(__args: Args) -> Object {
             &object::getattr(&object::local(&r#extras, "extras"), "render_hint"),
             &object::str_("table"),
         ),
-        "unit/test_git_tools_basic.py:102",
+        "unit/test_git_tools_basic.py:105",
         None,
     );
     object::assert_(
@@ -339,7 +339,7 @@ fn r#TestGitToolMetadata__test_git_branch_metadata(__args: Args) -> Object {
             &object::getattr(&object::local(&r#extras, "extras"), "category"),
             &object::str_("git"),
         ),
-        "unit/test_git_tools_basic.py:103",
+        "unit/test_git_tools_basic.py:106",
         None,
     );
     Object::None
@@ -354,7 +354,7 @@ fn r#TestGitToolMetadata__test_git_commit_is_destructive(__args: Args) -> Object
             &object::getattr(&object::local(&r#extras, "extras"), "destructive"),
             &Object::Bool(true),
         ),
-        "unit/test_git_tools_basic.py:107",
+        "unit/test_git_tools_basic.py:110",
         None,
     );
     Object::None
@@ -369,7 +369,7 @@ fn r#TestGitToolMetadata__test_git_push_is_destructive(__args: Args) -> Object {
             &object::getattr(&object::local(&r#extras, "extras"), "destructive"),
             &Object::Bool(true),
         ),
-        "unit/test_git_tools_basic.py:111",
+        "unit/test_git_tools_basic.py:114",
         None,
     );
     Object::None
@@ -384,7 +384,7 @@ fn r#TestGitToolMetadata__test_git_checkout_is_destructive(__args: Args) -> Obje
             &object::getattr(&object::local(&r#extras, "extras"), "destructive"),
             &Object::Bool(true),
         ),
-        "unit/test_git_tools_basic.py:115",
+        "unit/test_git_tools_basic.py:118",
         None,
     );
     Object::None
@@ -399,7 +399,7 @@ fn r#TestGitToolMetadata__test_git_stash_metadata(__args: Args) -> Object {
             &object::getattr(&object::local(&r#extras, "extras"), "category"),
             &object::str_("git"),
         ),
-        "unit/test_git_tools_basic.py:119",
+        "unit/test_git_tools_basic.py:122",
         None,
     );
     Object::None
@@ -491,7 +491,7 @@ fn r#TestGitStatusImpl__test_clean_repo_returns_clean_true(__args: Args) -> Obje
             &object::getattr(&object::local(&r#result, "result"), "status"),
             &object::str_("ok"),
         ),
-        "unit/test_git_tools_basic.py:132",
+        "unit/test_git_tools_basic.py:135",
         None,
     );
     object::assert_(
@@ -499,7 +499,7 @@ fn r#TestGitStatusImpl__test_clean_repo_returns_clean_true(__args: Args) -> Obje
             &object::getattr(&object::local(&r#result, "result"), "clean"),
             &Object::Bool(true),
         ),
-        "unit/test_git_tools_basic.py:133",
+        "unit/test_git_tools_basic.py:136",
         None,
     );
     object::assert_(
@@ -507,7 +507,7 @@ fn r#TestGitStatusImpl__test_clean_repo_returns_clean_true(__args: Args) -> Obje
             &object::getattr(&object::local(&r#result, "result"), "untracked"),
             &object::list(vec![]),
         ),
-        "unit/test_git_tools_basic.py:134",
+        "unit/test_git_tools_basic.py:137",
         None,
     );
     object::assert_(
@@ -515,7 +515,7 @@ fn r#TestGitStatusImpl__test_clean_repo_returns_clean_true(__args: Args) -> Obje
             &object::getattr(&object::local(&r#result, "result"), "modified"),
             &object::list(vec![]),
         ),
-        "unit/test_git_tools_basic.py:135",
+        "unit/test_git_tools_basic.py:138",
         None,
     );
     Object::None
@@ -534,7 +534,7 @@ fn r#TestGitStatusImpl__test_dirty_repo_untracked_and_modified(__args: Args) -> 
             &object::getattr(&object::local(&r#result, "result"), "status"),
             &object::str_("ok"),
         ),
-        "unit/test_git_tools_basic.py:141",
+        "unit/test_git_tools_basic.py:144",
         None,
     );
     object::assert_(
@@ -542,7 +542,7 @@ fn r#TestGitStatusImpl__test_dirty_repo_untracked_and_modified(__args: Args) -> 
             &object::getattr(&object::local(&r#result, "result"), "clean"),
             &Object::Bool(false),
         ),
-        "unit/test_git_tools_basic.py:142",
+        "unit/test_git_tools_basic.py:145",
         None,
     );
     object::assert_(
@@ -550,7 +550,7 @@ fn r#TestGitStatusImpl__test_dirty_repo_untracked_and_modified(__args: Args) -> 
             &object::str_("new_file.py"),
             &object::getattr(&object::local(&r#result, "result"), "untracked"),
         ),
-        "unit/test_git_tools_basic.py:143",
+        "unit/test_git_tools_basic.py:146",
         None,
     );
     object::assert_(
@@ -558,7 +558,7 @@ fn r#TestGitStatusImpl__test_dirty_repo_untracked_and_modified(__args: Args) -> 
             &object::str_("README.md"),
             &object::getattr(&object::local(&r#result, "result"), "modified"),
         ),
-        "unit/test_git_tools_basic.py:144",
+        "unit/test_git_tools_basic.py:147",
         None,
     );
     Object::None
@@ -586,7 +586,7 @@ fn r#TestGitStatusImpl__test_returns_branch_name(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_git_tools_basic.py:150",
+        "unit/test_git_tools_basic.py:153",
         None,
     );
     object::assert_(
@@ -603,7 +603,7 @@ fn r#TestGitStatusImpl__test_returns_branch_name(__args: Args) -> Object {
             ),
             &Object::Int(0),
         ),
-        "unit/test_git_tools_basic.py:151",
+        "unit/test_git_tools_basic.py:154",
         None,
     );
     Object::None
@@ -627,7 +627,7 @@ fn r#TestGitStatusImpl__test_staged_file_appears_in_staged(__args: Args) -> Obje
             &object::str_("README.md"),
             &object::getattr(&object::local(&r#result, "result"), "staged"),
         ),
-        "unit/test_git_tools_basic.py:159",
+        "unit/test_git_tools_basic.py:162",
         None,
     );
     Object::None
@@ -646,7 +646,7 @@ fn r#TestGitStatusImpl__test_empty_repo_no_crash(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "status"),
             &object::str_("ok"),
         ),
-        "unit/test_git_tools_basic.py:169",
+        "unit/test_git_tools_basic.py:172",
         None,
     );
     object::assert_(
@@ -654,7 +654,7 @@ fn r#TestGitStatusImpl__test_empty_repo_no_crash(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "staged"),
             &object::list(vec![]),
         ),
-        "unit/test_git_tools_basic.py:170",
+        "unit/test_git_tools_basic.py:173",
         None,
     );
     object::assert_(
@@ -662,7 +662,7 @@ fn r#TestGitStatusImpl__test_empty_repo_no_crash(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "modified"),
             &object::list(vec![]),
         ),
-        "unit/test_git_tools_basic.py:172",
+        "unit/test_git_tools_basic.py:175",
         None,
     );
     Object::None
@@ -697,7 +697,7 @@ fn r#TestGitStatusImpl__test_empty_repo_with_staged_file(__args: Args) -> Object
             &object::getattr(&object::local(&r#result, "result"), "status"),
             &object::str_("ok"),
         ),
-        "unit/test_git_tools_basic.py:184",
+        "unit/test_git_tools_basic.py:189",
         None,
     );
     object::assert_(
@@ -705,7 +705,7 @@ fn r#TestGitStatusImpl__test_empty_repo_with_staged_file(__args: Args) -> Object
             &object::str_("novo.py"),
             &object::getattr(&object::local(&r#result, "result"), "staged"),
         ),
-        "unit/test_git_tools_basic.py:185",
+        "unit/test_git_tools_basic.py:190",
         None,
     );
     Object::None
@@ -773,7 +773,7 @@ fn r#TestGitStatusImpl__test_handler_degrada_erro_inesperado_em_vez_de_500(__arg
                 &object::getattr(&object::local(&r#resp, "resp"), "is_git_repo"),
                 &Object::Bool(true),
             ),
-            "unit/test_git_tools_basic.py:208",
+            "unit/test_git_tools_basic.py:213",
             None,
         );
         object::assert_(
@@ -781,7 +781,7 @@ fn r#TestGitStatusImpl__test_handler_degrada_erro_inesperado_em_vez_de_500(__arg
                 &object::getattr(&object::local(&r#resp, "resp"), "clean"),
                 &Object::Bool(true),
             ),
-            "unit/test_git_tools_basic.py:209",
+            "unit/test_git_tools_basic.py:214",
             None,
         );
         Object::None
@@ -867,7 +867,7 @@ fn r#TestGitLogImpl__test_no_commits_returns_empty(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "status"),
             &object::str_("ok"),
         ),
-        "unit/test_git_tools_basic.py:222",
+        "unit/test_git_tools_basic.py:227",
         None,
     );
     object::assert_(
@@ -875,7 +875,7 @@ fn r#TestGitLogImpl__test_no_commits_returns_empty(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "commits"),
             &object::list(vec![]),
         ),
-        "unit/test_git_tools_basic.py:223",
+        "unit/test_git_tools_basic.py:228",
         None,
     );
     Object::None
@@ -898,7 +898,7 @@ fn r#TestGitLogImpl__test_returns_commit_list(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "status"),
             &object::str_("ok"),
         ),
-        "unit/test_git_tools_basic.py:229",
+        "unit/test_git_tools_basic.py:234",
         None,
     );
     object::assert_(
@@ -915,7 +915,7 @@ fn r#TestGitLogImpl__test_returns_commit_list(__args: Args) -> Object {
             ),
             &Object::Int(1),
         ),
-        "unit/test_git_tools_basic.py:230",
+        "unit/test_git_tools_basic.py:235",
         None,
     );
     r#commit = object::getitem(
@@ -924,7 +924,7 @@ fn r#TestGitLogImpl__test_returns_commit_list(__args: Args) -> Object {
     );
     object::assert_(
         &object::getattr(&object::local(&r#commit, "commit"), "hash"),
-        "unit/test_git_tools_basic.py:232",
+        "unit/test_git_tools_basic.py:237",
         None,
     );
     object::assert_(
@@ -932,7 +932,7 @@ fn r#TestGitLogImpl__test_returns_commit_list(__args: Args) -> Object {
             &object::getattr(&object::local(&r#commit, "commit"), "message"),
             &object::str_("Initial commit"),
         ),
-        "unit/test_git_tools_basic.py:233",
+        "unit/test_git_tools_basic.py:238",
         None,
     );
     Object::None
@@ -1057,7 +1057,7 @@ fn r#TestGitLogImpl__test_respects_n_limit(__args: Args) -> Object {
             ),
             &Object::Int(3),
         ),
-        "unit/test_git_tools_basic.py:248",
+        "unit/test_git_tools_basic.py:253",
         None,
     );
     Object::None
@@ -1114,7 +1114,7 @@ fn r#TestGitDiffImpl__test_no_changes_empty_diff(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "status"),
             &object::str_("ok"),
         ),
-        "unit/test_git_tools_basic.py:261",
+        "unit/test_git_tools_basic.py:266",
         None,
     );
     object::assert_(
@@ -1122,7 +1122,7 @@ fn r#TestGitDiffImpl__test_no_changes_empty_diff(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "diff"),
             &object::str_(""),
         ),
-        "unit/test_git_tools_basic.py:262",
+        "unit/test_git_tools_basic.py:267",
         None,
     );
     Object::None
@@ -1141,7 +1141,7 @@ fn r#TestGitDiffImpl__test_modified_file_shows_diff(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "status"),
             &object::str_("ok"),
         ),
-        "unit/test_git_tools_basic.py:268",
+        "unit/test_git_tools_basic.py:273",
         None,
     );
     object::assert_(
@@ -1159,7 +1159,7 @@ fn r#TestGitDiffImpl__test_modified_file_shows_diff(__args: Args) -> Object {
                 )
             }
         },
-        "unit/test_git_tools_basic.py:269",
+        "unit/test_git_tools_basic.py:274",
         None,
     );
     Object::None
@@ -1209,7 +1209,7 @@ fn r#TestGitBranchImpl__test_list_branches(__args: Args) -> Object {
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("ok"),
         ),
-        "unit/test_git_tools_basic.py:282",
+        "unit/test_git_tools_basic.py:287",
         None,
     );
     object::assert_(
@@ -1226,7 +1226,7 @@ fn r#TestGitBranchImpl__test_list_branches(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_git_tools_basic.py:283",
+        "unit/test_git_tools_basic.py:288",
         None,
     );
     object::assert_(
@@ -1243,7 +1243,7 @@ fn r#TestGitBranchImpl__test_list_branches(__args: Args) -> Object {
             ),
             &Object::Int(1),
         ),
-        "unit/test_git_tools_basic.py:284",
+        "unit/test_git_tools_basic.py:289",
         None,
     );
     object::assert_(
@@ -1260,7 +1260,7 @@ fn r#TestGitBranchImpl__test_list_branches(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_git_tools_basic.py:285",
+        "unit/test_git_tools_basic.py:290",
         None,
     );
     Object::None
@@ -1286,7 +1286,7 @@ fn r#TestGitBranchImpl__test_create_branch(__args: Args) -> Object {
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("ok"),
         ),
-        "unit/test_git_tools_basic.py:293",
+        "unit/test_git_tools_basic.py:298",
         None,
     );
     r#branch_names = {
@@ -1306,7 +1306,7 @@ fn r#TestGitBranchImpl__test_create_branch(__args: Args) -> Object {
             &object::str_("feature-test"),
             &object::local(&r#branch_names, "branch_names"),
         ),
-        "unit/test_git_tools_basic.py:295",
+        "unit/test_git_tools_basic.py:300",
         None,
     );
     Object::None
@@ -1337,7 +1337,7 @@ fn r#TestGitBranchImpl__test_delete_branch(__args: Args) -> Object {
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("ok"),
         ),
-        "unit/test_git_tools_basic.py:303",
+        "unit/test_git_tools_basic.py:308",
         None,
     );
     r#branch_names = {
@@ -1357,7 +1357,7 @@ fn r#TestGitBranchImpl__test_delete_branch(__args: Args) -> Object {
             &object::str_("to-delete"),
             &object::local(&r#branch_names, "branch_names"),
         ),
-        "unit/test_git_tools_basic.py:305",
+        "unit/test_git_tools_basic.py:310",
         None,
     );
     Object::None
@@ -1379,7 +1379,7 @@ fn r#TestGitBranchImpl__test_create_without_name_returns_error(__args: Args) -> 
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("error"),
         ),
-        "unit/test_git_tools_basic.py:313",
+        "unit/test_git_tools_basic.py:318",
         None,
     );
     Object::None
@@ -1448,7 +1448,7 @@ fn r#TestGitCommitImpl__test_commit_staged_file(__args: Args) -> Object {
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("ok"),
         ),
-        "unit/test_git_tools_basic.py:328",
+        "unit/test_git_tools_basic.py:333",
         None,
     );
     object::assert_(
@@ -1471,7 +1471,7 @@ fn r#TestGitCommitImpl__test_commit_staged_file(__args: Args) -> Object {
             ),
             &Object::Int(7),
         ),
-        "unit/test_git_tools_basic.py:329",
+        "unit/test_git_tools_basic.py:334",
         None,
     );
     object::assert_(
@@ -1482,7 +1482,7 @@ fn r#TestGitCommitImpl__test_commit_staged_file(__args: Args) -> Object {
             ),
             &object::str_("fix: update README"),
         ),
-        "unit/test_git_tools_basic.py:330",
+        "unit/test_git_tools_basic.py:335",
         None,
     );
     Object::None
@@ -1504,7 +1504,7 @@ fn r#TestGitCommitImpl__test_nothing_staged_returns_error(__args: Args) -> Objec
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("error"),
         ),
-        "unit/test_git_tools_basic.py:336",
+        "unit/test_git_tools_basic.py:341",
         None,
     );
     object::assert_(
@@ -1548,7 +1548,7 @@ fn r#TestGitCommitImpl__test_nothing_staged_returns_error(__args: Args) -> Objec
                 )
             }
         },
-        "unit/test_git_tools_basic.py:337",
+        "unit/test_git_tools_basic.py:342",
         None,
     );
     Object::None
@@ -1573,7 +1573,7 @@ fn r#TestGitCommitImpl__test_commit_all_flag(__args: Args) -> Object {
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("ok"),
         ),
-        "unit/test_git_tools_basic.py:347",
+        "unit/test_git_tools_basic.py:352",
         None,
     );
     Object::None
@@ -1630,7 +1630,7 @@ fn r#TestGitStashImpl__test_push_stash_with_changes(__args: Args) -> Object {
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("ok"),
         ),
-        "unit/test_git_tools_basic.py:360",
+        "unit/test_git_tools_basic.py:365",
         None,
     );
     object::assert_(
@@ -1638,7 +1638,7 @@ fn r#TestGitStashImpl__test_push_stash_with_changes(__args: Args) -> Object {
             &object::getitem(&object::local(&r#result, "result"), &object::str_("action")),
             &object::str_("push"),
         ),
-        "unit/test_git_tools_basic.py:361",
+        "unit/test_git_tools_basic.py:366",
         None,
     );
     Object::None
@@ -1660,7 +1660,7 @@ fn r#TestGitStashImpl__test_push_stash_clean_repo_returns_info(__args: Args) -> 
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::tuple(vec![object::str_("ok"), object::str_("info")]),
         ),
-        "unit/test_git_tools_basic.py:371",
+        "unit/test_git_tools_basic.py:376",
         None,
     );
     Object::None
@@ -1682,7 +1682,7 @@ fn r#TestGitStashImpl__test_list_stash(__args: Args) -> Object {
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("ok"),
         ),
-        "unit/test_git_tools_basic.py:377",
+        "unit/test_git_tools_basic.py:382",
         None,
     );
     object::assert_(
@@ -1690,7 +1690,7 @@ fn r#TestGitStashImpl__test_list_stash(__args: Args) -> Object {
             &object::str_("entries"),
             &object::local(&r#result, "result"),
         ),
-        "unit/test_git_tools_basic.py:378",
+        "unit/test_git_tools_basic.py:383",
         None,
     );
     Object::None
@@ -1737,7 +1737,7 @@ fn r#TestGhToolsMetadata__test_gh_pr_list_metadata(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-        "unit/test_git_tools_basic.py:392",
+        "unit/test_git_tools_basic.py:397",
         None,
     );
     object::assert_(
@@ -1748,7 +1748,7 @@ fn r#TestGhToolsMetadata__test_gh_pr_list_metadata(__args: Args) -> Object {
             ),
             &object::str_("table"),
         ),
-        "unit/test_git_tools_basic.py:393",
+        "unit/test_git_tools_basic.py:398",
         None,
     );
     object::assert_(
@@ -1759,7 +1759,7 @@ fn r#TestGhToolsMetadata__test_gh_pr_list_metadata(__args: Args) -> Object {
             ),
             &object::str_("git"),
         ),
-        "unit/test_git_tools_basic.py:394",
+        "unit/test_git_tools_basic.py:399",
         None,
     );
     Object::None
@@ -1774,7 +1774,7 @@ fn r#TestGhToolsMetadata__test_gh_pr_create_is_destructive(__args: Args) -> Obje
     );
     object::assert_(
         &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-        "unit/test_git_tools_basic.py:401",
+        "unit/test_git_tools_basic.py:406",
         None,
     );
     object::assert_(
@@ -1785,7 +1785,7 @@ fn r#TestGhToolsMetadata__test_gh_pr_create_is_destructive(__args: Args) -> Obje
             ),
             &object::str_("git"),
         ),
-        "unit/test_git_tools_basic.py:403",
+        "unit/test_git_tools_basic.py:408",
         None,
     );
     Object::None
@@ -1800,7 +1800,7 @@ fn r#TestGhToolsMetadata__test_gh_issue_list_metadata(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-        "unit/test_git_tools_basic.py:410",
+        "unit/test_git_tools_basic.py:415",
         None,
     );
     object::assert_(
@@ -1811,7 +1811,7 @@ fn r#TestGhToolsMetadata__test_gh_issue_list_metadata(__args: Args) -> Object {
             ),
             &object::str_("table"),
         ),
-        "unit/test_git_tools_basic.py:411",
+        "unit/test_git_tools_basic.py:416",
         None,
     );
     Object::None
@@ -1859,7 +1859,7 @@ fn r#TestGhToolsMetadata__test_gh_pr_list_graceful_without_gh(__args: Args) -> O
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_git_tools_basic.py:424",
+            "unit/test_git_tools_basic.py:429",
             None,
         );
         object::assert_(
@@ -1916,7 +1916,7 @@ fn r#TestGhToolsMetadata__test_gh_pr_list_graceful_without_gh(__args: Args) -> O
                     )
                 }
             },
-            "unit/test_git_tools_basic.py:425",
+            "unit/test_git_tools_basic.py:430",
             None,
         );
         Object::None

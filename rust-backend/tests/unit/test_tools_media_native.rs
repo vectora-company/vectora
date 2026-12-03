@@ -135,7 +135,7 @@ fn r#TestProbeMedia__test_video_real_devolve_duracao_e_streams(__args: Args) -> 
                     Args::new(vec![Object::Float(2.0)], vec![("abs", Object::Float(0.2))]),
                 ),
             ),
-            "unit/test_tools_media_native.py:49",
+            "unit/test_tools_media_native.py:51",
             None,
         );
         r#codec_types = {
@@ -158,7 +158,7 @@ fn r#TestProbeMedia__test_video_real_devolve_duracao_e_streams(__args: Args) -> 
                 &object::local(&r#codec_types, "codec_types"),
                 &object::set(vec![object::str_("video"), object::str_("audio")]),
             ),
-            "unit/test_tools_media_native.py:51",
+            "unit/test_tools_media_native.py:53",
             None,
         );
         Object::None
@@ -223,7 +223,7 @@ fn r#TestProbeMedia__test_arquivo_invalido_devolve_erro_sem_derrubar(__args: Arg
         }
         object::assert_(
             &object::in_(&object::str_("error"), &object::local(&r#result, "result")),
-            "unit/test_tools_media_native.py:64",
+            "unit/test_tools_media_native.py:68",
             None,
         );
         Object::None
@@ -298,7 +298,7 @@ fn r#TestProbeMedia__test_formatos_variados_sao_reconhecidos_sem_erro(__args: Ar
         }
         object::assert_(
             &object::not_in(&object::str_("error"), &object::local(&r#result, "result")),
-            "unit/test_tools_media_native.py:90",
+            "unit/test_tools_media_native.py:94",
             None,
         );
         r#codec_types = {
@@ -321,7 +321,7 @@ fn r#TestProbeMedia__test_formatos_variados_sao_reconhecidos_sem_erro(__args: Ar
                 &object::local(&r#codec_types, "codec_types"),
                 &object::local(&r#expected_codec_types, "expected_codec_types"),
             ),
-            "unit/test_tools_media_native.py:92",
+            "unit/test_tools_media_native.py:96",
             None,
         );
         Object::None
@@ -430,7 +430,7 @@ fn r#TestExtractFrame__test_extrai_frame_real_do_video(__args: Args) -> Object {
         }
         object::assert_(
             &object::not_in(&object::str_("error"), &object::local(&r#result, "result")),
-            "unit/test_tools_media_native.py:109",
+            "unit/test_tools_media_native.py:113",
             None,
         );
         r#frame_path = object::call(
@@ -449,7 +449,7 @@ fn r#TestExtractFrame__test_extrai_frame_real_do_video(__args: Args) -> Object {
                 "is_file",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_tools_media_native.py:111",
+            "unit/test_tools_media_native.py:115",
             None,
         );
         object::assert_(
@@ -465,7 +465,7 @@ fn r#TestExtractFrame__test_extrai_frame_real_do_video(__args: Args) -> Object {
                 ),
                 &object::bytes(&[137u8, 80u8, 78u8, 71u8, 13u8, 10u8, 26u8, 10u8]),
             ),
-            "unit/test_tools_media_native.py:112",
+            "unit/test_tools_media_native.py:116",
             None,
         );
         Object::None
@@ -540,7 +540,7 @@ fn r#TestExtractFrame__test_timestamp_negativo_e_erro_de_validacao_sem_chamar_ff
         }
         object::assert_(
             &object::in_(&object::str_("error"), &object::local(&r#result, "result")),
-            "unit/test_tools_media_native.py:131",
+            "unit/test_tools_media_native.py:135",
             None,
         );
         Object::None
@@ -614,7 +614,7 @@ fn r#TestExtractFrame__test_extrai_frame_do_gif_animado(__args: Args) -> Object 
         }
         object::assert_(
             &object::not_in(&object::str_("error"), &object::local(&r#result, "result")),
-            "unit/test_tools_media_native.py:146",
+            "unit/test_tools_media_native.py:150",
             None,
         );
         r#frame_path = object::call(
@@ -633,7 +633,7 @@ fn r#TestExtractFrame__test_extrai_frame_do_gif_animado(__args: Args) -> Object 
                 "is_file",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_tools_media_native.py:148",
+            "unit/test_tools_media_native.py:152",
             None,
         );
         object::assert_(
@@ -649,7 +649,7 @@ fn r#TestExtractFrame__test_extrai_frame_do_gif_animado(__args: Args) -> Object 
                 ),
                 &object::bytes(&[137u8, 80u8, 78u8, 71u8, 13u8, 10u8, 26u8, 10u8]),
             ),
-            "unit/test_tools_media_native.py:149",
+            "unit/test_tools_media_native.py:153",
             None,
         );
         Object::None
@@ -727,7 +727,7 @@ fn r#TestExtractAudio__test_extrai_audio_real_do_video(__args: Args) -> Object {
         }
         object::assert_(
             &object::not_in(&object::str_("error"), &object::local(&r#result, "result")),
-            "unit/test_tools_media_native.py:166",
+            "unit/test_tools_media_native.py:170",
             None,
         );
         r#wav_path = object::call(
@@ -746,7 +746,7 @@ fn r#TestExtractAudio__test_extrai_audio_real_do_video(__args: Args) -> Object {
                 "is_file",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_tools_media_native.py:168",
+            "unit/test_tools_media_native.py:172",
             None,
         );
         object::assert_(
@@ -762,7 +762,7 @@ fn r#TestExtractAudio__test_extrai_audio_real_do_video(__args: Args) -> Object {
                 ),
                 &object::bytes(&[82u8, 73u8, 70u8, 70u8]),
             ),
-            "unit/test_tools_media_native.py:169",
+            "unit/test_tools_media_native.py:173",
             None,
         );
         Object::None
@@ -857,12 +857,12 @@ fn r#TestTranscribeLocal__test_audio_real_via_faster_whisper(__args: Args) -> Ob
         }
         object::assert_(
             &object::not_in(&object::str_("error"), &object::local(&r#result, "result")),
-            "unit/test_tools_media_native.py:194",
+            "unit/test_tools_media_native.py:198",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("text"), &object::local(&r#result, "result")),
-            "unit/test_tools_media_native.py:195",
+            "unit/test_tools_media_native.py:199",
             None,
         );
         object::assert_(
@@ -870,7 +870,7 @@ fn r#TestTranscribeLocal__test_audio_real_via_faster_whisper(__args: Args) -> Ob
                 &object::str_("language"),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_tools_media_native.py:196",
+            "unit/test_tools_media_native.py:200",
             None,
         );
         Object::None
@@ -912,8 +912,10 @@ fn r#TestTranscribeLocal__test_falha_do_motor_de_transcricao_devolve_erro_tipado
                 let r#_fake_import = r#_fake_import.clone();
                 let r#real_import = r#real_import.clone();
                 let mut r#name = __args.bind(0, "name", None);
-                let mut r#args = __args.rest(1);
-                let mut r#kwargs = __args.rest_kw(&["name"]);
+                let mut r#globals = __args.bind(1, "globals", Some(Object::None));
+                let mut r#locals = __args.bind(2, "locals", Some(Object::None));
+                let mut r#fromlist = __args.bind(3, "fromlist", Some(object::tuple(vec![])));
+                let mut r#level = __args.bind(4, "level", Some(Object::Int(0)));
                 if object::truthy(&object::cmp_eq(
                     &object::local(&r#name, "name"),
                     &object::str_("faster_whisper"),
@@ -925,9 +927,15 @@ fn r#TestTranscribeLocal__test_falha_do_motor_de_transcricao_devolve_erro_tipado
                 }
                 return object::call(
                     &object::local(&r#real_import, "real_import"),
-                    Args::new(vec![object::local(&r#name, "name")], vec![]).spread(
-                        Some(object::local(&r#args, "args")),
-                        Some(object::local(&r#kwargs, "kwargs")),
+                    Args::new(
+                        vec![
+                            object::local(&r#name, "name"),
+                            object::local(&r#globals, "globals"),
+                            object::local(&r#locals, "locals"),
+                            object::local(&r#fromlist, "fromlist"),
+                            object::local(&r#level, "level"),
+                        ],
+                        vec![],
                     ),
                 );
                 Object::None
@@ -988,7 +996,7 @@ fn r#TestTranscribeLocal__test_falha_do_motor_de_transcricao_devolve_erro_tipado
         }
         object::assert_(
             &object::in_(&object::str_("error"), &object::local(&r#result, "result")),
-            "unit/test_tools_media_native.py:221",
+            "unit/test_tools_media_native.py:231",
             None,
         );
         object::assert_(
@@ -996,7 +1004,7 @@ fn r#TestTranscribeLocal__test_falha_do_motor_de_transcricao_devolve_erro_tipado
                 &object::str_("falha ao transcrever"),
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("error")),
             ),
-            "unit/test_tools_media_native.py:222",
+            "unit/test_tools_media_native.py:232",
             None,
         );
         Object::None

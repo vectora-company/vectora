@@ -245,7 +245,7 @@ fn r#TestListArtifacts__test_lists_markdown_plans_from_the_owned_local_workspace
                                     &object::local(&r#thread_id, "thread_id"),
                                     &object::str_("thread-with-workspace"),
                                 ),
-                                "unit/test_artifacts_handler.py:101",
+                                "unit/test_artifacts_handler.py:103",
                                 None,
                             );
                             return object::dict(vec![
@@ -406,7 +406,7 @@ fn r#TestListArtifacts__test_lists_markdown_plans_from_the_owned_local_workspace
                     ),
                 ]),
             ),
-            "unit/test_artifacts_handler.py:133",
+            "unit/test_artifacts_handler.py:135",
             None,
         );
         object::assert_(
@@ -423,7 +423,7 @@ fn r#TestListArtifacts__test_lists_markdown_plans_from_the_owned_local_workspace
                 ),
                 &object::str_("Plano de execução: arquitetura reutilizável para Godot 4.6"),
             ),
-            "unit/test_artifacts_handler.py:134",
+            "unit/test_artifacts_handler.py:136",
             None,
         );
         object::assert_(
@@ -440,7 +440,7 @@ fn r#TestListArtifacts__test_lists_markdown_plans_from_the_owned_local_workspace
                 ),
                 &object::str_("Plano: arquitetura reutilizável para Godot 4.6"),
             ),
-            "unit/test_artifacts_handler.py:138",
+            "unit/test_artifacts_handler.py:140",
             None,
         );
         r#opened = object::await_(object::call(
@@ -465,7 +465,7 @@ fn r#TestListArtifacts__test_lists_markdown_plans_from_the_owned_local_workspace
                     "# Plano de execução: arquitetura reutilizável para Godot 4.6\n\nConteúdo A",
                 ),
             ),
-            "unit/test_artifacts_handler.py:149",
+            "unit/test_artifacts_handler.py:151",
             None,
         );
         object::assert_(
@@ -473,7 +473,7 @@ fn r#TestListArtifacts__test_lists_markdown_plans_from_the_owned_local_workspace
                 &object::getattr(&object::local(&r#opened, "opened"), "artifact_type"),
                 &object::str_("workspace_plan"),
             ),
-            "unit/test_artifacts_handler.py:152",
+            "unit/test_artifacts_handler.py:154",
             None,
         );
         r#deny_workspace_access = object::func("deny_workspace_access", {
@@ -540,7 +540,7 @@ fn r#TestListArtifacts__test_lists_markdown_plans_from_the_owned_local_workspace
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_artifacts_handler.py:163",
+            "unit/test_artifacts_handler.py:165",
             None,
         );
         Object::None
@@ -762,7 +762,7 @@ fn r#TestListArtifacts__test_does_not_list_local_plans_for_remote_workspaces(
                 &object::getattr(&object::local(&r#response, "response"), "artifacts"),
                 &object::list(vec![]),
             ),
-            "unit/test_artifacts_handler.py:219",
+            "unit/test_artifacts_handler.py:223",
             None,
         );
         Object::None
@@ -797,8 +797,11 @@ fn r#TestListArtifacts__test_storage_read_failure_is_not_reported_as_an_empty_pl
                 let r#fail_for_configured_root = r#fail_for_configured_root.clone();
                 let r#original_stat = r#original_stat.clone();
                 let mut r#path = __args.bind(0, "path", None);
-                let mut r#args = __args.rest(1);
-                let mut r#kwargs = __args.rest_kw(&["path"]);
+                let mut r#follow_symlinks = __args.bind(
+                    18446744073709551615,
+                    "follow_symlinks",
+                    Some(Object::Bool(true)),
+                );
                 if object::truthy(&object::cmp_eq(
                     &object::local(&r#path, "path"),
                     &object::local(&r#configured, "configured"),
@@ -810,9 +813,12 @@ fn r#TestListArtifacts__test_storage_read_failure_is_not_reported_as_an_empty_pl
                 }
                 return object::call(
                     &object::local(&r#original_stat, "original_stat"),
-                    Args::new(vec![object::local(&r#path, "path")], vec![]).spread(
-                        Some(object::local(&r#args, "args")),
-                        Some(object::local(&r#kwargs, "kwargs")),
+                    Args::new(
+                        vec![object::local(&r#path, "path")],
+                        vec![(
+                            "follow_symlinks",
+                            object::local(&r#follow_symlinks, "follow_symlinks"),
+                        )],
                     ),
                 );
                 Object::None
@@ -859,7 +865,7 @@ fn r#TestListArtifacts__test_storage_read_failure_is_not_reported_as_an_empty_pl
                 ),
                 &Object::Int(500),
             ),
-            "unit/test_artifacts_handler.py:242",
+            "unit/test_artifacts_handler.py:248",
             None,
         );
         Object::None
@@ -973,7 +979,7 @@ fn r#TestListArtifacts__test_merges_configured_and_legacy_artifacts_for_same_ses
                     object::str_("legacy-plan"),
                 ]),
             ),
-            "unit/test_artifacts_handler.py:271",
+            "unit/test_artifacts_handler.py:277",
             None,
         );
         object::assert_(
@@ -993,7 +999,7 @@ fn r#TestListArtifacts__test_merges_configured_and_legacy_artifacts_for_same_ses
                 ),
                 &object::local(&r#current_path, "current_path"),
             ),
-            "unit/test_artifacts_handler.py:272",
+            "unit/test_artifacts_handler.py:278",
             None,
         );
         object::assert_(
@@ -1011,7 +1017,7 @@ fn r#TestListArtifacts__test_merges_configured_and_legacy_artifacts_for_same_ses
                     object::str_("")
                 }
             }),
-            "unit/test_artifacts_handler.py:273",
+            "unit/test_artifacts_handler.py:279",
             None,
         );
         object::assert_(
@@ -1029,7 +1035,7 @@ fn r#TestListArtifacts__test_merges_configured_and_legacy_artifacts_for_same_ses
                     object::str_("")
                 }
             }),
-            "unit/test_artifacts_handler.py:274",
+            "unit/test_artifacts_handler.py:280",
             None,
         );
         r#legacy_content = object::await_(object::call(
@@ -1050,7 +1056,7 @@ fn r#TestListArtifacts__test_merges_configured_and_legacy_artifacts_for_same_ses
                 ),
                 &object::str_("# Legacy only"),
             ),
-            "unit/test_artifacts_handler.py:279",
+            "unit/test_artifacts_handler.py:285",
             None,
         );
         Object::None
@@ -1131,7 +1137,7 @@ fn r#TestListArtifacts__test_reads_legacy_artifact_directory_when_profile_home_c
                 },
                 &object::list(vec![object::str_("saved-plan.md")]),
             ),
-            "unit/test_artifacts_handler.py:295",
+            "unit/test_artifacts_handler.py:301",
             None,
         );
         object::assert_(
@@ -1145,7 +1151,7 @@ fn r#TestListArtifacts__test_reads_legacy_artifact_directory_when_profile_home_c
                 ),
                 &object::str_("# Existing plan"),
             ),
-            "unit/test_artifacts_handler.py:298",
+            "unit/test_artifacts_handler.py:304",
             None,
         );
         object::assert_(
@@ -1154,7 +1160,7 @@ fn r#TestListArtifacts__test_reads_legacy_artifact_directory_when_profile_home_c
                 "is_file",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_artifacts_handler.py:299",
+            "unit/test_artifacts_handler.py:305",
             None,
         );
         Object::None
@@ -1175,7 +1181,7 @@ fn r#TestListArtifacts__test_empty_for_unknown_session(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "artifacts"),
                 &object::list(vec![]),
             ),
-            "unit/test_artifacts_handler.py:307",
+            "unit/test_artifacts_handler.py:313",
             None,
         );
         Object::None
@@ -1196,7 +1202,7 @@ fn r#TestListArtifacts__test_empty_for_blank_session_id(__args: Args) -> Object 
                 &object::getattr(&object::local(&r#resp, "resp"), "artifacts"),
                 &object::list(vec![]),
             ),
-            "unit/test_artifacts_handler.py:315",
+            "unit/test_artifacts_handler.py:321",
             None,
         );
         Object::None
@@ -1254,12 +1260,12 @@ fn r#TestListArtifacts__test_lists_existing_artifacts(__args: Args) -> Object {
         };
         object::assert_(
             &object::in_(&object::str_("plano-x"), &object::local(&r#slugs, "slugs")),
-            "unit/test_artifacts_handler.py:327",
+            "unit/test_artifacts_handler.py:333",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("spec-y"), &object::local(&r#slugs, "slugs")),
-            "unit/test_artifacts_handler.py:328",
+            "unit/test_artifacts_handler.py:334",
             None,
         );
         Object::None
@@ -1339,7 +1345,7 @@ fn r#TestListArtifacts__test_orders_by_mtime_desc(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#slugs, "slugs"), &Object::Int(0)),
                 &object::str_("novo"),
             ),
-            "unit/test_artifacts_handler.py:343",
+            "unit/test_artifacts_handler.py:349",
             None,
         );
         object::assert_(
@@ -1347,7 +1353,7 @@ fn r#TestListArtifacts__test_orders_by_mtime_desc(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#slugs, "slugs"), &Object::Int(1)),
                 &object::str_("antigo"),
             ),
-            "unit/test_artifacts_handler.py:344",
+            "unit/test_artifacts_handler.py:350",
             None,
         );
         Object::None
@@ -1385,7 +1391,7 @@ fn r#TestListArtifacts__test_content_preview_truncated_to_200(__args: Args) -> O
                 ),
                 &Object::None,
             ),
-            "unit/test_artifacts_handler.py:354",
+            "unit/test_artifacts_handler.py:360",
             None,
         );
         object::assert_(
@@ -1405,7 +1411,7 @@ fn r#TestListArtifacts__test_content_preview_truncated_to_200(__args: Args) -> O
                 ),
                 &Object::Int(200),
             ),
-            "unit/test_artifacts_handler.py:355",
+            "unit/test_artifacts_handler.py:361",
             None,
         );
         Object::None
@@ -1454,7 +1460,7 @@ fn r#TestListArtifacts__test_exposes_artifact_type_from_sidecar(__args: Args) ->
                 ),
                 &object::str_("plan"),
             ),
-            "unit/test_artifacts_handler.py:366",
+            "unit/test_artifacts_handler.py:372",
             None,
         );
         Object::None
@@ -1569,7 +1575,7 @@ fn r#TestListArtifacts__test_exposes_integrity_metadata(__args: Args) -> Object 
                     "st_size",
                 ),
             ),
-            "unit/test_artifacts_handler.py:386",
+            "unit/test_artifacts_handler.py:392",
             None,
         );
         object::assert_(
@@ -1586,7 +1592,7 @@ fn r#TestListArtifacts__test_exposes_integrity_metadata(__args: Args) -> Object 
                 ),
                 &Object::Int(64),
             ),
-            "unit/test_artifacts_handler.py:387",
+            "unit/test_artifacts_handler.py:393",
             None,
         );
         object::assert_(
@@ -1594,7 +1600,7 @@ fn r#TestListArtifacts__test_exposes_integrity_metadata(__args: Args) -> Object 
                 &object::getattr(&object::local(&r#artifact, "artifact"), "retention_class"),
                 &object::str_("run"),
             ),
-            "unit/test_artifacts_handler.py:388",
+            "unit/test_artifacts_handler.py:394",
             None,
         );
         Object::None
@@ -1632,7 +1638,7 @@ fn r#TestListArtifacts__test_legacy_artifact_without_sidecar_defaults_to_other(
                 ),
                 &object::str_("other"),
             ),
-            "unit/test_artifacts_handler.py:401",
+            "unit/test_artifacts_handler.py:407",
             None,
         );
         Object::None
@@ -1722,7 +1728,7 @@ fn r#TestListArtifacts__test_session_id_traversal_is_stripped(__args: Args) -> O
                     vec![],
                 ),
             )),
-            "unit/test_artifacts_handler.py:420",
+            "unit/test_artifacts_handler.py:426",
             None,
         );
         Object::None
@@ -1836,7 +1842,7 @@ fn r#TestListArtifacts__test_authenticated_owner_can_list_artifacts(__args: Args
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_artifacts_handler.py:439",
+            "unit/test_artifacts_handler.py:447",
             None,
         );
         Object::None
@@ -1903,7 +1909,7 @@ fn r#TestListArtifacts__test_unauthenticated_artifact_request_is_rejected(__args
                 ),
                 &Object::Int(401),
             ),
-            "unit/test_artifacts_handler.py:452",
+            "unit/test_artifacts_handler.py:460",
             None,
         );
         Object::None
@@ -2023,7 +2029,7 @@ fn r#TestListArtifacts__test_different_authenticated_user_cannot_list_artifacts(
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_artifacts_handler.py:476",
+            "unit/test_artifacts_handler.py:484",
             None,
         );
         Object::None
@@ -2063,8 +2069,8 @@ fn r#TestGetArtifact__test_read_failure_is_not_returned_as_empty_content(__args:
                 let r#original_read_text = r#original_read_text.clone();
                 let r#path = r#path.clone();
                 let mut r#file_path = __args.bind(0, "file_path", None);
-                let mut r#args = __args.rest(1);
-                let mut r#kwargs = __args.rest_kw(&["file_path"]);
+                let mut r#encoding = __args.bind(1, "encoding", Some(Object::None));
+                let mut r#errors = __args.bind(2, "errors", Some(Object::None));
                 if object::truthy(&object::cmp_eq(
                     &object::local(&r#file_path, "file_path"),
                     &object::local(&r#path, "path"),
@@ -2076,9 +2082,12 @@ fn r#TestGetArtifact__test_read_failure_is_not_returned_as_empty_content(__args:
                 }
                 return object::call(
                     &object::local(&r#original_read_text, "original_read_text"),
-                    Args::new(vec![object::local(&r#file_path, "file_path")], vec![]).spread(
-                        Some(object::local(&r#args, "args")),
-                        Some(object::local(&r#kwargs, "kwargs")),
+                    Args::new(
+                        vec![object::local(&r#file_path, "file_path")],
+                        vec![
+                            ("encoding", object::local(&r#encoding, "encoding")),
+                            ("errors", object::local(&r#errors, "errors")),
+                        ],
                     ),
                 );
                 Object::None
@@ -2125,7 +2134,7 @@ fn r#TestGetArtifact__test_read_failure_is_not_returned_as_empty_content(__args:
                 ),
                 &Object::Int(500),
             ),
-            "unit/test_artifacts_handler.py:506",
+            "unit/test_artifacts_handler.py:516",
             None,
         );
         object::assert_(
@@ -2136,7 +2145,7 @@ fn r#TestGetArtifact__test_read_failure_is_not_returned_as_empty_content(__args:
                 ),
                 &object::str_("Não foi possível abrir este artifact. Tente novamente."),
             ),
-            "unit/test_artifacts_handler.py:507",
+            "unit/test_artifacts_handler.py:517",
             None,
         );
         Object::None
@@ -2169,7 +2178,7 @@ fn r#TestGetArtifact__test_returns_content(__args: Args) -> Object {
                 &object::str_("Conteúdo"),
                 &object::getattr(&object::local(&r#resp, "resp"), "content"),
             ),
-            "unit/test_artifacts_handler.py:519",
+            "unit/test_artifacts_handler.py:529",
             None,
         );
         object::assert_(
@@ -2177,7 +2186,7 @@ fn r#TestGetArtifact__test_returns_content(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "slug"),
                 &object::str_("meu-plano"),
             ),
-            "unit/test_artifacts_handler.py:520",
+            "unit/test_artifacts_handler.py:530",
             None,
         );
         object::assert_(
@@ -2185,12 +2194,12 @@ fn r#TestGetArtifact__test_returns_content(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "session_id"),
                 &object::str_("g1"),
             ),
-            "unit/test_artifacts_handler.py:521",
+            "unit/test_artifacts_handler.py:531",
             None,
         );
         object::assert_(
             &object::getattr(&object::local(&r#resp, "resp"), "created_at"),
-            "unit/test_artifacts_handler.py:522",
+            "unit/test_artifacts_handler.py:532",
             None,
         );
         Object::None
@@ -2236,7 +2245,7 @@ fn r#TestGetArtifact__test_returns_artifact_type_from_sidecar(__args: Args) -> O
                 &object::getattr(&object::local(&r#resp, "resp"), "artifact_type"),
                 &object::str_("spec"),
             ),
-            "unit/test_artifacts_handler.py:533",
+            "unit/test_artifacts_handler.py:543",
             None,
         );
         Object::None
@@ -2260,7 +2269,7 @@ fn r#TestGetArtifact__test_returns_empty_for_missing(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "content"),
                 &object::str_(""),
             ),
-            "unit/test_artifacts_handler.py:541",
+            "unit/test_artifacts_handler.py:551",
             None,
         );
         Object::None
@@ -2309,7 +2318,7 @@ fn r#TestGetArtifact__test_slug_traversal_is_stripped(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "content"),
                 &object::str_(""),
             ),
-            "unit/test_artifacts_handler.py:556",
+            "unit/test_artifacts_handler.py:566",
             None,
         );
         object::assert_(
@@ -2317,7 +2326,7 @@ fn r#TestGetArtifact__test_slug_traversal_is_stripped(__args: Args) -> Object {
                 &object::str_("FORA"),
                 &object::getattr(&object::local(&r#resp, "resp"), "content"),
             ),
-            "unit/test_artifacts_handler.py:557",
+            "unit/test_artifacts_handler.py:567",
             None,
         );
         Object::None
@@ -2374,7 +2383,7 @@ fn r#TestGetArtifact__test_session_id_traversal_is_stripped_in_get(__args: Args)
                 &object::str_("segredo"),
                 &object::getattr(&object::local(&r#resp, "resp"), "content"),
             ),
-            "unit/test_artifacts_handler.py:571",
+            "unit/test_artifacts_handler.py:583",
             None,
         );
         Object::None
@@ -2535,7 +2544,7 @@ fn r#TestMediaNaListagem__test_media_aparece_junto_dos_documentos(__args: Args) 
                 ),
                 &object::str_("media"),
             ),
-            "unit/test_artifacts_handler.py:598",
+            "unit/test_artifacts_handler.py:610",
             None,
         );
         object::assert_(
@@ -2547,12 +2556,12 @@ fn r#TestMediaNaListagem__test_media_aparece_junto_dos_documentos(__args: Args) 
                 ),
                 &object::str_("media"),
             ),
-            "unit/test_artifacts_handler.py:599",
+            "unit/test_artifacts_handler.py:611",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("plano"), &object::local(&r#tipos, "tipos")),
-            "unit/test_artifacts_handler.py:601",
+            "unit/test_artifacts_handler.py:613",
             None,
         );
         object::assert_(
@@ -2560,7 +2569,7 @@ fn r#TestMediaNaListagem__test_media_aparece_junto_dos_documentos(__args: Args) 
                 &object::getitem(&object::local(&r#tipos, "tipos"), &object::str_("plano")),
                 &object::str_("media"),
             ),
-            "unit/test_artifacts_handler.py:602",
+            "unit/test_artifacts_handler.py:614",
             None,
         );
         r#media = {
@@ -2599,7 +2608,7 @@ fn r#TestMediaNaListagem__test_media_aparece_junto_dos_documentos(__args: Args) 
                     vec![],
                 ),
             ),
-            "unit/test_artifacts_handler.py:607",
+            "unit/test_artifacts_handler.py:619",
             None,
         );
         object::assert_(
@@ -2621,7 +2630,7 @@ fn r#TestMediaNaListagem__test_media_aparece_junto_dos_documentos(__args: Args) 
                     vec![],
                 ),
             ),
-            "unit/test_artifacts_handler.py:609",
+            "unit/test_artifacts_handler.py:621",
             None,
         );
         Object::None
@@ -2690,7 +2699,7 @@ fn r#TestMediaNaListagem__test_sessao_sem_media_nao_quebra(__args: Args) -> Obje
                 },
                 &object::list(vec![object::str_("spec")]),
             ),
-            "unit/test_artifacts_handler.py:624",
+            "unit/test_artifacts_handler.py:638",
             None,
         );
         Object::None
@@ -2784,7 +2793,7 @@ fn r#TestMediaNaListagem__test_media_ilegivel_nao_derruba_a_listagem(__args: Arg
                 },
                 &object::list(vec![object::str_("guia")]),
             ),
-            "unit/test_artifacts_handler.py:646",
+            "unit/test_artifacts_handler.py:660",
             None,
         );
         Object::None
@@ -2895,7 +2904,7 @@ fn r#TestGetMediaArtifact__test_serve_arquivo_existente(__args: Args) -> Object 
                 ),
                 &object::bytes(&[137u8, 80u8, 78u8, 71u8, 45u8, 102u8, 97u8, 107u8, 101u8]),
             ),
-            "unit/test_artifacts_handler.py:669",
+            "unit/test_artifacts_handler.py:685",
             None,
         );
         Object::None
@@ -2965,7 +2974,7 @@ fn r#TestGetMediaArtifact__test_arquivo_ausente_devolve_404_e_path_traversal_e_n
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_artifacts_handler.py:694",
+            "unit/test_artifacts_handler.py:710",
             None,
         );
         let __manager32 = object::call(
@@ -3000,7 +3009,7 @@ fn r#TestGetMediaArtifact__test_arquivo_ausente_devolve_404_e_path_traversal_e_n
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_artifacts_handler.py:698",
+            "unit/test_artifacts_handler.py:714",
             None,
         );
         Object::None

@@ -135,7 +135,7 @@ fn r#TestCreateSession__test_cria_sessao_com_campos_obrigatorios(__args: Args) -
         }
         object::assert_(
             &object::is_not(&object::local(&r#row, "row"), &Object::None),
-            "unit/test_persistence_native_session_store.py:49",
+            "unit/test_persistence_native_session_store.py:50",
             None,
         );
         object::assert_(
@@ -150,7 +150,7 @@ fn r#TestCreateSession__test_cria_sessao_com_campos_obrigatorios(__args: Args) -
                     object::str_("ask"),
                 ]),
             ),
-            "unit/test_persistence_native_session_store.py:50",
+            "unit/test_persistence_native_session_store.py:51",
             None,
         );
         Object::None
@@ -206,7 +206,7 @@ fn r#TestCreateSession__test_criar_duas_vezes_a_mesma_thread_nao_falha(__args: A
             ));
             object::assert_(
                 &object::is_not(&object::local(&r#fetched, "fetched"), &Object::None),
-                "unit/test_persistence_native_session_store.py:63",
+                "unit/test_persistence_native_session_store.py:64",
                 None,
             );
             let __values4 = object::unpack(&object::local(&r#fetched, "fetched"), 1);
@@ -221,7 +221,7 @@ fn r#TestCreateSession__test_criar_duas_vezes_a_mesma_thread_nao_falha(__args: A
         }
         object::assert_(
             &object::cmp_eq(&object::local(&r#total, "total"), &Object::Int(1)),
-            "unit/test_persistence_native_session_store.py:66",
+            "unit/test_persistence_native_session_store.py:67",
             None,
         );
         Object::None
@@ -267,7 +267,7 @@ fn r#TestCreateSession__test_segundo_turno_atualiza_modo_de_permissao(__args: Ar
         ));
         object::assert_(
             &object::is_not(&object::local(&r#session, "session"), &Object::None),
-            "unit/test_persistence_native_session_store.py:80",
+            "unit/test_persistence_native_session_store.py:81",
             None,
         );
         object::assert_(
@@ -278,7 +278,7 @@ fn r#TestCreateSession__test_segundo_turno_atualiza_modo_de_permissao(__args: Ar
                 ),
                 &object::str_("bypass"),
             ),
-            "unit/test_persistence_native_session_store.py:81",
+            "unit/test_persistence_native_session_store.py:82",
             None,
         );
         object::assert_(
@@ -289,7 +289,7 @@ fn r#TestCreateSession__test_segundo_turno_atualiza_modo_de_permissao(__args: Ar
                 ),
                 &object::str_("ws-1"),
             ),
-            "unit/test_persistence_native_session_store.py:82",
+            "unit/test_persistence_native_session_store.py:83",
             None,
         );
         Object::None
@@ -435,7 +435,7 @@ fn r#TestContextReplayIdempotency__test_projection_conflict_does_not_replace_ori
         ));
         object::assert_(
             &object::is_not(&object::local(&r#projection, "projection"), &Object::None),
-            "unit/test_persistence_native_session_store.py:109",
+            "unit/test_persistence_native_session_store.py:110",
             None,
         );
         object::assert_(
@@ -446,7 +446,7 @@ fn r#TestContextReplayIdempotency__test_projection_conflict_does_not_replace_ori
                 ),
                 &object::dict(vec![(object::str_("text"), object::str_("original"))]),
             ),
-            "unit/test_persistence_native_session_store.py:110",
+            "unit/test_persistence_native_session_store.py:111",
             None,
         );
         Object::None
@@ -558,7 +558,7 @@ fn r#TestContextReplayIdempotency__test_checkpoint_conflict_does_not_replace_pen
         ));
         object::assert_(
             &object::is_not(&object::local(&r#checkpoint, "checkpoint"), &Object::None),
-            "unit/test_persistence_native_session_store.py:133",
+            "unit/test_persistence_native_session_store.py:134",
             None,
         );
         r#state = object::call(
@@ -582,7 +582,7 @@ fn r#TestContextReplayIdempotency__test_checkpoint_conflict_does_not_replace_pen
                 ),
                 &object::list(vec![object::str_("t1")]),
             ),
-            "unit/test_persistence_native_session_store.py:135",
+            "unit/test_persistence_native_session_store.py:136",
             None,
         );
         Object::None
@@ -754,7 +754,7 @@ fn r#TestContextReplayIdempotency__test_purge_context_records_remove_apenas_lote
                     (object::str_("checkpoints"), Object::Int(1)),
                 ]),
             ),
-            "unit/test_persistence_native_session_store.py:174",
+            "unit/test_persistence_native_session_store.py:175",
             None,
         );
         object::assert_(
@@ -766,7 +766,7 @@ fn r#TestContextReplayIdempotency__test_purge_context_records_remove_apenas_lote
                 )),
                 &Object::None,
             ),
-            "unit/test_persistence_native_session_store.py:175",
+            "unit/test_persistence_native_session_store.py:176",
             None,
         );
         object::assert_(
@@ -778,7 +778,7 @@ fn r#TestContextReplayIdempotency__test_purge_context_records_remove_apenas_lote
                 )),
                 &Object::None,
             ),
-            "unit/test_persistence_native_session_store.py:178",
+            "unit/test_persistence_native_session_store.py:179",
             None,
         );
         Object::None
@@ -944,7 +944,7 @@ fn r#TestContextReplayIdempotency__test_purge_context_records_nao_apaga_id_repet
                     (object::str_("checkpoints"), Object::Int(0)),
                 ]),
             ),
-            "unit/test_persistence_native_session_store.py:207",
+            "unit/test_persistence_native_session_store.py:208",
             None,
         );
         object::assert_(
@@ -956,7 +956,7 @@ fn r#TestContextReplayIdempotency__test_purge_context_records_nao_apaga_id_repet
                 )),
                 &Object::None,
             ),
-            "unit/test_persistence_native_session_store.py:211",
+            "unit/test_persistence_native_session_store.py:212",
             None,
         );
         object::assert_(
@@ -968,7 +968,7 @@ fn r#TestContextReplayIdempotency__test_purge_context_records_nao_apaga_id_repet
                 )),
                 &Object::None,
             ),
-            "unit/test_persistence_native_session_store.py:212",
+            "unit/test_persistence_native_session_store.py:213",
             None,
         );
         Object::None
@@ -1042,7 +1042,7 @@ fn r#TestSessionRuns__test_terminal_outcome_grava_run_mensagem_e_ledger_atomicam
         ));
         object::assert_(
             &object::is_not(&object::local(&r#run, "run"), &Object::None),
-            "unit/test_persistence_native_session_store.py:237",
+            "unit/test_persistence_native_session_store.py:238",
             None,
         );
         object::assert_(
@@ -1050,7 +1050,7 @@ fn r#TestSessionRuns__test_terminal_outcome_grava_run_mensagem_e_ledger_atomicam
                 &object::getattr(&object::local(&r#run, "run"), "status"),
                 &object::str_("failed"),
             ),
-            "unit/test_persistence_native_session_store.py:238",
+            "unit/test_persistence_native_session_store.py:239",
             None,
         );
         object::assert_(
@@ -1068,7 +1068,7 @@ fn r#TestSessionRuns__test_terminal_outcome_grava_run_mensagem_e_ledger_atomicam
                 )),
                 &Object::None,
             ),
-            "unit/test_persistence_native_session_store.py:239",
+            "unit/test_persistence_native_session_store.py:240",
             None,
         );
         r#events = object::await_(object::call_method(
@@ -1098,7 +1098,7 @@ fn r#TestSessionRuns__test_terminal_outcome_grava_run_mensagem_e_ledger_atomicam
                     vec![],
                 ),
             ),
-            "unit/test_persistence_native_session_store.py:246",
+            "unit/test_persistence_native_session_store.py:247",
             None,
         );
         Object::None
@@ -1243,7 +1243,7 @@ fn r#TestSessionRuns__test_terminal_outcome_reverte_tudo_quando_o_ledger_falha(
                     }
                     object::assert_(
                         &object::is_not(&object::local(&r#row, "row"), &Object::None),
-                        "unit/test_persistence_native_session_store.py:284",
+                        "unit/test_persistence_native_session_store.py:285",
                         None,
                     );
                     return object::tuple(vec![
@@ -1339,7 +1339,7 @@ fn r#TestSessionRuns__test_terminal_outcome_reverte_tudo_quando_o_ledger_falha(
         ));
         object::assert_(
             &object::is_not(&object::local(&r#run, "run"), &Object::None),
-            "unit/test_persistence_native_session_store.py:299",
+            "unit/test_persistence_native_session_store.py:300",
             None,
         );
         object::assert_(
@@ -1351,7 +1351,7 @@ fn r#TestSessionRuns__test_terminal_outcome_reverte_tudo_quando_o_ledger_falha(
                     object::str_("cancelled"),
                 ]),
             ),
-            "unit/test_persistence_native_session_store.py:300",
+            "unit/test_persistence_native_session_store.py:301",
             None,
         );
         object::assert_(
@@ -1369,7 +1369,7 @@ fn r#TestSessionRuns__test_terminal_outcome_reverte_tudo_quando_o_ledger_falha(
                 )),
                 &Object::None,
             ),
-            "unit/test_persistence_native_session_store.py:301",
+            "unit/test_persistence_native_session_store.py:302",
             None,
         );
         object::assert_(
@@ -1380,7 +1380,7 @@ fn r#TestSessionRuns__test_terminal_outcome_reverte_tudo_quando_o_ledger_falha(
                 )),
                 &object::tuple(vec![Object::Int(0), Object::Int(0), Object::Int(0)]),
             ),
-            "unit/test_persistence_native_session_store.py:302",
+            "unit/test_persistence_native_session_store.py:303",
             None,
         );
         let __manager26 = object::call_method(
@@ -1421,7 +1421,7 @@ fn r#TestSessionRuns__test_terminal_outcome_reverte_tudo_quando_o_ledger_falha(
                 &object::local(&r#first, "first"),
                 &object::local(&r#second, "second"),
             ),
-            "unit/test_persistence_native_session_store.py:310",
+            "unit/test_persistence_native_session_store.py:311",
             None,
         );
         r#run = object::await_(object::call_method(
@@ -1441,7 +1441,7 @@ fn r#TestSessionRuns__test_terminal_outcome_reverte_tudo_quando_o_ledger_falha(
                     __left
                 }
             },
-            "unit/test_persistence_native_session_store.py:312",
+            "unit/test_persistence_native_session_store.py:313",
             None,
         );
         object::assert_(
@@ -1452,7 +1452,7 @@ fn r#TestSessionRuns__test_terminal_outcome_reverte_tudo_quando_o_ledger_falha(
                 )),
                 &object::tuple(vec![Object::Int(1), Object::Int(1), Object::Int(1)]),
             ),
-            "unit/test_persistence_native_session_store.py:313",
+            "unit/test_persistence_native_session_store.py:314",
             None,
         );
         Object::None
@@ -1557,7 +1557,7 @@ fn r#TestSessionRuns__test_terminal_outcome_cancelado_grava_run_cancelled_no_led
                 &object::local(&r#first, "first"),
                 &object::local(&r#second, "second"),
             ),
-            "unit/test_persistence_native_session_store.py:339",
+            "unit/test_persistence_native_session_store.py:340",
             None,
         );
         r#run = object::await_(object::call_method(
@@ -1577,7 +1577,7 @@ fn r#TestSessionRuns__test_terminal_outcome_cancelado_grava_run_cancelled_no_led
                     __left
                 }
             },
-            "unit/test_persistence_native_session_store.py:342",
+            "unit/test_persistence_native_session_store.py:343",
             None,
         );
         r#events = object::await_(object::call_method(
@@ -1619,7 +1619,7 @@ fn r#TestSessionRuns__test_terminal_outcome_cancelado_grava_run_cancelled_no_led
                     object::format_value(&object::local(&r#run_id, "run_id"), "", ""),
                 ])]),
             ),
-            "unit/test_persistence_native_session_store.py:345",
+            "unit/test_persistence_native_session_store.py:346",
             None,
         );
         object::assert_(
@@ -1641,7 +1641,7 @@ fn r#TestSessionRuns__test_terminal_outcome_cancelado_grava_run_cancelled_no_led
                     vec![],
                 ),
             )),
-            "unit/test_persistence_native_session_store.py:346",
+            "unit/test_persistence_native_session_store.py:347",
             None,
         );
         Object::None
@@ -1823,7 +1823,7 @@ fn r#TestSessionRuns__test_run_terminal_e_reconciliacao_sao_idempotentes(__args:
         }
         object::assert_(
             &object::is_not(&object::local(&r#row, "row"), &Object::None),
-            "unit/test_persistence_native_session_store.py:391",
+            "unit/test_persistence_native_session_store.py:392",
             None,
         );
         object::assert_(
@@ -1831,7 +1831,7 @@ fn r#TestSessionRuns__test_run_terminal_e_reconciliacao_sao_idempotentes(__args:
                 &object::getitem(&object::local(&r#row, "row"), &Object::Int(0)),
                 &object::str_("failed"),
             ),
-            "unit/test_persistence_native_session_store.py:392",
+            "unit/test_persistence_native_session_store.py:393",
             None,
         );
         object::assert_(
@@ -1839,12 +1839,12 @@ fn r#TestSessionRuns__test_run_terminal_e_reconciliacao_sao_idempotentes(__args:
                 &object::getitem(&object::local(&r#row, "row"), &Object::Int(1)),
                 &object::str_("PROVIDER_DOWN"),
             ),
-            "unit/test_persistence_native_session_store.py:393",
+            "unit/test_persistence_native_session_store.py:394",
             None,
         );
         object::assert_(
             &object::getitem(&object::local(&r#row, "row"), &Object::Int(2)),
-            "unit/test_persistence_native_session_store.py:394",
+            "unit/test_persistence_native_session_store.py:395",
             None,
         );
         Object::None
@@ -1885,7 +1885,7 @@ fn r#TestSessionRuns__test_run_abandonado_vira_falha_explicita(__args: Args) -> 
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#changed, "changed"), &Object::Int(1)),
-            "unit/test_persistence_native_session_store.py:403",
+            "unit/test_persistence_native_session_store.py:404",
             None,
         );
         let __manager37 = object::call_method(
@@ -1915,7 +1915,7 @@ fn r#TestSessionRuns__test_run_abandonado_vira_falha_explicita(__args: Args) -> 
             ));
             object::assert_(
                 &object::is_not(&object::local(&r#row, "row"), &Object::None),
-                "unit/test_persistence_native_session_store.py:410",
+                "unit/test_persistence_native_session_store.py:411",
                 None,
             );
             object::assert_(
@@ -1926,7 +1926,7 @@ fn r#TestSessionRuns__test_run_abandonado_vira_falha_explicita(__args: Args) -> 
                     ),
                     &object::tuple(vec![object::str_("failed"), object::str_("RUN_ABANDONED")]),
                 ),
-                "unit/test_persistence_native_session_store.py:411",
+                "unit/test_persistence_native_session_store.py:412",
                 None,
             );
             Flow::Normal
@@ -2027,7 +2027,7 @@ fn r#TestSessionRuns__test_mensagem_assistant_conclui_run_na_mesma_transacao(
         }
         object::assert_(
             &object::is_not(&object::local(&r#row, "row"), &Object::None),
-            "unit/test_persistence_native_session_store.py:433",
+            "unit/test_persistence_native_session_store.py:434",
             None,
         );
         object::assert_(
@@ -2035,7 +2035,7 @@ fn r#TestSessionRuns__test_mensagem_assistant_conclui_run_na_mesma_transacao(
                 &object::getitem(&object::local(&r#row, "row"), &Object::Int(0)),
                 &object::str_("completed"),
             ),
-            "unit/test_persistence_native_session_store.py:434",
+            "unit/test_persistence_native_session_store.py:435",
             None,
         );
         object::assert_(
@@ -2043,12 +2043,12 @@ fn r#TestSessionRuns__test_mensagem_assistant_conclui_run_na_mesma_transacao(
                 &object::getitem(&object::local(&r#row, "row"), &Object::Int(1)),
                 &object::str_("resposta final"),
             ),
-            "unit/test_persistence_native_session_store.py:435",
+            "unit/test_persistence_native_session_store.py:436",
             None,
         );
         object::assert_(
             &object::getitem(&object::local(&r#row, "row"), &Object::Int(2)),
-            "unit/test_persistence_native_session_store.py:436",
+            "unit/test_persistence_native_session_store.py:437",
             None,
         );
         Object::None
@@ -2159,7 +2159,7 @@ fn r#TestAppendMessageEGetHistory__test_is_error_none_preserva_tristate_no_sqlit
                     __left
                 }
             },
-            "unit/test_persistence_native_session_store.py:459",
+            "unit/test_persistence_native_session_store.py:460",
             None,
         );
         r#history = object::await_(object::call_method(
@@ -2185,7 +2185,7 @@ fn r#TestAppendMessageEGetHistory__test_is_error_none_preserva_tristate_no_sqlit
                     __left
                 }
             },
-            "unit/test_persistence_native_session_store.py:462",
+            "unit/test_persistence_native_session_store.py:463",
             None,
         );
         Object::None
@@ -2463,7 +2463,7 @@ fn r#TestAppendMessageEGetHistory__test_setup_migra_schema_legado_para_is_error_
                         &object::getitem(&object::local(&r#is_error, "is_error"), &Object::Int(3)),
                         &Object::Int(0),
                     ),
-                    "unit/test_persistence_native_session_store.py:558",
+                    "unit/test_persistence_native_session_store.py:559",
                     None,
                 );
                 object::assert_(
@@ -2474,7 +2474,7 @@ fn r#TestAppendMessageEGetHistory__test_setup_migra_schema_legado_para_is_error_
                         )),
                         &object::local(&r#before, "before"),
                     ),
-                    "unit/test_persistence_native_session_store.py:559",
+                    "unit/test_persistence_native_session_store.py:560",
                     None,
                 );
                 object::await_(object::call_method(
@@ -2493,7 +2493,7 @@ fn r#TestAppendMessageEGetHistory__test_setup_migra_schema_legado_para_is_error_
                         )),
                         &object::local(&r#before, "before"),
                     ),
-                    "unit/test_persistence_native_session_store.py:562",
+                    "unit/test_persistence_native_session_store.py:563",
                     None,
                 );
                 let __manager51 = object::call_method(
@@ -2544,7 +2544,7 @@ fn r#TestAppendMessageEGetHistory__test_setup_migra_schema_legado_para_is_error_
                             &Object::Int(2),
                         ),
                     ),
-                    "unit/test_persistence_native_session_store.py:568",
+                    "unit/test_persistence_native_session_store.py:569",
                     None,
                 );
                 object::await_(object::call_method(
@@ -2618,7 +2618,7 @@ fn r#TestAppendMessageEGetHistory__test_setup_migra_schema_legado_para_is_error_
                             __left
                         }
                     },
-                    "unit/test_persistence_native_session_store.py:580",
+                    "unit/test_persistence_native_session_store.py:581",
                     None,
                 );
                 let __manager54 = object::call_method(
@@ -2667,7 +2667,7 @@ fn r#TestAppendMessageEGetHistory__test_setup_migra_schema_legado_para_is_error_
                         ),
                         &Object::Int(50),
                     ),
-                    "unit/test_persistence_native_session_store.py:585",
+                    "unit/test_persistence_native_session_store.py:586",
                     None,
                 );
                 Flow::Normal
@@ -2780,7 +2780,7 @@ fn r#TestAppendMessageEGetHistory__test_append_message_recorded_preserva_run_id_
         }
         object::assert_(
             &object::is_not(&object::local(&r#row, "row"), &Object::None),
-            "unit/test_persistence_native_session_store.py:610",
+            "unit/test_persistence_native_session_store.py:611",
             None,
         );
         object::assert_(
@@ -2791,7 +2791,7 @@ fn r#TestAppendMessageEGetHistory__test_append_message_recorded_preserva_run_id_
                 ),
                 &object::tuple(vec![object::str_("run-link"), Object::None]),
             ),
-            "unit/test_persistence_native_session_store.py:611",
+            "unit/test_persistence_native_session_store.py:612",
             None,
         );
         Object::None
@@ -2807,7 +2807,7 @@ fn r#TestAppendMessageEGetHistory__test_persistencia_de_imagem_nao_grava_base64(
     let mut r#raw = Object::Unbound;
     r#raw = object::str_("data:image/png;base64,c2Vuc2l0aXZl");
     object::pending(
-        "unit/test_persistence_native_session_store.py:615",
+        "unit/test_persistence_native_session_store.py:616",
         "_, content_json, *_",
     );
     object::assert_(
@@ -2815,7 +2815,7 @@ fn r#TestAppendMessageEGetHistory__test_persistencia_de_imagem_nao_grava_base64(
             &object::local(&r#raw, "raw"),
             &object::local(&r#content_json, "content_json"),
         ),
-        "unit/test_persistence_native_session_store.py:624",
+        "unit/test_persistence_native_session_store.py:625",
         None,
     );
     object::assert_(
@@ -2823,7 +2823,7 @@ fn r#TestAppendMessageEGetHistory__test_persistencia_de_imagem_nao_grava_base64(
             &object::str_("\"image_url\": null"),
             &object::local(&r#content_json, "content_json"),
         ),
-        "unit/test_persistence_native_session_store.py:625",
+        "unit/test_persistence_native_session_store.py:626",
         None,
     );
     Object::None
@@ -2838,7 +2838,7 @@ fn r#TestAppendMessageEGetHistory__test_persistencia_preserva_url_legada_sem_met
     let mut r#legacy = Object::Unbound;
     r#legacy = object::str_("https://cdn.example.test/legacy.png");
     object::pending(
-        "unit/test_persistence_native_session_store.py:629",
+        "unit/test_persistence_native_session_store.py:630",
         "_, content_json, *_",
     );
     object::assert_(
@@ -2846,7 +2846,7 @@ fn r#TestAppendMessageEGetHistory__test_persistencia_preserva_url_legada_sem_met
             &object::local(&r#legacy, "legacy"),
             &object::local(&r#content_json, "content_json"),
         ),
-        "unit/test_persistence_native_session_store.py:636",
+        "unit/test_persistence_native_session_store.py:637",
         None,
     );
     Object::None
@@ -2859,7 +2859,7 @@ fn r#TestAppendMessageEGetHistory__test_persistencia_remove_data_uri_case_insens
     let mut ___ = Object::Unbound;
     let mut r#content_json = Object::Unbound;
     object::pending(
-        "unit/test_persistence_native_session_store.py:639",
+        "unit/test_persistence_native_session_store.py:640",
         "_, content_json, *_",
     );
     object::assert_(
@@ -2867,7 +2867,7 @@ fn r#TestAppendMessageEGetHistory__test_persistencia_remove_data_uri_case_insens
             &object::str_("DATA:image/png"),
             &object::local(&r#content_json, "content_json"),
         ),
-        "unit/test_persistence_native_session_store.py:649",
+        "unit/test_persistence_native_session_store.py:650",
         None,
     );
     object::assert_(
@@ -2875,7 +2875,7 @@ fn r#TestAppendMessageEGetHistory__test_persistencia_remove_data_uri_case_insens
             &object::str_("\"image_url\": null"),
             &object::local(&r#content_json, "content_json"),
         ),
-        "unit/test_persistence_native_session_store.py:650",
+        "unit/test_persistence_native_session_store.py:651",
         None,
     );
     Object::None
@@ -2982,7 +2982,7 @@ fn r#TestAppendMessageEGetHistory__test_lista_compara_e_seleciona_branches(__arg
                     object::local(&r#new_head, "new_head"),
                 ]),
             ),
-            "unit/test_persistence_native_session_store.py:671",
+            "unit/test_persistence_native_session_store.py:672",
             None,
         );
         r#comparison = object::await_(object::call_method(
@@ -3004,7 +3004,7 @@ fn r#TestAppendMessageEGetHistory__test_lista_compara_e_seleciona_branches(__arg
                 ),
                 &object::list(vec![object::local(&r#root, "root")]),
             ),
-            "unit/test_persistence_native_session_store.py:673",
+            "unit/test_persistence_native_session_store.py:674",
             None,
         );
         object::assert_(
@@ -3015,7 +3015,7 @@ fn r#TestAppendMessageEGetHistory__test_lista_compara_e_seleciona_branches(__arg
                 ),
                 &object::list(vec![object::local(&r#old_head, "old_head")]),
             ),
-            "unit/test_persistence_native_session_store.py:674",
+            "unit/test_persistence_native_session_store.py:675",
             None,
         );
         object::await_(object::call_method(
@@ -3038,7 +3038,7 @@ fn r#TestAppendMessageEGetHistory__test_lista_compara_e_seleciona_branches(__arg
                 )),
                 &object::local(&r#old_head, "old_head"),
             ),
-            "unit/test_persistence_native_session_store.py:676",
+            "unit/test_persistence_native_session_store.py:677",
             None,
         );
         Object::None
@@ -3209,7 +3209,7 @@ fn r#TestAppendMessageEGetHistory__test_round_trip_preserva_ordem_e_conteudo(
                 },
                 &object::list(vec![object::str_("oi"), object::str_("olá!")]),
             ),
-            "unit/test_persistence_native_session_store.py:709",
+            "unit/test_persistence_native_session_store.py:710",
             None,
         );
         object::assert_(
@@ -3228,7 +3228,7 @@ fn r#TestAppendMessageEGetHistory__test_round_trip_preserva_ordem_e_conteudo(
                     object::name("backend.vtypes.message.MessageRole.ASSISTANT"),
                 ]),
             ),
-            "unit/test_persistence_native_session_store.py:710",
+            "unit/test_persistence_native_session_store.py:711",
             None,
         );
         Object::None
@@ -3258,7 +3258,7 @@ fn r#TestAppendMessageEGetHistory__test_thread_sem_mensagem_devolve_lista_vazia(
                 )),
                 &object::list(vec![]),
             ),
-            "unit/test_persistence_native_session_store.py:717",
+            "unit/test_persistence_native_session_store.py:718",
             None,
         );
         Object::None
@@ -3398,7 +3398,7 @@ fn r#TestAppendMessageEGetHistory__test_preserva_tool_calls_e_tool_call_id(__arg
                     ),
                 )]),
             ),
-            "unit/test_persistence_native_session_store.py:741",
+            "unit/test_persistence_native_session_store.py:742",
             None,
         );
         object::assert_(
@@ -3409,7 +3409,7 @@ fn r#TestAppendMessageEGetHistory__test_preserva_tool_calls_e_tool_call_id(__arg
                 ),
                 &object::str_("call_1"),
             ),
-            "unit/test_persistence_native_session_store.py:744",
+            "unit/test_persistence_native_session_store.py:745",
             None,
         );
         Object::None
@@ -3526,7 +3526,7 @@ fn r#TestAppendMessageEGetHistory__test_fork_via_up_to_message_id_rele_branch_an
                     object::str_("pergunta editada"),
                 ]),
             ),
-            "unit/test_persistence_native_session_store.py:768",
+            "unit/test_persistence_native_session_store.py:769",
             None,
         );
         object::assert_(
@@ -3547,7 +3547,7 @@ fn r#TestAppendMessageEGetHistory__test_fork_via_up_to_message_id_rele_branch_an
                 },
                 &object::list(vec![object::str_("primeira pergunta")]),
             ),
-            "unit/test_persistence_native_session_store.py:772",
+            "unit/test_persistence_native_session_store.py:773",
             None,
         );
         Object::None
@@ -3635,7 +3635,7 @@ fn r#TestAppendMessageEGetHistory__test_get_history_with_ids_devolve_o_id_de_cad
                     object::local(&r#id2, "id2"),
                 ]),
             ),
-            "unit/test_persistence_native_session_store.py:789",
+            "unit/test_persistence_native_session_store.py:790",
             None,
         );
         object::assert_(
@@ -3658,7 +3658,7 @@ fn r#TestAppendMessageEGetHistory__test_get_history_with_ids_devolve_o_id_de_cad
                 },
                 &object::list(vec![object::str_("oi"), object::str_("olá!")]),
             ),
-            "unit/test_persistence_native_session_store.py:790",
+            "unit/test_persistence_native_session_store.py:791",
             None,
         );
         Object::None
@@ -3688,7 +3688,7 @@ fn r#TestAppendMessageEGetHistory__test_get_history_with_ids_thread_sem_mensagem
                 )),
                 &object::list(vec![]),
             ),
-            "unit/test_persistence_native_session_store.py:797",
+            "unit/test_persistence_native_session_store.py:798",
             None,
         );
         Object::None
@@ -3758,7 +3758,7 @@ fn r#TestAppendMessageEGetHistory__test_reconstroi_cadeia_longa_preservando_orde
                 ),
                 &Object::Int(200),
             ),
-            "unit/test_persistence_native_session_store.py:817",
+            "unit/test_persistence_native_session_store.py:818",
             None,
         );
         object::assert_(
@@ -3792,7 +3792,7 @@ fn r#TestAppendMessageEGetHistory__test_reconstroi_cadeia_longa_preservando_orde
                     object::list(__out)
                 },
             ),
-            "unit/test_persistence_native_session_store.py:818",
+            "unit/test_persistence_native_session_store.py:819",
             None,
         );
         Object::None
@@ -3952,7 +3952,7 @@ fn r#TestGetBranchHeadId__test_thread_sem_mensagem_devolve_none(__args: Args) ->
                 )),
                 &Object::None,
             ),
-            "unit/test_persistence_native_session_store.py:859",
+            "unit/test_persistence_native_session_store.py:860",
             None,
         );
         Object::None
@@ -4022,7 +4022,7 @@ fn r#TestGetBranchHeadId__test_devolve_o_id_da_ultima_mensagem_apendada(__args: 
                 )),
                 &object::local(&r#id2, "id2"),
             ),
-            "unit/test_persistence_native_session_store.py:874",
+            "unit/test_persistence_native_session_store.py:875",
             None,
         );
         Object::None
@@ -4162,7 +4162,7 @@ fn r#TestSetBranchHead__test_reaponta_a_branch_ativa_sem_apagar_mensagens(__args
                 },
                 &object::list(vec![object::str_("pergunta"), object::str_("resposta")]),
             ),
-            "unit/test_persistence_native_session_store.py:899",
+            "unit/test_persistence_native_session_store.py:900",
             None,
         );
         Object::None
@@ -4281,7 +4281,7 @@ fn r#TestSetBranchHead__test_apontar_para_mensagem_de_outra_thread_rejeita_sem_c
                 },
                 &object::list(vec![object::str_("thread 1")]),
             ),
-            "unit/test_persistence_native_session_store.py:917",
+            "unit/test_persistence_native_session_store.py:918",
             None,
         );
         object::assert_(
@@ -4293,7 +4293,7 @@ fn r#TestSetBranchHead__test_apontar_para_mensagem_de_outra_thread_rejeita_sem_c
                 )),
                 &object::local(&r#id_thread1, "id_thread1"),
             ),
-            "unit/test_persistence_native_session_store.py:918",
+            "unit/test_persistence_native_session_store.py:919",
             None,
         );
         object::assert_(
@@ -4317,7 +4317,7 @@ fn r#TestSetBranchHead__test_apontar_para_mensagem_de_outra_thread_rejeita_sem_c
                 },
                 &object::list(vec![object::str_("outra thread")]),
             ),
-            "unit/test_persistence_native_session_store.py:919",
+            "unit/test_persistence_native_session_store.py:920",
             None,
         );
         Object::None
@@ -4433,7 +4433,7 @@ fn r#TestPendingApprovals__test_round_trip_preserva_opcoes_prioridade_e_expiraca
         ));
         object::assert_(
             &object::is_not(&object::local(&r#pending, "pending"), &Object::None),
-            "unit/test_persistence_native_session_store.py:950",
+            "unit/test_persistence_native_session_store.py:951",
             None,
         );
         object::assert_(
@@ -4447,7 +4447,7 @@ fn r#TestPendingApprovals__test_round_trip_preserva_opcoes_prioridade_e_expiraca
                     (object::str_("value"), object::str_("run")),
                 ])]),
             ),
-            "unit/test_persistence_native_session_store.py:951",
+            "unit/test_persistence_native_session_store.py:952",
             None,
         );
         object::assert_(
@@ -4458,7 +4458,7 @@ fn r#TestPendingApprovals__test_round_trip_preserva_opcoes_prioridade_e_expiraca
                 ),
                 &Object::Int(80),
             ),
-            "unit/test_persistence_native_session_store.py:952",
+            "unit/test_persistence_native_session_store.py:953",
             None,
         );
         object::assert_(
@@ -4469,7 +4469,7 @@ fn r#TestPendingApprovals__test_round_trip_preserva_opcoes_prioridade_e_expiraca
                 ),
                 &object::str_("2999-01-01T00:00:00+00:00"),
             ),
-            "unit/test_persistence_native_session_store.py:953",
+            "unit/test_persistence_native_session_store.py:954",
             None,
         );
         Object::None
@@ -4511,7 +4511,7 @@ fn r#TestPendingApprovals__test_aprovacao_expirada_e_removida_ao_ser_lida(__args
                 )),
                 &Object::None,
             ),
-            "unit/test_persistence_native_session_store.py:968",
+            "unit/test_persistence_native_session_store.py:969",
             None,
         );
         Object::None
@@ -4595,7 +4595,7 @@ fn r#TestPendingApprovals__test_claim_pending_approval_e_atomico_para_duas_retom
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_persistence_native_session_store.py:988",
+            "unit/test_persistence_native_session_store.py:989",
             None,
         );
         Object::None
@@ -4642,7 +4642,7 @@ fn r#TestPendingApprovals__test_round_trip_put_get_clear(__args: Args) -> Object
         ));
         object::assert_(
             &object::is_not(&object::local(&r#pendente, "pendente"), &Object::None),
-            "unit/test_persistence_native_session_store.py:1002",
+            "unit/test_persistence_native_session_store.py:1003",
             None,
         );
         object::assert_(
@@ -4653,7 +4653,7 @@ fn r#TestPendingApprovals__test_round_trip_put_get_clear(__args: Args) -> Object
                 ),
                 &object::str_("file_write"),
             ),
-            "unit/test_persistence_native_session_store.py:1003",
+            "unit/test_persistence_native_session_store.py:1004",
             None,
         );
         object::assert_(
@@ -4667,7 +4667,7 @@ fn r#TestPendingApprovals__test_round_trip_put_get_clear(__args: Args) -> Object
                     (object::str_("content"), object::str_("x")),
                 ]),
             ),
-            "unit/test_persistence_native_session_store.py:1004",
+            "unit/test_persistence_native_session_store.py:1005",
             None,
         );
         object::assert_(
@@ -4678,7 +4678,7 @@ fn r#TestPendingApprovals__test_round_trip_put_get_clear(__args: Args) -> Object
                 ),
                 &object::str_("editar arquivo"),
             ),
-            "unit/test_persistence_native_session_store.py:1005",
+            "unit/test_persistence_native_session_store.py:1006",
             None,
         );
         object::await_(object::call_method(
@@ -4695,7 +4695,7 @@ fn r#TestPendingApprovals__test_round_trip_put_get_clear(__args: Args) -> Object
                 )),
                 &Object::None,
             ),
-            "unit/test_persistence_native_session_store.py:1008",
+            "unit/test_persistence_native_session_store.py:1009",
             None,
         );
         Object::None
@@ -4723,7 +4723,7 @@ fn r#TestPendingApprovals__test_thread_sem_pendencia_devolve_none(__args: Args) 
                 )),
                 &Object::None,
             ),
-            "unit/test_persistence_native_session_store.py:1013",
+            "unit/test_persistence_native_session_store.py:1014",
             None,
         );
         Object::None
@@ -4781,7 +4781,7 @@ fn r#TestPendingApprovals__test_segunda_chamada_de_put_sobrescreve_a_pendencia_a
         ));
         object::assert_(
             &object::is_not(&object::local(&r#pendente, "pendente"), &Object::None),
-            "unit/test_persistence_native_session_store.py:1035",
+            "unit/test_persistence_native_session_store.py:1036",
             None,
         );
         object::assert_(
@@ -4792,7 +4792,7 @@ fn r#TestPendingApprovals__test_segunda_chamada_de_put_sobrescreve_a_pendencia_a
                 ),
                 &object::str_("int-2"),
             ),
-            "unit/test_persistence_native_session_store.py:1036",
+            "unit/test_persistence_native_session_store.py:1037",
             None,
         );
         object::assert_(
@@ -4803,7 +4803,7 @@ fn r#TestPendingApprovals__test_segunda_chamada_de_put_sobrescreve_a_pendencia_a
                 ),
                 &object::str_("terminal"),
             ),
-            "unit/test_persistence_native_session_store.py:1037",
+            "unit/test_persistence_native_session_store.py:1038",
             None,
         );
         Object::None
@@ -4839,7 +4839,7 @@ fn r#TestGetSession__test_devolve_metadados_da_sessao_existente(__args: Args) ->
         ));
         object::assert_(
             &object::is_not(&object::local(&r#session, "session"), &Object::None),
-            "unit/test_persistence_native_session_store.py:1054",
+            "unit/test_persistence_native_session_store.py:1055",
             None,
         );
         object::assert_(
@@ -4850,7 +4850,7 @@ fn r#TestGetSession__test_devolve_metadados_da_sessao_existente(__args: Args) ->
                 ),
                 &object::str_("thread-1"),
             ),
-            "unit/test_persistence_native_session_store.py:1055",
+            "unit/test_persistence_native_session_store.py:1056",
             None,
         );
         object::assert_(
@@ -4861,7 +4861,7 @@ fn r#TestGetSession__test_devolve_metadados_da_sessao_existente(__args: Args) ->
                 ),
                 &object::str_("alice"),
             ),
-            "unit/test_persistence_native_session_store.py:1056",
+            "unit/test_persistence_native_session_store.py:1057",
             None,
         );
         object::assert_(
@@ -4872,7 +4872,7 @@ fn r#TestGetSession__test_devolve_metadados_da_sessao_existente(__args: Args) ->
                 ),
                 &object::str_("ws-1"),
             ),
-            "unit/test_persistence_native_session_store.py:1057",
+            "unit/test_persistence_native_session_store.py:1058",
             None,
         );
         object::assert_(
@@ -4880,7 +4880,7 @@ fn r#TestGetSession__test_devolve_metadados_da_sessao_existente(__args: Args) ->
                 &object::getitem(&object::local(&r#session, "session"), &object::str_("mode")),
                 &object::str_("code"),
             ),
-            "unit/test_persistence_native_session_store.py:1058",
+            "unit/test_persistence_native_session_store.py:1059",
             None,
         );
         Object::None
@@ -4900,7 +4900,7 @@ fn r#TestGetSession__test_thread_inexistente_devolve_none(__args: Args) -> Objec
                 )),
                 &Object::None,
             ),
-            "unit/test_persistence_native_session_store.py:1061",
+            "unit/test_persistence_native_session_store.py:1062",
             None,
         );
         Object::None
@@ -4931,7 +4931,7 @@ fn r#TestGetSession__test_com_user_id_correto_devolve_sessao(__args: Args) -> Ob
                 )),
                 &Object::None,
             ),
-            "unit/test_persistence_native_session_store.py:1068",
+            "unit/test_persistence_native_session_store.py:1069",
             None,
         );
         Object::None
@@ -4962,7 +4962,7 @@ fn r#TestGetSession__test_com_user_id_de_outro_dono_devolve_none(__args: Args) -
                 )),
                 &Object::None,
             ),
-            "unit/test_persistence_native_session_store.py:1078",
+            "unit/test_persistence_native_session_store.py:1079",
             None,
         );
         Object::None
@@ -5024,7 +5024,7 @@ fn r#TestForeignThreadIds__test_lista_vazia_devolve_conjunto_vazio(__args: Args)
                 )),
                 &object::call(&object::name("builtins.set"), Args::new(vec![], vec![])),
             ),
-            "unit/test_persistence_native_session_store.py:1089",
+            "unit/test_persistence_native_session_store.py:1090",
             None,
         );
         Object::None
@@ -5071,7 +5071,7 @@ fn r#TestForeignThreadIds__test_exclui_apenas_threads_de_outro_dono(__args: Args
                 &object::local(&r#foreign, "foreign"),
                 &object::set(vec![object::str_("thread-theirs")]),
             ),
-            "unit/test_persistence_native_session_store.py:1101",
+            "unit/test_persistence_native_session_store.py:1102",
             None,
         );
         Object::None
@@ -5112,7 +5112,7 @@ fn r#TestForeignThreadIds__test_thread_sem_registro_nao_e_considerada_alheia(
                 &object::local(&r#foreign, "foreign"),
                 &object::call(&object::name("builtins.set"), Args::new(vec![], vec![])),
             ),
-            "unit/test_persistence_native_session_store.py:1115",
+            "unit/test_persistence_native_session_store.py:1116",
             None,
         );
         Object::None
@@ -5192,7 +5192,7 @@ fn r#TestListActiveUserIds__test_lista_apenas_usuarios_atualizados_desde_o_corte
                 &object::local(&r#users, "users"),
                 &object::list(vec![object::str_("alice")]),
             ),
-            "unit/test_persistence_native_session_store.py:1136",
+            "unit/test_persistence_native_session_store.py:1137",
             None,
         );
         Object::None
@@ -5212,7 +5212,7 @@ fn r#TestListActiveUserIds__test_sem_sessao_nenhuma_devolve_lista_vazia(__args: 
                 )),
                 &object::list(vec![]),
             ),
-            "unit/test_persistence_native_session_store.py:1142",
+            "unit/test_persistence_native_session_store.py:1143",
             None,
         );
         Object::None
@@ -5263,7 +5263,7 @@ fn r#TestListActiveUserIds__test_dois_usuarios_ativos_aparecem_sem_duplicata(
                 ),
                 &object::list(vec![object::str_("alice"), object::str_("bob")]),
             ),
-            "unit/test_persistence_native_session_store.py:1153",
+            "unit/test_persistence_native_session_store.py:1154",
             None,
         );
         Object::None
@@ -5352,7 +5352,7 @@ fn r#TestLatestAssistantMessageId__test_distingue_runs_e_ignora_tool_calls_inter
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#msg_run1, "msg_run1"), &Object::Int(2)),
-            "unit/test_persistence_native_session_store.py:1182",
+            "unit/test_persistence_native_session_store.py:1183",
             None,
         );
         r#msg_run2 = object::await_(object::call_method(
@@ -5365,7 +5365,7 @@ fn r#TestLatestAssistantMessageId__test_distingue_runs_e_ignora_tool_calls_inter
         ));
         object::assert_(
             &object::is(&object::local(&r#msg_run2, "msg_run2"), &Object::None),
-            "unit/test_persistence_native_session_store.py:1186",
+            "unit/test_persistence_native_session_store.py:1187",
             None,
         );
         object::assert_(
@@ -5380,7 +5380,7 @@ fn r#TestLatestAssistantMessageId__test_distingue_runs_e_ignora_tool_calls_inter
                 )),
                 &Object::None,
             ),
-            "unit/test_persistence_native_session_store.py:1189",
+            "unit/test_persistence_native_session_store.py:1190",
             None,
         );
         Object::None

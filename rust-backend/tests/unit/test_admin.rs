@@ -19,7 +19,7 @@ fn r#TestAdminHandlerExists__test_module_exists(__args: Args) -> Object {
     let mut self__ = __args.bind(0, "self", None);
     object::assert_(
         &object::is_not(&object::name("backend.api.handlers.admin"), &Object::None),
-        "unit/test_admin.py:24",
+        "unit/test_admin.py:36",
         None,
     );
     Object::None
@@ -32,7 +32,7 @@ fn r#TestAdminHandlerExists__test_router_exists(__args: Args) -> Object {
             &object::name("backend.api.handlers.admin.router"),
             &Object::None,
         ),
-        "unit/test_admin.py:29",
+        "unit/test_admin.py:41",
         None,
     );
     Object::None
@@ -69,7 +69,7 @@ fn r#TestAdminHandlerExists__test_list_users_route_registered(__args: Args) -> O
                 vec![],
             ),
         ),
-        "unit/test_admin.py:35",
+        "unit/test_admin.py:47",
         None,
     );
     Object::None
@@ -106,7 +106,7 @@ fn r#TestAdminHandlerExists__test_system_info_route_registered(__args: Args) -> 
                 vec![],
             ),
         ),
-        "unit/test_admin.py:41",
+        "unit/test_admin.py:53",
         None,
     );
     Object::None
@@ -143,7 +143,7 @@ fn r#TestAdminHandlerExists__test_config_route_registered(__args: Args) -> Objec
                 vec![],
             ),
         ),
-        "unit/test_admin.py:47",
+        "unit/test_admin.py:59",
         None,
     );
     Object::None
@@ -180,7 +180,7 @@ fn r#TestAdminHandlerExists__test_tools_override_route_registered(__args: Args) 
                 vec![],
             ),
         ),
-        "unit/test_admin.py:53",
+        "unit/test_admin.py:65",
         None,
     );
     Object::None
@@ -252,7 +252,7 @@ fn r#TestAdminRequiresAdminRole__test_require_admin_decorator_exists(__args: Arg
                 vec![],
             ),
         ),
-        "unit/test_admin.py:62",
+        "unit/test_admin.py:74",
         None,
     );
     Object::None
@@ -319,7 +319,7 @@ fn r#TestAdminRequiresAdminRole__test_require_admin_passes_for_root(__args: Args
                 )
             }
         },
-        "unit/test_admin.py:88",
+        "unit/test_admin.py:100",
         None,
     );
     Object::None
@@ -354,7 +354,7 @@ fn r#TestAdminRequiresAdminRole__test_require_admin_passes_for_admin(__args: Arg
                 )
             }
         },
-        "unit/test_admin.py:99",
+        "unit/test_admin.py:111",
         None,
     );
     Object::None
@@ -411,7 +411,7 @@ fn r#TestAdminSystemInfo__test_system_info_fields_exist(__args: Args) -> Object 
     );
     object::assert_(
         &object::in_(&object::str_("version"), &object::local(&r#info, "info")),
-        "unit/test_admin.py:109",
+        "unit/test_admin.py:121",
         None,
     );
     object::assert_(
@@ -419,7 +419,7 @@ fn r#TestAdminSystemInfo__test_system_info_fields_exist(__args: Args) -> Object 
             &object::str_("build_version"),
             &object::local(&r#info, "info"),
         ),
-        "unit/test_admin.py:110",
+        "unit/test_admin.py:122",
         None,
     );
     object::assert_(
@@ -427,12 +427,12 @@ fn r#TestAdminSystemInfo__test_system_info_fields_exist(__args: Args) -> Object 
             &object::str_("python_version"),
             &object::local(&r#info, "info"),
         ),
-        "unit/test_admin.py:111",
+        "unit/test_admin.py:123",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("platform"), &object::local(&r#info, "info")),
-        "unit/test_admin.py:112",
+        "unit/test_admin.py:124",
         None,
     );
     Object::None
@@ -464,7 +464,7 @@ fn r#TestAdminSystemInfo__test_build_version_falls_back_to_version_without_env(
             ),
             &object::getitem(&object::local(&r#info, "info"), &object::str_("version")),
         ),
-        "unit/test_admin.py:120",
+        "unit/test_admin.py:134",
         None,
     );
     Object::None
@@ -497,7 +497,7 @@ fn r#TestAdminSystemInfo__test_build_version_reads_env_when_set(__args: Args) ->
             ),
             &object::str_("0.1.1.11325"),
         ),
-        "unit/test_admin.py:128",
+        "unit/test_admin.py:144",
         None,
     );
     Object::None
@@ -521,7 +521,7 @@ fn r#TestApiKeysMaskKey__test_mask_key_long(__args: Args) -> Object {
             "startswith",
             Args::new(vec![object::str_("AIzaSy")], vec![]),
         ),
-        "unit/test_admin.py:138",
+        "unit/test_admin.py:154",
         None,
     );
     object::assert_(
@@ -530,12 +530,12 @@ fn r#TestApiKeysMaskKey__test_mask_key_long(__args: Args) -> Object {
             "endswith",
             Args::new(vec![object::str_("5XYZ")], vec![]),
         ),
-        "unit/test_admin.py:139",
+        "unit/test_admin.py:155",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("•"), &object::local(&r#masked, "masked")),
-        "unit/test_admin.py:140",
+        "unit/test_admin.py:156",
         None,
     );
     Object::None
@@ -550,7 +550,7 @@ fn r#TestApiKeysMaskKey__test_mask_key_short(__args: Args) -> Object {
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#masked, "masked"), &object::str_("•••")),
-        "unit/test_admin.py:146",
+        "unit/test_admin.py:162",
         None,
     );
     Object::None
@@ -566,7 +566,7 @@ fn r#TestApiKeysMaskKey__test_mask_key_empty(__args: Args) -> Object {
             ),
             &object::str_(""),
         ),
-        "unit/test_admin.py:151",
+        "unit/test_admin.py:167",
         None,
     );
     Object::None
@@ -659,17 +659,17 @@ fn r#TestApiKeysEndpoints__test_get_api_keys_structure(__args: Args) -> Object {
         }
         object::assert_(
             &object::in_(&object::str_("google"), &object::local(&r#result, "result")),
-            "unit/test_admin.py:177",
+            "unit/test_admin.py:193",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("cohere"), &object::local(&r#result, "result")),
-            "unit/test_admin.py:178",
+            "unit/test_admin.py:194",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("tavily"), &object::local(&r#result, "result")),
-            "unit/test_admin.py:179",
+            "unit/test_admin.py:195",
             None,
         );
         object::assert_(
@@ -680,7 +680,7 @@ fn r#TestApiKeysEndpoints__test_get_api_keys_structure(__args: Args) -> Object {
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_admin.py:180",
+            "unit/test_admin.py:196",
             None,
         );
         object::assert_(
@@ -691,7 +691,7 @@ fn r#TestApiKeysEndpoints__test_get_api_keys_structure(__args: Args) -> Object {
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_admin.py:181",
+            "unit/test_admin.py:197",
             None,
         );
         object::assert_(
@@ -702,18 +702,27 @@ fn r#TestApiKeysEndpoints__test_get_api_keys_structure(__args: Args) -> Object {
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_admin.py:182",
+            "unit/test_admin.py:198",
             None,
         );
         object::assert_(
             &object::in_(
                 &object::str_("AIzaSy"),
-                &object::getitem(
-                    &object::getitem(&object::local(&r#result, "result"), &object::str_("google")),
-                    &object::str_("masked"),
+                &object::call(
+                    &object::name("tests.json_values.as_container"),
+                    Args::new(
+                        vec![object::getitem(
+                            &object::getitem(
+                                &object::local(&r#result, "result"),
+                                &object::str_("google"),
+                            ),
+                            &object::str_("masked"),
+                        )],
+                        vec![],
+                    ),
                 ),
             ),
-            "unit/test_admin.py:183",
+            "unit/test_admin.py:199",
             None,
         );
         Object::None
@@ -773,7 +782,7 @@ fn r#TestApiKeysEndpoints__test_get_api_keys_returns_masked_not_raw(__args: Args
                 ),
                 &object::local(&r#raw, "raw"),
             ),
-            "unit/test_admin.py:199",
+            "unit/test_admin.py:215",
             None,
         );
         Object::None
@@ -823,7 +832,7 @@ fn r#TestApiKeysEndpoints__test_test_api_key_empty_returns_error(__args: Args) -
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("ok")),
                 &Object::Bool(false),
             ),
-            "unit/test_admin.py:212",
+            "unit/test_admin.py:228",
             None,
         );
         object::assert_(
@@ -831,9 +840,15 @@ fn r#TestApiKeysEndpoints__test_test_api_key_empty_returns_error(__args: Args) -
                 let __left = object::in_(
                     &object::str_("vazia"),
                     &object::call_method(
-                        &object::getitem(
-                            &object::local(&r#result, "result"),
-                            &object::str_("error"),
+                        &object::call(
+                            &object::name("tests.json_values.as_str"),
+                            Args::new(
+                                vec![object::getitem(
+                                    &object::local(&r#result, "result"),
+                                    &object::str_("error"),
+                                )],
+                                vec![],
+                            ),
                         ),
                         "lower",
                         Args::new(vec![], vec![]),
@@ -845,7 +860,7 @@ fn r#TestApiKeysEndpoints__test_test_api_key_empty_returns_error(__args: Args) -
                     object::getitem(&object::local(&r#result, "result"), &object::str_("error"))
                 }
             },
-            "unit/test_admin.py:213",
+            "unit/test_admin.py:229",
             None,
         );
         Object::None
@@ -895,7 +910,7 @@ fn r#TestApiKeysEndpoints__test_test_api_key_unknown_provider(__args: Args) -> O
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("ok")),
                 &Object::Bool(false),
             ),
-            "unit/test_admin.py:226",
+            "unit/test_admin.py:242",
             None,
         );
         Object::None
@@ -989,23 +1004,29 @@ fn r#TestApiKeysEndpoints__test_patch_api_keys_calls_upsert(__args: Args) -> Obj
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("updated"),
             ),
-            "unit/test_admin.py:246",
+            "unit/test_admin.py:262",
             None,
         );
         object::assert_(
             &object::in_(
                 &object::str_("GOOGLE_API_KEY"),
-                &object::getitem(
-                    &object::local(&r#result, "result"),
-                    &object::str_("updated"),
+                &object::call(
+                    &object::name("tests.json_values.as_container"),
+                    Args::new(
+                        vec![object::getitem(
+                            &object::local(&r#result, "result"),
+                            &object::str_("updated"),
+                        )],
+                        vec![],
+                    ),
                 ),
             ),
-            "unit/test_admin.py:247",
+            "unit/test_admin.py:263",
             None,
         );
         object::assert_(
             &object::getattr(&object::local(&r#mock_upsert, "mock_upsert"), "called"),
-            "unit/test_admin.py:248",
+            "unit/test_admin.py:264",
             None,
         );
         Object::None
@@ -1179,7 +1200,7 @@ fn r#TestApiKeysEndpoints__test_get_api_keys_le_dos_fields_do_registry(__args: A
                     object::str_("COHERE_API_KEY"),
                 ]),
             ),
-            "unit/test_admin.py:297",
+            "unit/test_admin.py:315",
             None,
         );
         object::assert_(
@@ -1190,18 +1211,27 @@ fn r#TestApiKeysEndpoints__test_get_api_keys_le_dos_fields_do_registry(__args: A
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_admin.py:298",
+            "unit/test_admin.py:316",
             None,
         );
         object::assert_(
             &object::in_(
                 &object::str_("AIzaSy"),
-                &object::getitem(
-                    &object::getitem(&object::local(&r#result, "result"), &object::str_("google")),
-                    &object::str_("masked"),
+                &object::call(
+                    &object::name("tests.json_values.as_container"),
+                    Args::new(
+                        vec![object::getitem(
+                            &object::getitem(
+                                &object::local(&r#result, "result"),
+                                &object::str_("google"),
+                            ),
+                            &object::str_("masked"),
+                        )],
+                        vec![],
+                    ),
                 ),
             ),
-            "unit/test_admin.py:299",
+            "unit/test_admin.py:317",
             None,
         );
         Object::None
@@ -1339,7 +1369,7 @@ fn r#TestCreateInvite__test_admin_free_pode_convidar_membro_local(__args: Args) 
                 &object::getattr(&object::local(&r#result, "result"), "token"),
                 &object::str_("invite-token"),
             ),
-            "unit/test_admin.py:322",
+            "unit/test_admin.py:342",
             None,
         );
         object::assert_(
@@ -1347,7 +1377,7 @@ fn r#TestCreateInvite__test_admin_free_pode_convidar_membro_local(__args: Args) 
                 &object::getattr(&object::local(&r#result, "result"), "expires_at"),
                 &object::local(&r#expires_at, "expires_at"),
             ),
-            "unit/test_admin.py:323",
+            "unit/test_admin.py:343",
             None,
         );
         object::call_method(
@@ -1445,7 +1475,7 @@ fn r#TestCreateInvite__test_membro_sem_papel_admin_nao_pode_convidar(__args: Arg
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_admin.py:346",
+            "unit/test_admin.py:368",
             None,
         );
         object::call_method(
@@ -1573,7 +1603,7 @@ fn r#TestInviteLinkAndTypedResponses__test_link_usa_o_endereco_de_onde_o_app_e_s
                 &object::getattr(&object::local(&r#result, "result"), "url"),
                 &object::str_("http://app.test:8080/auth/signup?invite=tok"),
             ),
-            "unit/test_admin.py:378",
+            "unit/test_admin.py:400",
             None,
         );
         Object::None
@@ -1644,7 +1674,7 @@ fn r#TestInviteLinkAndTypedResponses__test_frontend_url_definida_vence_o_enderec
                 &object::getattr(&object::local(&r#result, "result"), "url"),
                 &object::str_("http://localhost:3000/auth/signup?invite=tok"),
             ),
-            "unit/test_admin.py:396",
+            "unit/test_admin.py:418",
             None,
         );
         Object::None
@@ -1694,7 +1724,7 @@ fn r#TestInviteLinkAndTypedResponses__test_validade_fora_de_1_a_720_horas_e_recu
             ),
             &Object::Int(720),
         ),
-        "unit/test_admin.py:406",
+        "unit/test_admin.py:428",
         None,
     );
     Object::None
@@ -1763,7 +1793,7 @@ fn r#TestInviteLinkAndTypedResponses__test_papel_invalido_responde_400_sem_criar
                 ),
                 &Object::Int(400),
             ),
-            "unit/test_admin.py:421",
+            "unit/test_admin.py:445",
             None,
         );
         object::call_method(
@@ -1828,7 +1858,7 @@ fn r#TestInviteLinkAndTypedResponses__test_lista_devolve_convites_tipados_e_o_to
                 &object::getattr(&object::local(&r#result, "result"), "total"),
                 &Object::Int(1),
             ),
-            "unit/test_admin.py:443",
+            "unit/test_admin.py:469",
             None,
         );
         object::assert_(
@@ -1842,7 +1872,7 @@ fn r#TestInviteLinkAndTypedResponses__test_lista_devolve_convites_tipados_e_o_to
                 ),
                 &object::str_("h1"),
             ),
-            "unit/test_admin.py:444",
+            "unit/test_admin.py:470",
             None,
         );
         object::assert_(
@@ -1856,7 +1886,7 @@ fn r#TestInviteLinkAndTypedResponses__test_lista_devolve_convites_tipados_e_o_to
                 ),
                 &Object::None,
             ),
-            "unit/test_admin.py:445",
+            "unit/test_admin.py:471",
             None,
         );
         Object::None
@@ -1956,7 +1986,7 @@ fn r#TestInviteLinkAndTypedResponses__test_so_admin_lista_e_revoga(__args: Args)
                     ),
                     &Object::Int(403),
                 ),
-                "unit/test_admin.py:464",
+                "unit/test_admin.py:492",
                 None,
             );
         }
@@ -2019,7 +2049,7 @@ fn r#TestInviteLinkAndTypedResponses__test_revogar_devolve_o_hash_e_convite_inex
                 ]),
                 &object::tuple(vec![object::str_("revoked"), object::str_("h1")]),
             ),
-            "unit/test_admin.py:479",
+            "unit/test_admin.py:507",
             None,
         );
         object::call_method(
@@ -2073,7 +2103,7 @@ fn r#TestInviteLinkAndTypedResponses__test_revogar_devolve_o_hash_e_convite_inex
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_admin.py:484",
+            "unit/test_admin.py:512",
             None,
         );
         Object::None
@@ -2154,10 +2184,19 @@ fn r#TestToggleToolGlobal__test_list_tools_all_enabled_by_default(__args: Args) 
         ));
         object::assert_(
             &object::gt(
-                &object::getitem(&object::local(&r#result, "result"), &object::str_("total")),
+                &object::call(
+                    &object::name("backend.vtypes.contracts.as_int"),
+                    Args::new(
+                        vec![object::getitem(
+                            &object::local(&r#result, "result"),
+                            &object::str_("total"),
+                        )],
+                        vec![],
+                    ),
+                ),
                 &Object::Int(0),
             ),
-            "unit/test_admin.py:515",
+            "unit/test_admin.py:543",
             None,
         );
         object::assert_(
@@ -2166,15 +2205,30 @@ fn r#TestToggleToolGlobal__test_list_tools_all_enabled_by_default(__args: Args) 
                 Args::new(
                     vec![{
                         let mut __out = Vec::new();
-                        for __item33 in object::iter(&object::getitem(
-                            &object::local(&r#result, "result"),
-                            &object::str_("tools"),
+                        for __item33 in object::iter(&object::call(
+                            &object::name("tests.json_values.as_list"),
+                            Args::new(
+                                vec![object::call(
+                                    &object::name("tests.json_values.dig"),
+                                    Args::new(
+                                        vec![
+                                            object::local(&r#result, "result"),
+                                            object::str_("tools"),
+                                        ],
+                                        vec![],
+                                    ),
+                                )],
+                                vec![],
+                            ),
                         )) {
                             let mut r#t = Object::Unbound;
                             r#t = __item33;
-                            __out.push(object::getitem(
-                                &object::local(&r#t, "t"),
-                                &object::str_("enabled"),
+                            __out.push(object::call(
+                                &object::name("tests.json_values.dig"),
+                                Args::new(
+                                    vec![object::local(&r#t, "t"), object::str_("enabled")],
+                                    vec![],
+                                ),
                             ));
                         }
                         object::list(__out)
@@ -2182,7 +2236,7 @@ fn r#TestToggleToolGlobal__test_list_tools_all_enabled_by_default(__args: Args) 
                     vec![],
                 ),
             ),
-            "unit/test_admin.py:516",
+            "unit/test_admin.py:544",
             None,
         );
         Object::None
@@ -2230,7 +2284,7 @@ fn r#TestToggleToolGlobal__test_toggle_off_persists_and_reflects_in_list(__args:
                     (object::str_("enabled"), Object::Bool(false)),
                 ]),
             ),
-            "unit/test_admin.py:532",
+            "unit/test_admin.py:560",
             None,
         );
         r#listing = object::await_(object::call(
@@ -2249,14 +2303,32 @@ fn r#TestToggleToolGlobal__test_toggle_off_persists_and_reflects_in_list(__args:
             Args::new(
                 vec![{
                     let mut __out = Vec::new();
-                    for __item34 in object::iter(&object::getitem(
-                        &object::local(&r#listing, "listing"),
-                        &object::str_("tools"),
+                    for __item34 in object::iter(&object::call(
+                        &object::name("tests.json_values.as_list"),
+                        Args::new(
+                            vec![object::call(
+                                &object::name("tests.json_values.dig"),
+                                Args::new(
+                                    vec![
+                                        object::local(&r#listing, "listing"),
+                                        object::str_("tools"),
+                                    ],
+                                    vec![],
+                                ),
+                            )],
+                            vec![],
+                        ),
                     )) {
                         let mut r#t = Object::Unbound;
                         r#t = __item34;
                         if !object::truthy(&object::cmp_eq(
-                            &object::getitem(&object::local(&r#t, "t"), &object::str_("name")),
+                            &object::call(
+                                &object::name("tests.json_values.dig"),
+                                Args::new(
+                                    vec![object::local(&r#t, "t"), object::str_("name")],
+                                    vec![],
+                                ),
+                            ),
                             &object::local(&r#target, "target"),
                         )) {
                             continue;
@@ -2270,10 +2342,16 @@ fn r#TestToggleToolGlobal__test_toggle_off_persists_and_reflects_in_list(__args:
         );
         object::assert_(
             &object::is(
-                &object::getitem(&object::local(&r#entry, "entry"), &object::str_("enabled")),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![object::local(&r#entry, "entry"), object::str_("enabled")],
+                        vec![],
+                    ),
+                ),
                 &Object::Bool(false),
             ),
-            "unit/test_admin.py:536",
+            "unit/test_admin.py:566",
             None,
         );
         Object::None
@@ -2322,7 +2400,7 @@ fn r#TestToggleToolGlobal__test_toggle_persists_via_tool_policy_global_scope(
                     ),
                 ),
             ),
-            "unit/test_admin.py:548",
+            "unit/test_admin.py:578",
             None,
         );
         object::assert_(
@@ -2339,7 +2417,7 @@ fn r#TestToggleToolGlobal__test_toggle_persists_via_tool_policy_global_scope(
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_admin.py:549",
+            "unit/test_admin.py:579",
             None,
         );
         Object::None
@@ -2407,7 +2485,7 @@ fn r#TestToggleToolGlobal__test_toggle_back_on_reenables(__args: Args) -> Object
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_admin.py:561",
+            "unit/test_admin.py:591",
             None,
         );
         Object::None
@@ -2458,7 +2536,7 @@ fn r#TestToggleToolGlobal__test_toggle_unknown_tool_404(__args: Args) -> Object 
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_admin.py:575",
+            "unit/test_admin.py:605",
             None,
         );
         Object::None
@@ -2527,7 +2605,7 @@ fn r#TestToggleToolGlobal__test_toggle_requires_admin_role(__args: Args) -> Obje
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_admin.py:591",
+            "unit/test_admin.py:621",
             None,
         );
         Object::None
@@ -2570,7 +2648,7 @@ fn r#TestTimezoneEndpoint__test_rotas_registradas(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_admin.py:603",
+        "unit/test_admin.py:633",
         None,
     );
     Object::None
@@ -2702,7 +2780,7 @@ fn r#TestTimezoneEndpoint__test_salva_timezone_valido_e_rejeita_invalido(__args:
                 &object::getitem(&object::local(&r#out, "out"), &object::str_("timezone")),
                 &object::str_("America/Sao_Paulo"),
             ),
-            "unit/test_admin.py:629",
+            "unit/test_admin.py:661",
             None,
         );
         object::assert_(
@@ -2710,7 +2788,7 @@ fn r#TestTimezoneEndpoint__test_salva_timezone_valido_e_rejeita_invalido(__args:
                 &object::local(&r#gravados, "gravados"),
                 &object::list(vec![object::str_("America/Sao_Paulo")]),
             ),
-            "unit/test_admin.py:630",
+            "unit/test_admin.py:662",
             None,
         );
         let __manager42 = object::call(
@@ -2748,7 +2826,7 @@ fn r#TestTimezoneEndpoint__test_salva_timezone_valido_e_rejeita_invalido(__args:
                 ),
                 &Object::Int(422),
             ),
-            "unit/test_admin.py:640",
+            "unit/test_admin.py:672",
             None,
         );
         object::assert_(
@@ -2756,7 +2834,7 @@ fn r#TestTimezoneEndpoint__test_salva_timezone_valido_e_rejeita_invalido(__args:
                 &object::local(&r#gravados, "gravados"),
                 &object::list(vec![object::str_("America/Sao_Paulo")]),
             ),
-            "unit/test_admin.py:641",
+            "unit/test_admin.py:673",
             Some(object::str_("gravou apesar de inválido")),
         );
         object::await_(object::call(
@@ -2780,7 +2858,7 @@ fn r#TestTimezoneEndpoint__test_salva_timezone_valido_e_rejeita_invalido(__args:
                 ),
                 &object::str_(""),
             ),
-            "unit/test_admin.py:648",
+            "unit/test_admin.py:680",
             None,
         );
         Object::None
@@ -2850,23 +2928,8 @@ fn r#TestTimezoneEndpoint__test_get_devolve_lista_de_zonas_para_o_seletor(__args
         object::assert_(
             &object::in_(
                 &object::str_("America/Sao_Paulo"),
-                &object::getitem(&object::local(&r#out, "out"), &object::str_("available")),
-            ),
-            "unit/test_admin.py:663",
-            None,
-        );
-        object::assert_(
-            &object::in_(
-                &object::str_("UTC"),
-                &object::getitem(&object::local(&r#out, "out"), &object::str_("available")),
-            ),
-            "unit/test_admin.py:664",
-            None,
-        );
-        object::assert_(
-            &object::gt(
                 &object::call(
-                    &object::name("builtins.len"),
+                    &object::name("tests.json_values.as_container"),
                     Args::new(
                         vec![object::getitem(
                             &object::local(&r#out, "out"),
@@ -2875,9 +2938,48 @@ fn r#TestTimezoneEndpoint__test_get_devolve_lista_de_zonas_para_o_seletor(__args
                         vec![],
                     ),
                 ),
+            ),
+            "unit/test_admin.py:697",
+            None,
+        );
+        object::assert_(
+            &object::in_(
+                &object::str_("UTC"),
+                &object::call(
+                    &object::name("tests.json_values.as_container"),
+                    Args::new(
+                        vec![object::getitem(
+                            &object::local(&r#out, "out"),
+                            &object::str_("available"),
+                        )],
+                        vec![],
+                    ),
+                ),
+            ),
+            "unit/test_admin.py:698",
+            None,
+        );
+        object::assert_(
+            &object::gt(
+                &object::call(
+                    &object::name("builtins.len"),
+                    Args::new(
+                        vec![object::call(
+                            &object::name("tests.json_values.as_list"),
+                            Args::new(
+                                vec![object::getitem(
+                                    &object::local(&r#out, "out"),
+                                    &object::str_("available"),
+                                )],
+                                vec![],
+                            ),
+                        )],
+                        vec![],
+                    ),
+                ),
                 &Object::Int(100),
             ),
-            "unit/test_admin.py:665",
+            "unit/test_admin.py:699",
             None,
         );
         Object::None
@@ -3004,51 +3106,38 @@ fn r#TestServiceTokenEndpoints___isolate_db(__args: Args) -> Object {
 fn r#TestServiceTokenEndpoints___req(__args: Args) -> Object {
     let mut self__ = __args.bind(0, "self", None);
     let mut r#role = __args.bind(1, "role", Some(object::str_("root")));
-    let mut r#_Req = Object::Unbound;
-    r#_Req = classes::class(
-        "_Req",
-        vec![],
-        vec![(
-            "state",
-            object::call(
-                &object::call(
-                    &object::name("builtins.type"),
-                    Args::new(
-                        vec![
-                            object::str_("S"),
-                            object::tuple(vec![]),
-                            object::dict(vec![(
-                                object::str_("user"),
-                                object::call(
-                                    &object::call(
-                                        &object::name("builtins.type"),
-                                        Args::new(
-                                            vec![
-                                                object::str_("U"),
-                                                object::tuple(vec![]),
-                                                object::dict(vec![
-                                                    (
-                                                        object::str_("role"),
-                                                        object::local(&r#role, "role"),
-                                                    ),
-                                                    (object::str_("id"), object::str_("root-1")),
-                                                ]),
-                                            ],
-                                            vec![],
-                                        ),
-                                    ),
-                                    Args::new(vec![], vec![]),
-                                ),
-                            )]),
-                        ],
-                        vec![],
-                    ),
-                ),
-                Args::new(vec![], vec![]),
-            ),
-        )],
+    let mut r#request = Object::Unbound;
+    r#request = object::call(
+        &object::name("unittest.mock.MagicMock"),
+        Args::new(
+            vec![],
+            vec![("spec", object::name("starlette.requests.Request"))],
+        ),
     );
-    return object::call(&object::local(&r#_Req, "_Req"), Args::new(vec![], vec![]));
+    object::setattr(
+        &object::local(&r#request, "request"),
+        "state",
+        object::call(
+            &object::name("types.SimpleNamespace"),
+            Args::new(
+                vec![],
+                vec![(
+                    "user",
+                    object::call(
+                        &object::name("types.SimpleNamespace"),
+                        Args::new(
+                            vec![],
+                            vec![
+                                ("role", object::local(&r#role, "role")),
+                                ("id", object::str_("root-1")),
+                            ],
+                        ),
+                    ),
+                )],
+            ),
+        ),
+    );
+    return object::local(&r#request, "request");
     Object::None
 }
 
@@ -3085,19 +3174,38 @@ fn r#TestServiceTokenEndpoints__test_root_cria_lista_e_revoga_token(__args: Args
         ));
         object::assert_(
             &object::call_method(
-                &object::getitem(
-                    &object::local(&r#criado, "criado"),
-                    &object::str_("raw_token"),
+                &object::call(
+                    &object::name("tests.json_values.as_str"),
+                    Args::new(
+                        vec![object::getitem(
+                            &object::local(&r#criado, "criado"),
+                            &object::str_("raw_token"),
+                        )],
+                        vec![],
+                    ),
                 ),
                 "startswith",
                 Args::new(vec![object::str_("vst_")], vec![]),
             ),
-            "unit/test_admin.py:709",
+            "unit/test_admin.py:742",
             None,
         );
-        r#token_id = object::getitem(
-            &object::getitem(&object::local(&r#criado, "criado"), &object::str_("token")),
-            &object::str_("id"),
+        r#token_id = object::call(
+            &object::name("tests.json_values.as_str"),
+            Args::new(
+                vec![object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#criado, "criado"),
+                            object::str_("token"),
+                            object::str_("id"),
+                        ],
+                        vec![],
+                    ),
+                )],
+                vec![],
+            ),
         );
         r#listado = object::await_(object::call(
             &object::name("backend.api.handlers.admin.list_service_tokens_endpoint"),
@@ -3116,14 +3224,32 @@ fn r#TestServiceTokenEndpoints__test_root_cria_lista_e_revoga_token(__args: Args
                 Args::new(
                     vec![{
                         let mut __out = Vec::new();
-                        for __item43 in object::iter(&object::getitem(
-                            &object::local(&r#listado, "listado"),
-                            &object::str_("tokens"),
+                        for __item43 in object::iter(&object::call(
+                            &object::name("tests.json_values.as_list"),
+                            Args::new(
+                                vec![object::call(
+                                    &object::name("tests.json_values.dig"),
+                                    Args::new(
+                                        vec![
+                                            object::local(&r#listado, "listado"),
+                                            object::str_("tokens"),
+                                        ],
+                                        vec![],
+                                    ),
+                                )],
+                                vec![],
+                            ),
                         )) {
                             let mut r#t = Object::Unbound;
                             r#t = __item43;
                             __out.push(object::cmp_eq(
-                                &object::getitem(&object::local(&r#t, "t"), &object::str_("id")),
+                                &object::call(
+                                    &object::name("tests.json_values.dig"),
+                                    Args::new(
+                                        vec![object::local(&r#t, "t"), object::str_("id")],
+                                        vec![],
+                                    ),
+                                ),
                                 &object::local(&r#token_id, "token_id"),
                             ));
                         }
@@ -3132,7 +3258,7 @@ fn r#TestServiceTokenEndpoints__test_root_cria_lista_e_revoga_token(__args: Args
                     vec![],
                 ),
             ),
-            "unit/test_admin.py:713",
+            "unit/test_admin.py:746",
             None,
         );
         r#revogado = object::await_(object::call(
@@ -3154,7 +3280,7 @@ fn r#TestServiceTokenEndpoints__test_root_cria_lista_e_revoga_token(__args: Args
                 &object::local(&r#revogado, "revogado"),
                 &object::dict(vec![(object::str_("revoked"), Object::Bool(true))]),
             ),
-            "unit/test_admin.py:716",
+            "unit/test_admin.py:749",
             None,
         );
         r#revogado_de_novo = object::await_(object::call(
@@ -3176,7 +3302,7 @@ fn r#TestServiceTokenEndpoints__test_root_cria_lista_e_revoga_token(__args: Args
                 &object::local(&r#revogado_de_novo, "revogado_de_novo"),
                 &object::dict(vec![(object::str_("revoked"), Object::Bool(false))]),
             ),
-            "unit/test_admin.py:721",
+            "unit/test_admin.py:754",
             None,
         );
         Object::None
@@ -3232,7 +3358,7 @@ fn r#TestServiceTokenEndpoints__test_role_nao_root_e_negada_com_403(__args: Args
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_admin.py:735",
+            "unit/test_admin.py:768",
             None,
         );
         let __manager47 = object::call(
@@ -3268,7 +3394,7 @@ fn r#TestServiceTokenEndpoints__test_role_nao_root_e_negada_com_403(__args: Args
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_admin.py:739",
+            "unit/test_admin.py:772",
             None,
         );
         Object::None
@@ -3364,7 +3490,7 @@ fn r#TestResolveAgent__test_admin_resolve_devolve_tools_prompt_e_subagentes(
                 ),
                 &object::str_("alice"),
             ),
-            "unit/test_admin.py:762",
+            "unit/test_admin.py:795",
             None,
         );
         object::assert_(
@@ -3375,7 +3501,7 @@ fn r#TestResolveAgent__test_admin_resolve_devolve_tools_prompt_e_subagentes(
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_admin.py:763",
+            "unit/test_admin.py:796",
             None,
         );
         object::assert_(
@@ -3386,7 +3512,7 @@ fn r#TestResolveAgent__test_admin_resolve_devolve_tools_prompt_e_subagentes(
                 ),
                 &Object::None,
             ),
-            "unit/test_admin.py:764",
+            "unit/test_admin.py:797",
             None,
         );
         object::assert_(
@@ -3403,7 +3529,7 @@ fn r#TestResolveAgent__test_admin_resolve_devolve_tools_prompt_e_subagentes(
                     vec![],
                 ),
             ),
-            "unit/test_admin.py:765",
+            "unit/test_admin.py:798",
             None,
         );
         object::assert_(
@@ -3411,16 +3537,22 @@ fn r#TestResolveAgent__test_admin_resolve_devolve_tools_prompt_e_subagentes(
                 &object::call(
                     &object::name("builtins.len"),
                     Args::new(
-                        vec![object::getitem(
-                            &object::local(&r#result, "result"),
-                            &object::str_("tools"),
+                        vec![object::call(
+                            &object::name("tests.json_values.as_list"),
+                            Args::new(
+                                vec![object::getitem(
+                                    &object::local(&r#result, "result"),
+                                    &object::str_("tools"),
+                                )],
+                                vec![],
+                            ),
                         )],
                         vec![],
                     ),
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_admin.py:766",
+            "unit/test_admin.py:799",
             None,
         );
         object::assert_(
@@ -3443,7 +3575,10 @@ fn r#TestResolveAgent__test_admin_resolve_devolve_tools_prompt_e_subagentes(
                                     object::str_("render_hint"),
                                 ]),
                                 &object::call_method(
-                                    &object::local(&r#t, "t"),
+                                    &object::call(
+                                        &object::name("tests.json_values.as_object"),
+                                        Args::new(vec![object::local(&r#t, "t")], vec![]),
+                                    ),
                                     "keys",
                                     Args::new(vec![], vec![]),
                                 ),
@@ -3454,7 +3589,7 @@ fn r#TestResolveAgent__test_admin_resolve_devolve_tools_prompt_e_subagentes(
                     vec![],
                 ),
             ),
-            "unit/test_admin.py:767",
+            "unit/test_admin.py:800",
             None,
         );
         object::assert_(
@@ -3466,15 +3601,21 @@ fn r#TestResolveAgent__test_admin_resolve_devolve_tools_prompt_e_subagentes(
                 &object::call(
                     &object::name("builtins.len"),
                     Args::new(
-                        vec![object::getitem(
-                            &object::local(&r#result, "result"),
-                            &object::str_("system_prompt"),
+                        vec![object::call(
+                            &object::name("tests.json_values.as_str"),
+                            Args::new(
+                                vec![object::getitem(
+                                    &object::local(&r#result, "result"),
+                                    &object::str_("system_prompt"),
+                                )],
+                                vec![],
+                            ),
                         )],
                         vec![],
                     ),
                 ),
             ),
-            "unit/test_admin.py:771",
+            "unit/test_admin.py:804",
             None,
         );
         object::assert_(
@@ -3485,7 +3626,7 @@ fn r#TestResolveAgent__test_admin_resolve_devolve_tools_prompt_e_subagentes(
                 ),
                 &object::list(vec![]),
             ),
-            "unit/test_admin.py:772",
+            "unit/test_admin.py:805",
             None,
         );
         Object::None
@@ -3515,7 +3656,7 @@ fn r#TestResolveAgent__test_sem_workspace_e_user_id_usa_defaults(__args: Args) -
                 ),
                 &object::str_("local"),
             ),
-            "unit/test_admin.py:780",
+            "unit/test_admin.py:813",
             None,
         );
         object::assert_(
@@ -3526,7 +3667,7 @@ fn r#TestResolveAgent__test_sem_workspace_e_user_id_usa_defaults(__args: Args) -
                 ),
                 &Object::None,
             ),
-            "unit/test_admin.py:781",
+            "unit/test_admin.py:814",
             None,
         );
         object::assert_(
@@ -3534,16 +3675,22 @@ fn r#TestResolveAgent__test_sem_workspace_e_user_id_usa_defaults(__args: Args) -
                 &object::call(
                     &object::name("builtins.len"),
                     Args::new(
-                        vec![object::getitem(
-                            &object::local(&r#result, "result"),
-                            &object::str_("tools"),
+                        vec![object::call(
+                            &object::name("tests.json_values.as_list"),
+                            Args::new(
+                                vec![object::getitem(
+                                    &object::local(&r#result, "result"),
+                                    &object::str_("tools"),
+                                )],
+                                vec![],
+                            ),
                         )],
                         vec![],
                     ),
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_admin.py:782",
+            "unit/test_admin.py:815",
             None,
         );
         Object::None
@@ -3587,7 +3734,7 @@ fn r#TestResolveAgent__test_usuario_nao_admin_recebe_403(__args: Args) -> Object
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_admin.py:793",
+            "unit/test_admin.py:826",
             None,
         );
         Object::None
@@ -3690,7 +3837,7 @@ fn r#TestTracerAdministration__test_list_traces_excludes_freeform_metadata(__arg
                     ])]),
                 )]),
             ),
-            "unit/test_admin.py:825",
+            "unit/test_admin.py:860",
             None,
         );
         object::assert_(
@@ -3701,7 +3848,7 @@ fn r#TestTracerAdministration__test_list_traces_excludes_freeform_metadata(__arg
                     Args::new(vec![object::local(&r#result, "result")], vec![]),
                 ),
             ),
-            "unit/test_admin.py:842",
+            "unit/test_admin.py:877",
             None,
         );
         object::call_method(
@@ -3819,7 +3966,7 @@ fn r#TestTracerAdministration__test_member_cannot_list_or_clear_traces(__args: A
                         && object::truthy(&object::cmp_eq(&__c1, &__c2)),
                 )
             },
-            "unit/test_admin.py:864",
+            "unit/test_admin.py:901",
             None,
         );
         object::call_method(
@@ -3873,7 +4020,7 @@ fn r#TestTracerAdministration__test_clear_traces_requires_confirmation(__args: A
                 ),
                 &Object::Int(400),
             ),
-            "unit/test_admin.py:877",
+            "unit/test_admin.py:914",
             None,
         );
         Object::None
@@ -3938,7 +4085,7 @@ fn r#TestTracerAdministration__test_clear_traces_can_be_scoped_to_session(__args
                 &object::local(&r#result, "result"),
                 &object::dict(vec![(object::str_("deleted"), Object::Int(3))]),
             ),
-            "unit/test_admin.py:895",
+            "unit/test_admin.py:934",
             None,
         );
         object::call_method(
@@ -4079,7 +4226,7 @@ fn r#TestToolAccessByRole__test_lista_todas_as_tools_liberadas_para_todos_os_rol
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("roles")),
                 &object::list(vec![object::str_("member"), object::str_("viewer")]),
             ),
-            "unit/test_admin.py:923",
+            "unit/test_admin.py:962",
             None,
         );
         object::assert_(
@@ -4090,7 +4237,7 @@ fn r#TestToolAccessByRole__test_lista_todas_as_tools_liberadas_para_todos_os_rol
                 ),
                 &object::list(vec![object::str_("admin"), object::str_("root")]),
             ),
-            "unit/test_admin.py:924",
+            "unit/test_admin.py:963",
             None,
         );
         object::assert_(
@@ -4099,14 +4246,32 @@ fn r#TestToolAccessByRole__test_lista_todas_as_tools_liberadas_para_todos_os_rol
                 Args::new(
                     vec![{
                         let mut __out = Vec::new();
-                        for __item57 in object::iter(&object::getitem(
-                            &object::local(&r#result, "result"),
-                            &object::str_("tools"),
+                        for __item57 in object::iter(&object::call(
+                            &object::name("tests.json_values.as_list"),
+                            Args::new(
+                                vec![object::call(
+                                    &object::name("tests.json_values.dig"),
+                                    Args::new(
+                                        vec![
+                                            object::local(&r#result, "result"),
+                                            object::str_("tools"),
+                                        ],
+                                        vec![],
+                                    ),
+                                )],
+                                vec![],
+                            ),
                         )) {
                             let mut r#t = Object::Unbound;
                             r#t = __item57;
                             __out.push(object::cmp_eq(
-                                &object::getitem(&object::local(&r#t, "t"), &object::str_("roles")),
+                                &object::call(
+                                    &object::name("tests.json_values.dig"),
+                                    Args::new(
+                                        vec![object::local(&r#t, "t"), object::str_("roles")],
+                                        vec![],
+                                    ),
+                                ),
                                 &object::list(vec![object::str_("member"), object::str_("viewer")]),
                             ));
                         }
@@ -4115,7 +4280,7 @@ fn r#TestToolAccessByRole__test_lista_todas_as_tools_liberadas_para_todos_os_rol
                     vec![],
                 ),
             ),
-            "unit/test_admin.py:925",
+            "unit/test_admin.py:964",
             None,
         );
         Object::None
@@ -4165,24 +4330,36 @@ fn r#TestToolAccessByRole__test_put_restringe_e_a_leitura_reflete(__args: Args) 
             Args::new(
                 vec![{
                     let mut __out = Vec::new();
-                    for __item58 in object::iter(&object::getitem(
-                        &object::await_(object::call(
-                            &object::name("backend.api.handlers.admin.get_tool_access"),
-                            Args::new(
-                                vec![object::call_method(
-                                    &object::local(&self__, "self"),
-                                    "_request",
-                                    Args::new(vec![], vec![]),
-                                )],
-                                vec![],
-                            ),
-                        )),
-                        &object::str_("tools"),
+                    for __item58 in object::iter(&object::call(
+                        &object::name("tests.json_values.as_list"),
+                        Args::new(
+                            vec![object::getitem(
+                                &object::await_(object::call(
+                                    &object::name("backend.api.handlers.admin.get_tool_access"),
+                                    Args::new(
+                                        vec![object::call_method(
+                                            &object::local(&self__, "self"),
+                                            "_request",
+                                            Args::new(vec![], vec![]),
+                                        )],
+                                        vec![],
+                                    ),
+                                )),
+                                &object::str_("tools"),
+                            )],
+                            vec![],
+                        ),
                     )) {
                         let mut r#t = Object::Unbound;
                         r#t = __item58;
                         if !object::truthy(&object::cmp_eq(
-                            &object::getitem(&object::local(&r#t, "t"), &object::str_("name")),
+                            &object::call(
+                                &object::name("tests.json_values.dig"),
+                                Args::new(
+                                    vec![object::local(&r#t, "t"), object::str_("name")],
+                                    vec![],
+                                ),
+                            ),
                             &object::local(&r#target, "target"),
                         )) {
                             continue;
@@ -4196,10 +4373,16 @@ fn r#TestToolAccessByRole__test_put_restringe_e_a_leitura_reflete(__args: Args) 
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(&object::local(&r#entry, "entry"), &object::str_("roles")),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![object::local(&r#entry, "entry"), object::str_("roles")],
+                        vec![],
+                    ),
+                ),
                 &object::list(vec![object::str_("member")]),
             ),
-            "unit/test_admin.py:946",
+            "unit/test_admin.py:988",
             None,
         );
         Object::None
@@ -4275,7 +4458,7 @@ fn r#TestToolAccessByRole__test_apenas_admin_pode_ler_e_gravar(__args: Args) -> 
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_admin.py:962",
+            "unit/test_admin.py:1004",
             None,
         );
         object::assert_(
@@ -4286,7 +4469,7 @@ fn r#TestToolAccessByRole__test_apenas_admin_pode_ler_e_gravar(__args: Args) -> 
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_admin.py:963",
+            "unit/test_admin.py:1005",
             None,
         );
         Object::None
@@ -4392,7 +4575,7 @@ fn r#TestToolAccessByRole__test_rejeita_tool_e_role_desconhecidos(__args: Args) 
                 ),
                 &Object::Int(400),
             ),
-            "unit/test_admin.py:981",
+            "unit/test_admin.py:1023",
             None,
         );
         object::assert_(
@@ -4403,7 +4586,7 @@ fn r#TestToolAccessByRole__test_rejeita_tool_e_role_desconhecidos(__args: Args) 
                 ),
                 &Object::Int(400),
             ),
-            "unit/test_admin.py:982",
+            "unit/test_admin.py:1024",
             None,
         );
         Object::None

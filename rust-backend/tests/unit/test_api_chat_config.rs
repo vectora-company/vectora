@@ -36,7 +36,7 @@ fn r#test_thread_and_user_always_present(__args: Args) -> Object {
             &object::getitem(&object::local(&r#cfg, "cfg"), &object::str_("thread_id")),
             &object::str_("thread-1"),
         ),
-        "unit/test_api_chat_config.py:25",
+        "unit/test_api_chat_config.py:27",
         None,
     );
     object::assert_(
@@ -44,7 +44,7 @@ fn r#test_thread_and_user_always_present(__args: Args) -> Object {
             &object::getitem(&object::local(&r#cfg, "cfg"), &object::str_("user_id")),
             &object::str_("user-1"),
         ),
-        "unit/test_api_chat_config.py:26",
+        "unit/test_api_chat_config.py:28",
         None,
     );
     Object::None
@@ -68,7 +68,7 @@ fn r#test_optional_fields_absent_by_default(__args: Args) -> Object {
     );
     object::assert_(
         &object::not_in(&object::str_("workspace_id"), &object::local(&r#cfg, "cfg")),
-        "unit/test_api_chat_config.py:32",
+        "unit/test_api_chat_config.py:34",
         None,
     );
     object::assert_(
@@ -76,7 +76,7 @@ fn r#test_optional_fields_absent_by_default(__args: Args) -> Object {
             &object::str_("custom_system_prompt"),
             &object::local(&r#cfg, "cfg"),
         ),
-        "unit/test_api_chat_config.py:33",
+        "unit/test_api_chat_config.py:35",
         None,
     );
     object::assert_(
@@ -84,7 +84,7 @@ fn r#test_optional_fields_absent_by_default(__args: Args) -> Object {
             &object::str_("reasoning_effort"),
             &object::local(&r#cfg, "cfg"),
         ),
-        "unit/test_api_chat_config.py:34",
+        "unit/test_api_chat_config.py:36",
         None,
     );
     Object::None
@@ -111,7 +111,7 @@ fn r#test_permission_mode_default_is_empty_sentinel(__args: Args) -> Object {
             &object::str_("permission_mode"),
             &object::local(&r#cfg, "cfg"),
         ),
-        "unit/test_api_chat_config.py:45",
+        "unit/test_api_chat_config.py:47",
         None,
     );
     Object::None
@@ -153,7 +153,7 @@ fn r#test_permission_mode_passthrough(__args: Args) -> Object {
                 ),
                 &object::local(&r#mode, "mode"),
             ),
-            "unit/test_api_chat_config.py:51",
+            "unit/test_api_chat_config.py:53",
             None,
         );
     }
@@ -181,7 +181,7 @@ fn r#test_permission_mode_empty_string_omitted(__args: Args) -> Object {
             &object::str_("permission_mode"),
             &object::local(&r#cfg, "cfg"),
         ),
-        "unit/test_api_chat_config.py:56",
+        "unit/test_api_chat_config.py:58",
         None,
     );
     Object::None
@@ -238,7 +238,7 @@ fn r#test_reasoning_effort_passthrough(__args: Args) -> Object {
             ),
             &object::str_("high"),
         ),
-        "unit/test_api_chat_config.py:72",
+        "unit/test_api_chat_config.py:74",
         None,
     );
     Object::None
@@ -265,7 +265,7 @@ fn r#test_reasoning_effort_default_omitted(__args: Args) -> Object {
             &object::str_("reasoning_effort"),
             &object::local(&r#cfg, "cfg"),
         ),
-        "unit/test_api_chat_config.py:78",
+        "unit/test_api_chat_config.py:80",
         None,
     );
     Object::None
@@ -298,7 +298,7 @@ fn r#test_workspace_and_prompt_passthrough(__args: Args) -> Object {
             &object::getitem(&object::local(&r#cfg, "cfg"), &object::str_("workspace_id")),
             &object::str_("ws1"),
         ),
-        "unit/test_api_chat_config.py:92",
+        "unit/test_api_chat_config.py:94",
         None,
     );
     object::assert_(
@@ -309,7 +309,7 @@ fn r#test_workspace_and_prompt_passthrough(__args: Args) -> Object {
             ),
             &object::str_("seja conciso"),
         ),
-        "unit/test_api_chat_config.py:93",
+        "unit/test_api_chat_config.py:95",
         None,
     );
     Object::None
@@ -333,7 +333,7 @@ fn r#test_model_absent_by_default(__args: Args) -> Object {
     );
     object::assert_(
         &object::not_in(&object::str_("model"), &object::local(&r#cfg, "cfg")),
-        "unit/test_api_chat_config.py:104",
+        "unit/test_api_chat_config.py:106",
         None,
     );
     Object::None
@@ -363,7 +363,7 @@ fn r#test_model_provider_hyphen_normalized_to_underscore(__args: Args) -> Object
             &object::getitem(&object::local(&r#cfg, "cfg"), &object::str_("model")),
             &object::str_("google_genai:gemini-2.5-flash"),
         ),
-        "unit/test_api_chat_config.py:111",
+        "unit/test_api_chat_config.py:113",
         None,
     );
     Object::None
@@ -393,7 +393,7 @@ fn r#test_model_provider_without_hyphen_passthrough(__args: Args) -> Object {
             &object::getitem(&object::local(&r#cfg, "cfg"), &object::str_("model")),
             &object::str_("cohere:command-a-03-2025"),
         ),
-        "unit/test_api_chat_config.py:116",
+        "unit/test_api_chat_config.py:118",
         None,
     );
     Object::None
@@ -426,7 +426,7 @@ fn r#test_openrouter_model_preserves_slash_and_provider(__args: Args) -> Object 
             &object::getitem(&object::local(&r#cfg, "cfg"), &object::str_("model")),
             &object::str_("openrouter:deepseek/deepseek-v4-flash-0731"),
         ),
-        "unit/test_api_chat_config.py:123",
+        "unit/test_api_chat_config.py:125",
         None,
     );
     Object::None
@@ -453,7 +453,7 @@ fn r#test_model_without_colon_passthrough(__args: Args) -> Object {
             &object::getitem(&object::local(&r#cfg, "cfg"), &object::str_("model")),
             &object::str_("gemini-2.5-flash"),
         ),
-        "unit/test_api_chat_config.py:129",
+        "unit/test_api_chat_config.py:131",
         None,
     );
     Object::None
@@ -487,7 +487,7 @@ fn r#test_fork_from_checkpoint_id_present_included_absent_omitted(__args: Args) 
             ),
             &object::str_("cp-1234"),
         ),
-        "unit/test_api_chat_config.py:142",
+        "unit/test_api_chat_config.py:144",
         None,
     );
     r#cfg_default = object::call(
@@ -509,7 +509,7 @@ fn r#test_fork_from_checkpoint_id_present_included_absent_omitted(__args: Args) 
             &object::str_("checkpoint_id"),
             &object::local(&r#cfg_default, "cfg_default"),
         ),
-        "unit/test_api_chat_config.py:145",
+        "unit/test_api_chat_config.py:147",
         None,
     );
     Object::None
@@ -531,7 +531,7 @@ fn r#test_resolve_keeps_explicit_workspace(__args: Args) -> Object {
             ),
             &object::str_("ws-escolhido"),
         ),
-        "unit/test_api_chat_config.py:155",
+        "unit/test_api_chat_config.py:157",
         None,
     );
     Object::None
@@ -647,7 +647,7 @@ fn r#test_resolve_reuses_active_workspace(__args: Args) -> Object {
             &object::local(&r#result, "result"),
             &object::str_("ws-ativo"),
         ),
-        "unit/test_api_chat_config.py:182",
+        "unit/test_api_chat_config.py:186",
         None,
     );
     object::assert_(
@@ -658,12 +658,12 @@ fn r#test_resolve_reuses_active_workspace(__args: Args) -> Object {
             ),
             &object::str_("u"),
         ),
-        "unit/test_api_chat_config.py:183",
+        "unit/test_api_chat_config.py:187",
         None,
     );
     object::assert_(
         &object::not_in(&object::str_("created"), &object::local(&r#calls, "calls")),
-        "unit/test_api_chat_config.py:184",
+        "unit/test_api_chat_config.py:188",
         None,
     );
     Object::None
@@ -799,7 +799,7 @@ fn r#test_resolve_force_new_skips_active_workspace_reuse(__args: Args) -> Object
             &object::local(&r#forced, "forced"),
             &object::str_("ws-novo-dedicado"),
         ),
-        "unit/test_api_chat_config.py:218",
+        "unit/test_api_chat_config.py:226",
         None,
     );
     object::assert_(
@@ -810,7 +810,7 @@ fn r#test_resolve_force_new_skips_active_workspace_reuse(__args: Args) -> Object
             ),
             &object::str_("thread1"),
         ),
-        "unit/test_api_chat_config.py:219",
+        "unit/test_api_chat_config.py:227",
         None,
     );
     object::assert_(
@@ -821,7 +821,7 @@ fn r#test_resolve_force_new_skips_active_workspace_reuse(__args: Args) -> Object
             ),
             &object::tuple(vec![object::str_("ws-novo-dedicado"), object::str_("u")]),
         ),
-        "unit/test_api_chat_config.py:220",
+        "unit/test_api_chat_config.py:228",
         None,
     );
     object::call_method(
@@ -841,7 +841,7 @@ fn r#test_resolve_force_new_skips_active_workspace_reuse(__args: Args) -> Object
             &object::local(&r#reused, "reused"),
             &object::str_("ws-ativo"),
         ),
-        "unit/test_api_chat_config.py:224",
+        "unit/test_api_chat_config.py:232",
         None,
     );
     object::assert_(
@@ -852,7 +852,7 @@ fn r#test_resolve_force_new_skips_active_workspace_reuse(__args: Args) -> Object
             ),
             &Object::Int(1),
         ),
-        "unit/test_api_chat_config.py:225",
+        "unit/test_api_chat_config.py:233",
         None,
     );
     object::assert_(
@@ -860,7 +860,7 @@ fn r#test_resolve_force_new_skips_active_workspace_reuse(__args: Args) -> Object
             &object::str_("created_thread_id"),
             &object::local(&r#calls, "calls"),
         ),
-        "unit/test_api_chat_config.py:226",
+        "unit/test_api_chat_config.py:234",
         None,
     );
     Object::None
@@ -969,7 +969,7 @@ fn r#test_resolve_creates_session_workspace_when_no_active(__args: Args) -> Obje
             &object::local(&r#result, "result"),
             &object::str_("sess-ws"),
         ),
-        "unit/test_api_chat_config.py:253",
+        "unit/test_api_chat_config.py:265",
         None,
     );
     object::assert_(
@@ -980,7 +980,7 @@ fn r#test_resolve_creates_session_workspace_when_no_active(__args: Args) -> Obje
             ),
             &object::str_("thread1"),
         ),
-        "unit/test_api_chat_config.py:254",
+        "unit/test_api_chat_config.py:266",
         None,
     );
     object::assert_(
@@ -988,7 +988,7 @@ fn r#test_resolve_creates_session_workspace_when_no_active(__args: Args) -> Obje
             &object::getitem(&object::local(&r#calls, "calls"), &object::str_("active")),
             &object::tuple(vec![object::str_("sess-ws"), object::str_("u")]),
         ),
-        "unit/test_api_chat_config.py:255",
+        "unit/test_api_chat_config.py:267",
         None,
     );
     Object::None
@@ -1023,7 +1023,7 @@ fn r#test_sem_fallback_configurado_devolve_none(__args: Args) -> Object {
                 )),
                 &Object::None,
             ),
-            "unit/test_api_chat_config.py:270",
+            "unit/test_api_chat_config.py:284",
             None,
         );
         Object::None
@@ -1082,7 +1082,7 @@ fn r#test_fallback_configurado_e_com_visao_e_devolvido(__args: Args) -> Object {
                 )),
                 &object::str_("google-genai:gemini-2.5-flash"),
             ),
-            "unit/test_api_chat_config.py:289",
+            "unit/test_api_chat_config.py:305",
             None,
         );
         Object::None
@@ -1141,7 +1141,7 @@ fn r#test_fallback_configurado_mas_tambem_sem_visao_devolve_none(__args: Args) -
                 )),
                 &Object::None,
             ),
-            "unit/test_api_chat_config.py:311",
+            "unit/test_api_chat_config.py:327",
             None,
         );
         Object::None

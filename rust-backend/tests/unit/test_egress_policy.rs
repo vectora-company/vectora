@@ -95,7 +95,7 @@ fn r#test_egress_policy_default(__args: Args) -> Object {
             &object::getattr(&object::local(&r#policy, "policy"), "block_private_ips"),
             &Object::Bool(true),
         ),
-        "unit/test_egress_policy.py:40",
+        "unit/test_egress_policy.py:41",
         None,
     );
     object::assert_(
@@ -103,7 +103,7 @@ fn r#test_egress_policy_default(__args: Args) -> Object {
             &Object::Int(80),
             &object::getattr(&object::local(&r#policy, "policy"), "allowed_ports"),
         ),
-        "unit/test_egress_policy.py:41",
+        "unit/test_egress_policy.py:42",
         None,
     );
     object::assert_(
@@ -111,7 +111,7 @@ fn r#test_egress_policy_default(__args: Args) -> Object {
             &Object::Int(443),
             &object::getattr(&object::local(&r#policy, "policy"), "allowed_ports"),
         ),
-        "unit/test_egress_policy.py:42",
+        "unit/test_egress_policy.py:43",
         None,
     );
     object::assert_(
@@ -123,7 +123,7 @@ fn r#test_egress_policy_default(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_egress_policy.py:43",
+        "unit/test_egress_policy.py:44",
         None,
     );
     Object::None
@@ -143,7 +143,7 @@ fn r#test_is_url_allowed_invalid_url(__args: Args) -> Object {
     r#reason = __values1[1].clone();
     object::assert_(
         &object::is(&object::local(&r#ok, "ok"), &Object::Bool(false)),
-        "unit/test_egress_policy.py:49",
+        "unit/test_egress_policy.py:50",
         None,
     );
     object::assert_(
@@ -151,7 +151,7 @@ fn r#test_is_url_allowed_invalid_url(__args: Args) -> Object {
             &object::str_("vazia ou inválida"),
             &object::local(&r#reason, "reason"),
         ),
-        "unit/test_egress_policy.py:50",
+        "unit/test_egress_policy.py:51",
         None,
     );
     let __values2 = object::unpack(
@@ -165,7 +165,7 @@ fn r#test_is_url_allowed_invalid_url(__args: Args) -> Object {
     r#reason = __values2[1].clone();
     object::assert_(
         &object::is(&object::local(&r#ok, "ok"), &Object::Bool(false)),
-        "unit/test_egress_policy.py:53",
+        "unit/test_egress_policy.py:54",
         None,
     );
     object::assert_(
@@ -173,7 +173,7 @@ fn r#test_is_url_allowed_invalid_url(__args: Args) -> Object {
             &object::str_("não permitido"),
             &object::local(&r#reason, "reason"),
         ),
-        "unit/test_egress_policy.py:54",
+        "unit/test_egress_policy.py:55",
         None,
     );
     Object::None
@@ -213,7 +213,7 @@ fn r#test_is_url_allowed_denied_host(__args: Args) -> Object {
     r#reason = __values3[1].clone();
     object::assert_(
         &object::is(&object::local(&r#ok, "ok"), &Object::Bool(false)),
-        "unit/test_egress_policy.py:62",
+        "unit/test_egress_policy.py:63",
         None,
     );
     object::assert_(
@@ -221,7 +221,7 @@ fn r#test_is_url_allowed_denied_host(__args: Args) -> Object {
             &object::str_("explicitamente bloqueado"),
             &object::local(&r#reason, "reason"),
         ),
-        "unit/test_egress_policy.py:63",
+        "unit/test_egress_policy.py:64",
         None,
     );
     let __values4 = object::unpack(
@@ -241,7 +241,7 @@ fn r#test_is_url_allowed_denied_host(__args: Args) -> Object {
     r#reason = __values4[1].clone();
     object::assert_(
         &object::is(&object::local(&r#ok, "ok"), &Object::Bool(false)),
-        "unit/test_egress_policy.py:66",
+        "unit/test_egress_policy.py:67",
         None,
     );
     object::assert_(
@@ -249,7 +249,7 @@ fn r#test_is_url_allowed_denied_host(__args: Args) -> Object {
             &object::str_("explicitamente bloqueado"),
             &object::local(&r#reason, "reason"),
         ),
-        "unit/test_egress_policy.py:67",
+        "unit/test_egress_policy.py:68",
         None,
     );
     Object::None
@@ -290,7 +290,7 @@ fn r#test_is_url_allowed_allowlist_enforcement(__args: Args) -> Object {
     ___ = __values5[1].clone();
     object::assert_(
         &object::is(&object::local(&r#ok, "ok"), &Object::Bool(true)),
-        "unit/test_egress_policy.py:76",
+        "unit/test_egress_policy.py:77",
         None,
     );
     let __values6 = object::unpack(
@@ -310,7 +310,7 @@ fn r#test_is_url_allowed_allowlist_enforcement(__args: Args) -> Object {
     r#reason = __values6[1].clone();
     object::assert_(
         &object::is(&object::local(&r#ok, "ok"), &Object::Bool(false)),
-        "unit/test_egress_policy.py:80",
+        "unit/test_egress_policy.py:81",
         None,
     );
     object::assert_(
@@ -318,7 +318,7 @@ fn r#test_is_url_allowed_allowlist_enforcement(__args: Args) -> Object {
             &object::str_("não consta na allowlist"),
             &object::local(&r#reason, "reason"),
         ),
-        "unit/test_egress_policy.py:81",
+        "unit/test_egress_policy.py:82",
         None,
     );
     Object::None
@@ -349,7 +349,7 @@ fn r#test_is_url_allowed_private_ip_blocking(__args: Args) -> Object {
     r#reason = __values7[1].clone();
     object::assert_(
         &object::is(&object::local(&r#ok, "ok"), &Object::Bool(false)),
-        "unit/test_egress_policy.py:88",
+        "unit/test_egress_policy.py:89",
         None,
     );
     object::assert_(
@@ -357,7 +357,7 @@ fn r#test_is_url_allowed_private_ip_blocking(__args: Args) -> Object {
             &object::str_("resolve para IP privado/restrito"),
             &object::local(&r#reason, "reason"),
         ),
-        "unit/test_egress_policy.py:89",
+        "unit/test_egress_policy.py:90",
         None,
     );
     Object::None
@@ -395,7 +395,7 @@ fn r#test_is_url_allowed_loopback_with_dev_port(__args: Args) -> Object {
     ___ = __values8[1].clone();
     object::assert_(
         &object::is(&object::local(&r#ok, "ok"), &Object::Bool(false)),
-        "unit/test_egress_policy.py:97",
+        "unit/test_egress_policy.py:98",
         None,
     );
     r#policy_dev = object::call(
@@ -428,7 +428,7 @@ fn r#test_is_url_allowed_loopback_with_dev_port(__args: Args) -> Object {
     ___ = __values9[1].clone();
     object::assert_(
         &object::is(&object::local(&r#ok, "ok"), &Object::Bool(true)),
-        "unit/test_egress_policy.py:102",
+        "unit/test_egress_policy.py:103",
         None,
     );
     Object::None
@@ -473,7 +473,7 @@ fn r#test_validate_backend_egress_support(__args: Args) -> Object {
     ___ = __values10[1].clone();
     object::assert_(
         &object::is(&object::local(&r#ok, "ok"), &Object::Bool(true)),
-        "unit/test_egress_policy.py:117",
+        "unit/test_egress_policy.py:118",
         None,
     );
     let __values11 = object::unpack(
@@ -493,7 +493,7 @@ fn r#test_validate_backend_egress_support(__args: Args) -> Object {
     ___ = __values11[1].clone();
     object::assert_(
         &object::is(&object::local(&r#ok, "ok"), &Object::Bool(true)),
-        "unit/test_egress_policy.py:121",
+        "unit/test_egress_policy.py:122",
         None,
     );
     let __values12 = object::unpack(
@@ -513,7 +513,7 @@ fn r#test_validate_backend_egress_support(__args: Args) -> Object {
     r#reason = __values12[1].clone();
     object::assert_(
         &object::is(&object::local(&r#ok, "ok"), &Object::Bool(false)),
-        "unit/test_egress_policy.py:125",
+        "unit/test_egress_policy.py:126",
         None,
     );
     object::assert_(
@@ -521,7 +521,7 @@ fn r#test_validate_backend_egress_support(__args: Args) -> Object {
             &object::str_("fail-closed"),
             &object::local(&r#reason, "reason"),
         ),
-        "unit/test_egress_policy.py:126",
+        "unit/test_egress_policy.py:127",
         None,
     );
     Object::None
@@ -587,7 +587,7 @@ fn r#test_is_url_allowed_non_global_ip_blocked(__args: Args) -> Object {
     r#reason = __values13[1].clone();
     object::assert_(
         &object::is(&object::local(&r#ok, "ok"), &Object::Bool(false)),
-        "unit/test_egress_policy.py:144",
+        "unit/test_egress_policy.py:145",
         None,
     );
     object::assert_(
@@ -595,7 +595,7 @@ fn r#test_is_url_allowed_non_global_ip_blocked(__args: Args) -> Object {
             &object::str_("privado/restrito"),
             &object::local(&r#reason, "reason"),
         ),
-        "unit/test_egress_policy.py:145",
+        "unit/test_egress_policy.py:146",
         None,
     );
     Object::None
@@ -632,7 +632,7 @@ fn r#test_is_url_allowed_empty_allowed_ports_permits_custom_port(__args: Args) -
     ___ = __values14[1].clone();
     object::assert_(
         &object::is(&object::local(&r#ok, "ok"), &Object::Bool(true)),
-        "unit/test_egress_policy.py:152",
+        "unit/test_egress_policy.py:153",
         None,
     );
     Object::None
@@ -667,7 +667,7 @@ fn r#test_is_url_allowed_no_resolve_dns_blocks_literal_private_ip(__args: Args) 
     r#reason = __values15[1].clone();
     object::assert_(
         &object::is(&object::local(&r#ok, "ok"), &Object::Bool(false)),
-        "unit/test_egress_policy.py:162",
+        "unit/test_egress_policy.py:163",
         None,
     );
     object::assert_(
@@ -675,7 +675,7 @@ fn r#test_is_url_allowed_no_resolve_dns_blocks_literal_private_ip(__args: Args) 
             &object::str_("privado/restrito"),
             &object::local(&r#reason, "reason"),
         ),
-        "unit/test_egress_policy.py:163",
+        "unit/test_egress_policy.py:164",
         None,
     );
     let __values16 = object::unpack(
@@ -695,7 +695,7 @@ fn r#test_is_url_allowed_no_resolve_dns_blocks_literal_private_ip(__args: Args) 
     r#reason_lh = __values16[1].clone();
     object::assert_(
         &object::is(&object::local(&r#ok_lh, "ok_lh"), &Object::Bool(false)),
-        "unit/test_egress_policy.py:169",
+        "unit/test_egress_policy.py:170",
         None,
     );
     object::assert_(
@@ -703,7 +703,7 @@ fn r#test_is_url_allowed_no_resolve_dns_blocks_literal_private_ip(__args: Args) 
             &object::str_("privado/restrito"),
             &object::local(&r#reason_lh, "reason_lh"),
         ),
-        "unit/test_egress_policy.py:170",
+        "unit/test_egress_policy.py:171",
         None,
     );
     let __values17 = object::unpack(
@@ -723,7 +723,7 @@ fn r#test_is_url_allowed_no_resolve_dns_blocks_literal_private_ip(__args: Args) 
     r#reason_priv = __values17[1].clone();
     object::assert_(
         &object::is(&object::local(&r#ok_priv, "ok_priv"), &Object::Bool(false)),
-        "unit/test_egress_policy.py:174",
+        "unit/test_egress_policy.py:175",
         None,
     );
     object::assert_(
@@ -731,7 +731,7 @@ fn r#test_is_url_allowed_no_resolve_dns_blocks_literal_private_ip(__args: Args) 
             &object::str_("privado/restrito"),
             &object::local(&r#reason_priv, "reason_priv"),
         ),
-        "unit/test_egress_policy.py:175",
+        "unit/test_egress_policy.py:176",
         None,
     );
     Object::None
@@ -762,12 +762,12 @@ fn r#test_is_url_allowed_no_resolve_dns_allows_literal_public_ip(__args: Args) -
     r#reason = __values18[1].clone();
     object::assert_(
         &object::is(&object::local(&r#ok, "ok"), &Object::Bool(true)),
-        "unit/test_egress_policy.py:182",
+        "unit/test_egress_policy.py:183",
         None,
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#reason, "reason"), &object::str_("")),
-        "unit/test_egress_policy.py:183",
+        "unit/test_egress_policy.py:184",
         None,
     );
     Object::None
@@ -800,7 +800,7 @@ fn r#test_is_url_allowed_no_resolve_dns_rejects_non_public_aliases(__args: Args)
     r#reason = __values19[1].clone();
     object::assert_(
         &object::is(&object::local(&r#ok, "ok"), &Object::Bool(false)),
-        "unit/test_egress_policy.py:201",
+        "unit/test_egress_policy.py:202",
         None,
     );
     object::assert_(
@@ -808,7 +808,7 @@ fn r#test_is_url_allowed_no_resolve_dns_rejects_non_public_aliases(__args: Args)
             &object::str_("destino DNS público"),
             &object::local(&r#reason, "reason"),
         ),
-        "unit/test_egress_policy.py:202",
+        "unit/test_egress_policy.py:203",
         None,
     );
     Object::None
@@ -882,12 +882,12 @@ fn r#test_async_is_url_allowed_returns_pinned_ip(__args: Args) -> Object {
         r#pinned_ip = __values20[2].clone();
         object::assert_(
             &object::is(&object::local(&r#ok, "ok"), &Object::Bool(true)),
-            "unit/test_egress_policy.py:227",
+            "unit/test_egress_policy.py:228",
             None,
         );
         object::assert_(
             &object::cmp_eq(&object::local(&r#reason, "reason"), &object::str_("")),
-            "unit/test_egress_policy.py:228",
+            "unit/test_egress_policy.py:229",
             None,
         );
         object::assert_(
@@ -895,7 +895,7 @@ fn r#test_async_is_url_allowed_returns_pinned_ip(__args: Args) -> Object {
                 &object::local(&r#pinned_ip, "pinned_ip"),
                 &object::str_("93.184.216.34"),
             ),
-            "unit/test_egress_policy.py:229",
+            "unit/test_egress_policy.py:230",
             None,
         );
         Object::None
@@ -929,7 +929,7 @@ fn r#test_async_is_url_allowed_blocks_literal_private_ip_without_dns(__args: Arg
         r#pinned_ip = __values21[2].clone();
         object::assert_(
             &object::is(&object::local(&r#ok, "ok"), &Object::Bool(false)),
-            "unit/test_egress_policy.py:239",
+            "unit/test_egress_policy.py:240",
             None,
         );
         object::assert_(
@@ -937,12 +937,12 @@ fn r#test_async_is_url_allowed_blocks_literal_private_ip_without_dns(__args: Arg
                 &object::str_("privado/restrito"),
                 &object::local(&r#reason, "reason"),
             ),
-            "unit/test_egress_policy.py:240",
+            "unit/test_egress_policy.py:241",
             None,
         );
         object::assert_(
             &object::is(&object::local(&r#pinned_ip, "pinned_ip"), &Object::None),
-            "unit/test_egress_policy.py:241",
+            "unit/test_egress_policy.py:242",
             None,
         );
         Object::None
@@ -975,12 +975,12 @@ fn r#test_async_is_url_allowed_accepts_literal_public_ip_without_dns(__args: Arg
         r#pinned_ip = __values22[2].clone();
         object::assert_(
             &object::is(&object::local(&r#ok, "ok"), &Object::Bool(true)),
-            "unit/test_egress_policy.py:249",
+            "unit/test_egress_policy.py:250",
             None,
         );
         object::assert_(
             &object::cmp_eq(&object::local(&r#reason, "reason"), &object::str_("")),
-            "unit/test_egress_policy.py:250",
+            "unit/test_egress_policy.py:251",
             None,
         );
         object::assert_(
@@ -988,7 +988,7 @@ fn r#test_async_is_url_allowed_accepts_literal_public_ip_without_dns(__args: Arg
                 &object::local(&r#pinned_ip, "pinned_ip"),
                 &object::str_("93.184.216.34"),
             ),
-            "unit/test_egress_policy.py:251",
+            "unit/test_egress_policy.py:252",
             None,
         );
         Object::None
@@ -1046,7 +1046,7 @@ fn r#test_workspace_policy_requires_workspace_key(__args: Args) -> Object {
             ),
             &object::list(vec![]),
         ),
-        "unit/test_egress_policy.py:264",
+        "unit/test_egress_policy.py:265",
         None,
     );
     object::setitem(
@@ -1071,7 +1071,7 @@ fn r#test_workspace_policy_requires_workspace_key(__args: Args) -> Object {
             ),
             &object::list(vec![object::str_("mapped.example")]),
         ),
-        "unit/test_egress_policy.py:266",
+        "unit/test_egress_policy.py:267",
         None,
     );
     object::assert_(
@@ -1085,7 +1085,7 @@ fn r#test_workspace_policy_requires_workspace_key(__args: Args) -> Object {
             ),
             &object::list(vec![]),
         ),
-        "unit/test_egress_policy.py:267",
+        "unit/test_egress_policy.py:268",
         None,
     );
     object::setitem(
@@ -1107,7 +1107,7 @@ fn r#test_workspace_policy_requires_workspace_key(__args: Args) -> Object {
             ),
             &object::list(vec![object::str_("direct.example")]),
         ),
-        "unit/test_egress_policy.py:269",
+        "unit/test_egress_policy.py:270",
         None,
     );
     Object::None

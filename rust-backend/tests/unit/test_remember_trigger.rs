@@ -396,35 +396,47 @@ fn r#test_multiple_of_n_without_pending_distills_and_writes_proposal(__args: Arg
                 ),
                 &object::str_("remember_proposal"),
             ),
-            "unit/test_remember_trigger.py:120",
+            "unit/test_remember_trigger.py:127",
             None,
         );
         object::assert_(
             &object::in_(
                 &object::str_("Nova"),
-                &object::getitem(
-                    &object::getitem(
-                        &object::local(&r#artifact_calls, "artifact_calls"),
-                        &Object::Int(0),
+                &object::call(
+                    &object::name("builtins.str"),
+                    Args::new(
+                        vec![object::getitem(
+                            &object::getitem(
+                                &object::local(&r#artifact_calls, "artifact_calls"),
+                                &Object::Int(0),
+                            ),
+                            &object::str_("content"),
+                        )],
+                        vec![],
                     ),
-                    &object::str_("content"),
                 ),
             ),
-            "unit/test_remember_trigger.py:121",
+            "unit/test_remember_trigger.py:128",
             None,
         );
         object::assert_(
             &object::in_(
                 &object::str_("fato durável"),
-                &object::getitem(
-                    &object::getitem(
-                        &object::local(&r#artifact_calls, "artifact_calls"),
-                        &Object::Int(0),
+                &object::call(
+                    &object::name("builtins.str"),
+                    Args::new(
+                        vec![object::getitem(
+                            &object::getitem(
+                                &object::local(&r#artifact_calls, "artifact_calls"),
+                                &Object::Int(0),
+                            ),
+                            &object::str_("content"),
+                        )],
+                        vec![],
                     ),
-                    &object::str_("content"),
                 ),
             ),
-            "unit/test_remember_trigger.py:122",
+            "unit/test_remember_trigger.py:129",
             None,
         );
         Object::None
@@ -834,19 +846,25 @@ fn r#test_fato_ja_salvo_nao_e_proposto_de_novo(__args: Args) -> Object {
             &object::name("backend.services.remember_trigger.maybe_trigger_remember"),
             Args::new(vec![object::str_("t1"), object::str_("u1")], vec![]),
         ));
-        r#content = object::getitem(
-            &object::getitem(
-                &object::local(&r#artifact_calls, "artifact_calls"),
-                &Object::Int(0),
+        r#content = object::call(
+            &object::name("builtins.str"),
+            Args::new(
+                vec![object::getitem(
+                    &object::getitem(
+                        &object::local(&r#artifact_calls, "artifact_calls"),
+                        &Object::Int(0),
+                    ),
+                    &object::str_("content"),
+                )],
+                vec![],
             ),
-            &object::str_("content"),
         );
         object::assert_(
             &object::in_(
                 &object::str_("Fato genuinamente novo"),
                 &object::local(&r#content, "content"),
             ),
-            "unit/test_remember_trigger.py:237",
+            "unit/test_remember_trigger.py:246",
             None,
         );
         object::assert_(
@@ -854,7 +872,7 @@ fn r#test_fato_ja_salvo_nao_e_proposto_de_novo(__args: Args) -> Object {
                 &object::str_("Usuário prefere respostas em PT-BR"),
                 &object::local(&r#content, "content"),
             ),
-            "unit/test_remember_trigger.py:238",
+            "unit/test_remember_trigger.py:247",
             None,
         );
         Object::None
@@ -1101,7 +1119,7 @@ fn r#test_schedule_remember_does_not_block_caller(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_remember_trigger.py:308",
+            "unit/test_remember_trigger.py:319",
             None,
         );
         object::call_method(
@@ -1121,7 +1139,7 @@ fn r#test_schedule_remember_does_not_block_caller(__args: Args) -> Object {
             &object::not(&object::name(
                 "backend.services.remember_trigger._background_tasks",
             )),
-            "unit/test_remember_trigger.py:312",
+            "unit/test_remember_trigger.py:323",
             None,
         );
         Object::None
@@ -1132,22 +1150,37 @@ fn r#test_distillation_uses_most_recent_part_of_thread(__args: Args) -> Object {
     let mut r#monkeypatch = __args.bind(0, "monkeypatch", None);
     object::coroutine(move || {
         let mut r#_Llm = Object::Unbound;
+        let mut r#_R = Object::Unbound;
         let mut r#captured = Object::Unbound;
         let mut r#transcript = Object::Unbound;
         r#captured = object::dict(vec![]);
+        r#_R = classes::class(
+            "_R",
+            vec![],
+            vec![(
+                "text",
+                classes::staticmethod(object::func("text", {
+                    move |__args: Args| -> Object {
+                        return object::str_("{\"skills\": [], \"facts\": []}");
+                        Object::None
+                    }
+                })),
+            )],
+        );
         r#_Llm = classes::class(
             "_Llm",
             vec![],
             vec![(
                 "agenerate",
                 object::func("agenerate", {
+                    let r#_R = r#_R.clone();
                     let r#captured = r#captured.clone();
                     move |__args: Args| -> Object {
+                        let r#_R = r#_R.clone();
                         let r#captured = r#captured.clone();
                         let mut self__ = __args.bind(0, "self", None);
                         let mut r#messages = __args.bind(1, "messages", None);
                         object::coroutine(move || {
-                            let mut r#_R = Object::Unbound;
                             object::setitem(
                                 &object::local(&r#captured, "captured"),
                                 &object::str_("user"),
@@ -1159,19 +1192,6 @@ fn r#test_distillation_uses_most_recent_part_of_thread(__args: Args) -> Object {
                                     "text",
                                     Args::new(vec![], vec![]),
                                 ),
-                            );
-                            r#_R = classes::class(
-                                "_R",
-                                vec![],
-                                vec![(
-                                    "text",
-                                    classes::staticmethod(object::func("text", {
-                                        move |__args: Args| -> Object {
-                                            return object::str_("{\"skills\": [], \"facts\": []}");
-                                            Object::None
-                                        }
-                                    })),
-                                )],
                             );
                             return object::call(
                                 &object::local(&r#_R, "_R"),
@@ -1214,7 +1234,7 @@ fn r#test_distillation_uses_most_recent_part_of_thread(__args: Args) -> Object {
                 "endswith",
                 Args::new(vec![object::str_("FIM")], vec![]),
             ),
-            "unit/test_remember_trigger.py:337",
+            "unit/test_remember_trigger.py:350",
             None,
         );
         object::assert_(
@@ -1225,7 +1245,7 @@ fn r#test_distillation_uses_most_recent_part_of_thread(__args: Args) -> Object {
                     &object::str_("user"),
                 ),
             ),
-            "unit/test_remember_trigger.py:338",
+            "unit/test_remember_trigger.py:351",
             None,
         );
         Object::None
@@ -1279,7 +1299,7 @@ fn r#test_explicit_remember_request_brings_review_forward(__args: Args) -> Objec
                 )),
                 &object::local(&r#expected, "expected"),
             ),
-            "unit/test_remember_trigger.py:368",
+            "unit/test_remember_trigger.py:381",
             None,
         );
         Object::None

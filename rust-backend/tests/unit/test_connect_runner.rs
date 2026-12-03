@@ -85,369 +85,6 @@ fn r#native_session_store(__args: Args) -> Object {
     })
 }
 
-fn r#_require_spec(name__arg: String) -> Object {
-    let mut r#name = Object::from(name__arg);
-    let mut r#msg = Object::Unbound;
-    let mut r#spec = Object::Unbound;
-    r#spec = object::call(
-        &object::name("backend.tools.registry.TOOL_REGISTRY.get"),
-        Args::new(vec![object::local(&r#name, "name")], vec![]),
-    );
-    if object::truthy(&object::is(&object::local(&r#spec, "spec"), &Object::None)) {
-        r#msg = object::fstring(vec![
-            object::str_("tool '"),
-            object::format_value(&object::local(&r#name, "name"), "", ""),
-            object::str_("' não registrada — setup do teste está errado"),
-        ]);
-        object::raise(object::call(
-            &object::name("builtins.AssertionError"),
-            Args::new(vec![object::local(&r#msg, "msg")], vec![]),
-        ));
-    }
-    return convert::to::<Object>(
-        &object::local(&r#spec, "spec"),
-        "unit/test_connect_runner.py:50",
-    );
-    convert::to::<Object>(&Object::None, "unit/test_connect_runner.py:41")
-}
-
-fn r#_require_spec__call(__args: Args) -> Object {
-    Object::from(r#_require_spec(convert::to::<String>(
-        &__args.bind(0, "name", None),
-        "unit/test_connect_runner.py:41",
-    )))
-}
-
-fn r#_texto_chunk(__args: Args) -> Object {
-    let mut r#texto = __args.bind(0, "texto", None);
-    return object::call(
-        &object::name("backend.vtypes.message.VMessageChunk"),
-        Args::new(
-            vec![],
-            vec![("delta_text", object::local(&r#texto, "texto"))],
-        ),
-    );
-    Object::None
-}
-
-fn r#_tool_call_chunk(__args: Args) -> Object {
-    let mut r#index = __args.bind(18446744073709551615, "index", None);
-    let mut r#id = __args.bind(18446744073709551615, "id", None);
-    let mut r#name = __args.bind(18446744073709551615, "name", None);
-    let mut r#args = __args.bind(18446744073709551615, "args", None);
-    return object::call(
-        &object::name("backend.vtypes.message.VMessageChunk"),
-        Args::new(
-            vec![],
-            vec![(
-                "tool_call_chunks",
-                object::list(vec![object::call(
-                    &object::name("backend.vtypes.message.ToolCallChunk"),
-                    Args::new(
-                        vec![],
-                        vec![
-                            ("index", object::local(&r#index, "index")),
-                            ("id", object::local(&r#id, "id")),
-                            ("name", object::local(&r#name, "name")),
-                            ("args_fragment", object::local(&r#args, "args")),
-                        ],
-                    ),
-                )]),
-            )],
-        ),
-    );
-    Object::None
-}
-
-fn r#_ScriptedChatClient____init__(__args: Args) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#turnos = __args.bind(1, "turnos", Some(Object::None));
-    let mut r#exc = __args.bind(18446744073709551615, "exc", Some(Object::None));
-    object::setattr(&object::local(&self__, "self"), "_turnos", {
-        let __left = object::local(&r#turnos, "turnos");
-        if object::truthy(&__left) {
-            __left
-        } else {
-            object::list(vec![])
-        }
-    });
-    object::setattr(&object::local(&self__, "self"), "chamadas", Object::Int(0));
-    object::setattr(
-        &object::local(&self__, "self"),
-        "_exc",
-        object::local(&r#exc, "exc"),
-    );
-    Object::None
-}
-
-fn r#_ScriptedChatClient__astream(__args: Args) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#messages = __args.bind(1, "messages", None);
-    let mut r#tools = __args.bind(18446744073709551615, "tools", Some(Object::None));
-    let mut r#temperature = __args.bind(18446744073709551615, "temperature", Some(Object::None));
-    let mut r#max_tokens = __args.bind(18446744073709551615, "max_tokens", Some(Object::None));
-    object::generator(move |__yield| {
-        let mut r#chunk = Object::Unbound;
-        let mut r#turno = Object::Unbound;
-        object::setattr(
-            &object::local(&self__, "self"),
-            "chamadas",
-            object::add(
-                &object::getattr(&object::local(&self__, "self"), "chamadas"),
-                &Object::Int(1),
-            ),
-        );
-        if object::truthy(&object::is_not(
-            &object::getattr(&object::local(&self__, "self"), "_exc"),
-            &Object::None,
-        )) {
-            object::raise(object::getattr(&object::local(&self__, "self"), "_exc"));
-        }
-        r#turno = object::getitem(
-            &object::getattr(&object::local(&self__, "self"), "_turnos"),
-            &object::sub(
-                &object::getattr(&object::local(&self__, "self"), "chamadas"),
-                &Object::Int(1),
-            ),
-        );
-        for __item1 in object::iter(&object::local(&r#turno, "turno")) {
-            r#chunk = __item1;
-            __yield.send(object::local(&r#chunk, "chunk"));
-        }
-        Object::None
-    })
-}
-
-fn r#_ScriptedChatClient__agenerate(__args: Args) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#messages = __args.bind(1, "messages", None);
-    let mut r#tools = __args.bind(18446744073709551615, "tools", Some(Object::None));
-    let mut r#temperature = __args.bind(18446744073709551615, "temperature", Some(Object::None));
-    let mut r#max_tokens = __args.bind(18446744073709551615, "max_tokens", Some(Object::None));
-    object::coroutine(move || {
-        let mut r#msg = Object::Unbound;
-        r#msg = object::str_("não usado (astream-only)");
-        object::raise(object::call(
-            &object::name("builtins.NotImplementedError"),
-            Args::new(vec![object::local(&r#msg, "msg")], vec![]),
-        ));
-        Object::None
-    })
-}
-
-fn __class__ScriptedChatClient() -> Object {
-    static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
-    VALUE
-        .get_or_init(|| {
-            classes::class(
-                "_ScriptedChatClient",
-                vec![],
-                vec![
-                    (
-                        "__init__",
-                        object::func("__init__", r#_ScriptedChatClient____init__),
-                    ),
-                    (
-                        "astream",
-                        object::func("astream", r#_ScriptedChatClient__astream),
-                    ),
-                    (
-                        "agenerate",
-                        object::func("agenerate", r#_ScriptedChatClient__agenerate),
-                    ),
-                ],
-            )
-        })
-        .clone()
-}
-
-fn r#_patch_native_engine(__args: Args) -> Object {
-    let mut r#monkeypatch = __args.bind(0, "monkeypatch", None);
-    let mut r#session_store = __args.bind(18446744073709551615, "session_store", None);
-    let mut r#tool_registry =
-        __args.bind(18446744073709551615, "tool_registry", Some(Object::None));
-    let mut r#subagent_catalog =
-        __args.bind(18446744073709551615, "subagent_catalog", Some(Object::None));
-    let mut r#chat_client = __args.bind(18446744073709551615, "chat_client", Some(Object::None));
-    let mut r#_fake_get_approval_gate = Object::Unbound;
-    let mut r#_fake_get_native_agent = Object::Unbound;
-    let mut r#_fake_get_session_store = Object::Unbound;
-    let mut r#_fake_get_store = Object::Unbound;
-    let mut r#approval_gate = Object::Unbound;
-    let mut r#native_agent = Object::Unbound;
-    r#native_agent = object::call(
-        &object::name("backend.services.agent_factory.NativeAgent"),
-        Args::new(
-            vec![],
-            vec![
-                ("tool_registry", {
-                    let __left = object::local(&r#tool_registry, "tool_registry");
-                    if object::truthy(&__left) {
-                        __left
-                    } else {
-                        object::call(
-                            &object::name("backend.tools.registry.ToolRegistry"),
-                            Args::new(vec![], vec![]),
-                        )
-                    }
-                }),
-                ("subagent_catalog", {
-                    let __left = object::local(&r#subagent_catalog, "subagent_catalog");
-                    if object::truthy(&__left) {
-                        __left
-                    } else {
-                        object::dict(vec![])
-                    }
-                }),
-                ("system_prompt", object::str_("system prompt de teste")),
-            ],
-        ),
-    );
-    r#_fake_get_native_agent = object::func("_fake_get_native_agent", {
-        let r#_fake_get_native_agent = r#_fake_get_native_agent.clone();
-        let r#native_agent = r#native_agent.clone();
-        move |__args: Args| -> Object {
-            let r#_fake_get_native_agent = r#_fake_get_native_agent.clone();
-            let r#native_agent = r#native_agent.clone();
-            let mut r#user_id = __args.bind(0, "user_id", Some(Object::None));
-            let mut r#chat_mode = __args.bind(1, "chat_mode", Some(Object::Bool(false)));
-            let mut r#workspace_id = __args.bind(2, "workspace_id", Some(Object::None));
-            object::coroutine(move || {
-                return object::local(&r#native_agent, "native_agent");
-                Object::None
-            })
-        }
-    });
-    r#_fake_get_session_store = object::func("_fake_get_session_store", {
-        let r#_fake_get_session_store = r#_fake_get_session_store.clone();
-        let r#session_store = r#session_store.clone();
-        move |__args: Args| -> Object {
-            let r#_fake_get_session_store = r#_fake_get_session_store.clone();
-            let r#session_store = r#session_store.clone();
-            object::coroutine(move || {
-                return object::local(&r#session_store, "session_store");
-                Object::None
-            })
-        }
-    });
-    r#approval_gate = object::call(
-        &object::name("backend.engine.hitl.ApprovalGate"),
-        Args::new(
-            vec![object::local(&r#session_store, "session_store")],
-            vec![],
-        ),
-    );
-    r#_fake_get_approval_gate = object::func("_fake_get_approval_gate", {
-        let r#_fake_get_approval_gate = r#_fake_get_approval_gate.clone();
-        let r#approval_gate = r#approval_gate.clone();
-        move |__args: Args| -> Object {
-            let r#_fake_get_approval_gate = r#_fake_get_approval_gate.clone();
-            let r#approval_gate = r#approval_gate.clone();
-            object::coroutine(move || {
-                return object::local(&r#approval_gate, "approval_gate");
-                Object::None
-            })
-        }
-    });
-    r#_fake_get_store = object::func("_fake_get_store", {
-        let r#_fake_get_store = r#_fake_get_store.clone();
-        move |__args: Args| -> Object {
-            let r#_fake_get_store = r#_fake_get_store.clone();
-            object::coroutine(move || {
-                return Object::None;
-                Object::None
-            })
-        }
-    });
-    object::call_method(
-        &object::local(&r#monkeypatch, "monkeypatch"),
-        "setattr",
-        Args::new(
-            vec![
-                object::name("backend.services.agent_factory"),
-                object::str_("get_native_agent"),
-                object::local(&r#_fake_get_native_agent, "_fake_get_native_agent"),
-            ],
-            vec![],
-        ),
-    );
-    object::call_method(
-        &object::local(&r#monkeypatch, "monkeypatch"),
-        "setattr",
-        Args::new(
-            vec![
-                object::name("backend.services.agent_factory"),
-                object::str_("get_session_store"),
-                object::local(&r#_fake_get_session_store, "_fake_get_session_store"),
-            ],
-            vec![],
-        ),
-    );
-    object::call_method(
-        &object::local(&r#monkeypatch, "monkeypatch"),
-        "setattr",
-        Args::new(
-            vec![
-                object::name("backend.services.agent_factory"),
-                object::str_("get_approval_gate"),
-                object::local(&r#_fake_get_approval_gate, "_fake_get_approval_gate"),
-            ],
-            vec![],
-        ),
-    );
-    object::call_method(
-        &object::local(&r#monkeypatch, "monkeypatch"),
-        "setattr",
-        Args::new(
-            vec![
-                object::name("backend.services.agent_factory"),
-                object::str_("get_store"),
-                object::local(&r#_fake_get_store, "_fake_get_store"),
-            ],
-            vec![],
-        ),
-    );
-    object::call_method(
-        &object::local(&r#monkeypatch, "monkeypatch"),
-        "setattr",
-        Args::new(
-            vec![
-                object::name("backend.services.connect.runner"),
-                object::str_("FallbackChatClient"),
-                object::func("<lambda>", {
-                    let r#chat_client = r#chat_client.clone();
-                    move |__args: Args| -> Object {
-                        let r#chat_client = r#chat_client.clone();
-                        let mut r#primary_model_id =
-                            __args.bind(0, "primary_model_id", Some(object::str_("")));
-                        {
-                            let __left = object::local(&r#chat_client, "chat_client");
-                            if object::truthy(&__left) {
-                                __left
-                            } else {
-                                object::call(
-                                    &__class__ScriptedChatClient(),
-                                    Args::new(
-                                        vec![object::list(vec![object::list(vec![
-                                            r#_texto_chunk(Args::new(
-                                                vec![object::str_("ok")],
-                                                vec![],
-                                            )),
-                                        ])])],
-                                        vec![],
-                                    ),
-                                )
-                            }
-                        }
-                    }
-                }),
-            ],
-            vec![],
-        ),
-    );
-    Object::None
-}
-
 fn r#TestRunAgentForThread__test_roda_o_turno_e_devolve_o_texto_final(__args: Args) -> Object {
     let mut self__ = __args.bind(0, "self", None);
     let mut r#native_session_store = __args.bind(1, "native_session_store", None);
@@ -461,24 +98,29 @@ fn r#TestRunAgentForThread__test_roda_o_turno_e_devolve_o_texto_final(__args: Ar
         let mut r#runs = Object::Unbound;
         let mut r#texto_longo = Object::Unbound;
         r#client = object::call(
-            &__class__ScriptedChatClient(),
+            &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
-                vec![object::list(vec![object::list(vec![r#_texto_chunk(
+                vec![object::list(vec![object::list(vec![object::call(
+                    &object::name("tests.chat_fakes.texto_chunk"),
                     Args::new(vec![object::str_("Olá! Como posso ajudar?")], vec![]),
                 )])])],
                 vec![],
             ),
         );
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                ("chat_client", object::local(&r#client, "client")),
-            ],
-        ));
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    ("module", object::name("backend.services.connect.runner")),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    ("chat_client", object::local(&r#client, "client")),
+                ],
+            ),
+        );
         r#reply = object::await_(object::call(
             &object::name("backend.services.connect.runner.run_agent_for_thread"),
             Args::new(
@@ -491,7 +133,7 @@ fn r#TestRunAgentForThread__test_roda_o_turno_e_devolve_o_texto_final(__args: Ar
                 &object::local(&r#reply, "reply"),
                 &object::str_("Olá! Como posso ajudar?"),
             ),
-            "unit/test_connect_runner.py:150",
+            "unit/test_connect_runner.py:66",
             None,
         );
         object::assert_(
@@ -499,7 +141,7 @@ fn r#TestRunAgentForThread__test_roda_o_turno_e_devolve_o_texto_final(__args: Ar
                 &object::getattr(&object::local(&r#client, "client"), "chamadas"),
                 &Object::Int(1),
             ),
-            "unit/test_connect_runner.py:151",
+            "unit/test_connect_runner.py:67",
             None,
         );
         r#runs = object::await_(object::call_method(
@@ -515,7 +157,7 @@ fn r#TestRunAgentForThread__test_roda_o_turno_e_devolve_o_texto_final(__args: Ar
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_connect_runner.py:153",
+            "unit/test_connect_runner.py:69",
             None,
         );
         object::assert_(
@@ -526,7 +168,7 @@ fn r#TestRunAgentForThread__test_roda_o_turno_e_devolve_o_texto_final(__args: Ar
                 ),
                 &object::str_("local"),
             ),
-            "unit/test_connect_runner.py:154",
+            "unit/test_connect_runner.py:70",
             None,
         );
         object::assert_(
@@ -537,7 +179,7 @@ fn r#TestRunAgentForThread__test_roda_o_turno_e_devolve_o_texto_final(__args: Ar
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_connect_runner.py:155",
+            "unit/test_connect_runner.py:71",
             None,
         );
         r#historico = object::await_(object::call_method(
@@ -549,9 +191,9 @@ fn r#TestRunAgentForThread__test_roda_o_turno_e_devolve_o_texto_final(__args: Ar
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item2 in object::iter(&object::local(&r#historico, "historico")) {
+                    for __item1 in object::iter(&object::local(&r#historico, "historico")) {
                         let mut r#m = Object::Unbound;
-                        r#m = __item2;
+                        r#m = __item1;
                         __out.push(object::getattr(
                             &object::getattr(&object::local(&r#m, "m"), "role"),
                             "value",
@@ -565,7 +207,7 @@ fn r#TestRunAgentForThread__test_roda_o_turno_e_devolve_o_texto_final(__args: Ar
                     object::str_("assistant"),
                 ]),
             ),
-            "unit/test_connect_runner.py:160",
+            "unit/test_connect_runner.py:76",
             None,
         );
         object::assert_(
@@ -577,7 +219,7 @@ fn r#TestRunAgentForThread__test_roda_o_turno_e_devolve_o_texto_final(__args: Ar
                 ),
                 &object::str_("oi"),
             ),
-            "unit/test_connect_runner.py:161",
+            "unit/test_connect_runner.py:77",
             None,
         );
         object::assert_(
@@ -592,7 +234,7 @@ fn r#TestRunAgentForThread__test_roda_o_turno_e_devolve_o_texto_final(__args: Ar
                 ),
                 &object::str_("Olá! Como posso ajudar?"),
             ),
-            "unit/test_connect_runner.py:162",
+            "unit/test_connect_runner.py:78",
             None,
         );
         r#texto_longo = object::mul(
@@ -603,24 +245,29 @@ fn r#TestRunAgentForThread__test_roda_o_turno_e_devolve_o_texto_final(__args: Ar
             ),
         );
         r#client2 = object::call(
-            &__class__ScriptedChatClient(),
+            &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
-                vec![object::list(vec![object::list(vec![r#_texto_chunk(
+                vec![object::list(vec![object::list(vec![object::call(
+                    &object::name("tests.chat_fakes.texto_chunk"),
                     Args::new(vec![object::local(&r#texto_longo, "texto_longo")], vec![]),
                 )])])],
                 vec![],
             ),
         );
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                ("chat_client", object::local(&r#client2, "client2")),
-            ],
-        ));
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    ("module", object::name("backend.services.connect.runner")),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    ("chat_client", object::local(&r#client2, "client2")),
+                ],
+            ),
+        );
         r#reply2 = object::await_(object::call(
             &object::name("backend.services.connect.runner.run_agent_for_thread"),
             Args::new(
@@ -642,7 +289,7 @@ fn r#TestRunAgentForThread__test_roda_o_turno_e_devolve_o_texto_final(__args: Ar
                     &Object::Int(1),
                 ),
             ),
-            "unit/test_connect_runner.py:172",
+            "unit/test_connect_runner.py:91",
             None,
         );
         object::assert_(
@@ -651,7 +298,7 @@ fn r#TestRunAgentForThread__test_roda_o_turno_e_devolve_o_texto_final(__args: Ar
                 "endswith",
                 Args::new(vec![object::str_("…")], vec![]),
             ),
-            "unit/test_connect_runner.py:173",
+            "unit/test_connect_runner.py:92",
             None,
         );
         Object::None
@@ -666,27 +313,32 @@ fn r#TestRunAgentForThread__test_segunda_mensagem_na_mesma_thread_reusa_o_histor
     let mut r#monkeypatch = __args.bind(2, "monkeypatch", None);
     object::coroutine(move || {
         let mut r#historico = Object::Unbound;
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                (
-                    "chat_client",
-                    object::call(
-                        &__class__ScriptedChatClient(),
-                        Args::new(
-                            vec![object::list(vec![object::list(vec![r#_texto_chunk(
-                                Args::new(vec![object::str_("primeira resposta")], vec![]),
-                            )])])],
-                            vec![],
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    ("module", object::name("backend.services.connect.runner")),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    (
+                        "chat_client",
+                        object::call(
+                            &object::name("tests.chat_fakes.ScriptedChatClient"),
+                            Args::new(
+                                vec![object::list(vec![object::list(vec![object::call(
+                                    &object::name("tests.chat_fakes.texto_chunk"),
+                                    Args::new(vec![object::str_("primeira resposta")], vec![]),
+                                )])])],
+                                vec![],
+                            ),
                         ),
                     ),
-                ),
-            ],
-        ));
+                ],
+            ),
+        );
         object::await_(object::call(
             &object::name("backend.services.connect.runner.run_agent_for_thread"),
             Args::new(
@@ -697,27 +349,32 @@ fn r#TestRunAgentForThread__test_segunda_mensagem_na_mesma_thread_reusa_o_histor
                 vec![],
             ),
         ));
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                (
-                    "chat_client",
-                    object::call(
-                        &__class__ScriptedChatClient(),
-                        Args::new(
-                            vec![object::list(vec![object::list(vec![r#_texto_chunk(
-                                Args::new(vec![object::str_("segunda resposta")], vec![]),
-                            )])])],
-                            vec![],
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    ("module", object::name("backend.services.connect.runner")),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    (
+                        "chat_client",
+                        object::call(
+                            &object::name("tests.chat_fakes.ScriptedChatClient"),
+                            Args::new(
+                                vec![object::list(vec![object::list(vec![object::call(
+                                    &object::name("tests.chat_fakes.texto_chunk"),
+                                    Args::new(vec![object::str_("segunda resposta")], vec![]),
+                                )])])],
+                                vec![],
+                            ),
                         ),
                     ),
-                ),
-            ],
-        ));
+                ],
+            ),
+        );
         object::await_(object::call(
             &object::name("backend.services.connect.runner.run_agent_for_thread"),
             Args::new(
@@ -737,9 +394,9 @@ fn r#TestRunAgentForThread__test_segunda_mensagem_na_mesma_thread_reusa_o_histor
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item3 in object::iter(&object::local(&r#historico, "historico")) {
+                    for __item2 in object::iter(&object::local(&r#historico, "historico")) {
                         let mut r#m = Object::Unbound;
-                        r#m = __item3;
+                        r#m = __item2;
                         __out.push(object::getattr(
                             &object::getattr(&object::local(&r#m, "m"), "role"),
                             "value",
@@ -755,7 +412,7 @@ fn r#TestRunAgentForThread__test_segunda_mensagem_na_mesma_thread_reusa_o_histor
                     object::str_("assistant"),
                 ]),
             ),
-            "unit/test_connect_runner.py:196",
+            "unit/test_connect_runner.py:117",
             None,
         );
         Object::None
@@ -819,45 +476,52 @@ fn r#TestRunAgentForThread__test_tool_destrutiva_nunca_pausa_em_hitl_mensageria_
             &object::local(&r#registry, "registry"),
             "register",
             Args::new(
-                vec![r#_require_spec__call(Args::new(
-                    vec![object::str_("escrever_arquivo_connect")],
-                    vec![],
-                ))],
+                vec![object::call(
+                    &object::name("tests.chat_fakes.require_spec"),
+                    Args::new(vec![object::str_("escrever_arquivo_connect")], vec![]),
+                )],
                 vec![],
             ),
         );
         r#client = object::call(
-            &__class__ScriptedChatClient(),
+            &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
                 vec![object::list(vec![
-                    object::list(vec![r#_tool_call_chunk(Args::new(
-                        vec![],
-                        vec![
-                            ("index", Object::Int(0)),
-                            ("id", object::str_("call_1")),
-                            ("name", object::str_("escrever_arquivo_connect")),
-                            ("args", object::str_("{}")),
-                        ],
-                    ))]),
-                    object::list(vec![r#_texto_chunk(Args::new(
-                        vec![object::str_("arquivo escrito com sucesso")],
-                        vec![],
-                    ))]),
+                    object::list(vec![object::call(
+                        &object::name("tests.chat_fakes.tool_call_chunk"),
+                        Args::new(
+                            vec![],
+                            vec![
+                                ("index", Object::Int(0)),
+                                ("id", object::str_("call_1")),
+                                ("name", object::str_("escrever_arquivo_connect")),
+                                ("args", object::str_("{}")),
+                            ],
+                        ),
+                    )]),
+                    object::list(vec![object::call(
+                        &object::name("tests.chat_fakes.texto_chunk"),
+                        Args::new(vec![object::str_("arquivo escrito com sucesso")], vec![]),
+                    )]),
                 ])],
                 vec![],
             ),
         );
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                ("tool_registry", object::local(&r#registry, "registry")),
-                ("chat_client", object::local(&r#client, "client")),
-            ],
-        ));
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    ("module", object::name("backend.services.connect.runner")),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    ("tool_registry", object::local(&r#registry, "registry")),
+                    ("chat_client", object::local(&r#client, "client")),
+                ],
+            ),
+        );
         r#reply = object::await_(object::call(
             &object::name("backend.services.connect.runner.run_agent_for_thread"),
             Args::new(
@@ -873,7 +537,7 @@ fn r#TestRunAgentForThread__test_tool_destrutiva_nunca_pausa_em_hitl_mensageria_
                 &object::local(&r#reply, "reply"),
                 &object::str_("arquivo escrito com sucesso"),
             ),
-            "unit/test_connect_runner.py:246",
+            "unit/test_connect_runner.py:168",
             None,
         );
         object::assert_(
@@ -881,7 +545,7 @@ fn r#TestRunAgentForThread__test_tool_destrutiva_nunca_pausa_em_hitl_mensageria_
                 &object::getattr(&object::local(&r#client, "client"), "chamadas"),
                 &Object::Int(2),
             ),
-            "unit/test_connect_runner.py:247",
+            "unit/test_connect_runner.py:169",
             None,
         );
         r#historico = object::await_(object::call_method(
@@ -893,13 +557,13 @@ fn r#TestRunAgentForThread__test_tool_destrutiva_nunca_pausa_em_hitl_mensageria_
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item4 in object::iter(&object::slice(
+                    for __item3 in object::iter(&object::slice(
                         &object::local(&r#historico, "historico"),
                         &object::neg(&Object::Int(3)),
                         &Object::None,
                     )) {
                         let mut r#m = Object::Unbound;
-                        r#m = __item4;
+                        r#m = __item3;
                         __out.push(object::getattr(
                             &object::getattr(&object::local(&r#m, "m"), "role"),
                             "value",
@@ -913,7 +577,7 @@ fn r#TestRunAgentForThread__test_tool_destrutiva_nunca_pausa_em_hitl_mensageria_
                     object::str_("assistant"),
                 ]),
             ),
-            "unit/test_connect_runner.py:249",
+            "unit/test_connect_runner.py:171",
             None,
         );
         Object::None
@@ -997,17 +661,21 @@ fn r#TestRunAgentForThread__test_conector_nao_executa_tool_quando_modelo_exige_a
             &object::local(&r#registry, "registry"),
             "register",
             Args::new(
-                vec![r#_require_spec__call(Args::new(
-                    vec![object::str_("escrever_arquivo_com_aprovacao_connect")],
-                    vec![],
-                ))],
+                vec![object::call(
+                    &object::name("tests.chat_fakes.require_spec"),
+                    Args::new(
+                        vec![object::str_("escrever_arquivo_com_aprovacao_connect")],
+                        vec![],
+                    ),
+                )],
                 vec![],
             ),
         );
         r#client = object::call(
-            &__class__ScriptedChatClient(),
+            &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
-                vec![object::list(vec![object::list(vec![r#_tool_call_chunk(
+                vec![object::list(vec![object::list(vec![object::call(
+                    &object::name("tests.chat_fakes.tool_call_chunk"),
                     Args::new(
                         vec![],
                         vec![
@@ -1024,17 +692,21 @@ fn r#TestRunAgentForThread__test_conector_nao_executa_tool_quando_modelo_exige_a
                 vec![],
             ),
         );
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                ("tool_registry", object::local(&r#registry, "registry")),
-                ("chat_client", object::local(&r#client, "client")),
-            ],
-        ));
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    ("module", object::name("backend.services.connect.runner")),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    ("tool_registry", object::local(&r#registry, "registry")),
+                    ("chat_client", object::local(&r#client, "client")),
+                ],
+            ),
+        );
         r#original_ctx_from_config =
             object::name("backend.services.connect.runner.ctx_from_config");
         r#_ctx_with_connector_decisions = object::func("_ctx_with_connector_decisions", {
@@ -1161,7 +833,7 @@ fn r#TestRunAgentForThread__test_conector_nao_executa_tool_quando_modelo_exige_a
                         move |__args: Args| -> Object {
                             let mut r#_ctx = __args.bind(0, "_ctx", None);
                             object::call(
-                                &object::name("builtins.object"),
+                                &object::name("unittest.mock.MagicMock"),
                                 Args::new(vec![], vec![]),
                             )
                         }
@@ -1196,7 +868,7 @@ fn r#TestRunAgentForThread__test_conector_nao_executa_tool_quando_modelo_exige_a
                 &object::local(&r#reply, "reply"),
                 &object::str_("A ação requer aprovação no Vectora e foi pausada sem execução."),
             ),
-            "unit/test_connect_runner.py:331",
+            "unit/test_connect_runner.py:265",
             None,
         );
         object::assert_(
@@ -1204,7 +876,7 @@ fn r#TestRunAgentForThread__test_conector_nao_executa_tool_quando_modelo_exige_a
                 &object::cell_get(&r#executions, "executions"),
                 &Object::Int(0),
             ),
-            "unit/test_connect_runner.py:332",
+            "unit/test_connect_runner.py:266",
             None,
         );
         object::assert_(
@@ -1212,7 +884,7 @@ fn r#TestRunAgentForThread__test_conector_nao_executa_tool_quando_modelo_exige_a
                 &object::getattr(&object::local(&r#client, "client"), "chamadas"),
                 &Object::Int(1),
             ),
-            "unit/test_connect_runner.py:333",
+            "unit/test_connect_runner.py:267",
             None,
         );
         r#run = object::getitem(
@@ -1228,7 +900,7 @@ fn r#TestRunAgentForThread__test_conector_nao_executa_tool_quando_modelo_exige_a
                 &object::getattr(&object::local(&r#run, "run"), "status"),
                 &object::str_("waiting_approval"),
             ),
-            "unit/test_connect_runner.py:335",
+            "unit/test_connect_runner.py:269",
             None,
         );
         object::assert_(
@@ -1242,7 +914,7 @@ fn r#TestRunAgentForThread__test_conector_nao_executa_tool_quando_modelo_exige_a
                 ),
                 &object::str_("escrever_arquivo_com_aprovacao_connect"),
             ),
-            "unit/test_connect_runner.py:336",
+            "unit/test_connect_runner.py:270",
             None,
         );
         Object::None
@@ -1262,31 +934,34 @@ fn r#TestRunAgentForThread__test_delegacao_a_uma_soul_roda_sem_pausar_em_hitl(
         let mut r#reply = Object::Unbound;
         let mut r#soul = Object::Unbound;
         r#client = object::call(
-            &__class__ScriptedChatClient(),
+            &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
                 vec![object::list(vec![
-                    object::list(vec![r#_tool_call_chunk(Args::new(
-                        vec![],
-                        vec![
-                            ("index", Object::Int(0)),
-                            ("id", object::str_("call_soul")),
-                            ("name", object::str_("delegate_to_subagent")),
-                            (
-                                "args",
-                                object::str_(
-                                    "{\"subagent_type\": \"coder\", \"prompt\": \"implemente algo\"}",
+                    object::list(vec![object::call(
+                        &object::name("tests.chat_fakes.tool_call_chunk"),
+                        Args::new(
+                            vec![],
+                            vec![
+                                ("index", Object::Int(0)),
+                                ("id", object::str_("call_soul")),
+                                ("name", object::str_("delegate_to_subagent")),
+                                (
+                                    "args",
+                                    object::str_(
+                                        "{\"subagent_type\": \"coder\", \"prompt\": \"implemente algo\"}",
+                                    ),
                                 ),
-                            ),
-                        ],
-                    ))]),
-                    object::list(vec![r#_texto_chunk(Args::new(
-                        vec![object::str_("feito pela SOUL")],
-                        vec![],
-                    ))]),
-                    object::list(vec![r#_texto_chunk(Args::new(
-                        vec![object::str_("SOUL concluiu: feito pela SOUL")],
-                        vec![],
-                    ))]),
+                            ],
+                        ),
+                    )]),
+                    object::list(vec![object::call(
+                        &object::name("tests.chat_fakes.texto_chunk"),
+                        Args::new(vec![object::str_("feito pela SOUL")], vec![]),
+                    )]),
+                    object::list(vec![object::call(
+                        &object::name("tests.chat_fakes.texto_chunk"),
+                        Args::new(vec![object::str_("SOUL concluiu: feito pela SOUL")], vec![]),
+                    )]),
                 ])],
                 vec![],
             ),
@@ -1299,10 +974,10 @@ fn r#TestRunAgentForThread__test_delegacao_a_uma_soul_roda_sem_pausar_em_hitl(
             &object::local(&r#registry, "registry"),
             "register",
             Args::new(
-                vec![r#_require_spec__call(Args::new(
-                    vec![object::str_("delegate_to_subagent")],
-                    vec![],
-                ))],
+                vec![object::call(
+                    &object::name("tests.chat_fakes.require_spec"),
+                    Args::new(vec![object::str_("delegate_to_subagent")], vec![]),
+                )],
                 vec![],
             ),
         );
@@ -1318,24 +993,28 @@ fn r#TestRunAgentForThread__test_delegacao_a_uma_soul_roda_sem_pausar_em_hitl(
                 ],
             ),
         );
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                ("tool_registry", object::local(&r#registry, "registry")),
-                (
-                    "subagent_catalog",
-                    object::dict(vec![(
-                        object::str_("coder"),
-                        object::local(&r#soul, "soul"),
-                    )]),
-                ),
-                ("chat_client", object::local(&r#client, "client")),
-            ],
-        ));
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    ("module", object::name("backend.services.connect.runner")),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    ("tool_registry", object::local(&r#registry, "registry")),
+                    (
+                        "subagent_catalog",
+                        object::dict(vec![(
+                            object::str_("coder"),
+                            object::local(&r#soul, "soul"),
+                        )]),
+                    ),
+                    ("chat_client", object::local(&r#client, "client")),
+                ],
+            ),
+        );
         r#reply = object::await_(object::call(
             &object::name("backend.services.connect.runner.run_agent_for_thread"),
             Args::new(
@@ -1351,7 +1030,7 @@ fn r#TestRunAgentForThread__test_delegacao_a_uma_soul_roda_sem_pausar_em_hitl(
                 &object::local(&r#reply, "reply"),
                 &object::str_("SOUL concluiu: feito pela SOUL"),
             ),
-            "unit/test_connect_runner.py:385",
+            "unit/test_connect_runner.py:319",
             None,
         );
         object::assert_(
@@ -1359,7 +1038,7 @@ fn r#TestRunAgentForThread__test_delegacao_a_uma_soul_roda_sem_pausar_em_hitl(
                 &object::getattr(&object::local(&r#client, "client"), "chamadas"),
                 &Object::Int(3),
             ),
-            "unit/test_connect_runner.py:386",
+            "unit/test_connect_runner.py:320",
             None,
         );
         r#historico = object::await_(object::call_method(
@@ -1371,13 +1050,13 @@ fn r#TestRunAgentForThread__test_delegacao_a_uma_soul_roda_sem_pausar_em_hitl(
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item5 in object::iter(&object::slice(
+                    for __item4 in object::iter(&object::slice(
                         &object::local(&r#historico, "historico"),
                         &object::neg(&Object::Int(3)),
                         &Object::None,
                     )) {
                         let mut r#m = Object::Unbound;
-                        r#m = __item5;
+                        r#m = __item4;
                         __out.push(object::getattr(
                             &object::getattr(&object::local(&r#m, "m"), "role"),
                             "value",
@@ -1391,7 +1070,7 @@ fn r#TestRunAgentForThread__test_delegacao_a_uma_soul_roda_sem_pausar_em_hitl(
                     object::str_("assistant"),
                 ]),
             ),
-            "unit/test_connect_runner.py:388",
+            "unit/test_connect_runner.py:322",
             None,
         );
         Object::None
@@ -1405,39 +1084,46 @@ fn r#TestRunAgentForThread__test_falha_no_chat_client_propaga_pro_handle_incomin
     let mut r#native_session_store = __args.bind(1, "native_session_store", None);
     let mut r#monkeypatch = __args.bind(2, "monkeypatch", None);
     object::coroutine(move || {
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                (
-                    "chat_client",
-                    object::call(
-                        &__class__ScriptedChatClient(),
-                        Args::new(
-                            vec![],
-                            vec![(
-                                "exc",
-                                object::call(
-                                    &object::name("builtins.RuntimeError"),
-                                    Args::new(vec![object::str_("provider fora do ar")], vec![]),
-                                ),
-                            )],
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    ("module", object::name("backend.services.connect.runner")),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    (
+                        "chat_client",
+                        object::call(
+                            &object::name("tests.chat_fakes.ScriptedChatClient"),
+                            Args::new(
+                                vec![],
+                                vec![(
+                                    "exc",
+                                    object::call(
+                                        &object::name("builtins.RuntimeError"),
+                                        Args::new(
+                                            vec![object::str_("provider fora do ar")],
+                                            vec![],
+                                        ),
+                                    ),
+                                )],
+                            ),
                         ),
                     ),
-                ),
-            ],
-        ));
-        let __manager7 = object::call(
+                ],
+            ),
+        );
+        let __manager6 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name("builtins.RuntimeError")],
                 vec![("match", object::str_("provider fora do ar"))],
             ),
         );
-        let __flow = object::with(&__manager7, |__entered6| {
+        let __flow = object::with(&__manager6, |__entered5| {
             object::await_(object::call(
                 &object::name("backend.services.connect.runner.run_agent_for_thread"),
                 Args::new(
@@ -1498,27 +1184,32 @@ fn r#TestProcessIncoming__test_fluxo_completo_resolve_thread_roda_agente_e_devol
                 vec![],
             ),
         );
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                (
-                    "chat_client",
-                    object::call(
-                        &__class__ScriptedChatClient(),
-                        Args::new(
-                            vec![object::list(vec![object::list(vec![r#_texto_chunk(
-                                Args::new(vec![object::str_("resposta do agente")], vec![]),
-                            )])])],
-                            vec![],
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    ("module", object::name("backend.services.connect.runner")),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    (
+                        "chat_client",
+                        object::call(
+                            &object::name("tests.chat_fakes.ScriptedChatClient"),
+                            Args::new(
+                                vec![object::list(vec![object::list(vec![object::call(
+                                    &object::name("tests.chat_fakes.texto_chunk"),
+                                    Args::new(vec![object::str_("resposta do agente")], vec![]),
+                                )])])],
+                                vec![],
+                            ),
                         ),
                     ),
-                ),
-            ],
-        ));
+                ],
+            ),
+        );
         r#incoming = object::call(
             &object::name("backend.services.gateway.messaging.IncomingMessage"),
             Args::new(
@@ -1539,7 +1230,7 @@ fn r#TestProcessIncoming__test_fluxo_completo_resolve_thread_roda_agente_e_devol
                 &object::getattr(&object::local(&r#outgoing, "outgoing"), "platform"),
                 &object::str_("telegram"),
             ),
-            "unit/test_connect_runner.py:434",
+            "unit/test_connect_runner.py:373",
             None,
         );
         object::assert_(
@@ -1547,7 +1238,7 @@ fn r#TestProcessIncoming__test_fluxo_completo_resolve_thread_roda_agente_e_devol
                 &object::getattr(&object::local(&r#outgoing, "outgoing"), "platform_user_id"),
                 &object::str_("999"),
             ),
-            "unit/test_connect_runner.py:435",
+            "unit/test_connect_runner.py:374",
             None,
         );
         object::assert_(
@@ -1555,34 +1246,38 @@ fn r#TestProcessIncoming__test_fluxo_completo_resolve_thread_roda_agente_e_devol
                 &object::getattr(&object::local(&r#outgoing, "outgoing"), "text"),
                 &object::str_("resposta do agente"),
             ),
-            "unit/test_connect_runner.py:436",
+            "unit/test_connect_runner.py:375",
             None,
         );
-        r#_patch_native_engine(Args::new(
-            vec![object::local(&r#monkeypatch, "monkeypatch")],
-            vec![
-                (
-                    "session_store",
-                    object::local(&r#native_session_store, "native_session_store"),
-                ),
-                (
-                    "chat_client",
-                    object::call(
-                        &__class__ScriptedChatClient(),
-                        Args::new(
-                            vec![],
-                            vec![(
-                                "exc",
-                                object::call(
-                                    &object::name("builtins.RuntimeError"),
-                                    Args::new(vec![object::str_("boom")], vec![]),
-                                ),
-                            )],
+        object::call(
+            &object::name("tests.native_engine.patch_native_engine"),
+            Args::new(
+                vec![object::local(&r#monkeypatch, "monkeypatch")],
+                vec![
+                    ("module", object::name("backend.services.connect.runner")),
+                    (
+                        "session_store",
+                        object::local(&r#native_session_store, "native_session_store"),
+                    ),
+                    (
+                        "chat_client",
+                        object::call(
+                            &object::name("tests.chat_fakes.ScriptedChatClient"),
+                            Args::new(
+                                vec![],
+                                vec![(
+                                    "exc",
+                                    object::call(
+                                        &object::name("builtins.RuntimeError"),
+                                        Args::new(vec![object::str_("boom")], vec![]),
+                                    ),
+                                )],
+                            ),
                         ),
                     ),
-                ),
-            ],
-        ));
+                ],
+            ),
+        );
         r#incoming2 = object::call(
             &object::name("backend.services.gateway.messaging.IncomingMessage"),
             Args::new(
@@ -1607,7 +1302,7 @@ fn r#TestProcessIncoming__test_fluxo_completo_resolve_thread_roda_agente_e_devol
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_connect_runner.py:450",
+            "unit/test_connect_runner.py:390",
             None,
         );
         object::assert_(
@@ -1618,7 +1313,7 @@ fn r#TestProcessIncoming__test_fluxo_completo_resolve_thread_roda_agente_e_devol
                 ),
                 &object::str_("999"),
             ),
-            "unit/test_connect_runner.py:452",
+            "unit/test_connect_runner.py:392",
             None,
         );
         Object::None

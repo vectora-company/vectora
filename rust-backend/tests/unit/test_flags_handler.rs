@@ -146,7 +146,7 @@ fn r#TestGetFlags__test_preferences_storage_failure_is_503(__args: Args) -> Obje
             &object::getattr(&object::local(&r#response, "response"), "status_code"),
             &Object::Int(503),
         ),
-        "unit/test_flags_handler.py:58",
+        "unit/test_flags_handler.py:69",
         None,
     );
     object::assert_(
@@ -154,7 +154,7 @@ fn r#TestGetFlags__test_preferences_storage_failure_is_503(__args: Args) -> Obje
             &object::str_("private database path"),
             &object::getattr(&object::local(&r#response, "response"), "text"),
         ),
-        "unit/test_flags_handler.py:59",
+        "unit/test_flags_handler.py:70",
         None,
     );
     Object::None
@@ -185,7 +185,7 @@ fn r#TestGetFlags__test_invalid_provider_shape_does_not_break_preference_storage
             &object::getattr(&object::local(&r#response, "response"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_flags_handler.py:67",
+        "unit/test_flags_handler.py:78",
         None,
     );
     object::assert_(
@@ -197,7 +197,7 @@ fn r#TestGetFlags__test_invalid_provider_shape_does_not_break_preference_storage
             ),
             &object::dict(vec![(object::str_("theme"), object::str_("dark"))]),
         ),
-        "unit/test_flags_handler.py:68",
+        "unit/test_flags_handler.py:79",
         None,
     );
     object::assert_(
@@ -213,7 +213,7 @@ fn r#TestGetFlags__test_invalid_provider_shape_does_not_break_preference_storage
             ),
             &object::dict(vec![(object::str_("theme"), object::str_("dark"))]),
         ),
-        "unit/test_flags_handler.py:69",
+        "unit/test_flags_handler.py:80",
         None,
     );
     Object::None
@@ -242,7 +242,7 @@ fn r#TestGetFlags__test_always_enabled_by_default(__args: Args) -> Object {
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_flags_handler.py:75",
+        "unit/test_flags_handler.py:88",
         None,
     );
     object::assert_(
@@ -257,7 +257,7 @@ fn r#TestGetFlags__test_always_enabled_by_default(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_flags_handler.py:76",
+        "unit/test_flags_handler.py:89",
         None,
     );
     Object::None
@@ -304,7 +304,7 @@ fn r#TestGetFlags__test_vectora_dev_does_not_affect_it(__args: Args) -> Object {
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_flags_handler.py:83",
+            "unit/test_flags_handler.py:98",
             None,
         );
     }
@@ -338,7 +338,7 @@ fn r#TestLocalConfigured__test_false_quando_wizard_nunca_rodou(__args: Args) -> 
             ),
             &Object::Bool(false),
         ),
-        "unit/test_flags_handler.py:94",
+        "unit/test_flags_handler.py:109",
         None,
     );
     Object::None
@@ -371,7 +371,7 @@ fn r#TestLocalConfigured__test_true_apos_setup_local(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_flags_handler.py:99",
+        "unit/test_flags_handler.py:116",
         None,
     );
     Object::None

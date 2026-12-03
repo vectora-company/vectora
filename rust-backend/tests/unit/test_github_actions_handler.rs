@@ -27,7 +27,7 @@ fn r#_request(__args: Args) -> Object {
         Object::None
     };
     return object::call(
-        &object::name("types.SimpleNamespace"),
+        &object::name("tests.fake_requests.fake_request"),
         Args::new(
             vec![],
             vec![(
@@ -232,7 +232,7 @@ fn r#test_run_list_maps_fields(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#response, "response"), "status"),
                 &object::str_("ok"),
             ),
-            "unit/test_github_actions_handler.py:81",
+            "unit/test_github_actions_handler.py:90",
             None,
         );
         let __values1 = object::unpack(
@@ -255,7 +255,7 @@ fn r#test_run_list_maps_fields(__args: Args) -> Object {
                     object::str_("PR Gate"),
                 ]),
             ),
-            "unit/test_github_actions_handler.py:83",
+            "unit/test_github_actions_handler.py:92",
             None,
         );
         object::assert_(
@@ -271,7 +271,7 @@ fn r#test_run_list_maps_fields(__args: Args) -> Object {
                     object::str_("pull_request"),
                 ]),
             ),
-            "unit/test_github_actions_handler.py:89",
+            "unit/test_github_actions_handler.py:98",
             None,
         );
         object::assert_(
@@ -287,7 +287,7 @@ fn r#test_run_list_maps_fields(__args: Args) -> Object {
                     Object::Int(2),
                 ]),
             ),
-            "unit/test_github_actions_handler.py:94",
+            "unit/test_github_actions_handler.py:103",
             None,
         );
         object::assert_(
@@ -299,7 +299,7 @@ fn r#test_run_list_maps_fields(__args: Args) -> Object {
                 ),
                 &object::list(vec![object::str_("run"), object::str_("list")]),
             ),
-            "unit/test_github_actions_handler.py:95",
+            "unit/test_github_actions_handler.py:104",
             None,
         );
         object::assert_(
@@ -307,7 +307,7 @@ fn r#test_run_list_maps_fields(__args: Args) -> Object {
                 &object::str_("--branch"),
                 &object::getitem(&object::local(&r#calls, "calls"), &Object::Int(0)),
             ),
-            "unit/test_github_actions_handler.py:96",
+            "unit/test_github_actions_handler.py:105",
             None,
         );
         Object::None
@@ -358,7 +358,7 @@ fn r#test_run_list_passes_filters_as_gh_flags(__args: Args) -> Object {
                 ),
                 &object::str_("failure"),
             ),
-            "unit/test_github_actions_handler.py:105",
+            "unit/test_github_actions_handler.py:116",
             None,
         );
         object::assert_(
@@ -376,7 +376,7 @@ fn r#test_run_list_passes_filters_as_gh_flags(__args: Args) -> Object {
                 ),
                 &object::str_("feat/x"),
             ),
-            "unit/test_github_actions_handler.py:106",
+            "unit/test_github_actions_handler.py:117",
             None,
         );
         object::assert_(
@@ -394,7 +394,7 @@ fn r#test_run_list_passes_filters_as_gh_flags(__args: Args) -> Object {
                 ),
                 &object::str_("PR Gate"),
             ),
-            "unit/test_github_actions_handler.py:107",
+            "unit/test_github_actions_handler.py:118",
             None,
         );
         Object::None
@@ -451,12 +451,12 @@ fn r#test_run_list_rejects_an_unknown_status_before_calling_gh(__args: Args) -> 
                 ),
                 &Object::Int(422),
             ),
-            "unit/test_github_actions_handler.py:118",
+            "unit/test_github_actions_handler.py:129",
             None,
         );
         object::assert_(
             &object::cmp_eq(&object::local(&r#calls, "calls"), &object::list(vec![])),
-            "unit/test_github_actions_handler.py:119",
+            "unit/test_github_actions_handler.py:130",
             None,
         );
         Object::None
@@ -479,7 +479,7 @@ fn r#test_branch_and_workflow_pattern_blocks_option_injection(__args: Args) -> O
             ),
             &Object::None,
         ),
-        "unit/test_github_actions_handler.py:128",
+        "unit/test_github_actions_handler.py:139",
         None,
     );
     Object::None
@@ -501,7 +501,7 @@ fn r#test_branch_and_workflow_pattern_accepts_normal_names(__args: Args) -> Obje
             ),
             &Object::None,
         ),
-        "unit/test_github_actions_handler.py:137",
+        "unit/test_github_actions_handler.py:148",
         None,
     );
     Object::None
@@ -566,7 +566,7 @@ fn r#test_run_list_skips_items_without_an_id(__args: Args) -> Object {
                 },
                 &object::list(vec![Object::Int(987654321)]),
             ),
-            "unit/test_github_actions_handler.py:148",
+            "unit/test_github_actions_handler.py:161",
             None,
         );
         Object::None
@@ -608,7 +608,7 @@ fn r#test_run_list_reports_gh_unavailable_not_an_empty_list(__args: Args) -> Obj
                 &object::getattr(&object::local(&r#response, "response"), "status"),
                 &object::str_("unavailable"),
             ),
-            "unit/test_github_actions_handler.py:156",
+            "unit/test_github_actions_handler.py:171",
             None,
         );
         object::assert_(
@@ -616,7 +616,7 @@ fn r#test_run_list_reports_gh_unavailable_not_an_empty_list(__args: Args) -> Obj
                 &object::getattr(&object::local(&r#response, "response"), "runs"),
                 &object::list(vec![]),
             ),
-            "unit/test_github_actions_handler.py:157",
+            "unit/test_github_actions_handler.py:172",
             None,
         );
         Object::None
@@ -656,7 +656,7 @@ fn r#test_run_list_rejects_invalid_payloads(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#response, "response"), "status"),
                 &object::str_("error"),
             ),
-            "unit/test_github_actions_handler.py:166",
+            "unit/test_github_actions_handler.py:183",
             None,
         );
         Object::None
@@ -712,7 +712,7 @@ fn r#test_run_list_requires_an_authenticated_user(__args: Args) -> Object {
                 ),
                 &Object::Int(401),
             ),
-            "unit/test_github_actions_handler.py:175",
+            "unit/test_github_actions_handler.py:194",
             None,
         );
         Object::None
@@ -781,7 +781,7 @@ fn r#test_run_detail_returns_jobs_and_steps(__args: Args) -> Object {
                     object::str_("987654321"),
                 ]),
             ),
-            "unit/test_github_actions_handler.py:186",
+            "unit/test_github_actions_handler.py:207",
             None,
         );
         r#run = object::getattr(&object::local(&r#response, "response"), "run");
@@ -797,7 +797,7 @@ fn r#test_run_detail_returns_jobs_and_steps(__args: Args) -> Object {
                     __left
                 }
             },
-            "unit/test_github_actions_handler.py:188",
+            "unit/test_github_actions_handler.py:209",
             None,
         );
         object::assert_(
@@ -815,7 +815,7 @@ fn r#test_run_detail_returns_jobs_and_steps(__args: Args) -> Object {
                     __left
                 }
             },
-            "unit/test_github_actions_handler.py:189",
+            "unit/test_github_actions_handler.py:210",
             None,
         );
         let __values7 = object::unpack(&object::getattr(&object::local(&r#run, "run"), "jobs"), 1);
@@ -833,7 +833,7 @@ fn r#test_run_detail_returns_jobs_and_steps(__args: Args) -> Object {
                     object::str_("failure"),
                 ]),
             ),
-            "unit/test_github_actions_handler.py:191",
+            "unit/test_github_actions_handler.py:212",
             None,
         );
         object::assert_(
@@ -851,7 +851,7 @@ fn r#test_run_detail_returns_jobs_and_steps(__args: Args) -> Object {
                 },
                 &object::list(vec![object::str_("Set up job"), object::str_("Run lint")]),
             ),
-            "unit/test_github_actions_handler.py:192",
+            "unit/test_github_actions_handler.py:213",
             None,
         );
         object::assert_(
@@ -865,7 +865,7 @@ fn r#test_run_detail_returns_jobs_and_steps(__args: Args) -> Object {
                 ),
                 &object::str_("2026-11-19T10:00:13Z"),
             ),
-            "unit/test_github_actions_handler.py:193",
+            "unit/test_github_actions_handler.py:214",
             None,
         );
         object::assert_(
@@ -879,7 +879,7 @@ fn r#test_run_detail_returns_jobs_and_steps(__args: Args) -> Object {
                 ),
                 &object::str_(""),
             ),
-            "unit/test_github_actions_handler.py:194",
+            "unit/test_github_actions_handler.py:215",
             None,
         );
         object::assert_(
@@ -888,7 +888,7 @@ fn r#test_run_detail_returns_jobs_and_steps(__args: Args) -> Object {
                 "endswith",
                 Args::new(vec![object::str_("/job/111")], vec![]),
             ),
-            "unit/test_github_actions_handler.py:195",
+            "unit/test_github_actions_handler.py:216",
             None,
         );
         Object::None
@@ -938,7 +938,7 @@ fn r#test_run_detail_while_running_has_empty_conclusion(__args: Args) -> Object 
                 &object::getattr(&object::local(&r#response, "response"), "run"),
                 &Object::None,
             ),
-            "unit/test_github_actions_handler.py:204",
+            "unit/test_github_actions_handler.py:227",
             None,
         );
         object::assert_(
@@ -955,7 +955,7 @@ fn r#test_run_detail_while_running_has_empty_conclusion(__args: Args) -> Object 
                 ]),
                 &object::tuple(vec![object::str_("in_progress"), object::str_("")]),
             ),
-            "unit/test_github_actions_handler.py:205",
+            "unit/test_github_actions_handler.py:228",
             None,
         );
         Object::None
@@ -993,7 +993,7 @@ fn r#test_run_detail_rejects_invalid_payloads(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#response, "response"), "status"),
                 &object::str_("error"),
             ),
-            "unit/test_github_actions_handler.py:214",
+            "unit/test_github_actions_handler.py:239",
             None,
         );
         object::assert_(
@@ -1001,7 +1001,7 @@ fn r#test_run_detail_rejects_invalid_payloads(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#response, "response"), "run"),
                 &Object::None,
             ),
-            "unit/test_github_actions_handler.py:215",
+            "unit/test_github_actions_handler.py:240",
             None,
         );
         Object::None
@@ -1038,7 +1038,7 @@ fn r#test_run_detail_reports_errors(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#response, "response"), "status"),
                 &object::str_("error"),
             ),
-            "unit/test_github_actions_handler.py:223",
+            "unit/test_github_actions_handler.py:248",
             None,
         );
         object::assert_(
@@ -1046,7 +1046,7 @@ fn r#test_run_detail_reports_errors(__args: Args) -> Object {
                 &object::str_("could not find run"),
                 &object::getattr(&object::local(&r#response, "response"), "message"),
             ),
-            "unit/test_github_actions_handler.py:224",
+            "unit/test_github_actions_handler.py:249",
             None,
         );
         Object::None
@@ -1092,7 +1092,7 @@ fn r#test_job_log_returns_the_text(__args: Args) -> Object {
                     object::str_("--log"),
                 ]),
             ),
-            "unit/test_github_actions_handler.py:232",
+            "unit/test_github_actions_handler.py:257",
             None,
         );
         object::assert_(
@@ -1108,7 +1108,7 @@ fn r#test_job_log_returns_the_text(__args: Args) -> Object {
                     Object::Bool(false),
                 ]),
             ),
-            "unit/test_github_actions_handler.py:233",
+            "unit/test_github_actions_handler.py:258",
             None,
         );
         Object::None
@@ -1157,7 +1157,7 @@ fn r#test_job_log_keeps_the_end_when_truncating(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#response, "response"), "truncated"),
                 &Object::Bool(true),
             ),
-            "unit/test_github_actions_handler.py:246",
+            "unit/test_github_actions_handler.py:273",
             None,
         );
         object::assert_(
@@ -1174,7 +1174,7 @@ fn r#test_job_log_keeps_the_end_when_truncating(__args: Args) -> Object {
                 ),
                 &object::name("backend.api.handlers.github._MAX_LOG_CHARS"),
             ),
-            "unit/test_github_actions_handler.py:247",
+            "unit/test_github_actions_handler.py:274",
             None,
         );
         object::assert_(
@@ -1183,7 +1183,7 @@ fn r#test_job_log_keeps_the_end_when_truncating(__args: Args) -> Object {
                 "endswith",
                 Args::new(vec![object::str_("fim com a falha")], vec![]),
             ),
-            "unit/test_github_actions_handler.py:248",
+            "unit/test_github_actions_handler.py:275",
             None,
         );
         object::assert_(
@@ -1191,7 +1191,7 @@ fn r#test_job_log_keeps_the_end_when_truncating(__args: Args) -> Object {
                 &object::str_("inicio"),
                 &object::getattr(&object::local(&r#response, "response"), "log"),
             ),
-            "unit/test_github_actions_handler.py:249",
+            "unit/test_github_actions_handler.py:276",
             None,
         );
         Object::None
@@ -1232,7 +1232,7 @@ fn r#test_job_log_of_a_running_job_is_an_error_not_an_empty_log(__args: Args) ->
                 &object::getattr(&object::local(&r#response, "response"), "status"),
                 &object::str_("error"),
             ),
-            "unit/test_github_actions_handler.py:259",
+            "unit/test_github_actions_handler.py:286",
             None,
         );
         object::assert_(
@@ -1240,7 +1240,7 @@ fn r#test_job_log_of_a_running_job_is_an_error_not_an_empty_log(__args: Args) ->
                 &object::getattr(&object::local(&r#response, "response"), "log"),
                 &object::str_(""),
             ),
-            "unit/test_github_actions_handler.py:260",
+            "unit/test_github_actions_handler.py:287",
             None,
         );
         Object::None
@@ -1298,7 +1298,7 @@ fn r#test_workflows_are_listed(__args: Args) -> Object {
                 ),
                 &object::list(vec![object::str_("workflow"), object::str_("list")]),
             ),
-            "unit/test_github_actions_handler.py:280",
+            "unit/test_github_actions_handler.py:307",
             None,
         );
         object::assert_(
@@ -1325,7 +1325,7 @@ fn r#test_workflows_are_listed(__args: Args) -> Object {
                     object::str_("active"),
                 ])]),
             ),
-            "unit/test_github_actions_handler.py:281",
+            "unit/test_github_actions_handler.py:308",
             None,
         );
         Object::None
@@ -1361,7 +1361,7 @@ fn r#test_workflows_report_gh_unavailable(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#response, "response"), "status"),
                 &object::str_("unavailable"),
             ),
-            "unit/test_github_actions_handler.py:291",
+            "unit/test_github_actions_handler.py:318",
             None,
         );
         Object::None
@@ -1435,7 +1435,7 @@ fn r#test_the_actions_routes_only_read(__args: Args) -> Object {
     }
     object::assert_(
         &object::local(&r#methods, "methods"),
-        "unit/test_github_actions_handler.py:301",
+        "unit/test_github_actions_handler.py:328",
         None,
     );
     object::assert_(
@@ -1461,7 +1461,7 @@ fn r#test_the_actions_routes_only_read(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_github_actions_handler.py:302",
+        "unit/test_github_actions_handler.py:329",
         None,
     );
     Object::None

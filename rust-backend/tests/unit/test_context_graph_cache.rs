@@ -30,7 +30,7 @@ fn r#TestBodyContent__test_no_frontmatter_returns_original(__args: Args) -> Obje
             ),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_context_graph_cache.py:22",
+        "unit/test_context_graph_cache.py:25",
         None,
     );
     Object::None
@@ -53,7 +53,7 @@ fn r#TestBodyContent__test_strips_yaml_frontmatter(__args: Args) -> Object {
             &object::bytes(&[116u8, 105u8, 116u8, 108u8, 101u8, 58u8]),
             &object::local(&r#result, "result"),
         ),
-        "unit/test_context_graph_cache.py:29",
+        "unit/test_context_graph_cache.py:32",
         None,
     );
     object::assert_(
@@ -61,7 +61,7 @@ fn r#TestBodyContent__test_strips_yaml_frontmatter(__args: Args) -> Object {
             &object::bytes(&[66u8, 111u8, 100u8, 121u8]),
             &object::local(&r#result, "result"),
         ),
-        "unit/test_context_graph_cache.py:30",
+        "unit/test_context_graph_cache.py:33",
         None,
     );
     Object::None
@@ -83,7 +83,7 @@ fn r#TestBodyContent__test_unclosed_frontmatter_returns_original(__args: Args) -
             ),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_context_graph_cache.py:36",
+        "unit/test_context_graph_cache.py:39",
         None,
     );
     Object::None
@@ -105,7 +105,7 @@ fn r#TestBodyContent__test_dashes_in_middle_not_treated_as_frontmatter(__args: A
             ),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_context_graph_cache.py:42",
+        "unit/test_context_graph_cache.py:45",
         None,
     );
     Object::None
@@ -193,7 +193,7 @@ fn r#TestFileHash__test_consistent_hash(__args: Args) -> Object {
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#h1, "h1"), &object::local(&r#h2, "h2")),
-        "unit/test_context_graph_cache.py:53",
+        "unit/test_context_graph_cache.py:56",
         None,
     );
     object::assert_(
@@ -204,7 +204,7 @@ fn r#TestFileHash__test_consistent_hash(__args: Args) -> Object {
             ),
             &Object::Int(64),
         ),
-        "unit/test_context_graph_cache.py:54",
+        "unit/test_context_graph_cache.py:57",
         None,
     );
     Object::None
@@ -262,7 +262,7 @@ fn r#TestFileHash__test_different_content_different_hash(__args: Args) -> Object
                 ),
             ),
         ),
-        "unit/test_context_graph_cache.py:63",
+        "unit/test_context_graph_cache.py:66",
         None,
     );
     Object::None
@@ -351,7 +351,7 @@ fn r#TestFileHash__test_md_file_strips_frontmatter_for_hash(__args: Args) -> Obj
             ),
             &Object::Int(64),
         ),
-        "unit/test_context_graph_cache.py:83",
+        "unit/test_context_graph_cache.py:86",
         None,
     );
     object::assert_(
@@ -362,7 +362,7 @@ fn r#TestFileHash__test_md_file_strips_frontmatter_for_hash(__args: Args) -> Obj
             ),
             &Object::Int(64),
         ),
-        "unit/test_context_graph_cache.py:84",
+        "unit/test_context_graph_cache.py:87",
         None,
     );
     Object::None
@@ -408,7 +408,7 @@ fn r#TestFileHash__test_stat_cache_fastpath(__args: Args) -> Object {
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#h1, "h1"), &object::local(&r#h2, "h2")),
-        "unit/test_context_graph_cache.py:95",
+        "unit/test_context_graph_cache.py:98",
         None,
     );
     Object::None
@@ -483,7 +483,7 @@ fn r#TestCacheDir__test_creates_ast_dir(__args: Args) -> Object {
             "exists",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_context_graph_cache.py:106",
+        "unit/test_context_graph_cache.py:109",
         None,
     );
     object::assert_(
@@ -494,7 +494,7 @@ fn r#TestCacheDir__test_creates_ast_dir(__args: Args) -> Object {
                 Args::new(vec![object::local(&r#d, "d")], vec![]),
             ),
         ),
-        "unit/test_context_graph_cache.py:107",
+        "unit/test_context_graph_cache.py:110",
         None,
     );
     Object::None
@@ -523,7 +523,7 @@ fn r#TestCacheDir__test_creates_semantic_dir(__args: Args) -> Object {
             "exists",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_context_graph_cache.py:116",
+        "unit/test_context_graph_cache.py:119",
         None,
     );
     object::assert_(
@@ -534,7 +534,7 @@ fn r#TestCacheDir__test_creates_semantic_dir(__args: Args) -> Object {
                 Args::new(vec![object::local(&r#d, "d")], vec![]),
             ),
         ),
-        "unit/test_context_graph_cache.py:117",
+        "unit/test_context_graph_cache.py:120",
         None,
     );
     Object::None
@@ -622,21 +622,26 @@ fn r#TestLoadAndSaveCached__test_save_and_load_roundtrip(__args: Args) -> Object
     );
     object::assert_(
         &object::is_not(&object::local(&r#result, "result"), &Object::None),
-        "unit/test_context_graph_cache.py:131",
+        "unit/test_context_graph_cache.py:137",
         None,
     );
     object::assert_(
         &object::cmp_eq(
-            &object::getitem(
-                &object::getitem(
-                    &object::getitem(&object::local(&r#result, "result"), &object::str_("nodes")),
-                    &Object::Int(0),
+            &object::call(
+                &object::name("tests.json_values.dig"),
+                Args::new(
+                    vec![
+                        object::local(&r#result, "result"),
+                        object::str_("nodes"),
+                        Object::Int(0),
+                        object::str_("id"),
+                    ],
+                    vec![],
                 ),
-                &object::str_("id"),
             ),
             &object::str_("x"),
         ),
-        "unit/test_context_graph_cache.py:132",
+        "unit/test_context_graph_cache.py:138",
         None,
     );
     Object::None
@@ -672,7 +677,7 @@ fn r#TestLoadAndSaveCached__test_load_returns_none_on_cache_miss(__args: Args) -
             ),
             &Object::None,
         ),
-        "unit/test_context_graph_cache.py:139",
+        "unit/test_context_graph_cache.py:145",
         None,
     );
     Object::None
@@ -700,7 +705,7 @@ fn r#TestLoadAndSaveCached__test_load_returns_none_when_file_missing(__args: Arg
             ),
             &Object::None,
         ),
-        "unit/test_context_graph_cache.py:145",
+        "unit/test_context_graph_cache.py:151",
         None,
     );
     Object::None
@@ -784,7 +789,7 @@ fn r#TestCachedFiles__test_empty_when_no_cache(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_context_graph_cache.py:158",
+        "unit/test_context_graph_cache.py:164",
         None,
     );
     Object::None
@@ -836,7 +841,7 @@ fn r#TestCachedFiles__test_includes_saved_hash(__args: Args) -> Object {
                 Args::new(vec![object::local(&r#tmp_path, "tmp_path")], vec![]),
             ),
         ),
-        "unit/test_context_graph_cache.py:171",
+        "unit/test_context_graph_cache.py:177",
         None,
     );
     Object::None
@@ -911,7 +916,7 @@ fn r#TestClearCache__test_clear_removes_all_entries(__args: Args) -> Object {
             ),
             &Object::Int(0),
         ),
-        "unit/test_context_graph_cache.py:185",
+        "unit/test_context_graph_cache.py:191",
         None,
     );
     object::call(
@@ -932,7 +937,7 @@ fn r#TestClearCache__test_clear_removes_all_entries(__args: Args) -> Object {
             ),
             &Object::Int(0),
         ),
-        "unit/test_context_graph_cache.py:188",
+        "unit/test_context_graph_cache.py:194",
         None,
     );
     Object::None
@@ -1000,26 +1005,34 @@ fn r#TestRelativizeAndAbsolutize__test_relativize_then_absolutize_roundtrip(
             vec![],
         ),
     );
-    r#rel = object::getitem(
-        &object::getitem(
-            &object::getitem(
-                &object::local(&r#payload, "payload"),
-                &object::str_("nodes"),
-            ),
-            &Object::Int(0),
+    r#rel = object::call(
+        &object::name("tests.json_values.dig"),
+        Args::new(
+            vec![
+                object::local(&r#payload, "payload"),
+                object::str_("nodes"),
+                Object::Int(0),
+                object::str_("source_file"),
+            ],
+            vec![],
         ),
-        &object::str_("source_file"),
     );
     object::assert_(
         &object::not(&object::call_method(
             &object::call(
                 &object::name("pathlib.Path"),
-                Args::new(vec![object::local(&r#rel, "rel")], vec![]),
+                Args::new(
+                    vec![object::call(
+                        &object::name("tests.json_values.as_str"),
+                        Args::new(vec![object::local(&r#rel, "rel")], vec![]),
+                    )],
+                    vec![],
+                ),
             ),
             "is_absolute",
             Args::new(vec![], vec![]),
         )),
-        "unit/test_context_graph_cache.py:202",
+        "unit/test_context_graph_cache.py:212",
         None,
     );
     object::call(
@@ -1032,26 +1045,34 @@ fn r#TestRelativizeAndAbsolutize__test_relativize_then_absolutize_roundtrip(
             vec![],
         ),
     );
-    r#restored = object::getitem(
-        &object::getitem(
-            &object::getitem(
-                &object::local(&r#payload, "payload"),
-                &object::str_("nodes"),
-            ),
-            &Object::Int(0),
+    r#restored = object::call(
+        &object::name("tests.json_values.dig"),
+        Args::new(
+            vec![
+                object::local(&r#payload, "payload"),
+                object::str_("nodes"),
+                Object::Int(0),
+                object::str_("source_file"),
+            ],
+            vec![],
         ),
-        &object::str_("source_file"),
     );
     object::assert_(
         &object::call_method(
             &object::call(
                 &object::name("pathlib.Path"),
-                Args::new(vec![object::local(&r#restored, "restored")], vec![]),
+                Args::new(
+                    vec![object::call(
+                        &object::name("tests.json_values.as_str"),
+                        Args::new(vec![object::local(&r#restored, "restored")], vec![]),
+                    )],
+                    vec![],
+                ),
             ),
             "is_absolute",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_context_graph_cache.py:206",
+        "unit/test_context_graph_cache.py:216",
         None,
     );
     Object::None
@@ -1086,19 +1107,21 @@ fn r#TestRelativizeAndAbsolutize__test_relative_source_file_not_modified_by_rela
     );
     object::assert_(
         &object::cmp_eq(
-            &object::getitem(
-                &object::getitem(
-                    &object::getitem(
-                        &object::local(&r#payload, "payload"),
-                        &object::str_("nodes"),
-                    ),
-                    &Object::Int(0),
+            &object::call(
+                &object::name("tests.json_values.dig"),
+                Args::new(
+                    vec![
+                        object::local(&r#payload, "payload"),
+                        object::str_("nodes"),
+                        Object::Int(0),
+                        object::str_("source_file"),
+                    ],
+                    vec![],
                 ),
-                &object::str_("source_file"),
             ),
             &object::str_("src/auth.py"),
         ),
-        "unit/test_context_graph_cache.py:219",
+        "unit/test_context_graph_cache.py:229",
         None,
     );
     Object::None
@@ -1140,19 +1163,21 @@ fn r#TestRelativizeAndAbsolutize__test_out_of_root_path_unchanged(__args: Args) 
     );
     object::assert_(
         &object::cmp_eq(
-            &object::getitem(
-                &object::getitem(
-                    &object::getitem(
-                        &object::local(&r#payload, "payload"),
-                        &object::str_("nodes"),
-                    ),
-                    &Object::Int(0),
+            &object::call(
+                &object::name("tests.json_values.dig"),
+                Args::new(
+                    vec![
+                        object::local(&r#payload, "payload"),
+                        object::str_("nodes"),
+                        Object::Int(0),
+                        object::str_("source_file"),
+                    ],
+                    vec![],
                 ),
-                &object::str_("source_file"),
             ),
             &object::local(&r#other_drive, "other_drive"),
         ),
-        "unit/test_context_graph_cache.py:231",
+        "unit/test_context_graph_cache.py:241",
         None,
     );
     Object::None
@@ -1201,7 +1226,7 @@ fn r#TestCheckSemanticCache__test_all_uncached_when_empty(__args: Args) -> Objec
             ),
             &object::getitem(&object::local(&r#sem_result, "sem_result"), &Object::Int(3)),
         ),
-        "unit/test_context_graph_cache.py:241",
+        "unit/test_context_graph_cache.py:251",
         None,
     );
     object::assert_(
@@ -1209,7 +1234,7 @@ fn r#TestCheckSemanticCache__test_all_uncached_when_empty(__args: Args) -> Objec
             &object::getitem(&object::local(&r#sem_result, "sem_result"), &Object::Int(0)),
             &object::list(vec![]),
         ),
-        "unit/test_context_graph_cache.py:242",
+        "unit/test_context_graph_cache.py:252",
         None,
     );
     Object::None
@@ -1288,7 +1313,7 @@ fn r#TestCheckSemanticCache__test_cached_file_merged(__args: Args) -> Object {
             &object::local(&r#uncached, "uncached"),
             &object::list(vec![]),
         ),
-        "unit/test_context_graph_cache.py:260",
+        "unit/test_context_graph_cache.py:270",
         None,
     );
     object::assert_(
@@ -1310,7 +1335,7 @@ fn r#TestCheckSemanticCache__test_cached_file_merged(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_context_graph_cache.py:261",
+        "unit/test_context_graph_cache.py:271",
         None,
     );
     Object::None
@@ -1381,7 +1406,7 @@ fn r#TestSaveSemanticCache__test_saves_nodes_by_source_file(__args: Args) -> Obj
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#count, "count"), &Object::Int(1)),
-        "unit/test_context_graph_cache.py:272",
+        "unit/test_context_graph_cache.py:282",
         None,
     );
     Object::None
@@ -1417,7 +1442,7 @@ fn r#TestSaveSemanticCache__test_non_existent_file_not_saved(__args: Args) -> Ob
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#count, "count"), &Object::Int(0)),
-        "unit/test_context_graph_cache.py:279",
+        "unit/test_context_graph_cache.py:291",
         None,
     );
     Object::None
@@ -1442,7 +1467,7 @@ fn r#TestSaveSemanticCache__test_empty_source_file_skipped(__args: Args) -> Obje
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#count, "count"), &Object::Int(0)),
-        "unit/test_context_graph_cache.py:285",
+        "unit/test_context_graph_cache.py:297",
         None,
     );
     Object::None
@@ -1556,7 +1581,7 @@ fn r#TestCleanupStaleAstEntries__test_removes_old_version_dirs(__args: Args) -> 
             "exists",
             Args::new(vec![], vec![]),
         )),
-        "unit/test_context_graph_cache.py:303",
+        "unit/test_context_graph_cache.py:315",
         None,
     );
     object::assert_(
@@ -1565,7 +1590,7 @@ fn r#TestCleanupStaleAstEntries__test_removes_old_version_dirs(__args: Args) -> 
             "exists",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_context_graph_cache.py:304",
+        "unit/test_context_graph_cache.py:316",
         None,
     );
     Object::None

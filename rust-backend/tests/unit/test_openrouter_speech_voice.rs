@@ -85,7 +85,9 @@ fn r#_Client____aenter__(__args: Args) -> Object {
 
 fn r#_Client____aexit__(__args: Args) -> Object {
     let mut self__ = __args.bind(0, "self", None);
-    let mut r#_a = __args.rest(1);
+    let mut r#_exc_type = __args.bind(1, "_exc_type", None);
+    let mut r#_exc = __args.bind(2, "_exc", None);
+    let mut r#_traceback = __args.bind(3, "_traceback", None);
     object::coroutine(move || {
         Object::None;
         Object::None
@@ -157,7 +159,7 @@ fn r#test_usa_a_primeira_voz_declarada_pelo_modelo(__args: Args) -> Object {
                 )),
                 &object::str_("af_alloy"),
             ),
-            "unit/test_openrouter_speech_voice.py:42",
+            "unit/test_openrouter_speech_voice.py:50",
             None,
         );
         object::assert_(
@@ -168,7 +170,7 @@ fn r#test_usa_a_primeira_voz_declarada_pelo_modelo(__args: Args) -> Object {
                 )),
                 &object::str_("Zephyr"),
             ),
-            "unit/test_openrouter_speech_voice.py:43",
+            "unit/test_openrouter_speech_voice.py:51",
             None,
         );
         Object::None
@@ -211,7 +213,7 @@ fn r#test_modelo_desconhecido_ou_sem_rede_cai_em_alloy(__args: Args) -> Object {
                 )),
                 &object::str_("alloy"),
             ),
-            "unit/test_openrouter_speech_voice.py:52",
+            "unit/test_openrouter_speech_voice.py:60",
             None,
         );
         r#_Broken = classes::class(
@@ -266,7 +268,7 @@ fn r#test_modelo_desconhecido_ou_sem_rede_cai_em_alloy(__args: Args) -> Object {
                 )),
                 &object::str_("alloy"),
             ),
-            "unit/test_openrouter_speech_voice.py:60",
+            "unit/test_openrouter_speech_voice.py:68",
             None,
         );
         Object::None
@@ -324,7 +326,7 @@ fn r#test_lista_de_modelos_de_fala_traz_as_vozes(__args: Args) -> Object {
                     object::str_("google/gemini-3.8-flash-tts"),
                 ]),
             ),
-            "unit/test_openrouter_speech_voice.py:72",
+            "unit/test_openrouter_speech_voice.py:80",
             None,
         );
         object::assert_(
@@ -335,7 +337,7 @@ fn r#test_lista_de_modelos_de_fala_traz_as_vozes(__args: Args) -> Object {
                 ),
                 &object::list(vec![object::str_("af_alloy"), object::str_("af_bella")]),
             ),
-            "unit/test_openrouter_speech_voice.py:76",
+            "unit/test_openrouter_speech_voice.py:84",
             None,
         );
         Object::None

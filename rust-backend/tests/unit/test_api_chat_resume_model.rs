@@ -30,7 +30,7 @@ fn r#test_usage_token_count_excludes_non_integer_values(__args: Args) -> Object 
             ),
             &Object::Int(12),
         ),
-        "unit/test_api_chat_resume_model.py:30",
+        "unit/test_api_chat_resume_model.py:31",
         None,
     );
     object::assert_(
@@ -47,7 +47,7 @@ fn r#test_usage_token_count_excludes_non_integer_values(__args: Args) -> Object 
             ),
             &Object::None,
         ),
-        "unit/test_api_chat_resume_model.py:31",
+        "unit/test_api_chat_resume_model.py:32",
         None,
     );
     object::assert_(
@@ -64,7 +64,7 @@ fn r#test_usage_token_count_excludes_non_integer_values(__args: Args) -> Object 
             ),
             &Object::None,
         ),
-        "unit/test_api_chat_resume_model.py:32",
+        "unit/test_api_chat_resume_model.py:33",
         None,
     );
     Object::None
@@ -250,7 +250,7 @@ fn r#TestResumeChatUsesSameNativeAgentAsStreamChat__test_resume_reidrata_modo_e_
         r#selector = __values1[1].clone();
         object::assert_(
             &object::cmp_eq(&object::local(&r#mode, "mode"), &object::str_("bypass")),
-            "unit/test_api_chat_resume_model.py:91",
+            "unit/test_api_chat_resume_model.py:92",
             None,
         );
         object::assert_(
@@ -264,7 +264,7 @@ fn r#TestResumeChatUsesSameNativeAgentAsStreamChat__test_resume_reidrata_modo_e_
                     ),
                 ]),
             ),
-            "unit/test_api_chat_resume_model.py:92",
+            "unit/test_api_chat_resume_model.py:93",
             None,
         );
         object::assert_(
@@ -275,7 +275,7 @@ fn r#TestResumeChatUsesSameNativeAgentAsStreamChat__test_resume_reidrata_modo_e_
                 ),
                 &object::str_("bypass"),
             ),
-            "unit/test_api_chat_resume_model.py:96",
+            "unit/test_api_chat_resume_model.py:97",
             None,
         );
         object::assert_(
@@ -286,7 +286,7 @@ fn r#TestResumeChatUsesSameNativeAgentAsStreamChat__test_resume_reidrata_modo_e_
                 ),
                 &object::local(&r#selector, "selector"),
             ),
-            "unit/test_api_chat_resume_model.py:97",
+            "unit/test_api_chat_resume_model.py:98",
             None,
         );
         object::call(
@@ -703,7 +703,7 @@ fn r#TestResumeChatUsesSameNativeAgentAsStreamChat__test_resume_chat_repassa_mod
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_api_chat_resume_model.py:202",
+            "unit/test_api_chat_resume_model.py:205",
             None,
         );
         let __values6 = object::unpack(
@@ -720,7 +720,7 @@ fn r#TestResumeChatUsesSameNativeAgentAsStreamChat__test_resume_chat_repassa_mod
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_api_chat_resume_model.py:205",
+            "unit/test_api_chat_resume_model.py:208",
             None,
         );
         object::assert_(
@@ -734,7 +734,7 @@ fn r#TestResumeChatUsesSameNativeAgentAsStreamChat__test_resume_chat_repassa_mod
                     &object::str_("chat_mode"),
                 ),
             ),
-            "unit/test_api_chat_resume_model.py:206",
+            "unit/test_api_chat_resume_model.py:209",
             None,
         );
         object::assert_(
@@ -748,7 +748,7 @@ fn r#TestResumeChatUsesSameNativeAgentAsStreamChat__test_resume_chat_repassa_mod
                     &object::str_("workspace_id"),
                 ),
             ),
-            "unit/test_api_chat_resume_model.py:207",
+            "unit/test_api_chat_resume_model.py:210",
             None,
         );
         r#resume_loop_config = object::getitem(
@@ -769,7 +769,7 @@ fn r#TestResumeChatUsesSameNativeAgentAsStreamChat__test_resume_chat_repassa_mod
                 ),
                 &Object::Int(1234),
             ),
-            "unit/test_api_chat_resume_model.py:210",
+            "unit/test_api_chat_resume_model.py:213",
             None,
         );
         object::assert_(
@@ -780,7 +780,7 @@ fn r#TestResumeChatUsesSameNativeAgentAsStreamChat__test_resume_chat_repassa_mod
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_api_chat_resume_model.py:211",
+            "unit/test_api_chat_resume_model.py:214",
             None,
         );
         Object::None
@@ -1054,7 +1054,7 @@ fn r#TestResumeChatUsesSameNativeAgentAsStreamChat__test_resume_chat_sem_turno_a
                 ),
                 &Object::Int(409),
             ),
-            "unit/test_api_chat_resume_model.py:277",
+            "unit/test_api_chat_resume_model.py:282",
             None,
         );
         object::assert_(
@@ -1065,7 +1065,7 @@ fn r#TestResumeChatUsesSameNativeAgentAsStreamChat__test_resume_chat_sem_turno_a
                 ),
                 &object::str_("HITL interrupt is no longer pending"),
             ),
-            "unit/test_api_chat_resume_model.py:278",
+            "unit/test_api_chat_resume_model.py:283",
             None,
         );
         object::assert_(
@@ -1073,7 +1073,7 @@ fn r#TestResumeChatUsesSameNativeAgentAsStreamChat__test_resume_chat_sem_turno_a
                 &object::local(&r#get_native_agent_calls, "get_native_agent_calls"),
                 &object::list(vec![]),
             ),
-            "unit/test_api_chat_resume_model.py:279",
+            "unit/test_api_chat_resume_model.py:284",
             None,
         );
         Object::None

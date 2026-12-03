@@ -93,7 +93,7 @@ fn r#test_transcreve_audio_com_sucesso(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "text"),
             &object::str_("olá, isso é um teste"),
         ),
-        "unit/test_api_chat_transcribe.py:42",
+        "unit/test_api_chat_transcribe.py:49",
         None,
     );
     Object::None
@@ -148,7 +148,7 @@ fn r#test_modo_local_nao_chama_provider_remoto(__args: Args) -> Object {
                             45u8, 98u8, 121u8, 116u8, 101u8, 115u8,
                         ]),
                     ),
-                    "unit/test_api_chat_transcribe.py:57",
+                    "unit/test_api_chat_transcribe.py:64",
                     None,
                 );
                 object::assert_(
@@ -156,7 +156,7 @@ fn r#test_modo_local_nao_chama_provider_remoto(__args: Args) -> Object {
                         &object::local(&r#filename, "filename"),
                         &object::str_("ditado.webm"),
                     ),
-                    "unit/test_api_chat_transcribe.py:58",
+                    "unit/test_api_chat_transcribe.py:65",
                     None,
                 );
                 object::assert_(
@@ -164,12 +164,12 @@ fn r#test_modo_local_nao_chama_provider_remoto(__args: Args) -> Object {
                         &object::local(&r#mime_type, "mime_type"),
                         &object::str_("audio/webm"),
                     ),
-                    "unit/test_api_chat_transcribe.py:59",
+                    "unit/test_api_chat_transcribe.py:66",
                     None,
                 );
                 object::assert_(
                     &object::cmp_eq(&object::local(&r#language, "language"), &object::str_("")),
-                    "unit/test_api_chat_transcribe.py:60",
+                    "unit/test_api_chat_transcribe.py:67",
                     None,
                 );
                 return object::str_("transcrição local");
@@ -228,7 +228,7 @@ fn r#test_modo_local_nao_chama_provider_remoto(__args: Args) -> Object {
             &object::getattr(&object::local(&r#result, "result"), "text"),
             &object::str_("transcrição local"),
         ),
-        "unit/test_api_chat_transcribe.py:69",
+        "unit/test_api_chat_transcribe.py:76",
         None,
     );
     object::call_method(
@@ -285,7 +285,7 @@ fn r#test_readiness_local_expoe_dependencia_e_cache_sem_tocar_modelo(__args: Arg
             &object::local(&r#result, "result"),
             &object::local(&r#readiness, "readiness"),
         ),
-        "unit/test_api_chat_transcribe.py:90",
+        "unit/test_api_chat_transcribe.py:97",
         None,
     );
     Object::None
@@ -343,7 +343,7 @@ fn r#test_readiness_probe_usa_caminho_explicito(__args: Args) -> Object {
             &object::local(&r#result, "result"),
             &object::local(&r#readiness, "readiness"),
         ),
-        "unit/test_api_chat_transcribe.py:111",
+        "unit/test_api_chat_transcribe.py:118",
         None,
     );
     Object::None
@@ -405,7 +405,7 @@ fn r#test_local_transcription_readiness_distingue_runtime_de_modelo_cacheado(
             ),
             &Object::Bool(true),
         ),
-        "unit/test_api_chat_transcribe.py:131",
+        "unit/test_api_chat_transcribe.py:138",
         None,
     );
     object::assert_(
@@ -416,7 +416,7 @@ fn r#test_local_transcription_readiness_distingue_runtime_de_modelo_cacheado(
             ),
             &Object::Bool(false),
         ),
-        "unit/test_api_chat_transcribe.py:132",
+        "unit/test_api_chat_transcribe.py:139",
         None,
     );
     object::assert_(
@@ -427,7 +427,7 @@ fn r#test_local_transcription_readiness_distingue_runtime_de_modelo_cacheado(
             ),
             &Object::Bool(false),
         ),
-        "unit/test_api_chat_transcribe.py:133",
+        "unit/test_api_chat_transcribe.py:140",
         None,
     );
     r#snapshot = object::div(
@@ -476,7 +476,7 @@ fn r#test_local_transcription_readiness_distingue_runtime_de_modelo_cacheado(
             ),
             &Object::Bool(true),
         ),
-        "unit/test_api_chat_transcribe.py:146",
+        "unit/test_api_chat_transcribe.py:153",
         None,
     );
     object::assert_(
@@ -487,7 +487,7 @@ fn r#test_local_transcription_readiness_distingue_runtime_de_modelo_cacheado(
             ),
             &Object::Bool(true),
         ),
-        "unit/test_api_chat_transcribe.py:147",
+        "unit/test_api_chat_transcribe.py:154",
         None,
     );
     object::assert_(
@@ -495,7 +495,7 @@ fn r#test_local_transcription_readiness_distingue_runtime_de_modelo_cacheado(
             &object::getitem(&object::local(&r#cached, "cached"), &object::str_("ready")),
             &Object::Bool(false),
         ),
-        "unit/test_api_chat_transcribe.py:148",
+        "unit/test_api_chat_transcribe.py:155",
         None,
     );
     object::assert_(
@@ -506,7 +506,7 @@ fn r#test_local_transcription_readiness_distingue_runtime_de_modelo_cacheado(
             ),
             &Object::Bool(false),
         ),
-        "unit/test_api_chat_transcribe.py:149",
+        "unit/test_api_chat_transcribe.py:156",
         None,
     );
     object::assert_(
@@ -517,7 +517,7 @@ fn r#test_local_transcription_readiness_distingue_runtime_de_modelo_cacheado(
             ),
             &Object::Bool(false),
         ),
-        "unit/test_api_chat_transcribe.py:150",
+        "unit/test_api_chat_transcribe.py:157",
         None,
     );
     Object::None
@@ -648,10 +648,7 @@ fn r#test_local_transcription_probe_runs_cached_model_without_network(__args: Ar
                                 &object::name("builtins.iter"),
                                 Args::new(vec![object::tuple(vec![])], vec![]),
                             ),
-                            object::call(
-                                &object::name("builtins.object"),
-                                Args::new(vec![], vec![]),
-                            ),
+                            Object::None,
                         ]);
                         Object::None
                     }
@@ -688,7 +685,7 @@ fn r#test_local_transcription_probe_runs_cached_model_without_network(__args: Ar
             ),
             &object::str_("ready"),
         ),
-        "unit/test_api_chat_transcribe.py:193",
+        "unit/test_api_chat_transcribe.py:202",
         None,
     );
     object::assert_(
@@ -699,7 +696,7 @@ fn r#test_local_transcription_probe_runs_cached_model_without_network(__args: Ar
             ),
             &Object::Bool(true),
         ),
-        "unit/test_api_chat_transcribe.py:194",
+        "unit/test_api_chat_transcribe.py:203",
         None,
     );
     object::assert_(
@@ -713,7 +710,7 @@ fn r#test_local_transcription_probe_runs_cached_model_without_network(__args: Ar
                 Args::new(vec![object::local(&r#snapshot, "snapshot")], vec![]),
             ),
         ),
-        "unit/test_api_chat_transcribe.py:195",
+        "unit/test_api_chat_transcribe.py:204",
         None,
     );
     object::assert_(
@@ -724,7 +721,7 @@ fn r#test_local_transcription_probe_runs_cached_model_without_network(__args: Ar
             ),
             &Object::Bool(false),
         ),
-        "unit/test_api_chat_transcribe.py:196",
+        "unit/test_api_chat_transcribe.py:205",
         None,
     );
     Object::None
@@ -771,7 +768,7 @@ fn r#test_local_transcription_probe_does_not_load_or_download_missing_model(
             ),
             &object::str_("model_missing"),
         ),
-        "unit/test_api_chat_transcribe.py:211",
+        "unit/test_api_chat_transcribe.py:220",
         None,
     );
     Object::None
@@ -784,7 +781,7 @@ fn r#test_local_transcription_readiness_reports_probe_in_progress(__args: Args) 
             &object::name("backend.llm.transcription._LOCAL_PROBE_LOCK.acquire"),
             Args::new(vec![], vec![("blocking", Object::Bool(false))]),
         ),
-        "unit/test_api_chat_transcribe.py:220",
+        "unit/test_api_chat_transcribe.py:229",
         None,
     );
     let __outcome = object::catch(|| {
@@ -828,7 +825,7 @@ fn r#test_local_transcription_readiness_reports_probe_in_progress(__args: Args) 
             ),
             &Object::Bool(true),
         ),
-        "unit/test_api_chat_transcribe.py:226",
+        "unit/test_api_chat_transcribe.py:235",
         None,
     );
     object::assert_(
@@ -839,7 +836,7 @@ fn r#test_local_transcription_readiness_reports_probe_in_progress(__args: Args) 
             ),
             &Object::Bool(false),
         ),
-        "unit/test_api_chat_transcribe.py:227",
+        "unit/test_api_chat_transcribe.py:236",
         None,
     );
     Object::None
@@ -971,7 +968,7 @@ fn r#test_local_transcription_probe_reports_timeout_without_claiming_readiness(
             ),
             &Object::Bool(true),
         ),
-        "unit/test_api_chat_transcribe.py:261",
+        "unit/test_api_chat_transcribe.py:270",
         None,
     );
     object::assert_(
@@ -982,7 +979,7 @@ fn r#test_local_transcription_probe_reports_timeout_without_claiming_readiness(
             ),
             &Object::Bool(false),
         ),
-        "unit/test_api_chat_transcribe.py:262",
+        "unit/test_api_chat_transcribe.py:271",
         None,
     );
     object::assert_(
@@ -993,7 +990,7 @@ fn r#test_local_transcription_probe_reports_timeout_without_claiming_readiness(
             ),
             &Object::Bool(true),
         ),
-        "unit/test_api_chat_transcribe.py:263",
+        "unit/test_api_chat_transcribe.py:272",
         None,
     );
     object::assert_(
@@ -1001,7 +998,7 @@ fn r#test_local_transcription_probe_reports_timeout_without_claiming_readiness(
             &object::getitem(&object::local(&r#result, "result"), &object::str_("ready")),
             &Object::Bool(false),
         ),
-        "unit/test_api_chat_transcribe.py:264",
+        "unit/test_api_chat_transcribe.py:273",
         None,
     );
     Object::None
@@ -1051,7 +1048,7 @@ fn r#test_local_transcription_readiness_fails_when_dependency_missing(__args: Ar
             ),
             &Object::Bool(false),
         ),
-        "unit/test_api_chat_transcribe.py:280",
+        "unit/test_api_chat_transcribe.py:289",
         None,
     );
     object::assert_(
@@ -1059,7 +1056,7 @@ fn r#test_local_transcription_readiness_fails_when_dependency_missing(__args: Ar
             &object::getitem(&object::local(&r#result, "result"), &object::str_("ready")),
             &Object::Bool(false),
         ),
-        "unit/test_api_chat_transcribe.py:281",
+        "unit/test_api_chat_transcribe.py:290",
         None,
     );
     object::assert_(
@@ -1076,7 +1073,7 @@ fn r#test_local_transcription_readiness_fails_when_dependency_missing(__args: Ar
                 ),
             ),
         ),
-        "unit/test_api_chat_transcribe.py:282",
+        "unit/test_api_chat_transcribe.py:291",
         None,
     );
     Object::None
@@ -1134,7 +1131,7 @@ fn r#test_probe_without_dependency_returns_diagnostic_without_loading_model(
             ),
             &Object::Bool(true),
         ),
-        "unit/test_api_chat_transcribe.py:298",
+        "unit/test_api_chat_transcribe.py:307",
         None,
     );
     object::assert_(
@@ -1142,7 +1139,7 @@ fn r#test_probe_without_dependency_returns_diagnostic_without_loading_model(
             &object::getitem(&object::local(&r#result, "result"), &object::str_("ready")),
             &Object::Bool(false),
         ),
-        "unit/test_api_chat_transcribe.py:299",
+        "unit/test_api_chat_transcribe.py:308",
         None,
     );
     object::assert_(
@@ -1153,7 +1150,7 @@ fn r#test_probe_without_dependency_returns_diagnostic_without_loading_model(
             ),
             &object::str_("faster-whisper não está instalado"),
         ),
-        "unit/test_api_chat_transcribe.py:300",
+        "unit/test_api_chat_transcribe.py:309",
         None,
     );
     Object::None
@@ -1204,7 +1201,7 @@ fn r#test_audio_base64_invalido_retorna_422(__args: Args) -> Object {
             ),
             &Object::Int(422),
         ),
-        "unit/test_api_chat_transcribe.py:312",
+        "unit/test_api_chat_transcribe.py:321",
         None,
     );
     Object::None
@@ -1272,7 +1269,7 @@ fn r#test_audio_base64_acima_do_limite_e_recusado_antes_do_decode(__args: Args) 
             ),
             &Object::Int(413),
         ),
-        "unit/test_api_chat_transcribe.py:324",
+        "unit/test_api_chat_transcribe.py:333",
         None,
     );
     Object::None
@@ -1375,7 +1372,7 @@ fn r#test_falha_na_transcricao_retorna_502(__args: Args) -> Object {
             ),
             &Object::Int(502),
         ),
-        "unit/test_api_chat_transcribe.py:343",
+        "unit/test_api_chat_transcribe.py:352",
         None,
     );
     Object::None

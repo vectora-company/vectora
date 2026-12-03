@@ -118,12 +118,12 @@ fn r#TestWorkspaceTree__test_lists_root_when_path_empty(__args: Args) -> Object 
         };
         object::assert_(
             &object::in_(&object::str_("a.txt"), &object::local(&r#names, "names")),
-            "unit/test_workspaces_view.py:70",
+            "unit/test_workspaces_view.py:78",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("sub"), &object::local(&r#names, "names")),
-            "unit/test_workspaces_view.py:71",
+            "unit/test_workspaces_view.py:79",
             None,
         );
         Object::None
@@ -183,7 +183,7 @@ fn r#TestWorkspaceTree__test_lists_subdir(__args: Args) -> Object {
                 &object::str_("inside.txt"),
                 &object::local(&r#names, "names"),
             ),
-            "unit/test_workspaces_view.py:83",
+            "unit/test_workspaces_view.py:91",
             None,
         );
         Object::None
@@ -247,7 +247,7 @@ fn r#TestWorkspaceTree__test_filters_noisy_dirs(__args: Args) -> Object {
         };
         object::assert_(
             &object::in_(&object::str_("src"), &object::local(&r#names, "names")),
-            "unit/test_workspaces_view.py:97",
+            "unit/test_workspaces_view.py:105",
             None,
         );
         for __item8 in object::iter(&object::tuple(vec![
@@ -263,7 +263,7 @@ fn r#TestWorkspaceTree__test_filters_noisy_dirs(__args: Args) -> Object {
                     &object::local(&r#noisy, "noisy"),
                     &object::local(&r#names, "names"),
                 ),
-                "unit/test_workspaces_view.py:99",
+                "unit/test_workspaces_view.py:107",
                 None,
             );
         }
@@ -324,7 +324,7 @@ fn r#TestWorkspaceTree__test_marks_dirs_and_files(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#kinds, "kinds"), &object::str_("data")),
                 &object::str_("dir"),
             ),
-            "unit/test_workspaces_view.py:111",
+            "unit/test_workspaces_view.py:119",
             None,
         );
         object::assert_(
@@ -332,7 +332,7 @@ fn r#TestWorkspaceTree__test_marks_dirs_and_files(__args: Args) -> Object {
                 &object::getitem(&object::local(&r#kinds, "kinds"), &object::str_("x.md")),
                 &object::str_("file"),
             ),
-            "unit/test_workspaces_view.py:112",
+            "unit/test_workspaces_view.py:120",
             None,
         );
         Object::None
@@ -364,7 +364,7 @@ fn r#TestWorkspaceTree__test_returns_empty_for_traversal_attempt(__args: Args) -
                 &object::getattr(&object::local(&r#resp, "resp"), "entries"),
                 &object::list(vec![]),
             ),
-            "unit/test_workspaces_view.py:121",
+            "unit/test_workspaces_view.py:131",
             None,
         );
         Object::None
@@ -457,7 +457,7 @@ fn r#TestWorkspaceTree__test_returns_empty_for_symlink_outside_workspace(__args:
                 &object::getattr(&object::local(&r#resp, "resp"), "entries"),
                 &object::list(vec![]),
             ),
-            "unit/test_workspaces_view.py:141",
+            "unit/test_workspaces_view.py:151",
             None,
         );
         Object::None
@@ -474,7 +474,7 @@ fn r#TestWorkspaceTree__test_returns_empty_for_unknown_workspace(__args: Args) -
                 &object::getitem(&object::local(&r#trusted_ws, "trusted_ws"), &Object::Int(0)),
                 &object::str_("vws"),
             ),
-            "unit/test_workspaces_view.py:149",
+            "unit/test_workspaces_view.py:161",
             None,
         );
         r#resp = object::await_(object::call(
@@ -492,7 +492,7 @@ fn r#TestWorkspaceTree__test_returns_empty_for_unknown_workspace(__args: Args) -
                 &object::getattr(&object::local(&r#resp, "resp"), "entries"),
                 &object::list(vec![]),
             ),
-            "unit/test_workspaces_view.py:151",
+            "unit/test_workspaces_view.py:163",
             None,
         );
         Object::None
@@ -591,7 +591,7 @@ fn r#TestWorkspaceTree__test_reports_missing_workspace_root_instead_of_empty_tre
                 ),
                 &Object::Int(410),
             ),
-            "unit/test_workspaces_view.py:178",
+            "unit/test_workspaces_view.py:190",
             None,
         );
         object::assert_(
@@ -602,7 +602,7 @@ fn r#TestWorkspaceTree__test_reports_missing_workspace_root_instead_of_empty_tre
                     "detail",
                 ),
             ),
-            "unit/test_workspaces_view.py:179",
+            "unit/test_workspaces_view.py:191",
             None,
         );
         Object::None
@@ -765,7 +765,7 @@ fn r#TestWorkspaceTree__test_lists_and_opens_associated_source_roots(__args: Arg
                 },
                 &object::list(vec![object::str_("shared.txt")]),
             ),
-            "unit/test_workspaces_view.py:215",
+            "unit/test_workspaces_view.py:227",
             None,
         );
         Object::None
@@ -813,7 +813,7 @@ fn r#TestWorkspaceFile__test_reads_text_file(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "kind"),
                 &object::str_("text"),
             ),
-            "unit/test_workspaces_view.py:237",
+            "unit/test_workspaces_view.py:249",
             None,
         );
         object::assert_(
@@ -821,7 +821,7 @@ fn r#TestWorkspaceFile__test_reads_text_file(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "content"),
                 &object::str_("olá mundo\n"),
             ),
-            "unit/test_workspaces_view.py:238",
+            "unit/test_workspaces_view.py:250",
             None,
         );
         object::assert_(
@@ -829,7 +829,7 @@ fn r#TestWorkspaceFile__test_reads_text_file(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "truncated"),
                 &Object::Bool(false),
             ),
-            "unit/test_workspaces_view.py:239",
+            "unit/test_workspaces_view.py:251",
             None,
         );
         object::assert_(
@@ -844,7 +844,7 @@ fn r#TestWorkspaceFile__test_reads_text_file(__args: Args) -> Object {
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_workspaces_view.py:240",
+            "unit/test_workspaces_view.py:252",
             None,
         );
         Object::None
@@ -887,7 +887,7 @@ fn r#TestWorkspaceFile__test_detects_binary_file(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "kind"),
                 &object::str_("binary"),
             ),
-            "unit/test_workspaces_view.py:251",
+            "unit/test_workspaces_view.py:263",
             None,
         );
         object::assert_(
@@ -895,7 +895,7 @@ fn r#TestWorkspaceFile__test_detects_binary_file(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "content"),
                 &Object::None,
             ),
-            "unit/test_workspaces_view.py:252",
+            "unit/test_workspaces_view.py:264",
             None,
         );
         object::assert_(
@@ -903,7 +903,7 @@ fn r#TestWorkspaceFile__test_detects_binary_file(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "size"),
                 &Object::Int(0),
             ),
-            "unit/test_workspaces_view.py:253",
+            "unit/test_workspaces_view.py:265",
             None,
         );
         Object::None
@@ -946,7 +946,7 @@ fn r#TestWorkspaceFile__test_truncates_large_text(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "kind"),
                 &object::str_("text"),
             ),
-            "unit/test_workspaces_view.py:265",
+            "unit/test_workspaces_view.py:277",
             None,
         );
         object::assert_(
@@ -954,7 +954,7 @@ fn r#TestWorkspaceFile__test_truncates_large_text(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "truncated"),
                 &Object::Bool(true),
             ),
-            "unit/test_workspaces_view.py:266",
+            "unit/test_workspaces_view.py:278",
             None,
         );
         object::assert_(
@@ -962,7 +962,7 @@ fn r#TestWorkspaceFile__test_truncates_large_text(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "content"),
                 &Object::None,
             ),
-            "unit/test_workspaces_view.py:267",
+            "unit/test_workspaces_view.py:279",
             None,
         );
         object::assert_(
@@ -976,7 +976,7 @@ fn r#TestWorkspaceFile__test_truncates_large_text(__args: Args) -> Object {
                 ),
                 &object::mul(&Object::Int(256), &Object::Int(1024)),
             ),
-            "unit/test_workspaces_view.py:268",
+            "unit/test_workspaces_view.py:280",
             None,
         );
         object::assert_(
@@ -984,7 +984,7 @@ fn r#TestWorkspaceFile__test_truncates_large_text(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "sha256"),
                 &Object::None,
             ),
-            "unit/test_workspaces_view.py:270",
+            "unit/test_workspaces_view.py:282",
             None,
         );
         Object::None
@@ -1016,7 +1016,7 @@ fn r#TestWorkspaceFile__test_returns_empty_for_missing_file(__args: Args) -> Obj
                 &object::getattr(&object::local(&r#resp, "resp"), "content"),
                 &Object::None,
             ),
-            "unit/test_workspaces_view.py:278",
+            "unit/test_workspaces_view.py:292",
             None,
         );
         object::assert_(
@@ -1024,7 +1024,7 @@ fn r#TestWorkspaceFile__test_returns_empty_for_missing_file(__args: Args) -> Obj
                 &object::getattr(&object::local(&r#resp, "resp"), "size"),
                 &Object::Int(0),
             ),
-            "unit/test_workspaces_view.py:279",
+            "unit/test_workspaces_view.py:293",
             None,
         );
         Object::None
@@ -1083,7 +1083,7 @@ fn r#TestWorkspaceFile__test_blocks_traversal(__args: Args) -> Object {
                     })
                 }
             },
-            "unit/test_workspaces_view.py:294",
+            "unit/test_workspaces_view.py:308",
             None,
         );
         Object::None
@@ -1196,7 +1196,7 @@ fn r#TestUpdateFsFile__test_writes_with_matching_sha256(__args: Args) -> Object 
                 &object::getattr(&object::local(&r#resp, "resp"), "status"),
                 &object::str_("ok"),
             ),
-            "unit/test_workspaces_view.py:317",
+            "unit/test_workspaces_view.py:333",
             None,
         );
         object::assert_(
@@ -1214,7 +1214,7 @@ fn r#TestUpdateFsFile__test_writes_with_matching_sha256(__args: Args) -> Object 
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_workspaces_view.py:318",
+            "unit/test_workspaces_view.py:334",
             None,
         );
         object::assert_(
@@ -1226,7 +1226,7 @@ fn r#TestUpdateFsFile__test_writes_with_matching_sha256(__args: Args) -> Object 
                 ),
                 &object::str_("mundo\n"),
             ),
-            "unit/test_workspaces_view.py:319",
+            "unit/test_workspaces_view.py:335",
             None,
         );
         Object::None
@@ -1279,7 +1279,7 @@ fn r#TestUpdateFsFile__test_writes_without_expected_sha256(__args: Args) -> Obje
                 &object::getattr(&object::local(&r#resp, "resp"), "status"),
                 &object::str_("ok"),
             ),
-            "unit/test_workspaces_view.py:334",
+            "unit/test_workspaces_view.py:352",
             None,
         );
         object::assert_(
@@ -1291,7 +1291,7 @@ fn r#TestUpdateFsFile__test_writes_without_expected_sha256(__args: Args) -> Obje
                 ),
                 &object::str_("b\n"),
             ),
-            "unit/test_workspaces_view.py:335",
+            "unit/test_workspaces_view.py:353",
             None,
         );
         Object::None
@@ -1366,7 +1366,7 @@ fn r#TestUpdateFsFile__test_conflict_returns_412(__args: Args) -> Object {
                 ),
                 &Object::Int(412),
             ),
-            "unit/test_workspaces_view.py:353",
+            "unit/test_workspaces_view.py:371",
             None,
         );
         object::assert_(
@@ -1378,7 +1378,7 @@ fn r#TestUpdateFsFile__test_conflict_returns_412(__args: Args) -> Object {
                 ),
                 &object::str_("original\n"),
             ),
-            "unit/test_workspaces_view.py:354",
+            "unit/test_workspaces_view.py:372",
             None,
         );
         Object::None
@@ -1423,7 +1423,7 @@ fn r#TestUpdateFsFile__test_missing_file_returns_error(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "status"),
                 &object::str_("error"),
             ),
-            "unit/test_workspaces_view.py:366",
+            "unit/test_workspaces_view.py:386",
             None,
         );
         Object::None
@@ -1481,7 +1481,7 @@ fn r#TestUpdateFsFile__test_blocks_traversal(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "status"),
                 &object::str_("error"),
             ),
-            "unit/test_workspaces_view.py:381",
+            "unit/test_workspaces_view.py:401",
             None,
         );
         object::assert_(
@@ -1493,7 +1493,7 @@ fn r#TestUpdateFsFile__test_blocks_traversal(__args: Args) -> Object {
                 ),
                 &object::str_("segredo"),
             ),
-            "unit/test_workspaces_view.py:382",
+            "unit/test_workspaces_view.py:402",
             None,
         );
         Object::None
@@ -1555,7 +1555,7 @@ fn r#TestUpdateFsFile__test_rejects_oversized_content(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "status"),
                 &object::str_("error"),
             ),
-            "unit/test_workspaces_view.py:398",
+            "unit/test_workspaces_view.py:420",
             None,
         );
         object::assert_(
@@ -1567,7 +1567,7 @@ fn r#TestUpdateFsFile__test_rejects_oversized_content(__args: Args) -> Object {
                 ),
                 &object::str_("a"),
             ),
-            "unit/test_workspaces_view.py:399",
+            "unit/test_workspaces_view.py:421",
             None,
         );
         Object::None
@@ -1658,7 +1658,7 @@ fn r#TestWorkspaceGitDiff__test_returns_empty_for_non_git_workspace(__args: Args
                 &object::getattr(&object::local(&r#resp, "resp"), "is_git_repo"),
                 &Object::Bool(false),
             ),
-            "unit/test_workspaces_view.py:416",
+            "unit/test_workspaces_view.py:440",
             None,
         );
         object::assert_(
@@ -1666,7 +1666,7 @@ fn r#TestWorkspaceGitDiff__test_returns_empty_for_non_git_workspace(__args: Args
                 &object::getattr(&object::local(&r#resp, "resp"), "files"),
                 &object::list(vec![]),
             ),
-            "unit/test_workspaces_view.py:417",
+            "unit/test_workspaces_view.py:441",
             None,
         );
         object::assert_(
@@ -1674,7 +1674,7 @@ fn r#TestWorkspaceGitDiff__test_returns_empty_for_non_git_workspace(__args: Args
                 &object::getattr(&object::local(&r#resp, "resp"), "total_additions"),
                 &Object::Int(0),
             ),
-            "unit/test_workspaces_view.py:418",
+            "unit/test_workspaces_view.py:442",
             None,
         );
         object::assert_(
@@ -1682,7 +1682,7 @@ fn r#TestWorkspaceGitDiff__test_returns_empty_for_non_git_workspace(__args: Args
                 &object::getattr(&object::local(&r#resp, "resp"), "total_deletions"),
                 &Object::Int(0),
             ),
-            "unit/test_workspaces_view.py:419",
+            "unit/test_workspaces_view.py:443",
             None,
         );
         Object::None
@@ -1718,7 +1718,7 @@ fn r#TestWorkspaceGitDiff__test_sets_diff_schema_header(__args: Args) -> Object 
                 ),
                 &object::str_("2"),
             ),
-            "unit/test_workspaces_view.py:430",
+            "unit/test_workspaces_view.py:454",
             None,
         );
         Object::None
@@ -1735,7 +1735,7 @@ fn r#TestWorkspaceGitDiff__test_returns_empty_for_unknown_workspace(__args: Args
                 &object::getitem(&object::local(&r#trusted_ws, "trusted_ws"), &Object::Int(0)),
                 &object::str_("vws"),
             ),
-            "unit/test_workspaces_view.py:440",
+            "unit/test_workspaces_view.py:466",
             None,
         );
         r#resp = object::await_(object::call(
@@ -1756,7 +1756,7 @@ fn r#TestWorkspaceGitDiff__test_returns_empty_for_unknown_workspace(__args: Args
                 &object::getattr(&object::local(&r#resp, "resp"), "is_git_repo"),
                 &Object::Bool(false),
             ),
-            "unit/test_workspaces_view.py:442",
+            "unit/test_workspaces_view.py:468",
             None,
         );
         object::assert_(
@@ -1764,7 +1764,7 @@ fn r#TestWorkspaceGitDiff__test_returns_empty_for_unknown_workspace(__args: Args
                 &object::getattr(&object::local(&r#resp, "resp"), "files"),
                 &object::list(vec![]),
             ),
-            "unit/test_workspaces_view.py:443",
+            "unit/test_workspaces_view.py:469",
             None,
         );
         Object::None
@@ -1833,7 +1833,7 @@ fn r#TestWorkspaceGitDiffFile__test_returns_empty_hunks_for_non_git_workspace(
                 &object::getattr(&object::local(&r#resp, "resp"), "hunks"),
                 &object::list(vec![]),
             ),
-            "unit/test_workspaces_view.py:453",
+            "unit/test_workspaces_view.py:481",
             None,
         );
         Object::None
@@ -1850,7 +1850,7 @@ fn r#TestWorkspaceGitDiffFile__test_returns_empty_for_unknown_workspace(__args: 
                 &object::getitem(&object::local(&r#trusted_ws, "trusted_ws"), &Object::Int(0)),
                 &object::str_("vws"),
             ),
-            "unit/test_workspaces_view.py:461",
+            "unit/test_workspaces_view.py:491",
             None,
         );
         r#resp = object::await_(object::call(
@@ -1868,7 +1868,7 @@ fn r#TestWorkspaceGitDiffFile__test_returns_empty_for_unknown_workspace(__args: 
                 &object::getattr(&object::local(&r#resp, "resp"), "hunks"),
                 &object::list(vec![]),
             ),
-            "unit/test_workspaces_view.py:463",
+            "unit/test_workspaces_view.py:493",
             None,
         );
         Object::None
@@ -1899,7 +1899,7 @@ fn r#TestParseUnifiedDiff__test_splits_hunks_by_at_at_header(__args: Args) -> Ob
             ),
             &Object::Int(2),
         ),
-        "unit/test_workspaces_view.py:486",
+        "unit/test_workspaces_view.py:516",
         None,
     );
     object::assert_(
@@ -1910,7 +1910,7 @@ fn r#TestParseUnifiedDiff__test_splits_hunks_by_at_at_header(__args: Args) -> Ob
             ),
             &object::str_("@@ -1,3 +1,3 @@"),
         ),
-        "unit/test_workspaces_view.py:487",
+        "unit/test_workspaces_view.py:517",
         None,
     );
     object::assert_(
@@ -1935,7 +1935,7 @@ fn r#TestParseUnifiedDiff__test_splits_hunks_by_at_at_header(__args: Args) -> Ob
                 vec![],
             ),
         ),
-        "unit/test_workspaces_view.py:488",
+        "unit/test_workspaces_view.py:518",
         None,
     );
     object::assert_(
@@ -1960,7 +1960,7 @@ fn r#TestParseUnifiedDiff__test_splits_hunks_by_at_at_header(__args: Args) -> Ob
                 vec![],
             ),
         ),
-        "unit/test_workspaces_view.py:489",
+        "unit/test_workspaces_view.py:519",
         None,
     );
     object::assert_(
@@ -1987,7 +1987,7 @@ fn r#TestParseUnifiedDiff__test_splits_hunks_by_at_at_header(__args: Args) -> Ob
                 object::tuple(vec![Object::Int(3), Object::Int(3)]),
             ]),
         ),
-        "unit/test_workspaces_view.py:490",
+        "unit/test_workspaces_view.py:520",
         None,
     );
     object::assert_(
@@ -1998,7 +1998,7 @@ fn r#TestParseUnifiedDiff__test_splits_hunks_by_at_at_header(__args: Args) -> Ob
             ),
             &object::str_("@@ -10,2 +10,2 @@"),
         ),
-        "unit/test_workspaces_view.py:498",
+        "unit/test_workspaces_view.py:528",
         None,
     );
     Object::None
@@ -2014,7 +2014,7 @@ fn r#TestParseUnifiedDiff__test_returns_empty_for_empty_diff(__args: Args) -> Ob
             ),
             &object::list(vec![]),
         ),
-        "unit/test_workspaces_view.py:503",
+        "unit/test_workspaces_view.py:533",
         None,
     );
     Object::None
@@ -2039,7 +2039,7 @@ fn r#TestParseUnifiedDiff__test_ignores_lines_before_first_hunk(__args: Args) ->
             ),
             &Object::Int(1),
         ),
-        "unit/test_workspaces_view.py:519",
+        "unit/test_workspaces_view.py:549",
         None,
     );
     object::assert_(
@@ -2064,7 +2064,7 @@ fn r#TestParseUnifiedDiff__test_ignores_lines_before_first_hunk(__args: Args) ->
                 vec![],
             ),
         ),
-        "unit/test_workspaces_view.py:520",
+        "unit/test_workspaces_view.py:550",
         None,
     );
     Object::None
@@ -2196,7 +2196,7 @@ fn r#TestGitStatusBranches__test_status_non_git(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "is_git_repo"),
                 &Object::Bool(false),
             ),
-            "unit/test_workspaces_view.py:549",
+            "unit/test_workspaces_view.py:579",
             None,
         );
         Object::None
@@ -2226,12 +2226,12 @@ fn r#TestGitStatusBranches__test_status_git_repo(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "is_git_repo"),
                 &Object::Bool(true),
             ),
-            "unit/test_workspaces_view.py:558",
+            "unit/test_workspaces_view.py:588",
             None,
         );
         object::assert_(
             &object::getattr(&object::local(&r#resp, "resp"), "branch"),
-            "unit/test_workspaces_view.py:559",
+            "unit/test_workspaces_view.py:589",
             None,
         );
         object::assert_(
@@ -2239,7 +2239,7 @@ fn r#TestGitStatusBranches__test_status_git_repo(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "clean"),
                 &Object::Bool(true),
             ),
-            "unit/test_workspaces_view.py:560",
+            "unit/test_workspaces_view.py:590",
             None,
         );
         Object::None
@@ -2275,12 +2275,12 @@ fn r#TestGitStatusBranches__test_branches_lists_current(__args: Args) -> Object 
                 &object::str_("feature-x"),
                 &object::getattr(&object::local(&r#resp, "resp"), "branches"),
             ),
-            "unit/test_workspaces_view.py:570",
+            "unit/test_workspaces_view.py:600",
             None,
         );
         object::assert_(
             &object::getattr(&object::local(&r#resp, "resp"), "current"),
-            "unit/test_workspaces_view.py:571",
+            "unit/test_workspaces_view.py:601",
             None,
         );
         Object::None
@@ -2326,7 +2326,7 @@ fn r#TestGitStatusBranches__test_checkout_creates_and_switches(__args: Args) -> 
                 &object::getattr(&object::local(&r#resp, "resp"), "status"),
                 &object::str_("ok"),
             ),
-            "unit/test_workspaces_view.py:586",
+            "unit/test_workspaces_view.py:618",
             None,
         );
         r#st = object::await_(object::call(
@@ -2341,7 +2341,7 @@ fn r#TestGitStatusBranches__test_checkout_creates_and_switches(__args: Args) -> 
                 &object::getattr(&object::local(&r#st, "st"), "branch"),
                 &object::str_("nova"),
             ),
-            "unit/test_workspaces_view.py:588",
+            "unit/test_workspaces_view.py:620",
             None,
         );
         Object::None
@@ -2458,7 +2458,7 @@ fn r#TestGitCompareMerge__test_compare_lists_changed_files(__args: Args) -> Obje
                 }
                 object::set(__out)
             }),
-            "unit/test_workspaces_view.py:605",
+            "unit/test_workspaces_view.py:639",
             None,
         );
         object::assert_(
@@ -2466,7 +2466,7 @@ fn r#TestGitCompareMerge__test_compare_lists_changed_files(__args: Args) -> Obje
                 &object::getattr(&object::local(&r#resp, "resp"), "ahead"),
                 &Object::Int(1),
             ),
-            "unit/test_workspaces_view.py:606",
+            "unit/test_workspaces_view.py:640",
             None,
         );
         Object::None
@@ -2544,7 +2544,7 @@ fn r#TestGitCompareMerge__test_merge_clean(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "status"),
                 &object::str_("ok"),
             ),
-            "unit/test_workspaces_view.py:622",
+            "unit/test_workspaces_view.py:656",
             None,
         );
         object::assert_(
@@ -2553,7 +2553,7 @@ fn r#TestGitCompareMerge__test_merge_clean(__args: Args) -> Object {
                 "exists",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_workspaces_view.py:623",
+            "unit/test_workspaces_view.py:657",
             None,
         );
         Object::None
@@ -2667,7 +2667,7 @@ fn r#TestGitLogPagination__test_has_more_true_when_more_commits_than_page(__args
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_workspaces_view.py:643",
+            "unit/test_workspaces_view.py:679",
             None,
         );
         object::assert_(
@@ -2675,7 +2675,7 @@ fn r#TestGitLogPagination__test_has_more_true_when_more_commits_than_page(__args
                 &object::getattr(&object::local(&r#resp, "resp"), "has_more"),
                 &Object::Bool(true),
             ),
-            "unit/test_workspaces_view.py:644",
+            "unit/test_workspaces_view.py:680",
             None,
         );
         Object::None
@@ -2715,7 +2715,7 @@ fn r#TestGitLogPagination__test_has_more_false_on_last_page(__args: Args) -> Obj
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_workspaces_view.py:653",
+            "unit/test_workspaces_view.py:691",
             None,
         );
         object::assert_(
@@ -2723,7 +2723,7 @@ fn r#TestGitLogPagination__test_has_more_false_on_last_page(__args: Args) -> Obj
                 &object::getattr(&object::local(&r#resp, "resp"), "has_more"),
                 &Object::Bool(false),
             ),
-            "unit/test_workspaces_view.py:654",
+            "unit/test_workspaces_view.py:692",
             None,
         );
         Object::None
@@ -2844,7 +2844,7 @@ fn r#TestGitLogPagination__test_offset_skips_already_seen_commits(__args: Args) 
                     vec![],
                 ),
             ),
-            "unit/test_workspaces_view.py:670",
+            "unit/test_workspaces_view.py:710",
             None,
         );
         object::assert_(
@@ -2852,7 +2852,7 @@ fn r#TestGitLogPagination__test_offset_skips_already_seen_commits(__args: Args) 
                 &object::getattr(&object::local(&r#page2, "page2"), "has_more"),
                 &Object::Bool(false),
             ),
-            "unit/test_workspaces_view.py:671",
+            "unit/test_workspaces_view.py:711",
             None,
         );
         Object::None
@@ -2958,7 +2958,7 @@ fn r#TestPrEndpoints__test_pr_list_unavailable_when_gh_fails(__args: Args) -> Ob
                 &object::getattr(&object::local(&r#resp, "resp"), "available"),
                 &Object::Bool(false),
             ),
-            "unit/test_workspaces_view.py:695",
+            "unit/test_workspaces_view.py:735",
             None,
         );
         Object::None
@@ -3099,7 +3099,7 @@ fn r#TestListRagBuckets__test_lista_buckets_do_workspace_com_flag_active(__args:
                     (object::str_("Inativo"), Object::Bool(false)),
                 ]),
             ),
-            "unit/test_workspaces_view.py:734",
+            "unit/test_workspaces_view.py:776",
             None,
         );
         Object::None
@@ -3126,7 +3126,7 @@ fn r#TestListRagBuckets__test_workspace_sem_buckets_retorna_lista_vazia(__args: 
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#resp, "resp"), &object::list(vec![])),
-            "unit/test_workspaces_view.py:746",
+            "unit/test_workspaces_view.py:788",
             None,
         );
         Object::None
@@ -3166,7 +3166,7 @@ fn r#TestListRagBuckets__test_nao_mistura_buckets_de_outro_workspace(__args: Arg
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#resp, "resp"), &object::list(vec![])),
-            "unit/test_workspaces_view.py:764",
+            "unit/test_workspaces_view.py:806",
             None,
         );
         Object::None
@@ -3326,7 +3326,7 @@ fn r#TestToggleAndDeleteRagBucket__test_toggle_desativa_bucket(__args: Args) -> 
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_workspaces_view.py:809",
+            "unit/test_workspaces_view.py:853",
             None,
         );
         Object::None
@@ -3368,7 +3368,7 @@ fn r#TestToggleAndDeleteRagBucket__test_toggle_bucket_inexistente_nao_lanca(
                 &object::getattr(&object::local(&r#resp, "resp"), "active"),
                 &Object::Bool(true),
             ),
-            "unit/test_workspaces_view.py:828",
+            "unit/test_workspaces_view.py:872",
             None,
         );
         Object::None
@@ -3418,7 +3418,7 @@ fn r#TestToggleAndDeleteRagBucket__test_delete_remove_do_catalogo(__args: Args) 
                 &object::local(&r#resp, "resp"),
                 &object::dict(vec![(object::str_("ok"), Object::Bool(true))]),
             ),
-            "unit/test_workspaces_view.py:844",
+            "unit/test_workspaces_view.py:888",
             None,
         );
         object::assert_(
@@ -3432,7 +3432,7 @@ fn r#TestToggleAndDeleteRagBucket__test_delete_remove_do_catalogo(__args: Args) 
                 )),
                 &object::list(vec![]),
             ),
-            "unit/test_workspaces_view.py:845",
+            "unit/test_workspaces_view.py:889",
             None,
         );
         Object::None
@@ -3532,7 +3532,7 @@ fn r#TestToggleAndDeleteRagBucket__test_delete_retorna_a_tentar_purge_falho_no_r
                 ),
                 &object::local(&r#wsid, "wsid"),
             ),
-            "unit/test_workspaces_view.py:874",
+            "unit/test_workspaces_view.py:918",
             None,
         );
         object::await_(object::call(
@@ -3556,7 +3556,7 @@ fn r#TestToggleAndDeleteRagBucket__test_delete_retorna_a_tentar_purge_falho_no_r
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_workspaces_view.py:882",
+            "unit/test_workspaces_view.py:926",
             None,
         );
         object::assert_(
@@ -3576,7 +3576,7 @@ fn r#TestToggleAndDeleteRagBucket__test_delete_retorna_a_tentar_purge_falho_no_r
                 ),
                 &Object::None,
             ),
-            "unit/test_workspaces_view.py:883",
+            "unit/test_workspaces_view.py:927",
             None,
         );
         Object::None
@@ -3701,7 +3701,7 @@ fn r#TestToggleAndDeleteRagBucket__test_delete_nao_consumir_purge_pendente_de_ou
                 ),
                 &object::local(&r#wsid, "wsid"),
             ),
-            "unit/test_workspaces_view.py:918",
+            "unit/test_workspaces_view.py:962",
             None,
         );
         Object::None
@@ -3736,7 +3736,7 @@ fn r#TestToggleAndDeleteRagBucket__test_delete_idempotente_bucket_ja_ausente(
                 &object::local(&r#resp, "resp"),
                 &object::dict(vec![(object::str_("ok"), Object::Bool(true))]),
             ),
-            "unit/test_workspaces_view.py:935",
+            "unit/test_workspaces_view.py:979",
             None,
         );
         Object::None
@@ -3896,7 +3896,7 @@ fn r#TestToggleAndDeleteRagBucket__test_delete_falha_no_purge_nao_impede_remocao
                 &object::local(&r#resp, "resp"),
                 &object::dict(vec![(object::str_("ok"), Object::Bool(true))]),
             ),
-            "unit/test_workspaces_view.py:992",
+            "unit/test_workspaces_view.py:1042",
             None,
         );
         object::assert_(
@@ -3910,7 +3910,7 @@ fn r#TestToggleAndDeleteRagBucket__test_delete_falha_no_purge_nao_impede_remocao
                 )),
                 &object::list(vec![]),
             ),
-            "unit/test_workspaces_view.py:993",
+            "unit/test_workspaces_view.py:1043",
             None,
         );
         Object::None
@@ -3955,7 +3955,7 @@ fn r#TestSandboxStatus__test_enabled_true_when_sandbox_configured(__args: Args) 
                 &object::getattr(&object::local(&r#resp, "resp"), "enabled"),
                 &Object::Bool(true),
             ),
-            "unit/test_workspaces_view.py:1012",
+            "unit/test_workspaces_view.py:1064",
             None,
         );
         object::assert_(
@@ -3963,7 +3963,7 @@ fn r#TestSandboxStatus__test_enabled_true_when_sandbox_configured(__args: Args) 
                 &object::getattr(&object::local(&r#resp, "resp"), "diagnostic"),
                 &Object::None,
             ),
-            "unit/test_workspaces_view.py:1013",
+            "unit/test_workspaces_view.py:1065",
             None,
         );
         Object::None
@@ -4019,7 +4019,7 @@ fn r#TestSandboxStatus__test_enabled_false_without_vectora_toml_e_wsl2_disponive
                 &object::getattr(&object::local(&r#resp, "resp"), "enabled"),
                 &Object::Bool(false),
             ),
-            "unit/test_workspaces_view.py:1030",
+            "unit/test_workspaces_view.py:1082",
             None,
         );
         object::assert_(
@@ -4027,7 +4027,7 @@ fn r#TestSandboxStatus__test_enabled_false_without_vectora_toml_e_wsl2_disponive
                 &object::getattr(&object::local(&r#resp, "resp"), "diagnostic"),
                 &object::str_("no_vectora_toml"),
             ),
-            "unit/test_workspaces_view.py:1031",
+            "unit/test_workspaces_view.py:1083",
             None,
         );
         Object::None
@@ -4103,7 +4103,7 @@ fn r#TestSandboxStatus__test_enabled_false_without_vectora_toml_e_sem_wsl2(__arg
                 &object::getattr(&object::local(&r#resp, "resp"), "enabled"),
                 &Object::Bool(false),
             ),
-            "unit/test_workspaces_view.py:1049",
+            "unit/test_workspaces_view.py:1101",
             None,
         );
         object::assert_(
@@ -4111,7 +4111,7 @@ fn r#TestSandboxStatus__test_enabled_false_without_vectora_toml_e_sem_wsl2(__arg
                 &object::getattr(&object::local(&r#resp, "resp"), "diagnostic"),
                 &object::str_("wsl_not_installed"),
             ),
-            "unit/test_workspaces_view.py:1050",
+            "unit/test_workspaces_view.py:1102",
             None,
         );
         Object::None
@@ -4153,7 +4153,7 @@ fn r#TestSandboxStatus__test_enabled_false_when_sandbox_disabled_explicitly(
                 &object::getattr(&object::local(&r#resp, "resp"), "enabled"),
                 &Object::Bool(false),
             ),
-            "unit/test_workspaces_view.py:1065",
+            "unit/test_workspaces_view.py:1117",
             None,
         );
         object::assert_(
@@ -4161,7 +4161,7 @@ fn r#TestSandboxStatus__test_enabled_false_when_sandbox_disabled_explicitly(
                 &object::getattr(&object::local(&r#resp, "resp"), "diagnostic"),
                 &object::str_("sandbox_disabled_in_config"),
             ),
-            "unit/test_workspaces_view.py:1066",
+            "unit/test_workspaces_view.py:1118",
             None,
         );
         Object::None
@@ -4184,7 +4184,7 @@ fn r#TestSandboxStatus__test_unknown_workspace_returns_disabled_not_error(__args
                 &object::getattr(&object::local(&r#resp, "resp"), "enabled"),
                 &Object::Bool(false),
             ),
-            "unit/test_workspaces_view.py:1074",
+            "unit/test_workspaces_view.py:1126",
             None,
         );
         object::assert_(
@@ -4192,7 +4192,7 @@ fn r#TestSandboxStatus__test_unknown_workspace_returns_disabled_not_error(__args
                 &object::getattr(&object::local(&r#resp, "resp"), "diagnostic"),
                 &object::str_("no_workspace"),
             ),
-            "unit/test_workspaces_view.py:1075",
+            "unit/test_workspaces_view.py:1127",
             None,
         );
         Object::None
@@ -4248,7 +4248,7 @@ fn r#TestSandboxInit__test_cria_vectora_toml_com_sandbox_habilitado(__args: Args
                 &object::getattr(&object::local(&r#resp, "resp"), "ok"),
                 &Object::Bool(true),
             ),
-            "unit/test_workspaces_view.py:1097",
+            "unit/test_workspaces_view.py:1151",
             None,
         );
         r#toml_path = object::div(
@@ -4261,7 +4261,7 @@ fn r#TestSandboxInit__test_cria_vectora_toml_com_sandbox_habilitado(__args: Args
                 "is_file",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_workspaces_view.py:1099",
+            "unit/test_workspaces_view.py:1153",
             None,
         );
         object::assert_(
@@ -4273,7 +4273,7 @@ fn r#TestSandboxInit__test_cria_vectora_toml_com_sandbox_habilitado(__args: Args
                     Args::new(vec![], vec![("encoding", object::str_("utf-8"))]),
                 ),
             ),
-            "unit/test_workspaces_view.py:1100",
+            "unit/test_workspaces_view.py:1154",
             None,
         );
         object::assert_(
@@ -4285,7 +4285,7 @@ fn r#TestSandboxInit__test_cria_vectora_toml_com_sandbox_habilitado(__args: Args
                     Args::new(vec![], vec![("encoding", object::str_("utf-8"))]),
                 ),
             ),
-            "unit/test_workspaces_view.py:1101",
+            "unit/test_workspaces_view.py:1155",
             None,
         );
         Object::None
@@ -4342,7 +4342,7 @@ fn r#TestSandboxInit__test_nao_sobrescreve_vectora_toml_ja_existente(__args: Arg
                 ),
                 &Object::Int(409),
             ),
-            "unit/test_workspaces_view.py:1115",
+            "unit/test_workspaces_view.py:1171",
             None,
         );
         object::assert_(
@@ -4357,7 +4357,7 @@ fn r#TestSandboxInit__test_nao_sobrescreve_vectora_toml_ja_existente(__args: Arg
                     Args::new(vec![], vec![("encoding", object::str_("utf-8"))]),
                 ),
             ),
-            "unit/test_workspaces_view.py:1117",
+            "unit/test_workspaces_view.py:1173",
             None,
         );
         Object::None
@@ -4397,7 +4397,7 @@ fn r#TestSandboxInit__test_workspace_inexistente_retorna_404(__args: Args) -> Ob
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_workspaces_view.py:1128",
+            "unit/test_workspaces_view.py:1184",
             None,
         );
         Object::None
@@ -4513,7 +4513,7 @@ fn r#TestLocalWorkspaceUpdate__test_resolves_project_directory_inside_safe_root(
                 Args::new(vec![], vec![]),
             ),
         ),
-        "unit/test_workspaces_view.py:1152",
+        "unit/test_workspaces_view.py:1208",
         None,
     );
     Object::None
@@ -4734,7 +4734,7 @@ fn r#TestLocalWorkspaceUpdate__test_rejects_project_path_outside_safe_roots(
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_workspaces_view.py:1207",
+            "unit/test_workspaces_view.py:1263",
             None,
         );
         Object::None
@@ -4817,7 +4817,7 @@ fn r#TestLocalWorkspaceUpdate__test_rejects_project_path_that_escapes_safe_root(
             ),
             &Object::Int(403),
         ),
-        "unit/test_workspaces_view.py:1227",
+        "unit/test_workspaces_view.py:1283",
         None,
     );
     Object::None
@@ -4931,7 +4931,7 @@ fn r#TestLocalWorkspaceUpdate__test_rejects_project_symlink_outside_safe_roots(
             ),
             &Object::Int(403),
         ),
-        "unit/test_workspaces_view.py:1249",
+        "unit/test_workspaces_view.py:1305",
         None,
     );
     Object::None
@@ -5163,7 +5163,7 @@ fn r#TestLocalWorkspaceUpdate__test_rejects_source_root_outside_safe_roots(__arg
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_workspaces_view.py:1306",
+            "unit/test_workspaces_view.py:1362",
             None,
         );
         Object::None
@@ -5280,7 +5280,7 @@ fn r#TestMemorySearchUnified__test_combina_os_tres_tipos(__args: Args) -> Object
                     object::str_("rag_bucket"),
                 ]),
             ),
-            "unit/test_workspaces_view.py:1341",
+            "unit/test_workspaces_view.py:1406",
             None,
         );
         Object::None
@@ -5324,7 +5324,7 @@ fn r#TestMemorySearchUnified__test_workspace_inexistente_retorna_404(__args: Arg
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_workspaces_view.py:1354",
+            "unit/test_workspaces_view.py:1419",
             None,
         );
         Object::None
@@ -5397,7 +5397,7 @@ fn r#TestMemorySearchUnified__test_types_invalido_e_normalizado_sem_quebrar(
                 &object::getattr(&object::local(&r#resp, "resp"), "hits"),
                 &object::list(vec![]),
             ),
-            "unit/test_workspaces_view.py:1381",
+            "unit/test_workspaces_view.py:1453",
             None,
         );
         object::assert_(
@@ -5408,7 +5408,7 @@ fn r#TestMemorySearchUnified__test_types_invalido_e_normalizado_sem_quebrar(
                 ),
                 &Object::None,
             ),
-            "unit/test_workspaces_view.py:1382",
+            "unit/test_workspaces_view.py:1454",
             None,
         );
         Object::None
@@ -5484,7 +5484,7 @@ fn r#TestMemorySearchUnified__test_types_valido_e_repassado_como_frozenset(__arg
                     Args::new(vec![object::set(vec![object::str_("fact")])], vec![]),
                 ),
             ),
-            "unit/test_workspaces_view.py:1405",
+            "unit/test_workspaces_view.py:1484",
             None,
         );
         Object::None
@@ -5583,7 +5583,7 @@ fn r#TestMemorySearchUnified__test_workspace_de_outro_dono_retorna_403(__args: A
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_workspaces_view.py:1439",
+            "unit/test_workspaces_view.py:1520",
             None,
         );
         Object::None
@@ -5655,7 +5655,7 @@ fn r#TestRagIngestPreview__test_lists_files_matching_current_filters(__args: Arg
                 &object::getattr(&object::local(&r#result, "result"), "total"),
                 &Object::Int(1),
             ),
-            "unit/test_workspaces_view.py:1459",
+            "unit/test_workspaces_view.py:1540",
             None,
         );
         object::assert_(
@@ -5663,7 +5663,7 @@ fn r#TestRagIngestPreview__test_lists_files_matching_current_filters(__args: Arg
                 &object::getattr(&object::local(&r#result, "result"), "files"),
                 &object::list(vec![object::str_("b.md")]),
             ),
-            "unit/test_workspaces_view.py:1460",
+            "unit/test_workspaces_view.py:1541",
             None,
         );
         Object::None
@@ -5742,7 +5742,7 @@ fn r#TestRagIngestPreview__test_unsafe_path_raises_400(__args: Args) -> Object {
                 ),
                 &Object::Int(400),
             ),
-            "unit/test_workspaces_view.py:1478",
+            "unit/test_workspaces_view.py:1561",
             None,
         );
         Object::None
@@ -6649,7 +6649,7 @@ mod cases {
                     ],
                 )));
                 let __fixture__isolated_runtime_settings = object::pending(
-                    "unit/test_workspaces_view.py:712",
+                    "unit/test_workspaces_view.py:754",
                     "async def test_lista_buckets_do_workspace_com_flag_active(",
                 );
                 r#TestListRagBuckets__test_lista_buckets_do_workspace_com_flag_active(Args::new(
@@ -6682,7 +6682,7 @@ mod cases {
                     ],
                 )));
                 let __fixture__isolated_runtime_settings = object::pending(
-                    "unit/test_workspaces_view.py:737",
+                    "unit/test_workspaces_view.py:779",
                     "async def test_workspace_sem_buckets_retorna_lista_vazia(",
                 );
                 r#TestListRagBuckets__test_workspace_sem_buckets_retorna_lista_vazia(Args::new(
@@ -6715,7 +6715,7 @@ mod cases {
                     ],
                 )));
                 let __fixture__isolated_runtime_settings = object::pending(
-                    "unit/test_workspaces_view.py:749",
+                    "unit/test_workspaces_view.py:791",
                     "async def test_nao_mistura_buckets_de_outro_workspace(",
                 );
                 r#TestListRagBuckets__test_nao_mistura_buckets_de_outro_workspace(Args::new(

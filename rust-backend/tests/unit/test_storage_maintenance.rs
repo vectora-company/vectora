@@ -65,13 +65,13 @@ fn r#_old_artifact(path__arg: PathBuf) -> () {
             vec![("encoding", object::str_("utf-8"))],
         ),
     );
-    convert::to::<()>(&Object::None, "unit/test_storage_maintenance.py:13")
+    convert::to::<()>(&Object::None, "unit/test_storage_maintenance.py:17")
 }
 
 fn r#_old_artifact__call(__args: Args) -> Object {
     Object::from(r#_old_artifact(convert::to::<PathBuf>(
         &__args.bind(0, "path", None),
-        "unit/test_storage_maintenance.py:13",
+        "unit/test_storage_maintenance.py:17",
     )))
 }
 
@@ -163,12 +163,12 @@ fn r#test_maintenance_runs_sqlite_pragmas_and_dry_run_gc(__args: Args) -> Object
                 &object::getattr(&object::local(&r#result, "result"), "optimized"),
                 &Object::Bool(true),
             ),
-            "unit/test_storage_maintenance.py:41",
+            "unit/test_storage_maintenance.py:45",
             None,
         );
         object::assert_(
             &object::getattr(&object::local(&r#result, "result"), "wal_checkpoint"),
-            "unit/test_storage_maintenance.py:42",
+            "unit/test_storage_maintenance.py:46",
             None,
         );
         object::assert_(
@@ -179,7 +179,7 @@ fn r#test_maintenance_runs_sqlite_pragmas_and_dry_run_gc(__args: Args) -> Object
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_storage_maintenance.py:43",
+            "unit/test_storage_maintenance.py:47",
             None,
         );
         object::assert_(
@@ -190,7 +190,7 @@ fn r#test_maintenance_runs_sqlite_pragmas_and_dry_run_gc(__args: Args) -> Object
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_storage_maintenance.py:44",
+            "unit/test_storage_maintenance.py:48",
             None,
         );
         object::assert_(
@@ -199,7 +199,7 @@ fn r#test_maintenance_runs_sqlite_pragmas_and_dry_run_gc(__args: Args) -> Object
                 "exists",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_storage_maintenance.py:45",
+            "unit/test_storage_maintenance.py:49",
             None,
         );
         Object::None
@@ -257,7 +257,7 @@ fn r#test_maintenance_runs_incremental_vacuum_when_enabled(__args: Args) -> Obje
                 &object::getattr(&object::local(&r#result, "result"), "incremental_vacuum"),
                 &Object::Bool(true),
             ),
-            "unit/test_storage_maintenance.py:58",
+            "unit/test_storage_maintenance.py:62",
             None,
         );
         object::assert_(
@@ -268,7 +268,7 @@ fn r#test_maintenance_runs_incremental_vacuum_when_enabled(__args: Args) -> Obje
                     (object::str_("checkpoints"), Object::Int(0)),
                 ]),
             ),
-            "unit/test_storage_maintenance.py:59",
+            "unit/test_storage_maintenance.py:63",
             None,
         );
         object::assert_(
@@ -276,7 +276,7 @@ fn r#test_maintenance_runs_incremental_vacuum_when_enabled(__args: Args) -> Obje
                 &object::getattr(&object::local(&r#result, "result"), "memory_expired"),
                 &Object::Int(0),
             ),
-            "unit/test_storage_maintenance.py:60",
+            "unit/test_storage_maintenance.py:64",
             None,
         );
         object::assert_(
@@ -284,7 +284,7 @@ fn r#test_maintenance_runs_incremental_vacuum_when_enabled(__args: Args) -> Obje
                 &object::getattr(&object::local(&r#result, "result"), "memory_purged"),
                 &Object::Int(0),
             ),
-            "unit/test_storage_maintenance.py:61",
+            "unit/test_storage_maintenance.py:65",
             None,
         );
         Object::None
@@ -442,7 +442,7 @@ fn r#test_maintenance_cancellation_stops_artifact_worker(__args: Args) -> Object
                     vec![],
                 ),
             )),
-            "unit/test_storage_maintenance.py:97",
+            "unit/test_storage_maintenance.py:103",
             None,
         );
         object::call_method(
@@ -470,7 +470,7 @@ fn r#test_maintenance_cancellation_stops_artifact_worker(__args: Args) -> Object
                 "is_set",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_storage_maintenance.py:101",
+            "unit/test_storage_maintenance.py:107",
             None,
         );
         object::assert_(
@@ -479,7 +479,7 @@ fn r#test_maintenance_cancellation_stops_artifact_worker(__args: Args) -> Object
                 "wait",
                 Args::new(vec![Object::Int(2)], vec![]),
             ),
-            "unit/test_storage_maintenance.py:102",
+            "unit/test_storage_maintenance.py:108",
             None,
         );
         Object::None
@@ -597,7 +597,7 @@ fn r#test_maintenance_so_cria_schema_de_sessoes_no_banco_de_sessoes(__args: Args
                 )),
                 &object::set(vec![object::str_("sample")]),
             ),
-            "unit/test_storage_maintenance.py:123",
+            "unit/test_storage_maintenance.py:129",
             None,
         );
         r#sessions = object::div(
@@ -643,7 +643,7 @@ fn r#test_maintenance_so_cria_schema_de_sessoes_no_banco_de_sessoes(__args: Args
                     Args::new(vec![object::local(&r#sessions, "sessions")], vec![]),
                 )),
             ),
-            "unit/test_storage_maintenance.py:130",
+            "unit/test_storage_maintenance.py:136",
             None,
         );
         object::assert_(
@@ -654,7 +654,7 @@ fn r#test_maintenance_so_cria_schema_de_sessoes_no_banco_de_sessoes(__args: Args
                     (object::str_("checkpoints"), Object::Int(0)),
                 ]),
             ),
-            "unit/test_storage_maintenance.py:131",
+            "unit/test_storage_maintenance.py:137",
             None,
         );
         Object::None

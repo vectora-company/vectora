@@ -100,7 +100,7 @@ fn r#TestMigrationRunner__test_status_pending_on_empty_db(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#status, "status"), "applied"),
                 &Object::Bool(false),
             ),
-            "unit/test_storage_migrations.py:46",
+            "unit/test_storage_migrations.py:50",
             None,
         );
         object::assert_(
@@ -108,12 +108,12 @@ fn r#TestMigrationRunner__test_status_pending_on_empty_db(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#status, "status"), "applied_at"),
                 &Object::None,
             ),
-            "unit/test_storage_migrations.py:47",
+            "unit/test_storage_migrations.py:51",
             None,
         );
         object::assert_(
             &object::getattr(&object::local(&r#status, "status"), "checksum"),
-            "unit/test_storage_migrations.py:48",
+            "unit/test_storage_migrations.py:52",
             None,
         );
         Object::None
@@ -145,7 +145,7 @@ fn r#TestMigrationRunner__test_status_shows_applied_after_upgrade(__args: Args) 
                 &object::getattr(&object::local(&r#status, "status"), "applied"),
                 &Object::Bool(true),
             ),
-            "unit/test_storage_migrations.py:58",
+            "unit/test_storage_migrations.py:64",
             None,
         );
         object::assert_(
@@ -153,7 +153,7 @@ fn r#TestMigrationRunner__test_status_shows_applied_after_upgrade(__args: Args) 
                 &object::getattr(&object::local(&r#status, "status"), "drift"),
                 &Object::Bool(false),
             ),
-            "unit/test_storage_migrations.py:59",
+            "unit/test_storage_migrations.py:65",
             None,
         );
         object::assert_(
@@ -161,7 +161,7 @@ fn r#TestMigrationRunner__test_status_shows_applied_after_upgrade(__args: Args) 
                 &object::getattr(&object::local(&r#status, "status"), "applied_at"),
                 &Object::None,
             ),
-            "unit/test_storage_migrations.py:60",
+            "unit/test_storage_migrations.py:66",
             None,
         );
         Object::None
@@ -185,7 +185,7 @@ fn r#TestMigrationRunner__test_upgrade_applies_schema_and_returns_true(__args: A
         ));
         object::assert_(
             &object::is(&object::local(&r#applied, "applied"), &Object::Bool(true)),
-            "unit/test_storage_migrations.py:69",
+            "unit/test_storage_migrations.py:77",
             None,
         );
         Object::None
@@ -214,7 +214,7 @@ fn r#TestMigrationRunner__test_upgrade_idempotent(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is(&object::local(&r#second, "second"), &Object::Bool(false)),
-            "unit/test_storage_migrations.py:79",
+            "unit/test_storage_migrations.py:87",
             None,
         );
         Object::None
@@ -254,7 +254,7 @@ fn r#TestMigrationRunner__test_schema_migrations_table_created(__args: Args) -> 
         ));
         object::assert_(
             &object::is_not(&object::local(&r#row, "row"), &Object::None),
-            "unit/test_storage_migrations.py:93",
+            "unit/test_storage_migrations.py:103",
             None,
         );
         Object::None
@@ -279,7 +279,7 @@ fn r#TestMigrationRunner__test_upgrade_without_row_factory(__args: Args) -> Obje
         ));
         object::assert_(
             &object::is(&object::local(&r#applied, "applied"), &Object::Bool(true)),
-            "unit/test_storage_migrations.py:102",
+            "unit/test_storage_migrations.py:112",
             None,
         );
         r#second = object::await_(object::call_method(
@@ -289,7 +289,7 @@ fn r#TestMigrationRunner__test_upgrade_without_row_factory(__args: Args) -> Obje
         ));
         object::assert_(
             &object::is(&object::local(&r#second, "second"), &Object::Bool(false)),
-            "unit/test_storage_migrations.py:104",
+            "unit/test_storage_migrations.py:114",
             None,
         );
         Object::None
@@ -333,7 +333,7 @@ fn r#TestMigrationRunner__test_colunas_do_kanban_chegam_em_banco_ja_populado(
                 )),
                 &Object::Bool(true),
             ),
-            "unit/test_storage_migrations.py:152",
+            "unit/test_storage_migrations.py:162",
             None,
         );
         r#cur = object::await_(object::call_method(
@@ -372,7 +372,7 @@ fn r#TestMigrationRunner__test_colunas_do_kanban_chegam_em_banco_ja_populado(
                 ]),
                 &object::local(&r#cols, "cols"),
             ),
-            "unit/test_storage_migrations.py:156",
+            "unit/test_storage_migrations.py:166",
             None,
         );
         r#cur = object::await_(object::call_method(
@@ -407,7 +407,7 @@ fn r#TestMigrationRunner__test_colunas_do_kanban_chegam_em_banco_ja_populado(
                 ]),
                 &object::local(&r#cols, "cols"),
             ),
-            "unit/test_storage_migrations.py:167",
+            "unit/test_storage_migrations.py:177",
             None,
         );
         r#_get_db = object::func("_get_db", {
@@ -442,7 +442,7 @@ fn r#TestMigrationRunner__test_colunas_do_kanban_chegam_em_banco_ja_populado(
                 )),
                 &Object::Int(0),
             ),
-            "unit/test_storage_migrations.py:177",
+            "unit/test_storage_migrations.py:187",
             None,
         );
         Object::None
@@ -481,7 +481,7 @@ fn r#TestMigrationRunner__test_vectora_sessions_table_created(__args: Args) -> O
                 )),
                 &Object::None,
             ),
-            "unit/test_storage_migrations.py:189",
+            "unit/test_storage_migrations.py:201",
             None,
         );
         Object::None
@@ -528,12 +528,12 @@ fn r#TestMigrationRunner__test_vectora_sessions_has_extra_column(__args: Args) -
         };
         object::assert_(
             &object::in_(&object::str_("extra"), &object::local(&r#cols, "cols")),
-            "unit/test_storage_migrations.py:199",
+            "unit/test_storage_migrations.py:213",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("thread_id"), &object::local(&r#cols, "cols")),
-            "unit/test_storage_migrations.py:200",
+            "unit/test_storage_migrations.py:214",
             None,
         );
         Object::None
@@ -623,7 +623,7 @@ fn r#TestMigrationRunner__test_reapply_after_content_change_updates_checksum(
         ));
         object::assert_(
             &object::is(&object::local(&r#first, "first"), &Object::Bool(true)),
-            "unit/test_storage_migrations.py:227",
+            "unit/test_storage_migrations.py:241",
             None,
         );
         r#cur = object::await_(object::call_method(
@@ -645,7 +645,7 @@ fn r#TestMigrationRunner__test_reapply_after_content_change_updates_checksum(
                 )),
                 &Object::None,
             ),
-            "unit/test_storage_migrations.py:232",
+            "unit/test_storage_migrations.py:246",
             None,
         );
         r#status = object::await_(object::call_method(
@@ -658,7 +658,7 @@ fn r#TestMigrationRunner__test_reapply_after_content_change_updates_checksum(
                 &object::getattr(&object::local(&r#status, "status"), "applied"),
                 &Object::Bool(true),
             ),
-            "unit/test_storage_migrations.py:235",
+            "unit/test_storage_migrations.py:249",
             None,
         );
         object::assert_(
@@ -666,7 +666,7 @@ fn r#TestMigrationRunner__test_reapply_after_content_change_updates_checksum(
                 &object::getattr(&object::local(&r#status, "status"), "drift"),
                 &Object::Bool(false),
             ),
-            "unit/test_storage_migrations.py:236",
+            "unit/test_storage_migrations.py:250",
             None,
         );
         Object::None
@@ -694,7 +694,7 @@ fn r#TestMigrationRunner__test_plan_diagnostica_sem_mutar_o_banco(__args: Args) 
                 &object::getitem(&object::local(&r#plan, "plan"), &object::str_("will_apply")),
                 &Object::Bool(true),
             ),
-            "unit/test_storage_migrations.py:246",
+            "unit/test_storage_migrations.py:262",
             None,
         );
         object::assert_(
@@ -705,7 +705,7 @@ fn r#TestMigrationRunner__test_plan_diagnostica_sem_mutar_o_banco(__args: Args) 
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_storage_migrations.py:247",
+            "unit/test_storage_migrations.py:263",
             None,
         );
         r#cur = object::await_(object::call_method(
@@ -727,7 +727,7 @@ fn r#TestMigrationRunner__test_plan_diagnostica_sem_mutar_o_banco(__args: Args) 
                 )),
                 &Object::None,
             ),
-            "unit/test_storage_migrations.py:251",
+            "unit/test_storage_migrations.py:267",
             None,
         );
         Object::None
@@ -753,7 +753,7 @@ fn r#TestMigrationRunner__test_history_diagnostica_sem_mutar_banco_vazio(__args:
                 )),
                 &object::list(vec![]),
             ),
-            "unit/test_storage_migrations.py:259",
+            "unit/test_storage_migrations.py:277",
             None,
         );
         r#cur = object::await_(object::call_method(
@@ -775,7 +775,7 @@ fn r#TestMigrationRunner__test_history_diagnostica_sem_mutar_banco_vazio(__args:
                 )),
                 &object::list(vec![]),
             ),
-            "unit/test_storage_migrations.py:263",
+            "unit/test_storage_migrations.py:281",
             None,
         );
         Object::None
@@ -813,7 +813,7 @@ fn r#TestMigrationRunner__test_history_ignora_formato_sem_id(__args: Args) -> Ob
                 )),
                 &object::list(vec![]),
             ),
-            "unit/test_storage_migrations.py:275",
+            "unit/test_storage_migrations.py:293",
             None,
         );
         Object::None
@@ -881,7 +881,7 @@ fn r#TestMigrationRunner__test_upgrade_from_old_versioned_control_table(__args: 
         ));
         object::assert_(
             &object::is(&object::local(&r#applied, "applied"), &Object::Bool(true)),
-            "unit/test_storage_migrations.py:312",
+            "unit/test_storage_migrations.py:334",
             None,
         );
         r#status = object::await_(object::call_method(
@@ -894,7 +894,7 @@ fn r#TestMigrationRunner__test_upgrade_from_old_versioned_control_table(__args: 
                 &object::getattr(&object::local(&r#status, "status"), "applied"),
                 &Object::Bool(true),
             ),
-            "unit/test_storage_migrations.py:315",
+            "unit/test_storage_migrations.py:337",
             None,
         );
         object::assert_(
@@ -902,7 +902,7 @@ fn r#TestMigrationRunner__test_upgrade_from_old_versioned_control_table(__args: 
                 &object::getattr(&object::local(&r#status, "status"), "drift"),
                 &Object::Bool(false),
             ),
-            "unit/test_storage_migrations.py:316",
+            "unit/test_storage_migrations.py:338",
             None,
         );
         Object::None
@@ -1099,7 +1099,7 @@ fn r#TestReadSchemaPermissionRetry__test_retry_ate_sucesso_quando_lock_solta_ant
             }
             object::assert_(
                 &object::is(&object::local(&r#applied, "applied"), &Object::Bool(true)),
-                "unit/test_storage_migrations.py:380",
+                "unit/test_storage_migrations.py:405",
                 None,
             );
             r#cur = object::await_(object::call_method(
@@ -1121,7 +1121,7 @@ fn r#TestReadSchemaPermissionRetry__test_retry_ate_sucesso_quando_lock_solta_ant
                     )),
                     &Object::None,
                 ),
-                "unit/test_storage_migrations.py:385",
+                "unit/test_storage_migrations.py:410",
                 None,
             );
         }
@@ -1171,8 +1171,8 @@ fn r#TestReadSchemaPermissionRetry__test_permission_error_persistente_propaga_ap
                 let r#_sempre_nega = r#_sempre_nega.clone();
                 let self__ = self__.clone();
                 let mut self__ = __args.bind(0, "self", None);
-                let mut r#args = __args.rest(1);
-                let mut r#kwargs = __args.rest_kw(&["self"]);
+                let mut r#encoding = __args.bind(1, "encoding", Some(Object::None));
+                let mut r#errors = __args.bind(2, "errors", Some(Object::None));
                 object::raise(object::call(
                     &object::name("builtins.PermissionError"),
                     Args::new(vec![object::str_("Permission denied (simulado)")], vec![]),
@@ -1301,7 +1301,7 @@ fn r#TestDataMigrationDryRun__test_to_postgres_dry_run(__args: Args) -> Object {
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_storage_migrations.py:436",
+            "unit/test_storage_migrations.py:463",
             None,
         );
         object::assert_(
@@ -1312,7 +1312,7 @@ fn r#TestDataMigrationDryRun__test_to_postgres_dry_run(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_storage_migrations.py:437",
+            "unit/test_storage_migrations.py:464",
             None,
         );
         object::assert_(
@@ -1320,7 +1320,7 @@ fn r#TestDataMigrationDryRun__test_to_postgres_dry_run(__args: Args) -> Object {
                 &object::str_("vectora_users"),
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("tables")),
             ),
-            "unit/test_storage_migrations.py:438",
+            "unit/test_storage_migrations.py:465",
             None,
         );
         Object::None
@@ -1385,7 +1385,7 @@ fn r#TestDataMigrationDryRun__test_to_postgres_dry_run_missing_table(__args: Arg
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_storage_migrations.py:456",
+            "unit/test_storage_migrations.py:483",
             None,
         );
         Object::None
@@ -1448,7 +1448,7 @@ fn r#TestDataMigrationDryRun__test_memory_to_native_store_missing_table(__args: 
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("total")),
                 &Object::Int(0),
             ),
-            "unit/test_storage_migrations.py:476",
+            "unit/test_storage_migrations.py:503",
             None,
         );
         Object::None
@@ -1531,7 +1531,7 @@ fn r#TestDataMigrationDryRun__test_memory_to_native_store_dry_run(__args: Args) 
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_storage_migrations.py:501",
+            "unit/test_storage_migrations.py:528",
             None,
         );
         object::assert_(
@@ -1539,7 +1539,7 @@ fn r#TestDataMigrationDryRun__test_memory_to_native_store_dry_run(__args: Args) 
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("total")),
                 &Object::Int(1),
             ),
-            "unit/test_storage_migrations.py:502",
+            "unit/test_storage_migrations.py:529",
             None,
         );
         Object::None
@@ -1718,7 +1718,7 @@ fn r#TestDataMigrationLanceDBSource__test_to_qdrant_colecao_ausente_retorna_erro
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("total")),
                 &Object::Int(0),
             ),
-            "unit/test_storage_migrations.py:551",
+            "unit/test_storage_migrations.py:578",
             None,
         );
         object::assert_(
@@ -1729,12 +1729,12 @@ fn r#TestDataMigrationLanceDBSource__test_to_qdrant_colecao_ausente_retorna_erro
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_storage_migrations.py:552",
+            "unit/test_storage_migrations.py:579",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("error"), &object::local(&r#result, "result")),
-            "unit/test_storage_migrations.py:553",
+            "unit/test_storage_migrations.py:580",
             None,
         );
         Object::None
@@ -1770,7 +1770,7 @@ fn r#TestDataMigrationLanceDBSource__test_to_qdrant_dry_run_conta_sem_conectar(
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_storage_migrations.py:565",
+            "unit/test_storage_migrations.py:594",
             None,
         );
         object::assert_(
@@ -1778,7 +1778,7 @@ fn r#TestDataMigrationLanceDBSource__test_to_qdrant_dry_run_conta_sem_conectar(
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("total")),
                 &Object::Int(5),
             ),
-            "unit/test_storage_migrations.py:566",
+            "unit/test_storage_migrations.py:595",
             None,
         );
         object::assert_(
@@ -1789,7 +1789,7 @@ fn r#TestDataMigrationLanceDBSource__test_to_qdrant_dry_run_conta_sem_conectar(
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_storage_migrations.py:567",
+            "unit/test_storage_migrations.py:596",
             None,
         );
         Object::None
@@ -1844,7 +1844,7 @@ fn r#TestDataMigrationLanceDBSource__test_to_qdrant_upsert_todos_os_vetores_em_b
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("total")),
                 &Object::Int(5),
             ),
-            "unit/test_storage_migrations.py:585",
+            "unit/test_storage_migrations.py:614",
             None,
         );
         object::assert_(
@@ -1855,7 +1855,7 @@ fn r#TestDataMigrationLanceDBSource__test_to_qdrant_upsert_todos_os_vetores_em_b
                 ),
                 &Object::Int(5),
             ),
-            "unit/test_storage_migrations.py:586",
+            "unit/test_storage_migrations.py:615",
             None,
         );
         object::assert_(
@@ -1866,7 +1866,7 @@ fn r#TestDataMigrationLanceDBSource__test_to_qdrant_upsert_todos_os_vetores_em_b
                 ),
                 &Object::Int(3),
             ),
-            "unit/test_storage_migrations.py:588",
+            "unit/test_storage_migrations.py:617",
             None,
         );
         r#all_point_ids = {
@@ -1904,7 +1904,7 @@ fn r#TestDataMigrationLanceDBSource__test_to_qdrant_upsert_todos_os_vetores_em_b
                 }
                 object::set(__out)
             }),
-            "unit/test_storage_migrations.py:594",
+            "unit/test_storage_migrations.py:623",
             None,
         );
         Object::None
@@ -2077,7 +2077,7 @@ fn r#TestDataMigrationLanceDBSource__test_to_qdrant_pula_linhas_sem_vetor_sem_la
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("total")),
                 &Object::Int(2),
             ),
-            "unit/test_storage_migrations.py:627",
+            "unit/test_storage_migrations.py:658",
             None,
         );
         object::assert_(
@@ -2088,7 +2088,7 @@ fn r#TestDataMigrationLanceDBSource__test_to_qdrant_pula_linhas_sem_vetor_sem_la
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_storage_migrations.py:628",
+            "unit/test_storage_migrations.py:659",
             None,
         );
         let __values22 = object::unpack(
@@ -2115,7 +2115,7 @@ fn r#TestDataMigrationLanceDBSource__test_to_qdrant_pula_linhas_sem_vetor_sem_la
                 },
                 &object::list(vec![object::str_("doc-0")]),
             ),
-            "unit/test_storage_migrations.py:630",
+            "unit/test_storage_migrations.py:661",
             None,
         );
         Object::None
@@ -2173,7 +2173,7 @@ fn r#TestDataMigrationLanceDBSource__test_to_pgvector_colecao_ausente_retorna_er
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("total")),
                 &Object::Int(0),
             ),
-            "unit/test_storage_migrations.py:648",
+            "unit/test_storage_migrations.py:679",
             None,
         );
         object::assert_(
@@ -2184,12 +2184,12 @@ fn r#TestDataMigrationLanceDBSource__test_to_pgvector_colecao_ausente_retorna_er
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_storage_migrations.py:649",
+            "unit/test_storage_migrations.py:680",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("error"), &object::local(&r#result, "result")),
-            "unit/test_storage_migrations.py:650",
+            "unit/test_storage_migrations.py:681",
             None,
         );
         Object::None
@@ -2225,7 +2225,7 @@ fn r#TestDataMigrationLanceDBSource__test_to_pgvector_dry_run_conta_sem_conectar
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_storage_migrations.py:662",
+            "unit/test_storage_migrations.py:695",
             None,
         );
         object::assert_(
@@ -2233,7 +2233,7 @@ fn r#TestDataMigrationLanceDBSource__test_to_pgvector_dry_run_conta_sem_conectar
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("total")),
                 &Object::Int(5),
             ),
-            "unit/test_storage_migrations.py:663",
+            "unit/test_storage_migrations.py:696",
             None,
         );
         object::assert_(
@@ -2244,7 +2244,7 @@ fn r#TestDataMigrationLanceDBSource__test_to_pgvector_dry_run_conta_sem_conectar
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_storage_migrations.py:664",
+            "unit/test_storage_migrations.py:697",
             None,
         );
         Object::None
@@ -2308,7 +2308,7 @@ fn r#TestDataMigrationLanceDBSource__test_to_pgvector_upsert_todos_os_vetores_em
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("total")),
                 &Object::Int(5),
             ),
-            "unit/test_storage_migrations.py:682",
+            "unit/test_storage_migrations.py:715",
             None,
         );
         object::assert_(
@@ -2319,7 +2319,7 @@ fn r#TestDataMigrationLanceDBSource__test_to_pgvector_upsert_todos_os_vetores_em
                 ),
                 &Object::Int(5),
             ),
-            "unit/test_storage_migrations.py:683",
+            "unit/test_storage_migrations.py:716",
             None,
         );
         object::call_method(
@@ -2363,7 +2363,7 @@ fn r#TestDataMigrationLanceDBSource__test_to_pgvector_upsert_todos_os_vetores_em
                 ),
                 &Object::Int(5),
             ),
-            "unit/test_storage_migrations.py:691",
+            "unit/test_storage_migrations.py:724",
             None,
         );
         object::assert_(
@@ -2390,7 +2390,7 @@ fn r#TestDataMigrationLanceDBSource__test_to_pgvector_upsert_todos_os_vetores_em
                     vec![],
                 ),
             ),
-            "unit/test_storage_migrations.py:695",
+            "unit/test_storage_migrations.py:728",
             None,
         );
         Object::None
@@ -2572,7 +2572,7 @@ fn r#TestDataMigrationLanceDBSource__test_to_pgvector_pula_linhas_sem_vetor_sem_
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("total")),
                 &Object::Int(2),
             ),
-            "unit/test_storage_migrations.py:725",
+            "unit/test_storage_migrations.py:760",
             None,
         );
         object::assert_(
@@ -2583,7 +2583,7 @@ fn r#TestDataMigrationLanceDBSource__test_to_pgvector_pula_linhas_sem_vetor_sem_
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_storage_migrations.py:726",
+            "unit/test_storage_migrations.py:761",
             None,
         );
         r#insert_calls = {
@@ -2622,7 +2622,7 @@ fn r#TestDataMigrationLanceDBSource__test_to_pgvector_pula_linhas_sem_vetor_sem_
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_storage_migrations.py:732",
+            "unit/test_storage_migrations.py:767",
             None,
         );
         object::assert_(
@@ -2639,7 +2639,7 @@ fn r#TestDataMigrationLanceDBSource__test_to_pgvector_pula_linhas_sem_vetor_sem_
                 ),
                 &object::str_("doc-0"),
             ),
-            "unit/test_storage_migrations.py:733",
+            "unit/test_storage_migrations.py:768",
             None,
         );
         Object::None
@@ -2768,8 +2768,8 @@ mod cases {
             "unit/test_storage_migrations.py::TestMigrationRunner.test_status_pending_on_empty_db",
             || {
                 let __fixture_runner_conn = object::pending(
-                    "unit/test_storage_migrations.py:40",
-                    "async def test_status_pending_on_empty_db(self, runner_conn) -> None:",
+                    "unit/test_storage_migrations.py:44",
+                    "async def test_status_pending_on_empty_db(self, runner_conn: Connection) -> None:",
                 );
                 r#TestMigrationRunner__test_status_pending_on_empty_db(Args::new(
                     vec![object::call(&__class_TestMigrationRunner(), Args::none())],
@@ -2786,8 +2786,8 @@ mod cases {
             "unit/test_storage_migrations.py::TestMigrationRunner.test_status_shows_applied_after_upgrade",
             || {
                 let __fixture_runner_conn = object::pending(
-                    "unit/test_storage_migrations.py:51",
-                    "async def test_status_shows_applied_after_upgrade(self, runner_conn) -> None:",
+                    "unit/test_storage_migrations.py:55",
+                    "async def test_status_shows_applied_after_upgrade(",
                 );
                 r#TestMigrationRunner__test_status_shows_applied_after_upgrade(Args::new(
                     vec![object::call(&__class_TestMigrationRunner(), Args::none())],
@@ -2804,8 +2804,8 @@ mod cases {
             "unit/test_storage_migrations.py::TestMigrationRunner.test_upgrade_applies_schema_and_returns_true",
             || {
                 let __fixture_runner_conn = object::pending(
-                    "unit/test_storage_migrations.py:63",
-                    "async def test_upgrade_applies_schema_and_returns_true(self, runner_conn) -> None:",
+                    "unit/test_storage_migrations.py:69",
+                    "async def test_upgrade_applies_schema_and_returns_true(",
                 );
                 r#TestMigrationRunner__test_upgrade_applies_schema_and_returns_true(Args::new(
                     vec![object::call(&__class_TestMigrationRunner(), Args::none())],
@@ -2822,8 +2822,8 @@ mod cases {
             "unit/test_storage_migrations.py::TestMigrationRunner.test_upgrade_idempotent",
             || {
                 let __fixture_runner_conn = object::pending(
-                    "unit/test_storage_migrations.py:72",
-                    "async def test_upgrade_idempotent(self, runner_conn) -> None:",
+                    "unit/test_storage_migrations.py:80",
+                    "async def test_upgrade_idempotent(self, runner_conn: Connection) -> None:",
                 );
                 r#TestMigrationRunner__test_upgrade_idempotent(Args::new(
                     vec![object::call(&__class_TestMigrationRunner(), Args::none())],
@@ -2840,8 +2840,8 @@ mod cases {
             "unit/test_storage_migrations.py::TestMigrationRunner.test_schema_migrations_table_created",
             || {
                 let __fixture_runner_conn = object::pending(
-                    "unit/test_storage_migrations.py:82",
-                    "async def test_schema_migrations_table_created(self, runner_conn) -> None:",
+                    "unit/test_storage_migrations.py:90",
+                    "async def test_schema_migrations_table_created(",
                 );
                 r#TestMigrationRunner__test_schema_migrations_table_created(Args::new(
                     vec![object::call(&__class_TestMigrationRunner(), Args::none())],
@@ -2878,7 +2878,7 @@ mod cases {
             "unit/test_storage_migrations.py::TestMigrationRunner.test_colunas_do_kanban_chegam_em_banco_ja_populado",
             || {
                 let __fixture_runner_conn = object::pending(
-                    "unit/test_storage_migrations.py:107",
+                    "unit/test_storage_migrations.py:117",
                     "async def test_colunas_do_kanban_chegam_em_banco_ja_populado(",
                 );
                 let __fixture_monkeypatch = doubles::monkeypatch_fixture();
@@ -2902,8 +2902,8 @@ mod cases {
             "unit/test_storage_migrations.py::TestMigrationRunner.test_vectora_sessions_table_created",
             || {
                 let __fixture_runner_conn = object::pending(
-                    "unit/test_storage_migrations.py:180",
-                    "async def test_vectora_sessions_table_created(self, runner_conn) -> None:",
+                    "unit/test_storage_migrations.py:190",
+                    "async def test_vectora_sessions_table_created(",
                 );
                 r#TestMigrationRunner__test_vectora_sessions_table_created(Args::new(
                     vec![object::call(&__class_TestMigrationRunner(), Args::none())],
@@ -2920,8 +2920,8 @@ mod cases {
             "unit/test_storage_migrations.py::TestMigrationRunner.test_vectora_sessions_has_extra_column",
             || {
                 let __fixture_runner_conn = object::pending(
-                    "unit/test_storage_migrations.py:192",
-                    "async def test_vectora_sessions_has_extra_column(self, runner_conn) -> None:",
+                    "unit/test_storage_migrations.py:204",
+                    "async def test_vectora_sessions_has_extra_column(",
                 );
                 r#TestMigrationRunner__test_vectora_sessions_has_extra_column(Args::new(
                     vec![object::call(&__class_TestMigrationRunner(), Args::none())],
@@ -2938,7 +2938,7 @@ mod cases {
             "unit/test_storage_migrations.py::TestMigrationRunner.test_reapply_after_content_change_updates_checksum",
             || {
                 let __fixture_runner_conn = object::pending(
-                    "unit/test_storage_migrations.py:203",
+                    "unit/test_storage_migrations.py:217",
                     "async def test_reapply_after_content_change_updates_checksum(",
                 );
                 let __fixture_tmp_path = doubles::tmp_path_fixture();
@@ -2962,8 +2962,8 @@ mod cases {
             "unit/test_storage_migrations.py::TestMigrationRunner.test_plan_diagnostica_sem_mutar_o_banco",
             || {
                 let __fixture_runner_conn = object::pending(
-                    "unit/test_storage_migrations.py:239",
-                    "async def test_plan_diagnostica_sem_mutar_o_banco(self, runner_conn) -> None:",
+                    "unit/test_storage_migrations.py:253",
+                    "async def test_plan_diagnostica_sem_mutar_o_banco(",
                 );
                 r#TestMigrationRunner__test_plan_diagnostica_sem_mutar_o_banco(Args::new(
                     vec![object::call(&__class_TestMigrationRunner(), Args::none())],
@@ -2980,8 +2980,8 @@ mod cases {
             "unit/test_storage_migrations.py::TestMigrationRunner.test_history_diagnostica_sem_mutar_banco_vazio",
             || {
                 let __fixture_runner_conn = object::pending(
-                    "unit/test_storage_migrations.py:254",
-                    "async def test_history_diagnostica_sem_mutar_banco_vazio(self, runner_conn) -> None:",
+                    "unit/test_storage_migrations.py:270",
+                    "async def test_history_diagnostica_sem_mutar_banco_vazio(",
                 );
                 r#TestMigrationRunner__test_history_diagnostica_sem_mutar_banco_vazio(Args::new(
                     vec![object::call(&__class_TestMigrationRunner(), Args::none())],
@@ -2998,8 +2998,8 @@ mod cases {
             "unit/test_storage_migrations.py::TestMigrationRunner.test_history_ignora_formato_sem_id",
             || {
                 let __fixture_runner_conn = object::pending(
-                    "unit/test_storage_migrations.py:266",
-                    "async def test_history_ignora_formato_sem_id(self, runner_conn) -> None:",
+                    "unit/test_storage_migrations.py:284",
+                    "async def test_history_ignora_formato_sem_id(self, runner_conn: Connection) -> None:",
                 );
                 r#TestMigrationRunner__test_history_ignora_formato_sem_id(Args::new(
                     vec![object::call(&__class_TestMigrationRunner(), Args::none())],
@@ -3016,8 +3016,8 @@ mod cases {
             "unit/test_storage_migrations.py::TestMigrationRunner.test_alter_add_column_skips_existing_column",
             || {
                 let __fixture_runner_conn = object::pending(
-                    "unit/test_storage_migrations.py:278",
-                    "async def test_alter_add_column_skips_existing_column(self, runner_conn) -> None:",
+                    "unit/test_storage_migrations.py:296",
+                    "async def test_alter_add_column_skips_existing_column(",
                 );
                 r#TestMigrationRunner__test_alter_add_column_skips_existing_column(Args::new(
                     vec![object::call(&__class_TestMigrationRunner(), Args::none())],
@@ -3034,8 +3034,8 @@ mod cases {
             "unit/test_storage_migrations.py::TestMigrationRunner.test_upgrade_from_old_versioned_control_table",
             || {
                 let __fixture_runner_conn = object::pending(
-                    "unit/test_storage_migrations.py:292",
-                    "async def test_upgrade_from_old_versioned_control_table(self, runner_conn) -> None:",
+                    "unit/test_storage_migrations.py:312",
+                    "async def test_upgrade_from_old_versioned_control_table(",
                 );
                 r#TestMigrationRunner__test_upgrade_from_old_versioned_control_table(Args::new(
                     vec![object::call(&__class_TestMigrationRunner(), Args::none())],

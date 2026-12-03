@@ -80,7 +80,7 @@ fn r#test_policy_snapshot_basic_allow(__args: Args) -> Object {
     ___ = __values1[1].clone();
     object::assert_(
         &object::is(&object::local(&r#ok, "ok"), &Object::Bool(true)),
-        "unit/test_policy_compiler.py:50",
+        "unit/test_policy_compiler.py:49",
         None,
     );
     Object::None
@@ -128,7 +128,7 @@ fn r#test_manual_policy_snapshot_does_not_inherit_stale_global_versions(__args: 
             ),
             &Object::Bool(false),
         ),
-        "unit/test_policy_compiler.py:62",
+        "unit/test_policy_compiler.py:61",
         None,
     );
     object::assert_(
@@ -146,7 +146,7 @@ fn r#test_manual_policy_snapshot_does_not_inherit_stale_global_versions(__args: 
             ),
             &object::tuple(vec![Object::Bool(true), object::str_("")]),
         ),
-        "unit/test_policy_compiler.py:63",
+        "unit/test_policy_compiler.py:62",
         None,
     );
     let __values2 = object::unpack(
@@ -167,7 +167,7 @@ fn r#test_manual_policy_snapshot_does_not_inherit_stale_global_versions(__args: 
     ___ = __values2[1].clone();
     object::assert_(
         &object::is(&object::local(&r#ok, "ok"), &Object::Bool(true)),
-        "unit/test_policy_compiler.py:66",
+        "unit/test_policy_compiler.py:65",
         None,
     );
     Object::None
@@ -202,7 +202,7 @@ fn r#test_policy_snapshot_disabled_tool(__args: Args) -> Object {
     r#reason = __values3[1].clone();
     object::assert_(
         &object::is(&object::local(&r#ok, "ok"), &Object::Bool(false)),
-        "unit/test_policy_compiler.py:75",
+        "unit/test_policy_compiler.py:74",
         None,
     );
     object::assert_(
@@ -210,7 +210,7 @@ fn r#test_policy_snapshot_disabled_tool(__args: Args) -> Object {
             &object::str_("desabilitada"),
             &object::local(&r#reason, "reason"),
         ),
-        "unit/test_policy_compiler.py:76",
+        "unit/test_policy_compiler.py:75",
         None,
     );
     Object::None
@@ -239,7 +239,7 @@ fn r#test_compiled_snapshot_is_revoked_after_user_policy_change(__args: Args) ->
             ),
             &Object::Bool(false),
         ),
-        "unit/test_policy_compiler.py:85",
+        "unit/test_policy_compiler.py:84",
         None,
     );
     object::assert_(
@@ -250,7 +250,7 @@ fn r#test_compiled_snapshot_is_revoked_after_user_policy_change(__args: Args) ->
             ),
             &Object::None,
         ),
-        "unit/test_policy_compiler.py:86",
+        "unit/test_policy_compiler.py:85",
         None,
     );
     object::call_method(
@@ -289,7 +289,7 @@ fn r#test_compiled_snapshot_is_revoked_after_user_policy_change(__args: Args) ->
     r#reason = __values4[1].clone();
     object::assert_(
         &object::is(&object::local(&r#ok, "ok"), &Object::Bool(false)),
-        "unit/test_policy_compiler.py:93",
+        "unit/test_policy_compiler.py:92",
         None,
     );
     object::assert_(
@@ -297,7 +297,7 @@ fn r#test_compiled_snapshot_is_revoked_after_user_policy_change(__args: Args) ->
             &object::str_("revogada"),
             &object::local(&r#reason, "reason"),
         ),
-        "unit/test_policy_compiler.py:94",
+        "unit/test_policy_compiler.py:93",
         None,
     );
     Object::None
@@ -325,7 +325,7 @@ fn r#test_compiled_snapshot_is_revoked_after_global_kill_switch(__args: Args) ->
             ),
             &Object::None,
         ),
-        "unit/test_policy_compiler.py:103",
+        "unit/test_policy_compiler.py:102",
         None,
     );
     object::call_method(
@@ -364,7 +364,7 @@ fn r#test_compiled_snapshot_is_revoked_after_global_kill_switch(__args: Args) ->
     r#reason = __values5[1].clone();
     object::assert_(
         &object::is(&object::local(&r#ok, "ok"), &Object::Bool(false)),
-        "unit/test_policy_compiler.py:112",
+        "unit/test_policy_compiler.py:111",
         None,
     );
     object::assert_(
@@ -372,7 +372,7 @@ fn r#test_compiled_snapshot_is_revoked_after_global_kill_switch(__args: Args) ->
             &object::str_("revogada"),
             &object::local(&r#reason, "reason"),
         ),
-        "unit/test_policy_compiler.py:113",
+        "unit/test_policy_compiler.py:112",
         None,
     );
     Object::None
@@ -400,7 +400,7 @@ fn r#test_policy_snapshot_untrusted_content_blocks_destructive_tools(__args: Arg
     ___ = __values6[1].clone();
     object::assert_(
         &object::is(&object::local(&r#ok, "ok"), &Object::Bool(true)),
-        "unit/test_policy_compiler.py:123",
+        "unit/test_policy_compiler.py:122",
         None,
     );
     for __item7 in object::iter(&object::tuple(vec![
@@ -422,7 +422,7 @@ fn r#test_policy_snapshot_untrusted_content_blocks_destructive_tools(__args: Arg
         r#reason = __values8[1].clone();
         object::assert_(
             &object::is(&object::local(&r#ok, "ok"), &Object::Bool(false)),
-            "unit/test_policy_compiler.py:128",
+            "unit/test_policy_compiler.py:127",
             None,
         );
         object::assert_(
@@ -430,7 +430,7 @@ fn r#test_policy_snapshot_untrusted_content_blocks_destructive_tools(__args: Arg
                 &object::str_("untrusted_content"),
                 &object::local(&r#reason, "reason"),
             ),
-            "unit/test_policy_compiler.py:129",
+            "unit/test_policy_compiler.py:128",
             None,
         );
     }
@@ -467,7 +467,7 @@ fn r#test_policy_snapshot_git_force_push(__args: Args) -> Object {
     ___ = __values9[1].clone();
     object::assert_(
         &object::is(&object::local(&r#ok, "ok"), &Object::Bool(true)),
-        "unit/test_policy_compiler.py:138",
+        "unit/test_policy_compiler.py:137",
         None,
     );
     let __values10 = object::unpack(
@@ -491,12 +491,12 @@ fn r#test_policy_snapshot_git_force_push(__args: Args) -> Object {
     r#reason = __values10[1].clone();
     object::assert_(
         &object::is(&object::local(&r#ok, "ok"), &Object::Bool(false)),
-        "unit/test_policy_compiler.py:142",
+        "unit/test_policy_compiler.py:141",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("force"), &object::local(&r#reason, "reason")),
-        "unit/test_policy_compiler.py:143",
+        "unit/test_policy_compiler.py:142",
         None,
     );
     Object::None
@@ -548,7 +548,7 @@ fn r#test_policy_snapshot_egress_violation(__args: Args) -> Object {
     r#reason = __values11[1].clone();
     object::assert_(
         &object::is(&object::local(&r#ok, "ok"), &Object::Bool(false)),
-        "unit/test_policy_compiler.py:154",
+        "unit/test_policy_compiler.py:153",
         None,
     );
     object::assert_(
@@ -556,7 +556,7 @@ fn r#test_policy_snapshot_egress_violation(__args: Args) -> Object {
             &object::str_("Egress policy violada"),
             &object::local(&r#reason, "reason"),
         ),
-        "unit/test_policy_compiler.py:155",
+        "unit/test_policy_compiler.py:154",
         None,
     );
     Object::None
@@ -607,7 +607,7 @@ fn r#test_policy_snapshot_browser_navigation_uses_egress_allowlist(__args: Args)
     r#reason = __values12[1].clone();
     object::assert_(
         &object::is(&object::local(&r#ok, "ok"), &Object::Bool(false)),
-        "unit/test_policy_compiler.py:169",
+        "unit/test_policy_compiler.py:168",
         None,
     );
     object::assert_(
@@ -615,7 +615,7 @@ fn r#test_policy_snapshot_browser_navigation_uses_egress_allowlist(__args: Args)
             &object::str_("Egress policy violada"),
             &object::local(&r#reason, "reason"),
         ),
-        "unit/test_policy_compiler.py:170",
+        "unit/test_policy_compiler.py:169",
         None,
     );
     let __values13 = object::unpack(
@@ -639,12 +639,12 @@ fn r#test_policy_snapshot_browser_navigation_uses_egress_allowlist(__args: Args)
     r#reason = __values13[1].clone();
     object::assert_(
         &object::is(&object::local(&r#ok, "ok"), &Object::Bool(true)),
-        "unit/test_policy_compiler.py:173",
+        "unit/test_policy_compiler.py:172",
         None,
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#reason, "reason"), &object::str_("")),
-        "unit/test_policy_compiler.py:174",
+        "unit/test_policy_compiler.py:173",
         None,
     );
     Object::None
@@ -793,7 +793,7 @@ fn r#test_browser_egress_block_happens_before_handler_effect(__args: Args) -> Ob
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_policy_compiler.py:204",
+            "unit/test_policy_compiler.py:203",
             None,
         );
         object::call_method(
@@ -835,7 +835,7 @@ fn r#test_compile_policy_snapshot(__args: Args) -> Object {
             &object::getattr(&object::local(&r#snapshot, "snapshot"), "workspace_id"),
             &object::str_("ws-123"),
         ),
-        "unit/test_policy_compiler.py:217",
+        "unit/test_policy_compiler.py:216",
         None,
     );
     object::assert_(
@@ -843,7 +843,7 @@ fn r#test_compile_policy_snapshot(__args: Args) -> Object {
             &object::getattr(&object::local(&r#snapshot, "snapshot"), "user_id"),
             &object::str_("bob"),
         ),
-        "unit/test_policy_compiler.py:218",
+        "unit/test_policy_compiler.py:217",
         None,
     );
     object::assert_(
@@ -851,7 +851,7 @@ fn r#test_compile_policy_snapshot(__args: Args) -> Object {
             &object::getattr(&object::local(&r#snapshot, "snapshot"), "permission_mode"),
             &object::str_("accept_edits"),
         ),
-        "unit/test_policy_compiler.py:219",
+        "unit/test_policy_compiler.py:218",
         None,
     );
     object::assert_(
@@ -859,7 +859,7 @@ fn r#test_compile_policy_snapshot(__args: Args) -> Object {
             &object::getattr(&object::local(&r#snapshot, "snapshot"), "untrusted_content"),
             &Object::Bool(true),
         ),
-        "unit/test_policy_compiler.py:220",
+        "unit/test_policy_compiler.py:219",
         None,
     );
     Object::None
@@ -896,7 +896,7 @@ fn r#test_policy_snapshot_untrusted_content_mutable_http(__args: Args) -> Object
     ___ = __values14[1].clone();
     object::assert_(
         &object::is(&object::local(&r#ok, "ok"), &Object::Bool(true)),
-        "unit/test_policy_compiler.py:231",
+        "unit/test_policy_compiler.py:230",
         None,
     );
     for __item15 in object::iter(&object::tuple(vec![
@@ -927,7 +927,7 @@ fn r#test_policy_snapshot_untrusted_content_mutable_http(__args: Args) -> Object
         r#reason = __values16[1].clone();
         object::assert_(
             &object::is(&object::local(&r#ok, "ok"), &Object::Bool(false)),
-            "unit/test_policy_compiler.py:238",
+            "unit/test_policy_compiler.py:237",
             None,
         );
         object::assert_(
@@ -935,7 +935,7 @@ fn r#test_policy_snapshot_untrusted_content_mutable_http(__args: Args) -> Object
                 &object::str_("mutável"),
                 &object::local(&r#reason, "reason"),
             ),
-            "unit/test_policy_compiler.py:239",
+            "unit/test_policy_compiler.py:238",
             None,
         );
     }
@@ -974,7 +974,7 @@ fn r#test_policy_snapshot_call_mcp_tool_resolution(__args: Args) -> Object {
     r#reason = __values17[1].clone();
     object::assert_(
         &object::is(&object::local(&r#ok, "ok"), &Object::Bool(false)),
-        "unit/test_policy_compiler.py:250",
+        "unit/test_policy_compiler.py:249",
         None,
     );
     object::assert_(
@@ -982,7 +982,7 @@ fn r#test_policy_snapshot_call_mcp_tool_resolution(__args: Args) -> Object {
             &object::str_("resolver"),
             &object::local(&r#reason, "reason"),
         ),
-        "unit/test_policy_compiler.py:251",
+        "unit/test_policy_compiler.py:250",
         None,
     );
     r#_FakeMcpClient = classes::class(
@@ -1038,7 +1038,7 @@ fn r#test_policy_snapshot_call_mcp_tool_resolution(__args: Args) -> Object {
     ___ = __values18[1].clone();
     object::assert_(
         &object::is(&object::local(&r#ok, "ok"), &Object::Bool(true)),
-        "unit/test_policy_compiler.py:264",
+        "unit/test_policy_compiler.py:263",
         None,
     );
     Object::None
@@ -1125,7 +1125,7 @@ fn r#test_policy_snapshot_version_identifies_effective_egress_policy(__args: Arg
             &object::getattr(&object::local(&r#first, "first"), "version"),
             &object::getattr(&object::local(&r#second, "second"), "version"),
         ),
-        "unit/test_policy_compiler.py:288",
+        "unit/test_policy_compiler.py:287",
         None,
     );
     object::assert_(
@@ -1133,7 +1133,7 @@ fn r#test_policy_snapshot_version_identifies_effective_egress_policy(__args: Arg
             &object::getattr(&object::local(&r#first, "first"), "version"),
             &object::getattr(&object::local(&r#equal, "equal"), "version"),
         ),
-        "unit/test_policy_compiler.py:289",
+        "unit/test_policy_compiler.py:288",
         None,
     );
     Object::None

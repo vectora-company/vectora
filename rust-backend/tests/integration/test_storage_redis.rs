@@ -27,7 +27,7 @@ fn r#TestRedisConnectivity__test_ping(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is(&object::local(&r#result, "result"), &Object::Bool(true)),
-            "integration/test_storage_redis.py:20",
+            "integration/test_storage_redis.py:21",
             None,
         );
         Object::None
@@ -362,7 +362,7 @@ fn r#TestRedisConnectivity__test_set_get(__args: Args) -> Object {
                 &object::local(&r#val, "val"),
                 &object::bytes(&[104u8, 101u8, 108u8, 108u8, 111u8]),
             ),
-            "integration/test_storage_redis.py:27",
+            "integration/test_storage_redis.py:28",
             None,
         );
         object::await_(object::call_method(
@@ -398,8 +398,11 @@ fn r#TestRedisConnectivity__test_set_get_error_incr_on_list(__args: Args) -> Obj
         let __flow = object::with(&__manager2, |__entered1| {
             object::await_(object::call_method(
                 &object::local(&r#redis_client, "redis_client"),
-                "incr",
-                Args::new(vec![object::str_("_vtest_list")], vec![]),
+                "execute_command",
+                Args::new(
+                    vec![object::str_("INCR"), object::str_("_vtest_list")],
+                    vec![],
+                ),
             ));
             Flow::Normal
         });
@@ -442,7 +445,7 @@ fn r#TestRedisConnectivity__test_key_expiry(__args: Args) -> Object {
                 &object::local(&r#before, "before"),
                 &object::bytes(&[118u8, 97u8, 108u8]),
             ),
-            "integration/test_storage_redis.py:50",
+            "integration/test_storage_redis.py:51",
             None,
         );
         object::await_(object::call(
@@ -456,7 +459,7 @@ fn r#TestRedisConnectivity__test_key_expiry(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is(&object::local(&r#after, "after"), &Object::None),
-            "integration/test_storage_redis.py:53",
+            "integration/test_storage_redis.py:54",
             None,
         );
         Object::None
@@ -485,7 +488,7 @@ fn r#TestRedisConnectivity__test_delete(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is(&object::local(&r#val, "val"), &Object::None),
-            "integration/test_storage_redis.py:61",
+            "integration/test_storage_redis.py:62",
             None,
         );
         Object::None
@@ -509,7 +512,7 @@ fn r#TestRedisConnectivity__test_error_get_nonexistent_returns_none(__args: Args
         ));
         object::assert_(
             &object::is(&object::local(&r#val, "val"), &Object::None),
-            "integration/test_storage_redis.py:69",
+            "integration/test_storage_redis.py:72",
             None,
         );
         Object::None

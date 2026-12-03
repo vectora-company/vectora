@@ -178,7 +178,9 @@ fn r#_patch_http(__args: Args) -> Object {
                 object::func("__aexit__", {
                     move |__args: Args| -> Object {
                         let mut self__ = __args.bind(0, "self", None);
-                        let mut r#exc = __args.rest(1);
+                        let mut r#_exc_type = __args.bind(1, "_exc_type", None);
+                        let mut r#_exc = __args.bind(2, "_exc", None);
+                        let mut r#_traceback = __args.bind(3, "_traceback", None);
                         object::coroutine(move || {
                             Object::None;
                             Object::None
@@ -197,6 +199,7 @@ fn r#_patch_http(__args: Args) -> Object {
                         let mut self__ = __args.bind(0, "self", None);
                         let mut r#url = __args.bind(1, "url", None);
                         let mut r#json = __args.bind(2, "json", Some(Object::None));
+                        let mut r#_args = __args.rest(3);
                         let mut r#kw = __args.rest_kw(&["self", "url", "json"]);
                         object::coroutine(move || {
                             let mut r#fragment = Object::Unbound;
@@ -282,8 +285,9 @@ fn r#_patch_http(__args: Args) -> Object {
     Object::None
 }
 
-fn r#_request_with_role(role__arg: Option<String>) -> Object {
-    let mut r#role = Object::from(role__arg);
+fn r#_request_with_role(__args: Args) -> Object {
+    let mut r#role = __args.bind(0, "role", None);
+    let mut r#request = Object::Unbound;
     let mut r#state = Object::Unbound;
     let mut r#user = Object::Unbound;
     r#user = if object::truthy(&object::local(&r#role, "role")) {
@@ -298,21 +302,20 @@ fn r#_request_with_role(role__arg: Option<String>) -> Object {
         &object::name("types.SimpleNamespace"),
         Args::new(vec![], vec![("user", object::local(&r#user, "user"))]),
     );
-    return convert::to::<Object>(
-        &object::call(
-            &object::name("types.SimpleNamespace"),
-            Args::new(vec![], vec![("state", object::local(&r#state, "state"))]),
+    r#request = object::call(
+        &object::name("unittest.mock.MagicMock"),
+        Args::new(
+            vec![],
+            vec![("spec", object::name("starlette.requests.Request"))],
         ),
-        "unit/test_api_license.py:79",
     );
-    convert::to::<Object>(&Object::None, "unit/test_api_license.py:75")
-}
-
-fn r#_request_with_role__call(__args: Args) -> Object {
-    Object::from(r#_request_with_role(convert::to::<Option<String>>(
-        &__args.bind(0, "role", None),
-        "unit/test_api_license.py:75",
-    )))
+    object::setattr(
+        &object::local(&r#request, "request"),
+        "state",
+        object::local(&r#state, "state"),
+    );
+    return object::local(&r#request, "request");
+    Object::None
 }
 
 fn r#test_status_sem_cache_e_unconfigured(__args: Args) -> Object {
@@ -335,7 +338,7 @@ fn r#test_status_sem_cache_e_unconfigured(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_api_license.py:89",
+        "unit/test_api_license.py:108",
         None,
     );
     object::assert_(
@@ -343,7 +346,7 @@ fn r#test_status_sem_cache_e_unconfigured(__args: Args) -> Object {
             &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
             &object::str_("unknown"),
         ),
-        "unit/test_api_license.py:90",
+        "unit/test_api_license.py:109",
         None,
     );
     Object::None
@@ -401,7 +404,7 @@ fn r#test_status_com_cache(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_api_license.py:108",
+        "unit/test_api_license.py:127",
         None,
     );
     object::assert_(
@@ -409,7 +412,7 @@ fn r#test_status_com_cache(__args: Args) -> Object {
             &object::getitem(&object::local(&r#result, "result"), &object::str_("tier")),
             &object::str_("pro"),
         ),
-        "unit/test_api_license.py:109",
+        "unit/test_api_license.py:128",
         None,
     );
     object::assert_(
@@ -420,7 +423,7 @@ fn r#test_status_com_cache(__args: Args) -> Object {
             ),
             &Object::Int(9),
         ),
-        "unit/test_api_license.py:110",
+        "unit/test_api_license.py:129",
         None,
     );
     Object::None
@@ -447,7 +450,7 @@ fn r#test_validate_sem_token_responde_token_missing(__args: Args) -> Object {
                 (object::str_("error"), object::str_("token_missing")),
             ]),
         ),
-        "unit/test_api_license.py:120",
+        "unit/test_api_license.py:139",
         None,
     );
     Object::None
@@ -497,7 +500,7 @@ fn r#test_validate_token_valido(__args: Args) -> Object {
             &object::getitem(&object::local(&r#result, "result"), &object::str_("valid")),
             &Object::Bool(true),
         ),
-        "unit/test_api_license.py:140",
+        "unit/test_api_license.py:159",
         None,
     );
     object::assert_(
@@ -505,7 +508,7 @@ fn r#test_validate_token_valido(__args: Args) -> Object {
             &object::getitem(&object::local(&r#result, "result"), &object::str_("tier")),
             &object::str_("pro"),
         ),
-        "unit/test_api_license.py:141",
+        "unit/test_api_license.py:160",
         None,
     );
     Object::None
@@ -553,15 +556,24 @@ fn r#test_validate_token_invalido_vai_inline(__args: Args) -> Object {
             &object::getitem(&object::local(&r#result, "result"), &object::str_("valid")),
             &Object::Bool(false),
         ),
-        "unit/test_api_license.py:152",
+        "unit/test_api_license.py:171",
         None,
     );
     object::assert_(
         &object::in_(
             &object::str_("inválido"),
-            &object::getitem(&object::local(&r#result, "result"), &object::str_("error")),
+            &object::call(
+                &object::name("tests.json_values.as_container"),
+                Args::new(
+                    vec![object::getitem(
+                        &object::local(&r#result, "result"),
+                        &object::str_("error"),
+                    )],
+                    vec![],
+                ),
+            ),
         ),
-        "unit/test_api_license.py:153",
+        "unit/test_api_license.py:172",
         None,
     );
     Object::None
@@ -613,7 +625,7 @@ fn r#_connect(__args: Args) -> Object {
                 Args::new(
                     vec![
                         object::local(&r#body, "body"),
-                        r#_request_with_role__call(Args::new(
+                        r#_request_with_role(Args::new(
                             vec![object::local(&r#role, "role")],
                             vec![],
                         )),
@@ -660,7 +672,7 @@ fn r#test_connect_exige_root(__args: Args) -> Object {
             ),
             &Object::Int(403),
         ),
-        "unit/test_api_license.py:180",
+        "unit/test_api_license.py:199",
         None,
     );
     let __manager8 = object::call(
@@ -689,7 +701,7 @@ fn r#test_connect_exige_root(__args: Args) -> Object {
             ),
             &Object::Int(401),
         ),
-        "unit/test_api_license.py:184",
+        "unit/test_api_license.py:203",
         None,
     );
     Object::None
@@ -727,7 +739,7 @@ fn r#test_connect_credenciais_incompletas(__args: Args) -> Object {
             ),
             &Object::Int(422),
         ),
-        "unit/test_api_license.py:192",
+        "unit/test_api_license.py:211",
         None,
     );
     Object::None
@@ -774,7 +786,7 @@ fn r#test_connect_credenciais_erradas_401(__args: Args) -> Object {
             ),
             &Object::Int(401),
         ),
-        "unit/test_api_license.py:203",
+        "unit/test_api_license.py:222",
         None,
     );
     Object::None
@@ -821,7 +833,7 @@ fn r#test_connect_sem_token_404(__args: Args) -> Object {
             ),
             &Object::Int(404),
         ),
-        "unit/test_api_license.py:214",
+        "unit/test_api_license.py:233",
         None,
     );
     Object::None
@@ -876,7 +888,7 @@ fn r#test_connect_sucesso_persiste_e_valida(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_api_license.py:236",
+        "unit/test_api_license.py:255",
         None,
     );
     object::assert_(
@@ -884,7 +896,7 @@ fn r#test_connect_sucesso_persiste_e_valida(__args: Args) -> Object {
             &object::getitem(&object::local(&r#result, "result"), &object::str_("valid")),
             &Object::Bool(true),
         ),
-        "unit/test_api_license.py:237",
+        "unit/test_api_license.py:256",
         None,
     );
     object::assert_(
@@ -892,7 +904,7 @@ fn r#test_connect_sucesso_persiste_e_valida(__args: Args) -> Object {
             &object::getitem(&object::name("os.environ"), &object::str_("VECTORA_TOKEN")),
             &object::str_("tok_novo"),
         ),
-        "unit/test_api_license.py:241",
+        "unit/test_api_license.py:260",
         None,
     );
     object::assert_(
@@ -903,7 +915,7 @@ fn r#test_connect_sucesso_persiste_e_valida(__args: Args) -> Object {
                 Args::new(vec![], vec![("encoding", object::str_("utf-8"))]),
             ),
         ),
-        "unit/test_api_license.py:242",
+        "unit/test_api_license.py:261",
         None,
     );
     r#validate_calls = {
@@ -942,7 +954,7 @@ fn r#test_connect_sucesso_persiste_e_valida(__args: Args) -> Object {
                 __left
             }
         },
-        "unit/test_api_license.py:245",
+        "unit/test_api_license.py:264",
         None,
     );
     Object::None
@@ -957,7 +969,7 @@ fn r#test_validate_token_endpoint_exige_ausencia_de_usuarios(__args: Args) -> Ob
         Args::new(
             vec![
                 object::str_("backend.rbac.auth.has_users"),
-                object::func("_async_true", r#_async_true__call),
+                object::func("_async_true", r#_async_true),
             ],
             vec![("raising", Object::Bool(false))],
         ),
@@ -1000,13 +1012,13 @@ fn r#test_validate_token_endpoint_exige_ausencia_de_usuarios(__args: Args) -> Ob
             ),
             &Object::Int(409),
         ),
-        "unit/test_api_license.py:263",
+        "unit/test_api_license.py:282",
         None,
     );
     Object::None
 }
 
-fn r#_async_true() -> Object {
+fn r#_async_true(__args: Args) -> Object {
     let mut r#_inner = Object::Unbound;
     r#_inner = object::func("_inner", {
         let r#_inner = r#_inner.clone();
@@ -1018,21 +1030,14 @@ fn r#_async_true() -> Object {
             })
         }
     });
-    return convert::to::<Object>(
-        &object::call(
-            &object::local(&r#_inner, "_inner"),
-            Args::new(vec![], vec![]),
-        ),
-        "unit/test_api_license.py:270",
+    return object::call(
+        &object::local(&r#_inner, "_inner"),
+        Args::new(vec![], vec![]),
     );
-    convert::to::<Object>(&Object::None, "unit/test_api_license.py:266")
+    Object::None
 }
 
-fn r#_async_true__call(__args: Args) -> Object {
-    Object::from(r#_async_true())
-}
-
-fn r#_async_false() -> Object {
+fn r#_async_false(__args: Args) -> Object {
     let mut r#_inner = Object::Unbound;
     r#_inner = object::func("_inner", {
         let r#_inner = r#_inner.clone();
@@ -1044,18 +1049,11 @@ fn r#_async_false() -> Object {
             })
         }
     });
-    return convert::to::<Object>(
-        &object::call(
-            &object::local(&r#_inner, "_inner"),
-            Args::new(vec![], vec![]),
-        ),
-        "unit/test_api_license.py:277",
+    return object::call(
+        &object::local(&r#_inner, "_inner"),
+        Args::new(vec![], vec![]),
     );
-    convert::to::<Object>(&Object::None, "unit/test_api_license.py:273")
-}
-
-fn r#_async_false__call(__args: Args) -> Object {
-    Object::from(r#_async_false())
+    Object::None
 }
 
 fn r#test_validate_token_endpoint_token_vazio(__args: Args) -> Object {
@@ -1067,7 +1065,7 @@ fn r#test_validate_token_endpoint_token_vazio(__args: Args) -> Object {
         Args::new(
             vec![
                 object::str_("backend.rbac.auth.has_users"),
-                object::func("_async_false", r#_async_false__call),
+                object::func("_async_false", r#_async_false),
             ],
             vec![("raising", Object::Bool(false))],
         ),
@@ -1096,7 +1094,7 @@ fn r#test_validate_token_endpoint_token_vazio(__args: Args) -> Object {
                 (object::str_("error"), object::str_("token_required")),
             ]),
         ),
-        "unit/test_api_license.py:285",
+        "unit/test_api_license.py:304",
         None,
     );
     Object::None
@@ -1111,7 +1109,7 @@ fn r#test_validate_token_endpoint_pro_persiste(__args: Args) -> Object {
         Args::new(
             vec![
                 object::str_("backend.rbac.auth.has_users"),
-                object::func("_async_false", r#_async_false__call),
+                object::func("_async_false", r#_async_false),
             ],
             vec![("raising", Object::Bool(false))],
         ),
@@ -1155,7 +1153,7 @@ fn r#test_validate_token_endpoint_pro_persiste(__args: Args) -> Object {
             &object::getitem(&object::local(&r#result, "result"), &object::str_("valid")),
             &Object::Bool(true),
         ),
-        "unit/test_api_license.py:309",
+        "unit/test_api_license.py:328",
         None,
     );
     object::assert_(
@@ -1163,7 +1161,7 @@ fn r#test_validate_token_endpoint_pro_persiste(__args: Args) -> Object {
             &object::getitem(&object::local(&r#result, "result"), &object::str_("tier")),
             &object::str_("pro"),
         ),
-        "unit/test_api_license.py:310",
+        "unit/test_api_license.py:329",
         None,
     );
     object::assert_(
@@ -1171,7 +1169,7 @@ fn r#test_validate_token_endpoint_pro_persiste(__args: Args) -> Object {
             &object::getitem(&object::name("os.environ"), &object::str_("VECTORA_TOKEN")),
             &object::str_("tok_pro"),
         ),
-        "unit/test_api_license.py:311",
+        "unit/test_api_license.py:330",
         None,
     );
     object::assert_(
@@ -1182,7 +1180,7 @@ fn r#test_validate_token_endpoint_pro_persiste(__args: Args) -> Object {
                 Args::new(vec![], vec![("encoding", object::str_("utf-8"))]),
             ),
         ),
-        "unit/test_api_license.py:313",
+        "unit/test_api_license.py:332",
         None,
     );
     Object::None
@@ -1197,7 +1195,7 @@ fn r#test_validate_token_endpoint_free_persiste_token_de_conta(__args: Args) -> 
         Args::new(
             vec![
                 object::str_("backend.rbac.auth.has_users"),
-                object::func("_async_false", r#_async_false__call),
+                object::func("_async_false", r#_async_false),
             ],
             vec![("raising", Object::Bool(false))],
         ),
@@ -1241,7 +1239,7 @@ fn r#test_validate_token_endpoint_free_persiste_token_de_conta(__args: Args) -> 
             &object::getitem(&object::local(&r#result, "result"), &object::str_("valid")),
             &Object::Bool(true),
         ),
-        "unit/test_api_license.py:339",
+        "unit/test_api_license.py:358",
         None,
     );
     object::assert_(
@@ -1249,7 +1247,7 @@ fn r#test_validate_token_endpoint_free_persiste_token_de_conta(__args: Args) -> 
             &object::getitem(&object::local(&r#result, "result"), &object::str_("tier")),
             &object::str_("free"),
         ),
-        "unit/test_api_license.py:340",
+        "unit/test_api_license.py:359",
         None,
     );
     object::assert_(
@@ -1257,7 +1255,7 @@ fn r#test_validate_token_endpoint_free_persiste_token_de_conta(__args: Args) -> 
             &object::getitem(&object::name("os.environ"), &object::str_("VECTORA_TOKEN")),
             &object::str_("tok_free"),
         ),
-        "unit/test_api_license.py:341",
+        "unit/test_api_license.py:360",
         None,
     );
     object::assert_(
@@ -1268,7 +1266,7 @@ fn r#test_validate_token_endpoint_free_persiste_token_de_conta(__args: Args) -> 
                 Args::new(vec![], vec![("encoding", object::str_("utf-8"))]),
             ),
         ),
-        "unit/test_api_license.py:342",
+        "unit/test_api_license.py:361",
         None,
     );
     Object::None
@@ -1283,7 +1281,7 @@ fn r#test_validate_token_endpoint_invalido(__args: Args) -> Object {
         Args::new(
             vec![
                 object::str_("backend.rbac.auth.has_users"),
-                object::func("_async_false", r#_async_false__call),
+                object::func("_async_false", r#_async_false),
             ],
             vec![("raising", Object::Bool(false))],
         ),
@@ -1325,7 +1323,7 @@ fn r#test_validate_token_endpoint_invalido(__args: Args) -> Object {
             &object::getitem(&object::local(&r#result, "result"), &object::str_("valid")),
             &Object::Bool(false),
         ),
-        "unit/test_api_license.py:354",
+        "unit/test_api_license.py:373",
         None,
     );
     object::assert_(
@@ -1333,7 +1331,7 @@ fn r#test_validate_token_endpoint_invalido(__args: Args) -> Object {
             &object::name("backend.services.license.CONFIG_PATH.is_file"),
             Args::new(vec![], vec![]),
         )),
-        "unit/test_api_license.py:355",
+        "unit/test_api_license.py:374",
         None,
     );
     Object::None

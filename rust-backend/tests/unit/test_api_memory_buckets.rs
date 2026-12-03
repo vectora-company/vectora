@@ -57,7 +57,7 @@ fn r#test_get_catalog_returns_entries_from_service(__args: Args) -> Object {
                     (object::str_("verified"), Object::Bool(true)),
                 ])]),
             ),
-            "unit/test_api_memory_buckets.py:41",
+            "unit/test_api_memory_buckets.py:44",
             None,
         );
         Object::None
@@ -120,7 +120,7 @@ fn r#test_get_catalog_returns_503_on_service_unavailable(__args: Args) -> Object
                 ),
                 &Object::Int(503),
             ),
-            "unit/test_api_memory_buckets.py:56",
+            "unit/test_api_memory_buckets.py:61",
             None,
         );
         Object::None
@@ -174,7 +174,7 @@ fn r#test_get_catalog_repassa_q_pro_service(__args: Args) -> Object {
                     object::str_("b1"),
                 )])]),
             ),
-            "unit/test_api_memory_buckets.py:70",
+            "unit/test_api_memory_buckets.py:77",
             None,
         );
         Object::None
@@ -221,7 +221,7 @@ fn r#test_post_install_returns_collection_on_success(__args: Args) -> Object {
                     (object::str_("collection"), object::str_("shared_b1")),
                 ]),
             ),
-            "unit/test_api_memory_buckets.py:85",
+            "unit/test_api_memory_buckets.py:94",
             None,
         );
         Object::None
@@ -302,7 +302,7 @@ fn r#test_post_install_preserva_escopo_do_workspace_no_download(__args: Args) ->
                     ),
                 ]),
             ),
-            "unit/test_api_memory_buckets.py:106",
+            "unit/test_api_memory_buckets.py:115",
             None,
         );
         object::call_method(
@@ -367,15 +367,24 @@ fn r#test_post_install_incompatible_embed_model_returns_error_not_exception(
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_api_memory_buckets.py:124",
+            "unit/test_api_memory_buckets.py:133",
             None,
         );
         object::assert_(
             &object::in_(
                 &object::str_("embedder"),
-                &object::getitem(&object::local(&r#result, "result"), &object::str_("error")),
+                &object::call(
+                    &object::name("tests.json_values.as_container"),
+                    Args::new(
+                        vec![object::getitem(
+                            &object::local(&r#result, "result"),
+                            &object::str_("error"),
+                        )],
+                        vec![],
+                    ),
+                ),
             ),
-            "unit/test_api_memory_buckets.py:125",
+            "unit/test_api_memory_buckets.py:134",
             None,
         );
         Object::None
@@ -512,7 +521,7 @@ fn r#test_post_publish_returns_bucket_id_on_success(__args: Args) -> Object {
                     (object::str_("bucket_id"), object::str_("b-new")),
                 ]),
             ),
-            "unit/test_api_memory_buckets.py:167",
+            "unit/test_api_memory_buckets.py:178",
             None,
         );
         Object::None
@@ -606,15 +615,24 @@ fn r#test_post_publish_sem_vectora_token_retorna_erro_sem_tentar_publicar(__args
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_api_memory_buckets.py:194",
+            "unit/test_api_memory_buckets.py:205",
             None,
         );
         object::assert_(
             &object::in_(
                 &object::str_("VECTORA_TOKEN"),
-                &object::getitem(&object::local(&r#result, "result"), &object::str_("error")),
+                &object::call(
+                    &object::name("tests.json_values.as_container"),
+                    Args::new(
+                        vec![object::getitem(
+                            &object::local(&r#result, "result"),
+                            &object::str_("error"),
+                        )],
+                        vec![],
+                    ),
+                ),
             ),
-            "unit/test_api_memory_buckets.py:195",
+            "unit/test_api_memory_buckets.py:206",
             None,
         );
         object::call_method(
@@ -725,15 +743,24 @@ fn r#test_post_publish_falha_do_service_vira_status_error(__args: Args) -> Objec
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("error"),
             ),
-            "unit/test_api_memory_buckets.py:222",
+            "unit/test_api_memory_buckets.py:235",
             None,
         );
         object::assert_(
             &object::in_(
                 &object::str_("coleção local"),
-                &object::getitem(&object::local(&r#result, "result"), &object::str_("error")),
+                &object::call(
+                    &object::name("tests.json_values.as_container"),
+                    Args::new(
+                        vec![object::getitem(
+                            &object::local(&r#result, "result"),
+                            &object::str_("error"),
+                        )],
+                        vec![],
+                    ),
+                ),
             ),
-            "unit/test_api_memory_buckets.py:223",
+            "unit/test_api_memory_buckets.py:236",
             None,
         );
         Object::None
@@ -819,7 +846,7 @@ fn r#test_install_workspace_inexistente_e_bloqueado_antes_do_download(__args: Ar
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_api_memory_buckets.py:245",
+            "unit/test_api_memory_buckets.py:258",
             None,
         );
         object::call_method(
@@ -958,7 +985,7 @@ fn r#test_publish_workspace_sem_acesso_nao_envia_upload(__args: Args) -> Object 
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_api_memory_buckets.py:274",
+            "unit/test_api_memory_buckets.py:289",
             None,
         );
         object::call_method(
@@ -1052,7 +1079,7 @@ fn r#test_publish_sem_workspace_rejeita_antes_de_ler_token(__args: Args) -> Obje
                 ),
                 &Object::Int(400),
             ),
-            "unit/test_api_memory_buckets.py:293",
+            "unit/test_api_memory_buckets.py:310",
             None,
         );
         object::call_method(
@@ -1157,7 +1184,7 @@ fn r#test_publish_bucket_de_outro_workspace_rejeita_upload(__args: Args) -> Obje
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_api_memory_buckets.py:316",
+            "unit/test_api_memory_buckets.py:335",
             None,
         );
         object::call_method(
@@ -1319,7 +1346,7 @@ fn r#test_install_e_publish_sem_usuario_seguem_a_politica_de_auth(__args: Args) 
                     (object::str_("collection"), object::str_("shared_b1")),
                 ]),
             ),
-            "unit/test_api_memory_buckets.py:349",
+            "unit/test_api_memory_buckets.py:368",
             None,
         );
         r#published = object::await_(object::call(
@@ -1343,7 +1370,7 @@ fn r#test_install_e_publish_sem_usuario_seguem_a_politica_de_auth(__args: Args) 
                     (object::str_("bucket_id"), object::str_("b-new")),
                 ]),
             ),
-            "unit/test_api_memory_buckets.py:351",
+            "unit/test_api_memory_buckets.py:370",
             None,
         );
         object::assert_(
@@ -1351,7 +1378,7 @@ fn r#test_install_e_publish_sem_usuario_seguem_a_politica_de_auth(__args: Args) 
                 &object::getattr(&object::local(&r#publish, "publish"), "await_args"),
                 &Object::None,
             ),
-            "unit/test_api_memory_buckets.py:352",
+            "unit/test_api_memory_buckets.py:371",
             None,
         );
         object::assert_(
@@ -1365,7 +1392,7 @@ fn r#test_install_e_publish_sem_usuario_seguem_a_politica_de_auth(__args: Args) 
                 ),
                 &object::str_("ws1"),
             ),
-            "unit/test_api_memory_buckets.py:353",
+            "unit/test_api_memory_buckets.py:372",
             None,
         );
         object::call_method(
@@ -1441,7 +1468,7 @@ fn r#test_install_e_publish_sem_usuario_seguem_a_politica_de_auth(__args: Args) 
                     ),
                     &Object::Int(401),
                 ),
-                "unit/test_api_memory_buckets.py:364",
+                "unit/test_api_memory_buckets.py:383",
                 None,
             );
         }

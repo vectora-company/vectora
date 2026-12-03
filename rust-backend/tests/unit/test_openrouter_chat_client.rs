@@ -17,7 +17,11 @@ static LOCAL: Table = Table {
 
 fn r#_client(__args: Args) -> Object {
     let mut r#handler = __args.bind(0, "handler", None);
-    let mut r#kwargs = __args.rest_kw(&["handler"]);
+    let mut r#compact_system_prompt = __args.bind(
+        18446744073709551615,
+        "compact_system_prompt",
+        Some(Object::Bool(false)),
+    );
     let mut r#http_client = Object::Unbound;
     r#http_client = object::call(
         &object::name("backend.llm.openrouter.client.OpenRouterClient"),
@@ -51,9 +55,12 @@ fn r#_client(__args: Args) -> Object {
             vec![
                 ("model", object::str_("openrouter/auto")),
                 ("client", object::local(&r#http_client, "http_client")),
+                (
+                    "compact_system_prompt",
+                    object::local(&r#compact_system_prompt, "compact_system_prompt"),
+                ),
             ],
-        )
-        .spread(None, Some(object::local(&r#kwargs, "kwargs"))),
+        ),
     );
     Object::None
 }
@@ -145,7 +152,7 @@ fn r#TestAgenerate__test_prompt_simples_devolve_conteudo(__args: Args) -> Object
                 ),
                 &object::str_("Olá do OpenRouter"),
             ),
-            "unit/test_openrouter_chat_client.py:59",
+            "unit/test_openrouter_chat_client.py:70",
             None,
         );
         object::assert_(
@@ -153,7 +160,7 @@ fn r#TestAgenerate__test_prompt_simples_devolve_conteudo(__args: Args) -> Object
                 &object::getattr(&object::local(&r#resultado, "resultado"), "role"),
                 &object::name("backend.vtypes.message.MessageRole.ASSISTANT"),
             ),
-            "unit/test_openrouter_chat_client.py:60",
+            "unit/test_openrouter_chat_client.py:71",
             None,
         );
         Object::None
@@ -332,33 +339,44 @@ fn r#TestConversaoDeMensagens__test_projecao_de_prompt_para_modelo_pequeno_prese
                 vec![],
             ),
         ));
-        r#system = object::getitem(
-            &object::getitem(
-                &object::getitem(
-                    &object::local(&r#capturado, "capturado"),
-                    &object::str_("messages"),
-                ),
-                &Object::Int(0),
+        r#system = object::call(
+            &object::name("tests.json_values.dig"),
+            Args::new(
+                vec![
+                    object::local(&r#capturado, "capturado"),
+                    object::str_("messages"),
+                    Object::Int(0),
+                    object::str_("content"),
+                ],
+                vec![],
             ),
-            &object::str_("content"),
         );
         object::assert_(
             &object::in_(
                 &object::str_("Nome: Vectora"),
-                &object::local(&r#system, "system"),
+                &object::call(
+                    &object::name("tests.json_values.as_container"),
+                    Args::new(vec![object::local(&r#system, "system")], vec![]),
+                ),
             ),
-            "unit/test_openrouter_chat_client.py:90",
+            "unit/test_openrouter_chat_client.py:101",
             None,
         );
         object::assert_(
             &object::lt(
                 &object::call(
                     &object::name("builtins.len"),
-                    Args::new(vec![object::local(&r#system, "system")], vec![]),
+                    Args::new(
+                        vec![object::call(
+                            &object::name("tests.json_values.as_str"),
+                            Args::new(vec![object::local(&r#system, "system")], vec![]),
+                        )],
+                        vec![],
+                    ),
                 ),
                 &Object::Int(1000),
             ),
-            "unit/test_openrouter_chat_client.py:91",
+            "unit/test_openrouter_chat_client.py:102",
             None,
         );
         Object::None
@@ -434,7 +452,7 @@ fn r#TestConversaoDeMensagens__test_modelo_pequeno_aplica_piso_de_temperatura(
                 ),
                 &Object::Float(0.2),
             ),
-            "unit/test_openrouter_chat_client.py:105",
+            "unit/test_openrouter_chat_client.py:116",
             None,
         );
         Object::None
@@ -557,12 +575,15 @@ fn r#TestConversaoDeMensagens__test_roles_traduzidos_e_tool_message_carrega_tool
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item3 in object::iter(&object::local(&r#mensagens, "mensagens")) {
+                    for __item3 in object::iter(&object::call(
+                        &object::name("tests.json_values.as_list"),
+                        Args::new(vec![object::local(&r#mensagens, "mensagens")], vec![]),
+                    )) {
                         let mut r#m = Object::Unbound;
                         r#m = __item3;
-                        __out.push(object::getitem(
-                            &object::local(&r#m, "m"),
-                            &object::str_("role"),
+                        __out.push(object::call(
+                            &object::name("tests.json_values.dig"),
+                            Args::new(vec![object::local(&r#m, "m"), object::str_("role")], vec![]),
                         ));
                     }
                     object::list(__out)
@@ -574,21 +595,25 @@ fn r#TestConversaoDeMensagens__test_roles_traduzidos_e_tool_message_carrega_tool
                     object::str_("tool"),
                 ]),
             ),
-            "unit/test_openrouter_chat_client.py:128",
+            "unit/test_openrouter_chat_client.py:139",
             None,
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::getitem(
-                        &object::local(&r#mensagens, "mensagens"),
-                        &object::neg(&Object::Int(1)),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#mensagens, "mensagens"),
+                            object::neg(&Object::Int(1)),
+                            object::str_("tool_call_id"),
+                        ],
+                        vec![],
                     ),
-                    &object::str_("tool_call_id"),
                 ),
                 &object::str_("call_1"),
             ),
-            "unit/test_openrouter_chat_client.py:129",
+            "unit/test_openrouter_chat_client.py:145",
             None,
         );
         Object::None
@@ -701,31 +726,35 @@ fn r#TestConversaoDeMensagens__test_assistant_com_tool_calls_serializa_arguments
                 vec![],
             ),
         ));
-        r#enviado = object::getitem(
-            &object::getitem(
-                &object::local(&r#capturado, "capturado"),
-                &object::str_("messages"),
+        r#enviado = object::call(
+            &object::name("tests.json_values.dig"),
+            Args::new(
+                vec![
+                    object::local(&r#capturado, "capturado"),
+                    object::str_("messages"),
+                    object::neg(&Object::Int(1)),
+                ],
+                vec![],
             ),
-            &object::neg(&Object::Int(1)),
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::getitem(
-                        &object::getitem(
-                            &object::getitem(
-                                &object::local(&r#enviado, "enviado"),
-                                &object::str_("tool_calls"),
-                            ),
-                            &Object::Int(0),
-                        ),
-                        &object::str_("function"),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#enviado, "enviado"),
+                            object::str_("tool_calls"),
+                            Object::Int(0),
+                            object::str_("function"),
+                            object::str_("name"),
+                        ],
+                        vec![],
                     ),
-                    &object::str_("name"),
                 ),
                 &object::str_("somar"),
             ),
-            "unit/test_openrouter_chat_client.py:149",
+            "unit/test_openrouter_chat_client.py:165",
             None,
         );
         object::assert_(
@@ -733,25 +762,31 @@ fn r#TestConversaoDeMensagens__test_assistant_com_tool_calls_serializa_arguments
                 &object::call(
                     &object::name("json.loads"),
                     Args::new(
-                        vec![object::getitem(
-                            &object::getitem(
-                                &object::getitem(
-                                    &object::getitem(
-                                        &object::local(&r#enviado, "enviado"),
-                                        &object::str_("tool_calls"),
+                        vec![object::call(
+                            &object::name("tests.json_values.as_str"),
+                            Args::new(
+                                vec![object::call(
+                                    &object::name("tests.json_values.dig"),
+                                    Args::new(
+                                        vec![
+                                            object::local(&r#enviado, "enviado"),
+                                            object::str_("tool_calls"),
+                                            Object::Int(0),
+                                            object::str_("function"),
+                                            object::str_("arguments"),
+                                        ],
+                                        vec![],
                                     ),
-                                    &Object::Int(0),
-                                ),
-                                &object::str_("function"),
+                                )],
+                                vec![],
                             ),
-                            &object::str_("arguments"),
                         )],
                         vec![],
                     ),
                 ),
                 &object::dict(vec![(object::str_("a"), Object::Int(1))]),
             ),
-            "unit/test_openrouter_chat_client.py:150",
+            "unit/test_openrouter_chat_client.py:166",
             None,
         );
         Object::None
@@ -911,15 +946,17 @@ fn r#TestConversaoDeMensagens__test_bloco_de_imagem_nao_e_descartado(__args: Arg
                 vec![],
             ),
         ));
-        r#partes = object::getitem(
-            &object::getitem(
-                &object::getitem(
-                    &object::local(&r#capturado, "capturado"),
-                    &object::str_("messages"),
-                ),
-                &Object::Int(0),
+        r#partes = object::call(
+            &object::name("tests.json_values.dig"),
+            Args::new(
+                vec![
+                    object::local(&r#capturado, "capturado"),
+                    object::str_("messages"),
+                    Object::Int(0),
+                    object::str_("content"),
+                ],
+                vec![],
             ),
-            &object::str_("content"),
         );
         object::assert_(
             &object::in_(
@@ -927,9 +964,12 @@ fn r#TestConversaoDeMensagens__test_bloco_de_imagem_nao_e_descartado(__args: Arg
                     (object::str_("type"), object::str_("text")),
                     (object::str_("text"), object::str_("olha essa imagem")),
                 ]),
-                &object::local(&r#partes, "partes"),
+                &object::call(
+                    &object::name("tests.json_values.as_list"),
+                    Args::new(vec![object::local(&r#partes, "partes")], vec![]),
+                ),
             ),
-            "unit/test_openrouter_chat_client.py:183",
+            "unit/test_openrouter_chat_client.py:201",
             None,
         );
         object::assert_(
@@ -944,9 +984,12 @@ fn r#TestConversaoDeMensagens__test_bloco_de_imagem_nao_e_descartado(__args: Arg
                         )]),
                     ),
                 ]),
-                &object::local(&r#partes, "partes"),
+                &object::call(
+                    &object::name("tests.json_values.as_list"),
+                    Args::new(vec![object::local(&r#partes, "partes")], vec![]),
+                ),
             ),
-            "unit/test_openrouter_chat_client.py:184",
+            "unit/test_openrouter_chat_client.py:202",
             None,
         );
         Object::None
@@ -1032,7 +1075,7 @@ fn r#TestToolCalling__test_tool_spec_vira_schema_openai_no_payload(__args: Args)
         );
         object::assert_(
             &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-            "unit/test_openrouter_chat_client.py:209",
+            "unit/test_openrouter_chat_client.py:227",
             None,
         );
         object::await_(object::call_method(
@@ -1057,22 +1100,22 @@ fn r#TestToolCalling__test_tool_spec_vira_schema_openai_no_payload(__args: Args)
         ));
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::getitem(
-                        &object::getitem(
-                            &object::getitem(
-                                &object::local(&r#capturado, "capturado"),
-                                &object::str_("tools"),
-                            ),
-                            &Object::Int(0),
-                        ),
-                        &object::str_("function"),
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#capturado, "capturado"),
+                            object::str_("tools"),
+                            Object::Int(0),
+                            object::str_("function"),
+                            object::str_("name"),
+                        ],
+                        vec![],
                     ),
-                    &object::str_("name"),
                 ),
                 &object::str_("buscar"),
             ),
-            "unit/test_openrouter_chat_client.py:215",
+            "unit/test_openrouter_chat_client.py:233",
             None,
         );
         Object::None
@@ -1186,7 +1229,7 @@ fn r#TestToolCalling__test_tool_call_nao_streaming_volta_montada(__args: Args) -
                     ),
                 )]),
             ),
-            "unit/test_openrouter_chat_client.py:248",
+            "unit/test_openrouter_chat_client.py:266",
             None,
         );
         object::assert_(
@@ -1194,7 +1237,7 @@ fn r#TestToolCalling__test_tool_call_nao_streaming_volta_montada(__args: Args) -
                 &object::getattr(&object::local(&r#resultado, "resultado"), "finish_reason"),
                 &object::str_("tool_calls"),
             ),
-            "unit/test_openrouter_chat_client.py:251",
+            "unit/test_openrouter_chat_client.py:269",
             None,
         );
         Object::None
@@ -1298,7 +1341,7 @@ fn r#TestToolCalling__test_arguments_invalido_nao_derruba_a_resposta(__args: Arg
                 ),
                 &object::str_("somar"),
             ),
-            "unit/test_openrouter_chat_client.py:284",
+            "unit/test_openrouter_chat_client.py:302",
             None,
         );
         object::assert_(
@@ -1312,7 +1355,7 @@ fn r#TestToolCalling__test_arguments_invalido_nao_derruba_a_resposta(__args: Arg
                     "args",
                 ),
             ),
-            "unit/test_openrouter_chat_client.py:285",
+            "unit/test_openrouter_chat_client.py:303",
             None,
         );
         Object::None
@@ -1444,7 +1487,7 @@ fn r#TestStreaming__test_chunks_de_texto_saem_na_ordem(__args: Args) -> Object {
         );
         object::assert_(
             &object::cmp_eq(&object::local(&r#text, "text"), &object::str_("Oi mundo")),
-            "unit/test_openrouter_chat_client.py:309",
+            "unit/test_openrouter_chat_client.py:327",
             None,
         );
         Object::None
@@ -1567,7 +1610,7 @@ fn r#TestStreaming__test_reasoning_nao_entra_no_delta_text(__args: Args) -> Obje
         );
         object::assert_(
             &object::cmp_eq(&object::local(&r#text, "text"), &object::str_("resposta")),
-            "unit/test_openrouter_chat_client.py:332",
+            "unit/test_openrouter_chat_client.py:350",
             None,
         );
         object::assert_(
@@ -1575,7 +1618,7 @@ fn r#TestStreaming__test_reasoning_nao_entra_no_delta_text(__args: Args) -> Obje
                 &object::local(&r#raciocinio, "raciocinio"),
                 &object::str_("pensando..."),
             ),
-            "unit/test_openrouter_chat_client.py:333",
+            "unit/test_openrouter_chat_client.py:351",
             None,
         );
         Object::None
@@ -1647,7 +1690,7 @@ fn r#TestStreaming__test_stream_sem_nenhum_chunk_util_nao_trava(__args: Args) ->
         };
         object::assert_(
             &object::cmp_eq(&object::local(&r#chunks, "chunks"), &object::list(vec![])),
-            "unit/test_openrouter_chat_client.py:349",
+            "unit/test_openrouter_chat_client.py:367",
             None,
         );
         Object::None
@@ -1902,7 +1945,7 @@ fn r#TestStreamingToolCallsEUsage__test_tool_call_fragmentada_por_index_sai_comp
                 &object::local(&r#fragments, "fragments"),
                 &object::str_("{\"path\":\"a.py\"}"),
             ),
-            "unit/test_openrouter_chat_client.py:418",
+            "unit/test_openrouter_chat_client.py:436",
             None,
         );
         object::assert_(
@@ -1910,7 +1953,7 @@ fn r#TestStreamingToolCallsEUsage__test_tool_call_fragmentada_por_index_sai_comp
                 &object::local(&r#names, "names"),
                 &object::set(vec![object::str_("file_read")]),
             ),
-            "unit/test_openrouter_chat_client.py:419",
+            "unit/test_openrouter_chat_client.py:437",
             None,
         );
         Object::None
@@ -2014,7 +2057,7 @@ fn r#TestStreamingToolCallsEUsage__test_usage_do_ultimo_evento_vira_usage_metada
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_openrouter_chat_client.py:442",
+            "unit/test_openrouter_chat_client.py:460",
             None,
         );
         object::assert_(
@@ -2029,7 +2072,7 @@ fn r#TestStreamingToolCallsEUsage__test_usage_do_ultimo_evento_vira_usage_metada
                     (object::str_("total_tokens"), Object::Int(13)),
                 ]),
             ),
-            "unit/test_openrouter_chat_client.py:443",
+            "unit/test_openrouter_chat_client.py:461",
             None,
         );
         Object::None
@@ -2133,7 +2176,7 @@ fn r#TestStreamingToolCallsEUsage__test_compact_system_prompt_preserva_instrucoe
                 &object::str_("Antes de alterar arquivos, solicite aprovação do usuário."),
                 &object::local(&r#sys_msg, "sys_msg"),
             ),
-            "unit/test_openrouter_chat_client.py:481",
+            "unit/test_openrouter_chat_client.py:499",
             None,
         );
         object::assert_(
@@ -2141,7 +2184,7 @@ fn r#TestStreamingToolCallsEUsage__test_compact_system_prompt_preserva_instrucoe
                 &object::str_("Esta regra possui mais de trezentos caracteres"),
                 &object::local(&r#sys_msg, "sys_msg"),
             ),
-            "unit/test_openrouter_chat_client.py:482",
+            "unit/test_openrouter_chat_client.py:500",
             None,
         );
         object::assert_(
@@ -2149,7 +2192,7 @@ fn r#TestStreamingToolCallsEUsage__test_compact_system_prompt_preserva_instrucoe
                 &object::str_("Nunca use write_terminal sem aprovação."),
                 &object::local(&r#sys_msg, "sys_msg"),
             ),
-            "unit/test_openrouter_chat_client.py:483",
+            "unit/test_openrouter_chat_client.py:501",
             None,
         );
         object::assert_(
@@ -2157,7 +2200,7 @@ fn r#TestStreamingToolCallsEUsage__test_compact_system_prompt_preserva_instrucoe
                 &object::str_("Idioma: Responda em Espanhol."),
                 &object::local(&r#sys_msg, "sys_msg"),
             ),
-            "unit/test_openrouter_chat_client.py:484",
+            "unit/test_openrouter_chat_client.py:502",
             None,
         );
         object::assert_(
@@ -2165,7 +2208,7 @@ fn r#TestStreamingToolCallsEUsage__test_compact_system_prompt_preserva_instrucoe
                 &object::str_("Regra: Nunca exclua o arquivo de banco de dados."),
                 &object::local(&r#sys_msg, "sys_msg"),
             ),
-            "unit/test_openrouter_chat_client.py:485",
+            "unit/test_openrouter_chat_client.py:503",
             None,
         );
         object::assert_(
@@ -2173,7 +2216,7 @@ fn r#TestStreamingToolCallsEUsage__test_compact_system_prompt_preserva_instrucoe
                 &object::str_("Muitas descrições longas"),
                 &object::local(&r#sys_msg, "sys_msg"),
             ),
-            "unit/test_openrouter_chat_client.py:486",
+            "unit/test_openrouter_chat_client.py:504",
             None,
         );
         object::assert_(
@@ -2181,7 +2224,7 @@ fn r#TestStreamingToolCallsEUsage__test_compact_system_prompt_preserva_instrucoe
                 &object::str_("- `file_read`, `file_edit`"),
                 &object::local(&r#sys_msg, "sys_msg"),
             ),
-            "unit/test_openrouter_chat_client.py:487",
+            "unit/test_openrouter_chat_client.py:505",
             None,
         );
         Object::None
@@ -2285,7 +2328,7 @@ fn r#TestStreamingToolCallsEUsage__test_compact_system_prompt_preserva_secao_apo
                 &object::str_("- read and write files"),
                 &object::local(&r#sys_msg, "sys_msg"),
             ),
-            "unit/test_openrouter_chat_client.py:516",
+            "unit/test_openrouter_chat_client.py:534",
             None,
         );
         object::assert_(
@@ -2293,7 +2336,7 @@ fn r#TestStreamingToolCallsEUsage__test_compact_system_prompt_preserva_secao_apo
                 &object::str_("### Segurança"),
                 &object::local(&r#sys_msg, "sys_msg"),
             ),
-            "unit/test_openrouter_chat_client.py:517",
+            "unit/test_openrouter_chat_client.py:535",
             None,
         );
         object::assert_(
@@ -2301,7 +2344,7 @@ fn r#TestStreamingToolCallsEUsage__test_compact_system_prompt_preserva_secao_apo
                 &object::str_("Execute testes antes de concluir."),
                 &object::local(&r#sys_msg, "sys_msg"),
             ),
-            "unit/test_openrouter_chat_client.py:518",
+            "unit/test_openrouter_chat_client.py:536",
             None,
         );
         Object::None
@@ -2405,7 +2448,7 @@ fn r#TestStreamingToolCallsEUsage__test_compact_system_prompt_hierarquia_markdow
                 &object::str_("Não altere a seção ### Tools sem autorização prévia."),
                 &object::local(&r#sys_msg, "sys_msg"),
             ),
-            "unit/test_openrouter_chat_client.py:551",
+            "unit/test_openrouter_chat_client.py:569",
             None,
         );
         object::assert_(
@@ -2413,7 +2456,7 @@ fn r#TestStreamingToolCallsEUsage__test_compact_system_prompt_hierarquia_markdow
                 &object::str_("Documentação extensa do terminal"),
                 &object::local(&r#sys_msg, "sys_msg"),
             ),
-            "unit/test_openrouter_chat_client.py:553",
+            "unit/test_openrouter_chat_client.py:571",
             None,
         );
         object::assert_(
@@ -2421,7 +2464,7 @@ fn r#TestStreamingToolCallsEUsage__test_compact_system_prompt_hierarquia_markdow
                 &object::str_("Mais detalhes técnicos irrelevantes"),
                 &object::local(&r#sys_msg, "sys_msg"),
             ),
-            "unit/test_openrouter_chat_client.py:554",
+            "unit/test_openrouter_chat_client.py:572",
             None,
         );
         object::assert_(
@@ -2429,7 +2472,7 @@ fn r#TestStreamingToolCallsEUsage__test_compact_system_prompt_hierarquia_markdow
                 &object::str_("### Políticas do Usuário"),
                 &object::local(&r#sys_msg, "sys_msg"),
             ),
-            "unit/test_openrouter_chat_client.py:556",
+            "unit/test_openrouter_chat_client.py:574",
             None,
         );
         object::assert_(
@@ -2437,7 +2480,7 @@ fn r#TestStreamingToolCallsEUsage__test_compact_system_prompt_hierarquia_markdow
                 &object::str_("Siga rigorosamente as orientações da equipe."),
                 &object::local(&r#sys_msg, "sys_msg"),
             ),
-            "unit/test_openrouter_chat_client.py:557",
+            "unit/test_openrouter_chat_client.py:575",
             None,
         );
         Object::None
@@ -2541,7 +2584,7 @@ fn r#TestStreamingToolCallsEUsage__test_compact_system_prompt_preserva_nivel_ext
                 &object::str_("Preâmbulo de identidade geral"),
                 &object::local(&r#sys_msg, "sys_msg"),
             ),
-            "unit/test_openrouter_chat_client.py:588",
+            "unit/test_openrouter_chat_client.py:606",
             None,
         );
         object::assert_(
@@ -2549,7 +2592,7 @@ fn r#TestStreamingToolCallsEUsage__test_compact_system_prompt_preserva_nivel_ext
                 &object::str_("Documentação de ferramentas"),
                 &object::local(&r#sys_msg, "sys_msg"),
             ),
-            "unit/test_openrouter_chat_client.py:589",
+            "unit/test_openrouter_chat_client.py:607",
             None,
         );
         object::assert_(
@@ -2557,7 +2600,7 @@ fn r#TestStreamingToolCallsEUsage__test_compact_system_prompt_preserva_nivel_ext
                 &object::str_("Documentação ainda pertencente a Identity"),
                 &object::local(&r#sys_msg, "sys_msg"),
             ),
-            "unit/test_openrouter_chat_client.py:590",
+            "unit/test_openrouter_chat_client.py:608",
             None,
         );
         object::assert_(
@@ -2565,7 +2608,7 @@ fn r#TestStreamingToolCallsEUsage__test_compact_system_prompt_preserva_nivel_ext
                 &object::str_("Execute testes antes de concluir."),
                 &object::local(&r#sys_msg, "sys_msg"),
             ),
-            "unit/test_openrouter_chat_client.py:591",
+            "unit/test_openrouter_chat_client.py:609",
             None,
         );
         Object::None
@@ -2722,9 +2765,15 @@ fn r#TestPromptCache__test_anthropic_model_on_openrouter_marks_cache_breakpoints
     );
     r#marked = {
         let mut __out = Vec::new();
-        for __item20 in object::iter(&object::getitem(
-            &object::local(&r#body, "body"),
-            &object::str_("messages"),
+        for __item20 in object::iter(&object::call(
+            &object::name("tests.json_values.as_list"),
+            Args::new(
+                vec![object::getitem(
+                    &object::local(&r#body, "body"),
+                    &object::str_("messages"),
+                )],
+                vec![],
+            ),
         )) {
             let mut r#m = Object::Unbound;
             r#m = __item20;
@@ -2733,7 +2782,13 @@ fn r#TestPromptCache__test_anthropic_model_on_openrouter_marks_cache_breakpoints
                     &object::name("builtins.isinstance"),
                     Args::new(
                         vec![
-                            object::getitem(&object::local(&r#m, "m"), &object::str_("content")),
+                            object::call(
+                                &object::name("tests.json_values.dig"),
+                                Args::new(
+                                    vec![object::local(&r#m, "m"), object::str_("content")],
+                                    vec![],
+                                ),
+                            ),
                             object::name("builtins.list"),
                         ],
                         vec![],
@@ -2741,9 +2796,22 @@ fn r#TestPromptCache__test_anthropic_model_on_openrouter_marks_cache_breakpoints
                 );
                 if object::truthy(&__left) {
                     object::call_method(
-                        &object::getitem(
-                            &object::getitem(&object::local(&r#m, "m"), &object::str_("content")),
-                            &object::neg(&Object::Int(1)),
+                        &object::call(
+                            &object::name("tests.json_values.as_object"),
+                            Args::new(
+                                vec![object::call(
+                                    &object::name("tests.json_values.dig"),
+                                    Args::new(
+                                        vec![
+                                            object::local(&r#m, "m"),
+                                            object::str_("content"),
+                                            object::neg(&Object::Int(1)),
+                                        ],
+                                        vec![],
+                                    ),
+                                )],
+                                vec![],
+                            ),
                         ),
                         "get",
                         Args::new(vec![object::str_("cache_control")], vec![]),
@@ -2754,9 +2822,9 @@ fn r#TestPromptCache__test_anthropic_model_on_openrouter_marks_cache_breakpoints
             }) {
                 continue;
             }
-            __out.push(object::getitem(
-                &object::local(&r#m, "m"),
-                &object::str_("role"),
+            __out.push(object::call(
+                &object::name("tests.json_values.dig"),
+                Args::new(vec![object::local(&r#m, "m"), object::str_("role")], vec![]),
             ));
         }
         object::list(__out)
@@ -2770,21 +2838,26 @@ fn r#TestPromptCache__test_anthropic_model_on_openrouter_marks_cache_breakpoints
                 object::str_("user"),
             ]),
         ),
-        "unit/test_openrouter_chat_client.py:626",
+        "unit/test_openrouter_chat_client.py:645",
         None,
     );
     object::assert_(
         &object::cmp_eq(
-            &object::getitem(
-                &object::getitem(
-                    &object::getitem(&object::local(&r#body, "body"), &object::str_("messages")),
-                    &Object::Int(1),
+            &object::call(
+                &object::name("tests.json_values.dig"),
+                Args::new(
+                    vec![
+                        object::local(&r#body, "body"),
+                        object::str_("messages"),
+                        Object::Int(1),
+                        object::str_("content"),
+                    ],
+                    vec![],
                 ),
-                &object::str_("content"),
             ),
             &object::str_("primeira"),
         ),
-        "unit/test_openrouter_chat_client.py:627",
+        "unit/test_openrouter_chat_client.py:646",
         None,
     );
     Object::None
@@ -2825,9 +2898,18 @@ fn r#TestPromptCache__test_model_without_explicit_cache_is_untouched(__args: Arg
             Args::new(
                 vec![{
                     let mut __out = Vec::new();
-                    for __item21 in object::iter(&object::getitem(
-                        &object::local(&r#body, "body"),
-                        &object::str_("messages"),
+                    for __item21 in object::iter(&object::call(
+                        &object::name("tests.json_values.as_list"),
+                        Args::new(
+                            vec![object::call(
+                                &object::name("tests.json_values.dig"),
+                                Args::new(
+                                    vec![object::local(&r#body, "body"), object::str_("messages")],
+                                    vec![],
+                                ),
+                            )],
+                            vec![],
+                        ),
                     )) {
                         let mut r#m = Object::Unbound;
                         r#m = __item21;
@@ -2835,9 +2917,12 @@ fn r#TestPromptCache__test_model_without_explicit_cache_is_untouched(__args: Arg
                             &object::name("builtins.isinstance"),
                             Args::new(
                                 vec![
-                                    object::getitem(
-                                        &object::local(&r#m, "m"),
-                                        &object::str_("content"),
+                                    object::call(
+                                        &object::name("tests.json_values.dig"),
+                                        Args::new(
+                                            vec![object::local(&r#m, "m"), object::str_("content")],
+                                            vec![],
+                                        ),
                                     ),
                                     object::name("builtins.str"),
                                 ],
@@ -2850,7 +2935,7 @@ fn r#TestPromptCache__test_model_without_explicit_cache_is_untouched(__args: Arg
                 vec![],
             ),
         ),
-        "unit/test_openrouter_chat_client.py:633",
+        "unit/test_openrouter_chat_client.py:652",
         None,
     );
     object::assert_(
@@ -2858,7 +2943,7 @@ fn r#TestPromptCache__test_model_without_explicit_cache_is_untouched(__args: Arg
             &object::str_("cache_prompt"),
             &object::local(&r#body, "body"),
         ),
-        "unit/test_openrouter_chat_client.py:634",
+        "unit/test_openrouter_chat_client.py:655",
         None,
     );
     Object::None
@@ -2895,7 +2980,7 @@ fn r#TestPromptCache__test_llamacpp_asks_to_reuse_prefix(__args: Args) -> Object
             ),
             &Object::Bool(true),
         ),
-        "unit/test_openrouter_chat_client.py:640",
+        "unit/test_openrouter_chat_client.py:661",
         None,
     );
     Object::None
@@ -2988,7 +3073,7 @@ fn r#TestRouterCacheKey__test_9router_receives_thread_key(__args: Args) -> Objec
             ),
             &object::str_("thread-9"),
         ),
-        "unit/test_openrouter_chat_client.py:660",
+        "unit/test_openrouter_chat_client.py:681",
         None,
     );
     Object::None
@@ -3009,7 +3094,7 @@ fn r#TestRouterCacheKey__test_openrouter_receives_session_id_for_sticky_routing(
             &object::getitem(&object::local(&r#body, "body"), &object::str_("session_id")),
             &object::str_("thread-9"),
         ),
-        "unit/test_openrouter_chat_client.py:664",
+        "unit/test_openrouter_chat_client.py:685",
         None,
     );
     object::assert_(
@@ -3017,7 +3102,7 @@ fn r#TestRouterCacheKey__test_openrouter_receives_session_id_for_sticky_routing(
             &object::str_("prompt_cache_key"),
             &object::local(&r#body, "body"),
         ),
-        "unit/test_openrouter_chat_client.py:665",
+        "unit/test_openrouter_chat_client.py:686",
         None,
     );
     Object::None
@@ -3036,12 +3121,12 @@ fn r#TestRouterCacheKey__test_llamacpp_does_not_receive_session_key(__args: Args
             &object::str_("prompt_cache_key"),
             &object::local(&r#body, "body"),
         ),
-        "unit/test_openrouter_chat_client.py:669",
+        "unit/test_openrouter_chat_client.py:690",
         None,
     );
     object::assert_(
         &object::not_in(&object::str_("session_id"), &object::local(&r#body, "body")),
-        "unit/test_openrouter_chat_client.py:670",
+        "unit/test_openrouter_chat_client.py:691",
         None,
     );
     Object::None
@@ -3131,7 +3216,7 @@ fn r#TestRouterSessionAndUsage__test_session_header_for_openrouter_and_9router(
                 object::str_("thread-7"),
             )]),
         ),
-        "unit/test_openrouter_chat_client.py:687",
+        "unit/test_openrouter_chat_client.py:708",
         None,
     );
     object::assert_(
@@ -3146,7 +3231,7 @@ fn r#TestRouterSessionAndUsage__test_session_header_for_openrouter_and_9router(
                 object::str_("thread-7"),
             )]),
         ),
-        "unit/test_openrouter_chat_client.py:688",
+        "unit/test_openrouter_chat_client.py:709",
         None,
     );
     Object::None
@@ -3165,7 +3250,7 @@ fn r#TestRouterSessionAndUsage__test_no_header_for_local_runtimes_or_without_thr
             ),
             &Object::None,
         ),
-        "unit/test_openrouter_chat_client.py:691",
+        "unit/test_openrouter_chat_client.py:712",
         None,
     );
     object::assert_(
@@ -3181,7 +3266,7 @@ fn r#TestRouterSessionAndUsage__test_no_header_for_local_runtimes_or_without_thr
             ),
             &Object::None,
         ),
-        "unit/test_openrouter_chat_client.py:692",
+        "unit/test_openrouter_chat_client.py:713",
         None,
     );
     Object::None
@@ -3240,7 +3325,7 @@ fn r#TestRouterSessionAndUsage__test_usage_reads_cache_read_and_write_in_both_fo
                 __left
             }
         },
-        "unit/test_openrouter_chat_client.py:719",
+        "unit/test_openrouter_chat_client.py:740",
         None,
     );
     object::assert_(
@@ -3251,7 +3336,7 @@ fn r#TestRouterSessionAndUsage__test_usage_reads_cache_read_and_write_in_both_fo
             ),
             &Object::Int(800),
         ),
-        "unit/test_openrouter_chat_client.py:720",
+        "unit/test_openrouter_chat_client.py:741",
         None,
     );
     object::assert_(
@@ -3262,7 +3347,7 @@ fn r#TestRouterSessionAndUsage__test_usage_reads_cache_read_and_write_in_both_fo
             ),
             &Object::Int(50),
         ),
-        "unit/test_openrouter_chat_client.py:721",
+        "unit/test_openrouter_chat_client.py:742",
         None,
     );
     object::assert_(
@@ -3273,7 +3358,7 @@ fn r#TestRouterSessionAndUsage__test_usage_reads_cache_read_and_write_in_both_fo
             ),
             &Object::Float(0.0042),
         ),
-        "unit/test_openrouter_chat_client.py:722",
+        "unit/test_openrouter_chat_client.py:743",
         None,
     );
     object::assert_(
@@ -3284,7 +3369,7 @@ fn r#TestRouterSessionAndUsage__test_usage_reads_cache_read_and_write_in_both_fo
             ),
             &Object::Int(70),
         ),
-        "unit/test_openrouter_chat_client.py:723",
+        "unit/test_openrouter_chat_client.py:744",
         None,
     );
     Object::None

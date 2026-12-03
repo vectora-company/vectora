@@ -41,7 +41,7 @@ fn r#test_openai_usa_cliente_nativo_e_nao_chat_openai(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_services_utils_stream_timeout.py:29",
+        "unit/test_services_utils_stream_timeout.py:31",
         None,
     );
     Object::None
@@ -76,7 +76,7 @@ fn r#test_openrouter_usa_cliente_nativo_e_nao_chat_openai(__args: Args) -> Objec
                 vec![],
             ),
         ),
-        "unit/test_services_utils_stream_timeout.py:40",
+        "unit/test_services_utils_stream_timeout.py:44",
         None,
     );
     Object::None
@@ -159,7 +159,7 @@ fn r#test_nine_router_reusa_cliente_nativo_do_openrouter_com_base_url_trocada(
                 vec![],
             ),
         ),
-        "unit/test_services_utils_stream_timeout.py:66",
+        "unit/test_services_utils_stream_timeout.py:72",
         None,
     );
     object::assert_(
@@ -170,7 +170,7 @@ fn r#test_nine_router_reusa_cliente_nativo_do_openrouter_com_base_url_trocada(
             ),
             &object::str_("http://localhost:20128/v1"),
         ),
-        "unit/test_services_utils_stream_timeout.py:67",
+        "unit/test_services_utils_stream_timeout.py:73",
         None,
     );
     object::assert_(
@@ -178,7 +178,7 @@ fn r#test_nine_router_reusa_cliente_nativo_do_openrouter_com_base_url_trocada(
             &object::getattr(&object::local(&r#modelo, "modelo"), "model"),
             &object::str_("cc/claude-opus-4-7"),
         ),
-        "unit/test_services_utils_stream_timeout.py:68",
+        "unit/test_services_utils_stream_timeout.py:74",
         None,
     );
     Object::None
@@ -275,7 +275,7 @@ fn r#test_ollama_usa_cliente_nativo_e_nao_init_chat_model(__args: Args) -> Objec
                 vec![],
             ),
         ),
-        "unit/test_services_utils_stream_timeout.py:92",
+        "unit/test_services_utils_stream_timeout.py:102",
         None,
     );
     object::assert_(
@@ -286,7 +286,7 @@ fn r#test_ollama_usa_cliente_nativo_e_nao_init_chat_model(__args: Args) -> Objec
             ),
             &object::str_("https://ollama.example/v1"),
         ),
-        "unit/test_services_utils_stream_timeout.py:93",
+        "unit/test_services_utils_stream_timeout.py:103",
         None,
     );
     object::assert_(
@@ -301,7 +301,7 @@ fn r#test_ollama_usa_cliente_nativo_e_nao_init_chat_model(__args: Args) -> Objec
                 object::str_("Bearer test-bearer"),
             )]),
         ),
-        "unit/test_services_utils_stream_timeout.py:94",
+        "unit/test_services_utils_stream_timeout.py:104",
         None,
     );
     Object::None
@@ -360,7 +360,7 @@ fn r#test_llamacpp_usa_projecao_compacta_para_modelos_locais(__args: Args) -> Ob
                 vec![],
             ),
         ),
-        "unit/test_services_utils_stream_timeout.py:109",
+        "unit/test_services_utils_stream_timeout.py:121",
         None,
     );
     object::assert_(
@@ -368,7 +368,7 @@ fn r#test_llamacpp_usa_projecao_compacta_para_modelos_locais(__args: Args) -> Ob
             &object::getattr(&object::local(&r#modelo, "modelo"), "compact_system_prompt"),
             &Object::Bool(true),
         ),
-        "unit/test_services_utils_stream_timeout.py:110",
+        "unit/test_services_utils_stream_timeout.py:122",
         None,
     );
     object::assert_(
@@ -379,7 +379,7 @@ fn r#test_llamacpp_usa_projecao_compacta_para_modelos_locais(__args: Args) -> Ob
             ),
             &object::str_("http://127.0.0.1:18080/v1"),
         ),
-        "unit/test_services_utils_stream_timeout.py:111",
+        "unit/test_services_utils_stream_timeout.py:123",
         None,
     );
     Object::None

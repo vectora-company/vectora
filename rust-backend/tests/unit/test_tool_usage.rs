@@ -145,7 +145,7 @@ fn r#test_aggregate_uses_window_and_isolates_users(__args: Args) -> Object {
                 )),
                 &object::dict(vec![(object::str_("file_read"), Object::Int(1))]),
             ),
-            "unit/test_tool_usage.py:46",
+            "unit/test_tool_usage.py:48",
             None,
         );
         Object::None
@@ -240,7 +240,7 @@ fn r#test_usage_record_does_not_store_arguments_or_results(__args: Args) -> Obje
                     object::str_("created_at"),
                 ]),
             ),
-            "unit/test_tool_usage.py:59",
+            "unit/test_tool_usage.py:61",
             None,
         );
         object::assert_(
@@ -251,7 +251,7 @@ fn r#test_usage_record_does_not_store_arguments_or_results(__args: Args) -> Obje
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_tool_usage.py:66",
+            "unit/test_tool_usage.py:68",
             None,
         );
         r#row = object::getitem(&object::local(&r#rows, "rows"), &Object::Int(0));
@@ -269,7 +269,7 @@ fn r#test_usage_record_does_not_store_arguments_or_results(__args: Args) -> Obje
                     object::getitem(&object::local(&r#row, "row"), &Object::Int(4)),
                 ]),
             ),
-            "unit/test_tool_usage.py:68",
+            "unit/test_tool_usage.py:70",
             None,
         );
         Object::None
@@ -389,7 +389,7 @@ fn r#test_record_prunes_events_older_than_seven_days(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_tool_usage.py:88",
+            "unit/test_tool_usage.py:90",
             None,
         );
         object::assert_(
@@ -400,7 +400,7 @@ fn r#test_record_prunes_events_older_than_seven_days(__args: Args) -> Object {
                 ),
                 &object::str_("expired"),
             ),
-            "unit/test_tool_usage.py:89",
+            "unit/test_tool_usage.py:91",
             None,
         );
         Object::None
@@ -479,7 +479,9 @@ fn r#test_sqlite_pool_initialization_is_serialized_per_path(__args: Args) -> Obj
                     object::func("__aexit__", {
                         move |__args: Args| -> Object {
                             let mut self__ = __args.bind(0, "self", None);
-                            let mut r#_args = __args.rest(1);
+                            let mut r#_exc_type = __args.bind(1, "_exc_type", None);
+                            let mut r#_exc = __args.bind(2, "_exc", None);
+                            let mut r#_traceback = __args.bind(3, "_traceback", None);
                             object::coroutine(move || {
                                 return Object::None;
                                 Object::None
@@ -637,7 +639,7 @@ fn r#test_sqlite_pool_initialization_is_serialized_per_path(__args: Args) -> Obj
                 "done",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_tool_usage.py:134",
+            "unit/test_tool_usage.py:141",
             None,
         );
         object::call_method(
@@ -665,7 +667,7 @@ fn r#test_sqlite_pool_initialization_is_serialized_per_path(__args: Args) -> Obj
                 &object::local(&r#first_pool, "first_pool"),
                 &object::local(&r#second_pool, "second_pool"),
             ),
-            "unit/test_tool_usage.py:139",
+            "unit/test_tool_usage.py:146",
             None,
         );
         object::assert_(
@@ -673,7 +675,7 @@ fn r#test_sqlite_pool_initialization_is_serialized_per_path(__args: Args) -> Obj
                 &object::getattr(&object::local(&r#FakePool, "FakePool"), "created"),
                 &Object::Int(1),
             ),
-            "unit/test_tool_usage.py:140",
+            "unit/test_tool_usage.py:147",
             None,
         );
         object::assert_(
@@ -684,7 +686,7 @@ fn r#test_sqlite_pool_initialization_is_serialized_per_path(__args: Args) -> Obj
                 ),
                 &object::name("backend.services.tool_usage._sqlite_locks"),
             ),
-            "unit/test_tool_usage.py:141",
+            "unit/test_tool_usage.py:148",
             None,
         );
         Object::None
@@ -782,7 +784,7 @@ fn r#test_record_postgres_usa_datetime_para_timestamptz(__args: Args) -> Object 
                                                 vec![],
                                             ),
                                         ),
-                                        "unit/test_tool_usage.py:164",
+                                        "unit/test_tool_usage.py:171",
                                         None,
                                     );
                                     object::setattr(&object::local(&self__, "self"), "rows", {
@@ -1017,7 +1019,9 @@ fn r#test_record_postgres_usa_datetime_para_timestamptz(__args: Args) -> Object 
                     object::func("__aexit__", {
                         move |__args: Args| -> Object {
                             let mut self__ = __args.bind(0, "self", None);
-                            let mut r#_args = __args.rest(1);
+                            let mut r#_exc_type = __args.bind(1, "_exc_type", None);
+                            let mut r#_exc = __args.bind(2, "_exc", None);
+                            let mut r#_traceback = __args.bind(3, "_traceback", None);
                             object::coroutine(move || {
                                 return Object::None;
                                 Object::None
@@ -1155,7 +1159,7 @@ fn r#test_record_postgres_usa_datetime_para_timestamptz(__args: Args) -> Object 
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_tool_usage.py:230",
+            "unit/test_tool_usage.py:242",
             None,
         );
         object::assert_(
@@ -1181,7 +1185,7 @@ fn r#test_record_postgres_usa_datetime_para_timestamptz(__args: Args) -> Object 
                     vec![],
                 ),
             ),
-            "unit/test_tool_usage.py:231",
+            "unit/test_tool_usage.py:243",
             None,
         );
         object::assert_(
@@ -1207,7 +1211,7 @@ fn r#test_record_postgres_usa_datetime_para_timestamptz(__args: Args) -> Object 
                     vec![],
                 ),
             ),
-            "unit/test_tool_usage.py:232",
+            "unit/test_tool_usage.py:244",
             None,
         );
         object::assert_(
@@ -1218,7 +1222,7 @@ fn r#test_record_postgres_usa_datetime_para_timestamptz(__args: Args) -> Object 
                 )),
                 &object::dict(vec![(object::str_("file_read"), Object::Int(1))]),
             ),
-            "unit/test_tool_usage.py:233",
+            "unit/test_tool_usage.py:245",
             None,
         );
         object::assert_(
@@ -1246,7 +1250,7 @@ fn r#test_record_postgres_usa_datetime_para_timestamptz(__args: Args) -> Object 
                     vec![],
                 ),
             ),
-            "unit/test_tool_usage.py:234",
+            "unit/test_tool_usage.py:246",
             None,
         );
         Object::None

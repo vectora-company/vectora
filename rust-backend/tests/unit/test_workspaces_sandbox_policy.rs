@@ -108,7 +108,7 @@ fn r#test_get_sem_politica_devolve_o_padrao(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "enabled"),
                 &Object::Bool(false),
             ),
-            "unit/test_workspaces_sandbox_policy.py:61",
+            "unit/test_workspaces_sandbox_policy.py:62",
             None,
         );
         object::assert_(
@@ -116,7 +116,7 @@ fn r#test_get_sem_politica_devolve_o_padrao(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "user_policy"),
                 &Object::Bool(false),
             ),
-            "unit/test_workspaces_sandbox_policy.py:62",
+            "unit/test_workspaces_sandbox_policy.py:63",
             None,
         );
         object::assert_(
@@ -124,7 +124,7 @@ fn r#test_get_sem_politica_devolve_o_padrao(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "ignored_repo_keys"),
                 &object::list(vec![]),
             ),
-            "unit/test_workspaces_sandbox_policy.py:63",
+            "unit/test_workspaces_sandbox_policy.py:64",
             None,
         );
         Object::None
@@ -171,7 +171,7 @@ fn r#test_workspace_inexistente_responde_404(__args: Args) -> Object {
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_workspaces_sandbox_policy.py:75",
+            "unit/test_workspaces_sandbox_policy.py:76",
             None,
         );
         Object::None
@@ -216,7 +216,7 @@ fn r#test_put_grava_fora_do_workspace_e_devolve_a_efetiva(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#resp, "resp"), "enabled"),
                 &Object::Bool(true),
             ),
-            "unit/test_workspaces_sandbox_policy.py:94",
+            "unit/test_workspaces_sandbox_policy.py:95",
             None,
         );
         object::assert_(
@@ -224,7 +224,7 @@ fn r#test_put_grava_fora_do_workspace_e_devolve_a_efetiva(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#resp, "resp"), "rw_paths"),
                 &object::list(vec![object::str_("/dados")]),
             ),
-            "unit/test_workspaces_sandbox_policy.py:95",
+            "unit/test_workspaces_sandbox_policy.py:96",
             None,
         );
         object::assert_(
@@ -232,7 +232,7 @@ fn r#test_put_grava_fora_do_workspace_e_devolve_a_efetiva(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#resp, "resp"), "env_pass"),
                 &object::list(vec![object::str_("NPM_TOKEN")]),
             ),
-            "unit/test_workspaces_sandbox_policy.py:96",
+            "unit/test_workspaces_sandbox_policy.py:97",
             None,
         );
         object::assert_(
@@ -240,7 +240,7 @@ fn r#test_put_grava_fora_do_workspace_e_devolve_a_efetiva(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#resp, "resp"), "allow_tcp_ports"),
                 &object::list(vec![Object::Int(8080)]),
             ),
-            "unit/test_workspaces_sandbox_policy.py:97",
+            "unit/test_workspaces_sandbox_policy.py:98",
             None,
         );
         object::assert_(
@@ -248,7 +248,7 @@ fn r#test_put_grava_fora_do_workspace_e_devolve_a_efetiva(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#resp, "resp"), "git_writable"),
                 &Object::Bool(true),
             ),
-            "unit/test_workspaces_sandbox_policy.py:98",
+            "unit/test_workspaces_sandbox_policy.py:99",
             None,
         );
         object::assert_(
@@ -256,7 +256,7 @@ fn r#test_put_grava_fora_do_workspace_e_devolve_a_efetiva(__args: Args) -> Objec
                 &object::getattr(&object::local(&r#resp, "resp"), "user_policy"),
                 &Object::Bool(true),
             ),
-            "unit/test_workspaces_sandbox_policy.py:99",
+            "unit/test_workspaces_sandbox_policy.py:100",
             None,
         );
         object::assert_(
@@ -268,7 +268,7 @@ fn r#test_put_grava_fora_do_workspace_e_devolve_a_efetiva(__args: Args) -> Objec
                 "is_file",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_workspaces_sandbox_policy.py:100",
+            "unit/test_workspaces_sandbox_policy.py:101",
             None,
         );
         object::assert_(
@@ -280,7 +280,7 @@ fn r#test_put_grava_fora_do_workspace_e_devolve_a_efetiva(__args: Args) -> Objec
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_workspaces_sandbox_policy.py:101",
+            "unit/test_workspaces_sandbox_policy.py:102",
             None,
         );
         Object::None
@@ -334,7 +334,7 @@ fn r#test_put_em_workspace_nao_confiado_responde_403(__args: Args) -> Object {
                 ),
                 &Object::Int(403),
             ),
-            "unit/test_workspaces_sandbox_policy.py:113",
+            "unit/test_workspaces_sandbox_policy.py:114",
             None,
         );
         object::assert_(
@@ -346,7 +346,7 @@ fn r#test_put_em_workspace_nao_confiado_responde_403(__args: Args) -> Object {
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_workspaces_sandbox_policy.py:114",
+            "unit/test_workspaces_sandbox_policy.py:115",
             None,
         );
         Object::None
@@ -378,9 +378,10 @@ fn r#test_put_recusa_valores_invalidos(__args: Args) -> Object {
                     vec![
                         object::str_("ws-1"),
                         object::call(
-                            &object::name("backend.api.handlers.workspaces.SandboxPolicyBody"),
-                            Args::new(vec![], vec![])
-                                .spread(None, Some(object::local(&r#corpo, "corpo"))),
+                            &object::name(
+                                "backend.api.handlers.workspaces.SandboxPolicyBody.model_validate",
+                            ),
+                            Args::new(vec![object::local(&r#corpo, "corpo")], vec![]),
                         ),
                     ],
                     vec![],
@@ -402,7 +403,7 @@ fn r#test_put_recusa_valores_invalidos(__args: Args) -> Object {
                 ),
                 &Object::Int(400),
             ),
-            "unit/test_workspaces_sandbox_policy.py:136",
+            "unit/test_workspaces_sandbox_policy.py:139",
             None,
         );
         object::assert_(
@@ -414,7 +415,7 @@ fn r#test_put_recusa_valores_invalidos(__args: Args) -> Object {
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_workspaces_sandbox_policy.py:137",
+            "unit/test_workspaces_sandbox_policy.py:140",
             None,
         );
         Object::None
@@ -453,7 +454,7 @@ fn r#test_get_lista_o_que_o_repositorio_tentou_ampliar(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "rw_paths"),
                 &object::list(vec![]),
             ),
-            "unit/test_workspaces_sandbox_policy.py:149",
+            "unit/test_workspaces_sandbox_policy.py:152",
             None,
         );
         object::assert_(
@@ -461,7 +462,7 @@ fn r#test_get_lista_o_que_o_repositorio_tentou_ampliar(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "ignored_repo_keys"),
                 &object::list(vec![object::str_("rw_paths")]),
             ),
-            "unit/test_workspaces_sandbox_policy.py:150",
+            "unit/test_workspaces_sandbox_policy.py:153",
             None,
         );
         Object::None
@@ -500,7 +501,7 @@ fn r#test_status_tambem_expoe_as_chaves_ignoradas(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "enabled"),
                 &Object::Bool(true),
             ),
-            "unit/test_workspaces_sandbox_policy.py:162",
+            "unit/test_workspaces_sandbox_policy.py:165",
             None,
         );
         object::assert_(
@@ -508,7 +509,7 @@ fn r#test_status_tambem_expoe_as_chaves_ignoradas(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#resp, "resp"), "ignored_repo_keys"),
                 &object::list(vec![object::str_("env_pass")]),
             ),
-            "unit/test_workspaces_sandbox_policy.py:163",
+            "unit/test_workspaces_sandbox_policy.py:166",
             None,
         );
         Object::None
@@ -555,7 +556,7 @@ fn r#test_put_e_get_concordam_e_a_politica_vale_na_proxima_resolucao(__args: Arg
                 &object::getattr(&object::local(&r#resp, "resp"), "lockdown"),
                 &Object::Bool(true),
             ),
-            "unit/test_workspaces_sandbox_policy.py:177",
+            "unit/test_workspaces_sandbox_policy.py:180",
             None,
         );
         object::assert_(
@@ -563,7 +564,7 @@ fn r#test_put_e_get_concordam_e_a_politica_vale_na_proxima_resolucao(__args: Arg
                 &object::getattr(&object::local(&r#resp, "resp"), "mask"),
                 &object::list(vec![object::str_("segredo.txt")]),
             ),
-            "unit/test_workspaces_sandbox_policy.py:178",
+            "unit/test_workspaces_sandbox_policy.py:181",
             None,
         );
         Object::None
@@ -623,7 +624,7 @@ fn r#test_put_grava_rede_e_destinos_e_get_devolve(__args: Args) -> Object {
                         && object::truthy(&object::cmp_eq(&__c1, &__c2)),
                 )
             },
-            "unit/test_workspaces_sandbox_policy.py:197",
+            "unit/test_workspaces_sandbox_policy.py:200",
             None,
         );
         object::assert_(
@@ -634,7 +635,7 @@ fn r#test_put_grava_rede_e_destinos_e_get_devolve(__args: Args) -> Object {
                     object::str_("*.cdn.exemplo.com"),
                 ]),
             ),
-            "unit/test_workspaces_sandbox_policy.py:198",
+            "unit/test_workspaces_sandbox_policy.py:201",
             None,
         );
         object::assert_(
@@ -642,7 +643,7 @@ fn r#test_put_grava_rede_e_destinos_e_get_devolve(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#lida, "lida"), "registry_hosts"),
                 &Object::Bool(false),
             ),
-            "unit/test_workspaces_sandbox_policy.py:199",
+            "unit/test_workspaces_sandbox_policy.py:202",
             None,
         );
         Object::None
@@ -761,7 +762,7 @@ fn r#test_credencial_fica_no_cofre_e_binding_na_politica_confiavel(__args: Args)
                                             object::str_("senha"),
                                         ]),
                                     ),
-                                    "unit/test_workspaces_sandbox_policy.py:230",
+                                    "unit/test_workspaces_sandbox_policy.py:233",
                                     None,
                                 );
                                 Object::None
@@ -911,7 +912,7 @@ fn r#test_credencial_fica_no_cofre_e_binding_na_politica_confiavel(__args: Args)
                     (object::str_("host"), object::str_("api.example.com")),
                 ]),
             ),
-            "unit/test_workspaces_sandbox_policy.py:259",
+            "unit/test_workspaces_sandbox_policy.py:262",
             None,
         );
         object::assert_(
@@ -922,7 +923,7 @@ fn r#test_credencial_fica_no_cofre_e_binding_na_politica_confiavel(__args: Args)
                     object::str_("credential-value"),
                 )]),
             ),
-            "unit/test_workspaces_sandbox_policy.py:260",
+            "unit/test_workspaces_sandbox_policy.py:263",
             None,
         );
         object::assert_(
@@ -936,7 +937,7 @@ fn r#test_credencial_fica_no_cofre_e_binding_na_politica_confiavel(__args: Args)
                 ),
                 &object::str_("api.example.com"),
             ),
-            "unit/test_workspaces_sandbox_policy.py:261",
+            "unit/test_workspaces_sandbox_policy.py:264",
             None,
         );
         object::assert_(
@@ -951,7 +952,7 @@ fn r#test_credencial_fica_no_cofre_e_binding_na_politica_confiavel(__args: Args)
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_workspaces_sandbox_policy.py:262",
+            "unit/test_workspaces_sandbox_policy.py:265",
             None,
         );
         Object::None
@@ -1012,7 +1013,7 @@ fn r#test_put_recusa_destino_invalido(__args: Args) -> Object {
                 ),
                 &Object::Int(400),
             ),
-            "unit/test_workspaces_sandbox_policy.py:279",
+            "unit/test_workspaces_sandbox_policy.py:282",
             None,
         );
         Object::None
@@ -1051,7 +1052,7 @@ fn r#test_rede_do_repositorio_que_amplia_aparece_como_ignorada(__args: Args) -> 
                 &object::getattr(&object::local(&r#resp, "resp"), "network"),
                 &object::str_("filtered"),
             ),
-            "unit/test_workspaces_sandbox_policy.py:291",
+            "unit/test_workspaces_sandbox_policy.py:294",
             None,
         );
         object::assert_(
@@ -1059,7 +1060,7 @@ fn r#test_rede_do_repositorio_que_amplia_aparece_como_ignorada(__args: Args) -> 
                 &object::str_("network"),
                 &object::getattr(&object::local(&r#resp, "resp"), "ignored_repo_keys"),
             ),
-            "unit/test_workspaces_sandbox_policy.py:292",
+            "unit/test_workspaces_sandbox_policy.py:295",
             None,
         );
         Object::None
@@ -1112,7 +1113,7 @@ fn r#test_put_grava_os_limites_de_recursos(__args: Args) -> Object {
                 ]),
                 &object::tuple(vec![Object::Int(100), Object::Int(2048), Object::Int(256)]),
             ),
-            "unit/test_workspaces_sandbox_policy.py:307",
+            "unit/test_workspaces_sandbox_policy.py:310",
             None,
         );
         object::assert_(
@@ -1124,7 +1125,7 @@ fn r#test_put_grava_os_limites_de_recursos(__args: Args) -> Object {
                 ]),
                 &object::tuple(vec![Object::Int(100), Object::Int(2048), Object::Int(256)]),
             ),
-            "unit/test_workspaces_sandbox_policy.py:312",
+            "unit/test_workspaces_sandbox_policy.py:315",
             None,
         );
         Object::None

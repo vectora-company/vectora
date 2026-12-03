@@ -110,7 +110,7 @@ fn r#test_read_file_returns_bounded_bytes(__args: Args) -> Object {
                 )),
                 &object::local(&r#binary, "binary"),
             ),
-            "unit/test_transport_codespace.py:38",
+            "unit/test_transport_codespace.py:42",
             None,
         );
         object::call_method(
@@ -195,7 +195,7 @@ fn r#test_list_dir_preserves_names_with_spaces_and_file_sizes(__args: Args) -> O
                     ]),
                 ]),
             ),
-            "unit/test_transport_codespace.py:57",
+            "unit/test_transport_codespace.py:61",
             None,
         );
         Object::None
@@ -238,7 +238,7 @@ fn r#test_ensure_started_succeeds_without_host_gh(__args: Args) -> Object {
                 &object::name("backend.transport.codespace.ensure_started"),
                 Args::new(vec![object::str_("example")], vec![]),
             )),
-            "unit/test_transport_codespace.py:72",
+            "unit/test_transport_codespace.py:78",
             None,
         );
         object::call_method(
@@ -309,7 +309,7 @@ fn r#test_ensure_started_timeout_kills_process(__args: Args) -> Object {
                 &object::name("backend.transport.codespace.ensure_started"),
                 Args::new(vec![object::str_("example")], vec![]),
             ))),
-            "unit/test_transport_codespace.py:87",
+            "unit/test_transport_codespace.py:95",
             None,
         );
         object::call_method(
@@ -368,7 +368,7 @@ fn r#test_run_reports_missing_gh_cli(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &Object::Int(127),
             ),
-            "unit/test_transport_codespace.py:101",
+            "unit/test_transport_codespace.py:111",
             None,
         );
         object::assert_(
@@ -376,7 +376,7 @@ fn r#test_run_reports_missing_gh_cli(__args: Args) -> Object {
                 &object::str_("não encontrado"),
                 &object::getattr(&object::local(&r#result, "result"), "stderr"),
             ),
-            "unit/test_transport_codespace.py:102",
+            "unit/test_transport_codespace.py:112",
             None,
         );
         Object::None
@@ -475,7 +475,7 @@ fn r#test_run_reports_ssh_timeout(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                 &object::neg(&Object::Int(1)),
             ),
-            "unit/test_transport_codespace.py:120",
+            "unit/test_transport_codespace.py:132",
             None,
         );
         object::assert_(
@@ -483,7 +483,7 @@ fn r#test_run_reports_ssh_timeout(__args: Args) -> Object {
                 &object::str_("Timeout"),
                 &object::getattr(&object::local(&r#result, "result"), "stderr"),
             ),
-            "unit/test_transport_codespace.py:121",
+            "unit/test_transport_codespace.py:133",
             None,
         );
         object::call_method(

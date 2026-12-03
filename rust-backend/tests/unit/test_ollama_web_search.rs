@@ -58,7 +58,7 @@ fn r#TestDisponibilidade__test_sem_api_key_a_capacidade_nao_esta_disponivel(
             ),
             &Object::Bool(false),
         ),
-        "unit/test_ollama_web_search.py:33",
+        "unit/test_ollama_web_search.py:38",
         None,
     );
     Object::None
@@ -87,7 +87,7 @@ fn r#TestDisponibilidade__test_com_api_key_fica_disponivel(__args: Args) -> Obje
             ),
             &Object::Bool(true),
         ),
-        "unit/test_ollama_web_search.py:39",
+        "unit/test_ollama_web_search.py:44",
         None,
     );
     Object::None
@@ -153,7 +153,7 @@ fn r#TestWebSearch__test_resultados_viram_lista_normalizada(__args: Args) -> Obj
                     (object::str_("content"), object::str_("agente self-hosted")),
                 ])]),
             ),
-            "unit/test_ollama_web_search.py:63",
+            "unit/test_ollama_web_search.py:68",
             None,
         );
         Object::None
@@ -236,7 +236,7 @@ fn r#TestWebSearch__test_bate_na_cloud_e_nao_no_servidor_local(__args: Args) -> 
                     vec![],
                 ),
             ),
-            "unit/test_ollama_web_search.py:84",
+            "unit/test_ollama_web_search.py:89",
             None,
         );
         object::assert_(
@@ -244,7 +244,7 @@ fn r#TestWebSearch__test_bate_na_cloud_e_nao_no_servidor_local(__args: Args) -> 
                 &object::str_("127.0.0.1"),
                 &object::getitem(&object::local(&r#visto, "visto"), &object::str_("url")),
             ),
-            "unit/test_ollama_web_search.py:85",
+            "unit/test_ollama_web_search.py:90",
             None,
         );
         object::assert_(
@@ -252,7 +252,7 @@ fn r#TestWebSearch__test_bate_na_cloud_e_nao_no_servidor_local(__args: Args) -> 
                 &object::getitem(&object::local(&r#visto, "visto"), &object::str_("auth")),
                 &object::str_("Bearer oll-test"),
             ),
-            "unit/test_ollama_web_search.py:86",
+            "unit/test_ollama_web_search.py:91",
             None,
         );
         Object::None
@@ -324,7 +324,7 @@ fn r#TestWebSearch__test_max_results_acima_de_10_e_rejeitado_antes_da_chamada(
         }
         object::assert_(
             &object::not(&object::cell_get(&r#chamou, "chamou")),
-            "unit/test_ollama_web_search.py:103",
+            "unit/test_ollama_web_search.py:108",
             None,
         );
         Object::None
@@ -425,7 +425,7 @@ fn r#TestWebSearch__test_results_ausente_devolve_lista_vazia_sem_lancar(__args: 
                 )),
                 &object::list(vec![]),
             ),
-            "unit/test_ollama_web_search.py:124",
+            "unit/test_ollama_web_search.py:129",
             None,
         );
         Object::None
@@ -549,7 +549,7 @@ fn r#TestWebFetch__test_devolve_titulo_conteudo_e_links(__args: Args) -> Object 
                 &object::getitem(&object::local(&r#pagina, "pagina"), &object::str_("title")),
                 &object::str_("Página"),
             ),
-            "unit/test_ollama_web_search.py:159",
+            "unit/test_ollama_web_search.py:164",
             None,
         );
         object::assert_(
@@ -560,7 +560,7 @@ fn r#TestWebFetch__test_devolve_titulo_conteudo_e_links(__args: Args) -> Object 
                 ),
                 &object::str_("corpo"),
             ),
-            "unit/test_ollama_web_search.py:160",
+            "unit/test_ollama_web_search.py:165",
             None,
         );
         object::assert_(
@@ -568,7 +568,7 @@ fn r#TestWebFetch__test_devolve_titulo_conteudo_e_links(__args: Args) -> Object 
                 &object::getitem(&object::local(&r#pagina, "pagina"), &object::str_("links")),
                 &object::list(vec![object::str_("https://a.test")]),
             ),
-            "unit/test_ollama_web_search.py:161",
+            "unit/test_ollama_web_search.py:166",
             None,
         );
         Object::None
@@ -631,7 +631,7 @@ fn r#TestWebFetch__test_url_vazia_nem_chama_a_api(__args: Args) -> Object {
         }
         object::assert_(
             &object::not(&object::cell_get(&r#chamou, "chamou")),
-            "unit/test_ollama_web_search.py:174",
+            "unit/test_ollama_web_search.py:179",
             None,
         );
         Object::None
@@ -690,7 +690,7 @@ fn r#TestWebFetch__test_pagina_sem_conteudo_devolve_campos_vazios_sem_lancar(
                 ),
                 &object::str_(""),
             ),
-            "unit/test_ollama_web_search.py:188",
+            "unit/test_ollama_web_search.py:193",
             None,
         );
         object::assert_(
@@ -698,7 +698,7 @@ fn r#TestWebFetch__test_pagina_sem_conteudo_devolve_campos_vazios_sem_lancar(
                 &object::getitem(&object::local(&r#pagina, "pagina"), &object::str_("links")),
                 &object::list(vec![]),
             ),
-            "unit/test_ollama_web_search.py:189",
+            "unit/test_ollama_web_search.py:194",
             None,
         );
         Object::None

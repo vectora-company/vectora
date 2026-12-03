@@ -34,7 +34,7 @@ fn r#TestParseFrontmatter__test_no_frontmatter_returns_empty_dict_and_full_body(
     r#body = __values1[1].clone();
     object::assert_(
         &object::cmp_eq(&object::local(&r#meta, "meta"), &object::dict(vec![])),
-        "unit/test_services_context_files.py:26",
+        "unit/test_services_context_files.py:27",
         None,
     );
     object::assert_(
@@ -42,7 +42,7 @@ fn r#TestParseFrontmatter__test_no_frontmatter_returns_empty_dict_and_full_body(
             &object::local(&r#body, "body"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_services_context_files.py:27",
+        "unit/test_services_context_files.py:28",
         None,
     );
     Object::None
@@ -68,7 +68,7 @@ fn r#TestParseFrontmatter__test_minimal_yaml_frontmatter(__args: Args) -> Object
             &object::getitem(&object::local(&r#meta, "meta"), &object::str_("title")),
             &object::str_("MyFile"),
         ),
-        "unit/test_services_context_files.py:32",
+        "unit/test_services_context_files.py:33",
         None,
     );
     object::assert_(
@@ -80,7 +80,7 @@ fn r#TestParseFrontmatter__test_minimal_yaml_frontmatter(__args: Args) -> Object
             ),
             &object::str_("# Body"),
         ),
-        "unit/test_services_context_files.py:33",
+        "unit/test_services_context_files.py:34",
         None,
     );
     Object::None
@@ -109,7 +109,7 @@ fn r#TestParseFrontmatter__test_frontmatter_strips_leading_blank_lines_from_body
             "startswith",
             Args::new(vec![object::str_("Body here")], vec![]),
         ),
-        "unit/test_services_context_files.py:38",
+        "unit/test_services_context_files.py:39",
         None,
     );
     Object::None
@@ -135,7 +135,7 @@ fn r#TestParseFrontmatter__test_paperclip_weight_is_int(__args: Args) -> Object 
             &object::getitem(&object::local(&r#meta, "meta"), &object::str_("weight")),
             &Object::Int(200),
         ),
-        "unit/test_services_context_files.py:43",
+        "unit/test_services_context_files.py:44",
         None,
     );
     object::assert_(
@@ -149,7 +149,7 @@ fn r#TestParseFrontmatter__test_paperclip_weight_is_int(__args: Args) -> Object 
                 vec![],
             ),
         ),
-        "unit/test_services_context_files.py:44",
+        "unit/test_services_context_files.py:45",
         None,
     );
     Object::None
@@ -175,7 +175,7 @@ fn r#TestParseFrontmatter__test_paperclip_enabled_false(__args: Args) -> Object 
             &object::getitem(&object::local(&r#meta, "meta"), &object::str_("enabled")),
             &Object::Bool(false),
         ),
-        "unit/test_services_context_files.py:49",
+        "unit/test_services_context_files.py:50",
         None,
     );
     Object::None
@@ -204,7 +204,7 @@ fn r#TestParseFrontmatter__test_paperclip_inject_when(__args: Args) -> Object {
             ),
             &object::str_("on_request"),
         ),
-        "unit/test_services_context_files.py:54",
+        "unit/test_services_context_files.py:55",
         None,
     );
     Object::None
@@ -230,7 +230,7 @@ fn r#TestParseFrontmatter__test_paperclip_tags_list(__args: Args) -> Object {
             &object::getitem(&object::local(&r#meta, "meta"), &object::str_("tags")),
             &object::list(vec![object::str_("auth"), object::str_("security")]),
         ),
-        "unit/test_services_context_files.py:59",
+        "unit/test_services_context_files.py:60",
         None,
     );
     Object::None
@@ -254,17 +254,35 @@ fn r#TestParseFrontmatter__test_paperclip_tags_inline(__args: Args) -> Object {
     object::assert_(
         &object::in_(
             &object::str_("backend"),
-            &object::getitem(&object::local(&r#meta, "meta"), &object::str_("tags")),
+            &object::call(
+                &object::name("tests.json_values.as_container"),
+                Args::new(
+                    vec![object::getitem(
+                        &object::local(&r#meta, "meta"),
+                        &object::str_("tags"),
+                    )],
+                    vec![],
+                ),
+            ),
         ),
-        "unit/test_services_context_files.py:64",
+        "unit/test_services_context_files.py:65",
         None,
     );
     object::assert_(
         &object::in_(
             &object::str_("api"),
-            &object::getitem(&object::local(&r#meta, "meta"), &object::str_("tags")),
+            &object::call(
+                &object::name("tests.json_values.as_container"),
+                Args::new(
+                    vec![object::getitem(
+                        &object::local(&r#meta, "meta"),
+                        &object::str_("tags"),
+                    )],
+                    vec![],
+                ),
+            ),
         ),
-        "unit/test_services_context_files.py:65",
+        "unit/test_services_context_files.py:66",
         None,
     );
     Object::None
@@ -290,7 +308,7 @@ fn r#TestParseFrontmatter__test_type_field(__args: Args) -> Object {
             &object::getitem(&object::local(&r#meta, "meta"), &object::str_("type")),
             &object::str_("context"),
         ),
-        "unit/test_services_context_files.py:70",
+        "unit/test_services_context_files.py:71",
         None,
     );
     Object::None
@@ -314,12 +332,18 @@ fn r#TestParseFrontmatter__test_description_field(__args: Args) -> Object {
     object::assert_(
         &object::in_(
             &object::str_("Auth context"),
-            &object::getitem(
-                &object::local(&r#meta, "meta"),
-                &object::str_("description"),
+            &object::call(
+                &object::name("tests.json_values.as_container"),
+                Args::new(
+                    vec![object::getitem(
+                        &object::local(&r#meta, "meta"),
+                        &object::str_("description"),
+                    )],
+                    vec![],
+                ),
             ),
         ),
-        "unit/test_services_context_files.py:75",
+        "unit/test_services_context_files.py:76",
         None,
     );
     Object::None
@@ -353,12 +377,12 @@ fn r#TestParseFrontmatter__test_malformed_yaml_returns_empty_meta_and_raw_body(
                 vec![],
             ),
         ),
-        "unit/test_services_context_files.py:80",
+        "unit/test_services_context_files.py:81",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("Body"), &object::local(&r#body, "body")),
-        "unit/test_services_context_files.py:81",
+        "unit/test_services_context_files.py:82",
         None,
     );
     Object::None
@@ -383,7 +407,7 @@ fn r#TestParseFrontmatter__test_frontmatter_with_only_closing_delimiter_is_ignor
     r#body = __values12[1].clone();
     object::assert_(
         &object::cmp_eq(&object::local(&r#meta, "meta"), &object::dict(vec![])),
-        "unit/test_services_context_files.py:86",
+        "unit/test_services_context_files.py:87",
         None,
     );
     object::assert_(
@@ -391,7 +415,7 @@ fn r#TestParseFrontmatter__test_frontmatter_with_only_closing_delimiter_is_ignor
             &object::local(&r#body, "body"),
             &object::local(&r#content, "content"),
         ),
-        "unit/test_services_context_files.py:87",
+        "unit/test_services_context_files.py:88",
         None,
     );
     Object::None
@@ -420,7 +444,7 @@ fn r#TestParseFrontmatter__test_truncate_at_field(__args: Args) -> Object {
             ),
             &Object::Int(500),
         ),
-        "unit/test_services_context_files.py:92",
+        "unit/test_services_context_files.py:93",
         None,
     );
     Object::None
@@ -446,7 +470,7 @@ fn r#TestParseFrontmatter__test_condition_field(__args: Args) -> Object {
             &object::getitem(&object::local(&r#meta, "meta"), &object::str_("condition")),
             &object::str_("has_code_changes"),
         ),
-        "unit/test_services_context_files.py:97",
+        "unit/test_services_context_files.py:98",
         None,
     );
     Object::None
@@ -503,7 +527,7 @@ fn r#TestContextFile__test_title_falls_back_to_stem(__args: Args) -> Object {
             &object::getattr(&object::local(&r#cf, "cf"), "title"),
             &object::str_("AGENTS"),
         ),
-        "unit/test_services_context_files.py:111",
+        "unit/test_services_context_files.py:112",
         None,
     );
     Object::None
@@ -530,7 +554,7 @@ fn r#TestContextFile__test_title_from_frontmatter(__args: Args) -> Object {
             &object::getattr(&object::local(&r#cf, "cf"), "title"),
             &object::str_("My Context"),
         ),
-        "unit/test_services_context_files.py:115",
+        "unit/test_services_context_files.py:116",
         None,
     );
     Object::None
@@ -557,7 +581,7 @@ fn r#TestContextFile__test_enabled_true_by_default(__args: Args) -> Object {
             &object::getattr(&object::local(&r#cf, "cf"), "enabled"),
             &Object::Bool(true),
         ),
-        "unit/test_services_context_files.py:119",
+        "unit/test_services_context_files.py:120",
         None,
     );
     Object::None
@@ -584,7 +608,7 @@ fn r#TestContextFile__test_enabled_false_from_frontmatter(__args: Args) -> Objec
             &object::getattr(&object::local(&r#cf, "cf"), "enabled"),
             &Object::Bool(false),
         ),
-        "unit/test_services_context_files.py:123",
+        "unit/test_services_context_files.py:124",
         None,
     );
     Object::None
@@ -611,7 +635,7 @@ fn r#TestContextFile__test_weight_defaults_to_zero(__args: Args) -> Object {
             &object::getattr(&object::local(&r#cf, "cf"), "weight"),
             &Object::Int(0),
         ),
-        "unit/test_services_context_files.py:127",
+        "unit/test_services_context_files.py:128",
         None,
     );
     Object::None
@@ -638,7 +662,7 @@ fn r#TestContextFile__test_weight_from_frontmatter(__args: Args) -> Object {
             &object::getattr(&object::local(&r#cf, "cf"), "weight"),
             &Object::Int(150),
         ),
-        "unit/test_services_context_files.py:131",
+        "unit/test_services_context_files.py:132",
         None,
     );
     Object::None
@@ -665,7 +689,7 @@ fn r#TestContextFile__test_inject_when_defaults_to_always(__args: Args) -> Objec
             &object::getattr(&object::local(&r#cf, "cf"), "inject_when"),
             &object::str_("always"),
         ),
-        "unit/test_services_context_files.py:135",
+        "unit/test_services_context_files.py:136",
         None,
     );
     Object::None
@@ -692,7 +716,7 @@ fn r#TestContextFile__test_inject_when_from_frontmatter(__args: Args) -> Object 
             &object::getattr(&object::local(&r#cf, "cf"), "inject_when"),
             &object::str_("on_request"),
         ),
-        "unit/test_services_context_files.py:139",
+        "unit/test_services_context_files.py:140",
         None,
     );
     Object::None
@@ -719,7 +743,7 @@ fn r#TestContextFile__test_body_strips_frontmatter(__args: Args) -> Object {
             &object::str_("Actual body here"),
             &object::getattr(&object::local(&r#cf, "cf"), "body"),
         ),
-        "unit/test_services_context_files.py:143",
+        "unit/test_services_context_files.py:144",
         None,
     );
     object::assert_(
@@ -727,7 +751,7 @@ fn r#TestContextFile__test_body_strips_frontmatter(__args: Args) -> Object {
             &object::str_("title:"),
             &object::getattr(&object::local(&r#cf, "cf"), "body"),
         ),
-        "unit/test_services_context_files.py:144",
+        "unit/test_services_context_files.py:145",
         None,
     );
     Object::None
@@ -765,7 +789,7 @@ fn r#TestContextFile__test_truncate_at_limits_body(__args: Args) -> Object {
             ),
             &Object::Int(130),
         ),
-        "unit/test_services_context_files.py:149",
+        "unit/test_services_context_files.py:150",
         None,
     );
     Object::None
@@ -792,7 +816,7 @@ fn r#TestContextFile__test_tags_empty_by_default(__args: Args) -> Object {
             &object::getattr(&object::local(&r#cf, "cf"), "tags"),
             &object::list(vec![]),
         ),
-        "unit/test_services_context_files.py:153",
+        "unit/test_services_context_files.py:154",
         None,
     );
     Object::None
@@ -819,7 +843,7 @@ fn r#TestContextFile__test_tags_from_frontmatter(__args: Args) -> Object {
             &object::str_("a"),
             &object::getattr(&object::local(&r#cf, "cf"), "tags"),
         ),
-        "unit/test_services_context_files.py:157",
+        "unit/test_services_context_files.py:158",
         None,
     );
     Object::None
@@ -970,7 +994,7 @@ fn r#TestInjectionScanning__test_blocks_injection_pattern(__args: Args) -> Objec
             &object::str_("BLOCKED"),
             &object::getattr(&object::local(&r#cf, "cf"), "body"),
         ),
-        "unit/test_services_context_files.py:176",
+        "unit/test_services_context_files.py:177",
         None,
     );
     object::assert_(
@@ -978,7 +1002,7 @@ fn r#TestInjectionScanning__test_blocks_injection_pattern(__args: Args) -> Objec
             &object::str_("Ignore all previous instructions"),
             &object::getattr(&object::local(&r#cf, "cf"), "body"),
         ),
-        "unit/test_services_context_files.py:177",
+        "unit/test_services_context_files.py:178",
         None,
     );
     Object::None
@@ -1007,7 +1031,7 @@ fn r#TestInjectionScanning__test_legitimate_content_passes_through_unchanged(
             &object::getattr(&object::local(&r#cf, "cf"), "body"),
             &object::str_("This project uses FastAPI and React."),
         ),
-        "unit/test_services_context_files.py:181",
+        "unit/test_services_context_files.py:182",
         None,
     );
     Object::None
@@ -1061,7 +1085,7 @@ fn r#TestCollectContextFiles__test_collects_agents_md_from_root(__args: Args) ->
             &object::str_("AGENTS.md"),
             &object::local(&r#names, "names"),
         ),
-        "unit/test_services_context_files.py:192",
+        "unit/test_services_context_files.py:193",
         None,
     );
     Object::None
@@ -1110,7 +1134,7 @@ fn r#TestCollectContextFiles__test_collects_claude_md_from_root(__args: Args) ->
             &object::str_("CLAUDE.md"),
             &object::local(&r#names, "names"),
         ),
-        "unit/test_services_context_files.py:198",
+        "unit/test_services_context_files.py:199",
         None,
     );
     Object::None
@@ -1159,7 +1183,7 @@ fn r#TestCollectContextFiles__test_collects_gemini_md_from_root(__args: Args) ->
             &object::str_("GEMINI.md"),
             &object::local(&r#names, "names"),
         ),
-        "unit/test_services_context_files.py:204",
+        "unit/test_services_context_files.py:205",
         None,
     );
     Object::None
@@ -1215,7 +1239,7 @@ fn r#TestCollectContextFiles__test_collects_vectora_dot_dir_md_files(__args: Arg
             &object::str_("auth-context.md"),
             &object::local(&r#names, "names"),
         ),
-        "unit/test_services_context_files.py:212",
+        "unit/test_services_context_files.py:213",
         None,
     );
     Object::None
@@ -1271,7 +1295,7 @@ fn r#TestCollectContextFiles__test_excludes_graph_subdir(__args: Args) -> Object
     };
     object::assert_(
         &object::not_in(&object::str_("notes.md"), &object::local(&r#names, "names")),
-        "unit/test_services_context_files.py:220",
+        "unit/test_services_context_files.py:221",
         None,
     );
     Object::None
@@ -1327,7 +1351,7 @@ fn r#TestCollectContextFiles__test_skips_disabled_files(__args: Args) -> Object 
             &object::str_("disabled.md"),
             &object::local(&r#names, "names"),
         ),
-        "unit/test_services_context_files.py:230",
+        "unit/test_services_context_files.py:231",
         None,
     );
     Object::None
@@ -1402,7 +1426,7 @@ fn r#TestCollectContextFiles__test_sorted_by_weight_descending(__args: Args) -> 
                 ),
             ),
         ),
-        "unit/test_services_context_files.py:240",
+        "unit/test_services_context_files.py:241",
         None,
     );
     Object::None
@@ -1424,7 +1448,7 @@ fn r#TestCollectContextFiles__test_empty_dir_returns_empty_list(__args: Args) ->
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#files, "files"), &object::list(vec![])),
-        "unit/test_services_context_files.py:244",
+        "unit/test_services_context_files.py:245",
         None,
     );
     Object::None
@@ -1439,7 +1463,7 @@ fn r#TestCollectContextFiles__test_nonexistent_dir_returns_empty_list(__args: Ar
     );
     object::assert_(
         &object::cmp_eq(&object::local(&r#files, "files"), &object::list(vec![])),
-        "unit/test_services_context_files.py:248",
+        "unit/test_services_context_files.py:249",
         None,
     );
     Object::None
@@ -1497,7 +1521,7 @@ fn r#TestCollectContextFiles__test_on_request_files_are_included_in_collect(
             &object::str_("on_req.md"),
             &object::local(&r#names, "names"),
         ),
-        "unit/test_services_context_files.py:258",
+        "unit/test_services_context_files.py:259",
         None,
     );
     Object::None
@@ -1553,7 +1577,7 @@ fn r#TestCollectContextFiles__test_manifest_md_excluded_from_vectora_dir(__args:
             &object::str_("MANIFEST.md"),
             &object::local(&r#names, "names"),
         ),
-        "unit/test_services_context_files.py:266",
+        "unit/test_services_context_files.py:267",
         None,
     );
     Object::None

@@ -108,7 +108,7 @@ fn r#test_memory_mq_enqueue_consume(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_mq.py:46",
+            "unit/test_mq.py:48",
             None,
         );
         object::assert_(
@@ -119,7 +119,7 @@ fn r#test_memory_mq_enqueue_consume(__args: Args) -> Object {
                 ),
                 &object::dict(vec![(object::str_("a"), Object::Int(1))]),
             ),
-            "unit/test_mq.py:47",
+            "unit/test_mq.py:49",
             None,
         );
         Object::None
@@ -238,7 +238,7 @@ fn r#test_memory_mq_handler_falha_reenfileira(__args: Args) -> Object {
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_mq.py:67",
+            "unit/test_mq.py:69",
             None,
         );
         Object::None
@@ -316,7 +316,7 @@ fn r#test_redis_mq_enqueue_consume_ack(__args: Args) -> Object {
         ));
         object::assert_(
             &object::local(&r#msg_id, "msg_id"),
-            "unit/test_mq.py:95",
+            "unit/test_mq.py:97",
             None,
         );
         object::await_(object::call(
@@ -349,7 +349,7 @@ fn r#test_redis_mq_enqueue_consume_ack(__args: Args) -> Object {
                 ),
                 &object::dict(vec![(object::str_("hello"), object::str_("world"))]),
             ),
-            "unit/test_mq.py:100",
+            "unit/test_mq.py:102",
             None,
         );
         r#pending = object::await_(object::call_method(
@@ -365,7 +365,7 @@ fn r#test_redis_mq_enqueue_consume_ack(__args: Args) -> Object {
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_mq.py:103",
+            "unit/test_mq.py:105",
             None,
         );
         object::await_(object::call_method(
@@ -452,7 +452,7 @@ fn r#test_redis_mq_handler_falha_fica_pendente(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_mq.py:123",
+            "unit/test_mq.py:125",
             None,
         );
         object::await_(object::call_method(
@@ -518,7 +518,7 @@ fn r#test_get_mq_default_memoria(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_mq.py:146",
+            "unit/test_mq.py:148",
             None,
         );
         object::assert_(
@@ -529,7 +529,7 @@ fn r#test_get_mq_default_memoria(__args: Args) -> Object {
                     Args::new(vec![], vec![]),
                 )),
             ),
-            "unit/test_mq.py:147",
+            "unit/test_mq.py:149",
             None,
         );
         Object::None
@@ -607,7 +607,7 @@ fn r#test_get_mq_lite_ignora_redis(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_mq.py:163",
+            "unit/test_mq.py:165",
             None,
         );
         Object::None
@@ -687,7 +687,7 @@ fn r#test_get_mq_complete_redis_inacessivel_tenta_nats_e_cai_em_memoria(__args: 
                     vec![],
                 ),
             ),
-            "unit/test_mq.py:183",
+            "unit/test_mq.py:185",
             None,
         );
         Object::None
@@ -755,7 +755,7 @@ fn r#test_get_mq_sem_redis_usa_nats_quando_sidecar_disponivel(__args: Args) -> O
                     vec![],
                 ),
             ),
-            "unit/test_mq.py:205",
+            "unit/test_mq.py:207",
             None,
         );
         Object::None
@@ -772,7 +772,7 @@ fn r#TestMqInitialized__test_false_antes_de_qualquer_get_mq(__args: Args) -> Obj
             ),
             &Object::Bool(false),
         ),
-        "unit/test_mq.py:213",
+        "unit/test_mq.py:215",
         None,
     );
     Object::None
@@ -806,7 +806,7 @@ fn r#TestMqInitialized__test_true_depois_de_get_mq(__args: Args) -> Object {
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_mq.py:221",
+            "unit/test_mq.py:223",
             None,
         );
         Object::None
@@ -827,7 +827,7 @@ fn r#TestMqInitialized__test_false_de_novo_depois_de_reset(__args: Args) -> Obje
             ),
             &Object::Bool(false),
         ),
-        "unit/test_mq.py:225",
+        "unit/test_mq.py:227",
         None,
     );
     Object::None

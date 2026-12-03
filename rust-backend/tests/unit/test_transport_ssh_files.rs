@@ -146,7 +146,7 @@ fn r#test_ssh_read_preserves_binary_bytes(__args: Args) -> Object {
                 )),
                 &object::local(&r#content, "content"),
             ),
-            "unit/test_transport_ssh_files.py:38",
+            "unit/test_transport_ssh_files.py:42",
             None,
         );
         Object::None

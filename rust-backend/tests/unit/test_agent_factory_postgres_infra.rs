@@ -192,7 +192,7 @@ fn r#test_ensure_infra_uses_postgres_store_in_complete_mode(__args: Args) -> Obj
                 &object::name("backend.services.agent_factory._store"),
                 &object::local(&r#fake_store, "fake_store"),
             ),
-            "unit/test_agent_factory_postgres_infra.py:61",
+            "unit/test_agent_factory_postgres_infra.py:65",
             None,
         );
         object::call_method(
@@ -332,7 +332,7 @@ fn r#test_ensure_infra_falls_back_to_sqlite_when_postgres_fails(__args: Args) ->
                 &object::name("backend.services.agent_factory._store"),
                 &object::local(&r#fake_store, "fake_store"),
             ),
-            "unit/test_agent_factory_postgres_infra.py:94",
+            "unit/test_agent_factory_postgres_infra.py:100",
             None,
         );
         object::assert_(
@@ -340,7 +340,7 @@ fn r#test_ensure_infra_falls_back_to_sqlite_when_postgres_fails(__args: Args) ->
                 &object::name("backend.services.agent_factory._store_ctx"),
                 &Object::None,
             ),
-            "unit/test_agent_factory_postgres_infra.py:95",
+            "unit/test_agent_factory_postgres_infra.py:101",
             None,
         );
         Object::None
@@ -420,7 +420,7 @@ fn r#test_ensure_infra_uses_sqlite_in_lite_mode(__args: Args) -> Object {
                 &object::name("backend.services.agent_factory._store"),
                 &object::local(&r#fake_store, "fake_store"),
             ),
-            "unit/test_agent_factory_postgres_infra.py:114",
+            "unit/test_agent_factory_postgres_infra.py:120",
             None,
         );
         object::assert_(
@@ -428,7 +428,7 @@ fn r#test_ensure_infra_uses_sqlite_in_lite_mode(__args: Args) -> Object {
                 &object::name("backend.services.agent_factory._store_ctx"),
                 &Object::None,
             ),
-            "unit/test_agent_factory_postgres_infra.py:115",
+            "unit/test_agent_factory_postgres_infra.py:121",
             None,
         );
         Object::None

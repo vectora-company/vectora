@@ -138,15 +138,15 @@ fn r#TestCollect__test_reads_the_real_diff_of_changed_files(__args: Args) -> Obj
     object::call_method(
         &object::div(
             &object::div(
-                &object::call(
-                    &object::name("pathlib.Path"),
-                    Args::new(
-                        vec![object::getattr(
-                            &object::local(&r#repo, "repo"),
-                            "working_tree_dir",
-                        )],
-                        vec![],
+                &object::getattr(
+                    &object::call(
+                        &object::name("pathlib.Path"),
+                        Args::new(
+                            vec![object::getattr(&object::local(&r#repo, "repo"), "git_dir")],
+                            vec![],
+                        ),
                     ),
+                    "parent",
                 ),
                 &object::str_("src"),
             ),
@@ -166,7 +166,7 @@ fn r#TestCollect__test_reads_the_real_diff_of_changed_files(__args: Args) -> Obj
             &object::getattr(&object::local(&r#changed, "changed"), "path"),
             &object::str_("src/app.py"),
         ),
-        "unit/test_commit_message.py:44",
+        "unit/test_commit_message.py:49",
         None,
     );
     object::assert_(
@@ -174,7 +174,7 @@ fn r#TestCollect__test_reads_the_real_diff_of_changed_files(__args: Args) -> Obj
             &object::getattr(&object::local(&r#changed, "changed"), "status"),
             &object::str_("M"),
         ),
-        "unit/test_commit_message.py:45",
+        "unit/test_commit_message.py:50",
         None,
     );
     object::assert_(
@@ -185,7 +185,7 @@ fn r#TestCollect__test_reads_the_real_diff_of_changed_files(__args: Args) -> Obj
             ]),
             &object::tuple(vec![Object::Int(1), Object::Int(1)]),
         ),
-        "unit/test_commit_message.py:46",
+        "unit/test_commit_message.py:51",
         None,
     );
     object::assert_(
@@ -193,7 +193,7 @@ fn r#TestCollect__test_reads_the_real_diff_of_changed_files(__args: Args) -> Obj
             &object::str_("+    return 2"),
             &object::getattr(&object::local(&r#changed, "changed"), "diff"),
         ),
-        "unit/test_commit_message.py:47",
+        "unit/test_commit_message.py:52",
         None,
     );
     Object::None
@@ -204,15 +204,15 @@ fn r#TestCollect__test_only_considers_the_chosen_files(__args: Args) -> Object {
     let mut r#repo = __args.bind(1, "repo", None);
     let mut r#ctx = Object::Unbound;
     let mut r#root = Object::Unbound;
-    r#root = object::call(
-        &object::name("pathlib.Path"),
-        Args::new(
-            vec![object::getattr(
-                &object::local(&r#repo, "repo"),
-                "working_tree_dir",
-            )],
-            vec![],
+    r#root = object::getattr(
+        &object::call(
+            &object::name("pathlib.Path"),
+            Args::new(
+                vec![object::getattr(&object::local(&r#repo, "repo"), "git_dir")],
+                vec![],
+            ),
         ),
+        "parent",
     );
     object::call_method(
         &object::div(
@@ -257,7 +257,7 @@ fn r#TestCollect__test_only_considers_the_chosen_files(__args: Args) -> Object {
             },
             &object::list(vec![object::str_("README.md")]),
         ),
-        "unit/test_commit_message.py:57",
+        "unit/test_commit_message.py:62",
         None,
     );
     Object::None
@@ -270,15 +270,15 @@ fn r#TestCollect__test_includes_untracked_files_with_a_preview(__args: Args) -> 
     let mut r#new = Object::Unbound;
     object::call_method(
         &object::div(
-            &object::call(
-                &object::name("pathlib.Path"),
-                Args::new(
-                    vec![object::getattr(
-                        &object::local(&r#repo, "repo"),
-                        "working_tree_dir",
-                    )],
-                    vec![],
+            &object::getattr(
+                &object::call(
+                    &object::name("pathlib.Path"),
+                    Args::new(
+                        vec![object::getattr(&object::local(&r#repo, "repo"), "git_dir")],
+                        vec![],
+                    ),
                 ),
+                "parent",
             ),
             &object::str_("novo.py"),
         ),
@@ -304,7 +304,7 @@ fn r#TestCollect__test_includes_untracked_files_with_a_preview(__args: Args) -> 
                 Object::Int(2),
             ]),
         ),
-        "unit/test_commit_message.py:65",
+        "unit/test_commit_message.py:70",
         None,
     );
     object::assert_(
@@ -312,7 +312,7 @@ fn r#TestCollect__test_includes_untracked_files_with_a_preview(__args: Args) -> 
             &object::str_("x = 1"),
             &object::getattr(&object::local(&r#new, "new"), "diff"),
         ),
-        "unit/test_commit_message.py:66",
+        "unit/test_commit_message.py:71",
         None,
     );
     Object::None
@@ -323,15 +323,15 @@ fn r#TestCollect__test_staged_and_unstaged_appear_together(__args: Args) -> Obje
     let mut r#repo = __args.bind(1, "repo", None);
     let mut r#ctx = Object::Unbound;
     let mut r#root = Object::Unbound;
-    r#root = object::call(
-        &object::name("pathlib.Path"),
-        Args::new(
-            vec![object::getattr(
-                &object::local(&r#repo, "repo"),
-                "working_tree_dir",
-            )],
-            vec![],
+    r#root = object::getattr(
+        &object::call(
+            &object::name("pathlib.Path"),
+            Args::new(
+                vec![object::getattr(&object::local(&r#repo, "repo"), "git_dir")],
+                vec![],
+            ),
         ),
+        "parent",
     );
     object::call_method(
         &object::div(
@@ -373,7 +373,7 @@ fn r#TestCollect__test_staged_and_unstaged_appear_together(__args: Args) -> Obje
             },
             &object::set(vec![object::str_("src/app.py"), object::str_("README.md")]),
         ),
-        "unit/test_commit_message.py:76",
+        "unit/test_commit_message.py:81",
         None,
     );
     Object::None
@@ -395,12 +395,12 @@ fn r#TestCollect__test_keeps_recent_commit_subjects(__args: Args) -> Object {
                 object::str_("feat: primeira versão"),
             ]),
         ),
-        "unit/test_commit_message.py:81",
+        "unit/test_commit_message.py:86",
         None,
     );
     object::assert_(
         &object::getattr(&object::local(&r#ctx, "ctx"), "uses_conventional_commits"),
-        "unit/test_commit_message.py:82",
+        "unit/test_commit_message.py:87",
         None,
     );
     Object::None
@@ -420,7 +420,7 @@ fn r#TestCollect__test_ignores_absolute_or_escaping_paths(__args: Args) -> Objec
             ),
             &object::list(vec![]),
         ),
-        "unit/test_commit_message.py:86",
+        "unit/test_commit_message.py:91",
         None,
     );
     Object::None
@@ -460,7 +460,7 @@ fn r#TestCollect__test_limits_the_number_of_paths(__args: Args) -> Object {
             ),
             &Object::Int(500),
         ),
-        "unit/test_commit_message.py:89",
+        "unit/test_commit_message.py:94",
         None,
     );
     Object::None
@@ -518,7 +518,7 @@ fn r#TestCollect__test_works_without_any_commit(__args: Args) -> Object {
             },
             &object::list(vec![object::str_("a.py")]),
         ),
-        "unit/test_commit_message.py:100",
+        "unit/test_commit_message.py:105",
         None,
     );
     Object::None
@@ -640,7 +640,7 @@ fn r#TestHeuristic__test_does_not_return_the_old_generic_text(__args: Args) -> O
             &object::str_("Atualiza 1 arquivo"),
             &object::getattr(&object::local(&r#suggestion, "suggestion"), "title"),
         ),
-        "unit/test_commit_message.py:113",
+        "unit/test_commit_message.py:118",
         None,
     );
     object::assert_(
@@ -648,7 +648,7 @@ fn r#TestHeuristic__test_does_not_return_the_old_generic_text(__args: Args) -> O
             &object::str_("agrupadas"),
             &object::getattr(&object::local(&r#suggestion, "suggestion"), "description"),
         ),
-        "unit/test_commit_message.py:114",
+        "unit/test_commit_message.py:119",
         None,
     );
     object::assert_(
@@ -656,7 +656,7 @@ fn r#TestHeuristic__test_does_not_return_the_old_generic_text(__args: Args) -> O
             &object::str_("app.py"),
             &object::getattr(&object::local(&r#suggestion, "suggestion"), "title"),
         ),
-        "unit/test_commit_message.py:115",
+        "unit/test_commit_message.py:120",
         None,
     );
     Object::None
@@ -695,7 +695,7 @@ fn r#TestHeuristic__test_new_file_becomes_feat(__args: Args) -> Object {
             "startswith",
             Args::new(vec![object::str_("feat")], vec![]),
         ),
-        "unit/test_commit_message.py:120",
+        "unit/test_commit_message.py:125",
         None,
     );
     Object::None
@@ -729,7 +729,7 @@ fn r#TestHeuristic__test_docs_only_becomes_docs(__args: Args) -> Object {
             "startswith",
             Args::new(vec![object::str_("docs")], vec![]),
         ),
-        "unit/test_commit_message.py:125",
+        "unit/test_commit_message.py:130",
         None,
     );
     Object::None
@@ -763,7 +763,7 @@ fn r#TestHeuristic__test_tests_only_becomes_test(__args: Args) -> Object {
             "startswith",
             Args::new(vec![object::str_("test")], vec![]),
         ),
-        "unit/test_commit_message.py:130",
+        "unit/test_commit_message.py:135",
         None,
     );
     Object::None
@@ -797,7 +797,7 @@ fn r#TestHeuristic__test_workflows_only_becomes_ci(__args: Args) -> Object {
             "startswith",
             Args::new(vec![object::str_("ci")], vec![]),
         ),
-        "unit/test_commit_message.py:135",
+        "unit/test_commit_message.py:140",
         None,
     );
     Object::None
@@ -836,7 +836,7 @@ fn r#TestHeuristic__test_heavy_removal_becomes_refactor(__args: Args) -> Object 
             "startswith",
             Args::new(vec![object::str_("refactor")], vec![]),
         ),
-        "unit/test_commit_message.py:140",
+        "unit/test_commit_message.py:145",
         None,
     );
     Object::None
@@ -875,7 +875,7 @@ fn r#TestHeuristic__test_scope_comes_from_the_common_directory(__args: Args) -> 
                 "title",
             ),
         ),
-        "unit/test_commit_message.py:150",
+        "unit/test_commit_message.py:155",
         None,
     );
     Object::None
@@ -915,7 +915,7 @@ fn r#TestHeuristic__test_no_scope_when_directories_are_generic(__args: Args) -> 
                 &Object::Int(0),
             ),
         ),
-        "unit/test_commit_message.py:155",
+        "unit/test_commit_message.py:160",
         None,
     );
     Object::None
@@ -969,7 +969,7 @@ fn r#TestHeuristic__test_without_conventional_commits_title_is_a_plain_sentence(
                 vec![],
             ),
         )),
-        "unit/test_commit_message.py:165",
+        "unit/test_commit_message.py:170",
         None,
     );
     object::assert_(
@@ -978,7 +978,7 @@ fn r#TestHeuristic__test_without_conventional_commits_title_is_a_plain_sentence(
             "isupper",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_commit_message.py:166",
+        "unit/test_commit_message.py:171",
         None,
     );
     Object::None
@@ -1029,7 +1029,7 @@ fn r#TestHeuristic__test_title_has_at_most_72_characters(__args: Args) -> Object
             ),
             &Object::Int(72),
         ),
-        "unit/test_commit_message.py:173",
+        "unit/test_commit_message.py:178",
         None,
     );
     Object::None
@@ -1078,7 +1078,7 @@ fn r#TestHeuristic__test_description_lists_files_with_counts_and_summarizes_the_
             &object::str_("- src/f0.py (alterado, +3 −1)"),
             &object::local(&r#description, "description"),
         ),
-        "unit/test_commit_message.py:182",
+        "unit/test_commit_message.py:187",
         None,
     );
     object::assert_(
@@ -1086,7 +1086,7 @@ fn r#TestHeuristic__test_description_lists_files_with_counts_and_summarizes_the_
             &object::str_("e mais 3 arquivos"),
             &object::local(&r#description, "description"),
         ),
-        "unit/test_commit_message.py:183",
+        "unit/test_commit_message.py:188",
         None,
     );
     Object::None
@@ -1113,7 +1113,7 @@ fn r#TestHeuristic__test_no_files_suggests_nothing(__args: Args) -> Object {
             ]),
             &object::tuple(vec![object::str_(""), object::str_("")]),
         ),
-        "unit/test_commit_message.py:188",
+        "unit/test_commit_message.py:193",
         None,
     );
     Object::None
@@ -1150,7 +1150,7 @@ fn r#TestParseAnswer__test_plain_json(__args: Args) -> Object {
                 ),
             ),
         ),
-        "unit/test_commit_message.py:195",
+        "unit/test_commit_message.py:200",
         None,
     );
     Object::None
@@ -1167,7 +1167,7 @@ fn r#TestParseAnswer__test_tolerates_code_fences_and_surrounding_text(__args: Ar
     );
     object::assert_(
         &object::is_not(&object::local(&r#parsed, "parsed"), &Object::None),
-        "unit/test_commit_message.py:202",
+        "unit/test_commit_message.py:207",
         None,
     );
     object::assert_(
@@ -1175,7 +1175,7 @@ fn r#TestParseAnswer__test_tolerates_code_fences_and_surrounding_text(__args: Ar
             &object::getattr(&object::local(&r#parsed, "parsed"), "title"),
             &object::str_("fix: y"),
         ),
-        "unit/test_commit_message.py:203",
+        "unit/test_commit_message.py:208",
         None,
     );
     Object::None
@@ -1192,7 +1192,7 @@ fn r#TestParseAnswer__test_rejects_invalid_answers(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/test_commit_message.py:209",
+        "unit/test_commit_message.py:214",
         None,
     );
     Object::None
@@ -1216,7 +1216,7 @@ fn r#TestParseAnswer__test_truncates_long_title(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#parsed, "parsed"), &Object::None),
-        "unit/test_commit_message.py:214",
+        "unit/test_commit_message.py:219",
         None,
     );
     object::assert_(
@@ -1233,7 +1233,7 @@ fn r#TestParseAnswer__test_truncates_long_title(__args: Args) -> Object {
             ),
             &Object::Int(72),
         ),
-        "unit/test_commit_message.py:215",
+        "unit/test_commit_message.py:220",
         None,
     );
     Object::None
@@ -1251,7 +1251,7 @@ fn r#TestParseAnswer__test_uses_only_the_first_title_line(__args: Args) -> Objec
     );
     object::assert_(
         &object::is_not(&object::local(&r#parsed, "parsed"), &Object::None),
-        "unit/test_commit_message.py:220",
+        "unit/test_commit_message.py:225",
         None,
     );
     object::assert_(
@@ -1259,7 +1259,7 @@ fn r#TestParseAnswer__test_uses_only_the_first_title_line(__args: Args) -> Objec
             &object::getattr(&object::local(&r#parsed, "parsed"), "title"),
             &object::str_("linha 1"),
         ),
-        "unit/test_commit_message.py:221",
+        "unit/test_commit_message.py:226",
         None,
     );
     Object::None
@@ -1469,7 +1469,7 @@ fn r#TestGenerate__test_uses_the_model_answer(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#suggestion, "suggestion"), "title"),
                 &object::str_("fix(app): corrige retorno"),
             ),
-            "unit/test_commit_message.py:254",
+            "unit/test_commit_message.py:259",
             None,
         );
         Object::None
@@ -1527,7 +1527,7 @@ fn r#TestGenerate__test_prompt_carries_the_diff_and_recent_style(__args: Args) -
         );
         object::assert_(
             &object::in_(&object::str_("+x"), &object::local(&r#prompt, "prompt")),
-            "unit/test_commit_message.py:263",
+            "unit/test_commit_message.py:270",
             None,
         );
         object::assert_(
@@ -1535,7 +1535,7 @@ fn r#TestGenerate__test_prompt_carries_the_diff_and_recent_style(__args: Args) -
                 &object::str_("src/app.py"),
                 &object::local(&r#prompt, "prompt"),
             ),
-            "unit/test_commit_message.py:264",
+            "unit/test_commit_message.py:271",
             None,
         );
         object::assert_(
@@ -1543,7 +1543,7 @@ fn r#TestGenerate__test_prompt_carries_the_diff_and_recent_style(__args: Args) -
                 &object::str_("feat: a"),
                 &object::local(&r#prompt, "prompt"),
             ),
-            "unit/test_commit_message.py:265",
+            "unit/test_commit_message.py:272",
             None,
         );
         object::assert_(
@@ -1551,7 +1551,7 @@ fn r#TestGenerate__test_prompt_carries_the_diff_and_recent_style(__args: Args) -
                 &object::str_("Conventional Commits"),
                 &object::local(&r#prompt, "prompt"),
             ),
-            "unit/test_commit_message.py:266",
+            "unit/test_commit_message.py:273",
             None,
         );
         Object::None
@@ -1569,6 +1569,7 @@ fn r#TestGenerate__test_unavailable_model_falls_back_to_the_diff_heuristic(__arg
             move |__args: Args| -> Object {
                 let r#boom = r#boom.clone();
                 let mut r#_args = __args.rest(0);
+                let mut r#_kwargs = __args.rest_kw(&[]);
                 object::raise(object::call(
                     &object::name("builtins.RuntimeError"),
                     Args::new(vec![object::str_("sem provider")], vec![]),
@@ -1603,7 +1604,7 @@ fn r#TestGenerate__test_unavailable_model_falls_back_to_the_diff_heuristic(__arg
                 &object::str_("app.py"),
                 &object::getattr(&object::local(&r#suggestion, "suggestion"), "title"),
             ),
-            "unit/test_commit_message.py:278",
+            "unit/test_commit_message.py:285",
             None,
         );
         object::assert_(
@@ -1611,7 +1612,7 @@ fn r#TestGenerate__test_unavailable_model_falls_back_to_the_diff_heuristic(__arg
                 &object::str_("Atualiza 1 arquivo"),
                 &object::getattr(&object::local(&r#suggestion, "suggestion"), "title"),
             ),
-            "unit/test_commit_message.py:279",
+            "unit/test_commit_message.py:286",
             None,
         );
         Object::None
@@ -1658,7 +1659,7 @@ fn r#TestGenerate__test_invalid_answer_falls_back_to_the_heuristic(__args: Args)
                 &object::str_("app.py"),
                 &object::getattr(&object::local(&r#suggestion, "suggestion"), "title"),
             ),
-            "unit/test_commit_message.py:290",
+            "unit/test_commit_message.py:297",
             None,
         );
         Object::None
@@ -1708,7 +1709,7 @@ fn r#TestGenerate__test_model_error_falls_back_to_the_heuristic(__args: Args) ->
         ));
         object::assert_(
             &object::getattr(&object::local(&r#suggestion, "suggestion"), "title"),
-            "unit/test_commit_message.py:300",
+            "unit/test_commit_message.py:309",
             None,
         );
         Object::None
@@ -1772,7 +1773,7 @@ fn r#TestGenerate__test_no_changes_does_not_call_the_model(__args: Args) -> Obje
                 ]),
                 &object::tuple(vec![object::str_(""), object::list(vec![])]),
             ),
-            "unit/test_commit_message.py:311",
+            "unit/test_commit_message.py:322",
             None,
         );
         Object::None
@@ -1865,7 +1866,7 @@ fn r#TestGenerate__test_diff_sent_to_the_model_is_limited(__args: Args) -> Objec
                 ),
                 &Object::Int(40000),
             ),
-            "unit/test_commit_message.py:322",
+            "unit/test_commit_message.py:335",
             None,
         );
         Object::None

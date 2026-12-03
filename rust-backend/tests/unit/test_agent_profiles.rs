@@ -33,42 +33,7 @@ fn r#db(__args: Args) -> Object {
         object::setattr(
             &object::local(&r#conn, "conn"),
             "row_factory",
-            object::func("<lambda>", {
-                move |__args: Args| -> Object {
-                    let mut r#c = __args.bind(0, "c", None);
-                    let mut r#r = __args.bind(1, "r", None);
-                    object::call(
-                        &object::name("builtins.dict"),
-                        Args::new(
-                            vec![object::call(
-                                &object::name("builtins.zip"),
-                                Args::new(
-                                    vec![
-                                        {
-                                            let mut __out = Vec::new();
-                                            for __item1 in object::iter(&object::getattr(
-                                                &object::local(&r#c, "c"),
-                                                "description",
-                                            )) {
-                                                let mut r#col = Object::Unbound;
-                                                r#col = __item1;
-                                                __out.push(object::getitem(
-                                                    &object::local(&r#col, "col"),
-                                                    &Object::Int(0),
-                                                ));
-                                            }
-                                            object::list(__out)
-                                        },
-                                        object::local(&r#r, "r"),
-                                    ],
-                                    vec![("strict", Object::Bool(false))],
-                                ),
-                            )],
-                            vec![],
-                        ),
-                    )
-                }
-            }),
+            object::name("aiosqlite.Row"),
         );
         object::await_(object::call_method(
             &object::local(&r#conn, "conn"),
@@ -133,7 +98,7 @@ fn r#TestCreateProfile__test_cria_perfil_com_defaults(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#profile, "profile"), "name"),
                 &object::str_("QA Bot"),
             ),
-            "unit/test_agent_profiles.py:58",
+            "unit/test_agent_profiles.py:62",
             None,
         );
         object::assert_(
@@ -141,7 +106,7 @@ fn r#TestCreateProfile__test_cria_perfil_com_defaults(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#profile, "profile"), "status"),
                 &object::str_("active"),
             ),
-            "unit/test_agent_profiles.py:59",
+            "unit/test_agent_profiles.py:63",
             None,
         );
         object::assert_(
@@ -149,7 +114,7 @@ fn r#TestCreateProfile__test_cria_perfil_com_defaults(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#profile, "profile"), "tool_scope"),
                 &object::list(vec![]),
             ),
-            "unit/test_agent_profiles.py:60",
+            "unit/test_agent_profiles.py:64",
             None,
         );
         object::assert_(
@@ -157,7 +122,7 @@ fn r#TestCreateProfile__test_cria_perfil_com_defaults(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#profile, "profile"), "budget_cents"),
                 &Object::None,
             ),
-            "unit/test_agent_profiles.py:61",
+            "unit/test_agent_profiles.py:65",
             None,
         );
         Object::None
@@ -184,7 +149,7 @@ fn r#TestCreateProfile__test_cria_perfil_com_tool_scope_valido(__args: Args) -> 
                 &object::getattr(&object::local(&r#profile, "profile"), "tool_scope"),
                 &object::list(vec![object::str_("file_read"), object::str_("grep")]),
             ),
-            "unit/test_agent_profiles.py:68",
+            "unit/test_agent_profiles.py:72",
             None,
         );
         Object::None
@@ -195,14 +160,14 @@ fn r#TestCreateProfile__test_nome_vazio_rejeitado(__args: Args) -> Object {
     let mut self__ = __args.bind(0, "self", None);
     let mut r#db = __args.bind(1, "db", None);
     object::coroutine(move || {
-        let __manager3 = object::call(
+        let __manager2 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name("builtins.ValueError")],
                 vec![("match", object::str_("name"))],
             ),
         );
-        let __flow = object::with(&__manager3, |__entered2| {
+        let __flow = object::with(&__manager2, |__entered1| {
             object::await_(object::call(
                 &object::name("backend.services.agent_profiles.create_profile"),
                 Args::new(vec![object::str_("user-1"), object::str_("  ")], vec![]),
@@ -223,14 +188,14 @@ fn r#TestCreateProfile__test_budget_negativo_rejeitado(__args: Args) -> Object {
     let mut self__ = __args.bind(0, "self", None);
     let mut r#db = __args.bind(1, "db", None);
     object::coroutine(move || {
-        let __manager5 = object::call(
+        let __manager4 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name("builtins.ValueError")],
                 vec![("match", object::str_("budget_cents"))],
             ),
         );
-        let __flow = object::with(&__manager5, |__entered4| {
+        let __flow = object::with(&__manager4, |__entered3| {
             object::await_(object::call(
                 &object::name("backend.services.agent_profiles.create_profile"),
                 Args::new(
@@ -254,14 +219,14 @@ fn r#TestCreateProfile__test_tool_scope_com_tool_inexistente_rejeitado(__args: A
     let mut self__ = __args.bind(0, "self", None);
     let mut r#db = __args.bind(1, "db", None);
     object::coroutine(move || {
-        let __manager7 = object::call(
+        let __manager6 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name("builtins.ValueError")],
                 vec![("match", object::str_("tool_scope"))],
             ),
         );
-        let __flow = object::with(&__manager7, |__entered6| {
+        let __flow = object::with(&__manager6, |__entered5| {
             object::await_(object::call(
                 &object::name("backend.services.agent_profiles.create_profile"),
                 Args::new(
@@ -288,14 +253,14 @@ fn r#TestCreateProfile__test_status_invalido_rejeitado(__args: Args) -> Object {
     let mut self__ = __args.bind(0, "self", None);
     let mut r#db = __args.bind(1, "db", None);
     object::coroutine(move || {
-        let __manager9 = object::call(
+        let __manager8 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name("builtins.ValueError")],
                 vec![("match", object::str_("status"))],
             ),
         );
-        let __flow = object::with(&__manager9, |__entered8| {
+        let __flow = object::with(&__manager8, |__entered7| {
             object::await_(object::call(
                 &object::name("backend.services.agent_profiles.create_profile"),
                 Args::new(
@@ -396,7 +361,7 @@ fn r#TestListProfiles__test_lista_so_do_usuario(__args: Args) -> Object {
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_agent_profiles.py:94",
+            "unit/test_agent_profiles.py:100",
             None,
         );
         object::assert_(
@@ -407,7 +372,7 @@ fn r#TestListProfiles__test_lista_so_do_usuario(__args: Args) -> Object {
                 ),
                 &object::str_("A"),
             ),
-            "unit/test_agent_profiles.py:95",
+            "unit/test_agent_profiles.py:101",
             None,
         );
         Object::None
@@ -425,7 +390,7 @@ fn r#TestListProfiles__test_usuario_sem_perfis_retorna_lista_vazia(__args: Args)
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#result, "result"), &object::list(vec![])),
-            "unit/test_agent_profiles.py:99",
+            "unit/test_agent_profiles.py:105",
             None,
         );
         Object::None
@@ -485,7 +450,7 @@ fn r#TestUpdateProfile__test_atualiza_campos(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is_not(&object::local(&r#updated, "updated"), &Object::None),
-            "unit/test_agent_profiles.py:108",
+            "unit/test_agent_profiles.py:114",
             None,
         );
         object::assert_(
@@ -493,7 +458,7 @@ fn r#TestUpdateProfile__test_atualiza_campos(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#updated, "updated"), "name"),
                 &object::str_("Renomeado"),
             ),
-            "unit/test_agent_profiles.py:109",
+            "unit/test_agent_profiles.py:115",
             None,
         );
         object::assert_(
@@ -501,7 +466,7 @@ fn r#TestUpdateProfile__test_atualiza_campos(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#updated, "updated"), "title"),
                 &object::str_("T"),
             ),
-            "unit/test_agent_profiles.py:110",
+            "unit/test_agent_profiles.py:116",
             None,
         );
         Object::None
@@ -522,7 +487,7 @@ fn r#TestUpdateProfile__test_perfil_inexistente_retorna_none(__args: Args) -> Ob
         ));
         object::assert_(
             &object::is(&object::local(&r#result, "result"), &Object::None),
-            "unit/test_agent_profiles.py:114",
+            "unit/test_agent_profiles.py:120",
             None,
         );
         Object::None
@@ -542,14 +507,14 @@ fn r#TestUpdateProfile__test_atualizacao_invalida_nao_aplica(__args: Args) -> Ob
                 vec![],
             ),
         ));
-        let __manager11 = object::call(
+        let __manager10 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name("builtins.ValueError")],
                 vec![("match", object::str_("budget_cents"))],
             ),
         );
-        let __flow = object::with(&__manager11, |__entered10| {
+        let __flow = object::with(&__manager10, |__entered9| {
             object::await_(object::call(
                 &object::name("backend.services.agent_profiles.update_profile"),
                 Args::new(
@@ -574,7 +539,7 @@ fn r#TestUpdateProfile__test_atualizacao_invalida_nao_aplica(__args: Args) -> Ob
         ));
         object::assert_(
             &object::is_not(&object::local(&r#unchanged, "unchanged"), &Object::None),
-            "unit/test_agent_profiles.py:125",
+            "unit/test_agent_profiles.py:131",
             None,
         );
         object::assert_(
@@ -582,7 +547,7 @@ fn r#TestUpdateProfile__test_atualizacao_invalida_nao_aplica(__args: Args) -> Ob
                 &object::getattr(&object::local(&r#unchanged, "unchanged"), "budget_cents"),
                 &Object::None,
             ),
-            "unit/test_agent_profiles.py:126",
+            "unit/test_agent_profiles.py:132",
             None,
         );
         Object::None
@@ -643,7 +608,7 @@ fn r#TestDeleteProfile__test_apaga_perfil_existente(__args: Args) -> Object {
         ));
         object::assert_(
             &object::is(&object::local(&r#deleted, "deleted"), &Object::Bool(true)),
-            "unit/test_agent_profiles.py:135",
+            "unit/test_agent_profiles.py:141",
             None,
         );
         object::assert_(
@@ -657,7 +622,7 @@ fn r#TestDeleteProfile__test_apaga_perfil_existente(__args: Args) -> Object {
                 )),
                 &Object::None,
             ),
-            "unit/test_agent_profiles.py:136",
+            "unit/test_agent_profiles.py:142",
             None,
         );
         Object::None
@@ -675,7 +640,7 @@ fn r#TestDeleteProfile__test_perfil_inexistente_retorna_false(__args: Args) -> O
         ));
         object::assert_(
             &object::is(&object::local(&r#deleted, "deleted"), &Object::Bool(false)),
-            "unit/test_agent_profiles.py:140",
+            "unit/test_agent_profiles.py:146",
             None,
         );
         Object::None

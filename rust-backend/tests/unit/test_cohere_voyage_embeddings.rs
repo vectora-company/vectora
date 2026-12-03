@@ -149,7 +149,7 @@ fn r#TestCohereEmbeddings__test_devolve_um_vetor_por_documento_na_ordem(__args: 
                     object::list(vec![Object::Float(0.3), Object::Float(0.4)]),
                 ]),
             ),
-            "unit/test_cohere_voyage_embeddings.py:58",
+            "unit/test_cohere_voyage_embeddings.py:62",
             None,
         );
         object::assert_(
@@ -164,7 +164,7 @@ fn r#TestCohereEmbeddings__test_devolve_um_vetor_por_documento_na_ordem(__args: 
                     &object::str_("body"),
                 ),
             ),
-            "unit/test_cohere_voyage_embeddings.py:59",
+            "unit/test_cohere_voyage_embeddings.py:63",
             None,
         );
         Object::None
@@ -236,7 +236,7 @@ fn r#TestCohereEmbeddings__test_query_usa_input_type_search_query(__args: Args) 
                 &object::local(&r#vetor, "vetor"),
                 &object::list(vec![Object::Float(0.1)]),
             ),
-            "unit/test_cohere_voyage_embeddings.py:74",
+            "unit/test_cohere_voyage_embeddings.py:78",
             None,
         );
         object::assert_(
@@ -251,7 +251,7 @@ fn r#TestCohereEmbeddings__test_query_usa_input_type_search_query(__args: Args) 
                     &object::str_("body"),
                 ),
             ),
-            "unit/test_cohere_voyage_embeddings.py:75",
+            "unit/test_cohere_voyage_embeddings.py:79",
             None,
         );
         Object::None
@@ -366,7 +366,7 @@ fn r#TestCohereEmbeddings__test_batch_maior_que_96_pagina_em_multiplas_chamadas(
                 ),
                 &Object::Int(150),
             ),
-            "unit/test_cohere_voyage_embeddings.py:95",
+            "unit/test_cohere_voyage_embeddings.py:99",
             None,
         );
         object::assert_(
@@ -374,7 +374,7 @@ fn r#TestCohereEmbeddings__test_batch_maior_que_96_pagina_em_multiplas_chamadas(
                 &object::local(&r#chamadas, "chamadas"),
                 &object::list(vec![Object::Int(96), Object::Int(54)]),
             ),
-            "unit/test_cohere_voyage_embeddings.py:96",
+            "unit/test_cohere_voyage_embeddings.py:100",
             None,
         );
         Object::None
@@ -666,7 +666,7 @@ fn r#TestVoyageEmbeddings__test_devolve_um_vetor_por_documento_na_ordem(__args: 
                     object::list(vec![Object::Float(0.3), Object::Float(0.4)]),
                 ]),
             ),
-            "unit/test_cohere_voyage_embeddings.py:147",
+            "unit/test_cohere_voyage_embeddings.py:151",
             None,
         );
         Object::None
@@ -755,7 +755,7 @@ fn r#TestVoyageEmbeddings__test_resposta_fora_de_ordem_e_reordenada_pelo_index(
                     object::list(vec![Object::Float(0.3), Object::Float(0.4)]),
                 ]),
             ),
-            "unit/test_cohere_voyage_embeddings.py:165",
+            "unit/test_cohere_voyage_embeddings.py:169",
             None,
         );
         Object::None

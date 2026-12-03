@@ -147,11 +147,27 @@ fn r#_body(__args: Args) -> Object {
             )) {
                 let mut r#chunk = Object::Unbound;
                 r#chunk = __item1;
-                if !object::truthy(&object::call_method(
-                    &object::local(&r#chunk, "chunk"),
-                    "startswith",
-                    Args::new(vec![object::str_("data: ")], vec![]),
-                )) {
+                if !object::truthy(&{
+                    let __left = object::call(
+                        &object::name("builtins.isinstance"),
+                        Args::new(
+                            vec![
+                                object::local(&r#chunk, "chunk"),
+                                object::name("builtins.str"),
+                            ],
+                            vec![],
+                        ),
+                    );
+                    if object::truthy(&__left) {
+                        object::call_method(
+                            &object::local(&r#chunk, "chunk"),
+                            "startswith",
+                            Args::new(vec![object::str_("data: ")], vec![]),
+                        )
+                    } else {
+                        __left
+                    }
+                }) {
                     continue;
                 }
                 __out.push(object::call(
@@ -250,7 +266,7 @@ fn r#test_entrega_os_eventos_depois_do_cursor(__args: Args) -> Object {
                 },
                 &object::list(vec![Object::Int(3), Object::Int(4)]),
             ),
-            "unit/test_api_chat_resume_stream.py:53",
+            "unit/test_api_chat_resume_stream.py:56",
             None,
         );
         object::assert_(
@@ -264,7 +280,7 @@ fn r#test_entrega_os_eventos_depois_do_cursor(__args: Args) -> Object {
                 ),
                 &object::str_("done"),
             ),
-            "unit/test_api_chat_resume_stream.py:54",
+            "unit/test_api_chat_resume_stream.py:57",
             None,
         );
         Object::None
@@ -318,7 +334,7 @@ fn r#test_header_last_event_id_vale_quando_o_campo_vem_vazio(__args: Args) -> Ob
                 },
                 &object::list(vec![Object::Int(4)]),
             ),
-            "unit/test_api_chat_resume_stream.py:63",
+            "unit/test_api_chat_resume_stream.py:66",
             None,
         );
         Object::None
@@ -370,7 +386,7 @@ fn r#test_cursor_invalido_responde_400(__args: Args) -> Object {
                 ),
                 &Object::Int(400),
             ),
-            "unit/test_api_chat_resume_stream.py:72",
+            "unit/test_api_chat_resume_stream.py:75",
             None,
         );
         Object::None
@@ -434,7 +450,7 @@ fn r#test_run_desconhecido_ou_de_outra_thread_responde_404(__args: Args) -> Obje
                     ),
                     &Object::Int(404),
                 ),
-                "unit/test_api_chat_resume_stream.py:83",
+                "unit/test_api_chat_resume_stream.py:86",
                 None,
             );
         }
@@ -487,7 +503,7 @@ fn r#test_cursor_fora_do_log_responde_404(__args: Args) -> Object {
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_api_chat_resume_stream.py:93",
+            "unit/test_api_chat_resume_stream.py:96",
             None,
         );
         Object::None

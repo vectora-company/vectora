@@ -79,7 +79,7 @@ fn r#test_overview_lists_workspaces_and_marks_active(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#out, "out"), &Object::None),
-        "unit/test_orchestrator_context.py:32",
+        "unit/test_orchestrator_context.py:37",
         None,
     );
     object::assert_(
@@ -87,7 +87,7 @@ fn r#test_overview_lists_workspaces_and_marks_active(__args: Args) -> Object {
             &object::str_("## Seus Workspaces"),
             &object::local(&r#out, "out"),
         ),
-        "unit/test_orchestrator_context.py:33",
+        "unit/test_orchestrator_context.py:38",
         None,
     );
     object::assert_(
@@ -99,7 +99,7 @@ fn r#test_overview_lists_workspaces_and_marks_active(__args: Args) -> Object {
                 __left
             }
         },
-        "unit/test_orchestrator_context.py:34",
+        "unit/test_orchestrator_context.py:39",
         None,
     );
     object::assert_(
@@ -111,17 +111,17 @@ fn r#test_overview_lists_workspaces_and_marks_active(__args: Args) -> Object {
                 __left
             }
         },
-        "unit/test_orchestrator_context.py:35",
+        "unit/test_orchestrator_context.py:40",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("proj-b"), &object::local(&r#out, "out")),
-        "unit/test_orchestrator_context.py:37",
+        "unit/test_orchestrator_context.py:42",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("◀ ativo"), &object::local(&r#out, "out")),
-        "unit/test_orchestrator_context.py:38",
+        "unit/test_orchestrator_context.py:43",
         None,
     );
     r#line_b = object::call(
@@ -179,7 +179,7 @@ fn r#test_overview_lists_workspaces_and_marks_active(__args: Args) -> Object {
             &object::str_("◀ ativo"),
             &object::local(&r#line_b, "line_b"),
         ),
-        "unit/test_orchestrator_context.py:42",
+        "unit/test_orchestrator_context.py:47",
         None,
     );
     object::assert_(
@@ -187,17 +187,17 @@ fn r#test_overview_lists_workspaces_and_marks_active(__args: Args) -> Object {
             &object::str_("◀ ativo"),
             &object::local(&r#line_a, "line_a"),
         ),
-        "unit/test_orchestrator_context.py:43",
+        "unit/test_orchestrator_context.py:48",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("· git"), &object::local(&r#line_a, "line_a")),
-        "unit/test_orchestrator_context.py:45",
+        "unit/test_orchestrator_context.py:50",
         None,
     );
     object::assert_(
         &object::not_in(&object::str_("· git"), &object::local(&r#line_b, "line_b")),
-        "unit/test_orchestrator_context.py:46",
+        "unit/test_orchestrator_context.py:51",
         None,
     );
     Object::None
@@ -225,7 +225,7 @@ fn r#test_overview_returns_none_when_empty(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/test_orchestrator_context.py:54",
+        "unit/test_orchestrator_context.py:59",
         None,
     );
     Object::None
@@ -265,7 +265,7 @@ fn r#test_overview_returns_none_on_registry_error(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/test_orchestrator_context.py:65",
+        "unit/test_orchestrator_context.py:72",
         None,
     );
     Object::None
@@ -327,12 +327,12 @@ fn r#test_overview_truncates_above_30(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#out, "out"), &Object::None),
-        "unit/test_orchestrator_context.py:76",
+        "unit/test_orchestrator_context.py:83",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("e mais 5"), &object::local(&r#out, "out")),
-        "unit/test_orchestrator_context.py:77",
+        "unit/test_orchestrator_context.py:84",
         None,
     );
     object::assert_(
@@ -340,7 +340,7 @@ fn r#test_overview_truncates_above_30(__args: Args) -> Object {
             &object::str_("workspace_list"),
             &object::local(&r#out, "out"),
         ),
-        "unit/test_orchestrator_context.py:78",
+        "unit/test_orchestrator_context.py:85",
         None,
     );
     Object::None

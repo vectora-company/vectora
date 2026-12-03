@@ -113,7 +113,7 @@ fn r#TestImagem__test_b64_json_e_decodificado_antes_de_gravar(__args: Args) -> O
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#dados, "dados"), &__const__PNG()),
-            "unit/test_openrouter_media.py:47",
+            "unit/test_openrouter_media.py:50",
             None,
         );
         object::assert_(
@@ -122,7 +122,7 @@ fn r#TestImagem__test_b64_json_e_decodificado_antes_de_gravar(__args: Args) -> O
                 "startswith",
                 Args::new(vec![object::bytes(&[137u8, 80u8, 78u8, 71u8])], vec![]),
             ),
-            "unit/test_openrouter_media.py:48",
+            "unit/test_openrouter_media.py:51",
             Some(object::str_("gravou o base64 em texto, não a imagem")),
         );
         Object::None
@@ -205,7 +205,7 @@ fn r#TestImagem__test_parametros_opcionais_vao_no_payload(__args: Args) -> Objec
                 ),
                 &object::str_("1024x1024"),
             ),
-            "unit/test_openrouter_media.py:71",
+            "unit/test_openrouter_media.py:74",
             None,
         );
         object::assert_(
@@ -216,7 +216,7 @@ fn r#TestImagem__test_parametros_opcionais_vao_no_payload(__args: Args) -> Objec
                 ),
                 &object::str_("png"),
             ),
-            "unit/test_openrouter_media.py:72",
+            "unit/test_openrouter_media.py:75",
             None,
         );
         object::assert_(
@@ -224,7 +224,7 @@ fn r#TestImagem__test_parametros_opcionais_vao_no_payload(__args: Args) -> Objec
                 &object::str_("n"),
                 &object::local(&r#capturado, "capturado"),
             ),
-            "unit/test_openrouter_media.py:75",
+            "unit/test_openrouter_media.py:78",
             None,
         );
         Object::None
@@ -499,7 +499,7 @@ fn r#TestTTS__test_bytestream_usado_direto_sem_b64decode(__args: Args) -> Object
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#dados, "dados"), &__const__MP3()),
-            "unit/test_openrouter_media.py:119",
+            "unit/test_openrouter_media.py:122",
             Some(object::str_("o áudio passou por b64decode e virou lixo")),
         );
         Object::None
@@ -564,7 +564,7 @@ fn r#TestTTS__test_response_format_e_speed_vao_no_payload(__args: Args) -> Objec
                 ),
                 &object::str_("mp3"),
             ),
-            "unit/test_openrouter_media.py:140",
+            "unit/test_openrouter_media.py:143",
             None,
         );
         object::assert_(
@@ -575,7 +575,7 @@ fn r#TestTTS__test_response_format_e_speed_vao_no_payload(__args: Args) -> Objec
                 ),
                 &Object::Float(1.25),
             ),
-            "unit/test_openrouter_media.py:141",
+            "unit/test_openrouter_media.py:144",
             None,
         );
         object::assert_(
@@ -586,7 +586,7 @@ fn r#TestTTS__test_response_format_e_speed_vao_no_payload(__args: Args) -> Objec
                 ),
                 &object::str_("alloy"),
             ),
-            "unit/test_openrouter_media.py:142",
+            "unit/test_openrouter_media.py:145",
             None,
         );
         Object::None
@@ -857,7 +857,7 @@ fn r#TestFormatosSaoOpostos__test_imagem_decodifica_e_audio_nao(__args: Args) ->
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#img, "img"), &__const__PNG()),
-            "unit/test_openrouter_media.py:194",
+            "unit/test_openrouter_media.py:197",
             None,
         );
         object::assert_(
@@ -865,7 +865,7 @@ fn r#TestFormatosSaoOpostos__test_imagem_decodifica_e_audio_nao(__args: Args) ->
                 &object::local(&r#audio, "audio"),
                 &object::local(&r#conteudo_audio, "conteudo_audio"),
             ),
-            "unit/test_openrouter_media.py:196",
+            "unit/test_openrouter_media.py:199",
             None,
         );
         Object::None

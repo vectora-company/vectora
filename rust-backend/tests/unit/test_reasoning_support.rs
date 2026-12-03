@@ -41,7 +41,7 @@ fn r#test_effort_maps_to_provider_parameters(__args: Args) -> Object {
             ),
             &Object::Int(8192),
         ),
-        "unit/test_reasoning_support.py:50",
+        "unit/test_reasoning_support.py:58",
         None,
     );
     object::assert_(
@@ -52,7 +52,7 @@ fn r#test_effort_maps_to_provider_parameters(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/test_reasoning_support.py:51",
+        "unit/test_reasoning_support.py:59",
         None,
     );
     object::assert_(
@@ -66,7 +66,7 @@ fn r#test_effort_maps_to_provider_parameters(__args: Args) -> Object {
                 (object::str_("effort"), object::str_("high")),
             ]),
         ),
-        "unit/test_reasoning_support.py:52",
+        "unit/test_reasoning_support.py:60",
         None,
     );
     object::assert_(
@@ -77,7 +77,7 @@ fn r#test_effort_maps_to_provider_parameters(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/test_reasoning_support.py:53",
+        "unit/test_reasoning_support.py:61",
         None,
     );
     object::assert_(
@@ -94,7 +94,7 @@ fn r#test_effort_maps_to_provider_parameters(__args: Args) -> Object {
                 (object::str_("thinkingBudget"), Object::Int(2048)),
             ]),
         ),
-        "unit/test_reasoning_support.py:54",
+        "unit/test_reasoning_support.py:62",
         None,
     );
     object::assert_(
@@ -108,7 +108,7 @@ fn r#test_effort_maps_to_provider_parameters(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/test_reasoning_support.py:58",
+        "unit/test_reasoning_support.py:66",
         None,
     );
     Object::None
@@ -217,7 +217,7 @@ fn r#test_anthropic_payload_enables_thinking_only_with_effort(__args: Args) -> O
             &object::str_("thinking"),
             &object::local(&r#without_effort, "without_effort"),
         ),
-        "unit/test_reasoning_support.py:79",
+        "unit/test_reasoning_support.py:87",
         None,
     );
     object::assert_(
@@ -231,18 +231,24 @@ fn r#test_anthropic_payload_enables_thinking_only_with_effort(__args: Args) -> O
                 (object::str_("budget_tokens"), Object::Int(8192)),
             ]),
         ),
-        "unit/test_reasoning_support.py:80",
+        "unit/test_reasoning_support.py:88",
         None,
     );
     object::assert_(
         &object::ge(
-            &object::getitem(
-                &object::local(&r#with_effort, "with_effort"),
-                &object::str_("max_tokens"),
+            &object::call(
+                &object::name("backend.vtypes.contracts.as_int"),
+                Args::new(
+                    vec![object::getitem(
+                        &object::local(&r#with_effort, "with_effort"),
+                        &object::str_("max_tokens"),
+                    )],
+                    vec![],
+                ),
             ),
             &object::add(&Object::Int(8192), &Object::Int(4096)),
         ),
-        "unit/test_reasoning_support.py:81",
+        "unit/test_reasoning_support.py:89",
         None,
     );
     object::assert_(
@@ -250,7 +256,7 @@ fn r#test_anthropic_payload_enables_thinking_only_with_effort(__args: Args) -> O
             &object::str_("temperature"),
             &object::local(&r#with_effort, "with_effort"),
         ),
-        "unit/test_reasoning_support.py:82",
+        "unit/test_reasoning_support.py:90",
         None,
     );
     Object::None
@@ -395,7 +401,7 @@ fn r#test_anthropic_stream_emits_thinking_as_reasoning(__args: Args) -> Object {
                 },
                 &object::list(vec![object::str_("vou somar")]),
             ),
-            "unit/test_reasoning_support.py:117",
+            "unit/test_reasoning_support.py:125",
             None,
         );
         object::assert_(
@@ -417,7 +423,7 @@ fn r#test_anthropic_stream_emits_thinking_as_reasoning(__args: Args) -> Object {
                 },
                 &object::list(vec![object::str_("4")]),
             ),
-            "unit/test_reasoning_support.py:118",
+            "unit/test_reasoning_support.py:126",
             None,
         );
         Object::None
@@ -538,7 +544,7 @@ fn r#test_openai_stream_emits_reasoning_summary(__args: Args) -> Object {
                 },
                 &object::list(vec![object::str_("pensando")]),
             ),
-            "unit/test_reasoning_support.py:145",
+            "unit/test_reasoning_support.py:153",
             None,
         );
         object::assert_(
@@ -560,7 +566,7 @@ fn r#test_openai_stream_emits_reasoning_summary(__args: Args) -> Object {
                 },
                 &object::list(vec![object::str_("ok")]),
             ),
-            "unit/test_reasoning_support.py:146",
+            "unit/test_reasoning_support.py:154",
             None,
         );
         object::assert_(
@@ -582,7 +588,7 @@ fn r#test_openai_stream_emits_reasoning_summary(__args: Args) -> Object {
                 ),
                 &object::dict(vec![(object::str_("summary"), object::str_("auto"))]),
             ),
-            "unit/test_reasoning_support.py:147",
+            "unit/test_reasoning_support.py:155",
             None,
         );
         Object::None
@@ -606,7 +612,7 @@ fn r#test_gemini_separates_thoughts_from_answer(__args: Args) -> Object {
             ),
             &object::str_("primeiro penso"),
         ),
-        "unit/test_reasoning_support.py:157",
+        "unit/test_reasoning_support.py:165",
         None,
     );
     object::assert_(
@@ -620,7 +626,7 @@ fn r#test_gemini_separates_thoughts_from_answer(__args: Args) -> Object {
             ),
             &object::str_("resposta"),
         ),
-        "unit/test_reasoning_support.py:158",
+        "unit/test_reasoning_support.py:166",
         None,
     );
     Object::None
@@ -643,17 +649,19 @@ fn r#test_gemini_stream_emits_thought_chunk(__args: Args) -> Object {
                         let mut r#payload = __args.bind(2, "payload", None);
                         object::generator(move |__yield| {
                             object::assert_(
-                                &object::getitem(
-                                    &object::getitem(
-                                        &object::getitem(
-                                            &object::local(&r#payload, "payload"),
-                                            &object::str_("generationConfig"),
-                                        ),
-                                        &object::str_("thinkingConfig"),
+                                &object::call(
+                                    &object::name("tests.json_values.dig"),
+                                    Args::new(
+                                        vec![
+                                            object::local(&r#payload, "payload"),
+                                            object::str_("generationConfig"),
+                                            object::str_("thinkingConfig"),
+                                            object::str_("includeThoughts"),
+                                        ],
+                                        vec![],
                                     ),
-                                    &object::str_("includeThoughts"),
                                 ),
-                                "unit/test_reasoning_support.py:164",
+                                "unit/test_reasoning_support.py:174",
                                 None,
                             );
                             __yield.send(object::dict(vec![(
@@ -738,7 +746,7 @@ fn r#test_gemini_stream_emits_thought_chunk(__args: Args) -> Object {
                 },
                 &object::list(vec![object::str_("analisando")]),
             ),
-            "unit/test_reasoning_support.py:182",
+            "unit/test_reasoning_support.py:192",
             None,
         );
         object::assert_(
@@ -760,7 +768,7 @@ fn r#test_gemini_stream_emits_thought_chunk(__args: Args) -> Object {
                 },
                 &object::list(vec![object::str_("feito")]),
             ),
-            "unit/test_reasoning_support.py:183",
+            "unit/test_reasoning_support.py:193",
             None,
         );
         Object::None
@@ -830,7 +838,7 @@ fn r#test_reasoning_blocks_never_go_back_to_the_model(__args: Args) -> Object {
             },
             &object::list(vec![object::str_("text")]),
         ),
-        "unit/test_reasoning_support.py:197",
+        "unit/test_reasoning_support.py:207",
         None,
     );
     object::assert_(
@@ -849,7 +857,7 @@ fn r#test_reasoning_blocks_never_go_back_to_the_model(__args: Args) -> Object {
             },
             &object::list(vec![object::str_("reasoning"), object::str_("text")]),
         ),
-        "unit/test_reasoning_support.py:198",
+        "unit/test_reasoning_support.py:208",
         None,
     );
     Object::None
@@ -884,7 +892,7 @@ fn r#test_reasoning_chunk_becomes_sse_event(__args: Args) -> Object {
             &object::getitem(&object::local(&r#payload, "payload"), &object::str_("type")),
             &object::str_("reasoning"),
         ),
-        "unit/test_reasoning_support.py:209",
+        "unit/test_reasoning_support.py:219",
         None,
     );
     object::assert_(
@@ -895,7 +903,7 @@ fn r#test_reasoning_chunk_becomes_sse_event(__args: Args) -> Object {
             ),
             &object::str_("passo 1"),
         ),
-        "unit/test_reasoning_support.py:210",
+        "unit/test_reasoning_support.py:220",
         None,
     );
     Object::None
@@ -1131,7 +1139,7 @@ fn r#test_loop_emits_and_persists_reasoning(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "stopped_reason"),
                 &object::str_("stop"),
             ),
-            "unit/test_reasoning_support.py:258",
+            "unit/test_reasoning_support.py:280",
             None,
         );
         object::assert_(
@@ -1159,7 +1167,7 @@ fn r#test_loop_emits_and_persists_reasoning(__args: Args) -> Object {
                 },
                 &object::list(vec![object::str_("analiso "), object::str_("o pedido")]),
             ),
-            "unit/test_reasoning_support.py:259",
+            "unit/test_reasoning_support.py:281",
             None,
         );
         r#history = object::await_(object::call_method(
@@ -1187,7 +1195,7 @@ fn r#test_loop_emits_and_persists_reasoning(__args: Args) -> Object {
                 },
                 &object::list(vec![object::str_("reasoning"), object::str_("text")]),
             ),
-            "unit/test_reasoning_support.py:265",
+            "unit/test_reasoning_support.py:287",
             None,
         );
         object::assert_(
@@ -1201,7 +1209,7 @@ fn r#test_loop_emits_and_persists_reasoning(__args: Args) -> Object {
                 ),
                 &object::str_("analiso o pedido"),
             ),
-            "unit/test_reasoning_support.py:266",
+            "unit/test_reasoning_support.py:288",
             None,
         );
         object::assert_(
@@ -1213,7 +1221,7 @@ fn r#test_loop_emits_and_persists_reasoning(__args: Args) -> Object {
                 ),
                 &object::str_("pronto"),
             ),
-            "unit/test_reasoning_support.py:267",
+            "unit/test_reasoning_support.py:289",
             None,
         );
         Object::None
