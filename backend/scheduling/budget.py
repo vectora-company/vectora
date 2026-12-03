@@ -1,6 +1,6 @@
 """Budget por tarefa em segundo plano, com corte automático.
 
-O Vectora é local-first single-tenant, então o escopo do budget é **a
+A Vectora é local-first single-tenant, então o escopo do budget é **a
 tarefa** — sem isso, nada impede uma tarefa mal configurada de rodar em
 loop gastando API.
 

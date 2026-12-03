@@ -1,7 +1,7 @@
 """Home Assistant — API REST da instância do próprio usuário.
 
 Self-hosted falando com self-hosted: a URL e o token de acesso de longa
-duração são do Home Assistant de quem está usando o Vectora, nunca de um
+duração são do Home Assistant de quem está usando a Vectora, nunca de um
 serviço intermediário.
 
 `ha_call_service` é a única tool do produto que age no **mundo físico** —

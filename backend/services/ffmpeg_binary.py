@@ -4,7 +4,7 @@
 ``nats-server``: bundle congelado (PyInstaller) → PATH do
 sistema → árvore-fonte (``resources/``, baixado por
 ``scons install``). Sem override explícito por env var (diferente do NATS)
-porque nenhum empacotador externo — só o próprio build do Vectora —
+porque nenhum empacotador externo — só o próprio build da Vectora —
 precisa apontar pra um caminho não-padrão.
 
 Nunca lança: qualquer chamador recebe ``None`` quando nenhum dos dois

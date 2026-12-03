@@ -3,7 +3,7 @@
 Laya usa o mesmo endpoint nominal do Jev, mas o schema de perguntas e de
 respostas é próprio: ``criteria``/``choice``/``probabilities``. A conversão
 fica isolada aqui para que os consumidores do SystemOne continuem usando o
-contrato canônico do Vectora.
+contrato canônico da Vectora.
 """
 
 from __future__ import annotations

@@ -442,7 +442,7 @@ def _hidden(path: Path) -> list[str]:
 
 def secret_masks(writable_roots: Sequence[str]) -> list[str]:
     """Argumentos que escondem os segredos do sistema e, quando uma pasta
-    montada os contém, as credenciais do usuário e o cofre do Vectora."""
+    montada os contém, as credenciais do usuário e o cofre da Vectora."""
     from backend.settings import settings
 
     argv: list[str] = []

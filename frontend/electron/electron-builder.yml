@@ -39,11 +39,11 @@ protocols:
     schemes:
       - vectora
 
-# Associações de arquivo ("Abrir com Vectora"): o Vectora entra como opção, nunca como
+# Associações de arquivo ("Abrir com Vectora"): a Vectora entra como opção, nunca como
 # aplicativo padrão. Cobrem as extensões que `lib/utils/chat/media-kind.ts` trata como
 # anexo (um teste confere); o `mimeType` só existe onde há tipo MIME padrão, porque é ele
 # que vira o `MimeType` do .desktop no Linux. Mac e Windows usam as extensões; no
-# macOS `rank: Alternate` impede que o Vectora dispute o aplicativo padrão.
+# macOS `rank: Alternate` impede que a Vectora dispute o aplicativo padrão.
 fileAssociations:
   - ext: [png]
     name: Image
@@ -362,14 +362,14 @@ mac:
   extendInfo:
     # Pastas: o Finder oferece "Abrir com Vectora" e a pasta solta sobre o ícone do
     # Dock chega ao app como caminho (`open-file`). O electron-builder soma este tipo
-    # aos gerados por `fileAssociations`; Alternate mantém o Vectora como opção.
+    # aos gerados por `fileAssociations`; Alternate mantém a Vectora como opção.
     CFBundleDocumentTypes:
       - CFBundleTypeName: Folder
         CFBundleTypeRole: Viewer
         LSHandlerRank: Alternate
         LSItemContentTypes:
           - public.folder
-    NSSpeechRecognitionUsageDescription: "O Vectora transcreve áudios e vídeos anexados no próprio Mac quando você usa o reconhecimento de fala do sistema."
+    NSSpeechRecognitionUsageDescription: "A Vectora transcreve áudios e vídeos anexados no próprio Mac quando você usa o reconhecimento de fala do sistema."
 
 dmg:
   title: ${productName} ${version}

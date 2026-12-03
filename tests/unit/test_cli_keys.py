@@ -1,6 +1,6 @@
 """Tests for backend/cli/keys.py — wizard `vectora config keys`.
 
-Cohere e Tavily são opcionais (o Vectora funciona só com Ollama, sem
+Cohere e Tavily são opcionais (a Vectora funciona só com Ollama, sem
 nenhuma chave de nuvem — ver backend/browser/search_fallback.py e
 backend/storage/factory.py) — o par feliz/erro de cada step confirma que
 pular (Enter vazio) não derruba o wizard com `sys.exit`.

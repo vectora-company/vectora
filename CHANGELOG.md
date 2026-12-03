@@ -96,7 +96,7 @@ As correções incluídas nesta versão são listadas abaixo.
 
 # Changelog
 
-Este arquivo registra as alterações do Vectora, organizadas por versão.
+Este arquivo registra as alterações da Vectora, organizadas por versão.
 
 ## [0.1.25] (2026-11-24)
 
@@ -204,7 +204,7 @@ Os recursos incluídos nesta versão são listados abaixo.
 - feat: menu "Nesta página" em Provider Routing e AI Models (#660)
 - feat(ui): usar os logos oficiais de Ollama, llama.cpp, Hugging Face, 9Router e OmniRoute (#646)
 - feat(ui): padrão visual de Settings no tema e em primitivas (#623)
-- feat: iniciar sem integrações com o Vectora Services (--no-services) (#611)
+- feat: iniciar sem integrações com o serviço Vectora Services (--no-services) (#611)
 - feat!: centralizar configuração dos modelos de IA (#601)
 
 ### Bug Fixes
@@ -259,7 +259,7 @@ As correções, melhorias técnicas e mudanças de manutenção incluídas nesta
 - fix: mantém o modelo escolhido pelo usuário entre sessões e recargas (#670)
 - fix: termina o turno logo após a resposta e trata cancelamento como INFO (#668)
 - fix: usa os logos do Clef e do JEV nos providers (#666)
-- fix: encerra o Vectora no Ctrl+C e elimina o spam de overflow do inotify (#664)
+- fix: encerra a Vectora no Ctrl+C e elimina o spam de overflow do inotify (#664)
 - fix: mostra o título uma vez só em cada card de Workbenches (#658)
 - refactor(ui): mover as memórias salvas do Settings para o workbench de Memória (#656)
 - refactor(ui): mover Cobrança e Sobre para a aba Conta (#654)
@@ -942,7 +942,7 @@ A Library amplia o agente por conectores MCP, Skills e buckets de memória insta
 O agente pode ser acessado por canais externos e transformar conhecimento aprovado em memória ou extensões reutilizáveis.
 
 - Conecta Telegram por long polling, Discord por gateway de mensagens, Slack por Socket Mode e e-mail por IMAP/SMTP.
-- Normaliza mensagens externas em threads do Vectora, persiste o vínculo por plataforma e identificador externo sem criar threads duplicadas em corridas concorrentes e executa o mesmo loop ReAct com o contexto da conversa.
+- Normaliza mensagens externas em threads da Vectora, persiste o vínculo por plataforma e identificador externo sem criar threads duplicadas em corridas concorrentes e executa o mesmo loop ReAct com o contexto da conversa.
 - Mantém cada plataforma desligada até haver credencial completa e toggle habilitado, bloqueia todas no tier Free, reconcilia estados no boot e após alterações de configuração e isola falhas de um adapter dos demais.
 - Distingue credencial salva de habilitação explícita, preserva integrações já ativas no primeiro uso do toggle e devolve o estado `started`, `running`, `stopped` ou `failed` por plataforma para diagnóstico.
 - Responde a canais externos com modo de permissão automático, limite de tamanho compatível com as plataformas e conversão de falhas em mensagens observáveis sem derrubar o consumidor.
@@ -962,7 +962,7 @@ O agente pode ser acessado por canais externos e transformar conhecimento aprova
 As extensões e integrações externas são validadas, instaladas e observadas por contratos próprios antes de alcançarem o agente.
 
 - Valida entradas não confiáveis do registry MCP com schemas, rejeita transportes sem comando ou URL e usa cache local quando a fonte remota está indisponível.
-- Consulta o catálogo oficial de servidores MCP e separa essa fonte do registry curado do Vectora, mantendo status de sincronização e expiração de cache.
+- Consulta o catálogo oficial de servidores MCP e separa essa fonte do registry curado da Vectora, mantendo status de sincronização e expiração de cache.
 - Mantém catálogos locais por fonte com validade de seis horas online e fallback de até 48 horas offline, pagina o registry oficial, deduplica servidores e converte apenas pacotes npm/stdio instaláveis em conectores.
 - Gera prévias de importação MCP sem executar comandos ou revelar secrets e instala conectores nos escopos user, workspace, project ou runtime autorizados.
 - Aplica políticas MCP por instância e workspace, versiona regras, sincroniza alterações remotas e falha fechado quando a política não pode ser carregada.

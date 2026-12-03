@@ -6,7 +6,7 @@ Nasce sob demanda na 1ª ação sandboxável de uma workspace com `[sandbox]`
 habilitado e fica vivo enquanto a workspace tiver sessão ativa — nunca um
 ``bwrap`` novo por chamada. Reflete o mesmo princípio do ``ai-jail``
 original (uma sessão de trabalho, um processo jailado), adaptado à
-arquitetura de processo único e multi-workspace do Vectora.
+arquitetura de processo único e multi-workspace da Vectora.
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 "use client";
 
-/** Exporta uma conversa do Vectora para outro agente ou para Markdown. */
+/** Exporta uma conversa da Vectora para outro agente ou para Markdown. */
 
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";

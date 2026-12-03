@@ -262,7 +262,7 @@ class TestRunAgentForThread:
             "connect-slack-approval", "escreva um arquivo"
         )
 
-        assert reply == "A ação requer aprovação no Vectora e foi pausada sem execução."
+        assert reply == "A ação requer aprovação na Vectora e foi pausada sem execução."
         assert executions == 0
         assert client.chamadas == 1
         run = (await native_session_store.list_agent_runs("connect-slack-approval"))[0]

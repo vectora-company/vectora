@@ -1,6 +1,6 @@
-"""O Vectora não filtra conteúdo — decisão de produto, não descuido.
+"""A Vectora não filtra conteúdo — decisão de produto, não descuido.
 
-O que o modelo aceita gerar é do modelo, não do Vectora: quem escolhe um
+O que o modelo aceita gerar é do modelo, não da Vectora: quem escolhe um
 modelo sem censura (via Ollama ou OpenRouter) não pode ser barrado por uma
 camada nossa. Onde o provider deixa configurar o filtro (Gemini), mandamos
 o threshold mais permissivo; onde ele não deixa, é limite da plataforma.
@@ -80,7 +80,7 @@ class TestPromptsSemRecusaDeConteudo:
             for padrao in self._PROIBIDOS:
                 assert not re.search(padrao, texto, re.IGNORECASE), (
                     f"{arquivo.name} contém instrução de recusa de conteúdo "
-                    f"(padrão {padrao!r}) — o Vectora não filtra conteúdo"
+                    f"(padrão {padrao!r}) — a Vectora não filtra conteúdo"
                 )
 
     def test_o_detector_pega_uma_instrucao_plantada(self) -> None:

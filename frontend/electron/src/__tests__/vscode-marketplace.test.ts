@@ -7,6 +7,7 @@ const {
   looksLikeIconTheme,
   readCentralDirectory,
   assertAllowedUrl,
+  userAgent,
 } = __testing;
 
 interface ZipEntryInput {
@@ -265,5 +266,12 @@ describe("assertAllowedUrl", () => {
     expect(() =>
       assertAllowedUrl("https://evil-vsassets.io.attacker.com/x"),
     ).toThrow(/não permitido/i);
+  });
+});
+
+describe("identidade do aplicativo no Marketplace", () => {
+  it("usa o nome Vectora sem o sufixo antigo Desktop", () => {
+    expect(userAgent).toBe("Vectora");
+    expect(userAgent).not.toMatch(/desktop/i);
   });
 });

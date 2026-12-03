@@ -206,7 +206,7 @@ class TestToolSpecAinvoke:
     ) -> None:
         """Erro/borda: argumento de tipo errado (int esperado, string
         chega) nunca deve propagar exceção — vira string de erro pro LLM
-        reagir, igual ao contrato de todas as tools do Vectora."""
+        reagir, igual ao contrato de todas as tools da Vectora."""
         result = await _get("_always_fails").ainvoke(
             {"x": "não é um int"}, ctx=ToolContext()
         )

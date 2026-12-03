@@ -1,6 +1,6 @@
 """Recipe Qdrant Cloud — vetor gerenciado com suporte HYBRID (dense + BM25 sparse).
 
-Qdrant Cloud oferece clusters gerenciados em AWS/GCP/Azure. Para o Vectora:
+Qdrant Cloud oferece clusters gerenciados em AWS/GCP/Azure. Para a Vectora:
 
     * URL do cluster: ``https://<cluster-id>.<region>.aws.cloud.qdrant.io``
     * API key obrigatória (QDRANT_API_KEY).

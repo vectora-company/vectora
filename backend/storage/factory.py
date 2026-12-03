@@ -1,4 +1,4 @@
-"""Factories singleton para backends de storage do Vectora.
+"""Factories singleton para backends de storage da Vectora.
 
 Cada ``get_*()`` retorna sempre a mesma instância por processo (singleton
 lazy). A impl concreta é escolhida por ``settings.storage_mode``:

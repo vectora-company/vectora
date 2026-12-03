@@ -297,7 +297,7 @@ class TestDetect:
         assert not any("secret_impl.py" in str(p) for p in code_files)
 
     def test_follows_vectoraignore(self, tmp_path: Path) -> None:
-        # .vectoraignore é o ignore unificado do Vectora (vale também p/ RAG/fs);
+        # .vectoraignore é o ignore unificado da Vectora (vale também p/ RAG/fs);
         # o context graph deve respeitá-lo igual ao .gitignore.
         from backend.context_graph.detect import detect
 

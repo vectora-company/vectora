@@ -352,7 +352,7 @@ export function ChatInterface({
   } | null>(null);
 
   // Consome drafts pré-populados por outras áreas (ex.: empty
-  // state do PlanTab que faz "Pedir um plano ao Vectora"). O draft é
+  // state do PlanTab que faz "Pedir um plano à Vectora"). O draft é
   // escrito no chat-input-store; aqui consumimos uma única vez ao mount
   // e a cada mudança no campo `draft`. Limpa o store após consumir.
   const pendingDraft = useChatInputStore((s) => s.draft);

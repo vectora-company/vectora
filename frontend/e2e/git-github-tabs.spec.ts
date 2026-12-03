@@ -17,10 +17,10 @@ import workflowsFixture from "./fixtures/github/workflows.json";
  * partir de fixtures REAIS: saídas do `gh` deste repositório (só leitura),
  * convertidas pelo backend e travadas pelo teste `test_github_real_fixtures.py`.
  * Assim o teste não depende de `gh` instalado, de login nem de rede, mas também
- * não inventa um formato: a interface real do Vectora recebe o que o backend
+ * não inventa um formato: a interface real da Vectora recebe o que o backend
  * realmente entregaria.
  *
- * Requer o Vectora rodando com CDP (ver README.md desta pasta).
+ * Requer a Vectora rodando com CDP (ver README.md desta pasta).
  */
 
 const WORKSPACE_FOLDER_NAME = `vectora-e2e-github-${Date.now()}`;

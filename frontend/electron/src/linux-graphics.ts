@@ -20,7 +20,7 @@ export interface LinuxGraphicsConfiguration {
 const ANGLE_BACKENDS = new Set<LinuxAngleBackend>(["default", "gl", "vulkan"]);
 const OZONE_PLATFORMS = new Set(["auto", "cosmic", "wayland", "x11"]);
 
-/** Interpreta apenas os overrides gráficos do Vectora; outros argv são dados. */
+/** Interpreta apenas os overrides gráficos da Vectora; outros argv são dados. */
 export function parseGraphicsCliOverrides(
   argv: readonly string[],
 ): GraphicsCliOverrides {

@@ -1,4 +1,4 @@
-"""Protocol base para providers de secrets do Vectora.
+"""Protocol base para providers de secrets da Vectora.
 
 Qualquer provider implementa estas operações:
     unlock(user_id, master_password)  — abre/desbloqueia o vault do usuário

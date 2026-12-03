@@ -2,7 +2,7 @@
 
 Fonte de verdade do que cada modelo local faz: o array ``capabilities``
 (`vision`, `thinking`, `tools`, `embedding`) e o `context_length`. Antes disso
-o Vectora resolvia capacidade por configuração ("o usuário escolheu um modelo
+a Vectora resolvia capacidade por configuração ("o usuário escolheu um modelo
 de imagem?"), que é palpite, não detecção.
 
 Invariante: **falha fechada**. Servidor fora do ar devolve nenhuma capacidade,

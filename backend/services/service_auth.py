@@ -11,7 +11,7 @@ _SERVICES_HOST = "services.vectora.company"
 
 
 def services_auth_headers(url: str) -> dict[str, str]:
-    """Retorna o Vectora token somente para o host oficial do Services."""
+    """Retorna o token da Vectora somente para o host oficial do Services."""
     parsed = urlsplit(url)
     if parsed.scheme != "https" or parsed.hostname != _SERVICES_HOST:
         return {}

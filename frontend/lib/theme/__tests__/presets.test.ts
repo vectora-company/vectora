@@ -183,7 +183,7 @@ describe("THEME_PRESETS — catálogo expandido", () => {
     );
   });
 
-  it("não mistura o tema de sintaxe Godot ao catálogo visual do Vectora", () => {
+  it("não mistura o tema de sintaxe Godot ao catálogo visual da Vectora", () => {
     const ids = new Set(THEME_PRESETS.map((preset) => preset.id));
     expect(ids.has("godot-dark")).toBe(false);
     expect(ids.has("godot-light")).toBe(false);

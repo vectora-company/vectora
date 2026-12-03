@@ -1,4 +1,4 @@
-"""LocalTransport — filesystem do host onde o Vectora roda."""
+"""LocalTransport — filesystem do host onde a Vectora roda."""
 
 from __future__ import annotations
 

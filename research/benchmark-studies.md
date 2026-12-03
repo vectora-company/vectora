@@ -3,7 +3,7 @@
 Este documento registra uma auditoria estática do código e um protocolo para
 experimentos reproduzíveis. Ele não apresenta resultados de execução próprios:
 nenhum modelo NCM, checkpoint externo, dataset de terceiros ou provider remoto
-foi executado nesta revisão. A revisão está identificada pelo commit do Vectora
+foi executado nesta revisão. A revisão está identificada pelo commit da Vectora
 que contém este arquivo e pelo SHA do repositório NCM consultado.
 
 ## Como interpretar a evidência
@@ -29,7 +29,7 @@ multiescala cria códigos discretos hierárquicos e um transformer os prediz em
 ordem coarse-to-fine, em paralelo dentro de cada nível. O abstract atribui ao
 NCM resultados de velocidade e qualidade em LM1B, OpenWebText, XSum e Sudoku.
 Esses valores são alegações dos autores; não foram reproduzidos por este projeto
-e não são números de benchmark do Vectora.
+e não são números de benchmark da Vectora.
 
 Mais especificamente, o abstract reporta 21× em LM1B contra o baseline DLM
 mais forte em perplexidade generativa, 10× em OpenWebText com qualidade
@@ -64,7 +64,7 @@ O checkout de código inspecionado foi `b451c04a06fdd0822109de67ec000e855b1f5d83
 - A interface inspecionada gera amostras completas/trajectories; não foi
   encontrada medição de streaming de primeiro token. O benchmark descrito não
   mede concorrência multiusuário na mesma GPU, footprint de memória de sistema
-  nem uma integração com o runtime do Vectora.
+  nem uma integração com o runtime da Vectora.
 - Os datasets e pesos são assets publicados separadamente. Uma réplica precisa
   fixar revisões imutáveis e hashes, além de registrar licenças e a seleção de
   amostras. O script original escolhe as primeiras N amostras na ordem salva
@@ -97,7 +97,7 @@ de superar o limiar acordado.
   isolamento equivalentes. Isso é uma extensão do benchmark publicado, não uma
   réplica direta do seu resultado de throughput.
 - **Limites:** os números do paper não abrangem ferramentas, RAG, políticas,
-  workbenches ou a latência de serviço do Vectora. Resultado em uma GPU não
+  workbenches ou a latência de serviço da Vectora. Resultado em uma GPU não
   estabelece escala multi-GPU ou experiência interativa.
 
 Comando de referência do repositório externo, **não executado nesta revisão**:
@@ -117,7 +117,7 @@ Para uma reprodução, fixar também o commit `b451c04a06fdd0822109de67ec000e855
 as revisões de checkpoint/dataset e seus hashes; o comando acima, isoladamente,
 não fixa esses assets.
 
-## Harness, Workbenches, contexto e RAG no Vectora
+## Harness, Workbenches, contexto e RAG na Vectora
 
 Esta parte é uma leitura estática do código, não uma medição de comportamento em
 produção. Pontos de entrada relevantes:
@@ -130,7 +130,7 @@ produção. Pontos de entrada relevantes:
 | RAG                        | `backend/tools/rag.py` implementa busca vetorial, fusão híbrida RRF, reranking opcional, proveniência e telemetria; `backend/services/retrieval_eval.py` calcula Recall@k e reciprocal rank para fixtures.                                                                                                                | Comparar vector versus hybrid e reranker com corpus/queries congelados; medir Recall@k/MRR, latência, custo e recursos separadamente, com mesma política e mesma versão do índice.                       |
 | Ciclo de embeddings        | `backend/api/server.py` inicia o worker de embeddings no startup; ingestão enfileira conteúdo para indexação.                                                                                                                                                                                                             | Medir atraso de ingestão até disponibilidade no retrieval, estado após falha/restart, tamanho de fila e consistência do índice.                                                                          |
 
-Para cada hipótese do Vectora, o primeiro experimento deve usar fixtures locais
+Para cada hipótese da Vectora, o primeiro experimento deve usar fixtures locais
 sintéticas, uma máquina/ambiente registrados e ao menos 30 repetições por
 condição de desempenho. Provider remoto é opt-in explícito e recebe somente
 conteúdo sintético aprovado. O controle é a mesma versão/fixture/policy com uma
@@ -141,16 +141,16 @@ contagem exata e os itens avaliados em vez de inferir incerteza estatística.
 ### Registro de evidências e limites da auditoria
 
 As referências abaixo fixam o código que sustenta esta leitura. A revisão
-estática do Vectora usou o commit `b643bf7`; os links ao upstream NCM apontam ao
+estática da Vectora usou o commit `b643bf7`; os links ao upstream NCM apontam ao
 commit imutável `b451c04a06fdd0822109de67ec000e855b1f5d83`. Os links identificam
 o material consultado, mas não substituem execução, revisão independente ou
 adoção pelo produto.
 
 | Conclusão limitada                                                                                                                                            | Evidência identificável                                                                                                                                                                                                                                                                                                                                                                                    | O que ela não prova                                                                                   |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| NCM gera por níveis e oferece cache KV no caminho de geração.                                                                                                 | [Implementação do transformer NCM](https://github.com/HazyResearch/ncm/blob/b451c04a06fdd0822109de67ec000e855b1f5d83/models/next_concept.py) e [configuração do gerador](https://github.com/HazyResearch/ncm/blob/b451c04a06fdd0822109de67ec000e855b1f5d83/utils/generation.py).                                                                                                                           | Qualidade ou latência no Vectora, ou comportamento com tools e contexto de workbench.                 |
+| NCM gera por níveis e oferece cache KV no caminho de geração.                                                                                                 | [Implementação do transformer NCM](https://github.com/HazyResearch/ncm/blob/b451c04a06fdd0822109de67ec000e855b1f5d83/models/next_concept.py) e [configuração do gerador](https://github.com/HazyResearch/ncm/blob/b451c04a06fdd0822109de67ec000e855b1f5d83/utils/generation.py).                                                                                                                           | Qualidade ou latência na Vectora, ou comportamento com tools e contexto de workbench.                 |
 | O benchmark NCM valida assets/configuração antes do worker e registra medições, hashes e opções de execução.                                                  | [CLI do benchmark](https://github.com/HazyResearch/ncm/blob/b451c04a06fdd0822109de67ec000e855b1f5d83/benchmark.py), [coleta de medições e metadados](https://github.com/HazyResearch/ncm/blob/b451c04a06fdd0822109de67ec000e855b1f5d83/utils/benchmarking.py) e [protocolo publicado no README](https://github.com/HazyResearch/ncm/blob/b451c04a06fdd0822109de67ec000e855b1f5d83/README.md#benchmarking). | Uma réplica independente dos números publicados ou equivalência com outro hardware.                   |
-| O caminho principal do Vectora escolhe explicitamente o provider do Decision Model e monta o harness; o harness contém limites de concorrência, fila e cache. | [`_build_selected_decision_harness`](https://github.com/vectora-company/vectora-new/blob/b643bf7/backend/engine/conversation_loop.py#L266-L276) e [estado e semáforos de `SystemOneHarness`](https://github.com/vectora-company/vectora-new/blob/b643bf7/backend/llm/systemone/harness.py#L188-L245).                                                                                                      | Que toda ferramenta ou workbench passe por esse harness.                                              |
+| O caminho principal da Vectora escolhe explicitamente o provider do Decision Model e monta o harness; o harness contém limites de concorrência, fila e cache. | [`_build_selected_decision_harness`](https://github.com/vectora-company/vectora-new/blob/b643bf7/backend/engine/conversation_loop.py#L266-L276) e [estado e semáforos de `SystemOneHarness`](https://github.com/vectora-company/vectora-new/blob/b643bf7/backend/llm/systemone/harness.py#L188-L245).                                                                                                      | Que toda ferramenta ou workbench passe por esse harness.                                              |
 | O registry separa tools ativas de toolsets adiados, e o contexto do workbench vem de estado associado ao workspace.                                           | [`ToolRegistry`](https://github.com/vectora-company/vectora-new/blob/b643bf7/backend/tools/registry.py#L159-L199) e [`get_workbench_context`](https://github.com/vectora-company/vectora-new/blob/b643bf7/backend/tools/workspace.py#L260-L282).                                                                                                                                                           | Que todos os caminhos da interface usem os mesmos controles de autorização, auditoria e cancelamento. |
 | O retrieval pode seguir vector ou hybrid RRF, registrar proveniência e tentar reranking; há métricas locais Recall@k/MRR sobre IDs fornecidos.                | [`vector_search`](https://github.com/vectora-company/vectora-new/blob/b643bf7/backend/tools/rag.py#L503-L525) e [avaliação determinística de retrieval](https://github.com/vectora-company/vectora-new/blob/b643bf7/backend/services/retrieval_eval.py#L15-L75).                                                                                                                                           | Resultado de qualidade em corpus de produção ou de qualquer provider específico.                      |
 | A gravação de interações para o Evaluation Lab fica desligada por padrão; o smoke test instalado confirma startup, sem executar tarefa ou provider.           | [`evaluation_recording_enabled`](https://github.com/vectora-company/vectora-new/blob/b643bf7/backend/settings.py#L458-L459), [captura opt-in](https://github.com/vectora-company/vectora-new/blob/b643bf7/backend/engine/conversation_loop.py#L1570-L1601) e [limites do smoke instalado](https://github.com/vectora-company/vectora-new/blob/b643bf7/backend/evaluation/installed.py#L220-L230).          | Um benchmark end-to-end dos fluxos do app; essa evidência ainda não está disponível nesta auditoria.  |

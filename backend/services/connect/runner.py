@@ -132,7 +132,7 @@ async def run_agent_for_thread(thread_id: str, text: str) -> str:
         # controls. Keep the run waiting for the owner and tell the sender that
         # the requested action was not executed instead of returning an empty
         # message or silently bypassing the approval gate.
-        return "A ação requer aprovação no Vectora e foi pausada sem execução."
+        return "A ação requer aprovação na Vectora e foi pausada sem execução."
 
     reply = result.final_message.text() if result.final_message else ""
     if len(reply) > MAX_REPLY_CHARS:

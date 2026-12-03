@@ -995,7 +995,7 @@ async def manage_retriever(
 ) -> str:
     """Gerencia documentos indexados no RAG — listar, remover ou limpar.
 
-    Use para CORRIGIR a base de conhecimento. O Vectora indexa conteúdo web
+    Use para CORRIGIR a base de conhecimento. A Vectora indexa conteúdo web
     automaticamente (após curadoria). Quando uma fonte se revela errada — por
     exemplo, o usuário fornece depois o repositório ou doc canônico — use esta
     tool para remover o que foi indexado por engano. Indexar é só metade do

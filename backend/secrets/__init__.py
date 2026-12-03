@@ -1,4 +1,4 @@
-"""Módulo de secrets do Vectora.
+"""Módulo de secrets da Vectora.
 
 Exporta o provider ativo conforme configuração em ~/.vectora/secrets.toml.
 Default: KeePassXC .kdbx (pykeepass).

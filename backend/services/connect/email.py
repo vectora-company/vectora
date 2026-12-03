@@ -1,6 +1,6 @@
 """Adapter de email — polling IMAP + envio SMTP direto (stdlib).
 
-Sem provider transacional e sem webhook: o Vectora se conecta à caixa do
+Sem provider transacional e sem webhook: a Vectora se conecta à caixa do
 próprio usuário (IMAP para ler, SMTP para responder), com a senha de app do
 provedor dele. Isso mantém a integração inteiramente outbound, igual às outras
 três plataformas.

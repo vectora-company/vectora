@@ -1,6 +1,6 @@
 """Backend de sandbox via SSH — reaproveita `SshTransport` (asyncssh), a
 mesma implementação já usada pra workspaces remotos. Útil pra quem já roda
-o Vectora numa VPS e quer isolar a execução do agente ainda mais, rodando
+a Vectora numa VPS e quer isolar a execução do agente ainda mais, rodando
 comandos num host separado em vez do processo local.
 """
 

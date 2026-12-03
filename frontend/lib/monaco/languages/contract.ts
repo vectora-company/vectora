@@ -7,7 +7,7 @@ export interface EngineLanguageSourceContract {
   dynamicSymbols?: readonly string[];
 }
 
-/** Contrato estável para contribuições de linguagens do Vectora. */
+/** Contrato estável para contribuições de linguagens da Vectora. */
 export interface EngineLanguageContribution {
   id: string;
   aliases: string[];

@@ -61,7 +61,7 @@ _HARM_CATEGORIES = (
 
 
 def _safety_settings_permissivos() -> list[JsonValue]:
-    """Threshold mais permissivo em toda categoria — o Vectora não filtra
+    """Threshold mais permissivo em toda categoria — a Vectora não filtra
     conteúdo, o que o modelo aceita gerar é decisão do modelo."""
     return [
         {"category": categoria, "threshold": "BLOCK_NONE"}

@@ -27,7 +27,7 @@ import {
 // ---------------------------------------------------------------------------
 
 export type Theme = "light" | "dark" | "system";
-/** "default" = paleta padrão do Vectora; "custom" = `customThemeColors`;
+/** "default" = paleta padrão da Vectora; "custom" = `customThemeColors`;
  *  qualquer outro valor é o `id` de um item em `THEME_PRESETS`. */
 export type ThemePreset = "default" | "custom" | (string & {});
 export type Lang = "en" | "es" | "pt";
@@ -119,7 +119,7 @@ function beginDecisionEdit(key: string): () => boolean {
 
 /** Fontes configuráveis por superfície. O valor é uma família CSS, não um
  * caminho de arquivo; isso permite usar fontes instaladas no sistema sem
- * empacotar fontes proprietárias no Vectora. */
+ * empacotar fontes proprietárias na Vectora. */
 export type FontFamily = string;
 
 /** Presets de UI Scale exibidos no seletor — percentuais, não pixels; 100 =
@@ -153,7 +153,7 @@ export const SUPPORTED_LANGS: { value: Lang; label: string }[] = [
 
 /**
  * Detecta idioma preferido do browser; mapeia para o mais próximo suportado.
- * "pt" cobre todo português — pt-BR, pt-PT, pt — já que o Vectora só tem
+ * "pt" cobre todo português — pt-BR, pt-PT, pt — já que a Vectora só tem
  * português brasileiro, assim como "en" cobre en-US, en-GB, etc.
  */
 function detectLanguage(): Lang {

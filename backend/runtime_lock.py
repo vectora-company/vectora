@@ -73,7 +73,7 @@ def lock_runtime_home(home: Path) -> Generator[None]:
                 _fcntl.flock(stream.fileno(), _fcntl.LOCK_EX | _fcntl.LOCK_NB)
             except BlockingIOError as exc:
                 raise RuntimeHomeAlreadyRunningError(
-                    f"Outra instância do Vectora já está usando {home}."
+                    f"Outra instância da Vectora já está usando {home}."
                 ) from exc
             try:
                 yield
@@ -92,7 +92,7 @@ def lock_runtime_home(home: Path) -> Generator[None]:
             _msvcrt.locking(stream.fileno(), _msvcrt.LK_NBLCK, 1)
         except OSError as exc:
             raise RuntimeHomeAlreadyRunningError(
-                f"Outra instância do Vectora já está usando {home}."
+                f"Outra instância da Vectora já está usando {home}."
             ) from exc
         try:
             yield

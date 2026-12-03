@@ -55,7 +55,7 @@ def _session_workspaces_root() -> Path:
 
 
 class WorkspaceRegistry:
-    """Singleton que gerencia todos os workspaces do Vectora.
+    """Singleton que gerencia todos os workspaces da Vectora.
 
     Persiste em ~/.vectora/workspaces.json. Carregamento lazy — o arquivo
     só é lido na primeira operação que precisar dos dados.

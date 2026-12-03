@@ -40,7 +40,7 @@
   SendMessage ${HWND_BROADCAST} ${WM_WININICHANGE} 0 "STR:Environment" /TIMEOUT=5000
 
   ; Menu de contexto de pastas: clicar numa pasta (%1) ou no fundo de uma pasta
-  ; aberta no Explorer (%V) abre o caminho no Vectora, que o cria como workspace.
+  ; aberta no Explorer (%V) abre o caminho na Vectora, que o cria como workspace.
   WriteRegStr HKCU "Software\Classes\Directory\shell\Vectora" "" "Open with Vectora"
   WriteRegStr HKCU "Software\Classes\Directory\shell\Vectora" "Icon" "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
   WriteRegStr HKCU "Software\Classes\Directory\shell\Vectora\command" "" '"$INSTDIR\${APP_EXECUTABLE_FILENAME}" "%1"'

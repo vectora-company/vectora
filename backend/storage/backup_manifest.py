@@ -1,4 +1,4 @@
-"""Formato local versionado para backup e reinstalação do Vectora.
+"""Formato local versionado para backup e reinstalação da Vectora.
 
 O arquivo é uma lista explícita de artefatos permitidos. O leitor valida todas
 as entradas antes de tocar no estado ativo, e o restore publica cada arquivo

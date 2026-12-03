@@ -1,4 +1,4 @@
-"""Host das extensões Vext no Vectora.
+"""Host das extensões Vext na Vectora.
 
 O host instala, ativa e supervisiona extensões e faz a ponte entre elas e o
 harness. A extensão oferece tools com a semântica das tools MCP e roda num

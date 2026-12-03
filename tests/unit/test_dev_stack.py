@@ -148,7 +148,7 @@ def _redis_password_from_url(url: str) -> str:
 def test_compose_redis_exige_senha_dos_defaults() -> None:
     """O Redis do compose sobe com a MESMA senha embutida em DEFAULT_REDIS_URL.
 
-    Garante que `docker compose up` + defaults do Vectora conectam sem ajuste:
+    Garante que `docker compose up` + defaults da Vectora conectam sem ajuste:
     o auto-test do wizard fica verde sozinho.
     """
     compose = (REPO_ROOT / "docker-compose.yml").read_text(encoding="utf-8")

@@ -1,6 +1,6 @@
-# Host de extensões Vext no Vectora
+# Host de extensões Vext na Vectora
 
-Este documento descreve o contrato que o Vectora implementa hoje. Ele não
+Este documento descreve o contrato que a Vectora implementa hoje. Ela não
 define o SDK, o manifesto nem o formato de pacote do Vext: esses contratos
 pertencem ao repositório `vectora-company/vext` e precisam ser compatibilizados
 antes de integrar um catálogo ou instalador remoto.
@@ -30,7 +30,7 @@ antes de integrar um catálogo ou instalador remoto.
    essas contribuições pelos adapters do app.
 4. `frontend/components/extensions/extension-frame.tsx` renderiza páginas
    aprovadas em iframe isolado. Mensagens da extensão são reduzidas a `ready` e
-   `resize`; a interface não recebe acesso aos stores do Vectora.
+   `resize`; a interface não recebe acesso aos stores da Vectora.
 
 ## API observável
 
@@ -96,10 +96,10 @@ concedidos reinicia a extensão para aplicar a nova política de rede.
 
 O host local não baixa artefatos, não valida assinatura do publicador, não
 implementa catálogo Vext e não promete compatibilidade com um manifesto externo.
-Antes de ligar um catálogo, o Vext e o Vectora precisam alinhar: fonte de
+Antes de ligar um catálogo, o Vext e a Vectora precisam alinhar: fonte de
 artefatos verificados, assinatura e identidade do publicador, versão do
 manifesto, política de atualização e quem fornece o `InstallRequest`. Não
-adicione esses campos ao contrato público do Vectora por inferência.
+adicione esses campos ao contrato público da Vectora por inferência.
 
 Os grants são persistidos por extensão, com lista de workspaces. O runtime
 precisa continuar conferindo o workspace em cada chamada; instalar ou ativar

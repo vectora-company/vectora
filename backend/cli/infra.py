@@ -68,7 +68,7 @@ def run_docker(action: str) -> None:
     if action == "up":
         console.print(
             "\n[green]✓ Infra de desenvolvimento no ar.[/green] "
-            "As URLs abaixo já são o default do Vectora — nenhuma config extra:"
+            "As URLs abaixo já são o default da Vectora — nenhuma config extra:"
         )
         for key, value in connection_urls().items():
             console.print(f"  [cyan]{key}[/cyan]={value}")

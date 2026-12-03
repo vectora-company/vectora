@@ -2,7 +2,7 @@
 
 Estes testes não usam mocks. Ficam fora da suíte padrão por causa do marker
 ``live`` e validam leitura pública sem token, leitura autenticada usando a
-integração salva no Vectora e o CLI real do workspace.
+integração salva na Vectora e o CLI real do workspace.
 """
 
 from __future__ import annotations
@@ -109,7 +109,7 @@ async def test_github_cli_pr_view_real_com_sessao_do_terminal() -> None:
     _, _, pr_number = live_pull_request_target()
     result = await gh_pr_view(
         # The terminal/Actions session is the credential source for this
-        # contract.  No Vectora user override is supplied, so the tool may
+        # contract.  Na Vectora user override is supplied, so the tool may
         # use the native gh session (or GH_TOKEN in CI).
         ctx=ToolContext(workspace_id=""),
         pr_number=pr_number,

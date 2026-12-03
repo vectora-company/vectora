@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bootstrap reproduzível do ambiente de desenvolvimento Linux do Vectora.
+# Bootstrap reproduzível do ambiente de desenvolvimento Linux da Vectora.
 # Escopo deliberadamente limitado ao projeto: não instala dotfiles nem apps pessoais.
 set -Eeuo pipefail
 

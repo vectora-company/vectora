@@ -1,7 +1,7 @@
 """Validador de padrões de ignore (gitignore, npmignore, dockerignore, etc).
 
 Respeita arquivos de ignore do workspace com sintaxe gitignore, além das regras
-dedicadas do Vectora em ``.vectoraignore`` e dos bloqueios de segurança locais.
+dedicadas da Vectora em ``.vectoraignore`` e dos bloqueios de segurança locais.
 
 Previne que Vectora faça embedding de:
 - node_modules/, venv/, .venv/, __pycache__/

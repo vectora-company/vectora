@@ -1,6 +1,6 @@
 """Tests for backend/services/agent_factory.py — contexto de sessão.
 
-Cobre `_load_workspaces_overview`: o Vectora precisa ter conhecimento proativo
+Cobre `_load_workspaces_overview`: a Vectora precisa ter conhecimento proativo
 dos seus workspaces (injetado no system prompt).
 """
 

@@ -1,4 +1,4 @@
-"""Context Graph — grafo de conhecimento/contexto nativo do Vectora.
+"""Context Graph — grafo de conhecimento/contexto nativo da Vectora.
 
 **Nome.** "Grafo" é ambíguo no mundo de IA (grafos de execução de agente,
 grafos de estado, etc.). Este é um **grafo de contexto**: estrutura e relações
@@ -8,11 +8,11 @@ god nodes, o "porquê" das decisões. Por isso o nome específico `context_graph
 
 **Pipeline.** Extração AST via tree-sitter, build NetworkX, clustering
 Leiden/Louvain, analyze, report e export. A extração semântica (pass 3) passa
-pelo LLM ativo do Vectora (`load_native_llm` + `agenerate` async em
+pelo LLM ativo da Vectora (`load_native_llm` + `agenerate` async em
 `semantic.py`), com storage por workspace.
 
 **Relação com o RAG (GraphRAG).** Complementa, não substitui, o RAG vetorial
-(LanceDB) do Vectora. O RAG acha trechos por similaridade; o context graph dá
+(LanceDB) da Vectora. O RAG acha trechos por similaridade; o context graph dá
 relações estruturais. A união (`graph_query`): vector search acha os nós-semente,
 o grafo expande a vizinhança → contexto rico e barato em tokens.
 

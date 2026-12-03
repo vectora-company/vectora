@@ -5,7 +5,7 @@ Supabase expõe o Postgres via dois endpoints:
     * **Pooler (Transaction)** — ``aws-0-<region>.pooler.supabase.com:6543`` —
       para serverless / short-lived (PgBouncer em modo transaction).
 
-Para o Vectora em produção, usar o **Pooler** com ``?pgbouncer=true`` (desabilita
+Para a Vectora em produção, usar o **Pooler** com ``?pgbouncer=true`` (desabilita
 prepared statements que o PgBouncer Transaction mode não suporta).
 
 Requisitos Supabase:
@@ -134,7 +134,7 @@ async def healthcheck(dsn: str | None = None) -> RecipeHealth:
     """Smoke test de conectividade ao Supabase Postgres.
 
     Testa a conexão, verifica se ``pgvector`` está instalado e se as tabelas
-    do Vectora existem.
+    da Vectora existem.
 
     Args:
         dsn: DSN asyncpg. None usa ``settings.postgres_dsn``.

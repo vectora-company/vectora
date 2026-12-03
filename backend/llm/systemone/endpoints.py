@@ -2,7 +2,7 @@
 
 O JEV é servido pela TypeSafe em ``https://api.typesafe.ai`` (``POST
 /v1/systemone``; ``GET /v1/models`` lista os modelos da conta). Versões
-anteriores do Vectora usavam ``https://api.jev.ai``, que não resolve em DNS,
+anteriores da Vectora usavam ``https://api.jev.ai``, que não resolve em DNS,
 e os ids ``jev-1`` e ``jev-fast``, que não existem. Configurações já salvas com
 esses valores são migradas ao serem lidas, sem apagar nada do que o usuário
 escolheu de diferente.

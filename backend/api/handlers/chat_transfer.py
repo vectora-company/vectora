@@ -103,7 +103,7 @@ def _workspace_for(cwd: str, *, user_id: str | None = None) -> str | None:
     """Resolve e materializa o workspace da pasta da sessão.
 
     As transcrições do Claude/Codex carregam o diretório do projeto, mas esse
-    diretório pode ainda não existir no registro local do Vectora. Antes,
+    diretório pode ainda não existir no registro local da Vectora. Antes,
     nesse caso, a conversa era importada como órfã e o projeto desaparecia da
     lista de workspaces. Cada diretório descoberto é uma montagem do projeto;
     ao importar as demais sessões, as outras montagens são materializadas de

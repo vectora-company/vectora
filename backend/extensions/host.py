@@ -1,6 +1,6 @@
 """Ciclo de vida, supervisão e broker de tools das extensões.
 
-Cada extensão ativa é um servidor MCP ``stdio`` dentro do jail do Vectora, com
+Cada extensão ativa é um servidor MCP ``stdio`` dentro do jail da Vectora, com
 ambiente mínimo e rede só para os destinos concedidos. O host é a autoridade:
 declarações da extensão não ampliam permissões, e uma chamada de tool leva só o
 nome da tool e os argumentos explícitos, nunca transcript, memória, contexto ou

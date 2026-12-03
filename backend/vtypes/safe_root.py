@@ -26,7 +26,7 @@ class SafeRoot(BaseModel):
     )
     builtin: bool = Field(
         default=False,
-        description="True para entradas que o Vectora cria por padrão "
+        description="True para entradas que a Vectora cria por padrão "
         "(ex.: ~/Documents/vectora). Builtins não podem ser removidos.",
     )
     archived_at: str | None = Field(

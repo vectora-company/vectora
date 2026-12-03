@@ -1,6 +1,6 @@
 # Política de segurança
 
-O Vectora executa ações em nome do usuário (ler e escrever arquivos, rodar comandos, navegar, chamar APIs e servidores MCP) comandado por um modelo de linguagem. Por isso o projeto trata o conteúdo que passa pelo agente como não confiável e aplica limites no lado do backend. Este documento descreve o que existe hoje, o que não é garantido e como relatar um problema.
+A Vectora executa ações em nome do usuário (ler e escrever arquivos, rodar comandos, navegar, chamar APIs e servidores MCP) sob o comando de um modelo de linguagem. Por isso o projeto trata o conteúdo que passa pelo agente como não confiável e aplica limites no lado do backend. Este documento descreve o que existe hoje, o que não é garantido e como relatar um problema.
 
 ## Relatando uma vulnerabilidade
 
@@ -51,7 +51,7 @@ Ações de alto impacto passam pelo fluxo de aprovação (HITL) do motor de conv
 
 - Chaves de API são mascaradas antes de qualquer log e ficam em `~/.vectora/config.toml` ou `.env` locais; `.env` nunca vai para o git.
 - A telemetria é estruturada e local (`~/.vectora/logs/backend.jsonl`); nenhum evento vai para um serviço de terceiros.
-- O Vectora é cliente MCP: ele consome servidores MCP externos e não expõe a si mesmo como servidor MCP.
+- A Vectora é cliente MCP: ela consome servidores MCP externos e não se expõe como servidor MCP.
 
 ## Limites conhecidos
 

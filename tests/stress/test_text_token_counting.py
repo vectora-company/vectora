@@ -23,7 +23,7 @@ from backend.services.text import text_service
 def test_token_counting_throughput() -> None:
     """10 000 chamadas de count_tokens() — determinismo e throughput."""
     sample = (
-        "O Vectora é um assistente de IA com suporte a RAG, busca vetorial e MCP. "
+        "A Vectora é uma assistente de IA com suporte a RAG, busca vetorial e MCP. "
         "Utiliza LanceDB como banco vetorial e SQLite para checkpoints de sessão. "
         "O pipeline de embedding usa Cohere embed-multilingual-v3.0."
     )
@@ -74,7 +74,7 @@ def test_split_consistency_under_load() -> None:
     """split() em 1 000 textos — consistência dos chunks e throughput."""
     # Texto de ~3 000 tokens (vai ser dividido em vários chunks)
     paragraph = (
-        "O Vectora processa documentos em chunks usando tiktoken cl100k_base. "
+        "A Vectora processa documentos em chunks usando tiktoken cl100k_base. "
         "Cada chunk tem no máximo 512 tokens com overlap de 50 tokens. "
     )
     large_text = paragraph * 100  # ~3 200 tokens
@@ -140,7 +140,7 @@ def test_count_tokens_various_samples(sample: str) -> None:
 )
 def test_count_tokens_throughput_various_volumes(n_calls: int) -> None:
     """Throughput de count_tokens em volumes crescentes de chamadas."""
-    sample = "O Vectora processa texto em chunks tokenizados via tiktoken."
+    sample = "A Vectora processa texto em chunks tokenizados via tiktoken."
     baseline = text_service.count_tokens(sample)
 
     t0 = time.perf_counter()

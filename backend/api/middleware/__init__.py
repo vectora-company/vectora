@@ -1,4 +1,4 @@
-"""Middlewares HTTP da API do Vectora — autenticação e rate limiting.
+"""Middlewares HTTP da API da Vectora — autenticação e rate limiting.
 
 Reexporta `AuthMiddleware` (`auth.py`, valida JWT/sessão por request) e
 `attach_limiter`/`get_limiter` (`rate_limit.py`, slowapi por IP) para que

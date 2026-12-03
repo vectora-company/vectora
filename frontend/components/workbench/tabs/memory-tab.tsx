@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * MemoryTab — "Memória da sessão": o que o Vectora está recuperando e já sabe.
+ * MemoryTab — "Memória da sessão": o que a Vectora está recuperando e já sabe.
  *
  * Estilo deep research: uma timeline de **atividade** (indexações RAG em
  * progresso e buscas/fetch web em andamento) seguida do **contexto recuperado**
@@ -279,7 +279,7 @@ function useJourney() {
   return { facts, skills };
 }
 
-/** "O que aprendi sobre você": tudo o que o Vectora guardou sobre a pessoa num
+/** "O que aprendi sobre você": tudo o que a Vectora guardou sobre a pessoa num
  * lugar só — as memórias salvas (que podem ser editadas, apagadas e
  * adicionadas), os fatos aprendidos e as skills geradas pelo learning loop. */
 function LearnedSection() {

@@ -118,7 +118,7 @@ const TEXT_MIMES = new Set([
 ]);
 
 /**
- * Todas as extensões que o Vectora trata como anexo. É a base das associações de
+ * Todas as extensões que a Vectora trata como anexo. É a base das associações de
  * arquivo do instalador ("Abrir com Vectora"): `electron/electron-builder.yml`
  * precisa cobrir cada uma, e um teste confere.
  */

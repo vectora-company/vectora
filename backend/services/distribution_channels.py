@@ -1,4 +1,4 @@
-"""Canais de distribuição do Vectora e o que cada um realmente oferece.
+"""Canais de distribuição da Vectora e o que cada um realmente oferece.
 
 A lista é a fonte da interface e da documentação: um canal só aparece como
 disponível quando o artefato existe e a instalação foi validada. Os demais ficam

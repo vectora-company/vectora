@@ -1525,7 +1525,7 @@ async def get_configured_embedding_queue(
             cached_sqlite, cached_pg, cached_queue = _configured_pg_queue
             if (cached_sqlite, cached_pg) != (sqlite_dsn, postgres_dsn):
                 raise RuntimeError(
-                    "A configuração da fila mudou; reinicie o Vectora antes de continuar"
+                    "A configuração da fila mudou; reinicie a Vectora antes de continuar"
                 )
             return cached_queue
         queue = await resolve_embedding_queue(

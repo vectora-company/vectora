@@ -145,7 +145,7 @@ export function SettingsOverlay() {
           ) : (
             <>
               {/* Rail lateral — ~14rem, mesma proporção do OverlaySplitLayout
-                  do Hermes (13rem), ajustado ao design system do Vectora. */}
+                  do Hermes (13rem), ajustado ao design system da Vectora. */}
               <nav
                 aria-label={m.settings_overlay_title()}
                 className="w-56 shrink-0 border-r border-border/60 flex flex-col min-h-0 bg-sidebar"

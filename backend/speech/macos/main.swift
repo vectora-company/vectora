@@ -1,6 +1,6 @@
 // vectora-speech — reconhecimento de fala nativo do macOS (framework Speech).
 //
-// Helper de linha de comando usado pelo backend do Vectora como motor de
+// Helper de linha de comando usado pelo backend da Vectora como motor de
 // transcrição do sistema no macOS. Prefere reconhecimento no próprio
 // dispositivo (sem enviar áudio para servidores da Apple) quando o idioma
 // suporta.

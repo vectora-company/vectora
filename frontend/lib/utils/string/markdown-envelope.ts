@@ -1,7 +1,7 @@
 /**
  * Markdown Envelope Stripping (defensivo)
  *
- * O orchestrator do Vectora **não instrui mais** o modelo a envelopar a
+ * O orchestrator da Vectora **não instrui mais** o modelo a envelopar a
  * resposta em um bloco de código externo — a instrução original pedia 6
  * crases (`` ``````markdown ``) para blindar fences internos, mas LLMs
  * frequentemente ignoravam o "6" e usavam a convenção de mercado (3

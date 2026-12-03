@@ -1,4 +1,4 @@
-"""Middleware de autenticação para a API FastAPI do Vectora.
+"""Middleware de autenticação para a API FastAPI da Vectora.
 
 Injeta `request.state.user` (User | None) em cada request.
 Retorna 401 se o endpoint requer auth e o token está ausente/inválido.

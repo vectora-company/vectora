@@ -68,7 +68,7 @@ async def _run_storage_async(args: argparse.Namespace) -> None:
         elif action == "migrate-embedding-queue":
             if not getattr(args, "offline", False):
                 raise ValueError(
-                    "Pare todas as instâncias do Vectora e seus workers; "
+                    "Pare todas as instâncias da Vectora e seus workers; "
                     "depois execute com --offline."
                 )
             from backend.embedding.queue import resolve_embedding_queue
@@ -117,7 +117,7 @@ def _storage_stack(console: Console, action: str) -> None:
     if action == "up":
         console.print(
             "\n[green]✓ Infra de desenvolvimento no ar.[/green] "
-            "As URLs abaixo já são o default do Vectora — nenhuma config extra:"
+            "As URLs abaixo já são o default da Vectora — nenhuma config extra:"
         )
         for key, value in connection_urls().items():
             console.print(f"  [cyan]{key}[/cyan]={value}")

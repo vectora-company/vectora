@@ -180,7 +180,7 @@ class DecisionPolicyEngine:
             return PolicyEvaluationResult(
                 outcome="rejected",
                 requires_hitl=False,
-                reason="Decision Models estão desabilitados nas configurações do Vectora.",
+                reason="Decision Models estão desabilitados nas configurações da Vectora.",
             )
 
         resp: SystemOneResponse | None = None

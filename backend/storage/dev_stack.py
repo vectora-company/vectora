@@ -234,10 +234,10 @@ def stack_up() -> StackResult:
 
     compose = compose_file()
     existing = _existing_containers()
-    # Instalações anteriores do Vectora usavam containers nomeados
+    # Instalações anteriores da Vectora usavam containers nomeados
     # ``vectora-*``. Não tente misturar esses containers com os nomes gerados
     # pelo Compose: as portas entram em conflito e um Redis antigo sem senha
-    # parece saudável, mas não aceita a URL autenticada do Vectora. Reutilize
+    # parece saudável, mas não aceita a URL autenticada da Vectora. Reutilize
     # o caminho ``docker run`` abaixo para validar/recriar a configuração.
     legacy_stack_present = bool(existing.intersection({s.name for s in SERVICES}))
     if compose is not None and not legacy_stack_present:

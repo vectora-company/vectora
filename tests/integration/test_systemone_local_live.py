@@ -40,7 +40,7 @@ _TIMEOUT: Final[httpx.Timeout] = httpx.Timeout(60.0, connect=10.0)
 
 
 def _laya_model() -> str:
-    """Usa o modelo explicitamente solicitado ou o configurado no Vectora."""
+    """Usa o modelo explicitamente solicitado ou o configurado na Vectora."""
     configured = os.environ.get("VECTORA_LAYA_MODEL")
     if configured:
         return configured

@@ -26,7 +26,7 @@ Fluxo:
 
 Store de state em memória (não em `pending_approvals`/schema): login SSO
 é single-process, single-tenant-por-instância — não há cenário de HA
-horizontal no Vectora hoje (CLAUDE.md: backend é sempre um processo só).
+horizontal na Vectora hoje (CLAUDE.md: backend é sempre um processo só).
 Se o backend reiniciar no meio do handshake, o usuário só precisa clicar
 "Entrar com SSO" de novo — custo baixo, sem precisar de schema novo.
 """

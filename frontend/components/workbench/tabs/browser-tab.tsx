@@ -133,7 +133,7 @@ export function BrowserTab({ threadId, visible = true }: BrowserTabProps) {
   const allowPopups = useSettingsStore((s) => s.browserAllowPopups);
   const browserZoomPercent = useSettingsStore((s) => s.browserZoomPercent);
 
-  // No desktop, o renderer controla WebContentsView por IPC. No Vectora Web,
+  // No desktop, o renderer controla WebContentsView por IPC. Na Vectora Web,
   // o backend encaminha comandos ao Chromium headless do sidecar Electron.
   const desktopBrowser =
     typeof window !== "undefined" ? window.vectora?.browserView : undefined;
@@ -1283,7 +1283,7 @@ export function BrowserTab({ threadId, visible = true }: BrowserTabProps) {
           const isRunning = status?.running ?? false;
           // `running` reflete só a porta estar aberta (qualquer processo,
           // de qualquer config) — `pid` só existe quando ESTE config foi
-          // quem de fato subiu o processo rastreado pelo Vectora. Sem essa
+          // quem de fato subiu o processo rastreado pela Vectora. Sem essa
           // distinção, dois configs que colidem na mesma porta (ex.: "API
           // (Local)" e o serviço web de "Full Stack (Turbo)" configurados
           // pro mesmo 3333) mostravam os dois como "rodando", com um botão

@@ -8,7 +8,7 @@ Escreva Markdown legível, em português. Não coloque títulos consecutivos sem
 
 ### 1.1. Documentação pública
 
-A documentação pública do Vectora é publicada em [docs.vectora.company](https://docs.vectora.company/) e mantida no repositório independente [vectora-ltda/documentation](https://github.com/vectora-ltda/documentation). Este repositório não contém mais a fonte local do site.
+A documentação pública da Vectora é publicada em [docs.vectora.company](https://docs.vectora.company/) e mantida no repositório independente [vectora-ltda/documentation](https://github.com/vectora-ltda/documentation). Este repositório não contém mais a fonte local do site.
 
 ## 2. Alterações, commits e PRs
 
@@ -112,7 +112,7 @@ Use este mapa como ponto de partida e confira-o na árvore atual quando precisar
 | `backend/engine/`                   | Loop de conversa, HITL e orquestração de runtime         |
 | `backend/tools/registry.py`         | Registro e busca de ferramentas                          |
 | `backend/mcp/`                      | Integração com servidores MCP                            |
-| `backend/cli/`                      | Operações pela linha de comando do Vectora               |
+| `backend/cli/`                      | Operações pela linha de comando da Vectora               |
 | `backend/services/security.py`      | Utilitários de segurança de comandos e entradas          |
 | `frontend/`                         | Interface React/Vite do desktop e shell do Electron      |
 | `tests/`                            | Testes unitários, de integração, ponta a ponta e carga   |
@@ -121,7 +121,7 @@ Use este mapa como ponto de partida e confira-o na árvore atual quando precisar
 
 ## 10. Licença e contribuições
 
-O Vectora é licenciado sob a AGPL-3.0 (`LICENSE`), e a Vectora Ltda detém os direitos autorais. Contribuições de terceiros exigem o aceite do `CLA.md`. Dependências novas precisam ser compatíveis com a AGPL-3.0; registre-as com a licença em `THIRD_PARTY_NOTICES.md` (gerado por `utils/third_party_notices.py`, não edite à mão). Segredos nunca entram no repositório: o hook do gitleaks e o workflow `Gitleaks` reprovam.
+A Vectora é licenciada sob a AGPL-3.0 (`LICENSE`), e a Vectora Ltda detém os direitos autorais. Contribuições de terceiros exigem o aceite do `CLA.md`. Dependências novas precisam ser compatíveis com a AGPL-3.0; registre-as com a licença em `THIRD_PARTY_NOTICES.md` (gerado por `utils/third_party_notices.py`, não edite à mão). Segredos nunca entram no repositório: o hook do gitleaks e o workflow `Gitleaks` reprovam.
 
 ## 11. Walkthroughs de PR
 

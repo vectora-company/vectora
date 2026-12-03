@@ -127,7 +127,7 @@ async def curate_workspace_knowledge(workspace_id: str) -> str:
                 text_message(
                     MessageRole.SYSTEM,
                     (
-                        "Você é o curator de conhecimento do Vectora. "
+                        "Você é o curator de conhecimento da Vectora. "
                         "Sua tarefa é manter o MANIFEST.md do workspace atualizado "
                         "com um resumo claro do que está indexado na base de conhecimento. "
                         "Seja conciso, preciso e em português."

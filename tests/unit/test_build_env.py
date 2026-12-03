@@ -392,7 +392,7 @@ class TestContratoDoSConstruct:
 
     def test_fonte_do_helper_de_fala_fica_no_backend(self) -> None:
         """O helper é parte do backend (``speech_to_text.py`` o consome); uma
-        pasta ``native/`` na raiz sugeria uma versão nativa do Vectora."""
+        pasta ``native/`` na raiz sugeria uma versão nativa da Vectora."""
         text = self._text()
         assert '"backend", "speech", "macos", "main.swift"' in text
         assert (REPO / "backend" / "speech" / "macos" / "main.swift").is_file()

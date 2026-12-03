@@ -2,7 +2,7 @@
 
 Valida o fluxo do usuário ponta a ponta: registrar um servidor MCP de
 terceiro via o store funcional (``backend.workspace.plugins``, o mesmo que
-alimenta o marketplace) e confirmar que o Vectora, como cliente, LISTA as
+alimenta o marketplace) e confirmar que a Vectora, como cliente, LISTA as
 tools reais dele via ``get_user_mcp_tools`` → ``VectoraMCPClient`` (SDK
 oficial ``mcp``, nativo).
 

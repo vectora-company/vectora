@@ -29,7 +29,7 @@ _EMBED_BATCH = 64
 
 
 async def _get_db() -> AsyncConnection:
-    """Retorna conexão LanceDB (reutiliza o settings.lancedb_dir do Vectora)."""
+    """Retorna conexão LanceDB (reutiliza o settings.lancedb_dir da Vectora)."""
     import lancedb  # type: ignore[import-not-found]
 
     from backend.settings import settings

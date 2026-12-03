@@ -65,7 +65,7 @@ def test_sem_subcomando_e_help_imprimem_ajuda_sem_subir_servidor(
     from backend import main
 
     def _nao_deve_subir[**P](*_args: P.args, **_kwargs: P.kwargs) -> NoReturn:
-        raise AssertionError("help não pode iniciar o Vectora")
+        raise AssertionError("help não pode iniciar a Vectora")
 
     monkeypatch.setattr(main, "_run_start", _nao_deve_subir)
     monkeypatch.setattr("sys.argv", argv)

@@ -260,7 +260,7 @@ def test_electron_dev_spawnado_em_modo_attached_conecta_ao_backend_real() -> Non
         server_thread.start()
 
         # userData próprio: sem isto o `requestSingleInstanceLock()` de main.ts
-        # perde pro Vectora instalado se ele estiver aberto na máquina, e a
+        # perde para a Vectora instalada se estiver aberta na máquina, e a
         # instância do teste sai com código 0 sem nunca chegar ao health check —
         # falha que parece regressão de código mas é só contaminação de ambiente.
         proc = subprocess.Popen(  # noqa: S603  # nosec B603

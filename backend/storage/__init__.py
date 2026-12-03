@@ -1,4 +1,4 @@
-"""Camada de storage do Vectora.
+"""Camada de storage da Vectora.
 
 Módulos:
     sqlite/      — pool de conexões aiosqlite com PRAGMAs de hardening

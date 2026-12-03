@@ -1,6 +1,6 @@
 # CI and deployment
 
-This repository contains the Vectora desktop application. The public product
+This repository contains the Vectora application. The public product
 documentation is maintained separately in
 [vectora-ltda/documentation](https://github.com/vectora-ltda/documentation)
 and published at [docs.vectora.company](https://docs.vectora.company/).

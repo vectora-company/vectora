@@ -291,7 +291,7 @@ async def _fetch_via_http(url: str, ctx: ToolContext | None = None) -> str:
     if len(content) > _MAX_TOOL_CONTENT:
         content = (
             content[:_MAX_TOOL_CONTENT]
-            + f"\n\n[conteúdo truncado pelo Vectora: {original_length} bytes; "
+            + f"\n\n[conteúdo truncado pela Vectora: {original_length} bytes; "
             f"limite {_MAX_TOOL_CONTENT}]"
         )
         logger.info(

@@ -474,7 +474,7 @@ class TestStreamingToolCallsEUsage:
 
         client = _client(handler, compact_system_prompt=True)
         system_text = (
-            "Você é o Vectora Coder Agent com acesso ao sistema.\n"
+            "Você é a Vectora Coder Agent com acesso ao sistema.\n"
             "<guidelines>\n"
             "Antes de alterar arquivos, solicite aprovação do usuário.\n"
             "# Diretriz prioritária de segurança para produção:\n"
@@ -516,7 +516,7 @@ class TestStreamingToolCallsEUsage:
 
         client = _client(handler, compact_system_prompt=True)
         system_text = (
-            "Você é o Vectora assistente.\n"
+            "Você é a Vectora, uma assistente.\n"
             "### Tools\n"
             "#### 🗂️ Filesystem\n"
             "- read and write files\n"

@@ -19,7 +19,7 @@ roda só com `uv run pytest tests/integration/test_webhook_gateway_e2e_real.py
 -m live` explícito.
 
 Efeito colateral real: registra uma nova instalação no gateway de produção
-(mesmo fluxo que uma instalação real do Vectora faria no primeiro boot com
+(mesmo fluxo que uma instalação real da Vectora faria no primeiro boot com
 gateway habilitado). Não é destrutivo nem afeta outras instalações.
 """
 
