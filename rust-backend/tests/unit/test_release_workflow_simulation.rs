@@ -590,17 +590,6 @@ fn r#_gh_rules(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        object::call(
-            &object::name("workflow_sim.Rule"),
-            Args::new(
-                vec![object::list(vec![
-                    object::str_("workflow"),
-                    object::str_("run"),
-                    object::str_("rotate-release-lines.yml"),
-                ])],
-                vec![],
-            ),
-        ),
     ]);
     Object::None
 }
@@ -797,7 +786,7 @@ fn r#test_first_release_creates_the_tag_and_the_release_and_attaches_only_instal
                 ),
             ),
         ),
-        "unit/test_release_workflow_simulation.py:217",
+        "unit/test_release_workflow_simulation.py:216",
         None,
     );
     r#uploaded = {
@@ -841,7 +830,7 @@ fn r#test_first_release_creates_the_tag_and_the_release_and_attaches_only_instal
                 ),
             ),
         ),
-        "unit/test_release_workflow_simulation.py:219",
+        "unit/test_release_workflow_simulation.py:218",
         None,
     );
     object::assert_(
@@ -867,7 +856,7 @@ fn r#test_first_release_creates_the_tag_and_the_release_and_attaches_only_instal
                 vec![],
             ),
         )),
-        "unit/test_release_workflow_simulation.py:230",
+        "unit/test_release_workflow_simulation.py:229",
         None,
     );
     r#verbs = r#_verbs(Args::new(
@@ -905,7 +894,7 @@ fn r#test_first_release_creates_the_tag_and_the_release_and_attaches_only_instal
                 ),
             ),
         ),
-        "unit/test_release_workflow_simulation.py:232",
+        "unit/test_release_workflow_simulation.py:231",
         None,
     );
     object::assert_(
@@ -928,7 +917,7 @@ fn r#test_first_release_creates_the_tag_and_the_release_and_attaches_only_instal
                 Args::new(vec![object::str_("release create")], vec![]),
             ),
         ),
-        "unit/test_release_workflow_simulation.py:235",
+        "unit/test_release_workflow_simulation.py:234",
         None,
     );
     object::assert_(
@@ -944,18 +933,37 @@ fn r#test_first_release_creates_the_tag_and_the_release_and_attaches_only_instal
                 Args::new(vec![object::str_("release upload")], vec![]),
             ),
         ),
-        "unit/test_release_workflow_simulation.py:236",
+        "unit/test_release_workflow_simulation.py:235",
         None,
     );
     object::assert_(
-        &object::cmp_eq(
-            &object::getitem(
-                &object::local(&r#verbs, "verbs"),
-                &object::neg(&Object::Int(1)),
+        &object::not(&object::call(
+            &object::name("builtins.any"),
+            Args::new(
+                vec![{
+                    let mut __out = Vec::new();
+                    for __item10 in object::iter(&object::call_method(
+                        &object::local(&r#box, "box"),
+                        "calls",
+                        Args::new(vec![object::str_("gh")], vec![]),
+                    )) {
+                        let mut r#call = Object::Unbound;
+                        r#call = __item10;
+                        __out.push(object::cmp_eq(
+                            &object::slice(
+                                &object::getattr(&object::local(&r#call, "call"), "args"),
+                                &Object::None,
+                                &Object::Int(2),
+                            ),
+                            &object::list(vec![object::str_("workflow"), object::str_("run")]),
+                        ));
+                    }
+                    object::list(__out)
+                }],
+                vec![],
             ),
-            &object::str_("workflow run"),
-        ),
-        "unit/test_release_workflow_simulation.py:237",
+        )),
+        "unit/test_release_workflow_simulation.py:236",
         None,
     );
     Object::None
@@ -967,27 +975,27 @@ fn r#test_the_tag_is_created_through_the_api_as_an_annotated_tag(__args: Args) -
     let mut r#box = Object::Unbound;
     let mut r#ref_call = Object::Unbound;
     let mut r#tag_call = Object::Unbound;
-    let __values10 = object::unpack(
+    let __values11 = object::unpack(
         &r#_run_tag_release(Args::new(
             vec![object::local(&r#tmp_path, "tmp_path")],
             vec![],
         )),
         2,
     );
-    ___ = __values10[0].clone();
-    r#box = __values10[1].clone();
+    ___ = __values11[0].clone();
+    r#box = __values11[1].clone();
     r#tag_call = object::call(
         &object::name("builtins.next"),
         Args::new(
             vec![{
                 let mut __out = Vec::new();
-                for __item11 in object::iter(&object::call_method(
+                for __item12 in object::iter(&object::call_method(
                     &object::local(&r#box, "box"),
                     "calls",
                     Args::new(vec![object::str_("gh")], vec![]),
                 )) {
                     let mut r#c = Object::Unbound;
-                    r#c = __item11;
+                    r#c = __item12;
                     if !object::truthy(&object::call_method(
                         &object::getitem(
                             &object::getattr(&object::local(&r#c, "c"), "args"),
@@ -1010,13 +1018,13 @@ fn r#test_the_tag_is_created_through_the_api_as_an_annotated_tag(__args: Args) -
         Args::new(
             vec![{
                 let mut __out = Vec::new();
-                for __item12 in object::iter(&object::call_method(
+                for __item13 in object::iter(&object::call_method(
                     &object::local(&r#box, "box"),
                     "calls",
                     Args::new(vec![object::str_("gh")], vec![]),
                 )) {
                     let mut r#c = Object::Unbound;
-                    r#c = __item12;
+                    r#c = __item13;
                     if !object::truthy(&object::call_method(
                         &object::getitem(
                             &object::getattr(&object::local(&r#c, "c"), "args"),
@@ -1042,7 +1050,7 @@ fn r#test_the_tag_is_created_through_the_api_as_an_annotated_tag(__args: Args) -
             ]),
             &object::getattr(&object::local(&r#tag_call, "tag_call"), "args"),
         ),
-        "unit/test_release_workflow_simulation.py:246",
+        "unit/test_release_workflow_simulation.py:245",
         None,
     );
     object::assert_(
@@ -1050,7 +1058,7 @@ fn r#test_the_tag_is_created_through_the_api_as_an_annotated_tag(__args: Args) -
             &object::str_("tag=v0.1.24"),
             &object::getattr(&object::local(&r#tag_call, "tag_call"), "args"),
         ),
-        "unit/test_release_workflow_simulation.py:247",
+        "unit/test_release_workflow_simulation.py:246",
         None,
     );
     object::assert_(
@@ -1058,7 +1066,7 @@ fn r#test_the_tag_is_created_through_the_api_as_an_annotated_tag(__args: Args) -
             &object::str_("type=commit"),
             &object::getattr(&object::local(&r#tag_call, "tag_call"), "args"),
         ),
-        "unit/test_release_workflow_simulation.py:248",
+        "unit/test_release_workflow_simulation.py:247",
         None,
     );
     object::assert_(
@@ -1066,7 +1074,7 @@ fn r#test_the_tag_is_created_through_the_api_as_an_annotated_tag(__args: Args) -
             &object::str_("ref=refs/tags/v0.1.24"),
             &object::getattr(&object::local(&r#ref_call, "ref_call"), "args"),
         ),
-        "unit/test_release_workflow_simulation.py:249",
+        "unit/test_release_workflow_simulation.py:248",
         None,
     );
     object::assert_(
@@ -1077,7 +1085,7 @@ fn r#test_the_tag_is_created_through_the_api_as_an_annotated_tag(__args: Args) -
             ]),
             &object::getattr(&object::local(&r#ref_call, "ref_call"), "args"),
         ),
-        "unit/test_release_workflow_simulation.py:250",
+        "unit/test_release_workflow_simulation.py:249",
         None,
     );
     Object::None
@@ -1088,27 +1096,27 @@ fn r#test_release_body_comes_from_the_changelog_section(__args: Args) -> Object 
     let mut ___ = Object::Unbound;
     let mut r#box = Object::Unbound;
     let mut r#create = Object::Unbound;
-    let __values13 = object::unpack(
+    let __values14 = object::unpack(
         &r#_run_tag_release(Args::new(
             vec![object::local(&r#tmp_path, "tmp_path")],
             vec![],
         )),
         2,
     );
-    ___ = __values13[0].clone();
-    r#box = __values13[1].clone();
+    ___ = __values14[0].clone();
+    r#box = __values14[1].clone();
     r#create = object::call(
         &object::name("builtins.next"),
         Args::new(
             vec![{
                 let mut __out = Vec::new();
-                for __item14 in object::iter(&object::call_method(
+                for __item15 in object::iter(&object::call_method(
                     &object::local(&r#box, "box"),
                     "calls",
                     Args::new(vec![object::str_("gh")], vec![]),
                 )) {
                     let mut r#c = Object::Unbound;
-                    r#c = __item14;
+                    r#c = __item15;
                     if !object::truthy(&object::cmp_eq(
                         &object::slice(
                             &object::getattr(&object::local(&r#c, "c"), "args"),
@@ -1131,7 +1139,7 @@ fn r#test_release_body_comes_from_the_changelog_section(__args: Args) -> Object 
             &object::str_("--notes-file"),
             &object::getattr(&object::local(&r#create, "create"), "args"),
         ),
-        "unit/test_release_workflow_simulation.py:258",
+        "unit/test_release_workflow_simulation.py:257",
         None,
     );
     object::assert_(
@@ -1139,7 +1147,7 @@ fn r#test_release_body_comes_from_the_changelog_section(__args: Args) -> Object 
             &object::str_("--generate-notes"),
             &object::getattr(&object::local(&r#create, "create"), "args"),
         ),
-        "unit/test_release_workflow_simulation.py:259",
+        "unit/test_release_workflow_simulation.py:258",
         None,
     );
     object::assert_(
@@ -1147,7 +1155,7 @@ fn r#test_release_body_comes_from_the_changelog_section(__args: Args) -> Object 
             &object::str_("--verify-tag"),
             &object::getattr(&object::local(&r#create, "create"), "args"),
         ),
-        "unit/test_release_workflow_simulation.py:260",
+        "unit/test_release_workflow_simulation.py:259",
         None,
     );
     object::assert_(
@@ -1155,7 +1163,7 @@ fn r#test_release_body_comes_from_the_changelog_section(__args: Args) -> Object 
             &object::str_("Vectora 0.1.24"),
             &object::getattr(&object::local(&r#create, "create"), "args"),
         ),
-        "unit/test_release_workflow_simulation.py:261",
+        "unit/test_release_workflow_simulation.py:260",
         None,
     );
     Object::None
@@ -1168,7 +1176,7 @@ fn r#test_release_falls_back_to_generated_notes_without_a_changelog_section(
     let mut ___ = Object::Unbound;
     let mut r#box = Object::Unbound;
     let mut r#create = Object::Unbound;
-    let __values15 = object::unpack(
+    let __values16 = object::unpack(
         &r#_run_tag_release(Args::new(
             vec![object::local(&r#tmp_path, "tmp_path")],
             vec![(
@@ -1178,20 +1186,20 @@ fn r#test_release_falls_back_to_generated_notes_without_a_changelog_section(
         )),
         2,
     );
-    ___ = __values15[0].clone();
-    r#box = __values15[1].clone();
+    ___ = __values16[0].clone();
+    r#box = __values16[1].clone();
     r#create = object::call(
         &object::name("builtins.next"),
         Args::new(
             vec![{
                 let mut __out = Vec::new();
-                for __item16 in object::iter(&object::call_method(
+                for __item17 in object::iter(&object::call_method(
                     &object::local(&r#box, "box"),
                     "calls",
                     Args::new(vec![object::str_("gh")], vec![]),
                 )) {
                     let mut r#c = Object::Unbound;
-                    r#c = __item16;
+                    r#c = __item17;
                     if !object::truthy(&object::cmp_eq(
                         &object::slice(
                             &object::getattr(&object::local(&r#c, "c"), "args"),
@@ -1214,7 +1222,7 @@ fn r#test_release_falls_back_to_generated_notes_without_a_changelog_section(
             &object::str_("--generate-notes"),
             &object::getattr(&object::local(&r#create, "create"), "args"),
         ),
-        "unit/test_release_workflow_simulation.py:271",
+        "unit/test_release_workflow_simulation.py:270",
         None,
     );
     object::assert_(
@@ -1222,7 +1230,7 @@ fn r#test_release_falls_back_to_generated_notes_without_a_changelog_section(
             &object::str_("--notes-file"),
             &object::getattr(&object::local(&r#create, "create"), "args"),
         ),
-        "unit/test_release_workflow_simulation.py:272",
+        "unit/test_release_workflow_simulation.py:271",
         None,
     );
     Object::None
@@ -1232,7 +1240,7 @@ fn r#test_an_existing_tag_on_the_same_commit_is_reused(__args: Args) -> Object {
     let mut r#tmp_path = __args.bind(0, "tmp_path", None);
     let mut r#box = Object::Unbound;
     let mut r#results = Object::Unbound;
-    let __values17 = object::unpack(
+    let __values18 = object::unpack(
         &r#_run_tag_release(Args::new(
             vec![object::local(&r#tmp_path, "tmp_path")],
             vec![(
@@ -1242,20 +1250,20 @@ fn r#test_an_existing_tag_on_the_same_commit_is_reused(__args: Args) -> Object {
         )),
         2,
     );
-    r#results = __values17[0].clone();
-    r#box = __values17[1].clone();
+    r#results = __values18[0].clone();
+    r#box = __values18[1].clone();
     object::assert_(
         &object::call(
             &object::name("builtins.all"),
             Args::new(
                 vec![{
                     let mut __out = Vec::new();
-                    for __item18 in object::iter(&r#_executed(Args::new(
+                    for __item19 in object::iter(&r#_executed(Args::new(
                         vec![object::local(&r#results, "results")],
                         vec![],
                     ))) {
                         let mut r#r = Object::Unbound;
-                        r#r = __item18;
+                        r#r = __item19;
                         __out.push(object::cmp_eq(
                             &object::getattr(&object::local(&r#r, "r"), "exit_code"),
                             &Object::Int(0),
@@ -1266,37 +1274,7 @@ fn r#test_an_existing_tag_on_the_same_commit_is_reused(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_release_workflow_simulation.py:278",
-        None,
-    );
-    object::assert_(
-        &object::not(&object::call(
-            &object::name("builtins.any"),
-            Args::new(
-                vec![{
-                    let mut __out = Vec::new();
-                    for __item19 in object::iter(&object::call_method(
-                        &object::local(&r#box, "box"),
-                        "calls",
-                        Args::new(vec![object::str_("gh")], vec![]),
-                    )) {
-                        let mut r#c = Object::Unbound;
-                        r#c = __item19;
-                        __out.push(object::call_method(
-                            &object::getitem(
-                                &object::getattr(&object::local(&r#c, "c"), "args"),
-                                &Object::Int(1),
-                            ),
-                            "endswith",
-                            Args::new(vec![object::str_("/git/tags")], vec![]),
-                        ));
-                    }
-                    object::list(__out)
-                }],
-                vec![],
-            ),
-        )),
-        "unit/test_release_workflow_simulation.py:279",
+        "unit/test_release_workflow_simulation.py:277",
         None,
     );
     object::assert_(
@@ -1318,6 +1296,36 @@ fn r#test_an_existing_tag_on_the_same_commit_is_reused(__args: Args) -> Object {
                                 &Object::Int(1),
                             ),
                             "endswith",
+                            Args::new(vec![object::str_("/git/tags")], vec![]),
+                        ));
+                    }
+                    object::list(__out)
+                }],
+                vec![],
+            ),
+        )),
+        "unit/test_release_workflow_simulation.py:278",
+        None,
+    );
+    object::assert_(
+        &object::not(&object::call(
+            &object::name("builtins.any"),
+            Args::new(
+                vec![{
+                    let mut __out = Vec::new();
+                    for __item21 in object::iter(&object::call_method(
+                        &object::local(&r#box, "box"),
+                        "calls",
+                        Args::new(vec![object::str_("gh")], vec![]),
+                    )) {
+                        let mut r#c = Object::Unbound;
+                        r#c = __item21;
+                        __out.push(object::call_method(
+                            &object::getitem(
+                                &object::getattr(&object::local(&r#c, "c"), "args"),
+                                &Object::Int(1),
+                            ),
+                            "endswith",
                             Args::new(vec![object::str_("/git/refs")], vec![]),
                         ));
                     }
@@ -1326,7 +1334,7 @@ fn r#test_an_existing_tag_on_the_same_commit_is_reused(__args: Args) -> Object {
                 vec![],
             ),
         )),
-        "unit/test_release_workflow_simulation.py:280",
+        "unit/test_release_workflow_simulation.py:279",
         None,
     );
     object::assert_(
@@ -1341,7 +1349,7 @@ fn r#test_an_existing_tag_on_the_same_commit_is_reused(__args: Args) -> Object {
                 vec![],
             )),
         ),
-        "unit/test_release_workflow_simulation.py:281",
+        "unit/test_release_workflow_simulation.py:280",
         None,
     );
     Object::None
@@ -1352,7 +1360,7 @@ fn r#test_an_existing_tag_on_another_commit_stops_before_any_release(__args: Arg
     let mut r#box = Object::Unbound;
     let mut r#failed = Object::Unbound;
     let mut r#results = Object::Unbound;
-    let __values21 = object::unpack(
+    let __values22 = object::unpack(
         &r#_run_tag_release(Args::new(
             vec![object::local(&r#tmp_path, "tmp_path")],
             vec![(
@@ -1362,8 +1370,8 @@ fn r#test_an_existing_tag_on_another_commit_stops_before_any_release(__args: Arg
         )),
         2,
     );
-    r#results = __values21[0].clone();
-    r#box = __values21[1].clone();
+    r#results = __values22[0].clone();
+    r#box = __values22[1].clone();
     r#failed = r#_step(Args::new(
         vec![
             object::local(&r#results, "results"),
@@ -1376,7 +1384,7 @@ fn r#test_an_existing_tag_on_another_commit_stops_before_any_release(__args: Arg
             &object::getattr(&object::local(&r#failed, "failed"), "exit_code"),
             &Object::Int(1),
         ),
-        "unit/test_release_workflow_simulation.py:290",
+        "unit/test_release_workflow_simulation.py:289",
         None,
     );
     object::assert_(
@@ -1384,7 +1392,7 @@ fn r#test_an_existing_tag_on_another_commit_stops_before_any_release(__args: Arg
             &__const_OTHER_SHA(),
             &object::getattr(&object::local(&r#failed, "failed"), "output"),
         ),
-        "unit/test_release_workflow_simulation.py:291",
+        "unit/test_release_workflow_simulation.py:290",
         None,
     );
     object::assert_(
@@ -1399,7 +1407,7 @@ fn r#test_an_existing_tag_on_another_commit_stops_before_any_release(__args: Arg
                 vec![],
             )),
         ),
-        "unit/test_release_workflow_simulation.py:292",
+        "unit/test_release_workflow_simulation.py:291",
         None,
     );
     object::assert_(
@@ -1411,7 +1419,7 @@ fn r#test_an_existing_tag_on_another_commit_stops_before_any_release(__args: Arg
             ),
             &object::list(vec![]),
         ),
-        "unit/test_release_workflow_simulation.py:293",
+        "unit/test_release_workflow_simulation.py:292",
         None,
     );
     Object::None
@@ -1421,7 +1429,7 @@ fn r#test_an_existing_release_is_not_created_again_but_gets_its_assets(__args: A
     let mut r#tmp_path = __args.bind(0, "tmp_path", None);
     let mut r#box = Object::Unbound;
     let mut r#results = Object::Unbound;
-    let __values22 = object::unpack(
+    let __values23 = object::unpack(
         &r#_run_tag_release(Args::new(
             vec![object::local(&r#tmp_path, "tmp_path")],
             vec![(
@@ -1437,20 +1445,20 @@ fn r#test_an_existing_release_is_not_created_again_but_gets_its_assets(__args: A
         )),
         2,
     );
-    r#results = __values22[0].clone();
-    r#box = __values22[1].clone();
+    r#results = __values23[0].clone();
+    r#box = __values23[1].clone();
     object::assert_(
         &object::call(
             &object::name("builtins.all"),
             Args::new(
                 vec![{
                     let mut __out = Vec::new();
-                    for __item23 in object::iter(&r#_executed(Args::new(
+                    for __item24 in object::iter(&r#_executed(Args::new(
                         vec![object::local(&r#results, "results")],
                         vec![],
                     ))) {
                         let mut r#r = Object::Unbound;
-                        r#r = __item23;
+                        r#r = __item24;
                         __out.push(object::cmp_eq(
                             &object::getattr(&object::local(&r#r, "r"), "exit_code"),
                             &Object::Int(0),
@@ -1461,7 +1469,7 @@ fn r#test_an_existing_release_is_not_created_again_but_gets_its_assets(__args: A
                 vec![],
             ),
         ),
-        "unit/test_release_workflow_simulation.py:303",
+        "unit/test_release_workflow_simulation.py:302",
         None,
     );
     object::assert_(
@@ -1476,7 +1484,7 @@ fn r#test_an_existing_release_is_not_created_again_but_gets_its_assets(__args: A
                 vec![],
             )),
         ),
-        "unit/test_release_workflow_simulation.py:304",
+        "unit/test_release_workflow_simulation.py:303",
         None,
     );
     object::assert_(
@@ -1485,7 +1493,7 @@ fn r#test_an_existing_release_is_not_created_again_but_gets_its_assets(__args: A
             "uploaded_files",
             Args::new(vec![], vec![]),
         ),
-        "unit/test_release_workflow_simulation.py:305",
+        "unit/test_release_workflow_simulation.py:304",
         None,
     );
     object::assert_(
@@ -1500,7 +1508,7 @@ fn r#test_an_existing_release_is_not_created_again_but_gets_its_assets(__args: A
                 vec![],
             )),
         ),
-        "unit/test_release_workflow_simulation.py:306",
+        "unit/test_release_workflow_simulation.py:305",
         None,
     );
     Object::None
@@ -1513,7 +1521,7 @@ fn r#test_upload_failure_keeps_release_as_draft_and_a_retry_publishes_it(__args:
     let mut r#publish_call = Object::Unbound;
     let mut r#retry_box = Object::Unbound;
     let mut r#retry_results = Object::Unbound;
-    let __values24 = object::unpack(
+    let __values25 = object::unpack(
         &r#_run_tag_release(Args::new(
             vec![object::div(
                 &object::local(&r#tmp_path, "tmp_path"),
@@ -1526,8 +1534,8 @@ fn r#test_upload_failure_keeps_release_as_draft_and_a_retry_publishes_it(__args:
         )),
         2,
     );
-    r#failed_results = __values24[0].clone();
-    r#failed_box = __values24[1].clone();
+    r#failed_results = __values25[0].clone();
+    r#failed_box = __values25[1].clone();
     object::assert_(
         &object::cmp_eq(
             &object::getattr(
@@ -1542,7 +1550,7 @@ fn r#test_upload_failure_keeps_release_as_draft_and_a_retry_publishes_it(__args:
             ),
             &Object::Int(1),
         ),
-        "unit/test_release_workflow_simulation.py:317",
+        "unit/test_release_workflow_simulation.py:316",
         None,
     );
     object::assert_(
@@ -1553,13 +1561,13 @@ fn r#test_upload_failure_keeps_release_as_draft_and_a_retry_publishes_it(__args:
                 Args::new(
                     vec![{
                         let mut __out = Vec::new();
-                        for __item25 in object::iter(&object::call_method(
+                        for __item26 in object::iter(&object::call_method(
                             &object::local(&r#failed_box, "failed_box"),
                             "calls",
                             Args::new(vec![object::str_("gh")], vec![]),
                         )) {
                             let mut r#call = Object::Unbound;
-                            r#call = __item25;
+                            r#call = __item26;
                             if !object::truthy(&object::cmp_eq(
                                 &object::slice(
                                     &object::getattr(&object::local(&r#call, "call"), "args"),
@@ -1581,7 +1589,7 @@ fn r#test_upload_failure_keeps_release_as_draft_and_a_retry_publishes_it(__args:
                 ),
             ),
         ),
-        "unit/test_release_workflow_simulation.py:318",
+        "unit/test_release_workflow_simulation.py:317",
         None,
     );
     object::assert_(
@@ -1596,7 +1604,7 @@ fn r#test_upload_failure_keeps_release_as_draft_and_a_retry_publishes_it(__args:
                 vec![],
             )),
         ),
-        "unit/test_release_workflow_simulation.py:323",
+        "unit/test_release_workflow_simulation.py:322",
         None,
     );
     object::assert_(
@@ -1605,11 +1613,11 @@ fn r#test_upload_failure_keeps_release_as_draft_and_a_retry_publishes_it(__args:
             Args::new(
                 vec![{
                     let mut __out = Vec::new();
-                    for __item26 in
+                    for __item27 in
                         object::iter(&object::local(&r#failed_results, "failed_results"))
                     {
                         let mut r#result = Object::Unbound;
-                        r#result = __item26;
+                        r#result = __item27;
                         __out.push(object::cmp_eq(
                             &object::getattr(&object::local(&r#result, "result"), "name"),
                             &object::str_("Publish GitHub Release"),
@@ -1620,10 +1628,10 @@ fn r#test_upload_failure_keeps_release_as_draft_and_a_retry_publishes_it(__args:
                 vec![],
             ),
         )),
-        "unit/test_release_workflow_simulation.py:324",
+        "unit/test_release_workflow_simulation.py:323",
         None,
     );
-    let __values27 = object::unpack(
+    let __values28 = object::unpack(
         &r#_run_tag_release(Args::new(
             vec![object::div(
                 &object::local(&r#tmp_path, "tmp_path"),
@@ -1642,20 +1650,20 @@ fn r#test_upload_failure_keeps_release_as_draft_and_a_retry_publishes_it(__args:
         )),
         2,
     );
-    r#retry_results = __values27[0].clone();
-    r#retry_box = __values27[1].clone();
+    r#retry_results = __values28[0].clone();
+    r#retry_box = __values28[1].clone();
     object::assert_(
         &object::call(
             &object::name("builtins.all"),
             Args::new(
                 vec![{
                     let mut __out = Vec::new();
-                    for __item28 in object::iter(&r#_executed(Args::new(
+                    for __item29 in object::iter(&r#_executed(Args::new(
                         vec![object::local(&r#retry_results, "retry_results")],
                         vec![],
                     ))) {
                         let mut r#result = Object::Unbound;
-                        r#result = __item28;
+                        r#result = __item29;
                         __out.push(object::cmp_eq(
                             &object::getattr(&object::local(&r#result, "result"), "exit_code"),
                             &Object::Int(0),
@@ -1666,7 +1674,7 @@ fn r#test_upload_failure_keeps_release_as_draft_and_a_retry_publishes_it(__args:
                 vec![],
             ),
         ),
-        "unit/test_release_workflow_simulation.py:331",
+        "unit/test_release_workflow_simulation.py:330",
         None,
     );
     r#publish_call = object::call(
@@ -1674,13 +1682,13 @@ fn r#test_upload_failure_keeps_release_as_draft_and_a_retry_publishes_it(__args:
         Args::new(
             vec![{
                 let mut __out = Vec::new();
-                for __item29 in object::iter(&object::call_method(
+                for __item30 in object::iter(&object::call_method(
                     &object::local(&r#retry_box, "retry_box"),
                     "calls",
                     Args::new(vec![object::str_("gh")], vec![]),
                 )) {
                     let mut r#call = Object::Unbound;
-                    r#call = __item29;
+                    r#call = __item30;
                     if !object::truthy(&object::cmp_eq(
                         &object::slice(
                             &object::getattr(&object::local(&r#call, "call"), "args"),
@@ -1703,7 +1711,7 @@ fn r#test_upload_failure_keeps_release_as_draft_and_a_retry_publishes_it(__args:
             &object::str_("--draft=false"),
             &object::getattr(&object::local(&r#publish_call, "publish_call"), "args"),
         ),
-        "unit/test_release_workflow_simulation.py:335",
+        "unit/test_release_workflow_simulation.py:334",
         None,
     );
     Object::None
@@ -1713,15 +1721,15 @@ fn r#test_without_installers_the_job_fails_before_touching_github(__args: Args) 
     let mut r#tmp_path = __args.bind(0, "tmp_path", None);
     let mut r#box = Object::Unbound;
     let mut r#results = Object::Unbound;
-    let __values30 = object::unpack(
+    let __values31 = object::unpack(
         &r#_run_tag_release(Args::new(
             vec![object::local(&r#tmp_path, "tmp_path")],
             vec![("files", __const_NOISE())],
         )),
         2,
     );
-    r#results = __values30[0].clone();
-    r#box = __values30[1].clone();
+    r#results = __values31[0].clone();
+    r#box = __values31[1].clone();
     object::assert_(
         &object::cmp_eq(
             &object::getattr(
@@ -1736,7 +1744,7 @@ fn r#test_without_installers_the_job_fails_before_touching_github(__args: Args) 
             ),
             &Object::Int(1),
         ),
-        "unit/test_release_workflow_simulation.py:343",
+        "unit/test_release_workflow_simulation.py:342",
         None,
     );
     object::assert_(
@@ -1748,7 +1756,7 @@ fn r#test_without_installers_the_job_fails_before_touching_github(__args: Args) 
             ),
             &object::list(vec![]),
         ),
-        "unit/test_release_workflow_simulation.py:344",
+        "unit/test_release_workflow_simulation.py:343",
         None,
     );
     Object::None
@@ -1758,15 +1766,15 @@ fn r#test_every_attached_name_is_safe_for_the_upload_glob(__args: Args) -> Objec
     let mut r#tmp_path = __args.bind(0, "tmp_path", None);
     let mut r#box = Object::Unbound;
     let mut r#results = Object::Unbound;
-    let __values31 = object::unpack(
+    let __values32 = object::unpack(
         &r#_run_tag_release(Args::new(
             vec![object::local(&r#tmp_path, "tmp_path")],
             vec![],
         )),
         2,
     );
-    r#results = __values31[0].clone();
-    r#box = __values31[1].clone();
+    r#results = __values32[0].clone();
+    r#box = __values32[1].clone();
     object::assert_(
         &object::cmp_eq(
             &object::getattr(
@@ -1781,7 +1789,7 @@ fn r#test_every_attached_name_is_safe_for_the_upload_glob(__args: Args) -> Objec
             ),
             &Object::Int(0),
         ),
-        "unit/test_release_workflow_simulation.py:351",
+        "unit/test_release_workflow_simulation.py:350",
         None,
     );
     object::assert_(
@@ -1790,21 +1798,21 @@ fn r#test_every_attached_name_is_safe_for_the_upload_glob(__args: Args) -> Objec
             Args::new(
                 vec![{
                     let mut __out = Vec::new();
-                    for __item32 in object::iter(&object::call_method(
+                    for __item33 in object::iter(&object::call_method(
                         &object::local(&r#box, "box"),
                         "uploaded_files",
                         Args::new(vec![], vec![]),
                     )) {
                         let mut r#name = Object::Unbound;
-                        r#name = __item32;
+                        r#name = __item33;
                         __out.push(object::call(
                             &object::name("builtins.all"),
                             Args::new(
                                 vec![{
                                     let mut __out = Vec::new();
-                                    for __item33 in object::iter(&object::local(&r#name, "name")) {
+                                    for __item34 in object::iter(&object::local(&r#name, "name")) {
                                         let mut r#char = Object::Unbound;
-                                        r#char = __item33;
+                                        r#char = __item34;
                                         __out.push({
                                             let __left = object::call_method(
                                                 &object::local(&r#char, "char"),
@@ -1832,7 +1840,7 @@ fn r#test_every_attached_name_is_safe_for_the_upload_glob(__args: Args) -> Objec
                 vec![],
             ),
         ),
-        "unit/test_release_workflow_simulation.py:352",
+        "unit/test_release_workflow_simulation.py:351",
         None,
     );
     Object::None
@@ -1844,33 +1852,33 @@ fn r#test_a_default_token_is_used_for_tag_and_release_when_no_release_token_exis
     let mut r#tmp_path = __args.bind(0, "tmp_path", None);
     let mut ___ = Object::Unbound;
     let mut r#box = Object::Unbound;
-    let __values34 = object::unpack(
+    let __values35 = object::unpack(
         &r#_run_tag_release(Args::new(
             vec![object::local(&r#tmp_path, "tmp_path")],
             vec![],
         )),
         2,
     );
-    ___ = __values34[0].clone();
-    r#box = __values34[1].clone();
+    ___ = __values35[0].clone();
+    r#box = __values35[1].clone();
     object::assert_(
         &object::cmp_eq(
             &{
                 let mut __out = Vec::new();
-                for __item35 in object::iter(&object::call_method(
+                for __item36 in object::iter(&object::call_method(
                     &object::local(&r#box, "box"),
                     "calls",
                     Args::new(vec![object::str_("gh")], vec![]),
                 )) {
                     let mut r#call = Object::Unbound;
-                    r#call = __item35;
+                    r#call = __item36;
                     __out.push(object::getattr(&object::local(&r#call, "call"), "token"));
                 }
                 object::set(__out)
             },
             &object::set(vec![__const_DEFAULT_TOKEN()]),
         ),
-        "unit/test_release_workflow_simulation.py:363",
+        "unit/test_release_workflow_simulation.py:362",
         None,
     );
     Object::None
@@ -1881,7 +1889,7 @@ fn r#test_diverged_workflows_warn_and_the_release_token_takes_over(__args: Args)
     let mut r#box = Object::Unbound;
     let mut r#by_verb = Object::Unbound;
     let mut r#results = Object::Unbound;
-    let __values36 = object::unpack(
+    let __values37 = object::unpack(
         &r#_run_tag_release(Args::new(
             vec![object::local(&r#tmp_path, "tmp_path")],
             vec![
@@ -1894,20 +1902,20 @@ fn r#test_diverged_workflows_warn_and_the_release_token_takes_over(__args: Args)
         )),
         2,
     );
-    r#results = __values36[0].clone();
-    r#box = __values36[1].clone();
+    r#results = __values37[0].clone();
+    r#box = __values37[1].clone();
     object::assert_(
         &object::call(
             &object::name("builtins.all"),
             Args::new(
                 vec![{
                     let mut __out = Vec::new();
-                    for __item37 in object::iter(&r#_executed(Args::new(
+                    for __item38 in object::iter(&r#_executed(Args::new(
                         vec![object::local(&r#results, "results")],
                         vec![],
                     ))) {
                         let mut r#r = Object::Unbound;
-                        r#r = __item37;
+                        r#r = __item38;
                         __out.push(object::cmp_eq(
                             &object::getattr(&object::local(&r#r, "r"), "exit_code"),
                             &Object::Int(0),
@@ -1918,18 +1926,18 @@ fn r#test_diverged_workflows_warn_and_the_release_token_takes_over(__args: Args)
                 vec![],
             ),
         ),
-        "unit/test_release_workflow_simulation.py:373",
+        "unit/test_release_workflow_simulation.py:372",
         None,
     );
     r#by_verb = {
         let mut __out = Vec::new();
-        for __item38 in object::iter(&object::call_method(
+        for __item39 in object::iter(&object::call_method(
             &object::local(&r#box, "box"),
             "calls",
             Args::new(vec![object::str_("gh")], vec![]),
         )) {
             let mut r#c = Object::Unbound;
-            r#c = __item38;
+            r#c = __item39;
             __out.push((
                 object::call_method(
                     &object::str_(" "),
@@ -1956,7 +1964,7 @@ fn r#test_diverged_workflows_warn_and_the_release_token_takes_over(__args: Args)
             ),
             &__const_RELEASE_TOKEN(),
         ),
-        "unit/test_release_workflow_simulation.py:375",
+        "unit/test_release_workflow_simulation.py:374",
         None,
     );
     object::assert_(
@@ -1967,7 +1975,7 @@ fn r#test_diverged_workflows_warn_and_the_release_token_takes_over(__args: Args)
             ),
             &__const_RELEASE_TOKEN(),
         ),
-        "unit/test_release_workflow_simulation.py:376",
+        "unit/test_release_workflow_simulation.py:375",
         None,
     );
     object::assert_(
@@ -1982,18 +1990,140 @@ fn r#test_diverged_workflows_warn_and_the_release_token_takes_over(__args: Args)
             ),
             &__const_RELEASE_TOKEN(),
         ),
-        "unit/test_release_workflow_simulation.py:377",
+        "unit/test_release_workflow_simulation.py:376",
+        None,
+    );
+    object::assert_(
+        &object::not_in(
+            &object::str_("workflow run"),
+            &object::local(&r#by_verb, "by_verb"),
+        ),
+        "unit/test_release_workflow_simulation.py:378",
+        None,
+    );
+    Object::None
+}
+
+fn r#test_release_line_rotation_is_a_job_in_the_release_workflow(__args: Args) -> Object {
+    let mut r#rotation = Object::Unbound;
+    let mut r#workflow = Object::Unbound;
+    r#workflow = object::call(
+        &object::name("yaml.safe_load"),
+        Args::new(
+            vec![object::call_method(
+                &__const_WORKFLOW(),
+                "read_text",
+                Args::new(vec![], vec![("encoding", object::str_("utf-8"))]),
+            )],
+            vec![],
+        ),
+    );
+    r#rotation = object::getitem(
+        &object::getitem(
+            &object::local(&r#workflow, "workflow"),
+            &object::str_("jobs"),
+        ),
+        &object::str_("release-line-rotation"),
+    );
+    object::assert_(
+        &object::cmp_eq(
+            &object::getitem(
+                &object::local(&r#rotation, "rotation"),
+                &object::str_("needs"),
+            ),
+            &object::list(vec![object::str_("tag-release")]),
+        ),
+        "unit/test_release_workflow_simulation.py:388",
         None,
     );
     object::assert_(
         &object::cmp_eq(
             &object::getitem(
-                &object::local(&r#by_verb, "by_verb"),
-                &object::str_("workflow run"),
+                &object::local(&r#rotation, "rotation"),
+                &object::str_("runs-on"),
             ),
-            &__const_DEFAULT_TOKEN(),
+            &object::str_("ubuntu-24.04"),
         ),
-        "unit/test_release_workflow_simulation.py:379",
+        "unit/test_release_workflow_simulation.py:389",
+        None,
+    );
+    object::assert_(
+        &object::not_in(
+            &object::str_("uses"),
+            &object::local(&r#rotation, "rotation"),
+        ),
+        "unit/test_release_workflow_simulation.py:390",
+        None,
+    );
+    object::assert_(
+        &object::cmp_eq(
+            &object::getitem(
+                &object::getitem(
+                    &object::local(&r#rotation, "rotation"),
+                    &object::str_("permissions"),
+                ),
+                &object::str_("actions"),
+            ),
+            &object::str_("write"),
+        ),
+        "unit/test_release_workflow_simulation.py:391",
+        None,
+    );
+    object::assert_(
+        &object::cmp_eq(
+            &object::getitem(
+                &object::getitem(
+                    &object::local(&r#rotation, "rotation"),
+                    &object::str_("permissions"),
+                ),
+                &object::str_("contents"),
+            ),
+            &object::str_("write"),
+        ),
+        "unit/test_release_workflow_simulation.py:392",
+        None,
+    );
+    object::assert_(
+        &object::cmp_eq(
+            &object::getitem(
+                &object::getitem(
+                    &object::local(&r#rotation, "rotation"),
+                    &object::str_("permissions"),
+                ),
+                &object::str_("issues"),
+            ),
+            &object::str_("write"),
+        ),
+        "unit/test_release_workflow_simulation.py:393",
+        None,
+    );
+    object::assert_(
+        &object::cmp_eq(
+            &object::getitem(
+                &object::getitem(
+                    &object::local(&r#rotation, "rotation"),
+                    &object::str_("permissions"),
+                ),
+                &object::str_("pull-requests"),
+            ),
+            &object::str_("write"),
+        ),
+        "unit/test_release_workflow_simulation.py:394",
+        None,
+    );
+    object::assert_(
+        &object::not(&object::call_method(
+            &object::div(
+                &object::div(
+                    &object::div(&__const_REPO_ROOT(), &object::str_(".github")),
+                    &object::str_("workflows"),
+                ),
+                &object::str_("rotate-release-lines.yml"),
+            ),
+            "exists",
+            Args::new(vec![], vec![]),
+        )),
+        "unit/test_release_workflow_simulation.py:395",
         None,
     );
     Object::None
@@ -2004,7 +2134,7 @@ fn r#test_diverged_workflows_without_a_release_token_warn_but_still_try(__args: 
     let mut r#box = Object::Unbound;
     let mut r#guard = Object::Unbound;
     let mut r#results = Object::Unbound;
-    let __values39 = object::unpack(
+    let __values40 = object::unpack(
         &r#_run_tag_release(Args::new(
             vec![object::local(&r#tmp_path, "tmp_path")],
             vec![(
@@ -2014,8 +2144,8 @@ fn r#test_diverged_workflows_without_a_release_token_warn_but_still_try(__args: 
         )),
         2,
     );
-    r#results = __values39[0].clone();
-    r#box = __values39[1].clone();
+    r#results = __values40[0].clone();
+    r#box = __values40[1].clone();
     r#guard = r#_step(Args::new(
         vec![
             object::local(&r#results, "results"),
@@ -2028,7 +2158,7 @@ fn r#test_diverged_workflows_without_a_release_token_warn_but_still_try(__args: 
             &object::getattr(&object::local(&r#guard, "guard"), "exit_code"),
             &Object::Int(0),
         ),
-        "unit/test_release_workflow_simulation.py:388",
+        "unit/test_release_workflow_simulation.py:406",
         None,
     );
     object::assert_(
@@ -2036,7 +2166,7 @@ fn r#test_diverged_workflows_without_a_release_token_warn_but_still_try(__args: 
             &object::str_("::warning::"),
             &object::getattr(&object::local(&r#guard, "guard"), "output"),
         ),
-        "unit/test_release_workflow_simulation.py:389",
+        "unit/test_release_workflow_simulation.py:407",
         None,
     );
     object::assert_(
@@ -2044,27 +2174,27 @@ fn r#test_diverged_workflows_without_a_release_token_warn_but_still_try(__args: 
             &object::str_("RELEASE_TAG_TOKEN"),
             &object::getattr(&object::local(&r#guard, "guard"), "output"),
         ),
-        "unit/test_release_workflow_simulation.py:390",
+        "unit/test_release_workflow_simulation.py:408",
         None,
     );
     object::assert_(
         &object::cmp_eq(
             &{
                 let mut __out = Vec::new();
-                for __item40 in object::iter(&object::call_method(
+                for __item41 in object::iter(&object::call_method(
                     &object::local(&r#box, "box"),
                     "calls",
                     Args::new(vec![object::str_("gh")], vec![]),
                 )) {
                     let mut r#call = Object::Unbound;
-                    r#call = __item40;
+                    r#call = __item41;
                     __out.push(object::getattr(&object::local(&r#call, "call"), "token"));
                 }
                 object::set(__out)
             },
             &object::set(vec![__const_DEFAULT_TOKEN()]),
         ),
-        "unit/test_release_workflow_simulation.py:391",
+        "unit/test_release_workflow_simulation.py:409",
         None,
     );
     Object::None
@@ -2074,15 +2204,15 @@ fn r#test_matching_workflows_do_not_warn(__args: Args) -> Object {
     let mut r#tmp_path = __args.bind(0, "tmp_path", None);
     let mut ___ = Object::Unbound;
     let mut r#results = Object::Unbound;
-    let __values41 = object::unpack(
+    let __values42 = object::unpack(
         &r#_run_tag_release(Args::new(
             vec![object::local(&r#tmp_path, "tmp_path")],
             vec![],
         )),
         2,
     );
-    r#results = __values41[0].clone();
-    ___ = __values41[1].clone();
+    r#results = __values42[0].clone();
+    ___ = __values42[1].clone();
     object::assert_(
         &object::not_in(
             &object::str_("::warning::"),
@@ -2097,7 +2227,7 @@ fn r#test_matching_workflows_do_not_warn(__args: Args) -> Object {
                 "output",
             ),
         ),
-        "unit/test_release_workflow_simulation.py:397",
+        "unit/test_release_workflow_simulation.py:415",
         None,
     );
     Object::None
@@ -2111,9 +2241,9 @@ fn r#test_a_gh_call_without_a_rule_fails_the_simulation(__args: Args) -> Object 
     let mut r#rules = Object::Unbound;
     r#rules = {
         let mut __out = Vec::new();
-        for __item42 in object::iter(&r#_gh_rules(Args::new(vec![], vec![]))) {
+        for __item43 in object::iter(&r#_gh_rules(Args::new(vec![], vec![]))) {
             let mut r#rule = Object::Unbound;
-            r#rule = __item42;
+            r#rule = __item43;
             if !object::truthy(&object::cmp_ne(
                 &object::slice(
                     &object::getattr(&object::local(&r#rule, "rule"), "args"),
@@ -2128,15 +2258,15 @@ fn r#test_a_gh_call_without_a_rule_fails_the_simulation(__args: Args) -> Object 
         }
         object::list(__out)
     };
-    let __values43 = object::unpack(
+    let __values44 = object::unpack(
         &r#_run_tag_release(Args::new(
             vec![object::local(&r#tmp_path, "tmp_path")],
             vec![("rules", object::local(&r#rules, "rules"))],
         )),
         2,
     );
-    r#results = __values43[0].clone();
-    ___ = __values43[1].clone();
+    r#results = __values44[0].clone();
+    ___ = __values44[1].clone();
     r#created = r#_step(Args::new(
         vec![
             object::local(&r#results, "results"),
@@ -2149,7 +2279,7 @@ fn r#test_a_gh_call_without_a_rule_fails_the_simulation(__args: Args) -> Object 
             &object::getattr(&object::local(&r#created, "created"), "exit_code"),
             &Object::Int(97),
         ),
-        "unit/test_release_workflow_simulation.py:409",
+        "unit/test_release_workflow_simulation.py:427",
         None,
     );
     object::assert_(
@@ -2157,7 +2287,7 @@ fn r#test_a_gh_call_without_a_rule_fails_the_simulation(__args: Args) -> Object 
             &object::str_("sem regra"),
             &object::getattr(&object::local(&r#created, "created"), "output"),
         ),
-        "unit/test_release_workflow_simulation.py:410",
+        "unit/test_release_workflow_simulation.py:428",
         None,
     );
     Object::None
@@ -2168,7 +2298,7 @@ fn r#test_tag_lookup_server_error_aborts_without_creating_a_tag(__args: Args) ->
     let mut r#box = Object::Unbound;
     let mut r#failed = Object::Unbound;
     let mut r#results = Object::Unbound;
-    let __values44 = object::unpack(
+    let __values45 = object::unpack(
         &r#_run_tag_release(Args::new(
             vec![object::local(&r#tmp_path, "tmp_path")],
             vec![(
@@ -2184,8 +2314,8 @@ fn r#test_tag_lookup_server_error_aborts_without_creating_a_tag(__args: Args) ->
         )),
         2,
     );
-    r#results = __values44[0].clone();
-    r#box = __values44[1].clone();
+    r#results = __values45[0].clone();
+    r#box = __values45[1].clone();
     r#failed = r#_step(Args::new(
         vec![
             object::local(&r#results, "results"),
@@ -2198,7 +2328,7 @@ fn r#test_tag_lookup_server_error_aborts_without_creating_a_tag(__args: Args) ->
             &object::getattr(&object::local(&r#failed, "failed"), "exit_code"),
             &Object::Int(0),
         ),
-        "unit/test_release_workflow_simulation.py:422",
+        "unit/test_release_workflow_simulation.py:440",
         None,
     );
     object::assert_(
@@ -2206,37 +2336,7 @@ fn r#test_tag_lookup_server_error_aborts_without_creating_a_tag(__args: Args) ->
             &object::str_("HTTP 503"),
             &object::getattr(&object::local(&r#failed, "failed"), "output"),
         ),
-        "unit/test_release_workflow_simulation.py:423",
-        None,
-    );
-    object::assert_(
-        &object::not(&object::call(
-            &object::name("builtins.any"),
-            Args::new(
-                vec![{
-                    let mut __out = Vec::new();
-                    for __item45 in object::iter(&object::call_method(
-                        &object::local(&r#box, "box"),
-                        "calls",
-                        Args::new(vec![object::str_("gh")], vec![]),
-                    )) {
-                        let mut r#call = Object::Unbound;
-                        r#call = __item45;
-                        __out.push(object::call_method(
-                            &object::getitem(
-                                &object::getattr(&object::local(&r#call, "call"), "args"),
-                                &Object::Int(1),
-                            ),
-                            "endswith",
-                            Args::new(vec![object::str_("/git/tags")], vec![]),
-                        ));
-                    }
-                    object::list(__out)
-                }],
-                vec![],
-            ),
-        )),
-        "unit/test_release_workflow_simulation.py:424",
+        "unit/test_release_workflow_simulation.py:441",
         None,
     );
     object::assert_(
@@ -2258,6 +2358,36 @@ fn r#test_tag_lookup_server_error_aborts_without_creating_a_tag(__args: Args) ->
                                 &Object::Int(1),
                             ),
                             "endswith",
+                            Args::new(vec![object::str_("/git/tags")], vec![]),
+                        ));
+                    }
+                    object::list(__out)
+                }],
+                vec![],
+            ),
+        )),
+        "unit/test_release_workflow_simulation.py:442",
+        None,
+    );
+    object::assert_(
+        &object::not(&object::call(
+            &object::name("builtins.any"),
+            Args::new(
+                vec![{
+                    let mut __out = Vec::new();
+                    for __item47 in object::iter(&object::call_method(
+                        &object::local(&r#box, "box"),
+                        "calls",
+                        Args::new(vec![object::str_("gh")], vec![]),
+                    )) {
+                        let mut r#call = Object::Unbound;
+                        r#call = __item47;
+                        __out.push(object::call_method(
+                            &object::getitem(
+                                &object::getattr(&object::local(&r#call, "call"), "args"),
+                                &Object::Int(1),
+                            ),
+                            "endswith",
                             Args::new(vec![object::str_("/git/refs")], vec![]),
                         ));
                     }
@@ -2266,7 +2396,7 @@ fn r#test_tag_lookup_server_error_aborts_without_creating_a_tag(__args: Args) ->
                 vec![],
             ),
         )),
-        "unit/test_release_workflow_simulation.py:425",
+        "unit/test_release_workflow_simulation.py:443",
         None,
     );
     Object::None
@@ -2353,27 +2483,27 @@ fn r#test_the_update_channel_publishes_only_a_manifest_that_points_to_the_releas
     let mut r#box = Object::Unbound;
     let mut r#publish = Object::Unbound;
     let mut r#results = Object::Unbound;
-    let __values47 = object::unpack(
+    let __values48 = object::unpack(
         &r#_run_publish(Args::new(
             vec![object::local(&r#tmp_path, "tmp_path")],
             vec![],
         )),
         2,
     );
-    r#results = __values47[0].clone();
-    r#box = __values47[1].clone();
+    r#results = __values48[0].clone();
+    r#box = __values48[1].clone();
     object::assert_(
         &object::call(
             &object::name("builtins.all"),
             Args::new(
                 vec![{
                     let mut __out = Vec::new();
-                    for __item48 in object::iter(&r#_executed(Args::new(
+                    for __item49 in object::iter(&r#_executed(Args::new(
                         vec![object::local(&r#results, "results")],
                         vec![],
                     ))) {
                         let mut r#r = Object::Unbound;
-                        r#r = __item48;
+                        r#r = __item49;
                         __out.push(object::cmp_eq(
                             &object::getattr(&object::local(&r#r, "r"), "exit_code"),
                             &Object::Int(0),
@@ -2384,19 +2514,19 @@ fn r#test_the_update_channel_publishes_only_a_manifest_that_points_to_the_releas
                 vec![],
             ),
         ),
-        "unit/test_release_workflow_simulation.py:452",
+        "unit/test_release_workflow_simulation.py:470",
         None,
     );
-    let __values50 = object::unpack(
+    let __values51 = object::unpack(
         &{
             let mut __out = Vec::new();
-            for __item49 in object::iter(&object::call_method(
+            for __item50 in object::iter(&object::call_method(
                 &object::local(&r#box, "box"),
                 "calls",
                 Args::new(vec![object::str_("pnpm")], vec![]),
             )) {
                 let mut r#c = Object::Unbound;
-                r#c = __item49;
+                r#c = __item50;
                 if !object::truthy(&object::cmp_eq(
                     &object::slice(
                         &object::getattr(&object::local(&r#c, "c"), "args"),
@@ -2413,13 +2543,13 @@ fn r#test_the_update_channel_publishes_only_a_manifest_that_points_to_the_releas
         },
         1,
     );
-    r#publish = __values50[0].clone();
+    r#publish = __values51[0].clone();
     object::assert_(
         &object::in_(
             &object::str_("--channel=latest"),
             &object::getattr(&object::local(&r#publish, "publish"), "args"),
         ),
-        "unit/test_release_workflow_simulation.py:454",
+        "unit/test_release_workflow_simulation.py:472",
         None,
     );
     object::assert_(
@@ -2427,7 +2557,7 @@ fn r#test_the_update_channel_publishes_only_a_manifest_that_points_to_the_releas
             &object::str_("--version=0.1.24"),
             &object::getattr(&object::local(&r#publish, "publish"), "args"),
         ),
-        "unit/test_release_workflow_simulation.py:455",
+        "unit/test_release_workflow_simulation.py:473",
         None,
     );
     object::assert_(
@@ -2439,7 +2569,7 @@ fn r#test_the_update_channel_publishes_only_a_manifest_that_points_to_the_releas
             ]),
             &object::getattr(&object::local(&r#publish, "publish"), "args"),
         ),
-        "unit/test_release_workflow_simulation.py:456",
+        "unit/test_release_workflow_simulation.py:474",
         None,
     );
     object::assert_(
@@ -2448,12 +2578,12 @@ fn r#test_the_update_channel_publishes_only_a_manifest_that_points_to_the_releas
             Args::new(
                 vec![{
                     let mut __out = Vec::new();
-                    for __item51 in object::iter(&object::getattr(
+                    for __item52 in object::iter(&object::getattr(
                         &object::local(&r#publish, "publish"),
                         "args",
                     )) {
                         let mut r#arg = Object::Unbound;
-                        r#arg = __item51;
+                        r#arg = __item52;
                         __out.push(object::call_method(
                             &object::local(&r#arg, "arg"),
                             "startswith",
@@ -2465,7 +2595,7 @@ fn r#test_the_update_channel_publishes_only_a_manifest_that_points_to_the_releas
                 vec![],
             ),
         ),
-        "unit/test_release_workflow_simulation.py:459",
+        "unit/test_release_workflow_simulation.py:477",
         None,
     );
     object::assert_(
@@ -2477,7 +2607,7 @@ fn r#test_the_update_channel_publishes_only_a_manifest_that_points_to_the_releas
             ),
             &object::list(vec![]),
         ),
-        "unit/test_release_workflow_simulation.py:460",
+        "unit/test_release_workflow_simulation.py:478",
         None,
     );
     Object::None
@@ -2510,7 +2640,7 @@ fn r#test_the_manifest_is_published_only_after_the_release_exists(__args: Args) 
                 &object::str_("needs"),
             ),
         ),
-        "unit/test_release_workflow_simulation.py:468",
+        "unit/test_release_workflow_simulation.py:486",
         None,
     );
     object::assert_(
@@ -2524,7 +2654,7 @@ fn r#test_the_manifest_is_published_only_after_the_release_exists(__args: Args) 
                 &object::str_("needs"),
             ),
         ),
-        "unit/test_release_workflow_simulation.py:469",
+        "unit/test_release_workflow_simulation.py:487",
         None,
     );
     Object::None
@@ -2554,7 +2684,7 @@ fn r#test_pr_maintenance_filter_runs_for_every_event(__args: Args) -> Object {
                 &object::str_("pr_maintenance"),
             ),
         ),
-        "unit/test_release_workflow_simulation.py:478",
+        "unit/test_release_workflow_simulation.py:496",
         None,
     );
     object::assert_(
@@ -2565,7 +2695,7 @@ fn r#test_pr_maintenance_filter_runs_for_every_event(__args: Args) -> Object {
                 &object::str_("needs"),
             ),
         ),
-        "unit/test_release_workflow_simulation.py:479",
+        "unit/test_release_workflow_simulation.py:497",
         None,
     );
     object::assert_(
@@ -2576,7 +2706,7 @@ fn r#test_pr_maintenance_filter_runs_for_every_event(__args: Args) -> Object {
                 &object::str_("if"),
             ),
         ),
-        "unit/test_release_workflow_simulation.py:480",
+        "unit/test_release_workflow_simulation.py:498",
         None,
     );
     object::assert_(
@@ -2587,7 +2717,7 @@ fn r#test_pr_maintenance_filter_runs_for_every_event(__args: Args) -> Object {
                 &object::str_("needs"),
             ),
         ),
-        "unit/test_release_workflow_simulation.py:481",
+        "unit/test_release_workflow_simulation.py:499",
         None,
     );
     object::assert_(
@@ -2598,7 +2728,7 @@ fn r#test_pr_maintenance_filter_runs_for_every_event(__args: Args) -> Object {
                 &object::str_("if"),
             ),
         ),
-        "unit/test_release_workflow_simulation.py:482",
+        "unit/test_release_workflow_simulation.py:500",
         None,
     );
     Object::None
@@ -2632,7 +2762,7 @@ fn r#test_release_jobs_run_only_for_a_promotion_on_master(__args: Args) -> Objec
             &object::str_("github.ref == 'refs/heads/master'"),
             &object::local(&r#condition, "condition"),
         ),
-        "unit/test_release_workflow_simulation.py:491",
+        "unit/test_release_workflow_simulation.py:509",
         None,
     );
     object::assert_(
@@ -2640,7 +2770,7 @@ fn r#test_release_jobs_run_only_for_a_promotion_on_master(__args: Args) -> Objec
             &object::str_("needs.release-trigger.outputs.is_release == 'true'"),
             &object::local(&r#condition, "condition"),
         ),
-        "unit/test_release_workflow_simulation.py:492",
+        "unit/test_release_workflow_simulation.py:510",
         None,
     );
     object::assert_(
@@ -2648,7 +2778,7 @@ fn r#test_release_jobs_run_only_for_a_promotion_on_master(__args: Args) -> Objec
             &object::str_("workflow_dispatch"),
             &object::local(&r#condition, "condition"),
         ),
-        "unit/test_release_workflow_simulation.py:493",
+        "unit/test_release_workflow_simulation.py:511",
         None,
     );
     Object::None
@@ -2726,7 +2856,7 @@ fn r#test_master_release_pushes_are_not_cancelled_or_coalesced(__args: Args) -> 
             &object::local(&r#first_group, "first_group"),
             &object::local(&r#second_group, "second_group"),
         ),
-        "unit/test_release_workflow_simulation.py:519",
+        "unit/test_release_workflow_simulation.py:537",
         None,
     );
     object::assert_(
@@ -2751,7 +2881,7 @@ fn r#test_master_release_pushes_are_not_cancelled_or_coalesced(__args: Args) -> 
             ),
             &Object::Bool(false),
         ),
-        "unit/test_release_workflow_simulation.py:520",
+        "unit/test_release_workflow_simulation.py:538",
         None,
     );
     object::assert_(
@@ -2776,7 +2906,7 @@ fn r#test_master_release_pushes_are_not_cancelled_or_coalesced(__args: Args) -> 
             ),
             &Object::Bool(false),
         ),
-        "unit/test_release_workflow_simulation.py:526",
+        "unit/test_release_workflow_simulation.py:544",
         None,
     );
     Object::None
@@ -2959,6 +3089,20 @@ mod cases {
                 r#test_diverged_workflows_warn_and_the_release_token_takes_over(Args::new(
                     vec![],
                     vec![("tmp_path", __fixture_tmp_path.clone())],
+                ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_test_release_line_rotation_is_a_job_in_the_release_workflow() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_release_workflow_simulation.py::test_release_line_rotation_is_a_job_in_the_release_workflow",
+            || {
+                r#test_release_line_rotation_is_a_job_in_the_release_workflow(Args::new(
+                    vec![],
+                    vec![],
                 ))
             },
         );
