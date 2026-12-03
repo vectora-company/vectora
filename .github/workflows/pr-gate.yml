@@ -421,7 +421,9 @@ jobs:
           fi
       - name: Instala cargo-machete
         if: ${{ steps.rust-scope.outputs.changed == 'true' }}
-        run: cargo install cargo-machete --locked
+        run: |
+          cargo install cargo-machete --locked
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
       # Roda os mesmos hooks do commit local, só nos arquivos que o PR altera.
       - name: Executa o pre-commit
         env:
