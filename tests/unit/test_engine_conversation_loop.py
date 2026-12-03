@@ -496,7 +496,15 @@ async def test_disabled_decision_surface_reaches_executor_without_model_call(
                     ],
                     [
                         _text_chunk("done"),
-                        VMessageChunk(usage={"cost_usd": 0.0012}),
+                        VMessageChunk(
+                            usage={
+                                "input_tokens": 120,
+                                "output_tokens": 12,
+                                "cached_input_tokens": 100,
+                                "cache_write_tokens": 20,
+                                "cost_usd": 0.0012,
+                            }
+                        ),
                     ],
                 ]
             ),
@@ -509,6 +517,18 @@ async def test_disabled_decision_surface_reaches_executor_without_model_call(
         assert effects == [("expected", ctx.run_id)]
         run = await session_store.get_agent_run(ctx.run_id)
         assert run is not None
+        cache_evidence = [
+            item for item in run.evidence if item.get("kind") == "context_cache"
+        ]
+        assert len(cache_evidence) == 2
+        assert cache_evidence[-1]["status"] == "hit"
+        assert cache_evidence[-1]["cached_input_tokens"] == 100
+        assert cache_evidence[-1]["cache_write_tokens"] == 20
+        assert cache_evidence[-1]["input_tokens"] == 120
+        assert cache_evidence[-1]["output_tokens"] == 12
+        assert cache_evidence[-1]["invalidated"] is False
+        assert "effect recorded" not in json.dumps(cache_evidence)
+        assert "/" not in str(cache_evidence[-1]["namespace"])
         metrics = [
             item for item in run.evidence if item.get("type") == "evaluation_metric"
         ]
