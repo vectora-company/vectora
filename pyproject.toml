@@ -15,45 +15,45 @@ requires-python = ">=3.13"
 classifiers = ["Private :: Do Not Upload"]
 
 dependencies = [
-    "fastapi>=0.163.2",
+    "fastapi>=0.165.0",
     "defusedxml>=0.7.1",
-    "uvicorn[standard]>=0.54.0",
-    "pydantic>=2.14.3",
-    "pydantic-settings>=2.16.3",
+    "uvicorn[standard]>=0.55.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
     "aiosqlite>=0.22.1",
-    "lancedb>=0.41.0 ; (sys_platform != 'darwin' or platform_machine != 'x86_64') and (sys_platform != 'win32' or platform_machine != 'ARM64')",
+    "lancedb>=0.42.1 ; (sys_platform != 'darwin' or platform_machine != 'x86_64') and (sys_platform != 'win32' or platform_machine != 'ARM64')",
     "pyarrow>=26.0.1",
     "sqlalchemy>=2.1.9",
     "mcp>=2.3.0",
     # mcp.cli.cli importa typer incondicionalmente — não é dependência
     # opcional de fato apesar do extra "cli" do pacote; sem isso o build
     # nativo (PyInstaller collect_all('mcp')) quebra com ModuleNotFoundError.
-    "typer>=0.29.1",
+    "typer>=0.29.3",
     "rich>=15.0.0",
     "rank-bm25>=0.2.2",
     "python-dotenv>=1.2.4",
     "pathspec>=1.1.1",
-    "watchdog>=7.1.0",
+    "watchdog>=7.1.1",
     "tiktoken>=0.14.0",
-    "pandas>=3.1.1",
+    "pandas>=3.1.2",
     "argon2-cffi>=25.1.0",
     "pynacl>=1.6.2",
     "slowapi>=0.1.10",
     "keyring>=25.7.0",
     "pykeepass>=4.2.0",
-    "cryptography>=50.0.2",
-    "certifi>=2026.10.23",
+    "cryptography>=51.0.0",
+    "certifi>=2026.11.20",
     "gitpython>=3.2.1",
     "httpx>=0.28.1",
     "pywinpty>=3.1.2 ; sys_platform == 'win32'",
     "ptyprocess>=0.7.0 ; sys_platform != 'win32'",
     "pyseccomp>=0.1.2 ; sys_platform == 'linux'",
-    "asyncssh>=2.24.1",
+    "asyncssh>=2.24.2",
     "send2trash>=2.2.0",
     "pystray>=0.19.5",
     "pillow>=13.0.0",
     "pyautogui-next>=1.0.0",
-    "redis[hiredis]>=8.1.0",
+    "redis[hiredis]>=8.2.0",
     "asyncpg>=0.32.0",
     # qdrant-client requires grpcio, which has no Windows ARM64 wheel and
     # currently fails to build there with conflicting MSVC /std flags.
@@ -61,8 +61,8 @@ dependencies = [
     "qdrant-client>=1.20.0 ; sys_platform != 'win32' or platform_machine != 'ARM64'",
     # SDKs oficiais usados direto por backend/tools/media.py (geração de
     # imagem/áudio) e backend/llm/transcription.py.
-    "openai>=3.53.0",
-    "google-genai>=3.4.0",
+    "openai>=3.63.0",
+    "google-genai>=3.7.0",
     "pyjwt>=2.15.1",
     "croniter>=7.0.0",
     "psycopg>=3.3.9",
@@ -71,7 +71,7 @@ dependencies = [
     "psycopg-binary>=3.3.9 ; sys_platform != 'win32' or platform_machine != 'ARM64'",
     "networkx>=3.7",
     "numpy>=2.5.5",
-    "rapidfuzz>=3.14.6",
+    "rapidfuzz>=3.14.7",
     "tree-sitter>=0.25.2,<0.26",
     "tree-sitter-python>=0.25.0,<0.26",
     "tree-sitter-javascript>=0.25.0,<0.26",
@@ -82,18 +82,18 @@ dependencies = [
     "tree-sitter-c>=0.24.2,<0.25",
     "tree-sitter-cpp>=0.23.4,<0.25",
     "tree-sitter-json>=0.24.8,<0.26",
-    "playwright>=1.65.2",
+    "playwright>=1.65.3",
     "nats-py>=2.17.0",
     # Vectora Connect — SDKs oficiais das plataformas de mensageria. Email usa
     # imaplib/smtplib da stdlib, sem dependência.
     "python-telegram-bot>=22.8",
     "discord.py>=2.7.1",
     "slack-bolt>=1.30.0",
-    "tree-sitter-language-pack>=1.25.2,<2",
+    "tree-sitter-language-pack>=1.28.1,<2",
     # Parsers de documento reais para `ingest_docs`/`context_graph/detect.py`
     # (antes só existiam atrás de `try/except ImportError` — nunca rodavam
     # em nenhuma instalação real, PDF/DOCX/XLSX viravam lixo binário no RAG).
-    "pypdf>=7.1.0",
+    "pypdf>=7.2.0",
     "python-docx>=1.2.0",
     "openpyxl>=3.1.5",
     # YouTube/outras plataformas (backend/tools/youtube.py) — captions
@@ -101,17 +101,17 @@ dependencies = [
     # fallback (áudio, sem captions) ou pra extrair um frame sob demanda.
     # Os extras incluem os scripts JS EJS e o transporte curl-cffi usados
     # por extratores modernos; o hook do PyInstaller coleta seus dados.
-    "youtube-transcript-api>=1.2.5",
-    "yt-dlp[curl-cffi,default]>=2026.10.26",
+    "youtube-transcript-api>=1.2.6",
+    "yt-dlp[curl-cffi,default]>=2026.11.23",
     # ctranslate2 não publica wheel para Windows ARM64; nesse alvo, a
     # transcrição remota continua disponível e a readiness local reporta a dependência ausente.
     # macOS Intel não é um alvo suportado e também não possui as wheels locais necessárias.
     "faster-whisper>=1.2.1 ; (sys_platform != 'darwin' or platform_machine != 'x86_64') and (sys_platform != 'win32' or platform_machine != 'ARM64')",
     "pypdfium2>=5.15.2",
     "zstandard>=0.25.0",
-    "psutil>=7.1.0",
+    "psutil>=7.2.2",
     # Métrica NVIDIA por processo do Evaluation Lab; NVML indisponível é reportado como tal.
-    "nvidia-ml-py>=12.535.133",
+    "nvidia-ml-py>=13.615.71",
 ]
 
 [project.scripts]
