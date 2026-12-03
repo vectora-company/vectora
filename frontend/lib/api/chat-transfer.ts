@@ -68,3 +68,24 @@ export function uploadTranscript(
 ): Promise<ImportResult> {
   return post<ImportResult>("/chat-transfer/upload", { source, content });
 }
+
+export type ExportFormat = TransferSource | "markdown";
+
+/** Baixa a conversa de uma thread no formato pedido. */
+export async function downloadThreadExport(
+  threadId: string,
+  format: ExportFormat,
+): Promise<void> {
+  const res = await fetch(
+    `/chat-transfer/export/${encodeURIComponent(threadId)}?format=${format}`,
+    { credentials: "include" },
+  );
+  if (!res.ok) await parse<never>(res);
+  const disposition = res.headers.get("content-disposition") ?? "";
+  const url = URL.createObjectURL(await res.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = /filename="([^"]+)"/.exec(disposition)?.[1] ?? "conversa";
+  link.click();
+  URL.revokeObjectURL(url);
+}

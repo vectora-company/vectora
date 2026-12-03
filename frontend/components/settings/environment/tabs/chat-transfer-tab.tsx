@@ -7,6 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { ChatExportSection } from "@/components/settings/environment/tabs/chat-export-section";
 import {
   SettingsStack,
   SettingsTabHeader,
@@ -192,6 +193,8 @@ export function ChatTransferTab() {
 
       {results && <p className="text-xs text-success">{summary(results)}</p>}
       {failure && <p className="text-xs text-destructive">{failure.message}</p>}
+
+      <ChatExportSection />
     </SettingsStack>
   );
 }

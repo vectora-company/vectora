@@ -622,6 +622,13 @@
   },
   {
     "methods": [
+      "GET"
+    ],
+    "name": "export_thread_chat_transfer_export__thread_id__get",
+    "path": "/chat-transfer/export/{thread_id}"
+  },
+  {
+    "methods": [
       "POST"
     ],
     "name": "import_sessions_chat_transfer_import_post",

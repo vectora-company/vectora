@@ -545,6 +545,21 @@ async def _upsert_session(
     await db.commit()
 
 
+async def _thread_title_and_workspace(thread_id: str) -> tuple[str, str]:
+    """Título e workspace de uma thread, vazios quando ela não os tem."""
+    db = await _get_db()
+    async with db.execute(
+        "SELECT thread_id, user_type, created_at, last_activity, message_count, extra "
+        "FROM vectora_sessions WHERE thread_id = ?",
+        (thread_id,),
+    ) as cur:
+        row = await cur.fetchone()
+    if row is None:
+        return "", ""
+    thread = _row_to_thread(row)
+    return thread.title, thread.workspace_id
+
+
 async def _set_message_count(thread_id: str, count: int) -> None:
     """Define o contador de uma thread criada já com mensagens (importação)."""
     db = await _get_db()
