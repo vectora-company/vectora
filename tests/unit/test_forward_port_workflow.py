@@ -19,6 +19,7 @@ WORKFLOW: Path = (
     / "workflows"
     / "forward-port-release.yml"
 ).resolve()
+APP_WORKFLOW: Path = WORKFLOW.with_name("vectora.yml")
 CONFIG: Path = WORKFLOW.parent.parent / "release-lines.json"
 
 
@@ -266,7 +267,7 @@ async def test_sync_outputs_expand_stable_branch(
 
 def test_rotation_reconciles_prs_already_moved_to_new_minor() -> None:
     """Recupera PRs com base migrada e milestone antiga após falha parcial."""
-    content = (WORKFLOW.parent / "rotate-release-lines.yml").read_text(encoding="utf-8")
+    content = APP_WORKFLOW.read_text(encoding="utf-8")
     stranded_query = content.split("const stranded =", 1)[1].split(
         "for (const pr of stranded)", 1
     )[0]
@@ -279,7 +280,7 @@ def test_rotation_reconciles_prs_already_moved_to_new_minor() -> None:
 
 def test_rotation_continues_after_individual_pr_migration_failure() -> None:
     """Uma falha isolada não deve impedir a migração das PRs seguintes."""
-    content = (WORKFLOW.parent / "rotate-release-lines.yml").read_text(encoding="utf-8")
+    content = APP_WORKFLOW.read_text(encoding="utf-8")
     pending_loop = content.split("for (const pr of pending)", 1)[1].split(
         "for (const pr of stranded)", 1
     )[0]
@@ -353,26 +354,19 @@ def test_release_pr_uses_maintenance_milestone_for_master_base() -> None:
     )
 
 
-def test_release_pipeline_dispatches_rotation_after_github_token_release() -> None:
-    """A tag created with GITHUB_TOKEN explicitly dispatches downstream workflows."""
-    app = (WORKFLOW.parent / "vectora.yml").read_text(encoding="utf-8")
-    rotation = (WORKFLOW.parent / "rotate-release-lines.yml").read_text(
-        encoding="utf-8"
-    )
-    assert "actions: write" in app
-    assert "gh workflow run rotate-release-lines.yml" in app
-    assert "workflow_dispatch:" in rotation
-    assert "release_tag" in rotation
-    assert "gh workflow run release-please.yml" in rotation
+def test_release_pipeline_runs_rotation_after_github_token_release() -> None:
+    """A rotação é um job do mesmo pipeline, sem despacho por API."""
+    app = APP_WORKFLOW.read_text(encoding="utf-8")
+    assert "  release-line-rotation:" in app
+    assert "needs: [tag-release]" in app
+    assert "gh workflow run rotate-release-lines.yml" not in app
+    assert "gh workflow run release-please.yml" in app
+    assert not (WORKFLOW.parent / "rotate-release-lines.yml").exists()
 
 
-def test_release_rotation_workflow_declares_release_entrypoint() -> None:
+def test_release_rotation_job_declares_expected_mutations() -> None:
     """Mantém a criação pós-publicação limitada à branch e aos milestones."""
-    workflow = WORKFLOW.parent / "rotate-release-lines.yml"
-    content = workflow.read_text(encoding="utf-8")
-
-    assert "release:" in content
-    assert "types: [published]" in content
+    content = APP_WORKFLOW.read_text(encoding="utf-8")
     assert "utils/release.py rotate" in content
     assert "github.rest.git.createRef" in content
     assert "issues.createMilestone" in content
@@ -384,13 +378,12 @@ def test_release_rotation_workflow_declares_release_entrypoint() -> None:
 
 def test_release_rotation_verifies_tag_ancestry() -> None:
     """Impede criar uma linha de manutenção a partir de uma tag fora do desenvolvimento."""
-    workflow = WORKFLOW.parent / "rotate-release-lines.yml"
-    content = workflow.read_text(encoding="utf-8")
+    content = APP_WORKFLOW.read_text(encoding="utf-8")
 
     assert "DEVELOPMENT_BRANCH" in content
     assert "github.rest.repos.compareCommits" in content
     assert "base: releaseSha" in content
-    assert "head: developmentRef.data.object.sha" in content
+    assert "head: stableRef.data.object.sha" in content
     assert '"ahead", "identical"' in content
 
 
@@ -407,7 +400,7 @@ def test_release_workflows_pin_github_script_to_node_24() -> None:
     """Garante que os workflows não reintroduzam a runtime Node.js 20 depreciada."""
     workflow_paths = [
         WORKFLOW.parent / "pr-gate.yml",
-        WORKFLOW.parent / "rotate-release-lines.yml",
+        APP_WORKFLOW,
     ]
 
     for workflow in workflow_paths:
@@ -418,8 +411,7 @@ def test_release_workflows_pin_github_script_to_node_24() -> None:
 
 def test_release_rotation_uses_project_environment() -> None:
     """Garante que a rotação use o ambiente uv que contém Pydantic."""
-    workflow = WORKFLOW.parent / "rotate-release-lines.yml"
-    content = workflow.read_text(encoding="utf-8")
+    content = APP_WORKFLOW.read_text(encoding="utf-8")
 
     assert "./.github/actions/setup-uv" in content
     assert "uv run python utils/release.py rotate" in content
@@ -429,8 +421,8 @@ def test_release_workflows_pin_ubuntu_runner() -> None:
     """Garante que os workflows de release não dependam do rótulo móvel do Ubuntu."""
     workflow_paths = [
         WORKFLOW.parent / "pr-gate.yml",
-        WORKFLOW.parent / "rotate-release-lines.yml",
         WORKFLOW.parent / "forward-port-release.yml",
+        APP_WORKFLOW,
     ]
 
     for workflow in workflow_paths:
