@@ -574,7 +574,10 @@ async def test_scoped_dashboard_can_edit_legacy_memory_without_changing_other_sc
     scoped_item = await store.aget(scoped, "legacy-note")
     assert scoped_item is not None
     assert scoped_item.value["content"] == "edited in ws-1"
-    assert scoped_item.value["metadata"] == {"source": "legacy"}
+    assert scoped_item.value["metadata"] == {
+        "source": "legacy",
+        "trust_level": "trusted",
+    }
     assert scoped_item.value["category"] == "preference"
     assert scoped_item.value["updated_at"]
     legacy_item = await store.aget(legacy, "legacy-note")

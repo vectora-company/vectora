@@ -539,36 +539,42 @@ async def _read_persistent_context_memories(ctx: ToolContext) -> list[MemoryReco
     """Lê as memórias persistentes do armazenamento."""
     if ctx.store is None or not hasattr(ctx.store, "asearch"):
         return []
-    if ctx.user_id and ctx.user_id != "local":
-        owner = ctx.user_id
-    elif ctx.workspace_id:
-        owner = f"workspace_{ctx.workspace_id}"
-    elif ctx.thread_id:
-        owner = f"session_{ctx.thread_id}"
-    else:
-        owner = "local"
     try:
-        from backend.tools.memory import _search_unexpired
-
-        items = await _search_unexpired(
-            ctx.store,
-            ("user", owner, "memories"),
-            query="",
-            limit=5,
-            initial_scan_limit=5,
-        )
         from backend.services.context_planner import memory_records_from_backend_items
+        from backend.tools.memory import _memory_namespace_candidates, _search_unexpired
 
-        return [
-            record
-            for record in memory_records_from_backend_items(
-                items, default_scope_id=ctx.workspace_id or "global"
-            )
-            if record.active
-        ]
+        items: dict[str, SearchItem] = {}
+        # O escopo atual vem primeiro: ele prevalece sobre a chave legada.
+        for namespace in _memory_namespace_candidates(ctx):
+            for item in await _search_unexpired(
+                ctx.store,
+                namespace,
+                query="",
+                limit=_CONTEXT_MEMORY_CANDIDATES,
+                initial_scan_limit=_CONTEXT_MEMORY_CANDIDATES,
+            ):
+                items.setdefault(item.key, item)
+        ranked = sorted(items.values(), key=_context_memory_rank)
+        records = memory_records_from_backend_items(
+            ranked, default_scope_id=ctx.workspace_id or "global"
+        )
+        return [r for r in records if r.active and r.trust_level != "untrusted"]
     except Exception:
         logger.exception("conversation_loop: falha ao carregar memórias persistentes")
         return []
+
+
+#: Memórias lidas de cada escopo antes de ordenar por prioridade.
+_CONTEXT_MEMORY_CANDIDATES = 1_000
+#: Categorias que valem em toda conversa vêm antes das demais.
+_CATEGORY_PRIORITY = {"rule": 0, "preference": 1}
+
+
+def _context_memory_rank(item: SearchItem) -> tuple[int, float]:
+    """Regras, preferências e depois o restante; as mais recentes primeiro."""
+    category = item.value.get("category")
+    priority = _CATEGORY_PRIORITY.get(category, 2) if isinstance(category, str) else 2
+    return priority, -item.updated_at.timestamp()
 
 
 if TYPE_CHECKING:
@@ -582,6 +588,7 @@ if TYPE_CHECKING:
     from backend.llm.systemone.harness import SystemOneHarness
     from backend.persistence.native.agent_run import AgentRunStatus
     from backend.persistence.native.session_store import SessionStore
+    from backend.persistence.native.store import SearchItem
     from backend.services.context_planner import PlannedContext
     from backend.services.policy_compiler import PolicySnapshot
     from backend.tools.context import ToolContext

@@ -163,6 +163,11 @@ def _metadata(value: JsonObject) -> JsonObject:
     return metadata if isinstance(metadata, dict) else {}
 
 
+def _user_authored(metadata: JsonObject) -> JsonObject:
+    """O que o próprio usuário escreve é confiável; o cliente não decide isso."""
+    return {**metadata, "trust_level": "trusted"}
+
+
 async def _store() -> AgentStore:
     """Executa a operação  store."""
     from backend.services.agent_factory import get_store
@@ -198,7 +203,7 @@ async def create_memory(
             {
                 "key": body.key,
                 "content": body.content,
-                "metadata": body.metadata,
+                "metadata": _user_authored(body.metadata),
                 "updated_at": datetime.now(UTC).isoformat(),
             },
         )
@@ -364,7 +369,7 @@ async def update_memory(
             {
                 "key": key,
                 "content": body.content,
-                "metadata": body.metadata or existing.value.get("metadata") or {},
+                "metadata": _user_authored(body.metadata or _metadata(existing.value)),
                 "updated_at": datetime.now(UTC).isoformat(),
                 **{
                     field: existing.value[field]

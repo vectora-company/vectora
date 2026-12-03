@@ -286,6 +286,25 @@ def _fit_compaction_marker(
 # Limite do bloco de memória no prompt: memória é para fatos que valem em toda
 # conversa, não para despejar o armazenamento inteiro no contexto.
 _MEMORY_SNAPSHOT_MAX_CHARS = 2200
+_MEMORY_SNAPSHOT_MAX_ENTRIES = 12
+
+
+def _memory_snapshot(records: Sequence[MemoryRecord]) -> str:
+    """Bloco de memória com entradas inteiras, na ordem de prioridade recebida.
+
+    A que não cabe é deixada de fora, para uma menor ainda poder entrar; só uma
+    primeira entrada maior que o orçamento é cortada."""
+    text = "[Memória Híbrida de Projeto, RAG e Grafo]:"
+    included = 0
+    for record in records:
+        line = f"\n- [{record.domain}:{record.provenance or 'store'}]: {record.content}"
+        if len(text) + len(line) > _MEMORY_SNAPSHOT_MAX_CHARS:
+            if included:
+                continue
+            line = line[: _MEMORY_SNAPSHOT_MAX_CHARS - len(text)].rstrip() + " …"
+        text += line
+        included += 1
+    return text
 
 
 @dataclass
@@ -361,17 +380,9 @@ class ContextPlanner:
                 and r.trust_level != "untrusted"
                 and r.active
             )
-        ][:5]
+        ][:_MEMORY_SNAPSHOT_MAX_ENTRIES]
         if trusted_records:
-            memory_texts = [
-                f"- [{r.domain}:{r.provenance or 'store'}]: {r.content}"
-                for r in trusted_records
-            ]
-            mem_content = "[Memória Híbrida de Projeto, RAG e Grafo]:\n" + "\n".join(
-                memory_texts
-            )
-            if len(mem_content) > _MEMORY_SNAPSHOT_MAX_CHARS:
-                mem_content = mem_content[:_MEMORY_SNAPSHOT_MAX_CHARS].rstrip() + " …"
+            mem_content = _memory_snapshot(trusted_records)
             injected_system_messages.append(
                 VMessage(
                     role=MessageRole.SYSTEM,
