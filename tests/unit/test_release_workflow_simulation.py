@@ -13,6 +13,8 @@ from pathlib import Path
 
 import pytest
 
+from backend.vtypes.contracts import JsonObject
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "utils"))
 
@@ -72,7 +74,7 @@ def _prepare(
     return work
 
 
-def _context(*, release_token: str = "") -> dict[str, object]:
+def _context(*, release_token: str = "") -> JsonObject:
     return {
         "github": {
             "sha": SHA,
@@ -482,14 +484,14 @@ def test_master_release_pushes_are_not_cancelled_or_coalesced() -> None:
     import yaml
 
     concurrency = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["concurrency"]
-    first_context = {
+    first_context: JsonObject = {
         "github": {
             "event_name": "push",
             "ref": "refs/heads/master",
             "run_id": "101",
         }
     }
-    second_context = {
+    second_context: JsonObject = {
         "github": {
             "event_name": "push",
             "ref": "refs/heads/master",

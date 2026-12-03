@@ -10,13 +10,15 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
+from backend.vtypes.contracts import JsonObject
+
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
 
 
 def _mock_http_response(
-    status: int = 200, json_data: dict | None = None, text: str = ""
+    status: int = 200, json_data: JsonObject | None = None, text: str = ""
 ) -> MagicMock:
     r = MagicMock()
     r.status_code = status

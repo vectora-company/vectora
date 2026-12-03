@@ -16,16 +16,15 @@ from backend.services.policy_compiler import (
 from backend.tools import browser as browser_tools
 from backend.tools import browser_devtools
 from backend.tools.context import ToolContext
-from backend.vtypes.message import ToolCall
 
 
 @pytest.fixture(autouse=True)
 def mock_dns(monkeypatch: pytest.MonkeyPatch) -> None:
     """Executa a operação mock dns."""
 
-    def _fake_getaddrinfo(
-        host: str, port: int, *args: object, **kwargs: object
-    ) -> list[tuple[object, ...]]:
+    def _fake_getaddrinfo[**P](
+        host: str, port: int, *args: P.args, **kwargs: P.kwargs
+    ) -> list[tuple[int, int, int, str, tuple[str, int]]]:
         """Executa a operação fake getaddrinfo."""
         return [
             (

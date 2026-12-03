@@ -16,8 +16,17 @@ import asyncio
 import json
 import logging
 from collections.abc import AsyncIterator
-from typing import Any, Self
+from typing import TYPE_CHECKING, Self
 from urllib.parse import urlsplit
+
+from backend.vtypes.contracts import JsonObject
+
+if TYPE_CHECKING:
+    from types import TracebackType
+
+    import httpx
+
+    from backend.vtypes.contracts import JsonValue
 
 logger = logging.getLogger(__name__)
 
@@ -57,7 +66,7 @@ class OpenRouterResponseError(OpenRouterError):
     problema não é a conta nem a requisição, é o que voltou."""
 
 
-def _extrair_mensagem(corpo: Any, fallback: str) -> str:
+def _extrair_mensagem(corpo: JsonValue, fallback: str) -> str:
     if isinstance(corpo, dict):
         erro = corpo.get("error")
         if isinstance(erro, dict) and erro.get("message"):
@@ -75,7 +84,7 @@ class OpenRouterClient:
         api_key: str,
         *,
         base_url: str = BASE_URL,
-        http_client: Any = None,
+        http_client: httpx.AsyncClient | None = None,
         timeout_s: float = _DEFAULT_TIMEOUT_S,
         require_api_key: bool = True,
         include_attribution: bool = True,
@@ -119,7 +128,7 @@ class OpenRouterClient:
             headers.update(extra)
         return headers
 
-    async def _ensure_client(self) -> Any:
+    async def _ensure_client(self) -> httpx.AsyncClient:
         if self._client is None:
             import httpx
 
@@ -130,7 +139,12 @@ class OpenRouterClient:
         await self._ensure_client()
         return self
 
-    async def __aexit__(self, *_exc: object) -> None:
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
         await self.aclose()
 
     async def aclose(self) -> None:
@@ -140,7 +154,7 @@ class OpenRouterClient:
             with contextlib.suppress(Exception):
                 await self._client.aclose()
 
-    def _raise_for_status(self, status: int, corpo: Any) -> None:
+    def _raise_for_status(self, status: int, corpo: JsonValue) -> None:
         if status < 400:
             return
         msg = _extrair_mensagem(corpo, f"OpenRouter respondeu {status}")
@@ -155,8 +169,8 @@ class OpenRouterClient:
         raise OpenRouterResponseError(msg)
 
     async def post_json(
-        self, path: str, payload: dict, *, headers: dict[str, str] | None = None
-    ) -> dict:
+        self, path: str, payload: JsonObject, *, headers: dict[str, str] | None = None
+    ) -> JsonObject:
         """POST com resposta JSON — chat, embeddings, rerank, imagem, vídeo."""
         client = await self._ensure_client()
         resp = await client.post(
@@ -178,7 +192,7 @@ class OpenRouterClient:
         return corpo
 
     async def post_bytes(
-        self, path: str, payload: dict, *, headers: dict[str, str] | None = None
+        self, path: str, payload: JsonObject, *, headers: dict[str, str] | None = None
     ) -> bytes:
         """POST com resposta binária — TTS (`/audio/speech`) devolve o áudio
         cru, não base64. Passar esse corpo por `post_json` corrompe o arquivo."""
@@ -200,7 +214,7 @@ class OpenRouterClient:
             raise OpenRouterResponseError(msg)
         return conteudo
 
-    async def get_json(self, path_or_url: str) -> dict:
+    async def get_json(self, path_or_url: str) -> JsonObject:
         """GET com resposta JSON — consulta de status do vídeo.
 
         Aceita path relativo **ou** URL absoluta: a resposta do `/videos`
@@ -229,9 +243,9 @@ class OpenRouterClient:
         self,
         path: str,
         *,
-        files: dict[str, Any],
-        data: dict[str, Any] | None = None,
-    ) -> dict:
+        files: dict[str, tuple[str, bytes, str]],
+        data: dict[str, str] | None = None,
+    ) -> JsonObject:
         """POST multipart com resposta JSON — STT (`/audio/transcriptions`).
 
         Terceiro formato do conjunto: as demais capacidades mandam JSON no
@@ -258,12 +272,12 @@ class OpenRouterClient:
     async def stream_sse(
         self,
         path: str,
-        payload: dict,
+        payload: JsonObject,
         *,
         headers: dict[str, str] | None = None,
         retry_attempts: int = 3,
         retry_backoff_s: float = 0.3,
-    ) -> AsyncIterator[dict]:
+    ) -> AsyncIterator[JsonObject]:
         """Consome o stream SSE do `/chat/completions`.
 
         Uma linha malformada é descartada com aviso em vez de abortar: o que

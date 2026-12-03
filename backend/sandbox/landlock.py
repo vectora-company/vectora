@@ -1,4 +1,5 @@
-"""Landlock LSM (Linux 5.13+) — restrição de filesystem complementar aos
+"""Landlock LSM (Linux 5.13+) — restrição de filesystem (e, em kernels 6.12+,
+de sockets abstratos e sinais de fora do jail) complementar aos
 binds do `bwrap`, defesa em profundidade (nega acesso mesmo se um bind
 do bwrap "vazasse" por engano). As 3 syscalls
 (`landlock_create_ruleset`/`landlock_add_rule`/`landlock_restrict_self`)
@@ -15,6 +16,7 @@ import ctypes
 import logging
 import os
 import platform
+from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
@@ -30,10 +32,10 @@ _SYSCALL_NUMBERS: dict[str, tuple[int, int, int]] = {
 _PR_SET_NO_NEW_PRIVS = 38
 _LANDLOCK_RULE_PATH_BENEATH = 1
 
-# ABI V1 (5.13+) — todos os direitos de filesystem definidos na v1 do
-# uapi/linux/landlock.h. V2 (renomear/linkar) e V3 (truncar) exigem
-# 5.19+/6.2+ e não são usados aqui — V1 já cobre o caso de uso: negar
-# leitura/escrita fora dos paths declarados na política.
+# Direitos de filesystem da ABI V1 (5.13+) do uapi/linux/landlock.h. REFER
+# (V2, 5.19+) e TRUNCATE (V3, 6.2+) entram conforme o kernel: sem tratar REFER,
+# o Landlock nega mover ou linkar arquivos entre pastas, mesmo dentro do
+# workspace.
 _ACCESS_FS_EXECUTE = 1 << 0
 _ACCESS_FS_WRITE_FILE = 1 << 1
 _ACCESS_FS_READ_FILE = 1 << 2
@@ -63,6 +65,19 @@ ACCESS_FS_V1_ALL = (
     | _ACCESS_FS_MAKE_BLOCK
     | _ACCESS_FS_MAKE_SYM
 )
+_ACCESS_FS_REFER = 1 << 13
+_ACCESS_FS_TRUNCATE = 1 << 14
+#: Direitos que o kernel aceita numa regra sobre um arquivo (não uma pasta).
+_ACCESS_FS_FILE = (
+    _ACCESS_FS_EXECUTE
+    | _ACCESS_FS_WRITE_FILE
+    | _ACCESS_FS_READ_FILE
+    | _ACCESS_FS_TRUNCATE
+)
+
+#: Escopos da ABI V6 (6.12+): sockets Unix abstratos e sinais de fora do jail.
+_SCOPE_ABSTRACT_UNIX_AND_SIGNAL = (1 << 0) | (1 << 1)
+
 ACCESS_FS_READ_ONLY = _ACCESS_FS_EXECUTE | _ACCESS_FS_READ_FILE | _ACCESS_FS_READ_DIR
 
 # ABI V4 (kernel 6.7+) — direitos de rede, campo separado de
@@ -81,7 +96,21 @@ class _RulesetAttr(ctypes.Structure):
     _fields_ = [
         ("handled_access_fs", ctypes.c_uint64),
         ("handled_access_net", ctypes.c_uint64),
+        ("scoped", ctypes.c_uint64),
     ]
+
+
+#: Tamanho da estrutura sem `scoped`, o que os kernels anteriores à V6 aceitam.
+_RULESET_ATTR_SIZE_V4 = 16
+
+
+def _handled_fs_access(abi: int) -> int:
+    access = ACCESS_FS_V1_ALL
+    if abi >= 2:
+        access |= _ACCESS_FS_REFER
+    if abi >= 3:
+        access |= _ACCESS_FS_TRUNCATE
+    return access
 
 
 class _PathBeneathAttr(ctypes.Structure):
@@ -148,6 +177,8 @@ def _add_path_rule(
         return True
 
     try:
+        if not Path(path).is_dir():
+            access &= _ACCESS_FS_FILE
         rule = _PathBeneathAttr(allowed_access=access, parent_fd=parent_fd)
         rc = libc.syscall(
             add_rule_nr,
@@ -186,7 +217,7 @@ def _apply_net_ruleset(
     vigor, em vez de assumir erroneamente que está."""
     create_nr, add_rule_nr, restrict_self_nr = numbers
     attr = _RulesetAttr(handled_access_fs=0, handled_access_net=ACCESS_NET_V4_ALL)
-    ruleset_fd = libc.syscall(create_nr, ctypes.byref(attr), ctypes.sizeof(attr), 0)
+    ruleset_fd = libc.syscall(create_nr, ctypes.byref(attr), _RULESET_ATTR_SIZE_V4, 0)
     if ruleset_fd < 0:
         logger.warning(
             "sandbox: Landlock ABI V4 (rede) indisponível neste kernel "
@@ -236,7 +267,7 @@ def apply_landlock(
 ) -> bool:
     """Restringe o processo atual (e todo filho `exec`ado depois) a
     `rw_paths` (leitura+escrita+criação) e `ro_paths` (só leitura/
-    travessia) via Landlock V1 — chamado uma única vez, no worker
+    travessia) via Landlock, com os direitos e escopos que o kernel oferece — chamado uma única vez, no worker
     jailado, logo após `apply_rlimits`. Devolve `True` se aplicado com
     sucesso; `False` em qualquer degradação (kernel <5.13, arquitetura
     não suportada, syscall indisponível/negada) — nunca levanta, o
@@ -263,8 +294,12 @@ def apply_landlock(
     create_nr, add_rule_nr, restrict_self_nr = numbers
     libc = ctypes.CDLL(None, use_errno=True)
 
-    attr = _RulesetAttr(handled_access_fs=ACCESS_FS_V1_ALL, handled_access_net=0)
-    ruleset_fd = libc.syscall(create_nr, ctypes.byref(attr), ctypes.sizeof(attr), 0)
+    abi = landlock_abi_version()
+    handled = _handled_fs_access(abi)
+    scoped = _SCOPE_ABSTRACT_UNIX_AND_SIGNAL if abi >= 6 else 0
+    attr = _RulesetAttr(handled_access_fs=handled, handled_access_net=0, scoped=scoped)
+    size = ctypes.sizeof(attr) if scoped else _RULESET_ATTR_SIZE_V4
+    ruleset_fd = libc.syscall(create_nr, ctypes.byref(attr), size, 0)
     if ruleset_fd < 0:
         logger.warning(
             "sandbox: landlock_create_ruleset falhou (errno=%s) — kernel sem "
@@ -278,7 +313,7 @@ def apply_landlock(
         rules_ok = True
         for path in rw_paths:
             rules_ok = (
-                _add_path_rule(libc, add_rule_nr, ruleset_fd, path, ACCESS_FS_V1_ALL)
+                _add_path_rule(libc, add_rule_nr, ruleset_fd, path, handled)
                 and rules_ok
             )
         for path in ro_paths:

@@ -31,12 +31,12 @@ import shutil
 import subprocess  # nosec B404
 import sys
 import tempfile
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
 
 import yaml
+from json_types import JsonObject, JsonValue
 
 
 class UnsupportedExpression(ValueError):
@@ -66,23 +66,25 @@ def _tokenize(source: str) -> list[str]:
     return tokens
 
 
-def _lookup(path: str, context: Mapping[str, Any]) -> Any:
+def _lookup(path: str, context: Mapping[str, JsonValue]) -> JsonValue:
     """Resolve um caminho pontuado no contexto, usando string vazia se faltar."""
-    value: Any = context
+    value: JsonValue = dict(context)
     for part in path.split("."):
-        if isinstance(value, Mapping) and part in value:
+        if isinstance(value, dict) and part in value:
             value = value[part]
         else:
             return ""
     return value
 
 
-def _truthy(value: Any) -> bool:
+def _truthy(value: JsonValue) -> bool:
     return value not in ("", None, False, 0)
 
 
 class _Parser:
-    def __init__(self, tokens: list[str], context: Mapping[str, Any], source: str):
+    def __init__(
+        self, tokens: list[str], context: Mapping[str, JsonValue], source: str
+    ):
         self.tokens = tokens
         self.context = context
         self.source = source
@@ -97,14 +99,14 @@ class _Parser:
         self.index += 1
         return token
 
-    def parse(self) -> Any:
+    def parse(self) -> JsonValue:
         """Avalia a expressão completa e rejeita tokens que sobrarem."""
         value = self._or()
         if self._peek() is not None:
             raise UnsupportedExpression(f"Expressão não suportada: {self.source!r}")
         return value
 
-    def _or(self) -> Any:
+    def _or(self) -> JsonValue:
         """Avalia `||` com a semântica de fallback do Actions."""
         value = self._and()
         while self._peek() == "||":
@@ -113,7 +115,7 @@ class _Parser:
             value = value if _truthy(value) else right
         return value
 
-    def _and(self) -> Any:
+    def _and(self) -> JsonValue:
         """Avalia `&&` mantendo a semântica lógica do Actions."""
         value = self._equality()
         while self._peek() == "&&":
@@ -122,7 +124,7 @@ class _Parser:
             value = right if _truthy(value) else value
         return value
 
-    def _equality(self) -> Any:
+    def _equality(self) -> JsonValue:
         """Compara operandos com `==` e `!=` sem distinção de maiúsculas."""
         value = self._unary()
         while self._peek() in ("==", "!="):
@@ -132,14 +134,14 @@ class _Parser:
             value = same if operator == "==" else not same
         return value
 
-    def _unary(self) -> Any:
+    def _unary(self) -> JsonValue:
         """Aplica a negação lógica ou delega para a expressão primária."""
         if self._peek() == "!":
             self._take()
             return not _truthy(self._unary())
         return self._primary()
 
-    def _primary(self) -> Any:
+    def _primary(self) -> JsonValue:
         """Lê literais, referências, chamadas e expressões entre parênteses."""
         lexeme = self._peek()
         if lexeme is None:
@@ -161,16 +163,16 @@ class _Parser:
             return self._call(lexeme)
         return _lookup(lexeme, self.context)
 
-    def _call(self, name: str) -> Any:
+    def _call(self, name: str) -> JsonValue:
         """Executa uma das funções de expressão explicitamente suportadas."""
         self._take()  # "("
-        args: list[Any] = []
+        args: list[JsonValue] = []
         while self._peek() != ")":
             args.append(self._or())
             if self._peek() == ",":
                 self._take()
         self._take()  # ")"
-        functions = {
+        functions: dict[str, Callable[..., JsonValue]] = {
             "always": lambda: True,
             "success": lambda: True,
             "failure": lambda: False,
@@ -185,18 +187,18 @@ class _Parser:
         return function(*args)
 
 
-def evaluate(expression: str, context: Mapping[str, Any]) -> Any:
+def evaluate(expression: str, context: Mapping[str, JsonValue]) -> JsonValue:
     """Avalia uma expressão do Actions (sem o `${{ }}`)."""
     return _Parser(_tokenize(expression), context, expression).parse()
 
 
-def evaluate_condition(expression: str, context: Mapping[str, Any]) -> bool:
+def evaluate_condition(expression: str, context: Mapping[str, JsonValue]) -> bool:
     """Avalia o `if:` de um passo."""
     match = _EXPRESSION.fullmatch(expression.strip())
     return _truthy(evaluate(match.group(1) if match else expression, context))
 
 
-def _stringify(value: Any) -> str:
+def _stringify(value: JsonValue) -> str:
     """Converte valores ao formato textual interpolado pelo Actions."""
     if value is None:
         return ""
@@ -205,7 +207,7 @@ def _stringify(value: Any) -> str:
     return str(value)
 
 
-def render(text: str, context: Mapping[str, Any]) -> str:
+def render(text: str, context: Mapping[str, JsonValue]) -> str:
     """Substitui cada `${{ expressão }}` pelo valor, como o Actions faz."""
     return _EXPRESSION.sub(
         lambda m: _stringify(evaluate(m.group(1).strip(), context)), text
@@ -273,10 +275,10 @@ class Rule:
     stderr: str = ""
     exit: int = 0
 
-    def to_json(self) -> dict[str, Any]:
+    def to_json(self) -> dict[str, JsonValue]:
         """Serializa a regra para o processo da ferramenta falsa."""
         return {
-            "args": self.args,
+            "args": [*self.args],
             "stdout": self.stdout,
             "stderr": self.stderr,
             "exit": self.exit,
@@ -391,7 +393,7 @@ def find_bash() -> str:
     return found
 
 
-def load_job(workflow: Path, job_id: str) -> Mapping[str, Any]:
+def load_job(workflow: Path, job_id: str) -> JsonObject:
     """Carrega do YAML a definição do job solicitado."""
     data = yaml.safe_load(Path(workflow).read_text(encoding="utf-8"))
     return data["jobs"][job_id]
@@ -419,30 +421,40 @@ def _parse_outputs(path: Path) -> dict[str, str]:
     return outputs
 
 
+def _section(context: JsonObject, key: str) -> JsonObject:
+    """Seção do contexto do Actions, que precisa ser um objeto."""
+    section = context[key]
+    if not isinstance(section, dict):
+        raise UnsupportedExpression(f"Contexto `{key}` precisa ser um objeto")
+    return section
+
+
 def run_job(
     workflow: Path,
     job_id: str,
     *,
     sandbox: Sandbox,
-    context: Mapping[str, Any],
+    context: Mapping[str, JsonValue],
     workdir: Path,
 ) -> list[StepResult]:
     """Roda os passos `run:` do job, em ordem, parando no primeiro que falhar."""
     workflow_data = yaml.safe_load(Path(workflow).read_text(encoding="utf-8"))
     job = workflow_data["jobs"][job_id]
-    ctx: dict[str, Any] = copy.deepcopy(dict(context))
+    ctx: JsonObject = copy.deepcopy(dict(context))
     for key in ("github", "secrets", "needs", "env", "steps"):
         ctx.setdefault(key, {})
-    github = ctx["github"]
+    github = _section(ctx, "github")
+    steps = _section(ctx, "steps")
     scenario_env = {
-        key: render(_stringify(value), ctx) for key, value in ctx["env"].items()
+        key: render(_stringify(value), ctx)
+        for key, value in _section(ctx, "env").items()
     }
     workflow_env = {
         key: render(_stringify(value), ctx)
         for key, value in (workflow_data.get("env") or {}).items()
     }
     context_env = {**scenario_env, **workflow_env}
-    ctx["env"] = context_env
+    ctx["env"] = dict(context_env)
     job_env = {
         key: render(_stringify(value), ctx)
         for key, value in (job.get("env") or {}).items()
@@ -459,16 +471,16 @@ def run_job(
             if "if" in step and not evaluate_condition(_stringify(step["if"]), ctx):
                 results.append(StepResult(name, 0, "", "condição falsa"))
                 if step_id:
-                    ctx["steps"][step_id] = {"outcome": "skipped"}
+                    steps[step_id] = {"outcome": "skipped"}
                 continue
             if "uses" in step:
                 results.append(
                     StepResult(name, 0, "", f"ação {step['uses']} (não simulada)")
                 )
                 if step_id:
-                    ctx["steps"][step_id] = {"outcome": "success"}
+                    steps[step_id] = {"outcome": "success"}
                 continue
-            ctx["env"] = {
+            step_env: dict[str, str] = {
                 **context_env,
                 **job_env,
                 **{
@@ -476,6 +488,7 @@ def run_job(
                     for key, value in (step.get("env") or {}).items()
                 },
             }
+            ctx["env"] = dict(step_env)
             script = scratch / "step.sh"
             script.write_text(render(step["run"], ctx), encoding="utf-8", newline="\n")
             output_file = scratch / "output"
@@ -504,7 +517,7 @@ def run_job(
                 "GITHUB_OUTPUT": str(output_file),
                 "GITHUB_STEP_SUMMARY": str(summary_file),
                 "RUNNER_TEMP": str(scratch),
-                **ctx["env"],
+                **step_env,
             }
             # A workflow may set PATH; keep the fake tool shims ahead of it.
             runtime_env["PATH"] = (
@@ -527,9 +540,9 @@ def run_job(
                 check=False,
             )
             if step_id:
-                ctx["steps"][step_id] = {
+                steps[step_id] = {
                     "outcome": "success" if process.returncode == 0 else "failure",
-                    "outputs": _parse_outputs(output_file),
+                    "outputs": {**_parse_outputs(output_file)},
                 }
             results.append(
                 StepResult(name, process.returncode, process.stdout + process.stderr)

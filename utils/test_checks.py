@@ -400,7 +400,7 @@ def test_reports_backslash_reference_to_renamed_path() -> None:
     ]
 
 
-def test_ignores_staged_submodule_gitlink(monkeypatch) -> None:
+def test_ignores_staged_submodule_gitlink(monkeypatch: pytest.MonkeyPatch) -> None:
     calls: list[tuple[str, ...]] = []
 
     def fake_git_output(*args: str) -> bytes:
@@ -460,13 +460,15 @@ def test_main_checks_all_paths_after_first_failure(
     assert checked == [first, second]
 
 
-def test_frontend_lint_runs_oxlint_only_on_frontend_files(monkeypatch) -> None:
+def test_frontend_lint_runs_oxlint_only_on_frontend_files(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     calls: list[list[str]] = []
 
     class Done:
         returncode = 0
 
-    def fake_run(command: list[str], **_: object) -> Done:
+    def fake_run(command: list[str], **_: bool | str | None) -> Done:
         calls.append(command)
         return Done()
 
@@ -493,7 +495,9 @@ def test_frontend_lint_runs_oxlint_only_on_frontend_files(monkeypatch) -> None:
     ]
 
 
-def test_frontend_lint_skips_when_no_frontend_file_is_staged(monkeypatch) -> None:
+def test_frontend_lint_skips_when_no_frontend_file_is_staged(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     monkeypatch.setattr(
         checks.subprocess,
         "run",
@@ -504,19 +508,21 @@ def test_frontend_lint_skips_when_no_frontend_file_is_staged(monkeypatch) -> Non
     assert checks.frontend_lint_main([]) == 0
 
 
-def test_frontend_lint_reports_missing_pnpm(monkeypatch) -> None:
+def test_frontend_lint_reports_missing_pnpm(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(checks.shutil, "which", lambda _: None)
 
     assert checks.frontend_lint_main(["frontend/lib/a.ts"]) == 2
 
 
-def test_pnpm_retries_shell_wrapper_after_exec_format_error(monkeypatch) -> None:
+def test_pnpm_retries_shell_wrapper_after_exec_format_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     calls: list[list[str]] = []
 
     class Done:
         returncode = 0
 
-    def fake_run(command: list[str], **_: object) -> Done:
+    def fake_run(command: list[str], **_: bool | str | None) -> Done:
         calls.append(command)
         if len(calls) == 1:
             raise OSError(8, "Exec format error")
@@ -537,7 +543,9 @@ def test_pnpm_retries_shell_wrapper_after_exec_format_error(monkeypatch) -> None
     ]
 
 
-def test_pnpm_uses_cmd_for_windows_batch_launcher(monkeypatch) -> None:
+def test_pnpm_uses_cmd_for_windows_batch_launcher(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     calls: list[list[str]] = []
 
     class Done:
@@ -560,7 +568,9 @@ def test_pnpm_uses_cmd_for_windows_batch_launcher(monkeypatch) -> None:
     assert "pnpm.cmd" in calls[0][4]
 
 
-def test_environment_hook_reports_supported_platform(monkeypatch, capsys) -> None:
+def test_environment_hook_reports_supported_platform(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
     monkeypatch.setattr(checks.platform, "system", lambda: "Linux")
     monkeypatch.setattr(checks.platform, "release", lambda: "test")
     monkeypatch.setattr(checks.platform, "machine", lambda: "x86_64")
@@ -571,7 +581,9 @@ def test_environment_hook_reports_supported_platform(monkeypatch, capsys) -> Non
     assert "OS=Linux" in capsys.readouterr().out
 
 
-def test_environment_hook_rejects_unknown_platform(monkeypatch) -> None:
+def test_environment_hook_rejects_unknown_platform(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     monkeypatch.setattr(checks.platform, "system", lambda: "Plan9")
 
     assert checks.environment_main([]) == 2

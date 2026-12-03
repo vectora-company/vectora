@@ -20,10 +20,16 @@ from uuid import uuid4
 from backend.services.ffmpeg_binary import resolve_ffmpeg, resolve_ffprobe
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolExtras, vtool
+from backend.vtypes.contracts import JsonObject
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+
     import numpy as np
     from numpy.typing import NDArray
+
+    from backend.vtypes.contracts import JsonObject, JsonValue
+    from backend.vtypes.services import ToolImage
 
 logger = logging.getLogger(__name__)
 
@@ -271,7 +277,7 @@ def _decode_audio_16k(audio_path: str) -> NDArray[np.float32] | None:
     return samples.astype(np.float32) / 32768.0
 
 
-def _transcribe_local_sync(audio_path: str, language: str | None) -> dict:
+def _transcribe_local_sync(audio_path: str, language: str | None) -> JsonObject:
     """Síncrono de propósito (roda em thread via `asyncio.to_thread`) —
     `faster-whisper`/CTranslate2 não tem variante async."""
     from faster_whisper import WhisperModel
@@ -347,10 +353,10 @@ async def transcribe_local(ctx: ToolContext, path: str, language: str = "") -> s
 def _ctx_image_result(
     ctx: ToolContext,
     images: list[tuple[str, bytes]],
-    extra: dict[str, object],
+    extra: JsonObject,
     list_key: str,
     item_key: str,
-    values: list[object],
+    values: Sequence[JsonValue],
 ) -> str:
     """Salva as imagens como assets da sessão e monta o JSON do resultado.
 
@@ -364,8 +370,8 @@ def _ctx_image_result(
         save_tool_image,
     )
 
-    entries: list[dict[str, object]] = []
-    refs: list[dict[str, object]] = []
+    entries: list[JsonObject] = []
+    refs: list[ToolImage] = []
     for (name, data), value in zip(images, values, strict=True):
         saved = save_tool_image(ctx, data, name=name)
         if saved is None:

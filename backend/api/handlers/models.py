@@ -14,13 +14,16 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
+from backend.vtypes.contracts import JsonObject, JsonValue
+from backend.vtypes.services import ModelEntry
+
 router = APIRouter(prefix="/models", tags=["models"])
 
 
 @router.get("/catalog")
 async def get_model_catalog(
     capability: str | None = None, refresh: bool = False
-) -> dict:
+) -> dict[str, list[str] | list[ModelEntry]]:
     """Catálogo multi-provider com capabilities e proveniência da detecção."""
     from backend.services.model_catalog import (
         MODEL_CAPABILITIES,
@@ -41,7 +44,7 @@ async def get_model_catalog(
 
 
 @router.get("/providers")
-async def get_configured_providers() -> dict:
+async def get_configured_providers() -> JsonObject:
     """Providers de LLM com credencial configurada + modelos dinâmicos."""
     from backend.api.handlers.chat import _model_supports_vision
     from backend.api.handlers.provider_routing import (
@@ -57,7 +60,7 @@ async def get_configured_providers() -> dict:
         settings,
     )
 
-    dynamic_models = []
+    dynamic_models: list[JsonValue] = []
     configured_providers = set(settings.configured_llm_providers())
     # O runtime gerenciado pode estar ativo mesmo sem uma URL persistida nas
     # settings (o wizard usa o endpoint local padrão). Nesse caso os modelos
@@ -111,7 +114,7 @@ async def get_configured_providers() -> dict:
                     }
                 )
 
-    models = []
+    models: list[JsonValue] = []
     for provider, provider_models in AVAILABLE_MODELS.items():
         available = provider in settings.configured_llm_providers()
         for model in provider_models:
@@ -126,8 +129,8 @@ async def get_configured_providers() -> dict:
                 }
             )
     return {
-        "providers": settings.configured_llm_providers(),
+        "providers": [*settings.configured_llm_providers()],
         "models": models,
         "dynamic_models": dynamic_models,
-        "tool_incompatible_models": sorted(TOOL_CALLING_INCOMPATIBLE_MODELS),
+        "tool_incompatible_models": [*sorted(TOOL_CALLING_INCOMPATIBLE_MODELS)],
     }

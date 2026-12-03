@@ -24,12 +24,20 @@ Verifica:
 from __future__ import annotations
 
 import os
+from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
+from fastapi import Request
+from fastapi.testclient import TestClient
+from pydantic import TypeAdapter
+
+from backend.rbac.auth import Role, User
+from backend.vtypes import Workspace
 
 
 @pytest.fixture
-def gate_client(monkeypatch):
+def gate_client(monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
     """App com auth habilitada; `_extract_user` lê `X-Test-User-*` em vez
     de decodificar JWT — foca o teste no gate de ownership, não no
     subsistema de auth (já coberto em test_api_middleware_auth.py)."""
@@ -37,17 +45,17 @@ def gate_client(monkeypatch):
 
     import backend.api.middleware.auth as auth_mw
 
-    async def _fake_extract_user(request):
+    async def _fake_extract_user(request: Request) -> User | None:
         uid = request.headers.get("X-Test-User-Id")
         if not uid:
             return None
-        from backend.rbac.auth import User
-
         return User(
             id=uid,
             username=uid,
             email=f"{uid}@test.com",
-            role=request.headers.get("X-Test-User-Role", "member"),
+            role=TypeAdapter(Role).validate_python(
+                request.headers.get("X-Test-User-Role", "member")
+            ),
             name=uid,
             created_at="2024-01-01T00:00:00+00:00",
         )
@@ -69,7 +77,12 @@ def _headers(user_id: str, role: str = "member") -> dict[str, str]:
     return {"X-Test-User-Id": user_id, "X-Test-User-Role": role}
 
 
-def _register_workspace(monkeypatch, workspace_id: str, owner_id: str | None, tmp_path):
+def _register_workspace(
+    monkeypatch: pytest.MonkeyPatch,
+    workspace_id: str,
+    owner_id: str | None,
+    tmp_path: Path,
+) -> Workspace:
     from backend.vtypes import Workspace
     from backend.workspace import workspace as ws_mod
 
@@ -92,7 +105,9 @@ def _register_workspace(monkeypatch, workspace_id: str, owner_id: str | None, tm
 
 
 class TestWorkspaceOwnershipGate:
-    def test_dono_acessa_normalmente(self, gate_client, monkeypatch, tmp_path):
+    def test_dono_acessa_normalmente(
+        self, gate_client: TestClient, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
         _register_workspace(monkeypatch, "ws-owned", "owner-1", tmp_path)
 
         r = gate_client.get("/workspaces/ws-owned/tree", headers=_headers("owner-1"))
@@ -101,8 +116,8 @@ class TestWorkspaceOwnershipGate:
         assert "entries" in r.json()
 
     def test_outro_usuario_recebe_403_sem_handler_rodar(
-        self, gate_client, monkeypatch, tmp_path
-    ):
+        self, gate_client: TestClient, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
         _register_workspace(monkeypatch, "ws-alheio", "owner-2", tmp_path)
 
         r = gate_client.get("/workspaces/ws-alheio/tree", headers=_headers("intruso-1"))
@@ -113,8 +128,8 @@ class TestWorkspaceOwnershipGate:
         assert "entries" not in r.json()
 
     def test_workspace_sem_owner_id_continua_livre(
-        self, gate_client, monkeypatch, tmp_path
-    ):
+        self, gate_client: TestClient, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
         """Regressão: workspace legado/desktop (sem owner_id) não pode
         passar a exigir dono depois desta migração — mesmo comportamento
         de hoje, qualquer autenticado acessa."""
@@ -127,8 +142,8 @@ class TestWorkspaceOwnershipGate:
         assert r.status_code == 200
 
     def test_workspace_inexistente_mantem_404_do_handler(
-        self, gate_client, monkeypatch
-    ):
+        self, gate_client: TestClient, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
         """A dependency só barra 403 de dono errado — 404 de workspace
         inexistente continua sendo decisão de cada handler (aqui,
         `workspace_sandbox_init`, que já levanta 404 explícito)."""
@@ -142,7 +157,9 @@ class TestWorkspaceOwnershipGate:
 
         assert r.status_code == 404
 
-    def test_admin_acessa_qualquer_workspace(self, gate_client, monkeypatch, tmp_path):
+    def test_admin_acessa_qualquer_workspace(
+        self, gate_client: TestClient, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
         """root/admin sempre têm acesso, mesmo sem ser dono — mesmo
         comportamento de `can_access_workspace`/`_is_privileged` já
         vigente antes desta migração."""

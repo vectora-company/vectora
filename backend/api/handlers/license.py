@@ -24,7 +24,7 @@ import logging
 import os
 import time
 import uuid
-from typing import Any
+from typing import TYPE_CHECKING
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -38,6 +38,10 @@ from backend.services.license import (
     validate_license_async,
     write_token_to_config,
 )
+from backend.vtypes.contracts import JsonObject
+
+if TYPE_CHECKING:
+    from backend.rbac.auth import User
 
 logger = logging.getLogger(__name__)
 
@@ -53,7 +57,7 @@ DEFAULT_CONNECT_URL = "https://services.vectora.company/license/agent-login"
 HTTP_TIMEOUT = 10.0
 
 
-def _require_root(request: Request) -> Any:
+def _require_root(request: Request) -> User:
     """Lança 401/403 se o usuário da request não é root (espelha admin.py)."""
     user = getattr(request.state, "user", None)
     if user is None:
@@ -67,7 +71,7 @@ def _require_root(request: Request) -> Any:
 
 
 @router.get("/status")
-async def license_status() -> dict:
+async def license_status() -> JsonObject:
     """Devolve o status atual da licença (lido do cache local)."""
     info = read_cached_status()
     # `services_enabled` diz à interface se esta execução fala com o Services
@@ -88,7 +92,7 @@ async def license_status() -> dict:
 
 
 @router.post("/validate")
-async def license_validate() -> dict:
+async def license_validate() -> JsonObject:
     """Força revalidação remota do token atual (ignora cache fresco).
 
     Sempre responde 200; falha de licença vai em ``{valid: false, error}``
@@ -116,7 +120,7 @@ class ValidateTokenBody(BaseModel):
 
 
 @router.post("/validate-token", dependencies=[Depends(require_services)])
-async def license_validate_token(body: ValidateTokenBody) -> dict:
+async def license_validate_token(body: ValidateTokenBody) -> JsonObject:
     """Valida um VECTORA_TOKEN ad-hoc, antes de existir qualquer conta.
 
     Usado no primeiro acesso para conectar uma conta antes da configuração
@@ -158,7 +162,7 @@ def _connect_url() -> str:
 
 
 @router.post("/connect", dependencies=[Depends(require_services)])
-async def license_connect(body: ConnectBody, request: Request) -> dict:
+async def license_connect(body: ConnectBody, request: Request) -> JsonObject:
     """Login com a conta vectora.company → obtém e ativa o VECTORA_TOKEN.
 
     Chama ``services.vectora.company/license/agent-login`` (email + senha).
@@ -226,7 +230,7 @@ def _oauth_secret() -> str:
 
 
 @router.post("/oauth/init", dependencies=[Depends(require_services)])
-async def license_oauth_init() -> dict:
+async def license_oauth_init() -> JsonObject:
     """Gera um state para o device flow OAuth com vectora.company.
 
     Retorna o state e a URL que o frontend deve abrir no browser.
@@ -241,7 +245,7 @@ async def license_oauth_init() -> dict:
 
 
 @router.get("/oauth/poll", dependencies=[Depends(require_services)])
-async def license_oauth_poll(state: str) -> dict:
+async def license_oauth_poll(state: str) -> JsonObject:
     """Consulta o gateway para ver se o token OAuth chegou.
 
     O frontend faz polling a cada 2s. Quando o token chega:
@@ -305,7 +309,7 @@ def _vectora_token() -> str:
 
 
 @router.post("/portal", dependencies=[Depends(require_services)])
-async def license_portal() -> dict:
+async def license_portal() -> JsonObject:
     """Cria sessão de Customer Portal (Stripe INTL ou Asaas BR).
 
     Repassa o ``VECTORA_TOKEN`` para ``services.vectora.company/license/portal``,

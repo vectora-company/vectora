@@ -8,7 +8,19 @@ chegada.
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING
+
+from backend.vtypes.contracts import (
+    JsonObject,
+    float_vector,
+    int_or_zero,
+    object_or_empty,
+)
+
+if TYPE_CHECKING:
+    import httpx
+
+    from backend.vtypes.contracts import JsonObject, JsonValue
 
 BASE_URL = "https://api.voyageai.com/v1"
 
@@ -36,7 +48,7 @@ class VoyageResponseError(VoyageError):
     ausente. Separada dos erros de status: aqui o problema é o que voltou."""
 
 
-def _extrair_mensagem(corpo: Any, fallback: str) -> str:
+def _extrair_mensagem(corpo: JsonValue, fallback: str) -> str:
     if isinstance(corpo, dict):
         detail = corpo.get("detail")
         if isinstance(detail, str) and detail:
@@ -52,7 +64,7 @@ class VoyageClient:
         api_key: str,
         *,
         base_url: str = BASE_URL,
-        http_client: Any = None,
+        http_client: httpx.AsyncClient | None = None,
         timeout_s: float = _DEFAULT_TIMEOUT_S,
     ) -> None:
         if not (api_key or "").strip():
@@ -66,7 +78,7 @@ class VoyageClient:
     def _headers(self) -> dict[str, str]:
         return {"Authorization": f"Bearer {self._api_key}"}
 
-    async def _ensure_client(self) -> Any:
+    async def _ensure_client(self) -> httpx.AsyncClient:
         if self._client is None:
             import httpx
 
@@ -80,7 +92,7 @@ class VoyageClient:
             with contextlib.suppress(Exception):
                 await self._client.aclose()
 
-    def _raise_for_status(self, status: int, corpo: Any) -> None:
+    def _raise_for_status(self, status: int, corpo: JsonValue) -> None:
         if status < 400:
             return
         msg = _extrair_mensagem(corpo, f"Voyage respondeu {status}")
@@ -92,7 +104,7 @@ class VoyageClient:
             raise VoyageServerError(msg)
         raise VoyageResponseError(msg)
 
-    async def _post_json(self, path: str, payload: dict) -> dict:
+    async def _post_json(self, path: str, payload: JsonObject) -> JsonObject:
         client = await self._ensure_client()
         resp = await client.post(
             f"{self._base_url}{path}", json=payload, headers=self._headers()
@@ -122,8 +134,8 @@ class VoyageClient:
         if not texts:
             return []
 
-        payload: dict[str, Any] = {
-            "input": texts,
+        payload: JsonObject = {
+            "input": [*texts],
             "model": model,
             "truncation": truncation,
             "output_dtype": output_dtype,
@@ -144,11 +156,13 @@ class VoyageClient:
 
         por_indice: dict[int, list[float]] = {}
         for item in dados:
-            vetor = item.get("embedding")
-            if not isinstance(vetor, list):
+            entry = object_or_empty(item)
+            vetor = float_vector(entry.get("embedding"))
+            if vetor is None:
                 msg = "Item de /embeddings sem campo `embedding` utilizável"
                 raise VoyageResponseError(msg)
-            por_indice[int(item.get("index", len(por_indice)))] = vetor
+            position = entry.get("index", len(por_indice))
+            por_indice[int_or_zero(position)] = vetor
 
         faltando = [i for i in range(len(texts)) if i not in por_indice]
         if faltando:
@@ -165,14 +179,14 @@ class VoyageClient:
         model: str,
         top_k: int | None = None,
         truncation: bool = True,
-    ) -> list[dict[str, Any]]:
+    ) -> list[JsonObject]:
         """``POST /rerank`` — devolve ``data[]`` cru (index/relevance_score)."""
         if not documents:
             return []
 
-        payload: dict[str, Any] = {
+        payload: JsonObject = {
             "query": query,
-            "documents": documents,
+            "documents": [*documents],
             "model": model,
             "truncation": truncation,
         }
@@ -184,4 +198,4 @@ class VoyageClient:
         if not isinstance(dados, list):
             msg = "Voyage devolveu `data` ausente/inválido em /rerank"
             raise VoyageResponseError(msg)
-        return dados
+        return [item for item in dados if isinstance(item, dict)]

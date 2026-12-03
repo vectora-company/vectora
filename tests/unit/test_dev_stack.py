@@ -9,6 +9,7 @@ Garante que:
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -223,26 +224,24 @@ def test_container_matches_spec_quando_cmd_igual(
 
     redis = next(s for s in SERVICES if s.name == "vectora-redis")
 
-    def _fake_run(cmd: list[str]):
-        """Executa a operação fake run."""
+    class _P:
+        returncode = 0
+        stdout = json.dumps(
+            {
+                "Config": {"Cmd": list(redis.command), "Env": list(redis.env)},
+                "HostConfig": {
+                    "PortBindings": {
+                        "6379/tcp": [{"HostIp": "127.0.0.1", "HostPort": "6379"}]
+                    }
+                },
+                "NetworkSettings": {
+                    "Ports": {"6379/tcp": [{"HostIp": "127.0.0.1", "HostPort": "6379"}]}
+                },
+            }
+        )
 
-        class _P:
-            returncode = 0
-            stdout = json.dumps(
-                {
-                    "Config": {"Cmd": list(redis.command), "Env": list(redis.env)},
-                    "HostConfig": {
-                        "PortBindings": {
-                            "6379/tcp": [{"HostIp": "127.0.0.1", "HostPort": "6379"}]
-                        }
-                    },
-                    "NetworkSettings": {
-                        "Ports": {
-                            "6379/tcp": [{"HostIp": "127.0.0.1", "HostPort": "6379"}]
-                        }
-                    },
-                }
-            )
+    def _fake_run(cmd: list[str]) -> _P:
+        """Executa a operação fake run."""
 
         return _P()
 
@@ -265,26 +264,24 @@ def test_container_nao_bate_quando_falta_requirepass(
     redis = next(s for s in SERVICES if s.name == "vectora-redis")
     legacy_cmd = ["redis-server", "--appendonly", "yes"]  # sem --requirepass
 
-    def _fake_run(cmd: list[str]):
-        """Executa a operação fake run."""
+    class _P:
+        returncode = 0
+        stdout = json.dumps(
+            {
+                "Config": {"Cmd": legacy_cmd, "Env": list(redis.env)},
+                "HostConfig": {
+                    "PortBindings": {
+                        "6379/tcp": [{"HostIp": "127.0.0.1", "HostPort": "6379"}]
+                    }
+                },
+                "NetworkSettings": {
+                    "Ports": {"6379/tcp": [{"HostIp": "127.0.0.1", "HostPort": "6379"}]}
+                },
+            }
+        )
 
-        class _P:
-            returncode = 0
-            stdout = json.dumps(
-                {
-                    "Config": {"Cmd": legacy_cmd, "Env": list(redis.env)},
-                    "HostConfig": {
-                        "PortBindings": {
-                            "6379/tcp": [{"HostIp": "127.0.0.1", "HostPort": "6379"}]
-                        }
-                    },
-                    "NetworkSettings": {
-                        "Ports": {
-                            "6379/tcp": [{"HostIp": "127.0.0.1", "HostPort": "6379"}]
-                        }
-                    },
-                }
-            )
+    def _fake_run(cmd: list[str]) -> _P:
+        """Executa a operação fake run."""
 
         return _P()
 
@@ -302,23 +299,23 @@ def test_container_sem_porta_publicada_e_variavel_obrigatoria_recria(
 
     qdrant = next(s for s in SERVICES if s.name == "vectora-qdrant")
 
-    def _fake_run(cmd: list[str]):
-        """Executa a operação fake run."""
+    class _P:
+        returncode = 0
+        stdout = json.dumps(
+            {
+                "Config": {"Cmd": [], "Env": []},
+                "HostConfig": {
+                    "PortBindings": {
+                        "6333/tcp": [{"HostIp": "127.0.0.1", "HostPort": "6333"}],
+                        "6334/tcp": [{"HostIp": "127.0.0.1", "HostPort": "6334"}],
+                    }
+                },
+                "NetworkSettings": {"Ports": {}},
+            }
+        )
 
-        class _P:
-            returncode = 0
-            stdout = json.dumps(
-                {
-                    "Config": {"Cmd": [], "Env": []},
-                    "HostConfig": {
-                        "PortBindings": {
-                            "6333/tcp": [{"HostIp": "127.0.0.1", "HostPort": "6333"}],
-                            "6334/tcp": [{"HostIp": "127.0.0.1", "HostPort": "6334"}],
-                        }
-                    },
-                    "NetworkSettings": {"Ports": {}},
-                }
-            )
+    def _fake_run(cmd: list[str]) -> _P:
+        """Executa a operação fake run."""
 
         return _P()
 
@@ -336,28 +333,28 @@ def test_container_matches_spec_rejeita_env_incompleto(
 
     qdrant = next(s for s in SERVICES if s.name == "vectora-qdrant")
 
-    def _fake_run(cmd: list[str]):
-        """Executa a operação fake run."""
+    class _P:
+        returncode = 0
+        stdout = json.dumps(
+            {
+                "Config": {"Cmd": [], "Env": []},
+                "HostConfig": {
+                    "PortBindings": {
+                        "6333/tcp": [{"HostIp": "127.0.0.1", "HostPort": "6333"}],
+                        "6334/tcp": [{"HostIp": "127.0.0.1", "HostPort": "6334"}],
+                    }
+                },
+                "NetworkSettings": {
+                    "Ports": {
+                        "6333/tcp": [{"HostIp": "127.0.0.1", "HostPort": "6333"}],
+                        "6334/tcp": [{"HostIp": "127.0.0.1", "HostPort": "6334"}],
+                    }
+                },
+            }
+        )
 
-        class _P:
-            returncode = 0
-            stdout = json.dumps(
-                {
-                    "Config": {"Cmd": [], "Env": []},
-                    "HostConfig": {
-                        "PortBindings": {
-                            "6333/tcp": [{"HostIp": "127.0.0.1", "HostPort": "6333"}],
-                            "6334/tcp": [{"HostIp": "127.0.0.1", "HostPort": "6334"}],
-                        }
-                    },
-                    "NetworkSettings": {
-                        "Ports": {
-                            "6333/tcp": [{"HostIp": "127.0.0.1", "HostPort": "6333"}],
-                            "6334/tcp": [{"HostIp": "127.0.0.1", "HostPort": "6334"}],
-                        }
-                    },
-                }
-            )
+    def _fake_run(cmd: list[str]) -> _P:
+        """Executa a operação fake run."""
 
         return _P()
 
@@ -373,12 +370,12 @@ def test_container_matches_spec_inspect_falha_recria(
 
     redis = next(s for s in SERVICES if s.name == "vectora-redis")
 
-    def _fake_run(cmd: list[str]):
-        """Executa a operação fake run."""
+    class _P:
+        returncode = 1
+        stdout = ""
 
-        class _P:
-            returncode = 1
-            stdout = ""
+    def _fake_run(cmd: list[str]) -> _P:
+        """Executa a operação fake run."""
 
         return _P()
 
@@ -392,7 +389,7 @@ def test_container_matches_spec_inspect_falha_recria(
 
 
 @pytest.fixture
-def _reset_singletons(_no_nats_sidecar):
+def _reset_singletons(_no_nats_sidecar: None) -> Iterator[None]:
     """Executa a operação reset singletons."""
     from backend.persistence.kv import reset_kv, reset_reachable_cache
     from backend.scheduling.mq import reset_mq
@@ -408,7 +405,7 @@ def _reset_singletons(_no_nats_sidecar):
 
 @pytest.mark.asyncio
 async def test_get_kv_cai_para_memoria_com_redis_inacessivel(
-    monkeypatch: pytest.MonkeyPatch, _reset_singletons
+    monkeypatch: pytest.MonkeyPatch, _reset_singletons: None
 ) -> None:
     """Verifica o comportamento de get kv cai para memoria com redis inacessivel."""
     from backend.persistence.kv import MemoryKV, get_kv
@@ -421,7 +418,7 @@ async def test_get_kv_cai_para_memoria_com_redis_inacessivel(
 
 @pytest.mark.asyncio
 async def test_get_mq_cai_para_memoria_com_redis_inacessivel(
-    monkeypatch: pytest.MonkeyPatch, _reset_singletons
+    monkeypatch: pytest.MonkeyPatch, _reset_singletons: None
 ) -> None:
     """Verifica o comportamento de get mq cai para memoria com redis inacessivel."""
     from backend.scheduling.mq import MemoryMQ, get_mq
@@ -431,7 +428,7 @@ async def test_get_mq_cai_para_memoria_com_redis_inacessivel(
     assert isinstance(await get_mq(), MemoryMQ)
 
 
-def test_redis_reachable_cacheia_resultado(_reset_singletons) -> None:
+def test_redis_reachable_cacheia_resultado(_reset_singletons: None) -> None:
     """Verifica o comportamento de redis reachable cacheia resultado."""
     from backend.persistence import kv
 

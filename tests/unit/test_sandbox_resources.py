@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
+import shlex
 import sys
+from pathlib import Path
 
 import pytest
 
 from backend.sandbox import dry_run, workspace_jail
 from backend.sandbox.egress_proxy import egress_registry
 from backend.sandbox.policy import SandboxPolicy
+from backend.vtypes.contracts import JsonObject
+from tests.json_values import as_container
 from tests.unit.test_sandbox_hardening import _bwrap_works, _exec
 
 real_bwrap = pytest.mark.skipif(
@@ -16,7 +20,9 @@ real_bwrap = pytest.mark.skipif(
 )
 
 
-async def _com_worker(tmp_path, policy, *comandos: str) -> list[dict]:
+async def _com_worker(
+    tmp_path: Path, policy: SandboxPolicy, *comandos: str
+) -> list[JsonObject]:
     manager = workspace_jail.WorkspaceJailManager()
     try:
         worker = await manager.get_or_spawn("ws-rec", str(tmp_path), policy)
@@ -28,7 +34,7 @@ async def _com_worker(tmp_path, policy, *comandos: str) -> list[dict]:
 
 @real_bwrap
 @pytest.mark.asyncio
-async def test_arquivo_maior_que_o_limite_nao_e_gravado(tmp_path):
+async def test_arquivo_maior_que_o_limite_nao_e_gravado(tmp_path: Path) -> None:
     policy = SandboxPolicy(enabled=True, max_file_mb=1)
 
     pequeno, grande = await _com_worker(
@@ -49,7 +55,7 @@ async def test_arquivo_maior_que_o_limite_nao_e_gravado(tmp_path):
     not dry_run.bwrap_supports_size(), reason="bwrap sem --size neste computador"
 )
 @pytest.mark.asyncio
-async def test_tmpfs_do_jail_tem_teto_de_tamanho(tmp_path):
+async def test_tmpfs_do_jail_tem_teto_de_tamanho(tmp_path: Path) -> None:
     policy = SandboxPolicy(enabled=True, tmp_size_mb=4)
 
     cabe, nao_cabe = await _com_worker(
@@ -65,26 +71,26 @@ async def test_tmpfs_do_jail_tem_teto_de_tamanho(tmp_path):
 
 @real_bwrap
 @pytest.mark.asyncio
-async def test_limite_de_memoria_impede_alocar_alem_do_teto(tmp_path):
+async def test_limite_de_memoria_impede_alocar_alem_do_teto(tmp_path: Path) -> None:
     policy = SandboxPolicy(enabled=True, memory_limit_mb=512)
-    alocar = f'{sys.executable} -c "b = bytearray(%d * 1024 * 1024); print(len(b))"'
+    alocar = f'{shlex.quote(sys.executable)} -c "b = bytearray(%d * 1024 * 1024); print(len(b))"'
 
     cabe, nao_cabe = await _com_worker(tmp_path, policy, alocar % 8, alocar % 2000)
 
     assert cabe["exit_code"] == 0
     assert nao_cabe["exit_code"] != 0
-    assert "MemoryError" in nao_cabe["stderr"]
+    assert "MemoryError" in as_container(nao_cabe["stderr"])
 
 
 @real_bwrap
 @pytest.mark.asyncio
-async def test_sem_limite_de_memoria_a_alocacao_grande_passa(tmp_path):
+async def test_sem_limite_de_memoria_a_alocacao_grande_passa(tmp_path: Path) -> None:
     policy = SandboxPolicy(enabled=True)
 
     (resultado,) = await _com_worker(
         tmp_path,
         policy,
-        f'{sys.executable} -c "b = bytearray(300 * 1024 * 1024); print(len(b))"',
+        f'{shlex.quote(sys.executable)} -c "b = bytearray(300 * 1024 * 1024); print(len(b))"',
     )
 
     assert resultado["exit_code"] == 0

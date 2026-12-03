@@ -9,7 +9,7 @@ from __future__ import annotations
 import asyncio
 import json
 import time
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Never, TypedDict
 from urllib.parse import urlparse
 
 from fastapi import APIRouter, HTTPException, Path, Query, Request
@@ -17,6 +17,14 @@ from pydantic import BaseModel, Field
 
 from backend.services.github_cli import github_auth_epoch
 from backend.services.github_cli import run_gh_command as _gh_run
+from backend.vtypes.contracts import (
+    JsonObject,
+    JsonValue,
+    as_int,
+    int_or_zero,
+    objects_in,
+)
+from backend.vtypes.git import GhResult
 
 router = APIRouter(prefix="/github", tags=["github"])
 
@@ -44,13 +52,19 @@ _MAX_FILES = 300
 # bem-sucedidas entram; o TTL fica abaixo do menor intervalo de polling (8 s).
 _GH_CACHE_TTL_S = 4.0
 _GH_CACHE_MAX = 64
-_gh_cache: dict[tuple, tuple[float, dict]] = {}
-_gh_inflight: dict[tuple, asyncio.Future] = {}
-_etag_cache: dict[tuple, tuple[str, list[dict]]] = {}
+_gh_cache: dict[
+    tuple[str | None, str | None, str, tuple[str, ...]], tuple[float, GhResult]
+] = {}
+_gh_inflight: dict[
+    tuple[str | None, str | None, str, tuple[str, ...]], asyncio.Future[GhResult]
+] = {}
+_etag_cache: dict[
+    tuple[str | None, str | None, str, str, str], tuple[str, list[JsonObject]]
+] = {}
 _rate_gate_until: dict[tuple[str | None, str], float] = {}
 
 
-def _rate_gate_result(key: tuple[str | None, str]) -> dict | None:
+def _rate_gate_result(key: tuple[str | None, str]) -> GhResult | None:
     reset_at = _rate_gate_until.get(key)
     if reset_at is None:
         return None
@@ -65,11 +79,11 @@ def _rate_gate_result(key: tuple[str | None, str]) -> dict | None:
     }
 
 
-def _remember_rate_limit(result: dict, key: tuple[str | None, str]) -> dict:
+def _remember_rate_limit(result: GhResult, key: tuple[str | None, str]) -> GhResult:
     if result.get("code") != "rate_limited":
         return result
     reset_at = result.get("reset_at")
-    if not isinstance(reset_at, (int, float)):
+    if reset_at is None:
         reset_at = time.time() + 60
     _rate_gate_until[key] = max(time.time() + 1, float(reset_at))
     result["reset_at"] = int(_rate_gate_until[key])
@@ -78,7 +92,7 @@ def _remember_rate_limit(result: dict, key: tuple[str | None, str]) -> dict:
 
 async def _gh_read(
     args: list[str], cwd: str | None = None, user_id: str | None = None
-) -> dict:
+) -> GhResult:
     """`_gh_run` para leituras, com cache curto e junção de chamadas iguais.
 
     A chave inclui usuário e diretório, então um usuário nunca recebe a
@@ -97,7 +111,7 @@ async def _gh_read(
     pending = _gh_inflight.get(key)
     if pending is not None:
         return await asyncio.shield(pending)
-    future: asyncio.Future = asyncio.get_running_loop().create_future()
+    future: asyncio.Future[GhResult] = asyncio.get_running_loop().create_future()
     _gh_inflight[key] = future
     try:
         result = await _gh_run(args, cwd=cwd, user_id=user_id)
@@ -140,7 +154,7 @@ def _github_repository(cwd: str | None) -> str | None:
     return "/".join(parts[:2]) if len(parts) == 2 and all(parts) else None
 
 
-def _included_json(output: str) -> object:
+def _included_json(output: str) -> JsonValue:
     """Read the JSON payload following the response headers from gh api."""
     output = output.replace("\r\n", "\n")
     _headers, separator, body = output.partition("\n\n")
@@ -152,7 +166,7 @@ async def _github_api_list(  # noqa: PLR0911
     state: str,
     cwd: str | None,
     user_id: str,
-) -> tuple[list[dict] | None, dict | None]:
+) -> tuple[list[JsonObject] | None, GhResult | None]:
     repository = _github_repository(cwd)
     if repository is None:
         return None, {
@@ -214,7 +228,7 @@ async def _github_api_list(  # noqa: PLR0911
             "code": "invalid_response",
             "message": "Resposta inválida da API do GitHub.",
         }
-    items = raw
+    items = [item for item in raw if isinstance(item, dict)]
     if endpoint == "pulls" and state == "merged":
         items = [item for item in items if item.get("merged_at")]
     if endpoint == "issues":
@@ -387,7 +401,7 @@ def _workspace_cwd(workspace_id: str | None) -> str | None:
     return workspace.cwd if workspace else None
 
 
-def _checks_summary(rollup: object) -> PullChecks:
+def _checks_summary(rollup: JsonValue) -> PullChecks:
     """Conta os checks por desfecho; vazio ou formato desconhecido vira zero."""
     summary = PullChecks()
     if not isinstance(rollup, list):
@@ -415,11 +429,21 @@ def _checks_summary(rollup: object) -> PullChecks:
     return summary
 
 
-def _author(raw: object) -> str:
+def _ref_name(raw: JsonValue) -> str:
+    return str(raw.get("ref", "")) if isinstance(raw, dict) else ""
+
+
+def _label_names(raw: JsonValue) -> list[str]:
+    if not isinstance(raw, list):
+        return []
+    return [str(label.get("name", "")) for label in raw if isinstance(label, dict)]
+
+
+def _author(raw: JsonValue) -> str:
     return str(raw.get("login", "")) if isinstance(raw, dict) else ""
 
 
-def _failure(result: dict) -> tuple[Literal["unavailable", "error"], str]:
+def _failure(result: GhResult) -> tuple[Literal["unavailable", "error"], str]:
     message = str(result.get("message", "")).strip()
     lowered = message.lower()
     if result.get("code") in {"gh_unavailable", "gh_unauthenticated"} or (
@@ -431,14 +455,27 @@ def _failure(result: dict) -> tuple[Literal["unavailable", "error"], str]:
     return "error", message
 
 
-def _list_error(result: dict) -> dict:
+class _ListError(TypedDict):
+    """Campos de uma resposta de listagem que falhou."""
+
+    state: Literal["unknown"]
+    items: list[Never]
+    error: str
+    code: str
+    reset_at: int | None
+    status: Literal["unavailable", "error"]
+    message: str
+
+
+def _list_error(result: GhResult) -> _ListError:
     status, message = _failure(result)
+    reset_at = result.get("reset_at")
     return {
         "state": "unknown",
         "items": [],
         "error": message,
         "code": result.get("code", status),
-        "reset_at": result.get("reset_at"),
+        "reset_at": int(reset_at) if reset_at is not None else None,
         "status": status,
         "message": message,
     }
@@ -460,16 +497,16 @@ async def list_pulls(
         "pulls", state, _workspace_cwd(workspace_id), user_id
     )
     if error is not None or raw is None:
-        return PullListResponse(**_list_error(error or {}))
+        return PullListResponse(**_list_error(error or {"status": "error"}))
     pulls = [
         PullSummary(
-            number=int(item["number"]),
+            number=as_int(item["number"]),
             title=str(item.get("title", "")),
             state=str(item.get("state", "")).upper(),
             is_draft=bool(item.get("draft", False)),
             author=_author(item.get("user")),
-            head_ref=str((item.get("head") or {}).get("ref", "")),
-            base_ref=str((item.get("base") or {}).get("ref", "")),
+            head_ref=_ref_name(item.get("head")),
+            base_ref=_ref_name(item.get("base")),
             updated_at=str(item.get("updated_at", "")),
             url=str(item.get("html_url", "")),
         )
@@ -496,21 +533,17 @@ async def list_issues(
         "issues", state, _workspace_cwd(workspace_id), user_id
     )
     if error is not None or raw is None:
-        return IssueListResponse(**_list_error(error or {}))
+        return IssueListResponse(**_list_error(error or {"status": "error"}))
     issues = [
         IssueSummary(
-            number=int(item["number"]),
+            number=as_int(item["number"]),
             title=str(item.get("title", "")),
             state=str(item.get("state", "")).upper(),
             author=_author(item.get("user")),
-            labels=[
-                str(label.get("name", ""))
-                for label in item.get("labels") or []
-                if isinstance(label, dict)
-            ],
+            labels=_label_names(item.get("labels")),
             updated_at=str(item.get("updated_at", "")),
             url=str(item.get("html_url", "")),
-            comments=int(item.get("comments") or 0),
+            comments=as_int(item.get("comments") or 0),
         )
         for item in raw
         if isinstance(item, dict) and "number" in item
@@ -523,7 +556,7 @@ async def list_issues(
     )
 
 
-def _names(items: object, *keys: str) -> list[str]:
+def _names(items: JsonValue, *keys: str) -> list[str]:
     """Nomes de uma lista de objetos do gh (login, ou name para times/labels)."""
     names: list[str] = []
     for item in items if isinstance(items, list) else []:
@@ -535,7 +568,7 @@ def _names(items: object, *keys: str) -> list[str]:
     return names
 
 
-def _comments(items: object) -> list[GithubComment]:
+def _comments(items: JsonValue) -> list[GithubComment]:
     return [
         GithubComment(
             author=_author(item.get("author")),
@@ -548,18 +581,18 @@ def _comments(items: object) -> list[GithubComment]:
     ]
 
 
-def _milestone(raw: object) -> str:
+def _milestone(raw: JsonValue) -> str:
     return str(raw.get("title", "")) if isinstance(raw, dict) else ""
 
 
-def _commit_author(item: dict) -> str:
+def _commit_author(item: JsonObject) -> str:
     authors = item.get("authors")
     if isinstance(authors, list) and authors and isinstance(authors[0], dict):
         return str(authors[0].get("login") or authors[0].get("name") or "")
     return ""
 
 
-def _pull_detail(item: dict) -> PullDetail:
+def _pull_detail(item: JsonObject) -> PullDetail:
     commits = [
         PullCommit(
             sha=str(commit.get("oid", "")),
@@ -567,20 +600,20 @@ def _pull_detail(item: dict) -> PullDetail:
             author=_commit_author(commit),
             date=str(commit.get("committedDate", "")),
         )
-        for commit in item.get("commits") or []
-        if isinstance(commit, dict) and commit.get("oid")
+        for commit in objects_in(item.get("commits"))
+        if commit.get("oid")
     ]
     files = [
         PullFile(
             path=str(f.get("path", "")),
-            additions=int(f.get("additions") or 0),
-            deletions=int(f.get("deletions") or 0),
+            additions=int_or_zero(f.get("additions")),
+            deletions=int_or_zero(f.get("deletions")),
         )
-        for f in (item.get("files") or [])[:_MAX_FILES]
-        if isinstance(f, dict) and f.get("path")
+        for f in objects_in(item.get("files"))[:_MAX_FILES]
+        if f.get("path")
     ]
     return PullDetail(
-        number=int(item["number"]),
+        number=as_int(item["number"]),
         title=str(item.get("title", "")),
         state=str(item.get("state", "")),
         is_draft=bool(item.get("isDraft", False)),
@@ -595,9 +628,9 @@ def _pull_detail(item: dict) -> PullDetail:
         assignees=_names(item.get("assignees"), "login"),
         reviewers=_names(item.get("reviewRequests"), "login", "name"),
         milestone=_milestone(item.get("milestone")),
-        additions=int(item.get("additions") or 0),
-        deletions=int(item.get("deletions") or 0),
-        changed_files=int(item.get("changedFiles") or 0),
+        additions=int_or_zero(item.get("additions")),
+        deletions=int_or_zero(item.get("deletions")),
+        changed_files=int_or_zero(item.get("changedFiles")),
         mergeable=str(item.get("mergeable") or ""),
         review_decision=str(item.get("reviewDecision") or ""),
         checks=_checks_summary(item.get("statusCheckRollup")),
@@ -780,13 +813,13 @@ class JobLogResponse(BaseModel):
     truncated: bool = False
 
 
-def _int(value: object, default: int = 0) -> int:
+def _int(value: JsonValue, default: int = 0) -> int:
     return value if isinstance(value, int) and not isinstance(value, bool) else default
 
 
-def _run_summary(item: dict) -> RunSummary:
+def _run_summary(item: JsonObject) -> RunSummary:
     return RunSummary(
-        id=int(item["databaseId"]),
+        id=as_int(item["databaseId"]),
         number=_int(item.get("number")),
         title=str(item.get("displayTitle", "")),
         workflow=str(item.get("workflowName", "")),
@@ -803,7 +836,7 @@ def _run_summary(item: dict) -> RunSummary:
     )
 
 
-def _run_job(item: dict) -> RunJob:
+def _run_job(item: JsonObject) -> RunJob:
     steps = [
         RunStep(
             number=_int(step.get("number")),
@@ -813,11 +846,10 @@ def _run_job(item: dict) -> RunJob:
             started_at=str(step.get("startedAt") or ""),
             completed_at=str(step.get("completedAt") or ""),
         )
-        for step in item.get("steps") or []
-        if isinstance(step, dict)
+        for step in objects_in(item.get("steps"))
     ]
     return RunJob(
-        id=int(item["databaseId"]),
+        id=as_int(item["databaseId"]),
         name=str(item.get("name", "")),
         status=str(item.get("status", "")),
         conclusion=str(item.get("conclusion") or ""),

@@ -12,8 +12,14 @@ import urllib.error
 import urllib.request
 from collections.abc import Iterator
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
+
+# A suíte é copiada para o app instalado, onde o pacote ``backend`` não é
+# importável: tipos do repositório só existem para o checador.
+if TYPE_CHECKING:
+    from backend.vtypes.contracts import JsonObject
 
 # Log de inicialização de cada backend de teste, para os testes anexarem o
 # diagnóstico do app instalado quando uma verificação falha.
@@ -43,7 +49,7 @@ def _free_loopback_port() -> int:
         return int(listener.getsockname()[1])
 
 
-def _request_json(url: str, timeout: float = 3.0) -> tuple[int, dict[str, object]]:
+def _request_json(url: str, timeout: float = 3.0) -> tuple[int, JsonObject]:
     request = urllib.request.Request(  # noqa: S310
         url, headers={"Accept": "application/json"}
     )

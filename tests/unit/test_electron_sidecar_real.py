@@ -15,19 +15,27 @@ mesmo edge case de concorrência que encontrou um bug real de produção lá
 from __future__ import annotations
 
 import asyncio
+import os
 import socket
+from collections.abc import AsyncIterator
 
 import pytest
 
 from backend.services import electron_sidecar
 from backend.services.electron_launcher import resolve_electron_launch
 
-pytestmark = pytest.mark.skipif(
-    resolve_electron_launch() is None,
-    reason="build de dev do Electron ausente — rode `scons frontend` (ou "
-    "`pnpm --dir frontend install && pnpm --dir frontend run "
-    "electron:build`)",
-)
+pytestmark = [
+    pytest.mark.skipif(
+        resolve_electron_launch() is None,
+        reason="build de dev do Electron ausente — rode `scons frontend` (ou "
+        "`pnpm --dir frontend install && pnpm --dir frontend run "
+        "electron:build`)",
+    ),
+    pytest.mark.skipif(
+        bool(os.environ.get("VECTORA_HEADLESS")),
+        reason="modo headless: a suíte abriria a janela real do Electron",
+    ),
+]
 
 
 def _free_port() -> int:
@@ -37,7 +45,7 @@ def _free_port() -> int:
 
 
 @pytest.fixture(autouse=True)
-async def _clean_sidecar_state(monkeypatch: pytest.MonkeyPatch):
+async def _clean_sidecar_state(monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[None]:
     """Garante nenhum sidecar sobrando de um teste anterior, antes e depois.
 
     Aponta VECTORA_PORT pra uma porta livre sem nada escutando — sem isso
@@ -53,7 +61,7 @@ async def _clean_sidecar_state(monkeypatch: pytest.MonkeyPatch):
 
 
 @pytest.mark.asyncio
-async def test_ensure_electron_sidecar_sobe_processo_real():
+async def test_ensure_electron_sidecar_sobe_processo_real() -> None:
     proc = await electron_sidecar.ensure_electron_sidecar()
 
     assert proc is not None
@@ -71,7 +79,7 @@ async def test_ensure_electron_sidecar_sobe_processo_real():
 
 
 @pytest.mark.asyncio
-async def test_ensure_electron_sidecar_reusa_processo_ja_rodando_de_verdade():
+async def test_ensure_electron_sidecar_reusa_processo_ja_rodando_de_verdade() -> None:
     first = await electron_sidecar.ensure_electron_sidecar()
     assert first is not None
     first_pid = first.pid
@@ -83,7 +91,7 @@ async def test_ensure_electron_sidecar_reusa_processo_ja_rodando_de_verdade():
 
 
 @pytest.mark.asyncio
-async def test_stop_electron_sidecar_e_idempotente_com_processo_real():
+async def test_stop_electron_sidecar_e_idempotente_com_processo_real() -> None:
     await electron_sidecar.ensure_electron_sidecar()
 
     await electron_sidecar.stop_electron_sidecar()
@@ -93,7 +101,9 @@ async def test_stop_electron_sidecar_e_idempotente_com_processo_real():
 
 
 @pytest.mark.asyncio
-async def test_ensure_electron_sidecar_chamado_concorrentemente_nao_duplica_processo():
+async def test_ensure_electron_sidecar_chamado_concorrentemente_nao_duplica_processo() -> (
+    None
+):
     """Regra 18 — edge case de concorrência (mesma lição de
     test_nats_sidecar_real.py — se este teste falhar, é um bug de produção
     real, não do teste)."""

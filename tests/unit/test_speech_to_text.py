@@ -6,13 +6,16 @@ import json
 import os
 import stat
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
+import numpy as np
 import pytest
 
 from backend.services import speech_to_text as stt
 from backend.services.ffmpeg_binary import resolve_ffmpeg
+from tests.fake_programs import python_shebang
 
 _ASSETS = Path(__file__).resolve().parents[1] / "assets"
 
@@ -43,8 +46,7 @@ def _fake_whisper_cpp(directory: Path) -> Path:
     """`whisper-cli` falso que grava o texto no arquivo pedido por -of."""
     script = directory / "whisper-cli"
     script.write_text(
-        f"#!{sys.executable}\n"
-        "import sys\n"
+        python_shebang() + "import sys\n"
         "args = sys.argv[1:]\n"
         "prefix = args[args.index('-of') + 1]\n"
         "lang = args[args.index('-l') + 1]\n"
@@ -244,13 +246,15 @@ def test_whisper_embutido_recebe_audio_decodificado_pelo_ffmpeg(
 
     from backend.tools import media_native
 
-    received: list[object] = []
+    received: list[str | np.ndarray] = []
 
     class _FakeModel:
-        def __init__(self, *_args: object, **_kwargs: object) -> None:
+        def __init__[**P](self, *_args: P.args, **_kwargs: P.kwargs) -> None:
             pass
 
-        def transcribe(self, audio: object, language: object = None):
+        def transcribe(
+            self, audio: str | np.ndarray, language: str | None = None
+        ) -> tuple[Iterator[types.SimpleNamespace], types.SimpleNamespace]:
             received.append(audio)
             segment = types.SimpleNamespace(text=" olá ")
             info = types.SimpleNamespace(language="pt", language_probability=0.9)
@@ -276,8 +280,7 @@ def _fake_apple_helper(directory: Path, *, ok: bool = True) -> Path:
         else "out = {'ok': False, 'error': 'não autorizado'}"
     )
     helper.write_text(
-        f"#!{sys.executable}\n"
-        "import json, sys\n"
+        python_shebang() + "import json, sys\n"
         "args = sys.argv[1:]\n"
         "assert args[0] == 'transcribe'\n"
         "locale = args[args.index('--locale') + 1] if '--locale' in args else ''\n"

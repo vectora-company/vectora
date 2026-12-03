@@ -40,7 +40,7 @@ import time
 import urllib.parse
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import RedirectResponse
@@ -50,6 +50,11 @@ from backend.services.availability import require_services, services_enabled
 from backend.services.integration_validation import is_oauth_validated
 from backend.services.license import get_license_token
 from backend.settings import settings
+from backend.vtypes.api import Integration
+from backend.vtypes.contracts import JsonObject
+
+if TYPE_CHECKING:
+    from backend.rbac.auth import User
 
 logger = logging.getLogger(__name__)
 
@@ -407,7 +412,7 @@ def _gateway_callback_url(
 #: Todas as integrações suportadas — consumido pela UI e pelo endpoint /integrations.
 #: kind="apikey" → apenas chave inserida manualmente pelo usuário.
 #: kind="oauth"  → fluxo OAuth delegado; o token é salvo como env_override.
-INTEGRATIONS_REGISTRY: list[dict[str, Any]] = [
+INTEGRATIONS_REGISTRY: list[Integration] = [
     {
         "id": "gemini",
         "name": "Google Gemini",
@@ -670,7 +675,7 @@ INTEGRATIONS_REGISTRY: list[dict[str, Any]] = [
 ]
 
 # Índice rápido por id
-_REGISTRY_BY_ID: dict[str, dict[str, Any]] = {i["id"]: i for i in INTEGRATIONS_REGISTRY}
+_REGISTRY_BY_ID: dict[str, Integration] = {i["id"]: i for i in INTEGRATIONS_REGISTRY}
 
 
 # ---------------------------------------------------------------------------
@@ -678,7 +683,7 @@ _REGISTRY_BY_ID: dict[str, dict[str, Any]] = {i["id"]: i for i in INTEGRATIONS_R
 # ---------------------------------------------------------------------------
 
 
-def _get_user(request: Request) -> Any:
+def _get_user(request: Request) -> User:
     """Executa a operação get user."""
     user = getattr(request.state, "user", None)
     if user is None:
@@ -733,7 +738,7 @@ def _github_cfg() -> tuple[str, str, str]:
 
 
 @router.get("/integrations")
-async def list_integrations(request: Request) -> dict:
+async def list_integrations(request: Request) -> JsonObject:
     """Lista todas as integrações com status de conexão do usuário atual."""
     user = _get_user(request)
     try:
@@ -789,7 +794,7 @@ async def list_integrations(request: Request) -> dict:
 
 
 @router.post("/integrations/{integration_id}/verify")
-async def verify_integration(request: Request, integration_id: str) -> dict:
+async def verify_integration(request: Request, integration_id: str) -> JsonObject:
     """Testa se a chave/token da integração está funcional."""
     _get_user(request)
     integ = _REGISTRY_BY_ID.get(integration_id)
@@ -813,8 +818,13 @@ async def verify_integration(request: Request, integration_id: str) -> dict:
         ok, message = await _verify_apikey(integration_id, token)
         return {"ok": ok, "message": message}
     except Exception as exc:
-        logger.warning("verify_integration(%s) error: %s", integration_id, exc)
-        return {"ok": False, "message": str(exc)}
+        logger.warning(
+            "verify_integration(%s) falhou (%s)", integration_id, type(exc).__name__
+        )
+        return {
+            "ok": False,
+            "message": f"Não foi possível verificar a chave ({type(exc).__name__})",
+        }
 
 
 async def _verify_apikey(integration_id: str, token: str) -> tuple[bool, str]:  # noqa: PLR0911
@@ -1108,7 +1118,7 @@ async def github_oauth_callback(
 
 
 @router.get("/auth/github/status")
-async def github_oauth_status(request: Request) -> dict:
+async def github_oauth_status(request: Request) -> JsonObject:
     """Retorna se o GitHub está conectado e o username associado."""
     user = _get_user(request)
     try:
@@ -1143,7 +1153,7 @@ async def github_oauth_status(request: Request) -> dict:
 
 
 @router.delete("/auth/github")
-async def github_oauth_disconnect(request: Request) -> dict:
+async def github_oauth_disconnect(request: Request) -> JsonObject:
     """Remove o GITHUB_TOKEN dos env_overrides do usuário."""
     user = _get_user(request)
     try:
@@ -1262,7 +1272,7 @@ async def gitlab_oauth_callback(
 
 
 @router.get("/auth/gitlab/status")
-async def gitlab_oauth_status(request: Request) -> dict:
+async def gitlab_oauth_status(request: Request) -> JsonObject:
     """Executa a operação gitlab oauth status."""
     user = _get_user(request)
     try:
@@ -1294,7 +1304,7 @@ async def gitlab_oauth_status(request: Request) -> dict:
 
 
 @router.delete("/auth/gitlab")
-async def gitlab_oauth_disconnect(request: Request) -> dict:
+async def gitlab_oauth_disconnect(request: Request) -> JsonObject:
     """Executa a operação gitlab oauth disconnect."""
     user = _get_user(request)
     try:
@@ -1424,7 +1434,7 @@ async def google_oauth_callback(
 
 
 @router.get("/auth/google/status")
-async def google_oauth_status(request: Request) -> dict:
+async def google_oauth_status(request: Request) -> JsonObject:
     """Executa a operação google oauth status."""
     user = _get_user(request)
     try:
@@ -1462,7 +1472,7 @@ async def google_oauth_status(request: Request) -> dict:
 
 
 @router.delete("/auth/google")
-async def google_oauth_disconnect(request: Request) -> dict:
+async def google_oauth_disconnect(request: Request) -> JsonObject:
     """Executa a operação google oauth disconnect."""
     user = _get_user(request)
     try:

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from types import TracebackType
 from typing import TYPE_CHECKING, cast
 from unittest.mock import AsyncMock
 
@@ -23,21 +24,26 @@ if TYPE_CHECKING:
 
 
 class _AsyncContext:
-    def __init__(self, value):
+    def __init__(self, value: _Connection | None) -> None:
         """Inicializa o estado da instância."""
         self.value = value
 
-    async def __aenter__(self):
+    async def __aenter__(self) -> _Connection | None:
         """Executa a operação aenter."""
         return self.value
 
-    async def __aexit__(self, *_args):
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        tb: TracebackType | None,
+    ) -> bool:
         """Executa a operação aexit."""
         return False
 
 
 class _Connection:
-    def __init__(self, fetchval_results: list[object] | None = None):
+    def __init__(self, fetchval_results: list[int | str | None] | None = None) -> None:
         """Inicializa o estado da instância."""
         self.fetchval_results = list(fetchval_results or [])
         self.fetchval = AsyncMock(side_effect=self.fetchval_results)
@@ -45,17 +51,17 @@ class _Connection:
         self.fetchrow = AsyncMock()
         self.execute = AsyncMock()
 
-    def transaction(self):
+    def transaction(self) -> _AsyncContext:
         """Executa a operação transaction."""
         return _AsyncContext(None)
 
 
 class _Pool:
-    def __init__(self, connection: _Connection):
+    def __init__(self, connection: _Connection) -> None:
         """Inicializa o estado da instância."""
         self.connection = connection
 
-    def acquire(self):
+    def acquire(self) -> _AsyncContext:
         """Executa a operação acquire."""
         return _AsyncContext(self.connection)
 
@@ -72,7 +78,7 @@ def _store(connection: _Connection) -> PostgresSessionStore:
     ("stored", "expected"), [(True, True), (False, False), (None, None)]
 )
 def test_postgres_message_round_trip_preserves_error_flag(
-    stored: bool | None, expected: bool
+    stored: bool | None, expected: bool | None
 ) -> None:
     """A coluna PostgreSQL não pode rebaixar falhas persistidas para sucesso."""
     message = _row_to_message(

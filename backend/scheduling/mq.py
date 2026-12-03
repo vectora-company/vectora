@@ -22,7 +22,13 @@ import logging
 import uuid
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING
+
+from backend.vtypes.contracts import JsonObject
+
+if TYPE_CHECKING:
+    from nats.aio.client import Client
+    from nats.js import JetStreamContext
 
 logger = logging.getLogger(__name__)
 
@@ -35,7 +41,7 @@ class StreamMessage:
     """Mensagem entregue ao consumidor."""
 
     id: str
-    payload: dict
+    payload: JsonObject
 
 
 class MemoryMQ:
@@ -47,7 +53,7 @@ class MemoryMQ:
     def _queue(self, stream: str) -> asyncio.Queue[StreamMessage]:
         return self._streams.setdefault(stream, asyncio.Queue())
 
-    async def enqueue(self, stream: str, payload: dict) -> str:
+    async def enqueue(self, stream: str, payload: JsonObject) -> str:
         msg = StreamMessage(id=uuid.uuid4().hex, payload=payload)
         await self._queue(stream).put(msg)
         return msg.id
@@ -91,8 +97,8 @@ class NatsMQ:
 
     def __init__(self, url: str) -> None:
         self._url = url
-        self._nc: Any = None
-        self._js: Any = None
+        self._nc: Client | None = None
+        self._js: JetStreamContext | None = None
         self._closing = False
         self._failed: bool = (
             False  # True após esgotar reconexões — força reset do singleton
@@ -113,7 +119,7 @@ class NatsMQ:
         except Exception:
             return True
 
-    async def _connect(self) -> Any:
+    async def _connect(self) -> JetStreamContext:
         if self._failed:
             raise RuntimeError("mq: NATS permanentemente desconectado — use fallback")
         if self._js is None:
@@ -157,7 +163,7 @@ class NatsMQ:
             self._js = self._nc.jetstream()
         return self._js
 
-    async def enqueue(self, stream: str, payload: dict) -> str:
+    async def enqueue(self, stream: str, payload: JsonObject) -> str:
         js = await self._connect()
         await js.add_stream(name=stream, subjects=[stream])
         ack = await js.publish(
@@ -232,7 +238,7 @@ class RedisMQ:
         self._redis = aredis.from_url(url, decode_responses=True)
         self._maxlen = maxlen
 
-    async def enqueue(self, stream: str, payload: dict) -> str:
+    async def enqueue(self, stream: str, payload: JsonObject) -> str:
         msg_id = await self._redis.xadd(
             stream,
             {"payload": json.dumps(payload, ensure_ascii=False)},
@@ -268,7 +274,7 @@ class RedisMQ:
         await self._ensure_group(stream, group)
         while stop_event is None or not stop_event.is_set():
             try:
-                batches: Any = await self._redis.xreadgroup(
+                batches = await self._redis.xreadgroup(
                     group, consumer, {stream: ">"}, count=count, block=block_ms
                 )
             except asyncio.CancelledError:
@@ -278,7 +284,11 @@ class RedisMQ:
                 await asyncio.sleep(2)
                 continue
             for _stream_name, messages in batches or []:
+                if not isinstance(messages, list):
+                    continue
                 for msg_id, fields in messages:
+                    if not isinstance(fields, dict):
+                        continue
                     try:
                         payload = json.loads(fields.get("payload", "{}"))
                     except json.JSONDecodeError:

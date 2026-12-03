@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import shutil
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -34,30 +35,35 @@ pytestmark = [
 
 
 @pytest.mark.asyncio
-async def test_leitura_dentro_do_workspace_funciona_fora_falha(tmp_path):
-    """Happy: o que está no workspace é legível. Erro: `/etc/passwd` está
-    fora de `rw_paths` e a leitura precisa falhar de verdade — se passar,
-    o bind mount não está contendo nada."""
-    (tmp_path / "dentro.txt").write_text("conteudo\n", encoding="utf-8")
-    policy = SandboxPolicy(enabled=True, rw_paths=(str(tmp_path),))
+async def test_leitura_dentro_do_workspace_funciona_fora_falha(tmp_path: Path) -> None:
+    """Happy: o que está no workspace é legível. Erro: um arquivo do host fora
+    do workspace não é montado no jail, e a leitura precisa falhar — se passar,
+    o bind mount não está contendo nada. `/etc` não serve de prova: o jail o
+    monta somente leitura de propósito (`SYSTEM_PATHS`)."""
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    (workspace / "dentro.txt").write_text("conteudo\n", encoding="utf-8")
+    segredo = tmp_path / "fora.txt"
+    segredo.write_text("segredo-do-host\n", encoding="utf-8")
+    policy = SandboxPolicy(enabled=True, rw_paths=(str(workspace),))
 
     dentro = await run_local_sandboxed(
-        ["cat", f"{tmp_path}/dentro.txt"], str(tmp_path), policy, timeout_s=15.0
+        ["cat", f"{workspace}/dentro.txt"], str(workspace), policy, timeout_s=15.0
     )
     assert dentro.exit_code == 0
     assert "conteudo" in dentro.stdout
 
     fora = await run_local_sandboxed(
-        ["cat", "/etc/passwd"], str(tmp_path), policy, timeout_s=15.0
+        ["cat", str(segredo)], str(workspace), policy, timeout_s=15.0
     )
     assert fora.exit_code != 0, (
-        f"/etc/passwd foi lido de dentro do jail: {fora.stdout[:200]!r}"
+        f"arquivo fora do workspace foi lido de dentro do jail: {fora.stdout[:200]!r}"
     )
-    assert "root:" not in fora.stdout
+    assert "segredo-do-host" not in fora.stdout
 
 
 @pytest.mark.asyncio
-async def test_escrita_fora_do_workspace_falha(tmp_path):
+async def test_escrita_fora_do_workspace_falha(tmp_path: Path) -> None:
     """Escrever num path não declarado em `rw_paths` precisa falhar — o
     workspace segue gravável (é o ponto do sandbox, não uma prisão total)."""
     policy = SandboxPolicy(enabled=True, rw_paths=(str(tmp_path),))
@@ -80,7 +86,9 @@ async def test_escrita_fora_do_workspace_falha(tmp_path):
 
 
 @pytest.mark.asyncio
-async def test_fork_bomb_e_contida_sem_travar_o_processo_de_teste(tmp_path):
+async def test_fork_bomb_e_contida_sem_travar_o_processo_de_teste(
+    tmp_path: Path,
+) -> None:
     """`RLIMIT_NPROC` precisa cortar a explosão de processos. Timeout curto:
     se a contenção falhar, o teste termina por timeout em vez de deixar a
     máquina do CI sem PIDs livres."""

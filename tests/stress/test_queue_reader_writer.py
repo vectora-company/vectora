@@ -17,15 +17,16 @@ from __future__ import annotations
 
 import asyncio
 import time
+from pathlib import Path
 
 import pytest
 
-from backend.embedding.queue import EmbeddingQueue
+from backend.embedding.queue import EmbeddingQueue, EmbeddingQueueRecord
 
 
 @pytest.mark.stress
 @pytest.mark.asyncio
-async def test_queue_reader_writer_contention(tmp_path):
+async def test_queue_reader_writer_contention(tmp_path: Path) -> None:
     """50 writers + 10 readers simultâneos — sem deadlock nem perda de dados."""
     N_WRITES = 50
     N_READS = 10
@@ -37,7 +38,7 @@ async def test_queue_reader_writer_contention(tmp_path):
     async def writer(i: int) -> str:
         return await queue.enqueue(f"texto do writer {i}", "rw_collection")
 
-    async def reader() -> list:
+    async def reader() -> list[EmbeddingQueueRecord]:
         return await queue.get_pending(limit=5)
 
     t0 = time.perf_counter()
@@ -67,7 +68,9 @@ async def test_queue_reader_writer_contention(tmp_path):
     [(10, 2), (50, 10), (100, 20), (200, 5), (20, 50)],
     ids=["w10_r2", "w50_r10", "w100_r20", "w200_r5", "w20_r50"],
 )
-async def test_queue_reader_writer_various_ratios(tmp_path, writers, readers):
+async def test_queue_reader_writer_various_ratios(
+    tmp_path: Path, writers: int, readers: int
+) -> None:
     """Proporções variadas de leitores/escritores concorrentes — nunca há exceção nem perda."""
     db_path = tmp_path / f"stress_rw_{writers}_{readers}.db"
     queue = EmbeddingQueue(f"sqlite+aiosqlite:///{db_path}")
@@ -76,7 +79,7 @@ async def test_queue_reader_writer_various_ratios(tmp_path, writers, readers):
     async def writer(i: int) -> str:
         return await queue.enqueue(f"w{i}", "rw_ratio_col")
 
-    async def reader() -> list:
+    async def reader() -> list[EmbeddingQueueRecord]:
         return await queue.get_pending(limit=5)
 
     results = await asyncio.gather(
@@ -93,14 +96,14 @@ async def test_queue_reader_writer_various_ratios(tmp_path, writers, readers):
 @pytest.mark.stress
 @pytest.mark.asyncio
 @pytest.mark.parametrize("waves", [1, 3, 5, 10], ids=lambda n: f"waves={n}")
-async def test_queue_reader_writer_sequential_waves(tmp_path, waves):
+async def test_queue_reader_writer_sequential_waves(tmp_path: Path, waves: int) -> None:
     """Múltiplas rajadas sucessivas de leitura/escrita concorrente — sem degradação entre ondas."""
     db_path = tmp_path / f"stress_waves_{waves}.db"
     queue = EmbeddingQueue(f"sqlite+aiosqlite:///{db_path}")
     await queue.init()
     per_wave = 20
 
-    async def reader() -> list:
+    async def reader() -> list[EmbeddingQueueRecord]:
         return await queue.get_pending(limit=5)
 
     for wave in range(waves):
@@ -122,7 +125,7 @@ async def test_queue_reader_writer_sequential_waves(tmp_path, waves):
 @pytest.mark.stress
 @pytest.mark.asyncio
 @pytest.mark.parametrize("n", [50, 100, 300], ids=lambda n: f"n={n}")
-async def test_queue_mixed_read_write_mark_concurrency(tmp_path, n):
+async def test_queue_mixed_read_write_mark_concurrency(tmp_path: Path, n: int) -> None:
     """Leitura, escrita e mark_success acontecendo ao mesmo tempo — consistência final garantida."""
     db_path = tmp_path / f"stress_mixed_{n}.db"
     queue = EmbeddingQueue(f"sqlite+aiosqlite:///{db_path}")
@@ -136,7 +139,7 @@ async def test_queue_mixed_read_write_mark_concurrency(tmp_path, n):
     async def writer(i: int) -> str:
         return await queue.enqueue(f"new{i}", "mixed_col")
 
-    async def reader() -> list:
+    async def reader() -> list[EmbeddingQueueRecord]:
         return await queue.get_pending(limit=10)
 
     async def marker(qid: str) -> None:
@@ -158,7 +161,7 @@ async def test_queue_mixed_read_write_mark_concurrency(tmp_path, n):
 @pytest.mark.stress
 @pytest.mark.asyncio
 @pytest.mark.parametrize("n_readers", [1, 5, 10, 25, 50], ids=lambda n: f"readers={n}")
-async def test_queue_reader_only_concurrency(tmp_path, n_readers):
+async def test_queue_reader_only_concurrency(tmp_path: Path, n_readers: int) -> None:
     """N leitores concorrentes contra fila pré-populada — nenhuma exceção, leituras consistentes."""
     db_path = tmp_path / f"stress_readers_{n_readers}.db"
     queue = EmbeddingQueue(f"sqlite+aiosqlite:///{db_path}")
@@ -166,7 +169,7 @@ async def test_queue_reader_only_concurrency(tmp_path, n_readers):
 
     await asyncio.gather(*[queue.enqueue(f"seed{i}", "readers_col") for i in range(30)])
 
-    async def reader() -> list:
+    async def reader() -> list[EmbeddingQueueRecord]:
         return await queue.get_pending(limit=10)
 
     results = await asyncio.gather(

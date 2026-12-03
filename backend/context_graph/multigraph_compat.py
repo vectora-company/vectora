@@ -15,7 +15,6 @@ import sys
 from collections.abc import Callable
 from dataclasses import dataclass
 from functools import lru_cache
-from typing import Any
 
 import networkx as nx
 from networkx.readwrite import json_graph
@@ -152,7 +151,7 @@ def _probe_reserved_key_attr_rejected() -> bool | str:
     the regression.
     """
     graph = nx.MultiDiGraph()
-    attrs: dict[str, Any] = {"key": "attr-key", "relation": "calls"}
+    attrs: dict[str, str] = {"key": "attr-key", "relation": "calls"}
     try:
         graph.add_edge("a", "b", key="schema-key", **attrs)
     except TypeError:

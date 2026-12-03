@@ -56,7 +56,7 @@ async def apply_media_billing_source(context: ToolContext) -> ToolContext:
     recebem a isenção. A origem anterior também é removida para impedir que
     um contexto reutilizado conserve uma marca BYOK obsoleta.
     """
-    extra = dict(context._extra)
+    extra = context._extra
     extra.pop("media_billing_source", None)
     credential = await resolve_media_credential(context.user_id, context.model)
     if credential is not None:
@@ -65,6 +65,4 @@ async def apply_media_billing_source(context: ToolContext) -> ToolContext:
         extra["media_api_key"] = credential
     else:
         extra.pop("media_api_key", None)
-    context._extra.clear()
-    context._extra.update(extra)
     return context

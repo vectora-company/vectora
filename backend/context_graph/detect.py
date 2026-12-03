@@ -7,9 +7,13 @@ import json
 import os
 import re
 import shlex
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from enum import Enum, StrEnum
 from pathlib import Path
+
+from backend.vtypes.context_graph import CorpusDetection
+from backend.vtypes.contracts import JsonObject, JsonValue
 
 from .paths import GRAPH_OUT, GRAPH_OUT_NAME, out_path
 
@@ -22,8 +26,11 @@ def google_workspace_enabled() -> bool:
 
 
 def convert_google_workspace_file(
-    path: Path, out_dir: Path, **kwargs: object
-) -> str | None:
+    path: Path,
+    out_dir: Path,
+    *,
+    xlsx_to_markdown: Callable[[Path], str] | None = None,
+) -> Path | None:
     return None
 
 
@@ -672,7 +679,7 @@ def xlsx_to_markdown(path: Path) -> str:
         return ""
 
 
-def xlsx_extract_structure(path: Path) -> dict:
+def xlsx_extract_structure(path: Path) -> JsonObject:
     """Extract structural nodes (sheets, named tables, column headers) from an .xlsx file.
 
     Returns a nodes/edges dict compatible with the context graph extract pipeline.
@@ -700,7 +707,7 @@ def xlsx_extract_structure(path: Path) -> dict:
     stem = re.sub(r"[^a-z0-9]", "_", path.stem.lower())
     str_path = str(path)
     file_nid = _nid(str_path)
-    nodes: list[dict] = [
+    nodes: list[JsonObject] = [
         {
             "id": file_nid,
             "label": path.name,
@@ -709,7 +716,7 @@ def xlsx_extract_structure(path: Path) -> dict:
             "source_location": None,
         }
     ]
-    edges: list[dict] = []
+    edges: list[JsonObject] = []
     seen: set[str] = {file_nid}
 
     def _add(nid: str, label: str) -> None:
@@ -787,7 +794,7 @@ def xlsx_extract_structure(path: Path) -> dict:
     with contextlib.suppress(Exception):
         wb.close()
 
-    return {"nodes": nodes, "edges": edges}
+    return {"nodes": [*nodes], "edges": [*edges]}
 
 
 def convert_office_file(path: Path, out_dir: Path) -> Path | None:
@@ -1241,7 +1248,7 @@ def detect(
     follow_symlinks: bool | None = None,
     google_workspace: bool | None = None,
     extra_excludes: list[str] | None = None,
-) -> dict:
+) -> CorpusDetection:
     root = root.resolve()
     if follow_symlinks is None:
         follow_symlinks = _auto_follow_symlinks(root)
@@ -1492,7 +1499,7 @@ def load_manifest(
     manifest_path: str = _MANIFEST_PATH,
     *,
     root: Path | None = None,
-) -> dict:
+) -> JsonObject:
     """Load the manifest from a previous run. Returns {} on any error.
 
     When ``root`` is provided, stored relative keys are re-anchored against
@@ -1534,7 +1541,7 @@ def save_manifest(
     """
     existing = load_manifest(manifest_path, root=root)
 
-    def _normalise_entry(entry):
+    def _normalise_entry(entry: JsonValue) -> JsonObject | None:
         if isinstance(entry, (int, float)):
             return {"mtime": entry, "ast_hash": "", "semantic_hash": ""}
         if isinstance(entry, dict) and "hash" in entry and "ast_hash" not in entry:
@@ -1551,7 +1558,7 @@ def save_manifest(
     # of files don't silently erase entries for untouched files.
     # Prune entries whose file no longer exists on disk — those are genuine
     # deletions that detect_incremental() should treat as gone.
-    manifest: dict[str, dict] = {}
+    manifest: dict[str, JsonObject] = {}
     for f, entry in existing.items():
         normalised = _normalise_entry(entry)
         if normalised is None:
@@ -1574,7 +1581,7 @@ def save_manifest(
             continue  # file deleted between detect() and manifest write
         mtime, h = hashed[f]
         prev = _normalise_entry(existing.get(f, {})) or {}
-        entry: dict = {"mtime": mtime}
+        entry: JsonObject = {"mtime": mtime}
         if kind in ("ast", "both"):
             entry["ast_hash"] = h
         else:
@@ -1605,7 +1612,7 @@ def detect_incremental(
     google_workspace: bool | None = None,
     kind: str = "semantic",
     extra_excludes: list[str] | None = None,
-) -> dict:
+) -> CorpusDetection:
     """Like detect(), but returns only new or modified files since the last run.
 
     kind="semantic" (default for extract): a file is "changed" when its

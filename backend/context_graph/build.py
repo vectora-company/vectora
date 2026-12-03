@@ -33,6 +33,14 @@ from pathlib import Path
 
 import networkx as nx
 
+from backend.vtypes.contracts import (
+    JsonObject,
+    JsonValue,
+    int_or_zero,
+    objects_in,
+    text_or_empty,
+)
+
 logger = logging.getLogger(__name__)
 
 from .ids import normalize_id as _normalize_id
@@ -41,7 +49,7 @@ from .validate import validate_extraction
 
 # Synonym mapper for known invalid file_type values that LLM subagents commonly
 # emit. Keeps semantic intent close (markdown→document, tool→code) and falls
-# back to "concept" for any other invalid value (see #840).
+# back to "concept" for any other invalid value.
 _FILE_TYPE_SYNONYMS = {
     "markdown": "document",
     "text": "document",
@@ -75,7 +83,14 @@ def _norm_source_file(p: str | None, root: str | None = None) -> str | None:
     return p
 
 
-def edge_data(G: nx.Graph, u: str, v: str) -> dict:
+def _normalize_source_field(item: JsonObject, root: str | None) -> None:
+    """Normaliza o ``source_file`` de um nó ou aresta, quando for um texto."""
+    source = item.get("source_file")
+    if isinstance(source, str):
+        item["source_file"] = _norm_source_file(source, root)
+
+
+def edge_data(G: nx.Graph, u: str, v: str) -> JsonObject:
     """Return one edge attribute dict for (u, v), tolerating MultiGraph.
 
     For MultiGraph/MultiDiGraph there can be multiple parallel edges;
@@ -88,7 +103,7 @@ def edge_data(G: nx.Graph, u: str, v: str) -> dict:
     return raw
 
 
-def edge_datas(G: nx.Graph, u: str, v: str) -> list[dict]:
+def edge_datas(G: nx.Graph, u: str, v: str) -> list[JsonObject]:
     """Return every edge attribute dict for (u, v); always a list."""
     raw = G[u][v]
     if isinstance(G, (nx.MultiGraph, nx.MultiDiGraph)):
@@ -96,7 +111,7 @@ def edge_datas(G: nx.Graph, u: str, v: str) -> list[dict]:
     return [raw]
 
 
-def dedupe_nodes(nodes: list[dict]) -> list[dict]:
+def dedupe_nodes(nodes: list[JsonObject]) -> list[JsonObject]:
     """Collapse nodes sharing an ``id``, last-writer-wins on attributes.
 
     Mirrors what ``build_from_json``'s ``G.add_node`` does implicitly (idempotent;
@@ -106,16 +121,16 @@ def dedupe_nodes(nodes: list[dict]) -> list[dict]:
     — would otherwise appear as duplicates. Insertion order follows each id's
     first appearance; the retained dict is the last one seen.
     """
-    by_id: dict = {}
+    by_id: dict[str | int | float, JsonObject] = {}
     for n in nodes:
         nid = n.get("id")
-        if nid is None:
+        if not isinstance(nid, str | int | float):
             continue
         by_id[nid] = n
     return list(by_id.values())
 
 
-def dedupe_edges(edges: list[dict]) -> list[dict]:
+def dedupe_edges(edges: list[JsonObject]) -> list[JsonObject]:
     """Collapse exact parallel edges by ``(source, target, relation)``, keeping the
     first occurrence.
 
@@ -127,8 +142,8 @@ def dedupe_edges(edges: list[dict]) -> list[dict]:
     zero-signal-loss and restores idempotency. Callers that intentionally keep
     parallel edges (multigraph output) must not use this.
     """
-    seen: set[tuple] = set()
-    out: list[dict] = []
+    seen: set[tuple[JsonValue, JsonValue, JsonValue]] = set()
+    out: list[JsonObject] = []
     for e in edges:
         key = (e.get("source"), e.get("target"), e.get("relation"))
         if key in seen:
@@ -139,7 +154,7 @@ def dedupe_edges(edges: list[dict]) -> list[dict]:
 
 
 def build_from_json(
-    extraction: dict, *, directed: bool = False, root: str | Path | None = None
+    extraction: JsonObject, *, directed: bool = False, root: str | Path | None = None
 ) -> nx.Graph:
     """Build a NetworkX graph from an extraction dict.
 
@@ -154,15 +169,13 @@ def build_from_json(
         extraction = dict(extraction, edges=extraction["links"])
 
     # Canonicalize legacy node/edge schema before validation.
-    for node in extraction.get("nodes", []):
-        if not isinstance(node, dict):
-            continue
+    for node in objects_in(extraction.get("nodes")):
         if "source" in node and "source_file" not in node:
             # Count edges that reference this node so the warning is actionable
             node_id = node.get("id", "?")
             affected_edges = sum(
                 1
-                for e in extraction.get("edges", [])
+                for e in objects_in(extraction.get("edges"))
                 if e.get("source") == node_id or e.get("target") == node_id
             )
             print(
@@ -178,7 +191,7 @@ def build_from_json(
         # trigger spurious "invalid file_type 'None'" validator warnings.
         if node.get("file_type") in (None, ""):
             node["file_type"] = "concept"
-        ft = node.get("file_type", "")
+        ft = text_or_empty(node.get("file_type"))
         if ft and ft not in {
             "code",
             "document",
@@ -197,13 +210,12 @@ def build_from_json(
             "Extraction warning (%d issues): %s", len(real_errors), real_errors[0]
         )
     G: nx.Graph = nx.DiGraph() if directed else nx.Graph()
-    for node in extraction.get("nodes", []):
-        if "source_file" in node:
-            node["source_file"] = _norm_source_file(node["source_file"], _root)
+    for node in objects_in(extraction.get("nodes")):
+        _normalize_source_field(node, _root)
         G.add_node(node["id"], **{k: v for k, v in node.items() if k != "id"})
     node_set = set(G.nodes())
 
-    # #1145 (extended): merge LLM ghost-duplicate nodes into AST canonical nodes.
+    # Merge LLM ghost-duplicate nodes into AST canonical nodes.
     # Original bug: AST uses parent-qualified IDs (mingpt_bpe_get_pairs) while LLM
     # uses bare-stem IDs (bpe_get_pairs) — different IDs, same symbol.
     # Original fix only caught LLM nodes with source_location=None; LLM now
@@ -283,7 +295,7 @@ def build_from_json(
     # last write wins, so an unstable iteration order flips _src/_tgt run-to-run
     # and makes the serialized graph churn. Sorting fixes the last-write outcome.
     for edge in sorted(
-        extraction.get("edges", []),
+        objects_in(extraction.get("edges")),
         key=lambda e: (
             str(e.get("source", e.get("from", ""))),
             str(e.get("target", e.get("to", ""))),
@@ -294,9 +306,9 @@ def build_from_json(
             edge["source"] = edge["from"]
         if "target" not in edge and "to" in edge:
             edge["target"] = edge["to"]
-        if "source" not in edge or "target" not in edge:
+        src, tgt = edge.get("source"), edge.get("target")
+        if not isinstance(src, str) or not isinstance(tgt, str):
             continue
-        src, tgt = edge["source"], edge["target"]
         # Remap mismatched IDs via normalization before dropping the edge.
         if src not in node_set:
             src = norm_to_id.get(_normalize_id(src), src)
@@ -312,8 +324,7 @@ def build_from_json(
             attrs["source_file"] = (
                 G.nodes[src].get("source_file") or G.nodes[tgt].get("source_file") or ""
             )
-        if "source_file" in attrs:
-            attrs["source_file"] = _norm_source_file(attrs["source_file"], _root)
+        _normalize_source_field(attrs, _root)
         # Drop cross-language INFERRED `calls` edges — same short names (render,
         # parse, etc.) appear across language boundaries in multi-language chunks,
         # producing phantom edges that don't represent real call relationships.
@@ -370,20 +381,19 @@ def build_from_json(
             ):
                 continue
         G.add_edge(src, tgt, **attrs)
-    hyperedges = extraction.get("hyperedges", [])
+    hyperedges = objects_in(extraction.get("hyperedges"))
     if hyperedges:
         # Relativize hyperedge source_file the same way nodes and edges are
         # (above), so to_json — which has no root and writes G.graph["hyperedges"]
         # verbatim — never leaks an absolute path from a semantic subagent.
         for he in hyperedges:
-            if isinstance(he, dict) and he.get("source_file"):
-                he["source_file"] = _norm_source_file(he["source_file"], _root)
+            _normalize_source_field(he, _root)
         G.graph["hyperedges"] = hyperedges
     return G
 
 
 def build(
-    extractions: list[dict],
+    extractions: list[JsonObject],
     *,
     directed: bool = False,
     dedup: bool = True,
@@ -406,26 +416,30 @@ def build(
     """
     from .dedup import deduplicate_entities
 
-    combined: dict = {
-        "nodes": [],
-        "edges": [],
-        "hyperedges": [],
-        "input_tokens": 0,
-        "output_tokens": 0,
-    }
+    nodes: list[JsonObject] = []
+    edges: list[JsonObject] = []
+    hyperedges: list[JsonObject] = []
+    input_tokens = output_tokens = 0
     for ext in extractions:
-        combined["nodes"].extend(ext.get("nodes", []))
-        combined["edges"].extend(ext.get("edges", []))
-        combined["hyperedges"].extend(ext.get("hyperedges", []))
-        combined["input_tokens"] += ext.get("input_tokens", 0)
-        combined["output_tokens"] += ext.get("output_tokens", 0)
-    if dedup and combined["nodes"]:
-        combined["nodes"], combined["edges"] = deduplicate_entities(
-            combined["nodes"],
-            combined["edges"],
+        nodes.extend(objects_in(ext.get("nodes")))
+        edges.extend(objects_in(ext.get("edges")))
+        hyperedges.extend(objects_in(ext.get("hyperedges")))
+        input_tokens += int_or_zero(ext.get("input_tokens"))
+        output_tokens += int_or_zero(ext.get("output_tokens"))
+    if dedup and nodes:
+        nodes, edges = deduplicate_entities(
+            nodes,
+            edges,
             communities={},
             dedup_llm_backend=dedup_llm_backend,
         )
+    combined: JsonObject = {
+        "nodes": [*nodes],
+        "edges": [*edges],
+        "hyperedges": [*hyperedges],
+        "input_tokens": input_tokens,
+        "output_tokens": output_tokens,
+    }
     return build_from_json(combined, directed=directed, root=root)
 
 
@@ -438,36 +452,37 @@ def _norm_label(label: str | None) -> str:
 
 
 def deduplicate_by_label(
-    nodes: list[dict], edges: list[dict]
-) -> tuple[list[dict], list[dict]]:
+    nodes: list[JsonObject], edges: list[JsonObject]
+) -> tuple[list[JsonObject], list[JsonObject]]:
     """Merge nodes that share a normalised label, rewriting edge references.
 
     Prefers IDs without chunk suffixes (_c\\d+) and shorter IDs when tied.
     Drops self-loops created by the merge. Called in build() automatically.
     """
     _CHUNK_SUFFIX = re.compile(r"_c\d+$")
-    canonical: dict[str, dict] = {}  # norm_label -> surviving node
+    canonical: dict[str, JsonObject] = {}  # norm_label -> surviving node
     remap: dict[str, str] = {}  # old_id -> surviving_id
 
     for node in nodes:
-        key = _norm_label(node.get("label", node.get("id", "")))
+        key = _norm_label(str(node.get("label", node.get("id", "")) or ""))
         if not key:
             continue
         existing = canonical.get(key)
         if existing is None:
             canonical[key] = node
         else:
-            has_suffix = bool(_CHUNK_SUFFIX.search(node["id"]))
-            existing_has_suffix = bool(_CHUNK_SUFFIX.search(existing["id"]))
+            node_id, existing_id = str(node["id"]), str(existing["id"])
+            has_suffix = bool(_CHUNK_SUFFIX.search(node_id))
+            existing_has_suffix = bool(_CHUNK_SUFFIX.search(existing_id))
             if has_suffix and not existing_has_suffix:
-                remap[node["id"]] = existing["id"]
-            elif (existing_has_suffix and not has_suffix) or len(node["id"]) < len(
-                existing["id"]
+                remap[node_id] = existing_id
+            elif (existing_has_suffix and not has_suffix) or len(node_id) < len(
+                existing_id
             ):
-                remap[existing["id"]] = node["id"]
+                remap[existing_id] = node_id
                 canonical[key] = node
             else:
-                remap[node["id"]] = existing["id"]
+                remap[node_id] = existing_id
 
     if not remap:
         return nodes, edges
@@ -485,7 +500,7 @@ def deduplicate_by_label(
 
 
 def build_merge(
-    new_chunks: list[dict],
+    new_chunks: list[JsonObject],
     graph_path: str | Path | None = None,
     prune_sources: list[str] | None = None,
     *,
@@ -537,9 +552,9 @@ def build_merge(
     _replace_root = str(Path(root).resolve()) if root is not None else None
     new_sources: set[str] = set()
     for ch in new_chunks:
-        for n in ch.get("nodes", []):
+        for n in objects_in(ch.get("nodes")):
             sf = n.get("source_file")
-            if not sf:
+            if not isinstance(sf, str) or not sf:
                 continue
             new_sources.add(sf)
             norm = _norm_source_file(sf, _replace_root)
@@ -547,8 +562,10 @@ def build_merge(
                 new_sources.add(norm)
     if new_sources:
 
-        def _kept(item: dict) -> bool:
+        def _kept(item: JsonObject) -> bool:
             sf = item.get("source_file")
+            if not isinstance(sf, str):
+                return True
             return (
                 sf not in new_sources
                 and _norm_source_file(sf, _replace_root) not in new_sources
@@ -557,9 +574,11 @@ def build_merge(
         existing_nodes = [n for n in existing_nodes if _kept(n)]
         existing_edges = [e for e in existing_edges if _kept(e)]
 
-    base = [{"nodes": existing_nodes, "edges": existing_edges}] if had_graph else []
+    base: list[JsonObject] = (
+        [{"nodes": [*existing_nodes], "edges": [*existing_edges]}] if had_graph else []
+    )
 
-    all_chunks = base + list(new_chunks)
+    all_chunks = [*base, *new_chunks]
     G = build(
         all_chunks,
         directed=directed,
@@ -575,7 +594,7 @@ def build_merge(
         # that were relativised by _norm_source_file at build time).
         # .resolve() handles symlinked roots and redundant ".." / "./" segments
         # so Path.relative_to() succeeds even when the scan root is a symlink.
-        # (#1007: manifest absolute paths vs graph relative source_file mismatch)
+        # (manifest absolute paths vs graph relative source_file mismatch)
         _root_str = str(Path(root).resolve()) if root is not None else None
         prune_set: set[str] = set()
         for p in prune_sources:

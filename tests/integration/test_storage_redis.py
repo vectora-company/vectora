@@ -8,6 +8,7 @@ disponível; do contrário, todos os testes são pulados.
 from __future__ import annotations
 
 import pytest
+from redis.asyncio import Redis
 
 
 class TestRedisConnectivity:
@@ -15,13 +16,13 @@ class TestRedisConnectivity:
 
     @pytest.mark.asyncio
     @pytest.mark.storage
-    async def test_ping(self, redis_client):
+    async def test_ping(self, redis_client: Redis) -> None:
         result = await redis_client.ping()
         assert result is True
 
     @pytest.mark.asyncio
     @pytest.mark.storage
-    async def test_set_get(self, redis_client):
+    async def test_set_get(self, redis_client: Redis) -> None:
         await redis_client.set("_vtest_key", "hello", ex=30)
         val = await redis_client.get("_vtest_key")
         assert val == b"hello"
@@ -29,19 +30,19 @@ class TestRedisConnectivity:
 
     @pytest.mark.asyncio
     @pytest.mark.storage
-    async def test_set_get_error_incr_on_list(self, redis_client):
+    async def test_set_get_error_incr_on_list(self, redis_client: Redis) -> None:
         """Erro: INCR em chave que é uma lista levanta ResponseError."""
         import redis.asyncio
 
         await redis_client.delete("_vtest_list")
         await redis_client.rpush("_vtest_list", "item")
         with pytest.raises(redis.asyncio.ResponseError):
-            await redis_client.incr("_vtest_list")
+            await redis_client.execute_command("INCR", "_vtest_list")
         await redis_client.delete("_vtest_list")
 
     @pytest.mark.asyncio
     @pytest.mark.storage
-    async def test_key_expiry(self, redis_client):
+    async def test_key_expiry(self, redis_client: Redis) -> None:
         """Chaves com TTL expiram após o tempo configurado."""
         import asyncio
 
@@ -54,7 +55,7 @@ class TestRedisConnectivity:
 
     @pytest.mark.asyncio
     @pytest.mark.storage
-    async def test_delete(self, redis_client):
+    async def test_delete(self, redis_client: Redis) -> None:
         await redis_client.set("_vtest_del", "x")
         await redis_client.delete("_vtest_del")
         val = await redis_client.get("_vtest_del")
@@ -62,7 +63,9 @@ class TestRedisConnectivity:
 
     @pytest.mark.asyncio
     @pytest.mark.storage
-    async def test_error_get_nonexistent_returns_none(self, redis_client):
+    async def test_error_get_nonexistent_returns_none(
+        self, redis_client: Redis
+    ) -> None:
         """GET em chave inexistente retorna None, não levanta exceção."""
         await redis_client.delete("_vtest_nonexistent_xyz")
         val = await redis_client.get("_vtest_nonexistent_xyz")

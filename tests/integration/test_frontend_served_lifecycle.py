@@ -18,6 +18,7 @@ import asyncio
 import os
 import socket
 import sys
+from collections.abc import AsyncIterator
 from pathlib import Path
 
 import httpx
@@ -107,6 +108,7 @@ async def _drain(stream: asyncio.StreamReader | None) -> None:
 async def _spawn_backend(vectora_home: Path, port: int) -> asyncio.subprocess.Process:
     env = dict(os.environ)
     env["VECTORA_HOME"] = str(vectora_home)
+    env["VECTORA_HEADLESS"] = "1"  # nunca abre a janela do desktop
     # Sem VECTORA_DESKTOP=1: em Linux/macOS esse modo troca o transporte
     # inteiro para Unix Domain Socket (nenhuma porta TCP aberta, por design
     # — desktop fala por IPC, nunca TCP), incompatível com o health-check
@@ -135,7 +137,9 @@ async def _spawn_backend(vectora_home: Path, port: int) -> asyncio.subprocess.Pr
 
 
 @pytest.fixture
-async def _spawned_backend(tmp_path: Path):
+async def _spawned_backend(
+    tmp_path: Path,
+) -> AsyncIterator[tuple[asyncio.subprocess.Process, int]]:
     port = _free_port()
     proc = await _spawn_backend(tmp_path, port)
     try:
@@ -151,7 +155,9 @@ async def _spawned_backend(tmp_path: Path):
                 await proc.wait()
 
 
-async def test_backend_spawnado_serve_a_spa_real_e_responde_health(_spawned_backend):
+async def test_backend_spawnado_serve_a_spa_real_e_responde_health(
+    _spawned_backend: tuple[asyncio.subprocess.Process, int],
+) -> None:
     _proc, port = _spawned_backend
 
     async with httpx.AsyncClient(
@@ -173,7 +179,9 @@ async def test_backend_spawnado_serve_a_spa_real_e_responde_health(_spawned_back
         assert missing.text == index.text
 
 
-async def test_encerrar_o_processo_libera_a_porta_de_verdade(_spawned_backend):
+async def test_encerrar_o_processo_libera_a_porta_de_verdade(
+    _spawned_backend: tuple[asyncio.subprocess.Process, int],
+) -> None:
     proc, port = _spawned_backend
 
     proc.terminate()

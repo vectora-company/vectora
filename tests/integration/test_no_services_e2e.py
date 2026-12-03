@@ -23,6 +23,9 @@ from pathlib import Path
 
 import pytest
 
+from backend.vtypes.contracts import JsonObject
+from tests.json_values import as_container
+
 _RECORDER = textwrap.dedent(
     """
     import os, socket
@@ -58,7 +61,7 @@ def _free_port() -> int:
         return sock.getsockname()[1]
 
 
-def _request(port: int, method: str, path: str) -> tuple[int, dict]:
+def _request(port: int, method: str, path: str) -> tuple[int, JsonObject]:
     request = urllib.request.Request(
         f"http://127.0.0.1:{port}{path}",
         method=method,
@@ -96,7 +99,9 @@ def _lines(log: Path) -> list[str]:
     return log.read_text().splitlines() if log.exists() else []
 
 
-def test_o_registrador_enxerga_uma_consulta_de_dns(recorder_dir, tmp_path):
+def test_o_registrador_enxerga_uma_consulta_de_dns(
+    recorder_dir: Path, tmp_path: Path
+) -> None:
     """Controle: sem ele, "nenhuma consulta" poderia ser só um registrador mudo."""
     log = tmp_path / "controle.log"
     subprocess.run(
@@ -120,8 +125,8 @@ def test_o_registrador_enxerga_uma_consulta_de_dns(recorder_dir, tmp_path):
 
 
 def test_start_sem_services_nao_consulta_nenhum_destino_do_vectora(
-    recorder_dir, tmp_path
-):
+    recorder_dir: Path, tmp_path: Path
+) -> None:
     log = tmp_path / "rede.log"
     home = tmp_path / "home"
     port = _free_port()
@@ -173,7 +178,7 @@ def test_start_sem_services_nao_consulta_nenhum_destino_do_vectora(
         200,
         {"connected": False, "state": "disabled", "detail": "--no-services"},
     )
-    assert portal[0] == 503 and "--no-services" in portal[1]["detail"]
+    assert portal[0] == 503 and "--no-services" in as_container(portal[1]["detail"])
     assert conta[0] == 503
 
     destinos = [linha.split(" ", 1)[1] for linha in _lines(log)]

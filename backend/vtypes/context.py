@@ -15,14 +15,55 @@ sem transformação extra.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import Any
+from typing import TYPE_CHECKING, TypedDict
 
 from pydantic import TypeAdapter, ValidationError
 
+from backend.vtypes.contracts import (
+    JsonObject,
+    JsonValue,
+)
 from backend.vtypes.permission import PermissionMode
 
+if TYPE_CHECKING:
+    from backend.engine.hooks import HookOutcome
+    from backend.engine.stream_events import EventSink
+    from backend.llm.systemone.harness import SystemOneHarness
+    from backend.services.policy_compiler import PolicySnapshot
+    from backend.tools.subagent_delegate import SubagentDeps
+    from backend.vtypes.store import AgentStore
+
 _PERMISSION_MODE = TypeAdapter(PermissionMode)
+
+
+class ContextExtras(TypedDict, total=False):
+    """Estado de execução que acompanha o contexto e não vai ao schema das tools."""
+
+    allow_global_credentials: bool
+    connector_execution: bool
+    decision_model_preferences: JsonObject
+    decision_model_revoked: bool
+    decision_model_snapshot: JsonObject
+    evaluation_scenario_id: str
+    event_sink: EventSink | None
+    godot_executable_path: str | None
+    hook_outcomes: list[HookOutcome]
+    media_api_key: str
+    media_approval_threshold: JsonValue
+    media_billing_source: str
+    plan_approved_tool_call_ids: list[str]
+    policy_snapshot: PolicySnapshot | None
+    subagent_delegation_disabled: bool
+    subagent_deps: SubagentDeps
+    subagent_execution: bool
+    systemone_decisions: dict[str, JsonObject]
+    systemone_harness: SystemOneHarness
+    systemone_risk_elevated_calls: set[str]
+    systemone_risk_requires_approval: bool
+    tool_policy_version: str
+    untrusted_content: bool
 
 
 @dataclass
@@ -77,16 +118,16 @@ class VectoraContext:
     antes de aceitar uma mutação feita por uma execução em background.
     """
 
-    store: Any = None
+    store: AgentStore | None = None
     """Store persistente injetado pelo motor de execução (mesma instância
-    de ``backend.services.agent_factory.get_store()``). ``Any`` porque o
-    shape depende do backend ativo (``InMemoryStore``, Postgres/Qdrant via
-    ``CompositeBackend``) — todo consumidor chama só ``aget``/``aput``/
-    ``asearch``/``adelete``, contrato comum a qualquer implementação.
+    de ``backend.services.agent_factory.get_store()``). O contrato comum às
+    implementações é ``AgentStore``.
     ``None`` só quando o caller não populou (ex.: contexto de teste sem
     store configurado)."""
 
-    _extra: dict = field(default_factory=dict, repr=False, compare=False)
+    _extra: ContextExtras = field(
+        default_factory=ContextExtras, repr=False, compare=False
+    )
     """Campos adicionais não cobertos pelos atributos tipados acima."""
 
     tool_call_id: str = ""
@@ -108,7 +149,9 @@ class VectoraContext:
     Vazio significa usar ``thread_id`` (sessões normais e compatibilidade)."""
 
 
-def ctx_from_config(config: dict | None) -> VectoraContext:
+def ctx_from_config(
+    config: Mapping[str, JsonValue | Mapping[str, JsonValue]] | None,
+) -> VectoraContext:
     """Cria ``VectoraContext`` a partir de um dict ``{"configurable": {...}}``.
 
     Args:
@@ -117,7 +160,8 @@ def ctx_from_config(config: dict | None) -> VectoraContext:
     Returns:
         ``VectoraContext`` com campos populados do ``configurable``, ou defaults.
     """
-    c = (config or {}).get("configurable") or {}
+    raw = (config or {}).get("configurable")
+    c = raw if isinstance(raw, Mapping) else {}
     raw_permission_mode = c.get("permission_mode") or "ask"
     try:
         permission_mode = _PERMISSION_MODE.validate_python(raw_permission_mode)

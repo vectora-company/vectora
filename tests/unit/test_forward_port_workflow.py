@@ -11,6 +11,8 @@ from pathlib import Path
 
 import pytest
 
+from backend.vtypes.contracts import JsonObject
+
 WORKFLOW: Path = (
     Path(__file__).resolve().parents[2]
     / ".github"
@@ -920,7 +922,7 @@ def test_local_llm_only_starts_a_machine_when_requested() -> None:
     assert "contains(github.event.head_commit.message, '[local-llm]')" in job
 
 
-def _matrix_sets(job: str) -> tuple[list[dict], list[dict]]:
+def _matrix_sets(job: str) -> tuple[list[JsonObject], list[JsonObject]]:
     """Os dois conjuntos de ``include`` (PR e completo) de um job do app."""
     import json
 

@@ -17,7 +17,17 @@ Duas decisões deliberadas:
 from __future__ import annotations
 
 import logging
-from typing import Any
+from collections.abc import Mapping
+from typing import TYPE_CHECKING
+
+from backend.vtypes.contracts import (
+    JsonObject,
+    JsonValue,
+    int_or_zero,
+)
+
+if TYPE_CHECKING:
+    import aiosqlite
 
 logger = logging.getLogger(__name__)
 
@@ -36,7 +46,7 @@ _PRECO_POR_MILHAO_CENTS: dict[str, tuple[float, float]] = {
 }
 
 
-async def _get_db() -> Any:
+async def _get_db() -> aiosqlite.Connection:
     """Mesmo banco de `vectora_background_tasks`/`vectora_background_runs` —
     não `checkpoints.db` (ver docstring equivalente em `kanban.py::_get_db`)."""
     from backend.scheduling.background_tasks import _get_db as _tasks_db
@@ -53,7 +63,9 @@ def _preco(model_id: str) -> tuple[float, float] | None:
     return None
 
 
-def estimate_cost_cents(model_id: str, usage: dict | None) -> float | None:
+def estimate_cost_cents(
+    model_id: str, usage: Mapping[str, JsonValue] | Mapping[str, float] | None
+) -> float | None:
     """Custo estimado da run, ou `None` quando não dá pra saber.
 
     `None` é diferente de `0.0`: provider sem `usage_metadata` não gastou
@@ -75,8 +87,8 @@ def estimate_cost_cents(model_id: str, usage: dict | None) -> float | None:
         return None
 
     p_entrada, p_saida = precos
-    return (int(entrada or 0) / 1_000_000) * p_entrada + (
-        int(saida or 0) / 1_000_000
+    return (int_or_zero(entrada) / 1_000_000) * p_entrada + (
+        int_or_zero(saida) / 1_000_000
     ) * p_saida
 
 
@@ -123,7 +135,7 @@ async def accumulated_cents(task_id: str) -> tuple[float, int]:
     return total, desconhecidas
 
 
-async def budget_status(task_id: str) -> dict[str, Any]:
+async def budget_status(task_id: str) -> JsonObject:
     """Estado atual do budget da task — leitura pura, sem efeito colateral.
 
     `warn` sinaliza que o gasto já cruzou `budget_warn_percent` do teto

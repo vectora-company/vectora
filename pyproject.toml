@@ -223,14 +223,9 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 # Tests usam credenciais fake (S105/6/7), asserts compostos (PT018), fixtures
-# sem valor (PT019), *args sem anotação (ANN002) e fakes que retornam self em
-# __aenter__ (PYI034) — todos idiomáticos em suíte de testes.
+# sem valor (PT019) e fakes que retornam self em __aenter__ (PYI034) — todos
+# idiomáticos em suíte de testes.
 "tests/**/*.py" = [
-    "ANN201",
-    "ANN001",
-    "ANN202",
-    "ANN003",
-    "ANN002",
     "ARG001",
     "ARG002",
     "S101",
@@ -254,10 +249,6 @@ ignore = [
 "backend/context_graph/*.py" = [
     "N803",
     "N806",    # G é convenção networkx para grafos
-    "ANN001",
-    "ANN002",
-    "ANN003",
-    "ANN202",  # anotações em código portado
     "B023",    # loop variable binding — padrão em closures networkx
     "PERF401", # list comprehensions — estilo do graphify
     "PLR0911", # muitos returns — algoritmos de grafo complexos
@@ -344,17 +335,36 @@ include = ["backend/sandbox/landlock.py", "backend/sandbox/rlimits.py"]
 missing-attribute = "ignore"
 
 [[tool.ty.overrides]]
-# extract.py: 8500+ linhas de parsers tree-sitter com imports opcionais (try/except).
-# Os módulos tree_sitter_* não estão nas deps do projeto — são extras opcionais.
-# Os atributos .type/.children são da API dinâmica do tree-sitter (sem stubs py.typed).
-include = ["backend/context_graph/extract.py"]
+# Integrações opcionais do context graph: cada uso trata o ImportError.
+include = ["backend/context_graph/*.py"]
 
-[tool.ty.overrides.rules]
-import-not-found = "ignore"
-missing-attribute = "ignore"
-invalid-argument-type = "ignore"
-invalid-explicit-return = "ignore"
-invalid-assignment = "ignore"
+[tool.ty.overrides.analysis]
+allowed-unresolved-imports = [
+    "falkordb",
+    "falkordb.**",
+    "graspologic",
+    "graspologic.**",
+    "matplotlib",
+    "matplotlib.**",
+    "neo4j",
+    "neo4j.**",
+    "tomli",
+    "tomli.**",
+    "tree_sitter",
+    "tree_sitter.**",
+    "tree_sitter_verilog",
+    "tree_sitter_sql",
+    "tree_sitter_julia",
+    "tree_sitter_fortran",
+    "tree_sitter_zig",
+    "tree_sitter_powershell",
+    "tree_sitter_objc",
+    "tree_sitter_elixir",
+    "tree_sitter_pascal",
+    "tree_sitter_bash",
+    "tree_sitter_dm",
+    "tree_sitter_hcl",
+]
 
 [[tool.ty.overrides]]
 # faster-whisper is loaded only by the local transcription tool.
@@ -362,40 +372,6 @@ include = ["backend/tools/media_native.py"]
 
 [tool.ty.overrides.analysis]
 allowed-unresolved-imports = ["faster_whisper"]
-
-[[tool.ty.overrides]]
-# cluster.py: graspologic é opcional (fallback para networkx louvain).
-# dedup.py: usa load_llm via asyncio.get_event_loop() em contexto sync.
-include = [
-    "backend/context_graph/cluster.py",
-    "backend/context_graph/dedup.py",
-    "backend/context_graph/export.py",
-    "backend/context_graph/analyze.py",
-    "backend/context_graph/build.py",
-    "backend/context_graph/cache.py",
-    "backend/context_graph/detect.py",
-    "backend/context_graph/manifest_ingest.py",
-    "backend/context_graph/multigraph_compat.py",
-    "backend/context_graph/symbol_resolution.py",
-    "backend/context_graph/paths.py",
-    "backend/context_graph/report.py",
-    "backend/context_graph/security.py",
-    "backend/context_graph/graph_index.py",
-    "backend/context_graph/query.py",
-    "backend/context_graph/affected.py",
-    "backend/context_graph/semantic_cleanup.py",
-    "backend/context_graph/pipeline.py",
-    "backend/context_graph/validate.py",
-]
-
-[tool.ty.overrides.rules]
-import-not-found = "ignore"
-missing-attribute = "ignore"
-invalid-argument-type = "ignore"
-invalid-explicit-return = "ignore"
-invalid-assignment = "ignore"
-missing-argument = "ignore"
-unsupported-operator = "ignore"
 
 [tool.bandit]
 exclude_dirs = ["tests", "check_coverage.py", "run_coverage.py"]

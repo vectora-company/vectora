@@ -9,6 +9,12 @@ import logging
 import os
 
 from backend.tools.registry import ToolExtras, vtool
+from backend.vtypes.contracts import (
+    JsonObject,
+    object_or_empty,
+    objects_in,
+    text_or_empty,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -27,13 +33,15 @@ def _headers() -> dict[str, str]:
     }
 
 
-def _rich_text_content(blocks: list[dict]) -> str:
+def _rich_text_content(blocks: list[JsonObject]) -> str:
     """Extrai texto de blocos de rich_text."""
     parts: list[str] = []
     for block in blocks:
-        btype = block.get("type", "")
-        b = block.get(btype, {})
-        parts.extend(rt.get("plain_text", "") for rt in b.get("rich_text", []))
+        btype = text_or_empty(block.get("type"))
+        b = object_or_empty(block.get(btype))
+        parts.extend(
+            text_or_empty(rt.get("plain_text")) for rt in objects_in(b.get("rich_text"))
+        )
     return "\n".join(parts)
 
 
@@ -130,7 +138,7 @@ async def notion_create_page(parent_id: str, title: str, content: str = "") -> s
     try:
         import httpx
 
-        body: dict = {
+        body: JsonObject = {
             "parent": {"database_id": parent_id},
             "properties": {"title": {"title": [{"text": {"content": title}}]}},
         }

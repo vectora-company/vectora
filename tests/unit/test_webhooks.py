@@ -14,11 +14,14 @@ import hashlib
 import hmac
 import json
 import time
-from typing import Any
+from collections.abc import Mapping
+from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import aiosqlite
 import pytest
 from fastapi.testclient import TestClient
+from httpx2 import Response
 
 from backend.api.handlers.webhooks import (
     CHANNEL_SSE,
@@ -31,6 +34,8 @@ from backend.api.handlers.webhooks import (
     on_remote_sse_event,
     router,
 )
+from backend.vtypes.contracts import JsonObject, JsonValue
+from tests.json_values import dig
 
 # ---------------------------------------------------------------------------
 # Fixture de app mínimo com o router de webhooks
@@ -133,7 +138,9 @@ class TestVerifyMailgun:
 
 
 class TestWebhookEndpoint:
-    def _github_body_and_sig(self, payload: dict, secret: str) -> tuple[bytes, str]:
+    def _github_body_and_sig(
+        self, payload: Mapping[str, JsonValue], secret: str
+    ) -> tuple[bytes, str]:
         body = json.dumps(payload).encode()
         sig = "sha256=" + hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
         return body, sig
@@ -142,7 +149,10 @@ class TestWebhookEndpoint:
     def test_github_assinatura_valida(
         self, mock_persist: AsyncMock, client: TestClient
     ) -> None:
-        payload = {"action": "opened", "pull_request": {"number": 1, "title": "PR"}}
+        payload: JsonObject = {
+            "action": "opened",
+            "pull_request": {"number": 1, "title": "PR"},
+        }
         secret = "meu-secret"
         body, sig = self._github_body_and_sig(payload, secret)
         with patch.dict("os.environ", {"GITHUB_WEBHOOK_SECRET": secret}):
@@ -253,7 +263,7 @@ class TestSSEBridge:
     def test_on_remote_sse_event_entrega_para_filas(self) -> None:
         import asyncio
 
-        q: asyncio.Queue = asyncio.Queue()
+        q: asyncio.Queue[JsonObject] = asyncio.Queue()
         _sse_queues.append(q)
         try:
             payload = json.dumps(
@@ -268,14 +278,14 @@ class TestSSEBridge:
             assert not q.empty()
             event = q.get_nowait()
             assert event["provider"] == "github"
-            assert event["data"]["ref"] == "main"
+            assert dig(event, "data", "ref") == "main"
         finally:
             _sse_queues.remove(q)
 
     def test_on_remote_sse_event_fila_cheia_nao_levanta(self) -> None:
         import asyncio
 
-        q: asyncio.Queue = asyncio.Queue(maxsize=1)
+        q: asyncio.Queue[JsonObject] = asyncio.Queue(maxsize=1)
         q.put_nowait({"dummy": True})
         _sse_queues.append(q)
         try:
@@ -304,7 +314,7 @@ class TestSSEBridge:
             kv.subscribe(CHANNEL_SSE, on_remote_sse_event)
             await kv.start()
 
-            q: asyncio.Queue = asyncio.Queue()
+            q: asyncio.Queue[JsonObject] = asyncio.Queue()
             _sse_queues.append(q)
             try:
                 _emit_sse_event("linear", "issue.created", {"id": "ISS-1"})
@@ -313,7 +323,7 @@ class TestSSEBridge:
                 await asyncio.sleep(0)
                 event = await asyncio.wait_for(q.get(), timeout=1.0)
                 assert event["provider"] == "linear"
-                assert event["data"]["id"] == "ISS-1"
+                assert dig(event, "data", "id") == "ISS-1"
             finally:
                 _sse_queues.remove(q)
         finally:
@@ -343,9 +353,9 @@ class TestGitHubHandlers:
             },
             "repository": {"full_name": "user/repo"},
         }
-        emitted: list[dict] = []
+        emitted: list[JsonValue] = []
 
-        def fake_emit(provider: str, event_type: str, data: dict) -> None:
+        def fake_emit(provider: str, event_type: str, data: JsonObject) -> None:
             emitted.append(
                 {"provider": provider, "event_type": event_type, "data": data}
             )
@@ -354,8 +364,8 @@ class TestGitHubHandlers:
             await _handle_github("workflow_run", payload, MagicMock())
 
         assert len(emitted) == 1
-        assert emitted[0]["event_type"] == "workflow_run.completed"
-        assert emitted[0]["data"]["conclusion"] == "success"
+        assert dig(emitted, 0, "event_type") == "workflow_run.completed"
+        assert dig(emitted, 0, "data", "conclusion") == "success"
 
     @pytest.mark.asyncio
     async def test_handle_github_pull_request(self) -> None:
@@ -374,7 +384,7 @@ class TestGitHubHandlers:
             },
             "repository": {"full_name": "user/repo"},
         }
-        emitted: list[dict] = []
+        emitted: list[JsonValue] = []
 
         with p(
             "backend.api.handlers.webhooks._emit_sse_event",
@@ -399,16 +409,16 @@ class TestGitHubHandlers:
             "pusher": {"name": "dev"},
             "repository": {"full_name": "user/repo"},
         }
-        emitted: list[dict] = []
+        emitted: list[JsonValue] = []
 
-        def fake_emit(provider: str, event_type: str, data: dict) -> None:
+        def fake_emit(provider: str, event_type: str, data: JsonObject) -> None:
             emitted.append({"event_type": event_type, "data": data})
 
         with p("backend.api.handlers.webhooks._emit_sse_event", fake_emit):
             await _handle_github("push", payload, MagicMock())
 
-        assert emitted[0]["event_type"] == "push"
-        assert emitted[0]["data"]["commit_count"] == 2
+        assert dig(emitted, 0, "event_type") == "push"
+        assert dig(emitted, 0, "data", "commit_count") == 2
 
     @pytest.mark.asyncio
     async def test_handle_github_issues(self) -> None:
@@ -426,9 +436,9 @@ class TestGitHubHandlers:
             },
             "repository": {"full_name": "user/repo"},
         }
-        emitted: list[dict] = []
+        emitted: list[JsonValue] = []
 
-        def fake_emit(provider: str, event_type: str, data: dict) -> None:
+        def fake_emit(provider: str, event_type: str, data: JsonObject) -> None:
             emitted.append({"event_type": event_type, "data": data})
 
         with (
@@ -440,7 +450,7 @@ class TestGitHubHandlers:
         ):
             await _handle_github("issues", payload, MagicMock())
 
-        assert emitted[0]["data"]["issue_number"] == 10
+        assert dig(emitted, 0, "data", "issue_number") == 10
         # Repassa action/repo/issue pro sync determinístico do Kanban.
         sync_mock.assert_awaited_once_with("opened", "user/repo", payload["issue"])
 
@@ -498,7 +508,7 @@ class TestObservabilityWebhookEndpoint:
     webhook de saída pra cá."""
 
     @pytest.fixture
-    def obs_db(self, tmp_path, monkeypatch):
+    def obs_db(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> str:
         import asyncio
         from pathlib import Path
 
@@ -517,11 +527,9 @@ class TestObservabilityWebhookEndpoint:
         )
         db_path = str(tmp_path / "obs.db")
 
-        async def _connect() -> Any:
-            conn: Any = await aiosqlite.connect(db_path)
-            conn.row_factory = lambda c, r: dict(
-                zip([col[0] for col in c.description], r, strict=False)
-            )
+        async def _connect() -> aiosqlite.Connection:
+            conn = await aiosqlite.connect(db_path)
+            conn.row_factory = aiosqlite.Row
             return conn
 
         async def _setup() -> None:
@@ -535,7 +543,9 @@ class TestObservabilityWebhookEndpoint:
         monkeypatch.setattr(kanban, "_get_db", _connect)
         return db_path
 
-    def _post(self, client: TestClient, payload: dict, secret: str | None = "s3cr3t"):
+    def _post(
+        self, client: TestClient, payload: JsonObject, secret: str | None = "s3cr3t"
+    ) -> Response:
         headers = {"content-type": "application/json"}
         if secret is not None:
             headers["x-webhook-secret"] = secret

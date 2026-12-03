@@ -26,7 +26,7 @@ def test_manifest_rejeita_lista_vazia_fora_de_artifacts() -> None:
 
 
 def test_restore_rejeita_limite_agregado_antes_de_publicar(
-    tmp_path: Path, monkeypatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Verifica o comportamento de restore rejeita limite agregado antes de publicar."""
     payload_a = b"1234"
@@ -193,7 +193,7 @@ def test_artifact_oversize_is_rejected_before_payload_read(
 
     original_read_bytes = Path.read_bytes
 
-    def fake_read_bytes(path: Path):
+    def fake_read_bytes(path: Path) -> bytes:
         if path == payload:
             raise AssertionError("payload não deveria ser lido")
         return original_read_bytes(path)

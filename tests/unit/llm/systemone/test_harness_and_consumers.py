@@ -4,7 +4,13 @@ from __future__ import annotations
 
 import asyncio
 import json
-from typing import Any, Literal, cast
+from collections.abc import Awaitable, Callable
+from typing import (
+    Literal,
+    NoReturn,
+    cast,
+)
+from unittest.mock import Mock
 
 import pytest
 
@@ -40,6 +46,7 @@ from backend.llm.systemone.types import (
     CapabilityEvidenceLevel,
     ChoiceAnswer,
     ChoiceQuestion,
+    DecisionProviderType,
     NoulAnswer,
     NoulQuestion,
     ProviderCapabilities,
@@ -58,7 +65,15 @@ from backend.tools.systemone_tools import (
     systemone_list_patterns,
     systemone_propose_kanban_transition,
 )
+from backend.vtypes.context import ContextExtras
+from backend.vtypes.contracts import JsonObject
 from backend.vtypes.documents import Document
+from tests.json_values import (
+    as_object,
+    dig,
+)
+
+type _Answers = dict[str, NoulAnswer | ChoiceAnswer | ScoreAnswer]
 
 
 class FakeDecisionProvider(SystemOneProvider):
@@ -83,8 +98,10 @@ class FakeDecisionProvider(SystemOneProvider):
         self._delay_s = delay_s
         self.calls: list[SystemOneRequest] = []
         self.error_to_raise: Exception | None = None
-        self.custom_answers: dict[str, Any] | None = None
-        self.custom_decide_fn: Any = None
+        self.custom_answers: _Answers | None = None
+        self.custom_decide_fn: (
+            Callable[[SystemOneRequest], Awaitable[SystemOneResponse]] | None
+        ) = None
         self.usage_tokens: int = 40
 
     @property
@@ -118,7 +135,7 @@ class FakeDecisionProvider(SystemOneProvider):
         if self.custom_decide_fn is not None:
             return await self.custom_decide_fn(request)
 
-        answers: dict[str, Any] = {}
+        answers: _Answers = {}
         if self.custom_answers is not None:
             answers = dict(self.custom_answers)
         else:
@@ -614,7 +631,7 @@ async def test_kanban_proposal_respects_card_version_and_manual_transitions(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Verifica o comportamento de kanban proposal respects card version and manual transitions."""
-    card_state: dict[str, Any] = {
+    card_state: JsonObject = {
         "id": "card-1",
         "status": "blocked",
         "block_kind": "needs_input",
@@ -627,12 +644,12 @@ async def test_kanban_proposal_respects_card_version_and_manual_transitions(
         "card_version": "blocked|2026-10-19T12:00:00Z|run-1|1",
     }
 
-    async def fake_snapshot(task_id: str) -> dict[str, Any]:
+    async def fake_snapshot(task_id: str) -> JsonObject:
         """Executa a operação fake snapshot."""
         assert task_id == "card-1"
         return dict(card_state)
 
-    async def fake_deps(task_id: str) -> list[dict[str, Any]]:
+    async def fake_deps(task_id: str) -> list[JsonObject]:
         """Executa a operação fake deps."""
         return []
 
@@ -833,7 +850,7 @@ async def test_revoked_decision_model_requires_human_without_provider_call(
             "decision_model_revoked": True,
         },
     )
-    args = {"path": "secret.txt"}
+    args: JsonObject = {"path": "secret.txt"}
     assert await precompute_tool_risk_assessment(
         harness, tool_name="file_read", ctx=ctx, args=args
     )
@@ -896,7 +913,9 @@ async def test_disabled_hitl_surface_does_not_call_decision_provider() -> None:
     """A disabled surface is authoritative even when the model is enabled."""
 
     class MustNotRunHarness:
-        async def assess_tool_risk(self, **_kwargs):
+        async def assess_tool_risk[**P](
+            self, *_args: P.args, **_kwargs: P.kwargs
+        ) -> NoReturn:
             raise AssertionError("disabled HITL surface called the provider")
 
     ctx = ToolContext(
@@ -1035,7 +1054,9 @@ async def test_plan_mode_uses_its_own_flag_without_bypassing_approval() -> None:
     assert elevated is True
     assert should_require_approval("file_write", ctx, {"path": "plan.txt"}, []) is True
 
-    ctx._extra["decision_model_preferences"]["surfaces"]["plan_mode"] = False
+    as_object(dig(ctx._extra["decision_model_preferences"], "surfaces"))[
+        "plan_mode"
+    ] = False
     assert (
         await precompute_tool_risk_assessment(
             harness,
@@ -1090,7 +1111,10 @@ def test_decision_model_requires_provenance_and_capability_flags(
         background_task_id=background_task_id,
         _extra={
             "subagent_execution": True,
-            "decision_model_preferences": {"enabled": True, "surfaces": surfaces},
+            "decision_model_preferences": {
+                "enabled": True,
+                "surfaces": {**surfaces},
+            },
         },
     )
     applicable = decision_model_surfaces_for_tool(ctx, tool_name)
@@ -1156,7 +1180,7 @@ def test_decision_model_requires_provenance_and_capability_flags(
 async def test_disabled_decision_surface_combination_never_probes_provider(
     tool_name: str,
     permission_mode: Literal["auto", "plan"],
-    extra: dict[str, object],
+    extra: ContextExtras,
     background_task_id: str,
     surfaces: dict[str, bool],
 ) -> None:
@@ -1181,11 +1205,11 @@ async def test_disabled_decision_surface_combination_never_probes_provider(
             "decision_model_preferences": {
                 "enabled": True,
                 "provider": "clef-local",
-                "surfaces": surfaces,
+                "surfaces": {**surfaces},
             },
         },
     )
-    args = {"target": "sensitive-resource"}
+    args: JsonObject = {"target": "sensitive-resource"}
     applicable_surfaces = decision_model_surfaces_for_tool(ctx, tool_name)
     assert applicable_surfaces
     assert not decision_model_enabled_for(ctx, applicable_surfaces)
@@ -1246,7 +1270,9 @@ def test_connector_decisions_require_the_connector_surface_flag() -> None:
     assert surface == ("connectors", "hitl")
     assert decision_model_enabled_for(ctx, surface) is False
 
-    ctx._extra["decision_model_preferences"]["surfaces"]["connectors"] = True
+    as_object(dig(ctx._extra["decision_model_preferences"], "surfaces"))[
+        "connectors"
+    ] = True
     assert decision_model_enabled_for(ctx, surface) is True
 
 
@@ -1295,14 +1321,16 @@ async def test_systemone_tools_enforce_registered_patterns_and_authenticated_con
 
 
 @pytest.mark.asyncio
-async def test_kanban_decision_tool_respects_surface_preference(monkeypatch):
+async def test_kanban_decision_tool_respects_surface_preference(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     from backend.tools import systemone_tools
 
     ctx = ToolContext(
         thread_id="sess-auth",
         workspace_id="ws-auth",
         _extra={
-            "systemone_harness": object(),
+            "systemone_harness": Mock(spec=[]),
             "decision_model_preferences": {
                 "enabled": True,
                 "provider": "clef-local",
@@ -1312,7 +1340,9 @@ async def test_kanban_decision_tool_respects_surface_preference(monkeypatch):
     )
     unused = False
 
-    def fail_if_built(provider_override=None):
+    def fail_if_built(
+        provider_override: DecisionProviderType | None = None,
+    ) -> NoReturn:
         nonlocal unused
         unused = True
         raise AssertionError("disabled Kanban surface must not construct a provider")

@@ -6,10 +6,12 @@ import json
 import os
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from types import TracebackType
 
 import pytest
 
 from backend.services import license as lic
+from backend.vtypes.contracts import JsonObject
 
 
 @pytest.fixture(autouse=True)
@@ -23,7 +25,7 @@ def isolate_cache(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.delenv(var, raising=False)
 
 
-def _write_cache_fixture(payload: dict) -> None:
+def _write_cache_fixture(payload: JsonObject) -> None:
     lic.CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
     lic.CACHE_PATH.write_text(json.dumps(payload), encoding="utf-8")
 
@@ -36,11 +38,13 @@ class TestBootstrapVectoraHome:
 
     def test_respeita_vectora_home_quando_setado(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-    ):
+    ) -> None:
         monkeypatch.setenv("VECTORA_HOME", str(tmp_path))
         assert lic._bootstrap_vectora_home() == tmp_path
 
-    def test_cai_pro_home_real_sem_vectora_home(self, monkeypatch: pytest.MonkeyPatch):
+    def test_cai_pro_home_real_sem_vectora_home(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
         monkeypatch.delenv("VECTORA_HOME", raising=False)
         assert lic._bootstrap_vectora_home() == Path.home() / ".vectora"
 
@@ -122,11 +126,11 @@ def test_cache_stale_offline_within_48h(monkeypatch: pytest.MonkeyPatch) -> None
 class _FakeResponse:
     """Resposta httpx mínima para simular a edge function."""
 
-    def __init__(self, payload: dict, status_code: int = 200) -> None:
+    def __init__(self, payload: JsonObject, status_code: int = 200) -> None:
         self._payload = payload
         self.status_code = status_code
 
-    def json(self) -> dict:
+    def json(self) -> JsonObject:
         return self._payload
 
     def raise_for_status(self) -> None:
@@ -135,17 +139,22 @@ class _FakeResponse:
 
 
 def _patch_remote(
-    monkeypatch: pytest.MonkeyPatch, payload: dict, status_code: int = 200
+    monkeypatch: pytest.MonkeyPatch, payload: JsonObject, status_code: int = 200
 ) -> None:
     class _FakeClient:
-        def __init__(self, *args: object, **kwargs: object) -> None: ...
+        def __init__[**P](self, *args: P.args, **kwargs: P.kwargs) -> None: ...
 
         async def __aenter__(self) -> _FakeClient:
             return self
 
-        async def __aexit__(self, *exc: object) -> None: ...
+        async def __aexit__(
+            self,
+            _exc_type: type[BaseException] | None,
+            _exc: BaseException | None,
+            _traceback: TracebackType | None,
+        ) -> None: ...
 
-        async def post(self, *args: object, **kwargs: object) -> _FakeResponse:
+        async def post[**P](self, *args: P.args, **kwargs: P.kwargs) -> _FakeResponse:
             return _FakeResponse(payload, status_code)
 
     monkeypatch.setattr(lic.httpx, "AsyncClient", _FakeClient)

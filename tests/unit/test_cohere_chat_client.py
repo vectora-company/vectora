@@ -8,13 +8,16 @@ call fragmentada carrega `index` explícito no próprio evento SSE.
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 
 import httpx
 import pytest
+from httpx import Request, Response
 
 from backend.llm.cohere.chat_client import CohereChatClient
 from backend.llm.cohere.client import CohereClient, CohereResponseError
 from backend.tools.registry import ToolExtras, vtool
+from backend.vtypes.contracts import JsonObject, JsonValue
 from backend.vtypes.message import (
     ContentBlock,
     MessageRole,
@@ -22,17 +25,18 @@ from backend.vtypes.message import (
     VMessage,
     text_message,
 )
+from tests.json_values import as_container, as_list, dig
 
 
-def _client(handler, **kwargs) -> CohereChatClient:
+def _client(handler: Callable[[httpx.Request], httpx.Response]) -> CohereChatClient:
     http_client = CohereClient(
         api_key="co-test",
         http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
     )
-    return CohereChatClient(model="command-a-03-2025", client=http_client, **kwargs)
+    return CohereChatClient(model="command-a-03-2025", client=http_client)
 
 
-def _resposta_ok(texto: str = "Olá", **extra) -> dict:
+def _resposta_ok(texto: str = "Olá", **extra: JsonValue) -> JsonObject:
     return {
         "id": "chat_1",
         "finish_reason": "COMPLETE",
@@ -46,8 +50,8 @@ def _resposta_ok(texto: str = "Olá", **extra) -> dict:
 
 
 class TestAgenerate:
-    async def test_prompt_simples_devolve_conteudo(self):
-        def handler(_req):
+    async def test_prompt_simples_devolve_conteudo(self) -> None:
+        def handler(_req: Request) -> Response:
             return httpx.Response(200, json=_resposta_ok("Olá do Cohere"))
 
         resultado = await _client(handler).agenerate(
@@ -57,8 +61,8 @@ class TestAgenerate:
         assert resultado.text() == "Olá do Cohere"
         assert resultado.role == MessageRole.ASSISTANT
 
-    async def test_resposta_sem_message_vira_erro_tipado(self):
-        def handler(_req):
+    async def test_resposta_sem_message_vira_erro_tipado(self) -> None:
+        def handler(_req: Request) -> Response:
             return httpx.Response(200, json={"id": "chat_1"})
 
         with pytest.raises(CohereResponseError, match="message"):
@@ -66,8 +70,8 @@ class TestAgenerate:
 
 
 class TestConversaoDeMensagens:
-    async def test_roles_traduzidos_e_tool_message_vira_bloco_document(self):
-        capturado: dict = {}
+    async def test_roles_traduzidos_e_tool_message_vira_bloco_document(self) -> None:
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             capturado.update(json.loads(req.content))
@@ -86,17 +90,17 @@ class TestConversaoDeMensagens:
             ]
         )
 
-        roles = [m["role"] for m in capturado["messages"]]
+        roles = [dig(m, "role") for m in as_list(dig(capturado, "messages"))]
         assert roles == ["system", "user", "assistant", "tool"]
 
-        tool_msg = capturado["messages"][-1]
-        assert tool_msg["tool_call_id"] == "call_1"
-        assert tool_msg["content"] == [
+        tool_msg = dig(capturado, "messages", -1)
+        assert dig(tool_msg, "tool_call_id") == "call_1"
+        assert dig(tool_msg, "content") == [
             {"type": "document", "document": {"data": {"result": "resultado"}}}
         ]
 
-    async def test_assistant_com_tool_calls_serializa_arguments_como_json(self):
-        capturado: dict = {}
+    async def test_assistant_com_tool_calls_serializa_arguments_como_json(self) -> None:
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             capturado.update(json.loads(req.content))
@@ -112,9 +116,9 @@ class TestConversaoDeMensagens:
             [text_message(MessageRole.USER, "some 1 e 2"), mensagem]
         )
 
-        assistente = capturado["messages"][-1]
-        assert assistente["tool_plan"] == "vou somar"
-        assert assistente["tool_calls"] == [
+        assistente = dig(capturado, "messages", -1)
+        assert dig(assistente, "tool_plan") == "vou somar"
+        assert dig(assistente, "tool_calls") == [
             {
                 "id": "call_1",
                 "type": "function",
@@ -122,10 +126,10 @@ class TestConversaoDeMensagens:
             }
         ]
 
-    async def test_bloco_de_imagem_nao_e_descartado(self):
+    async def test_bloco_de_imagem_nao_e_descartado(self) -> None:
         """Regressão: `_to_cohere_content` precisa preservar blocos
         `image_url` — concatenar só texto os descartaria silenciosamente."""
-        capturado: dict = {}
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             capturado.update(json.loads(req.content))
@@ -141,15 +145,15 @@ class TestConversaoDeMensagens:
 
         await _client(handler).agenerate([mensagem])
 
-        partes = capturado["messages"][0]["content"]
-        assert {"type": "text", "text": "olha essa imagem"} in partes
+        partes = dig(capturado, "messages", 0, "content")
+        assert {"type": "text", "text": "olha essa imagem"} in as_list(partes)
         assert {
             "type": "image_url",
             "image_url": {"url": "data:image/png;base64,abc"},
-        } in partes
+        } in as_list(partes)
 
-    async def test_mensagem_de_role_desconhecido_falha(self):
-        def handler(_req):
+    async def test_mensagem_de_role_desconhecido_falha(self) -> None:
+        def handler(_req: httpx.Request) -> httpx.Response:
             return httpx.Response(200, json=_resposta_ok())
 
         estranha = text_message(MessageRole.USER, "?")
@@ -160,8 +164,8 @@ class TestConversaoDeMensagens:
 
 
 class TestToolCalling:
-    async def test_tool_spec_vira_schema_openai_no_payload(self):
-        capturado: dict = {}
+    async def test_tool_spec_vira_schema_openai_no_payload(self) -> None:
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             capturado.update(json.loads(req.content))
@@ -184,12 +188,12 @@ class TestToolCalling:
             [text_message(MessageRole.USER, "busca x")], tools=[spec]
         )
 
-        tool = capturado["tools"][0]
-        assert tool["type"] == "function"
-        assert tool["function"]["name"] == "buscar"
+        tool = dig(capturado, "tools", 0)
+        assert dig(tool, "type") == "function"
+        assert dig(tool, "function", "name") == "buscar"
 
-    async def test_tool_call_nao_streaming_volta_montada(self):
-        def handler(_req):
+    async def test_tool_call_nao_streaming_volta_montada(self) -> None:
+        def handler(_req: Request) -> Response:
             return httpx.Response(
                 200,
                 json={
@@ -219,8 +223,8 @@ class TestToolCalling:
         ]
         assert resultado.finish_reason == "tool_calls"
 
-    async def test_arguments_invalido_nao_derruba_a_resposta(self):
-        def handler(_req):
+    async def test_arguments_invalido_nao_derruba_a_resposta(self) -> None:
+        def handler(_req: Request) -> Response:
             return httpx.Response(
                 200,
                 json={
@@ -250,7 +254,7 @@ class TestToolCalling:
 
 
 class TestStreaming:
-    async def test_chunks_de_texto_saem_na_ordem(self):
+    async def test_chunks_de_texto_saem_na_ordem(self) -> None:
         corpo = (
             b'data: {"type":"message-start","delta":{"message":{"role":"assistant"}}}\n\n'
             b'data: {"type":"content-delta","index":0,"delta":'
@@ -260,7 +264,7 @@ class TestStreaming:
             b'data: {"type":"message-end","delta":{"finish_reason":"COMPLETE"}}\n\n'
         )
 
-        def handler(_req):
+        def handler(_req: Request) -> Response:
             return httpx.Response(
                 200, content=corpo, headers={"content-type": "text/event-stream"}
             )
@@ -275,8 +279,8 @@ class TestStreaming:
 
         assert texto == "Oi mundo"
 
-    async def test_stream_sem_nenhum_chunk_util_nao_trava(self):
-        def handler(_req):
+    async def test_stream_sem_nenhum_chunk_util_nao_trava(self) -> None:
+        def handler(_req: Request) -> Response:
             return httpx.Response(
                 200,
                 content=b'data: {"type":"message-end","delta":{}}\n\n',
@@ -293,7 +297,7 @@ class TestStreaming:
 
 
 class TestStreamingToolCallsEUsage:
-    async def test_tool_call_fragmentada_por_index_sai_completa(self):
+    async def test_tool_call_fragmentada_por_index_sai_completa(self) -> None:
         corpo = (
             b'data: {"type":"message-start","delta":{"message":{"role":"assistant"}}}\n\n'
             b'data: {"type":"tool-call-start","index":0,"delta":{"message":'
@@ -306,7 +310,7 @@ class TestStreamingToolCallsEUsage:
             b'data: {"type":"message-end","delta":{"finish_reason":"TOOL_CALL"}}\n\n'
         )
 
-        def handler(_req):
+        def handler(_req: Request) -> Response:
             return httpx.Response(
                 200, content=corpo, headers={"content-type": "text/event-stream"}
             )
@@ -325,7 +329,7 @@ class TestStreamingToolCallsEUsage:
         assert fragments == '{"path":"a.py"}'
         assert names == {"file_read"}
 
-    async def test_usage_do_message_end_vira_usage_metadata(self):
+    async def test_usage_do_message_end_vira_usage_metadata(self) -> None:
         corpo = (
             b'data: {"type":"content-delta","index":0,"delta":'
             b'{"message":{"content":{"text":"oi"}}}}\n\n'
@@ -333,7 +337,7 @@ class TestStreamingToolCallsEUsage:
             b'"usage":{"tokens":{"input_tokens":10,"output_tokens":3}}}}\n\n'
         )
 
-        def handler(_req):
+        def handler(_req: Request) -> Response:
             return httpx.Response(
                 200, content=corpo, headers={"content-type": "text/event-stream"}
             )

@@ -17,13 +17,13 @@ import pytest
 # popula o registry antes de qualquer invocação.
 from backend.nodes import tools as _native_tool_catalog
 from backend.tools.context import ToolContext
-from backend.tools.registry import TOOL_REGISTRY
+from backend.tools.registry import TOOL_REGISTRY, ToolSpec
 from tests.live_github import live_pull_request_target
 
 pytestmark = [pytest.mark.live, pytest.mark.asyncio]
 
 
-def _spec(name: str):
+def _spec(name: str) -> ToolSpec:
     spec = TOOL_REGISTRY.get(name)
     assert spec is not None, f"tool {name!r} não foi registrada"
     return spec

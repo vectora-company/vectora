@@ -16,20 +16,24 @@ from __future__ import annotations
 import json
 from collections.abc import AsyncIterator
 from itertools import pairwise
+from pathlib import Path
 
 import pytest
 
 from backend.api.native_stream import stream_engine_events
 from backend.engine.conversation_loop import LoopConfig, run_conversation
+from backend.engine.stream_events import EventSink
 from backend.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools.context import ToolContext
-from backend.tools.registry import ToolRegistry
-from backend.vtypes.message import MessageRole, VMessageChunk, text_message
+from backend.tools.registry import ToolRegistry, ToolSpec
+from backend.vtypes.contracts import JsonObject
+from backend.vtypes.message import MessageRole, VMessage, VMessageChunk, text_message
+from tests.json_values import as_str
 
 
 @pytest.fixture
-async def session_store(tmp_path):
+async def session_store(tmp_path: Path) -> AsyncIterator[SessionStore]:
     pool = AsyncConnectionPool(str(tmp_path / "dedup.db"), min_size=1, max_size=2)
     await pool.open()
     store = SessionStore(pool)
@@ -48,14 +52,24 @@ class _RealTokenStreamChatClient:
         self._tokens = tokens
 
     async def astream(
-        self, messages, *, tools=None, temperature=None, max_tokens=None
+        self,
+        messages: list[VMessage],
+        *,
+        tools: list[ToolSpec] | None = None,
+        temperature: float | None = None,
+        max_tokens: int | None = None,
     ) -> AsyncIterator[VMessageChunk]:
         for token in self._tokens:
             yield VMessageChunk(delta_text=token)
 
     async def agenerate(
-        self, messages, *, tools=None, temperature=None, max_tokens=None
-    ):
+        self,
+        messages: list[VMessage],
+        *,
+        tools: list[ToolSpec] | None = None,
+        temperature: float | None = None,
+        max_tokens: int | None = None,
+    ) -> VMessage:
         msg = "não usado (astream-only)"
         raise NotImplementedError(msg)
 
@@ -78,12 +92,12 @@ def _tokenize(text: str) -> list[str]:
     return tokens
 
 
-def _parse(sse: str) -> dict:
+def _parse(sse: str) -> JsonObject:
     assert sse.startswith("data: ")
     return json.loads(sse[len("data: ") :].strip())
 
 
-async def _run_pipeline(session_store: SessionStore, text: str) -> list[dict]:
+async def _run_pipeline(session_store: SessionStore, text: str) -> list[JsonObject]:
     """Roda o pipeline de produção completo: persiste a mensagem do usuário,
     chama ``run_conversation`` de verdade com um ``ChatClient`` real (não
     mock), e coleta as linhas SSE via ``stream_engine_events`` — o mesmo
@@ -96,7 +110,7 @@ async def _run_pipeline(session_store: SessionStore, text: str) -> list[dict]:
     tool_registry = ToolRegistry()
     ctx = ToolContext(user_id="local")
 
-    async def _run(on_event) -> str:
+    async def _run(on_event: EventSink) -> str:
         result = await run_conversation(
             session_store=session_store,
             chat_client=chat_client,
@@ -117,8 +131,8 @@ async def _run_pipeline(session_store: SessionStore, text: str) -> list[dict]:
     return [_parse(s) for s in lines]
 
 
-def _token_contents(out: list[dict]) -> list[str]:
-    return [e["content"] for e in out if e["type"] == "token"]
+def _token_contents(out: list[JsonObject]) -> list[str]:
+    return [as_str(e["content"]) for e in out if e["type"] == "token"]
 
 
 class TestNativeStreamDedupE2E:

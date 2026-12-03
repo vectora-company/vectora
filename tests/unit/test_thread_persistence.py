@@ -11,14 +11,25 @@ from __future__ import annotations
 import json
 import logging
 import os
-from contextlib import ExitStack
-from typing import Any
-from unittest.mock import AsyncMock, MagicMock, patch
+from collections.abc import AsyncIterator, Awaitable, Callable, Generator
+from contextlib import AbstractContextManager, ExitStack
+from pathlib import Path
+from types import ModuleType, TracebackType
+from unittest.mock import AsyncMock, MagicMock, _patch, patch
 
+import aiosqlite
 import pytest
+from aiosqlite import Connection
+from fastapi import FastAPI
+from starlette.routing import BaseRoute
+
+from backend.persistence.native.session_store import SessionStore
+from backend.vtypes.contracts import JsonObject, JsonValue
+from backend.vtypes.sql import SqlValue
+from tests.json_values import as_str
 
 
-def _native_dispatch_patches() -> list[Any]:
+def _native_dispatch_patches() -> list[_patch[MagicMock | AsyncMock]]:
     """Patches pro motor nativo — mesmo objetivo do helper equivalente em
     `tests/unit/test_file_attachments.py`. `chat.py` faz `from
     backend.engine.conversation_loop import run_conversation` (nome direto,
@@ -67,16 +78,17 @@ def _native_dispatch_patches() -> list[Any]:
     ]
 
 
-def _collect_route_paths(routes: list[Any]) -> list[str]:
+def _collect_route_paths(routes: list[BaseRoute]) -> list[str]:
     paths: list[str] = []
     for r in routes:
-        if hasattr(r, "path") and r.path is not None:
-            paths.append(r.path)
+        path = getattr(r, "path", None)
+        if isinstance(path, str):
+            paths.append(path)
         orig = getattr(r, "original_router", None)
         if orig is not None and hasattr(orig, "routes"):
             paths.extend(_collect_route_paths(orig.routes))
-        elif hasattr(r, "routes") and r.routes:
-            paths.extend(_collect_route_paths(r.routes))
+        else:
+            paths.extend(_collect_route_paths(getattr(r, "routes", None) or []))
     return paths
 
 
@@ -96,7 +108,7 @@ class _CursorProxy:
     def __init__(self, cursor: FakeCursor) -> None:
         self._cursor = cursor
 
-    def __await__(self):  # type: ignore[override]
+    def __await__(self) -> Generator[None, None, FakeCursor]:  # type: ignore[override]
         async def _inner() -> FakeCursor:
             return self._cursor
 
@@ -105,7 +117,12 @@ class _CursorProxy:
     async def __aenter__(self) -> FakeCursor:
         return self._cursor
 
-    async def __aexit__(self, *_: object) -> None:
+    async def __aexit__(
+        self,
+        _exc_type: type[BaseException] | None,
+        _exc: BaseException | None,
+        _traceback: TracebackType | None,
+    ) -> None:
         pass
 
 
@@ -117,25 +134,29 @@ class FakeDB:
     """
 
     def __init__(self) -> None:
-        self.rows: dict[str, dict] = {}
-        self.sql_calls: list[tuple[str, tuple]] = []
+        self.rows: dict[str, JsonObject] = {}
+        self.sql_calls: list[tuple[str, tuple[SqlValue, ...]]] = []
 
-    def execute(self, sql: str, params: tuple = ()) -> _CursorProxy:  # sync!
+    def execute(
+        self, sql: str, params: tuple[SqlValue, ...] = ()
+    ) -> _CursorProxy:  # sync!
         self.sql_calls.append((sql, params))
         sql_norm = sql.upper().replace("\n", " ").strip()
 
         if "INSERT OR REPLACE" in sql_norm or (
             "INSERT" in sql_norm and "ON CONFLICT" in sql_norm
         ):
-            thread_id = params[0]
-            created_at = params[1] if len(params) > 1 else "2025-01-01T00:00:00Z"
-            last_activity = params[2] if len(params) > 2 else created_at
-            extra = params[3] if len(params) > 3 else "{}"
+            thread_id = str(params[0])
+            created_at = str(params[1]) if len(params) > 1 else "2025-01-01T00:00:00Z"
+            last_activity = str(params[2]) if len(params) > 2 else created_at
+            extra = str(params[3]) if len(params) > 3 else "{}"
             if thread_id in self.rows:
                 self.rows[thread_id]["last_activity"] = last_activity
                 try:
                     extra_obj = json.loads(extra)
-                    existing = json.loads(self.rows[thread_id].get("extra", "{}"))
+                    existing = json.loads(
+                        as_str(self.rows[thread_id].get("extra", "{}"))
+                    )
                     existing.update(extra_obj)
                     self.rows[thread_id]["extra"] = json.dumps(existing)
                 except Exception:
@@ -151,15 +172,15 @@ class FakeDB:
             cursor = FakeCursor(self, thread_id)
 
         elif "UPDATE" in sql_norm and "vectora_sessions" in sql_norm.lower():
-            thread_id = params[-1] if params else None
+            thread_id = str(params[-1]) if params else None
             if thread_id and thread_id in self.rows:
-                extra_json = params[0]
+                extra_json = str(params[0])
                 self.rows[thread_id]["extra"] = extra_json
             cursor = FakeCursor(self, thread_id)
 
         else:
             # SELECT — lookup pelo primeiro param
-            lookup_id = params[0] if params else None
+            lookup_id = str(params[0]) if params else None
             cursor = FakeCursor(self, lookup_id)
 
         return _CursorProxy(cursor)
@@ -173,16 +194,16 @@ class FakeCursor:
         self._db = db
         self._lookup_id = lookup_id
 
-    async def fetchone(self) -> tuple | None:
+    async def fetchone(self) -> tuple[JsonValue, ...] | None:
         if self._lookup_id and self._lookup_id in self._db.rows:
             return _row_tuple(self._db.rows[self._lookup_id])
         return None
 
-    async def fetchall(self) -> list[tuple]:
+    async def fetchall(self) -> list[tuple[JsonValue, ...]]:
         return [_row_tuple(r) for r in self._db.rows.values()]
 
 
-def _row_tuple(r: dict) -> tuple:
+def _row_tuple(r: JsonObject) -> tuple[JsonValue, ...]:
     return (
         r["thread_id"],
         "human",
@@ -208,8 +229,8 @@ class TestGetDbConcurrency:
 
     @pytest.mark.asyncio
     async def test_concurrent_calls_share_single_connection(
-        self, tmp_path, monkeypatch: pytest.MonkeyPatch
-    ):
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
         import asyncio
 
         import backend.api.handlers.threads as t_mod
@@ -231,12 +252,12 @@ class TestUpsertSession:
     """A função _upsert_session deve existir em threads.py e fazer UPSERT correto."""
 
     @pytest.mark.asyncio
-    async def test_upsert_session_exists(self):
+    async def test_upsert_session_exists(self) -> None:
         """_upsert_session deve ser importável de vectora.api.handlers.threads."""
         from backend.api.handlers.threads import _upsert_session
 
     @pytest.mark.asyncio
-    async def test_upsert_creates_row(self):
+    async def test_upsert_creates_row(self) -> None:
         """_upsert_session escreve INSERT ... ON CONFLICT no banco."""
         from backend.api.handlers.threads import _upsert_session
 
@@ -252,7 +273,7 @@ class TestUpsertSession:
         assert "ON CONFLICT" in sql_used or "OR REPLACE" in sql_used
 
     @pytest.mark.asyncio
-    async def test_upsert_stores_thread_id(self):
+    async def test_upsert_stores_thread_id(self) -> None:
         """O thread_id passado aparece como parâmetro SQL e é armazenado."""
         from backend.api.handlers.threads import _upsert_session
 
@@ -267,7 +288,7 @@ class TestUpsertSession:
         assert "thread-xyz" in flat
 
     @pytest.mark.asyncio
-    async def test_upsert_with_title_stores_in_extra(self):
+    async def test_upsert_with_title_stores_in_extra(self) -> None:
         """Quando title é fornecido, deve aparecer no JSON do campo extra."""
         from backend.api.handlers.threads import _upsert_session
 
@@ -281,7 +302,7 @@ class TestUpsertSession:
         assert "Minha Conversa" in all_params_str
 
     @pytest.mark.asyncio
-    async def test_upsert_idempotent(self):
+    async def test_upsert_idempotent(self) -> None:
         """Chamar duas vezes com o mesmo thread_id não lança exceção."""
         from backend.api.handlers.threads import _upsert_session
 
@@ -293,7 +314,7 @@ class TestUpsertSession:
             await _upsert_session("thread-dup")  # segunda chamada não deve falhar
 
     @pytest.mark.asyncio
-    async def test_upsert_calls_commit(self):
+    async def test_upsert_calls_commit(self) -> None:
         """_upsert_session deve chamar commit() após executar."""
         from backend.api.handlers.threads import _upsert_session
 
@@ -318,7 +339,7 @@ class TestStreamChatRegistersThread:
     """stream_chat() deve registrar a thread em vectora_sessions via _upsert_session."""
 
     @pytest.mark.asyncio
-    async def test_stream_chat_calls_upsert_with_thread_id(self):
+    async def test_stream_chat_calls_upsert_with_thread_id(self) -> None:
         """stream_chat chama _upsert_session com o thread_id do request."""
         upsert_calls: list[str] = []
 
@@ -366,7 +387,7 @@ class TestStreamChatRegistersThread:
         )
 
     @pytest.mark.asyncio
-    async def test_stream_chat_upserts_when_thread_id_empty(self):
+    async def test_stream_chat_upserts_when_thread_id_empty(self) -> None:
         """Quando thread_id é vazio, stream_chat gera UUID e chama _upsert_session."""
         upsert_calls: list[str] = []
 
@@ -475,7 +496,7 @@ class TestStreamChatRegistersThread:
         )
 
     @pytest.mark.asyncio
-    async def test_stream_chat_does_not_upsert_when_agent_init_fails(self):
+    async def test_stream_chat_does_not_upsert_when_agent_init_fails(self) -> None:
         """Erro/borda: quando `get_native_agent` falha (ex. sem provider
         configurado), nem `_upsert_session` nem `_increment_message_count`
         podem ter rodado — persistir a thread nesse ponto criaria uma sessão
@@ -543,7 +564,7 @@ class TestStreamChatRegistersThread:
     @pytest.mark.asyncio
     async def test_stream_chat_counts_user_message_even_without_assistant_reply(
         self,
-    ):
+    ) -> None:
         """message_count incrementa assim que a mensagem do usuário é enviada
         ao grafo, mesmo que o assistente nunca produza nenhum token (erro de
         auth/quota/timeout do provider, `astream_events` sem nenhum evento) —
@@ -604,7 +625,14 @@ class TestStreamChatRegistersThread:
 # ---------------------------------------------------------------------------
 
 
-def _make_app_with_db(tmp_db: Any) -> tuple:
+def _make_app_with_db(
+    tmp_db: FakeDB | aiosqlite.Connection,
+) -> tuple[
+    FastAPI,
+    Callable[[], Awaitable[aiosqlite.Connection]],
+    aiosqlite.Connection | None,
+    ModuleType,
+]:
     """Cria app FastAPI com um banco (FakeDB ou aiosqlite real) injetado em
     threads._get_db."""
     import backend.api.handlers.threads as t_mod
@@ -613,7 +641,7 @@ def _make_app_with_db(tmp_db: Any) -> tuple:
     original_db_conn = t_mod._db_conn
     t_mod._db_conn = None
 
-    async def patched_get_db():
+    async def patched_get_db() -> FakeDB | aiosqlite.Connection:
         return tmp_db
 
     t_mod._get_db = patched_get_db  # type: ignore[assignment]  # ty: ignore[invalid-assignment]
@@ -624,15 +652,18 @@ def _make_app_with_db(tmp_db: Any) -> tuple:
     return app, original_get_db, original_db_conn, t_mod
 
 
-def _restore_app(t_mod, original_get_db, original_db_conn) -> None:
-    t_mod._get_db = original_get_db
-    t_mod._db_conn = original_db_conn
+def _restore_app(
+    t_mod: ModuleType,
+    original_get_db: Callable[[], Awaitable[aiosqlite.Connection]],
+    original_db_conn: aiosqlite.Connection | None,
+) -> None:
+    vars(t_mod).update(_get_db=original_get_db, _db_conn=original_db_conn)
 
 
 class TestUpdateThreadEndpoint:
     """Endpoint UpdateThread deve existir e persistir o title no campo extra."""
 
-    def test_update_thread_route_exists(self):
+    def test_update_thread_route_exists(self) -> None:
         """Rota UpdateThread deve estar registrada no app."""
         from fastapi.testclient import TestClient
 
@@ -646,7 +677,7 @@ class TestUpdateThreadEndpoint:
         finally:
             _restore_app(t_mod, orig_get_db, orig_conn)
 
-    def test_update_thread_saves_title(self):
+    def test_update_thread_saves_title(self) -> None:
         """POST /UpdateThread deve salvar o title no campo extra da thread."""
         from fastapi.testclient import TestClient
 
@@ -670,12 +701,12 @@ class TestUpdateThreadEndpoint:
             )
             # O title deve ter sido atualizado no DB
             if "thread-upd" in db.rows:
-                extra = json.loads(db.rows["thread-upd"].get("extra", "{}"))
+                extra = json.loads(as_str(db.rows["thread-upd"].get("extra", "{}")))
                 assert extra.get("title") == "Título Persistido"
         finally:
             _restore_app(t_mod, orig_get_db, orig_conn)
 
-    def test_update_thread_returns_updated_thread(self):
+    def test_update_thread_returns_updated_thread(self) -> None:
         """UpdateThread deve retornar a Thread com o title atualizado."""
         from fastapi.testclient import TestClient
 
@@ -700,7 +731,7 @@ class TestUpdateThreadEndpoint:
         finally:
             _restore_app(t_mod, orig_get_db, orig_conn)
 
-    def test_update_thread_not_found(self):
+    def test_update_thread_not_found(self) -> None:
         """UpdateThread com thread inexistente deve retornar 404."""
         from fastapi.testclient import TestClient
 
@@ -728,7 +759,9 @@ class TestListThreadsIncludesUpserted:
     """Threads com posse nativa e metadados de UI aparecem em ListThreads."""
 
     @pytest.fixture
-    async def session_store(self, monkeypatch, tmp_path):
+    async def session_store(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> AsyncIterator[SessionStore]:
         """Provide isolated native ownership for the HTTP listing tests."""
         from backend.persistence.native.session_store import SessionStore
         from backend.storage.sqlite.pool import AsyncConnectionPool
@@ -748,7 +781,7 @@ class TestListThreadsIncludesUpserted:
         finally:
             await pool.close()
 
-    def test_list_threads_empty_initially(self):
+    def test_list_threads_empty_initially(self) -> None:
         """Sem threads criadas, ListThreads retorna lista vazia."""
         from fastapi.testclient import TestClient
 
@@ -767,7 +800,9 @@ class TestListThreadsIncludesUpserted:
             _restore_app(t_mod, orig_get_db, orig_conn)
 
     @pytest.mark.asyncio
-    async def test_upserted_thread_appears_in_list(self, session_store):
+    async def test_upserted_thread_appears_in_list(
+        self, session_store: SessionStore
+    ) -> None:
         """Thread com uma troca de mensagem real (`_upsert_session` seguido
         de `_increment_message_count`) aparece em ListThreads. Usa aiosqlite
         real (não FakeDB): FakeDB não aplica o filtro
@@ -807,8 +842,8 @@ class TestListThreadsIncludesUpserted:
 
     @pytest.mark.asyncio
     async def test_upserted_thread_without_message_omitted_from_list(
-        self, session_store
-    ):
+        self, session_store: SessionStore
+    ) -> None:
         """Par de erro do teste acima — _upsert_session sozinho (sem
         _increment_message_count) não faz a thread aparecer em ListThreads.
         A sessão nativa existe para que a ausência dependa só de
@@ -838,7 +873,9 @@ class TestListThreadsIncludesUpserted:
             await db.close()
 
     @pytest.mark.asyncio
-    async def test_upserted_thread_with_title_in_list(self, session_store):
+    async def test_upserted_thread_with_title_in_list(
+        self, session_store: SessionStore
+    ) -> None:
         """Thread com title upsertada e uma mensagem real aparece com o
         title correto em ListThreads."""
         import aiosqlite
@@ -881,68 +918,68 @@ class TestListThreadsIncludesUpserted:
 
 
 class TestNormalizeMode:
-    def test_dev_becomes_code(self):
+    def test_dev_becomes_code(self) -> None:
         from backend.api.handlers.threads import _normalize_mode
 
         assert _normalize_mode("dev") == "code"
 
-    def test_code_stays_code(self):
+    def test_code_stays_code(self) -> None:
         from backend.api.handlers.threads import _normalize_mode
 
         assert _normalize_mode("code") == "code"
 
-    def test_chat_preserved(self):
+    def test_chat_preserved(self) -> None:
         from backend.api.handlers.threads import _normalize_mode
 
         assert _normalize_mode("chat") == "chat"
 
-    def test_none_defaults_to_code(self):
+    def test_none_defaults_to_code(self) -> None:
         from backend.api.handlers.threads import _normalize_mode
 
         assert _normalize_mode(None) == "code"
 
-    def test_empty_defaults_to_code(self):
+    def test_empty_defaults_to_code(self) -> None:
         from backend.api.handlers.threads import _normalize_mode
 
         assert _normalize_mode("") == "code"
 
-    def test_unknown_defaults_to_code(self):
+    def test_unknown_defaults_to_code(self) -> None:
         from backend.api.handlers.threads import _normalize_mode
 
         assert _normalize_mode("qualquer") == "code"
 
 
-def _row(extra: dict) -> tuple:
+def _row(extra: JsonObject) -> tuple[SqlValue, ...]:
     return ("tid", "human", "2026-01-01", "2026-01-02", 0, json.dumps(extra))
 
 
 class TestRowToThreadMode:
-    def test_legacy_dev_read_as_code(self):
+    def test_legacy_dev_read_as_code(self) -> None:
         from backend.api.handlers.threads import _row_to_thread
 
         t = _row_to_thread(_row({"mode": "dev", "title": "X"}))
         assert t.mode == "code"
         assert t.title == "X"
 
-    def test_chat_mode_preserved(self):
+    def test_chat_mode_preserved(self) -> None:
         from backend.api.handlers.threads import _row_to_thread
 
         t = _row_to_thread(_row({"mode": "chat"}))
         assert t.mode == "chat"
 
-    def test_code_mode_preserved(self):
+    def test_code_mode_preserved(self) -> None:
         from backend.api.handlers.threads import _row_to_thread
 
         t = _row_to_thread(_row({"mode": "code"}))
         assert t.mode == "code"
 
-    def test_missing_mode_defaults_code(self):
+    def test_missing_mode_defaults_code(self) -> None:
         from backend.api.handlers.threads import _row_to_thread
 
         t = _row_to_thread(_row({"title": "sem modo"}))
         assert t.mode == "code"
 
-    def test_malformed_extra_defaults_code(self):
+    def test_malformed_extra_defaults_code(self) -> None:
         from backend.api.handlers.threads import _row_to_thread
 
         bad_row = ("tid", "human", "2026-01-01", "2026-01-02", 0, "NOTJSON{")
@@ -958,7 +995,7 @@ class TestRowToThreadMode:
 class TestModeColumn:
     """mode promovido de extra JSON para coluna; aiosqlite real."""
 
-    async def _fresh_db(self):
+    async def _fresh_db(self) -> Connection:
         import aiosqlite
 
         from backend.api.handlers.threads import _ensure_schema
@@ -968,7 +1005,7 @@ class TestModeColumn:
         return db
 
     @pytest.mark.asyncio
-    async def test_migrate_adds_column_and_backfills_dev_to_code(self):
+    async def test_migrate_adds_column_and_backfills_dev_to_code(self) -> None:
         import aiosqlite
 
         from backend.api.handlers.threads import _migrate_mode_column
@@ -1004,7 +1041,7 @@ class TestModeColumn:
         assert rows == {"t-dev": "code", "t-chat": "chat", "t-none": "code"}
 
     @pytest.mark.asyncio
-    async def test_migrate_is_idempotent(self):
+    async def test_migrate_is_idempotent(self) -> None:
         from backend.api.handlers.threads import _migrate_mode_column
 
         db = await self._fresh_db()
@@ -1016,7 +1053,7 @@ class TestModeColumn:
         assert cols.count("mode") == 1
 
     @pytest.mark.asyncio
-    async def test_upsert_writes_mode_column_and_list_filters(self):
+    async def test_upsert_writes_mode_column_and_list_filters(self) -> None:
         """_upsert_session sozinho registra metadados (workspace/mode), mas
         só uma troca de mensagem real (_increment_message_count, chamado por
         stream_chat a cada turno) faz a thread aparecer em ListThreads —
@@ -1045,7 +1082,7 @@ class TestModeColumn:
         assert only_chat.threads[0].mode == "chat"
 
     @pytest.mark.asyncio
-    async def test_upsert_without_message_never_lists(self):
+    async def test_upsert_without_message_never_lists(self) -> None:
         """Par de erro do teste acima — sem _increment_message_count (nenhuma
         mensagem trocada), a thread nunca aparece em ListThreads."""
         from backend.api.handlers import threads as th
@@ -1060,7 +1097,7 @@ class TestModeColumn:
         assert {t.id for t in out.threads} == set()
 
     @pytest.mark.asyncio
-    async def test_upsert_normalizes_dev_to_code_in_column(self):
+    async def test_upsert_normalizes_dev_to_code_in_column(self) -> None:
         from backend.api.handlers import threads as th
 
         db = await self._fresh_db()
@@ -1071,6 +1108,7 @@ class TestModeColumn:
             ) as cur:
                 row = await cur.fetchone()
         await db.close()
+        assert row is not None
         assert row[0] == "code"
 
 
@@ -1082,7 +1120,7 @@ class TestModeColumn:
 class TestPinnedColumn:
     """pinned promovido a coluna de 1ª classe; aiosqlite real."""
 
-    async def _fresh_db(self):
+    async def _fresh_db(self) -> Connection:
         import aiosqlite
 
         from backend.api.handlers.threads import _ensure_schema
@@ -1092,7 +1130,7 @@ class TestPinnedColumn:
         return db
 
     @pytest.mark.asyncio
-    async def test_migrate_adds_column_on_old_schema(self):
+    async def test_migrate_adds_column_on_old_schema(self) -> None:
         import aiosqlite
 
         from backend.api.handlers.threads import _migrate_pinned_column
@@ -1124,7 +1162,7 @@ class TestPinnedColumn:
         assert row[0] == 0
 
     @pytest.mark.asyncio
-    async def test_migrate_pinned_is_idempotent(self):
+    async def test_migrate_pinned_is_idempotent(self) -> None:
         from backend.api.handlers.threads import _migrate_pinned_column
 
         db = await self._fresh_db()
@@ -1136,7 +1174,7 @@ class TestPinnedColumn:
         assert cols.count("pinned") == 1
 
     @pytest.mark.asyncio
-    async def test_list_threads_orders_pinned_before_last_activity(self):
+    async def test_list_threads_orders_pinned_before_last_activity(self) -> None:
         from backend.api.handlers import threads as th
         from backend.api.schemas import ListThreadsRequest, UpdateThreadRequest
 
@@ -1161,7 +1199,7 @@ class TestPinnedColumn:
         assert set(ids[1:]) == {"older-not-pinned", "newest-not-pinned"}
 
     @pytest.mark.asyncio
-    async def test_update_thread_pin_only_does_not_touch_title(self):
+    async def test_update_thread_pin_only_does_not_touch_title(self) -> None:
         """Erro/borda: fixar uma sessão não deve resetar o título já gravado
         (title vem `None` no request quando só se quer fixar)."""
         from backend.api.handlers import threads as th
@@ -1180,7 +1218,7 @@ class TestPinnedColumn:
         assert result.pinned is True
 
     @pytest.mark.asyncio
-    async def test_increment_remember_turn_count_upserts_in_extra(self):
+    async def test_increment_remember_turn_count_upserts_in_extra(self) -> None:
         from backend.api.handlers import threads as th
 
         db = await self._fresh_db()
@@ -1193,7 +1231,7 @@ class TestPinnedColumn:
         assert second == 2
 
     @pytest.mark.asyncio
-    async def test_remember_pending_default_false_for_unknown_thread(self):
+    async def test_remember_pending_default_false_for_unknown_thread(self) -> None:
         from backend.api.handlers import threads as th
 
         db = await self._fresh_db()
@@ -1204,7 +1242,7 @@ class TestPinnedColumn:
         assert pending is False
 
     @pytest.mark.asyncio
-    async def test_set_and_get_remember_pending_round_trips(self):
+    async def test_set_and_get_remember_pending_round_trips(self) -> None:
         from backend.api.handlers import threads as th
 
         db = await self._fresh_db()
@@ -1219,7 +1257,7 @@ class TestPinnedColumn:
         assert pending_false is False
 
     @pytest.mark.asyncio
-    async def test_increment_remember_turn_count_preserves_existing_extra(self):
+    async def test_increment_remember_turn_count_preserves_existing_extra(self) -> None:
         """Erro/borda: incrementar o contador não pode apagar outros campos
         já gravados em extra (title, pins etc.)."""
         from backend.api.handlers import threads as th
@@ -1242,7 +1280,7 @@ class TestPinnedColumn:
         assert extra["remember_turn_count"] == 1
 
     @pytest.mark.asyncio
-    async def test_update_thread_nonexistent_returns_404_when_pinning(self):
+    async def test_update_thread_nonexistent_returns_404_when_pinning(self) -> None:
         from fastapi import HTTPException
 
         from backend.api.handlers import threads as th

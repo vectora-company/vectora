@@ -14,7 +14,14 @@ from __future__ import annotations
 import json
 import logging
 from collections.abc import AsyncIterator
-from typing import Any
+from typing import TYPE_CHECKING
+
+from backend.vtypes.contracts import JsonObject
+
+if TYPE_CHECKING:
+    import httpx
+
+    from backend.vtypes.contracts import JsonValue
 
 logger = logging.getLogger(__name__)
 
@@ -47,7 +54,7 @@ class OllamaClient:
         *,
         base_url: str = DEFAULT_BASE_URL,
         api_key: str = "",
-        http_client: Any = None,
+        http_client: httpx.AsyncClient | None = None,
         timeout_s: float = _DEFAULT_TIMEOUT_S,
     ) -> None:
         self._base_url = (base_url or DEFAULT_BASE_URL).rstrip("/")
@@ -63,7 +70,7 @@ class OllamaClient:
         # Bearer só no Ollama Cloud; o servidor local ignora o header.
         return {"Authorization": f"Bearer {self._api_key}"} if self._api_key else {}
 
-    async def _ensure_client(self) -> Any:
+    async def _ensure_client(self) -> httpx.AsyncClient:
         if self._client is None:
             import httpx
 
@@ -85,7 +92,7 @@ class OllamaClient:
         )
         return OllamaUnreachableError(msg)
 
-    def _raise_for_status(self, status: int, corpo: Any, *, path: str) -> None:
+    def _raise_for_status(self, status: int, corpo: JsonValue, *, path: str) -> None:
         if status < 400:
             return
         detalhe = ""
@@ -100,7 +107,7 @@ class OllamaClient:
         msg = f"Ollama respondeu {status} em {path}: {detalhe or 'sem detalhe'}"
         raise OllamaResponseError(msg)
 
-    async def post_json(self, path: str, payload: dict) -> dict:
+    async def post_json(self, path: str, payload: JsonObject) -> JsonObject:
         client = await self._ensure_client()
         try:
             resp = await client.post(
@@ -121,7 +128,7 @@ class OllamaClient:
             raise OllamaResponseError(msg)
         return corpo
 
-    async def get_json(self, path: str) -> dict:
+    async def get_json(self, path: str) -> JsonObject:
         client = await self._ensure_client()
         try:
             resp = await client.get(f"{self._base_url}{path}", headers=self._headers())
@@ -139,7 +146,9 @@ class OllamaClient:
             raise OllamaResponseError(msg)
         return corpo
 
-    async def stream_ndjson(self, path: str, payload: dict) -> AsyncIterator[dict]:
+    async def stream_ndjson(
+        self, path: str, payload: JsonObject
+    ) -> AsyncIterator[JsonObject]:
         """Consome o stream NDJSON — um objeto por linha até `done: true`.
 
         Linha malformada é descartada com aviso em vez de abortar: o que já

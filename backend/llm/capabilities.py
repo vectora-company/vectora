@@ -11,6 +11,7 @@ import os
 import time
 
 from backend.settings import CapabilityState
+from backend.vtypes.contracts import object_or_empty
 
 # Modelos Cohere cuja API Chat v2 aceita imagens. O restante da família
 # Command continua corretamente como texto-only.
@@ -197,7 +198,7 @@ async def _ollama_model_vision_state(
         await client.aclose()
 
     capabilities = payload.get("capabilities")
-    info = payload.get("model_info") or {}
+    info = object_or_empty(payload.get("model_info"))
     vision_fallback, _ = _do_model_info(info)
     if isinstance(capabilities, list):
         supports_vision = "vision" in {str(value).casefold() for value in capabilities}

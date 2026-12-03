@@ -8,6 +8,7 @@ inválido não derruba a resposta.
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 
 import httpx
 import pytest
@@ -15,6 +16,7 @@ import pytest
 from backend.llm.openrouter.chat_client import OpenRouterChatClient
 from backend.llm.openrouter.client import OpenRouterClient, OpenRouterResponseError
 from backend.tools.registry import ToolExtras, vtool
+from backend.vtypes.contracts import JsonObject, JsonValue
 from backend.vtypes.message import (
     ContentBlock,
     MessageRole,
@@ -22,17 +24,26 @@ from backend.vtypes.message import (
     VMessage,
     text_message,
 )
+from tests.json_values import as_container, as_list, as_object, as_str, dig
 
 
-def _client(handler, **kwargs) -> OpenRouterChatClient:
+def _client(
+    handler: Callable[[httpx.Request], httpx.Response],
+    *,
+    compact_system_prompt: bool = False,
+) -> OpenRouterChatClient:
     http_client = OpenRouterClient(
         api_key="sk-or-test",
         http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
     )
-    return OpenRouterChatClient(model="openrouter/auto", client=http_client, **kwargs)
+    return OpenRouterChatClient(
+        model="openrouter/auto",
+        client=http_client,
+        compact_system_prompt=compact_system_prompt,
+    )
 
 
-def _ok_response(text: str = "Olá", **extra) -> dict:
+def _ok_response(text: str = "Olá", **extra: JsonValue) -> JsonObject:
     return {
         "id": "gen_1",
         "model": "openrouter/auto",
@@ -48,8 +59,8 @@ def _ok_response(text: str = "Olá", **extra) -> dict:
 
 
 class TestAgenerate:
-    async def test_prompt_simples_devolve_conteudo(self):
-        def handler(_req):
+    async def test_prompt_simples_devolve_conteudo(self) -> None:
+        def handler(_req: httpx.Request) -> httpx.Response:
             return httpx.Response(200, json=_ok_response("Olá do OpenRouter"))
 
         resultado = await _client(handler).agenerate(
@@ -59,8 +70,8 @@ class TestAgenerate:
         assert resultado.text() == "Olá do OpenRouter"
         assert resultado.role == MessageRole.ASSISTANT
 
-    async def test_resposta_sem_choices_vira_erro_tipado(self):
-        def handler(_req):
+    async def test_resposta_sem_choices_vira_erro_tipado(self) -> None:
+        def handler(_req: httpx.Request) -> httpx.Response:
             return httpx.Response(200, json={"id": "gen_1"})
 
         with pytest.raises(OpenRouterResponseError, match="choices"):
@@ -68,8 +79,8 @@ class TestAgenerate:
 
 
 class TestConversaoDeMensagens:
-    async def test_projecao_de_prompt_para_modelo_pequeno_preserva_nome(self):
-        capturado: dict = {}
+    async def test_projecao_de_prompt_para_modelo_pequeno_preserva_nome(self) -> None:
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             capturado.update(json.loads(req.content))
@@ -86,12 +97,12 @@ class TestConversaoDeMensagens:
             ]
         )
 
-        system = capturado["messages"][0]["content"]
-        assert "Nome: Vectora" in system
-        assert len(system) < 1_000
+        system = dig(capturado, "messages", 0, "content")
+        assert "Nome: Vectora" in as_container(system)
+        assert len(as_str(system)) < 1_000
 
-    async def test_modelo_pequeno_aplica_piso_de_temperatura(self):
-        capturado: dict = {}
+    async def test_modelo_pequeno_aplica_piso_de_temperatura(self) -> None:
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             capturado.update(json.loads(req.content))
@@ -104,8 +115,8 @@ class TestConversaoDeMensagens:
 
         assert capturado["temperature"] == 0.2
 
-    async def test_roles_traduzidos_e_tool_message_carrega_tool_call_id(self):
-        capturado: dict = {}
+    async def test_roles_traduzidos_e_tool_message_carrega_tool_call_id(self) -> None:
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             capturado.update(json.loads(req.content))
@@ -125,11 +136,16 @@ class TestConversaoDeMensagens:
         )
 
         mensagens = capturado["messages"]
-        assert [m["role"] for m in mensagens] == ["system", "user", "assistant", "tool"]
-        assert mensagens[-1]["tool_call_id"] == "call_1"
+        assert [dig(m, "role") for m in as_list(mensagens)] == [
+            "system",
+            "user",
+            "assistant",
+            "tool",
+        ]
+        assert dig(mensagens, -1, "tool_call_id") == "call_1"
 
-    async def test_assistant_com_tool_calls_serializa_arguments_como_json(self):
-        capturado: dict = {}
+    async def test_assistant_com_tool_calls_serializa_arguments_como_json(self) -> None:
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             capturado.update(json.loads(req.content))
@@ -145,12 +161,14 @@ class TestConversaoDeMensagens:
             [text_message(MessageRole.USER, "x"), mensagem]
         )
 
-        enviado = capturado["messages"][-1]
-        assert enviado["tool_calls"][0]["function"]["name"] == "somar"
-        assert json.loads(enviado["tool_calls"][0]["function"]["arguments"]) == {"a": 1}
+        enviado = dig(capturado, "messages", -1)
+        assert dig(enviado, "tool_calls", 0, "function", "name") == "somar"
+        assert json.loads(
+            as_str(dig(enviado, "tool_calls", 0, "function", "arguments"))
+        ) == {"a": 1}
 
-    async def test_mensagem_de_role_desconhecido_falha(self):
-        def handler(_req):
+    async def test_mensagem_de_role_desconhecido_falha(self) -> None:
+        def handler(_req: httpx.Request) -> httpx.Response:
             return httpx.Response(200, json=_ok_response())
 
         estranha = text_message(MessageRole.USER, "?")
@@ -159,11 +177,11 @@ class TestConversaoDeMensagens:
         with pytest.raises(ValueError, match="extraterrestre"):
             await _client(handler).agenerate([estranha])
 
-    async def test_bloco_de_imagem_nao_e_descartado(self):
+    async def test_bloco_de_imagem_nao_e_descartado(self) -> None:
         """Regressão: `_to_openrouter_message` usava `msg.text()`, que só
         concatena blocos `text` — um anexo de imagem desaparecia do payload
         sem erro nem log."""
-        capturado: dict = {}
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             capturado.update(json.loads(req.content))
@@ -179,17 +197,17 @@ class TestConversaoDeMensagens:
 
         await _client(handler).agenerate([mensagem])
 
-        partes = capturado["messages"][0]["content"]
-        assert {"type": "text", "text": "olha essa imagem"} in partes
+        partes = dig(capturado, "messages", 0, "content")
+        assert {"type": "text", "text": "olha essa imagem"} in as_list(partes)
         assert {
             "type": "image_url",
             "image_url": {"url": "data:image/png;base64,abc"},
-        } in partes
+        } in as_list(partes)
 
 
 class TestToolCalling:
-    async def test_tool_spec_vira_schema_openai_no_payload(self):
-        capturado: dict = {}
+    async def test_tool_spec_vira_schema_openai_no_payload(self) -> None:
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             capturado.update(json.loads(req.content))
@@ -212,10 +230,10 @@ class TestToolCalling:
             [text_message(MessageRole.USER, "busca x")], tools=[spec]
         )
 
-        assert capturado["tools"][0]["function"]["name"] == "buscar"
+        assert dig(capturado, "tools", 0, "function", "name") == "buscar"
 
-    async def test_tool_call_nao_streaming_volta_montada(self):
-        def handler(_req):
+    async def test_tool_call_nao_streaming_volta_montada(self) -> None:
+        def handler(_req: httpx.Request) -> httpx.Response:
             return httpx.Response(
                 200,
                 json={
@@ -250,8 +268,8 @@ class TestToolCalling:
         ]
         assert resultado.finish_reason == "tool_calls"
 
-    async def test_arguments_invalido_nao_derruba_a_resposta(self):
-        def handler(_req):
+    async def test_arguments_invalido_nao_derruba_a_resposta(self) -> None:
+        def handler(_req: httpx.Request) -> httpx.Response:
             return httpx.Response(
                 200,
                 json={
@@ -286,14 +304,14 @@ class TestToolCalling:
 
 
 class TestStreaming:
-    async def test_chunks_de_texto_saem_na_ordem(self):
+    async def test_chunks_de_texto_saem_na_ordem(self) -> None:
         body = (
             b'data: {"choices":[{"delta":{"content":"Oi"}}]}\n\n'
             b'data: {"choices":[{"delta":{"content":" mundo"}}]}\n\n'
             b"data: [DONE]\n\n"
         )
 
-        def handler(_req):
+        def handler(_req: httpx.Request) -> httpx.Response:
             return httpx.Response(
                 200, content=body, headers={"content-type": "text/event-stream"}
             )
@@ -308,14 +326,14 @@ class TestStreaming:
 
         assert text == "Oi mundo"
 
-    async def test_reasoning_nao_entra_no_delta_text(self):
+    async def test_reasoning_nao_entra_no_delta_text(self) -> None:
         body = (
             b'data: {"choices":[{"delta":{"reasoning":"pensando..."}}]}\n\n'
             b'data: {"choices":[{"delta":{"content":"resposta"}}]}\n\n'
             b"data: [DONE]\n\n"
         )
 
-        def handler(_req):
+        def handler(_req: httpx.Request) -> httpx.Response:
             return httpx.Response(
                 200, content=body, headers={"content-type": "text/event-stream"}
             )
@@ -332,8 +350,8 @@ class TestStreaming:
         assert text == "resposta"
         assert raciocinio == "pensando..."
 
-    async def test_stream_sem_nenhum_chunk_util_nao_trava(self):
-        def handler(_req):
+    async def test_stream_sem_nenhum_chunk_util_nao_trava(self) -> None:
+        def handler(_req: httpx.Request) -> httpx.Response:
             return httpx.Response(
                 200,
                 content=b"data: [DONE]\n\n",
@@ -350,7 +368,7 @@ class TestStreaming:
 
 
 class TestStreamingToolCallsEUsage:
-    async def test_tool_call_fragmentada_por_index_sai_completa(self):
+    async def test_tool_call_fragmentada_por_index_sai_completa(self) -> None:
         events = [
             {
                 "choices": [
@@ -399,7 +417,7 @@ class TestStreamingToolCallsEUsage:
         body = "".join(f"data: {json.dumps(e)}\n\n" for e in events).encode()
         body += b"data: [DONE]\n\n"
 
-        def handler(_req):
+        def handler(_req: httpx.Request) -> httpx.Response:
             return httpx.Response(
                 200, content=body, headers={"content-type": "text/event-stream"}
             )
@@ -418,7 +436,7 @@ class TestStreamingToolCallsEUsage:
         assert fragments == '{"path":"a.py"}'
         assert names == {"file_read"}
 
-    async def test_usage_do_ultimo_evento_vira_usage_metadata(self):
+    async def test_usage_do_ultimo_evento_vira_usage_metadata(self) -> None:
         body = (
             b'data: {"choices":[{"delta":{"content":"oi"}}]}\n\n'
             b'data: {"choices":[],"usage":'
@@ -426,7 +444,7 @@ class TestStreamingToolCallsEUsage:
             b"data: [DONE]\n\n"
         )
 
-        def handler(_req):
+        def handler(_req: httpx.Request) -> httpx.Response:
             return httpx.Response(
                 200, content=body, headers={"content-type": "text/event-stream"}
             )
@@ -446,10 +464,10 @@ class TestStreamingToolCallsEUsage:
             "total_tokens": 13,
         }
 
-    async def test_compact_system_prompt_preserva_instrucoes_e_idioma(self):
+    async def test_compact_system_prompt_preserva_instrucoes_e_idioma(self) -> None:
         payload_captured = {}
 
-        def handler(req):
+        def handler(req: httpx.Request) -> httpx.Response:
             nonlocal payload_captured
             payload_captured = json.loads(req.content.decode("utf-8"))
             return httpx.Response(200, json=_ok_response("Ok"))
@@ -488,10 +506,10 @@ class TestStreamingToolCallsEUsage:
 
     async def test_compact_system_prompt_preserva_secao_apos_tools_e_regras_sem_keywords(
         self,
-    ):
+    ) -> None:
         payload_captured = {}
 
-        def handler(req):
+        def handler(req: httpx.Request) -> httpx.Response:
             nonlocal payload_captured
             payload_captured = json.loads(req.content.decode("utf-8"))
             return httpx.Response(200, json=_ok_response("Ok"))
@@ -519,10 +537,10 @@ class TestStreamingToolCallsEUsage:
 
     async def test_compact_system_prompt_hierarquia_markdown_e_mencao_em_instrucao(
         self,
-    ):
+    ) -> None:
         payload_captured = {}
 
-        def handler(req):
+        def handler(req: httpx.Request) -> httpx.Response:
             nonlocal payload_captured
             payload_captured = json.loads(req.content.decode("utf-8"))
             return httpx.Response(200, json=_ok_response("Ok"))
@@ -558,10 +576,10 @@ class TestStreamingToolCallsEUsage:
 
     async def test_compact_system_prompt_preserva_nivel_externo_com_cabecalhos_aninhados(
         self,
-    ):
+    ) -> None:
         payload_captured = {}
 
-        def handler(req):
+        def handler(req: httpx.Request) -> httpx.Response:
             nonlocal payload_captured
             payload_captured = json.loads(req.content.decode("utf-8"))
             return httpx.Response(200, json=_ok_response("Ok"))
@@ -592,7 +610,7 @@ class TestStreamingToolCallsEUsage:
 
 
 class TestPromptCache:
-    def _client(self, model: str, origin: str):
+    def _client(self, model: str, origin: str) -> OpenRouterChatClient:
         from backend.llm.openrouter.chat_client import OpenRouterChatClient
 
         http = OpenRouterClient(
@@ -603,7 +621,7 @@ class TestPromptCache:
         )
         return OpenRouterChatClient(model, http, media_model_id=f"{origin}:{model}")
 
-    def _messages(self):
+    def _messages(self) -> list[VMessage]:
         from backend.vtypes.message import MessageRole, text_message
 
         return [
@@ -619,18 +637,21 @@ class TestPromptCache:
         )
 
         marked = [
-            m["role"]
-            for m in body["messages"]
-            if isinstance(m["content"], list) and m["content"][-1].get("cache_control")
+            dig(m, "role")
+            for m in as_list(body["messages"])
+            if isinstance(dig(m, "content"), list)
+            and as_object(dig(m, "content", -1)).get("cache_control")
         ]
         assert marked == ["system", "assistant", "user"]
-        assert body["messages"][1]["content"] == "primeira"
+        assert dig(body, "messages", 1, "content") == "primeira"
 
     def test_model_without_explicit_cache_is_untouched(self) -> None:
         body = self._client("meta-llama/llama-4", "openrouter")._payload(
             self._messages(), tools=None, temperature=None, max_tokens=None
         )
-        assert all(isinstance(m["content"], str) for m in body["messages"])
+        assert all(
+            isinstance(dig(m, "content"), str) for m in as_list(dig(body, "messages"))
+        )
         assert "cache_prompt" not in body
 
     def test_llamacpp_asks_to_reuse_prefix(self) -> None:
@@ -641,7 +662,7 @@ class TestPromptCache:
 
 
 class TestRouterCacheKey:
-    def _payload(self, origin: str):
+    def _payload(self, origin: str) -> JsonObject:
         from backend.llm.prompt_cache import prompt_cache_key
 
         client = TestPromptCache()._client("cc/claude-sonnet", origin)
@@ -671,10 +692,10 @@ class TestRouterCacheKey:
 
 
 class TestRouterSessionAndUsage:
-    def _client(self, origin: str):
+    def _client(self, origin: str) -> OpenRouterChatClient:
         return TestPromptCache()._client("modelo", origin)
 
-    def _with_key(self, origin: str):
+    def _with_key(self, origin: str) -> dict[str, str] | None:
         from backend.llm.prompt_cache import prompt_cache_key
 
         token = prompt_cache_key.set("thread-7")

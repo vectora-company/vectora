@@ -8,22 +8,27 @@ recebe, confere o que fica persistido depois do stream e que o retry do mesmo
 from __future__ import annotations
 
 import json
+from collections.abc import AsyncIterator
+from pathlib import Path
 
 import pytest
 
 from backend.api.native_stream import stream_engine_events
 from backend.engine.conversation_loop import LoopConfig, run_conversation
+from backend.engine.stream_events import EventSink
 from backend.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools.context import ToolContext
-from backend.tools.registry import ToolRegistry
-from backend.vtypes.message import MessageRole, VMessageChunk, text_message
+from backend.tools.registry import ToolRegistry, ToolSpec
+from backend.vtypes.contracts import JsonObject
+from backend.vtypes.message import MessageRole, VMessage, VMessageChunk, text_message
+from tests.json_values import as_str
 
 THREAD = "thread-efeitos"
 
 
 @pytest.fixture
-async def store(tmp_path):
+async def store(tmp_path: Path) -> AsyncIterator[SessionStore]:
     pool = AsyncConnectionPool(str(tmp_path / "efeitos.db"), min_size=1, max_size=2)
     await pool.open()
     session_store = SessionStore(pool)
@@ -39,24 +44,38 @@ class _Client:
     def __init__(self, tokens: list[str]) -> None:
         self._tokens = tokens
 
-    async def astream(self, messages, *, tools=None, temperature=None, max_tokens=None):
+    async def astream(
+        self,
+        messages: list[VMessage],
+        *,
+        tools: list[ToolSpec] | None = None,
+        temperature: float | None = None,
+        max_tokens: int | None = None,
+    ) -> AsyncIterator[VMessageChunk]:
         for token in self._tokens:
             yield VMessageChunk(delta_text=token)
 
     async def agenerate(
-        self, messages, *, tools=None, temperature=None, max_tokens=None
-    ):
+        self,
+        messages: list[VMessage],
+        *,
+        tools: list[ToolSpec] | None = None,
+        temperature: float | None = None,
+        max_tokens: int | None = None,
+    ) -> VMessage:
         msg = "não usado (astream-only)"
         raise NotImplementedError(msg)
 
 
-async def _turno(store: SessionStore, tokens: list[str], turn_id: str) -> list[dict]:
+async def _turno(
+    store: SessionStore, tokens: list[str], turn_id: str
+) -> list[JsonObject]:
     parent = await store.append_message(
         THREAD, text_message(MessageRole.USER, "oi"), turn_id=turn_id
     )
     assert parent
 
-    async def _run(on_event) -> str:
+    async def _run(on_event: EventSink) -> str:
         result = await run_conversation(
             session_store=store,
             chat_client=_Client(tokens),
@@ -112,7 +131,7 @@ async def test_cursores_do_stream_sao_contiguos_e_apontam_para_o_run_gravado(
     out = await _turno(store, ["a", "b", "c"], "turn-cursor")
 
     assert [e["seq"] for e in out] == list(range(1, len(out) + 1))
-    run_ids = {e["event_id"].rsplit(":", 1)[0] for e in out}
+    run_ids = {as_str(e["event_id"]).rsplit(":", 1)[0] for e in out}
     assert len(run_ids) == 1
     assert out[-1]["event_id"] == f"{run_ids.pop()}:{len(out)}"
     assert out[-1]["type"] == "done"

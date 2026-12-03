@@ -8,14 +8,19 @@ via ``GET /license/status``.
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Awaitable, Callable
+from typing import NoReturn
 
 import pytest
 
 from backend.api import server as server_mod
-from backend.services.license import LicenseError
+from backend.services.license import LicenseError, LicenseStatusInfo
 
 
-def _run_one_iteration(monkeypatch: pytest.MonkeyPatch, validate) -> list[str]:
+def _run_one_iteration(
+    monkeypatch: pytest.MonkeyPatch,
+    validate: Callable[..., Awaitable[LicenseStatusInfo]],
+) -> list[str]:
     """Executa exatamente 1 iteração do loop (cancela no primeiro sleep)."""
     from backend.services import license as lic
 
@@ -23,7 +28,7 @@ def _run_one_iteration(monkeypatch: pytest.MonkeyPatch, validate) -> list[str]:
 
     sleeps: list[float] = []
 
-    async def fake_sleep(seconds: float) -> None:
+    async def fake_sleep(seconds: float) -> NoReturn:
         sleeps.append(seconds)
         raise asyncio.CancelledError
 
@@ -40,7 +45,7 @@ def _run_one_iteration(monkeypatch: pytest.MonkeyPatch, validate) -> list[str]:
 def test_loop_sucesso_dorme_6h(monkeypatch: pytest.MonkeyPatch) -> None:
     from backend.services.license import LicenseStatusInfo
 
-    async def ok(**kw):
+    async def ok[**P](*_args: P.args, **kw: P.kwargs) -> LicenseStatusInfo:
         return LicenseStatusInfo(
             tier="pro",
             status="active",
@@ -55,7 +60,7 @@ def test_loop_sucesso_dorme_6h(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_loop_license_error_nao_derruba(monkeypatch: pytest.MonkeyPatch) -> None:
-    async def fail(**kw):
+    async def fail[**P](*_args: P.args, **kw: P.kwargs) -> NoReturn:
         raise LicenseError("token inválido")
 
     # Não pode propagar LicenseError — só o CancelledError do sleep fake.
@@ -64,7 +69,7 @@ def test_loop_license_error_nao_derruba(monkeypatch: pytest.MonkeyPatch) -> None
 
 
 def test_loop_erro_inesperado_nao_derruba(monkeypatch: pytest.MonkeyPatch) -> None:
-    async def boom(**kw):
+    async def boom[**P](*_args: P.args, **kw: P.kwargs) -> NoReturn:
         raise RuntimeError("network explodiu")
 
     sleeps = _run_one_iteration(monkeypatch, boom)

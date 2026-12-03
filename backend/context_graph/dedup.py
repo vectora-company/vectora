@@ -12,6 +12,8 @@ import re
 import unicodedata
 from collections import defaultdict
 
+from backend.vtypes.contracts import JsonObject
+
 logger = logging.getLogger(__name__)
 
 from rapidfuzz.distance import Jaro, JaroWinkler
@@ -128,7 +130,7 @@ def _numeric_tokens_differ(a: str, b: str) -> bool:
 _FILE_ANCHORED_NONCODE = frozenset({"rationale", "document"})
 
 
-def _crossfile_fileanchored_blocked(node: dict, neighbor: dict) -> bool:
+def _crossfile_fileanchored_blocked(node: JsonObject, neighbor: JsonObject) -> bool:
     """Block label-based merging of file-anchored non-code nodes across files.
 
     rationale/document nodes are docstring- and heading-derived and as
@@ -183,7 +185,7 @@ _NUM_PERM = 128
 _CHUNK_SUFFIX = re.compile(r"_c\d+$")
 
 
-def _is_code(node: dict) -> bool:
+def _is_code(node: JsonObject) -> bool:
     """True for AST-extracted code symbols.
 
     Code-node identity is the node ID (which already encodes the fully
@@ -196,16 +198,26 @@ def _is_code(node: dict) -> bool:
     return node.get("file_type") == "code"
 
 
+def _id_of(node: JsonObject) -> str:
+    """Identificador do nó como texto (o esquema o exige)."""
+    return str(node["id"])
+
+
+def _label_of(node: JsonObject) -> str:
+    """Rótulo do nó ou, sem ele, o identificador."""
+    return str(node.get("label", node.get("id", "")) or "")
+
+
 # ── main entry point ──────────────────────────────────────────────────────────
 
 
 def deduplicate_entities(
-    nodes: list[dict],
-    edges: list[dict],
+    nodes: list[JsonObject],
+    edges: list[JsonObject],
     *,
     communities: dict[str, int],
     dedup_llm_backend: str | None = None,
-) -> tuple[list[dict], list[dict]]:
+) -> tuple[list[JsonObject], list[JsonObject]]:
     """Deduplicate near-identical entities in a knowledge graph.
 
     Args:
@@ -220,7 +232,7 @@ def deduplicate_entities(
     # Guard: cross-project dedup is not supported — nodes from different repos
     # share label names by coincidence and must never be merged by string similarity.
     # If you need to dedup a global graph, run deduplicate_entities per-repo first.
-    repos_seen = {n.get("repo") for n in nodes if n.get("repo")}
+    repos_seen = {str(n["repo"]) for n in nodes if n.get("repo")}
     if len(repos_seen) > 1:
         raise ValueError(
             f"deduplicate_entities: nodes span multiple repos {sorted(repos_seen)!r}. "
@@ -231,9 +243,9 @@ def deduplicate_entities(
         return nodes, edges
 
     # Pre-deduplicate: keep first occurrence of each id
-    seen_ids: dict[str, dict] = {}
+    seen_ids: dict[str, JsonObject] = {}
     for node in nodes:
-        nid = node.get("id", "")
+        nid = str(node.get("id", "") or "")
         if nid and nid not in seen_ids:
             seen_ids[nid] = node
     unique_nodes = list(seen_ids.values())
@@ -242,13 +254,13 @@ def deduplicate_entities(
         return unique_nodes, edges
 
     # ── pass 1: exact normalization ───────────────────────────────────────────
-    norm_to_nodes: dict[str, list[dict]] = defaultdict(list)
+    norm_to_nodes: dict[str, list[JsonObject]] = defaultdict(list)
     for node in unique_nodes:
         # Code symbols are keyed by ID, never by label — skip them entirely so
         # distinct same-named symbols are never merged by string similarity.
         if _is_code(node):
             continue
-        key = _norm(node.get("label", node.get("id", "")))
+        key = _norm(_label_of(node))
         if key:
             norm_to_nodes[key].append(node)
 
@@ -259,9 +271,9 @@ def deduplicate_entities(
             continue
         # Partition by source_file — only merge within the same file in Pass 1.
         # Cross-file matches fall through to Pass 2 fuzzy matching.
-        by_file: dict[str, list[dict]] = defaultdict(list)
+        by_file: dict[str, list[JsonObject]] = defaultdict(list)
         for node in group:
-            sf = node.get("source_file") or ""
+            sf = str(node.get("source_file") or "")
             by_file[sf].append(node)
         for sf, file_group in by_file.items():
             if not sf:
@@ -271,11 +283,11 @@ def deduplicate_entities(
             if len(file_group) > 1:
                 winner = _pick_winner(file_group)
                 for node in file_group:
-                    uf.union(winner["id"], node["id"])
+                    uf.union(_id_of(winner), _id_of(node))
                 exact_merges += len(file_group) - 1
 
     # ── pass 2: MinHash/LSH + Jaro-Winkler (high-entropy nodes only) ─────────
-    candidates: list[dict] = []
+    candidates: list[JsonObject] = []
     seen_norms: set[str] = set()
     for node in unique_nodes:
         # Code symbols are excluded from fuzzy matching too: two functions with
@@ -284,10 +296,10 @@ def deduplicate_entities(
         # not transitively union two distinct code symbols via a concept.
         if _is_code(node):
             continue
-        key = _norm(node.get("label", node.get("id", "")))
+        key = _norm(_label_of(node))
         if key and key not in seen_norms:
             seen_norms.add(key)
-            if _entropy(node.get("label", "")) >= _ENTROPY_THRESHOLD:
+            if _entropy(str(node.get("label") or "")) >= _ENTROPY_THRESHOLD:
                 candidates.append(node)
 
     fuzzy_merges = 0
@@ -296,13 +308,13 @@ def deduplicate_entities(
         minhashes: dict[str, MinHash] = {}
         # Pre-build O(1) lookup structures so the query loop below doesn't scan
         # the candidates list linearly for every LSH neighbor (was O(n²×B)).
-        candidates_by_id: dict[str, dict] = {}
+        candidates_by_id: dict[str, JsonObject] = {}
         norm_cache: dict[str, str] = {}
 
         for node in candidates:
-            node_id = node["id"]
+            node_id = _id_of(node)
             candidates_by_id[node_id] = node
-            nl = _norm(node.get("label", node.get("id", "")))
+            nl = _norm(_label_of(node))
             norm_cache[node_id] = nl
             m = _make_minhash(nl)
             minhashes[node_id] = m
@@ -312,7 +324,7 @@ def deduplicate_entities(
                 pass  # duplicate key in LSH — already inserted
 
         for node in candidates:
-            node_id = node["id"]
+            node_id = _id_of(node)
             norm_label = norm_cache[node_id]
             neighbors = lsh.query(minhashes[node_id])
 
@@ -327,7 +339,7 @@ def deduplicate_entities(
                     continue
 
                 neighbor_norm = norm_cache.get(neighbor_id) or _norm(
-                    neighbor.get("label", neighbor.get("id", ""))
+                    _label_of(neighbor)
                 )
                 # Cross-file long labels score on plain Jaro (no prefix bonus).
                 # Jaro-Winkler's leading-prefix bonus lifts pairs that share a
@@ -382,7 +394,7 @@ def deduplicate_entities(
                     # Identical labels across different source files almost always
                     # means same-named-but-different symbols (trait impls, wrapper
                     # methods, common type names). Mirror Pass 1's source_file
-                    # partition for this sub-case. (#1046, leaks #895's fix)
+                    # partition for this sub-case.
                     if norm_label == neighbor_norm:
                         sf_a = node.get("source_file") or ""
                         sf_b = neighbor.get("source_file") or ""
@@ -391,10 +403,10 @@ def deduplicate_entities(
                     # Pick the winner from the verified pair only. Selecting it
                     # from the union of both normalized-label groups pulls
                     # never-compared nodes (same label, different source_file)
-                    # into the merge, bypassing the #1046/#1178 guards.
+                    # into the merge, bypassing the fuzzy-merge guards.
                     winner = _pick_winner([node, neighbor])
-                    uf.union(winner["id"], node_id)
-                    uf.union(winner["id"], neighbor_id)
+                    uf.union(_id_of(winner), node_id)
+                    uf.union(_id_of(winner), neighbor_id)
                     fuzzy_merges += 1
 
     # ── pass 3: LLM tiebreaker for ambiguous pairs (opt-in) ──────────────────
@@ -408,9 +420,9 @@ def deduplicate_entities(
     for root, members in components.items():
         if len(members) == 1:
             continue
-        group_nodes = [n for n in unique_nodes if n["id"] in members]
+        group_nodes = [n for n in unique_nodes if _id_of(n) in members]
         winner = _pick_winner(group_nodes) if group_nodes else {"id": root}
-        winner_id = winner["id"]
+        winner_id = _id_of(winner)
         for member in members:
             if member != winner_id:
                 remap[member] = winner_id
@@ -432,7 +444,7 @@ def deduplicate_entities(
     else:
         logger.debug("Deduplicated %d node(s).", total)
 
-    deduped_nodes = [n for n in unique_nodes if n["id"] not in remap]
+    deduped_nodes = [n for n in unique_nodes if _id_of(n) not in remap]
     deduped_edges = []
     for edge in edges:
         e = dict(edge)
@@ -445,8 +457,8 @@ def deduplicate_entities(
         tgt = e["target"] if "target" in e else e.get("to")
         if src is None or tgt is None:
             continue
-        e["source"] = remap.get(src, src)
-        e["target"] = remap.get(tgt, tgt)
+        e["source"] = remap.get(src, src) if isinstance(src, str) else src
+        e["target"] = remap.get(tgt, tgt) if isinstance(tgt, str) else tgt
         # Remove legacy keys so they don't leak into edge attrs in graph.json.
         e.pop("from", None)
         e.pop("to", None)
@@ -456,20 +468,20 @@ def deduplicate_entities(
     return deduped_nodes, deduped_edges
 
 
-def _pick_winner(nodes: list[dict]) -> dict:
+def _pick_winner(nodes: list[JsonObject]) -> JsonObject:
     """Pick the canonical survivor: prefer no chunk suffix, then shorter ID."""
     if not nodes:
         raise ValueError("Cannot pick winner from empty list")
 
-    def _score(n: dict) -> tuple[int, int]:
-        has_suffix = bool(_CHUNK_SUFFIX.search(n["id"]))
-        return (1 if has_suffix else 0, len(n["id"]))
+    def _score(n: JsonObject) -> tuple[int, int]:
+        has_suffix = bool(_CHUNK_SUFFIX.search(str(n["id"])))
+        return (1 if has_suffix else 0, len(_id_of(n)))
 
     return min(nodes, key=_score)
 
 
 def _llm_tiebreak(
-    candidates: list[dict],
+    candidates: list[JsonObject],
     uf: _UF,
     communities: dict[str, int],
     *,
@@ -484,14 +496,14 @@ def _llm_tiebreak(
     from backend.services.utils import load_native_llm
     from backend.vtypes.message import MessageRole, text_message
 
-    ambiguous: list[tuple[dict, dict, float]] = []
+    ambiguous: list[tuple[JsonObject, JsonObject, float]] = []
     for i, node in enumerate(candidates):
-        norm_i = _norm(node.get("label", node.get("id", "")))
+        norm_i = _norm(_label_of(node))
         for j in range(i + 1, len(candidates)):
             neighbor = candidates[j]
-            if uf.find(node["id"]) == uf.find(neighbor["id"]):
+            if uf.find(_id_of(node)) == uf.find(_id_of(neighbor)):
                 continue
-            norm_j = _norm(neighbor.get("label", neighbor.get("id", "")))
+            norm_j = _norm(_label_of(neighbor))
             _xfile = (node.get("source_file") or "") != (
                 neighbor.get("source_file") or ""
             )
@@ -570,7 +582,7 @@ def _llm_tiebreak(
                     if answer.startswith("yes"):
                         a, b, _ = batch[idx]
                         winner = _pick_winner([a, b])
-                        uf.union(winner["id"], a["id"])
-                        uf.union(winner["id"], b["id"])
+                        uf.union(_id_of(winner), _id_of(a))
+                        uf.union(_id_of(winner), _id_of(b))
         except Exception as exc:
             logger.warning("--dedup-llm batch failed: %s", exc)

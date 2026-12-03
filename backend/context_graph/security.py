@@ -7,12 +7,17 @@ import ipaddress
 import os
 import re
 import socket
+import ssl
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections.abc import Mapping
+from collections.abc import (
+    Callable,
+    Mapping,
+)
+from email.message import Message
 from pathlib import Path
-from typing import Any
+from typing import IO
 
 from .paths import GRAPH_OUT, GRAPH_OUT_NAME
 
@@ -21,6 +26,9 @@ _MAX_FETCH_BYTES = 52_428_800  # 50 MB hard cap for binary downloads
 _MAX_TEXT_BYTES = 10_485_760  # 10 MB hard cap for HTML / text
 
 _MAX_GRAPH_FILE_BYTES = 512 * 1024 * 1024  # 512 MiB
+
+
+from backend.vtypes.contracts import JsonObject, JsonValue
 
 
 def _max_graph_file_bytes() -> int:
@@ -105,11 +113,16 @@ def _resolve_and_validate(host: str, port: int) -> tuple[int, str]:
             raise OSError(
                 f"SSRF blocked: IP {addr} resolved from '{host}' is private/reserved"
             )
-        return family, addr
+        return family, str(addr)
     raise OSError(f"SSRF blocked: no usable address resolved from '{host}'")
 
 
 class _SSRFGuardedHTTPConnection(http.client.HTTPConnection):
+    # Atributos do ``http.client`` que os stubs não declaram.
+    source_address: tuple[str, int] | None
+    _tunnel_host: str | None
+    _tunnel: Callable[[], None]
+
     def connect(self) -> None:
         _family, ip = _resolve_and_validate(self.host, self.port)
         self.sock = socket.create_connection(
@@ -122,6 +135,11 @@ class _SSRFGuardedHTTPConnection(http.client.HTTPConnection):
 
 
 class _SSRFGuardedHTTPSConnection(http.client.HTTPSConnection):
+    source_address: tuple[str, int] | None
+    _tunnel_host: str | None
+    _tunnel: Callable[[], None]
+    _context: ssl.SSLContext
+
     def connect(self) -> None:
         _family, ip = _resolve_and_validate(self.host, self.port)
         sock = socket.create_connection(
@@ -137,17 +155,25 @@ class _SSRFGuardedHTTPSConnection(http.client.HTTPSConnection):
 
 
 class _SSRFGuardedHTTPHandler(urllib.request.HTTPHandler):
-    def http_open(self, req):
+    def http_open(self, req: urllib.request.Request) -> http.client.HTTPResponse:
         return self.do_open(_SSRFGuardedHTTPConnection, req)
 
 
 class _SSRFGuardedHTTPSHandler(urllib.request.HTTPSHandler):
-    def https_open(self, req):
+    def https_open(self, req: urllib.request.Request) -> http.client.HTTPResponse:
         return self.do_open(_SSRFGuardedHTTPSConnection, req)
 
 
 class _NoFileRedirectHandler(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
+    def redirect_request(
+        self,
+        req: urllib.request.Request,
+        fp: IO[bytes],
+        code: int,
+        msg: str,
+        headers: http.client.HTTPMessage,
+        newurl: str,
+    ) -> urllib.request.Request | None:
         validate_url(newurl)
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
@@ -167,7 +193,7 @@ def safe_fetch(url: str, max_bytes: int = _MAX_FETCH_BYTES, timeout: int = 30) -
     with opener.open(req, timeout=timeout) as resp:
         status = getattr(resp, "status", None) or getattr(resp, "code", None)
         if status is not None and not (200 <= status < 300):
-            raise urllib.error.HTTPError(url, status, f"HTTP {status}", {}, None)
+            raise urllib.error.HTTPError(url, status, f"HTTP {status}", Message(), None)
         chunks: list[bytes] = []
         total = 0
         while True:
@@ -250,15 +276,15 @@ _METADATA_MAX_VALUE_LEN = 512
 _METADATA_MAX_LIST_ITEMS = 50
 
 
-def _sanitize_metadata_string(value: object) -> str:
-    text = _CONTROL_CHAR_RE.sub("", str(value))
+def _sanitize_metadata_string(value: str) -> str:
+    text = _CONTROL_CHAR_RE.sub("", value)
     text = html.escape(text, quote=True)
     if len(text) > _METADATA_MAX_VALUE_LEN:
         text = text[:_METADATA_MAX_VALUE_LEN]
     return text
 
 
-def _sanitize_metadata_value(value: object) -> object:
+def _sanitize_metadata_value(value: JsonValue | Path) -> JsonValue:
     if isinstance(value, bool):
         return value
     if isinstance(value, str):
@@ -271,13 +297,13 @@ def _sanitize_metadata_value(value: object) -> object:
         ]
     if isinstance(value, (int, float)) or value is None:
         return value
-    return _sanitize_metadata_string(value)
+    return _sanitize_metadata_string(str(value))
 
 
-def sanitize_metadata(metadata: Mapping[str, Any] | None) -> dict[str, object]:
+def sanitize_metadata(metadata: Mapping[str, JsonValue | Path] | None) -> JsonObject:
     if metadata is None:
         return {}
-    result: dict[str, object] = {}
+    result: JsonObject = {}
     for key, value in metadata.items():
         clean_key = _sanitize_metadata_string(key)
         if not clean_key:

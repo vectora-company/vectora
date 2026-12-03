@@ -10,8 +10,11 @@ Entram como mais um backend do roteador de busca, não como tool própria.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 import httpx
 import pytest
+from httpx import Request, Response
 
 from backend.llm.ollama.web_search import (
     OLLAMA_CLOUD_URL,
@@ -21,18 +24,20 @@ from backend.llm.ollama.web_search import (
 )
 
 
-def _client(handler) -> httpx.AsyncClient:
+def _client(handler: Callable[[httpx.Request], httpx.Response]) -> httpx.AsyncClient:
     return httpx.AsyncClient(transport=httpx.MockTransport(handler))
 
 
 class TestDisponibilidade:
-    def test_sem_api_key_a_capacidade_nao_esta_disponivel(self, monkeypatch):
+    def test_sem_api_key_a_capacidade_nao_esta_disponivel(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
         from backend.settings import settings as _s
 
         monkeypatch.setattr(_s, "ollama_api_key", "", raising=False)
         assert web_search_available() is False
 
-    def test_com_api_key_fica_disponivel(self, monkeypatch):
+    def test_com_api_key_fica_disponivel(self, monkeypatch: pytest.MonkeyPatch) -> None:
         from backend.settings import settings as _s
 
         monkeypatch.setattr(_s, "ollama_api_key", "oll-test", raising=False)
@@ -41,8 +46,8 @@ class TestDisponibilidade:
 
 class TestWebSearch:
     @pytest.mark.asyncio
-    async def test_resultados_viram_lista_normalizada(self):
-        def handler(_req):
+    async def test_resultados_viram_lista_normalizada(self) -> None:
+        def handler(_req: Request) -> Response:
             return httpx.Response(
                 200,
                 json={
@@ -69,7 +74,7 @@ class TestWebSearch:
         ]
 
     @pytest.mark.asyncio
-    async def test_bate_na_cloud_e_nao_no_servidor_local(self):
+    async def test_bate_na_cloud_e_nao_no_servidor_local(self) -> None:
         """Erro/borda que motiva o teste: apontar pro `OLLAMA_BASE_URL` local
         devolve 404 — estes endpoints só existem em ollama.com."""
         visto: dict[str, str] = {}
@@ -86,12 +91,12 @@ class TestWebSearch:
         assert visto["auth"] == "Bearer oll-test"
 
     @pytest.mark.asyncio
-    async def test_max_results_acima_de_10_e_rejeitado_antes_da_chamada(self):
+    async def test_max_results_acima_de_10_e_rejeitado_antes_da_chamada(self) -> None:
         """Erro/borda: o limite documentado é 10. Cortar aqui evita gastar
         uma chamada pra receber 400."""
         chamou = False
 
-        def handler(_req):
+        def handler(_req: httpx.Request) -> httpx.Response:
             nonlocal chamou
             chamou = True
             return httpx.Response(200, json={"results": []})
@@ -103,22 +108,22 @@ class TestWebSearch:
         assert not chamou
 
     @pytest.mark.asyncio
-    async def test_sem_api_key_erro_explica_que_e_cloud(self):
+    async def test_sem_api_key_erro_explica_que_e_cloud(self) -> None:
         """Erro/borda: a mensagem tem que dizer que é recurso de nuvem, senão
         o usuário com Ollama local ligado não entende a recusa."""
 
-        def handler(_req):
+        def handler(_req: httpx.Request) -> httpx.Response:
             return httpx.Response(200, json={"results": []})
 
         with pytest.raises(ValueError, match=r"nuvem|cloud"):
             await ollama_web_search("q", api_key="", http_client=_client(handler))
 
     @pytest.mark.asyncio
-    async def test_results_ausente_devolve_lista_vazia_sem_lancar(self):
+    async def test_results_ausente_devolve_lista_vazia_sem_lancar(self) -> None:
         """Busca sem resultado é resposta válida, não falha — a tool degrada
         (CLAUDE.md regra 11)."""
 
-        def handler(_req):
+        def handler(_req: Request) -> Response:
             return httpx.Response(200, json={})
 
         assert (
@@ -129,8 +134,8 @@ class TestWebSearch:
         )
 
     @pytest.mark.asyncio
-    async def test_401_vira_erro_de_credencial(self):
-        def handler(_req):
+    async def test_401_vira_erro_de_credencial(self) -> None:
+        def handler(_req: Request) -> Response:
             return httpx.Response(401, json={"error": "invalid key"})
 
         with pytest.raises(RuntimeError, match="OLLAMA_API_KEY"):
@@ -141,8 +146,8 @@ class TestWebSearch:
 
 class TestWebFetch:
     @pytest.mark.asyncio
-    async def test_devolve_titulo_conteudo_e_links(self):
-        def handler(_req):
+    async def test_devolve_titulo_conteudo_e_links(self) -> None:
+        def handler(_req: Request) -> Response:
             return httpx.Response(
                 200,
                 json={
@@ -161,10 +166,10 @@ class TestWebFetch:
         assert pagina["links"] == ["https://a.test"]
 
     @pytest.mark.asyncio
-    async def test_url_vazia_nem_chama_a_api(self):
+    async def test_url_vazia_nem_chama_a_api(self) -> None:
         chamou = False
 
-        def handler(_req):
+        def handler(_req: httpx.Request) -> httpx.Response:
             nonlocal chamou
             chamou = True
             return httpx.Response(200, json={})
@@ -174,11 +179,11 @@ class TestWebFetch:
         assert not chamou
 
     @pytest.mark.asyncio
-    async def test_pagina_sem_conteudo_devolve_campos_vazios_sem_lancar(self):
+    async def test_pagina_sem_conteudo_devolve_campos_vazios_sem_lancar(self) -> None:
         """Erro/borda: página que o extrator não entendeu devolve estrutura
         vazia — o agente decide o que fazer, a tool não derruba o turno."""
 
-        def handler(_req):
+        def handler(_req: Request) -> Response:
             return httpx.Response(200, json={"title": "", "content": ""})
 
         pagina = await ollama_web_fetch(

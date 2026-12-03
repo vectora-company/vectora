@@ -11,7 +11,13 @@ import asyncio
 import contextlib
 import logging
 from collections.abc import Callable, Coroutine
-from typing import Any
+from typing import TYPE_CHECKING
+
+from backend.vtypes.contracts import JsonObject
+
+if TYPE_CHECKING:
+    from watchdog.events import FileSystemEvent
+    from watchdog.observers.api import BaseObserver
 
 logger = logging.getLogger(__name__)
 
@@ -29,8 +35,8 @@ _registry: dict[str, FileWatcher] = {}
 
 
 async def debounce_collect(
-    queue: asyncio.Queue,
-    callback: Callable[[set], Coroutine[Any, Any, None]],
+    queue: asyncio.Queue[str],
+    callback: Callable[[set[str]], Coroutine[None, None, None]],
     debounce_ms: int = 300,
 ) -> None:
     """Lê eventos da queue com debounce.
@@ -55,7 +61,7 @@ async def debounce_collect(
                     logger.exception("debounce_collect: callback falhou")
 
 
-async def _kv_publish(workspace_id: str, channel: str, payload: dict) -> None:
+async def _kv_publish(workspace_id: str, channel: str, payload: JsonObject) -> None:
     """Publica via KV (substituível em testes via monkeypatch)."""
     try:
         import json
@@ -74,9 +80,9 @@ class FileWatcher:
     def __init__(self, workspace_path: str, workspace_id: str) -> None:
         self._path = workspace_path
         self._workspace_id = workspace_id
-        self._queue: asyncio.Queue = asyncio.Queue()
+        self._queue: asyncio.Queue[str] = asyncio.Queue()
         self._task: asyncio.Task[None] | None = None
-        self._observer: Any = None
+        self._observer: BaseObserver | None = None
         self.running = False
 
     async def start(self) -> None:
@@ -96,7 +102,7 @@ class FileWatcher:
                 exc,
             )
 
-    def _start_observer(self) -> Any:
+    def _start_observer(self) -> BaseObserver | None:
         """Inicia o Observer do watchdog em thread separada."""
         try:
             from watchdog.events import FileSystemEventHandler
@@ -108,7 +114,7 @@ class FileWatcher:
             ignore = _IGNORE_PATTERNS
 
             class _Handler(FileSystemEventHandler):
-                def on_any_event(self, event: Any) -> None:
+                def on_any_event(self, event: FileSystemEvent) -> None:
                     if event.is_directory:
                         return
                     src = getattr(event, "src_path", "") or ""
@@ -139,17 +145,17 @@ class FileWatcher:
             except Exception:
                 pass
 
-    async def _on_changes(self, paths: set) -> None:
+    async def _on_changes(self, paths: set[str]) -> None:
         """Publica evento de invalidação quando arquivos mudam."""
         logger.debug(
             "file_watcher: %d arquivo(s) alterado(s) em workspace=%s",
             len(paths),
             self._workspace_id,
         )
-        payload = {
+        payload: JsonObject = {
             "workspace_id": self._workspace_id,
             "tabs": ["files", "git"],
-            "changed_paths": list(paths),
+            "changed_paths": [*paths],
         }
         await _kv_publish(self._workspace_id, "vectora:files_changed", payload)
 

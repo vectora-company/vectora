@@ -1,15 +1,25 @@
 """GatewayClient (backend/services/gateway/__init__.py)"""
 
+from __future__ import annotations
+
 import asyncio
 import contextlib
+from asyncio import Queue
 from pathlib import Path
-from typing import TYPE_CHECKING, cast
+from types import TracebackType
+from typing import (
+    TYPE_CHECKING,
+    Self,
+)
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import aiohttp
 import pytest
+from aiohttp import ClientTimeout, WSMsgType
 
-from backend.services.gateway import GatewayMessage, GatewayRequestItem
+from backend.services.gateway import GatewayMessage, GatewayRequestItem, _ForwardJob
+from backend.vtypes.contracts import JsonObject, JsonValue
+from tests.json_values import as_str
 
 if TYPE_CHECKING:
     from backend.services.gateway import GatewayClient
@@ -165,6 +175,14 @@ class TestGatewayClientBackoff:
 
 
 class TestGatewayClientRegister:
+    @pytest.fixture(autouse=True)
+    def _conta_pro(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """Sem isto o resultado depende da licença da máquina que roda."""
+        monkeypatch.setattr(
+            "backend.services.gateway.get_license_token",
+            lambda: "vectora-account-token",
+        )
+
     @pytest.mark.asyncio
     async def test_register_autentica_com_token_de_licenca_e_fingerprint(
         self, gateway_token_file: Path, gateway_secret_file: Path
@@ -390,22 +408,27 @@ class TestGatewayClientStop:
         await client.stop()  # não deve lançar erro
 
 
-class _AsyncCtx:
+class _AsyncCtx[T]:
     """Async context manager mínimo — envolve um valor síncrono, mesmo
     padrão de `aiohttp.ClientSession()`/`session.ws_connect()`."""
 
-    def __init__(self, value):
+    def __init__(self, value: T) -> None:
         self._value = value
 
-    async def __aenter__(self):
+    async def __aenter__(self) -> T:
         return self._value
 
-    async def __aexit__(self, *exc_info) -> None:
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        tb: TracebackType | None,
+    ) -> None:
         return None
 
 
 class TestGatewayClientConnectOnce:
-    def _client(self):
+    def _client(self) -> GatewayClient:
         from backend.services.gateway import GatewayClient
 
         return GatewayClient(
@@ -430,8 +453,8 @@ class TestGatewayClientConnectOnce:
             with patch.object(client, "_handle_messages", new=AsyncMock()):
                 await client._connect_once("tok123", "meu-secret-de-conector")
 
-        call_args: tuple[object, ...]
-        call_kwargs: dict[str, object]
+        call_args: tuple[str, ...]
+        call_kwargs: JsonObject
         call_args, call_kwargs = session.ws_connect.call_args
         assert call_args[0] == "wss://gateway.vectora.chat/ws/tok123"
         assert call_kwargs["headers"] == {
@@ -508,9 +531,13 @@ class TestGatewayClientConnectOnce:
         session = MagicMock()
         session.ws_connect = MagicMock(return_value=_AsyncCtx(ws))
 
-        calls: list[tuple[tuple[object, ...], dict[str, object]]] = []
+        calls: list[
+            tuple[tuple[str, ...], dict[str, JsonValue | aiohttp.ClientTimeout]]
+        ] = []
 
-        def session_factory(*args: object, **kwargs: object) -> _AsyncCtx:
+        def session_factory(
+            *args: str, **kwargs: JsonValue | aiohttp.ClientTimeout
+        ) -> _AsyncCtx[MagicMock]:
             calls.append((args, kwargs))
             value = session if len(calls) == 1 else MagicMock()
             return _AsyncCtx(value)
@@ -541,26 +568,26 @@ class TestGatewayClientConnectOnce:
         client = self._client()
 
         class _FakeMsg:
-            def __init__(self, tp, data=None) -> None:
+            def __init__(self, tp: WSMsgType, data: JsonObject | None = None) -> None:
                 self.type = tp
                 self._data = data
 
-            def json(self):
+            def json(self) -> dict[str, JsonValue] | None:
                 return self._data
 
         class _FakeWS:
-            def __init__(self, messages) -> None:
+            def __init__(self, messages: list[_FakeMsg]) -> None:
                 self._messages = list(messages)
 
-            def __aiter__(self):
+            def __aiter__(self) -> Self:
                 return self
 
-            async def __anext__(self):
+            async def __anext__(self) -> _FakeMsg:
                 if not self._messages:
                     raise StopAsyncIteration
                 return self._messages.pop(0)
 
-            async def send_json(self, _data) -> None:
+            async def send_json(self, _data: JsonObject) -> None:
                 return None
 
         ws = _FakeWS(
@@ -594,16 +621,20 @@ class TestGatewayClientConnectOnce:
         ws_owner_session.ws_connect = MagicMock(return_value=_AsyncCtx(ws))
         local_session_marker = MagicMock()
 
-        created: list[object] = []
+        created: list[MagicMock] = []
 
-        def session_factory(*_args, **_kwargs):
+        def session_factory(
+            *_args: str, **_kwargs: ClientTimeout
+        ) -> _AsyncCtx[MagicMock]:
             value = ws_owner_session if len(created) == 0 else local_session_marker
             created.append(value)
             return _AsyncCtx(value)
 
-        sessions_seen: list[object] = []
+        sessions_seen: list[MagicMock] = []
 
-        async def fake_forward(_ws, session_arg, req) -> None:
+        async def fake_forward(
+            _ws: _FakeWS, session_arg: MagicMock, req: JsonObject
+        ) -> None:
             sessions_seen.append(session_arg)
 
         with patch(
@@ -618,14 +649,14 @@ class TestGatewayClientConnectOnce:
 
 
 class TestGatewayClientDispatch:
-    def _client(self):
+    def _client(self) -> GatewayClient:
         from backend.services.gateway import GatewayClient
 
         return GatewayClient(
             gateway_url="wss://gateway.vectora.chat",
         )
 
-    def _queue(self):
+    def _queue(self) -> Queue[_ForwardJob | None]:
         from backend.services.gateway import _MAX_CONCURRENT_FORWARDS
 
         return asyncio.Queue(maxsize=_MAX_CONCURRENT_FORWARDS)
@@ -708,7 +739,7 @@ class TestGatewayClientDispatch:
         client = self._client()
         ws = AsyncMock()
         session = AsyncMock()
-        queue: asyncio.Queue = asyncio.Queue(maxsize=1)
+        queue: asyncio.Queue[_ForwardJob | None] = asyncio.Queue(maxsize=1)
 
         first: GatewayMessage = {
             "type": "request",
@@ -752,7 +783,7 @@ class TestGatewayClientForward:
 
         assert client._local_url == "http://localhost:8080"
 
-    def _client(self):
+    def _client(self) -> GatewayClient:
         from backend.services.gateway import GatewayClient
 
         return GatewayClient(
@@ -883,7 +914,7 @@ class TestGatewayClientForward:
 
 
 class TestGatewayClientForwardWorker:
-    def _client(self):
+    def _client(self) -> GatewayClient:
         from backend.services.gateway import GatewayClient
 
         return GatewayClient(
@@ -897,7 +928,7 @@ class TestGatewayClientForwardWorker:
         client = self._client()
         ws = AsyncMock()
         session = AsyncMock()
-        queue: asyncio.Queue = asyncio.Queue()
+        queue: asyncio.Queue[_ForwardJob | None] = asyncio.Queue()
 
         req: GatewayRequestItem = {
             "id": "1",
@@ -923,7 +954,7 @@ class TestGatewayClientForwardWorker:
     @pytest.mark.asyncio
     async def test_erro_borda_stop_worker_nao_chama_forward(self) -> None:
         client = self._client()
-        queue: asyncio.Queue = asyncio.Queue()
+        queue: asyncio.Queue[_ForwardJob | None] = asyncio.Queue()
 
         from backend.services.gateway import _STOP_WORKER
 
@@ -943,7 +974,7 @@ class TestGatewayClientForwardWorker:
         client = self._client()
         ws = AsyncMock()
         session = AsyncMock()
-        queue: asyncio.Queue = asyncio.Queue()
+        queue: asyncio.Queue[_ForwardJob | None] = asyncio.Queue()
 
         bad_req: GatewayRequestItem = {
             "id": "bad",
@@ -964,7 +995,9 @@ class TestGatewayClientForwardWorker:
 
         processed: list[str] = []
 
-        async def fake_forward(_ws, _session, req: GatewayRequestItem) -> None:
+        async def fake_forward(
+            _ws: AsyncMock, _session: AsyncMock, req: GatewayRequestItem
+        ) -> None:
             if req["id"] == "bad":
                 raise ConnectionResetError("socket já fechando")
             processed.append(req["id"])
@@ -983,7 +1016,7 @@ class TestGatewayClientForwardWorker:
 
 
 class TestGatewayClientConcurrency:
-    def _client(self):
+    def _client(self) -> GatewayClient:
         from backend.services.gateway import GatewayClient
 
         return GatewayClient(
@@ -1002,18 +1035,20 @@ class TestGatewayClientConcurrency:
         client = self._client()
         ws = AsyncMock()
         session = AsyncMock()
-        queue: asyncio.Queue = asyncio.Queue(maxsize=2)
+        queue: asyncio.Queue[_ForwardJob | None] = asyncio.Queue(maxsize=2)
 
         started: list[str] = []
         finished: list[str] = []
         release_slow = asyncio.Event()
 
-        async def fake_forward(ws_arg, session_arg, req) -> None:
+        async def fake_forward(
+            ws_arg: AsyncMock, session_arg: AsyncMock, req: JsonObject
+        ) -> None:
             assert session_arg is session  # mesma sessão reusada nas duas
-            started.append(req["id"])
+            started.append(as_str(req["id"]))
             if req["id"] == "slow":
                 await release_slow.wait()
-            finished.append(req["id"])
+            finished.append(as_str(req["id"]))
 
         with patch.object(client, "_forward", side_effect=fake_forward):
             workers = [
@@ -1094,27 +1129,34 @@ class TestGatewayClientConcurrency:
             status = 200
             headers: dict[str, str] = {}
 
-            async def __aenter__(self) -> "_FakeResp":
+            async def __aenter__(self) -> _FakeResp:
                 nonlocal in_flight, max_in_flight
                 in_flight += 1
                 max_in_flight = max(max_in_flight, in_flight)
                 await release.wait()
                 return self
 
-            async def __aexit__(self, *exc_info: object) -> None:
+            async def __aexit__(
+                self,
+                _exc_type: type[BaseException] | None,
+                _exc: BaseException | None,
+                _traceback: TracebackType | None,
+            ) -> None:
                 nonlocal in_flight
                 in_flight -= 1
 
             async def read(self) -> bytes:
                 return b""
 
-        def response_factory(**_kwargs: object) -> _FakeResp:
+        def response_factory[**P](*_args: P.args, **_kwargs: P.kwargs) -> _FakeResp:
             return _FakeResp()
 
         session = MagicMock()
         session.request = MagicMock(side_effect=response_factory)
 
-        queue: asyncio.Queue = asyncio.Queue(maxsize=_MAX_CONCURRENT_FORWARDS)
+        queue: asyncio.Queue[_ForwardJob | None] = asyncio.Queue(
+            maxsize=_MAX_CONCURRENT_FORWARDS
+        )
         workers = [
             asyncio.create_task(client._forward_worker(queue))
             for _ in range(_MAX_CONCURRENT_FORWARDS)

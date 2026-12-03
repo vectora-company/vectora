@@ -26,6 +26,7 @@ import logging
 import os
 import sys
 import threading
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 from typing import Literal
@@ -83,6 +84,7 @@ from backend.api.handlers.workspaces import (
 from backend.evaluation_stages import emit_backend_stage
 from backend.services.availability import require_services, services_enabled
 from backend.services.launch_handshake import verify_launch_handshake
+from backend.vtypes.contracts import JsonObject, JsonValue
 
 logger = logging.getLogger(__name__)
 
@@ -222,7 +224,7 @@ async def _autostart_storage_stack() -> Literal["ready", "failed", "skipped"]:
 
 
 @asynccontextmanager
-async def _lifespan(app: FastAPI):  # type: ignore[return]  # noqa: ANN202
+async def _lifespan(app: FastAPI) -> AsyncGenerator[None]:
     """Startup / shutdown da aplicação.
 
     **Startup**: opcionalmente pré-aquece o grafo (``VECTORA_WARMUP_GRAPH=1``).
@@ -935,13 +937,13 @@ def create_app(serve_static: bool = True) -> FastAPI:
 
     # ── Discovery Layer — schema das tools ─────────────────────────────────
     @app.get("/api/tools/schema")
-    async def tools_schema() -> dict:
+    async def tools_schema() -> JsonObject:
         """Executa a operação tools schema."""
         from backend.nodes.tools import ALL_TOOL_SPECS
 
-        tools_data = []
+        tools_data: list[JsonValue] = []
         for spec in ALL_TOOL_SPECS:
-            schema: dict = {}
+            schema: JsonObject = {}
             with suppress(Exception):
                 schema = spec.args_model.model_json_schema()
             tools_data.append(
@@ -975,12 +977,12 @@ def create_app(serve_static: bool = True) -> FastAPI:
         checks: HealthReadyChecks
 
     @app.get("/health")
-    async def health() -> dict:
+    async def health() -> JsonObject:
         """Executa a operação health."""
         return {"status": "ok", "version": __version__}
 
     @app.post("/internal/desktop/handshake")
-    async def desktop_handshake(request: Request) -> dict:
+    async def desktop_handshake(request: Request) -> JsonObject:
         """Confirma pelo transporte desktop quem iniciou a sessão."""
         handshake = await verify_launch_handshake(request)
         return {"status": "ok", "mode": handshake.mode}
@@ -1097,7 +1099,7 @@ def create_app(serve_static: bool = True) -> FastAPI:
         return {"version": __version__, "notes": await asyncio.to_thread(read_latest)}
 
     @app.get("/metrics")
-    async def metrics() -> list:
+    async def metrics() -> list[JsonObject]:
         """Executa a operação metrics."""
         try:
             from backend.persistence.tracer import tracer

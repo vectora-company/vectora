@@ -9,27 +9,34 @@ no schema.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
+
+from backend.vtypes.contracts import JsonObject
 
 
 class TestUserProfileAdapter:
     """`account` — perfil do usuário por id (nome etc.), via rbac.auth."""
 
     @pytest.mark.asyncio
-    async def test_pega_nome_do_usuario(self, monkeypatch):
+    async def test_pega_nome_do_usuario(self, monkeypatch: pytest.MonkeyPatch) -> None:
         import backend.rbac.auth as auth_svc
         from backend.config.adapters import UserProfileAdapter
 
-        async def fake_get(user_id: str):
-            class _U:
-                id = user_id
-                username = "bruno"
-                email = "u@x.com"
-                name = "Bruno"
-                role = "root"
-                created_at = "2026-01-01T00:00:00"
+        class _U:
+            def __init__(self, user_id: str) -> None:
+                self.id = user_id
 
-            return _U()
+            username = "bruno"
+            email = "u@x.com"
+            name = "Bruno"
+            role = "root"
+            created_at = "2026-01-01T00:00:00"
+
+        async def fake_get(user_id: str) -> _U:
+
+            return _U(user_id)
 
         monkeypatch.setattr(auth_svc, "get_user_by_id", fake_get)
         adapter = UserProfileAdapter()
@@ -38,11 +45,13 @@ class TestUserProfileAdapter:
         assert profile[0]["role"] == "root"
 
     @pytest.mark.asyncio
-    async def test_retorna_vazio_quando_usuario_inexistente(self, monkeypatch):
+    async def test_retorna_vazio_quando_usuario_inexistente(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
         import backend.rbac.auth as auth_svc
         from backend.config.adapters import UserProfileAdapter
 
-        async def fake_get(user_id: str):
+        async def fake_get(user_id: str) -> None:
             return None
 
         monkeypatch.setattr(auth_svc, "get_user_by_id", fake_get)
@@ -50,24 +59,29 @@ class TestUserProfileAdapter:
         assert await adapter.list_items("ghost") == []
 
     @pytest.mark.asyncio
-    async def test_atualiza_nome_delega_ao_servico(self, monkeypatch):
+    async def test_atualiza_nome_delega_ao_servico(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
         import backend.rbac.auth as auth_svc
         from backend.config.adapters import UserProfileAdapter
 
-        calls: list[tuple] = []
+        calls: list[tuple[str, str]] = []
 
-        async def fake_get(user_id: str):
-            class _U:
-                id = user_id
-                username = "bruno"
-                email = "u@x.com"
-                name = "Novo Nome"
-                role = "root"
-                created_at = "2026-01-01T00:00:00"
+        class _U:
+            def __init__(self, user_id: str) -> None:
+                self.id = user_id
 
-            return _U()
+            username = "bruno"
+            email = "u@x.com"
+            name = "Novo Nome"
+            role = "root"
+            created_at = "2026-01-01T00:00:00"
 
-        async def fake_update(user_id: str, *, name: str):
+        async def fake_get(user_id: str) -> _U:
+
+            return _U(user_id)
+
+        async def fake_update(user_id: str, *, name: str) -> None:
             calls.append((user_id, name))
 
         monkeypatch.setattr(auth_svc, "get_user_by_id", fake_get)
@@ -81,7 +95,9 @@ class TestMemoryAdapter:
     """`memory` — fatos de memória por usuário, via store do agente."""
 
     @pytest.mark.asyncio
-    async def test_lista_memorias_do_usuario(self, monkeypatch, tmp_path):
+    async def test_lista_memorias_do_usuario(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
         from backend.config.adapters import MemoryAdapter
 
         ns = ("user", "user-1", "memories")
@@ -94,7 +110,13 @@ class TestMemoryAdapter:
                 self.score = None
 
         class _FakeStore:
-            async def asearch(self, ns, *, query=None, limit=100):
+            async def asearch(
+                self,
+                ns: tuple[str, str, str],
+                *,
+                query: str | None = None,
+                limit: int = 100,
+            ) -> list[_Item]:
                 return [_Item(key, val["content"]) for key, val in store_rows.items()]
 
         monkeypatch.setattr("backend.tools.memory._get_store", lambda ctx: _FakeStore())
@@ -104,14 +126,18 @@ class TestMemoryAdapter:
         assert {i["content"] for i in items} == {"prefere dark", "scoped"}
 
     @pytest.mark.asyncio
-    async def test_salva_delega_aput_no_store(self, monkeypatch):
+    async def test_salva_delega_aput_no_store(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
         import backend.tools.memory as mem_mod
         from backend.config.adapters import MemoryAdapter
 
-        calls: list[tuple] = []
+        calls: list[tuple[tuple[str, str, str], str, JsonObject]] = []
 
         class _FakeStore:
-            async def aput(self, ns, key, value):
+            async def aput(
+                self, ns: tuple[str, str, str], key: str, value: JsonObject
+            ) -> None:
                 calls.append((ns, key, value))
 
         monkeypatch.setattr(mem_mod, "_get_store", lambda ctx: _FakeStore())

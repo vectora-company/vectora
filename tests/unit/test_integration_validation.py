@@ -12,6 +12,10 @@ import pytest
 from backend.api.handlers import oauth
 from backend.services import integration_validation
 from backend.services.integration_validation import OAuthValidation, is_oauth_validated
+from tests.json_values import (
+    as_list,
+    dig,
+)
 
 
 def test_no_provider_is_announced_before_it_is_validated() -> None:
@@ -50,8 +54,10 @@ def test_listing_marks_oauth_providers_as_unvalidated_by_default() -> None:
     ):
         result = asyncio.run(oauth.list_integrations(cast("Any", request)))
 
-    by_id = {item["id"]: item for item in result["integrations"]}
-    assert by_id["github"]["oauth_configured"] is True
-    assert by_id["github"]["oauth_validated"] is False
-    api_key = next(i for i in result["integrations"] if i["kind"] == "apikey")
-    assert api_key["oauth_validated"] is False
+    by_id = {dig(item, "id"): item for item in as_list(dig(result, "integrations"))}
+    assert dig(by_id["github"], "oauth_configured") is True
+    assert dig(by_id["github"], "oauth_validated") is False
+    api_key = next(
+        i for i in as_list(dig(result, "integrations")) if dig(i, "kind") == "apikey"
+    )
+    assert dig(api_key, "oauth_validated") is False

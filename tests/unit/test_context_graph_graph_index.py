@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -13,11 +14,12 @@ from backend.context_graph.graph_index import (
     purge_graph_index,
     search_graph_nodes,
 )
+from backend.vtypes.contracts import JsonObject
 
 _GETDB = "backend.context_graph.graph_index._get_db"
 _EMBED = "backend.context_graph.graph_index._embed_texts"
 
-_GRAPH_DATA = {
+_GRAPH_DATA: JsonObject = {
     "nodes": [
         {
             "id": "n.auth",
@@ -45,7 +47,7 @@ _GRAPH_DATA = {
 _VEC3 = [[0.1] * 10, [0.2] * 10, [0.3] * 10]
 
 
-def _mock_lancedb():
+def _mock_lancedb() -> AsyncMock:
     """Mock do LanceDB para testes sem conexão real."""
     db = AsyncMock()
     table = AsyncMock()
@@ -57,14 +59,14 @@ def _mock_lancedb():
     return db
 
 
-def _df(rows: list[tuple[int, dict]]) -> MagicMock:
+def _df(rows: list[tuple[int, dict[str, str]]]) -> MagicMock:
     """Fake DataFrame com iterrows()."""
     df = MagicMock()
     df.iterrows.return_value = iter(rows)
     return df
 
 
-def _search_table(db, df: MagicMock):
+def _search_table(db: AsyncMock, df: MagicMock) -> MagicMock:
     # vector_search().limit().to_pandas() é encadeamento SÍNCRONO terminando num
     # await — table precisa ser MagicMock (não AsyncMock) com to_pandas async.
     table = MagicMock()
@@ -146,7 +148,7 @@ class TestIndexGraphNodes:
     @pytest.mark.asyncio
     async def test_node_without_docstring_does_not_break(self) -> None:
         db = _mock_lancedb()
-        data = {
+        data: JsonObject = {
             "nodes": [{"id": "n.x", "label": "X", "file_type": "code"}],
             "edges": [],
         }
@@ -177,7 +179,7 @@ class TestIndexGraphNodes:
     @pytest.mark.asyncio
     async def test_nodes_without_id_are_filtered(self) -> None:
         db = _mock_lancedb()
-        data = {
+        data: JsonObject = {
             "nodes": [{"id": "n.ok", "label": "Ok"}, {"label": "NoId"}],
             "edges": [],
         }
@@ -192,7 +194,7 @@ class TestIndexGraphNodes:
     @pytest.mark.asyncio
     async def test_all_nodes_without_id_returns_zero(self) -> None:
         db = _mock_lancedb()
-        data = {"nodes": [{"label": "A"}, {"label": "B"}], "edges": []}
+        data: JsonObject = {"nodes": [{"label": "A"}, {"label": "B"}], "edges": []}
         with (
             patch(_GETDB, new_callable=AsyncMock, return_value=db),
             patch(
@@ -461,7 +463,7 @@ class TestPurgeGraphIndexRealTable:
 
     @pytest.mark.asyncio
     async def test_purge_remove_apenas_nos_do_workspace_em_tabela_real(
-        self, tmp_path
+        self, tmp_path: Path
     ) -> None:
         import lancedb
 
@@ -497,7 +499,7 @@ class TestPurgeGraphIndexRealTable:
 
     @pytest.mark.asyncio
     async def test_purge_nao_casa_workspace_que_e_prefixo_de_outro(
-        self, tmp_path
+        self, tmp_path: Path
     ) -> None:
         """Borda: "ws-1" não pode casar com "ws-10" por substring parcial —
         o filtro precisa delimitar o valor exato (aspas de fechamento do

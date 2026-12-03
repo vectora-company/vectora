@@ -35,8 +35,11 @@ import sys
 import tempfile
 from collections.abc import AsyncIterator, Generator
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import (
+    TYPE_CHECKING,
+)
 
+import psutil
 import pytest
 import pytest_asyncio
 
@@ -56,7 +59,7 @@ _isolated_vectora_home: str | None = None
 _previous_vectora_home: str | None = None
 
 
-def pytest_configure(config: Any) -> None:
+def pytest_configure(config: pytest.Config) -> None:
     """Isola `VECTORA_HOME` para a sessão inteira ANTES de qualquer módulo
     de teste ser coletado/importado — rede de segurança contra teste
     vazando pro `~/.vectora` real do usuário.
@@ -109,7 +112,7 @@ def pytest_configure(config: Any) -> None:
 _diag_test_count = 0
 
 
-def pytest_runtest_teardown(item: Any) -> None:
+def pytest_runtest_teardown(item: pytest.Item) -> None:
     """Executa a operação pytest runtest teardown."""
     global _diag_test_count
     _diag_test_count += 1
@@ -145,7 +148,7 @@ def pytest_sessionfinish(exitstatus: int) -> None:
     _exit_status = int(exitstatus)
 
 
-def pytest_unconfigure(config: Any) -> None:
+def pytest_unconfigure(config: pytest.Config) -> None:
     """Força o término do processo após o pytest concluir todo o relatório.
 
     Roda no fim do ciclo do pytest, depois que o summary e o coverage já foram
@@ -350,6 +353,7 @@ async def spawned_backend(tmp_path: Path) -> AsyncIterator[tuple[str, int]]:
     env["VECTORA_HOME"] = str(tmp_path)
     env["VECTORA_UVICORN_LOG_LEVEL"] = "warning"
     env["VECTORA_SKIP_STATIC"] = "1"
+    env["VECTORA_HEADLESS"] = "1"  # nunca abre a janela do desktop
 
     proc = await asyncio.create_subprocess_exec(
         sys.executable,
@@ -415,3 +419,26 @@ def real_workspace(tmp_git_repo: gitpython.Repo, tmp_path: Path) -> Generator[st
         yield ws.id
     finally:
         workspace_registry.delete(ws.id)
+
+
+@pytest.fixture(autouse=True)
+def _sem_sidecar_nats_entre_testes() -> Generator[None]:
+    """Encerra o ``nats-server`` que um teste tenha deixado no ar.
+
+    O sidecar é um singleton preso ao event loop que o criou: sobrando, o teste
+    seguinte reusa uma URL e um processo de um loop já fechado."""
+    yield
+    if "backend.scheduling.nats_sidecar" not in sys.modules:
+        return
+    from backend.scheduling import nats_sidecar
+
+    processo = nats_sidecar._proc
+    if not isinstance(processo, asyncio.subprocess.Process):
+        return
+    with contextlib.suppress(psutil.NoSuchProcess):
+        psutil.Process(processo.pid).kill()
+    nats_sidecar._remove_pid(nats_sidecar.settings.vectora_home / "nats", processo.pid)
+    nats_sidecar._proc = None
+    nats_sidecar._url = None
+    nats_sidecar._log_task = None
+    nats_sidecar._spawn_lock.reset()

@@ -29,7 +29,6 @@ from __future__ import annotations
 
 import ctypes
 import logging
-from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -75,7 +74,7 @@ class _JobObjectExtendedLimitInformation(ctypes.Structure):
     ]
 
 
-def _kernel32() -> Any:
+def _kernel32() -> ctypes.CDLL:
     """`ctypes.windll.kernel32` com `argtypes`/`restype` explícitos nas
     funções usadas aqui — sem isso, ctypes assume `c_int` (32 bits) pra
     todo handle, o que trunca/corrompe silenciosamente valores de HANDLE

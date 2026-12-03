@@ -16,6 +16,11 @@ import time
 from dataclasses import dataclass
 
 from backend.llm.ollama.client import OllamaClient, OllamaError
+from backend.vtypes.contracts import (
+    JsonObject,
+    int_or_zero,
+    object_or_empty,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -38,7 +43,7 @@ def clear_capabilities_cache() -> None:
     _cache.clear()
 
 
-def _do_model_info(info: dict) -> tuple[bool, int | None]:
+def _do_model_info(info: JsonObject) -> tuple[bool, int | None]:
     """Fallback pra servidor anterior ao campo `capabilities`.
 
     Mesmo caminho do Hermes: a presença de `*.vision.block_count` denuncia um
@@ -48,10 +53,7 @@ def _do_model_info(info: dict) -> tuple[bool, int | None]:
     contexto: int | None = None
     for chave, valor in info.items():
         if str(chave).endswith(".context_length"):
-            try:
-                contexto = int(valor)
-            except (TypeError, ValueError):
-                contexto = None
+            contexto = int_or_zero(valor) or None
             break
     return tem_visao, contexto
 
@@ -78,7 +80,7 @@ async def fetch_model_capabilities(
         return ModelCapabilities()
 
     brutas = corpo.get("capabilities")
-    info = corpo.get("model_info") or {}
+    info = object_or_empty(corpo.get("model_info"))
     visao_fallback, contexto_fallback = _do_model_info(info)
 
     if isinstance(brutas, list):

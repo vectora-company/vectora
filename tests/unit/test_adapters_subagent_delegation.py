@@ -11,20 +11,27 @@ tools normais emitem ``ToolCallStarted``/``ToolResult``, nunca
 from __future__ import annotations
 
 import json
+from collections.abc import Awaitable, Callable
 from unittest.mock import AsyncMock
 
 import pytest
 
 from backend.api.native_stream import stream_engine_events
-from backend.engine.stream_events import SubagentOutput, ToolCallStarted, ToolResult
+from backend.engine.stream_events import (
+    EventSink,
+    SubagentOutput,
+    ToolCallStarted,
+    ToolResult,
+)
+from backend.vtypes.contracts import JsonObject
 
 
 @pytest.fixture(autouse=True)
-def _isolated(_no_thread_persistence):
+def _isolated(_no_thread_persistence: None) -> None:
     pass
 
 
-def _parse(sse: str) -> dict:
+def _parse(sse: str) -> JsonObject:
     assert sse.startswith("data: ")
     return json.loads(sse[len("data: ") :].strip())
 
@@ -35,8 +42,8 @@ def _delegation_run(
     *,
     status: str = "complete",
     content: str = "feito",
-):
-    async def run(on_event):
+) -> Callable[[EventSink], Awaitable[str]]:
+    async def run(on_event: EventSink) -> str:
         await on_event(
             SubagentOutput(
                 subagent_type=subagent_type,
@@ -59,8 +66,8 @@ def _delegation_run(
     return run
 
 
-def _non_subagent_tool_run():
-    async def run(on_event):
+def _non_subagent_tool_run() -> Callable[[EventSink], Awaitable[str]]:
+    async def run(on_event: EventSink) -> str:
         await on_event(
             ToolCallStarted(
                 tool_name="file_read", tool_call_id="r1", args_json='{"path":"x.py"}'
@@ -73,7 +80,9 @@ def _non_subagent_tool_run():
 
 
 @pytest.mark.asyncio
-async def test_delegation_recorded_with_user_id(monkeypatch):
+async def test_delegation_recorded_with_user_id(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """``SubagentOutput`` final (status != running) com user_id registra a
     delegação."""
     mock_record = AsyncMock()
@@ -100,7 +109,9 @@ async def test_delegation_recorded_with_user_id(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_delegation_marks_error_status_on_failure(monkeypatch):
+async def test_delegation_marks_error_status_on_failure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """Erro/borda: ``SubagentOutput`` final com status='error' vira
     status='error' no registro."""
     mock_record = AsyncMock()
@@ -122,7 +133,9 @@ async def test_delegation_marks_error_status_on_failure(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_delegation_skipped_without_user_id(monkeypatch):
+async def test_delegation_skipped_without_user_id(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """Erro/borda: sem user_id (sessão anônima/CLI), não tenta persistir."""
     mock_record = AsyncMock()
     monkeypatch.setattr(
@@ -136,7 +149,9 @@ async def test_delegation_skipped_without_user_id(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_delegation_failure_never_breaks_the_stream(monkeypatch):
+async def test_delegation_failure_never_breaks_the_stream(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """Erro/borda: falha ao registrar não deve impedir o stream de completar."""
     monkeypatch.setattr(
         "backend.scheduling.background_tasks.record_subagent_delegation",
@@ -155,7 +170,9 @@ async def test_delegation_failure_never_breaks_the_stream(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_non_subagent_tools_do_not_trigger_delegation(monkeypatch):
+async def test_non_subagent_tools_do_not_trigger_delegation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """Tools normais (``ToolCallStarted``/``ToolResult``, não
     ``SubagentOutput``) não devem disparar o registro de subagente."""
     mock_record = AsyncMock()

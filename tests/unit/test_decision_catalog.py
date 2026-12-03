@@ -1,5 +1,7 @@
 """Catálogo de Decision Models: cada modelo declara os providers que o servem."""
 
+from types import TracebackType
+
 import pytest
 
 from backend.llm.systemone import catalog as catalog_module
@@ -8,6 +10,7 @@ from backend.llm.systemone.catalog import (
     decision_catalog,
     live_decision_catalog,
 )
+from backend.vtypes.contracts import JsonObject
 
 
 def test_todas_as_familias_pedidas_estao_no_catalogo() -> None:
@@ -70,7 +73,7 @@ async def test_lista_ao_vivo_acrescenta_modelos_novos_e_cai_no_estatico(
     class _Resp:
         def raise_for_status(self) -> None: ...
 
-        def json(self) -> dict:
+        def json(self) -> JsonObject:
             return {
                 "data": [
                     {"id": "novo/decider-9", "name": "Novo: Decider 9"},
@@ -80,12 +83,17 @@ async def test_lista_ao_vivo_acrescenta_modelos_novos_e_cai_no_estatico(
             }
 
     class _Client:
-        def __init__(self, *_a: object, **_k: object) -> None: ...
+        def __init__[**P](self, *_a: P.args, **_k: P.kwargs) -> None: ...
 
         async def __aenter__(self) -> "_Client":
             return self
 
-        async def __aexit__(self, *_a: object) -> None: ...
+        async def __aexit__(
+            self,
+            _exc_type: type[BaseException] | None,
+            _exc: BaseException | None,
+            _traceback: TracebackType | None,
+        ) -> None: ...
 
         async def get(self, _url: str) -> _Resp:
             return _Resp()

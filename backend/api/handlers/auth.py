@@ -43,6 +43,8 @@ from backend.api.schemas import (
     UsernameAvailableResponse,
     UserResponse,
 )
+from backend.vtypes.contracts import JsonObject, JsonValue, as_int
+from backend.vtypes.services import UsageWindows
 
 logger = logging.getLogger(__name__)
 
@@ -114,7 +116,7 @@ def _token_exp(access_token: str) -> int | None:
 
     try:
         exp = decode_access_token(access_token).get("exp")
-        return int(exp) if exp is not None else None
+        return as_int(exp) if exp is not None else None
     except Exception:
         return None
 
@@ -314,7 +316,7 @@ async def signout_endpoint(
     body: SignoutRequest,
     request: Request,
     response: Response,
-) -> dict:
+) -> JsonObject:
     from backend.rbac import auth as auth_svc
 
     token = body.refresh_token or request.cookies.get(_REFRESH_COOKIE, "")
@@ -367,7 +369,7 @@ async def update_me_endpoint(
 
 
 @router.get("/usage")
-async def get_usage(request: Request) -> dict:
+async def get_usage(request: Request) -> UsageWindows:
     """Consumo de requisições do usuário na janela de rate limit."""
     user = getattr(request.state, "user", None)
     if user is None:
@@ -404,18 +406,18 @@ async def list_secret_keys(request: Request) -> dict[str, list[str]]:
 
 
 @router.get("/ssh-keys")
-async def list_user_ssh_keys(request: Request) -> dict:
+async def list_user_ssh_keys(request: Request) -> JsonObject:
     """Lista os ``key_id``s armazenados para o usuário autenticado."""
     user = getattr(request.state, "user", None)
     if user is None:
         raise HTTPException(status_code=401, detail="Não autenticado.")
     from backend.secrets.ssh_keys import list_ssh_keys
 
-    return {"keys": list_ssh_keys(user.id)}
+    return {"keys": [*list_ssh_keys(user.id)]}
 
 
 @router.post("/ssh-keys")
-async def upload_user_ssh_key(request: Request) -> dict:
+async def upload_user_ssh_key(request: Request) -> JsonObject:
     """Faz upload de uma chave privada SSH (multipart/form-data).
 
     O ID retornado é determinístico (sha256[:12] do conteúdo); subir
@@ -442,7 +444,7 @@ async def upload_user_ssh_key(request: Request) -> dict:
 
 
 @router.delete("/ssh-keys/{key_id}")
-async def delete_user_ssh_key(request: Request, key_id: str) -> dict:
+async def delete_user_ssh_key(request: Request, key_id: str) -> JsonObject:
     """Remove uma chave do storage do usuário."""
     user = getattr(request.state, "user", None)
     if user is None:
@@ -456,7 +458,7 @@ async def delete_user_ssh_key(request: Request, key_id: str) -> dict:
 
 
 @router.get("/ws-token")
-async def get_ws_token(request: Request) -> dict:
+async def get_ws_token(request: Request) -> JsonObject:
     """Devolve o access token (do cookie) para uso em WebSockets cross-origin.
 
     O cookie é httpOnly — o JS do browser não consegue lê-lo. Para conectar ao
@@ -478,7 +480,7 @@ async def get_ws_token(request: Request) -> dict:
 
 
 @router.post("/password-reset/request")
-async def password_reset_request_endpoint(body: PasswordResetRequestBody) -> dict:
+async def password_reset_request_endpoint(body: PasswordResetRequestBody) -> JsonObject:
     """Gera um token de recuperação de senha, se o email existir.
 
     Resposta sempre `{"ok": True}` independente do email existir ou não —
@@ -494,7 +496,7 @@ async def password_reset_request_endpoint(body: PasswordResetRequestBody) -> dic
 
 
 @router.post("/password-reset/confirm")
-async def password_reset_confirm_endpoint(body: PasswordResetConfirmBody) -> dict:
+async def password_reset_confirm_endpoint(body: PasswordResetConfirmBody) -> JsonObject:
     from backend.rbac import auth as auth_svc
 
     try:
@@ -509,7 +511,7 @@ async def change_password_endpoint(
     body: ChangePasswordRequest,
     request: Request,
     response: Response,
-) -> dict:
+) -> JsonObject:
     from backend.rbac import auth as auth_svc
 
     user = getattr(request.state, "user", None)
@@ -558,7 +560,9 @@ async def list_users(request: Request) -> UserListResponse:
 
 
 @router.post("/users/{user_id}/role")
-async def update_role(user_id: str, body: UpdateRoleRequest, request: Request) -> dict:
+async def update_role(
+    user_id: str, body: UpdateRoleRequest, request: Request
+) -> JsonObject:
     from backend.rbac.auth import get_db_for_audit
     from backend.rbac.permissions import require_min_role
 
@@ -589,7 +593,7 @@ async def get_audit_log(
 
     db = await get_db_for_audit()
     query = "SELECT * FROM audit WHERE 1=1"
-    params: list = []
+    params: list[JsonValue] = []
     if action:
         query += " AND action = ?"
         params.append(action)
@@ -624,7 +628,7 @@ async def get_audit_log(
 
 
 @router.get("/envs")
-async def get_envs(request: Request) -> dict:
+async def get_envs(request: Request) -> JsonObject:
     from backend.rbac import auth as auth_svc
 
     user = getattr(request.state, "user", None)
@@ -633,11 +637,11 @@ async def get_envs(request: Request) -> dict:
     overrides = await auth_svc.get_env_overrides(user.id)
     # Mascara valores para exibição — nunca retorna o valor real para o cliente
     masked = dict.fromkeys(overrides, "••••••••")
-    return {"envs": masked, "keys": list(overrides.keys())}
+    return {"envs": {**masked}, "keys": [*overrides]}
 
 
 @router.post("/envs")
-async def set_env(body: EnvOverrideRequest, request: Request) -> dict:
+async def set_env(body: EnvOverrideRequest, request: Request) -> JsonObject:
     from backend.rbac.subscription import require_pro
     from backend.services.env_keys import CONNECT_ENV_KEYS, RUNTIME_ENV_KEYS
 
@@ -686,7 +690,7 @@ async def _sync_connect_adapters() -> None:
 
 
 @router.delete("/envs/{key}")
-async def delete_env(key: str, request: Request) -> dict:
+async def delete_env(key: str, request: Request) -> JsonObject:
     from backend.services.env_keys import CONNECT_ENV_KEYS, RUNTIME_ENV_KEYS
 
     user = getattr(request.state, "user", None)

@@ -28,12 +28,13 @@ from fastapi import APIRouter, HTTPException, Request
 
 from backend.api.middleware.auth import _auth_enabled
 from backend.settings import get_settings
+from backend.vtypes.contracts import JsonObject
 
 router = APIRouter(prefix="/settings", tags=["flags"])
 
 
 @router.get("/flags")
-async def get_flags() -> dict:
+async def get_flags() -> JsonObject:
     from backend.workspace.runtime_settings import runtime_settings
 
     # Features anteriormente em beta (IDE mode, Library, Context Graph, Kanban)
@@ -52,7 +53,7 @@ def _user_id_from_request(request: Request) -> str:
 
 
 @router.get("/prefs")
-async def get_prefs(request: Request) -> dict:
+async def get_prefs(request: Request) -> JsonObject:
     """Preferências durável do frontend (modelo selecionado, tema, etc.).
 
     Fonte de verdade no backend (CLAUDE.md §8) — sobrevive a reinstalar o app
@@ -78,7 +79,7 @@ async def get_prefs(request: Request) -> dict:
 
 
 @router.patch("/prefs")
-async def update_prefs(request: Request) -> dict:
+async def update_prefs(request: Request) -> JsonObject:
     """Mescla preferências enviadas pelo frontend e devolve o estado final.
 
     Campos não reconhecidos são ignorados (ver

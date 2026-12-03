@@ -9,14 +9,17 @@ cumulativo por chunk (usa sempre o último valor, nunca soma).
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 
 import httpx
 import pytest
+from httpx import Request, Response
 from pydantic import BaseModel
 
 from backend.llm.google.chat_client import GoogleChatClient
 from backend.llm.google.client import GoogleGenAIClient, GoogleGenAIResponseError
 from backend.tools.registry import ToolExtras, vtool
+from backend.vtypes.contracts import JsonObject, JsonValue
 from backend.vtypes.message import (
     ContentBlock,
     MessageRole,
@@ -24,6 +27,7 @@ from backend.vtypes.message import (
     VMessage,
     text_message,
 )
+from tests.json_values import as_container, as_list, dig
 
 
 class _ItemAninhado(BaseModel):
@@ -37,15 +41,15 @@ class _ItemAninhado(BaseModel):
     qtd: int
 
 
-def _client(handler, **kwargs) -> GoogleChatClient:
+def _client(handler: Callable[[httpx.Request], httpx.Response]) -> GoogleChatClient:
     http_client = GoogleGenAIClient(
         api_key="key-test",
         http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
     )
-    return GoogleChatClient(model="gemini-test", client=http_client, **kwargs)
+    return GoogleChatClient(model="gemini-test", client=http_client)
 
 
-def _resposta_ok(texto: str = "Olá", **extra) -> dict:
+def _resposta_ok(texto: str = "Olá", **extra: JsonValue) -> JsonObject:
     return {
         "candidates": [
             {"content": {"parts": [{"text": texto}]}, "finishReason": "STOP"}
@@ -60,8 +64,8 @@ def _resposta_ok(texto: str = "Olá", **extra) -> dict:
 
 
 class TestAgenerate:
-    async def test_prompt_simples_devolve_conteudo(self):
-        def handler(_req):
+    async def test_prompt_simples_devolve_conteudo(self) -> None:
+        def handler(_req: Request) -> Response:
             return httpx.Response(200, json=_resposta_ok("Olá do Gemini"))
 
         resultado = await _client(handler).agenerate(
@@ -71,8 +75,8 @@ class TestAgenerate:
         assert resultado.text() == "Olá do Gemini"
         assert resultado.role == MessageRole.ASSISTANT
 
-    async def test_resposta_sem_candidates_vira_erro_tipado(self):
-        def handler(_req):
+    async def test_resposta_sem_candidates_vira_erro_tipado(self) -> None:
+        def handler(_req: Request) -> Response:
             return httpx.Response(
                 200, json={"promptFeedback": {"blockReason": "SAFETY"}}
             )
@@ -82,8 +86,8 @@ class TestAgenerate:
 
 
 class TestConversaoDeMensagens:
-    async def test_system_vira_systeminstruction_e_roles_traduzidos(self):
-        capturado: dict = {}
+    async def test_system_vira_systeminstruction_e_roles_traduzidos(self) -> None:
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             capturado.update(json.loads(req.content))
@@ -97,11 +101,14 @@ class TestConversaoDeMensagens:
             ]
         )
 
-        assert capturado["systemInstruction"]["parts"][0]["text"] == "sistema"
-        assert [c["role"] for c in capturado["contents"]] == ["user", "model"]
+        assert dig(capturado, "systemInstruction", "parts", 0, "text") == "sistema"
+        assert [dig(c, "role") for c in as_list(dig(capturado, "contents"))] == [
+            "user",
+            "model",
+        ]
 
-    async def test_tool_message_vira_functionresponse_role_user(self):
-        capturado: dict = {}
+    async def test_tool_message_vira_functionresponse_role_user(self) -> None:
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             capturado.update(json.loads(req.content))
@@ -119,14 +126,14 @@ class TestConversaoDeMensagens:
             ]
         )
 
-        tool_content = capturado["contents"][-1]
-        assert tool_content["role"] == "user"
-        fr = tool_content["parts"][0]["functionResponse"]
-        assert fr["name"] == "somar"
-        assert fr["response"] == {"result": "42"}
+        tool_content = dig(capturado, "contents", -1)
+        assert dig(tool_content, "role") == "user"
+        fr = dig(tool_content, "parts", 0, "functionResponse")
+        assert dig(fr, "name") == "somar"
+        assert dig(fr, "response") == {"result": "42"}
 
-    async def test_assistant_com_tool_calls_vira_functioncall_parts(self):
-        capturado: dict = {}
+    async def test_assistant_com_tool_calls_vira_functioncall_parts(self) -> None:
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             capturado.update(json.loads(req.content))
@@ -142,12 +149,12 @@ class TestConversaoDeMensagens:
             [text_message(MessageRole.USER, "x"), mensagem]
         )
 
-        partes = capturado["contents"][-1]["parts"]
-        assert partes[0] == {"text": "vou somar"}
-        assert partes[1] == {"functionCall": {"name": "somar", "args": {"a": 1}}}
+        partes = dig(capturado, "contents", -1, "parts")
+        assert dig(partes, 0) == {"text": "vou somar"}
+        assert dig(partes, 1) == {"functionCall": {"name": "somar", "args": {"a": 1}}}
 
-    async def test_mensagem_de_role_desconhecido_falha(self):
-        def handler(_req):
+    async def test_mensagem_de_role_desconhecido_falha(self) -> None:
+        def handler(_req: httpx.Request) -> httpx.Response:
             return httpx.Response(200, json=_resposta_ok())
 
         estranha = text_message(MessageRole.USER, "?")
@@ -156,11 +163,11 @@ class TestConversaoDeMensagens:
         with pytest.raises(ValueError, match="extraterrestre"):
             await _client(handler).agenerate([estranha])
 
-    async def test_bloco_de_imagem_nao_e_descartado(self):
+    async def test_bloco_de_imagem_nao_e_descartado(self) -> None:
         """Regressão: `_to_google_contents` usava `msg.text()` pra mensagens
         `user`, que só concatena blocos `text` — um anexo de imagem
         desaparecia do payload sem erro nem log."""
-        capturado: dict = {}
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             capturado.update(json.loads(req.content))
@@ -176,12 +183,14 @@ class TestConversaoDeMensagens:
 
         await _client(handler).agenerate([mensagem])
 
-        partes = capturado["contents"][0]["parts"]
-        assert {"text": "olha essa imagem"} in partes
-        assert {"inlineData": {"mimeType": "image/png", "data": "abc"}} in partes
+        partes = dig(capturado, "contents", 0, "parts")
+        assert {"text": "olha essa imagem"} in as_list(partes)
+        assert {"inlineData": {"mimeType": "image/png", "data": "abc"}} in as_list(
+            partes
+        )
 
-    async def test_imagem_com_url_direta_vira_filedata(self):
-        capturado: dict = {}
+    async def test_imagem_com_url_direta_vira_filedata(self) -> None:
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             capturado.update(json.loads(req.content))
@@ -196,13 +205,15 @@ class TestConversaoDeMensagens:
 
         await _client(handler).agenerate([mensagem])
 
-        partes = capturado["contents"][0]["parts"]
-        assert {"fileData": {"fileUri": "https://exemplo.com/a.png"}} in partes
+        partes = dig(capturado, "contents", 0, "parts")
+        assert {"fileData": {"fileUri": "https://exemplo.com/a.png"}} in as_list(partes)
 
 
 class TestToolCalling:
-    async def test_tool_spec_vira_functiondeclarations_sem_additionalproperties(self):
-        capturado: dict = {}
+    async def test_tool_spec_vira_functiondeclarations_sem_additionalproperties(
+        self,
+    ) -> None:
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             capturado.update(json.loads(req.content))
@@ -226,13 +237,15 @@ class TestToolCalling:
             [text_message(MessageRole.USER, "busca x")], tools=[spec]
         )
 
-        declaracoes = capturado["tools"][0]["functionDeclarations"]
-        assert declaracoes[0]["name"] == "buscar"
-        assert "additionalProperties" not in declaracoes[0]["parameters"]
+        declaracoes = dig(capturado, "tools", 0, "functionDeclarations")
+        assert dig(declaracoes, 0, "name") == "buscar"
+        assert "additionalProperties" not in as_container(
+            dig(declaracoes, 0, "parameters")
+        )
 
     async def test_tool_com_parametro_de_modelo_aninhado_inline_refs_em_vez_de_defs(
         self,
-    ):
+    ) -> None:
         """Pydantic v2 sempre emite `$defs`/`$ref` pra qualquer parâmetro
         tipado como `BaseModel` aninhado (mesmo usado uma única vez) — e a
         API do Gemini rejeita as duas chaves com 400 ("Cannot find field"),
@@ -240,7 +253,7 @@ class TestToolCalling:
         schema enviado ao Gemini precisa ter o `$ref` resolvido inline
         (cópia real do `$defs`), não só removido — removê-lo sem inlinar
         apagaria a definição do campo por completo."""
-        capturado: dict = {}
+        capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             capturado.update(json.loads(req.content))
@@ -263,15 +276,15 @@ class TestToolCalling:
             [text_message(MessageRole.USER, "cria 2 itens")], tools=[spec]
         )
 
-        parametros = capturado["tools"][0]["functionDeclarations"][0]["parameters"]
-        assert "$defs" not in parametros
-        item_schema = parametros["properties"]["itens"]["items"]
-        assert "$ref" not in item_schema
-        assert item_schema["properties"]["nome"]["type"] == "string"
-        assert item_schema["properties"]["qtd"]["type"] == "integer"
+        parametros = dig(capturado, "tools", 0, "functionDeclarations", 0, "parameters")
+        assert "$defs" not in as_container(parametros)
+        item_schema = dig(parametros, "properties", "itens", "items")
+        assert "$ref" not in as_container(item_schema)
+        assert dig(item_schema, "properties", "nome", "type") == "string"
+        assert dig(item_schema, "properties", "qtd", "type") == "integer"
 
-    async def test_function_call_nao_streaming_volta_montada(self):
-        def handler(_req):
+    async def test_function_call_nao_streaming_volta_montada(self) -> None:
+        def handler(_req: Request) -> Response:
             return httpx.Response(
                 200,
                 json={
@@ -303,13 +316,13 @@ class TestToolCalling:
 
 
 class TestStreaming:
-    async def test_chunks_de_texto_concatenam_na_ordem(self):
+    async def test_chunks_de_texto_concatenam_na_ordem(self) -> None:
         corpo = (
             b'data: {"candidates":[{"content":{"parts":[{"text":"Oi"}]}}]}\n\n'
             b'data: {"candidates":[{"content":{"parts":[{"text":" mundo"}]}}]}\n\n'
         )
 
-        def handler(_req):
+        def handler(_req: Request) -> Response:
             return httpx.Response(
                 200, content=corpo, headers={"content-type": "text/event-stream"}
             )
@@ -324,10 +337,12 @@ class TestStreaming:
 
         assert texto == "Oi mundo"
 
-    async def test_chunk_sem_candidates_e_com_promptfeedback_vira_erro_tipado(self):
+    async def test_chunk_sem_candidates_e_com_promptfeedback_vira_erro_tipado(
+        self,
+    ) -> None:
         corpo = b'data: {"promptFeedback":{"blockReason":"SAFETY"}}\n\n'
 
-        def handler(_req):
+        def handler(_req: Request) -> Response:
             return httpx.Response(
                 200, content=corpo, headers={"content-type": "text/event-stream"}
             )
@@ -340,8 +355,8 @@ class TestStreaming:
                 )
             ]
 
-    async def test_stream_sem_nenhum_chunk_util_nao_trava(self):
-        def handler(_req):
+    async def test_stream_sem_nenhum_chunk_util_nao_trava(self) -> None:
+        def handler(_req: Request) -> Response:
             return httpx.Response(
                 200,
                 content=b"",
@@ -363,13 +378,13 @@ class TestStreamingToolCallsEUsage:
     como total cumulativo — nunca soma entre chunks, só o último valor
     importa."""
 
-    async def test_function_call_sai_completa_num_unico_chunk(self):
+    async def test_function_call_sai_completa_num_unico_chunk(self) -> None:
         corpo = (
             b'data: {"candidates":[{"content":{"parts":[{"functionCall":'
             b'{"name":"file_read","args":{"path":"a.py"}}}]}}]}\n\n'
         )
 
-        def handler(_req):
+        def handler(_req: Request) -> Response:
             return httpx.Response(
                 200, content=corpo, headers={"content-type": "text/event-stream"}
             )
@@ -385,7 +400,7 @@ class TestStreamingToolCallsEUsage:
         assert tc.name == "file_read"
         assert json.loads(tc.args_fragment) == {"path": "a.py"}
 
-    async def test_usage_repetido_em_varios_chunks_nao_soma(self):
+    async def test_usage_repetido_em_varios_chunks_nao_soma(self) -> None:
         corpo = (
             b'data: {"candidates":[{"content":{"parts":[{"text":"oi"}]}}],'
             b'"usageMetadata":{"promptTokenCount":10,"candidatesTokenCount":1,'
@@ -395,7 +410,7 @@ class TestStreamingToolCallsEUsage:
             b'"totalTokenCount":13}}\n\n'
         )
 
-        def handler(_req):
+        def handler(_req: Request) -> Response:
             return httpx.Response(
                 200, content=corpo, headers={"content-type": "text/event-stream"}
             )

@@ -11,6 +11,7 @@ import logging
 
 from backend.llm.base import Embeddings
 from backend.llm.ollama.client import OllamaClient, OllamaResponseError
+from backend.vtypes.contracts import float_vector
 
 logger = logging.getLogger(__name__)
 
@@ -25,7 +26,7 @@ class OllamaEmbeddings(Embeddings):
             return []
 
         resposta = await self.client.post_json(
-            "/api/embed", {"model": self.model, "input": textos}
+            "/api/embed", {"model": self.model, "input": [*textos]}
         )
         vetores = resposta.get("embeddings")
         if not isinstance(vetores, list) or not vetores:
@@ -42,7 +43,12 @@ class OllamaEmbeddings(Embeddings):
                 "textos — quantidade divergente"
             )
             raise OllamaResponseError(msg)
-        return vetores
+        parsed = [float_vector(vetor) for vetor in vetores]
+        valid = [vetor for vetor in parsed if vetor is not None]
+        if len(valid) != len(vetores):
+            msg = "Ollama devolveu embedding em formato inválido em /api/embed"
+            raise OllamaResponseError(msg)
+        return valid
 
     async def aembed_documents(self, texts: list[str]) -> list[list[float]]:
         return await self._embed(list(texts))

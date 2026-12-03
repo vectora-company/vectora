@@ -6,6 +6,7 @@ import asyncio
 
 from backend.llm.base import Embeddings
 from backend.llm.google.client import GoogleGenAIClient, GoogleGenAIResponseError
+from backend.vtypes.contracts import float_vector
 
 
 class VectoraGoogleEmbeddings(Embeddings):
@@ -21,11 +22,12 @@ class VectoraGoogleEmbeddings(Embeddings):
             )
             embedding = response.get("embedding")
             values = embedding.get("values") if isinstance(embedding, dict) else None
-            if not isinstance(values, list) or not values:
+            vector = float_vector(values)
+            if not vector:
                 raise GoogleGenAIResponseError(
                     "Google Gemini devolveu embedding em formato inválido"
                 )
-            vectors.append(values)
+            vectors.append(vector)
         return vectors
 
     async def aembed_documents(self, texts: list[str]) -> list[list[float]]:

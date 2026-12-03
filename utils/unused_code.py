@@ -29,9 +29,11 @@ import shutil
 import subprocess  # nosec B404
 import sys
 import tokenize
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from pathlib import Path
 from typing import Final
+
+from json_types import JsonValue
 
 ROOT: Final = Path(__file__).resolve().parent.parent
 FRONTEND: Final = ROOT / "frontend"
@@ -312,7 +314,7 @@ _KNIP_RUNS: Final = (
 )
 
 
-def knip_keys(payload: dict[str, object]) -> list[str]:
+def knip_keys(payload: Mapping[str, JsonValue]) -> list[str]:
     """Chaves estáveis `categoria::arquivo::nome` do relatório JSON do knip."""
     keys: set[str] = set()
     issues = payload.get("issues", [])
@@ -323,7 +325,10 @@ def knip_keys(payload: dict[str, object]) -> list[str]:
             continue
         file = str(issue.get("file", ""))
         for category in _KNIP_CATEGORIES:
-            for item in issue.get(category, []) or []:
+            items = issue.get(category)
+            if not isinstance(items, list):
+                continue
+            for item in items:
                 name = item.get("name") if isinstance(item, dict) else None
                 if isinstance(name, str):
                     keys.add(f"{category}::{file}::{name}")

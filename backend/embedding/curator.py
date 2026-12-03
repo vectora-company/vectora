@@ -14,7 +14,7 @@ A recuperação/decisão/reranking do RAG em runtime mora nas tools
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, TypedDict
 
 if TYPE_CHECKING:
     from backend.llm.base import ChatClient
@@ -170,7 +170,17 @@ async def curate_workspace_knowledge(workspace_id: str) -> str:
         return f"erro: {e}"
 
 
-async def _sample_recent_docs(workspace_id: str, max_docs: int = 20) -> list[dict]:
+class _SampleDoc(TypedDict):
+    """Trecho de documento indexado usado no prompt do curator."""
+
+    collection: str
+    source: str
+    text: str
+
+
+async def _sample_recent_docs(
+    workspace_id: str, max_docs: int = 20
+) -> list[_SampleDoc]:
     """Amostra documentos indexados do workspace via LanceDB."""
     try:
         import json
@@ -181,7 +191,7 @@ async def _sample_recent_docs(workspace_id: str, max_docs: int = 20) -> list[dic
 
         # Busca amostras de cada coleção sem query específica
         # (para o curator ter uma visão geral, não uma busca direcionada)
-        samples: list[dict] = []
+        samples: list[_SampleDoc] = []
         for coll_name in collections:
             try:
                 import lancedb
@@ -202,7 +212,7 @@ async def _sample_recent_docs(workspace_id: str, max_docs: int = 20) -> list[dic
                         samples.append(
                             {
                                 "collection": coll_name,
-                                "source": meta.get("source", ""),
+                                "source": str(meta.get("source", "")),
                                 "text": str(row.get("text", ""))[:200],
                             }
                         )
@@ -227,7 +237,7 @@ async def _sample_recent_docs(workspace_id: str, max_docs: int = 20) -> list[dic
 def _build_curator_prompt(
     workspace_name: str,
     workspace_cwd: str,
-    sample_docs: list[dict],
+    sample_docs: list[_SampleDoc],
     existing_manifest: str,
 ) -> str:
     """Monta o prompt para o LLM gerar o MANIFEST.md."""

@@ -31,10 +31,15 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
+
+from backend.vtypes.contracts import JsonObject
+from backend.vtypes.sql import SqlValue
 
 if TYPE_CHECKING:
     from collections.abc import AsyncGenerator
+
+    from backend.vtypes.contracts import JsonObject, JsonValue
 
 logger = logging.getLogger(__name__)
 
@@ -92,15 +97,15 @@ class _SpanCtx:
     status: str = "ok"
     in_tokens: int | None = None
     out_tokens: int | None = None
-    _metadata: dict[str, Any] = field(default_factory=dict, repr=False)
+    _metadata: JsonObject = field(default_factory=dict, repr=False)
 
-    def set(self, **kwargs: Any) -> None:
+    def set(self, **kwargs: JsonValue) -> None:
         """Adiciona campos extras ao span: routing, model, n_docs, etc."""
         for k, v in kwargs.items():
             if k == "in_tokens":
-                self.in_tokens = int(v) if v is not None else None
+                self.in_tokens = int(v) if isinstance(v, int | float | str) else None
             elif k == "out_tokens":
-                self.out_tokens = int(v) if v is not None else None
+                self.out_tokens = int(v) if isinstance(v, int | float | str) else None
             elif k == "status":
                 self.status = str(v)
             else:
@@ -246,7 +251,7 @@ class VectoraTracer:
         node: str,
         event: str,
         elapsed_s: float,
-        metadata: dict[str, Any] | None = None,
+        metadata: JsonObject | None = None,
         session_id: int | None = None,
         status: str = "ok",
     ) -> None:
@@ -289,14 +294,14 @@ class VectoraTracer:
     # Query
     # ------------------------------------------------------------------
 
-    async def get_session(self, session_id: int, limit: int = 200) -> list[dict]:
+    async def get_session(self, session_id: int, limit: int = 200) -> list[JsonObject]:
         """Retorna todos os spans de uma session (mais recentes primeiro)."""
         return await self._query(
             "SELECT * FROM spans WHERE session_id=? ORDER BY started_at DESC LIMIT ?",
             (session_id, limit),
         )
 
-    async def get_recent(self, n: int = 50) -> list[dict]:
+    async def get_recent(self, n: int = 50) -> list[JsonObject]:
         """Retorna os N spans mais recentes (qualquer session)."""
         return await self._query(
             "SELECT * FROM spans ORDER BY started_at DESC LIMIT ?",
@@ -337,7 +342,9 @@ class VectoraTracer:
             logger.debug("tracer: falha ao limpar traces", exc_info=True)
             return 0
 
-    async def _query(self, sql: str, params: tuple = ()) -> list[dict]:
+    async def _query(
+        self, sql: str, params: tuple[SqlValue, ...] = ()
+    ) -> list[JsonObject]:
         """Executa query e retorna lista de dicts."""
         import aiosqlite
 

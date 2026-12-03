@@ -15,20 +15,25 @@ import importlib
 import logging
 import os
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING
 
 from backend.sandbox.dry_run import (
     CLONE_NAMESPACE_FLAGS,
+    DENIED_SOCKET_FAMILIES,
     DENIED_SYSCALLS,
+    TIOCLINUX,
     TIOCSTI,
     build_bwrap_command,
 )
 from backend.sandbox.policy import SandboxPolicy
 
+if TYPE_CHECKING:
+    from types import ModuleType
+
 logger = logging.getLogger(__name__)
 
 
-def _load_seccomp() -> Any | None:
+def _load_seccomp() -> ModuleType | None:
     """Módulo do libseccomp: o pacote `pyseccomp` (o que o projeto instala) ou,
     em sistemas que o trazem pela distro, `seccomp`. `None` se nenhum existe."""
     for name in ("pyseccomp", "seccomp"):
@@ -61,9 +66,21 @@ def build_seccomp_filter() -> bytes | None:
         except Exception:
             logger.debug("sandbox: syscall %r não existe nesta arch/kernel", name)
     try:
-        f.add_rule(
-            seccomp.ERRNO(errno.EPERM), "ioctl", seccomp.Arg(1, seccomp.EQ, TIOCSTI)
-        )
+        # O kernel lê o pedido do `ioctl` em 32 bits: comparar os 64 deixaria
+        # `TIOCSTI | 1 << 32` passar.
+        for request in (TIOCSTI, TIOCLINUX):
+            f.add_rule(
+                seccomp.ERRNO(errno.EPERM),
+                "ioctl",
+                seccomp.Arg(1, seccomp.MASKED_EQ, 0xFFFFFFFF, request),
+            )
+        f.add_rule(seccomp.ERRNO(errno.ENOSYS), "clone3")
+        for family in DENIED_SOCKET_FAMILIES:
+            f.add_rule(
+                seccomp.ERRNO(errno.EPERM),
+                "socket",
+                seccomp.Arg(0, seccomp.EQ, family),
+            )
         for flag in CLONE_NAMESPACE_FLAGS:
             f.add_rule(
                 seccomp.KILL,
@@ -71,7 +88,12 @@ def build_seccomp_filter() -> bytes | None:
                 seccomp.Arg(0, seccomp.MASKED_EQ, flag, flag),
             )
     except Exception:
-        logger.debug("sandbox: regra condicional de seccomp indisponível")
+        # Um filtro sem essas regras deixaria o jail aberto parecendo completo.
+        logger.warning(
+            "sandbox: regra condicional de seccomp indisponível — sem filtro",
+            exc_info=True,
+        )
+        return None
     # `export_bpf` precisa de um arquivo de verdade (usa o descritor), não de um
     # `BytesIO`: um arquivo anônimo em memória serve e não toca o disco.
     fd = os.memfd_create("vectora-seccomp")
@@ -102,17 +124,33 @@ async def run_local_sandboxed(
     *,
     timeout_s: float = 60.0,
 ) -> SandboxResult:
-    """Roda `command` dentro de `bwrap` conforme `policy`. `bwrap` ausente
+    """Roda `command` dentro de `bwrap` conforme `policy`, com o mesmo conjunto
+    do worker: seccomp, Landlock, `no_new_privs` e limites de recursos. Com
+    `require_full_isolation` e sem seccomp, recusa (`exit_code=126`). `bwrap` ausente
     do sistema (`FileNotFoundError`) devolve `exit_code=127` com mensagem
     clara em stderr; sem permissão de execução (`PermissionError`) devolve
     `exit_code=126` (convenção POSIX); timeout mata o processo e devolve
     `exit_code=124`."""
-    argv = build_bwrap_command(policy, workspace_dir, command)
+    argv = build_bwrap_command(policy, workspace_dir, command, harden=True)
+    bpf = build_seccomp_filter()
+    if bpf is None and policy.require_full_isolation:
+        return SandboxResult(
+            stdout="",
+            stderr="Error: isolamento completo exigido, mas o seccomp está indisponível.",
+            exit_code=126,
+        )
+    seccomp_fd: int | None = None
+    if bpf is not None:
+        seccomp_fd, write_fd = os.pipe()
+        os.write(write_fd, bpf)
+        os.close(write_fd)
+        argv = [argv[0], "--seccomp", str(seccomp_fd), *argv[1:]]
     try:
         proc = await asyncio.create_subprocess_exec(
             *argv,
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
+            pass_fds=(seccomp_fd,) if seccomp_fd is not None else (),
         )
     except FileNotFoundError:
         logger.warning("sandbox: binário bwrap não encontrado no sistema")
@@ -128,6 +166,9 @@ async def run_local_sandboxed(
             stderr="Error: sem permissão para executar bwrap — sandbox indisponível.",
             exit_code=126,
         )
+    finally:
+        if seccomp_fd is not None:
+            os.close(seccomp_fd)
 
     try:
         stdout_b, stderr_b = await asyncio.wait_for(

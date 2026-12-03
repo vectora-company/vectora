@@ -9,8 +9,15 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+from collections.abc import (
+    AsyncIterator,
+)
 
+import asyncpg
 import pytest
+from asyncpg.pool import PoolConnectionProxy
+from qdrant_client import QdrantClient
+from redis.asyncio import Redis
 
 logger = logging.getLogger(__name__)
 
@@ -164,7 +171,7 @@ def qdrant_url() -> str:
 
 
 @pytest.fixture
-async def pg_pool(_storage_stack_ok: bool, pg_dsn: str):
+async def pg_pool(_storage_stack_ok: bool, pg_dsn: str) -> AsyncIterator[asyncpg.Pool]:
     """Pool asyncpg para testes de integração."""
     if not _storage_stack_ok:
         if os.getenv("CI"):
@@ -195,7 +202,7 @@ async def pg_pool(_storage_stack_ok: bool, pg_dsn: str):
 
 
 @pytest.fixture
-async def pg_conn(pg_pool):
+async def pg_conn(pg_pool: asyncpg.Pool) -> AsyncIterator[PoolConnectionProxy]:
     """Conexão asyncpg isolada por teste.
 
     Envolve o teste numa transação que é sempre revertida no fim — DDL é
@@ -214,7 +221,7 @@ async def pg_conn(pg_pool):
 
 
 @pytest.fixture
-async def redis_client(_storage_stack_ok: bool, redis_url: str):
+async def redis_client(_storage_stack_ok: bool, redis_url: str) -> AsyncIterator[Redis]:
     """Cliente redis.asyncio para testes de integração."""
     if not _storage_stack_ok:
         if os.getenv("CI"):
@@ -243,7 +250,7 @@ async def redis_client(_storage_stack_ok: bool, redis_url: str):
 
 
 @pytest.fixture
-def qdrant_client(_storage_stack_ok: bool, qdrant_url: str):
+def qdrant_client(_storage_stack_ok: bool, qdrant_url: str) -> QdrantClient:
     """QdrantClient síncrono para testes de integração."""
     if not _storage_stack_ok:
         if os.getenv("CI"):

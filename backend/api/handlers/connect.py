@@ -12,6 +12,8 @@ import logging
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
+from backend.vtypes.contracts import JsonObject
+
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/connect", tags=["connect"])
@@ -29,7 +31,7 @@ def _require_user(request: Request) -> None:
 
 
 @router.get("/status", response_model=dict)
-async def get_status(request: Request) -> dict:
+async def get_status(request: Request) -> JsonObject:
     _require_user(request)
     from backend.services.connect import manager
 
@@ -48,7 +50,7 @@ async def get_status(request: Request) -> dict:
 @router.post("/{platform}/enabled")
 async def set_platform_enabled(
     platform: str, body: SetEnabledRequest, request: Request
-) -> dict:
+) -> JsonObject:
     _require_user(request)
     if platform not in PLATFORMS:
         raise HTTPException(

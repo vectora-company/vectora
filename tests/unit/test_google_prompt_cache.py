@@ -2,24 +2,29 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
+
 import pytest
 
 from backend.llm.google import prompt_cache as pc
+from backend.vtypes import VMessage
+from backend.vtypes.contracts import JsonObject
+from tests.json_values import dig
 
 
 class _Client:
     def __init__(self, *, fail: bool = False) -> None:
-        self.created: list[dict] = []
+        self.created: list[JsonObject] = []
         self.fail = fail
 
-    async def create_cached_content(self, payload: dict) -> dict:
+    async def create_cached_content(self, payload: JsonObject) -> JsonObject:
         if self.fail:
             raise RuntimeError("recusado")
         self.created.append(payload)
         return {"name": f"cachedContents/{len(self.created)}"}
 
 
-def _large_payload() -> dict:
+def _large_payload() -> JsonObject:
     return {
         "systemInstruction": {"parts": [{"text": "regra " * 4000}]},
         "tools": [{"functionDeclarations": []}],
@@ -48,13 +53,13 @@ async def test_large_prefix_becomes_cached_content_and_is_reused() -> None:
     assert body1["cachedContent"] == body2["cachedContent"] == "cachedContents/1"
     assert "systemInstruction" not in body1
     assert "tools" not in body1
-    assert body1["contents"][0]["parts"][0]["text"] == "oi"
+    assert dig(body1, "contents", 0, "parts", 0, "text") == "oi"
 
 
 @pytest.mark.asyncio
 async def test_small_prefix_does_not_use_cache() -> None:
     client = _Client()
-    payload = {
+    payload: JsonObject = {
         "systemInstruction": {"parts": [{"text": "curto"}]},
         "contents": [],
     }
@@ -90,7 +95,7 @@ async def test_expired_cache_is_recreated() -> None:
 
 
 @pytest.mark.asyncio
-async def test_disabled_in_settings(monkeypatch) -> None:
+async def test_disabled_in_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     from backend.settings import settings
 
     monkeypatch.setattr(settings, "prompt_cache_enabled", False)
@@ -106,12 +111,12 @@ class _GeminiFake:
     """Client falso: recusa chamadas com cachedContent, aceita as sem."""
 
     def __init__(self) -> None:
-        self.calls: list[dict] = []
+        self.calls: list[JsonObject] = []
 
-    async def create_cached_content(self, payload: dict) -> dict:
+    async def create_cached_content(self, payload: JsonObject) -> JsonObject:
         return {"name": "cachedContents/9"}
 
-    async def generate_content(self, model: str, payload: dict) -> dict:
+    async def generate_content(self, model: str, payload: JsonObject) -> JsonObject:
         from backend.llm.google.client import GoogleGenAIResponseError
 
         self.calls.append(payload)
@@ -119,7 +124,9 @@ class _GeminiFake:
             raise GoogleGenAIResponseError("cache expirado")
         return {"candidates": [{"content": {"parts": [{"text": "ok"}]}}]}
 
-    async def stream_generate_content(self, model: str, payload: dict):
+    async def stream_generate_content(
+        self, model: str, payload: JsonObject
+    ) -> AsyncIterator[JsonObject]:
         from backend.llm.google.client import GoogleGenAIResponseError
 
         self.calls.append(payload)
@@ -128,7 +135,7 @@ class _GeminiFake:
         yield {"candidates": [{"content": {"parts": [{"text": "ok"}]}}]}
 
 
-def _large_messages():
+def _large_messages() -> list[VMessage]:
     from backend.vtypes.message import MessageRole, text_message
 
     return [

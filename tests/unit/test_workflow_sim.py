@@ -8,6 +8,8 @@ from pathlib import Path
 
 import pytest
 
+from backend.vtypes.contracts import JsonObject
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "utils"))
 
 import workflow_sim as sim
@@ -30,11 +32,12 @@ def _workflow(tmp_path: Path, steps: str, job_env: str = "") -> Path:
 
 
 def test_expression_lookup_and_fallback() -> None:
-    context = {"github": {"token": "default"}, "secrets": {"X": ""}}
+    secrets: JsonObject = {"X": ""}
+    context: JsonObject = {"github": {"token": "default"}, "secrets": secrets}
 
     assert sim.render("${{ github.token }}", context) == "default"
     assert sim.render("${{ secrets.X || github.token }}", context) == "default"
-    context["secrets"]["X"] = "privado"
+    secrets["X"] = "privado"
     assert sim.render("${{ secrets.X || github.token }}", context) == "privado"
 
 
@@ -59,7 +62,7 @@ def test_unsupported_expression_fails_closed() -> None:
     ],
 )
 def test_condition_evaluation(expression: str, expected: bool) -> None:
-    context = {"github": {"event_name": "push", "ref": "refs/heads/master"}}
+    context: JsonObject = {"github": {"event_name": "push", "ref": "refs/heads/master"}}
 
     assert sim.evaluate_condition(expression, context) is expected
 
@@ -88,7 +91,7 @@ def test_fake_gh_answers_from_rules_and_records_calls_and_token(
         "        run: |\n          sha=$(gh api repos/x/commits/v1 --jq .sha)\n"
         '          test "$sha" = abc123\n',
     )
-    context = {"github": {"token": "padrao"}, "secrets": {"T": ""}}
+    context: JsonObject = {"github": {"token": "padrao"}, "secrets": {"T": ""}}
 
     results = sim.run_job(wf, "job", sandbox=box, context=context, workdir=tmp_path)
 
@@ -204,7 +207,7 @@ def test_step_condition_false_skips_the_step(tmp_path: Path) -> None:
         "      - if: github.ref == 'refs/heads/dev'\n        run: exit 1\n"
         "      - run: echo ok\n",
     )
-    context = {"github": {"ref": "refs/heads/master"}}
+    context: JsonObject = {"github": {"ref": "refs/heads/master"}}
 
     results = sim.run_job(wf, "job", sandbox=box, context=context, workdir=tmp_path)
 
@@ -242,7 +245,7 @@ def test_pr_gate_retries_gitleaks_install_and_stops_after_three_failures(
     box = Sandbox(tmp_path / "box", tools=("go", "pnpm"))
     box.set_rules("go", [Rule(["install"], stderr="proxy error", exit=1)])
     box.set_rules("pnpm", [Rule(["install"])])
-    context = {
+    context: JsonObject = {
         "github": {
             "event_name": "pull_request",
             "token": "token-falso",

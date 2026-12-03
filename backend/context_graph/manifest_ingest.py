@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import Any
 
 from defusedxml import ElementTree
 
@@ -35,6 +34,10 @@ PACKAGE_MANIFEST_NAMES: dict[str, str] = {
 _MAX_MANIFEST_BYTES = 2_000_000
 
 
+from backend.vtypes.context_graph import ExtractionResult, PackageManifest
+from backend.vtypes.contracts import JsonObject, JsonValue
+
+
 def is_package_manifest_path(path: Path) -> bool:
     return path.name.lower() in PACKAGE_MANIFEST_NAMES
 
@@ -43,7 +46,7 @@ def _pkg_id(name: str) -> str:
     return make_id("pkg", name)
 
 
-def extract_package_manifest(path: Path) -> dict[str, Any]:
+def extract_package_manifest(path: Path) -> ExtractionResult:
     try:
         if path.stat().st_size > _MAX_MANIFEST_BYTES:
             return {"nodes": [], "edges": [], "error": "manifest too large to index"}
@@ -56,13 +59,13 @@ def extract_package_manifest(path: Path) -> dict[str, Any]:
         info = _PARSERS[eco](text)
     except Exception as exc:
         return {"nodes": [], "edges": [], "error": f"manifest parse error: {exc}"}
-    if not info or not info.get("name"):
+    name = info.get("name") if info else None
+    if not info or not name:
         return {"nodes": [], "edges": []}
 
-    name = info["name"]
     str_path = str(path)
     pkg_nid = _pkg_id(name)
-    node: dict[str, Any] = {
+    node: JsonObject = {
         "id": pkg_nid,
         "label": name,
         "file_type": "code",
@@ -73,11 +76,11 @@ def extract_package_manifest(path: Path) -> dict[str, Any]:
     }
     if info.get("version"):
         node["version"] = info["version"]
-    nodes: list[dict] = [node]
-    edges: list[dict] = []
+    nodes: list[JsonObject] = [node]
+    edges: list[JsonObject] = []
 
     seen: set[str] = set()
-    for dep in info.get("deps", []):
+    for dep in info["deps"]:
         if not dep:
             continue
         dep_nid = _pkg_id(dep)
@@ -100,7 +103,7 @@ def extract_package_manifest(path: Path) -> dict[str, Any]:
     return {"nodes": nodes, "edges": edges}
 
 
-def _coerce_deps(value: Any) -> list[str]:
+def _coerce_deps(value: JsonValue) -> list[str]:
     if isinstance(value, dict):
         return [str(k) for k in value]
     if isinstance(value, list):
@@ -114,7 +117,7 @@ def _coerce_deps(value: Any) -> list[str]:
     return []
 
 
-def _parse_apm(text: str) -> dict | None:
+def _parse_apm(text: str) -> PackageManifest | None:
     try:
         import yaml
     except ImportError:
@@ -129,7 +132,7 @@ def _parse_apm(text: str) -> dict | None:
     }
 
 
-def _parse_apm_fallback(text: str) -> dict | None:
+def _parse_apm_fallback(text: str) -> PackageManifest | None:
     name = None
     deps: list[str] = []
     in_deps = False
@@ -157,7 +160,7 @@ def _pep508_name(spec: str) -> str:
     return re.split(r"[\s<>=!~;\[\(]", spec.strip(), maxsplit=1)[0]
 
 
-def _parse_pyproject(text: str) -> dict | None:
+def _parse_pyproject(text: str) -> PackageManifest | None:
     try:
         import tomllib as _toml
     except ImportError:
@@ -192,7 +195,7 @@ def _parse_pyproject(text: str) -> dict | None:
     }
 
 
-def _parse_gomod(text: str) -> dict | None:
+def _parse_gomod(text: str) -> PackageManifest | None:
     name = None
     deps: list[str] = []
     in_block = False
@@ -220,7 +223,7 @@ def _parse_gomod(text: str) -> dict | None:
     return {"name": name, "version": None, "deps": deps} if name else None
 
 
-def _parse_pom(text: str) -> dict | None:
+def _parse_pom(text: str) -> PackageManifest | None:
     text = re.sub(r'\sxmlns="[^"]*"', "", text, count=1)
     root = ElementTree.fromstring(text)
     aid = root.findtext("artifactId")

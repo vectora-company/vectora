@@ -7,7 +7,9 @@ validar a lógica de montagem de mounts/flags sem precisar do binário
 
 from __future__ import annotations
 
+import contextlib
 import json
+import logging
 import os
 import shutil
 import sys
@@ -17,6 +19,8 @@ from pathlib import Path
 
 from backend.sandbox.egress_proxy import JAIL_PROXY_PORT, JAIL_SOCKET_DIR, SOCKET_NAME
 from backend.sandbox.policy import SandboxPolicy, effective_network
+
+logger = logging.getLogger(__name__)
 
 # `$HOME` dedicado do worker — tmpfs vazio, nunca o `$HOME` real do host
 # (que não existe de qualquer forma dentro do mount namespace isolado, mas
@@ -57,6 +61,21 @@ DENIED_SYSCALLS: tuple[str, ...] = (
     "open_by_handle_at",
     "swapon",
     "swapoff",
+    # API de montagem por descritor (Linux 5.2+): faz o que `mount` faz sem
+    # passar por ele.
+    "open_tree",
+    "move_mount",
+    "fsopen",
+    "fsconfig",
+    "fsmount",
+    "fspick",
+    "mount_setattr",
+    # Copiar descritores ou comparar objetos de outro processo.
+    "pidfd_getfd",
+    "kcmp",
+    "quotactl",
+    "lookup_dcookie",
+    "modify_ldt",
     "iopl",
     "ioperm",
     "acct",
@@ -69,10 +88,20 @@ DENIED_SYSCALLS: tuple[str, ...] = (
 #: do bwrap já o isola, e o filtro nega a chamada mesmo assim (defesa em camadas).
 TIOCSTI = 0x5412
 
+#: Famílias de socket que nenhuma ferramenta de desenvolvimento precisa e que
+#: são superfície de ataque ao kernel ou saída por fora da rede filtrada:
+#: ``AF_KEY``, ``AF_PACKET``, ``AF_BLUETOOTH``, ``AF_ALG`` e ``AF_VSOCK``.
+#: ``AF_NETLINK`` fica: a libc o usa para listar interfaces.
+DENIED_SOCKET_FAMILIES: tuple[int, ...] = (15, 17, 31, 38, 40)
+
+#: ``ioctl`` do console virtual: cola uma seleção no terminal, outra forma de
+#: injetar teclas.
+TIOCLINUX = 0x541C
+
 #: Flags de ``clone`` que criam namespaces: o jail já está num, e criar outro
-#: dentro dele é o caminho usual de fuga. ``clone3`` não entra aqui: as flags
-#: ficam numa estrutura que o seccomp não inspeciona, e o glibc o usa para criar
-#: threads comuns.
+#: dentro dele é o caminho usual de fuga. As flags do ``clone3`` ficam numa
+#: estrutura que o seccomp não inspeciona, então ele responde ``ENOSYS``: a glibc
+#: recai em ``clone``, que o filtro examina.
 CLONE_NAMESPACE_FLAGS: tuple[int, ...] = (
     0x00020000,  # CLONE_NEWNS
     0x02000000,  # CLONE_NEWCGROUP
@@ -298,19 +327,137 @@ def proxy_environment(
     return environment
 
 
-def git_protection_mounts(workspace_dir: str) -> list[str]:
-    """Deixa ``.git/hooks`` e ``.git/config`` somente leitura: um hook ou um
-    ``core.fsmonitor`` gravados pelo agente rodariam fora do jail, no próximo
-    ``git`` do usuário. Commits, branches e o restante de ``.git`` seguem
-    graváveis."""
-    git_dir = Path(workspace_dir) / ".git"
-    if not git_dir.is_dir():
-        return []
+#: Pastas que a busca por repositórios internos não percorre.
+_SKIPPED_REPOSITORY_DIRS = frozenset(
+    {"node_modules", ".venv", "venv", "target", "__pycache__"}
+)
+_REPOSITORY_SEARCH_DEPTH = 4
+_MAX_PROTECTED_REPOSITORIES = 128
+
+
+def git_directories(workspace_dir: str) -> list[Path]:
+    """Os ``.git`` do workspace: o da raiz, os de repositórios aninhados (até
+    `_REPOSITORY_SEARCH_DEPTH` níveis) e as pastas de submódulos em
+    ``.git/modules``."""
+    root = Path(workspace_dir)
+    found: list[Path] = []
+    for current, directories, files in os.walk(root):
+        path = Path(current)
+        if ".git" in directories or ".git" in files:
+            found.append(path / ".git")
+        if len(path.relative_to(root).parts) >= _REPOSITORY_SEARCH_DEPTH:
+            directories.clear()
+        directories[:] = sorted(
+            name
+            for name in directories
+            if name != ".git" and name not in _SKIPPED_REPOSITORY_DIRS
+        )
+        if len(found) >= _MAX_PROTECTED_REPOSITORIES:
+            logger.warning(
+                "sandbox: mais de %d repositórios em %s — os demais .git ficam graváveis",
+                _MAX_PROTECTED_REPOSITORIES,
+                root,
+            )
+            break
+    for git_dir in list(found):
+        for current, directories, files in os.walk(git_dir / "modules"):
+            if "HEAD" in files:
+                found.append(Path(current))
+                directories[:] = [name for name in directories if name == "modules"]
+    return found[:_MAX_PROTECTED_REPOSITORIES]
+
+
+def _protect_git_directory(
+    git_dir: Path, read_only: bool, create_commondir: bool
+) -> list[str]:
+    argv = ["--ro-bind" if read_only else "--bind", str(git_dir), str(git_dir)]
+    hooks = git_dir / "hooks"
+    if hooks.exists():
+        argv += ["--ro-bind", str(hooks), str(hooks)]
+    else:
+        argv += ["--tmpfs", str(hooks), "--remount-ro", str(hooks)]
+    config = git_dir / "config"
+    if config.exists():
+        argv += ["--ro-bind", str(config), str(config)]
+    # `commondir` faz o git ler configuração e hooks de outra pasta. Só um
+    # arquivo existente pode ser montado somente leitura, então ele é criado
+    # apontando para a própria pasta, o que não muda o repositório.
+    commondir = git_dir / "commondir"
+    if create_commondir and not read_only and (git_dir / "HEAD").is_file():
+        with contextlib.suppress(FileExistsError), commondir.open("x") as handle:
+            handle.write(".\n")
+    if commondir.is_file():
+        argv += ["--ro-bind", str(commondir), str(commondir)]
+    return argv
+
+
+def git_protection_mounts(
+    workspace_dir: str,
+    read_only_paths: Sequence[str] = (),
+    *,
+    create_commondir: bool = True,
+) -> list[str]:
+    """Deixa hooks, ``config`` e ``commondir`` de cada ``.git`` do workspace
+    somente leitura: um hook ou um ``core.fsmonitor`` gravados pelo agente
+    rodariam fora do jail, no próximo ``git`` do usuário. Commits, branches e o
+    restante de ``.git`` seguem graváveis.
+
+    ``.git`` vira ele mesmo um ponto de montagem: sem isso, renomeá-lo e criar
+    outro no lugar contornaria a proteção. Sem a pasta de hooks, um tmpfs
+    somente leitura impede criá-la. O arquivo ``.git`` de uma worktree ou de um
+    submódulo fica somente leitura, para não passar a apontar a outro
+    repositório. `read_only_paths` são as pastas que a política já quer somente
+    leitura: a montagem de ``.git`` não pode reabri-las. Um repositório criado
+    depois de o jail iniciar não é coberto."""
     argv: list[str] = []
-    for name in ("hooks", "config"):
-        target = git_dir / name
-        if target.exists():
-            argv += ["--ro-bind", str(target), str(target)]
+    for git_dir in git_directories(workspace_dir):
+        if git_dir.is_file():
+            argv += ["--ro-bind", str(git_dir), str(git_dir)]
+            continue
+        read_only = any(git_dir.is_relative_to(path) for path in read_only_paths)
+        argv += _protect_git_directory(git_dir, read_only, create_commondir)
+    return argv
+
+
+#: Segredos do sistema que ``/etc`` expõe quando o backend roda com privilégio.
+_SYSTEM_SECRETS = (
+    "/etc/shadow",
+    "/etc/shadow-",
+    "/etc/gshadow",
+    "/etc/gshadow-",
+    "/etc/ssl/private",
+)
+#: Pastas de credenciais do usuário, escondidas quando o workspace ou um
+#: caminho liberado as contém.
+_HOME_SECRETS = (".ssh", ".aws", ".gnupg", ".config/gcloud", ".docker", ".kube")
+
+
+def _hidden(path: Path) -> list[str]:
+    if path.is_dir():
+        return ["--tmpfs", str(path)]
+    if path.is_file():
+        return ["--ro-bind", "/dev/null", str(path)]
+    return []
+
+
+def secret_masks(writable_roots: Sequence[str]) -> list[str]:
+    """Argumentos que escondem os segredos do sistema e, quando uma pasta
+    montada os contém, as credenciais do usuário e o cofre do Vectora."""
+    from backend.settings import settings
+
+    argv: list[str] = []
+    system = [Path(path) for path in _SYSTEM_SECRETS]
+    system.extend(Path("/etc/ssh").glob("ssh_host_*_key"))
+    for path in system:
+        argv += _hidden(path)
+    home = Path.home()
+    personal = [home / name for name in _HOME_SECRETS]
+    personal.append(Path(settings.vectora_home))
+    roots = [Path(root).resolve() for root in writable_roots]
+    for path in personal:
+        real = path.resolve()
+        if any(real != root and real.is_relative_to(root) for root in roots):
+            argv += _hidden(real)
     return argv
 
 
@@ -324,6 +471,7 @@ def build_bwrap_command(
     inherit_env: bool = False,
     harden: bool = False,
     extra_ro_paths: Sequence[str] = (),
+    preview: bool = False,
 ) -> list[str]:
     """Monta o argv completo de `bwrap`, na ordem: sessão e ambiente limpos →
     mounts base (proc/dev/sistema somente leitura, `/tmp` próprio) → `$HOME`
@@ -365,7 +513,7 @@ def build_bwrap_command(
         if filtered and egress_dir is not None and policy.credential_bindings
         else None
     )
-    preview = bool(egress_dir and egress_dir.startswith("<"))
+    preview = preview or bool(egress_dir and egress_dir.startswith("<"))
     if (
         policy.credential_bindings
         and not preview
@@ -384,6 +532,8 @@ def build_bwrap_command(
         "--unshare-ipc",
         "--die-with-parent",
         "--new-session",
+        "--cap-drop",
+        "ALL",
         *([] if inherit_env else ["--clearenv"]),
         "--proc",
         "/proc",
@@ -441,7 +591,10 @@ def build_bwrap_command(
     for path in policy.ro_paths:
         argv += ["--ro-bind", path, path]
     if not policy.git_writable:
-        argv += git_protection_mounts(workspace_dir)
+        argv += git_protection_mounts(
+            workspace_dir, policy.ro_paths, create_commondir=not preview
+        )
+    argv += secret_masks((workspace_dir, *policy.rw_paths, *policy.ro_paths))
 
     mask_patterns = (*policy.mask, "vectora.toml")
     masked_paths: list[str] = []
@@ -541,6 +694,7 @@ def preview_bwrap_command(policy: SandboxPolicy, workspace_dir: str) -> list[str
         ["<comando>"],
         runtime_ro_paths=python_runtime_paths(),
         egress_dir="<pasta-do-proxy-de-saida>" if filtered else None,
+        preview=True,
     )
     shown: list[str] = []
     index = 0

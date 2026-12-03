@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
-from typing import cast
+from typing import Literal, NoReturn, cast
 from unittest.mock import AsyncMock
 
 import pytest
@@ -22,11 +22,14 @@ from backend.api.handlers.mcp_marketplace import (
     list_registry,
     uninstall_mcp,
 )
+from backend.vtypes.contracts import JsonObject
+from backend.workspace.plugins import McpServer
+from tests.json_values import as_container
 
 
 def _entry(
     identifier: str, name: str, *, stars: int = 0, downloads: int = 0
-) -> dict[str, object]:
+) -> JsonObject:
     return {
         "id": identifier,
         "name": name,
@@ -48,7 +51,7 @@ def _entry(
 
 
 @pytest.fixture
-def _catalog(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, object]]:
+def _catalog(monkeypatch: pytest.MonkeyPatch) -> list[JsonObject]:
     from backend.api.handlers import mcp_marketplace
 
     entries = [_entry("alpha", "Alpha", stars=10), _entry("beta", "Beta", stars=20)]
@@ -64,7 +67,7 @@ def _catalog(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, object]]:
 def _functional_store(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
-    _catalog: list[dict[str, object]],
+    _catalog: list[JsonObject],
 ) -> ModuleType:
     from backend.workspace import plugins
 
@@ -77,7 +80,7 @@ def _functional_store(
 
 @pytest.mark.asyncio
 async def test_list_registry_uses_only_canonical_catalog(
-    _catalog: list[dict[str, object]], monkeypatch: pytest.MonkeyPatch
+    _catalog: list[JsonObject], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from backend.api.handlers import mcp_marketplace
 
@@ -144,13 +147,13 @@ async def test_list_registry_keeps_official_curator_flag(
 
 
 class TestFilterRegistry:
-    def test_sem_filtro_devolve_tudo(self):
+    def test_sem_filtro_devolve_tudo(self) -> None:
         connectors = [
             MCPConnector(id="a", name="Alpha", description="d1", category="web")
         ]
         assert _filter_registry(connectors, q=None, category=None) == connectors
 
-    def test_filtra_nome_descricao_e_categoria(self):
+    def test_filtra_nome_descricao_e_categoria(self) -> None:
         connectors = [
             MCPConnector(
                 id="a", name="Brave Search", description="web", category="web"
@@ -166,13 +169,15 @@ class TestFilterRegistry:
 
 
 @pytest.mark.asyncio
-async def test_get_registry_aplica_filtro_de_query(_catalog):
+async def test_get_registry_aplica_filtro_de_query(_catalog: list[JsonObject]) -> None:
     result = await get_registry(q="brave")
     assert result == []
 
 
 @pytest.mark.asyncio
-async def test_install_resolves_only_catalog_entry(_functional_store):
+async def test_install_resolves_only_catalog_entry(
+    _functional_store: ModuleType,
+) -> None:
     result = await install_mcp(InstallRequest(mcp_id="alpha", confirm_unverified=True))
     assert result["status"] == "installed"
     assert any(
@@ -181,14 +186,18 @@ async def test_install_resolves_only_catalog_entry(_functional_store):
 
 
 @pytest.mark.asyncio
-async def test_install_unknown_connector_returns_error(_functional_store):
+async def test_install_unknown_connector_returns_error(
+    _functional_store: ModuleType,
+) -> None:
     result = await install_mcp(InstallRequest(mcp_id="missing"))
     assert result["status"] == "error"
     assert _functional_store.list_servers("local") == []
 
 
 @pytest.mark.asyncio
-async def test_uninstall_removes_from_functional_store(_functional_store):
+async def test_uninstall_removes_from_functional_store(
+    _functional_store: ModuleType,
+) -> None:
     await install_mcp(InstallRequest(mcp_id="alpha", confirm_unverified=True))
     removed = await uninstall_mcp(UninstallRequest(mcp_id="alpha"))
     assert removed["status"] == "removed"
@@ -198,7 +207,7 @@ async def test_uninstall_removes_from_functional_store(_functional_store):
     }
 
 
-def test_connector_to_server_supports_http_transport():
+def test_connector_to_server_supports_http_transport() -> None:
     server = _connector_to_server(
         MCPConnector(
             id="remote",
@@ -212,7 +221,7 @@ def test_connector_to_server_supports_http_transport():
     assert server.url == "https://example.com/mcp"
 
 
-def test_connector_to_server_com_install_cmd_vazio():
+def test_connector_to_server_com_install_cmd_vazio() -> None:
     server = _connector_to_server(
         MCPConnector(id="custom", name="Custom", description="x")
     )
@@ -220,7 +229,7 @@ def test_connector_to_server_com_install_cmd_vazio():
     assert server.args == []
 
 
-def test_req_user_id_extrai_do_request_state_ou_usa_fallback_local():
+def test_req_user_id_extrai_do_request_state_ou_usa_fallback_local() -> None:
     authenticated = SimpleNamespace(
         state=SimpleNamespace(user=SimpleNamespace(id="uuid-123"))
     )
@@ -231,12 +240,12 @@ def test_req_user_id_extrai_do_request_state_ou_usa_fallback_local():
 
 @pytest.mark.asyncio
 async def test_install_uninstall_tratam_excecao_do_store(
-    _functional_store, monkeypatch
-):
-    def boom_add(*args, **kwargs):
+    _functional_store: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def boom_add[**P](*args: P.args, **kwargs: P.kwargs) -> NoReturn:
         raise RuntimeError("disco cheio")
 
-    def boom_remove(*args, **kwargs):
+    def boom_remove[**P](*args: P.args, **kwargs: P.kwargs) -> NoReturn:
         raise RuntimeError("arquivo corrompido")
 
     monkeypatch.setattr(_functional_store, "add_server", boom_add)
@@ -244,19 +253,21 @@ async def test_install_uninstall_tratam_excecao_do_store(
         InstallRequest(mcp_id="alpha", confirm_unverified=True)
     )
     assert out_install["status"] == "error"
-    assert "disco cheio" in out_install["error"]
+    assert "disco cheio" in as_container(out_install["error"])
 
     monkeypatch.setattr(_functional_store, "remove_server", boom_remove)
     out_uninstall = await uninstall_mcp(UninstallRequest(mcp_id="alpha"))
     assert out_uninstall["status"] == "error"
-    assert "arquivo corrompido" in out_uninstall["error"]
+    assert "arquivo corrompido" in as_container(out_uninstall["error"])
 
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("code", ["blocked", "policy_unavailable"])
 async def test_install_audita_negacao_da_allowlist(
-    _functional_store, monkeypatch, code
-):
+    _functional_store: ModuleType,
+    monkeypatch: pytest.MonkeyPatch,
+    code: Literal["blocked", "policy_unavailable"],
+) -> None:
     from backend.api.handlers import mcp_marketplace
     from backend.services.mcp_policy import McpPolicyDecision
 

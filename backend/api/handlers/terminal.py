@@ -20,7 +20,7 @@ import contextlib
 import json
 import logging
 import uuid
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Literal
 
 from fastapi import APIRouter, HTTPException, Request, WebSocket
 from fastapi.websockets import WebSocketDisconnect
@@ -29,6 +29,11 @@ from pydantic import BaseModel
 from backend.api.middleware.auth import _auth_enabled
 from backend.services.pty_registry import pty_registry
 from backend.services.pty_session import PtySession
+from backend.vtypes.contracts import JsonObject
+
+if TYPE_CHECKING:
+    from backend.rbac.auth import User
+    from backend.workspace.workspace import Workspace
 
 logger = logging.getLogger(__name__)
 
@@ -40,7 +45,7 @@ router = APIRouter(prefix="/vectora.terminal.v1", tags=["terminal"])
 # ---------------------------------------------------------------------------
 
 
-async def _user_from_token(token: str) -> Any:
+async def _user_from_token(token: str) -> User | None:
     if not token:
         return None
     try:
@@ -55,7 +60,7 @@ async def _user_from_token(token: str) -> Any:
         return None
 
 
-def _trusted_workspace(workspace_id: str) -> Any:
+def _trusted_workspace(workspace_id: str) -> Workspace | None:
     from backend.workspace.workspace import workspace_registry
 
     ws = workspace_registry.get(workspace_id) if workspace_id else None
@@ -252,7 +257,7 @@ async def list_terminals(
     thread_id: str,
     workspace_id: str,
     scope: Literal["workspace", "thread"] = "workspace",
-) -> dict:
+) -> JsonObject:
     """Lista os terminais ativos da sessão (do usuário autenticado).
 
     O padrão (``workspace``) lista todos os terminais do usuário no workspace:
@@ -289,7 +294,7 @@ async def list_terminals(
 
 
 @router.post("/close")
-async def close_terminal(body: CloseBody, request: Request) -> dict:
+async def close_terminal(body: CloseBody, request: Request) -> JsonObject:
     user_id = _request_user_id(request)
     if body.scope == "thread":
         owned = pty_registry.resolve_for_context(

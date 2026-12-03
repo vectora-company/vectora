@@ -19,10 +19,18 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import AsyncIterator
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from backend.llm.media_parts import AcceptedMedia, prepare_content
 from backend.llm.ollama.client import OllamaClient, OllamaResponseError
+from backend.llm.tool_schema import chat_completions_tool
+from backend.vtypes.contracts import (
+    JsonObject,
+    int_or_zero,
+    object_or_empty,
+    objects_in,
+    text_or_empty,
+)
 from backend.vtypes.message import (
     ContentBlock,
     MessageRole,
@@ -43,7 +51,6 @@ _ROLE_POR_TIPO = {
     MessageRole.TOOL: "tool",
 }
 
-_INVALID: object = object()
 _TOOL_CALL_TAG_RE = re.compile(r"<tool_call>\s*(\{.*?\})\s*</tool_call>", re.DOTALL)
 
 # Small local models degrade sharply when Ollama receives the complete Vectora
@@ -236,7 +243,7 @@ def _compact_system_prompt(original: str) -> str:
     return f"{source}\n\n{contract}" if source else contract
 
 
-def _compact_tool_results(messages: list[dict]) -> None:
+def _compact_tool_results(messages: list[JsonObject]) -> None:
     """Bound huge web/browser results before sending them to a small model."""
     for message in messages:
         if message.get("role") != "tool":
@@ -269,16 +276,18 @@ def _split_conteudo(
     return "".join(texto_partes), imagens
 
 
-def _to_ollama_message(msg: VMessage, accepted: AcceptedMedia | None = None) -> dict:
+def _to_ollama_message(
+    msg: VMessage, accepted: AcceptedMedia | None = None
+) -> JsonObject:
     role = _ROLE_POR_TIPO.get(msg.role)
     if role is None:
         erro = f"Mensagem de role {msg.role!r} não tem equivalente no Ollama"
         raise ValueError(erro)
 
     texto, imagens = _split_conteudo(msg, accepted)
-    saida: dict[str, Any] = {"role": role, "content": texto}
+    saida: JsonObject = {"role": role, "content": texto}
     if imagens:
-        saida["images"] = imagens
+        saida["images"] = [*imagens]
 
     if role == "assistant" and msg.tool_calls:
         saida["tool_calls"] = [
@@ -288,25 +297,32 @@ def _to_ollama_message(msg: VMessage, accepted: AcceptedMedia | None = None) -> 
     return saida
 
 
-def _parse_tool_calls(bruto: list) -> list[ToolCall]:
+def _with_zero_temperature(body: JsonObject) -> JsonObject:
+    """Cópia do corpo da requisição com temperatura zero."""
+    options = object_or_empty(body.get("options"))
+    return {**body, "options": {**options, "temperature": 0.0}}
+
+
+def _parse_tool_calls(bruto: list[JsonObject]) -> list[ToolCall]:
     """`arguments` vem como objeto no Ollama moderno e como string no
     antigo — aceitar os dois evita quebrar contra servidor desatualizado."""
     chamadas: list[ToolCall] = []
     for item in bruto or []:
-        funcao = item.get("function") or {}
+        funcao = object_or_empty(item.get("function"))
         args = funcao.get("arguments")
         raw = args if isinstance(args, str) else None
         if isinstance(args, str):
             try:
                 args = json.loads(args)
             except json.JSONDecodeError:
-                args = _INVALID
+                # O texto original segue em ``raw`` para o erro de leitura.
+                args = None
         elif args is None:
             args = {}
         chamadas.append(
             ToolCall(
-                id=item.get("id") or "",
-                name=funcao.get("name", ""),
+                id=str(item.get("id") or ""),
+                name=str(funcao.get("name") or ""),
                 args=coerce_json_object(args, raw=raw),
             )
         )
@@ -366,6 +382,13 @@ def _parse_textual_tool_calls(content: str) -> list[ToolCall]:
     return parsed
 
 
+_LOCAL_MODEL_GUIDANCE = (
+    "\n\nLocal model guidance: use `terminal` for one-shot shell commands. "
+    "Use the browser tools directly for navigation and reading; "
+    "do not open or manage an interactive PTY."
+)
+
+
 class OllamaChatClient:
     """Chat client nativo do Ollama — implementa o Protocol ``ChatClient``,
     async-only (CLAUDE.md regra 10)."""
@@ -389,7 +412,7 @@ class OllamaChatClient:
         temperature: float | None,
         max_tokens: int | None,
         accepted: AcceptedMedia | None = None,
-    ) -> dict:
+    ) -> JsonObject:
         from backend.settings import settings
 
         payload_tool_specs, compacted = _payload_tools(tools or [], messages)
@@ -399,9 +422,9 @@ class OllamaChatClient:
                 str(ollama_messages[0].get("content") or "")
             )
             _compact_tool_results(ollama_messages)
-        corpo: dict[str, Any] = {
+        corpo: JsonObject = {
             "model": self.model,
-            "messages": ollama_messages,
+            "messages": [*ollama_messages],
         }
         predict_limit = max_tokens
         if predict_limit is None:
@@ -410,7 +433,7 @@ class OllamaChatClient:
                 if tools
                 else settings.ollama_num_predict
             )
-        options: dict[str, Any] = {
+        options: JsonObject = {
             "num_ctx": settings.ollama_num_ctx,
             "num_predict": predict_limit,
         }
@@ -424,17 +447,11 @@ class OllamaChatClient:
             options["temperature"] = 0.2
         corpo["options"] = options
         if payload_tool_specs:
-            corpo["tools"] = [t.openai_schema() for t in payload_tool_specs]
-            if (
-                compacted
-                and corpo["messages"]
-                and corpo["messages"][0]["role"] == "system"
-            ):
-                corpo["messages"][0]["content"] += (
-                    "\n\nLocal model guidance: use `terminal` for one-shot shell commands. "
-                    "Use the browser tools directly for navigation and reading; "
-                    "do not open or manage an interactive PTY."
-                )
+            corpo["tools"] = [chat_completions_tool(t) for t in payload_tool_specs]
+            if compacted and ollama_messages:
+                first = ollama_messages[0]
+                if first["role"] == "system":
+                    first["content"] = f"{first['content']}{_LOCAL_MODEL_GUIDANCE}"
         return corpo
 
     async def _accepted_media(self, messages: list[VMessage]) -> AcceptedMedia:
@@ -449,7 +466,7 @@ class OllamaChatClient:
         return await resolve_native_media(self.media_model_id)
 
     @staticmethod
-    def _mensagem_da_resposta(corpo: dict) -> dict:
+    def _mensagem_da_resposta(corpo: JsonObject) -> JsonObject:
         mensagem = corpo.get("message")
         if not isinstance(mensagem, dict):
             msg = (
@@ -481,18 +498,18 @@ class OllamaChatClient:
         except OllamaResponseError as error:
             if not tools or not _is_retryable_tool_call_error(error):
                 raise
-            retry = {**corpo, "options": {**corpo["options"], "temperature": 0.0}}
+            retry = _with_zero_temperature(corpo)
             resposta = await self.client.post_json("/api/chat", retry)
         mensagem = self._mensagem_da_resposta(resposta)
 
-        texto = mensagem.get("content") or ""
-        chamadas = _parse_tool_calls(mensagem.get("tool_calls") or [])
+        texto = text_or_empty(mensagem.get("content"))
+        chamadas = _parse_tool_calls(objects_in(mensagem.get("tool_calls")))
         if not chamadas:
             chamadas = _parse_textual_tool_calls(texto)
             if chamadas:
                 texto = ""
         content: list[ContentBlock] = []
-        raciocinio = mensagem.get("thinking")
+        raciocinio = text_or_empty(mensagem.get("thinking"))
         if raciocinio:
             content.append(ContentBlock(kind="reasoning", reasoning_text=raciocinio))
         if texto:
@@ -528,20 +545,22 @@ class OllamaChatClient:
         while True:
             try:
                 async for evento in self.client.stream_ndjson("/api/chat", corpo):
-                    mensagem = evento.get("message") or {}
+                    mensagem = object_or_empty(evento.get("message"))
 
-                    raciocinio = mensagem.get("thinking")
+                    raciocinio = text_or_empty(mensagem.get("thinking"))
                     if raciocinio:
                         yield VMessageChunk(delta_reasoning=raciocinio)
 
-                    texto = mensagem.get("content")
+                    texto = text_or_empty(mensagem.get("content"))
                     if texto:
                         if tools:
                             texto_pendente.append(texto)
                         else:
                             yield VMessageChunk(delta_text=texto)
 
-                    for chamada in _parse_tool_calls(mensagem.get("tool_calls") or []):
+                    for chamada in _parse_tool_calls(
+                        objects_in(mensagem.get("tool_calls"))
+                    ):
                         # Ollama não fragmenta argumentos de tool call — chega
                         # sempre completo num único chunk, igual ao Gemini.
                         yield VMessageChunk(
@@ -559,8 +578,8 @@ class OllamaChatClient:
                         proximo_index += 1
 
                     if evento.get("done"):
-                        entrada = int(evento.get("prompt_eval_count") or 0)
-                        saida = int(evento.get("eval_count") or 0)
+                        entrada = int_or_zero(evento.get("prompt_eval_count"))
+                        saida = int_or_zero(evento.get("eval_count"))
                         if entrada or saida:
                             yield VMessageChunk(
                                 usage={
@@ -574,7 +593,7 @@ class OllamaChatClient:
                 if tentativa or not tools or not _is_retryable_tool_call_error(error):
                     raise
                 tentativa += 1
-                corpo = {**corpo, "options": {**corpo["options"], "temperature": 0.0}}
+                corpo = _with_zero_temperature(corpo)
                 texto_pendente.clear()
 
         if tools and texto_pendente:

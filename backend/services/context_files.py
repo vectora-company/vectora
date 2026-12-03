@@ -22,6 +22,11 @@ import logging
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from backend.vtypes.contracts import (
+    JsonObject,
+    int_or_zero,
+)
+
 logger = logging.getLogger(__name__)
 
 # Nomes de arquivos de instrução reconhecidos na raiz do workspace.
@@ -46,7 +51,7 @@ _VECTORA_EXCLUDED_DIRS = frozenset({"graph", "buckets", "index", "cache"})
 _DEFAULT_TRUNCATE = 4000
 
 
-def parse_frontmatter(content: str) -> tuple[dict, str]:
+def parse_frontmatter(content: str) -> tuple[JsonObject, str]:
     """Extrai e parseia frontmatter YAML de um arquivo Markdown.
 
     Retorna (meta_dict, body_sem_frontmatter).
@@ -89,7 +94,7 @@ class ContextFile:
     condition: str
     tags: list[str]
     body: str
-    frontmatter: dict = field(default_factory=dict)
+    frontmatter: JsonObject = field(default_factory=dict)
 
     @classmethod
     def from_path(cls, path: Path) -> ContextFile:
@@ -101,7 +106,9 @@ class ContextFile:
         meta, body = parse_frontmatter(raw)
 
         # Aplica truncate_at ao corpo se especificado no frontmatter.
-        truncate_at = int(meta.get("truncate_at", _DEFAULT_TRUNCATE))
+        truncate_at = (
+            int_or_zero(meta.get("truncate_at", _DEFAULT_TRUNCATE)) or _DEFAULT_TRUNCATE
+        )
         if len(body) > truncate_at:
             body = body[:truncate_at] + "\n\n[... truncado ...]"
 
@@ -124,10 +131,7 @@ class ContextFile:
         file_type = str(meta.get("type") or "context")
 
         raw_weight = meta.get("weight", 0)
-        try:
-            weight = int(raw_weight)
-        except (TypeError, ValueError):
-            weight = 0
+        weight = int_or_zero(raw_weight)
 
         enabled_raw = meta.get("enabled", True)
         enabled = (

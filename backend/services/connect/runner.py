@@ -21,6 +21,7 @@ from backend.services.gateway.messaging import (
     handle_incoming_message,
 )
 from backend.vtypes.context import ctx_from_config
+from backend.vtypes.contracts import JsonObject
 from backend.vtypes.message import MessageRole, text_message
 
 logger = logging.getLogger(__name__)
@@ -65,7 +66,7 @@ async def run_agent_for_thread(thread_id: str, text: str) -> str:
         parent_message_id=parent_id,
     )
 
-    configurable = {
+    configurable: JsonObject = {
         "thread_id": thread_id,
         "user_id": "local",
         "permission_mode": _EXTERNAL_PERMISSION_MODE,

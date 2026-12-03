@@ -40,9 +40,9 @@ from backend.services.tray import has_display
 logger = logging.getLogger(__name__)
 
 _proc: asyncio.subprocess.Process | None = None
-_log_task: asyncio.Task | None = None
-_watch_task: asyncio.Task | None = None
-_window_task: asyncio.Task | None = None
+_log_task: asyncio.Task[None] | None = None
+_watch_task: asyncio.Task[None] | None = None
+_window_task: asyncio.Task[None] | None = None
 _startup_failed = False
 _spawn_lock = LazyLock()
 _backend_shutdown_callback: Callable[[], None] | None = None

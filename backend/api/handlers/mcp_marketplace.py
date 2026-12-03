@@ -22,6 +22,8 @@ from pydantic import BaseModel
 from backend.context_graph.security import validate_url
 from backend.services import extension_trust, mcp_policy, registry_client
 from backend.services.importers import preview_mcp_config
+from backend.vtypes.contracts import JsonObject
+from backend.vtypes.services import McpImportPreview
 
 if TYPE_CHECKING:
     from backend.workspace.plugins import McpServer
@@ -45,7 +47,7 @@ async def _audit_policy(request: Request, action: str, success: bool) -> None:
             metadata={"workspace_id": request.query_params.get("workspace_id", "")},
             target_type="mcp_policy",
         )
-    except Exception as exc:
+    except Exception:
         logger.debug("mcp_policy: auditoria indisponível", extra={"action": action})
 
 
@@ -124,7 +126,7 @@ class UninstallRequest(BaseModel):
 
 
 class ImportPreviewRequest(BaseModel):
-    payload: dict
+    payload: JsonObject
 
 
 class PolicyRequest(BaseModel):
@@ -195,7 +197,7 @@ async def list_registry() -> list[MCPConnector]:
 
 async def install_mcp(
     req: InstallRequest, user_id: str = "local", request: Request | None = None
-) -> dict:
+) -> JsonObject:
     connector = next((c for c in await list_registry() if c.id == req.mcp_id), None)
     if connector is None:
         return {
@@ -265,7 +267,7 @@ async def install_mcp(
         }
 
 
-async def uninstall_mcp(req: UninstallRequest, user_id: str = "local") -> dict:
+async def uninstall_mcp(req: UninstallRequest, user_id: str = "local") -> JsonObject:
     try:
         from backend.workspace import plugins
 
@@ -300,7 +302,7 @@ def _require_policy_admin(request: Request) -> str:
 
 
 @router.get("/policy")
-async def get_policy(request: Request) -> dict:
+async def get_policy(request: Request) -> JsonObject:
     _require_policy_admin(request)
     return {
         "version": mcp_policy.policy_version(),
@@ -309,7 +311,7 @@ async def get_policy(request: Request) -> dict:
 
 
 @router.put("/policy")
-async def put_policy(body: PolicyRequest, request: Request) -> dict:
+async def put_policy(body: PolicyRequest, request: Request) -> JsonObject:
     user_id = _require_policy_admin(request)
     if body.scope == "workspace":
         from backend.api.handlers.workspaces import require_workspace_access
@@ -336,7 +338,7 @@ async def put_policy(body: PolicyRequest, request: Request) -> dict:
 
 
 @router.delete("/policy")
-async def delete_policy(body: PolicyRequest, request: Request) -> dict:
+async def delete_policy(body: PolicyRequest, request: Request) -> JsonObject:
     _require_policy_admin(request)
     removed = mcp_policy.remove_rule(body.scope, workspace_id=body.workspace_id)
     await _audit_policy(request, "remove", removed)
@@ -411,18 +413,18 @@ async def get_registry_status() -> registry_client.RegistryStatus:
 
 
 @router.post("/install")
-async def post_install(req: InstallRequest, request: Request) -> dict:
+async def post_install(req: InstallRequest, request: Request) -> JsonObject:
     req.target = _authorized_target(request, req.scope, req.target, req.workspace_id)
     return await install_mcp(req, _req_user_id(request), request)
 
 
 @router.post("/uninstall")
-async def post_uninstall(req: UninstallRequest, request: Request) -> dict:
+async def post_uninstall(req: UninstallRequest, request: Request) -> JsonObject:
     req.target = _authorized_target(request, req.scope, req.target, req.workspace_id)
     return await uninstall_mcp(req, _req_user_id(request))
 
 
 @router.post("/import/preview")
-async def preview_import(req: ImportPreviewRequest) -> dict:
+async def preview_import(req: ImportPreviewRequest) -> McpImportPreview:
     """Return a non-executing import preview; secrets and commands are data only."""
     return preview_mcp_config(req.payload)

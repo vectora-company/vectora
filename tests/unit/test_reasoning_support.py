@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
+from pathlib import Path
+
 import httpx
 import pytest
 
@@ -10,7 +13,7 @@ from backend.engine.conversation_loop import (
     _strip_reasoning_blocks,
     run_conversation,
 )
-from backend.engine.stream_events import ReasoningChunk
+from backend.engine.stream_events import EngineEvent, ReasoningChunk
 from backend.llm.anthropic.chat_client import AnthropicChatClient
 from backend.llm.anthropic.client import AnthropicClient
 from backend.llm.google.chat_client import (
@@ -29,7 +32,11 @@ from backend.llm.reasoning import (
 from backend.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools.context import ToolContext
-from backend.tools.registry import ToolRegistry
+from backend.tools.registry import ToolRegistry, ToolSpec
+from backend.vtypes.contracts import (
+    JsonObject,
+    as_int,
+)
 from backend.vtypes.message import (
     ContentBlock,
     MessageRole,
@@ -37,6 +44,7 @@ from backend.vtypes.message import (
     VMessageChunk,
     text_message,
 )
+from tests.json_values import dig
 
 
 @pytest.fixture(autouse=True)
@@ -78,7 +86,7 @@ def test_anthropic_payload_enables_thinking_only_with_effort() -> None:
 
     assert "thinking" not in without_effort
     assert with_effort["thinking"] == {"type": "enabled", "budget_tokens": 8192}
-    assert with_effort["max_tokens"] >= 8192 + 4096
+    assert as_int(with_effort["max_tokens"]) >= 8192 + 4096
     assert "temperature" not in with_effort
 
 
@@ -150,7 +158,7 @@ async def test_openai_stream_emits_reasoning_summary() -> None:
 
 
 def test_gemini_separates_thoughts_from_answer() -> None:
-    parts = [
+    parts: list[JsonObject] = [
         {"text": "primeiro penso", "thought": True},
         {"text": "resposta"},
     ]
@@ -160,8 +168,10 @@ def test_gemini_separates_thoughts_from_answer() -> None:
 
 async def test_gemini_stream_emits_thought_chunk() -> None:
     class _Fake:
-        async def stream_generate_content(self, model: str, payload: dict):
-            assert payload["generationConfig"]["thinkingConfig"]["includeThoughts"]
+        async def stream_generate_content(
+            self, model: str, payload: JsonObject
+        ) -> AsyncIterator[JsonObject]:
+            assert dig(payload, "generationConfig", "thinkingConfig", "includeThoughts")
             yield {
                 "candidates": [
                     {
@@ -212,18 +222,30 @@ def test_reasoning_chunk_becomes_sse_event() -> None:
 
 class _ThinkingClient:
     async def agenerate(
-        self, messages, *, tools=None, temperature=None, max_tokens=None
-    ):
+        self,
+        messages: list[VMessage],
+        *,
+        tools: list[ToolSpec] | None = None,
+        temperature: float | None = None,
+        max_tokens: int | None = None,
+    ) -> VMessage:
         raise NotImplementedError
 
-    async def astream(self, messages, *, tools=None, temperature=None, max_tokens=None):
+    async def astream(
+        self,
+        messages: list[VMessage],
+        *,
+        tools: list[ToolSpec] | None = None,
+        temperature: float | None = None,
+        max_tokens: int | None = None,
+    ) -> AsyncIterator[VMessageChunk]:
         yield VMessageChunk(delta_reasoning="analiso ")
         yield VMessageChunk(delta_reasoning="o pedido")
         yield VMessageChunk(delta_text="pronto")
 
 
 @pytest.fixture
-async def session_store(tmp_path):
+async def session_store(tmp_path: Path) -> AsyncIterator[SessionStore]:
     pool = AsyncConnectionPool(str(tmp_path / "reasoning.db"), min_size=1, max_size=2)
     await pool.open()
     store = SessionStore(pool)
@@ -235,14 +257,14 @@ async def session_store(tmp_path):
         await pool.close()
 
 
-async def test_loop_emits_and_persists_reasoning(session_store) -> None:
+async def test_loop_emits_and_persists_reasoning(session_store: SessionStore) -> None:
     ctx = ToolContext(user_id="alice", thread_id="thread-r")
     await session_store.append_message(
         "thread-r", text_message(MessageRole.USER, "ajude")
     )
-    events: list[object] = []
+    events: list[EngineEvent] = []
 
-    async def on_event(event: object) -> None:
+    async def on_event(event: EngineEvent) -> None:
         events.append(event)
 
     result = await run_conversation(

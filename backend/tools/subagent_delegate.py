@@ -16,7 +16,9 @@ from __future__ import annotations
 import logging
 import re
 from dataclasses import replace
-from typing import TYPE_CHECKING, Any
+from typing import (
+    TYPE_CHECKING,
+)
 
 from backend.engine.subagents import SubagentSpec, run_subagent
 from backend.tools.context import ToolContext
@@ -24,8 +26,6 @@ from backend.tools.registry import ToolExtras, vtool
 from backend.vtypes.ids import CorrelationId
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
-
     from backend.engine.conversation_loop import LoopConfig
     from backend.engine.guardrails import TurnBudget
     from backend.engine.stream_events import EventSink
@@ -33,7 +33,7 @@ if TYPE_CHECKING:
     from backend.llm.base import ChatClient
     from backend.persistence.native.session_store import SessionStore
     from backend.services.policy_compiler import PolicySnapshot
-    from backend.vtypes.message import VMessage
+    from backend.vtypes.engine import ApprovalPredicate
 
 logger = logging.getLogger(__name__)
 
@@ -101,10 +101,7 @@ class SubagentDeps:
         chat_client: ChatClient,
         config: LoopConfig | None = None,
         on_event: EventSink | None = None,
-        should_require_approval: Callable[
-            [str, ToolContext, dict[str, Any], list[VMessage]], bool
-        ]
-        | None,
+        should_require_approval: ApprovalPredicate | None,
         turn_budget: TurnBudget | None = None,
         liveness: LivenessConfig | None = None,
         policy_snapshot: PolicySnapshot | None = None,
