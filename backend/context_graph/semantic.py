@@ -1,6 +1,6 @@
-"""Extração semântica do Context Graph via LLM do Vectora.
+"""Extração semântica do Context Graph via LLM da Vectora.
 
-Substitui o transporte LLM do context graph pela stack nativa do Vectora:
+Substitui o transporte LLM do context graph pela stack nativa da Vectora:
 ``load_native_llm()`` + ``agenerate()`` async, com ``VMessage``. Mantém o
 prompt de extração, o parsing robusto de JSON, o chunking por tokens e o
 retry/bisect adaptativo.
@@ -342,7 +342,7 @@ async def _call_llm_async(
     model_id: str,
     deep: bool = False,
 ) -> SemanticFragment:
-    """Chama o LLM do Vectora de forma assíncrona e parseia o resultado."""
+    """Chama o LLM da Vectora de forma assíncrona e parseia o resultado."""
     from backend.llm.provider_fallback import (
         QuotaExhaustedError,
         try_with_fallback,
@@ -603,7 +603,7 @@ async def extract_semantic(
     max_bisect_depth: int = 3,
     concurrency: int = 4,
 ) -> SemanticFragment:
-    """Extrai nós/arestas semânticos de uma lista de arquivos usando o LLM do Vectora.
+    """Extrai nós/arestas semânticos de uma lista de arquivos usando o LLM da Vectora.
 
     Chunks em paralelo via asyncio.gather (limitado por ``concurrency``).
     Retry/bisect adaptativo por chunk truncado ou contexto excedido.

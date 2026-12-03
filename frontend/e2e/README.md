@@ -1,6 +1,6 @@
 # Testes E2E (Playwright)
 
-Testes de browser real do chat do Vectora. Cobrem os fluxos que só fazem
+Testes de browser real do chat da Vectora. Cobrem os fluxos que só fazem
 sentido com a stack inteira de pé:
 
 - **`streaming.spec.ts`** — a resposta do assistente é renderizada
@@ -60,7 +60,7 @@ VECTORA_ELECTRON_CDP_PORT=9222 pnpm --dir frontend test:e2e
 VECTORA_ELECTRON_CDP_PORT=9222 pnpm --dir frontend test:e2e:ui
 ```
 
-A porta CDP deve ser a mesma usada ao iniciar o Vectora. Os testes conectam à
+A porta CDP deve ser a mesma usada ao iniciar a Vectora. Os testes conectam à
 janela Electron e navegam pela origem `vectora-app://app/`, exercitando o
 Chromium e o renderer que o app realmente distribui.
 

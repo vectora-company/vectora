@@ -344,7 +344,7 @@ def _confine(path: str, ctx: ToolContext) -> tuple[Path | None, str]:
     if resolved is None:
         return None, (
             f"Error: Path '{path}' fora do workspace '{root}'. "
-            "O Vectora só pode acessar arquivos dentro da pasta confiável."
+            "A Vectora só pode acessar arquivos dentro da pasta confiável."
         )
     if is_sensitive_path(resolved):
         return None, (

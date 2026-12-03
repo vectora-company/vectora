@@ -175,7 +175,7 @@ class CodespaceTransport:
             return RunResult(
                 exit_code=127,
                 stdout="",
-                stderr="GitHub CLI (gh) não encontrado no host do Vectora.",
+                stderr="GitHub CLI (gh) não encontrado no host da Vectora.",
             )
         if not started:
             return RunResult(

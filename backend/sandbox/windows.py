@@ -24,7 +24,7 @@ logger = logging.getLogger(__name__)
 
 #: Variáveis de ambiente consideradas seguras/essenciais pra um subprocesso
 #: Python (e seus filhos) rodarem no Windows. Tudo o mais — API keys, tokens,
-#: segredos do Vectora — é descartado na hora de montar o ambiente "soft".
+#: segredos da Vectora — é descartado na hora de montar o ambiente "soft".
 _MINIMAL_ENV_KEYS: frozenset[str] = frozenset(
     {
         "SYSTEMROOT",

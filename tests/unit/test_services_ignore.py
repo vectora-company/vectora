@@ -316,7 +316,7 @@ class TestVectoraStateDirExemption:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """`walk_files` varre o interior de `.vectora` mesmo com `.vectora/`
-        no `.gitignore` — o plano/memória do Vectora nunca é podado."""
+        no `.gitignore` — o plano/memória da Vectora nunca é podado."""
         import os as os_module
 
         (tmp_path / ".gitignore").write_text(".vectora/\n")

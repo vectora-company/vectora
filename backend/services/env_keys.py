@@ -14,7 +14,7 @@ from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
-#: Env vars de LLM/search conhecidas pelo Vectora — qualquer uma delas
+#: Env vars de LLM/search conhecidas pela Vectora — qualquer uma delas
 #: setada via `/envs` (não só via `/admin/api-keys`) precisa valer
 #: imediatamente na próxima chamada ao provider, sem restart.
 KNOWN_LLM_ENV_KEYS: frozenset[str] = frozenset(
@@ -28,7 +28,7 @@ KNOWN_LLM_ENV_KEYS: frozenset[str] = frozenset(
     }
 )
 
-#: Credenciais das plataformas do Vectora Connect. Seguem o mesmo caminho das
+#: Credenciais das plataformas da Vectora Connect. Seguem o mesmo caminho das
 #: keys de LLM (arquivo + `os.environ`) porque os adapters rodam dentro do
 #: processo do backend e leem `os.environ` — sem isso, salvar o token na UI
 #: gravaria o override no banco e o bot continuaria offline até o próximo boot.

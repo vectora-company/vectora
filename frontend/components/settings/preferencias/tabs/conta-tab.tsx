@@ -3,7 +3,7 @@
 /**
  * ContaTab
  *
- * Tudo o que é da pessoa que usa o Vectora: perfil (nome, usuário, role e a
+ * Tudo o que é da pessoa que usa a Vectora: perfil (nome, usuário, role e a
  * identidade local), segurança, assinatura e informações do app. O nome é
  * editável inline (PATCH /auth/me) e aceita UTF-8 livre, espaços e acentos.
  * O botão de mudar senha continua placeholder.

@@ -544,7 +544,7 @@ async function killStaleBackend(): Promise<void> {
     (await unixSocketIsActive(path.join(runtimeHome, "vectora.sock")))
   ) {
     throw new Error(
-      `Outra instância do Vectora já está usando ${runtimeHome}. Feche-a antes de iniciar esta.`,
+      `Outra instância da Vectora já está usando ${runtimeHome}. Feche-a antes de iniciar esta.`,
     );
   }
   let raw: string;
@@ -1057,7 +1057,7 @@ function activateMainWindow(reason: string, visible: boolean): void {
   window.show();
   window.focus();
   app.focus();
-  console.info("Janela do Vectora ativada", {
+  console.info("Janela da Vectora ativada", {
     reason,
     visible: window.isVisible(),
     focused: window.isFocused(),
@@ -1139,7 +1139,7 @@ function createWindow(options: { visible?: boolean } = {}): void {
   mainWindow.webContents.on(
     "did-fail-load",
     (_event, code, description, url, isMainFrame) => {
-      console.error("Falha ao carregar a interface do Vectora", {
+      console.error("Falha ao carregar a interface da Vectora", {
         code,
         description,
         url,
@@ -1148,7 +1148,7 @@ function createWindow(options: { visible?: boolean } = {}): void {
     },
   );
   mainWindow.webContents.on("render-process-gone", (_event, details) => {
-    console.error("Renderer do Vectora encerrou", details);
+    console.error("Renderer da Vectora encerrou", details);
   });
   mainWindow.webContents.on(
     "console-message",
@@ -1202,7 +1202,7 @@ function createWindow(options: { visible?: boolean } = {}): void {
   );
   mainWindow.once("closed", () => clearTimeout(visibilityFallback));
   void mainWindow.loadURL(`${APP_SCHEME}://app/`).catch((error) => {
-    console.error("Falha ao iniciar a interface do Vectora", error);
+    console.error("Falha ao iniciar a interface da Vectora", error);
   });
   mainWindow.on("closed", () => {
     mainWindow = null;
@@ -1527,7 +1527,7 @@ function registerIpc(): void {
       const archivePath = path.resolve(selectedPath);
       const extension = path.extname(archivePath).toLowerCase();
       if (extension !== ".zip" && extension !== ".gz") {
-        throw new Error("Selecione um backup ZIP ou GZIP do Vectora.");
+        throw new Error("Selecione um backup ZIP ou GZIP da Vectora.");
       }
       const stats = await fs.promises.stat(archivePath);
       if (!stats.isFile())

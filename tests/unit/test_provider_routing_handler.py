@@ -2513,7 +2513,7 @@ class TestCatalogoOpenRouterComFallback:
     """Rede fora não pode devolver catálogo vazio.
 
     Lista vazia faz o seletor de modelo aparecer sem nenhuma opção, o que o
-    usuário lê como "o Vectora não suporta OpenRouter" em vez de "estou sem
+    usuário lê como "a Vectora não suporta OpenRouter" em vez de "estou sem
     internet". O Hermes resolve com uma lista embutida
     (`hermes_cli/models.py:1478`) — mesmo padrão aqui.
     """

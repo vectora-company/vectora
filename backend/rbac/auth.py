@@ -1,4 +1,4 @@
-"""Serviço de autenticação e identidade do Vectora.
+"""Serviço de autenticação e identidade da Vectora.
 
 Responsável por:
 - Definição dos modelos de identidade (User, Role, Credentials)

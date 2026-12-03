@@ -89,7 +89,7 @@ class Contribution(BaseModel):
         if not _CONTRIBUTION_ID_PATTERN.match(value):
             raise ValueError("id de contribuição inválido")
         if value == RESERVED_PREFIX or value.startswith(f"{RESERVED_PREFIX}-"):
-            raise ValueError("id de contribuição reservado ao Vectora")
+            raise ValueError("id de contribuição reservado à Vectora")
         return value
 
 

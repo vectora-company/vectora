@@ -38,7 +38,7 @@ _LAST_LOADED_ENV_VALUES: dict[str, str] = {}
 
 
 def _default_vectora_home() -> Path:
-    """Resolve o diretório base do Vectora a partir de ``VECTORA_HOME``, se setado.
+    """Resolve o diretório base da Vectora a partir de ``VECTORA_HOME``, se setado.
 
     Usado como default do campo ``vectora_home`` e pelo bootstrap de
     ``_load_environment_hierarchy`` (roda dentro do ``__init__`` do próprio
@@ -110,7 +110,7 @@ class Settings(BaseSettings):
     """Janela de contexto (`options.num_ctx`) enviada em toda chamada de chat.
 
     Sem isso o Ollama usa o default do servidor (variável por VRAM/Modelfile,
-    tipicamente bem menor) — o Vectora não tinha controle nenhum sobre o
+    tipicamente bem menor) — a Vectora não tinha controle nenhum sobre o
     tamanho de contexto disponível pro uso agêntico, que exige janela grande.
     """
 
@@ -260,7 +260,7 @@ class Settings(BaseSettings):
     em HTTPS.
 
     `crypto.randomUUID`, clipboard, service worker e outras APIs do browser
-    exigem Secure Context — acessando o Vectora por IP de LAN/Tailscale via
+    exigem Secure Context — acessando a Vectora por IP de LAN/Tailscale via
     http:// elas não existem. Com cert + key configurados, o uvicorn sobe
     direto em https://.
 
@@ -462,7 +462,7 @@ class Settings(BaseSettings):
 
     # ── Decision Models / SystemOne (JEV & Clef) ──────────────────────────────
     systemone_enabled: bool = False
-    """Habilita ou desabilita o uso de Decision Models no Vectora."""
+    """Habilita ou desabilita o uso de Decision Models na Vectora."""
 
     evaluation_recording_enabled: bool = False
     """Persist redacted model inputs for explicit Evaluation Lab exports."""
@@ -831,7 +831,7 @@ class Settings(BaseSettings):
         1. .env (project local)              ← overrides everything (API keys, explicit config)
         2. ~/.vectora/.env (user secrets)    ← API keys do usuário (setup wizard)
         3. ~/.vectora/settings.json          ← preferências de runtime (provider ativo, model)
-        4. defaults.env (embedded package)   ← valores padrão do Vectora
+        4. defaults.env (embedded package)   ← valores padrão da Vectora
         5. OS environment (already loaded)   ← variáveis de sistema
 
         Separação: settings.json armazena preferências não-secretas (provider, model,

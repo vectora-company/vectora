@@ -326,7 +326,7 @@ class OllamaConnectionTestResponse(BaseModel):
 
 
 class OllamaRuntimeStatus(BaseModel):
-    """Estado observável do runtime Ollama gerenciado pelo Vectora."""
+    """Estado observável do runtime Ollama gerenciado pela Vectora."""
 
     installed: bool
     managed: bool = False
@@ -817,7 +817,7 @@ async def discover_ollama_models() -> OllamaDiscoveryResponse:
 
 
 def _ollama_executable() -> Path | None:
-    """Localiza Ollama externo ou o runtime gerenciado pelo Vectora."""
+    """Localiza Ollama externo ou o runtime gerenciado pela Vectora."""
     candidates: list[Path] = []
     path_candidate = shutil.which("ollama")
     if path_candidate:
@@ -860,7 +860,7 @@ def _ollama_asset_name(system: str, machine: str) -> str | None:
             "aarch64": "arm64",
         }.get(normalized_machine)
         return f"ollama-linux-{linux_arch}.tar.zst" if linux_arch else None
-    # O suporte macOS do Vectora é restrito a Apple Silicon.
+    # O suporte macOS da Vectora é restrito a Apple Silicon.
     if system == "Darwin" and normalized_machine in {"arm64", "aarch64"}:
         return "ollama-darwin.tgz"
     return None
@@ -914,7 +914,7 @@ def _extract_ollama_archive(archive: Path, destination_root: Path) -> list[str]:
 
 
 async def _install_ollama_native_release() -> Path:
-    """Instala pacote Linux/macOS oficial no diretório privado do Vectora."""
+    """Instala pacote Linux/macOS oficial no diretório privado da Vectora."""
     global _ollama_install_downloaded, _ollama_install_total
     system, machine = platform.system(), platform.machine()
     asset_name = _ollama_asset_name(system, machine)
@@ -2149,14 +2149,14 @@ async def set_llamacpp_mode(
 @router.get("/llamacpp/sidecar/status")
 @router.get("/llama-cpp/sidecar/status", include_in_schema=False)
 async def get_llamacpp_sidecar_status() -> LlamacppStatus:
-    """Expõe apenas o estado do processo gerenciado pelo Vectora."""
+    """Expõe apenas o estado do processo gerenciado pela Vectora."""
     from backend.services.llamacpp_sidecar import llamacpp_status
 
     return llamacpp_status()
 
 
 async def _read_dmr_managed_models() -> list[str]:
-    """Referências que o Vectora registrou no manifesto do Model Runner."""
+    """Referências que a Vectora registrou no manifesto do Model Runner."""
     try:
         manifest = await _read_json_file_async(_dmr_manifest_path())
     except (FileNotFoundError, json.JSONDecodeError):
@@ -2453,7 +2453,7 @@ async def stop_ollama_runtime(_: ProviderAdmin) -> OllamaRuntimeStatus:
         or _managed_ollama_process.returncode is not None
     ):
         raise HTTPException(
-            status_code=409, detail="Ollama não está sob gerenciamento do Vectora"
+            status_code=409, detail="Ollama não está sob gerenciamento da Vectora"
         )
     await stop_managed_ollama()
     return await ollama_runtime_status()
@@ -4307,7 +4307,7 @@ async def check_llamacpp_runtime(
     body: LlamaCppRuntimeRequest,
     _: ProviderAdmin,
 ) -> JsonObject:
-    """Testa ``--version`` apenas em um runtime gerenciado pelo Vectora."""
+    """Testa ``--version`` apenas em um runtime gerenciado pela Vectora."""
     requested = Path(body.path).expanduser().resolve()
     runtime_root = _llamacpp_runtime_root()
     if runtime_root not in requested.parents:
@@ -4591,7 +4591,7 @@ async def discover_openrouter_models(
     await _ensure_openrouter_catalog_cached(client)
     if not _catalog_cache["models"]:
         # Sem rede e sem cache: a lista embutida é o que impede o seletor de
-        # aparecer vazio, que o usuário lê como "o Vectora não suporta
+        # aparecer vazio, que o usuário lê como "a Vectora não suporta
         # OpenRouter" em vez de "estou sem internet". Não é gravada no
         # cache — a próxima tentativa tem que buscar o catálogo real, não se
         # dar por satisfeita com a lista curta.

@@ -1,4 +1,4 @@
-"""Routers REST/SSE da API do Vectora — um módulo por domínio.
+"""Routers REST/SSE da API da Vectora — um módulo por domínio.
 
 Cada submódulo expõe um `router: APIRouter` (e, em alguns casos, routers
 auxiliares) montados em `src.api.server.create_app()`. Reexporta todos aqui

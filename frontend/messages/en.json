@@ -1461,7 +1461,7 @@
   "provider_routing_llamacpp_start": "Start llama.cpp",
   "provider_routing_llamacpp_status": "llama.cpp: {status}",
   "provider_routing_llamacpp_stop": "Stop llama.cpp",
-  "provider_routing_llamacpp_subtitle": "Servidor OpenAI-compatible local. O Vectora não hospeda binários nem pesos.",
+  "provider_routing_llamacpp_subtitle": "Servidor OpenAI-compatible local. A Vectora não hospeda binários nem pesos.",
   "provider_routing_llamacpp_test": "Test connection",
   "provider_routing_llamacpp_title": "llama.cpp",
   "provider_routing_llamacpp_uninstall": "Uninstall llama.cpp",

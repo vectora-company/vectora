@@ -3,7 +3,7 @@
 /**
  * Menu de clique direito minimalista para o painel Git (arquivos e commits).
  *
- * O Vectora não traz `@radix-ui/react-context-menu`; este componente leve
+ * A Vectora não traz `@radix-ui/react-context-menu`; este componente leve
  * posiciona um menu flutuante no cursor e fecha em clique fora / Escape /
  * scroll. Uso:
  *

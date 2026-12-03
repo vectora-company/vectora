@@ -1,6 +1,6 @@
 /**
  * "Abrir com Vectora": as associações de arquivo do instalador cobrem tudo que o
- * app trata como anexo e o Vectora nunca vira o aplicativo padrão de um tipo.
+ * app trata como anexo e a Vectora nunca vira o aplicativo padrão de um tipo.
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -73,13 +73,13 @@ describe("fileAssociations do electron-builder", () => {
     }
   });
 
-  it("o Vectora é só uma opção: toda associação tem rank Alternate no macOS", () => {
+  it("a Vectora é só uma opção: toda associação tem rank Alternate no macOS", () => {
     for (const entry of associations) {
       expect(entry.rank, JSON.stringify(entry)).toBe("Alternate");
     }
   });
 
-  it("mantém o protocolo vectora:// e oferece o Vectora para pastas no Linux", () => {
+  it("mantém o protocolo vectora:// e oferece a Vectora para pastas no Linux", () => {
     expect(config.protocols?.flatMap((entry) => entry.schemes)).toContain(
       "vectora",
     );
@@ -88,7 +88,7 @@ describe("fileAssociations do electron-builder", () => {
 });
 
 describe("menu de contexto de pastas", () => {
-  it("no macOS, o Vectora é visualizador alternativo de public.folder", () => {
+  it("no macOS, a Vectora é visualizador alternativo de public.folder", () => {
     const folder = config.mac?.extendInfo?.CFBundleDocumentTypes?.find(
       (entry) =>
         (entry.LSItemContentTypes as string[] | undefined)?.includes(

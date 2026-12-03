@@ -276,7 +276,7 @@ async def validate_license_async(*, force: bool = False) -> LicenseStatusInfo:
 
     ``VECTORA_LICENSE_BYPASS=1`` pula a validação inteira (modo dev).
 
-    Sem ``VECTORA_TOKEN`` configurado, o Vectora roda no tier ``free``
+    Sem ``VECTORA_TOKEN`` configurado, a Vectora roda no tier ``free``
     (uso local solo, sem conta) — não é mais erro. Só levanta
     ``LicenseError`` quando HÁ um token mas ele é inválido/expirado/
     revogado, ou quando a validação remota falha sem cache utilizável.
@@ -359,7 +359,7 @@ def write_config_section(
     ``[<section>]``), preservando demais seções e chaves.
 
     Usado para ``[license]`` (token) e ``[server]`` (config admin) — todo
-    estado de configuração do Vectora vive em SQLite/JSON/TOML, **nunca** em
+    estado de configuração da Vectora vive em SQLite/JSON/TOML, **nunca** em
     Postgres, mesmo no modo de armazenamento "complete" (ver
     ``src/storage/factory.py``).
 

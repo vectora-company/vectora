@@ -29,7 +29,7 @@ export interface VectoraDesktopBridge {
   readonly appVersion: string;
   /** Abre uma URL no navegador padrão (Stripe portal, dashboard, docs). */
   openExternal: (url: string) => Promise<void>;
-  /** Valida um arquivo de backup escolhido pelo gerenciador do Vectora. */
+  /** Valida um arquivo de backup escolhido pelo gerenciador da Vectora. */
   backupInspect: (archivePath: string) => Promise<{
     version: number;
     app_version: string;

@@ -238,7 +238,7 @@ def test_whisper_embutido_recebe_audio_decodificado_pelo_ffmpeg(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Regressão: o faster-whisper 1.2.1 quebra com PyAV 19 ao decodificar o
-    arquivo; o Vectora decodifica com o ffmpeg e entrega o array ao modelo."""
+    arquivo; a Vectora decodifica com o ffmpeg e entrega o array ao modelo."""
     import sys
     import types
 

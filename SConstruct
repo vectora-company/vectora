@@ -943,9 +943,9 @@ def _action_update(target, source, env):
 
 
 def _action_docker(target, source, env):
-    """Sobe a infraestrutura do Vectora (PostgreSQL, Redis, Qdrant).
+    """Sobe a infraestrutura da Vectora (PostgreSQL, Redis, Qdrant).
 
-    O Vectora em si NÃO roda como container. O backend roda no host.
+    A Vectora em si NÃO roda como container. O backend roda no host.
     """
     probe = subprocess.run(
         ["docker", "info"],

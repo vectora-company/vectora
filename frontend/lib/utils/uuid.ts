@@ -2,7 +2,7 @@
  * UUID seguro em qualquer contexto.
  *
  * `crypto.randomUUID()` exige Secure Context (HTTPS ou `localhost`). Em
- * cenários comuns do Vectora (acesso via IP da LAN ou Tailscale por HTTP),
+ * cenários comuns da Vectora (acesso via IP da LAN ou Tailscale por HTTP),
  * Firefox/Zen disparam `TypeError: crypto.randomUUID is not a function`.
  * Nesses casos o UUID v4 vem de `crypto.getRandomValues`, disponível também
  * em contextos inseguros.

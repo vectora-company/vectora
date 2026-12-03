@@ -4,7 +4,7 @@ Cada plataforma só sobe quando a credencial correspondente existe nos env
 overrides do usuário **e** o usuário ligou o toggle explícito (`is_enabled`).
 Melhor esforço, igual `nats_sidecar`/`electron_sidecar`: falha ao iniciar um
 adapter é logada e não impede os outros nem o boot do backend — uma
-credencial de Slack errada não pode derrubar o Vectora inteiro.
+credencial de Slack errada não pode derrubar a Vectora inteiro.
 
 Antes desta feature, "credencial salva" sozinha já ligava a plataforma pra
 sempre (achado ao vivo: um token de teste esquecido em `.env` subia o

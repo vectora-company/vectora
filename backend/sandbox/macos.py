@@ -1,7 +1,7 @@
 """Backend de sandbox nativo no host macOS via `sandbox-exec` (Seatbelt) —
 paralelo a `linux.py` (bwrap), mesma filosofia de política (`SandboxPolicy`
 compartilhada), mecanismo de isolamento completamente diferente por
-natureza da plataforma, não por lacuna de implementação do Vectora.
+natureza da plataforma, não por lacuna de implementação da Vectora.
 
 Reimplementação própria (não fork), inspirada no mesmo princípio de design
 documentado em `policy.py` (referência: `akitaonrails/ai-jail`, que também
@@ -81,7 +81,7 @@ def build_seatbelt_profile(policy: SandboxPolicy, workspace_dir: str) -> str:
 
     # Rede — Seatbelt não tem granularidade de porta (diferente do Landlock
     # V4 no Linux via --allow-tcp-port); é allow/deny binário, limitação da
-    # própria API da Apple, não do Vectora.
+    # própria API da Apple, não da Vectora.
     lines.append("; Network\n")
     if policy.lockdown:
         lines.append("(deny network-outbound)\n")

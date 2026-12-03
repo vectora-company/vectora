@@ -370,7 +370,7 @@ class OpenRouterDecisionAdapter(SystemOneProvider):
     Um único adaptador serve todos os modelos de decisão do OpenRouter (JEV,
     Clef, Gemini Decision, GPT-6 Luna Decisions, Perplexity Decider, Liquid d1,
     entre outros). Perguntas e respostas são convertidas entre o formato
-    canônico do Vectora e o do OpenRouter; recusas e respostas fora do contrato
+    canônico da Vectora e o do OpenRouter; recusas e respostas fora do contrato
     viram erro, nunca uma resposta inventada.
     """
 

@@ -24,7 +24,7 @@ const VSIX_ASSET_TYPE = "Microsoft.VisualStudio.Services.VSIXPackage";
 const MAX_VSIX_BYTES = 40 * 1024 * 1024; // temas são minúsculos; isso é paranoia.
 const MAX_REDIRECTS = 5;
 const REQUEST_TIMEOUT_MS = 20_000;
-const USER_AGENT = "Vectora-Desktop";
+const USER_AGENT = "Vectora";
 
 const ID_RE = /^[\w-]+\.[\w-]+$/;
 
@@ -441,4 +441,5 @@ export const __testing = {
   readCentralDirectory,
   extractThemes,
   assertAllowedUrl,
+  userAgent: USER_AGENT,
 };

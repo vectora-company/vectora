@@ -1,6 +1,6 @@
 """Modelo de Kanban sobre ``vectora_background_tasks``.
 
-Extensão do schema existente, não um banco paralelo — o Vectora já tem
+Extensão do schema existente, não um banco paralelo — a Vectora já tem
 ``BackgroundTask`` com ``kind="subagent"`` e worktree isolado
 (``backend/scheduling/delegate.py``).
 
@@ -16,7 +16,7 @@ Três mecanismos vêm do Hermes (``hermes_cli/kanban_db.py``):
 
 Invariante de produto: delegação síncrona (``task()`` no meio da conversa)
 **não** participa do board — só background tasks. Isso já é o comportamento
-do Vectora e é o mesmo desacoplamento do Hermes.
+da Vectora e é o mesmo desacoplamento do Hermes.
 """
 
 from __future__ import annotations

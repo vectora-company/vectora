@@ -1,4 +1,4 @@
-"""FastAPI app factory do Vectora API.
+"""FastAPI app factory da Vectora API.
 
 Modos:
     chat     — API + StaticFiles da SPA (``chat/dist/``)
@@ -716,7 +716,7 @@ async def _lifespan(app: FastAPI) -> AsyncGenerator[None]:
 
             await close_all()
         except Exception:
-            logger.debug("api/server: erro ao encerrar browser do Vectora Web")
+            logger.debug("api/server: erro ao encerrar browser da Vectora Web")
         try:
             from backend.api.handlers.workspaces import close_browser_processes
 
@@ -789,7 +789,7 @@ async def _lifespan(app: FastAPI) -> AsyncGenerator[None]:
 
 
 def create_app(serve_static: bool = True) -> FastAPI:
-    """Cria e configura a aplicação FastAPI do Vectora.
+    """Cria e configura a aplicação FastAPI da Vectora.
 
     ``serve_static=False`` desliga o catch-all que serve a SPA Vite — usado
     em testes para que rotas não-API retornem 404 reais em vez de devolver
@@ -801,7 +801,7 @@ def create_app(serve_static: bool = True) -> FastAPI:
         title="Vectora API",
         version=__version__,
         description=(
-            "API de chat do Vectora — streaming via SSE, gerenciamento de threads, "
+            "API de chat da Vectora — streaming via SSE, gerenciamento de threads, "
             "autodescoberta de ferramentas."
         ),
         lifespan=_lifespan,

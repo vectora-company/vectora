@@ -1,4 +1,4 @@
-"""CLI e runners para exportação e verificação de contratos do Vectora."""
+"""CLI e runners para exportação e verificação de contratos da Vectora."""
 
 from __future__ import annotations
 

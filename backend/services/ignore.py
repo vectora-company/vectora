@@ -1,10 +1,10 @@
 """Utilitários de filtragem baseada em .gitignore e .vectoraignore via pathspec.
 
 Módulo compartilhado entre fs.py (grep, list_dir) e rag.py (ingest_docs)
-para garantir que nenhuma tool do Vectora indexe ou varra arquivos que
+para garantir que nenhuma tool da Vectora indexe ou varra arquivos que
 estejam no .gitignore ou .vectoraignore do projeto.
 
-.vectoraignore — controle dedicado para o Vectora:
+.vectoraignore — controle dedicado para a Vectora:
   - Mesmo formato gitwildmatch do .gitignore
   - Colocado na raiz do projeto (ou qualquer ancestral)
   - Combinado com .gitignore: ambos são respeitados simultaneamente
@@ -45,7 +45,7 @@ ALWAYS_SKIP_DIRS: frozenset[str] = frozenset(
     }
 )
 
-#: A pasta `.vectora` (planos/memória do Vectora) é sempre acessível — a
+#: A pasta `.vectora` (planos/memória da Vectora) é sempre acessível — a
 #: obediência ao `.gitignore` nunca pode escondê-la ou bloquear o acesso,
 #: mesmo que `.vectora/` esteja listada no `.gitignore` do projeto. Ela é o
 #: estado de runtime do próprio Vectora (plans/memory), não artefato de build
@@ -161,7 +161,7 @@ def is_ignored(path: Path, base_dir: Path, spec: pathspec.PathSpec | None) -> bo
     Returns:
         True se o arquivo deve ser ignorado, False caso contrário.
     """
-    # Camada 0 — exceção do estado do Vectora: `.vectora` (plans/memory) é
+    # Camada 0 — exceção do estado da Vectora: `.vectora` (plans/memory) é
     # sempre acessível, nunca ignorada por .gitignore/.vectoraignore.
     if any(part in ALWAYS_ALLOW_DIRS for part in path.parts):
         return False
@@ -238,7 +238,7 @@ def walk_files(
         # Poda in-place: os.walk não desce em dirs removidos de dirnames.
         kept: list[str] = []
         for d in dirnames:
-            # `.vectora` (estado do Vectora) e tudo que está DENTRO dela é
+            # `.vectora` (estado da Vectora) e tudo que está DENTRO dela é
             # sempre varrido — nunca podado por .gitignore/.vectoraignore,
             # mesmo que `.vectora/` esteja listada neles. Cobre tanto o
             # diretório `.vectora` em si quanto os subdirs (plans/, memory/)

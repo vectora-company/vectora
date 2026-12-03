@@ -13,7 +13,7 @@ function warnIfHomeNotIsolated(): void {
   console.warn(
     "\n⚠️  VECTORA_HOME não está setado neste shell.\n" +
       "   Confirme que o processo Electron e o backend conectado também usam um VECTORA_HOME isolado;\n" +
-      "   esta suíte cria usuários e dados reais no armazenamento do Vectora.\n",
+      "   esta suíte cria usuários e dados reais no armazenamento da Vectora.\n",
   );
 }
 

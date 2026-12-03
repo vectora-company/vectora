@@ -10,7 +10,7 @@ do workspace).
 
 Nenhum dos dois produtos de referência resolve o problema completo sozinho:
 o Hermes bloqueia por assinatura mas não diferencia origem confiável de
-hostil; o Paperclip envelopa mas não escaneia AGENTS.md/SKILL.md. O Vectora
+hostil; o Paperclip envelopa mas não escaneia AGENTS.md/SKILL.md. A Vectora
 combina os dois pontos.
 """
 

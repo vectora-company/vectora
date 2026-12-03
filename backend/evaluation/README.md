@@ -148,7 +148,7 @@ são colapsados no resultado geral do smoke; assim um app que abriu pode mostrar
 separadamente uma dependência opcional ausente ou com falha. O marcador não
 inclui valores de configuração nem credenciais.
 
-O relatório também captura versão do Vectora, Electron, Chromium, release do
+O relatório também captura versão da Vectora, Electron, Chromium, release do
 sistema operacional e SHA embutido no build. O indicador `source_dirty` mostra
 se havia alterações na árvore quando o Electron foi compilado. Builds sem Git
 ou metadados válidos deixam SHA/estado ausentes; o smoke não os infere da

@@ -1,4 +1,4 @@
-"""Bandeja do sistema (tray) do Vectora — parte de ``vectora start``.
+"""Bandeja do sistema (tray) da Vectora — parte de ``vectora start``.
 
 Roda a bandeja (pystray) na main thread e o servidor uvicorn numa thread de
 fundo, de modo que o comportamento de bandeja (abrir o app, sair) exista mesmo
@@ -80,7 +80,7 @@ def _enable_dark_mode_win32() -> None:
 
 
 def _build_icon_image() -> Image:
-    """Carrega o ícone real do Vectora; fallback para quadrado roxo com 'V'."""
+    """Carrega o ícone real da Vectora; fallback para quadrado roxo com 'V'."""
     from PIL import Image
 
     resample = getattr(getattr(Image, "Resampling", None), "LANCZOS", None) or getattr(

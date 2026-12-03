@@ -3,7 +3,7 @@
 Sobe o servidor de verdade num subprocesso cujo Python registra todo `getaddrinfo`
 e `connect` para fora do loopback. O teste confere que, depois de iniciar, de
 usar as rotas de conta e de esperar as tarefas de segundo plano, nenhum destino
-do Vectora foi consultado. Um controle prova que o registrador enxerga uma
+da Vectora foi consultado. Um controle prova que o registrador enxerga uma
 consulta de DNS, para o resultado vazio não ser um falso verde.
 """
 

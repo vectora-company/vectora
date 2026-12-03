@@ -23,7 +23,7 @@ TEST_COLLECTION = "test_lifecycle_1212"
 
 # Texto determinístico — sempre o mesmo para garantir reprodutibilidade
 KNOWN_TEXT = (
-    "O Vectora usa LanceDB como banco vetorial e SQLite para checkpoints de sessão."
+    "A Vectora usa LanceDB como banco vetorial e SQLite para checkpoints de sessão."
 )
 KNOWN_KEYWORD = "LanceDB banco vetorial"
 

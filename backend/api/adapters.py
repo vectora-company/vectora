@@ -40,7 +40,7 @@ def classify_stream_error(exc: BaseException) -> tuple[str, str]:
         or "coheremissingerror" in text
         or ("env variable" in text and "does not exist" in text)
     ):
-        return "MISSING_KEYS", "Configure suas chaves de API para usar o Vectora."
+        return "MISSING_KEYS", "Configure suas chaves de API para usar a Vectora."
     # Checa a causa raiz encadeada ANTES do match genérico de "quota":
     # QuotaExhaustedError é levantado `from last_exc` quando a cadeia de
     # fallback se esgota — se TODOS os candidatos falharam pela MESMA

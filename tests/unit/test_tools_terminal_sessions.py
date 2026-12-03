@@ -132,14 +132,14 @@ class TestListTerminals:
                 return None
 
             def write_input(self, data: bytes, request_id: str) -> dict[str, str]:
-                assert data == b"gh pr view 319\n"
+                assert data == b"gh pr view 146\n"
                 assert request_id.startswith("agent-write-")
                 return {"status": "accepted", "terminal_id": self.terminal_id}
 
         pty_registry.add(Session())  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
         result = await write_terminal(
             "t1",
-            "gh pr view 319\n",
+            "gh pr view 146\n",
             ctx=ToolContext(thread_id="thr-1", workspace_id="ws-1"),
         )
         assert json.loads(result)["status"] == "accepted"

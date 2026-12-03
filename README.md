@@ -1,12 +1,12 @@
 # <img src="backend/assets/vectora.png" width="32" height="32"> Vectora
 
-**Vectora** é um assistente de IA self-hosted para equipes de desenvolvimento — roda inteiramente no seu servidor, com um workbench completo (arquivos, git, terminal, RAG, Context Graph, browser) compartilhado entre você e o agente, e vem com um chat web multi-usuário.
+**A Vectora** é uma assistente de IA self-hosted para equipes de desenvolvimento — roda inteiramente no seu servidor, com um workbench completo (arquivos, git, terminal, RAG, Context Graph, browser) compartilhado entre você e o agente, e vem com um chat web multi-usuário.
 
-No seu núcleo, o Vectora resolve o **problema do abismo de conhecimento**: os LLMs não conhecem sua base de código, sua documentação ou as versões mais recentes da sua stack. O Vectora preenche essa lacuna por dois caminhos complementares: **RAG híbrido** (BM25 + embeddings + reranking opcional) para recuperação por similaridade, e o **Context Graph** — um grafo de conhecimento nativo do workspace (funções, classes, conceitos e suas relações, via tree-sitter + extração semântica por LLM) para contexto estrutural.
+No seu núcleo, a Vectora resolve o **problema do abismo de conhecimento**: os LLMs não conhecem sua base de código, sua documentação ou as versões mais recentes da sua stack. A Vectora preenche essa lacuna por dois caminhos complementares: **RAG híbrido** (BM25 + embeddings + reranking opcional) para recuperação por similaridade, e o **Context Graph** — um grafo de conhecimento nativo do workspace (funções, classes, conceitos e suas relações, via tree-sitter + extração semântica por LLM) para contexto estrutural.
 
 ---
 
-## Por que o Vectora?
+## Por que a Vectora?
 
 - **Motor nativo** — o loop de execução (`backend/engine/conversation_loop.py::run_conversation`) é um `while` imperativo, não um grafo compilado. Isso dá HITL configurável por modo de permissão, backends de filesystem pluggable e um supervisor que delega para 2 subagentes especializados com instruções explícitas — sem hops de roteamento desnecessários.
 - **Pipeline RAG híbrido** — cada recuperação roda BM25 + busca vetorial densa + reranker antes de voltar para o supervisor sintetizar a resposta.
@@ -21,9 +21,9 @@ No seu núcleo, o Vectora resolve o **problema do abismo de conhecimento**: os L
 
 ## Providers e tipos de IA
 
-O Vectora configura cada capacidade de IA de forma independente. Os nomes nesta tabela são famílias de serviço ou integração, não uma lista de modelos. Um provider aparecer aqui não significa que toda rota, conta ou modelo dele ofereça todas as capacidades: o endpoint e o modelo configurados precisam implementar o protocolo correspondente.
+A Vectora configura cada capacidade de IA de forma independente. Os nomes nesta tabela são famílias de serviço ou integração, não uma lista de modelos. Um provider aparecer aqui não significa que toda rota, conta ou modelo dele ofereça todas as capacidades: o endpoint e o modelo configurados precisam implementar o protocolo correspondente.
 
-| Tipo de IA                     | Para que serve no Vectora                                                                                                                          | Providers e integrações disponíveis                                                                                                                                                                                                       |
+| Tipo de IA                     | Para que serve na Vectora                                                                                                                          | Providers e integrações disponíveis                                                                                                                                                                                                       |
 | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Geração de linguagem (LLM)** | Conversa, síntese, geração de código e uso de ferramentas pelo agente.                                                                             | Google Gemini, OpenAI, Anthropic, Cohere, Ollama, OpenRouter, 9Router, llama.cpp e Docker Model Runner.                                                                                                                                   |
 | **Decision Models**            | Decisões estruturadas do harness, como escolher entre opções, avaliar critérios e produzir scores; é uma configuração separada do LLM de conversa. | Clef local, Laya local, Clef API e JEV API; o catálogo também identifica Google Gemini Decision 1 quando a API Google está configurada (o endpoint especializado ainda não é um adapter de execução do harness).                          |
@@ -79,7 +79,7 @@ No modo **Code**, o chat vem com um painel lateral multi-aba — a workbench. Ca
 | **Context Graph** | Constrói e exibe o grafo de conhecimento do workspace (god nodes, conexões, perguntas) + settings: tipos de arquivo a indexar (code/document/paper) e modo (semântico/AST). Build pausável e retomável por quota. |
 | **Terminal**      | Shell embarcado real via PTY (`pywinpty`/`ptyprocess`) renderizado com xterm.js, com tema dinâmico sincronizado ao tema da UI.                                                                                    |
 
-Os artefatos do Context Graph e o cache ficam em `.vectora/context-graph/` dentro do workspace; o que estiver no `.vectoraignore` (ignore unificado, vale para context graph, RAG, filesystem e chat) é invisível para o Vectora.
+Os artefatos do Context Graph e o cache ficam em `.vectora/context-graph/` dentro do workspace; o que estiver no `.vectoraignore` (ignore unificado, vale para context graph, RAG, filesystem e chat) é invisível para a Vectora.
 
 ---
 
@@ -235,7 +235,7 @@ docker compose up -d
 # Chat web: http://localhost:8080
 ```
 
-`docker-compose.yml` sobe **PostgreSQL** (`pgvector/pgvector:pg16`), **Redis** (`redis-stack-server`, com RediSearch/RedisJSON para o cache LLM distribuído) e **Qdrant** — o backend do Vectora em si **não** roda como container, roda no host e se conecta a esses três serviços quando `STORAGE_MODE=complete`.
+`docker-compose.yml` sobe **PostgreSQL** (`pgvector/pgvector:pg16`), **Redis** (`redis-stack-server`, com RediSearch/RedisJSON para o cache LLM distribuído) e **Qdrant** — o backend da Vectora em si **não** roda como container, roda no host e se conecta a esses três serviços quando `STORAGE_MODE=complete`.
 
 VPS com HTTPS (Traefik):
 
@@ -412,7 +412,7 @@ TELEMETRY_ENABLED=true
 
 ## Licença
 
-O Vectora é software livre sob a **GNU Affero General Public License v3.0** (`AGPL-3.0-only`). O texto completo está em [LICENSE](LICENSE).
+A Vectora é software livre sob a **GNU Affero General Public License v3.0** (`AGPL-3.0-only`). O texto completo está em [LICENSE](LICENSE).
 
 Em termos práticos, você pode usar, estudar, modificar e redistribuir o código. Se você distribuir uma versão modificada, ou oferecê-la como serviço a outras pessoas pela rede, precisa disponibilizar o código-fonte dessa versão sob a mesma licença.
 

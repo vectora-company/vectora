@@ -1,4 +1,4 @@
-"""Estado e toggle do Vectora Connect por plataforma.
+"""Estado e toggle da Vectora Connect por plataforma.
 
 Endpoints:
     GET  /connect/status              — {platform: {configured, enabled, running}}

@@ -1071,7 +1071,7 @@ class TestCreateArtifact:
         real (ex.: modelo "esquecia" de passar o parâmetro, já que dependia
         dele lembrar de um valor visto só no texto do prompt) — o painel
         Plano da UI, que busca pelo threadId real, mostrava "Sem planos"
-        mesmo com o Vectora confirmando que salvou. Agora falha alto (erro
+        mesmo com a Vectora confirmando que salvou. Agora falha alto (erro
         explícito) em vez de salvar silenciosamente no lugar errado."""
         from backend.tools.fs import create_artifact
 

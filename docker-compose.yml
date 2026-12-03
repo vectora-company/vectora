@@ -1,8 +1,8 @@
 name: vectora
 
-# Stack de infraestrutura do Vectora — PostgreSQL + Redis + Qdrant.
+# Stack de infraestrutura da Vectora — PostgreSQL + Redis + Qdrant.
 #
-# O Vectora em si NÃO roda como container: instale o binário no host
+# A Vectora em si NÃO roda como container: instale o binário no host
 # (scons release gera o instalador; no Linux use o .deb ou .AppImage).
 # Os serviços abaixo ficam acessíveis em 127.0.0.1 nas portas padrão.
 #
@@ -20,7 +20,7 @@ name: vectora
 #   QDRANT_API_KEY=vectora
 #
 # Uso em VPS/servidor:
-#   1. Instale o Vectora: dpkg -i vectora.deb  (ou AppImage, ou rpm)
+#   1. Instale a Vectora: dpkg -i vectora.deb  (ou AppImage, ou rpm)
 #   2. Configure ~/.vectora/.env com os DSNs acima
 #   3. docker compose up -d    → sobe infra
 #   4. vectora start --headless → sobe o backend (systemd, supervisor, etc.)

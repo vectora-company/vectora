@@ -1,4 +1,4 @@
-"""Recipes de BaaS para o Vectora — modo complete via nuvem.
+"""Recipes de BaaS para a Vectora — modo complete via nuvem.
 
 Cada módulo expõe:
     - ``DSN_TEMPLATE`` — string de conexão com placeholders ``{...}``

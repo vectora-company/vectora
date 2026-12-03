@@ -735,7 +735,7 @@ def _build_parser() -> argparse.ArgumentParser:
     eval_smoke.add_argument(
         "--app",
         required=True,
-        help="Caminho para o executável instalado do Vectora",
+        help="Caminho para o executável instalado da Vectora",
     )
     eval_smoke.add_argument(
         "--timeout-seconds",
@@ -763,7 +763,7 @@ def _build_parser() -> argparse.ArgumentParser:
     eval_ui_smoke.add_argument(
         "--app",
         required=True,
-        help="Caminho para o executável instalado do Vectora",
+        help="Caminho para o executável instalado da Vectora",
     )
     eval_ui_smoke.add_argument(
         "--timeout-seconds",
@@ -833,7 +833,7 @@ def _build_parser() -> argparse.ArgumentParser:
     eval_scenario.add_argument(
         "--catalog",
         default=None,
-        help="Catálogo versionado (padrão: catálogo v1 do Vectora)",
+        help="Catálogo versionado (padrão: catálogo v1 da Vectora)",
     )
     eval_scenario.add_argument("--timeout-seconds", type=float, default=120)
     eval_scenario.add_argument("--report-dir", required=True)
@@ -861,7 +861,7 @@ def _build_parser() -> argparse.ArgumentParser:
     eval_suite.add_argument(
         "--catalog",
         default=None,
-        help="Catálogo versionado (padrão: catálogo v1 do Vectora)",
+        help="Catálogo versionado (padrão: catálogo v1 da Vectora)",
     )
     eval_suite.add_argument("--timeout-seconds", type=float, default=120)
     eval_suite.add_argument("--report-dir", required=True)
@@ -1095,7 +1095,7 @@ def _run_start(args: argparse.Namespace, *, force_web: bool = False) -> None:
         )
 
         logger.info(
-            "Iniciando Vectora v%s via unix socket %s e WebSocket local do terminal",
+            "Iniciando a Vectora v%s via unix socket %s e WebSocket local do terminal",
             __version__,
             uds_path,
         )
@@ -1109,7 +1109,7 @@ def _run_start(args: argparse.Namespace, *, force_web: bool = False) -> None:
         )
     else:
         logger.info(
-            "Iniciando Vectora v%s em %s://%s:%d (%s)",
+            "Iniciando a Vectora v%s em %s://%s:%d (%s)",
             __version__,
             scheme,
             host,
@@ -1154,7 +1154,7 @@ def _run_start(args: argparse.Namespace, *, force_web: bool = False) -> None:
                     socket_path = Path(uds_path)
                     if unix_socket_is_active(socket_path):
                         raise RuntimeHomeAlreadyRunningError(
-                            f"Outra instância do Vectora já está ouvindo em {socket_path}."
+                            f"Outra instância da Vectora já está ouvindo em {socket_path}."
                         )
                     with contextlib.suppress(FileNotFoundError):
                         socket_path.unlink()

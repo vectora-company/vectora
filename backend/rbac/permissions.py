@@ -1,4 +1,4 @@
-"""Serviço de permissões e RBAC do Vectora.
+"""Serviço de permissões e RBAC da Vectora.
 
 Define a hierarquia de roles e as regras de acesso por recurso/ação.
 Todas as verificações são fail-closed (negam por padrão).
@@ -233,7 +233,7 @@ class FilesystemPermission:
 
 
 # ---------------------------------------------------------------------------
-# Regras canônicas do Vectora
+# Regras canônicas da Vectora
 # ---------------------------------------------------------------------------
 
 #: Padrões de paths sensíveis do sistema — sempre DENY (qualquer op).
@@ -250,8 +250,8 @@ _SENSITIVE_DENY: list[FsRule] = [
     FsRule("/etc/*", "deny", description="configurações do sistema"),
     FsRule("/proc/*", "deny", description="pseudo-filesystem do kernel"),
     FsRule("/sys/*", "deny", description="pseudo-filesystem do kernel"),
-    FsRule("**/master.kek", "deny", description="chave mestra do Vectora"),
-    FsRule("**/jwt_keys/*", "deny", description="chaves JWT do Vectora"),
+    FsRule("**/master.kek", "deny", description="chave mestra da Vectora"),
+    FsRule("**/jwt_keys/*", "deny", description="chaves JWT da Vectora"),
 ]
 
 #: Skills — leitura OK, escrita/deleção DENY (skills são somente-leitura pelo agente).
@@ -306,7 +306,7 @@ _EXTERNAL_WRITE_RULES: list[FsRule] = [
 
 
 def build_fs_permission() -> FilesystemPermission:
-    """Constrói o ``FilesystemPermission`` canônico do Vectora.
+    """Constrói o ``FilesystemPermission`` canônico da Vectora.
 
     Ordem das regras (first-match-wins):
     1. DENY paths sensíveis (segredos, chaves, sistema)

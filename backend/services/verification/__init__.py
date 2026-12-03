@@ -1,4 +1,4 @@
-"""Módulo de verificação pós-execução e quality gates do Vectora."""
+"""Módulo de verificação pós-execução e quality gates da Vectora."""
 
 from backend.services.verification.engine import VerificationResult, run_verification
 from backend.services.verification.profile_store import (

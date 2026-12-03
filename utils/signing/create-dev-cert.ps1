@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Cria um certificado de assinatura de código para builds de desenvolvimento do Vectora.
+    Cria um certificado de assinatura de código para builds de desenvolvimento da Vectora.
 
 .DESCRIPTION
     Gera um certificado auto-assinado (RSA 2048, SHA-256, 3 anos) e exporta como PFX

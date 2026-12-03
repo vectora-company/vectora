@@ -1,4 +1,4 @@
-# Contribuindo com o Vectora
+# Contribuindo com a Vectora
 
 Obrigado pelo interesse. Este arquivo explica como preparar o ambiente, escolher uma tarefa e abrir um PR. A documentação para quem usa o produto fica em [docs.vectora.company](https://docs.vectora.company/) e é mantida no repositório [vectora-ltda/documentation](https://github.com/vectora-ltda/documentation); a documentação de desenvolvimento fica aqui e nas issues do repositório.
 
@@ -6,7 +6,7 @@ Obrigado pelo interesse. Este arquivo explica como preparar o ambiente, escolher
 
 - Leia o [código de conduta](CODE_OF_CONDUCT.md).
 - Para relatar uma vulnerabilidade, **não abra issue**: siga o [SECURITY.md](SECURITY.md).
-- O Vectora é licenciado sob a AGPL-3.0 ([LICENSE](LICENSE)). Para contribuir você precisa aceitar o [CLA](CLA.md), que permite à Vectora Ltda distribuir o projeto também sob outras licenças. O aceite é um comentário no primeiro PR: `Li o CLA.md e concordo com os seus termos.`
+- A Vectora é licenciada sob a AGPL-3.0 ([LICENSE](LICENSE)). Para contribuir você precisa aceitar o [CLA](CLA.md), que permite à Vectora Ltda distribuir o projeto também sob outras licenças. O aceite é um comentário no primeiro PR: `Li o CLA.md e concordo com os seus termos.`
 
 ## Ambiente
 
@@ -52,7 +52,7 @@ pnpm --dir frontend exec oxlint
 
 ## Código sem uso
 
-Código que nada alcança costuma ser uma funcionalidade do Vectora ainda não ligada ao produto, não lixo: **não o apague, conecte-o**. Três checks apontam o que falta ligar, no pre-commit e no CI (`utils/unused_code.py`). Qualquer achado **reprova** localmente e no CI, e aparece como anotação de erro no PR. Os dois com baseline têm a meta de só encolher:
+Código que nada alcança costuma ser uma funcionalidade da Vectora ainda não ligada ao produto, não lixo: **não o apague, conecte-o**. Três checks apontam o que falta ligar, no pre-commit e no CI (`utils/unused_code.py`). Qualquer achado **reprova** localmente e no CI, e aparece como anotação de erro no PR. Os dois com baseline têm a meta de só encolher:
 
 - **Frontend (knip):** arquivos, dependências e exports sem uso, contra `utils/unused_frontend_baseline.json`. O modo de produção parte só do `main` e das rotas, então um módulo que só um teste importa também é apontado. Código novo sem uso reprova; um item que deixou de aparecer (porque foi ligado) deve sair do baseline com `python utils/unused_code.py frontend --write-baseline`. O `frontend/knip.jsonc` só lista o que o knip não enxerga (alvos de alias do vite, dependências lidas pelo CSS).
 - **Páginas sem navegação:** toda rota de `frontend/src/routes` precisa de uma navegação no código (`to:`, `href`, `navigate`, `router.replace`, redirect do backend). Uma página aberta de fora do app, ou ainda por ligar, é declarada com o motivo em `utils/route_entrypoints.json`; a declaração de uma rota que já tem navegação, ou que não existe mais, reprova.
@@ -77,7 +77,7 @@ uv run --with vulture python utils/unused_code.py python
 
 ## Spec em issue antes do PR
 
-O Vectora segue o desenvolvimento guiado por spec **dentro das issues**. Muita gente escreve a spec localmente e só mostra o resultado; aqui a spec é escrita e discutida em público, na issue, antes de existir código. Quem abre um PR já encontra a decisão tomada e revisa a implementação contra ela.
+A Vectora segue o desenvolvimento guiado por spec **dentro das issues**. Muita gente escreve a spec localmente e só mostra o resultado; aqui a spec é escrita e discutida em público, na issue, antes de existir código. Quem abre um PR já encontra a decisão tomada e revisa a implementação contra ela.
 
 - **Feature (`feat:`) sempre tem issue com spec.** Um PR de feature sem issue vinculada é questionado por inteiro, junto com todas as modificações dele, e pode ser fechado até a spec existir.
 - **Correção (`fix:`) depende.** Um bug pequeno e óbvio, com teste que o reproduz, pode abrir o PR direto. Correção que muda contrato, comportamento visível, segurança ou toca várias áreas precisa de issue. Na dúvida, abra a issue.
@@ -114,7 +114,7 @@ A configuração das linhas está em `.github/release-lines.json`.
 
 ## Plataformas
 
-O Vectora oferece suporte a macOS somente em Apple Silicon (`arm64`). Não planejamos oferecer suporte a Macs Intel: a linha de hardware e sistema foi descontinuada pela Apple, e a cadeia de CI, dependências, sidecars e aplicações externas usadas pelo Vectora já não oferece uma base sustentável para mantê-la. Não adicione builds, testes ou documentação de suporte para macOS Intel.
+A Vectora oferece suporte a macOS somente em Apple Silicon (`arm64`). Não planejamos oferecer suporte a Macs Intel: a linha de hardware e sistema foi descontinuada pela Apple, e a cadeia de CI, dependências, sidecars e aplicações externas usadas pela Vectora já não oferece uma base sustentável para mantê-la. Não adicione builds, testes ou documentação de suporte para macOS Intel.
 
 Todo PR usa a base da linha que ele atinge e a milestone correspondente; o workflow `PR Gate` atribui a milestone e bloqueia combinações incompatíveis. As versões são calculadas dos commits pelo workflow de release, que abre o PR `chore(master): release X.Y.Z`. Uma correção aplicada na linha de manutenção também precisa chegar à linha de desenvolvimento; o workflow de propagação abre esse PR.
 

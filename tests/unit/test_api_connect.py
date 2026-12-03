@@ -1,4 +1,4 @@
-"""Testes para backend/api/handlers/connect.py — status e toggle do Vectora
+"""Testes para backend/api/handlers/connect.py — status e toggle da Vectora
 Connect por plataforma. Chama os handlers direto (mesmo padrão de
 test_api_settings_prefs.py) em vez de subir o app inteiro via TestClient —
 mais isolado, sem competir por conexões SQLite com outros testes."""

@@ -268,7 +268,7 @@ async def _step_tavily_key(console: Console) -> str:
     )
     console.print(
         "\n[bold]Tavily é opcional[/bold] — busca web em tempo real e extração "
-        "de conteúdo de URLs. Deixe em branco para pular — o Vectora cai num "
+        "de conteúdo de URLs. Deixe em branco para pular — a Vectora cai num "
         "fallback sem chave (API do DuckDuckGo + Chromium para extração de "
         "URLs), com cobertura menor que o Tavily.\n"
         "Plano gratuito: [cyan]https://tavily.com[/cyan]\n"

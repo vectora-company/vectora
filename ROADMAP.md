@@ -1,4 +1,4 @@
-# Roadmap do Vectora
+# Roadmap da Vectora
 
 Este roadmap descreve a direção pública do produto. A ordem e o escopo podem mudar conforme feedback, estabilidade e capacidade da equipe. Recursos já disponíveis estão documentados em [docs.vectora.company](https://docs.vectora.company/).
 
@@ -16,7 +16,7 @@ Este roadmap descreve a direção pública do produto. A ordem e o escopo podem 
 
 ## Direção futura
 
-- **Extensibilidade:** evoluir integrações e contratos para que workbenches e extensões possam adicionar capacidades ao Vectora.
+- **Extensibilidade:** evoluir integrações e contratos para que workbenches e extensões possam adicionar capacidades à Vectora.
 - **Colaboração:** ampliar o trabalho compartilhado entre pessoas e agentes, mantendo histórico e decisões auditáveis.
 - **Distribuição:** oferecer mais opções de instalação e operação auto-hospedada, preservando a privacidade e o controle do operador.
 

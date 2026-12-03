@@ -1,5 +1,5 @@
 /**
- * Arquivos e pastas que o sistema entrega ao Vectora ("Abrir com Vectora",
+ * Arquivos e pastas que o sistema entrega à Vectora ("Abrir com Vectora",
  * arrastar sobre o ícone, linha de comando): coleta dos argumentos e leitura
  * segura, com teto de tamanho, para a janela.
  */

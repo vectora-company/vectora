@@ -10,7 +10,7 @@ WebSocket Gateway do Discord, Socket Mode do Slack, polling IMAP do email):
 nenhuma exige IP público, domínio ou túnel pelo Worker do gateway.
 
 Credencial é **por instalação**: cada usuário cria o próprio bot/app e cola o
-token nas Settings. Não existe bot central operado pelo Vectora.
+token nas Settings. Não existe bot central operado pela Vectora.
 """
 
 from __future__ import annotations

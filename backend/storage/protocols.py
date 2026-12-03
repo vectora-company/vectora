@@ -1,4 +1,4 @@
-"""Protocols tipados para todos os backends de storage do Vectora.
+"""Protocols tipados para todos os backends de storage da Vectora.
 
 Define as interfaces que cada implementação deve satisfazer. Backends são
 trocáveis em runtime: a factory (``storage/factory.py``) escolhe a

@@ -203,7 +203,7 @@ def test_build_docker_command_nunca_monta_o_socket_do_docker_do_host(
     policy: SandboxPolicy,
 ) -> None:
     """Invariante permanente: diferente do ai-jail (CVE de socket montado
-    automaticamente = root do host), o Vectora roda o comando do agente
+    automaticamente = root do host), a Vectora roda o comando do agente
     DENTRO do container — nunca dá ao processo sandboxed acesso ao Docker
     do host. Nenhuma combinação de policy pode reintroduzir isso."""
     argv = build_docker_command(policy, "/ws", ["true"])

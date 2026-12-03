@@ -2,7 +2,7 @@
 
 Ordem dos motores:
 
-1. **Embutido:** faster-whisper, que vem com o Vectora e roda offline. O
+1. **Embutido:** faster-whisper, que vem com a Vectora e roda offline. O
    modelo é multilíngue (detecta o idioma sozinho); o tamanho vem de
    ``stt_local_model`` (``tiny``, ``base``, ``small``, ``medium``,
    ``large-v3``) e o idioma opcional de ``stt_language``.
@@ -117,7 +117,7 @@ def local_model_size() -> str:
 
 
 def cached_local_models() -> dict[str, bool]:
-    """Quais tamanhos do faster-whisper já estão baixados no cache do Vectora."""
+    """Quais tamanhos do faster-whisper já estão baixados no cache da Vectora."""
     from backend.settings import settings
 
     root = settings.vectora_home / "models" / "whisper"

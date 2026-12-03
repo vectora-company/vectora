@@ -1,4 +1,4 @@
-"""Execução isolada do smoke test de uma instalação Electron do Vectora."""
+"""Execução isolada do smoke test de uma instalação Electron da Vectora."""
 
 from __future__ import annotations
 

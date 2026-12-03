@@ -172,7 +172,7 @@ async def _watch_window_ready(
     _startup_failed = True
     logger.error(
         "electron_sidecar: o Electron (pid=%d) não abriu a janela em %.0fs — "
-        "encerrando o Vectora. Verifique se o binário do Electron executa "
+        "encerrando a Vectora. Verifique se o binário do Electron executa "
         "(disco lento, antivírus bloqueando) ou use `vectora web` para abrir "
         "pelo navegador.",
         proc.pid,

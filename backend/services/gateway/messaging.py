@@ -48,7 +48,7 @@ async def resolve_thread_id(
     lookup: ThreadLookup,
     create: ThreadCreator,
 ) -> str:
-    """Resolve o `thread_id` do Vectora pra uma mensagem externa —
+    """Resolve o `thread_id` da Vectora pra uma mensagem externa —
     reaproveita a conversa já existente pra esse `platform_user_id`, ou cria
     uma nova na primeira mensagem. `lookup`/`create` são injetados (não
     fixos numa storage específica) — cada integração decide onde persistir

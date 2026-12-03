@@ -1,6 +1,6 @@
 -- Vectora: schema inicial do PostgreSQL (modo complete)
 -- Executado automaticamente pelo postgres na criação do volume (docker-entrypoint-initdb.d).
--- O Vectora também garante este schema via get_pg_pool() na primeira conexão.
+-- A Vectora também garante este schema via get_pg_pool() na primeira conexão.
 
 CREATE EXTENSION IF NOT EXISTS vector;
 

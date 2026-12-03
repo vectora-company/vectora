@@ -1,4 +1,4 @@
-"""Grava uma conversa importada como uma thread do Vectora."""
+"""Grava uma conversa importada como uma thread da Vectora."""
 
 from __future__ import annotations
 

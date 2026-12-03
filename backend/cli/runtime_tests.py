@@ -66,7 +66,7 @@ def run_installed_runtime_tests() -> int:
     if not uv_path.is_file():
         print(
             "O runtime uv não está disponível para baixar as dependências de teste. "
-            "Reinstale o Vectora ou defina VECTORA_TEST_UV.",
+            "Reinstale a Vectora ou defina VECTORA_TEST_UV.",
             file=sys.stderr,
         )
         return 2

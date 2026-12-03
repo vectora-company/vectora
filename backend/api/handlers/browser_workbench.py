@@ -1,6 +1,6 @@
 """Browser visual remoto usando o Chromium empacotado pelo Electron.
 
-O Vectora Web não tem a ponte IPC do renderer Electron. O backend usa o CDP
+A Vectora Web não tem a ponte IPC do renderer Electron. O backend usa o CDP
 para acessar o renderer oculto do Electron, cria WebContentsViews pela ponte
 IPC já existente e entrega frames ao browser que hospeda a SPA.
 """
@@ -163,7 +163,7 @@ async def _page(
                 )
         raise HTTPException(
             status_code=503,
-            detail="O Chromium do Electron não está disponível para o Vectora Web",
+            detail="O Chromium do Electron não está disponível para a Vectora Web",
         ) from exc
     _sessions[key] = page
     _view_ids[key] = view_id

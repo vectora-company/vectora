@@ -240,7 +240,7 @@ def derived_works_section() -> list[str]:
         "",
         "O layout e o fluxo do Git Workbench (abas, PRs e issues como documents,",
         "detalhes de commit) se inspiram nos projetos abaixo. Os nomes pertencem aos",
-        "respectivos autores; o Vectora não tem vínculo com eles.",
+        "respectivos autores; a Vectora não tem vínculo com eles.",
     ]
     for work in _DERIVED_WORKS:
         owner = work.author + (f", {work.year}" if work.year else "")
@@ -274,7 +274,7 @@ def render(python: list[PythonPackage], npm: dict[str, list[NpmPackage]]) -> str
     lines = [
         "# Avisos de terceiros",
         "",
-        "O Vectora é distribuído sob a AGPL-3.0 (ver `LICENSE`). Este arquivo lista as",
+        "A Vectora é distribuída sob a AGPL-3.0 (ver `LICENSE`). Este arquivo lista as",
         "dependências de terceiros, com a licença declarada por cada uma. É gerado por",
         "`utils/third_party_notices.py` a partir de `uv` (Python) e `pnpm` (frontend);",
         "não edite à mão.",

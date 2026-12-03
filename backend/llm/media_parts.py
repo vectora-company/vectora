@@ -28,7 +28,7 @@ MediaMode = Literal["native", "image", "text"]
 AcceptedMedia = Mapping[str, int]
 
 #: Providers cujos adapters aceitam mídia nativa para os modelos publicados
-#: no catálogo do Vectora. Cohere e Ollama são resolvidos por modelo abaixo.
+#: no catálogo da Vectora. Cohere e Ollama são resolvidos por modelo abaixo.
 NATIVE_MEDIA: dict[str, dict[str, int]] = {
     "anthropic": {"application/pdf": 32 * MB, "image/*": 5 * MB},
     "google_genai": {

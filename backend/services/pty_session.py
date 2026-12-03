@@ -238,7 +238,7 @@ def _terminal_environment(
     project_root: Path,
     python_prefix: str,
 ) -> dict[str, str]:
-    """Remove do shell só o venv usado para iniciar o Vectora em desenvolvimento."""
+    """Remove do shell só o venv usado para iniciar a Vectora em desenvolvimento."""
     base_env = inherited_env.copy()
     configured_venv = base_env.get("VIRTUAL_ENV")
     if configured_venv:

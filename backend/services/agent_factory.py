@@ -307,9 +307,9 @@ def _load_project_docs(workspace_id: str | None = None) -> str | None:
 
 
 def _load_workspaces_overview(active_id: str | None = None) -> str | None:
-    """Lista os workspaces registrados para o Vectora ter consciência deles.
+    """Lista os workspaces registrados para a Vectora ter consciência deles.
 
-    O Vectora gerencia projetos isolados por diretório (workspaces). Injetar a
+    A Vectora gerencia projetos isolados por diretório (workspaces). Injetar a
     lista no system prompt dá conhecimento proativo — o agente sabe quais
     projetos conhece sem precisar chamar `workspace_list`, e pode sugerir trocar
     de workspace quando a pergunta for sobre outro projeto.
@@ -356,7 +356,7 @@ def _load_session_context(workspace_id: str | None = None) -> str | None:
 
     Seções:
     1. AGENTS.md / CLAUDE.md / VECTORA.md / GEMINI.md — instrução do projeto
-    2. Lista de workspaces registrados (consciência dos projetos do Vectora)
+    2. Lista de workspaces registrados (consciência dos projetos da Vectora)
     3. MANIFEST.md do workspace ativo — base de conhecimento indexada
 
     O manifest é truncado a ~3200 chars para não inflar o contexto. Detalhes
@@ -537,7 +537,7 @@ def _agents_md_paths() -> list[str] | None:
     """Retorna os paths de memória de longo prazo que o MemoryMiddleware
     deve carregar.
 
-    Carrega o AGENTS.md global do Vectora (legado, se ainda existir de uma
+    Carrega o AGENTS.md global da Vectora (legado, se ainda existir de uma
     instalação anterior) e as seções de memória por categoria escritas por
     `backend/scheduling/memory_consolidation.py`
     (`~/.vectora/memory/{decisions,gotchas,preferences}.md`). O harness lê

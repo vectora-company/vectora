@@ -1,6 +1,6 @@
 "use client";
 
-/** Importa para o Vectora conversas feitas em outros agentes de código. */
+/** Importa para a Vectora conversas feitas em outros agentes de código. */
 
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";

@@ -1031,7 +1031,7 @@ export interface SharedThread {
 
 export interface CreatedShare {
   token: string;
-  /** Link de leitura, no endereço em que este servidor do Vectora é acessível. */
+  /** Link de leitura, no endereço em que este servidor da Vectora é acessível. */
   url: string;
   expires_at: string;
   /** Só vem na listagem. */

@@ -1,6 +1,6 @@
 """Modelo de dados do Kanban sobre ``vectora_background_tasks``.
 
-Extensão do schema existente, não um banco paralelo: o Vectora já tem
+Extensão do schema existente, não um banco paralelo: a Vectora já tem
 ``BackgroundTask`` com ``kind="subagent"`` e worktree isolado.
 
 Do Hermes (``hermes_cli/kanban_db.py``) vêm três mecanismos:
@@ -12,7 +12,7 @@ Do Hermes (``hermes_cli/kanban_db.py``) vêm três mecanismos:
 - **bloqueio tipado** — ``dependency`` fica em ``todo`` até a promoção
   automática; os outros vão pra ``blocked`` esperando ação humana.
 
-E um invariante do Vectora que o Hermes também tem: delegação síncrona
+E um invariante da Vectora que o Hermes também tem: delegação síncrona
 (``task()``) **não participa do board**.
 """
 

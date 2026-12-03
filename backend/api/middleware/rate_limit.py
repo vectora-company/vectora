@@ -1,4 +1,4 @@
-"""Rate limiting para endpoints sensíveis do Vectora.
+"""Rate limiting para endpoints sensíveis da Vectora.
 
 Usa slowapi (wrapper de limits sobre FastAPI).
 

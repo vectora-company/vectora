@@ -6,7 +6,7 @@
  * Chip de modelo — vive ao lado do `WorkspaceSelector` no rodapé do
  * composer. Reaproveita o MESMO padrão visual do seletor de workspace
  * (botão compacto + dropdown em popover com lista rolável, item ativo
- * marcado com `Check`, descrição secundária abaixo do nome) — o Vectora
+ * marcado com `Check`, descrição secundária abaixo do nome) — a Vectora
  * não deve ter dois "estilos" de seletor coexistindo (ver
  * `workspace-selector.tsx`).
  */

@@ -7,13 +7,13 @@ from typing import Literal
 
 from backend.vtypes.message import VMessage
 
-#: Agentes cujos arquivos de sessão o Vectora lê e escreve.
+#: Agentes cujos arquivos de sessão a Vectora lê e escreve.
 TransferSource = Literal["claude_code", "codex"]
 
 
 @dataclass(slots=True)
 class Conversation:
-    """Uma conversa completa, já no formato de mensagens do Vectora."""
+    """Uma conversa completa, já no formato de mensagens da Vectora."""
 
     source: TransferSource
     session_id: str

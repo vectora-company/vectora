@@ -23,7 +23,7 @@ O provider continua livre para expirar o cache ou ignorar a chave.
   o payload normal quando a criação ou leitura falha.
 - OpenAI e gateways compatíveis recebem a chave de sessão/prompt quando o
   endpoint oferece esse contrato.
-- Providers sem metadata de cache são classificados como `unknown`; o Vectora
+- Providers sem metadata de cache são classificados como `unknown`; a Vectora
   não inventa um hit a partir de uma estimativa local.
 
 ## Telemetria
@@ -45,7 +45,7 @@ reidratar o estado depois de uma compactação ou retomada.
 Uma API remota pode continuar recebendo a representação lógica do histórico; o
 cache é uma otimização de processamento do provider. Um cache KV persistente,
 quantização ou offload de estados exige controle do runtime de inferência e não
-é implementado no frontend do Vectora.
+é implementado no frontend da Vectora.
 
 ## Referências
 

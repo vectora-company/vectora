@@ -1,7 +1,7 @@
 """Recipe Neon — serverless Postgres gerenciado.
 
 Neon usa um modelo branch/endpoint serverless onde cada banco tem um
-endpoint que pode ser suspenso automaticamente. Para o Vectora:
+endpoint que pode ser suspenso automaticamente. Para a Vectora:
 
     * Usar o **connection pooler** (``-pooler`` no hostname) para serverless
       e conexões curtas — evita exaurir o limite de conexões do free tier.

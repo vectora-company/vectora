@@ -1,4 +1,4 @@
--- Schema SQLite do Vectora — fonte única de verdade (~/.vectora/data/backend.db).
+-- Schema SQLite da Vectora — fonte única de verdade (~/.vectora/data/backend.db).
 --
 -- Arquivo único e idempotente: toda tabela usa CREATE TABLE/INDEX IF NOT
 -- EXISTS já com o shape atual. Sempre que este arquivo mudar (checksum

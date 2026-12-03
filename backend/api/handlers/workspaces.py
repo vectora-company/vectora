@@ -968,7 +968,7 @@ async def list_safe_roots() -> ListSafeRootsResponse:
 async def list_codespaces_endpoint() -> ListCodespacesResponse:
     """Lista codespaces do user via ``gh codespace list``.
 
-    Requer ``gh`` CLI autenticado no host do Vectora. Quando o ``gh``
+    Requer ``gh`` CLI autenticado no host da Vectora. Quando o ``gh``
     está ausente ou não-autenticado, devolve lista vazia + flag
     ``available=False`` (UI orienta o user).
     """
@@ -5657,7 +5657,7 @@ async def browser_start(workspace_id: str, body: BrowserStartRequest) -> StatusR
                 "error",
                 (
                     f"processo encerrou com código {exit_code} antes de abrir "
-                    f"a porta {cfg.port} — ver saída no terminal do Vectora"
+                    f"a porta {cfg.port} — ver saída no terminal da Vectora"
                 ),
             )
         elif not port_ready:

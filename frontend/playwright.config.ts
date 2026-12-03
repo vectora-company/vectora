@@ -1,7 +1,7 @@
 import { defineConfig } from "@playwright/test";
 
 /**
- * Playwright — testes E2E no Chromium que acompanha o Electron do Vectora.
+ * Playwright — testes E2E no Chromium que acompanha o Electron da Vectora.
  *
  * Pré-requisitos: Vectora rodando com CDP habilitado e as credenciais
  * E2E disponíveis via E2E_EMAIL / E2E_PASSWORD.

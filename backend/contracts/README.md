@@ -1,6 +1,6 @@
 # Contratos Canônicos do Backend Vectora (v1)
 
-Este diretório contém os contratos formais versionados do backend Python do Vectora (`backend/contracts/`).
+Este diretório contém os contratos formais versionados do backend Python da Vectora (`backend/contracts/`).
 Eles servem como fonte canônica da verdade para comunicação HTTP, streaming Server-Sent Events (SSE), catálogo de ferramentas (Tools) do agente e catálogo de erros.
 
 ## Estrutura do Diretório

@@ -1,7 +1,7 @@
-"""Identidade compartilhada do Vectora — importada pelos sub-agents.
+"""Identidade compartilhada da Vectora — importada pelos sub-agents.
 
 Contém ``VECTORA_IDENTITY`` (auto-conhecimento que cada subagent recebe no
-system prompt: quem é o Vectora, stack, capacidades, operador) e
+system prompt: quem é a Vectora, stack, capacidades, operador) e
 ``detect_system_language`` (idioma preferido a partir do locale do SO).
 
 O idioma é puxado do **locale do sistema** (Python `os`/`locale`) e
