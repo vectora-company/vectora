@@ -36,7 +36,7 @@ async def test_agent_dispatches_public_github_without_token(
     monkeypatch.delenv("GITHUB_TOKEN", raising=False)
     monkeypatch.delenv("GH_TOKEN", raising=False)
     result = await _spec("github_fetch_pr_diff").ainvoke(
-        {"owner": "vectora-company", "repo": "vectora", "pr_number": 319},
+        {"owner": "vectora-company", "repo": "vectora", "pr_number": 146},
         ToolContext(user_id="live-anonymous"),
     )
     payload = json.loads(result)
