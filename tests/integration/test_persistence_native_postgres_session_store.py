@@ -75,6 +75,31 @@ class TestCreateSession:
         assert total == 1
 
 
+class TestEnsureSession:
+    @pytest.mark.asyncio
+    @pytest.mark.storage
+    async def test_nao_sobrescreve_metadados_de_sessao_existente(
+        self, pg_pool: asyncpg.Pool
+    ) -> None:
+        store = PostgresSessionStore(pg_pool)
+        thread_id = _thread_id()
+        await store.create_session(
+            thread_id,
+            user_id="alice",
+            workspace_id="workspace-projeto",
+            mode="code",
+            permission_mode="auto",
+        )
+
+        await store.ensure_session(thread_id, user_id="alice")
+
+        session = await store.get_session(thread_id)
+        assert session is not None
+        assert session["workspace_id"] == "workspace-projeto"
+        assert session["mode"] == "code"
+        assert session["permission_mode"] == "auto"
+
+
 class TestContextCheckpoint:
     @pytest.mark.asyncio
     @pytest.mark.storage

@@ -1007,6 +1007,40 @@ async def test_run_task_reporta_conclusao_na_sessao_mae(
     assert run_thread_id in msg.text()  # link pra thread da run
 
 
+async def test_report_to_parent_session_preserva_workspace_e_modos_persistidos(
+    db: str, native_session_store: SessionStore, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Notificar uma sessão existente não pode apagar sua associação e modo."""
+    patch_native_engine(monkeypatch, module=bg, session_store=native_session_store)
+    await native_session_store.create_session(
+        "parent-workspace",
+        user_id="u",
+        workspace_id="ws-projeto",
+        mode="code",
+        permission_mode="auto",
+    )
+    task = bg.BackgroundTask(
+        id="task-workspace",
+        session_id="parent-workspace",
+        user_id="u",
+        kind="routine",
+        name="Verificação",
+        instruction="i",
+        trigger_type="manual",
+    )
+
+    assert await bg.report_to_parent_session(task, "run-workspace", "Concluído")
+
+    persisted = await native_session_store.get_session("parent-workspace")
+    assert persisted is not None
+    assert persisted["workspace_id"] == "ws-projeto"
+    assert persisted["mode"] == "code"
+    assert persisted["permission_mode"] == "auto"
+    history = await native_session_store.get_history("parent-workspace")
+    assert len(history) == 1
+    assert "Verificação" in history[0].text()
+
+
 async def test_report_to_parent_session_pula_sem_sessao_mae(
     db: str, native_session_store: SessionStore, monkeypatch: pytest.MonkeyPatch
 ) -> None:
