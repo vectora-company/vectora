@@ -1473,14 +1473,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run release-please.yml --repo "$GITHUB_REPOSITORY" --ref master
 
-  # ── 8. Publish the update manifest (R2 + KV) ─────────────────────────────
-  # Os binários ficam na GitHub Release (pública e gratuita). O Cloudflare
-  # guarda só o manifesto `latest.yml` de cada SO e arquitetura, com a URL de
-  # cada arquivo na release, e o canal no KV. Roda depois do tag-release porque
-  # o manifesto só pode apontar para arquivos que já existem. É um único job
-  # para toda a matriz: publicar de dentro de cada job faria read-modify-write
-  # concorrentes na mesma chave `config` do KV (publishVersionAndPrune),
-  # corrompendo rollout_percent, previous_stable e history.
+  # ── 8. Publish update metadata (R2 + KV) ──────────────────────────────────
+  # Instaladores ficam exclusivamente na GitHub Release. O job lê no endpoint
+  # da release o digest SHA-256 e o tamanho já calculados pelo GitHub, e grava
+  # no R2 apenas latest.yml e downloads.json; o KV recebe o canal ativo.
+  # Roda depois do tag-release para que cada URL e digest já exista. Um job
+  # serializado evita atualizações concorrentes na chave config do KV.
   publish-update-channel:
     name: Publish update manifest (R2 + KV)
     needs: [release-channel, release-trigger, tag-release]
@@ -1494,19 +1492,20 @@ jobs:
       cancel-in-progress: false
     environment:
       name: production
+    permissions:
+      contents: read
     env:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      # As credenciais R2 e do Wrangler ficam limitadas ao passo de publicação.
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Check out release publisher
+      - name: Check out Services Wrangler configuration
         uses: actions/checkout@v7
         with:
           repository: vectora-company/services
           ref: master
-          token: ${{ secrets.VECTORA_RELEASES_TOKEN }}
+          token: ${{ github.token }}
           path: release-worker
           persist-credentials: false
       - uses: actions/setup-node@v6
@@ -1515,21 +1514,15 @@ jobs:
       - uses: pnpm/action-setup@v6
         with:
           version: 11.5.0
-      - name: Download all installers
-        # O publicador calcula o hash e o tamanho de cada instalador para montar
-        # o manifesto; os arquivos em si não são enviados ao R2.
-        uses: actions/download-artifact@v8
-        with:
-          pattern: vectora-*
-          path: dist-electron-all
-          merge-multiple: true
-      - name: Install release publisher dependencies
+      - name: Install Wrangler
         working-directory: release-worker
         run: pnpm install --frozen-lockfile
-      - name: Publish manifest (R2 + KV)
-        # Sem CLOUDFLARE_API_TOKEN (wrangler/KV) ou sem as credenciais R2
-        # (upload S3) o script falha na autenticação — o job fica vermelho
-        # de propósito, nunca um no-op silencioso.
+      - name: Read GitHub release digests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.release-channel.outputs.version }}
+        run: gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$VERSION" > "$GITHUB_WORKSPACE/release.json"
+      - name: Publish update metadata (R2 + KV)
         working-directory: release-worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -1539,8 +1532,201 @@ jobs:
           CHANNEL: ${{ needs.release-channel.outputs.channel }}
           VERSION: ${{ needs.release-channel.outputs.version }}
         run: |
-          pnpm run release -- \
-            --channel="$CHANNEL" \
-            --version="$VERSION" \
-            --dist="$GITHUB_WORKSPACE/dist-electron-all" \
-            --release-url="https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION"
+          RELEASE_JSON="$GITHUB_WORKSPACE/release.json" node --input-type=commonjs <<'NODE'
+          const fs = require("node:fs");
+          const os = require("node:os");
+          const path = require("node:path");
+          const { execFileSync } = require("node:child_process");
+          const {
+            DeleteObjectsCommand,
+            HeadObjectCommand,
+            ListObjectsV2Command,
+            PutObjectCommand,
+            S3Client,
+          } = require("@aws-sdk/client-s3");
+
+          async function main() {
+          const channel = process.env.CHANNEL;
+          const version = process.env.VERSION;
+          const release = JSON.parse(fs.readFileSync(process.env.RELEASE_JSON, "utf8"));
+          const tag = `v${version}`;
+          if (release.tag_name !== tag || !/^\d+\.\d+\.\d+$/.test(version)) {
+            throw new Error(`GitHub Release inválida para ${tag}.`);
+          }
+
+          const requiredFormats = {
+            "win/x64": ["exe", "msi"],
+            "win/arm64": ["exe", "msi"],
+            "mac/arm64": ["dmg", "zip"],
+            "linux/x64": ["AppImage", "deb", "rpm", "snap", "pkg.tar.zst", "flatpak", "tar.gz"],
+            "linux/arm64": ["AppImage", "deb", "rpm", "snap", "pkg.tar.zst", "flatpak", "tar.gz"],
+          };
+          const normalizeArch = (arch) => ({ x86_64: "x64", amd64: "x64", aarch64: "arm64" }[arch] || arch);
+          const normalizeExt = (ext) => ext === "pacman" ? "pkg.tar.zst" : ext;
+          const installerPattern = /^Vectora-(\d+\.\d+\.\d+)-(win|mac|linux)-(x64|x86_64|amd64|aarch64|arm64|universal)\.(pkg\.tar\.zst|pacman|tar\.gz|flatpak|AppImage|exe|msi|dmg|zip|deb|rpm|snap)$/;
+          const releaseBase = `https://github.com/${process.env.GITHUB_REPOSITORY}/releases/download/${tag}`;
+          const assets = new Map();
+          const publicNames = new Map();
+          const formats = new Map();
+          for (const asset of release.assets || []) {
+            const match = installerPattern.exec(asset.name);
+            if (!match || match[1] !== version) continue;
+            const [, assetVersion, platform, rawArch, rawExt] = match;
+            const arch = normalizeArch(rawArch);
+            const ext = normalizeExt(rawExt);
+            const publicName = `Vectora-${assetVersion}-${platform}-${arch}.${ext}`;
+            const digest = /^sha256:([a-f0-9]{64})$/.exec(asset.digest || "");
+            if (!digest || !Number.isSafeInteger(asset.size) || asset.size <= 0) {
+              throw new Error(`GitHub não forneceu digest SHA-256 ou tamanho válido para ${asset.name}.`);
+            }
+            const url = new URL(asset.browser_download_url);
+            if (url.origin !== "https://github.com" || !url.href.startsWith(`${releaseBase}/`)) {
+              throw new Error(`URL de asset fora da GitHub Release esperada: ${asset.name}.`);
+            }
+            if (assets.has(asset.name) || (publicNames.has(publicName) && publicNames.get(publicName) !== asset.name)) {
+              throw new Error(`Nome de asset duplicado na release: ${asset.name}.`);
+            }
+            const entry = { name: asset.name, url: asset.browser_download_url, size: asset.size, sha2: digest[1], platform, arch, ext, publicName };
+            assets.set(asset.name, entry);
+            publicNames.set(publicName, asset.name);
+            const key = `${platform}/${arch}`;
+            const group = formats.get(key) || new Set();
+            group.add(ext);
+            formats.set(key, group);
+          }
+          const missing = Object.entries(requiredFormats).flatMap(([target, required]) =>
+            required.filter((ext) => !formats.get(target)?.has(ext)).map((ext) => `${target}.${ext}`));
+          if (missing.length) throw new Error(`Release incompleta; faltam: ${missing.join(", ")}`);
+
+          const indexes = new Map();
+          for (const asset of assets.values()) {
+            const key = `${asset.platform}/${asset.arch}`;
+            const files = indexes.get(key) || {};
+            files[asset.publicName] = asset.url;
+            indexes.set(key, files);
+          }
+          const publications = [];
+          const updaterExtensions = { win: ".exe", mac: ".dmg", linux: ".AppImage" };
+          const manifestArches = { win: ["x64", "arm64"], mac: ["arm64"], linux: ["x64", "arm64"] };
+          const releaseDate = release.published_at || release.created_at;
+          if (typeof releaseDate !== "string" || !releaseDate) throw new Error("A release não tem data de publicação.");
+          for (const [platform, arches] of Object.entries(manifestArches)) {
+            for (const arch of arches) {
+              const installer = [...assets.values()].find((asset) => asset.platform === platform && asset.arch === arch && asset.name.endsWith(updaterExtensions[platform]));
+              if (!installer) throw new Error(`Falta instalador de atualização para ${platform}/${arch}.`);
+              const manifest = {
+                version,
+                files: [{ url: installer.url, sha2: installer.sha2, size: installer.size }],
+                path: installer.url,
+                sha2: installer.sha2,
+                releaseDate,
+                ...(typeof release.body === "string" && release.body.trim() ? { releaseNotes: release.body.trim() } : {}),
+              };
+              publications.push({ key: `${channel}/${platform}/${arch}/${version}/latest.yml`, type: "application/x-yaml", body: Buffer.from(JSON.stringify(manifest)) });
+            }
+          }
+          for (const [osArch, files] of [...indexes].sort(([a], [b]) => a.localeCompare(b))) {
+            publications.push({ key: `${channel}/${osArch}/${version}/downloads.json`, type: "application/json", body: Buffer.from(JSON.stringify({ version, files: Object.fromEntries(Object.entries(files).sort(([a], [b]) => a.localeCompare(b))) }, null, 2)) });
+          }
+
+          const bucket = "vectora-r2";
+          const missingCredentials = ["CLOUDFLARE_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY"]
+            .filter((name) => !process.env[name]);
+          if (missingCredentials.length) throw new Error(`Credenciais R2 ausentes: ${missingCredentials.join(", ")}`);
+          const s3 = new S3Client({
+            region: "auto",
+            endpoint: `https://${process.env.CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+            credentials: {
+              accessKeyId: process.env.R2_ACCESS_KEY_ID,
+              secretAccessKey: process.env.R2_SECRET_ACCESS_KEY,
+            },
+          });
+          const wrangler = (...args) => execFileSync("pnpm", ["exec", "wrangler", ...args], { cwd: process.cwd(), stdio: "inherit" });
+          const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "vectora-update-metadata-"));
+          const uploadedKeys = [];
+          try {
+            for (const publication of publications) {
+              await s3.send(new PutObjectCommand({
+                Bucket: bucket,
+                Key: publication.key,
+                Body: publication.body,
+                ContentType: publication.type,
+              }));
+              uploadedKeys.push(publication.key);
+            }
+            for (const key of uploadedKeys) await s3.send(new HeadObjectCommand({ Bucket: bucket, Key: key }));
+
+            const configRaw = execFileSync("pnpm", ["exec", "wrangler", "kv", "key", "get", "config", "--binding=KV", "--remote", "--text"], { cwd: process.cwd(), encoding: "utf8" });
+            const config = JSON.parse(configRaw);
+            if (!config || typeof config !== "object" || Array.isArray(config)) throw new Error("Configuração de updates no KV inválida.");
+            config.channels ||= {};
+            config.quarantined ||= [];
+            config.uploads ||= {};
+            if (typeof config.channels !== "object" || typeof config.uploads !== "object" || !Array.isArray(config.quarantined)) throw new Error("Configuração de updates no KV inválida.");
+            const existing = config.channels[channel] || {};
+            const history = existing.history || [];
+            if (!Array.isArray(history) || history.some((item) => typeof item !== "string")) throw new Error(`Histórico inválido para o canal ${channel}.`);
+            const listedKeys = [];
+            let continuationToken;
+            do {
+              const page = await s3.send(new ListObjectsV2Command({
+                Bucket: bucket,
+                Prefix: `${channel}/`,
+                ContinuationToken: continuationToken,
+              }));
+              for (const object of page.Contents || []) if (object.Key) listedKeys.push(object.Key);
+              continuationToken = page.IsTruncated ? page.NextContinuationToken : undefined;
+            } while (continuationToken);
+            const versionFromKey = (key) => {
+              const parts = key.startsWith(`${channel}/`) ? key.slice(channel.length + 1).split("/") : [];
+              return parts.length >= 4 && /^\d+\.\d+\.\d+$/.test(parts[2]) ? parts[2] : null;
+            };
+            const allVersions = [...new Set([...history, ...listedKeys.map(versionFromKey).filter(Boolean), version])]
+              .filter((item) => /^\d+\.\d+\.\d+$/.test(item))
+              .sort((left, right) => left.localeCompare(right, undefined, { numeric: true }));
+            const retained = allVersions.slice(-3);
+            const pruned = allVersions.slice(0, -3);
+            const keysByVersion = new Map();
+            for (const key of listedKeys) {
+              const keyVersion = versionFromKey(key);
+              if (keyVersion) keysByVersion.set(keyVersion, [...(keysByVersion.get(keyVersion) || []), key]);
+            }
+            const keysToDelete = new Set();
+            for (const oldVersion of pruned) {
+              const oldKey = `${channel}/${oldVersion}`;
+              const oldObjects = config.uploads[oldKey] || [];
+              if (!Array.isArray(oldObjects) || oldObjects.some((key) => typeof key !== "string")) throw new Error(`Índice de objetos inválido para ${oldKey}.`);
+              for (const key of [...(keysByVersion.get(oldVersion) || []), ...oldObjects]) keysToDelete.add(key);
+              delete config.uploads[oldKey];
+            }
+            for (const keys of [...keysToDelete].reduce((batches, key) => {
+              if (batches.at(-1)?.length === 1000) batches.push([]);
+              batches.at(-1).push(key);
+              return batches;
+            }, [[]])) {
+              if (keys.length) await s3.send(new DeleteObjectsCommand({
+                Bucket: bucket,
+                Delete: { Objects: keys.map((Key) => ({ Key })), Quiet: true },
+              }));
+            }
+            config.channels[channel] = {
+              version,
+              rollout_percent: existing.rollout_percent ?? 100,
+              ...(existing.version ? { previous_stable: existing.version } : {}),
+              history: retained,
+            };
+            config.uploads[`${channel}/${version}`] = uploadedKeys;
+            const configFile = path.join(tempDir, "config.json");
+            fs.writeFileSync(configFile, JSON.stringify(config));
+            wrangler("kv", "key", "put", "config", "--path", configFile, "--binding=KV", "--remote");
+          } finally {
+            fs.rmSync(tempDir, { recursive: true, force: true });
+          }
+          console.log(`Publicado(s) ${uploadedKeys.length} documento(s) para ${channel} v${version}.`);
+          }
+
+          main().catch((error) => {
+            console.error(error);
+            process.exitCode = 1;
+          });
+          NODE

@@ -1,0 +1,38 @@
+diff --git a/out/publish/updateInfoBuilder.js b/out/publish/updateInfoBuilder.js
+index 559b09019d79ea2748346f516cab46cb8ce3ff0c..5e1b90c935932d732eb7315f06fef06b4e2d753a 100644
+--- a/out/publish/updateInfoBuilder.js
++++ b/out/publish/updateInfoBuilder.js
+@@ -132,8 +132,8 @@ async function createUpdateInfoTasks(event, _publishConfigs) {
+ async function createUpdateInfo(version, event, releaseInfo) {
+     const customUpdateInfo = event.updateInfo;
+     const url = path.basename(event.file);
+-    const sha512 = (customUpdateInfo == null ? null : customUpdateInfo.sha512) || (await (0, hash_1.hashFile)(event.file));
+-    const files = [{ url, sha512 }];
++    const sha2 = (customUpdateInfo == null ? null : customUpdateInfo.sha2) || (await (0, hash_1.hashFile)(event.file, "sha256", "hex"));
++    const files = [{ url, sha2 }];
+     const result = {
+         // @ts-ignore
+         version,
+@@ -142,18 +142,18 @@ async function createUpdateInfo(version, event, releaseInfo) {
+         // @ts-ignore
+         path: url /* backward compatibility, electron-updater 1.x - electron-updater 2.15.0 */,
+         // @ts-ignore
+-        sha512 /* backward compatibility, electron-updater 1.x - electron-updater 2.15.0 */,
++        sha2 /* backward compatibility, electron-updater 1.x - electron-updater 2.15.0 */,
+         ...releaseInfo,
+     };
+     if (customUpdateInfo != null) {
+         // file info or nsis web installer packages info
+-        Object.assign("sha512" in customUpdateInfo ? files[0] : result, customUpdateInfo);
++        Object.assign("sha2" in customUpdateInfo ? files[0] : result, customUpdateInfo);
+     }
+     return result;
+ }
+ async function writeUpdateInfoFiles(updateInfoFileTasks, packager) {
+-    // zip must be first and zip info must be used for old path/sha512 properties in the update info
+-    // universal installer (arch === null) must precede arch-specific ones so path:/sha512: point to the right artifact
++    // zip must be first and zip info must be used for old path/sha2 properties in the update info
++    // universal installer (arch === null) must precede arch-specific ones so path:/sha2: point to the right artifact
+     updateInfoFileTasks.sort((a, b) => {
+         var _a, _b;
+         const zipDiff = (a.info.files[0].url.endsWith(".zip") ? 0 : 100) - (b.info.files[0].url.endsWith(".zip") ? 0 : 100);

@@ -1,0 +1,77 @@
+diff --git a/out/AppUpdater.js b/out/AppUpdater.js
+index 9c9a71674b19da4c3bb775712a969b35e548f62a..90344fc70076486a10aab8d71dad4863be8d1960 100644
+--- a/out/AppUpdater.js
++++ b/out/AppUpdater.js
+@@ -650,7 +650,7 @@ class AppUpdater extends events_1.EventEmitter {
+             else if (e.code === "ERR_CHECKSUM_MISMATCH") {
+                 // a differential-download failure never escapes the task (it falls back to a full download),
+                 // so a checksum mismatch here means the fully downloaded file itself failed verification
+-                log.warn(`sha512 checksum mismatch after full download of ${updateFileName}: the downloaded file is corrupted or the published update metadata does not match the uploaded file`);
++                log.warn(`Checksum mismatch after full download of ${updateFileName}: the downloaded file is corrupted or the published update metadata does not match the uploaded file`);
+             }
+             throw e;
+         }
+@@ -660,6 +660,9 @@ class AppUpdater extends events_1.EventEmitter {
+     async differentialDownloadInstaller(fileInfo, downloadUpdateOptions, installerPath, provider, oldInstallerFileName) {
+         let isOldBlockMapFromCache = false;
+         try {
++            if (fileInfo.info.sha512 == null) {
++                return true;
++            }
+             if (this._testOnlyOptions != null && !this._testOnlyOptions.isUseDifferentialDownload) {
+                 return true;
+             }
+diff --git a/out/DownloadedUpdateHelper.d.ts b/out/DownloadedUpdateHelper.d.ts
+index 26ea8834fbab64f759817631fcf17b610dce3196..239af999c8ac13218cf30c61266b948af74b4477 100644
+--- a/out/DownloadedUpdateHelper.d.ts
++++ b/out/DownloadedUpdateHelper.d.ts
+@@ -28,7 +28,8 @@ export declare class DownloadedUpdateHelper {
+ }
+ interface CachedUpdateInfo {
+     fileName: string;
+-    sha512: string;
++    sha2?: string;
++    sha512?: string;
+     readonly isAdminRightsRequired: boolean;
+ }
+ export declare function createTempUpdateFile(name: string, cacheDir: string, log: Logger): Promise<string>;
+diff --git a/out/DownloadedUpdateHelper.js b/out/DownloadedUpdateHelper.js
+index 4dc1d628f22dce148b987cec45cb88e1c17b241b..ff1cc518c5b6f3cf1eaaeba4c469495a3d9b0dd7 100644
+--- a/out/DownloadedUpdateHelper.js
++++ b/out/DownloadedUpdateHelper.js
+@@ -58,6 +58,7 @@ class DownloadedUpdateHelper {
+         this._downloadedFileInfo = {
+             fileName: updateFileName,
+             sha512: fileInfo.info.sha512,
++            sha2: fileInfo.info.sha2,
+             isAdminRightsRequired: fileInfo.info.isAdminRightsRequired === true,
+         };
+         if (isSaveCache) {
+@@ -111,8 +112,10 @@ class DownloadedUpdateHelper {
+             await this.cleanCacheDirForPendingUpdate();
+             return null;
+         }
+-        if (fileInfo.info.sha512 !== cachedInfo.sha512) {
+-            logger.info(`Cached update sha512 checksum doesn't match the latest available update. New update must be downloaded. Cached: ${cachedInfo.sha512}, expected: ${fileInfo.info.sha512}. Directory for cached update will be cleaned`);
++        const expectedChecksum = fileInfo.info.sha2 ?? fileInfo.info.sha512;
++        const cachedChecksum = cachedInfo.sha2 ?? cachedInfo.sha512;
++        if (expectedChecksum !== cachedChecksum) {
++            logger.info(`Cached update checksum doesn't match the latest available update. New update must be downloaded. Cached: ${cachedChecksum}, expected: ${expectedChecksum}. Directory for cached update will be cleaned`);
+             await this.cleanCacheDirForPendingUpdate();
+             return null;
+         }
+@@ -121,9 +124,11 @@ class DownloadedUpdateHelper {
+             logger.info("Cached update file doesn't exist");
+             return null;
+         }
+-        const sha512 = await hashFile(updateFile);
+-        if (fileInfo.info.sha512 !== sha512) {
+-            logger.warn(`Sha512 checksum doesn't match the latest available update. New update must be downloaded. Cached: ${sha512}, expected: ${fileInfo.info.sha512}`);
++        const algorithm = fileInfo.info.sha2 != null ? "sha256" : "sha512";
++        const encoding = algorithm === "sha256" ? "hex" : "base64";
++        const actualChecksum = await hashFile(updateFile, algorithm, encoding);
++        if (expectedChecksum !== actualChecksum) {
++            logger.warn(`Checksum doesn't match the latest available update. New update must be downloaded. Cached: ${actualChecksum}, expected: ${expectedChecksum}`);
+             await this.cleanCacheDirForPendingUpdate();
+             return null;
+         }
