@@ -1,14 +1,14 @@
-"""Configuração de workspace — ``vectora.toml`` e pasta local ``.vectora/``.
+"""Configuração de workspace — ``.vectora/vectora.toml`` e pasta local ``.vectora/``.
 
-Cada workspace (diretório de projeto) pode ter um ``vectora.toml`` na raiz —
-arquivo de configuração do projeto, seguro para commitar, editável por
-qualquer colaborador. Diferente de ``~/.vectora/settings.json``
-(preferências pessoais do usuário) e ``~/.vectora/config.toml``
-([server], config admin global).
+Cada workspace (diretório de projeto) guarda a configuração local em
+``.vectora/vectora.toml``, ignorada pelo git e editável por usuário. Durante a
+migração, um ``vectora.toml`` legado na raiz continua sendo lido e copiado para
+o novo local sem ser removido. Diferente de ``~/.vectora/settings.json``
+(preferências pessoais do usuário) e ``~/.vectora/config.toml`` ([server],
+config admin global).
 
-``ensure_workspace_files()`` cria, de forma idempotente, o ``vectora.toml``
-(template comentado) e a pasta ``.vectora/`` (cópias locais de planos,
-ignorada pelo git) na primeira vez que uma sessão roda nesse workspace.
+``ensure_workspace_files()`` cria, de forma idempotente, a configuração local
+e a pasta ``.vectora/`` na primeira vez que uma sessão roda nesse workspace.
 """
 
 from __future__ import annotations
@@ -35,13 +35,29 @@ logger = logging.getLogger(__name__)
 
 WORKSPACE_CONFIG_FILENAME = "vectora.toml"
 WORKSPACE_LOCAL_DIR = ".vectora"
+LEGACY_WORKSPACE_CONFIG_FILENAME = "vectora.toml"
 
 _ENV_VAR_RE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
 
 
+def _resolved_workspace_root(cwd: str | Path) -> Path:
+    """Normaliza um workspace fornecido pelo usuário antes de montar paths."""
+    raw = os.fspath(cwd)
+    if not raw or "\x00" in raw:
+        raise ValueError("workspace root inválido")
+    # A raiz é uma capacidade de workspace escolhida pelo usuário; os
+    # chamadores aplicam a política de workspace/sandbox antes desta função.
+    # lgtm [py/path-injection]
+    expanded = Path(raw).expanduser()
+    absolute = expanded.absolute()
+    # A resolução é apenas a normalização da mesma capacidade já autorizada.
+    # lgtm [py/path-injection]
+    return absolute.resolve(strict=False)
+
+
 def _default_toml_template(name: str) -> str:
-    return f"""# vectora.toml — Configuração do workspace Vectora. Seguro para commitar.
-# Edite as seções abaixo para personalizar este workspace.
+    return f"""# .vectora/vectora.toml — Configuração local do workspace Vectora.
+# Este arquivo fica fora do controle de versão e pode variar por usuário.
 
 [workspace]
 name = "{name}"
@@ -189,7 +205,7 @@ class ComputerUseSection(BaseModel):
 
 
 class WorkspaceConfig(BaseModel):
-    """Conteúdo de ``<cwd>/vectora.toml`` (todos os campos opcionais)."""
+    """Conteúdo de ``<cwd>/.vectora/vectora.toml`` (campos opcionais)."""
 
     workspace: WorkspaceSection = WorkspaceSection()
     storage: StorageSection = StorageSection()
@@ -263,19 +279,59 @@ def hook_rules_pending(
     )
 
 
+def workspace_config_path(cwd: str | Path) -> Path:
+    """Caminho padrão da configuração local do workspace."""
+    # A workspace pode ser criado sob demanda; resolver sua configuração não
+    # deve falhar apenas porque o diretório ainda não foi materializado.
+    root = _resolved_workspace_root(cwd)
+    return root / WORKSPACE_LOCAL_DIR / WORKSPACE_CONFIG_FILENAME
+
+
+def existing_workspace_config_path(cwd: str | Path) -> Path:
+    """Prefere a configuração local e aceita o arquivo legado na raiz."""
+    # A workspace pode ser criada sob demanda; resolver sua configuração não
+    # deve falhar apenas porque o diretório ainda não foi materializado.
+    root = _resolved_workspace_root(cwd)
+    local_path = workspace_config_path(root)
+    if local_path.exists() or local_path.is_symlink():
+        return local_path
+    legacy_path = (root / LEGACY_WORKSPACE_CONFIG_FILENAME).resolve(strict=False)
+    if legacy_path.parent != root:
+        return local_path
+    return legacy_path
+
+
+def migrate_legacy_workspace_config(cwd: str | Path) -> bool:
+    """Copia o arquivo legado para ``.vectora/`` sem apagar nem sobrescrever."""
+    root = _resolved_workspace_root(cwd)
+    local_path = workspace_config_path(root)
+    legacy_path = (root / LEGACY_WORKSPACE_CONFIG_FILENAME).resolve(strict=False)
+    if local_path.exists() or local_path.is_symlink() or not legacy_path.is_file():
+        return False
+    try:
+        if local_path.parent.is_symlink():
+            return False
+        if not Path(os.path.realpath(legacy_path)).is_relative_to(root.resolve()):
+            return False
+        local_path.parent.mkdir(parents=True, exist_ok=True)
+        with local_path.open("xb") as destination:
+            destination.write(legacy_path.read_bytes())
+        logger.info("workspace_config: migrada configuração legada para %s", local_path)
+        return True
+    except FileExistsError:
+        return False
+
+
 def load_workspace_config(cwd: str | Path) -> WorkspaceConfig | None:
-    """Lê ``<cwd>/vectora.toml``, resolvendo placeholders ``${VAR}``.
+    """Lê o arquivo local ou, na migração, o arquivo legado; resolve ``${VAR}``.
 
     Retorna ``None`` se o arquivo não existir ou não puder ser interpretado
     (loga um aviso e degrada — config de workspace nunca derruba a sessão).
     """
     root_text = os.path.realpath(os.fspath(cwd))
     base_path = os.path.normcase(root_text)
-    fullpath = os.path.normcase(
-        os.path.realpath(
-            os.path.join(root_text, WORKSPACE_CONFIG_FILENAME)  # noqa: PTH118
-        )
-    )
+    selected_path = existing_workspace_config_path(root_text)
+    fullpath = os.path.normcase(os.path.realpath(selected_path))
     base_prefix = f"{base_path.rstrip(os.sep)}{os.sep}"
     if not fullpath.startswith(base_prefix):
         return None
@@ -293,7 +349,7 @@ def load_workspace_config(cwd: str | Path) -> WorkspaceConfig | None:
 
 
 def ensure_workspace_files(cwd: str | Path, *, name: str | None = None) -> None:
-    """Cria ``vectora.toml`` e ``.vectora/`` no workspace, se ainda não existirem.
+    """Cria ``.vectora/vectora.toml`` no workspace, se ainda não existir.
 
     Idempotente — não sobrescreve arquivos existentes. Nunca lança: qualquer
     falha é apenas logada, pois isso não pode impedir o início de uma sessão.
@@ -303,15 +359,13 @@ def ensure_workspace_files(cwd: str | Path, *, name: str | None = None) -> None:
         if not root.is_dir():
             return
 
-        toml_path = root / WORKSPACE_CONFIG_FILENAME
-        if not toml_path.exists():
-            toml_path.write_text(
-                _default_toml_template(name or root.name or "workspace"),
-                encoding="utf-8",
-            )
-            logger.info("workspace_config: criado %s", toml_path)
-
         local_dir = root / WORKSPACE_LOCAL_DIR
+        if local_dir.is_symlink():
+            logger.warning(
+                "workspace_config: recusando pasta local .vectora como symlink: %s",
+                local_dir,
+            )
+            return
         plans_dir = local_dir / "plans"
         if not local_dir.exists():
             plans_dir.mkdir(parents=True, exist_ok=True)
@@ -319,6 +373,15 @@ def ensure_workspace_files(cwd: str | Path, *, name: str | None = None) -> None:
             logger.info("workspace_config: criada pasta local %s", local_dir)
         elif not plans_dir.exists():
             plans_dir.mkdir(parents=True, exist_ok=True)
+
+        toml_path = workspace_config_path(root)
+        if not toml_path.exists() and not toml_path.is_symlink():
+            if not migrate_legacy_workspace_config(root):
+                toml_path.write_text(
+                    _default_toml_template(name or root.name or "workspace"),
+                    encoding="utf-8",
+                )
+                logger.info("workspace_config: criado %s", toml_path)
 
         _ensure_gitignore_entry(root)
     except Exception:

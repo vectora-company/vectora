@@ -1209,7 +1209,7 @@ class TestPostWriteHooksAndAutoCommit:
         proj = tmp_path / "proj"
         proj.mkdir()
         ws = registry.create(str(proj), trust=True)
-        (proj / "vectora.toml").write_text(
+        (proj / ".vectora" / "vectora.toml").write_text(
             "[hooks]\npost_file_write = [\"python -c \\\"open(r'{file}' + '.marker', 'w').close()\\\"\"]\n",
             encoding="utf-8",
         )

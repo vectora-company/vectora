@@ -37061,7 +37061,7 @@
     },
     "/workspaces/{workspace_id}/sandbox/init": {
       "post": {
-        "description": "Cria `vectora.toml` na raiz do workspace com `[sandbox] enabled = true`\n(config mínima, sem os comentários explicativos do template de\nreferência — o usuário já está agindo a partir de um diagnóstico\nacionável na UI). Nunca sobrescreve um `vectora.toml` já existente\n(mesmo sem seção `[sandbox]`) — evita apagar config que o usuário já\ntenha escrito à mão.",
+        "description": "Cria `.vectora/vectora.toml` com `[sandbox] enabled = true`\n(config mínima, sem os comentários explicativos do template de\nreferência — o usuário já está agindo a partir de um diagnóstico\nacionável na UI). Nunca sobrescreve uma configuração existente\n(mesmo sem seção `[sandbox]`) — evita apagar config que o usuário já\ntenha escrito à mão.",
         "operationId": "workspace_sandbox_init_workspaces__workspace_id__sandbox_init_post",
         "parameters": [
           {
@@ -37198,7 +37198,7 @@
     },
     "/workspaces/{workspace_id}/sandbox/status": {
       "get": {
-        "description": "Reflete se o worker jailado (Sandbox) está habilitado pra essa\nworkspace — lê `vectora.toml`/`[sandbox]` na raiz do workspace, mesma\nfonte que `backend/tools/fs.py`/`PtySession` já consultam antes de\nrotear terminal/tools de arquivo pelo worker. Workspace inexistente\nretorna `enabled=False` (nunca alega proteção que não existe).\n\n`diagnostic` só é populado quando desabilitado (`None` quando já\nhabilitado) — código curto explicando a causa real (ver\n`backend/sandbox/policy.py::wsl2_diagnostic`), pro frontend virar um\naviso acionável em vez de só \"sem sandbox\".",
+        "description": "Reflete se o worker jailado (Sandbox) está habilitado pra essa\nworkspace — lê `.vectora/vectora.toml`/`[sandbox]` (com fallback legado), mesma\nfonte que `backend/tools/fs.py`/`PtySession` já consultam antes de\nrotear terminal/tools de arquivo pelo worker. Workspace inexistente\nretorna `enabled=False` (nunca alega proteção que não existe).\n\n`diagnostic` só é populado quando desabilitado (`None` quando já\nhabilitado) — código curto explicando a causa real (ver\n`backend/sandbox/policy.py::wsl2_diagnostic`), pro frontend virar um\naviso acionável em vez de só \"sem sandbox\".",
         "operationId": "workspace_sandbox_status_workspaces__workspace_id__sandbox_status_get",
         "parameters": [
           {

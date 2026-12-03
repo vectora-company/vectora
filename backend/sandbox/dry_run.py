@@ -481,8 +481,8 @@ def build_bwrap_command(
     path dentro do workspace não ser sombreado por ele) → proteção de
     `.git/hooks` e `.git/config` → `mask` por último (glob expandido contra o
     workspace; arquivo vira `--ro-bind /dev/null`, diretório vira `--tmpfs`, sem
-    match é ignorado) — `vectora.toml` do workspace entra no mask sempre, mesmo
-    sem o usuário declarar (o worker nunca vê sua própria política).
+    match é ignorado) — os caminhos atual e legado de `vectora.toml` entram no
+    mask sempre, mesmo sem o usuário declarar (o worker não vê a própria política).
 
     O processo nasce com ambiente limpo (`--clearenv` mais `jail_environment`):
     chaves de provider e tokens do backend nunca chegam ao jail. `--new-session`
@@ -596,7 +596,7 @@ def build_bwrap_command(
         )
     argv += secret_masks((workspace_dir, *policy.rw_paths, *policy.ro_paths))
 
-    mask_patterns = (*policy.mask, "vectora.toml")
+    mask_patterns = (*policy.mask, "vectora.toml", ".vectora/vectora.toml")
     masked_paths: list[str] = []
     for pattern in mask_patterns:
         for resolved in _expand_mask_glob(pattern, workspace_dir):

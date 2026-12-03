@@ -469,6 +469,19 @@ def test_the_manifest_is_published_only_after_the_release_exists() -> None:
     assert "publish-update-channel" not in jobs["tag-release"]["needs"]
 
 
+def test_pr_maintenance_filter_runs_for_every_event() -> None:
+    """A saída true do filtro evita propagar jobs pulados pela DAG do CI."""
+    import yaml
+
+    jobs = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]
+
+    assert "if" not in jobs["pr_maintenance"]
+    assert "pr_maintenance" in jobs["lint"]["needs"]
+    assert "always()" in jobs["lint"]["if"]
+    assert "pr_maintenance" in jobs["frontend"]["needs"]
+    assert "always()" in jobs["frontend"]["if"]
+
+
 @pytest.mark.parametrize("job", ["tag-release", "publish-update-channel"])
 def test_release_jobs_run_only_for_a_promotion_on_master(job: str) -> None:
     import yaml

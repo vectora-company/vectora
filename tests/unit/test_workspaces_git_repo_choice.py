@@ -24,6 +24,7 @@ from backend.api.handlers.workspaces import (
     workspace_git_diff_file,
 )
 from backend.workspace.git_repos import read_git_repo_setting
+from backend.workspace.workspace_config import workspace_config_path
 
 
 def _commit(repo: git.Repo, name: str) -> None:
@@ -101,7 +102,9 @@ async def test_escolher_grava_no_toml_e_as_rotas_passam_a_operar_no_repositorio(
 
     assert result.selected == "services/api"
     assert read_git_repo_setting(workspace) == "services/api"
-    assert (workspace / "vectora.toml").read_text() == '[git]\nrepo = "services/api"\n'
+    assert (
+        workspace_config_path(workspace).read_text() == '[git]\nrepo = "services/api"\n'
+    )
     branches = await git_branches("ws-1")
     assert "feature-da-api" in branches.branches
     status = await git_status("ws-1")
@@ -145,7 +148,7 @@ async def test_caminho_invalido_ou_que_nao_e_repositorio_responde_400_sem_gravar
         await select_git_repo("ws-1", SelectGitRepoRequest(repo=value))
 
     assert error.value.status_code == 400
-    assert not (workspace / "vectora.toml").exists()
+    assert not workspace_config_path(workspace).exists()
 
 
 @pytest.mark.asyncio
@@ -158,7 +161,7 @@ async def test_workspace_nao_confiado_responde_403_sem_gravar(
         await select_git_repo("ws-1", SelectGitRepoRequest(repo="services/api"))
 
     assert error.value.status_code == 403
-    assert not (workspace / "vectora.toml").exists()
+    assert not workspace_config_path(workspace).exists()
 
 
 @pytest.mark.asyncio
@@ -168,9 +171,10 @@ async def test_escolher_preserva_o_resto_do_vectora_toml(workspace: Path) -> Non
 
     await select_git_repo("ws-1", SelectGitRepoRequest(repo="services/api"))
 
-    text = (workspace / "vectora.toml").read_text()
+    text = workspace_config_path(workspace).read_text()
     assert text.startswith(original)
     assert text.endswith('[git]\nrepo = "services/api"\n')
+    assert (workspace / "vectora.toml").read_text() == original
 
 
 @pytest.mark.asyncio

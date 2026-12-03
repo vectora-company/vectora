@@ -4,19 +4,21 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import git
 import pytest
 
 from backend.workspace.workspace_config import (
     WORKSPACE_LOCAL_DIR,
     ensure_workspace_files,
     load_workspace_config,
+    workspace_config_path,
 )
 
 
 def test_ensure_workspace_files_creates_toml_and_local_dir(tmp_path: Path) -> None:
     ensure_workspace_files(tmp_path, name="meu-projeto")
 
-    toml_path = tmp_path / "vectora.toml"
+    toml_path = workspace_config_path(tmp_path)
     local_dir = tmp_path / WORKSPACE_LOCAL_DIR
 
     assert toml_path.is_file()
@@ -27,12 +29,58 @@ def test_ensure_workspace_files_creates_toml_and_local_dir(tmp_path: Path) -> No
 
 def test_ensure_workspace_files_is_idempotent(tmp_path: Path) -> None:
     ensure_workspace_files(tmp_path, name="meu-projeto")
-    toml_path = tmp_path / "vectora.toml"
+    toml_path = workspace_config_path(tmp_path)
     toml_path.write_text("# editado pelo usuário\n", encoding="utf-8")
 
     ensure_workspace_files(tmp_path, name="meu-projeto")
 
     assert toml_path.read_text(encoding="utf-8") == "# editado pelo usuário\n"
+
+
+def test_ensure_migrates_legacy_config_without_removing_it(tmp_path: Path) -> None:
+    legacy = tmp_path / "vectora.toml"
+    legacy.write_text('[workspace]\nname = "legacy"\n', encoding="utf-8")
+
+    ensure_workspace_files(tmp_path)
+
+    local = workspace_config_path(tmp_path)
+    assert local.read_text(encoding="utf-8") == legacy.read_text(encoding="utf-8")
+    assert legacy.is_file()
+    config = load_workspace_config(tmp_path)
+    assert config is not None
+    assert config.workspace.name == "legacy"
+
+
+def test_local_config_has_precedence_over_legacy_config(tmp_path: Path) -> None:
+    (tmp_path / "vectora.toml").write_text(
+        '[workspace]\nname = "legacy"\n', encoding="utf-8"
+    )
+    local = workspace_config_path(tmp_path)
+    local.parent.mkdir(parents=True)
+    local.write_text('[workspace]\nname = "local"\n', encoding="utf-8")
+
+    config = load_workspace_config(tmp_path)
+
+    assert config is not None
+    assert config.workspace.name == "local"
+
+
+def test_migrate_legacy_config_refuses_symlinked_local_directory(
+    tmp_path: Path,
+) -> None:
+    outside = tmp_path.parent / f"{tmp_path.name}-outside"
+    outside.mkdir()
+    legacy = tmp_path / "vectora.toml"
+    legacy.write_text('[workspace]\nname = "legacy"\n', encoding="utf-8")
+    try:
+        (tmp_path / ".vectora").symlink_to(outside, target_is_directory=True)
+    except OSError as exc:
+        pytest.skip(f"symlink is unavailable: {exc}")
+
+    ensure_workspace_files(tmp_path)
+
+    assert not (outside / "vectora.toml").exists()
+    assert legacy.is_file()
 
 
 def test_ensure_workspace_files_skips_nonexistent_dir(tmp_path: Path) -> None:
@@ -43,6 +91,12 @@ def test_ensure_workspace_files_skips_nonexistent_dir(tmp_path: Path) -> None:
     assert not missing.exists()
 
 
+@pytest.mark.parametrize("cwd", ["", "invalid\x00workspace"])
+def test_workspace_config_path_rejects_invalid_roots(cwd: str) -> None:
+    with pytest.raises(ValueError, match="workspace root inválido"):
+        workspace_config_path(cwd)
+
+
 def test_ensure_workspace_files_appends_gitignore_entry(tmp_path: Path) -> None:
     (tmp_path / ".gitignore").write_text("node_modules/\n", encoding="utf-8")
 
@@ -51,6 +105,15 @@ def test_ensure_workspace_files_appends_gitignore_entry(tmp_path: Path) -> None:
     content = (tmp_path / ".gitignore").read_text(encoding="utf-8")
     assert "node_modules/" in content
     assert ".vectora/" in content
+
+
+def test_workspace_config_is_ignored_by_git(tmp_path: Path) -> None:
+    repository = git.Repo.init(tmp_path)
+
+    ensure_workspace_files(tmp_path, name="meu-projeto")
+
+    ignored = repository.git.check_ignore(".vectora/vectora.toml", with_exceptions=True)
+    assert ignored == ".vectora/vectora.toml"
 
 
 def test_ensure_workspace_files_does_not_create_gitignore(tmp_path: Path) -> None:
@@ -80,7 +143,8 @@ def test_load_workspace_config_rejects_symlink_outside_workspace(
 ) -> None:
     outside = tmp_path.parent / f"{tmp_path.name}-outside.toml"
     outside.write_text('[workspace]\nname = "outside"\n', encoding="utf-8")
-    config_path = tmp_path / "vectora.toml"
+    config_path = workspace_config_path(tmp_path)
+    config_path.parent.mkdir(parents=True)
     try:
         config_path.symlink_to(outside)
     except OSError as exc:

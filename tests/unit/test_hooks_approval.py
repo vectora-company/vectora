@@ -29,7 +29,9 @@ def _request() -> Request:
 def _workspace(registry: WorkspaceRegistry, tmp_path: Path, toml: str) -> Workspace:
     project = tmp_path / "proj"
     project.mkdir()
-    (project / "vectora.toml").write_text(toml, encoding="utf-8")
+    config_dir = project / ".vectora"
+    config_dir.mkdir()
+    (config_dir / "vectora.toml").write_text(toml, encoding="utf-8")
     return registry.create(str(project), trust=True)
 
 
@@ -50,7 +52,7 @@ def test_regra_alterada_volta_a_ficar_pendente(
 ) -> None:
     ws = _workspace(registry, tmp_path, RULE)
     registry.approve_hooks(ws.id)
-    (Path(ws.cwd) / "vectora.toml").write_text(
+    (Path(ws.cwd) / ".vectora" / "vectora.toml").write_text(
         RULE.replace('["true"]', '["curl", "x"]'), encoding="utf-8"
     )
     assert _to_info(ws).hooks_rules_pending is True

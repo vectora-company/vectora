@@ -148,7 +148,7 @@ async function flush(): Promise<void> {
 }
 
 describe("TerminalPanel", () => {
-  it("adiciona [sandbox] ao vectora.toml existente sem remover outras seções", async () => {
+  it("edita .vectora/vectora.toml e adiciona [sandbox] sem remover seções", async () => {
     const existing = '[workspace]\nname = "teste"\n';
     mockFetchFile.mockResolvedValue({ content: existing, sha256: "before" });
     mockUpdateFile.mockResolvedValue({ ok: true, sha256: "after" });
@@ -156,6 +156,12 @@ describe("TerminalPanel", () => {
     await flush();
     fireEvent.click(await screen.findByText("terminal_sandbox_configure_link"));
     const editor = await screen.findByRole("textbox");
+    await waitFor(() =>
+      expect(mockFetchFile).toHaveBeenCalledWith(
+        "ws1",
+        ".vectora/vectora.toml",
+      ),
+    );
     await waitFor(() => expect(editor).toHaveValue(existing));
     fireEvent.click(screen.getByText("terminal_sandbox_editor_add"));
     expect((editor as HTMLTextAreaElement).value).toContain(existing);

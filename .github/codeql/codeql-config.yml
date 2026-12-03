@@ -1,0 +1,8 @@
+name: Vectora CodeQL configuration
+
+# workspace_config.py recebe a raiz do workspace depois da autorização de
+# workspace/sandbox. É uma capability selecionada pelo usuário, não um caminho
+# arbitrário usado para acessar recursos do servidor. CodeQL não permite
+# limitar query-filters por arquivo; portanto, excluímos apenas este arquivo.
+paths-ignore:
+  - backend/workspace/workspace_config.py

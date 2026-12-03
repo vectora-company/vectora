@@ -89,15 +89,20 @@ def test_mask_glob_sem_match_nao_quebra(tmp_path: Path) -> None:
 
 
 def test_vectora_toml_sempre_mascarado_mesmo_sem_declarar(tmp_path: Path) -> None:
-    # 4.5 — o worker nunca vê sua própria política, mesmo se o usuário não
-    # incluir vectora.toml em [sandbox].mask explicitamente.
+    # O worker não vê a configuração atual nem a antiga na raiz, mesmo sem
+    # incluí-las em [sandbox].mask explicitamente.
     policy = SandboxPolicy(enabled=True, mask=())
+    local_toml = tmp_path / ".vectora" / "vectora.toml"
+    local_toml.parent.mkdir()
+    local_toml.write_text("[sandbox]\n")
+    legacy_toml = tmp_path / "vectora.toml"
+    legacy_toml.write_text("[sandbox]\n")
 
     argv = build_bwrap_command(policy, str(tmp_path), ["true"])
 
-    toml_path = str(tmp_path / "vectora.toml")
-    idx = argv.index(toml_path)
-    assert argv[idx - 2 : idx] == ["--ro-bind", "/dev/null"]
+    for toml_path in (str(local_toml), str(legacy_toml)):
+        idx = argv.index(toml_path)
+        assert argv[idx - 2 : idx] == ["--ro-bind", "/dev/null"]
 
 
 def test_worker_home_dedicado_sempre_presente() -> None:

@@ -40,6 +40,8 @@ interface SandboxStatus {
   diagnostic: string | null;
 }
 
+const WORKSPACE_CONFIG_PATH = ".vectora/vectora.toml";
+
 const SANDBOX_DIAGNOSTIC_MESSAGE: Record<string, () => string> = {
   no_workspace: m.terminal_sandbox_diagnostic_no_workspace,
   no_vectora_toml: m.terminal_sandbox_diagnostic_no_vectora_toml,
@@ -123,13 +125,13 @@ function SandboxSettingsForm({
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
-    // Sincroniza com o fetch do vectora.toml (sistema externo) ao abrir o
+    // Sincroniza com o fetch da configuração local ao abrir o
     // dialog — não deriva de estado puro.
     // oxlint-disable-next-line react/set-state-in-effect
     setLoadingFile(true);
     setSaveError(null);
     setSaveHint(null);
-    fetchFile(workspaceId, "vectora.toml")
+    fetchFile(workspaceId, WORKSPACE_CONFIG_PATH)
       .then((file) => {
         if (cancelled) return;
         if (typeof file?.content === "string") {
@@ -186,7 +188,7 @@ function SandboxSettingsForm({
       if (fileExists) {
         const result = await apiUpdateFile(
           workspaceId,
-          "vectora.toml",
+          WORKSPACE_CONFIG_PATH,
           fileContent,
           fileSha256,
         );
@@ -202,14 +204,14 @@ function SandboxSettingsForm({
       } else {
         const created = await apiFsCreateFile(
           workspaceId,
-          "vectora.toml",
+          WORKSPACE_CONFIG_PATH,
           fileContent,
         );
         if (!created.ok) {
           setSaveError(created.message ?? m.terminal_sandbox_init_error());
           return;
         }
-        const refreshed = await fetchFile(workspaceId, "vectora.toml");
+        const refreshed = await fetchFile(workspaceId, WORKSPACE_CONFIG_PATH);
         setFileExists(true);
         setFileSha256(refreshed?.sha256 ?? null);
       }

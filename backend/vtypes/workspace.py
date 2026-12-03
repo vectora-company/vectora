@@ -116,8 +116,8 @@ class Workspace(BaseModel):
         return self.manifest_dir() / "buckets" / f"{bucket}.md"
 
     def local_config_path(self) -> Path:
-        """Caminho do ``vectora.toml`` na raiz do workspace."""
-        return Path(self.cwd) / "vectora.toml"
+        """Caminho da configuração local em ``.vectora/vectora.toml``."""
+        return Path(self.cwd) / ".vectora" / "vectora.toml"
 
     def local_dir(self) -> Path:
         """Pasta ``.vectora/`` na raiz do workspace (planos locais etc.)."""
