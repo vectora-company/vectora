@@ -1,0 +1,24 @@
+diff --git a/out/updateInfo.d.ts b/out/updateInfo.d.ts
+index c403cbfcca2e46872b1b5ae15f4253dbb7caafff..e087876d0fdb2450c49caffbd30d07a49626f18b 100644
+--- a/out/updateInfo.d.ts
++++ b/out/updateInfo.d.ts
+@@ -23,7 +23,8 @@ export interface BlockMapDataHolder {
+     /**
+      * The file checksum.
+      */
+-    readonly sha512: string;
++    readonly sha2?: string;
++    readonly sha512?: string;
+     readonly isAdminRightsRequired?: boolean;
+ }
+ export interface PackageFileInfo extends BlockMapDataHolder {
+@@ -41,7 +42,8 @@ export interface UpdateInfo {
+     /** @deprecated */
+     readonly path: string;
+     /** @deprecated */
+-    readonly sha512: string;
++    readonly sha2?: string;
++    readonly sha512?: string;
+     /**
+      * The release name.
+      */

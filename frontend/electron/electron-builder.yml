@@ -11,11 +11,10 @@
 #   sem elas, assinatura ad-hoc e instruções de abertura manual.
 # - Linux: SHA256SUMS e assinatura GPG destacada quando a chave estiver configurada.
 #
-# Publish: vectora-services (Cloudflare Worker + R2), não GitHub Releases — o
-# Free precisa baixar e atualizar sem conta. `${os}`/`${arch}` resolvem por
-# build (mesmo macro do
-# artifactName), então cada instalador aponta pro seu próprio
-# /updates/<channel>/<os>/<arch>/latest.yml no Worker remoto.
+# Publish: os instaladores ficam nas GitHub Releases. O R2 guarda somente os
+# manifestos e índices de download; `${os}`/`${arch}` resolvem por build (mesmo
+# macro do artifactName), apontando para `/updates/<channel>/<os>/<arch>/latest.yml`
+# no Worker remoto.
 
 appId: company.vectora.vectora
 productName: Vectora

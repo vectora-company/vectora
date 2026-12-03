@@ -7,9 +7,11 @@ outra chamada falha. Toda mudança nesses jobs entra aqui antes do PR.
 
 from __future__ import annotations
 
+import json
 import shutil
 import sys
 from pathlib import Path
+from typing import TypedDict
 
 import pytest
 
@@ -446,11 +448,108 @@ def test_tag_lookup_server_error_aborts_without_creating_a_tag(
 # ── publish-update-channel ─────────────────────────────────────────────────
 
 
-def _run_publish(tmp_path: Path) -> tuple[list[StepResult], Sandbox]:
+def _run_publish(
+    tmp_path: Path, *, missing_digest: bool = False, fail_head: bool = False
+) -> tuple[list[StepResult], Sandbox]:
+    class ReleaseAsset(TypedDict):
+        name: str
+        digest: str | None
+        size: int
+        browser_download_url: str
+
     box = Sandbox(tmp_path / "sandbox", tools=("gh", "pnpm"))
-    box.set_rules("pnpm", [Rule(["install"]), Rule(["run", "release"])])
+    box.set_rules(
+        "pnpm",
+        [
+            Rule(["install"]),
+            Rule(
+                ["exec", "wrangler", "kv", "key", "get"],
+                stdout='{"channels":{},"quarantined":[],"uploads":{}}',
+            ),
+            Rule(["exec", "wrangler", "kv", "key", "put"]),
+        ],
+    )
+    assets: list[ReleaseAsset] = []
+    formats = {
+        "win": {"x64": ["exe", "msi"], "arm64": ["exe", "msi"]},
+        "mac": {"arm64": ["dmg", "zip"]},
+        "linux": {
+            "x64": ["AppImage", "deb", "rpm", "snap", "pacman", "flatpak", "tar.gz"],
+            "arm64": ["AppImage", "deb", "rpm", "snap", "pacman", "flatpak", "tar.gz"],
+        },
+    }
+    index = 1
+    for platform, architectures in formats.items():
+        for arch, extensions in architectures.items():
+            for extension in extensions:
+                filename = f"Vectora-0.1.24-{platform}-{arch}.{extension}"
+                assets.append(
+                    {
+                        "name": filename,
+                        "digest": f"sha256:{index:064x}",
+                        "size": index * 100,
+                        "browser_download_url": (
+                            f"https://github.com/{REPO}/releases/download/v0.1.24/{filename}"
+                        ),
+                    }
+                )
+                index += 1
+    if missing_digest:
+        assets[0]["digest"] = None
+    assets.append(
+        {
+            "name": "README.txt",
+            "digest": None,
+            "size": 10,
+            "browser_download_url": "https://github.com/README.txt",
+        }
+    )
+    box.set_rules(
+        "gh",
+        [
+            Rule(
+                ["api", f"repos/{REPO}/releases/tags/v0.1.24"],
+                stdout=json.dumps(
+                    {
+                        "tag_name": "v0.1.24",
+                        "published_at": "2026-11-04T12:00:00Z",
+                        "created_at": "2026-11-04T11:00:00Z",
+                        "body": "Notas da versão",
+                        "assets": assets,
+                    }
+                ),
+            )
+        ],
+    )
     work = tmp_path / "work"
-    (work / "release-worker").mkdir(parents=True)
+    aws_sdk = work / "release-worker" / "node_modules" / "@aws-sdk" / "client-s3"
+    aws_sdk.mkdir(parents=True)
+    (aws_sdk / "index.js").write_text(
+        """
+const fs = require("node:fs");
+const path = require("node:path");
+class Command { constructor(input) { this.input = input; } }
+class PutObjectCommand extends Command {}
+class HeadObjectCommand extends Command {}
+class ListObjectsV2Command extends Command {}
+class DeleteObjectsCommand extends Command {}
+class S3Client {
+  async send(command) {
+    if (command instanceof HeadObjectCommand && fs.existsSync(path.join(process.cwd(), "fail-head"))) {
+      throw new Error("R2 object verification failed");
+    }
+    const input = { ...command.input };
+    if (Buffer.isBuffer(input.Body)) input.Body = input.Body.toString("utf8");
+    fs.appendFileSync(path.join(process.cwd(), "s3-calls.jsonl"), JSON.stringify({ operation: command.constructor.name, input }) + "\\n");
+    return command instanceof ListObjectsV2Command ? { Contents: [] } : {};
+  }
+}
+module.exports = { DeleteObjectsCommand, HeadObjectCommand, ListObjectsV2Command, PutObjectCommand, S3Client };
+""",
+        encoding="utf-8",
+    )
+    if fail_head:
+        (work / "release-worker" / "fail-head").write_text("fail", encoding="utf-8")
     results = sim.run_job(
         WORKFLOW,
         "publish-update-channel",
@@ -461,21 +560,66 @@ def _run_publish(tmp_path: Path) -> tuple[list[StepResult], Sandbox]:
     return results, box
 
 
-def test_the_update_channel_publishes_only_a_manifest_that_points_to_the_release(
+def test_the_update_channel_uses_github_sha256_digests_without_downloading_assets(
     tmp_path: Path,
 ) -> None:
-    """Verifica que o canal publica manifesto apontando para os anexos da release."""
+    """Publica metadados com os digests do GitHub sem baixar instaladores."""
     results, box = _run_publish(tmp_path)
 
     assert all(r.exit_code == 0 for r in _executed(results))
-    [publish] = [c for c in box.calls("pnpm") if c.args[:2] == ["run", "release"]]
-    assert "--channel=latest" in publish.args
-    assert "--version=0.1.24" in publish.args
-    assert f"--release-url=https://github.com/{REPO}/releases/download/v0.1.24" in (
-        publish.args
+    [release_lookup] = box.calls("gh")
+    assert release_lookup.args == [
+        "api",
+        f"repos/{REPO}/releases/tags/v0.1.24",
+    ]
+    kv_reads = [
+        call
+        for call in box.calls("pnpm")
+        if call.args[:5] == ["exec", "wrangler", "kv", "key", "get"]
+    ]
+    assert len(kv_reads) == 1
+    s3_calls = [
+        json.loads(line)
+        for line in (tmp_path / "work" / "release-worker" / "s3-calls.jsonl")
+        .read_text(encoding="utf-8")
+        .splitlines()
+    ]
+    puts = [
+        call["input"] for call in s3_calls if call["operation"] == "PutObjectCommand"
+    ]
+    manifests = [item for item in puts if item["Key"].endswith("latest.yml")]
+    indexes = [item for item in puts if item["Key"].endswith("downloads.json")]
+    assert len(puts) == 10
+    assert len(manifests) == len(indexes) == 5
+    first_manifest = json.loads(manifests[0]["Body"])
+    assert first_manifest["files"][0]["sha2"] == f"{1:064x}"
+    assert "sha512" not in manifests[0]["Body"]
+    assert sum(call["operation"] == "HeadObjectCommand" for call in s3_calls) == 10
+    assert not any(call.args[:2] == ["run", "release"] for call in box.calls("pnpm"))
+    assert not any(call.name == "Download all installers" for call in results)
+
+
+def test_the_update_channel_rejects_release_assets_without_github_sha256(
+    tmp_path: Path,
+) -> None:
+    results, _box = _run_publish(tmp_path, missing_digest=True)
+    manifest = _step(results, "Publish update metadata (R2 + KV)")
+
+    assert manifest.exit_code != 0
+    assert "digest SHA-256" in manifest.output
+    assert not (tmp_path / "work" / "release-worker" / "s3-calls.jsonl").exists()
+
+
+def test_the_update_channel_does_not_advance_kv_if_r2_verification_fails(
+    tmp_path: Path,
+) -> None:
+    results, box = _run_publish(tmp_path, fail_head=True)
+
+    assert _step(results, "Publish update metadata (R2 + KV)").exit_code != 0
+    assert not any(
+        call.args[:5] == ["exec", "wrangler", "kv", "key", "put"]
+        for call in box.calls("pnpm")
     )
-    assert any(arg.startswith("--dist=") for arg in publish.args)
-    assert box.calls("gh") == []
 
 
 def test_the_manifest_is_published_only_after_the_release_exists() -> None:
