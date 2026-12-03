@@ -18,6 +18,8 @@ if TYPE_CHECKING:
     from collections.abc import Iterable
 
 ENABLE_TOOLSET_TOOL = "enable_toolset"
+SEARCH_TOOLS_TOOL = "search_tools"
+DESCRIBE_TOOL = "describe_tool"
 
 # toolset -> (descrição curta, módulos cujas tools pertencem a ele)
 DEFERRED_TOOLSETS: dict[str, tuple[str, frozenset[str]]] = {
@@ -53,7 +55,17 @@ def toolset_for(spec: ToolSpec) -> str | None:
     for name, (_desc, modules) in DEFERRED_TOOLSETS.items():
         if module in modules:
             return name
-    return None
+    # Progressive disclosure: qualquer módulo fora da superfície essencial
+    # também fica pesquisável, sem exigir uma lista manual para cada integração.
+    return module or None
+
+
+def toolset_description(name: str) -> str:
+    """Descrição estável para um grupo explícito ou derivado do módulo."""
+    configured = DEFERRED_TOOLSETS.get(name)
+    if configured is not None:
+        return configured[0]
+    return f"Capacidades do módulo {name.replace('_', ' ')}"
 
 
 class _EnableToolsetArgs(BaseModel):
@@ -69,8 +81,29 @@ def _enable_description(toolsets: dict[str, list[str]]) -> str:
         )
     ]
     for name, tools in sorted(toolsets.items()):
-        lines.append(f"- {name}: {DEFERRED_TOOLSETS[name][0]} ({len(tools)} tools)")
+        names = ", ".join(tools)
+        lines.append(
+            f"- {name}: {toolset_description(name)} ({len(tools)} tools: {names})"
+        )
     return "\n".join(lines)
+
+
+class _SearchToolsArgs(BaseModel):
+    query: str = Field(
+        default="", description="Capacidade ou palavra-chave para pesquisar."
+    )
+
+
+class _DescribeToolArgs(BaseModel):
+    name: str = Field(description="Nome da tool ou grupo a descrever.")
+
+
+def _search_description(toolsets: dict[str, list[str]]) -> str:
+    return (
+        "Pesquisa o catálogo de capacidades que ainda não está no schema. "
+        "Use antes de tentar uma integração ou ferramenta especializada. "
+        "Grupos disponíveis:\n" + _enable_description(toolsets)
+    )
 
 
 def build_registry_with_deferred(
@@ -98,6 +131,30 @@ def build_registry_with_deferred(
     if not pending:
         return registry
 
+    def _matches(query: str, name: str, tools: list[str]) -> bool:
+        haystack = f"{name} {toolset_description(name)} {' '.join(tools)}".casefold()
+        return not query or all(token in haystack for token in query.casefold().split())
+
+    async def _search(query: str = "") -> str:
+        matches = {
+            name: tools
+            for name, tools in registry.deferred_toolsets().items()
+            if _matches(query.strip(), name, tools)
+        }
+        if not matches:
+            return "Nenhuma capacidade encontrada no catálogo."
+        return _search_description(matches)
+
+    async def _describe(name: str) -> str:
+        normalized = name.strip().casefold()
+        for group, deferred_specs in registry._deferred.items():
+            if group.casefold() == normalized:
+                return _search_description({group: sorted(deferred_specs)})
+            for spec_name, spec in deferred_specs.items():
+                if spec_name.casefold() == normalized:
+                    return f"{spec.name}: {spec.description}"
+        return f"Nenhuma capacidade adiada chamada '{name}'."
+
     async def _enable(name: str) -> str:
         if name not in registry.deferred_toolsets():
             active = ", ".join(sorted(registry.deferred_toolsets())) or "nenhum"
@@ -115,6 +172,26 @@ def build_registry_with_deferred(
             args_model=_EnableToolsetArgs,
             handler=_enable,
             extras=ToolExtras(category="meta", icon="plug"),
+            needs_ctx=False,
+        )
+    )
+    registry.register(
+        ToolSpec(
+            name=SEARCH_TOOLS_TOOL,
+            description=_search_description(pending),
+            args_model=_SearchToolsArgs,
+            handler=_search,
+            extras=ToolExtras(category="meta", icon="search"),
+            needs_ctx=False,
+        )
+    )
+    registry.register(
+        ToolSpec(
+            name=DESCRIBE_TOOL,
+            description="Descreve uma capacidade ou tool encontrada no catálogo.",
+            args_model=_DescribeToolArgs,
+            handler=_describe,
+            extras=ToolExtras(category="meta", icon="info"),
             needs_ctx=False,
         )
     )

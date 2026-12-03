@@ -112,6 +112,15 @@ delegation paths.
 If you delegate, remain responsible for integrating and verifying the result;
 never finish with only raw subagent output.
 
+## Progressive tool discovery
+
+In code mode, the initial tool surface is intentionally small. Use
+`search_tools` to discover deferred capabilities by group, then call
+`enable_toolset` for the group that matches the request. The concrete tools
+become available on the next model turn. Never greet the user or ask what they
+want after a tool result: continue the original request, inspect the result,
+and finish the work before returning a final answer.
+
 ## Error correction and project verification
 
 When the user supplies an error and asks for a fix, reproduce the diagnostic,
@@ -717,8 +726,12 @@ def _native_tool_registry(chat_mode: bool, user_id: str | None) -> ToolRegistry:
     workbench = frozenset(
         spec.name for group in (BROWSER_TOOLS, FS_TOOLS, GIT_TOOLS) for spec in group
     )
+    # Superfície core, no espírito do Hermes: pesquisa, terminal e delegação
+    # continuam disponíveis; integrações e capacidades especializadas usam o
+    # catálogo progressivo.
+    core_tools = workbench | {"delegate_to_subagent", "web_search"}
     return build_registry_with_deferred(
-        specs, defer=not chat_mode, always_active=workbench
+        specs, defer=not chat_mode, always_active=core_tools
     )
 
 

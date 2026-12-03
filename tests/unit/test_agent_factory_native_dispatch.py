@@ -88,7 +88,12 @@ class TestGetNativeAgent:
         code_names = {tool.name for tool in code_agent.tool_registry.all()}
         from backend.nodes.tools import BROWSER_TOOLS, FS_TOOLS, GIT_TOOLS
         from backend.tools.registry import TOOL_REGISTRY
-        from backend.tools.toolsets import ENABLE_TOOLSET_TOOL, toolset_for
+        from backend.tools.toolsets import (
+            DESCRIBE_TOOL,
+            ENABLE_TOOLSET_TOOL,
+            SEARCH_TOOLS_TOOL,
+            toolset_for,
+        )
 
         workbench = {s.name for g in (BROWSER_TOOLS, FS_TOOLS, GIT_TOOLS) for s in g}
         active_names = {
@@ -101,6 +106,9 @@ class TestGetNativeAgent:
             *active_names,
             "delegate_to_subagent",
             ENABLE_TOOLSET_TOOL,
+            SEARCH_TOOLS_TOOL,
+            DESCRIBE_TOOL,
+            "web_search",
         }
 
         chat_agent = await af.get_native_agent(user_id="contract-chat", chat_mode=True)

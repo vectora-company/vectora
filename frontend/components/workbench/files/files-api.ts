@@ -9,6 +9,16 @@ export interface SearchHit {
   line_text: string;
 }
 
+export class FilesTreeError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+    this.name = "FilesTreeError";
+  }
+}
+
 export interface SearchResult {
   hits: SearchHit[];
   truncated: boolean;
@@ -45,10 +55,11 @@ export async function fetchTree(
   );
   if (!res.ok) {
     const payload = await res.json().catch(() => ({}));
-    throw new Error(
+    throw new FilesTreeError(
       typeof payload.detail === "string"
         ? payload.detail
         : `Não foi possível listar os arquivos (${res.status}).`,
+      res.status,
     );
   }
   const data = await res.json();

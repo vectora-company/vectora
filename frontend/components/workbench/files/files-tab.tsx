@@ -63,6 +63,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { usePins } from "@/lib/hooks/use-pins";
 import { m } from "@/lib/paraglide/messages";
 import { WorkspaceSelector } from "@/components/sidebar/workspace-selector";
+import { WorkspaceEditDialog } from "@/components/sidebar/workspace-edit-dialog";
 import { norm } from "./files-utils";
 import {
   fetchDiffSummary,
@@ -95,6 +96,7 @@ interface FilesTabProps {
 export function FilesTab({ threadId, onAddToContext }: FilesTabProps) {
   const workspace = useWorkspacesStore((s) => s.getActive());
   const wsId = workspace?.id ?? "";
+  const [workspaceEditOpen, setWorkspaceEditOpen] = useState(false);
 
   // Pins: backend é a fonte de verdade — carrega ao abrir a sessão.
   usePins(threadId);
@@ -795,6 +797,7 @@ export function FilesTab({ threadId, onAddToContext }: FilesTabProps) {
                   onCancelCreate={handleCancelCreate}
                   onRequestCreate={handleRequestCreate}
                   onMoveInto={handleMoveInto}
+                  onEditWorkspace={() => setWorkspaceEditOpen(true)}
                 />
               </>
             )}
@@ -1115,6 +1118,16 @@ export function FilesTab({ threadId, onAddToContext }: FilesTabProps) {
         filePath={openPath ?? undefined}
         content={openContent?.content ?? undefined}
       />
+      {workspace?.transport === "local" && (
+        <WorkspaceEditDialog
+          open={workspaceEditOpen}
+          workspace={workspace}
+          onOpenChange={(open) => {
+            setWorkspaceEditOpen(open);
+            if (!open) invalidateFiles(wsId);
+          }}
+        />
+      )}
     </div>
   );
 }
