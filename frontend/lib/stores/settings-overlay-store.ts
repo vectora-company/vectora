@@ -32,6 +32,7 @@ export type SettingsCategoryId =
   | "tool_policy"
   | "hitl_allowlist"
   | "sandbox"
+  | "chat_transfer"
   | "workbenches"
   | "admin_users"
   | "admin_tools"

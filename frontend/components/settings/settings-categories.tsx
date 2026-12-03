@@ -95,6 +95,13 @@ const ToolPolicyPanel = lazyWithRetry(
     })),
   "settings-tool-policy-tab",
 );
+const ChatTransferTab = lazyWithRetry(
+  () =>
+    import("./environment/tabs/chat-transfer-tab").then((mod) => ({
+      default: mod.ChatTransferTab,
+    })),
+  "settings-chat-transfer-tab",
+);
 const SandboxTab = lazyWithRetry(
   () =>
     import("./environment/tabs/sandbox-tab").then((mod) => ({
@@ -269,6 +276,12 @@ export function buildSettingsCategoryGroups({
       group: "ambiente",
       label: m.settings_category_sandbox(),
       Component: SandboxTab,
+    },
+    {
+      id: "chat_transfer",
+      group: "ambiente",
+      label: m.settings_category_chat_transfer(),
+      Component: ChatTransferTab,
     },
     {
       id: "workbenches",

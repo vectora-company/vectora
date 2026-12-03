@@ -545,6 +545,16 @@ async def _upsert_session(
     await db.commit()
 
 
+async def _set_message_count(thread_id: str, count: int) -> None:
+    """Define o contador de uma thread criada já com mensagens (importação)."""
+    db = await _get_db()
+    await db.execute(
+        "UPDATE vectora_sessions SET message_count = ? WHERE thread_id = ?",
+        (count, thread_id),
+    )
+    await db.commit()
+
+
 async def _increment_message_count(thread_id: str) -> None:
     """Incrementa ``message_count`` — chamado uma vez por turno real de chat
     (`stream_chat`), nunca por `_upsert_session` sozinho (que também é

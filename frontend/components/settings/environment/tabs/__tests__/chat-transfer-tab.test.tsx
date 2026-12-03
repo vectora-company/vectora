@@ -1,0 +1,80 @@
+// @vitest-environment jsdom
+
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+
+import { ChatTransferTab } from "../chat-transfer-tab";
+import { m } from "@/lib/paraglide/messages";
+
+const api = vi.hoisted(() => ({
+  listTransferSessions: vi.fn(),
+  importSessions: vi.fn(),
+  uploadTranscript: vi.fn(),
+}));
+vi.mock("@/lib/api/chat-transfer", () => api);
+
+const session = {
+  source: "codex",
+  session_id: "s1",
+  title: "Rodar testes",
+  cwd: "/p",
+  updated_at: "2026-11-02",
+  imported: false,
+};
+
+function show() {
+  const client = new QueryClient();
+  render(
+    <QueryClientProvider client={client}>
+      <ChatTransferTab />
+    </QueryClientProvider>,
+  );
+}
+
+describe("ChatTransferTab", () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
+  afterEach(cleanup);
+
+  it("importa as sessões selecionadas", async () => {
+    api.listTransferSessions.mockResolvedValue([
+      session,
+      { ...session, session_id: "s2", title: "Antiga", imported: true },
+    ]);
+    api.importSessions.mockResolvedValue([
+      { ...session, status: "imported", thread_id: "t", error: "" },
+    ]);
+    show();
+
+    fireEvent.click(
+      await screen.findByRole("checkbox", { name: /Rodar testes/ }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: m.chat_transfer_import({ count: 1 }),
+      }),
+    );
+
+    await waitFor(() => expect(api.importSessions).toHaveBeenCalled());
+    expect(api.importSessions.mock.calls[0]?.[0]).toEqual([session]);
+    expect(
+      screen.getByRole<HTMLInputElement>("checkbox", { name: /Antiga/ })
+        .disabled,
+    ).toBe(true);
+  });
+
+  it("mostra a recusa do servidor", async () => {
+    api.listTransferSessions.mockRejectedValue(new Error("Requer role admin"));
+    show();
+
+    expect(await screen.findByText("Requer role admin")).toBeTruthy();
+  });
+});
