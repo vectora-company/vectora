@@ -81,7 +81,7 @@ describe("useStreamHandler.processStream", () => {
     getHistoryMock.mockReset();
     resumeStreamMock.mockReset();
     window.localStorage.clear();
-    useSettingsStore.getState().setContextCompactionEnabled(true);
+    useSettingsStore.getState().resetSettings();
   });
 
   function run() {
@@ -257,6 +257,36 @@ describe("useStreamHandler.processStream", () => {
     useSettingsStore.getState().setContextCompactionEnabled(true);
     await result.current.processStream("oi", "a3");
     expect(sentConfig().context_compaction_enabled).toBe(true);
+  });
+
+  it("envia preferências locais no turno e permite reativar os grupos avançados", async () => {
+    streamChatMock.mockImplementation(() =>
+      gen([
+        { type: "thread", thread_id: "t1" },
+        { type: "done", thread_id: "t1", run_id: "run-1" },
+      ]),
+    );
+    const { result } = run();
+    const sentConfig = () =>
+      (streamChatMock.mock.calls.at(-1)?.[0] as { config: Record<string, unknown> })
+        .config;
+
+    await result.current.processStream("oi", "local-default");
+    expect(sentConfig()).toMatchObject({
+      local_subagents_enabled: false,
+      local_background_tasks_enabled: false,
+      local_kanban_enabled: false,
+    });
+
+    useSettingsStore.getState().setLocalSubagentsEnabled(true);
+    useSettingsStore.getState().setLocalBackgroundTasksEnabled(true);
+    useSettingsStore.getState().setLocalKanbanEnabled(true);
+    await result.current.processStream("oi", "local-enabled");
+    expect(sentConfig()).toMatchObject({
+      local_subagents_enabled: true,
+      local_background_tasks_enabled: true,
+      local_kanban_enabled: true,
+    });
   });
 
   it("turnId informado vai como turn_id da requisição; ausente deixa o cliente gerar", async () => {
