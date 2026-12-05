@@ -101,116 +101,122 @@ export function SettingsOverlay() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <ResizableDialogContent
-        storageKey="settings"
-        defaultWidth={1152}
-        defaultHeight={760}
-        minWidth={720}
-        minHeight={480}
-        className="p-0 gap-0 overflow-hidden"
-        showCloseButton
-      >
-        <DialogHeader className="sr-only">
-          <DialogTitle>{m.settings_overlay_title()}</DialogTitle>
-          <DialogDescription>{m.settings_overlay_desc()}</DialogDescription>
-        </DialogHeader>
+      {open && (
+        <ResizableDialogContent
+          storageKey="settings"
+          persistPosition
+          defaultWidth={1152}
+          defaultHeight={760}
+          minWidth={720}
+          minHeight={480}
+          className="p-0 gap-0 overflow-hidden"
+          showCloseButton
+        >
+          <DialogHeader className="sr-only">
+            <DialogTitle>{m.settings_overlay_title()}</DialogTitle>
+            <DialogDescription>{m.settings_overlay_desc()}</DialogDescription>
+          </DialogHeader>
 
-        <div ref={containerRef} className="flex flex-1 min-h-0 overflow-hidden">
-          {isCollapsed ? (
-            <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
-              <div className="shrink-0 border-b border-border/60 p-3">
-                <select
-                  aria-label={m.settings_overlay_title()}
-                  value={effectiveCategoryId}
-                  onChange={(e) =>
-                    selectCategory(e.target.value as SettingsCategoryId)
-                  }
-                  className="w-full h-8 text-sm rounded-md border border-border bg-background px-2"
-                >
-                  {flatCategories.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.label}
-                    </option>
-                  ))}
-                </select>
+          <div
+            ref={containerRef}
+            className="flex flex-1 min-h-0 overflow-hidden"
+          >
+            {isCollapsed ? (
+              <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
+                <div className="shrink-0 border-b border-border/60 p-3">
+                  <select
+                    aria-label={m.settings_overlay_title()}
+                    value={effectiveCategoryId}
+                    onChange={(e) =>
+                      selectCategory(e.target.value as SettingsCategoryId)
+                    }
+                    className="w-full h-8 text-sm rounded-md border border-border bg-background px-2"
+                  >
+                    {flatCategories.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar px-6 pb-6 pt-12">
+                  <ErrorBoundary>
+                    <Suspense fallback={<TabFallback />}>
+                      {activeCategoryDef && <activeCategoryDef.Component />}
+                    </Suspense>
+                  </ErrorBoundary>
+                </div>
               </div>
-              <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar px-6 pb-6 pt-12">
-                <ErrorBoundary>
-                  <Suspense fallback={<TabFallback />}>
-                    {activeCategoryDef && <activeCategoryDef.Component />}
-                  </Suspense>
-                </ErrorBoundary>
-              </div>
-            </div>
-          ) : (
-            <>
-              {/* Rail lateral — ~14rem, mesma proporção do OverlaySplitLayout
+            ) : (
+              <>
+                {/* Rail lateral — ~14rem, mesma proporção do OverlaySplitLayout
                   do Hermes (13rem), ajustado ao design system da Vectora. */}
-              <nav
-                aria-label={m.settings_overlay_title()}
-                className="w-56 shrink-0 border-r border-border/60 flex flex-col min-h-0 bg-sidebar"
-              >
-                <div className="shrink-0 p-3 border-b border-border/60">
-                  <input
-                    type="text"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder={m.settings_overlay_search_placeholder()}
-                    className="w-full h-8 text-xs rounded-md border border-border bg-background px-2.5"
-                  />
-                </div>
-                <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar py-2">
-                  {filteredGroups.length === 0 ? (
-                    <p className="px-3 py-4 text-xs text-muted-foreground">
-                      {m.settings_overlay_no_results()}
-                    </p>
-                  ) : (
-                    filteredGroups.map((group) => (
-                      <div key={group.id} className="mb-3">
-                        {group.label && (
-                          <p className="px-3 pb-1 text-2xs uppercase tracking-wide text-muted-foreground font-medium">
-                            {group.label}
-                          </p>
-                        )}
-                        {group.categories.map((cat) => {
-                          const active = cat.id === effectiveCategoryId;
-                          return (
-                            <button
-                              key={cat.id}
-                              type="button"
-                              aria-current={active ? "page" : undefined}
-                              onClick={() => selectCategory(cat.id)}
-                              className={`w-full text-left px-3 py-1.5 text-xs transition-colors ${
-                                active
-                                  ? "bg-muted text-foreground font-medium"
-                                  : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
-                              }`}
-                            >
-                              {cat.label}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    ))
-                  )}
-                </div>
-              </nav>
+                <nav
+                  aria-label={m.settings_overlay_title()}
+                  className="w-56 shrink-0 border-r border-border/60 flex flex-col min-h-0 bg-sidebar"
+                >
+                  <div className="shrink-0 p-3 border-b border-border/60">
+                    <input
+                      type="text"
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      placeholder={m.settings_overlay_search_placeholder()}
+                      className="w-full h-8 text-xs rounded-md border border-border bg-background px-2.5"
+                    />
+                  </div>
+                  <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar py-2">
+                    {filteredGroups.length === 0 ? (
+                      <p className="px-3 py-4 text-xs text-muted-foreground">
+                        {m.settings_overlay_no_results()}
+                      </p>
+                    ) : (
+                      filteredGroups.map((group) => (
+                        <div key={group.id} className="mb-3">
+                          {group.label && (
+                            <p className="px-3 pb-1 text-2xs uppercase tracking-wide text-muted-foreground font-medium">
+                              {group.label}
+                            </p>
+                          )}
+                          {group.categories.map((cat) => {
+                            const active = cat.id === effectiveCategoryId;
+                            return (
+                              <button
+                                key={cat.id}
+                                type="button"
+                                aria-current={active ? "page" : undefined}
+                                onClick={() => selectCategory(cat.id)}
+                                className={`w-full text-left px-3 py-1.5 text-xs transition-colors ${
+                                  active
+                                    ? "bg-muted text-foreground font-medium"
+                                    : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
+                                }`}
+                              >
+                                {cat.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </nav>
 
-              {/* pt-12 (não p-6 uniforme): o botão de fechar do Dialog é
+                {/* pt-12 (não p-6 uniforme): o botão de fechar do Dialog é
                   `absolute top-4 right-4` sobre TODO o overlay — sem essa
                   folga, uma ação no canto superior direito de uma categoria
                   (ex.: "Adicionar" em Memória) fica colada nele. */}
-              <div className="flex-1 min-w-0 min-h-0 overflow-y-auto custom-scrollbar px-6 pb-6 pt-12">
-                <ErrorBoundary>
-                  <Suspense fallback={<TabFallback />}>
-                    {activeCategoryDef && <activeCategoryDef.Component />}
-                  </Suspense>
-                </ErrorBoundary>
-              </div>
-            </>
-          )}
-        </div>
-      </ResizableDialogContent>
+                <div className="flex-1 min-w-0 min-h-0 overflow-y-auto custom-scrollbar px-6 pb-6 pt-12">
+                  <ErrorBoundary>
+                    <Suspense fallback={<TabFallback />}>
+                      {activeCategoryDef && <activeCategoryDef.Component />}
+                    </Suspense>
+                  </ErrorBoundary>
+                </div>
+              </>
+            )}
+          </div>
+        </ResizableDialogContent>
+      )}
     </Dialog>
   );
 }

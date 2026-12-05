@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { m } from "@/lib/paraglide/messages";
 import { useDialogSizeStore } from "@/lib/stores/dialog-size-store";
 import {
+  fitRectToViewport,
   moveRect,
   resizeRect,
   snapRect,
@@ -37,8 +38,10 @@ interface ResizableDialogContentProps extends React.ComponentProps<
   maxWidth?: number;
   maxHeight?: number;
   showCloseButton?: boolean;
-  /** Chave para persistir o tamanho no Zustand. Se omitido, não persiste. */
+  /** Chave para persistir o tamanho e, opcionalmente, posição no Zustand. */
   storageKey?: string;
+  /** Também restaura a posição salva para janelas cujo local é significativo. */
+  persistPosition?: boolean;
   /**
    * `false` para confirmações curtas: mesma moldura, centralizado, largura
    * `defaultWidth` e altura pelo conteúdo, sem alças de redimensionar.
@@ -92,6 +95,7 @@ export function ResizableDialogContent({
   maxHeight = Number.POSITIVE_INFINITY,
   showCloseButton = true,
   storageKey,
+  persistPosition = false,
   resizable = true,
   onMinimize,
   minimized = false,
@@ -102,6 +106,8 @@ export function ResizableDialogContent({
 }: ResizableDialogContentProps) {
   const getSize = useDialogSizeStore((s) => s.getSize);
   const saveSize = useDialogSizeStore((s) => s.setSize);
+  const getPosition = useDialogSizeStore((s) => s.getPosition);
+  const savePosition = useDialogSizeStore((s) => s.setPosition);
   const limits = {
     minW: minWidth,
     minH: minHeight,
@@ -109,14 +115,23 @@ export function ResizableDialogContent({
     maxH: maxHeight,
   };
 
-  const [rect, setRect] = React.useState<Rect>(() =>
-    centeredRect(
+  const [rect, setRect] = React.useState<Rect>(() => {
+    const initial = centeredRect(
       storageKey
         ? getSize(storageKey, { w: defaultWidth, h: defaultHeight })
         : { w: defaultWidth, h: defaultHeight },
       limits,
-    ),
-  );
+    );
+    const position =
+      storageKey && persistPosition ? getPosition(storageKey) : undefined;
+    return position
+      ? fitRectToViewport(
+          { ...initial, ...position },
+          { w: minWidth, h: minHeight },
+          viewport(),
+        )
+      : initial;
+  });
   const [gesturing, setGesturing] = React.useState(false);
   const [maximized, setMaximized] = React.useState(false);
   const frameRef = React.useRef<HTMLDivElement>(null);
@@ -176,7 +191,11 @@ export function ResizableDialogContent({
       paint(final);
       setRect(final);
       setGesturing(false);
-      if (storageKey) saveSize(storageKey, { w: final.w, h: final.h });
+      if (storageKey) {
+        saveSize(storageKey, { w: final.w, h: final.h });
+        if (persistPosition)
+          savePosition(storageKey, { x: final.x, y: final.y });
+      }
     };
 
     target.addEventListener("pointermove", onMove);
@@ -230,7 +249,10 @@ export function ResizableDialogContent({
     liveRef.current = next;
     paint(next);
     setRect(next);
-    if (storageKey) saveSize(storageKey, { w: next.w, h: next.h });
+    if (storageKey) {
+      saveSize(storageKey, { w: next.w, h: next.h });
+      if (persistPosition) savePosition(storageKey, { x: next.x, y: next.y });
+    }
   };
 
   /** Arrastar pelo cabeçalho (ou por qualquer `data-window-handle`) move a janela. */

@@ -20,7 +20,7 @@ vi.mock("@/lib/paraglide/messages", () => ({
 
 describe("CanvasDocumentDialog", () => {
   beforeEach(() => {
-    useDialogSizeStore.setState({ sizes: {} });
+    useDialogSizeStore.setState({ sizes: {}, positions: {} });
     window.localStorage.clear();
   });
   afterEach(cleanup);

@@ -7,7 +7,7 @@ import { describe, expect, it, beforeEach } from "vitest";
 import { useDialogSizeStore } from "../dialog-size-store";
 
 beforeEach(() => {
-  useDialogSizeStore.setState({ sizes: {} });
+  useDialogSizeStore.setState({ sizes: {}, positions: {} });
   if (typeof localStorage !== "undefined") localStorage.clear();
 });
 
@@ -49,6 +49,24 @@ describe("dialog-size-store", () => {
     s.setSize("k", { w: 100, h: 100 });
     s.setSize("k", { w: 200, h: 150 });
     expect(useDialogSizeStore.getState().sizes.k).toEqual({ w: 200, h: 150 });
+  });
+
+  it("persiste posições independentes por chave", () => {
+    const store = useDialogSizeStore.getState();
+    store.setPosition("settings", { x: 420, y: 180 });
+    store.setPosition("outro", { x: 20, y: 30 });
+
+    expect(useDialogSizeStore.getState().getPosition("settings")).toEqual({
+      x: 420,
+      y: 180,
+    });
+    expect(useDialogSizeStore.getState().getPosition("outro")).toEqual({
+      x: 20,
+      y: 30,
+    });
+    expect(
+      useDialogSizeStore.getState().getPosition("ausente"),
+    ).toBeUndefined();
   });
 
   it("setSize preserva outras chaves já salvas", () => {
