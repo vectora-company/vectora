@@ -720,16 +720,22 @@ def _native_tool_registry(chat_mode: bool, user_id: str | None) -> ToolRegistry:
         if delegate_spec is not None and "delegate_to_subagent" not in disabled:
             specs.append(delegate_spec)
 
-    # O modo chat já é enxuto; só o modo código adia as tools raras.
-    from backend.nodes.tools import BROWSER_TOOLS, FS_TOOLS, GIT_TOOLS
-
-    workbench = frozenset(
-        spec.name for group in (BROWSER_TOOLS, FS_TOOLS, GIT_TOOLS) for spec in group
+    # O schema inicial deve ficar pequeno também no modo Código. Tools menos
+    # comuns de FS/Git/browser continuam disponíveis via descoberta progressiva.
+    core_tools = frozenset(
+        {
+            "delegate_to_subagent",
+            "file_read",
+            "file_edit",
+            "file_search",
+            "grep",
+            "list_dir",
+            "terminal",
+            "git_status",
+            "git_diff",
+            "web_search",
+        }
     )
-    # Superfície core, no espírito do Hermes: pesquisa, terminal e delegação
-    # continuam disponíveis; integrações e capacidades especializadas usam o
-    # catálogo progressivo.
-    core_tools = workbench | {"delegate_to_subagent", "web_search"}
     return build_registry_with_deferred(
         specs, defer=not chat_mode, always_active=core_tools
     )

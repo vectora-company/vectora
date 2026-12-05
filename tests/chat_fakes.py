@@ -26,6 +26,9 @@ class ScriptedChatClient:
         self._exc = exc
         self._repeat = repeat
         self.chamadas = 0
+        self.ultima_mensagem: list[VMessage] | None = None
+        self.ultimas_tools: list[ToolSpec] | None = None
+        self.ultimo_max_tokens: int | None = None
 
     async def astream(
         self,
@@ -36,6 +39,9 @@ class ScriptedChatClient:
         max_tokens: int | None = None,
     ) -> AsyncIterator[VMessageChunk]:
         self.chamadas += 1
+        self.ultima_mensagem = messages
+        self.ultimas_tools = tools
+        self.ultimo_max_tokens = max_tokens
         if self._exc is not None:
             raise self._exc
         indice = self.chamadas - 1

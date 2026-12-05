@@ -47,7 +47,7 @@ unit/test_persistence_native_session_store.py:630: TestAppendMessageEGetHistory.
 unit/test_persistence_native_session_store.py:640: TestAppendMessageEGetHistory.test_persistencia_remove_data_uri_case_insensitive: [starred target] _, content_json, *_
 unit/test_postgres_session_store_branches.py:22: <module>: [module statement] if TYPE_CHECKING:
 unit/test_provider_routing_handler.py:50: <module>: [module statement] if TYPE_CHECKING:
-unit/test_release_workflow_simulation.py:19: <module>: [module statement] sys.path.insert(0, str(REPO_ROOT / "utils"))
+unit/test_release_workflow_simulation.py:21: <module>: [module statement] sys.path.insert(0, str(REPO_ROOT / "utils"))
 unit/test_sandbox_egress.py:83: _process_memory_contains: [starred target] address_range, permissions, *_
 unit/test_sandbox_landlock.py:167: test_access_fs_v1_all_inclui_todos_os_13_direitos: [operator <<] 1 << i
 unit/test_sandbox_windows.py:19: <module>: [module statement] if TYPE_CHECKING:

@@ -564,6 +564,163 @@ fn r#test_code_mode_schema_shrinks(__args: Args) -> Object {
     Object::None
 }
 
+fn r#test_initial_code_registry_keeps_only_core_workbench_tools(__args: Args) -> Object {
+    let mut r#active_names = Object::Unbound;
+    let mut r#registry = Object::Unbound;
+    r#registry = object::call(
+        &object::name("backend.services.agent_factory._native_tool_registry"),
+        Args::new(
+            vec![],
+            vec![
+                ("chat_mode", Object::Bool(false)),
+                ("user_id", Object::None),
+            ],
+        ),
+    );
+    r#active_names = {
+        let mut __out = Vec::new();
+        for __item7 in object::iter(&object::call_method(
+            &object::local(&r#registry, "registry"),
+            "all",
+            Args::new(vec![], vec![]),
+        )) {
+            let mut r#spec = Object::Unbound;
+            r#spec = __item7;
+            __out.push(object::getattr(&object::local(&r#spec, "spec"), "name"));
+        }
+        object::set(__out)
+    };
+    object::assert_(
+        &object::le(
+            &object::set(vec![
+                object::str_("file_read"),
+                object::str_("file_search"),
+                object::str_("grep"),
+                object::str_("list_dir"),
+                object::str_("terminal"),
+            ]),
+            &object::local(&r#active_names, "active_names"),
+        ),
+        "unit/test_deferred_toolsets.py:124",
+        None,
+    );
+    object::assert_(
+        &object::le(
+            &object::set(vec![
+                object::str_("git_status"),
+                object::str_("web_search"),
+                object::name("backend.tools.toolsets.SEARCH_TOOLS_TOOL"),
+            ]),
+            &object::local(&r#active_names, "active_names"),
+        ),
+        "unit/test_deferred_toolsets.py:125",
+        None,
+    );
+    object::assert_(
+        &object::not_in(
+            &object::str_("file_delete"),
+            &object::local(&r#active_names, "active_names"),
+        ),
+        "unit/test_deferred_toolsets.py:126",
+        None,
+    );
+    object::assert_(
+        &object::not_in(
+            &object::str_("git_commit"),
+            &object::local(&r#active_names, "active_names"),
+        ),
+        "unit/test_deferred_toolsets.py:127",
+        None,
+    );
+    object::assert_(
+        &object::not_in(
+            &object::str_("browser_lighthouse_audit"),
+            &object::local(&r#active_names, "active_names"),
+        ),
+        "unit/test_deferred_toolsets.py:128",
+        None,
+    );
+    object::assert_(
+        &object::lt(
+            &object::call(
+                &object::name("backend.services.context_budget.estimate_tools_tokens"),
+                Args::new(
+                    vec![{
+                        let mut __out = Vec::new();
+                        for __item8 in object::iter(&object::call_method(
+                            &object::local(&r#registry, "registry"),
+                            "all",
+                            Args::new(vec![], vec![]),
+                        )) {
+                            let mut r#spec = Object::Unbound;
+                            r#spec = __item8;
+                            __out.push(object::call_method(
+                                &object::local(&r#spec, "spec"),
+                                "openai_schema",
+                                Args::new(vec![], vec![]),
+                            ));
+                        }
+                        object::list(__out)
+                    }],
+                    vec![],
+                ),
+            ),
+            &Object::Int(3000),
+        ),
+        "unit/test_deferred_toolsets.py:131",
+        None,
+    );
+    Object::None
+}
+
+fn r#test_initial_tool_discovery_description_does_not_dump_catalog(__args: Args) -> Object {
+    let mut r#discovery = Object::Unbound;
+    let mut r#registry = Object::Unbound;
+    r#registry = object::call(
+        &object::name("backend.tools.toolsets.build_registry_with_deferred"),
+        Args::new(
+            vec![object::list(vec![r#_spec(Args::new(
+                vec![
+                    object::str_("slack_post_sensitive_long_tool_name"),
+                    object::str_("slack"),
+                ],
+                vec![],
+            ))])],
+            vec![],
+        ),
+    );
+    r#discovery = object::call_method(
+        &object::local(&r#registry, "registry"),
+        "get",
+        Args::new(
+            vec![object::name("backend.tools.toolsets.ENABLE_TOOLSET_TOOL")],
+            vec![],
+        ),
+    );
+    object::assert_(
+        &object::is_not(&object::local(&r#discovery, "discovery"), &Object::None),
+        "unit/test_deferred_toolsets.py:141",
+        None,
+    );
+    object::assert_(
+        &object::not_in(
+            &object::str_("slack_post_sensitive_long_tool_name"),
+            &object::getattr(&object::local(&r#discovery, "discovery"), "description"),
+        ),
+        "unit/test_deferred_toolsets.py:143",
+        None,
+    );
+    object::assert_(
+        &object::in_(
+            &object::str_("team_tools"),
+            &object::getattr(&object::local(&r#discovery, "discovery"), "description"),
+        ),
+        "unit/test_deferred_toolsets.py:144",
+        None,
+    );
+    Object::None
+}
+
 #[cfg(test)]
 mod cases {
     use super::*;
@@ -624,6 +781,34 @@ mod cases {
             &[&vectora_test_support::TABLE, &LOCAL],
             "unit/test_deferred_toolsets.py::test_code_mode_schema_shrinks",
             || r#test_code_mode_schema_shrinks(Args::new(vec![], vec![])),
+        );
+    }
+
+    #[test]
+    fn r#case_test_initial_code_registry_keeps_only_core_workbench_tools() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_deferred_toolsets.py::test_initial_code_registry_keeps_only_core_workbench_tools",
+            || {
+                r#test_initial_code_registry_keeps_only_core_workbench_tools(Args::new(
+                    vec![],
+                    vec![],
+                ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_test_initial_tool_discovery_description_does_not_dump_catalog() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_deferred_toolsets.py::test_initial_tool_discovery_description_does_not_dump_catalog",
+            || {
+                r#test_initial_tool_discovery_description_does_not_dump_catalog(Args::new(
+                    vec![],
+                    vec![],
+                ))
+            },
         );
     }
 }
