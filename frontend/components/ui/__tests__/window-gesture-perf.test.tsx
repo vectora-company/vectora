@@ -44,7 +44,8 @@ beforeEach(() => {
   vi.stubGlobal("cancelAnimationFrame", (id: number) => queue.delete(id));
   vi.stubGlobal("innerWidth", 1920);
   vi.stubGlobal("innerHeight", 1080);
-  useDialogSizeStore.setState({ sizes: {} });
+  useDialogSizeStore.setState({ sizes: {}, positions: {} });
+  window.localStorage.clear();
   Object.assign(HTMLElement.prototype, {
     setPointerCapture: () => {},
     releasePointerCapture: () => {},

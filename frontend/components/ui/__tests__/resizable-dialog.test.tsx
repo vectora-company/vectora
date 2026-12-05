@@ -37,6 +37,7 @@ function renderDialog(
   storageKey?: string,
   maxWidth?: number,
   maxHeight?: number,
+  persistPosition = false,
 ) {
   return render(
     <Dialog open>
@@ -48,9 +49,12 @@ function renderDialog(
         minHeight={200}
         maxWidth={maxWidth}
         maxHeight={maxHeight}
+        persistPosition={persistPosition}
         aria-describedby={undefined}
       >
-        <DialogTitle>Título</DialogTitle>
+        <DialogHeader>
+          <DialogTitle>Título</DialogTitle>
+        </DialogHeader>
       </ResizableDialogContent>
     </Dialog>,
   );
@@ -102,7 +106,7 @@ function dragHandle(
 }
 
 beforeEach(() => {
-  useDialogSizeStore.setState({ sizes: {} });
+  useDialogSizeStore.setState({ sizes: {}, positions: {} });
   window.localStorage.clear();
 });
 afterEach(cleanup);
@@ -153,6 +157,44 @@ describe("ResizableDialogContent", () => {
 
     expect(content().style.width).toBe("600px");
     expect(content().style.height).toBe("450px");
+  });
+
+  it("quando solicitado, mantém a posição arrastada na próxima abertura", async () => {
+    vi.stubGlobal("innerWidth", 1600);
+    vi.stubGlobal("innerHeight", 900);
+    const first = renderDialog("settings", undefined, undefined, true);
+    const header = content().querySelector('[data-slot="dialog-header"]');
+    if (!header) throw new Error("dialog header was not rendered");
+    const initialLeft = Number.parseFloat(content().style.left);
+    Object.assign(header, { setPointerCapture: vi.fn() });
+    fireEvent.pointerDown(header, {
+      clientX: 200,
+      clientY: 200,
+      pointerId: 1,
+    });
+    fireEvent.pointerMove(header, {
+      clientX: 260,
+      clientY: 240,
+      pointerId: 1,
+    });
+    fireEvent.pointerUp(header, { pointerId: 1 });
+    const savedLeft = content().style.left;
+    expect(savedLeft).toBe(`${initialLeft + 60}px`);
+    first.unmount();
+    const persistedState = window.localStorage.getItem("vectora-dialog-sizes");
+    expect(persistedState).toContain('"positions"');
+
+    useDialogSizeStore.setState({ sizes: {}, positions: {} });
+    if (persistedState) {
+      window.localStorage.setItem("vectora-dialog-sizes", persistedState);
+      await useDialogSizeStore.persist.rehydrate();
+    }
+
+    renderDialog("settings", undefined, undefined, true);
+
+    expect(content().style.left).toBe(savedLeft);
+    expect(content().style.top).toBe("290px");
+    vi.unstubAllGlobals();
   });
 
   it("sem storageKey nada é salvo", () => {
@@ -324,7 +366,7 @@ describe("ResizableDialogContent", () => {
   it("centralizar mantém o tamanho e escolher um encaixe sai do modo maximizado", () => {
     vi.stubGlobal("innerWidth", 1600);
     vi.stubGlobal("innerHeight", 900);
-    renderDialog();
+    renderDialog("settings-center", undefined, undefined, true);
 
     fireEvent.click(screen.getByRole("button", { name: "Maximizar" }));
     fireEvent.click(screen.getByRole("button", { name: "Layout" }));
@@ -334,6 +376,9 @@ describe("ResizableDialogContent", () => {
     expect(content().style.width).toBe("500px");
     expect(content().style.left).toBe("550px");
     expect(content().style.top).toBe("250px");
+    expect(
+      useDialogSizeStore.getState().getPosition("settings-center"),
+    ).toEqual({ x: 550, y: 250 });
     vi.unstubAllGlobals();
   });
 });
