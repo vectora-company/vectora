@@ -1600,6 +1600,7 @@ async def run_conversation(  # noqa: PLR0911
                 [] if lightweight_turn else await _load_persistent_context_memories(ctx)
             ),
             model=str(ctx.model) if ctx.model else None,
+            include_retrieved_memory=not lightweight_turn,
         )
         planned_context = await _with_llm_summary(
             planned_context, context_history, thread_id

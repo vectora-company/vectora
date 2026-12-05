@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Never
 
 import pytest
 
@@ -193,6 +194,42 @@ def test_plan_context_safe_uses_deterministic_fallback(
         [_msg(MessageRole.USER, "pedido")], max_tokens=100, enabled=True
     )
     assert result.manifest.blocks[0].title == "Transcript com compactação de reserva"
+
+
+def test_lightweight_context_skips_all_memory_retrieval(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    store = MemoryStore()
+
+    def unexpected_retrieval(*_args: object, **_kwargs: object) -> Never:
+        raise AssertionError("turno social não deve consultar memória")
+
+    monkeypatch.setattr(store, "retrieve", unexpected_retrieval)
+    messages = [
+        _msg(MessageRole.SYSTEM, "prompt social"),
+        _msg(MessageRole.USER, "oi"),
+    ]
+
+    planned = ContextPlanner(memory_store=store).plan_context(
+        messages,
+        max_tokens=100,
+        persistent_memory_records=[],
+        include_retrieved_memory=False,
+    )
+
+    assert planned.messages == messages
+    assert not any(block.domain == "project" for block in planned.manifest.blocks)
+
+
+def test_regular_context_still_retrieves_memory_by_default() -> None:
+    store = MemoryStore()
+    planned = ContextPlanner(memory_store=store).plan_context(
+        [_msg(MessageRole.SYSTEM, "prompt"), _msg(MessageRole.USER, "pedido")],
+        max_tokens=100,
+    )
+
+    assert planned.messages
+    assert store.metrics()["retrievals"] == 3
 
 
 def test_compaction_preserves_decision_error_and_approval_provenance() -> None:
