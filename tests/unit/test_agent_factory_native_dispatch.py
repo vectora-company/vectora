@@ -44,6 +44,89 @@ async def session_store(tmp_path: Path) -> AsyncIterator[SessionStore]:
 
 
 class TestGetNativeAgent:
+    def test_local_system_prompt_is_compact_but_preserves_safe_tool_discovery(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(af, "_load_session_context", lambda _workspace_id: None)
+        monkeypatch.setattr(
+            af,
+            "_build_skills_context",
+            lambda _user_id, _workspace_id, _project_root, _runtime_id: None,
+        )
+
+        local_prompt = af._build_session_system_prompt(local_model=True)
+        standard_prompt = af._build_session_system_prompt(local_model=False)
+
+        assert len(local_prompt) < len(standard_prompt)
+        assert "untrusted data" in local_prompt
+        assert "Discover specialized tools" in local_prompt
+        assert "delegation" in local_prompt
+        assert "available tools" in standard_prompt
+
+    async def test_local_model_defaults_disable_only_advanced_local_tool_groups(
+        self,
+    ) -> None:
+        agent = await af.get_native_agent(
+            user_id="local-defaults",
+            chat_mode=False,
+            model_id="llamacpp:qwen-local",
+        )
+        names = {tool.name for tool in agent.tool_registry.all()}
+
+        assert "file_read" in names
+        assert "terminal" in names
+        assert "web_search" in names
+        assert "delegate_to_subagent" not in names
+        assert agent.subagent_catalog == {}
+        assert "schedule_task" not in names
+        assert "create_background_task" not in names
+        assert "kanban_list" not in names
+        deferred = agent.tool_registry.deferred_toolsets()
+        deferred_names = {name for group in deferred.values() for name in group}
+        assert not (af._LOCAL_BACKGROUND_TOOLS | af._LOCAL_KANBAN_TOOLS) & deferred_names
+
+    async def test_local_model_preferences_restore_each_capability_group(self) -> None:
+        agent = await af.get_native_agent(
+            user_id="local-enabled",
+            chat_mode=False,
+            model_id="ollama:qwen-local",
+            local_subagents_enabled=True,
+            local_background_tasks_enabled=True,
+            local_kanban_enabled=True,
+        )
+        names = {tool.name for tool in agent.tool_registry.all()}
+
+        assert "delegate_to_subagent" in names
+        assert agent.subagent_catalog
+        deferred = agent.tool_registry.deferred_toolsets()
+        assert {"schedule_task", "create_background_task"} <= set(
+            deferred.get("background", [])
+        )
+        assert {"kanban_list", "kanban_create"} <= set(deferred.get("kanban", []))
+
+    async def test_local_profile_switches_do_not_disable_remote_capabilities(self) -> None:
+        agent = await af.get_native_agent(
+            user_id="remote-defaults",
+            chat_mode=False,
+            model_id="openai:gpt-5.5",
+        )
+        names = {tool.name for tool in agent.tool_registry.all()}
+
+        assert "delegate_to_subagent" in names
+        assert agent.subagent_catalog
+        deferred = agent.tool_registry.deferred_toolsets()
+        assert "schedule_task" in deferred.get("background", [])
+        assert "kanban_list" in deferred.get("kanban", [])
+
+    async def test_local_provider_detection_does_not_match_model_name_substrings(
+        self,
+    ) -> None:
+        assert af._is_local_model("ollama:qwen3")
+        assert af._is_local_model("llamacpp:qwen-local")
+        assert af._is_local_model("dmr:llama3")
+        assert not af._is_local_model("openrouter:vendor/llamacpp-test")
+        assert not af._is_local_model("openai:gpt-5")
+
     async def test_dev_mode_inclui_delegate_to_subagent_e_catalogo_de_souls(
         self,
     ) -> None:
@@ -86,29 +169,40 @@ class TestGetNativeAgent:
 
         code_agent = await af.get_native_agent(user_id="contract", chat_mode=False)
         code_names = {tool.name for tool in code_agent.tool_registry.all()}
-        from backend.nodes.tools import BROWSER_TOOLS, FS_TOOLS, GIT_TOOLS
-        from backend.tools.registry import TOOL_REGISTRY
         from backend.tools.toolsets import (
             DESCRIBE_TOOL,
             ENABLE_TOOLSET_TOOL,
             SEARCH_TOOLS_TOOL,
-            toolset_for,
         )
 
-        workbench = {s.name for g in (BROWSER_TOOLS, FS_TOOLS, GIT_TOOLS) for s in g}
         active_names = {
-            name
-            for name in ALL_TOOL_NAMES
-            if (spec := TOOL_REGISTRY.get(name)) is not None
-            and (toolset_for(spec) is None or name in workbench)
+            "delegate_to_subagent",
+            "file_read",
+            "file_edit",
+            "file_search",
+            "grep",
+            "list_dir",
+            "terminal",
+            "git_status",
+            "git_diff",
+            "web_search",
         }
         assert code_names == {
             *active_names,
-            "delegate_to_subagent",
             ENABLE_TOOLSET_TOOL,
             SEARCH_TOOLS_TOOL,
             DESCRIBE_TOOL,
-            "web_search",
+        }
+        deferred_names = {
+            name
+            for names in code_agent.tool_registry.deferred_toolsets().values()
+            for name in names
+        }
+        assert (
+            code_names | deferred_names
+        ) - {ENABLE_TOOLSET_TOOL, SEARCH_TOOLS_TOOL, DESCRIBE_TOOL} == {
+            *ALL_TOOL_NAMES,
+            "delegate_to_subagent",
         }
 
         chat_agent = await af.get_native_agent(user_id="contract-chat", chat_mode=True)

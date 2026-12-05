@@ -24,7 +24,7 @@ from dataclasses import dataclass
 from functools import cached_property
 
 import backend.tools.aitl
-from backend.agents._identity import VECTORA_IDENTITY
+from backend.agents._identity import VECTORA_SUBAGENT_IDENTITY
 from backend.tools.groups import resolve_tool_group
 from backend.tools.registry import TOOL_REGISTRY, ToolSpec
 
@@ -71,7 +71,7 @@ asking what the user wants to do."""
 
 
 def _prompt(role_title: str, body: str) -> str:
-    return f"""{VECTORA_IDENTITY}
+    return f"""{VECTORA_SUBAGENT_IDENTITY}
 
 ---
 
