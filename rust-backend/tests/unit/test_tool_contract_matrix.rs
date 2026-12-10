@@ -170,10 +170,11 @@ fn r#test_workbench_catalogs_are_registered_without_duplicates(__args: Args) -> 
     Object::None
 }
 
-fn r#test_every_workbench_tool_is_in_native_agent_registry(__args: Args) -> Object {
+fn r#test_every_workbench_tool_is_available_to_native_agent(__args: Args) -> Object {
     object::coroutine(move || {
         let mut r#agent = Object::Unbound;
         let mut r#agent_specs = Object::Unbound;
+        let mut r#deferred_specs = Object::Unbound;
         let mut r#spec = Object::Unbound;
         r#agent = object::await_(object::call(
             &object::name("backend.services.agent_factory.get_native_agent"),
@@ -201,21 +202,52 @@ fn r#test_every_workbench_tool_is_in_native_agent_registry(__args: Args) -> Obje
             }
             object::dict(__out)
         };
-        for __item9 in object::iter(&r#_workbench_specs(Args::new(vec![], vec![]))) {
-            r#spec = __item9;
-            object::assert_(
-                &object::is(
-                    &object::call_method(
-                        &object::local(&r#agent_specs, "agent_specs"),
-                        "get",
-                        Args::new(
-                            vec![object::getattr(&object::local(&r#spec, "spec"), "name")],
-                            vec![],
-                        ),
-                    ),
-                    &object::local(&r#spec, "spec"),
+        r#deferred_specs = {
+            let mut __out = Vec::new();
+            for __item9 in object::iter(&object::call_method(
+                &object::call_method(
+                    &object::getattr(&object::local(&r#agent, "agent"), "tool_registry"),
+                    "deferred_toolsets",
+                    Args::new(vec![], vec![]),
                 ),
-                "unit/test_tool_contract_matrix.py:63",
+                "values",
+                Args::new(vec![], vec![]),
+            )) {
+                let mut r#names = Object::Unbound;
+                r#names = __item9;
+                for __item10 in object::iter(&object::local(&r#names, "names")) {
+                    let mut r#name = Object::Unbound;
+                    r#name = __item10;
+                    __out.push(object::local(&r#name, "name"));
+                }
+            }
+            object::set(__out)
+        };
+        for __item11 in object::iter(&r#_workbench_specs(Args::new(vec![], vec![]))) {
+            r#spec = __item11;
+            object::assert_(
+                &{
+                    let __left = object::is(
+                        &object::call_method(
+                            &object::local(&r#agent_specs, "agent_specs"),
+                            "get",
+                            Args::new(
+                                vec![object::getattr(&object::local(&r#spec, "spec"), "name")],
+                                vec![],
+                            ),
+                        ),
+                        &object::local(&r#spec, "spec"),
+                    );
+                    if object::truthy(&__left) {
+                        __left
+                    } else {
+                        object::in_(
+                            &object::getattr(&object::local(&r#spec, "spec"), "name"),
+                            &object::local(&r#deferred_specs, "deferred_specs"),
+                        )
+                    }
+                },
+                "unit/test_tool_contract_matrix.py:68",
                 Some(object::fstring(vec![
                     object::str_("tool "),
                     object::format_value(
@@ -223,7 +255,9 @@ fn r#test_every_workbench_tool_is_in_native_agent_registry(__args: Args) -> Obje
                         "",
                         "",
                     ),
-                    object::str_(" está na Workbench, mas não no NativeAgent"),
+                    object::str_(
+                        " está na Workbench, mas não está ativa nem descoberta pelo NativeAgent",
+                    ),
                 ])),
             );
         }
@@ -248,13 +282,13 @@ fn r#test_chat_agent_does_not_leak_workbench_tools(__args: Args) -> Object {
         ));
         r#names = {
             let mut __out = Vec::new();
-            for __item10 in object::iter(&object::call_method(
+            for __item12 in object::iter(&object::call_method(
                 &object::getattr(&object::local(&r#agent, "agent"), "tool_registry"),
                 "all",
                 Args::new(vec![], vec![]),
             )) {
                 let mut r#spec = Object::Unbound;
-                r#spec = __item10;
+                r#spec = __item12;
                 __out.push(object::getattr(&object::local(&r#spec, "spec"), "name"));
             }
             object::set(__out)
@@ -265,10 +299,10 @@ fn r#test_chat_agent_does_not_leak_workbench_tools(__args: Args) -> Object {
                 vec![object::bitand(
                     &{
                         let mut __out = Vec::new();
-                        for __item11 in object::iter(&r#_workbench_specs(Args::new(vec![], vec![])))
+                        for __item13 in object::iter(&r#_workbench_specs(Args::new(vec![], vec![])))
                         {
                             let mut r#spec = Object::Unbound;
-                            r#spec = __item11;
+                            r#spec = __item13;
                             __out.push(object::getattr(&object::local(&r#spec, "spec"), "name"));
                         }
                         object::set(__out)
@@ -280,7 +314,7 @@ fn r#test_chat_agent_does_not_leak_workbench_tools(__args: Args) -> Object {
         );
         object::assert_(
             &object::cmp_eq(&object::local(&r#leaked, "leaked"), &object::list(vec![])),
-            "unit/test_tool_contract_matrix.py:73",
+            "unit/test_tool_contract_matrix.py:78",
             Some(object::fstring(vec![
                 object::str_("tools de Workbench vazaram para chat: "),
                 object::format_value(&object::local(&r#leaked, "leaked"), "", ""),
@@ -302,7 +336,7 @@ fn r#test_workbench_tool_has_async_handler_and_valid_openai_schema(__args: Args)
                 vec![],
             ),
         ),
-        "unit/test_tool_contract_matrix.py:81",
+        "unit/test_tool_contract_matrix.py:86",
         Some(object::getattr(&object::local(&r#spec, "spec"), "name")),
     );
     r#schema = object::call_method(
@@ -315,7 +349,7 @@ fn r#test_workbench_tool_has_async_handler_and_valid_openai_schema(__args: Args)
             &object::getitem(&object::local(&r#schema, "schema"), &object::str_("type")),
             &object::str_("function"),
         ),
-        "unit/test_tool_contract_matrix.py:83",
+        "unit/test_tool_contract_matrix.py:88",
         None,
     );
     r#function = object::getitem(
@@ -330,7 +364,7 @@ fn r#test_workbench_tool_has_async_handler_and_valid_openai_schema(__args: Args)
             ),
             &object::getattr(&object::local(&r#spec, "spec"), "name"),
         ),
-        "unit/test_tool_contract_matrix.py:85",
+        "unit/test_tool_contract_matrix.py:90",
         None,
     );
     object::assert_(
@@ -354,7 +388,7 @@ fn r#test_workbench_tool_has_async_handler_and_valid_openai_schema(__args: Args)
                 ),
             ),
         ),
-        "unit/test_tool_contract_matrix.py:86",
+        "unit/test_tool_contract_matrix.py:91",
         None,
     );
     object::call(
@@ -421,7 +455,7 @@ fn r#test_invalid_arguments_are_reported_by_same_dispatcher(__args: Args) -> Obj
                     vec![],
                 ),
             ),
-            "unit/test_tool_contract_matrix.py:108",
+            "unit/test_tool_contract_matrix.py:113",
             None,
         );
         object::assert_(
@@ -430,7 +464,7 @@ fn r#test_invalid_arguments_are_reported_by_same_dispatcher(__args: Args) -> Obj
                 "startswith",
                 Args::new(vec![object::str_("Error: argumentos inválidos")], vec![]),
             ),
-            "unit/test_tool_contract_matrix.py:109",
+            "unit/test_tool_contract_matrix.py:114",
             None,
         );
         Object::None
@@ -442,9 +476,9 @@ fn r#test_workbench_matrix_has_expected_routes(__args: Args) -> Object {
         &object::ge(
             &{
                 let mut __out = Vec::new();
-                for __item12 in object::iter(&object::name("backend.nodes.tools.BROWSER_TOOLS")) {
+                for __item14 in object::iter(&object::name("backend.nodes.tools.BROWSER_TOOLS")) {
                     let mut r#spec = Object::Unbound;
-                    r#spec = __item12;
+                    r#spec = __item14;
                     __out.push(object::getattr(&object::local(&r#spec, "spec"), "name"));
                 }
                 object::set(__out)
@@ -455,16 +489,16 @@ fn r#test_workbench_matrix_has_expected_routes(__args: Args) -> Object {
                 object::str_("browser_list_tabs"),
             ]),
         ),
-        "unit/test_tool_contract_matrix.py:114",
+        "unit/test_tool_contract_matrix.py:119",
         None,
     );
     object::assert_(
         &object::ge(
             &{
                 let mut __out = Vec::new();
-                for __item13 in object::iter(&object::name("backend.nodes.tools.FS_TOOLS")) {
+                for __item15 in object::iter(&object::name("backend.nodes.tools.FS_TOOLS")) {
                     let mut r#spec = Object::Unbound;
-                    r#spec = __item13;
+                    r#spec = __item15;
                     __out.push(object::getattr(&object::local(&r#spec, "spec"), "name"));
                 }
                 object::set(__out)
@@ -476,16 +510,16 @@ fn r#test_workbench_matrix_has_expected_routes(__args: Args) -> Object {
                 object::str_("attach_terminal"),
             ]),
         ),
-        "unit/test_tool_contract_matrix.py:119",
+        "unit/test_tool_contract_matrix.py:124",
         None,
     );
     object::assert_(
         &object::ge(
             &{
                 let mut __out = Vec::new();
-                for __item14 in object::iter(&object::name("backend.nodes.tools.GIT_TOOLS")) {
+                for __item16 in object::iter(&object::name("backend.nodes.tools.GIT_TOOLS")) {
                     let mut r#spec = Object::Unbound;
-                    r#spec = __item14;
+                    r#spec = __item16;
                     __out.push(object::getattr(&object::local(&r#spec, "spec"), "name"));
                 }
                 object::set(__out)
@@ -496,7 +530,7 @@ fn r#test_workbench_matrix_has_expected_routes(__args: Args) -> Object {
                 object::str_("github_fetch_pr_diff"),
             ]),
         ),
-        "unit/test_tool_contract_matrix.py:125",
+        "unit/test_tool_contract_matrix.py:130",
         None,
     );
     Object::None
@@ -506,18 +540,18 @@ fn r#test_optional_tool_context_is_internal_to_github_tools(__args: Args) -> Obj
     let mut r#name = Object::Unbound;
     let mut r#properties = Object::Unbound;
     let mut r#spec = Object::Unbound;
-    for __item15 in object::iter(&object::tuple(vec![
+    for __item17 in object::iter(&object::tuple(vec![
         object::str_("github_fetch_pr_diff"),
         object::str_("github_post_pr_comment"),
     ])) {
-        r#name = __item15;
+        r#name = __item17;
         r#spec = object::call(
             &object::name("backend.tools.registry.TOOL_REGISTRY.get"),
             Args::new(vec![object::local(&r#name, "name")], vec![]),
         );
         object::assert_(
             &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-            "unit/test_tool_contract_matrix.py:136",
+            "unit/test_tool_contract_matrix.py:141",
             None,
         );
         object::assert_(
@@ -525,7 +559,7 @@ fn r#test_optional_tool_context_is_internal_to_github_tools(__args: Args) -> Obj
                 &object::getattr(&object::local(&r#spec, "spec"), "needs_ctx"),
                 &Object::Bool(true),
             ),
-            "unit/test_tool_contract_matrix.py:137",
+            "unit/test_tool_contract_matrix.py:142",
             None,
         );
         r#properties = object::call(
@@ -553,7 +587,7 @@ fn r#test_optional_tool_context_is_internal_to_github_tools(__args: Args) -> Obj
                 &object::str_("ctx"),
                 &object::local(&r#properties, "properties"),
             ),
-            "unit/test_tool_contract_matrix.py:141",
+            "unit/test_tool_contract_matrix.py:146",
             None,
         );
     }
@@ -579,11 +613,11 @@ mod cases {
     }
 
     #[test]
-    fn r#case_test_every_workbench_tool_is_in_native_agent_registry() {
+    fn r#case_test_every_workbench_tool_is_available_to_native_agent() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_tool_contract_matrix.py::test_every_workbench_tool_is_in_native_agent_registry",
-            || r#test_every_workbench_tool_is_in_native_agent_registry(Args::new(vec![], vec![])),
+            "unit/test_tool_contract_matrix.py::test_every_workbench_tool_is_available_to_native_agent",
+            || r#test_every_workbench_tool_is_available_to_native_agent(Args::new(vec![], vec![])),
         );
     }
 
@@ -603,11 +637,11 @@ mod cases {
             "unit/test_tool_contract_matrix.py::test_workbench_tool_has_async_handler_and_valid_openai_schema",
             || {
                 object::pending(
-                    "unit/test_tool_contract_matrix.py:76",
+                    "unit/test_tool_contract_matrix.py:81",
                     "@pytest.mark.parametrize(\"spec\", _workbench_specs(), ids=lambda spec: spec.name)",
                 );
                 let __fixture_spec = object::pending(
-                    "unit/test_tool_contract_matrix.py:77",
+                    "unit/test_tool_contract_matrix.py:82",
                     "def test_workbench_tool_has_async_handler_and_valid_openai_schema(",
                 );
                 r#test_workbench_tool_has_async_handler_and_valid_openai_schema(Args::new(
@@ -625,11 +659,11 @@ mod cases {
             "unit/test_tool_contract_matrix.py::test_invalid_arguments_are_reported_by_same_dispatcher",
             || {
                 object::pending(
-                    "unit/test_tool_contract_matrix.py:92",
+                    "unit/test_tool_contract_matrix.py:97",
                     "@pytest.mark.parametrize(",
                 );
                 let __fixture_spec = object::pending(
-                    "unit/test_tool_contract_matrix.py:96",
+                    "unit/test_tool_contract_matrix.py:101",
                     "async def test_invalid_arguments_are_reported_by_same_dispatcher(",
                 );
                 r#test_invalid_arguments_are_reported_by_same_dispatcher(Args::new(

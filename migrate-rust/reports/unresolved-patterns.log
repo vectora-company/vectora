@@ -21,7 +21,6 @@ integration/test_systemone_local_live.py:323: test_selected_decision_adapter_liv
 unit/llm/systemone/test_harness_and_consumers.py:76: <module>: [module statement] type _Answers = dict[str, NoulAnswer | ChoiceAnswer | ScoreAnswer]
 unit/test_admin_media_limits.py:13: <module>: [module statement] if TYPE_CHECKING:
 unit/test_admin_transcription.py:17: <module>: [module statement] if TYPE_CHECKING:
-unit/test_agent_factory_native_dispatch.py:102: TestGetNativeAgent.test_native_agent_catalog_matches_node_contract: [named_expression] spec := TOOL_REGISTRY.get(name)
 unit/test_api_auth.py:613: TestEnvOverridesEndpoints._setup_root: [starred target] self._cached_access, *_
 unit/test_api_auth.py:846: TestAdminEndpoints._setup_root: [starred target] self._cached_access, *_
 unit/test_api_settings_prefs.py:62: _isolated_runtime_settings: [del] handler
@@ -47,7 +46,7 @@ unit/test_persistence_native_session_store.py:630: TestAppendMessageEGetHistory.
 unit/test_persistence_native_session_store.py:640: TestAppendMessageEGetHistory.test_persistencia_remove_data_uri_case_insensitive: [starred target] _, content_json, *_
 unit/test_postgres_session_store_branches.py:22: <module>: [module statement] if TYPE_CHECKING:
 unit/test_provider_routing_handler.py:50: <module>: [module statement] if TYPE_CHECKING:
-unit/test_release_workflow_simulation.py:19: <module>: [module statement] sys.path.insert(0, str(REPO_ROOT / "utils"))
+unit/test_release_workflow_simulation.py:21: <module>: [module statement] sys.path.insert(0, str(REPO_ROOT / "utils"))
 unit/test_sandbox_egress.py:83: _process_memory_contains: [starred target] address_range, permissions, *_
 unit/test_sandbox_landlock.py:167: test_access_fs_v1_all_inclui_todos_os_13_direitos: [operator <<] 1 << i
 unit/test_sandbox_windows.py:19: <module>: [module statement] if TYPE_CHECKING:
@@ -70,10 +69,10 @@ unit/test_subagent_runner.py:29: test_spec_for_retorna_a_soul_certa_do_catalogo_
 unit/test_tests_spawn_headless.py:21: test_spawned_backend_runs_headless: [parametrize] @pytest.mark.parametrize("path", _SPAWNERS, ids=lambda path: path.name)
 unit/test_tests_spawn_headless.py:22: test_spawned_backend_runs_headless: [fixture path] def test_spawned_backend_runs_headless(path: Path) -> None:
 unit/test_thread_persistence.py:95: <module>: [module assignment target] os.environ["VECTORA_AUTH_REQUIRED"] = "false"
-unit/test_tool_contract_matrix.py:76: test_workbench_tool_has_async_handler_and_valid_openai_schema: [parametrize] @pytest.mark.parametrize("spec", _workbench_specs(), ids=lambda spec: spec.name)
-unit/test_tool_contract_matrix.py:77: test_workbench_tool_has_async_handler_and_valid_openai_schema: [fixture spec] def test_workbench_tool_has_async_handler_and_valid_openai_schema(
-unit/test_tool_contract_matrix.py:92: test_invalid_arguments_are_reported_by_same_dispatcher: [parametrize] @pytest.mark.parametrize(
-unit/test_tool_contract_matrix.py:96: test_invalid_arguments_are_reported_by_same_dispatcher: [fixture spec] async def test_invalid_arguments_are_reported_by_same_dispatcher(
+unit/test_tool_contract_matrix.py:81: test_workbench_tool_has_async_handler_and_valid_openai_schema: [parametrize] @pytest.mark.parametrize("spec", _workbench_specs(), ids=lambda spec: spec.name)
+unit/test_tool_contract_matrix.py:82: test_workbench_tool_has_async_handler_and_valid_openai_schema: [fixture spec] def test_workbench_tool_has_async_handler_and_valid_openai_schema(
+unit/test_tool_contract_matrix.py:97: test_invalid_arguments_are_reported_by_same_dispatcher: [parametrize] @pytest.mark.parametrize(
+unit/test_tool_contract_matrix.py:101: test_invalid_arguments_are_reported_by_same_dispatcher: [fixture spec] async def test_invalid_arguments_are_reported_by_same_dispatcher(
 unit/test_tools_browser.py:34: <module>: [module statement] type _RouteHandler = Callable[..., Awaitable[None]]
 unit/test_tools_computer_use.py:353: TestJanelaSelecionada.test_perda_de_foco_bloqueia_entrada_e_audita_sem_dados_externos._capture_audit: [del] args
 unit/test_workflow_sim.py:13: <module>: [module statement] sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "utils"))

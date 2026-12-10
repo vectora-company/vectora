@@ -1235,6 +1235,7 @@ describe("LlamaCppSection", () => {
     const headings = screen.getAllByRole("heading", { level: 3 });
     const titles = headings.map((heading) => heading.textContent);
     expect(titles).toEqual([
+      "Capacidades para modelos locais",
       "llama.cpp",
       "Ollama (modelos locais)",
       "Docker Model Runner",

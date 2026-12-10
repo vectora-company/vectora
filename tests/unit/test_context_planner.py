@@ -195,6 +195,36 @@ def test_plan_context_safe_uses_deterministic_fallback(
     assert result.manifest.blocks[0].title == "Transcript com compactação de reserva"
 
 
+def test_lightweight_context_skips_all_memory_retrieval() -> None:
+    store = MemoryStore()
+    messages = [
+        _msg(MessageRole.SYSTEM, "prompt social"),
+        _msg(MessageRole.USER, "oi"),
+    ]
+
+    planned = ContextPlanner(memory_store=store).plan_context(
+        messages,
+        max_tokens=100,
+        persistent_memory_records=[],
+        include_retrieved_memory=False,
+    )
+
+    assert planned.messages == messages
+    assert not any(block.domain == "project" for block in planned.manifest.blocks)
+    assert store.metrics()["retrievals"] == 0
+
+
+def test_regular_context_still_retrieves_memory_by_default() -> None:
+    store = MemoryStore()
+    planned = ContextPlanner(memory_store=store).plan_context(
+        [_msg(MessageRole.SYSTEM, "prompt"), _msg(MessageRole.USER, "pedido")],
+        max_tokens=100,
+    )
+
+    assert planned.messages
+    assert store.metrics()["retrievals"] == 3
+
+
 def test_compaction_preserves_decision_error_and_approval_provenance() -> None:
     from backend.vtypes.message import ToolCall
 

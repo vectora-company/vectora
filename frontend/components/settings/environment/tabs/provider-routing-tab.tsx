@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { m } from "@/lib/paraglide/messages";
 import { mDyn } from "@/lib/i18n-dyn";
 import type { VectoraDmrOperation } from "@/lib/types/vectora-bridge";
@@ -39,6 +40,7 @@ import {
   settingsSectionClass,
 } from "@/components/settings/primitives";
 import { cn } from "@/lib/utils";
+import { useSettingsStore } from "@/lib/stores/settings-store";
 
 interface OllamaModelInfo {
   name: string;
@@ -3594,6 +3596,7 @@ export function ProviderRoutingTab() {
   return (
     <SettingsStack>
       <SettingsPageNav />
+      <LocalModelBehaviorSection />
       <LlamaCppSection />
       <OllamaSection />
       <DmrSection />
@@ -3601,5 +3604,59 @@ export function ProviderRoutingTab() {
       <OpenRouterSection />
       <NineRouterSection />
     </SettingsStack>
+  );
+}
+
+function LocalModelBehaviorSection() {
+  const subagents = useSettingsStore((state) => state.localSubagentsEnabled);
+  const backgroundTasks = useSettingsStore(
+    (state) => state.localBackgroundTasksEnabled,
+  );
+  const kanban = useSettingsStore((state) => state.localKanbanEnabled);
+  const setSubagents = useSettingsStore(
+    (state) => state.setLocalSubagentsEnabled,
+  );
+  const setBackgroundTasks = useSettingsStore(
+    (state) => state.setLocalBackgroundTasksEnabled,
+  );
+  const setKanban = useSettingsStore((state) => state.setLocalKanbanEnabled);
+
+  return (
+    <section className={settingsSectionClass}>
+      <SettingsSectionHeader
+        title={m.provider_routing_local_behavior_title()}
+        description={m.provider_routing_local_behavior_description()}
+      />
+      <div className="space-y-2">
+        <div className={settingsRowClass}>
+          <span className="text-sm">
+            {m.provider_routing_local_subagents()}
+          </span>
+          <Switch
+            checked={subagents}
+            onCheckedChange={setSubagents}
+            aria-label={m.provider_routing_local_subagents()}
+          />
+        </div>
+        <div className={settingsRowClass}>
+          <span className="text-sm">
+            {m.provider_routing_local_background_tasks()}
+          </span>
+          <Switch
+            checked={backgroundTasks}
+            onCheckedChange={setBackgroundTasks}
+            aria-label={m.provider_routing_local_background_tasks()}
+          />
+        </div>
+        <div className={settingsRowClass}>
+          <span className="text-sm">{m.provider_routing_local_kanban()}</span>
+          <Switch
+            checked={kanban}
+            onCheckedChange={setKanban}
+            aria-label={m.provider_routing_local_kanban()}
+          />
+        </div>
+      </div>
+    </section>
   );
 }
