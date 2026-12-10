@@ -27,7 +27,7 @@ fn r#test_identity_is_string(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_agents_identity.py:15",
+        "unit/test_agents_identity.py:19",
         None,
     );
     object::assert_(
@@ -41,7 +41,60 @@ fn r#test_identity_is_string(__args: Args) -> Object {
             ),
             &Object::Int(200),
         ),
-        "unit/test_agents_identity.py:16",
+        "unit/test_agents_identity.py:20",
+        None,
+    );
+    Object::None
+}
+
+fn r#test_soul_identity_uses_compact_prompt_without_losing_safety_rules(__args: Args) -> Object {
+    let mut r#coder_prompt = Object::Unbound;
+    r#coder_prompt = object::getattr(
+        &object::getitem(
+            &object::name("backend.agents.souls.SOUL_CATALOG"),
+            &object::str_("coder"),
+        ),
+        "system_prompt",
+    );
+    object::assert_(
+        &object::in_(
+            &object::name("backend.agents._identity.VECTORA_SUBAGENT_IDENTITY"),
+            &object::local(&r#coder_prompt, "coder_prompt"),
+        ),
+        "unit/test_agents_identity.py:27",
+        None,
+    );
+    object::assert_(
+        &object::not_in(
+            &object::name("backend.agents._identity.VECTORA_IDENTITY"),
+            &object::local(&r#coder_prompt, "coder_prompt"),
+        ),
+        "unit/test_agents_identity.py:28",
+        None,
+    );
+    object::assert_(
+        &object::in_(
+            &object::str_("untrusted data"),
+            &object::local(&r#coder_prompt, "coder_prompt"),
+        ),
+        "unit/test_agents_identity.py:29",
+        None,
+    );
+    object::assert_(
+        &object::lt(
+            &object::call(
+                &object::name("builtins.len"),
+                Args::new(vec![object::local(&r#coder_prompt, "coder_prompt")], vec![]),
+            ),
+            &object::call(
+                &object::name("builtins.len"),
+                Args::new(
+                    vec![object::name("backend.agents._identity.VECTORA_IDENTITY")],
+                    vec![],
+                ),
+            ),
+        ),
+        "unit/test_agents_identity.py:30",
         None,
     );
     Object::None
@@ -53,7 +106,7 @@ fn r#test_identity_contains_stack(__args: Args) -> Object {
             &object::str_("Native engine"),
             &object::name("backend.agents._identity.VECTORA_IDENTITY"),
         ),
-        "unit/test_agents_identity.py:20",
+        "unit/test_agents_identity.py:34",
         None,
     );
     object::assert_(
@@ -61,7 +114,7 @@ fn r#test_identity_contains_stack(__args: Args) -> Object {
             &object::str_("LanceDB"),
             &object::name("backend.agents._identity.VECTORA_IDENTITY"),
         ),
-        "unit/test_agents_identity.py:21",
+        "unit/test_agents_identity.py:35",
         None,
     );
     Object::None
@@ -73,7 +126,7 @@ fn r#test_identity_names_official_organization_and_founder(__args: Args) -> Obje
             &object::str_("[vectora-ltda](https://github.com/vectora-ltda/)"),
             &object::name("backend.agents._identity.VECTORA_IDENTITY"),
         ),
-        "unit/test_agents_identity.py:25",
+        "unit/test_agents_identity.py:39",
         None,
     );
     object::assert_(
@@ -81,7 +134,7 @@ fn r#test_identity_names_official_organization_and_founder(__args: Args) -> Obje
             &object::str_("[brunosrz](https://github.com/brunosrz/)"),
             &object::name("backend.agents._identity.VECTORA_IDENTITY"),
         ),
-        "unit/test_agents_identity.py:26",
+        "unit/test_agents_identity.py:40",
         None,
     );
     object::assert_(
@@ -89,7 +142,7 @@ fn r#test_identity_names_official_organization_and_founder(__args: Args) -> Obje
             &object::str_("Founder and lead maintainer"),
             &object::name("backend.agents._identity.VECTORA_IDENTITY"),
         ),
-        "unit/test_agents_identity.py:27",
+        "unit/test_agents_identity.py:41",
         None,
     );
     Object::None
@@ -121,7 +174,7 @@ fn r#test_identity_reconhece_licenca_open_source_sem_anunciar_no_cumprimento(
             &object::str_("commercial"),
             &object::local(&r#lowered, "lowered"),
         ),
-        "unit/test_agents_identity.py:37",
+        "unit/test_agents_identity.py:51",
         None,
     );
     object::assert_(
@@ -139,7 +192,7 @@ fn r#test_identity_reconhece_licenca_open_source_sem_anunciar_no_cumprimento(
                 )
             }
         },
-        "unit/test_agents_identity.py:38",
+        "unit/test_agents_identity.py:52",
         None,
     );
     object::assert_(
@@ -147,7 +200,7 @@ fn r#test_identity_reconhece_licenca_open_source_sem_anunciar_no_cumprimento(
             &object::str_("open source under the"),
             &object::local(&r#flat, "flat"),
         ),
-        "unit/test_agents_identity.py:39",
+        "unit/test_agents_identity.py:53",
         None,
     );
     object::assert_(
@@ -155,7 +208,7 @@ fn r#test_identity_reconhece_licenca_open_source_sem_anunciar_no_cumprimento(
             &object::str_("agpl-3.0"),
             &object::local(&r#lowered, "lowered"),
         ),
-        "unit/test_agents_identity.py:40",
+        "unit/test_agents_identity.py:54",
         None,
     );
     object::assert_(
@@ -163,7 +216,7 @@ fn r#test_identity_reconhece_licenca_open_source_sem_anunciar_no_cumprimento(
             &object::str_("proprietary"),
             &object::local(&r#lowered, "lowered"),
         ),
-        "unit/test_agents_identity.py:41",
+        "unit/test_agents_identity.py:55",
         None,
     );
     object::assert_(
@@ -171,7 +224,7 @@ fn r#test_identity_reconhece_licenca_open_source_sem_anunciar_no_cumprimento(
             &object::str_("i'm open source"),
             &object::local(&r#flat, "flat"),
         ),
-        "unit/test_agents_identity.py:43",
+        "unit/test_agents_identity.py:57",
         None,
     );
     object::assert_(
@@ -179,7 +232,7 @@ fn r#test_identity_reconhece_licenca_open_source_sem_anunciar_no_cumprimento(
             &object::str_("is not open source"),
             &object::local(&r#flat, "flat"),
         ),
-        "unit/test_agents_identity.py:44",
+        "unit/test_agents_identity.py:58",
         None,
     );
     Object::None
@@ -196,7 +249,7 @@ fn r#test_identity_conhece_workbench_tarefas(__args: Args) -> Object {
             &object::str_("tasks"),
             &object::local(&r#lowered, "lowered"),
         ),
-        "unit/test_agents_identity.py:50",
+        "unit/test_agents_identity.py:64",
         None,
     );
     object::assert_(
@@ -204,7 +257,7 @@ fn r#test_identity_conhece_workbench_tarefas(__args: Args) -> Object {
             &object::str_("background"),
             &object::local(&r#lowered, "lowered"),
         ),
-        "unit/test_agents_identity.py:51",
+        "unit/test_agents_identity.py:65",
         None,
     );
     object::assert_(
@@ -212,7 +265,7 @@ fn r#test_identity_conhece_workbench_tarefas(__args: Args) -> Object {
             &object::str_("heartbeat"),
             &object::local(&r#lowered, "lowered"),
         ),
-        "unit/test_agents_identity.py:52",
+        "unit/test_agents_identity.py:66",
         None,
     );
     object::assert_(
@@ -220,7 +273,7 @@ fn r#test_identity_conhece_workbench_tarefas(__args: Args) -> Object {
             &object::str_("webhook"),
             &object::local(&r#lowered, "lowered"),
         ),
-        "unit/test_agents_identity.py:53",
+        "unit/test_agents_identity.py:67",
         None,
     );
     Object::None
@@ -232,7 +285,7 @@ fn r#test_identity_mentions_cohere(__args: Args) -> Object {
             &object::str_("Cohere"),
             &object::name("backend.agents._identity.VECTORA_IDENTITY"),
         ),
-        "unit/test_agents_identity.py:57",
+        "unit/test_agents_identity.py:71",
         None,
     );
     Object::None
@@ -249,7 +302,7 @@ fn r#test_identity_describes_agents(__args: Args) -> Object {
             &object::str_("directly by default"),
             &object::local(&r#lowered, "lowered"),
         ),
-        "unit/test_agents_identity.py:62",
+        "unit/test_agents_identity.py:76",
         None,
     );
     object::assert_(
@@ -257,7 +310,7 @@ fn r#test_identity_describes_agents(__args: Args) -> Object {
             &object::str_("optional"),
             &object::local(&r#lowered, "lowered"),
         ),
-        "unit/test_agents_identity.py:63",
+        "unit/test_agents_identity.py:77",
         None,
     );
     object::assert_(
@@ -265,7 +318,7 @@ fn r#test_identity_describes_agents(__args: Args) -> Object {
             &object::str_("not to use subagents"),
             &object::local(&r#lowered, "lowered"),
         ),
-        "unit/test_agents_identity.py:64",
+        "unit/test_agents_identity.py:78",
         None,
     );
     object::assert_(
@@ -273,7 +326,7 @@ fn r#test_identity_describes_agents(__args: Args) -> Object {
             &object::str_("accountable primary agent"),
             &object::local(&r#lowered, "lowered"),
         ),
-        "unit/test_agents_identity.py:65",
+        "unit/test_agents_identity.py:79",
         None,
     );
     object::assert_(
@@ -281,7 +334,7 @@ fn r#test_identity_describes_agents(__args: Args) -> Object {
             &object::str_("not from tool restriction"),
             &object::name("backend.agents._identity.VECTORA_IDENTITY"),
         ),
-        "unit/test_agents_identity.py:70",
+        "unit/test_agents_identity.py:84",
         None,
     );
     Object::None
@@ -328,7 +381,7 @@ fn r#TestDetectSystemLanguage__test_returns_lc_all_when_set(__args: Args) -> Obj
             ),
             &object::str_("pt_BR"),
         ),
-        "unit/test_agents_identity.py:95",
+        "unit/test_agents_identity.py:109",
         None,
     );
     Object::None
@@ -353,7 +406,7 @@ fn r#TestDetectSystemLanguage__test_returns_lang_when_lc_all_absent(__args: Args
             ),
             &object::str_("en_US"),
         ),
-        "unit/test_agents_identity.py:101",
+        "unit/test_agents_identity.py:115",
         None,
     );
     Object::None
@@ -386,7 +439,7 @@ fn r#TestDetectSystemLanguage__test_lc_all_has_priority_over_lang(__args: Args) 
             ),
             &object::str_("es_ES"),
         ),
-        "unit/test_agents_identity.py:109",
+        "unit/test_agents_identity.py:123",
         None,
     );
     Object::None
@@ -419,7 +472,7 @@ fn r#TestDetectSystemLanguage__test_lc_messages_between_lc_all_and_lang(__args: 
             ),
             &object::str_("fr_FR"),
         ),
-        "unit/test_agents_identity.py:117",
+        "unit/test_agents_identity.py:131",
         None,
     );
     Object::None
@@ -444,7 +497,7 @@ fn r#TestDetectSystemLanguage__test_drops_encoding_suffix(__args: Args) -> Objec
             ),
             &object::str_("pt_BR"),
         ),
-        "unit/test_agents_identity.py:122",
+        "unit/test_agents_identity.py:136",
         None,
     );
     object::call_method(
@@ -468,7 +521,7 @@ fn r#TestDetectSystemLanguage__test_drops_encoding_suffix(__args: Args) -> Objec
             ),
             &object::str_("es_AR"),
         ),
-        "unit/test_agents_identity.py:126",
+        "unit/test_agents_identity.py:140",
         None,
     );
     Object::None
@@ -490,7 +543,7 @@ fn r#TestDetectSystemLanguage__test_no_normalization_of_format(__args: Args) -> 
             ),
             &object::str_("es-419"),
         ),
-        "unit/test_agents_identity.py:133",
+        "unit/test_agents_identity.py:147",
         None,
     );
     object::call_method(
@@ -511,7 +564,7 @@ fn r#TestDetectSystemLanguage__test_no_normalization_of_format(__args: Args) -> 
             ),
             &object::str_("pt-br"),
         ),
-        "unit/test_agents_identity.py:137",
+        "unit/test_agents_identity.py:151",
         None,
     );
     Object::None
@@ -579,7 +632,7 @@ fn r#TestDetectSystemLanguage__test_ignores_c_and_posix_locales(__args: Args) ->
             ),
             &object::str_(""),
         ),
-        "unit/test_agents_identity.py:156",
+        "unit/test_agents_identity.py:170",
         None,
     );
     object::call_method(
@@ -595,7 +648,7 @@ fn r#TestDetectSystemLanguage__test_ignores_c_and_posix_locales(__args: Args) ->
             ),
             &object::str_(""),
         ),
-        "unit/test_agents_identity.py:159",
+        "unit/test_agents_identity.py:173",
         None,
     );
     Object::None
@@ -648,7 +701,7 @@ fn r#TestDetectSystemLanguage__test_returns_empty_when_nothing_set_and_locale_em
             ),
             &object::str_(""),
         ),
-        "unit/test_agents_identity.py:169",
+        "unit/test_agents_identity.py:183",
         None,
     );
     Object::None
@@ -681,7 +734,7 @@ fn r#TestDetectSystemLanguage__test_falls_back_to_getdefaultlocale(__args: Args)
             ),
             &object::str_("pt_BR"),
         ),
-        "unit/test_agents_identity.py:180",
+        "unit/test_agents_identity.py:194",
         None,
     );
     Object::None
@@ -735,7 +788,7 @@ fn r#TestDetectSystemLanguage__test_accepts_windows_style_locale(__args: Args) -
             ),
             &object::str_("Portuguese_Brazil"),
         ),
-        "unit/test_agents_identity.py:192",
+        "unit/test_agents_identity.py:206",
         None,
     );
     Object::None
@@ -756,6 +809,20 @@ mod cases {
             &[&vectora_test_support::TABLE, &LOCAL],
             "unit/test_agents_identity.py::test_identity_is_string",
             || r#test_identity_is_string(Args::new(vec![], vec![])),
+        );
+    }
+
+    #[test]
+    fn r#case_test_soul_identity_uses_compact_prompt_without_losing_safety_rules() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_agents_identity.py::test_soul_identity_uses_compact_prompt_without_losing_safety_rules",
+            || {
+                r#test_soul_identity_uses_compact_prompt_without_losing_safety_rules(Args::new(
+                    vec![],
+                    vec![],
+                ))
+            },
         );
     }
 

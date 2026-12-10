@@ -267,9 +267,11 @@ describe("useStreamHandler.processStream", () => {
       ]),
     );
     const { result } = run();
-    const sentConfig = () =>
-      (streamChatMock.mock.calls.at(-1)?.[0] as { config: Record<string, unknown> })
-        .config;
+    const sentConfig = () => {
+      const lastCall = streamChatMock.mock.calls.at(-1);
+      if (lastCall === undefined) throw new Error("streamChat não foi chamado");
+      return lastCall[0].config;
+    };
 
     await result.current.processStream("oi", "local-default");
     expect(sentConfig()).toMatchObject({

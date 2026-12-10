@@ -418,7 +418,8 @@ export function useStreamHandler({
       config.reasoning_effort = settings.reasoningEffort;
       config.context_compaction_enabled = settings.contextCompactionEnabled;
       config.local_subagents_enabled = settings.localSubagentsEnabled;
-      config.local_background_tasks_enabled = settings.localBackgroundTasksEnabled;
+      config.local_background_tasks_enabled =
+        settings.localBackgroundTasksEnabled;
       config.local_kanban_enabled = settings.localKanbanEnabled;
       // Editar mensagem / regenerar resposta: resume a partir do checkpoint
       // pai da mensagem alvo em vez do mais recente, fazendo o histórico

@@ -83,7 +83,9 @@ class TestGetNativeAgent:
         assert "kanban_list" not in names
         deferred = agent.tool_registry.deferred_toolsets()
         deferred_names = {name for group in deferred.values() for name in group}
-        assert not (af._LOCAL_BACKGROUND_TOOLS | af._LOCAL_KANBAN_TOOLS) & deferred_names
+        assert (
+            not (af._LOCAL_BACKGROUND_TOOLS | af._LOCAL_KANBAN_TOOLS) & deferred_names
+        )
 
     async def test_local_model_preferences_restore_each_capability_group(self) -> None:
         agent = await af.get_native_agent(
@@ -104,7 +106,9 @@ class TestGetNativeAgent:
         )
         assert {"kanban_list", "kanban_create"} <= set(deferred.get("kanban", []))
 
-    async def test_local_profile_switches_do_not_disable_remote_capabilities(self) -> None:
+    async def test_local_profile_switches_do_not_disable_remote_capabilities(
+        self,
+    ) -> None:
         agent = await af.get_native_agent(
             user_id="remote-defaults",
             chat_mode=False,
@@ -198,9 +202,11 @@ class TestGetNativeAgent:
             for names in code_agent.tool_registry.deferred_toolsets().values()
             for name in names
         }
-        assert (
-            code_names | deferred_names
-        ) - {ENABLE_TOOLSET_TOOL, SEARCH_TOOLS_TOOL, DESCRIBE_TOOL} == {
+        assert (code_names | deferred_names) - {
+            ENABLE_TOOLSET_TOOL,
+            SEARCH_TOOLS_TOOL,
+            DESCRIBE_TOOL,
+        } == {
             *ALL_TOOL_NAMES,
             "delegate_to_subagent",
         }

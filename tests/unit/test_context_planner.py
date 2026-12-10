@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Never
 
 import pytest
 
@@ -196,15 +195,8 @@ def test_plan_context_safe_uses_deterministic_fallback(
     assert result.manifest.blocks[0].title == "Transcript com compactação de reserva"
 
 
-def test_lightweight_context_skips_all_memory_retrieval(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def test_lightweight_context_skips_all_memory_retrieval() -> None:
     store = MemoryStore()
-
-    def unexpected_retrieval(*_args: object, **_kwargs: object) -> Never:
-        raise AssertionError("turno social não deve consultar memória")
-
-    monkeypatch.setattr(store, "retrieve", unexpected_retrieval)
     messages = [
         _msg(MessageRole.SYSTEM, "prompt social"),
         _msg(MessageRole.USER, "oi"),
@@ -219,6 +211,7 @@ def test_lightweight_context_skips_all_memory_retrieval(
 
     assert planned.messages == messages
     assert not any(block.domain == "project" for block in planned.manifest.blocks)
+    assert store.metrics()["retrievals"] == 0
 
 
 def test_regular_context_still_retrieves_memory_by_default() -> None:

@@ -297,6 +297,7 @@ def _is_local_model(model_id: str) -> bool:
     provider = model_id.partition(":")[0].strip().lower()
     return provider in {"ollama", "llamacpp", "dmr"}
 
+
 # ---------------------------------------------------------------------------
 # Context loader — injetado no system prompt por turno
 # ---------------------------------------------------------------------------

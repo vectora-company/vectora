@@ -3629,7 +3629,9 @@ function LocalModelBehaviorSection() {
       />
       <div className="space-y-2">
         <div className={settingsRowClass}>
-          <span className="text-sm">{m.provider_routing_local_subagents()}</span>
+          <span className="text-sm">
+            {m.provider_routing_local_subagents()}
+          </span>
           <Switch
             checked={subagents}
             onCheckedChange={setSubagents}

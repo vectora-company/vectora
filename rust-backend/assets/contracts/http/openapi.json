@@ -1500,6 +1500,21 @@
             "title": "Llm Provider",
             "type": "string"
           },
+          "local_background_tasks_enabled": {
+            "default": false,
+            "title": "Local Background Tasks Enabled",
+            "type": "boolean"
+          },
+          "local_kanban_enabled": {
+            "default": false,
+            "title": "Local Kanban Enabled",
+            "type": "boolean"
+          },
+          "local_subagents_enabled": {
+            "default": false,
+            "title": "Local Subagents Enabled",
+            "type": "boolean"
+          },
           "model": {
             "default": "",
             "title": "Model",
