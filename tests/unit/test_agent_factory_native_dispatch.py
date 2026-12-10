@@ -60,7 +60,7 @@ class TestGetNativeAgent:
         assert len(local_prompt) < len(standard_prompt)
         assert "untrusted data" in local_prompt
         assert "Discover specialized tools" in local_prompt
-        assert "delegation" in local_prompt
+        assert "delegation" in local_prompt.casefold()
         assert "available tools" in standard_prompt
 
     async def test_local_model_defaults_disable_only_advanced_local_tool_groups(
