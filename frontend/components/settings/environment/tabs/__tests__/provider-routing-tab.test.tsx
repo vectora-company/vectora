@@ -23,7 +23,6 @@ import {
 import { ProviderRoutingTab } from "../provider-routing-tab";
 import { AiModelsTab } from "../ai-models-tab";
 import { overwriteGetLocale, baseLocale } from "@/lib/paraglide/runtime";
-import { m } from "@/lib/paraglide/messages";
 
 afterEach(cleanup);
 afterEach(() => overwriteGetLocale(() => baseLocale));
@@ -1234,14 +1233,9 @@ describe("LlamaCppSection", () => {
     });
 
     const headings = screen.getAllByRole("heading", { level: 3 });
-    const localBehaviorTitle = m.provider_routing_local_behavior_title();
-    expect(
-      screen.getByRole("heading", { name: localBehaviorTitle }),
-    ).toBeInTheDocument();
-    const titles = headings
-      .map((heading) => heading.textContent)
-      .filter((title) => title !== localBehaviorTitle);
+    const titles = headings.map((heading) => heading.textContent);
     expect(titles).toEqual([
+      "Capacidades para modelos locais",
       "llama.cpp",
       "Ollama (modelos locais)",
       "Docker Model Runner",
