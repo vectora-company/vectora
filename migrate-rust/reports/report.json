@@ -59976,41 +59976,41 @@
         },
         {
           "line": 58,
-          "name": "test_every_workbench_tool_is_in_native_agent_registry",
+          "name": "test_every_workbench_tool_is_available_to_native_agent",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 69,
+          "line": 74,
           "name": "test_chat_agent_does_not_leak_workbench_tools",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 77,
+          "line": 82,
           "name": "test_workbench_tool_has_async_handler_and_valid_openai_schema",
           "pattern": "teste parametrizado",
           "pending": 2,
           "test_cases": 1
         },
         {
-          "line": 96,
+          "line": 101,
           "name": "test_invalid_arguments_are_reported_by_same_dispatcher",
           "pattern": "teste parametrizado",
           "pending": 2,
           "test_cases": 1
         },
         {
-          "line": 112,
+          "line": 117,
           "name": "test_workbench_matrix_has_expected_routes",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 132,
+          "line": 137,
           "name": "test_optional_tool_context_is_internal_to_github_tools",
           "pattern": "teste síncrono",
           "pending": 0,
@@ -70364,8 +70364,8 @@
     {
       "count": 2,
       "examples": [
-        "unit/test_tool_contract_matrix.py:77",
-        "unit/test_tool_contract_matrix.py:96"
+        "unit/test_tool_contract_matrix.py:82",
+        "unit/test_tool_contract_matrix.py:101"
       ],
       "kind": "fixture spec"
     },

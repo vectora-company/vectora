@@ -188,7 +188,11 @@ fn r#TestGetNativeAgent__test_local_system_prompt_is_compact_but_preserves_safe_
     object::assert_(
         &object::in_(
             &object::str_("delegation"),
-            &object::local(&r#local_prompt, "local_prompt"),
+            &object::call_method(
+                &object::local(&r#local_prompt, "local_prompt"),
+                "casefold",
+                Args::new(vec![], vec![]),
+            ),
         ),
         "unit/test_agent_factory_native_dispatch.py:63",
         None,

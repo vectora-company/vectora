@@ -69,10 +69,10 @@ unit/test_subagent_runner.py:29: test_spec_for_retorna_a_soul_certa_do_catalogo_
 unit/test_tests_spawn_headless.py:21: test_spawned_backend_runs_headless: [parametrize] @pytest.mark.parametrize("path", _SPAWNERS, ids=lambda path: path.name)
 unit/test_tests_spawn_headless.py:22: test_spawned_backend_runs_headless: [fixture path] def test_spawned_backend_runs_headless(path: Path) -> None:
 unit/test_thread_persistence.py:95: <module>: [module assignment target] os.environ["VECTORA_AUTH_REQUIRED"] = "false"
-unit/test_tool_contract_matrix.py:76: test_workbench_tool_has_async_handler_and_valid_openai_schema: [parametrize] @pytest.mark.parametrize("spec", _workbench_specs(), ids=lambda spec: spec.name)
-unit/test_tool_contract_matrix.py:77: test_workbench_tool_has_async_handler_and_valid_openai_schema: [fixture spec] def test_workbench_tool_has_async_handler_and_valid_openai_schema(
-unit/test_tool_contract_matrix.py:92: test_invalid_arguments_are_reported_by_same_dispatcher: [parametrize] @pytest.mark.parametrize(
-unit/test_tool_contract_matrix.py:96: test_invalid_arguments_are_reported_by_same_dispatcher: [fixture spec] async def test_invalid_arguments_are_reported_by_same_dispatcher(
+unit/test_tool_contract_matrix.py:81: test_workbench_tool_has_async_handler_and_valid_openai_schema: [parametrize] @pytest.mark.parametrize("spec", _workbench_specs(), ids=lambda spec: spec.name)
+unit/test_tool_contract_matrix.py:82: test_workbench_tool_has_async_handler_and_valid_openai_schema: [fixture spec] def test_workbench_tool_has_async_handler_and_valid_openai_schema(
+unit/test_tool_contract_matrix.py:97: test_invalid_arguments_are_reported_by_same_dispatcher: [parametrize] @pytest.mark.parametrize(
+unit/test_tool_contract_matrix.py:101: test_invalid_arguments_are_reported_by_same_dispatcher: [fixture spec] async def test_invalid_arguments_are_reported_by_same_dispatcher(
 unit/test_tools_browser.py:34: <module>: [module statement] type _RouteHandler = Callable[..., Awaitable[None]]
 unit/test_tools_computer_use.py:353: TestJanelaSelecionada.test_perda_de_foco_bloqueia_entrada_e_audita_sem_dados_externos._capture_audit: [del] args
 unit/test_workflow_sim.py:13: <module>: [module statement] sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "utils"))
