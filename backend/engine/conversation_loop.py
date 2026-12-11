@@ -1376,7 +1376,9 @@ async def run_conversation(  # noqa: PLR0911
                 "history_messages": len(historico),
                 "tool_count": len(tools),
                 "prompt_mode": "agent",
-                "model": str(getattr(chat_client, "last_model_id", "") or ""),
+                "model": str(
+                    getattr(chat_client, "last_model_id", "") or ctx.model or ""
+                ),
                 "turn_status": turn_state.status.value,
                 "turn_sequence": turn_state.sequence,
             },

@@ -33,6 +33,30 @@ def test_text_formatter_exposes_safe_tool_context_and_redacts_credentials() -> N
     assert "unlisted_secret" not in rendered
 
 
+def test_text_formatter_identifies_model_for_each_llm_attempt() -> None:
+    record = logging.LogRecord(
+        "backend.engine.conversation_loop",
+        logging.INFO,
+        __file__,
+        1,
+        "llm_turn_started",
+        (),
+        None,
+    )
+    record.thread_id = "thread-1"
+    record.model = "llamacpp:gemma-3-1b-it-turbo"
+    record.run_id = "run-1"
+    record.iteration = 2
+    record.tool_count = 12
+
+    rendered = TextFormatter().format(record)
+
+    assert 'model="llamacpp:gemma-3-1b-it-turbo"' in rendered
+    assert 'run_id="run-1"' in rendered
+    assert "iteration=2" in rendered
+    assert "tool_count=12" in rendered
+
+
 def test_json_formatter_emits_safe_context_without_raw_token() -> None:
     record = logging.LogRecord(
         "backend.tools.github",

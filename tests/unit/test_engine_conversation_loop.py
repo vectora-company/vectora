@@ -1111,6 +1111,7 @@ class TestParadaNormal:
     ) -> None:
         """Verifica o comportamento de resposta vazia emite erro diagnosticavel."""
         client = ScriptedChatClient([[], []])
+        ctx = replace(ctx, model="llamacpp:gemma-3-1b-it-turbo")
         events: list[EngineEvent] = []
 
         async def on_event(event: EngineEvent) -> None:
@@ -1138,6 +1139,11 @@ class TestParadaNormal:
             )
         ]
         assert any(record.message == "llm_empty_response" for record in caplog.records)
+        assert any(
+            record.message == "llm_turn_started"
+            and getattr(record, "model", None) == "llamacpp:gemma-3-1b-it-turbo"
+            for record in caplog.records
+        )
         assert client.chamadas == 1
         assert any(
             record.message == "llm_turn_finished"
