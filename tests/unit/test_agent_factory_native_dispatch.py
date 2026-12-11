@@ -76,8 +76,29 @@ class TestGetNativeAgent:
 
         assert local_agent.system_prompt == remote_agent.system_prompt
         assert (
-            "Use ferramentas para concluir o pedido atual" in local_agent.system_prompt
+            "Use as ferramentas disponíveis quando a solicitação exigir"
+            in local_agent.system_prompt
         )
+        assert (
+            "Use ferramentas para concluir o pedido atual"
+            not in local_agent.system_prompt
+        )
+
+    def test_local_model_uses_progressive_tool_discovery(
+        self,
+    ) -> None:
+        registry = af._native_tool_registry(False, None, model_id="llamacpp:qwen-local")
+
+        active_names = {tool.name for tool in registry.all()}
+        deferred = registry.deferred_toolsets()
+
+        assert active_names == {"enable_toolset", "search_tools", "describe_tool"}
+        assert "fs" in deferred
+        assert "file_search" in deferred["fs"]
+
+        registry.activate("fs")
+
+        assert registry.get("file_search") is not None
 
     def test_system_prompts_separate_agent_from_language_model(
         self, monkeypatch: pytest.MonkeyPatch
@@ -106,7 +127,7 @@ class TestGetNativeAgent:
         with pytest.raises(RuntimeError, match="conversa não será iniciada"):
             af._build_session_system_prompt(workspace_id="workspace-1")
 
-    async def test_local_model_defaults_disable_only_advanced_local_tool_groups(
+    async def test_local_model_defers_tools_until_their_group_is_requested(
         self,
     ) -> None:
         agent = await af.get_native_agent(
@@ -116,16 +137,13 @@ class TestGetNativeAgent:
         )
         names = {tool.name for tool in agent.tool_registry.all()}
 
-        assert "file_read" in names
-        assert "terminal" in names
-        assert "web_search" in names
+        assert names == {"enable_toolset", "search_tools", "describe_tool"}
         assert "delegate_to_subagent" not in names
         assert agent.subagent_catalog == {}
-        assert "schedule_task" not in names
-        assert "create_background_task" not in names
-        assert "kanban_list" not in names
         deferred = agent.tool_registry.deferred_toolsets()
         deferred_names = {name for group in deferred.values() for name in group}
+        assert {"file_read", "terminal", "web_search"} <= deferred_names
+        assert "fs" in deferred
         assert (
             not (af._LOCAL_BACKGROUND_TOOLS | af._LOCAL_KANBAN_TOOLS) & deferred_names
         )
@@ -141,9 +159,11 @@ class TestGetNativeAgent:
         )
         names = {tool.name for tool in agent.tool_registry.all()}
 
-        assert "delegate_to_subagent" in names
+        assert "delegate_to_subagent" not in names
         assert agent.subagent_catalog
         deferred = agent.tool_registry.deferred_toolsets()
+        deferred_names = {name for group in deferred.values() for name in group}
+        assert "delegate_to_subagent" in deferred_names
         assert {"schedule_task", "create_background_task"} <= set(
             deferred.get("background", [])
         )

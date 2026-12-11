@@ -96,7 +96,7 @@ logger = logging.getLogger(__name__)
 
 _ORCHESTRATOR_PROMPT = f"""{VECTORA_IDENTITY}
 
-Use ferramentas para concluir o pedido atual e verificar o que foi feito. Se delegar uma tarefa, integre e verifique o resultado antes de responder."""
+Se delegar uma tarefa, integre e verifique o resultado antes de responder."""
 _LOCAL_BACKGROUND_TOOLS = frozenset(
     {
         "create_background_task",
@@ -543,8 +543,10 @@ def _native_tool_registry(
         if delegate_spec is not None and "delegate_to_subagent" not in disabled:
             specs.append(delegate_spec)
 
-    # O schema inicial deve ficar pequeno também no modo Código. Tools menos
-    # comuns de FS/Git/browser continuam disponíveis via descoberta progressiva.
+    # Modelos locais recebem só a superfície de descoberta no primeiro prompt;
+    # o grupo solicitado entra no schema quando o próprio modelo o ativa.
+    # Isso mantém um único fluxo de tools sem enviar schemas de execução local
+    # em toda mensagem, inclusive nas que não precisam deles.
     core_tools = frozenset(
         {
             "delegate_to_subagent",
@@ -560,7 +562,9 @@ def _native_tool_registry(
         }
     )
     return build_registry_with_deferred(
-        specs, defer=not chat_mode, always_active=core_tools
+        specs,
+        defer=not chat_mode or local_model,
+        always_active=core_tools if not local_model else frozenset(),
     )
 
 

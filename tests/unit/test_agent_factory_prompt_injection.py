@@ -21,7 +21,10 @@ class TestWorkspaceContextEnvelope:
             prompt = _build_session_system_prompt()
         normalized = " ".join(prompt.split())
 
-        assert "Use ferramentas para concluir o pedido atual" in normalized
+        assert (
+            "Use as ferramentas disponíveis quando a solicitação exigir" in normalized
+        )
+        assert "Use ferramentas para concluir o pedido atual" not in normalized
         assert "create_artifact" not in normalized
         assert "search_sessions" not in normalized
         assert 'task(subagent_type="coder"' not in prompt
