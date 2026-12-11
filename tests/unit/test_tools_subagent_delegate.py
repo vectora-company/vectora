@@ -88,10 +88,10 @@ def _handler() -> Callable[..., Awaitable[str]]:
 
 
 class TestDelegateToSubagent:
-    async def test_solicitacao_trivial_nao_inicia_subagente(
+    async def test_tool_nao_classifica_o_texto_do_prompt(
         self, session_store: SessionStore
     ) -> None:
-        client = ScriptedChatClient([[texto_chunk("não deveria ser chamado")]])
+        client = ScriptedChatClient([[texto_chunk("resposta do subagente")]])
         deps = SubagentDeps(
             catalog={"coder": _spec("coder")},
             session_store=session_store,
@@ -99,14 +99,14 @@ class TestDelegateToSubagent:
             should_require_approval=None,
         )
 
-        resultado = await _handler()(
+        result = await _handler()(
             subagent_type="coder",
             prompt="Olá, quem é você?",
             ctx=_ctx(extra={"subagent_deps": deps}),
         )
 
-        assert resultado.startswith("Delegação não necessária")
-        assert client.chamadas == 0
+        assert result == "resposta do subagente"
+        assert client.chamadas == 1
 
     async def test_registrada_no_tool_registry(self) -> None:
         spec = TOOL_REGISTRY.get("delegate_to_subagent")
@@ -214,10 +214,10 @@ class TestShouldRequireApprovalObrigatorio:
         "Teste",
     ],
 )
-async def test_actionable_requests_do_not_require_execution_markers(
+async def test_delegate_passes_user_prompt_to_subagent(
     prompt: str, session_store: SessionStore
 ) -> None:
-    """Valid task descriptions must reach the selected subagent."""
+    """The caller-provided text reaches the selected subagent unchanged."""
     client = ScriptedChatClient([[texto_chunk("feito")]])
     deps = SubagentDeps(
         catalog={"coder": _spec()},
@@ -234,14 +234,3 @@ async def test_actionable_requests_do_not_require_execution_markers(
         == "feito"
     )
     assert client.chamadas == 1
-
-
-@pytest.mark.parametrize(
-    "prompt",
-    ["", "  ", "Olá!", "bom dia", "Obrigado", "Olá, quem é você?", "ok", "sim"],
-)
-def test_trivial_requests_remain_direct_only(prompt: str) -> None:
-    """Empty prompts, greetings and identity questions do not need delegation."""
-    from backend.tools.subagent_delegate import _delegation_is_actionable
-
-    assert _delegation_is_actionable(prompt) is False

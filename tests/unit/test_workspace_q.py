@@ -86,19 +86,47 @@ class TestSessionWorkspace:
         monkeypatch.setenv("VECTORA_WORKSPACES_ROOT", str(configured))
         assert _session_workspaces_root() == configured.resolve()
 
-    def test_registers_workspace_without_creating_folder(
+    def test_creates_session_folder_when_workspace_is_registered(
         self, reg: WorkspaceRegistry, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """Pasta não é criada no registro; apenas na primeira operação real."""
         monkeypatch.setattr(
             "backend.workspace.workspace._session_workspaces_root",
             lambda: tmp_path / "docs",
         )
         ws = reg.get_or_create_session_workspace("thread123", "u")
-        # O workspace fica registrado com o caminho correto…
-        assert ws.cwd.endswith("thread123")
-        # …mas a pasta em disco NÃO é criada imediatamente.
-        assert not (tmp_path / "docs" / "thread123").exists()
+        workspace_path = tmp_path / "docs" / "thread123"
+
+        assert ws.cwd == str(workspace_path)
+        assert workspace_path.is_dir()
+        assert (workspace_path / ".vectora" / "vectora.toml").is_file()
+        assert (workspace_path / ".vectora").is_dir()
+
+        from backend.api.handlers.workspaces import _resolve_project_directory
+
+        assert (
+            _resolve_project_directory(
+                str(workspace_path), [tmp_path / "docs"], privileged=False
+            )
+            == workspace_path.resolve()
+        )
+
+    @pytest.mark.parametrize("thread_id", ["../outside", "..\\outside", ".."])
+    def test_rejects_thread_id_that_escapes_session_root(
+        self,
+        reg: WorkspaceRegistry,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        thread_id: str,
+    ) -> None:
+        monkeypatch.setattr(
+            "backend.workspace.workspace._session_workspaces_root",
+            lambda: tmp_path / "docs",
+        )
+
+        with pytest.raises(ValueError, match="thread_id inválido"):
+            reg.get_or_create_session_workspace(thread_id, "u")
+
+        assert not (tmp_path / "outside").exists()
 
     def test_session_workspace_is_trusted(
         self, reg: WorkspaceRegistry, tmp_path: Path, monkeypatch: pytest.MonkeyPatch

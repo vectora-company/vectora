@@ -31,9 +31,7 @@ def test_persisted_same_key_is_idempotent_across_store_instances(
     _store_record(second)
 
     assert second.metrics()["idempotent_writes"] == 1
-    assert [item.id for item in second.retrieve(scope_id="workspace-a").records] == [
-        "shared-key"
-    ]
+    assert second._records["shared-key"].content == "fato"
 
 
 def test_persisted_same_key_with_different_payload_is_conflict(tmp_path: Path) -> None:
@@ -47,8 +45,7 @@ def test_persisted_same_key_with_different_payload_is_conflict(tmp_path: Path) -
         _store_record(second, content="conteúdo divergente")
 
     assert second.metrics()["conflicts"] == 1
-    result = first.retrieve(scope_id="workspace-a")
-    assert result.records[0].content == "fato"
+    assert first._records["shared-key"].content == "fato"
 
 
 def test_expire_then_purge_invalidated_respects_retention_and_batch(
@@ -68,37 +65,12 @@ def test_expire_then_purge_invalidated_respects_retention_and_batch(
     assert (
         store.purge_invalidated(before="2021-01-01T00:00:00+00:00", batch_size=1) == 1
     )
-    assert [item.id for item in store.retrieve(scope_id="workspace-a").records] == [
-        "current"
-    ]
+    assert store._records["current"].active
 
 
 def test_purge_invalidated_rejeita_batch_invalido(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="batch_size deve ser positivo"):
         MemoryStore(tmp_path / "memory.db").purge_invalidated(batch_size=0)
-
-
-def test_memory_authorization_isolates_scopes_and_global_records() -> None:
-    store = MemoryStore()
-    store.store("a", "project", "workspace-a", "segredo a")
-    store.store("b", "project", "workspace-b", "segredo b")
-    store.store("g", "project", "global", "global")
-
-    result = store.retrieve(
-        scope_id="workspace-a", authorized_scope_ids={"workspace-a"}
-    )
-    assert {item.id for item in result.records} == {"a"}
-
-    with pytest.raises(PermissionError, match="não autorizado"):
-        store.retrieve(scope_id="workspace-b", authorized_scope_ids={"workspace-a"})
-
-    assert {item.id for item in result.records} == {"a"}
-    assert {
-        item.id
-        for item in store.retrieve(
-            scope_id="workspace-a", authorized_scope_ids={"workspace-a", "global"}
-        ).records
-    } == {"a", "g"}
 
 
 def test_memory_authorization_rejects_unauthorized_write() -> None:

@@ -85,6 +85,159 @@ fn r#store(__args: Args) -> Object {
     })
 }
 
+fn r#TestCreateSession__test_many_new_chats_share_the_single_writer_connection(
+    __args: Args,
+) -> Object {
+    let mut self__ = __args.bind(0, "self", None);
+    let mut r#tmp_path = __args.bind(1, "tmp_path", None);
+    object::coroutine(move || {
+        let mut r#pool = Object::Unbound;
+        let mut r#sessions = Object::Unbound;
+        let mut r#stored = Object::Unbound;
+        r#pool = object::call(
+            &object::name("backend.storage.sqlite.pool.AsyncConnectionPool"),
+            Args::new(
+                vec![object::div(
+                    &object::local(&r#tmp_path, "tmp_path"),
+                    &object::str_("concurrent-sessions.db"),
+                )],
+                vec![("max_size", Object::Int(1))],
+            ),
+        );
+        object::await_(object::call_method(
+            &object::local(&r#pool, "pool"),
+            "open",
+            Args::new(vec![], vec![]),
+        ));
+        r#sessions = object::call(
+            &object::name("backend.persistence.native.session_store.SessionStore"),
+            Args::new(vec![object::local(&r#pool, "pool")], vec![]),
+        );
+        let __outcome = object::catch(|| {
+            let __flow = match object::catch(|| {
+                object::await_(object::call_method(
+                    &object::local(&r#sessions, "sessions"),
+                    "setup",
+                    Args::new(vec![], vec![]),
+                ));
+                object::await_(object::call(
+                    &object::name("asyncio.gather"),
+                    Args::new(vec![], vec![]).spread(
+                        Some({
+                            let mut __out = Vec::new();
+                            for __item1 in object::iter(&object::call(
+                                &object::name("builtins.range"),
+                                Args::new(vec![Object::Int(24)], vec![]),
+                            )) {
+                                let mut r#index = Object::Unbound;
+                                r#index = __item1;
+                                __out.push(object::call_method(
+                                    &object::local(&r#sessions, "sessions"),
+                                    "create_session",
+                                    Args::new(
+                                        vec![object::fstring(vec![
+                                            object::str_("thread-"),
+                                            object::format_value(
+                                                &object::local(&r#index, "index"),
+                                                "",
+                                                "",
+                                            ),
+                                        ])],
+                                        vec![("user_id", object::str_("alice"))],
+                                    ),
+                                ));
+                            }
+                            object::list(__out)
+                        }),
+                        None,
+                    ),
+                ));
+                r#stored = object::await_(object::call(
+                    &object::name("asyncio.gather"),
+                    Args::new(vec![], vec![]).spread(
+                        Some({
+                            let mut __out = Vec::new();
+                            for __item2 in object::iter(&object::call(
+                                &object::name("builtins.range"),
+                                Args::new(vec![Object::Int(24)], vec![]),
+                            )) {
+                                let mut r#index = Object::Unbound;
+                                r#index = __item2;
+                                __out.push(object::call_method(
+                                    &object::local(&r#sessions, "sessions"),
+                                    "get_session",
+                                    Args::new(
+                                        vec![object::fstring(vec![
+                                            object::str_("thread-"),
+                                            object::format_value(
+                                                &object::local(&r#index, "index"),
+                                                "",
+                                                "",
+                                            ),
+                                        ])],
+                                        vec![("user_id", object::str_("alice"))],
+                                    ),
+                                ));
+                            }
+                            object::list(__out)
+                        }),
+                        None,
+                    ),
+                ));
+                Flow::Normal
+            }) {
+                Ok(__flow) => __flow,
+                Err(__raised) => object::reraise(__raised),
+            };
+            match __flow {
+                Flow::Return(__v) => return Flow::Return(__v),
+                Flow::Break => return Flow::Break,
+                Flow::Continue => return Flow::Continue,
+                Flow::Normal => {}
+            }
+            Flow::Normal
+        });
+        object::await_(object::call_method(
+            &object::local(&r#pool, "pool"),
+            "close",
+            Args::new(vec![], vec![]),
+        ));
+        let __flow = match __outcome {
+            Ok(__flow) => __flow,
+            Err(__raised) => object::reraise(__raised),
+        };
+        match __flow {
+            Flow::Return(__v) => return __v,
+            Flow::Break => {}
+            Flow::Continue => {}
+            Flow::Normal => {}
+        }
+        object::assert_(
+            &object::call(
+                &object::name("builtins.all"),
+                Args::new(
+                    vec![{
+                        let mut __out = Vec::new();
+                        for __item3 in object::iter(&object::local(&r#stored, "stored")) {
+                            let mut r#session = Object::Unbound;
+                            r#session = __item3;
+                            __out.push(object::is_not(
+                                &object::local(&r#session, "session"),
+                                &Object::None,
+                            ));
+                        }
+                        object::list(__out)
+                    }],
+                    vec![],
+                ),
+            ),
+            "unit/test_persistence_native_session_store.py:61",
+            None,
+        );
+        Object::None
+    })
+}
+
 fn r#TestCreateSession__test_cria_sessao_com_campos_obrigatorios(__args: Args) -> Object {
     let mut self__ = __args.bind(0, "self", None);
     let mut r#store = __args.bind(1, "store", None);
@@ -100,13 +253,13 @@ fn r#TestCreateSession__test_cria_sessao_com_campos_obrigatorios(__args: Args) -
                 vec![("user_id", object::str_("alice"))],
             ),
         ));
-        let __manager2 = object::call_method(
+        let __manager5 = object::call_method(
             &object::getattr(&object::local(&r#store, "store"), "_pool"),
             "acquire",
             Args::new(vec![], vec![]),
         );
-        let __flow = object::with(&__manager2, |__entered1| {
-            r#conn = __entered1;
+        let __flow = object::with(&__manager5, |__entered4| {
+            r#conn = __entered4;
             r#cur = object::await_(object::call_method(
                 &object::local(&r#conn, "conn"),
                 "execute",
@@ -135,7 +288,7 @@ fn r#TestCreateSession__test_cria_sessao_com_campos_obrigatorios(__args: Args) -
         }
         object::assert_(
             &object::is_not(&object::local(&r#row, "row"), &Object::None),
-            "unit/test_persistence_native_session_store.py:50",
+            "unit/test_persistence_native_session_store.py:75",
             None,
         );
         object::assert_(
@@ -150,7 +303,7 @@ fn r#TestCreateSession__test_cria_sessao_com_campos_obrigatorios(__args: Args) -
                     object::str_("ask"),
                 ]),
             ),
-            "unit/test_persistence_native_session_store.py:51",
+            "unit/test_persistence_native_session_store.py:76",
             None,
         );
         Object::None
@@ -181,13 +334,13 @@ fn r#TestCreateSession__test_criar_duas_vezes_a_mesma_thread_nao_falha(__args: A
                 vec![("user_id", object::str_("alice"))],
             ),
         ));
-        let __manager5 = object::call_method(
+        let __manager8 = object::call_method(
             &object::getattr(&object::local(&r#store, "store"), "_pool"),
             "acquire",
             Args::new(vec![], vec![]),
         );
-        let __flow = object::with(&__manager5, |__entered3| {
-            r#conn = __entered3;
+        let __flow = object::with(&__manager8, |__entered6| {
+            r#conn = __entered6;
             r#cur = object::await_(object::call_method(
                 &object::local(&r#conn, "conn"),
                 "execute",
@@ -206,11 +359,11 @@ fn r#TestCreateSession__test_criar_duas_vezes_a_mesma_thread_nao_falha(__args: A
             ));
             object::assert_(
                 &object::is_not(&object::local(&r#fetched, "fetched"), &Object::None),
-                "unit/test_persistence_native_session_store.py:64",
+                "unit/test_persistence_native_session_store.py:89",
                 None,
             );
-            let __values4 = object::unpack(&object::local(&r#fetched, "fetched"), 1);
-            r#total = __values4[0].clone();
+            let __values7 = object::unpack(&object::local(&r#fetched, "fetched"), 1);
+            r#total = __values7[0].clone();
             Flow::Normal
         });
         match __flow {
@@ -221,7 +374,7 @@ fn r#TestCreateSession__test_criar_duas_vezes_a_mesma_thread_nao_falha(__args: A
         }
         object::assert_(
             &object::cmp_eq(&object::local(&r#total, "total"), &Object::Int(1)),
-            "unit/test_persistence_native_session_store.py:67",
+            "unit/test_persistence_native_session_store.py:92",
             None,
         );
         Object::None
@@ -267,7 +420,7 @@ fn r#TestCreateSession__test_segundo_turno_atualiza_modo_de_permissao(__args: Ar
         ));
         object::assert_(
             &object::is_not(&object::local(&r#session, "session"), &Object::None),
-            "unit/test_persistence_native_session_store.py:81",
+            "unit/test_persistence_native_session_store.py:106",
             None,
         );
         object::assert_(
@@ -278,7 +431,7 @@ fn r#TestCreateSession__test_segundo_turno_atualiza_modo_de_permissao(__args: Ar
                 ),
                 &object::str_("bypass"),
             ),
-            "unit/test_persistence_native_session_store.py:82",
+            "unit/test_persistence_native_session_store.py:107",
             None,
         );
         object::assert_(
@@ -289,7 +442,7 @@ fn r#TestCreateSession__test_segundo_turno_atualiza_modo_de_permissao(__args: Ar
                 ),
                 &object::str_("ws-1"),
             ),
-            "unit/test_persistence_native_session_store.py:83",
+            "unit/test_persistence_native_session_store.py:108",
             None,
         );
         Object::None
@@ -298,122 +451,46 @@ fn r#TestCreateSession__test_segundo_turno_atualiza_modo_de_permissao(__args: Ar
 
 fn __class_TestCreateSession() -> Object {
     static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
-    VALUE
-        .get_or_init(|| {
-            classes::class(
-                "TestCreateSession",
-                vec![],
-                vec![
-                    (
-                        "test_cria_sessao_com_campos_obrigatorios",
-                        object::func(
-                            "test_cria_sessao_com_campos_obrigatorios",
-                            r#TestCreateSession__test_cria_sessao_com_campos_obrigatorios,
-                        ),
-                    ),
-                    (
-                        "test_criar_duas_vezes_a_mesma_thread_nao_falha",
-                        object::func(
-                            "test_criar_duas_vezes_a_mesma_thread_nao_falha",
-                            r#TestCreateSession__test_criar_duas_vezes_a_mesma_thread_nao_falha,
-                        ),
-                    ),
-                    (
-                        "test_segundo_turno_atualiza_modo_de_permissao",
-                        object::func(
-                            "test_segundo_turno_atualiza_modo_de_permissao",
-                            r#TestCreateSession__test_segundo_turno_atualiza_modo_de_permissao,
-                        ),
-                    ),
-                ],
-            )
-        })
-        .clone()
+    VALUE.get_or_init(|| classes::class("TestCreateSession", vec![], vec![("test_many_new_chats_share_the_single_writer_connection", object::func("test_many_new_chats_share_the_single_writer_connection", r#TestCreateSession__test_many_new_chats_share_the_single_writer_connection)), ("test_cria_sessao_com_campos_obrigatorios", object::func("test_cria_sessao_com_campos_obrigatorios", r#TestCreateSession__test_cria_sessao_com_campos_obrigatorios)), ("test_criar_duas_vezes_a_mesma_thread_nao_falha", object::func("test_criar_duas_vezes_a_mesma_thread_nao_falha", r#TestCreateSession__test_criar_duas_vezes_a_mesma_thread_nao_falha)), ("test_segundo_turno_atualiza_modo_de_permissao", object::func("test_segundo_turno_atualiza_modo_de_permissao", r#TestCreateSession__test_segundo_turno_atualiza_modo_de_permissao))])).clone()
 }
 
-fn r#TestContextReplayIdempotency__test_projection_conflict_does_not_replace_original(
+fn r#TestContextReplayIdempotency__test_novo_schema_nao_cria_tabela_de_projecoes(
     __args: Args,
 ) -> Object {
     let mut self__ = __args.bind(0, "self", None);
     let mut r#store = __args.bind(1, "store", None);
     object::coroutine(move || {
-        let mut r#base = Object::Unbound;
-        let mut r#projection = Object::Unbound;
-        object::await_(object::call_method(
-            &object::local(&r#store, "store"),
-            "create_session",
-            Args::new(
-                vec![object::str_("thread-projection")],
-                vec![("user_id", object::str_("alice"))],
-            ),
-        ));
-        r#base = object::dict(vec![
-            (object::str_("projection_id"), object::str_("projection-1")),
-            (
-                object::str_("source_transcript_hash"),
-                object::mul(&object::str_("a"), &Object::Int(64)),
-            ),
-            (object::str_("start_seq"), Object::Int(1)),
-            (object::str_("end_seq"), Object::Int(2)),
-            (object::str_("policy_version"), object::str_("p1")),
-            (
-                object::str_("content"),
-                object::dict(vec![(object::str_("text"), object::str_("original"))]),
-            ),
-        ]);
-        object::await_(object::call_method(
-            &object::local(&r#store, "store"),
-            "save_context_projection",
-            Args::new(
-                vec![
-                    object::str_("thread-projection"),
-                    object::str_("run-1"),
-                    object::local(&r#base, "base"),
-                ],
-                vec![],
-            ),
-        ));
-        object::await_(object::call_method(
-            &object::local(&r#store, "store"),
-            "save_context_projection",
-            Args::new(
-                vec![
-                    object::str_("thread-projection"),
-                    object::str_("run-1"),
-                    object::local(&r#base, "base"),
-                ],
-                vec![],
-            ),
-        ));
-        let __manager7 = object::call(
-            &object::name("pytest.raises"),
-            Args::new(
-                vec![object::name("builtins.ValueError")],
-                vec![("match", object::str_("conteúdo diferente"))],
-            ),
+        let mut r#conn = Object::Unbound;
+        let mut r#cur = Object::Unbound;
+        let __manager10 = object::call_method(
+            &object::getattr(&object::local(&r#store, "store"), "_pool"),
+            "acquire",
+            Args::new(vec![], vec![]),
         );
-        let __flow = object::with(&__manager7, |__entered6| {
-            object::await_(object::call_method(
-                &object::local(&r#store, "store"),
-                "save_context_projection",
+        let __flow = object::with(&__manager10, |__entered9| {
+            r#conn = __entered9;
+            r#cur = object::await_(object::call_method(
+                &object::local(&r#conn, "conn"),
+                "execute",
                 Args::new(
-                    vec![
-                        object::str_("thread-projection"),
-                        object::str_("run-1"),
-                        object::dict_spread(vec![
-                            Err(object::local(&r#base, "base")),
-                            Ok((
-                                object::str_("content"),
-                                object::dict(vec![(
-                                    object::str_("text"),
-                                    object::str_("alterado"),
-                                )]),
-                            )),
-                        ]),
-                    ],
+                    vec![object::str_(
+                        "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'context_projections'",
+                    )],
                     vec![],
                 ),
             ));
+            object::assert_(
+                &object::is(
+                    &object::await_(object::call_method(
+                        &object::local(&r#cur, "cur"),
+                        "fetchone",
+                        Args::new(vec![], vec![]),
+                    )),
+                    &Object::None,
+                ),
+                "unit/test_persistence_native_session_store.py:121",
+                None,
+            );
             Flow::Normal
         });
         match __flow {
@@ -422,33 +499,6 @@ fn r#TestContextReplayIdempotency__test_projection_conflict_does_not_replace_ori
             Flow::Continue => {}
             Flow::Normal => {}
         }
-        r#projection = object::await_(object::call_method(
-            &object::local(&r#store, "store"),
-            "get_latest_context_projection",
-            Args::new(
-                vec![object::str_("thread-projection")],
-                vec![(
-                    "source_transcript_hash",
-                    object::mul(&object::str_("a"), &Object::Int(64)),
-                )],
-            ),
-        ));
-        object::assert_(
-            &object::is_not(&object::local(&r#projection, "projection"), &Object::None),
-            "unit/test_persistence_native_session_store.py:110",
-            None,
-        );
-        object::assert_(
-            &object::cmp_eq(
-                &object::getitem(
-                    &object::local(&r#projection, "projection"),
-                    &object::str_("content"),
-                ),
-                &object::dict(vec![(object::str_("text"), object::str_("original"))]),
-            ),
-            "unit/test_persistence_native_session_store.py:111",
-            None,
-        );
         Object::None
     })
 }
@@ -514,14 +564,14 @@ fn r#TestContextReplayIdempotency__test_checkpoint_conflict_does_not_replace_pen
                 vec![],
             ),
         ));
-        let __manager9 = object::call(
+        let __manager12 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name("builtins.ValueError")],
                 vec![("match", object::str_("estado divergente"))],
             ),
         );
-        let __flow = object::with(&__manager9, |__entered8| {
+        let __flow = object::with(&__manager12, |__entered11| {
             object::await_(object::call_method(
                 &object::local(&r#store, "store"),
                 "save_context_checkpoint",
@@ -558,7 +608,7 @@ fn r#TestContextReplayIdempotency__test_checkpoint_conflict_does_not_replace_pen
         ));
         object::assert_(
             &object::is_not(&object::local(&r#checkpoint, "checkpoint"), &Object::None),
-            "unit/test_persistence_native_session_store.py:134",
+            "unit/test_persistence_native_session_store.py:144",
             None,
         );
         r#state = object::call(
@@ -582,14 +632,14 @@ fn r#TestContextReplayIdempotency__test_checkpoint_conflict_does_not_replace_pen
                 ),
                 &object::list(vec![object::str_("t1")]),
             ),
-            "unit/test_persistence_native_session_store.py:136",
+            "unit/test_persistence_native_session_store.py:146",
             None,
         );
         Object::None
     })
 }
 
-fn r#TestContextReplayIdempotency__test_purge_context_records_remove_apenas_lote_antigo(
+fn r#TestContextReplayIdempotency__test_purge_context_checkpoints_remove_apenas_lote_antigo(
     __args: Args,
 ) -> Object {
     let mut self__ = __args.bind(0, "self", None);
@@ -603,48 +653,6 @@ fn r#TestContextReplayIdempotency__test_purge_context_records_remove_apenas_lote
             Args::new(
                 vec![object::str_("thread-retention")],
                 vec![("user_id", object::str_("alice"))],
-            ),
-        ));
-        object::await_(object::call_method(
-            &object::local(&r#store, "store"),
-            "save_context_projection",
-            Args::new(
-                vec![
-                    object::str_("thread-retention"),
-                    object::str_("run-old"),
-                    object::dict(vec![
-                        (
-                            object::str_("projection_id"),
-                            object::str_("projection-old"),
-                        ),
-                        (
-                            object::str_("content"),
-                            object::dict(vec![(object::str_("text"), object::str_("old"))]),
-                        ),
-                    ]),
-                ],
-                vec![],
-            ),
-        ));
-        object::await_(object::call_method(
-            &object::local(&r#store, "store"),
-            "save_context_projection",
-            Args::new(
-                vec![
-                    object::str_("thread-retention"),
-                    object::str_("run-new"),
-                    object::dict(vec![
-                        (
-                            object::str_("projection_id"),
-                            object::str_("projection-new"),
-                        ),
-                        (
-                            object::str_("content"),
-                            object::dict(vec![(object::str_("text"), object::str_("new"))]),
-                        ),
-                    ]),
-                ],
-                vec![],
             ),
         ));
         object::await_(object::call_method(
@@ -689,29 +697,13 @@ fn r#TestContextReplayIdempotency__test_purge_context_records_remove_apenas_lote
                 vec![],
             ),
         ));
-        let __manager11 = object::call_method(
+        let __manager14 = object::call_method(
             &object::getattr(&object::local(&r#store, "store"), "_pool"),
             "acquire",
             Args::new(vec![], vec![]),
         );
-        let __flow = object::with(&__manager11, |__entered10| {
-            r#conn = __entered10;
-            object::await_(object::call_method(
-                &object::local(&r#conn, "conn"),
-                "execute",
-                Args::new(
-                    vec![
-                        object::str_(
-                            "UPDATE context_projections SET created_at = ? WHERE projection_id = ?",
-                        ),
-                        object::tuple(vec![
-                            object::str_("2020-01-01T00:00:00+00:00"),
-                            object::str_("projection-old"),
-                        ]),
-                    ],
-                    vec![],
-                ),
-            ));
+        let __flow = object::with(&__manager14, |__entered13| {
+            r#conn = __entered13;
             object::await_(object::call_method(
                 &object::local(&r#conn, "conn"),
                 "execute",
@@ -743,30 +735,12 @@ fn r#TestContextReplayIdempotency__test_purge_context_records_remove_apenas_lote
         }
         r#purged = object::await_(object::call_method(
             &object::local(&r#store, "store"),
-            "purge_context_records",
+            "purge_context_checkpoints",
             Args::new(vec![object::str_("2021-01-01T00:00:00+00:00")], vec![]),
         ));
         object::assert_(
-            &object::cmp_eq(
-                &object::local(&r#purged, "purged"),
-                &object::dict(vec![
-                    (object::str_("projections"), Object::Int(1)),
-                    (object::str_("checkpoints"), Object::Int(1)),
-                ]),
-            ),
-            "unit/test_persistence_native_session_store.py:175",
-            None,
-        );
-        object::assert_(
-            &object::is_not(
-                &object::await_(object::call_method(
-                    &object::local(&r#store, "store"),
-                    "get_latest_context_projection",
-                    Args::new(vec![object::str_("thread-retention")], vec![]),
-                )),
-                &Object::None,
-            ),
-            "unit/test_persistence_native_session_store.py:176",
+            &object::cmp_eq(&object::local(&r#purged, "purged"), &Object::Int(1)),
+            "unit/test_persistence_native_session_store.py:171",
             None,
         );
         object::assert_(
@@ -778,30 +752,30 @@ fn r#TestContextReplayIdempotency__test_purge_context_records_remove_apenas_lote
                 )),
                 &Object::None,
             ),
-            "unit/test_persistence_native_session_store.py:179",
+            "unit/test_persistence_native_session_store.py:172",
             None,
         );
         Object::None
     })
 }
 
-fn r#TestContextReplayIdempotency__test_purge_context_records_rejeita_limite_invalido(
+fn r#TestContextReplayIdempotency__test_purge_context_checkpoints_rejeita_limite_invalido(
     __args: Args,
 ) -> Object {
     let mut self__ = __args.bind(0, "self", None);
     let mut r#store = __args.bind(1, "store", None);
     object::coroutine(move || {
-        let __manager13 = object::call(
+        let __manager16 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name("builtins.ValueError")],
                 vec![("match", object::str_("limit deve ser positivo"))],
             ),
         );
-        let __flow = object::with(&__manager13, |__entered12| {
+        let __flow = object::with(&__manager16, |__entered15| {
             object::await_(object::call_method(
                 &object::local(&r#store, "store"),
-                "purge_context_records",
+                "purge_context_checkpoints",
                 Args::new(
                     vec![object::str_("2021-01-01T00:00:00+00:00")],
                     vec![("limit", Object::Int(0))],
@@ -815,17 +789,17 @@ fn r#TestContextReplayIdempotency__test_purge_context_records_rejeita_limite_inv
             Flow::Continue => {}
             Flow::Normal => {}
         }
-        let __manager15 = object::call(
+        let __manager18 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name("builtins.ValueError")],
                 vec![("match", object::str_("older_than não pode ser vazio"))],
             ),
         );
-        let __flow = object::with(&__manager15, |__entered14| {
+        let __flow = object::with(&__manager18, |__entered17| {
             object::await_(object::call_method(
                 &object::local(&r#store, "store"),
-                "purge_context_records",
+                "purge_context_checkpoints",
                 Args::new(vec![object::str_("   ")], vec![]),
             ));
             Flow::Normal
@@ -840,144 +814,9 @@ fn r#TestContextReplayIdempotency__test_purge_context_records_rejeita_limite_inv
     })
 }
 
-fn r#TestContextReplayIdempotency__test_purge_context_records_nao_apaga_id_repetido_de_outro_thread(
-    __args: Args,
-) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#store = __args.bind(1, "store", None);
-    object::coroutine(move || {
-        let mut r#conn = Object::Unbound;
-        let mut r#projection = Object::Unbound;
-        object::await_(object::call_method(
-            &object::local(&r#store, "store"),
-            "create_session",
-            Args::new(
-                vec![object::str_("thread-old")],
-                vec![("user_id", object::str_("alice"))],
-            ),
-        ));
-        object::await_(object::call_method(
-            &object::local(&r#store, "store"),
-            "create_session",
-            Args::new(
-                vec![object::str_("thread-new")],
-                vec![("user_id", object::str_("alice"))],
-            ),
-        ));
-        r#projection = object::dict(vec![
-            (object::str_("projection_id"), object::str_("same-id")),
-            (
-                object::str_("content"),
-                object::dict(vec![(object::str_("text"), object::str_("x"))]),
-            ),
-        ]);
-        object::await_(object::call_method(
-            &object::local(&r#store, "store"),
-            "save_context_projection",
-            Args::new(
-                vec![
-                    object::str_("thread-old"),
-                    object::str_("run-old"),
-                    object::local(&r#projection, "projection"),
-                ],
-                vec![],
-            ),
-        ));
-        object::await_(object::call_method(
-            &object::local(&r#store, "store"),
-            "save_context_projection",
-            Args::new(
-                vec![
-                    object::str_("thread-new"),
-                    object::str_("run-new"),
-                    object::local(&r#projection, "projection"),
-                ],
-                vec![],
-            ),
-        ));
-        let __manager17 = object::call_method(
-            &object::getattr(&object::local(&r#store, "store"), "_pool"),
-            "acquire",
-            Args::new(vec![], vec![]),
-        );
-        let __flow = object::with(&__manager17, |__entered16| {
-            r#conn = __entered16;
-            object::await_(object::call_method(
-                &object::local(&r#conn, "conn"),
-                "execute",
-                Args::new(
-                    vec![
-                        object::str_(
-                            "UPDATE context_projections SET created_at = ? WHERE thread_id = ? AND projection_id = ?",
-                        ),
-                        object::tuple(vec![
-                            object::str_("2020-01-01T00:00:00+00:00"),
-                            object::str_("thread-old"),
-                            object::str_("same-id"),
-                        ]),
-                    ],
-                    vec![],
-                ),
-            ));
-            object::await_(object::call_method(
-                &object::local(&r#conn, "conn"),
-                "commit",
-                Args::new(vec![], vec![]),
-            ));
-            Flow::Normal
-        });
-        match __flow {
-            Flow::Return(__v) => return __v,
-            Flow::Break => {}
-            Flow::Continue => {}
-            Flow::Normal => {}
-        }
-        object::assert_(
-            &object::cmp_eq(
-                &object::await_(object::call_method(
-                    &object::local(&r#store, "store"),
-                    "purge_context_records",
-                    Args::new(vec![object::str_("2021-01-01T00:00:00+00:00")], vec![]),
-                )),
-                &object::dict(vec![
-                    (object::str_("projections"), Object::Int(1)),
-                    (object::str_("checkpoints"), Object::Int(0)),
-                ]),
-            ),
-            "unit/test_persistence_native_session_store.py:208",
-            None,
-        );
-        object::assert_(
-            &object::is(
-                &object::await_(object::call_method(
-                    &object::local(&r#store, "store"),
-                    "get_latest_context_projection",
-                    Args::new(vec![object::str_("thread-old")], vec![]),
-                )),
-                &Object::None,
-            ),
-            "unit/test_persistence_native_session_store.py:212",
-            None,
-        );
-        object::assert_(
-            &object::is_not(
-                &object::await_(object::call_method(
-                    &object::local(&r#store, "store"),
-                    "get_latest_context_projection",
-                    Args::new(vec![object::str_("thread-new")], vec![]),
-                )),
-                &Object::None,
-            ),
-            "unit/test_persistence_native_session_store.py:213",
-            None,
-        );
-        Object::None
-    })
-}
-
 fn __class_TestContextReplayIdempotency() -> Object {
     static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
-    VALUE.get_or_init(|| classes::class("TestContextReplayIdempotency", vec![], vec![("test_projection_conflict_does_not_replace_original", object::func("test_projection_conflict_does_not_replace_original", r#TestContextReplayIdempotency__test_projection_conflict_does_not_replace_original)), ("test_checkpoint_conflict_does_not_replace_pending_tools", object::func("test_checkpoint_conflict_does_not_replace_pending_tools", r#TestContextReplayIdempotency__test_checkpoint_conflict_does_not_replace_pending_tools)), ("test_purge_context_records_remove_apenas_lote_antigo", object::func("test_purge_context_records_remove_apenas_lote_antigo", r#TestContextReplayIdempotency__test_purge_context_records_remove_apenas_lote_antigo)), ("test_purge_context_records_rejeita_limite_invalido", object::func("test_purge_context_records_rejeita_limite_invalido", r#TestContextReplayIdempotency__test_purge_context_records_rejeita_limite_invalido)), ("test_purge_context_records_nao_apaga_id_repetido_de_outro_thread", object::func("test_purge_context_records_nao_apaga_id_repetido_de_outro_thread", r#TestContextReplayIdempotency__test_purge_context_records_nao_apaga_id_repetido_de_outro_thread))])).clone()
+    VALUE.get_or_init(|| classes::class("TestContextReplayIdempotency", vec![], vec![("test_novo_schema_nao_cria_tabela_de_projecoes", object::func("test_novo_schema_nao_cria_tabela_de_projecoes", r#TestContextReplayIdempotency__test_novo_schema_nao_cria_tabela_de_projecoes)), ("test_checkpoint_conflict_does_not_replace_pending_tools", object::func("test_checkpoint_conflict_does_not_replace_pending_tools", r#TestContextReplayIdempotency__test_checkpoint_conflict_does_not_replace_pending_tools)), ("test_purge_context_checkpoints_remove_apenas_lote_antigo", object::func("test_purge_context_checkpoints_remove_apenas_lote_antigo", r#TestContextReplayIdempotency__test_purge_context_checkpoints_remove_apenas_lote_antigo)), ("test_purge_context_checkpoints_rejeita_limite_invalido", object::func("test_purge_context_checkpoints_rejeita_limite_invalido", r#TestContextReplayIdempotency__test_purge_context_checkpoints_rejeita_limite_invalido))])).clone()
 }
 
 fn r#TestSessionRuns__test_terminal_outcome_grava_run_mensagem_e_ledger_atomicamente(
@@ -1042,7 +881,7 @@ fn r#TestSessionRuns__test_terminal_outcome_grava_run_mensagem_e_ledger_atomicam
         ));
         object::assert_(
             &object::is_not(&object::local(&r#run, "run"), &Object::None),
-            "unit/test_persistence_native_session_store.py:238",
+            "unit/test_persistence_native_session_store.py:207",
             None,
         );
         object::assert_(
@@ -1050,7 +889,7 @@ fn r#TestSessionRuns__test_terminal_outcome_grava_run_mensagem_e_ledger_atomicam
                 &object::getattr(&object::local(&r#run, "run"), "status"),
                 &object::str_("failed"),
             ),
-            "unit/test_persistence_native_session_store.py:239",
+            "unit/test_persistence_native_session_store.py:208",
             None,
         );
         object::assert_(
@@ -1068,7 +907,7 @@ fn r#TestSessionRuns__test_terminal_outcome_grava_run_mensagem_e_ledger_atomicam
                 )),
                 &Object::None,
             ),
-            "unit/test_persistence_native_session_store.py:240",
+            "unit/test_persistence_native_session_store.py:209",
             None,
         );
         r#events = object::await_(object::call_method(
@@ -1085,9 +924,9 @@ fn r#TestSessionRuns__test_terminal_outcome_grava_run_mensagem_e_ledger_atomicam
                 Args::new(
                     vec![{
                         let mut __out = Vec::new();
-                        for __item18 in object::iter(&object::local(&r#events, "events")) {
+                        for __item19 in object::iter(&object::local(&r#events, "events")) {
                             let mut r#event = Object::Unbound;
-                            r#event = __item18;
+                            r#event = __item19;
                             __out.push(object::cmp_eq(
                                 &object::getattr(&object::local(&r#event, "event"), "event_key"),
                                 &object::str_("run_failed:run-terminal-atomic"),
@@ -1098,7 +937,7 @@ fn r#TestSessionRuns__test_terminal_outcome_grava_run_mensagem_e_ledger_atomicam
                     vec![],
                 ),
             ),
-            "unit/test_persistence_native_session_store.py:247",
+            "unit/test_persistence_native_session_store.py:216",
             None,
         );
         Object::None
@@ -1204,13 +1043,13 @@ fn r#TestSessionRuns__test_terminal_outcome_reverte_tudo_quando_o_ledger_falha(
                     let mut r#conn = Object::Unbound;
                     let mut r#cur = Object::Unbound;
                     let mut r#row = Object::Unbound;
-                    let __manager20 = object::call_method(
+                    let __manager21 = object::call_method(
                         &object::getattr(&object::local(&r#store, "store"), "_pool"),
                         "acquire",
                         Args::new(vec![], vec![]),
                     );
-                    let __flow = object::with(&__manager20, |__entered19| {
-                        r#conn = __entered19;
+                    let __flow = object::with(&__manager21, |__entered20| {
+                        r#conn = __entered20;
                         r#cur = object::await_(object::call_method(
                             &object::local(&r#conn, "conn"),
                             "execute",
@@ -1243,7 +1082,7 @@ fn r#TestSessionRuns__test_terminal_outcome_reverte_tudo_quando_o_ledger_falha(
                     }
                     object::assert_(
                         &object::is_not(&object::local(&r#row, "row"), &Object::None),
-                        "unit/test_persistence_native_session_store.py:285",
+                        "unit/test_persistence_native_session_store.py:254",
                         None,
                     );
                     return object::tuple(vec![
@@ -1282,13 +1121,13 @@ fn r#TestSessionRuns__test_terminal_outcome_reverte_tudo_quando_o_ledger_falha(
                 })
             }
         });
-        let __manager22 = object::call_method(
+        let __manager23 = object::call_method(
             &object::getattr(&object::local(&r#store, "store"), "_pool"),
             "acquire",
             Args::new(vec![], vec![]),
         );
-        let __flow = object::with(&__manager22, |__entered21| {
-            r#conn = __entered21;
+        let __flow = object::with(&__manager23, |__entered22| {
+            r#conn = __entered22;
             object::await_(object::call_method(
                 &object::local(&r#conn, "conn"),
                 "execute",
@@ -1312,14 +1151,14 @@ fn r#TestSessionRuns__test_terminal_outcome_reverte_tudo_quando_o_ledger_falha(
             Flow::Continue => {}
             Flow::Normal => {}
         }
-        let __manager24 = object::call(
+        let __manager25 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name("builtins.Exception")],
                 vec![("match", object::str_("ledger indisponível"))],
             ),
         );
-        let __flow = object::with(&__manager24, |__entered23| {
+        let __flow = object::with(&__manager25, |__entered24| {
             object::await_(object::call(
                 &object::local(&r#_commit_terminal, "_commit_terminal"),
                 Args::new(vec![], vec![]),
@@ -1339,7 +1178,7 @@ fn r#TestSessionRuns__test_terminal_outcome_reverte_tudo_quando_o_ledger_falha(
         ));
         object::assert_(
             &object::is_not(&object::local(&r#run, "run"), &Object::None),
-            "unit/test_persistence_native_session_store.py:300",
+            "unit/test_persistence_native_session_store.py:269",
             None,
         );
         object::assert_(
@@ -1351,7 +1190,7 @@ fn r#TestSessionRuns__test_terminal_outcome_reverte_tudo_quando_o_ledger_falha(
                     object::str_("cancelled"),
                 ]),
             ),
-            "unit/test_persistence_native_session_store.py:301",
+            "unit/test_persistence_native_session_store.py:270",
             None,
         );
         object::assert_(
@@ -1369,7 +1208,7 @@ fn r#TestSessionRuns__test_terminal_outcome_reverte_tudo_quando_o_ledger_falha(
                 )),
                 &Object::None,
             ),
-            "unit/test_persistence_native_session_store.py:302",
+            "unit/test_persistence_native_session_store.py:271",
             None,
         );
         object::assert_(
@@ -1380,16 +1219,16 @@ fn r#TestSessionRuns__test_terminal_outcome_reverte_tudo_quando_o_ledger_falha(
                 )),
                 &object::tuple(vec![Object::Int(0), Object::Int(0), Object::Int(0)]),
             ),
-            "unit/test_persistence_native_session_store.py:303",
+            "unit/test_persistence_native_session_store.py:272",
             None,
         );
-        let __manager26 = object::call_method(
+        let __manager27 = object::call_method(
             &object::getattr(&object::local(&r#store, "store"), "_pool"),
             "acquire",
             Args::new(vec![], vec![]),
         );
-        let __flow = object::with(&__manager26, |__entered25| {
-            r#conn = __entered25;
+        let __flow = object::with(&__manager27, |__entered26| {
+            r#conn = __entered26;
             object::await_(object::call_method(
                 &object::local(&r#conn, "conn"),
                 "execute",
@@ -1421,7 +1260,7 @@ fn r#TestSessionRuns__test_terminal_outcome_reverte_tudo_quando_o_ledger_falha(
                 &object::local(&r#first, "first"),
                 &object::local(&r#second, "second"),
             ),
-            "unit/test_persistence_native_session_store.py:311",
+            "unit/test_persistence_native_session_store.py:280",
             None,
         );
         r#run = object::await_(object::call_method(
@@ -1441,7 +1280,7 @@ fn r#TestSessionRuns__test_terminal_outcome_reverte_tudo_quando_o_ledger_falha(
                     __left
                 }
             },
-            "unit/test_persistence_native_session_store.py:313",
+            "unit/test_persistence_native_session_store.py:282",
             None,
         );
         object::assert_(
@@ -1452,7 +1291,7 @@ fn r#TestSessionRuns__test_terminal_outcome_reverte_tudo_quando_o_ledger_falha(
                 )),
                 &object::tuple(vec![Object::Int(1), Object::Int(1), Object::Int(1)]),
             ),
-            "unit/test_persistence_native_session_store.py:314",
+            "unit/test_persistence_native_session_store.py:283",
             None,
         );
         Object::None
@@ -1557,7 +1396,7 @@ fn r#TestSessionRuns__test_terminal_outcome_cancelado_grava_run_cancelled_no_led
                 &object::local(&r#first, "first"),
                 &object::local(&r#second, "second"),
             ),
-            "unit/test_persistence_native_session_store.py:340",
+            "unit/test_persistence_native_session_store.py:309",
             None,
         );
         r#run = object::await_(object::call_method(
@@ -1577,7 +1416,7 @@ fn r#TestSessionRuns__test_terminal_outcome_cancelado_grava_run_cancelled_no_led
                     __left
                 }
             },
-            "unit/test_persistence_native_session_store.py:343",
+            "unit/test_persistence_native_session_store.py:312",
             None,
         );
         r#events = object::await_(object::call_method(
@@ -1590,9 +1429,9 @@ fn r#TestSessionRuns__test_terminal_outcome_cancelado_grava_run_cancelled_no_led
         ));
         r#cancelled = {
             let mut __out = Vec::new();
-            for __item27 in object::iter(&object::local(&r#events, "events")) {
+            for __item28 in object::iter(&object::local(&r#events, "events")) {
                 let mut r#e = Object::Unbound;
-                r#e = __item27;
+                r#e = __item28;
                 if !object::truthy(&object::cmp_eq(
                     &object::getattr(&object::local(&r#e, "e"), "type"),
                     &object::str_("run_cancelled"),
@@ -1607,9 +1446,9 @@ fn r#TestSessionRuns__test_terminal_outcome_cancelado_grava_run_cancelled_no_led
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item28 in object::iter(&object::local(&r#cancelled, "cancelled")) {
+                    for __item29 in object::iter(&object::local(&r#cancelled, "cancelled")) {
                         let mut r#e = Object::Unbound;
-                        r#e = __item28;
+                        r#e = __item29;
                         __out.push(object::getattr(&object::local(&r#e, "e"), "event_key"));
                     }
                     object::list(__out)
@@ -1619,7 +1458,7 @@ fn r#TestSessionRuns__test_terminal_outcome_cancelado_grava_run_cancelled_no_led
                     object::format_value(&object::local(&r#run_id, "run_id"), "", ""),
                 ])]),
             ),
-            "unit/test_persistence_native_session_store.py:346",
+            "unit/test_persistence_native_session_store.py:315",
             None,
         );
         object::assert_(
@@ -1628,9 +1467,9 @@ fn r#TestSessionRuns__test_terminal_outcome_cancelado_grava_run_cancelled_no_led
                 Args::new(
                     vec![{
                         let mut __out = Vec::new();
-                        for __item29 in object::iter(&object::local(&r#events, "events")) {
+                        for __item30 in object::iter(&object::local(&r#events, "events")) {
                             let mut r#e = Object::Unbound;
-                            r#e = __item29;
+                            r#e = __item30;
                             __out.push(object::cmp_eq(
                                 &object::getattr(&object::local(&r#e, "e"), "type"),
                                 &object::str_("run_failed"),
@@ -1641,7 +1480,7 @@ fn r#TestSessionRuns__test_terminal_outcome_cancelado_grava_run_cancelled_no_led
                     vec![],
                 ),
             )),
-            "unit/test_persistence_native_session_store.py:347",
+            "unit/test_persistence_native_session_store.py:316",
             None,
         );
         Object::None
@@ -1660,14 +1499,14 @@ fn r#TestSessionRuns__test_terminal_outcome_rejeita_status_nao_terminal(__args: 
                 vec![("user_id", object::str_("alice"))],
             ),
         ));
-        let __manager31 = object::call(
+        let __manager32 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name("builtins.ValueError")],
                 vec![("match", object::str_("status terminal inválido"))],
             ),
         );
-        let __flow = object::with(&__manager31, |__entered30| {
+        let __flow = object::with(&__manager32, |__entered31| {
             object::await_(object::call_method(
                 &object::local(&r#store, "store"),
                 "append_terminal_outcome",
@@ -1740,14 +1579,14 @@ fn r#TestSessionRuns__test_run_terminal_e_reconciliacao_sao_idempotentes(__args:
                 vec![("turn_id", object::str_("turn-1"))],
             ),
         ));
-        let __manager33 = object::call(
+        let __manager34 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name("builtins.ValueError")],
                 vec![("match", object::str_("turn_id"))],
             ),
         );
-        let __flow = object::with(&__manager33, |__entered32| {
+        let __flow = object::with(&__manager34, |__entered33| {
             object::await_(object::call_method(
                 &object::local(&r#store, "store"),
                 "start_run",
@@ -1788,13 +1627,13 @@ fn r#TestSessionRuns__test_run_terminal_e_reconciliacao_sao_idempotentes(__args:
                 ],
             ),
         ));
-        let __manager35 = object::call_method(
+        let __manager36 = object::call_method(
             &object::getattr(&object::local(&r#store, "store"), "_pool"),
             "acquire",
             Args::new(vec![], vec![]),
         );
-        let __flow = object::with(&__manager35, |__entered34| {
-            r#conn = __entered34;
+        let __flow = object::with(&__manager36, |__entered35| {
+            r#conn = __entered35;
             r#cur = object::await_(object::call_method(
                 &object::local(&r#conn, "conn"),
                 "execute",
@@ -1823,7 +1662,7 @@ fn r#TestSessionRuns__test_run_terminal_e_reconciliacao_sao_idempotentes(__args:
         }
         object::assert_(
             &object::is_not(&object::local(&r#row, "row"), &Object::None),
-            "unit/test_persistence_native_session_store.py:392",
+            "unit/test_persistence_native_session_store.py:361",
             None,
         );
         object::assert_(
@@ -1831,7 +1670,7 @@ fn r#TestSessionRuns__test_run_terminal_e_reconciliacao_sao_idempotentes(__args:
                 &object::getitem(&object::local(&r#row, "row"), &Object::Int(0)),
                 &object::str_("failed"),
             ),
-            "unit/test_persistence_native_session_store.py:393",
+            "unit/test_persistence_native_session_store.py:362",
             None,
         );
         object::assert_(
@@ -1839,12 +1678,12 @@ fn r#TestSessionRuns__test_run_terminal_e_reconciliacao_sao_idempotentes(__args:
                 &object::getitem(&object::local(&r#row, "row"), &Object::Int(1)),
                 &object::str_("PROVIDER_DOWN"),
             ),
-            "unit/test_persistence_native_session_store.py:394",
+            "unit/test_persistence_native_session_store.py:363",
             None,
         );
         object::assert_(
             &object::getitem(&object::local(&r#row, "row"), &Object::Int(2)),
-            "unit/test_persistence_native_session_store.py:395",
+            "unit/test_persistence_native_session_store.py:364",
             None,
         );
         Object::None
@@ -1885,16 +1724,16 @@ fn r#TestSessionRuns__test_run_abandonado_vira_falha_explicita(__args: Args) -> 
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#changed, "changed"), &Object::Int(1)),
-            "unit/test_persistence_native_session_store.py:404",
+            "unit/test_persistence_native_session_store.py:373",
             None,
         );
-        let __manager37 = object::call_method(
+        let __manager38 = object::call_method(
             &object::getattr(&object::local(&r#store, "store"), "_pool"),
             "acquire",
             Args::new(vec![], vec![]),
         );
-        let __flow = object::with(&__manager37, |__entered36| {
-            r#conn = __entered36;
+        let __flow = object::with(&__manager38, |__entered37| {
+            r#conn = __entered37;
             r#cur = object::await_(object::call_method(
                 &object::local(&r#conn, "conn"),
                 "execute",
@@ -1915,7 +1754,7 @@ fn r#TestSessionRuns__test_run_abandonado_vira_falha_explicita(__args: Args) -> 
             ));
             object::assert_(
                 &object::is_not(&object::local(&r#row, "row"), &Object::None),
-                "unit/test_persistence_native_session_store.py:411",
+                "unit/test_persistence_native_session_store.py:380",
                 None,
             );
             object::assert_(
@@ -1926,7 +1765,7 @@ fn r#TestSessionRuns__test_run_abandonado_vira_falha_explicita(__args: Args) -> 
                     ),
                     &object::tuple(vec![object::str_("failed"), object::str_("RUN_ABANDONED")]),
                 ),
-                "unit/test_persistence_native_session_store.py:412",
+                "unit/test_persistence_native_session_store.py:381",
                 None,
             );
             Flow::Normal
@@ -1992,13 +1831,13 @@ fn r#TestSessionRuns__test_mensagem_assistant_conclui_run_na_mesma_transacao(
                 ],
             ),
         ));
-        let __manager39 = object::call_method(
+        let __manager40 = object::call_method(
             &object::getattr(&object::local(&r#store, "store"), "_pool"),
             "acquire",
             Args::new(vec![], vec![]),
         );
-        let __flow = object::with(&__manager39, |__entered38| {
-            r#conn = __entered38;
+        let __flow = object::with(&__manager40, |__entered39| {
+            r#conn = __entered39;
             r#cur = object::await_(object::call_method(
                 &object::local(&r#conn, "conn"),
                 "execute",
@@ -2027,7 +1866,7 @@ fn r#TestSessionRuns__test_mensagem_assistant_conclui_run_na_mesma_transacao(
         }
         object::assert_(
             &object::is_not(&object::local(&r#row, "row"), &Object::None),
-            "unit/test_persistence_native_session_store.py:434",
+            "unit/test_persistence_native_session_store.py:403",
             None,
         );
         object::assert_(
@@ -2035,7 +1874,7 @@ fn r#TestSessionRuns__test_mensagem_assistant_conclui_run_na_mesma_transacao(
                 &object::getitem(&object::local(&r#row, "row"), &Object::Int(0)),
                 &object::str_("completed"),
             ),
-            "unit/test_persistence_native_session_store.py:435",
+            "unit/test_persistence_native_session_store.py:404",
             None,
         );
         object::assert_(
@@ -2043,12 +1882,12 @@ fn r#TestSessionRuns__test_mensagem_assistant_conclui_run_na_mesma_transacao(
                 &object::getitem(&object::local(&r#row, "row"), &Object::Int(1)),
                 &object::str_("resposta final"),
             ),
-            "unit/test_persistence_native_session_store.py:436",
+            "unit/test_persistence_native_session_store.py:405",
             None,
         );
         object::assert_(
             &object::getitem(&object::local(&r#row, "row"), &Object::Int(2)),
-            "unit/test_persistence_native_session_store.py:437",
+            "unit/test_persistence_native_session_store.py:406",
             None,
         );
         Object::None
@@ -2116,13 +1955,13 @@ fn r#TestAppendMessageEGetHistory__test_is_error_none_preserva_tristate_no_sqlit
                 vec![],
             ),
         ));
-        let __manager41 = object::call_method(
+        let __manager42 = object::call_method(
             &object::getattr(&object::local(&r#store, "store"), "_pool"),
             "acquire",
             Args::new(vec![], vec![]),
         );
-        let __flow = object::with(&__manager41, |__entered40| {
-            r#conn = __entered40;
+        let __flow = object::with(&__manager42, |__entered41| {
+            r#conn = __entered41;
             r#cur = object::await_(object::call_method(
                 &object::local(&r#conn, "conn"),
                 "execute",
@@ -2159,7 +1998,7 @@ fn r#TestAppendMessageEGetHistory__test_is_error_none_preserva_tristate_no_sqlit
                     __left
                 }
             },
-            "unit/test_persistence_native_session_store.py:460",
+            "unit/test_persistence_native_session_store.py:429",
             None,
         );
         r#history = object::await_(object::call_method(
@@ -2185,7 +2024,7 @@ fn r#TestAppendMessageEGetHistory__test_is_error_none_preserva_tristate_no_sqlit
                     __left
                 }
             },
-            "unit/test_persistence_native_session_store.py:463",
+            "unit/test_persistence_native_session_store.py:432",
             None,
         );
         Object::None
@@ -2232,13 +2071,13 @@ fn r#TestAppendMessageEGetHistory__test_setup_migra_schema_legado_para_is_error_
         ));
         let __outcome = object::catch(|| {
             let __flow = match object::catch(|| {
-                let __manager43 = object::call_method(
+                let __manager44 = object::call_method(
                     &object::local(&r#pool, "pool"),
                     "acquire",
                     Args::new(vec![], vec![]),
                 );
-                let __flow = object::with(&__manager43, |__entered42| {
-                    r#conn = __entered42;
+                let __flow = object::with(&__manager44, |__entered43| {
+                    r#conn = __entered43;
                     object::await_(object::call_method(
                         &object::local(&r#conn, "conn"),
                         "executescript",
@@ -2347,16 +2186,16 @@ fn r#TestAppendMessageEGetHistory__test_setup_migra_schema_legado_para_is_error_
                         let r#pool = r#pool.clone();
                         object::coroutine(move || {
                             let mut r#conn = Object::Unbound;
-                            let __manager46 = object::call_method(
+                            let __manager47 = object::call_method(
                                 &object::local(&r#pool, "pool"),
                                 "acquire",
                                 Args::new(vec![], vec![]),
                             );
-                            let __flow = object::with(&__manager46, |__entered44| {
-                                r#conn = __entered44;
+                            let __flow = object::with(&__manager47, |__entered45| {
+                                r#conn = __entered45;
                                 return Flow::Return({
                                     let mut __out = Vec::new();
-                                    for __item45 in object::iter(&object::await_(
+                                    for __item46 in object::iter(&object::await_(
                                         object::call_method(
                                             &object::local(&r#conn, "conn"),
                                             "execute_fetchall",
@@ -2380,7 +2219,7 @@ fn r#TestAppendMessageEGetHistory__test_setup_migra_schema_legado_para_is_error_
                                         ),
                                     )) {
                                         let mut r#row = Object::Unbound;
-                                        r#row = __item45;
+                                        r#row = __item46;
                                         __out.push(object::call(
                                             &object::name("builtins.tuple"),
                                             Args::new(vec![object::local(&r#row, "row")], vec![]),
@@ -2413,13 +2252,13 @@ fn r#TestAppendMessageEGetHistory__test_setup_migra_schema_legado_para_is_error_
                     "setup",
                     Args::new(vec![], vec![]),
                 ));
-                let __manager49 = object::call_method(
+                let __manager50 = object::call_method(
                     &object::local(&r#pool, "pool"),
                     "acquire",
                     Args::new(vec![], vec![]),
                 );
-                let __flow = object::with(&__manager49, |__entered47| {
-                    r#conn = __entered47;
+                let __flow = object::with(&__manager50, |__entered48| {
+                    r#conn = __entered48;
                     r#columns = object::await_(object::call_method(
                         &object::local(&r#conn, "conn"),
                         "execute_fetchall",
@@ -2430,10 +2269,10 @@ fn r#TestAppendMessageEGetHistory__test_setup_migra_schema_legado_para_is_error_
                         Args::new(
                             vec![{
                                 let mut __out = Vec::new();
-                                for __item48 in object::iter(&object::local(&r#columns, "columns"))
+                                for __item49 in object::iter(&object::local(&r#columns, "columns"))
                                 {
                                     let mut r#row = Object::Unbound;
-                                    r#row = __item48;
+                                    r#row = __item49;
                                     if !object::truthy(&object::cmp_eq(
                                         &object::getitem(
                                             &object::local(&r#row, "row"),
@@ -2463,7 +2302,7 @@ fn r#TestAppendMessageEGetHistory__test_setup_migra_schema_legado_para_is_error_
                         &object::getitem(&object::local(&r#is_error, "is_error"), &Object::Int(3)),
                         &Object::Int(0),
                     ),
-                    "unit/test_persistence_native_session_store.py:559",
+                    "unit/test_persistence_native_session_store.py:528",
                     None,
                 );
                 object::assert_(
@@ -2474,7 +2313,7 @@ fn r#TestAppendMessageEGetHistory__test_setup_migra_schema_legado_para_is_error_
                         )),
                         &object::local(&r#before, "before"),
                     ),
-                    "unit/test_persistence_native_session_store.py:560",
+                    "unit/test_persistence_native_session_store.py:529",
                     None,
                 );
                 object::await_(object::call_method(
@@ -2493,16 +2332,16 @@ fn r#TestAppendMessageEGetHistory__test_setup_migra_schema_legado_para_is_error_
                         )),
                         &object::local(&r#before, "before"),
                     ),
-                    "unit/test_persistence_native_session_store.py:563",
+                    "unit/test_persistence_native_session_store.py:532",
                     None,
                 );
-                let __manager51 = object::call_method(
+                let __manager52 = object::call_method(
                     &object::local(&r#pool, "pool"),
                     "acquire",
                     Args::new(vec![], vec![]),
                 );
-                let __flow = object::with(&__manager51, |__entered50| {
-                    r#conn = __entered50;
+                let __flow = object::with(&__manager52, |__entered51| {
+                    r#conn = __entered51;
                     r#lineage = object::await_(object::call_method(
                         &object::local(&r#conn, "conn"),
                         "execute_fetchall",
@@ -2525,9 +2364,9 @@ fn r#TestAppendMessageEGetHistory__test_setup_migra_schema_legado_para_is_error_
                     &object::cmp_eq(
                         &{
                             let mut __out = Vec::new();
-                            for __item52 in object::iter(&object::local(&r#lineage, "lineage")) {
+                            for __item53 in object::iter(&object::local(&r#lineage, "lineage")) {
                                 let mut r#row = Object::Unbound;
-                                r#row = __item52;
+                                r#row = __item53;
                                 __out.push(object::call(
                                     &object::name("builtins.tuple"),
                                     Args::new(vec![object::local(&r#row, "row")], vec![]),
@@ -2544,7 +2383,7 @@ fn r#TestAppendMessageEGetHistory__test_setup_migra_schema_legado_para_is_error_
                             &Object::Int(2),
                         ),
                     ),
-                    "unit/test_persistence_native_session_store.py:569",
+                    "unit/test_persistence_native_session_store.py:538",
                     None,
                 );
                 object::await_(object::call_method(
@@ -2618,16 +2457,16 @@ fn r#TestAppendMessageEGetHistory__test_setup_migra_schema_legado_para_is_error_
                             __left
                         }
                     },
-                    "unit/test_persistence_native_session_store.py:581",
+                    "unit/test_persistence_native_session_store.py:550",
                     None,
                 );
-                let __manager54 = object::call_method(
+                let __manager55 = object::call_method(
                     &object::local(&r#pool, "pool"),
                     "acquire",
                     Args::new(vec![], vec![]),
                 );
-                let __flow = object::with(&__manager54, |__entered53| {
-                    r#conn = __entered53;
+                let __flow = object::with(&__manager55, |__entered54| {
+                    r#conn = __entered54;
                     r#newest = object::call(
                         &object::name("builtins.list"),
                         Args::new(
@@ -2667,7 +2506,7 @@ fn r#TestAppendMessageEGetHistory__test_setup_migra_schema_legado_para_is_error_
                         ),
                         &Object::Int(50),
                     ),
-                    "unit/test_persistence_native_session_store.py:586",
+                    "unit/test_persistence_native_session_store.py:555",
                     None,
                 );
                 Flow::Normal
@@ -2742,13 +2581,13 @@ fn r#TestAppendMessageEGetHistory__test_append_message_recorded_preserva_run_id_
                 ],
             ),
         ));
-        let __manager56 = object::call_method(
+        let __manager57 = object::call_method(
             &object::getattr(&object::local(&r#store, "store"), "_pool"),
             "acquire",
             Args::new(vec![], vec![]),
         );
-        let __flow = object::with(&__manager56, |__entered55| {
-            r#conn = __entered55;
+        let __flow = object::with(&__manager57, |__entered56| {
+            r#conn = __entered56;
             r#cur = object::await_(object::call_method(
                 &object::local(&r#conn, "conn"),
                 "execute",
@@ -2780,7 +2619,7 @@ fn r#TestAppendMessageEGetHistory__test_append_message_recorded_preserva_run_id_
         }
         object::assert_(
             &object::is_not(&object::local(&r#row, "row"), &Object::None),
-            "unit/test_persistence_native_session_store.py:611",
+            "unit/test_persistence_native_session_store.py:580",
             None,
         );
         object::assert_(
@@ -2791,7 +2630,7 @@ fn r#TestAppendMessageEGetHistory__test_append_message_recorded_preserva_run_id_
                 ),
                 &object::tuple(vec![object::str_("run-link"), Object::None]),
             ),
-            "unit/test_persistence_native_session_store.py:612",
+            "unit/test_persistence_native_session_store.py:581",
             None,
         );
         Object::None
@@ -2807,7 +2646,7 @@ fn r#TestAppendMessageEGetHistory__test_persistencia_de_imagem_nao_grava_base64(
     let mut r#raw = Object::Unbound;
     r#raw = object::str_("data:image/png;base64,c2Vuc2l0aXZl");
     object::pending(
-        "unit/test_persistence_native_session_store.py:616",
+        "unit/test_persistence_native_session_store.py:585",
         "_, content_json, *_",
     );
     object::assert_(
@@ -2815,7 +2654,7 @@ fn r#TestAppendMessageEGetHistory__test_persistencia_de_imagem_nao_grava_base64(
             &object::local(&r#raw, "raw"),
             &object::local(&r#content_json, "content_json"),
         ),
-        "unit/test_persistence_native_session_store.py:625",
+        "unit/test_persistence_native_session_store.py:594",
         None,
     );
     object::assert_(
@@ -2823,7 +2662,7 @@ fn r#TestAppendMessageEGetHistory__test_persistencia_de_imagem_nao_grava_base64(
             &object::str_("\"image_url\": null"),
             &object::local(&r#content_json, "content_json"),
         ),
-        "unit/test_persistence_native_session_store.py:626",
+        "unit/test_persistence_native_session_store.py:595",
         None,
     );
     Object::None
@@ -2838,7 +2677,7 @@ fn r#TestAppendMessageEGetHistory__test_persistencia_preserva_url_legada_sem_met
     let mut r#legacy = Object::Unbound;
     r#legacy = object::str_("https://cdn.example.test/legacy.png");
     object::pending(
-        "unit/test_persistence_native_session_store.py:630",
+        "unit/test_persistence_native_session_store.py:599",
         "_, content_json, *_",
     );
     object::assert_(
@@ -2846,7 +2685,7 @@ fn r#TestAppendMessageEGetHistory__test_persistencia_preserva_url_legada_sem_met
             &object::local(&r#legacy, "legacy"),
             &object::local(&r#content_json, "content_json"),
         ),
-        "unit/test_persistence_native_session_store.py:637",
+        "unit/test_persistence_native_session_store.py:606",
         None,
     );
     Object::None
@@ -2859,7 +2698,7 @@ fn r#TestAppendMessageEGetHistory__test_persistencia_remove_data_uri_case_insens
     let mut ___ = Object::Unbound;
     let mut r#content_json = Object::Unbound;
     object::pending(
-        "unit/test_persistence_native_session_store.py:640",
+        "unit/test_persistence_native_session_store.py:609",
         "_, content_json, *_",
     );
     object::assert_(
@@ -2867,7 +2706,7 @@ fn r#TestAppendMessageEGetHistory__test_persistencia_remove_data_uri_case_insens
             &object::str_("DATA:image/png"),
             &object::local(&r#content_json, "content_json"),
         ),
-        "unit/test_persistence_native_session_store.py:650",
+        "unit/test_persistence_native_session_store.py:619",
         None,
     );
     object::assert_(
@@ -2875,7 +2714,7 @@ fn r#TestAppendMessageEGetHistory__test_persistencia_remove_data_uri_case_insens
             &object::str_("\"image_url\": null"),
             &object::local(&r#content_json, "content_json"),
         ),
-        "unit/test_persistence_native_session_store.py:651",
+        "unit/test_persistence_native_session_store.py:620",
         None,
     );
     Object::None
@@ -2967,9 +2806,9 @@ fn r#TestAppendMessageEGetHistory__test_lista_compara_e_seleciona_branches(__arg
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item57 in object::iter(&object::local(&r#branches, "branches")) {
+                    for __item58 in object::iter(&object::local(&r#branches, "branches")) {
                         let mut r#item = Object::Unbound;
-                        r#item = __item57;
+                        r#item = __item58;
                         __out.push(object::getitem(
                             &object::local(&r#item, "item"),
                             &object::str_("head_message_id"),
@@ -2982,7 +2821,7 @@ fn r#TestAppendMessageEGetHistory__test_lista_compara_e_seleciona_branches(__arg
                     object::local(&r#new_head, "new_head"),
                 ]),
             ),
-            "unit/test_persistence_native_session_store.py:672",
+            "unit/test_persistence_native_session_store.py:641",
             None,
         );
         r#comparison = object::await_(object::call_method(
@@ -3004,7 +2843,7 @@ fn r#TestAppendMessageEGetHistory__test_lista_compara_e_seleciona_branches(__arg
                 ),
                 &object::list(vec![object::local(&r#root, "root")]),
             ),
-            "unit/test_persistence_native_session_store.py:674",
+            "unit/test_persistence_native_session_store.py:643",
             None,
         );
         object::assert_(
@@ -3015,7 +2854,7 @@ fn r#TestAppendMessageEGetHistory__test_lista_compara_e_seleciona_branches(__arg
                 ),
                 &object::list(vec![object::local(&r#old_head, "old_head")]),
             ),
-            "unit/test_persistence_native_session_store.py:675",
+            "unit/test_persistence_native_session_store.py:644",
             None,
         );
         object::await_(object::call_method(
@@ -3038,7 +2877,7 @@ fn r#TestAppendMessageEGetHistory__test_lista_compara_e_seleciona_branches(__arg
                 )),
                 &object::local(&r#old_head, "old_head"),
             ),
-            "unit/test_persistence_native_session_store.py:677",
+            "unit/test_persistence_native_session_store.py:646",
             None,
         );
         Object::None
@@ -3100,14 +2939,14 @@ fn r#TestAppendMessageEGetHistory__test_rejeita_selecao_de_mensagem_intermediari
                 vec![("parent_message_id", object::local(&r#root, "root"))],
             ),
         ));
-        let __manager59 = object::call(
+        let __manager60 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name("builtins.ValueError")],
                 vec![("match", object::str_("não pertence"))],
             ),
         );
-        let __flow = object::with(&__manager59, |__entered58| {
+        let __flow = object::with(&__manager60, |__entered59| {
             object::await_(object::call_method(
                 &object::local(&r#store, "store"),
                 "set_branch_head",
@@ -3196,9 +3035,9 @@ fn r#TestAppendMessageEGetHistory__test_round_trip_preserva_ordem_e_conteudo(
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item60 in object::iter(&object::local(&r#historico, "historico")) {
+                    for __item61 in object::iter(&object::local(&r#historico, "historico")) {
                         let mut r#m = Object::Unbound;
-                        r#m = __item60;
+                        r#m = __item61;
                         __out.push(object::call_method(
                             &object::local(&r#m, "m"),
                             "text",
@@ -3209,16 +3048,16 @@ fn r#TestAppendMessageEGetHistory__test_round_trip_preserva_ordem_e_conteudo(
                 },
                 &object::list(vec![object::str_("oi"), object::str_("olá!")]),
             ),
-            "unit/test_persistence_native_session_store.py:710",
+            "unit/test_persistence_native_session_store.py:679",
             None,
         );
         object::assert_(
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item61 in object::iter(&object::local(&r#historico, "historico")) {
+                    for __item62 in object::iter(&object::local(&r#historico, "historico")) {
                         let mut r#m = Object::Unbound;
-                        r#m = __item61;
+                        r#m = __item62;
                         __out.push(object::getattr(&object::local(&r#m, "m"), "role"));
                     }
                     object::list(__out)
@@ -3228,7 +3067,7 @@ fn r#TestAppendMessageEGetHistory__test_round_trip_preserva_ordem_e_conteudo(
                     object::name("backend.vtypes.message.MessageRole.ASSISTANT"),
                 ]),
             ),
-            "unit/test_persistence_native_session_store.py:711",
+            "unit/test_persistence_native_session_store.py:680",
             None,
         );
         Object::None
@@ -3258,7 +3097,7 @@ fn r#TestAppendMessageEGetHistory__test_thread_sem_mensagem_devolve_lista_vazia(
                 )),
                 &object::list(vec![]),
             ),
-            "unit/test_persistence_native_session_store.py:718",
+            "unit/test_persistence_native_session_store.py:687",
             None,
         );
         Object::None
@@ -3398,7 +3237,7 @@ fn r#TestAppendMessageEGetHistory__test_preserva_tool_calls_e_tool_call_id(__arg
                     ),
                 )]),
             ),
-            "unit/test_persistence_native_session_store.py:742",
+            "unit/test_persistence_native_session_store.py:711",
             None,
         );
         object::assert_(
@@ -3409,7 +3248,7 @@ fn r#TestAppendMessageEGetHistory__test_preserva_tool_calls_e_tool_call_id(__arg
                 ),
                 &object::str_("call_1"),
             ),
-            "unit/test_persistence_native_session_store.py:745",
+            "unit/test_persistence_native_session_store.py:714",
             None,
         );
         Object::None
@@ -3510,9 +3349,9 @@ fn r#TestAppendMessageEGetHistory__test_fork_via_up_to_message_id_rele_branch_an
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item62 in object::iter(&object::local(&r#branch_ativa, "branch_ativa")) {
+                    for __item63 in object::iter(&object::local(&r#branch_ativa, "branch_ativa")) {
                         let mut r#m = Object::Unbound;
-                        r#m = __item62;
+                        r#m = __item63;
                         __out.push(object::call_method(
                             &object::local(&r#m, "m"),
                             "text",
@@ -3526,17 +3365,17 @@ fn r#TestAppendMessageEGetHistory__test_fork_via_up_to_message_id_rele_branch_an
                     object::str_("pergunta editada"),
                 ]),
             ),
-            "unit/test_persistence_native_session_store.py:769",
+            "unit/test_persistence_native_session_store.py:738",
             None,
         );
         object::assert_(
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item63 in object::iter(&object::local(&r#branch_antiga, "branch_antiga"))
+                    for __item64 in object::iter(&object::local(&r#branch_antiga, "branch_antiga"))
                     {
                         let mut r#m = Object::Unbound;
-                        r#m = __item63;
+                        r#m = __item64;
                         __out.push(object::call_method(
                             &object::local(&r#m, "m"),
                             "text",
@@ -3547,7 +3386,7 @@ fn r#TestAppendMessageEGetHistory__test_fork_via_up_to_message_id_rele_branch_an
                 },
                 &object::list(vec![object::str_("primeira pergunta")]),
             ),
-            "unit/test_persistence_native_session_store.py:773",
+            "unit/test_persistence_native_session_store.py:742",
             None,
         );
         Object::None
@@ -3620,12 +3459,12 @@ fn r#TestAppendMessageEGetHistory__test_get_history_with_ids_devolve_o_id_de_cad
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item64 in object::iter(&object::local(&r#pares, "pares")) {
+                    for __item65 in object::iter(&object::local(&r#pares, "pares")) {
                         let mut r#_msg = Object::Unbound;
                         let mut r#pid = Object::Unbound;
-                        let __values65 = object::unpack(&__item64, 2);
-                        r#pid = __values65[0].clone();
-                        r#_msg = __values65[1].clone();
+                        let __values66 = object::unpack(&__item65, 2);
+                        r#pid = __values66[0].clone();
+                        r#_msg = __values66[1].clone();
                         __out.push(object::local(&r#pid, "pid"));
                     }
                     object::list(__out)
@@ -3635,19 +3474,19 @@ fn r#TestAppendMessageEGetHistory__test_get_history_with_ids_devolve_o_id_de_cad
                     object::local(&r#id2, "id2"),
                 ]),
             ),
-            "unit/test_persistence_native_session_store.py:790",
+            "unit/test_persistence_native_session_store.py:759",
             None,
         );
         object::assert_(
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item66 in object::iter(&object::local(&r#pares, "pares")) {
+                    for __item67 in object::iter(&object::local(&r#pares, "pares")) {
                         let mut r#_pid = Object::Unbound;
                         let mut r#msg = Object::Unbound;
-                        let __values67 = object::unpack(&__item66, 2);
-                        r#_pid = __values67[0].clone();
-                        r#msg = __values67[1].clone();
+                        let __values68 = object::unpack(&__item67, 2);
+                        r#_pid = __values68[0].clone();
+                        r#msg = __values68[1].clone();
                         __out.push(object::call_method(
                             &object::local(&r#msg, "msg"),
                             "text",
@@ -3658,7 +3497,7 @@ fn r#TestAppendMessageEGetHistory__test_get_history_with_ids_devolve_o_id_de_cad
                 },
                 &object::list(vec![object::str_("oi"), object::str_("olá!")]),
             ),
-            "unit/test_persistence_native_session_store.py:791",
+            "unit/test_persistence_native_session_store.py:760",
             None,
         );
         Object::None
@@ -3688,7 +3527,7 @@ fn r#TestAppendMessageEGetHistory__test_get_history_with_ids_thread_sem_mensagem
                 )),
                 &object::list(vec![]),
             ),
-            "unit/test_persistence_native_session_store.py:798",
+            "unit/test_persistence_native_session_store.py:767",
             None,
         );
         Object::None
@@ -3713,11 +3552,11 @@ fn r#TestAppendMessageEGetHistory__test_reconstroi_cadeia_longa_preservando_orde
             ),
         ));
         r#parent_id = Object::None;
-        for __item68 in object::iter(&object::call(
+        for __item69 in object::iter(&object::call(
             &object::name("builtins.range"),
             Args::new(vec![Object::Int(200)], vec![]),
         )) {
-            r#i = __item68;
+            r#i = __item69;
             r#parent_id = object::await_(object::call_method(
                 &object::local(&r#store, "store"),
                 "append_message",
@@ -3758,16 +3597,16 @@ fn r#TestAppendMessageEGetHistory__test_reconstroi_cadeia_longa_preservando_orde
                 ),
                 &Object::Int(200),
             ),
-            "unit/test_persistence_native_session_store.py:818",
+            "unit/test_persistence_native_session_store.py:787",
             None,
         );
         object::assert_(
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item69 in object::iter(&object::local(&r#historico, "historico")) {
+                    for __item70 in object::iter(&object::local(&r#historico, "historico")) {
                         let mut r#m = Object::Unbound;
-                        r#m = __item69;
+                        r#m = __item70;
                         __out.push(object::call_method(
                             &object::local(&r#m, "m"),
                             "text",
@@ -3778,12 +3617,12 @@ fn r#TestAppendMessageEGetHistory__test_reconstroi_cadeia_longa_preservando_orde
                 },
                 &{
                     let mut __out = Vec::new();
-                    for __item70 in object::iter(&object::call(
+                    for __item71 in object::iter(&object::call(
                         &object::name("builtins.range"),
                         Args::new(vec![Object::Int(200)], vec![]),
                     )) {
                         let mut r#i = Object::Unbound;
-                        r#i = __item70;
+                        r#i = __item71;
                         __out.push(object::fstring(vec![
                             object::str_("mensagem "),
                             object::format_value(&object::local(&r#i, "i"), "", ""),
@@ -3792,7 +3631,7 @@ fn r#TestAppendMessageEGetHistory__test_reconstroi_cadeia_longa_preservando_orde
                     object::list(__out)
                 },
             ),
-            "unit/test_persistence_native_session_store.py:819",
+            "unit/test_persistence_native_session_store.py:788",
             None,
         );
         Object::None
@@ -3856,13 +3695,13 @@ fn r#TestAppendMessageEGetHistory__test_ciclo_em_parent_message_id_levanta_erro_
                 vec![("parent_message_id", object::local(&r#id1, "id1"))],
             ),
         ));
-        let __manager72 = object::call_method(
+        let __manager73 = object::call_method(
             &object::getattr(&object::local(&r#store, "store"), "_pool"),
             "acquire",
             Args::new(vec![], vec![]),
         );
-        let __flow = object::with(&__manager72, |__entered71| {
-            r#conn = __entered71;
+        let __flow = object::with(&__manager73, |__entered72| {
+            r#conn = __entered72;
             object::await_(object::call_method(
                 &object::local(&r#conn, "conn"),
                 "execute",
@@ -3901,14 +3740,14 @@ fn r#TestAppendMessageEGetHistory__test_ciclo_em_parent_message_id_levanta_erro_
             Flow::Continue => {}
             Flow::Normal => {}
         }
-        let __manager74 = object::call(
+        let __manager75 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name("builtins.RuntimeError")],
                 vec![("match", object::str_("ciclo detectado"))],
             ),
         );
-        let __flow = object::with(&__manager74, |__entered73| {
+        let __flow = object::with(&__manager75, |__entered74| {
             object::await_(object::call_method(
                 &object::local(&r#store, "store"),
                 "get_history_with_ids",
@@ -3952,7 +3791,7 @@ fn r#TestGetBranchHeadId__test_thread_sem_mensagem_devolve_none(__args: Args) ->
                 )),
                 &Object::None,
             ),
-            "unit/test_persistence_native_session_store.py:860",
+            "unit/test_persistence_native_session_store.py:829",
             None,
         );
         Object::None
@@ -4022,7 +3861,7 @@ fn r#TestGetBranchHeadId__test_devolve_o_id_da_ultima_mensagem_apendada(__args: 
                 )),
                 &object::local(&r#id2, "id2"),
             ),
-            "unit/test_persistence_native_session_store.py:875",
+            "unit/test_persistence_native_session_store.py:844",
             None,
         );
         Object::None
@@ -4149,9 +3988,9 @@ fn r#TestSetBranchHead__test_reaponta_a_branch_ativa_sem_apagar_mensagens(__args
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item75 in object::iter(&object::local(&r#historico, "historico")) {
+                    for __item76 in object::iter(&object::local(&r#historico, "historico")) {
                         let mut r#m = Object::Unbound;
-                        r#m = __item75;
+                        r#m = __item76;
                         __out.push(object::call_method(
                             &object::local(&r#m, "m"),
                             "text",
@@ -4162,7 +4001,7 @@ fn r#TestSetBranchHead__test_reaponta_a_branch_ativa_sem_apagar_mensagens(__args
                 },
                 &object::list(vec![object::str_("pergunta"), object::str_("resposta")]),
             ),
-            "unit/test_persistence_native_session_store.py:900",
+            "unit/test_persistence_native_session_store.py:869",
             None,
         );
         Object::None
@@ -4233,14 +4072,14 @@ fn r#TestSetBranchHead__test_apontar_para_mensagem_de_outra_thread_rejeita_sem_c
                 vec![],
             ),
         ));
-        let __manager77 = object::call(
+        let __manager78 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name("builtins.ValueError")],
                 vec![("match", object::str_("não pertence"))],
             ),
         );
-        let __flow = object::with(&__manager77, |__entered76| {
+        let __flow = object::with(&__manager78, |__entered77| {
             object::await_(object::call_method(
                 &object::local(&r#store, "store"),
                 "set_branch_head",
@@ -4264,46 +4103,10 @@ fn r#TestSetBranchHead__test_apontar_para_mensagem_de_outra_thread_rejeita_sem_c
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item78 in object::iter(&object::await_(object::call_method(
-                        &object::local(&r#store, "store"),
-                        "get_history",
-                        Args::new(vec![object::str_("thread-1")], vec![]),
-                    ))) {
-                        let mut r#m = Object::Unbound;
-                        r#m = __item78;
-                        __out.push(object::call_method(
-                            &object::local(&r#m, "m"),
-                            "text",
-                            Args::new(vec![], vec![]),
-                        ));
-                    }
-                    object::list(__out)
-                },
-                &object::list(vec![object::str_("thread 1")]),
-            ),
-            "unit/test_persistence_native_session_store.py:918",
-            None,
-        );
-        object::assert_(
-            &object::cmp_eq(
-                &object::await_(object::call_method(
-                    &object::local(&r#store, "store"),
-                    "get_branch_head_id",
-                    Args::new(vec![object::str_("thread-1")], vec![]),
-                )),
-                &object::local(&r#id_thread1, "id_thread1"),
-            ),
-            "unit/test_persistence_native_session_store.py:919",
-            None,
-        );
-        object::assert_(
-            &object::cmp_eq(
-                &{
-                    let mut __out = Vec::new();
                     for __item79 in object::iter(&object::await_(object::call_method(
                         &object::local(&r#store, "store"),
                         "get_history",
-                        Args::new(vec![object::str_("thread-2")], vec![]),
+                        Args::new(vec![object::str_("thread-1")], vec![]),
                     ))) {
                         let mut r#m = Object::Unbound;
                         r#m = __item79;
@@ -4315,9 +4118,45 @@ fn r#TestSetBranchHead__test_apontar_para_mensagem_de_outra_thread_rejeita_sem_c
                     }
                     object::list(__out)
                 },
+                &object::list(vec![object::str_("thread 1")]),
+            ),
+            "unit/test_persistence_native_session_store.py:887",
+            None,
+        );
+        object::assert_(
+            &object::cmp_eq(
+                &object::await_(object::call_method(
+                    &object::local(&r#store, "store"),
+                    "get_branch_head_id",
+                    Args::new(vec![object::str_("thread-1")], vec![]),
+                )),
+                &object::local(&r#id_thread1, "id_thread1"),
+            ),
+            "unit/test_persistence_native_session_store.py:888",
+            None,
+        );
+        object::assert_(
+            &object::cmp_eq(
+                &{
+                    let mut __out = Vec::new();
+                    for __item80 in object::iter(&object::await_(object::call_method(
+                        &object::local(&r#store, "store"),
+                        "get_history",
+                        Args::new(vec![object::str_("thread-2")], vec![]),
+                    ))) {
+                        let mut r#m = Object::Unbound;
+                        r#m = __item80;
+                        __out.push(object::call_method(
+                            &object::local(&r#m, "m"),
+                            "text",
+                            Args::new(vec![], vec![]),
+                        ));
+                    }
+                    object::list(__out)
+                },
                 &object::list(vec![object::str_("outra thread")]),
             ),
-            "unit/test_persistence_native_session_store.py:920",
+            "unit/test_persistence_native_session_store.py:889",
             None,
         );
         Object::None
@@ -4356,14 +4195,14 @@ fn r#TestSetBranchHead__test_apontar_para_id_inexistente_levanta_erro(__args: Ar
                 vec![],
             ),
         ));
-        let __manager81 = object::call(
+        let __manager82 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name("builtins.ValueError")],
                 vec![("match", object::str_("não pertence"))],
             ),
         );
-        let __flow = object::with(&__manager81, |__entered80| {
+        let __flow = object::with(&__manager82, |__entered81| {
             object::await_(object::call_method(
                 &object::local(&r#store, "store"),
                 "set_branch_head",
@@ -4433,7 +4272,7 @@ fn r#TestPendingApprovals__test_round_trip_preserva_opcoes_prioridade_e_expiraca
         ));
         object::assert_(
             &object::is_not(&object::local(&r#pending, "pending"), &Object::None),
-            "unit/test_persistence_native_session_store.py:951",
+            "unit/test_persistence_native_session_store.py:920",
             None,
         );
         object::assert_(
@@ -4447,7 +4286,7 @@ fn r#TestPendingApprovals__test_round_trip_preserva_opcoes_prioridade_e_expiraca
                     (object::str_("value"), object::str_("run")),
                 ])]),
             ),
-            "unit/test_persistence_native_session_store.py:952",
+            "unit/test_persistence_native_session_store.py:921",
             None,
         );
         object::assert_(
@@ -4458,7 +4297,7 @@ fn r#TestPendingApprovals__test_round_trip_preserva_opcoes_prioridade_e_expiraca
                 ),
                 &Object::Int(80),
             ),
-            "unit/test_persistence_native_session_store.py:953",
+            "unit/test_persistence_native_session_store.py:922",
             None,
         );
         object::assert_(
@@ -4469,7 +4308,7 @@ fn r#TestPendingApprovals__test_round_trip_preserva_opcoes_prioridade_e_expiraca
                 ),
                 &object::str_("2999-01-01T00:00:00+00:00"),
             ),
-            "unit/test_persistence_native_session_store.py:954",
+            "unit/test_persistence_native_session_store.py:923",
             None,
         );
         Object::None
@@ -4511,7 +4350,7 @@ fn r#TestPendingApprovals__test_aprovacao_expirada_e_removida_ao_ser_lida(__args
                 )),
                 &Object::None,
             ),
-            "unit/test_persistence_native_session_store.py:969",
+            "unit/test_persistence_native_session_store.py:938",
             None,
         );
         Object::None
@@ -4580,9 +4419,9 @@ fn r#TestPendingApprovals__test_claim_pending_approval_e_atomico_para_duas_retom
                     Args::new(
                         vec![{
                             let mut __out = Vec::new();
-                            for __item82 in object::iter(&object::local(&r#claimed, "claimed")) {
+                            for __item83 in object::iter(&object::local(&r#claimed, "claimed")) {
                                 let mut r#item = Object::Unbound;
-                                r#item = __item82;
+                                r#item = __item83;
                                 __out.push(object::is_not(
                                     &object::local(&r#item, "item"),
                                     &Object::None,
@@ -4595,7 +4434,7 @@ fn r#TestPendingApprovals__test_claim_pending_approval_e_atomico_para_duas_retom
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_persistence_native_session_store.py:989",
+            "unit/test_persistence_native_session_store.py:958",
             None,
         );
         Object::None
@@ -4642,7 +4481,7 @@ fn r#TestPendingApprovals__test_round_trip_put_get_clear(__args: Args) -> Object
         ));
         object::assert_(
             &object::is_not(&object::local(&r#pendente, "pendente"), &Object::None),
-            "unit/test_persistence_native_session_store.py:1003",
+            "unit/test_persistence_native_session_store.py:972",
             None,
         );
         object::assert_(
@@ -4653,7 +4492,7 @@ fn r#TestPendingApprovals__test_round_trip_put_get_clear(__args: Args) -> Object
                 ),
                 &object::str_("file_write"),
             ),
-            "unit/test_persistence_native_session_store.py:1004",
+            "unit/test_persistence_native_session_store.py:973",
             None,
         );
         object::assert_(
@@ -4667,7 +4506,7 @@ fn r#TestPendingApprovals__test_round_trip_put_get_clear(__args: Args) -> Object
                     (object::str_("content"), object::str_("x")),
                 ]),
             ),
-            "unit/test_persistence_native_session_store.py:1005",
+            "unit/test_persistence_native_session_store.py:974",
             None,
         );
         object::assert_(
@@ -4678,7 +4517,7 @@ fn r#TestPendingApprovals__test_round_trip_put_get_clear(__args: Args) -> Object
                 ),
                 &object::str_("editar arquivo"),
             ),
-            "unit/test_persistence_native_session_store.py:1006",
+            "unit/test_persistence_native_session_store.py:975",
             None,
         );
         object::await_(object::call_method(
@@ -4695,7 +4534,7 @@ fn r#TestPendingApprovals__test_round_trip_put_get_clear(__args: Args) -> Object
                 )),
                 &Object::None,
             ),
-            "unit/test_persistence_native_session_store.py:1009",
+            "unit/test_persistence_native_session_store.py:978",
             None,
         );
         Object::None
@@ -4723,7 +4562,7 @@ fn r#TestPendingApprovals__test_thread_sem_pendencia_devolve_none(__args: Args) 
                 )),
                 &Object::None,
             ),
-            "unit/test_persistence_native_session_store.py:1014",
+            "unit/test_persistence_native_session_store.py:983",
             None,
         );
         Object::None
@@ -4781,7 +4620,7 @@ fn r#TestPendingApprovals__test_segunda_chamada_de_put_sobrescreve_a_pendencia_a
         ));
         object::assert_(
             &object::is_not(&object::local(&r#pendente, "pendente"), &Object::None),
-            "unit/test_persistence_native_session_store.py:1036",
+            "unit/test_persistence_native_session_store.py:1005",
             None,
         );
         object::assert_(
@@ -4792,7 +4631,7 @@ fn r#TestPendingApprovals__test_segunda_chamada_de_put_sobrescreve_a_pendencia_a
                 ),
                 &object::str_("int-2"),
             ),
-            "unit/test_persistence_native_session_store.py:1037",
+            "unit/test_persistence_native_session_store.py:1006",
             None,
         );
         object::assert_(
@@ -4803,7 +4642,7 @@ fn r#TestPendingApprovals__test_segunda_chamada_de_put_sobrescreve_a_pendencia_a
                 ),
                 &object::str_("terminal"),
             ),
-            "unit/test_persistence_native_session_store.py:1038",
+            "unit/test_persistence_native_session_store.py:1007",
             None,
         );
         Object::None
@@ -4839,7 +4678,7 @@ fn r#TestGetSession__test_devolve_metadados_da_sessao_existente(__args: Args) ->
         ));
         object::assert_(
             &object::is_not(&object::local(&r#session, "session"), &Object::None),
-            "unit/test_persistence_native_session_store.py:1055",
+            "unit/test_persistence_native_session_store.py:1024",
             None,
         );
         object::assert_(
@@ -4850,7 +4689,7 @@ fn r#TestGetSession__test_devolve_metadados_da_sessao_existente(__args: Args) ->
                 ),
                 &object::str_("thread-1"),
             ),
-            "unit/test_persistence_native_session_store.py:1056",
+            "unit/test_persistence_native_session_store.py:1025",
             None,
         );
         object::assert_(
@@ -4861,7 +4700,7 @@ fn r#TestGetSession__test_devolve_metadados_da_sessao_existente(__args: Args) ->
                 ),
                 &object::str_("alice"),
             ),
-            "unit/test_persistence_native_session_store.py:1057",
+            "unit/test_persistence_native_session_store.py:1026",
             None,
         );
         object::assert_(
@@ -4872,7 +4711,7 @@ fn r#TestGetSession__test_devolve_metadados_da_sessao_existente(__args: Args) ->
                 ),
                 &object::str_("ws-1"),
             ),
-            "unit/test_persistence_native_session_store.py:1058",
+            "unit/test_persistence_native_session_store.py:1027",
             None,
         );
         object::assert_(
@@ -4880,7 +4719,7 @@ fn r#TestGetSession__test_devolve_metadados_da_sessao_existente(__args: Args) ->
                 &object::getitem(&object::local(&r#session, "session"), &object::str_("mode")),
                 &object::str_("code"),
             ),
-            "unit/test_persistence_native_session_store.py:1059",
+            "unit/test_persistence_native_session_store.py:1028",
             None,
         );
         Object::None
@@ -4900,7 +4739,7 @@ fn r#TestGetSession__test_thread_inexistente_devolve_none(__args: Args) -> Objec
                 )),
                 &Object::None,
             ),
-            "unit/test_persistence_native_session_store.py:1062",
+            "unit/test_persistence_native_session_store.py:1031",
             None,
         );
         Object::None
@@ -4931,7 +4770,7 @@ fn r#TestGetSession__test_com_user_id_correto_devolve_sessao(__args: Args) -> Ob
                 )),
                 &Object::None,
             ),
-            "unit/test_persistence_native_session_store.py:1069",
+            "unit/test_persistence_native_session_store.py:1038",
             None,
         );
         Object::None
@@ -4962,7 +4801,7 @@ fn r#TestGetSession__test_com_user_id_de_outro_dono_devolve_none(__args: Args) -
                 )),
                 &Object::None,
             ),
-            "unit/test_persistence_native_session_store.py:1079",
+            "unit/test_persistence_native_session_store.py:1048",
             None,
         );
         Object::None
@@ -5024,7 +4863,7 @@ fn r#TestForeignThreadIds__test_lista_vazia_devolve_conjunto_vazio(__args: Args)
                 )),
                 &object::call(&object::name("builtins.set"), Args::new(vec![], vec![])),
             ),
-            "unit/test_persistence_native_session_store.py:1090",
+            "unit/test_persistence_native_session_store.py:1059",
             None,
         );
         Object::None
@@ -5071,7 +4910,7 @@ fn r#TestForeignThreadIds__test_exclui_apenas_threads_de_outro_dono(__args: Args
                 &object::local(&r#foreign, "foreign"),
                 &object::set(vec![object::str_("thread-theirs")]),
             ),
-            "unit/test_persistence_native_session_store.py:1102",
+            "unit/test_persistence_native_session_store.py:1071",
             None,
         );
         Object::None
@@ -5112,7 +4951,7 @@ fn r#TestForeignThreadIds__test_thread_sem_registro_nao_e_considerada_alheia(
                 &object::local(&r#foreign, "foreign"),
                 &object::call(&object::name("builtins.set"), Args::new(vec![], vec![])),
             ),
-            "unit/test_persistence_native_session_store.py:1116",
+            "unit/test_persistence_native_session_store.py:1085",
             None,
         );
         Object::None
@@ -5122,157 +4961,6 @@ fn r#TestForeignThreadIds__test_thread_sem_registro_nao_e_considerada_alheia(
 fn __class_TestForeignThreadIds() -> Object {
     static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
     VALUE.get_or_init(|| classes::class("TestForeignThreadIds", vec![], vec![("test_lista_vazia_devolve_conjunto_vazio", object::func("test_lista_vazia_devolve_conjunto_vazio", r#TestForeignThreadIds__test_lista_vazia_devolve_conjunto_vazio)), ("test_exclui_apenas_threads_de_outro_dono", object::func("test_exclui_apenas_threads_de_outro_dono", r#TestForeignThreadIds__test_exclui_apenas_threads_de_outro_dono)), ("test_thread_sem_registro_nao_e_considerada_alheia", object::func("test_thread_sem_registro_nao_e_considerada_alheia", r#TestForeignThreadIds__test_thread_sem_registro_nao_e_considerada_alheia))])).clone()
-}
-
-fn r#TestListActiveUserIds__test_lista_apenas_usuarios_atualizados_desde_o_corte(
-    __args: Args,
-) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#store = __args.bind(1, "store", None);
-    object::coroutine(move || {
-        let mut r#conn = Object::Unbound;
-        let mut r#users = Object::Unbound;
-        object::await_(object::call_method(
-            &object::local(&r#store, "store"),
-            "create_session",
-            Args::new(
-                vec![object::str_("thread-recente")],
-                vec![("user_id", object::str_("alice"))],
-            ),
-        ));
-        object::await_(object::call_method(
-            &object::local(&r#store, "store"),
-            "create_session",
-            Args::new(
-                vec![object::str_("thread-antiga")],
-                vec![("user_id", object::str_("bob"))],
-            ),
-        ));
-        let __manager84 = object::call_method(
-            &object::getattr(&object::local(&r#store, "store"), "_pool"),
-            "acquire",
-            Args::new(vec![], vec![]),
-        );
-        let __flow = object::with(&__manager84, |__entered83| {
-            r#conn = __entered83;
-            object::await_(object::call_method(
-                &object::local(&r#conn, "conn"),
-                "execute",
-                Args::new(
-                    vec![
-                        object::str_("UPDATE sessions SET updated_at = ? WHERE thread_id = ?"),
-                        object::tuple(vec![
-                            object::str_("2020-01-01T00:00:00"),
-                            object::str_("thread-antiga"),
-                        ]),
-                    ],
-                    vec![],
-                ),
-            ));
-            object::await_(object::call_method(
-                &object::local(&r#conn, "conn"),
-                "commit",
-                Args::new(vec![], vec![]),
-            ));
-            Flow::Normal
-        });
-        match __flow {
-            Flow::Return(__v) => return __v,
-            Flow::Break => {}
-            Flow::Continue => {}
-            Flow::Normal => {}
-        }
-        r#users = object::await_(object::call_method(
-            &object::local(&r#store, "store"),
-            "list_active_user_ids",
-            Args::new(vec![object::str_("2025-01-01T00:00:00")], vec![]),
-        ));
-        object::assert_(
-            &object::cmp_eq(
-                &object::local(&r#users, "users"),
-                &object::list(vec![object::str_("alice")]),
-            ),
-            "unit/test_persistence_native_session_store.py:1137",
-            None,
-        );
-        Object::None
-    })
-}
-
-fn r#TestListActiveUserIds__test_sem_sessao_nenhuma_devolve_lista_vazia(__args: Args) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#store = __args.bind(1, "store", None);
-    object::coroutine(move || {
-        object::assert_(
-            &object::cmp_eq(
-                &object::await_(object::call_method(
-                    &object::local(&r#store, "store"),
-                    "list_active_user_ids",
-                    Args::new(vec![object::str_("2020-01-01T00:00:00")], vec![]),
-                )),
-                &object::list(vec![]),
-            ),
-            "unit/test_persistence_native_session_store.py:1143",
-            None,
-        );
-        Object::None
-    })
-}
-
-fn r#TestListActiveUserIds__test_dois_usuarios_ativos_aparecem_sem_duplicata(
-    __args: Args,
-) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#store = __args.bind(1, "store", None);
-    object::coroutine(move || {
-        let mut r#users = Object::Unbound;
-        object::await_(object::call_method(
-            &object::local(&r#store, "store"),
-            "create_session",
-            Args::new(
-                vec![object::str_("thread-a")],
-                vec![("user_id", object::str_("alice"))],
-            ),
-        ));
-        object::await_(object::call_method(
-            &object::local(&r#store, "store"),
-            "create_session",
-            Args::new(
-                vec![object::str_("thread-a2")],
-                vec![("user_id", object::str_("alice"))],
-            ),
-        ));
-        object::await_(object::call_method(
-            &object::local(&r#store, "store"),
-            "create_session",
-            Args::new(
-                vec![object::str_("thread-b")],
-                vec![("user_id", object::str_("bob"))],
-            ),
-        ));
-        r#users = object::await_(object::call_method(
-            &object::local(&r#store, "store"),
-            "list_active_user_ids",
-            Args::new(vec![object::str_("2020-01-01T00:00:00")], vec![]),
-        ));
-        object::assert_(
-            &object::cmp_eq(
-                &object::call(
-                    &object::name("builtins.sorted"),
-                    Args::new(vec![object::local(&r#users, "users")], vec![]),
-                ),
-                &object::list(vec![object::str_("alice"), object::str_("bob")]),
-            ),
-            "unit/test_persistence_native_session_store.py:1154",
-            None,
-        );
-        Object::None
-    })
-}
-
-fn __class_TestListActiveUserIds() -> Object {
-    static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
-    VALUE.get_or_init(|| classes::class("TestListActiveUserIds", vec![], vec![("test_lista_apenas_usuarios_atualizados_desde_o_corte", object::func("test_lista_apenas_usuarios_atualizados_desde_o_corte", r#TestListActiveUserIds__test_lista_apenas_usuarios_atualizados_desde_o_corte)), ("test_sem_sessao_nenhuma_devolve_lista_vazia", object::func("test_sem_sessao_nenhuma_devolve_lista_vazia", r#TestListActiveUserIds__test_sem_sessao_nenhuma_devolve_lista_vazia)), ("test_dois_usuarios_ativos_aparecem_sem_duplicata", object::func("test_dois_usuarios_ativos_aparecem_sem_duplicata", r#TestListActiveUserIds__test_dois_usuarios_ativos_aparecem_sem_duplicata))])).clone()
 }
 
 fn r#TestLatestAssistantMessageId__test_distingue_runs_e_ignora_tool_calls_intermediarias(
@@ -5292,13 +4980,13 @@ fn r#TestLatestAssistantMessageId__test_distingue_runs_e_ignora_tool_calls_inter
                 vec![("user_id", object::str_("alice"))],
             ),
         ));
-        let __manager86 = object::call_method(
+        let __manager85 = object::call_method(
             &object::getattr(&object::local(&r#store, "store"), "_pool"),
             "acquire",
             Args::new(vec![], vec![]),
         );
-        let __flow = object::with(&__manager86, |__entered85| {
-            r#conn = __entered85;
+        let __flow = object::with(&__manager85, |__entered84| {
+            r#conn = __entered84;
             object::await_(object::call_method(
                 &object::local(&r#conn, "conn"),
                 "execute",
@@ -5352,7 +5040,7 @@ fn r#TestLatestAssistantMessageId__test_distingue_runs_e_ignora_tool_calls_inter
         ));
         object::assert_(
             &object::cmp_eq(&object::local(&r#msg_run1, "msg_run1"), &Object::Int(2)),
-            "unit/test_persistence_native_session_store.py:1183",
+            "unit/test_persistence_native_session_store.py:1114",
             None,
         );
         r#msg_run2 = object::await_(object::call_method(
@@ -5365,7 +5053,7 @@ fn r#TestLatestAssistantMessageId__test_distingue_runs_e_ignora_tool_calls_inter
         ));
         object::assert_(
             &object::is(&object::local(&r#msg_run2, "msg_run2"), &Object::None),
-            "unit/test_persistence_native_session_store.py:1187",
+            "unit/test_persistence_native_session_store.py:1118",
             None,
         );
         object::assert_(
@@ -5380,7 +5068,7 @@ fn r#TestLatestAssistantMessageId__test_distingue_runs_e_ignora_tool_calls_inter
                 )),
                 &Object::None,
             ),
-            "unit/test_persistence_native_session_store.py:1190",
+            "unit/test_persistence_native_session_store.py:1121",
             None,
         );
         Object::None
@@ -5395,6 +5083,23 @@ fn __class_TestLatestAssistantMessageId() -> Object {
 #[cfg(test)]
 mod cases {
     use super::*;
+
+    #[test]
+    fn r#case_TestCreateSession__test_many_new_chats_share_the_single_writer_connection() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_persistence_native_session_store.py::TestCreateSession.test_many_new_chats_share_the_single_writer_connection",
+            || {
+                let __fixture_tmp_path = doubles::tmp_path_fixture();
+                r#TestCreateSession__test_many_new_chats_share_the_single_writer_connection(
+                    Args::new(
+                        vec![object::call(&__class_TestCreateSession(), Args::none())],
+                        vec![("tmp_path", __fixture_tmp_path.clone())],
+                    ),
+                )
+            },
+        );
+    }
 
     #[test]
     fn r#case_TestCreateSession__test_cria_sessao_com_campos_obrigatorios() {
@@ -5454,17 +5159,17 @@ mod cases {
     }
 
     #[test]
-    fn r#case_TestContextReplayIdempotency__test_projection_conflict_does_not_replace_original() {
+    fn r#case_TestContextReplayIdempotency__test_novo_schema_nao_cria_tabela_de_projecoes() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_persistence_native_session_store.py::TestContextReplayIdempotency.test_projection_conflict_does_not_replace_original",
+            "unit/test_persistence_native_session_store.py::TestContextReplayIdempotency.test_novo_schema_nao_cria_tabela_de_projecoes",
             || {
                 let __fixture_tmp_path = doubles::tmp_path_fixture();
                 let __fixture_store = object::fixture(r#store(Args::new(
                     vec![],
                     vec![("tmp_path", __fixture_tmp_path.clone())],
                 )));
-                r#TestContextReplayIdempotency__test_projection_conflict_does_not_replace_original(
+                r#TestContextReplayIdempotency__test_novo_schema_nao_cria_tabela_de_projecoes(
                     Args::new(
                         vec![object::call(
                             &__class_TestContextReplayIdempotency(),
@@ -5495,66 +5200,35 @@ mod cases {
     }
 
     #[test]
-    fn r#case_TestContextReplayIdempotency__test_purge_context_records_remove_apenas_lote_antigo() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_persistence_native_session_store.py::TestContextReplayIdempotency.test_purge_context_records_remove_apenas_lote_antigo",
-            || {
-                let __fixture_tmp_path = doubles::tmp_path_fixture();
-                let __fixture_store = object::fixture(r#store(Args::new(
-                    vec![],
-                    vec![("tmp_path", __fixture_tmp_path.clone())],
-                )));
-                r#TestContextReplayIdempotency__test_purge_context_records_remove_apenas_lote_antigo(
-                    Args::new(
-                        vec![object::call(
-                            &__class_TestContextReplayIdempotency(),
-                            Args::none(),
-                        )],
-                        vec![("store", __fixture_store.clone())],
-                    ),
-                )
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_TestContextReplayIdempotency__test_purge_context_records_rejeita_limite_invalido() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_persistence_native_session_store.py::TestContextReplayIdempotency.test_purge_context_records_rejeita_limite_invalido",
-            || {
-                let __fixture_tmp_path = doubles::tmp_path_fixture();
-                let __fixture_store = object::fixture(r#store(Args::new(
-                    vec![],
-                    vec![("tmp_path", __fixture_tmp_path.clone())],
-                )));
-                r#TestContextReplayIdempotency__test_purge_context_records_rejeita_limite_invalido(
-                    Args::new(
-                        vec![object::call(
-                            &__class_TestContextReplayIdempotency(),
-                            Args::none(),
-                        )],
-                        vec![("store", __fixture_store.clone())],
-                    ),
-                )
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_TestContextReplayIdempotency__test_purge_context_records_nao_apaga_id_repetido_de_outro_thread()
+    fn r#case_TestContextReplayIdempotency__test_purge_context_checkpoints_remove_apenas_lote_antigo()
      {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_persistence_native_session_store.py::TestContextReplayIdempotency.test_purge_context_records_nao_apaga_id_repetido_de_outro_thread",
+            "unit/test_persistence_native_session_store.py::TestContextReplayIdempotency.test_purge_context_checkpoints_remove_apenas_lote_antigo",
             || {
                 let __fixture_tmp_path = doubles::tmp_path_fixture();
                 let __fixture_store = object::fixture(r#store(Args::new(
                     vec![],
                     vec![("tmp_path", __fixture_tmp_path.clone())],
                 )));
-                r#TestContextReplayIdempotency__test_purge_context_records_nao_apaga_id_repetido_de_outro_thread(Args::new(vec![object::call(&__class_TestContextReplayIdempotency(), Args::none())], vec![("store", __fixture_store.clone())]))
+                r#TestContextReplayIdempotency__test_purge_context_checkpoints_remove_apenas_lote_antigo(Args::new(vec![object::call(&__class_TestContextReplayIdempotency(), Args::none())], vec![("store", __fixture_store.clone())]))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_TestContextReplayIdempotency__test_purge_context_checkpoints_rejeita_limite_invalido()
+    {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_persistence_native_session_store.py::TestContextReplayIdempotency.test_purge_context_checkpoints_rejeita_limite_invalido",
+            || {
+                let __fixture_tmp_path = doubles::tmp_path_fixture();
+                let __fixture_store = object::fixture(r#store(Args::new(
+                    vec![],
+                    vec![("tmp_path", __fixture_tmp_path.clone())],
+                )));
+                r#TestContextReplayIdempotency__test_purge_context_checkpoints_rejeita_limite_invalido(Args::new(vec![object::call(&__class_TestContextReplayIdempotency(), Args::none())], vec![("store", __fixture_store.clone())]))
             },
         );
     }
@@ -6367,67 +6041,6 @@ mod cases {
                 r#TestForeignThreadIds__test_thread_sem_registro_nao_e_considerada_alheia(
                     Args::new(
                         vec![object::call(&__class_TestForeignThreadIds(), Args::none())],
-                        vec![("store", __fixture_store.clone())],
-                    ),
-                )
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_TestListActiveUserIds__test_lista_apenas_usuarios_atualizados_desde_o_corte() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_persistence_native_session_store.py::TestListActiveUserIds.test_lista_apenas_usuarios_atualizados_desde_o_corte",
-            || {
-                let __fixture_tmp_path = doubles::tmp_path_fixture();
-                let __fixture_store = object::fixture(r#store(Args::new(
-                    vec![],
-                    vec![("tmp_path", __fixture_tmp_path.clone())],
-                )));
-                r#TestListActiveUserIds__test_lista_apenas_usuarios_atualizados_desde_o_corte(
-                    Args::new(
-                        vec![object::call(&__class_TestListActiveUserIds(), Args::none())],
-                        vec![("store", __fixture_store.clone())],
-                    ),
-                )
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_TestListActiveUserIds__test_sem_sessao_nenhuma_devolve_lista_vazia() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_persistence_native_session_store.py::TestListActiveUserIds.test_sem_sessao_nenhuma_devolve_lista_vazia",
-            || {
-                let __fixture_tmp_path = doubles::tmp_path_fixture();
-                let __fixture_store = object::fixture(r#store(Args::new(
-                    vec![],
-                    vec![("tmp_path", __fixture_tmp_path.clone())],
-                )));
-                r#TestListActiveUserIds__test_sem_sessao_nenhuma_devolve_lista_vazia(Args::new(
-                    vec![object::call(&__class_TestListActiveUserIds(), Args::none())],
-                    vec![("store", __fixture_store.clone())],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_TestListActiveUserIds__test_dois_usuarios_ativos_aparecem_sem_duplicata() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_persistence_native_session_store.py::TestListActiveUserIds.test_dois_usuarios_ativos_aparecem_sem_duplicata",
-            || {
-                let __fixture_tmp_path = doubles::tmp_path_fixture();
-                let __fixture_store = object::fixture(r#store(Args::new(
-                    vec![],
-                    vec![("tmp_path", __fixture_tmp_path.clone())],
-                )));
-                r#TestListActiveUserIds__test_dois_usuarios_ativos_aparecem_sem_duplicata(
-                    Args::new(
-                        vec![object::call(&__class_TestListActiveUserIds(), Args::none())],
                         vec![("store", __fixture_store.clone())],
                     ),
                 )

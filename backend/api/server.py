@@ -406,23 +406,6 @@ async def _lifespan(app: FastAPI) -> AsyncGenerator[None]:
         emit_backend_stage("background_scheduler", "failed")
         logger.warning("api/server: falha ao iniciar background scheduler: %s", exc)
 
-    # Memory consolidation: sintetiza threads a cada 6h e atualiza AGENTS.md.
-    consolidation_task: asyncio.Task[None] | None = None
-    try:
-        from backend.scheduling.memory_consolidation import (
-            run_consolidation_for_all_users,
-        )
-
-        async def _consolidation_loop() -> None:
-            """Executa a operação  consolidation loop."""
-            while True:
-                await asyncio.sleep(6 * 3600)
-                await run_consolidation_for_all_users()
-
-        consolidation_task = asyncio.create_task(_consolidation_loop())
-    except Exception as exc:
-        logger.warning("api/server: falha ao iniciar memory consolidation: %s", exc)
-
     # Hygiene: apaga threads sem mensagem (abandonadas antes do 1º envio,
     # ex. crash/cancelamento) a cada hora — sessões fantasma na sidebar.
     # Reconcilia junto (rede de segurança): repovoa vectora_sessions com
@@ -614,8 +597,6 @@ async def _lifespan(app: FastAPI) -> AsyncGenerator[None]:
             with suppress(asyncio.CancelledError):
                 await catalog_task
         logger.info("api/server: shutdown — fechando recursos")
-        if consolidation_task is not None:
-            consolidation_task.cancel()
         if thread_cleanup_task is not None:
             thread_cleanup_task.cancel()
         if reconcile_runs_task is not None:
@@ -626,7 +607,6 @@ async def _lifespan(app: FastAPI) -> AsyncGenerator[None]:
         for task in (
             thread_cleanup_task,
             reconcile_runs_task,
-            consolidation_task,
             storage_maintenance_task,
         ):
             if task is not None:

@@ -189,22 +189,6 @@ export interface CheckpointRef {
   artifact_refs?: ArtifactRef[];
 }
 
-export interface ContextProjection {
-  projection_id: string;
-  thread_id: string;
-  run_id: string;
-  source_hash: string;
-  covered_from_sequence: number;
-  covered_to_sequence: number;
-  tokens_before?: number;
-  tokens_after?: number;
-  preserved_decisions?: string[];
-  preserved_errors?: string[];
-  preserved_approvals?: string[];
-  pending_tool_calls?: string[];
-  omitted_sequences?: number[];
-}
-
 export interface MemoryRecord {
   memory_id: string;
   scope:

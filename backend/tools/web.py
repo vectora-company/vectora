@@ -173,21 +173,13 @@ async def _fetch_via_fallback(url: str) -> str:
     Mesmo contrato de `_search_via_fallback` — nunca propaga."""
     try:
         from backend.browser.search_fallback import fetch_fallback
-        from backend.services.prompt_injection import (
-            detect_injection,
-            envelope_untrusted,
-        )
+        from backend.services.prompt_injection import envelope_untrusted
 
         content = await asyncio.to_thread(fetch_fallback, url)
         logger.info(
             "fetch_url fallback completed",
             extra={"url": url, "content_length": len(content)},
         )
-        if (pattern := detect_injection(content)) is not None:
-            logger.warning(
-                "fetch_url: padrão de prompt injection detectado (log-only)",
-                extra={"url": url, "pattern": pattern},
-            )
         return envelope_untrusted(content, source=url)
     except Exception:
         logger.exception("fetch_url fallback failed", extra={"url": url})
@@ -200,7 +192,7 @@ async def _fetch_via_fallback(url: str) -> str:
 async def _fetch_via_http(url: str, ctx: ToolContext | None = None) -> str:
     """Busca uma URL diretamente quando o backend de extração falha."""
     from backend.browser.ssrf_guard import is_url_ssrf_safe
-    from backend.services.prompt_injection import detect_injection, envelope_untrusted
+    from backend.services.prompt_injection import envelope_untrusted
 
     headers = {
         "User-Agent": "Vectora/1.0",
@@ -297,11 +289,6 @@ async def _fetch_via_http(url: str, ctx: ToolContext | None = None) -> str:
         logger.info(
             "fetch_url content truncated",
             extra={"url": url, "content_length": original_length},
-        )
-    if (pattern := detect_injection(content)) is not None:
-        logger.warning(
-            "fetch_url: padrão de prompt injection detectado (log-only)",
-            extra={"url": url, "pattern": pattern},
         )
     logger.info(
         "fetch_url direct HTTP completed",
@@ -405,14 +392,6 @@ async def web_search(
                 "call",
                 time.perf_counter() - t0,
                 {"query": query[:120], "n_results": n_results},
-            )
-        from backend.services.prompt_injection import detect_injection
-
-        combined = " ".join(str(r.get("content", "")) for r in results)
-        if (pattern := detect_injection(combined)) is not None:
-            logger.warning(
-                "web_search: padrão de prompt injection detectado (log-only)",
-                extra={"query": query, "pattern": pattern},
             )
         return json.dumps(results)
     except Exception as e:
@@ -542,16 +521,8 @@ async def fetch_url(url: str, ctx: ToolContext | None = None) -> str:
                 time.perf_counter() - t0,
                 {"url": url[:120], "content_length": len(content)},
             )
-        from backend.services.prompt_injection import (
-            detect_injection,
-            envelope_untrusted,
-        )
+        from backend.services.prompt_injection import envelope_untrusted
 
-        if (pattern := detect_injection(content)) is not None:
-            logger.warning(
-                "fetch_url: padrão de prompt injection detectado (log-only)",
-                extra={"url": url, "pattern": pattern},
-            )
         return envelope_untrusted(content, source=url)
 
     except Exception as e:

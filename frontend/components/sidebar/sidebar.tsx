@@ -5,6 +5,10 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { MOTION_INSTANT, PANEL_TRANSITION } from "@/lib/motion/transitions";
 import type { Thread } from "@/lib/hooks/threads";
 import { useWorkspacesStore } from "@/lib/stores/workspaces-store";
+import {
+  getWorkspaceChoice,
+  workspaceIdForNewSession,
+} from "@/lib/stores/workspace-choice-registry";
 import { useSettingsStore } from "@/lib/stores/settings-store";
 import { useRagJobsStore } from "@/lib/stores/rag-jobs-store";
 import { useWebhookEvents } from "@/lib/hooks/use-webhook-events";
@@ -102,7 +106,11 @@ export const Sidebar = memo(function Sidebar({
         created_at: newSessionTimestamp,
         updated_at: newSessionTimestamp,
         metadata: { user_id: "local" },
-        workspace_id: chatMode ? undefined : (activeWorkspaceId ?? undefined),
+        workspace_id: workspaceIdForNewSession(
+          getWorkspaceChoice(currentThreadId),
+          activeWorkspaceId,
+          chatMode,
+        ),
         mode: chatMode ? "chat" : "code",
       } satisfies Thread,
     ];

@@ -9,7 +9,6 @@ pub mod delegate;
 pub mod file_watcher;
 pub mod kanban;
 pub mod liveness;
-pub mod memory_consolidation;
 pub mod mq;
 pub mod nats_sidecar;
 pub mod nl_schedule;

@@ -27,33 +27,6 @@
     }
   },
   {
-    "category": "memory",
-    "description": "Grava uma seção de memória de longo prazo proposta por",
-    "destructive": true,
-    "name": "apply_memory_consolidation",
-    "render_hint": "default",
-    "schema": {
-      "properties": {
-        "category": {
-          "description": "Categoria da seção — \"decisions\", \"gotchas\" ou \"preferences\".",
-          "title": "Category",
-          "type": "string"
-        },
-        "content": {
-          "description": "Conteúdo markdown completo da seção, exatamente como",
-          "title": "Content",
-          "type": "string"
-        }
-      },
-      "required": [
-        "category",
-        "content"
-      ],
-      "title": "apply_memory_consolidationArgs",
-      "type": "object"
-    }
-  },
-  {
     "category": "workspace",
     "description": "Intervém numa run de background pausada aguardando aprovação (HITL).",
     "destructive": true,
@@ -4089,39 +4062,6 @@
     }
   },
   {
-    "category": "memory",
-    "description": "Grava uma skill proposta por ``learn_from_session`` como",
-    "destructive": true,
-    "name": "install_learned_skill",
-    "render_hint": "default",
-    "schema": {
-      "properties": {
-        "content": {
-          "description": "Passo a passo em Markdown (corpo do SKILL.md).",
-          "title": "Content",
-          "type": "string"
-        },
-        "description": {
-          "description": "Quando usar essa skill.",
-          "title": "Description",
-          "type": "string"
-        },
-        "name": {
-          "description": "Nome curto da skill (vira o slug da pasta).",
-          "title": "Name",
-          "type": "string"
-        }
-      },
-      "required": [
-        "name",
-        "description",
-        "content"
-      ],
-      "title": "install_learned_skillArgs",
-      "type": "object"
-    }
-  },
-  {
     "category": "library",
     "description": "Instala um conector MCP do registry (curados + registry oficial de",
     "destructive": true,
@@ -4481,18 +4421,6 @@
         "status"
       ],
       "title": "kanban_update_statusArgs",
-      "type": "object"
-    }
-  },
-  {
-    "category": "memory",
-    "description": "Analisa o transcript da thread atual e propõe skills reutilizáveis",
-    "destructive": false,
-    "name": "learn_from_session",
-    "render_hint": "default",
-    "schema": {
-      "properties": {},
-      "title": "learn_from_sessionArgs",
       "type": "object"
     }
   },
@@ -5062,27 +4990,6 @@
         "task_id"
       ],
       "title": "run_background_task_nowArgs",
-      "type": "object"
-    }
-  },
-  {
-    "category": "memory",
-    "description": "Grava um fato durável proposto por ``learn_from_session`` na memória",
-    "destructive": true,
-    "name": "save_learned_fact",
-    "render_hint": "default",
-    "schema": {
-      "properties": {
-        "fact": {
-          "description": "O fato durável a lembrar, em uma frase.",
-          "title": "Fact",
-          "type": "string"
-        }
-      },
-      "required": [
-        "fact"
-      ],
-      "title": "save_learned_factArgs",
       "type": "object"
     }
   },

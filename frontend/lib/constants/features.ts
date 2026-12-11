@@ -6,11 +6,7 @@
 
 export const THREAD_FETCH_LIMIT = 100;
 
-export const DEFAULT_TITLE_MAX_LENGTH = 60;
-
-/** Texto colado acima deste tamanho vira anexo de texto (`pasted.txt`)
- *  ao invés de inflar o textarea. Inspirado no padrão do ChatGPT/Claude:
- *  o conteúdo fica acessível ao agente como artefato, sem poluir a UI. */
+/** Texto colado acima deste limite é enviado como anexo `pasted.txt`. */
 export const LARGE_PASTE_THRESHOLD = 4_000;
 
 export const IMAGE_UNSUPPORTED_MODEL_MESSAGE =

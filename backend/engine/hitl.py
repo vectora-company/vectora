@@ -75,8 +75,6 @@ REQUIRE_APPROVAL: frozenset[str] = frozenset(
         "file_write",
         "file_write_tool",
         "file_edit",
-        "install_learned_skill",
-        "save_learned_fact",
         "install_mcp_from_registry",
         "install_skill_from_catalog",
         "install_memory_bucket",
@@ -92,7 +90,6 @@ REQUIRE_APPROVAL: frozenset[str] = frozenset(
         "focus_desktop_window",
         "kanban_create",
         "kanban_update_status",
-        "apply_memory_consolidation",
         "git_push",
         "call_mcp_tool",
         # Tool de extensão roda código de terceiros fora do processo do harness.

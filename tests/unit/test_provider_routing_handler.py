@@ -319,6 +319,37 @@ def test_ollama_config_api_persists_validated_endpoint(
     assert "secret-test-key" not in response.text
 
 
+def test_ollama_config_api_disconnects_and_clears_credentials(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from backend.api.handlers import provider_routing
+    from backend.settings import settings
+
+    env_file = tmp_path / ".env"
+    env_file.write_text(
+        "OLLAMA_BASE_URL=https://ollama.example/v1\nOLLAMA_API_KEY=private-key\n"
+    )
+    monkeypatch.setattr(provider_routing, "_env_file", lambda: env_file)
+    monkeypatch.setattr(settings, "ollama_base_url", "https://ollama.example/v1")
+    monkeypatch.setattr(settings, "ollama_api_key", "private-key")
+    monkeypatch.setenv("OLLAMA_BASE_URL", "https://ollama.example/v1")
+    monkeypatch.setenv("OLLAMA_API_KEY", "private-key")
+
+    response = client.delete("/provider-routing/ollama/config")
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "configured": False,
+        "base_url": "http://127.0.0.1:11434",
+        "api_key_configured": False,
+        "api_key_masked": "",
+    }
+    assert "OLLAMA_BASE_URL" not in env_file.read_text()
+    assert "OLLAMA_API_KEY" not in env_file.read_text()
+    assert "OLLAMA_BASE_URL" not in os.environ
+    assert "OLLAMA_API_KEY" not in os.environ
+
+
 @pytest.mark.parametrize(
     "base_url",
     ["", "file:///tmp/ollama", "https://user:pass@example.com", "http://host/path?q=x"],
@@ -1364,11 +1395,20 @@ class TestLlamaCppAndHuggingFace:
         from backend.settings import settings
 
         monkeypatch.setenv("LLAMACPP_MODE", "external")
-        object.__setattr__(settings, "llamacpp_base_url", None)
+        monkeypatch.setattr(settings, "llamacpp_base_url", None)
+        monkeypatch.setattr(settings, "llamacpp_api_key", None)
+        monkeypatch.setattr(settings, "llamacpp_model", None)
         response = client.get("/provider-routing/llamacpp/status")
         assert response.status_code == 200
         assert response.json()["configured"] is False
+        assert response.json()["config_saved"] is False
         assert response.json()["base_url"] == "http://127.0.0.1:18080/v1"
+
+        monkeypatch.setenv("LLAMACPP_MODE", "managed")
+        managed = client.get("/provider-routing/llamacpp/status")
+        assert managed.status_code == 200
+        assert managed.json()["configured"] is True
+        assert managed.json()["config_saved"] is False
 
     def test_llamacpp_connection_test_reports_empty_catalog(
         self, client: TestClient
@@ -1409,9 +1449,61 @@ class TestLlamaCppAndHuggingFace:
             "reachable": True,
             "models": [{"id": "Qwen3-8B", "name": "Qwen3-8B"}],
         }
-        mock_ctx.get.assert_awaited_once()
-        assert mock_ctx.get.await_args is not None
-        assert mock_ctx.get.await_args.args[0].endswith("/v1/models")
+        assert mock_ctx.get.await_count == 2
+        assert mock_ctx.get.await_args_list[0].args[0].endswith("/v1/models")
+        assert mock_ctx.get.await_args_list[1].args[0].endswith("/props")
+
+    def test_llamacpp_discovery_uses_loaded_model_path_for_display_name(
+        self, client: TestClient
+    ) -> None:
+        """A display name comes from llama.cpp props, while its API ID stays routable."""
+        models_response = MagicMock()
+        models_response.raise_for_status = MagicMock()
+        models_response.json.return_value = {"data": [{"id": "qwen-local"}]}
+        props_response = MagicMock()
+        props_response.status_code = 200
+        props_response.json.return_value = {
+            "model_path": "/data/models/gemma-3-1b-it-Q4_K_M.gguf"
+        }
+        with patch("httpx.AsyncClient") as mock_httpx:
+            context = AsyncMock()
+            context.__aenter__ = AsyncMock(return_value=context)
+            context.__aexit__ = AsyncMock(return_value=False)
+            context.get = AsyncMock(side_effect=[models_response, props_response])
+            mock_httpx.return_value = context
+            response = client.get("/provider-routing/llamacpp/models")
+
+        assert response.status_code == 200
+        assert response.json() == {
+            "reachable": True,
+            "models": [{"id": "qwen-local", "name": "gemma-3-1b-it-Q4_K_M.gguf"}],
+        }
+        assert context.get.await_count == 2
+        assert context.get.await_args_list[0].args[0].endswith("/v1/models")
+        assert context.get.await_args_list[1].args[0].endswith("/props")
+
+    def test_llamacpp_discovery_falls_back_when_props_is_unavailable(
+        self, client: TestClient
+    ) -> None:
+        """Compatible servers without /props remain discoverable without leaking IDs."""
+        models_response = MagicMock()
+        models_response.raise_for_status = MagicMock()
+        models_response.json.return_value = {"data": [{"id": "model-id"}]}
+        props_response = MagicMock()
+        props_response.status_code = 404
+        with patch("httpx.AsyncClient") as mock_httpx:
+            context = AsyncMock()
+            context.__aenter__ = AsyncMock(return_value=context)
+            context.__aexit__ = AsyncMock(return_value=False)
+            context.get = AsyncMock(side_effect=[models_response, props_response])
+            mock_httpx.return_value = context
+            response = client.get("/provider-routing/llamacpp/models")
+
+        assert response.status_code == 200
+        assert response.json() == {
+            "reachable": True,
+            "models": [{"id": "model-id", "name": "model-id"}],
+        }
 
     def test_huggingface_catalog_is_shared_by_runtimes(
         self, client: TestClient
@@ -3140,6 +3232,57 @@ class TestLlamaCppConfiguration:
         )
         assert cleared.status_code == 200
         assert "LLAMACPP_MODEL" not in os.environ
+
+    def test_config_normalizes_bare_host_and_adds_openai_api_path(
+        self,
+        client: TestClient,
+        clean_llamacpp_config: None,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """Completa scheme e /v1 ao salvar apenas host e porta."""
+        from backend.settings import settings
+
+        env_file = tmp_path / ".env"
+        monkeypatch.setattr(
+            "backend.api.handlers.provider_routing._env_file", lambda: env_file
+        )
+        response = client.post(
+            "/provider-routing/llamacpp/config",
+            json={"base_url": "100.115.214.83:8080", "api_key": "test-key"},
+        )
+
+        assert response.status_code == 200
+        assert response.json()["base_url"] == "http://100.115.214.83:8080/v1"
+        assert settings.llamacpp_base_url == "http://100.115.214.83:8080/v1"
+        assert "LLAMACPP_BASE_URL=http://100.115.214.83:8080/v1" in env_file.read_text()
+        assert "LLAMACPP_API_KEY=test-key" in env_file.read_text()
+
+    def test_config_rejects_out_of_range_port(
+        self,
+        client: TestClient,
+        clean_llamacpp_config: None,
+    ) -> None:
+        response = client.post(
+            "/provider-routing/llamacpp/config",
+            json={"base_url": "http://100.115.214.83:65536/v1", "api_key": ""},
+        )
+
+        assert response.status_code == 400
+        assert response.json()["detail"] == "base_url inválida"
+
+    def test_config_rejects_zero_port(
+        self,
+        client: TestClient,
+        clean_llamacpp_config: None,
+    ) -> None:
+        response = client.post(
+            "/provider-routing/llamacpp/config",
+            json={"base_url": "http://100.115.214.83:0/v1", "api_key": ""},
+        )
+
+        assert response.status_code == 400
+        assert response.json()["detail"] == "base_url inválida"
 
     @pytest.mark.asyncio
     async def test_runtime_status_reads_installed_manifest(

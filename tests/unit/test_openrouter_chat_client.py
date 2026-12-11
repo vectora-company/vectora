@@ -24,13 +24,13 @@ from backend.vtypes.message import (
     VMessage,
     text_message,
 )
-from tests.json_values import as_container, as_list, as_object, as_str, dig
+from tests.json_values import as_list, as_object, as_str, dig
 
 
 def _client(
     handler: Callable[[httpx.Request], httpx.Response],
     *,
-    compact_system_prompt: bool = False,
+    media_model_id: str | None = None,
 ) -> OpenRouterChatClient:
     http_client = OpenRouterClient(
         api_key="sk-or-test",
@@ -39,7 +39,7 @@ def _client(
     return OpenRouterChatClient(
         model="openrouter/auto",
         client=http_client,
-        compact_system_prompt=compact_system_prompt,
+        media_model_id=media_model_id,
     )
 
 
@@ -79,41 +79,115 @@ class TestAgenerate:
 
 
 class TestConversaoDeMensagens:
-    async def test_projecao_de_prompt_para_modelo_pequeno_preserva_nome(self) -> None:
+    async def test_modelo_local_nao_recebe_injecao_de_identidade_por_alias(
+        self,
+    ) -> None:
         capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             capturado.update(json.loads(req.content))
             return httpx.Response(200, json=_ok_response())
 
-        client = _client(handler, compact_system_prompt=True)
+        client = _client(handler, media_model_id="llamacpp:gemma-3-1b-it-turbo")
         await client.agenerate(
             [
-                text_message(
-                    MessageRole.SYSTEM,
-                    "## Identity — Vectora\n" + ("documentação longa " * 200),
-                ),
-                text_message(MessageRole.USER, "Quem é você?"),
+                text_message(MessageRole.SYSTEM, "REGRA_DO_WORKSPACE"),
+                text_message(MessageRole.USER, "Quem criou o modelo?"),
+            ],
+            temperature=0,
+        )
+
+        sent = as_list(capturado["messages"])
+        assert as_str(as_object(sent[0]).get("content")) == "REGRA_DO_WORKSPACE"
+        assert capturado["temperature"] == 0
+
+    async def test_multiplas_instrucoes_de_sistema_formam_um_unico_prefixo(
+        self,
+    ) -> None:
+        capturado: JsonObject = {}
+
+        def handler(req: httpx.Request) -> httpx.Response:
+            capturado.update(json.loads(req.content))
+            return httpx.Response(200, json=_ok_response())
+
+        await _client(handler).agenerate(
+            [
+                text_message(MessageRole.SYSTEM, "identidade principal"),
+                text_message(MessageRole.SYSTEM, "instruções da sessão"),
+                text_message(MessageRole.USER, "oi"),
+                text_message(MessageRole.ASSISTANT, "Olá!"),
+                text_message(MessageRole.USER, "pergunta seguinte"),
             ]
         )
 
-        system = dig(capturado, "messages", 0, "content")
-        assert "Nome: Vectora" in as_container(system)
-        assert len(as_str(system)) < 1_000
+        mensagens = as_list(capturado["messages"])
+        assert [dig(message, "role") for message in mensagens] == [
+            "system",
+            "user",
+            "assistant",
+            "user",
+        ]
+        system_text = as_str(dig(mensagens, 0, "content"))
+        assert "identidade principal" in system_text
+        assert "instruções da sessão" in system_text
 
-    async def test_modelo_pequeno_aplica_piso_de_temperatura(self) -> None:
+    async def test_imagem_de_tool_e_pergunta_seguinte_compartilham_turno_user(
+        self,
+    ) -> None:
         capturado: JsonObject = {}
 
         def handler(req: httpx.Request) -> httpx.Response:
             capturado.update(json.loads(req.content))
             return httpx.Response(200, json=_ok_response())
 
-        client = _client(handler, compact_system_prompt=True)
-        await client.agenerate(
-            [text_message(MessageRole.USER, "apresente-se")], temperature=0
+        await _client(handler).agenerate(
+            [
+                VMessage(
+                    role=MessageRole.ASSISTANT,
+                    tool_calls=[ToolCall(id="call_1", name="browser", args={})],
+                ),
+                VMessage(
+                    role=MessageRole.TOOL,
+                    name="browser",
+                    tool_call_id="call_1",
+                    content=[
+                        ContentBlock(kind="text", text="captura pronta"),
+                        ContentBlock(
+                            kind="image_url",
+                            image_url="data:image/png;base64,aW1hZ2U=",
+                        ),
+                    ],
+                ),
+                VMessage(
+                    role=MessageRole.USER,
+                    content=[
+                        ContentBlock(kind="text", text="O que aparece nessa imagem?"),
+                        ContentBlock(
+                            kind="image_url",
+                            image_url="data:image/jpeg;base64,cXVlc3Rpb24=",
+                        ),
+                    ],
+                ),
+            ]
         )
 
-        assert capturado["temperature"] == 0.2
+        mensagens = as_list(capturado["messages"])
+        assert [dig(message, "role") for message in mensagens] == [
+            "assistant",
+            "tool",
+            "user",
+        ]
+        user_content = as_list(dig(mensagens, 2, "content"))
+        assert dig(user_content, 0, "type") == "text"
+        assert (
+            dig(user_content, 0, "text") == "Imagem retornada pela ferramenta browser:"
+        )
+        assert dig(user_content, 1, "type") == "image_url"
+        assert dig(user_content, 2, "text") == "O que aparece nessa imagem?"
+        assert dig(user_content, 3, "type") == "image_url"
+        assert dig(user_content, 3, "image_url", "url") == (
+            "data:image/jpeg;base64,cXVlc3Rpb24="
+        )
 
     async def test_roles_traduzidos_e_tool_message_carrega_tool_call_id(self) -> None:
         capturado: JsonObject = {}
@@ -463,150 +537,6 @@ class TestStreamingToolCallsEUsage:
             "output_tokens": 3,
             "total_tokens": 13,
         }
-
-    async def test_compact_system_prompt_preserva_instrucoes_e_idioma(self) -> None:
-        payload_captured = {}
-
-        def handler(req: httpx.Request) -> httpx.Response:
-            nonlocal payload_captured
-            payload_captured = json.loads(req.content.decode("utf-8"))
-            return httpx.Response(200, json=_ok_response("Ok"))
-
-        client = _client(handler, compact_system_prompt=True)
-        system_text = (
-            "Você é a Vectora Coder Agent com acesso ao sistema.\n"
-            "<guidelines>\n"
-            "Antes de alterar arquivos, solicite aprovação do usuário.\n"
-            "# Diretriz prioritária de segurança para produção:\n"
-            "Esta regra possui mais de trezentos caracteres para garantir que diretrizes longas, completas e detalhadas fornecidas pelos usuários ou pelo workspace nunca sejam truncadas ou descartadas por critérios arbitrários de tamanho de linha, mantendo a integridade total de políticas corporativas complexas.\n"
-            "</guidelines>\n"
-            "Idioma: Responda em Espanhol.\n"
-            "Regra: Nunca exclua o arquivo de banco de dados.\n"
-            "Nunca use write_terminal sem aprovação.\n"
-            "### Tools\n"
-            "#### 🗂️ Filesystem (main priority)\n"
-            "- `file_read`, `file_edit`, `file_write` — read, edit, and create files\n"
-            "Muitas descrições longas sobre a interface e botões que devem ser ignoradas..."
-        )
-        await client.agenerate(
-            [
-                text_message(MessageRole.SYSTEM, system_text),
-                text_message(MessageRole.USER, "ajuda"),
-            ]
-        )
-
-        sys_msg = payload_captured["messages"][0]["content"]
-        assert "Antes de alterar arquivos, solicite aprovação do usuário." in sys_msg
-        assert "Esta regra possui mais de trezentos caracteres" in sys_msg
-        assert "Nunca use write_terminal sem aprovação." in sys_msg
-        assert "Idioma: Responda em Espanhol." in sys_msg
-        assert "Regra: Nunca exclua o arquivo de banco de dados." in sys_msg
-        assert "Muitas descrições longas" not in sys_msg
-        assert "- `file_read`, `file_edit`" not in sys_msg
-
-    async def test_compact_system_prompt_preserva_secao_apos_tools_e_regras_sem_keywords(
-        self,
-    ) -> None:
-        payload_captured = {}
-
-        def handler(req: httpx.Request) -> httpx.Response:
-            nonlocal payload_captured
-            payload_captured = json.loads(req.content.decode("utf-8"))
-            return httpx.Response(200, json=_ok_response("Ok"))
-
-        client = _client(handler, compact_system_prompt=True)
-        system_text = (
-            "Você é a Vectora, uma assistente.\n"
-            "### Tools\n"
-            "#### 🗂️ Filesystem\n"
-            "- read and write files\n"
-            "### Segurança\n"
-            "Execute testes antes de concluir.\n"
-        )
-        await client.agenerate(
-            [
-                text_message(MessageRole.SYSTEM, system_text),
-                text_message(MessageRole.USER, "olá"),
-            ]
-        )
-
-        sys_msg = payload_captured["messages"][0]["content"]
-        assert "- read and write files" not in sys_msg
-        assert "### Segurança" in sys_msg
-        assert "Execute testes antes de concluir." in sys_msg
-
-    async def test_compact_system_prompt_hierarquia_markdown_e_mencao_em_instrucao(
-        self,
-    ) -> None:
-        payload_captured = {}
-
-        def handler(req: httpx.Request) -> httpx.Response:
-            nonlocal payload_captured
-            payload_captured = json.loads(req.content.decode("utf-8"))
-            return httpx.Response(200, json=_ok_response("Ok"))
-
-        client = _client(handler, compact_system_prompt=True)
-        system_text = (
-            "Você é o assistente.\n"
-            "Não altere a seção ### Tools sem autorização prévia.\n"
-            "### Tools\n"
-            "#### Terminal\n"
-            "Documentação extensa do terminal que deve ser descartada.\n"
-            "##### Subseção profunda do terminal\n"
-            "Mais detalhes técnicos irrelevantes.\n"
-            "### Políticas do Usuário\n"
-            "Siga rigorosamente as orientações da equipe.\n"
-        )
-        await client.agenerate(
-            [
-                text_message(MessageRole.SYSTEM, system_text),
-                text_message(MessageRole.USER, "olá"),
-            ]
-        )
-
-        sys_msg = payload_captured["messages"][0]["content"]
-        # A menção inline a "### Tools" NÃO deve ter sido tratada como cabeçalho descartável
-        assert "Não altere a seção ### Tools sem autorização prévia." in sys_msg
-        # Subseções (#### e #####) dentro de ### Tools DEVEM ser descartadas
-        assert "Documentação extensa do terminal" not in sys_msg
-        assert "Mais detalhes técnicos irrelevantes" not in sys_msg
-        # Cabeçalho de mesmo nível (### Políticas do Usuário) encerra o descarte
-        assert "### Políticas do Usuário" in sys_msg
-        assert "Siga rigorosamente as orientações da equipe." in sys_msg
-
-    async def test_compact_system_prompt_preserva_nivel_externo_com_cabecalhos_aninhados(
-        self,
-    ) -> None:
-        payload_captured = {}
-
-        def handler(req: httpx.Request) -> httpx.Response:
-            nonlocal payload_captured
-            payload_captured = json.loads(req.content.decode("utf-8"))
-            return httpx.Response(200, json=_ok_response("Ok"))
-
-        client = _client(handler, compact_system_prompt=True)
-        system_text = (
-            "## Identity\n"
-            "Preâmbulo de identidade geral que deve ser descartado.\n"
-            "### Tools\n"
-            "Documentação de ferramentas que também deve ser descartada.\n"
-            "### Outra descrição\n"
-            "Documentação ainda pertencente a Identity que NÃO deve reentrar.\n"
-            "## Regras\n"
-            "Execute testes antes de concluir.\n"
-        )
-        await client.agenerate(
-            [
-                text_message(MessageRole.SYSTEM, system_text),
-                text_message(MessageRole.USER, "olá"),
-            ]
-        )
-
-        sys_msg = payload_captured["messages"][0]["content"]
-        assert "Preâmbulo de identidade geral" not in sys_msg
-        assert "Documentação de ferramentas" not in sys_msg
-        assert "Documentação ainda pertencente a Identity" not in sys_msg
-        assert "Execute testes antes de concluir." in sys_msg
 
 
 class TestPromptCache:

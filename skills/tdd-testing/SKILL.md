@@ -6,6 +6,8 @@ Use ao corrigir defeitos, adicionar comportamento, alterar contratos ou refatora
 
 ## Ciclo de trabalho
 
+Antes de escrever a implementação, aplique [`../native-flow-design/SKILL.md`](../native-flow-design/SKILL.md) para identificar o fluxo dono do estado. Um teste verde não justifica manter uma camada de reparo sobre uma transição que continua errada.
+
 1. Identifique o contrato observável e os casos válidos, inválidos e de borda antes de mudar a implementação.
 2. Para bugs, escreva primeiro um teste que reproduza a falha. Para comportamento novo, cubra ao menos um caminho feliz e um caminho de erro relevante.
 3. Execute o teste novo e confirme que falha pela razão esperada; então implemente a menor mudança que o faça passar.

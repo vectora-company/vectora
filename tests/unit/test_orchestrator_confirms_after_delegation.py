@@ -9,15 +9,13 @@ CODER_PROMPT = SOUL_CATALOG["coder"].system_prompt
 
 
 def test_orchestrator_remains_responsible_after_delegation() -> None:
-    assert "Delegation through `task()` is optional" in _ORCHESTRATOR_PROMPT
     assert (
-        "remain responsible for integrating and verifying the result"
-        in _ORCHESTRATOR_PROMPT
+        "Se delegar uma tarefa, integre e verifique o resultado" in _ORCHESTRATOR_PROMPT
     )
 
 
 def test_orchestrator_does_not_finish_with_raw_subagent_output() -> None:
-    assert "never finish with only raw subagent output" in _ORCHESTRATOR_PROMPT
+    assert "integre e verifique o resultado antes de responder" in _ORCHESTRATOR_PROMPT
 
 
 def test_coder_confirma_path_do_artifact_e_contagem_de_todos() -> None:

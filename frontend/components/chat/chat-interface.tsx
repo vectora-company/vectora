@@ -41,6 +41,7 @@ import {
 } from "@/lib/api/vectora-client";
 import { queryClient } from "@/src/router";
 import { updateThreadsCache } from "@/lib/queries/threads";
+import { APP_EVENTS } from "@/lib/events";
 import { useWorkspacesStore } from "@/lib/stores/workspaces-store";
 import { useChatInputStore } from "@/lib/stores/chat-input-store";
 import { useOpenedFilesStore } from "@/lib/stores/opened-files-store";
@@ -895,11 +896,11 @@ export function ChatInterface({
           setBranchHistoryError(true);
         });
     };
-    document.addEventListener("vectora:thread-rewound", onThreadRewound);
-    window.addEventListener("vectora:branch-selected", onBranchSelected);
+    document.addEventListener(APP_EVENTS.threadRewound, onThreadRewound);
+    window.addEventListener(APP_EVENTS.branchSelected, onBranchSelected);
     return () => (
-      document.removeEventListener("vectora:thread-rewound", onThreadRewound),
-      window.removeEventListener("vectora:branch-selected", onBranchSelected)
+      document.removeEventListener(APP_EVENTS.threadRewound, onThreadRewound),
+      window.removeEventListener(APP_EVENTS.branchSelected, onBranchSelected)
     );
   }, [threadId, setMessages]);
 

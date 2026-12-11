@@ -991,6 +991,163 @@ fn r#test_ollama_config_api_persists_validated_endpoint(__args: Args) -> Object 
     Object::None
 }
 
+fn r#test_ollama_config_api_disconnects_and_clears_credentials(__args: Args) -> Object {
+    let mut r#client = __args.bind(0, "client", None);
+    let mut r#monkeypatch = __args.bind(1, "monkeypatch", None);
+    let mut r#tmp_path = __args.bind(2, "tmp_path", None);
+    let mut r#env_file = Object::Unbound;
+    let mut r#response = Object::Unbound;
+    r#env_file = object::div(
+        &object::local(&r#tmp_path, "tmp_path"),
+        &object::str_(".env"),
+    );
+    object::call_method(
+        &object::local(&r#env_file, "env_file"),
+        "write_text",
+        Args::new(
+            vec![object::str_(
+                "OLLAMA_BASE_URL=https://ollama.example/v1\nOLLAMA_API_KEY=private-key\n",
+            )],
+            vec![],
+        ),
+    );
+    object::call_method(
+        &object::local(&r#monkeypatch, "monkeypatch"),
+        "setattr",
+        Args::new(
+            vec![
+                object::name("backend.api.handlers.provider_routing"),
+                object::str_("_env_file"),
+                object::func("<lambda>", {
+                    let r#env_file = r#env_file.clone();
+                    move |__args: Args| -> Object {
+                        let r#env_file = r#env_file.clone();
+                        object::local(&r#env_file, "env_file")
+                    }
+                }),
+            ],
+            vec![],
+        ),
+    );
+    object::call_method(
+        &object::local(&r#monkeypatch, "monkeypatch"),
+        "setattr",
+        Args::new(
+            vec![
+                object::name("backend.settings.settings"),
+                object::str_("ollama_base_url"),
+                object::str_("https://ollama.example/v1"),
+            ],
+            vec![],
+        ),
+    );
+    object::call_method(
+        &object::local(&r#monkeypatch, "monkeypatch"),
+        "setattr",
+        Args::new(
+            vec![
+                object::name("backend.settings.settings"),
+                object::str_("ollama_api_key"),
+                object::str_("private-key"),
+            ],
+            vec![],
+        ),
+    );
+    object::call_method(
+        &object::local(&r#monkeypatch, "monkeypatch"),
+        "setenv",
+        Args::new(
+            vec![
+                object::str_("OLLAMA_BASE_URL"),
+                object::str_("https://ollama.example/v1"),
+            ],
+            vec![],
+        ),
+    );
+    object::call_method(
+        &object::local(&r#monkeypatch, "monkeypatch"),
+        "setenv",
+        Args::new(
+            vec![object::str_("OLLAMA_API_KEY"), object::str_("private-key")],
+            vec![],
+        ),
+    );
+    r#response = object::call_method(
+        &object::local(&r#client, "client"),
+        "delete",
+        Args::new(
+            vec![object::str_("/provider-routing/ollama/config")],
+            vec![],
+        ),
+    );
+    object::assert_(
+        &object::cmp_eq(
+            &object::getattr(&object::local(&r#response, "response"), "status_code"),
+            &Object::Int(200),
+        ),
+        "unit/test_provider_routing_handler.py:340",
+        None,
+    );
+    object::assert_(
+        &object::cmp_eq(
+            &object::call_method(
+                &object::local(&r#response, "response"),
+                "json",
+                Args::new(vec![], vec![]),
+            ),
+            &object::dict(vec![
+                (object::str_("configured"), Object::Bool(false)),
+                (
+                    object::str_("base_url"),
+                    object::str_("http://127.0.0.1:11434"),
+                ),
+                (object::str_("api_key_configured"), Object::Bool(false)),
+                (object::str_("api_key_masked"), object::str_("")),
+            ]),
+        ),
+        "unit/test_provider_routing_handler.py:341",
+        None,
+    );
+    object::assert_(
+        &object::not_in(
+            &object::str_("OLLAMA_BASE_URL"),
+            &object::call_method(
+                &object::local(&r#env_file, "env_file"),
+                "read_text",
+                Args::new(vec![], vec![]),
+            ),
+        ),
+        "unit/test_provider_routing_handler.py:347",
+        None,
+    );
+    object::assert_(
+        &object::not_in(
+            &object::str_("OLLAMA_API_KEY"),
+            &object::call_method(
+                &object::local(&r#env_file, "env_file"),
+                "read_text",
+                Args::new(vec![], vec![]),
+            ),
+        ),
+        "unit/test_provider_routing_handler.py:348",
+        None,
+    );
+    object::assert_(
+        &object::not_in(
+            &object::str_("OLLAMA_BASE_URL"),
+            &object::name("os.environ"),
+        ),
+        "unit/test_provider_routing_handler.py:349",
+        None,
+    );
+    object::assert_(
+        &object::not_in(&object::str_("OLLAMA_API_KEY"), &object::name("os.environ")),
+        "unit/test_provider_routing_handler.py:350",
+        None,
+    );
+    Object::None
+}
+
 fn r#test_ollama_config_api_rejects_invalid_endpoint(__args: Args) -> Object {
     let mut r#client = __args.bind(0, "client", None);
     let mut r#base_url = __args.bind(1, "base_url", None);
@@ -1014,7 +1171,7 @@ fn r#test_ollama_config_api_rejects_invalid_endpoint(__args: Args) -> Object {
             &object::getattr(&object::local(&r#response, "response"), "status_code"),
             &Object::Int(400),
         ),
-        "unit/test_provider_routing_handler.py:332",
+        "unit/test_provider_routing_handler.py:363",
         None,
     );
     Object::None
@@ -1087,7 +1244,7 @@ fn r#test_ollama_test_endpoint_reports_model_catalog(__args: Args) -> Object {
             &object::getattr(&object::local(&r#response, "response"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_provider_routing_handler.py:352",
+        "unit/test_provider_routing_handler.py:383",
         None,
     );
     object::assert_(
@@ -1102,7 +1259,7 @@ fn r#test_ollama_test_endpoint_reports_model_catalog(__args: Args) -> Object {
             ),
             &object::str_("ok"),
         ),
-        "unit/test_provider_routing_handler.py:353",
+        "unit/test_provider_routing_handler.py:384",
         None,
     );
     object::assert_(
@@ -1123,7 +1280,7 @@ fn r#test_ollama_test_endpoint_reports_model_catalog(__args: Args) -> Object {
             ),
             &object::str_("llama3"),
         ),
-        "unit/test_provider_routing_handler.py:354",
+        "unit/test_provider_routing_handler.py:385",
         None,
     );
     Object::None
@@ -1491,7 +1648,7 @@ fn r#TestOllamaDiscovery__test_ollama_release_tag_persists_and_allows_explicit_o
             ),
             &object::str_("v0.12.3"),
         ),
-        "unit/test_provider_routing_handler.py:454",
+        "unit/test_provider_routing_handler.py:485",
         None,
     );
     object::call_method(
@@ -1513,7 +1670,7 @@ fn r#TestOllamaDiscovery__test_ollama_release_tag_persists_and_allows_explicit_o
             ),
             &object::str_("v0.13.0"),
         ),
-        "unit/test_provider_routing_handler.py:457",
+        "unit/test_provider_routing_handler.py:488",
         None,
     );
     object::call_method(
@@ -1578,7 +1735,7 @@ fn r#TestOllamaDiscovery__test_trusted_cli_rejects_relative_path_from_path(__arg
             ),
             &Object::None,
         ),
-        "unit/test_provider_routing_handler.py:471",
+        "unit/test_provider_routing_handler.py:502",
         None,
     );
     Object::None
@@ -1630,7 +1787,7 @@ fn r#TestOllamaDiscovery__test_trusted_cli_accepts_existing_absolute_executable(
             ),
             &object::local(&r#executable, "executable"),
         ),
-        "unit/test_provider_routing_handler.py:483",
+        "unit/test_provider_routing_handler.py:514",
         None,
     );
     Object::None
@@ -1717,7 +1874,7 @@ fn r#TestOllamaDiscovery__test_host_unreachable_returns_reachable_false_not_500(
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_provider_routing_handler.py:502",
+        "unit/test_provider_routing_handler.py:533",
         None,
     );
     r#body = object::call_method(
@@ -1730,7 +1887,7 @@ fn r#TestOllamaDiscovery__test_host_unreachable_returns_reachable_false_not_500(
             &object::getitem(&object::local(&r#body, "body"), &object::str_("reachable")),
             &Object::Bool(false),
         ),
-        "unit/test_provider_routing_handler.py:504",
+        "unit/test_provider_routing_handler.py:535",
         None,
     );
     object::assert_(
@@ -1738,7 +1895,7 @@ fn r#TestOllamaDiscovery__test_host_unreachable_returns_reachable_false_not_500(
             &object::getitem(&object::local(&r#body, "body"), &object::str_("models")),
             &object::list(vec![]),
         ),
-        "unit/test_provider_routing_handler.py:505",
+        "unit/test_provider_routing_handler.py:536",
         None,
     );
     Object::None
@@ -1814,7 +1971,7 @@ fn r#TestOllamaDiscovery__test_install_ollama_applies_global_deadline(__args: Ar
                 ),
                 &Object::Int(504),
             ),
-            "unit/test_provider_routing_handler.py:530",
+            "unit/test_provider_routing_handler.py:561",
             None,
         );
         object::assert_(
@@ -1831,7 +1988,7 @@ fn r#TestOllamaDiscovery__test_install_ollama_applies_global_deadline(__args: Ar
                     ),
                 ),
             ),
-            "unit/test_provider_routing_handler.py:531",
+            "unit/test_provider_routing_handler.py:562",
             None,
         );
         Object::None
@@ -2041,7 +2198,7 @@ fn r#TestOllamaDiscovery__test_ollama_shutdown_stops_only_managed_process(__args
                 &object::name("backend.api.handlers.provider_routing._managed_ollama_process"),
                 &Object::None,
             ),
-            "unit/test_provider_routing_handler.py:586",
+            "unit/test_provider_routing_handler.py:617",
             None,
         );
         object::call_method(
@@ -2152,7 +2309,7 @@ fn r#TestOllamaDiscovery__test_install_ollama_serializes_concurrent_requests(
         ));
         object::assert_(
             &object::cmp_eq(&object::cell_get(&r#maximum, "maximum"), &Object::Int(1)),
-            "unit/test_provider_routing_handler.py:616",
+            "unit/test_provider_routing_handler.py:647",
             None,
         );
         Object::None
@@ -2227,7 +2384,7 @@ fn r#TestOllamaDiscovery__test_ollama_install_reports_ready_phase_after_readines
                 &object::getattr(&object::local(&r#result, "result"), "state"),
                 &object::str_("running"),
             ),
-            "unit/test_provider_routing_handler.py:636",
+            "unit/test_provider_routing_handler.py:667",
             None,
         );
         object::assert_(
@@ -2235,7 +2392,7 @@ fn r#TestOllamaDiscovery__test_ollama_install_reports_ready_phase_after_readines
                 &object::getattr(&object::local(&r#result, "result"), "phase"),
                 &object::str_("ready"),
             ),
-            "unit/test_provider_routing_handler.py:637",
+            "unit/test_provider_routing_handler.py:668",
             None,
         );
         object::assert_(
@@ -2243,7 +2400,7 @@ fn r#TestOllamaDiscovery__test_ollama_install_reports_ready_phase_after_readines
                 &object::name("backend.api.handlers.provider_routing._ollama_install_phase"),
                 &object::str_("ready"),
             ),
-            "unit/test_provider_routing_handler.py:638",
+            "unit/test_provider_routing_handler.py:669",
             None,
         );
         Object::None
@@ -2370,7 +2527,7 @@ fn r#TestOllamaDiscovery__test_ollama_missing_linux_runtime_uses_managed_release
                     Args::new(vec![object::local(&r#executable, "executable")], vec![]),
                 ),
             ),
-            "unit/test_provider_routing_handler.py:663",
+            "unit/test_provider_routing_handler.py:694",
             None,
         );
         object::assert_(
@@ -2378,7 +2535,7 @@ fn r#TestOllamaDiscovery__test_ollama_missing_linux_runtime_uses_managed_release
                 &object::getattr(&object::local(&r#result, "result"), "state"),
                 &object::str_("running"),
             ),
-            "unit/test_provider_routing_handler.py:664",
+            "unit/test_provider_routing_handler.py:695",
             None,
         );
         Object::None
@@ -2437,7 +2594,7 @@ fn r#TestOllamaDiscovery__test_ollama_install_cancelled_phase_is_observable(
                 &object::name("backend.api.handlers.provider_routing._ollama_install_phase"),
                 &object::str_("cancelled"),
             ),
-            "unit/test_provider_routing_handler.py:680",
+            "unit/test_provider_routing_handler.py:711",
             None,
         );
         Object::None
@@ -2502,7 +2659,7 @@ fn r#TestOllamaDiscovery__test_ollama_unexpected_failure_leaves_failed_phase(
                 &object::name("backend.api.handlers.provider_routing._ollama_install_phase"),
                 &object::str_("failed"),
             ),
-            "unit/test_provider_routing_handler.py:696",
+            "unit/test_provider_routing_handler.py:727",
             None,
         );
         Object::None
@@ -2572,7 +2729,7 @@ fn r#TestOllamaDiscovery__test_ollama_status_exposes_failed_phase_as_error(__arg
                 &object::getattr(&object::local(&r#status, "status"), "state"),
                 &object::str_("error"),
             ),
-            "unit/test_provider_routing_handler.py:715",
+            "unit/test_provider_routing_handler.py:746",
             None,
         );
         object::assert_(
@@ -2580,7 +2737,7 @@ fn r#TestOllamaDiscovery__test_ollama_status_exposes_failed_phase_as_error(__arg
                 &object::getattr(&object::local(&r#status, "status"), "phase"),
                 &object::str_("failed"),
             ),
-            "unit/test_provider_routing_handler.py:716",
+            "unit/test_provider_routing_handler.py:747",
             None,
         );
         Object::None
@@ -2904,7 +3061,7 @@ fn r#TestOllamaDiscovery__test_ollama_resume_rejects_mismatched_content_range(
                 ),
                 &Object::Int(502),
             ),
-            "unit/test_provider_routing_handler.py:811",
+            "unit/test_provider_routing_handler.py:842",
             None,
         );
         object::assert_(
@@ -2913,7 +3070,7 @@ fn r#TestOllamaDiscovery__test_ollama_resume_rejects_mismatched_content_range(
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_provider_routing_handler.py:812",
+            "unit/test_provider_routing_handler.py:843",
             None,
         );
         object::assert_(
@@ -2931,7 +3088,7 @@ fn r#TestOllamaDiscovery__test_ollama_resume_rejects_mismatched_content_range(
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_provider_routing_handler.py:813",
+            "unit/test_provider_routing_handler.py:844",
             None,
         );
         object::call_method(
@@ -3233,7 +3390,7 @@ fn r#TestOllamaDiscovery__test_ollama_download_rejects_digest_mismatch_and_clean
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_provider_routing_handler.py:897",
+            "unit/test_provider_routing_handler.py:928",
             None,
         );
         object::assert_(
@@ -3246,7 +3403,7 @@ fn r#TestOllamaDiscovery__test_ollama_download_rejects_digest_mismatch_and_clean
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_provider_routing_handler.py:898",
+            "unit/test_provider_routing_handler.py:929",
             None,
         );
         object::assert_(
@@ -3272,7 +3429,7 @@ fn r#TestOllamaDiscovery__test_ollama_download_rejects_digest_mismatch_and_clean
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_provider_routing_handler.py:899",
+            "unit/test_provider_routing_handler.py:930",
             None,
         );
         object::call_method(
@@ -3568,7 +3725,7 @@ fn r#TestOllamaDiscovery__test_ollama_download_preserves_partial_on_transport_er
                 ),
                 &object::bytes(&[112u8, 97u8, 114u8, 116u8, 105u8, 97u8, 108u8]),
             ),
-            "unit/test_provider_routing_handler.py:984",
+            "unit/test_provider_routing_handler.py:1015",
             None,
         );
         object::assert_(
@@ -3586,7 +3743,7 @@ fn r#TestOllamaDiscovery__test_ollama_download_preserves_partial_on_transport_er
                 "exists",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_provider_routing_handler.py:985",
+            "unit/test_provider_routing_handler.py:1016",
             None,
         );
         object::call_method(
@@ -3991,7 +4148,7 @@ fn r#TestOllamaDiscovery__test_ollama_download_rejects_resume_when_server_ignore
                 ),
                 &object::bytes(&[112u8, 114u8, 101u8, 102u8, 105u8, 120u8]),
             ),
-            "unit/test_provider_routing_handler.py:1090",
+            "unit/test_provider_routing_handler.py:1121",
             None,
         );
         object::assert_(
@@ -4003,7 +4160,7 @@ fn r#TestOllamaDiscovery__test_ollama_download_rejects_resume_when_server_ignore
                     (object::str_("Cache-Control"), object::str_("no-cache")),
                 ]),
             ),
-            "unit/test_provider_routing_handler.py:1091",
+            "unit/test_provider_routing_handler.py:1122",
             None,
         );
         object::call_method(
@@ -4443,7 +4600,7 @@ fn r#TestOllamaDiscovery__test_ollama_download_reads_digest_manifest_when_asset_
                     &object::str_("ollama.exe"),
                 ),
             ),
-            "unit/test_provider_routing_handler.py:1212",
+            "unit/test_provider_routing_handler.py:1243",
             None,
         );
         object::assert_(
@@ -4464,7 +4621,7 @@ fn r#TestOllamaDiscovery__test_ollama_download_reads_digest_manifest_when_asset_
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_provider_routing_handler.py:1213",
+            "unit/test_provider_routing_handler.py:1244",
             None,
         );
         object::call_method(
@@ -4595,7 +4752,7 @@ fn r#TestOllamaDiscovery__test_host_reachable_returns_models(__args: Args) -> Ob
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_provider_routing_handler.py:1238",
+        "unit/test_provider_routing_handler.py:1269",
         None,
     );
     r#body = object::call_method(
@@ -4608,7 +4765,7 @@ fn r#TestOllamaDiscovery__test_host_reachable_returns_models(__args: Args) -> Ob
             &object::getitem(&object::local(&r#body, "body"), &object::str_("reachable")),
             &Object::Bool(true),
         ),
-        "unit/test_provider_routing_handler.py:1240",
+        "unit/test_provider_routing_handler.py:1271",
         None,
     );
     object::assert_(
@@ -4630,7 +4787,7 @@ fn r#TestOllamaDiscovery__test_host_reachable_returns_models(__args: Args) -> Ob
             },
             &object::list(vec![object::str_("qwen3:8b"), object::str_("llama3.1:8b")]),
         ),
-        "unit/test_provider_routing_handler.py:1241",
+        "unit/test_provider_routing_handler.py:1272",
         None,
     );
     Object::None
@@ -4786,7 +4943,7 @@ fn r#TestOllamaDiscovery__test_terminate_ollama_process_bounds_log_task_within_b
                         &object::local(&r#confirmed, "confirmed"),
                         &Object::Bool(false),
                     ),
-                    "unit/test_provider_routing_handler.py:1279",
+                    "unit/test_provider_routing_handler.py:1310",
                     None,
                 );
                 object::assert_(
@@ -4794,12 +4951,12 @@ fn r#TestOllamaDiscovery__test_terminate_ollama_process_bounds_log_task_within_b
                         &object::getattr(&object::local(&r#fake_process, "fake_process"), "kill"),
                         "called",
                     ),
-                    "unit/test_provider_routing_handler.py:1281",
+                    "unit/test_provider_routing_handler.py:1312",
                     None,
                 );
                 object::assert_(
                     &object::lt(&object::local(&r#elapsed, "elapsed"), &Object::Float(0.5)),
-                    "unit/test_provider_routing_handler.py:1283",
+                    "unit/test_provider_routing_handler.py:1314",
                     None,
                 );
                 object::assert_(
@@ -4807,7 +4964,7 @@ fn r#TestOllamaDiscovery__test_terminate_ollama_process_bounds_log_task_within_b
                         &object::name("backend.api.handlers.provider_routing._ollama_log_task"),
                         &object::local(&r#log_task, "log_task"),
                     ),
-                    "unit/test_provider_routing_handler.py:1285",
+                    "unit/test_provider_routing_handler.py:1316",
                     None,
                 );
                 object::assert_(
@@ -4827,7 +4984,7 @@ fn r#TestOllamaDiscovery__test_terminate_ollama_process_bounds_log_task_within_b
                             )
                         }
                     },
-                    "unit/test_provider_routing_handler.py:1286",
+                    "unit/test_provider_routing_handler.py:1317",
                     None,
                 );
                 Flow::Normal
@@ -4922,7 +5079,7 @@ fn r#TestOllamaRegisteredModels__test_registered_model_mutation_requires_authent
             &object::getattr(&object::local(&r#response, "response"), "status_code"),
             &Object::Int(401),
         ),
-        "unit/test_provider_routing_handler.py:1303",
+        "unit/test_provider_routing_handler.py:1334",
         None,
     );
     object::call_method(
@@ -4960,7 +5117,7 @@ fn r#TestOllamaRegisteredModels__test_register_list_and_delete(__args: Args) -> 
             &object::getattr(&object::local(&r#create, "create"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_provider_routing_handler.py:1311",
+        "unit/test_provider_routing_handler.py:1342",
         None,
     );
     r#model_id = object::getitem(
@@ -4983,7 +5140,7 @@ fn r#TestOllamaRegisteredModels__test_register_list_and_delete(__args: Args) -> 
             ),
             &object::str_("qwen3:8b"),
         ),
-        "unit/test_provider_routing_handler.py:1313",
+        "unit/test_provider_routing_handler.py:1344",
         None,
     );
     r#listing = object::call_method(
@@ -4999,7 +5156,7 @@ fn r#TestOllamaRegisteredModels__test_register_list_and_delete(__args: Args) -> 
             &object::getattr(&object::local(&r#listing, "listing"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_provider_routing_handler.py:1316",
+        "unit/test_provider_routing_handler.py:1347",
         None,
     );
     object::assert_(
@@ -5025,7 +5182,7 @@ fn r#TestOllamaRegisteredModels__test_register_list_and_delete(__args: Args) -> 
                 vec![],
             ),
         ),
-        "unit/test_provider_routing_handler.py:1317",
+        "unit/test_provider_routing_handler.py:1348",
         None,
     );
     r#deleted = object::call_method(
@@ -5044,7 +5201,7 @@ fn r#TestOllamaRegisteredModels__test_register_list_and_delete(__args: Args) -> 
             &object::getattr(&object::local(&r#deleted, "deleted"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_provider_routing_handler.py:1320",
+        "unit/test_provider_routing_handler.py:1351",
         None,
     );
     r#listing_after = object::call_method(
@@ -5078,7 +5235,7 @@ fn r#TestOllamaRegisteredModels__test_register_list_and_delete(__args: Args) -> 
                 vec![],
             ),
         ),
-        "unit/test_provider_routing_handler.py:1322",
+        "unit/test_provider_routing_handler.py:1353",
         None,
     );
     Object::None
@@ -5104,7 +5261,7 @@ fn r#TestOllamaRegisteredModels__test_register_empty_tag_returns_400(__args: Arg
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(400),
         ),
-        "unit/test_provider_routing_handler.py:1327",
+        "unit/test_provider_routing_handler.py:1358",
         None,
     );
     Object::None
@@ -5141,7 +5298,7 @@ fn r#TestOllamaRegisteredModels__test_register_duplicate_tag_returns_409(__args:
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(409),
         ),
-        "unit/test_provider_routing_handler.py:1335",
+        "unit/test_provider_routing_handler.py:1366",
         None,
     );
     Object::None
@@ -5184,7 +5341,7 @@ fn r#TestLlamaCppAndHuggingFace__test_confirmation_evidence_is_canonical_and_par
             &object::local(&r#serialized, "serialized"),
             &object::str_("{\"seed\":7,\"temperature\":0.2}"),
         ),
-        "unit/test_provider_routing_handler.py:1346",
+        "unit/test_provider_routing_handler.py:1377",
         None,
     );
     object::assert_(
@@ -5218,7 +5375,7 @@ fn r#TestLlamaCppAndHuggingFace__test_confirmation_evidence_is_canonical_and_par
                 Args::new(vec![], vec![]),
             ),
         ),
-        "unit/test_provider_routing_handler.py:1347",
+        "unit/test_provider_routing_handler.py:1378",
         None,
     );
     let __values31 = object::unpack(
@@ -5245,7 +5402,7 @@ fn r#TestLlamaCppAndHuggingFace__test_confirmation_evidence_is_canonical_and_par
             &object::local(&r#changed, "changed"),
             &object::local(&r#evidence, "evidence"),
         ),
-        "unit/test_provider_routing_handler.py:1358",
+        "unit/test_provider_routing_handler.py:1389",
         None,
     );
     Object::None
@@ -5257,6 +5414,7 @@ fn r#TestLlamaCppAndHuggingFace__test_llamacpp_status_uses_suggested_endpoint_wi
     let mut self__ = __args.bind(0, "self", None);
     let mut r#client = __args.bind(1, "client", None);
     let mut r#monkeypatch = __args.bind(2, "monkeypatch", None);
+    let mut r#managed = Object::Unbound;
     let mut r#response = Object::Unbound;
     object::call_method(
         &object::local(&r#monkeypatch, "monkeypatch"),
@@ -5267,12 +5425,36 @@ fn r#TestLlamaCppAndHuggingFace__test_llamacpp_status_uses_suggested_endpoint_wi
         ),
     );
     object::call_method(
-        &object::name("builtins.object"),
-        "__setattr__",
+        &object::local(&r#monkeypatch, "monkeypatch"),
+        "setattr",
         Args::new(
             vec![
                 object::name("backend.settings.settings"),
                 object::str_("llamacpp_base_url"),
+                Object::None,
+            ],
+            vec![],
+        ),
+    );
+    object::call_method(
+        &object::local(&r#monkeypatch, "monkeypatch"),
+        "setattr",
+        Args::new(
+            vec![
+                object::name("backend.settings.settings"),
+                object::str_("llamacpp_api_key"),
+                Object::None,
+            ],
+            vec![],
+        ),
+    );
+    object::call_method(
+        &object::local(&r#monkeypatch, "monkeypatch"),
+        "setattr",
+        Args::new(
+            vec![
+                object::name("backend.settings.settings"),
+                object::str_("llamacpp_model"),
                 Object::None,
             ],
             vec![],
@@ -5291,7 +5473,7 @@ fn r#TestLlamaCppAndHuggingFace__test_llamacpp_status_uses_suggested_endpoint_wi
             &object::getattr(&object::local(&r#response, "response"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_provider_routing_handler.py:1369",
+        "unit/test_provider_routing_handler.py:1402",
         None,
     );
     object::assert_(
@@ -5306,7 +5488,22 @@ fn r#TestLlamaCppAndHuggingFace__test_llamacpp_status_uses_suggested_endpoint_wi
             ),
             &Object::Bool(false),
         ),
-        "unit/test_provider_routing_handler.py:1370",
+        "unit/test_provider_routing_handler.py:1403",
+        None,
+    );
+    object::assert_(
+        &object::is(
+            &object::getitem(
+                &object::call_method(
+                    &object::local(&r#response, "response"),
+                    "json",
+                    Args::new(vec![], vec![]),
+                ),
+                &object::str_("config_saved"),
+            ),
+            &Object::Bool(false),
+        ),
+        "unit/test_provider_routing_handler.py:1404",
         None,
     );
     object::assert_(
@@ -5321,7 +5518,61 @@ fn r#TestLlamaCppAndHuggingFace__test_llamacpp_status_uses_suggested_endpoint_wi
             ),
             &object::str_("http://127.0.0.1:18080/v1"),
         ),
-        "unit/test_provider_routing_handler.py:1371",
+        "unit/test_provider_routing_handler.py:1405",
+        None,
+    );
+    object::call_method(
+        &object::local(&r#monkeypatch, "monkeypatch"),
+        "setenv",
+        Args::new(
+            vec![object::str_("LLAMACPP_MODE"), object::str_("managed")],
+            vec![],
+        ),
+    );
+    r#managed = object::call_method(
+        &object::local(&r#client, "client"),
+        "get",
+        Args::new(
+            vec![object::str_("/provider-routing/llamacpp/status")],
+            vec![],
+        ),
+    );
+    object::assert_(
+        &object::cmp_eq(
+            &object::getattr(&object::local(&r#managed, "managed"), "status_code"),
+            &Object::Int(200),
+        ),
+        "unit/test_provider_routing_handler.py:1409",
+        None,
+    );
+    object::assert_(
+        &object::is(
+            &object::getitem(
+                &object::call_method(
+                    &object::local(&r#managed, "managed"),
+                    "json",
+                    Args::new(vec![], vec![]),
+                ),
+                &object::str_("configured"),
+            ),
+            &Object::Bool(true),
+        ),
+        "unit/test_provider_routing_handler.py:1410",
+        None,
+    );
+    object::assert_(
+        &object::is(
+            &object::getitem(
+                &object::call_method(
+                    &object::local(&r#managed, "managed"),
+                    "json",
+                    Args::new(vec![], vec![]),
+                ),
+                &object::str_("config_saved"),
+            ),
+            &Object::Bool(false),
+        ),
+        "unit/test_provider_routing_handler.py:1411",
         None,
     );
     Object::None
@@ -5416,7 +5667,7 @@ fn r#TestLlamaCppAndHuggingFace__test_llamacpp_connection_test_reports_empty_cat
             &object::getattr(&object::local(&r#result, "result"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_provider_routing_handler.py:1387",
+        "unit/test_provider_routing_handler.py:1427",
         None,
     );
     object::assert_(
@@ -5432,7 +5683,7 @@ fn r#TestLlamaCppAndHuggingFace__test_llamacpp_connection_test_reports_empty_cat
                 (object::str_("detail"), Object::None),
             ]),
         ),
-        "unit/test_provider_routing_handler.py:1388",
+        "unit/test_provider_routing_handler.py:1428",
         None,
     );
     Object::None
@@ -5539,7 +5790,7 @@ fn r#TestLlamaCppAndHuggingFace__test_llamacpp_discovery_uses_openai_models_endp
             &object::getattr(&object::local(&r#response, "response"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_provider_routing_handler.py:1407",
+        "unit/test_provider_routing_handler.py:1447",
         None,
     );
     object::assert_(
@@ -5560,32 +5811,30 @@ fn r#TestLlamaCppAndHuggingFace__test_llamacpp_discovery_uses_openai_models_endp
                 ),
             ]),
         ),
-        "unit/test_provider_routing_handler.py:1408",
+        "unit/test_provider_routing_handler.py:1448",
         None,
     );
-    object::call_method(
-        &object::getattr(&object::local(&r#mock_ctx, "mock_ctx"), "get"),
-        "assert_awaited_once",
-        Args::new(vec![], vec![]),
-    );
     object::assert_(
-        &object::is_not(
+        &object::cmp_eq(
             &object::getattr(
                 &object::getattr(&object::local(&r#mock_ctx, "mock_ctx"), "get"),
-                "await_args",
+                "await_count",
             ),
-            &Object::None,
+            &Object::Int(2),
         ),
-        "unit/test_provider_routing_handler.py:1413",
+        "unit/test_provider_routing_handler.py:1452",
         None,
     );
     object::assert_(
         &object::call_method(
             &object::getitem(
                 &object::getattr(
-                    &object::getattr(
-                        &object::getattr(&object::local(&r#mock_ctx, "mock_ctx"), "get"),
-                        "await_args",
+                    &object::getitem(
+                        &object::getattr(
+                            &object::getattr(&object::local(&r#mock_ctx, "mock_ctx"), "get"),
+                            "await_args_list",
+                        ),
+                        &Object::Int(0),
                     ),
                     "args",
                 ),
@@ -5594,7 +5843,380 @@ fn r#TestLlamaCppAndHuggingFace__test_llamacpp_discovery_uses_openai_models_endp
             "endswith",
             Args::new(vec![object::str_("/v1/models")], vec![]),
         ),
-        "unit/test_provider_routing_handler.py:1414",
+        "unit/test_provider_routing_handler.py:1453",
+        None,
+    );
+    object::assert_(
+        &object::call_method(
+            &object::getitem(
+                &object::getattr(
+                    &object::getitem(
+                        &object::getattr(
+                            &object::getattr(&object::local(&r#mock_ctx, "mock_ctx"), "get"),
+                            "await_args_list",
+                        ),
+                        &Object::Int(1),
+                    ),
+                    "args",
+                ),
+                &Object::Int(0),
+            ),
+            "endswith",
+            Args::new(vec![object::str_("/props")], vec![]),
+        ),
+        "unit/test_provider_routing_handler.py:1454",
+        None,
+    );
+    Object::None
+}
+
+fn r#TestLlamaCppAndHuggingFace__test_llamacpp_discovery_uses_loaded_model_path_for_display_name(
+    __args: Args,
+) -> Object {
+    let mut self__ = __args.bind(0, "self", None);
+    let mut r#client = __args.bind(1, "client", None);
+    let mut r#context = Object::Unbound;
+    let mut r#mock_httpx = Object::Unbound;
+    let mut r#models_response = Object::Unbound;
+    let mut r#props_response = Object::Unbound;
+    let mut r#response = Object::Unbound;
+    r#models_response = object::call(
+        &object::name("unittest.mock.MagicMock"),
+        Args::new(vec![], vec![]),
+    );
+    object::setattr(
+        &object::local(&r#models_response, "models_response"),
+        "raise_for_status",
+        object::call(
+            &object::name("unittest.mock.MagicMock"),
+            Args::new(vec![], vec![]),
+        ),
+    );
+    object::setattr(
+        &object::getattr(
+            &object::local(&r#models_response, "models_response"),
+            "json",
+        ),
+        "return_value",
+        object::dict(vec![(
+            object::str_("data"),
+            object::list(vec![object::dict(vec![(
+                object::str_("id"),
+                object::str_("qwen-local"),
+            )])]),
+        )]),
+    );
+    r#props_response = object::call(
+        &object::name("unittest.mock.MagicMock"),
+        Args::new(vec![], vec![]),
+    );
+    object::setattr(
+        &object::local(&r#props_response, "props_response"),
+        "status_code",
+        Object::Int(200),
+    );
+    object::setattr(
+        &object::getattr(&object::local(&r#props_response, "props_response"), "json"),
+        "return_value",
+        object::dict(vec![(
+            object::str_("model_path"),
+            object::str_("/data/models/gemma-3-1b-it-Q4_K_M.gguf"),
+        )]),
+    );
+    let __manager37 = object::call(
+        &object::name("unittest.mock.patch"),
+        Args::new(vec![object::str_("httpx.AsyncClient")], vec![]),
+    );
+    let __flow = object::with(&__manager37, |__entered36| {
+        r#mock_httpx = __entered36;
+        r#context = object::call(
+            &object::name("unittest.mock.AsyncMock"),
+            Args::new(vec![], vec![]),
+        );
+        object::setattr(
+            &object::local(&r#context, "context"),
+            "__aenter__",
+            object::call(
+                &object::name("unittest.mock.AsyncMock"),
+                Args::new(
+                    vec![],
+                    vec![("return_value", object::local(&r#context, "context"))],
+                ),
+            ),
+        );
+        object::setattr(
+            &object::local(&r#context, "context"),
+            "__aexit__",
+            object::call(
+                &object::name("unittest.mock.AsyncMock"),
+                Args::new(vec![], vec![("return_value", Object::Bool(false))]),
+            ),
+        );
+        object::setattr(
+            &object::local(&r#context, "context"),
+            "get",
+            object::call(
+                &object::name("unittest.mock.AsyncMock"),
+                Args::new(
+                    vec![],
+                    vec![(
+                        "side_effect",
+                        object::list(vec![
+                            object::local(&r#models_response, "models_response"),
+                            object::local(&r#props_response, "props_response"),
+                        ]),
+                    )],
+                ),
+            ),
+        );
+        object::setattr(
+            &object::local(&r#mock_httpx, "mock_httpx"),
+            "return_value",
+            object::local(&r#context, "context"),
+        );
+        r#response = object::call_method(
+            &object::local(&r#client, "client"),
+            "get",
+            Args::new(
+                vec![object::str_("/provider-routing/llamacpp/models")],
+                vec![],
+            ),
+        );
+        Flow::Normal
+    });
+    match __flow {
+        Flow::Return(__v) => return __v,
+        Flow::Break => {}
+        Flow::Continue => {}
+        Flow::Normal => {}
+    }
+    object::assert_(
+        &object::cmp_eq(
+            &object::getattr(&object::local(&r#response, "response"), "status_code"),
+            &Object::Int(200),
+        ),
+        "unit/test_provider_routing_handler.py:1476",
+        None,
+    );
+    object::assert_(
+        &object::cmp_eq(
+            &object::call_method(
+                &object::local(&r#response, "response"),
+                "json",
+                Args::new(vec![], vec![]),
+            ),
+            &object::dict(vec![
+                (object::str_("reachable"), Object::Bool(true)),
+                (
+                    object::str_("models"),
+                    object::list(vec![object::dict(vec![
+                        (object::str_("id"), object::str_("qwen-local")),
+                        (
+                            object::str_("name"),
+                            object::str_("gemma-3-1b-it-Q4_K_M.gguf"),
+                        ),
+                    ])]),
+                ),
+            ]),
+        ),
+        "unit/test_provider_routing_handler.py:1477",
+        None,
+    );
+    object::assert_(
+        &object::cmp_eq(
+            &object::getattr(
+                &object::getattr(&object::local(&r#context, "context"), "get"),
+                "await_count",
+            ),
+            &Object::Int(2),
+        ),
+        "unit/test_provider_routing_handler.py:1481",
+        None,
+    );
+    object::assert_(
+        &object::call_method(
+            &object::getitem(
+                &object::getattr(
+                    &object::getitem(
+                        &object::getattr(
+                            &object::getattr(&object::local(&r#context, "context"), "get"),
+                            "await_args_list",
+                        ),
+                        &Object::Int(0),
+                    ),
+                    "args",
+                ),
+                &Object::Int(0),
+            ),
+            "endswith",
+            Args::new(vec![object::str_("/v1/models")], vec![]),
+        ),
+        "unit/test_provider_routing_handler.py:1482",
+        None,
+    );
+    object::assert_(
+        &object::call_method(
+            &object::getitem(
+                &object::getattr(
+                    &object::getitem(
+                        &object::getattr(
+                            &object::getattr(&object::local(&r#context, "context"), "get"),
+                            "await_args_list",
+                        ),
+                        &Object::Int(1),
+                    ),
+                    "args",
+                ),
+                &Object::Int(0),
+            ),
+            "endswith",
+            Args::new(vec![object::str_("/props")], vec![]),
+        ),
+        "unit/test_provider_routing_handler.py:1483",
+        None,
+    );
+    Object::None
+}
+
+fn r#TestLlamaCppAndHuggingFace__test_llamacpp_discovery_falls_back_when_props_is_unavailable(
+    __args: Args,
+) -> Object {
+    let mut self__ = __args.bind(0, "self", None);
+    let mut r#client = __args.bind(1, "client", None);
+    let mut r#context = Object::Unbound;
+    let mut r#mock_httpx = Object::Unbound;
+    let mut r#models_response = Object::Unbound;
+    let mut r#props_response = Object::Unbound;
+    let mut r#response = Object::Unbound;
+    r#models_response = object::call(
+        &object::name("unittest.mock.MagicMock"),
+        Args::new(vec![], vec![]),
+    );
+    object::setattr(
+        &object::local(&r#models_response, "models_response"),
+        "raise_for_status",
+        object::call(
+            &object::name("unittest.mock.MagicMock"),
+            Args::new(vec![], vec![]),
+        ),
+    );
+    object::setattr(
+        &object::getattr(
+            &object::local(&r#models_response, "models_response"),
+            "json",
+        ),
+        "return_value",
+        object::dict(vec![(
+            object::str_("data"),
+            object::list(vec![object::dict(vec![(
+                object::str_("id"),
+                object::str_("model-id"),
+            )])]),
+        )]),
+    );
+    r#props_response = object::call(
+        &object::name("unittest.mock.MagicMock"),
+        Args::new(vec![], vec![]),
+    );
+    object::setattr(
+        &object::local(&r#props_response, "props_response"),
+        "status_code",
+        Object::Int(404),
+    );
+    let __manager39 = object::call(
+        &object::name("unittest.mock.patch"),
+        Args::new(vec![object::str_("httpx.AsyncClient")], vec![]),
+    );
+    let __flow = object::with(&__manager39, |__entered38| {
+        r#mock_httpx = __entered38;
+        r#context = object::call(
+            &object::name("unittest.mock.AsyncMock"),
+            Args::new(vec![], vec![]),
+        );
+        object::setattr(
+            &object::local(&r#context, "context"),
+            "__aenter__",
+            object::call(
+                &object::name("unittest.mock.AsyncMock"),
+                Args::new(
+                    vec![],
+                    vec![("return_value", object::local(&r#context, "context"))],
+                ),
+            ),
+        );
+        object::setattr(
+            &object::local(&r#context, "context"),
+            "__aexit__",
+            object::call(
+                &object::name("unittest.mock.AsyncMock"),
+                Args::new(vec![], vec![("return_value", Object::Bool(false))]),
+            ),
+        );
+        object::setattr(
+            &object::local(&r#context, "context"),
+            "get",
+            object::call(
+                &object::name("unittest.mock.AsyncMock"),
+                Args::new(
+                    vec![],
+                    vec![(
+                        "side_effect",
+                        object::list(vec![
+                            object::local(&r#models_response, "models_response"),
+                            object::local(&r#props_response, "props_response"),
+                        ]),
+                    )],
+                ),
+            ),
+        );
+        object::setattr(
+            &object::local(&r#mock_httpx, "mock_httpx"),
+            "return_value",
+            object::local(&r#context, "context"),
+        );
+        r#response = object::call_method(
+            &object::local(&r#client, "client"),
+            "get",
+            Args::new(
+                vec![object::str_("/provider-routing/llamacpp/models")],
+                vec![],
+            ),
+        );
+        Flow::Normal
+    });
+    match __flow {
+        Flow::Return(__v) => return __v,
+        Flow::Break => {}
+        Flow::Continue => {}
+        Flow::Normal => {}
+    }
+    object::assert_(
+        &object::cmp_eq(
+            &object::getattr(&object::local(&r#response, "response"), "status_code"),
+            &Object::Int(200),
+        ),
+        "unit/test_provider_routing_handler.py:1502",
+        None,
+    );
+    object::assert_(
+        &object::cmp_eq(
+            &object::call_method(
+                &object::local(&r#response, "response"),
+                "json",
+                Args::new(vec![], vec![]),
+            ),
+            &object::dict(vec![
+                (object::str_("reachable"), Object::Bool(true)),
+                (
+                    object::str_("models"),
+                    object::list(vec![object::dict(vec![
+                        (object::str_("id"), object::str_("model-id")),
+                        (object::str_("name"), object::str_("model-id")),
+                    ])]),
+                ),
+            ]),
+        ),
+        "unit/test_provider_routing_handler.py:1503",
         None,
     );
     Object::None
@@ -5639,12 +6261,12 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_catalog_is_shared_by_runtimes(
             ),
         ])]),
     );
-    let __manager37 = object::call(
+    let __manager41 = object::call(
         &object::name("unittest.mock.patch"),
         Args::new(vec![object::str_("httpx.AsyncClient")], vec![]),
     );
-    let __flow = object::with(&__manager37, |__entered36| {
-        r#mock_httpx = __entered36;
+    let __flow = object::with(&__manager41, |__entered40| {
+        r#mock_httpx = __entered40;
         r#mock_ctx = object::call(
             &object::name("unittest.mock.AsyncMock"),
             Args::new(vec![], vec![]),
@@ -5737,7 +6359,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_catalog_is_shared_by_runtimes(
                     && object::truthy(&object::cmp_eq(&__c2, &__c3)),
             )
         },
-        "unit/test_provider_routing_handler.py:1440",
+        "unit/test_provider_routing_handler.py:1532",
         None,
     );
     object::assert_(
@@ -5758,7 +6380,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_catalog_is_shared_by_runtimes(
             ),
             &object::str_("llamacpp"),
         ),
-        "unit/test_provider_routing_handler.py:1441",
+        "unit/test_provider_routing_handler.py:1533",
         None,
     );
     object::assert_(
@@ -5779,7 +6401,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_catalog_is_shared_by_runtimes(
             ),
             &object::str_("ollama"),
         ),
-        "unit/test_provider_routing_handler.py:1442",
+        "unit/test_provider_routing_handler.py:1534",
         None,
     );
     object::assert_(
@@ -5800,7 +6422,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_catalog_is_shared_by_runtimes(
             ),
             &object::str_("dmr"),
         ),
-        "unit/test_provider_routing_handler.py:1443",
+        "unit/test_provider_routing_handler.py:1535",
         None,
     );
     object::assert_(
@@ -5811,7 +6433,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_catalog_is_shared_by_runtimes(
             ),
             &Object::Int(3),
         ),
-        "unit/test_provider_routing_handler.py:1444",
+        "unit/test_provider_routing_handler.py:1536",
         None,
     );
     object::assert_(
@@ -5831,7 +6453,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_catalog_is_shared_by_runtimes(
                 &object::str_("params"),
             ),
         ),
-        "unit/test_provider_routing_handler.py:1445",
+        "unit/test_provider_routing_handler.py:1537",
         None,
     );
     Object::None
@@ -5858,7 +6480,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_catalog_rejects_unknown_runtim
             &object::getattr(&object::local(&r#response, "response"), "status_code"),
             &Object::Int(400),
         ),
-        "unit/test_provider_routing_handler.py:1452",
+        "unit/test_provider_routing_handler.py:1544",
         None,
     );
     Object::None
@@ -5885,7 +6507,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_metadata_rejects_invalid_repo(
             &object::getattr(&object::local(&r#response, "response"), "status_code"),
             &Object::Int(400),
         ),
-        "unit/test_provider_routing_handler.py:1459",
+        "unit/test_provider_routing_handler.py:1551",
         None,
     );
     Object::None
@@ -5933,12 +6555,12 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_metadata_exposes_compatibility
             (object::str_("siblings"), object::list(vec![])),
         ]),
     );
-    let __manager39 = object::call(
+    let __manager43 = object::call(
         &object::name("unittest.mock.patch"),
         Args::new(vec![object::str_("httpx.AsyncClient")], vec![]),
     );
-    let __flow = object::with(&__manager39, |__entered38| {
-        r#mock_httpx = __entered38;
+    let __flow = object::with(&__manager43, |__entered42| {
+        r#mock_httpx = __entered42;
         r#mock_ctx = object::call(
             &object::name("unittest.mock.AsyncMock"),
             Args::new(vec![], vec![]),
@@ -6004,7 +6626,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_metadata_exposes_compatibility
             &object::getattr(&object::local(&r#response, "response"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_provider_routing_handler.py:1484",
+        "unit/test_provider_routing_handler.py:1576",
         None,
     );
     object::assert_(
@@ -6015,7 +6637,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_metadata_exposes_compatibility
             ),
             &Object::None,
         ),
-        "unit/test_provider_routing_handler.py:1485",
+        "unit/test_provider_routing_handler.py:1577",
         None,
     );
     object::assert_(
@@ -6032,7 +6654,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_metadata_exposes_compatibility
             ),
             &object::dict(vec![(object::str_("blobs"), object::str_("true"))]),
         ),
-        "unit/test_provider_routing_handler.py:1486",
+        "unit/test_provider_routing_handler.py:1578",
         None,
     );
     object::assert_(
@@ -6047,7 +6669,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_metadata_exposes_compatibility
             ),
             &object::str_("org"),
         ),
-        "unit/test_provider_routing_handler.py:1487",
+        "unit/test_provider_routing_handler.py:1579",
         None,
     );
     object::assert_(
@@ -6062,7 +6684,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_metadata_exposes_compatibility
             ),
             &object::str_("transformers"),
         ),
-        "unit/test_provider_routing_handler.py:1488",
+        "unit/test_provider_routing_handler.py:1580",
         None,
     );
     object::assert_(
@@ -6077,7 +6699,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_metadata_exposes_compatibility
             ),
             &object::str_("q4_k_m"),
         ),
-        "unit/test_provider_routing_handler.py:1489",
+        "unit/test_provider_routing_handler.py:1581",
         None,
     );
     object::assert_(
@@ -6092,7 +6714,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_metadata_exposes_compatibility
             ),
             &Object::Int(8192),
         ),
-        "unit/test_provider_routing_handler.py:1490",
+        "unit/test_provider_routing_handler.py:1582",
         None,
     );
     Object::None
@@ -6141,12 +6763,12 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_file_metadata_requests_revisio
                 ])]),
             )]),
         );
-        let __manager42 = object::call(
+        let __manager46 = object::call(
             &object::name("unittest.mock.patch"),
             Args::new(vec![object::str_("httpx.AsyncClient")], vec![]),
         );
-        let __flow = object::with(&__manager42, |__entered40| {
-            r#mock_httpx = __entered40;
+        let __flow = object::with(&__manager46, |__entered44| {
+            r#mock_httpx = __entered44;
             r#mock_ctx = object::call(
                 &object::name("unittest.mock.AsyncMock"),
                 Args::new(vec![], vec![]),
@@ -6189,7 +6811,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_file_metadata_requests_revisio
                 "return_value",
                 object::local(&r#mock_ctx, "mock_ctx"),
             );
-            let __values41 = object::unpack(
+            let __values45 = object::unpack(
                 &object::await_(object::call(
                     &object::name(
                         "backend.api.handlers.provider_routing._huggingface_file_metadata",
@@ -6205,8 +6827,8 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_file_metadata_requests_revisio
                 )),
                 2,
             );
-            r#digest = __values41[0].clone();
-            r#size = __values41[1].clone();
+            r#digest = __values45[0].clone();
+            r#size = __values45[1].clone();
             Flow::Normal
         });
         match __flow {
@@ -6220,12 +6842,12 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_file_metadata_requests_revisio
                 &object::local(&r#digest, "digest"),
                 &object::mul(&object::str_("a"), &Object::Int(64)),
             ),
-            "unit/test_provider_routing_handler.py:1521",
+            "unit/test_provider_routing_handler.py:1613",
             None,
         );
         object::assert_(
             &object::cmp_eq(&object::local(&r#size, "size"), &Object::Int(123)),
-            "unit/test_provider_routing_handler.py:1522",
+            "unit/test_provider_routing_handler.py:1614",
             None,
         );
         object::assert_(
@@ -6236,7 +6858,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_file_metadata_requests_revisio
                 ),
                 &Object::None,
             ),
-            "unit/test_provider_routing_handler.py:1523",
+            "unit/test_provider_routing_handler.py:1615",
             None,
         );
         object::assert_(
@@ -6256,7 +6878,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_file_metadata_requests_revisio
                     (object::str_("blobs"), object::str_("true")),
                 ]),
             ),
-            "unit/test_provider_routing_handler.py:1524",
+            "unit/test_provider_routing_handler.py:1616",
             None,
         );
         Object::None
@@ -6288,12 +6910,12 @@ fn r#TestLlamaCppAndHuggingFace__test_local_executor_requires_desktop_bridge_tok
             vec![],
         ),
     );
-    let __manager44 = object::call(
+    let __manager48 = object::call(
         &object::name("pytest.raises"),
         Args::new(vec![object::name("fastapi.HTTPException")], vec![]),
     );
-    let __flow = object::with(&__manager44, |__entered43| {
-        r#error = __entered43;
+    let __flow = object::with(&__manager48, |__entered47| {
+        r#error = __entered47;
         object::call(
             &object::name("backend.api.handlers.provider_routing._require_desktop_bridge"),
             Args::new(vec![Object::None], vec![]),
@@ -6314,7 +6936,7 @@ fn r#TestLlamaCppAndHuggingFace__test_local_executor_requires_desktop_bridge_tok
             ),
             &Object::Int(403),
         ),
-        "unit/test_provider_routing_handler.py:1541",
+        "unit/test_provider_routing_handler.py:1633",
         None,
     );
     Object::None
@@ -6345,7 +6967,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_download_rejects_path_traversa
             &object::getattr(&object::local(&r#response, "response"), "status_code"),
             &Object::Int(400),
         ),
-        "unit/test_provider_routing_handler.py:1551",
+        "unit/test_provider_routing_handler.py:1643",
         None,
     );
     Object::None
@@ -6380,7 +7002,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_download_rejects_absolute_or_a
             &object::getattr(&object::local(&r#response, "response"), "status_code"),
             &Object::Int(400),
         ),
-        "unit/test_provider_routing_handler.py:1564",
+        "unit/test_provider_routing_handler.py:1656",
         None,
     );
     Object::None
@@ -6411,7 +7033,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_download_cancel_rejects_path_t
             &object::getattr(&object::local(&r#response, "response"), "status_code"),
             &Object::Int(400),
         ),
-        "unit/test_provider_routing_handler.py:1574",
+        "unit/test_provider_routing_handler.py:1666",
         None,
     );
     Object::None
@@ -6520,7 +7142,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_cancel_waits_for_download_lock
                         "is_set",
                         Args::new(vec![], vec![]),
                     ),
-                    "unit/test_provider_routing_handler.py:1603",
+                    "unit/test_provider_routing_handler.py:1695",
                     None,
                 );
                 object::assert_(
@@ -6529,7 +7151,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_cancel_waits_for_download_lock
                         "done",
                         Args::new(vec![], vec![]),
                     )),
-                    "unit/test_provider_routing_handler.py:1604",
+                    "unit/test_provider_routing_handler.py:1696",
                     None,
                 );
                 object::call_method(
@@ -6584,7 +7206,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_cancel_waits_for_download_lock
                     (object::str_("status"), object::str_("cancelled")),
                 ]),
             ),
-            "unit/test_provider_routing_handler.py:1611",
+            "unit/test_provider_routing_handler.py:1703",
             None,
         );
         object::assert_(
@@ -6593,7 +7215,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_cancel_waits_for_download_lock
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_provider_routing_handler.py:1612",
+            "unit/test_provider_routing_handler.py:1704",
             None,
         );
         Object::None
@@ -6648,12 +7270,12 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_download_rejects_duplicate_act
         );
         let __outcome = object::catch(|| {
             let __flow = match object::catch(|| {
-                let __manager46 = object::call(
+                let __manager50 = object::call(
                     &object::name("pytest.raises"),
                     Args::new(vec![object::name("fastapi.HTTPException")], vec![]),
                 );
-                let __flow = object::with(&__manager46, |__entered45| {
-                    r#error = __entered45;
+                let __flow = object::with(&__manager50, |__entered49| {
+                    r#error = __entered49;
                     object::await_(object::call(
                         &object::name(
                             "backend.api.handlers.provider_routing.download_huggingface_model",
@@ -6737,7 +7359,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_download_rejects_duplicate_act
                 ),
                 &Object::Int(409),
             ),
-            "unit/test_provider_routing_handler.py:1652",
+            "unit/test_provider_routing_handler.py:1744",
             None,
         );
         Object::None
@@ -6800,7 +7422,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_install_writes_manifest_for_se
                 vec![],
             ),
         );
-        for __item47 in object::iter(&object::tuple(vec![
+        for __item51 in object::iter(&object::tuple(vec![
             object::tuple(vec![
                 object::str_("model.Q4_K_M.gguf"),
                 object::bytes(&[119u8, 101u8, 105u8, 103u8, 104u8, 116u8, 115u8]),
@@ -6810,9 +7432,9 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_install_writes_manifest_for_se
                 object::bytes(&[112u8, 114u8, 111u8, 106u8, 101u8, 99u8, 116u8, 111u8, 114u8]),
             ]),
         ])) {
-            let __values48 = object::unpack(&__item47, 2);
-            r#name = __values48[0].clone();
-            r#content = __values48[1].clone();
+            let __values52 = object::unpack(&__item51, 2);
+            r#name = __values52[0].clone();
+            r#content = __values52[1].clone();
             object::call_method(
                 &object::div(
                     &object::local(&r#root, "root"),
@@ -6915,7 +7537,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_install_writes_manifest_for_se
                 &object::getitem(&object::local(&r#result, "result"), &object::str_("status")),
                 &object::str_("installed"),
             ),
-            "unit/test_provider_routing_handler.py:1704",
+            "unit/test_provider_routing_handler.py:1796",
             None,
         );
         r#manifest = object::getitem(
@@ -6933,7 +7555,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_install_writes_manifest_for_se
                     vec![],
                 ),
             ),
-            "unit/test_provider_routing_handler.py:1706",
+            "unit/test_provider_routing_handler.py:1798",
             None,
         );
         object::assert_(
@@ -6944,7 +7566,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_install_writes_manifest_for_se
                 ),
                 &object::str_("abc123"),
             ),
-            "unit/test_provider_routing_handler.py:1707",
+            "unit/test_provider_routing_handler.py:1799",
             None,
         );
         object::assert_(
@@ -6955,7 +7577,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_install_writes_manifest_for_se
                 ),
                 &object::str_("local-model"),
             ),
-            "unit/test_provider_routing_handler.py:1708",
+            "unit/test_provider_routing_handler.py:1800",
             None,
         );
         object::assert_(
@@ -6966,7 +7588,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_install_writes_manifest_for_se
                 ),
                 &object::str_("org"),
             ),
-            "unit/test_provider_routing_handler.py:1709",
+            "unit/test_provider_routing_handler.py:1801",
             None,
         );
         object::assert_(
@@ -6977,7 +7599,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_install_writes_manifest_for_se
                 ),
                 &object::str_("apache-2.0"),
             ),
-            "unit/test_provider_routing_handler.py:1710",
+            "unit/test_provider_routing_handler.py:1802",
             None,
         );
         object::assert_(
@@ -6988,7 +7610,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_install_writes_manifest_for_se
                 ),
                 &object::str_("llama"),
             ),
-            "unit/test_provider_routing_handler.py:1711",
+            "unit/test_provider_routing_handler.py:1803",
             None,
         );
         object::assert_(
@@ -6999,7 +7621,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_install_writes_manifest_for_se
                 ),
                 &object::str_("Q4_K_M"),
             ),
-            "unit/test_provider_routing_handler.py:1712",
+            "unit/test_provider_routing_handler.py:1804",
             None,
         );
         object::assert_(
@@ -7010,7 +7632,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_install_writes_manifest_for_se
                 ),
                 &Object::Int(8192),
             ),
-            "unit/test_provider_routing_handler.py:1713",
+            "unit/test_provider_routing_handler.py:1805",
             None,
         );
         object::assert_(
@@ -7021,14 +7643,14 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_install_writes_manifest_for_se
                 ),
                 &object::str_("provável"),
             ),
-            "unit/test_provider_routing_handler.py:1714",
+            "unit/test_provider_routing_handler.py:1806",
             None,
         );
         object::assert_(
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item49 in object::iter(&object::call(
+                    for __item53 in object::iter(&object::call(
                         &object::name("tests.json_values.as_list"),
                         Args::new(
                             vec![object::getitem(
@@ -7039,7 +7661,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_install_writes_manifest_for_se
                         ),
                     )) {
                         let mut r#item = Object::Unbound;
-                        r#item = __item49;
+                        r#item = __item53;
                         __out.push(object::getitem(
                             &object::call(
                                 &object::name("tests.json_values.as_object"),
@@ -7052,7 +7674,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_install_writes_manifest_for_se
                 },
                 &object::list(vec![object::str_("model"), object::str_("mmproj")]),
             ),
-            "unit/test_provider_routing_handler.py:1715",
+            "unit/test_provider_routing_handler.py:1807",
             None,
         );
         object::assert_(
@@ -7064,7 +7686,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_install_writes_manifest_for_se
                 "is_file",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_provider_routing_handler.py:1719",
+            "unit/test_provider_routing_handler.py:1811",
             None,
         );
         Object::None
@@ -7076,14 +7698,14 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_ollama_install_requires_alias(
 ) -> Object {
     let mut self__ = __args.bind(0, "self", None);
     object::coroutine(move || {
-        let __manager51 = object::call(
+        let __manager55 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name("fastapi.HTTPException")],
                 vec![("match", object::str_("alias"))],
             ),
         );
-        let __flow = object::with(&__manager51, |__entered50| {
+        let __flow = object::with(&__manager55, |__entered54| {
             object::await_(object::call(
                 &object::name("backend.api.handlers.provider_routing.install_huggingface_model"),
                 Args::new(
@@ -7246,14 +7868,14 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_ollama_install_requires_runtim
                 vec![],
             ),
         );
-        let __manager53 = object::call(
+        let __manager57 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name("fastapi.HTTPException")],
                 vec![("match", object::str_("readiness"))],
             ),
         );
-        let __flow = object::with(&__manager53, |__entered52| {
+        let __flow = object::with(&__manager57, |__entered56| {
             object::await_(object::call(
                 &object::name("backend.api.handlers.provider_routing.install_huggingface_model"),
                 Args::new(
@@ -7295,7 +7917,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_ollama_install_requires_runtim
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_provider_routing_handler.py:1787",
+            "unit/test_provider_routing_handler.py:1879",
             None,
         );
         Object::None
@@ -7486,7 +8108,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_ollama_failure_does_not_publis
                 ),
             ),
         );
-        let __manager57 = object::call(
+        let __manager61 = object::call(
             &object::name("unittest.mock.patch"),
             Args::new(
                 vec![object::str_("httpx.AsyncClient")],
@@ -7496,15 +8118,15 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_ollama_failure_does_not_publis
                 )],
             ),
         );
-        let __flow = object::with(&__manager57, |__entered54| {
-            let __manager56 = object::call(
+        let __flow = object::with(&__manager61, |__entered58| {
+            let __manager60 = object::call(
                 &object::name("pytest.raises"),
                 Args::new(
                     vec![object::name("fastapi.HTTPException")],
                     vec![("match", object::str_("importar o modelo"))],
                 ),
             );
-            let __flow = object::with(&__manager56, |__entered55| {
+            let __flow = object::with(&__manager60, |__entered59| {
                 object::await_(object::call(
                     &object::name(
                         "backend.api.handlers.provider_routing.install_huggingface_model",
@@ -7556,7 +8178,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_ollama_failure_does_not_publis
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_provider_routing_handler.py:1847",
+            "unit/test_provider_routing_handler.py:1939",
             None,
         );
         Object::None
@@ -7611,14 +8233,14 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_install_rejects_file_without_s
                 vec![],
             ),
         );
-        let __manager59 = object::call(
+        let __manager63 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name("fastapi.HTTPException")],
                 vec![("match", object::str_("metadados de origem ausentes"))],
             ),
         );
-        let __flow = object::with(&__manager59, |__entered58| {
+        let __flow = object::with(&__manager63, |__entered62| {
             object::await_(object::call(
                 &object::name("backend.api.handlers.provider_routing.install_huggingface_model"),
                 Args::new(
@@ -7909,7 +8531,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_start_uses_active_managed_runt
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_provider_routing_handler.py:1939",
+            "unit/test_provider_routing_handler.py:2031",
             None,
         );
         object::assert_(
@@ -7941,7 +8563,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_start_uses_active_managed_runt
                     (object::str_("jinja"), Object::Bool(false)),
                 ]),
             ),
-            "unit/test_provider_routing_handler.py:1940",
+            "unit/test_provider_routing_handler.py:2032",
             None,
         );
         object::assert_(
@@ -7952,7 +8574,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_start_uses_active_managed_runt
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_provider_routing_handler.py:1953",
+            "unit/test_provider_routing_handler.py:2045",
             None,
         );
         object::assert_(
@@ -7963,7 +8585,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_start_uses_active_managed_runt
                 ),
                 &object::str_("weights.gguf"),
             ),
-            "unit/test_provider_routing_handler.py:1954",
+            "unit/test_provider_routing_handler.py:2046",
             None,
         );
         object::assert_(
@@ -7971,7 +8593,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_start_uses_active_managed_runt
                 &object::getitem(&object::name("os.environ"), &object::str_("LLAMACPP_MODE")),
                 &object::str_("managed"),
             ),
-            "unit/test_provider_routing_handler.py:1955",
+            "unit/test_provider_routing_handler.py:2047",
             None,
         );
         object::assert_(
@@ -7986,7 +8608,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_start_uses_active_managed_runt
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_provider_routing_handler.py:1956",
+            "unit/test_provider_routing_handler.py:2048",
             None,
         );
         object::assert_(
@@ -7994,7 +8616,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_start_uses_active_managed_runt
                 &object::getattr(&object::local(&r#stop, "stop"), "await_count"),
                 &Object::Int(0),
             ),
-            "unit/test_provider_routing_handler.py:1957",
+            "unit/test_provider_routing_handler.py:2049",
             None,
         );
         Object::None
@@ -8257,14 +8879,14 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_start_restores_configuration_w
                 vec![],
             ),
         );
-        let __manager61 = object::call(
+        let __manager65 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name("fastapi.HTTPException")],
                 vec![("match", object::str_("não foi possível confirmar"))],
             ),
         );
-        let __flow = object::with(&__manager61, |__entered60| {
+        let __flow = object::with(&__manager65, |__entered64| {
             object::await_(object::call(
                 &object::name(
                     "backend.api.handlers.provider_routing.start_installed_huggingface_model",
@@ -8298,7 +8920,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_start_restores_configuration_w
                 &object::getattr(&object::local(&r#stop, "stop"), "await_count"),
                 &Object::Int(1),
             ),
-            "unit/test_provider_routing_handler.py:2017",
+            "unit/test_provider_routing_handler.py:2109",
             None,
         );
         object::assert_(
@@ -8309,7 +8931,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_start_restores_configuration_w
                 ),
                 &object::str_("http://old.local/v1"),
             ),
-            "unit/test_provider_routing_handler.py:2018",
+            "unit/test_provider_routing_handler.py:2110",
             None,
         );
         object::assert_(
@@ -8317,7 +8939,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_start_restores_configuration_w
                 &object::getitem(&object::name("os.environ"), &object::str_("LLAMACPP_MODE")),
                 &object::str_("external"),
             ),
-            "unit/test_provider_routing_handler.py:2019",
+            "unit/test_provider_routing_handler.py:2111",
             None,
         );
         object::assert_(
@@ -8329,7 +8951,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_start_restores_configuration_w
                 ),
                 &object::str_("LLAMACPP_BASE_URL=http://old.local/v1\n"),
             ),
-            "unit/test_provider_routing_handler.py:2020",
+            "unit/test_provider_routing_handler.py:2112",
             None,
         );
         Object::None
@@ -8556,14 +9178,14 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_start_removes_new_env_when_con
                 vec![],
             ),
         );
-        let __manager63 = object::call(
+        let __manager67 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name("fastapi.HTTPException")],
                 vec![("match", object::str_("não foi possível confirmar"))],
             ),
         );
-        let __flow = object::with(&__manager63, |__entered62| {
+        let __flow = object::with(&__manager67, |__entered66| {
             object::await_(object::call(
                 &object::name(
                     "backend.api.handlers.provider_routing.start_installed_huggingface_model",
@@ -8594,7 +9216,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_start_removes_new_env_when_con
                 &object::getattr(&object::local(&r#stop, "stop"), "await_count"),
                 &Object::Int(1),
             ),
-            "unit/test_provider_routing_handler.py:2077",
+            "unit/test_provider_routing_handler.py:2169",
             None,
         );
         object::assert_(
@@ -8606,7 +9228,7 @@ fn r#TestLlamaCppAndHuggingFace__test_huggingface_start_removes_new_env_when_con
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_provider_routing_handler.py:2078",
+            "unit/test_provider_routing_handler.py:2170",
             None,
         );
         Object::None
@@ -8638,7 +9260,7 @@ fn r#TestLlamaCppAndHuggingFace__test_llamacpp_install_rejects_non_official_url(
             &object::getattr(&object::local(&r#response, "response"), "status_code"),
             &Object::Int(400),
         ),
-        "unit/test_provider_routing_handler.py:2088",
+        "unit/test_provider_routing_handler.py:2180",
         None,
     );
     Object::None
@@ -8674,7 +9296,7 @@ fn r#TestLlamaCppAndHuggingFace__test_llamacpp_install_rejects_invalid_checksum(
             &object::getattr(&object::local(&r#response, "response"), "status_code"),
             &Object::Int(400),
         ),
-        "unit/test_provider_routing_handler.py:2101",
+        "unit/test_provider_routing_handler.py:2193",
         None,
     );
     Object::None
@@ -8705,7 +9327,7 @@ fn r#TestLlamaCppAndHuggingFace__test_llamacpp_install_requires_checksum(__args:
             &object::getattr(&object::local(&r#response, "response"), "status_code"),
             &Object::Int(400),
         ),
-        "unit/test_provider_routing_handler.py:2110",
+        "unit/test_provider_routing_handler.py:2202",
         None,
     );
     Object::None
@@ -8736,7 +9358,7 @@ fn r#TestLlamaCppAndHuggingFace__test_llamacpp_runtime_test_rejects_unknown_bina
             &object::getattr(&object::local(&r#response, "response"), "status_code"),
             &Object::Int(400),
         ),
-        "unit/test_provider_routing_handler.py:2120",
+        "unit/test_provider_routing_handler.py:2212",
         None,
     );
     Object::None
@@ -8771,7 +9393,7 @@ fn r#TestLlamaCppAndHuggingFace__test_llamacpp_model_confirmation_rejects_unmana
             &object::getattr(&object::local(&r#response, "response"), "status_code"),
             &Object::Int(400),
         ),
-        "unit/test_provider_routing_handler.py:2134",
+        "unit/test_provider_routing_handler.py:2226",
         None,
     );
     Object::None
@@ -8788,15 +9410,15 @@ fn r#TestLlamaCppAndHuggingFace__test_llamacpp_archive_extraction_rejects_traver
         &object::local(&r#tmp_path, "tmp_path"),
         &object::str_("runtime.zip"),
     );
-    let __manager65 = object::call(
+    let __manager69 = object::call(
         &object::name("zipfile.ZipFile"),
         Args::new(
             vec![object::local(&r#archive, "archive"), object::str_("w")],
             vec![],
         ),
     );
-    let __flow = object::with(&__manager65, |__entered64| {
-        r#bundle = __entered64;
+    let __flow = object::with(&__manager69, |__entered68| {
+        r#bundle = __entered68;
         object::call_method(
             &object::local(&r#bundle, "bundle"),
             "writestr",
@@ -8816,11 +9438,11 @@ fn r#TestLlamaCppAndHuggingFace__test_llamacpp_archive_extraction_rejects_traver
         Flow::Continue => {}
         Flow::Normal => {}
     }
-    let __manager67 = object::call(
+    let __manager71 = object::call(
         &object::name("pytest.raises"),
         Args::new(vec![object::name("builtins.ValueError")], vec![]),
     );
-    let __flow = object::with(&__manager67, |__entered66| {
+    let __flow = object::with(&__manager71, |__entered70| {
         object::call(
             &object::name("backend.api.handlers.provider_routing._extract_llamacpp_archive"),
             Args::new(
@@ -8862,15 +9484,15 @@ fn r#TestLlamaCppAndHuggingFace__test_llamacpp_archive_extraction_returns_files(
         &object::local(&r#tmp_path, "tmp_path"),
         &object::str_("runtime"),
     );
-    let __manager69 = object::call(
+    let __manager73 = object::call(
         &object::name("zipfile.ZipFile"),
         Args::new(
             vec![object::local(&r#archive, "archive"), object::str_("w")],
             vec![],
         ),
     );
-    let __flow = object::with(&__manager69, |__entered68| {
-        r#bundle = __entered68;
+    let __flow = object::with(&__manager73, |__entered72| {
+        r#bundle = __entered72;
         object::call_method(
             &object::local(&r#bundle, "bundle"),
             "writestr",
@@ -8915,7 +9537,7 @@ fn r#TestLlamaCppAndHuggingFace__test_llamacpp_archive_extraction_returns_files(
             ),
             &object::bytes(&[98u8, 105u8, 110u8, 97u8, 114u8, 121u8]),
         ),
-        "unit/test_provider_routing_handler.py:2153",
+        "unit/test_provider_routing_handler.py:2245",
         None,
     );
     object::assert_(
@@ -8935,7 +9557,7 @@ fn r#TestLlamaCppAndHuggingFace__test_llamacpp_archive_extraction_returns_files(
                 ),
             )]),
         ),
-        "unit/test_provider_routing_handler.py:2154",
+        "unit/test_provider_routing_handler.py:2246",
         None,
     );
     Object::None
@@ -8962,7 +9584,7 @@ fn r#TestLlamaCppAndHuggingFace__test_ollama_asset_matches_supported_platforms(
             ),
             &object::local(&r#expected, "expected"),
         ),
-        "unit/test_provider_routing_handler.py:2172",
+        "unit/test_provider_routing_handler.py:2264",
         None,
     );
     Object::None
@@ -8980,15 +9602,15 @@ fn r#TestLlamaCppAndHuggingFace__test_ollama_archive_extraction_rejects_path_tra
         &object::local(&r#tmp_path, "tmp_path"),
         &object::str_("ollama.tgz"),
     );
-    let __manager71 = object::call(
+    let __manager75 = object::call(
         &object::name("tarfile.open"),
         Args::new(
             vec![object::local(&r#archive, "archive"), object::str_("w:gz")],
             vec![],
         ),
     );
-    let __flow = object::with(&__manager71, |__entered70| {
-        r#bundle = __entered70;
+    let __flow = object::with(&__manager75, |__entered74| {
+        r#bundle = __entered74;
         r#member = object::call(
             &object::name("tarfile.TarInfo"),
             Args::new(vec![object::str_("../escape")], vec![]),
@@ -9020,14 +9642,14 @@ fn r#TestLlamaCppAndHuggingFace__test_ollama_archive_extraction_rejects_path_tra
         Flow::Continue => {}
         Flow::Normal => {}
     }
-    let __manager73 = object::call(
+    let __manager77 = object::call(
         &object::name("pytest.raises"),
         Args::new(
             vec![object::name("builtins.ValueError")],
             vec![("match", object::str_("fora do diretório"))],
         ),
     );
-    let __flow = object::with(&__manager73, |__entered72| {
+    let __flow = object::with(&__manager77, |__entered76| {
         object::call(
             &object::name("backend.api.handlers.provider_routing._extract_ollama_archive"),
             Args::new(
@@ -9065,7 +9687,7 @@ fn r#TestLlamaCppAndHuggingFace__test_ollama_archive_extraction_handles_zstandar
     let mut r#member = Object::Unbound;
     let mut r#raw = Object::Unbound;
     r#raw = object::call(&object::name("io.BytesIO"), Args::new(vec![], vec![]));
-    let __manager75 = object::call(
+    let __manager79 = object::call(
         &object::name("tarfile.open"),
         Args::new(
             vec![],
@@ -9075,8 +9697,8 @@ fn r#TestLlamaCppAndHuggingFace__test_ollama_archive_extraction_handles_zstandar
             ],
         ),
     );
-    let __flow = object::with(&__manager75, |__entered74| {
-        r#bundle = __entered74;
+    let __flow = object::with(&__manager79, |__entered78| {
+        r#bundle = __entered78;
         r#content = object::bytes(&[
             35u8, 33u8, 47u8, 98u8, 105u8, 110u8, 47u8, 115u8, 104u8, 10u8,
         ]);
@@ -9176,7 +9798,7 @@ fn r#TestLlamaCppAndHuggingFace__test_ollama_archive_extraction_handles_zstandar
                 35u8, 33u8, 47u8, 98u8, 105u8, 110u8, 47u8, 115u8, 104u8, 10u8,
             ]),
         ),
-        "unit/test_provider_routing_handler.py:2206",
+        "unit/test_provider_routing_handler.py:2298",
         None,
     );
     object::assert_(
@@ -9197,7 +9819,7 @@ fn r#TestLlamaCppAndHuggingFace__test_ollama_archive_extraction_handles_zstandar
             ),
             &Object::Int(73),
         ),
-        "unit/test_provider_routing_handler.py:2207",
+        "unit/test_provider_routing_handler.py:2299",
         None,
     );
     object::assert_(
@@ -9217,7 +9839,7 @@ fn r#TestLlamaCppAndHuggingFace__test_ollama_archive_extraction_handles_zstandar
                 ),
             )]),
         ),
-        "unit/test_provider_routing_handler.py:2208",
+        "unit/test_provider_routing_handler.py:2300",
         None,
     );
     Object::None
@@ -9246,7 +9868,7 @@ fn r#TestLlamaCppAndHuggingFace__test_llamacpp_recommends_only_supported_cpu_ass
             ),
             &object::local(&r#expected, "expected"),
         ),
-        "unit/test_provider_routing_handler.py:2226",
+        "unit/test_provider_routing_handler.py:2318",
         None,
     );
     Object::None
@@ -9254,7 +9876,7 @@ fn r#TestLlamaCppAndHuggingFace__test_llamacpp_recommends_only_supported_cpu_ass
 
 fn __class_TestLlamaCppAndHuggingFace() -> Object {
     static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
-    VALUE.get_or_init(|| classes::class("TestLlamaCppAndHuggingFace", vec![], vec![("test_confirmation_evidence_is_canonical_and_parameter_bound", object::func("test_confirmation_evidence_is_canonical_and_parameter_bound", r#TestLlamaCppAndHuggingFace__test_confirmation_evidence_is_canonical_and_parameter_bound)), ("test_llamacpp_status_uses_suggested_endpoint_without_configuring_provider", object::func("test_llamacpp_status_uses_suggested_endpoint_without_configuring_provider", r#TestLlamaCppAndHuggingFace__test_llamacpp_status_uses_suggested_endpoint_without_configuring_provider)), ("test_llamacpp_connection_test_reports_empty_catalog", object::func("test_llamacpp_connection_test_reports_empty_catalog", r#TestLlamaCppAndHuggingFace__test_llamacpp_connection_test_reports_empty_catalog)), ("test_llamacpp_discovery_uses_openai_models_endpoint", object::func("test_llamacpp_discovery_uses_openai_models_endpoint", r#TestLlamaCppAndHuggingFace__test_llamacpp_discovery_uses_openai_models_endpoint)), ("test_huggingface_catalog_is_shared_by_runtimes", object::func("test_huggingface_catalog_is_shared_by_runtimes", r#TestLlamaCppAndHuggingFace__test_huggingface_catalog_is_shared_by_runtimes)), ("test_huggingface_catalog_rejects_unknown_runtime", object::func("test_huggingface_catalog_rejects_unknown_runtime", r#TestLlamaCppAndHuggingFace__test_huggingface_catalog_rejects_unknown_runtime)), ("test_huggingface_metadata_rejects_invalid_repo", object::func("test_huggingface_metadata_rejects_invalid_repo", r#TestLlamaCppAndHuggingFace__test_huggingface_metadata_rejects_invalid_repo)), ("test_huggingface_metadata_exposes_compatibility_fields", object::func("test_huggingface_metadata_exposes_compatibility_fields", r#TestLlamaCppAndHuggingFace__test_huggingface_metadata_exposes_compatibility_fields)), ("test_huggingface_file_metadata_requests_revision_and_published_digest", object::func("test_huggingface_file_metadata_requests_revision_and_published_digest", r#TestLlamaCppAndHuggingFace__test_huggingface_file_metadata_requests_revision_and_published_digest)), ("test_local_executor_requires_desktop_bridge_token", object::func("test_local_executor_requires_desktop_bridge_token", r#TestLlamaCppAndHuggingFace__test_local_executor_requires_desktop_bridge_token)), ("test_huggingface_download_rejects_path_traversal", object::func("test_huggingface_download_rejects_path_traversal", r#TestLlamaCppAndHuggingFace__test_huggingface_download_rejects_path_traversal)), ("test_huggingface_download_rejects_absolute_or_ambiguous_paths", object::func("test_huggingface_download_rejects_absolute_or_ambiguous_paths", r#TestLlamaCppAndHuggingFace__test_huggingface_download_rejects_absolute_or_ambiguous_paths)), ("test_huggingface_download_cancel_rejects_path_traversal", object::func("test_huggingface_download_cancel_rejects_path_traversal", r#TestLlamaCppAndHuggingFace__test_huggingface_download_cancel_rejects_path_traversal)), ("test_huggingface_cancel_waits_for_download_lock_before_removing_partial", object::func("test_huggingface_cancel_waits_for_download_lock_before_removing_partial", r#TestLlamaCppAndHuggingFace__test_huggingface_cancel_waits_for_download_lock_before_removing_partial)), ("test_huggingface_download_rejects_duplicate_active_transfer", object::func("test_huggingface_download_rejects_duplicate_active_transfer", r#TestLlamaCppAndHuggingFace__test_huggingface_download_rejects_duplicate_active_transfer)), ("test_huggingface_install_writes_manifest_for_selected_files", object::func("test_huggingface_install_writes_manifest_for_selected_files", r#TestLlamaCppAndHuggingFace__test_huggingface_install_writes_manifest_for_selected_files)), ("test_huggingface_ollama_install_requires_alias", object::func("test_huggingface_ollama_install_requires_alias", r#TestLlamaCppAndHuggingFace__test_huggingface_ollama_install_requires_alias)), ("test_huggingface_ollama_install_requires_runtime_readiness", object::func("test_huggingface_ollama_install_requires_runtime_readiness", r#TestLlamaCppAndHuggingFace__test_huggingface_ollama_install_requires_runtime_readiness)), ("test_huggingface_ollama_failure_does_not_publish_manifest", object::func("test_huggingface_ollama_failure_does_not_publish_manifest", r#TestLlamaCppAndHuggingFace__test_huggingface_ollama_failure_does_not_publish_manifest)), ("test_huggingface_install_rejects_file_without_source_metadata", object::func("test_huggingface_install_rejects_file_without_source_metadata", r#TestLlamaCppAndHuggingFace__test_huggingface_install_rejects_file_without_source_metadata)), ("test_huggingface_start_uses_active_managed_runtime", object::func("test_huggingface_start_uses_active_managed_runtime", r#TestLlamaCppAndHuggingFace__test_huggingface_start_uses_active_managed_runtime)), ("test_huggingface_start_restores_configuration_when_confirmation_fails", object::func("test_huggingface_start_restores_configuration_when_confirmation_fails", r#TestLlamaCppAndHuggingFace__test_huggingface_start_restores_configuration_when_confirmation_fails)), ("test_huggingface_start_removes_new_env_when_confirmation_fails", object::func("test_huggingface_start_removes_new_env_when_confirmation_fails", r#TestLlamaCppAndHuggingFace__test_huggingface_start_removes_new_env_when_confirmation_fails)), ("test_llamacpp_install_rejects_non_official_url", object::func("test_llamacpp_install_rejects_non_official_url", r#TestLlamaCppAndHuggingFace__test_llamacpp_install_rejects_non_official_url)), ("test_llamacpp_install_rejects_invalid_checksum", object::func("test_llamacpp_install_rejects_invalid_checksum", r#TestLlamaCppAndHuggingFace__test_llamacpp_install_rejects_invalid_checksum)), ("test_llamacpp_install_requires_checksum", object::func("test_llamacpp_install_requires_checksum", r#TestLlamaCppAndHuggingFace__test_llamacpp_install_requires_checksum)), ("test_llamacpp_runtime_test_rejects_unknown_binary", object::func("test_llamacpp_runtime_test_rejects_unknown_binary", r#TestLlamaCppAndHuggingFace__test_llamacpp_runtime_test_rejects_unknown_binary)), ("test_llamacpp_model_confirmation_rejects_unmanaged_path", object::func("test_llamacpp_model_confirmation_rejects_unmanaged_path", r#TestLlamaCppAndHuggingFace__test_llamacpp_model_confirmation_rejects_unmanaged_path)), ("test_llamacpp_archive_extraction_rejects_traversal", object::func("test_llamacpp_archive_extraction_rejects_traversal", r#TestLlamaCppAndHuggingFace__test_llamacpp_archive_extraction_rejects_traversal)), ("test_llamacpp_archive_extraction_returns_files", object::func("test_llamacpp_archive_extraction_returns_files", r#TestLlamaCppAndHuggingFace__test_llamacpp_archive_extraction_returns_files)), ("test_ollama_asset_matches_supported_platforms", object::func("test_ollama_asset_matches_supported_platforms", r#TestLlamaCppAndHuggingFace__test_ollama_asset_matches_supported_platforms)), ("test_ollama_archive_extraction_rejects_path_traversal", object::func("test_ollama_archive_extraction_rejects_path_traversal", r#TestLlamaCppAndHuggingFace__test_ollama_archive_extraction_rejects_path_traversal)), ("test_ollama_archive_extraction_handles_zstandard", object::func("test_ollama_archive_extraction_handles_zstandard", r#TestLlamaCppAndHuggingFace__test_ollama_archive_extraction_handles_zstandard)), ("test_llamacpp_recommends_only_supported_cpu_asset", object::func("test_llamacpp_recommends_only_supported_cpu_asset", r#TestLlamaCppAndHuggingFace__test_llamacpp_recommends_only_supported_cpu_asset))])).clone()
+    VALUE.get_or_init(|| classes::class("TestLlamaCppAndHuggingFace", vec![], vec![("test_confirmation_evidence_is_canonical_and_parameter_bound", object::func("test_confirmation_evidence_is_canonical_and_parameter_bound", r#TestLlamaCppAndHuggingFace__test_confirmation_evidence_is_canonical_and_parameter_bound)), ("test_llamacpp_status_uses_suggested_endpoint_without_configuring_provider", object::func("test_llamacpp_status_uses_suggested_endpoint_without_configuring_provider", r#TestLlamaCppAndHuggingFace__test_llamacpp_status_uses_suggested_endpoint_without_configuring_provider)), ("test_llamacpp_connection_test_reports_empty_catalog", object::func("test_llamacpp_connection_test_reports_empty_catalog", r#TestLlamaCppAndHuggingFace__test_llamacpp_connection_test_reports_empty_catalog)), ("test_llamacpp_discovery_uses_openai_models_endpoint", object::func("test_llamacpp_discovery_uses_openai_models_endpoint", r#TestLlamaCppAndHuggingFace__test_llamacpp_discovery_uses_openai_models_endpoint)), ("test_llamacpp_discovery_uses_loaded_model_path_for_display_name", object::func("test_llamacpp_discovery_uses_loaded_model_path_for_display_name", r#TestLlamaCppAndHuggingFace__test_llamacpp_discovery_uses_loaded_model_path_for_display_name)), ("test_llamacpp_discovery_falls_back_when_props_is_unavailable", object::func("test_llamacpp_discovery_falls_back_when_props_is_unavailable", r#TestLlamaCppAndHuggingFace__test_llamacpp_discovery_falls_back_when_props_is_unavailable)), ("test_huggingface_catalog_is_shared_by_runtimes", object::func("test_huggingface_catalog_is_shared_by_runtimes", r#TestLlamaCppAndHuggingFace__test_huggingface_catalog_is_shared_by_runtimes)), ("test_huggingface_catalog_rejects_unknown_runtime", object::func("test_huggingface_catalog_rejects_unknown_runtime", r#TestLlamaCppAndHuggingFace__test_huggingface_catalog_rejects_unknown_runtime)), ("test_huggingface_metadata_rejects_invalid_repo", object::func("test_huggingface_metadata_rejects_invalid_repo", r#TestLlamaCppAndHuggingFace__test_huggingface_metadata_rejects_invalid_repo)), ("test_huggingface_metadata_exposes_compatibility_fields", object::func("test_huggingface_metadata_exposes_compatibility_fields", r#TestLlamaCppAndHuggingFace__test_huggingface_metadata_exposes_compatibility_fields)), ("test_huggingface_file_metadata_requests_revision_and_published_digest", object::func("test_huggingface_file_metadata_requests_revision_and_published_digest", r#TestLlamaCppAndHuggingFace__test_huggingface_file_metadata_requests_revision_and_published_digest)), ("test_local_executor_requires_desktop_bridge_token", object::func("test_local_executor_requires_desktop_bridge_token", r#TestLlamaCppAndHuggingFace__test_local_executor_requires_desktop_bridge_token)), ("test_huggingface_download_rejects_path_traversal", object::func("test_huggingface_download_rejects_path_traversal", r#TestLlamaCppAndHuggingFace__test_huggingface_download_rejects_path_traversal)), ("test_huggingface_download_rejects_absolute_or_ambiguous_paths", object::func("test_huggingface_download_rejects_absolute_or_ambiguous_paths", r#TestLlamaCppAndHuggingFace__test_huggingface_download_rejects_absolute_or_ambiguous_paths)), ("test_huggingface_download_cancel_rejects_path_traversal", object::func("test_huggingface_download_cancel_rejects_path_traversal", r#TestLlamaCppAndHuggingFace__test_huggingface_download_cancel_rejects_path_traversal)), ("test_huggingface_cancel_waits_for_download_lock_before_removing_partial", object::func("test_huggingface_cancel_waits_for_download_lock_before_removing_partial", r#TestLlamaCppAndHuggingFace__test_huggingface_cancel_waits_for_download_lock_before_removing_partial)), ("test_huggingface_download_rejects_duplicate_active_transfer", object::func("test_huggingface_download_rejects_duplicate_active_transfer", r#TestLlamaCppAndHuggingFace__test_huggingface_download_rejects_duplicate_active_transfer)), ("test_huggingface_install_writes_manifest_for_selected_files", object::func("test_huggingface_install_writes_manifest_for_selected_files", r#TestLlamaCppAndHuggingFace__test_huggingface_install_writes_manifest_for_selected_files)), ("test_huggingface_ollama_install_requires_alias", object::func("test_huggingface_ollama_install_requires_alias", r#TestLlamaCppAndHuggingFace__test_huggingface_ollama_install_requires_alias)), ("test_huggingface_ollama_install_requires_runtime_readiness", object::func("test_huggingface_ollama_install_requires_runtime_readiness", r#TestLlamaCppAndHuggingFace__test_huggingface_ollama_install_requires_runtime_readiness)), ("test_huggingface_ollama_failure_does_not_publish_manifest", object::func("test_huggingface_ollama_failure_does_not_publish_manifest", r#TestLlamaCppAndHuggingFace__test_huggingface_ollama_failure_does_not_publish_manifest)), ("test_huggingface_install_rejects_file_without_source_metadata", object::func("test_huggingface_install_rejects_file_without_source_metadata", r#TestLlamaCppAndHuggingFace__test_huggingface_install_rejects_file_without_source_metadata)), ("test_huggingface_start_uses_active_managed_runtime", object::func("test_huggingface_start_uses_active_managed_runtime", r#TestLlamaCppAndHuggingFace__test_huggingface_start_uses_active_managed_runtime)), ("test_huggingface_start_restores_configuration_when_confirmation_fails", object::func("test_huggingface_start_restores_configuration_when_confirmation_fails", r#TestLlamaCppAndHuggingFace__test_huggingface_start_restores_configuration_when_confirmation_fails)), ("test_huggingface_start_removes_new_env_when_confirmation_fails", object::func("test_huggingface_start_removes_new_env_when_confirmation_fails", r#TestLlamaCppAndHuggingFace__test_huggingface_start_removes_new_env_when_confirmation_fails)), ("test_llamacpp_install_rejects_non_official_url", object::func("test_llamacpp_install_rejects_non_official_url", r#TestLlamaCppAndHuggingFace__test_llamacpp_install_rejects_non_official_url)), ("test_llamacpp_install_rejects_invalid_checksum", object::func("test_llamacpp_install_rejects_invalid_checksum", r#TestLlamaCppAndHuggingFace__test_llamacpp_install_rejects_invalid_checksum)), ("test_llamacpp_install_requires_checksum", object::func("test_llamacpp_install_requires_checksum", r#TestLlamaCppAndHuggingFace__test_llamacpp_install_requires_checksum)), ("test_llamacpp_runtime_test_rejects_unknown_binary", object::func("test_llamacpp_runtime_test_rejects_unknown_binary", r#TestLlamaCppAndHuggingFace__test_llamacpp_runtime_test_rejects_unknown_binary)), ("test_llamacpp_model_confirmation_rejects_unmanaged_path", object::func("test_llamacpp_model_confirmation_rejects_unmanaged_path", r#TestLlamaCppAndHuggingFace__test_llamacpp_model_confirmation_rejects_unmanaged_path)), ("test_llamacpp_archive_extraction_rejects_traversal", object::func("test_llamacpp_archive_extraction_rejects_traversal", r#TestLlamaCppAndHuggingFace__test_llamacpp_archive_extraction_rejects_traversal)), ("test_llamacpp_archive_extraction_returns_files", object::func("test_llamacpp_archive_extraction_returns_files", r#TestLlamaCppAndHuggingFace__test_llamacpp_archive_extraction_returns_files)), ("test_ollama_asset_matches_supported_platforms", object::func("test_ollama_asset_matches_supported_platforms", r#TestLlamaCppAndHuggingFace__test_ollama_asset_matches_supported_platforms)), ("test_ollama_archive_extraction_rejects_path_traversal", object::func("test_ollama_archive_extraction_rejects_path_traversal", r#TestLlamaCppAndHuggingFace__test_ollama_archive_extraction_rejects_path_traversal)), ("test_ollama_archive_extraction_handles_zstandard", object::func("test_ollama_archive_extraction_handles_zstandard", r#TestLlamaCppAndHuggingFace__test_ollama_archive_extraction_handles_zstandard)), ("test_llamacpp_recommends_only_supported_cpu_asset", object::func("test_llamacpp_recommends_only_supported_cpu_asset", r#TestLlamaCppAndHuggingFace__test_llamacpp_recommends_only_supported_cpu_asset))])).clone()
 }
 
 fn r#TestOpenRouterKey__test_status_not_configured_by_default(__args: Args) -> Object {
@@ -9282,7 +9904,7 @@ fn r#TestOpenRouterKey__test_status_not_configured_by_default(__args: Args) -> O
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_provider_routing_handler.py:2236",
+        "unit/test_provider_routing_handler.py:2328",
         None,
     );
     object::assert_(
@@ -9297,7 +9919,7 @@ fn r#TestOpenRouterKey__test_status_not_configured_by_default(__args: Args) -> O
                 (object::str_("masked"), object::str_("")),
             ]),
         ),
-        "unit/test_provider_routing_handler.py:2237",
+        "unit/test_provider_routing_handler.py:2329",
         None,
     );
     Object::None
@@ -9322,13 +9944,13 @@ fn r#TestOpenRouterKey__test_set_key_valid_persists_and_masks(__args: Args) -> O
         "status_code",
         Object::Int(200),
     );
-    let __manager79 = object::call(
+    let __manager83 = object::call(
         &object::name("unittest.mock.patch"),
         Args::new(vec![object::str_("httpx.AsyncClient")], vec![]),
     );
-    let __flow = object::with(&__manager79, |__entered76| {
-        r#mock_httpx = __entered76;
-        let __manager78 = object::call(
+    let __flow = object::with(&__manager83, |__entered80| {
+        r#mock_httpx = __entered80;
+        let __manager82 = object::call(
             &object::name("unittest.mock.patch"),
             Args::new(
                 vec![object::str_(
@@ -9343,7 +9965,7 @@ fn r#TestOpenRouterKey__test_set_key_valid_persists_and_masks(__args: Args) -> O
                 )],
             ),
         );
-        let __flow = object::with(&__manager78, |__entered77| {
+        let __flow = object::with(&__manager82, |__entered81| {
             r#mock_ctx = object::call(
                 &object::name("unittest.mock.AsyncMock"),
                 Args::new(vec![], vec![]),
@@ -9421,7 +10043,7 @@ fn r#TestOpenRouterKey__test_set_key_valid_persists_and_masks(__args: Args) -> O
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_provider_routing_handler.py:2264",
+        "unit/test_provider_routing_handler.py:2356",
         None,
     );
     r#body = object::call_method(
@@ -9434,7 +10056,7 @@ fn r#TestOpenRouterKey__test_set_key_valid_persists_and_masks(__args: Args) -> O
             &object::getitem(&object::local(&r#body, "body"), &object::str_("configured")),
             &Object::Bool(true),
         ),
-        "unit/test_provider_routing_handler.py:2266",
+        "unit/test_provider_routing_handler.py:2358",
         None,
     );
     object::assert_(
@@ -9443,7 +10065,7 @@ fn r#TestOpenRouterKey__test_set_key_valid_persists_and_masks(__args: Args) -> O
             "startswith",
             Args::new(vec![object::str_("sk-or-")], vec![]),
         ),
-        "unit/test_provider_routing_handler.py:2267",
+        "unit/test_provider_routing_handler.py:2359",
         None,
     );
     object::assert_(
@@ -9451,7 +10073,7 @@ fn r#TestOpenRouterKey__test_set_key_valid_persists_and_masks(__args: Args) -> O
             &object::str_("abcdef123456"),
             &object::getitem(&object::local(&r#body, "body"), &object::str_("masked")),
         ),
-        "unit/test_provider_routing_handler.py:2268",
+        "unit/test_provider_routing_handler.py:2360",
         None,
     );
     object::assert_(
@@ -9462,7 +10084,7 @@ fn r#TestOpenRouterKey__test_set_key_valid_persists_and_masks(__args: Args) -> O
             ),
             &object::str_("sk-or-v1-abcdef123456"),
         ),
-        "unit/test_provider_routing_handler.py:2269",
+        "unit/test_provider_routing_handler.py:2361",
         None,
     );
     Object::None
@@ -9486,13 +10108,13 @@ fn r#TestOpenRouterKey__test_set_key_rejected_by_openrouter_returns_400(__args: 
         "status_code",
         Object::Int(401),
     );
-    let __manager83 = object::call(
+    let __manager87 = object::call(
         &object::name("unittest.mock.patch"),
         Args::new(vec![object::str_("httpx.AsyncClient")], vec![]),
     );
-    let __flow = object::with(&__manager83, |__entered80| {
-        r#mock_httpx = __entered80;
-        let __manager82 = object::call(
+    let __flow = object::with(&__manager87, |__entered84| {
+        r#mock_httpx = __entered84;
+        let __manager86 = object::call(
             &object::name("unittest.mock.patch"),
             Args::new(
                 vec![object::str_(
@@ -9507,7 +10129,7 @@ fn r#TestOpenRouterKey__test_set_key_rejected_by_openrouter_returns_400(__args: 
                 )],
             ),
         );
-        let __flow = object::with(&__manager82, |__entered81| {
+        let __flow = object::with(&__manager86, |__entered85| {
             r#mock_ctx = object::call(
                 &object::name("unittest.mock.AsyncMock"),
                 Args::new(vec![], vec![]),
@@ -9582,7 +10204,7 @@ fn r#TestOpenRouterKey__test_set_key_rejected_by_openrouter_returns_400(__args: 
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(400),
         ),
-        "unit/test_provider_routing_handler.py:2295",
+        "unit/test_provider_routing_handler.py:2387",
         None,
     );
     object::assert_(
@@ -9590,7 +10212,7 @@ fn r#TestOpenRouterKey__test_set_key_rejected_by_openrouter_returns_400(__args: 
             &object::str_("OPENROUTER_API_KEY"),
             &object::name("os.environ"),
         ),
-        "unit/test_provider_routing_handler.py:2296",
+        "unit/test_provider_routing_handler.py:2388",
         None,
     );
     Object::None
@@ -9604,12 +10226,12 @@ fn r#TestOpenRouterKey__test_set_key_empty_returns_400_without_network_call(
     let mut r#clean_openrouter_key = __args.bind(2, "clean_openrouter_key", None);
     let mut r#mock_httpx = Object::Unbound;
     let mut r#resp = Object::Unbound;
-    let __manager85 = object::call(
+    let __manager89 = object::call(
         &object::name("unittest.mock.patch"),
         Args::new(vec![object::str_("httpx.AsyncClient")], vec![]),
     );
-    let __flow = object::with(&__manager85, |__entered84| {
-        r#mock_httpx = __entered84;
+    let __flow = object::with(&__manager89, |__entered88| {
+        r#mock_httpx = __entered88;
         r#resp = object::call_method(
             &object::local(&r#client, "client"),
             "post",
@@ -9634,7 +10256,7 @@ fn r#TestOpenRouterKey__test_set_key_empty_returns_400_without_network_call(
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(400),
         ),
-        "unit/test_provider_routing_handler.py:2306",
+        "unit/test_provider_routing_handler.py:2398",
         None,
     );
     object::call_method(
@@ -9656,7 +10278,7 @@ fn r#TestOpenRouterKey__test_clear_key_removes_env(__args: Args) -> Object {
         &object::str_("OPENROUTER_API_KEY"),
         object::str_("sk-or-v1-should-be-removed"),
     );
-    let __manager87 = object::call(
+    let __manager91 = object::call(
         &object::name("unittest.mock.patch"),
         Args::new(
             vec![object::str_(
@@ -9671,7 +10293,7 @@ fn r#TestOpenRouterKey__test_clear_key_removes_env(__args: Args) -> Object {
             )],
         ),
     );
-    let __flow = object::with(&__manager87, |__entered86| {
+    let __flow = object::with(&__manager91, |__entered90| {
         r#resp = object::call_method(
             &object::local(&r#client, "client"),
             "delete",
@@ -9693,7 +10315,7 @@ fn r#TestOpenRouterKey__test_clear_key_removes_env(__args: Args) -> Object {
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_provider_routing_handler.py:2319",
+        "unit/test_provider_routing_handler.py:2411",
         None,
     );
     object::assert_(
@@ -9708,7 +10330,7 @@ fn r#TestOpenRouterKey__test_clear_key_removes_env(__args: Args) -> Object {
                 (object::str_("masked"), object::str_("")),
             ]),
         ),
-        "unit/test_provider_routing_handler.py:2320",
+        "unit/test_provider_routing_handler.py:2412",
         None,
     );
     object::assert_(
@@ -9716,7 +10338,7 @@ fn r#TestOpenRouterKey__test_clear_key_removes_env(__args: Args) -> Object {
             &object::str_("OPENROUTER_API_KEY"),
             &object::name("os.environ"),
         ),
-        "unit/test_provider_routing_handler.py:2321",
+        "unit/test_provider_routing_handler.py:2413",
         None,
     );
     Object::None
@@ -9776,7 +10398,7 @@ fn r#TestOpenRouterCatalog___mocked_http_client(__args: Args) -> Object {
                 let r#handler = r#handler.clone();
                 object::generator(move |__yield| {
                     let mut r#client = Object::Unbound;
-                    let __manager89 = object::call(
+                    let __manager93 = object::call(
                         &object::name("httpx.AsyncClient"),
                         Args::new(
                             vec![],
@@ -9789,8 +10411,8 @@ fn r#TestOpenRouterCatalog___mocked_http_client(__args: Args) -> Object {
                             )],
                         ),
                     );
-                    let __flow = object::with(&__manager89, |__entered88| {
-                        r#client = __entered88;
+                    let __flow = object::with(&__manager93, |__entered92| {
+                        r#client = __entered92;
                         __yield.send(object::local(&r#client, "client"));
                         Flow::Normal
                     });
@@ -9891,7 +10513,7 @@ fn r#TestOpenRouterCatalog__test_catalog_returns_models(__args: Args) -> Object 
             Object::None
         }
     });
-    let __manager91 = object::call_method(
+    let __manager95 = object::call_method(
         &object::local(&self__, "self"),
         "_mocked_http_client",
         Args::new(
@@ -9902,7 +10524,7 @@ fn r#TestOpenRouterCatalog__test_catalog_returns_models(__args: Args) -> Object 
             vec![],
         ),
     );
-    let __flow = object::with(&__manager91, |__entered90| {
+    let __flow = object::with(&__manager95, |__entered94| {
         r#resp = object::call_method(
             &object::local(&r#client, "client"),
             "get",
@@ -9924,12 +10546,12 @@ fn r#TestOpenRouterCatalog__test_catalog_returns_models(__args: Args) -> Object 
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_provider_routing_handler.py:2396",
+        "unit/test_provider_routing_handler.py:2488",
         None,
     );
     r#ids = {
         let mut __out = Vec::new();
-        for __item92 in object::iter(&object::getitem(
+        for __item96 in object::iter(&object::getitem(
             &object::call_method(
                 &object::local(&r#resp, "resp"),
                 "json",
@@ -9938,7 +10560,7 @@ fn r#TestOpenRouterCatalog__test_catalog_returns_models(__args: Args) -> Object 
             &object::str_("models"),
         )) {
             let mut r#m = Object::Unbound;
-            r#m = __item92;
+            r#m = __item96;
             __out.push(object::getitem(
                 &object::local(&r#m, "m"),
                 &object::str_("id"),
@@ -9954,7 +10576,7 @@ fn r#TestOpenRouterCatalog__test_catalog_returns_models(__args: Args) -> Object 
                 object::str_("anthropic/claude-3.5-sonnet"),
             ]),
         ),
-        "unit/test_provider_routing_handler.py:2398",
+        "unit/test_provider_routing_handler.py:2490",
         None,
     );
     Object::None
@@ -10000,7 +10622,7 @@ fn r#TestOpenRouterCatalog__test_catalog_filters_by_q(__args: Args) -> Object {
             Object::None
         }
     });
-    let __manager94 = object::call_method(
+    let __manager98 = object::call_method(
         &object::local(&self__, "self"),
         "_mocked_http_client",
         Args::new(
@@ -10011,7 +10633,7 @@ fn r#TestOpenRouterCatalog__test_catalog_filters_by_q(__args: Args) -> Object {
             vec![],
         ),
     );
-    let __flow = object::with(&__manager94, |__entered93| {
+    let __flow = object::with(&__manager98, |__entered97| {
         r#resp = object::call_method(
             &object::local(&r#client, "client"),
             "get",
@@ -10036,12 +10658,12 @@ fn r#TestOpenRouterCatalog__test_catalog_filters_by_q(__args: Args) -> Object {
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_provider_routing_handler.py:2423",
+        "unit/test_provider_routing_handler.py:2515",
         None,
     );
     r#ids = {
         let mut __out = Vec::new();
-        for __item95 in object::iter(&object::getitem(
+        for __item99 in object::iter(&object::getitem(
             &object::call_method(
                 &object::local(&r#resp, "resp"),
                 "json",
@@ -10050,7 +10672,7 @@ fn r#TestOpenRouterCatalog__test_catalog_filters_by_q(__args: Args) -> Object {
             &object::str_("models"),
         )) {
             let mut r#m = Object::Unbound;
-            r#m = __item95;
+            r#m = __item99;
             __out.push(object::getitem(
                 &object::local(&r#m, "m"),
                 &object::str_("id"),
@@ -10063,7 +10685,7 @@ fn r#TestOpenRouterCatalog__test_catalog_filters_by_q(__args: Args) -> Object {
             &object::local(&r#ids, "ids"),
             &object::list(vec![object::str_("anthropic/claude-3.5-sonnet")]),
         ),
-        "unit/test_provider_routing_handler.py:2425",
+        "unit/test_provider_routing_handler.py:2517",
         None,
     );
     Object::None
@@ -10089,7 +10711,7 @@ fn r#TestOpenRouterCatalog__test_catalog_network_error_cai_no_fallback_e_nao_500
             Object::None
         }
     });
-    let __manager97 = object::call_method(
+    let __manager101 = object::call_method(
         &object::local(&self__, "self"),
         "_mocked_http_client",
         Args::new(
@@ -10100,7 +10722,7 @@ fn r#TestOpenRouterCatalog__test_catalog_network_error_cai_no_fallback_e_nao_500
             vec![],
         ),
     );
-    let __flow = object::with(&__manager97, |__entered96| {
+    let __flow = object::with(&__manager101, |__entered100| {
         r#resp = object::call_method(
             &object::local(&r#client, "client"),
             "get",
@@ -10122,7 +10744,7 @@ fn r#TestOpenRouterCatalog__test_catalog_network_error_cai_no_fallback_e_nao_500
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_provider_routing_handler.py:2441",
+        "unit/test_provider_routing_handler.py:2533",
         None,
     );
     object::assert_(
@@ -10134,7 +10756,7 @@ fn r#TestOpenRouterCatalog__test_catalog_network_error_cai_no_fallback_e_nao_500
             ),
             &object::str_("models"),
         ),
-        "unit/test_provider_routing_handler.py:2442",
+        "unit/test_provider_routing_handler.py:2534",
         Some(object::str_("catálogo vazio com a rede fora")),
     );
     Object::None
@@ -10188,7 +10810,7 @@ fn r#TestOpenRouterCatalog__test_catalog_stale_sentinel_survives_low_monotonic_c
             Object::None
         }
     });
-    let __manager99 = object::call_method(
+    let __manager103 = object::call_method(
         &object::local(&self__, "self"),
         "_mocked_http_client",
         Args::new(
@@ -10199,7 +10821,7 @@ fn r#TestOpenRouterCatalog__test_catalog_stale_sentinel_survives_low_monotonic_c
             vec![],
         ),
     );
-    let __flow = object::with(&__manager99, |__entered98| {
+    let __flow = object::with(&__manager103, |__entered102| {
         r#resp = object::call_method(
             &object::local(&r#client, "client"),
             "get",
@@ -10221,12 +10843,12 @@ fn r#TestOpenRouterCatalog__test_catalog_stale_sentinel_survives_low_monotonic_c
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_provider_routing_handler.py:2470",
+        "unit/test_provider_routing_handler.py:2562",
         None,
     );
     r#ids = {
         let mut __out = Vec::new();
-        for __item100 in object::iter(&object::getitem(
+        for __item104 in object::iter(&object::getitem(
             &object::call_method(
                 &object::local(&r#resp, "resp"),
                 "json",
@@ -10235,7 +10857,7 @@ fn r#TestOpenRouterCatalog__test_catalog_stale_sentinel_survives_low_monotonic_c
             &object::str_("models"),
         )) {
             let mut r#m = Object::Unbound;
-            r#m = __item100;
+            r#m = __item104;
             __out.push(object::getitem(
                 &object::local(&r#m, "m"),
                 &object::str_("id"),
@@ -10248,7 +10870,7 @@ fn r#TestOpenRouterCatalog__test_catalog_stale_sentinel_survives_low_monotonic_c
             &object::local(&r#ids, "ids"),
             &object::list(vec![object::str_("openai/gpt-4o")]),
         ),
-        "unit/test_provider_routing_handler.py:2472",
+        "unit/test_provider_routing_handler.py:2564",
         None,
     );
     Object::None
@@ -10283,7 +10905,7 @@ fn r#TestOpenRouterRegisteredModels__test_register_list_and_delete(__args: Args)
             &object::getattr(&object::local(&r#create, "create"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_provider_routing_handler.py:2481",
+        "unit/test_provider_routing_handler.py:2573",
         None,
     );
     r#model_id = object::getitem(
@@ -10306,7 +10928,7 @@ fn r#TestOpenRouterRegisteredModels__test_register_list_and_delete(__args: Args)
             ),
             &object::str_("openai/gpt-4o"),
         ),
-        "unit/test_provider_routing_handler.py:2483",
+        "unit/test_provider_routing_handler.py:2575",
         None,
     );
     r#listing = object::call_method(
@@ -10322,7 +10944,7 @@ fn r#TestOpenRouterRegisteredModels__test_register_list_and_delete(__args: Args)
             &object::getattr(&object::local(&r#listing, "listing"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_provider_routing_handler.py:2486",
+        "unit/test_provider_routing_handler.py:2578",
         None,
     );
     object::assert_(
@@ -10331,13 +10953,13 @@ fn r#TestOpenRouterRegisteredModels__test_register_list_and_delete(__args: Args)
             Args::new(
                 vec![{
                     let mut __out = Vec::new();
-                    for __item101 in object::iter(&object::call_method(
+                    for __item105 in object::iter(&object::call_method(
                         &object::local(&r#listing, "listing"),
                         "json",
                         Args::new(vec![], vec![]),
                     )) {
                         let mut r#m = Object::Unbound;
-                        r#m = __item101;
+                        r#m = __item105;
                         __out.push(object::cmp_eq(
                             &object::getitem(&object::local(&r#m, "m"), &object::str_("id")),
                             &object::local(&r#model_id, "model_id"),
@@ -10348,7 +10970,7 @@ fn r#TestOpenRouterRegisteredModels__test_register_list_and_delete(__args: Args)
                 vec![],
             ),
         ),
-        "unit/test_provider_routing_handler.py:2487",
+        "unit/test_provider_routing_handler.py:2579",
         None,
     );
     r#deleted = object::call_method(
@@ -10367,7 +10989,7 @@ fn r#TestOpenRouterRegisteredModels__test_register_list_and_delete(__args: Args)
             &object::getattr(&object::local(&r#deleted, "deleted"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_provider_routing_handler.py:2490",
+        "unit/test_provider_routing_handler.py:2582",
         None,
     );
     r#listing_after = object::call_method(
@@ -10384,13 +11006,13 @@ fn r#TestOpenRouterRegisteredModels__test_register_list_and_delete(__args: Args)
             Args::new(
                 vec![{
                     let mut __out = Vec::new();
-                    for __item102 in object::iter(&object::call_method(
+                    for __item106 in object::iter(&object::call_method(
                         &object::local(&r#listing_after, "listing_after"),
                         "json",
                         Args::new(vec![], vec![]),
                     )) {
                         let mut r#m = Object::Unbound;
-                        r#m = __item102;
+                        r#m = __item106;
                         __out.push(object::cmp_ne(
                             &object::getitem(&object::local(&r#m, "m"), &object::str_("id")),
                             &object::local(&r#model_id, "model_id"),
@@ -10401,7 +11023,7 @@ fn r#TestOpenRouterRegisteredModels__test_register_list_and_delete(__args: Args)
                 vec![],
             ),
         ),
-        "unit/test_provider_routing_handler.py:2492",
+        "unit/test_provider_routing_handler.py:2584",
         None,
     );
     Object::None
@@ -10427,7 +11049,7 @@ fn r#TestOpenRouterRegisteredModels__test_register_empty_tag_returns_400(__args:
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(400),
         ),
-        "unit/test_provider_routing_handler.py:2499",
+        "unit/test_provider_routing_handler.py:2591",
         None,
     );
     Object::None
@@ -10466,7 +11088,7 @@ fn r#TestOpenRouterRegisteredModels__test_register_duplicate_tag_returns_409(
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(409),
         ),
-        "unit/test_provider_routing_handler.py:2509",
+        "unit/test_provider_routing_handler.py:2601",
         None,
     );
     Object::None
@@ -10563,19 +11185,19 @@ fn r#TestCatalogoOpenRouterComFallback__test_rede_ok_devolve_o_catalogo_real(
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item103 in object::iter(&object::getattr(
+                    for __item107 in object::iter(&object::getattr(
                         &object::local(&r#resultado, "resultado"),
                         "models",
                     )) {
                         let mut r#m = Object::Unbound;
-                        r#m = __item103;
+                        r#m = __item107;
                         __out.push(object::getattr(&object::local(&r#m, "m"), "id"));
                     }
                     object::list(__out)
                 },
                 &object::list(vec![object::str_("algum/modelo-novo")]),
             ),
-            "unit/test_provider_routing_handler.py:2555",
+            "unit/test_provider_routing_handler.py:2647",
             None,
         );
         Object::None
@@ -10621,30 +11243,30 @@ fn r#TestCatalogoOpenRouterComFallback__test_rede_fora_com_cache_vazio_cai_na_li
         ));
         object::assert_(
             &object::getattr(&object::local(&r#resultado, "resultado"), "models"),
-            "unit/test_provider_routing_handler.py:2573",
+            "unit/test_provider_routing_handler.py:2665",
             Some(object::str_("catálogo vazio com a rede fora")),
         );
         object::assert_(
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item104 in object::iter(&object::getattr(
+                    for __item108 in object::iter(&object::getattr(
                         &object::local(&r#resultado, "resultado"),
                         "models",
                     )) {
                         let mut r#m = Object::Unbound;
-                        r#m = __item104;
+                        r#m = __item108;
                         __out.push(object::getattr(&object::local(&r#m, "m"), "id"));
                     }
                     object::set(__out)
                 },
                 &{
                     let mut __out = Vec::new();
-                    for __item105 in object::iter(&object::name(
+                    for __item109 in object::iter(&object::name(
                         "backend.api.handlers.provider_routing.OPENROUTER_FALLBACK_MODELS",
                     )) {
                         let mut r#m = Object::Unbound;
-                        r#m = __item105;
+                        r#m = __item109;
                         __out.push(object::getitem(
                             &object::local(&r#m, "m"),
                             &object::str_("id"),
@@ -10653,7 +11275,7 @@ fn r#TestCatalogoOpenRouterComFallback__test_rede_fora_com_cache_vazio_cai_na_li
                     object::set(__out)
                 },
             ),
-            "unit/test_provider_routing_handler.py:2574",
+            "unit/test_provider_routing_handler.py:2666",
             None,
         );
         Object::None
@@ -10702,7 +11324,7 @@ fn r#TestCatalogoOpenRouterComFallback__test_busca_filtra_tambem_no_fallback(
         ));
         object::assert_(
             &object::getattr(&object::local(&r#resultado, "resultado"), "models"),
-            "unit/test_provider_routing_handler.py:2591",
+            "unit/test_provider_routing_handler.py:2683",
             None,
         );
         object::assert_(
@@ -10711,12 +11333,12 @@ fn r#TestCatalogoOpenRouterComFallback__test_busca_filtra_tambem_no_fallback(
                 Args::new(
                     vec![{
                         let mut __out = Vec::new();
-                        for __item106 in object::iter(&object::getattr(
+                        for __item110 in object::iter(&object::getattr(
                             &object::local(&r#resultado, "resultado"),
                             "models",
                         )) {
                             let mut r#m = Object::Unbound;
-                            r#m = __item106;
+                            r#m = __item110;
                             __out.push(object::in_(
                                 &object::str_("anthropic"),
                                 &object::call_method(
@@ -10731,7 +11353,7 @@ fn r#TestCatalogoOpenRouterComFallback__test_busca_filtra_tambem_no_fallback(
                     vec![],
                 ),
             ),
-            "unit/test_provider_routing_handler.py:2592",
+            "unit/test_provider_routing_handler.py:2684",
             None,
         );
         Object::None
@@ -10793,19 +11415,19 @@ fn r#TestCatalogoOpenRouterComFallback__test_fallback_nao_sobrescreve_cache_vali
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item107 in object::iter(&object::getattr(
+                    for __item111 in object::iter(&object::getattr(
                         &object::local(&r#resultado, "resultado"),
                         "models",
                     )) {
                         let mut r#m = Object::Unbound;
-                        r#m = __item107;
+                        r#m = __item111;
                         __out.push(object::getattr(&object::local(&r#m, "m"), "id"));
                     }
                     object::list(__out)
                 },
                 &object::list(vec![object::str_("cacheado/modelo")]),
             ),
-            "unit/test_provider_routing_handler.py:2615",
+            "unit/test_provider_routing_handler.py:2707",
             None,
         );
         Object::None
@@ -10902,12 +11524,12 @@ fn r#TestCatalogoOpenRouterComFallback__test_catalogo_extrai_input_modalities_po
         ));
         r#by_id = {
             let mut __out = Vec::new();
-            for __item108 in object::iter(&object::getattr(
+            for __item112 in object::iter(&object::getattr(
                 &object::local(&r#resultado, "resultado"),
                 "models",
             )) {
                 let mut r#m = Object::Unbound;
-                r#m = __item108;
+                r#m = __item112;
                 __out.push((
                     object::getattr(&object::local(&r#m, "m"), "id"),
                     object::local(&r#m, "m"),
@@ -10926,7 +11548,7 @@ fn r#TestCatalogoOpenRouterComFallback__test_catalogo_extrai_input_modalities_po
                 ),
                 &object::list(vec![object::str_("text"), object::str_("image")]),
             ),
-            "unit/test_provider_routing_handler.py:2651",
+            "unit/test_provider_routing_handler.py:2743",
             None,
         );
         object::assert_(
@@ -10940,7 +11562,7 @@ fn r#TestCatalogoOpenRouterComFallback__test_catalogo_extrai_input_modalities_po
                 ),
                 &object::list(vec![object::str_("text")]),
             ),
-            "unit/test_provider_routing_handler.py:2652",
+            "unit/test_provider_routing_handler.py:2744",
             None,
         );
         Object::None
@@ -11012,7 +11634,7 @@ fn r#TestOpenRouterModelSupportsImage__test_modelo_com_image_no_catalogo_retorna
                 )),
                 &Object::Bool(true),
             ),
-            "unit/test_provider_routing_handler.py:2684",
+            "unit/test_provider_routing_handler.py:2776",
             None,
         );
         Object::None
@@ -11066,7 +11688,7 @@ fn r#TestOpenRouterModelSupportsImage__test_modelo_com_modalidade_image_com_espa
                 )),
                 &object::name("backend.api.handlers.provider_routing.CapabilityState.SUPPORTED"),
             ),
-            "unit/test_provider_routing_handler.py:2706",
+            "unit/test_provider_routing_handler.py:2798",
             None,
         );
         Object::None
@@ -11113,7 +11735,7 @@ fn r#TestOpenRouterModelSupportsImage__test_modelo_sem_image_no_catalogo_retorna
                 )),
                 &Object::Bool(false),
             ),
-            "unit/test_provider_routing_handler.py:2731",
+            "unit/test_provider_routing_handler.py:2823",
             None,
         );
         Object::None
@@ -11161,7 +11783,7 @@ fn r#TestOpenRouterModelSupportsImage__test_modelo_ausente_do_catalogo_falha_abe
                 )),
                 &Object::Bool(true),
             ),
-            "unit/test_provider_routing_handler.py:2752",
+            "unit/test_provider_routing_handler.py:2844",
             None,
         );
         Object::None
@@ -11240,7 +11862,7 @@ fn r#TestOpenRouterModelSupportsImage__test_cache_vazio_tenta_popular_antes_de_c
                 )),
                 &Object::Bool(true),
             ),
-            "unit/test_provider_routing_handler.py:2779",
+            "unit/test_provider_routing_handler.py:2871",
             None,
         );
         Object::None
@@ -11271,7 +11893,7 @@ fn r#TestNineRouterConfig__test_status_not_configured_by_default(__args: Args) -
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_provider_routing_handler.py:2788",
+        "unit/test_provider_routing_handler.py:2880",
         None,
     );
     r#body = object::call_method(
@@ -11284,7 +11906,7 @@ fn r#TestNineRouterConfig__test_status_not_configured_by_default(__args: Args) -
             &object::getitem(&object::local(&r#body, "body"), &object::str_("configured")),
             &Object::Bool(false),
         ),
-        "unit/test_provider_routing_handler.py:2790",
+        "unit/test_provider_routing_handler.py:2882",
         None,
     );
     object::assert_(
@@ -11292,7 +11914,7 @@ fn r#TestNineRouterConfig__test_status_not_configured_by_default(__args: Args) -
             &object::getitem(&object::local(&r#body, "body"), &object::str_("masked")),
             &object::str_(""),
         ),
-        "unit/test_provider_routing_handler.py:2791",
+        "unit/test_provider_routing_handler.py:2883",
         None,
     );
     Object::None
@@ -11305,7 +11927,7 @@ fn r#TestNineRouterConfig__test_set_config_persists_both_fields(__args: Args) ->
     let mut r#tmp_path = __args.bind(3, "tmp_path", None);
     let mut r#body = Object::Unbound;
     let mut r#resp = Object::Unbound;
-    let __manager110 = object::call(
+    let __manager114 = object::call(
         &object::name("unittest.mock.patch"),
         Args::new(
             vec![object::str_(
@@ -11320,7 +11942,7 @@ fn r#TestNineRouterConfig__test_set_config_persists_both_fields(__args: Args) ->
             )],
         ),
     );
-    let __flow = object::with(&__manager110, |__entered109| {
+    let __flow = object::with(&__manager114, |__entered113| {
         r#resp = object::call_method(
             &object::local(&r#client, "client"),
             "post",
@@ -11351,7 +11973,7 @@ fn r#TestNineRouterConfig__test_set_config_persists_both_fields(__args: Args) ->
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_provider_routing_handler.py:2808",
+        "unit/test_provider_routing_handler.py:2900",
         None,
     );
     r#body = object::call_method(
@@ -11364,7 +11986,7 @@ fn r#TestNineRouterConfig__test_set_config_persists_both_fields(__args: Args) ->
             &object::getitem(&object::local(&r#body, "body"), &object::str_("configured")),
             &Object::Bool(true),
         ),
-        "unit/test_provider_routing_handler.py:2810",
+        "unit/test_provider_routing_handler.py:2902",
         None,
     );
     object::assert_(
@@ -11372,7 +11994,7 @@ fn r#TestNineRouterConfig__test_set_config_persists_both_fields(__args: Args) ->
             &object::getitem(&object::local(&r#body, "body"), &object::str_("base_url")),
             &object::str_("http://localhost:20128/v1"),
         ),
-        "unit/test_provider_routing_handler.py:2811",
+        "unit/test_provider_routing_handler.py:2903",
         None,
     );
     object::assert_(
@@ -11381,7 +12003,7 @@ fn r#TestNineRouterConfig__test_set_config_persists_both_fields(__args: Args) ->
             "startswith",
             Args::new(vec![object::str_("9r-abc")], vec![]),
         ),
-        "unit/test_provider_routing_handler.py:2812",
+        "unit/test_provider_routing_handler.py:2904",
         None,
     );
     object::assert_(
@@ -11389,7 +12011,7 @@ fn r#TestNineRouterConfig__test_set_config_persists_both_fields(__args: Args) ->
             &object::str_("abcdef123456"),
             &object::getitem(&object::local(&r#body, "body"), &object::str_("masked")),
         ),
-        "unit/test_provider_routing_handler.py:2813",
+        "unit/test_provider_routing_handler.py:2905",
         None,
     );
     object::assert_(
@@ -11400,7 +12022,7 @@ fn r#TestNineRouterConfig__test_set_config_persists_both_fields(__args: Args) ->
             ),
             &object::str_("http://localhost:20128/v1"),
         ),
-        "unit/test_provider_routing_handler.py:2814",
+        "unit/test_provider_routing_handler.py:2906",
         None,
     );
     object::assert_(
@@ -11411,7 +12033,7 @@ fn r#TestNineRouterConfig__test_set_config_persists_both_fields(__args: Args) ->
             ),
             &object::str_("9r-abcdef123456"),
         ),
-        "unit/test_provider_routing_handler.py:2815",
+        "unit/test_provider_routing_handler.py:2907",
         None,
     );
     Object::None
@@ -11423,7 +12045,7 @@ fn r#TestNineRouterConfig__test_set_config_empty_base_url_returns_400(__args: Ar
     let mut r#clean_nine_router_config = __args.bind(2, "clean_nine_router_config", None);
     let mut r#tmp_path = __args.bind(3, "tmp_path", None);
     let mut r#resp = Object::Unbound;
-    let __manager112 = object::call(
+    let __manager116 = object::call(
         &object::name("unittest.mock.patch"),
         Args::new(
             vec![object::str_(
@@ -11438,7 +12060,7 @@ fn r#TestNineRouterConfig__test_set_config_empty_base_url_returns_400(__args: Ar
             )],
         ),
     );
-    let __flow = object::with(&__manager112, |__entered111| {
+    let __flow = object::with(&__manager116, |__entered115| {
         r#resp = object::call_method(
             &object::local(&r#client, "client"),
             "post",
@@ -11466,7 +12088,7 @@ fn r#TestNineRouterConfig__test_set_config_empty_base_url_returns_400(__args: Ar
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(400),
         ),
-        "unit/test_provider_routing_handler.py:2829",
+        "unit/test_provider_routing_handler.py:2921",
         None,
     );
     object::assert_(
@@ -11474,7 +12096,7 @@ fn r#TestNineRouterConfig__test_set_config_empty_base_url_returns_400(__args: Ar
             &object::str_("NINE_ROUTER_BASE_URL"),
             &object::name("os.environ"),
         ),
-        "unit/test_provider_routing_handler.py:2830",
+        "unit/test_provider_routing_handler.py:2922",
         None,
     );
     Object::None
@@ -11486,7 +12108,7 @@ fn r#TestNineRouterConfig__test_set_config_empty_api_key_returns_400(__args: Arg
     let mut r#clean_nine_router_config = __args.bind(2, "clean_nine_router_config", None);
     let mut r#tmp_path = __args.bind(3, "tmp_path", None);
     let mut r#resp = Object::Unbound;
-    let __manager114 = object::call(
+    let __manager118 = object::call(
         &object::name("unittest.mock.patch"),
         Args::new(
             vec![object::str_(
@@ -11501,7 +12123,7 @@ fn r#TestNineRouterConfig__test_set_config_empty_api_key_returns_400(__args: Arg
             )],
         ),
     );
-    let __flow = object::with(&__manager114, |__entered113| {
+    let __flow = object::with(&__manager118, |__entered117| {
         r#resp = object::call_method(
             &object::local(&r#client, "client"),
             "post",
@@ -11532,7 +12154,7 @@ fn r#TestNineRouterConfig__test_set_config_empty_api_key_returns_400(__args: Arg
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(400),
         ),
-        "unit/test_provider_routing_handler.py:2844",
+        "unit/test_provider_routing_handler.py:2936",
         None,
     );
     object::assert_(
@@ -11540,7 +12162,7 @@ fn r#TestNineRouterConfig__test_set_config_empty_api_key_returns_400(__args: Arg
             &object::str_("NINE_ROUTER_API_KEY"),
             &object::name("os.environ"),
         ),
-        "unit/test_provider_routing_handler.py:2845",
+        "unit/test_provider_routing_handler.py:2937",
         None,
     );
     Object::None
@@ -11552,7 +12174,7 @@ fn r#TestNineRouterConfig__test_clear_config_removes_both(__args: Args) -> Objec
     let mut r#clean_nine_router_config = __args.bind(2, "clean_nine_router_config", None);
     let mut r#tmp_path = __args.bind(3, "tmp_path", None);
     let mut r#resp = Object::Unbound;
-    let __manager116 = object::call(
+    let __manager120 = object::call(
         &object::name("unittest.mock.patch"),
         Args::new(
             vec![object::str_(
@@ -11567,7 +12189,7 @@ fn r#TestNineRouterConfig__test_clear_config_removes_both(__args: Args) -> Objec
             )],
         ),
     );
-    let __flow = object::with(&__manager116, |__entered115| {
+    let __flow = object::with(&__manager120, |__entered119| {
         object::call_method(
             &object::local(&r#client, "client"),
             "post",
@@ -11606,7 +12228,7 @@ fn r#TestNineRouterConfig__test_clear_config_removes_both(__args: Args) -> Objec
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_provider_routing_handler.py:2860",
+        "unit/test_provider_routing_handler.py:2952",
         None,
     );
     object::assert_(
@@ -11622,7 +12244,7 @@ fn r#TestNineRouterConfig__test_clear_config_removes_both(__args: Args) -> Objec
                 (object::str_("masked"), object::str_("")),
             ]),
         ),
-        "unit/test_provider_routing_handler.py:2861",
+        "unit/test_provider_routing_handler.py:2953",
         None,
     );
     object::assert_(
@@ -11630,7 +12252,7 @@ fn r#TestNineRouterConfig__test_clear_config_removes_both(__args: Args) -> Objec
             &object::str_("NINE_ROUTER_BASE_URL"),
             &object::name("os.environ"),
         ),
-        "unit/test_provider_routing_handler.py:2862",
+        "unit/test_provider_routing_handler.py:2954",
         None,
     );
     object::assert_(
@@ -11638,7 +12260,7 @@ fn r#TestNineRouterConfig__test_clear_config_removes_both(__args: Args) -> Objec
             &object::str_("NINE_ROUTER_API_KEY"),
             &object::name("os.environ"),
         ),
-        "unit/test_provider_routing_handler.py:2863",
+        "unit/test_provider_routing_handler.py:2955",
         None,
     );
     Object::None
@@ -11714,7 +12336,7 @@ fn r#TestNineRouterDiscovery__test_not_configured_returns_reachable_false_not_50
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_provider_routing_handler.py:2872",
+        "unit/test_provider_routing_handler.py:2964",
         None,
     );
     r#body = object::call_method(
@@ -11727,7 +12349,7 @@ fn r#TestNineRouterDiscovery__test_not_configured_returns_reachable_false_not_50
             &object::getitem(&object::local(&r#body, "body"), &object::str_("reachable")),
             &Object::Bool(false),
         ),
-        "unit/test_provider_routing_handler.py:2874",
+        "unit/test_provider_routing_handler.py:2966",
         None,
     );
     object::assert_(
@@ -11735,7 +12357,7 @@ fn r#TestNineRouterDiscovery__test_not_configured_returns_reachable_false_not_50
             &object::getitem(&object::local(&r#body, "body"), &object::str_("models")),
             &object::list(vec![]),
         ),
-        "unit/test_provider_routing_handler.py:2875",
+        "unit/test_provider_routing_handler.py:2967",
         None,
     );
     Object::None
@@ -11752,7 +12374,7 @@ fn r#TestNineRouterDiscovery__test_host_unreachable_returns_reachable_false_not_
     let mut r#mock_ctx = Object::Unbound;
     let mut r#mock_httpx = Object::Unbound;
     let mut r#resp = Object::Unbound;
-    let __manager118 = object::call(
+    let __manager122 = object::call(
         &object::name("unittest.mock.patch"),
         Args::new(
             vec![object::str_(
@@ -11767,7 +12389,7 @@ fn r#TestNineRouterDiscovery__test_host_unreachable_returns_reachable_false_not_
             )],
         ),
     );
-    let __flow = object::with(&__manager118, |__entered117| {
+    let __flow = object::with(&__manager122, |__entered121| {
         object::call_method(
             &object::local(&r#client, "client"),
             "post",
@@ -11793,12 +12415,12 @@ fn r#TestNineRouterDiscovery__test_host_unreachable_returns_reachable_false_not_
         Flow::Continue => {}
         Flow::Normal => {}
     }
-    let __manager120 = object::call(
+    let __manager124 = object::call(
         &object::name("unittest.mock.patch"),
         Args::new(vec![object::str_("httpx.AsyncClient")], vec![]),
     );
-    let __flow = object::with(&__manager120, |__entered119| {
-        r#mock_httpx = __entered119;
+    let __flow = object::with(&__manager124, |__entered123| {
+        r#mock_httpx = __entered123;
         r#mock_ctx = object::call(
             &object::name("unittest.mock.AsyncMock"),
             Args::new(vec![], vec![]),
@@ -11865,7 +12487,7 @@ fn r#TestNineRouterDiscovery__test_host_unreachable_returns_reachable_false_not_
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_provider_routing_handler.py:2898",
+        "unit/test_provider_routing_handler.py:2990",
         None,
     );
     r#body = object::call_method(
@@ -11878,7 +12500,7 @@ fn r#TestNineRouterDiscovery__test_host_unreachable_returns_reachable_false_not_
             &object::getitem(&object::local(&r#body, "body"), &object::str_("reachable")),
             &Object::Bool(false),
         ),
-        "unit/test_provider_routing_handler.py:2900",
+        "unit/test_provider_routing_handler.py:2992",
         None,
     );
     object::assert_(
@@ -11886,7 +12508,7 @@ fn r#TestNineRouterDiscovery__test_host_unreachable_returns_reachable_false_not_
             &object::getitem(&object::local(&r#body, "body"), &object::str_("models")),
             &object::list(vec![]),
         ),
-        "unit/test_provider_routing_handler.py:2901",
+        "unit/test_provider_routing_handler.py:2993",
         None,
     );
     Object::None
@@ -11902,7 +12524,7 @@ fn r#TestNineRouterDiscovery__test_host_reachable_returns_models(__args: Args) -
     let mut r#mock_httpx = Object::Unbound;
     let mut r#mock_response = Object::Unbound;
     let mut r#resp = Object::Unbound;
-    let __manager122 = object::call(
+    let __manager126 = object::call(
         &object::name("unittest.mock.patch"),
         Args::new(
             vec![object::str_(
@@ -11917,7 +12539,7 @@ fn r#TestNineRouterDiscovery__test_host_reachable_returns_models(__args: Args) -
             )],
         ),
     );
-    let __flow = object::with(&__manager122, |__entered121| {
+    let __flow = object::with(&__manager126, |__entered125| {
         object::call_method(
             &object::local(&r#client, "client"),
             "post",
@@ -11969,12 +12591,12 @@ fn r#TestNineRouterDiscovery__test_host_reachable_returns_models(__args: Args) -
             ]),
         )]),
     );
-    let __manager124 = object::call(
+    let __manager128 = object::call(
         &object::name("unittest.mock.patch"),
         Args::new(vec![object::str_("httpx.AsyncClient")], vec![]),
     );
-    let __flow = object::with(&__manager124, |__entered123| {
-        r#mock_httpx = __entered123;
+    let __flow = object::with(&__manager128, |__entered127| {
+        r#mock_httpx = __entered127;
         r#mock_ctx = object::call(
             &object::name("unittest.mock.AsyncMock"),
             Args::new(vec![], vec![]),
@@ -12038,7 +12660,7 @@ fn r#TestNineRouterDiscovery__test_host_reachable_returns_models(__args: Args) -
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_provider_routing_handler.py:2932",
+        "unit/test_provider_routing_handler.py:3024",
         None,
     );
     r#body = object::call_method(
@@ -12051,19 +12673,19 @@ fn r#TestNineRouterDiscovery__test_host_reachable_returns_models(__args: Args) -
             &object::getitem(&object::local(&r#body, "body"), &object::str_("reachable")),
             &Object::Bool(true),
         ),
-        "unit/test_provider_routing_handler.py:2934",
+        "unit/test_provider_routing_handler.py:3026",
         None,
     );
     object::assert_(
         &object::cmp_eq(
             &{
                 let mut __out = Vec::new();
-                for __item125 in object::iter(&object::getitem(
+                for __item129 in object::iter(&object::getitem(
                     &object::local(&r#body, "body"),
                     &object::str_("models"),
                 )) {
                     let mut r#m = Object::Unbound;
-                    r#m = __item125;
+                    r#m = __item129;
                     __out.push(object::getitem(
                         &object::local(&r#m, "m"),
                         &object::str_("id"),
@@ -12076,7 +12698,7 @@ fn r#TestNineRouterDiscovery__test_host_reachable_returns_models(__args: Args) -
                 object::str_("openai/gpt-4o"),
             ]),
         ),
-        "unit/test_provider_routing_handler.py:2935",
+        "unit/test_provider_routing_handler.py:3027",
         None,
     );
     Object::None
@@ -12094,7 +12716,7 @@ fn r#TestNineRouterDiscovery__test_only_chat_models_are_listed_with_their_provid
     let mut r#mock_httpx = Object::Unbound;
     let mut r#mock_response = Object::Unbound;
     let mut r#resp = Object::Unbound;
-    let __manager127 = object::call(
+    let __manager131 = object::call(
         &object::name("unittest.mock.patch"),
         Args::new(
             vec![object::str_(
@@ -12109,7 +12731,7 @@ fn r#TestNineRouterDiscovery__test_only_chat_models_are_listed_with_their_provid
             )],
         ),
     );
-    let __flow = object::with(&__manager127, |__entered126| {
+    let __flow = object::with(&__manager131, |__entered130| {
         object::call_method(
             &object::local(&r#client, "client"),
             "post",
@@ -12185,12 +12807,12 @@ fn r#TestNineRouterDiscovery__test_only_chat_models_are_listed_with_their_provid
             ]),
         )]),
     );
-    let __manager129 = object::call(
+    let __manager133 = object::call(
         &object::name("unittest.mock.patch"),
         Args::new(vec![object::str_("httpx.AsyncClient")], vec![]),
     );
-    let __flow = object::with(&__manager129, |__entered128| {
-        r#mock_httpx = __entered128;
+    let __flow = object::with(&__manager133, |__entered132| {
+        r#mock_httpx = __entered132;
         r#mock_ctx = object::call(
             &object::name("unittest.mock.AsyncMock"),
             Args::new(vec![], vec![]),
@@ -12258,12 +12880,12 @@ fn r#TestNineRouterDiscovery__test_only_chat_models_are_listed_with_their_provid
         &object::cmp_eq(
             &{
                 let mut __out = Vec::new();
-                for __item130 in object::iter(&object::getitem(
+                for __item134 in object::iter(&object::getitem(
                     &object::local(&r#body, "body"),
                     &object::str_("models"),
                 )) {
                     let mut r#m = Object::Unbound;
-                    r#m = __item130;
+                    r#m = __item134;
                     __out.push(object::tuple(vec![
                         object::getitem(&object::local(&r#m, "m"), &object::str_("id")),
                         object::getitem(&object::local(&r#m, "m"), &object::str_("provider")),
@@ -12279,7 +12901,7 @@ fn r#TestNineRouterDiscovery__test_only_chat_models_are_listed_with_their_provid
                 object::tuple(vec![object::str_("openai/gpt-4o"), object::str_("openai")]),
             ]),
         ),
-        "unit/test_provider_routing_handler.py:2975",
+        "unit/test_provider_routing_handler.py:3067",
         None,
     );
     object::assert_(
@@ -12290,7 +12912,7 @@ fn r#TestNineRouterDiscovery__test_only_chat_models_are_listed_with_their_provid
             ),
             &Object::None,
         ),
-        "unit/test_provider_routing_handler.py:2979",
+        "unit/test_provider_routing_handler.py:3071",
         None,
     );
     object::assert_(
@@ -12307,7 +12929,7 @@ fn r#TestNineRouterDiscovery__test_only_chat_models_are_listed_with_their_provid
             ),
             &object::dict(vec![(object::str_("kind"), object::str_("chat"))]),
         ),
-        "unit/test_provider_routing_handler.py:2980",
+        "unit/test_provider_routing_handler.py:3072",
         None,
     );
     Object::None
@@ -12414,7 +13036,7 @@ fn r#test_nine_router_model_without_modalities_is_unknown(__args: Args) -> Objec
         );
         let __outcome = object::catch(|| {
             let __flow = match object::catch(|| {
-                let __manager132 = object::call(
+                let __manager136 = object::call(
                     &object::name("unittest.mock.patch"),
                     Args::new(
                         vec![object::str_("httpx.AsyncClient")],
@@ -12424,7 +13046,7 @@ fn r#test_nine_router_model_without_modalities_is_unknown(__args: Args) -> Objec
                         )],
                     ),
                 );
-                let __flow = object::with(&__manager132, |__entered131| {
+                let __flow = object::with(&__manager136, |__entered135| {
                     r#state = object::await_(object::call(
                         &object::name(
                             "backend.api.handlers.provider_routing.nine_router_model_supports_image",
@@ -12444,7 +13066,7 @@ fn r#test_nine_router_model_without_modalities_is_unknown(__args: Args) -> Objec
                         &object::local(&r#state, "state"),
                         &object::name("backend.settings.CapabilityState.UNKNOWN"),
                     ),
-                    "unit/test_provider_routing_handler.py:3005",
+                    "unit/test_provider_routing_handler.py:3097",
                     None,
                 );
                 Flow::Normal
@@ -12580,7 +13202,7 @@ fn r#test_nine_router_explicit_text_modality_is_unsupported(__args: Args) -> Obj
         );
         let __outcome = object::catch(|| {
             let __flow = match object::catch(|| {
-                let __manager134 = object::call(
+                let __manager138 = object::call(
                     &object::name("unittest.mock.patch"),
                     Args::new(
                         vec![object::str_("httpx.AsyncClient")],
@@ -12590,7 +13212,7 @@ fn r#test_nine_router_explicit_text_modality_is_unsupported(__args: Args) -> Obj
                         )],
                     ),
                 );
-                let __flow = object::with(&__manager134, |__entered133| {
+                let __flow = object::with(&__manager138, |__entered137| {
                     r#state = object::await_(object::call(
                         &object::name(
                             "backend.api.handlers.provider_routing.nine_router_model_supports_image",
@@ -12610,7 +13232,7 @@ fn r#test_nine_router_explicit_text_modality_is_unsupported(__args: Args) -> Obj
                         &object::local(&r#state, "state"),
                         &object::name("backend.settings.CapabilityState.UNSUPPORTED"),
                     ),
-                    "unit/test_provider_routing_handler.py:3034",
+                    "unit/test_provider_routing_handler.py:3126",
                     None,
                 );
                 Flow::Normal
@@ -12671,7 +13293,7 @@ fn r#TestNineRouterRegisteredModels__test_register_list_and_delete(__args: Args)
             &object::getattr(&object::local(&r#create, "create"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_provider_routing_handler.py:3046",
+        "unit/test_provider_routing_handler.py:3138",
         None,
     );
     r#model_id = object::getitem(
@@ -12694,7 +13316,7 @@ fn r#TestNineRouterRegisteredModels__test_register_list_and_delete(__args: Args)
             ),
             &object::str_("cc/claude-opus-4-7"),
         ),
-        "unit/test_provider_routing_handler.py:3048",
+        "unit/test_provider_routing_handler.py:3140",
         None,
     );
     r#listing = object::call_method(
@@ -12710,7 +13332,7 @@ fn r#TestNineRouterRegisteredModels__test_register_list_and_delete(__args: Args)
             &object::getattr(&object::local(&r#listing, "listing"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_provider_routing_handler.py:3051",
+        "unit/test_provider_routing_handler.py:3143",
         None,
     );
     object::assert_(
@@ -12719,13 +13341,13 @@ fn r#TestNineRouterRegisteredModels__test_register_list_and_delete(__args: Args)
             Args::new(
                 vec![{
                     let mut __out = Vec::new();
-                    for __item135 in object::iter(&object::call_method(
+                    for __item139 in object::iter(&object::call_method(
                         &object::local(&r#listing, "listing"),
                         "json",
                         Args::new(vec![], vec![]),
                     )) {
                         let mut r#m = Object::Unbound;
-                        r#m = __item135;
+                        r#m = __item139;
                         __out.push(object::cmp_eq(
                             &object::getitem(&object::local(&r#m, "m"), &object::str_("id")),
                             &object::local(&r#model_id, "model_id"),
@@ -12736,7 +13358,7 @@ fn r#TestNineRouterRegisteredModels__test_register_list_and_delete(__args: Args)
                 vec![],
             ),
         ),
-        "unit/test_provider_routing_handler.py:3052",
+        "unit/test_provider_routing_handler.py:3144",
         None,
     );
     r#deleted = object::call_method(
@@ -12755,7 +13377,7 @@ fn r#TestNineRouterRegisteredModels__test_register_list_and_delete(__args: Args)
             &object::getattr(&object::local(&r#deleted, "deleted"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_provider_routing_handler.py:3055",
+        "unit/test_provider_routing_handler.py:3147",
         None,
     );
     r#listing_after = object::call_method(
@@ -12772,13 +13394,13 @@ fn r#TestNineRouterRegisteredModels__test_register_list_and_delete(__args: Args)
             Args::new(
                 vec![{
                     let mut __out = Vec::new();
-                    for __item136 in object::iter(&object::call_method(
+                    for __item140 in object::iter(&object::call_method(
                         &object::local(&r#listing_after, "listing_after"),
                         "json",
                         Args::new(vec![], vec![]),
                     )) {
                         let mut r#m = Object::Unbound;
-                        r#m = __item136;
+                        r#m = __item140;
                         __out.push(object::cmp_ne(
                             &object::getitem(&object::local(&r#m, "m"), &object::str_("id")),
                             &object::local(&r#model_id, "model_id"),
@@ -12789,7 +13411,7 @@ fn r#TestNineRouterRegisteredModels__test_register_list_and_delete(__args: Args)
                 vec![],
             ),
         ),
-        "unit/test_provider_routing_handler.py:3057",
+        "unit/test_provider_routing_handler.py:3149",
         None,
     );
     Object::None
@@ -12815,7 +13437,7 @@ fn r#TestNineRouterRegisteredModels__test_register_empty_tag_returns_400(__args:
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(400),
         ),
-        "unit/test_provider_routing_handler.py:3064",
+        "unit/test_provider_routing_handler.py:3156",
         None,
     );
     Object::None
@@ -12854,7 +13476,7 @@ fn r#TestNineRouterRegisteredModels__test_register_duplicate_tag_returns_409(
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(409),
         ),
-        "unit/test_provider_routing_handler.py:3074",
+        "unit/test_provider_routing_handler.py:3166",
         None,
     );
     Object::None
@@ -12909,7 +13531,7 @@ fn r#TestLlamaCppConfiguration__test_managed_mode_requires_ready_sidecar(__args:
             &object::getattr(&object::local(&r#response, "response"), "status_code"),
             &Object::Int(409),
         ),
-        "unit/test_provider_routing_handler.py:3090",
+        "unit/test_provider_routing_handler.py:3182",
         None,
     );
     Object::None
@@ -12960,7 +13582,7 @@ fn r#TestLlamaCppConfiguration__test_external_mode_is_persisted_without_copying_
             &object::getattr(&object::local(&r#response, "response"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_provider_routing_handler.py:3107",
+        "unit/test_provider_routing_handler.py:3199",
         None,
     );
     object::assert_(
@@ -12975,7 +13597,7 @@ fn r#TestLlamaCppConfiguration__test_external_mode_is_persisted_without_copying_
             ),
             &object::str_("external"),
         ),
-        "unit/test_provider_routing_handler.py:3108",
+        "unit/test_provider_routing_handler.py:3200",
         None,
     );
     object::assert_(
@@ -12990,7 +13612,7 @@ fn r#TestLlamaCppConfiguration__test_external_mode_is_persisted_without_copying_
                 Args::new(vec![], vec![]),
             ),
         ),
-        "unit/test_provider_routing_handler.py:3109",
+        "unit/test_provider_routing_handler.py:3201",
         None,
     );
     Object::None
@@ -13039,7 +13661,7 @@ fn r#TestLlamaCppConfiguration__test_config_syncs_model_environment(__args: Args
             &object::getattr(&object::local(&r#response, "response"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_provider_routing_handler.py:3130",
+        "unit/test_provider_routing_handler.py:3222",
         None,
     );
     object::assert_(
@@ -13047,7 +13669,7 @@ fn r#TestLlamaCppConfiguration__test_config_syncs_model_environment(__args: Args
             &object::getitem(&object::name("os.environ"), &object::str_("LLAMACPP_MODEL")),
             &object::str_("local-model"),
         ),
-        "unit/test_provider_routing_handler.py:3131",
+        "unit/test_provider_routing_handler.py:3223",
         None,
     );
     r#cleared = object::call_method(
@@ -13073,12 +13695,12 @@ fn r#TestLlamaCppConfiguration__test_config_syncs_model_environment(__args: Args
             &object::getattr(&object::local(&r#cleared, "cleared"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_provider_routing_handler.py:3141",
+        "unit/test_provider_routing_handler.py:3233",
         None,
     );
     object::assert_(
         &object::not_in(&object::str_("LLAMACPP_MODEL"), &object::name("os.environ")),
-        "unit/test_provider_routing_handler.py:3142",
+        "unit/test_provider_routing_handler.py:3234",
         None,
     );
     Object::None
@@ -13181,7 +13803,7 @@ fn r#TestLlamaCppConfiguration__test_runtime_status_reads_installed_manifest(
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_provider_routing_handler.py:3171",
+            "unit/test_provider_routing_handler.py:3263",
             None,
         );
         object::assert_(
@@ -13195,7 +13817,7 @@ fn r#TestLlamaCppConfiguration__test_runtime_status_reads_installed_manifest(
                     (object::str_("sha256"), object::str_("abc")),
                 ])]),
             ),
-            "unit/test_provider_routing_handler.py:3172",
+            "unit/test_provider_routing_handler.py:3264",
             None,
         );
         object::assert_(
@@ -13203,7 +13825,7 @@ fn r#TestLlamaCppConfiguration__test_runtime_status_reads_installed_manifest(
                 &object::getitem(&object::local(&r#status, "status"), &object::str_("state")),
                 &object::str_("unavailable"),
             ),
-            "unit/test_provider_routing_handler.py:3173",
+            "unit/test_provider_routing_handler.py:3265",
             None,
         );
         object::assert_(
@@ -13214,7 +13836,7 @@ fn r#TestLlamaCppConfiguration__test_runtime_status_reads_installed_manifest(
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_provider_routing_handler.py:3174",
+            "unit/test_provider_routing_handler.py:3266",
             None,
         );
         Object::None
@@ -13289,7 +13911,7 @@ fn r#TestLlamaCppConfiguration__test_runtime_status_distinguishes_external_mode_
                 &object::getitem(&object::local(&r#status, "status"), &object::str_("state")),
                 &object::str_("external"),
             ),
-            "unit/test_provider_routing_handler.py:3194",
+            "unit/test_provider_routing_handler.py:3286",
             None,
         );
         object::assert_(
@@ -13300,7 +13922,7 @@ fn r#TestLlamaCppConfiguration__test_runtime_status_distinguishes_external_mode_
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_provider_routing_handler.py:3195",
+            "unit/test_provider_routing_handler.py:3287",
             None,
         );
         object::assert_(
@@ -13311,7 +13933,7 @@ fn r#TestLlamaCppConfiguration__test_runtime_status_distinguishes_external_mode_
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_provider_routing_handler.py:3196",
+            "unit/test_provider_routing_handler.py:3288",
             None,
         );
         Object::None
@@ -13379,7 +14001,7 @@ fn r#TestLlamaCppConfiguration__test_runtime_status_marks_persisted_unknown_proc
                 &object::getitem(&object::local(&r#status, "status"), &object::str_("state")),
                 &object::str_("unknown-process"),
             ),
-            "unit/test_provider_routing_handler.py:3220",
+            "unit/test_provider_routing_handler.py:3312",
             None,
         );
         Object::None
@@ -13473,7 +14095,7 @@ fn r#TestLlamaCppConfiguration__test_runtime_status_detects_system_llama_server(
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_provider_routing_handler.py:3240",
+            "unit/test_provider_routing_handler.py:3332",
             None,
         );
         object::assert_(
@@ -13481,7 +14103,7 @@ fn r#TestLlamaCppConfiguration__test_runtime_status_detects_system_llama_server(
                 &object::getitem(&object::local(&r#status, "status"), &object::str_("path")),
                 &object::str_("/usr/bin/llama-server"),
             ),
-            "unit/test_provider_routing_handler.py:3241",
+            "unit/test_provider_routing_handler.py:3333",
             None,
         );
         object::assert_(
@@ -13492,7 +14114,7 @@ fn r#TestLlamaCppConfiguration__test_runtime_status_detects_system_llama_server(
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_provider_routing_handler.py:3242",
+            "unit/test_provider_routing_handler.py:3334",
             None,
         );
         Object::None
@@ -13523,14 +14145,14 @@ fn r#TestLlamaCppConfiguration__test_runtime_removal_rejects_active_sidecar(
                 vec![],
             ),
         );
-        let __manager138 = object::call(
+        let __manager142 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name("builtins.Exception")],
                 vec![("match", object::str_("pare o sidecar"))],
             ),
         );
-        let __flow = object::with(&__manager138, |__entered137| {
+        let __flow = object::with(&__manager142, |__entered141| {
             object::await_(object::call(
                 &object::name("backend.api.handlers.provider_routing.remove_llamacpp_runtime"),
                 Args::new(vec![Object::None], vec![]),
@@ -13627,7 +14249,7 @@ fn r#TestLlamaCppConfiguration__test_runtime_rollback_activates_registered_versi
                     ),
                 ]),
             ),
-            "unit/test_provider_routing_handler.py:3276",
+            "unit/test_provider_routing_handler.py:3368",
             None,
         );
         object::assert_(
@@ -13642,7 +14264,7 @@ fn r#TestLlamaCppConfiguration__test_runtime_rollback_activates_registered_versi
                 ),
                 &object::str_("0123456789abcdef"),
             ),
-            "unit/test_provider_routing_handler.py:3277",
+            "unit/test_provider_routing_handler.py:3369",
             None,
         );
         Object::None
@@ -13733,7 +14355,7 @@ fn r#TestLlamaCppConfiguration__test_runtime_version_removal_keeps_active_versio
                 &object::local(&r#result, "result"),
                 &object::dict(vec![(object::str_("ok"), Object::Bool(true))]),
             ),
-            "unit/test_provider_routing_handler.py:3302",
+            "unit/test_provider_routing_handler.py:3394",
             None,
         );
         object::assert_(
@@ -13742,7 +14364,7 @@ fn r#TestLlamaCppConfiguration__test_runtime_version_removal_keeps_active_versio
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_provider_routing_handler.py:3303",
+            "unit/test_provider_routing_handler.py:3395",
             None,
         );
         Object::None
@@ -13790,12 +14412,12 @@ fn r#TestLlamaCppConfiguration__test_runtime_cleanup_retains_active_and_newest_i
                 vec![("encoding", object::str_("utf-8"))],
             ),
         );
-        for __item139 in object::iter(&object::tuple(vec![
+        for __item143 in object::iter(&object::tuple(vec![
             object::local(&r#active, "active"),
             object::local(&r#newest, "newest"),
             object::local(&r#oldest, "oldest"),
         ])) {
-            r#runtime_id = __item139;
+            r#runtime_id = __item143;
             object::call_method(
                 &object::div(
                     &object::local(&r#versions, "versions"),
@@ -13899,7 +14521,7 @@ fn r#TestLlamaCppConfiguration__test_runtime_cleanup_retains_active_and_newest_i
                 ),
                 &object::list(vec![object::local(&r#oldest, "oldest")]),
             ),
-            "unit/test_provider_routing_handler.py:3347",
+            "unit/test_provider_routing_handler.py:3439",
             None,
         );
         object::assert_(
@@ -13911,7 +14533,7 @@ fn r#TestLlamaCppConfiguration__test_runtime_cleanup_retains_active_and_newest_i
                 "exists",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_provider_routing_handler.py:3348",
+            "unit/test_provider_routing_handler.py:3440",
             None,
         );
         object::assert_(
@@ -13923,7 +14545,7 @@ fn r#TestLlamaCppConfiguration__test_runtime_cleanup_retains_active_and_newest_i
                 "exists",
                 Args::new(vec![], vec![]),
             ),
-            "unit/test_provider_routing_handler.py:3349",
+            "unit/test_provider_routing_handler.py:3441",
             None,
         );
         object::assert_(
@@ -13935,7 +14557,7 @@ fn r#TestLlamaCppConfiguration__test_runtime_cleanup_retains_active_and_newest_i
                 "exists",
                 Args::new(vec![], vec![]),
             )),
-            "unit/test_provider_routing_handler.py:3350",
+            "unit/test_provider_routing_handler.py:3442",
             None,
         );
         Object::None
@@ -14034,7 +14656,7 @@ fn r#TestLlamaCppConfiguration__test_runtime_transitions_are_serialized(__args: 
                     ]),
                 ]),
             ),
-            "unit/test_provider_routing_handler.py:3368",
+            "unit/test_provider_routing_handler.py:3460",
             None,
         );
         Object::None
@@ -14046,14 +14668,14 @@ fn r#TestLlamaCppConfiguration__test_runtime_validation_requires_llama_server(
 ) -> Object {
     let mut self__ = __args.bind(0, "self", None);
     object::coroutine(move || {
-        let __manager141 = object::call(
+        let __manager145 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name("builtins.ValueError")],
                 vec![("match", object::str_("não contém llama-server"))],
             ),
         );
-        let __flow = object::with(&__manager141, |__entered140| {
+        let __flow = object::with(&__manager145, |__entered144| {
             object::await_(object::call(
                 &object::name("backend.api.handlers.provider_routing._validate_runtime_executable"),
                 Args::new(
@@ -14243,12 +14865,12 @@ fn r#test_decision_model_status_with_empty_local_model(__args: Args) -> Object {
             &object::getattr(&object::local(&r#response, "response"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_provider_routing_handler.py:3419",
+        "unit/test_provider_routing_handler.py:3511",
         None,
     );
     r#entries = {
         let mut __out = Vec::new();
-        for __item142 in object::iter(&object::getitem(
+        for __item146 in object::iter(&object::getitem(
             &object::call_method(
                 &object::local(&r#response, "response"),
                 "json",
@@ -14257,7 +14879,7 @@ fn r#test_decision_model_status_with_empty_local_model(__args: Args) -> Object {
             &object::str_("capability_matrix"),
         )) {
             let mut r#entry = Object::Unbound;
-            r#entry = __item142;
+            r#entry = __item146;
             __out.push((
                 object::getitem(&object::local(&r#entry, "entry"), &object::str_("provider")),
                 object::local(&r#entry, "entry"),
@@ -14273,7 +14895,7 @@ fn r#test_decision_model_status_with_empty_local_model(__args: Args) -> Object {
             ),
             &Object::Int(5),
         ),
-        "unit/test_provider_routing_handler.py:3423",
+        "unit/test_provider_routing_handler.py:3515",
         None,
     );
     object::assert_(
@@ -14287,7 +14909,7 @@ fn r#test_decision_model_status_with_empty_local_model(__args: Args) -> Object {
             ),
             &object::str_("unconfigured"),
         ),
-        "unit/test_provider_routing_handler.py:3424",
+        "unit/test_provider_routing_handler.py:3516",
         None,
     );
     object::assert_(
@@ -14301,7 +14923,7 @@ fn r#test_decision_model_status_with_empty_local_model(__args: Args) -> Object {
             ),
             &object::not(&object::local(&r#capabilities_fail, "capabilities_fail")),
         ),
-        "unit/test_provider_routing_handler.py:3425",
+        "unit/test_provider_routing_handler.py:3517",
         None,
     );
     object::assert_(
@@ -14315,7 +14937,7 @@ fn r#test_decision_model_status_with_empty_local_model(__args: Args) -> Object {
             ),
             &object::not(&object::local(&r#capabilities_fail, "capabilities_fail")),
         ),
-        "unit/test_provider_routing_handler.py:3426",
+        "unit/test_provider_routing_handler.py:3518",
         None,
     );
     if object::truthy(&object::local(&r#capabilities_fail, "capabilities_fail")) {
@@ -14330,7 +14952,7 @@ fn r#test_decision_model_status_with_empty_local_model(__args: Args) -> Object {
                     &object::str_("diagnostic"),
                 ),
             ),
-            "unit/test_provider_routing_handler.py:3428",
+            "unit/test_provider_routing_handler.py:3520",
             None,
         );
     }
@@ -14340,16 +14962,16 @@ fn r#test_decision_model_status_with_empty_local_model(__args: Args) -> Object {
             Args::new(
                 vec![{
                     let mut __out = Vec::new();
-                    for __item143 in object::iter(&object::call_method(
+                    for __item147 in object::iter(&object::call_method(
                         &object::local(&r#entries, "entries"),
                         "items",
                         Args::new(vec![], vec![]),
                     )) {
                         let mut r#entry = Object::Unbound;
                         let mut r#name = Object::Unbound;
-                        let __values144 = object::unpack(&__item143, 2);
-                        r#name = __values144[0].clone();
-                        r#entry = __values144[1].clone();
+                        let __values148 = object::unpack(&__item147, 2);
+                        r#name = __values148[0].clone();
+                        r#entry = __values148[1].clone();
                         if !object::truthy(&object::cmp_ne(
                             &object::local(&r#name, "name"),
                             &object::str_("clef-local"),
@@ -14366,7 +14988,7 @@ fn r#test_decision_model_status_with_empty_local_model(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_provider_routing_handler.py:3429",
+        "unit/test_provider_routing_handler.py:3521",
         None,
     );
     Object::None
@@ -14434,7 +15056,7 @@ fn r#test_decision_model_readiness_openrouter_sem_chave(__args: Args) -> Object 
                 &object::getattr(&object::local(&r#result, "result"), "provider"),
                 &object::str_("openrouter-api"),
             ),
-            "unit/test_provider_routing_handler.py:3455",
+            "unit/test_provider_routing_handler.py:3547",
             None,
         );
         object::assert_(
@@ -14442,7 +15064,7 @@ fn r#test_decision_model_readiness_openrouter_sem_chave(__args: Args) -> Object 
                 &object::getattr(&object::local(&r#result, "result"), "model"),
                 &object::str_("typesafe/jev-1.14"),
             ),
-            "unit/test_provider_routing_handler.py:3456",
+            "unit/test_provider_routing_handler.py:3548",
             None,
         );
         object::assert_(
@@ -14450,7 +15072,7 @@ fn r#test_decision_model_readiness_openrouter_sem_chave(__args: Args) -> Object 
                 &object::getattr(&object::local(&r#result, "result"), "credential_valid"),
                 &Object::Bool(false),
             ),
-            "unit/test_provider_routing_handler.py:3457",
+            "unit/test_provider_routing_handler.py:3549",
             None,
         );
         object::assert_(
@@ -14458,7 +15080,7 @@ fn r#test_decision_model_readiness_openrouter_sem_chave(__args: Args) -> Object 
                 &object::getattr(&object::local(&r#result, "result"), "ready"),
                 &Object::Bool(false),
             ),
-            "unit/test_provider_routing_handler.py:3458",
+            "unit/test_provider_routing_handler.py:3550",
             None,
         );
         object::call_method(
@@ -14567,7 +15189,7 @@ fn r#test_decision_model_readiness_openrouter_com_chave_sonda_o_provider(__args:
                     Object::Bool(true),
                 ]),
             ),
-            "unit/test_provider_routing_handler.py:3483",
+            "unit/test_provider_routing_handler.py:3575",
             None,
         );
         object::assert_(
@@ -14581,7 +15203,7 @@ fn r#test_decision_model_readiness_openrouter_com_chave_sonda_o_provider(__args:
                 ),
                 &object::str_("sk-or-teste"),
             ),
-            "unit/test_provider_routing_handler.py:3488",
+            "unit/test_provider_routing_handler.py:3580",
             None,
         );
         Object::None
@@ -14771,6 +15393,35 @@ mod cases {
                 let __fixture_monkeypatch = doubles::monkeypatch_fixture();
                 let __fixture_tmp_path = doubles::tmp_path_fixture();
                 r#test_ollama_config_api_persists_validated_endpoint(Args::new(
+                    vec![],
+                    vec![
+                        ("client", __fixture_client.clone()),
+                        ("monkeypatch", __fixture_monkeypatch.clone()),
+                        ("tmp_path", __fixture_tmp_path.clone()),
+                    ],
+                ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_test_ollama_config_api_disconnects_and_clears_credentials() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_provider_routing_handler.py::test_ollama_config_api_disconnects_and_clears_credentials",
+            || {
+                let __fixture_tmp_path_factory = doubles::tmp_path_factory_fixture();
+                let __fixture_app = object::fixture(r#app(Args::new(
+                    vec![],
+                    vec![("tmp_path_factory", __fixture_tmp_path_factory.clone())],
+                )));
+                let __fixture_client = object::fixture(r#client(Args::new(
+                    vec![],
+                    vec![("app", __fixture_app.clone())],
+                )));
+                let __fixture_monkeypatch = doubles::monkeypatch_fixture();
+                let __fixture_tmp_path = doubles::tmp_path_fixture();
+                r#test_ollama_config_api_disconnects_and_clears_credentials(Args::new(
                     vec![],
                     vec![
                         ("client", __fixture_client.clone()),
@@ -15490,6 +16141,48 @@ mod cases {
                         vec![("client", __fixture_client.clone())],
                     ),
                 )
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_TestLlamaCppAndHuggingFace__test_llamacpp_discovery_uses_loaded_model_path_for_display_name()
+     {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_provider_routing_handler.py::TestLlamaCppAndHuggingFace.test_llamacpp_discovery_uses_loaded_model_path_for_display_name",
+            || {
+                let __fixture_tmp_path_factory = doubles::tmp_path_factory_fixture();
+                let __fixture_app = object::fixture(r#app(Args::new(
+                    vec![],
+                    vec![("tmp_path_factory", __fixture_tmp_path_factory.clone())],
+                )));
+                let __fixture_client = object::fixture(r#client(Args::new(
+                    vec![],
+                    vec![("app", __fixture_app.clone())],
+                )));
+                r#TestLlamaCppAndHuggingFace__test_llamacpp_discovery_uses_loaded_model_path_for_display_name(Args::new(vec![object::call(&__class_TestLlamaCppAndHuggingFace(), Args::none())], vec![("client", __fixture_client.clone())]))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_TestLlamaCppAndHuggingFace__test_llamacpp_discovery_falls_back_when_props_is_unavailable()
+     {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_provider_routing_handler.py::TestLlamaCppAndHuggingFace.test_llamacpp_discovery_falls_back_when_props_is_unavailable",
+            || {
+                let __fixture_tmp_path_factory = doubles::tmp_path_factory_fixture();
+                let __fixture_app = object::fixture(r#app(Args::new(
+                    vec![],
+                    vec![("tmp_path_factory", __fixture_tmp_path_factory.clone())],
+                )));
+                let __fixture_client = object::fixture(r#client(Args::new(
+                    vec![],
+                    vec![("app", __fixture_app.clone())],
+                )));
+                r#TestLlamaCppAndHuggingFace__test_llamacpp_discovery_falls_back_when_props_is_unavailable(Args::new(vec![object::call(&__class_TestLlamaCppAndHuggingFace(), Args::none())], vec![("client", __fixture_client.clone())]))
             },
         );
     }

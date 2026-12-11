@@ -478,17 +478,19 @@ class WorkspaceRegistry:
     ) -> Workspace:
         """Workspace padrão de uma sessão: ``~/Documents/vectora/<thread_id>``.
 
-        Registra o workspace e o marca como confiável, mas NÃO cria a pasta
-        em disco imediatamente — a pasta só é materializada quando uma ferramenta
-        de fs/git a usar pela primeira vez. Isso evita pastas órfãs em conversas
-        que não utilizam o sistema de arquivos.
+        Cria a pasta no momento em que a sessão escolhe este workspace, para
+        que o projeto já exista no disco e possa ser editado ou aberto no
+        Workbench antes da primeira chamada de ferramenta.
         """
+        if (
+            not thread_id
+            or Path(thread_id).name != thread_id
+            or "\\" in thread_id
+            or thread_id in {".", ".."}
+        ):
+            raise ValueError("thread_id inválido para criar o workspace")
         base = _session_workspaces_root() / thread_id
-        # Não cria base.mkdir() aqui. A pasta é criada sob demanda:
-        #   - escrita de arquivo: path.parent.mkdir(parents=True, exist_ok=True)
-        #     em src/tools/fs.py já garante a criação na primeira operação real.
-        #   - acesso de leitura/listagem a um workspace ainda vazio retorna erro
-        #     adequado (diretório não encontrado), o que é o comportamento correto.
+        base.mkdir(parents=True, exist_ok=True)
         return self.create(str(base), trust=True, user_id=user_id)
 
     def set_active(self, workspace_id: str, user_id: str | None = None) -> bool:

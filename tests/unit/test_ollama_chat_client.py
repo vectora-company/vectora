@@ -16,9 +16,7 @@ from httpx import Request, Response
 
 from backend.llm.ollama.chat_client import (
     OllamaChatClient,
-    _parse_textual_tool_calls,
     _parse_tool_calls,
-    _payload_tools,
 )
 from backend.llm.ollama.client import OllamaClient, OllamaResponseError
 from backend.tools.registry import ToolExtras, vtool
@@ -30,7 +28,7 @@ from backend.vtypes.message import (
     VMessage,
     text_message,
 )
-from tests.json_values import as_list, dig
+from tests.json_values import as_list, as_object, as_str, dig
 
 
 def _client(handler: Callable[[httpx.Request], httpx.Response]) -> OllamaChatClient:
@@ -52,7 +50,7 @@ def _resposta_ok(texto: str = "Olá", **extra: JsonValue) -> JsonObject:
 
 
 class TestAgenerate:
-    async def test_retries_transient_invalid_tool_json_with_deterministic_temperature(
+    async def test_provider_tool_call_error_is_returned_without_hidden_retry(
         self,
     ) -> None:
         calls = 0
@@ -60,29 +58,12 @@ class TestAgenerate:
         def handler(req: httpx.Request) -> Response:
             nonlocal calls
             calls += 1
-            if calls == 1:
-                return httpx.Response(
-                    500,
-                    json={
-                        "error": "invalid tool call arguments: unexpected end of JSON input"
-                    },
-                )
-            payload = _resposta_ok(
-                texto="",
-                message={
-                    "role": "assistant",
-                    "content": "",
-                    "tool_calls": [
-                        {
-                            "function": {
-                                "name": "terminal",
-                                "arguments": {"command": "echo ok"},
-                            }
-                        }
-                    ],
+            return httpx.Response(
+                500,
+                json={
+                    "error": "invalid tool call arguments: unexpected end of JSON input"
                 },
             )
-            return httpx.Response(200, json=payload)
 
         from backend.nodes.tools import ALL_TOOL_SPECS
 
@@ -91,69 +72,49 @@ class TestAgenerate:
             None,
         )
         assert spec is not None
+        with pytest.raises(OllamaResponseError, match="invalid tool call arguments"):
+            await _client(handler).agenerate(
+                [text_message(MessageRole.USER, "use terminal")], tools=[spec]
+            )
+
+        assert calls == 1
+
+    async def test_texto_com_json_de_tool_nao_vira_execucao(self) -> None:
+        texto = (
+            '<tool_call>{"name":"terminal","arguments":{"command":"id"}}</tool_call>'
+        )
+
+        def handler(_req: Request) -> Response:
+            return httpx.Response(200, json=_resposta_ok(texto))
+
         resultado = await _client(handler).agenerate(
-            [text_message(MessageRole.USER, "use terminal")], tools=[spec]
+            [text_message(MessageRole.USER, "oi")], tools=[]
         )
 
-        assert calls == 2
-        assert resultado.tool_calls[0].name == "terminal"
+        assert resultado.text() == texto
+        assert resultado.tool_calls == []
 
-    def test_parseia_tool_call_textual_do_template_qwen(self) -> None:
-        chamadas = _parse_textual_tool_calls(
-            '{{"name": "terminal", "arguments": {"command": "echo ok"}}}'
-        )
-
-        assert len(chamadas) == 1
-        assert chamadas[0].name == "terminal"
-        assert chamadas[0].args == {"command": "echo ok"}
-
-    def test_parseia_variante_qwen_com_chaves_externas_extras(self) -> None:
-        chamadas = _parse_textual_tool_calls(
-            '{{"name": "web_search", "arguments": {"query": "Vectora"}}}}'
-        )
-
-        assert [(call.name, call.args) for call in chamadas] == [
-            ("web_search", {"query": "Vectora"})
-        ]
-
-    def test_parseia_tool_call_xml_do_template_qwen(self) -> None:
-        chamadas = _parse_textual_tool_calls(
-            '<tool_call>\n{"name":"browser_read_dom","arguments":{}}\n</tool_call>'
-        )
-
-        assert [(call.name, call.args) for call in chamadas] == [
-            ("browser_read_dom", {})
-        ]
-
-    def test_catalogo_ollama_grande_e_compactado_preserva_fluxo_core(self) -> None:
+    async def test_request_preserva_todos_os_schemas_sem_classificar_o_pedido(
+        self,
+    ) -> None:
         from backend.nodes.tools import ALL_TOOL_SPECS
 
-        selecionadas, compactado = _payload_tools(ALL_TOOL_SPECS)
+        capturado: JsonObject = {}
 
-        assert compactado is True
-        assert len(selecionadas) < len(ALL_TOOL_SPECS)
-        nomes = {spec.name for spec in selecionadas}
-        assert {"terminal", "web_search", "browser_navigate"} <= nomes
-        assert "open_terminal" not in nomes
+        def handler(req: Request) -> Response:
+            capturado.update(json.loads(req.content))
+            return httpx.Response(200, json=_resposta_ok())
 
-    def test_catalogo_pequeno_nao_e_alterado(self) -> None:
-        from backend.nodes.tools import ALL_TOOL_SPECS
-
-        selecionadas, compactado = _payload_tools(ALL_TOOL_SPECS[:1])
-
-        assert compactado is False
-        assert selecionadas == ALL_TOOL_SPECS[:1]
-
-    def test_pedido_que_nomeia_tool_reduz_para_schema_nomeado(self) -> None:
-        from backend.nodes.tools import ALL_TOOL_SPECS
-
-        selecionadas, compactado = _payload_tools(
-            ALL_TOOL_SPECS,
-            [text_message(MessageRole.USER, "chame browser_read_dom agora")],
+        await _client(handler).agenerate(
+            [text_message(MessageRole.USER, "oi")], tools=ALL_TOOL_SPECS
         )
 
-        assert compactado is True
-        assert [spec.name for spec in selecionadas] == ["browser_read_dom"]
+        schemas = capturado.get("tools")
+        assert isinstance(schemas, list)
+        assert len(schemas) == len(ALL_TOOL_SPECS)
+        assert {as_str(dig(item, "function", "name")) for item in schemas} == {
+            spec.name for spec in ALL_TOOL_SPECS
+        }
 
     async def test_prompt_simples_devolve_conteudo(self) -> None:
         def handler(_req: Request) -> Response:
@@ -197,6 +158,29 @@ class TestConversaoDeMensagens:
 
         roles = [dig(m, "role") for m in as_list(dig(capturado, "messages"))]
         assert roles == ["system", "user", "assistant", "tool"]
+
+    async def test_multiplas_instrucoes_de_sistema_formam_um_unico_prefixo(
+        self,
+    ) -> None:
+        capturado: JsonObject = {}
+
+        def handler(req: httpx.Request) -> Response:
+            capturado.update(json.loads(req.content))
+            return httpx.Response(200, json=_resposta_ok())
+
+        await _client(handler).agenerate(
+            [
+                text_message(MessageRole.SYSTEM, "identidade principal"),
+                text_message(MessageRole.SYSTEM, "instruções da sessão"),
+                text_message(MessageRole.USER, "pergunta"),
+            ]
+        )
+
+        mensagens = as_list(capturado["messages"])
+        assert [dig(message, "role") for message in mensagens] == ["system", "user"]
+        system_text = str(dig(mensagens, 0, "content"))
+        assert "identidade principal" in system_text
+        assert "instruções da sessão" in system_text
 
     async def test_imagem_vai_sem_prefixo_data_url(self) -> None:
         capturado: JsonObject = {}
@@ -293,12 +277,26 @@ class TestToolCalling:
         assert "tools" in capturado
         assert dig(capturado, "messages", -1, "role") == "tool"
 
-    def test_compactacao_preserva_instrucoes_do_workspace(self) -> None:
-        from backend.llm.ollama.chat_client import _compact_system_prompt
+    async def test_prompt_e_enviado_sem_reescrita_por_nome_de_modelo(self) -> None:
+        capturado: JsonObject = {}
 
-        compacted = _compact_system_prompt("REGRA_WORKSPACE_UNICA")
-        assert "REGRA_WORKSPACE_UNICA" in compacted
-        assert "Você é a Vectora" in compacted
+        def handler(req: Request) -> Response:
+            capturado.update(json.loads(req.content))
+            return httpx.Response(200, json=_resposta_ok())
+
+        client = _client(handler)
+        await client.agenerate(
+            [
+                text_message(MessageRole.SYSTEM, "REGRA_DO_WORKSPACE"),
+                text_message(MessageRole.USER, "Quem criou o modelo?"),
+            ]
+        )
+
+        messages = capturado.get("messages")
+        assert isinstance(messages, list)
+        first_message = messages[0]
+        assert isinstance(first_message, dict)
+        assert as_str(first_message.get("content")) == "REGRA_DO_WORKSPACE"
 
     @pytest.mark.parametrize("arguments", [[], 0, "not-json"])
     def test_argumentos_falsos_ou_json_invalido_viram_parse_error(
@@ -337,7 +335,7 @@ class TestToolCalling:
         )
 
         assert dig(capturado, "tools", 0, "function", "name") == "buscar"
-        assert dig(capturado, "options", "temperature") == 0.2
+        assert "temperature" not in as_object(capturado["options"])
         assert dig(capturado, "options", "num_predict") == 256
 
     async def test_tool_call_com_arguments_string_e_desserializada(self) -> None:
@@ -438,14 +436,41 @@ class TestStreaming:
 
 
 class TestStreamingToolCallsEUsage:
-    async def test_tool_call_textual_no_content_vira_chunk_estruturado(self) -> None:
+    async def test_texto_e_emitido_imediatamente_mesmo_com_tools(self) -> None:
+        corpo = (
+            b'{"message":{"role":"assistant","content":"progresso",'
+            b'"tool_calls":[{"function":{"name":"file_read",'
+            b'"arguments":{"path":"a.py"}}}]},"done":false}\n'
+            b'{"message":{"role":"assistant","content":""},"done":true}\n'
+        )
+
+        def handler(_req: Request) -> Response:
+            return httpx.Response(
+                200, content=corpo, headers={"content-type": "application/x-ndjson"}
+            )
+
+        from backend.nodes.tools import file_read
+
+        chunks = [
+            chunk
+            async for chunk in _client(handler).astream(
+                [text_message(MessageRole.USER, "Leia o arquivo")],
+                tools=[file_read],
+            )
+        ]
+
+        assert chunks[0].delta_text == "progresso"
+        assert chunks[0].tool_call_chunks == []
+        assert len(chunks[1].tool_call_chunks) == 1
+
+    async def test_tool_call_em_texto_nao_e_executada_nem_reescrita(self) -> None:
+        texto = '{{"name": "terminal", "arguments": {"command": "echo ok"}}}'
         corpo = (
             json.dumps(
                 {
                     "message": {
                         "role": "assistant",
-                        "content": '{{"name": "terminal", "arguments": '
-                        '{"command": "echo ok"}}}',
+                        "content": texto,
                     },
                     "done": False,
                 }
@@ -472,10 +497,9 @@ class TestStreamingToolCallsEUsage:
             )
         ]
 
-        calls = [tc for chunk in chunks for tc in chunk.tool_call_chunks]
-        assert [(call.name, json.loads(call.args_fragment)) for call in calls] == [
-            ("terminal", {"command": "echo ok"})
-        ]
+        calls = [call for chunk in chunks for call in chunk.tool_call_chunks]
+        assert calls == []
+        assert "".join(chunk.delta_text for chunk in chunks) == texto
 
     async def test_tool_call_sai_completa_num_unico_chunk(self) -> None:
         corpo = (

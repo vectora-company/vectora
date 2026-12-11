@@ -9,6 +9,7 @@ from __future__ import annotations
 from typing import NoReturn
 
 import pytest
+from fastapi import HTTPException
 
 from backend.api.handlers.chat import (
     _build_configurable,
@@ -265,6 +266,29 @@ def test_resolve_creates_session_workspace_when_no_active(
     assert result == "sess-ws"
     assert calls["thread_id"] == "thread1"
     assert calls["active"] == ("sess-ws", "u")
+
+
+def test_resolve_surfaces_failure_to_create_session_workspace(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class _FakeRegistry:
+        def get_active(self, _user_id: str | None = None) -> None:
+            return None
+
+        def get_or_create_session_workspace(
+            self, _thread_id: str, _user_id: str | None = None
+        ) -> NoReturn:
+            raise OSError("documents directory is read-only")
+
+    monkeypatch.setattr(
+        "backend.workspace.workspace.workspace_registry", _FakeRegistry()
+    )
+
+    with pytest.raises(HTTPException) as error:
+        _resolve_workspace_id("", "thread1", "u", force_new=True)
+
+    assert error.value.status_code == 500
+    assert "workspace" in str(error.value.detail).casefold()
 
 
 # ---------------------------------------------------------------------------

@@ -360,6 +360,7 @@ class LlamaCppConfigRequest(BaseModel):
 
 class LlamaCppStatus(BaseModel):
     configured: bool
+    config_saved: bool
     base_url: str
     model: str
     masked: str
@@ -368,6 +369,28 @@ class LlamaCppStatus(BaseModel):
 
 class LlamaCppModeRequest(BaseModel):
     mode: Literal["managed", "external"]
+
+
+async def _llamacpp_loaded_model_name(
+    base_url: str, headers: dict[str, str]
+) -> str | None:
+    """Read the loaded GGUF filename from llama.cpp without exposing its path."""
+    server_url = base_url.removesuffix("/v1")
+    try:
+        async with httpx.AsyncClient(timeout=_DISCOVERY_TIMEOUT_S) as client:
+            response = await client.get(f"{server_url}/props", headers=headers)
+        if response.status_code >= 400:
+            return None
+        payload = response.json()
+    except (httpx.HTTPError, ValueError, TypeError):
+        return None
+    if not isinstance(payload, dict):
+        return None
+    model_path = payload.get("model_path")
+    if not isinstance(model_path, str) or not model_path.strip():
+        return None
+    filename = Path(model_path.replace("\\", "/")).name
+    return filename or None
 
 
 class DmrConfigRequest(BaseModel):
@@ -751,6 +774,18 @@ async def set_ollama_config(
             os.environ["OLLAMA_API_KEY"] = api_key
         else:
             os.environ.pop("OLLAMA_API_KEY", None)
+    return await get_ollama_config(None)
+
+
+@router.delete("/ollama/config", response_model=OllamaConfigStatus)
+async def clear_ollama_config(_: ProviderAdmin) -> OllamaConfigStatus:
+    """Remove endpoint e credencial persistidos do Ollama."""
+    env_file = _env_file()
+    for key in ("OLLAMA_BASE_URL", "OLLAMA_API_KEY"):
+        _remove_env_key(env_file, key)
+        os.environ.pop(key, None)
+    object.__setattr__(settings, "ollama_base_url", None)
+    object.__setattr__(settings, "ollama_api_key", None)
     return await get_ollama_config(None)
 
 
@@ -1809,6 +1844,10 @@ async def discover_llamacpp_models() -> OpenAICompatibleDiscoveryResponse:
         for item in payload.get("data", [])
         if isinstance(item, dict) and item.get("id")
     ]
+    if len(models) == 1:
+        loaded_model_name = await _llamacpp_loaded_model_name(base_url, headers)
+        if loaded_model_name is not None:
+            models[0]["name"] = loaded_model_name
     return OpenAICompatibleDiscoveryResponse(reachable=True, models=models)
 
 
@@ -1847,6 +1886,10 @@ async def test_llamacpp_connection() -> LlamaCppConnectionTestResponse:
         return LlamaCppConnectionTestResponse(status="incompatible")
     if not models:
         return LlamaCppConnectionTestResponse(status="empty")
+    if len(models) == 1:
+        loaded_model_name = await _llamacpp_loaded_model_name(base_url, headers)
+        if loaded_model_name is not None:
+            models[0]["name"] = loaded_model_name
     return LlamaCppConnectionTestResponse(status="ok", models=models)
 
 
@@ -1906,7 +1949,22 @@ async def unregister_llamacpp_model(
     _: ProviderAdmin,
 ) -> dict[str, bool]:
     """Executa a operação unregister llamacpp model."""
-    await _unregister("llamacpp_registered_models", model_id)
+    # A confirmação de integridade alimenta a reconciliação do registry em
+    # list_registered_llamacpp_models(). Remover só o registry faria o último
+    # modelo apagado reaparecer imediatamente na próxima leitura.
+    db = await _get_db()
+    await _ensure_registry_table(db, "llamacpp_registered_models")
+    await _ensure_llamacpp_confirmation_table(db)
+    async with db.execute(
+        "SELECT tag FROM llamacpp_registered_models WHERE id = ?", (model_id,)
+    ) as cur:
+        row = await cur.fetchone()
+    if row is not None:
+        await db.execute(
+            "DELETE FROM llamacpp_model_confirmations WHERE tag = ?", (row[0],)
+        )
+    await db.execute("DELETE FROM llamacpp_registered_models WHERE id = ?", (model_id,))
+    await db.commit()
     return {"ok": True}
 
 
@@ -2064,11 +2122,39 @@ async def get_llamacpp_status() -> LlamaCppStatus:
     )
     return LlamaCppStatus(
         configured=bool(settings.llamacpp_base_url) or mode == "managed",
+        config_saved=bool(
+            settings.llamacpp_base_url
+            or settings.llamacpp_api_key
+            or settings.llamacpp_model
+        ),
         base_url=configured_url,
         model=settings.llamacpp_model or "",
         masked=(f"{key[:4]}…{key[-4:]}" if len(key) > 8 else ("••••" if key else "")),
         mode=mode,
     )
+
+
+def _normalize_llamacpp_base_url(value: str) -> str:
+    """Canonicaliza host/porta ou URL no formato OpenAI compatível."""
+    from urllib.parse import urlparse
+
+    base_url = value.strip().rstrip("/")
+    if not base_url:
+        raise HTTPException(status_code=400, detail="base_url inválida")
+    if "://" not in base_url:
+        base_url = f"http://{base_url}"
+    try:
+        parsed = urlparse(base_url)
+        hostname = parsed.hostname
+        port = parsed.port
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail="base_url inválida") from error
+    if parsed.scheme not in {"http", "https"} or not hostname or port == 0:
+        raise HTTPException(status_code=400, detail="base_url inválida")
+    path = parsed.path or "/v1"
+    if path == "/":
+        path = "/v1"
+    return parsed._replace(path=path).geturl().rstrip("/")
 
 
 @router.post("/llamacpp/config")
@@ -2078,12 +2164,7 @@ async def set_llamacpp_config(
     _: ProviderAdmin,
 ) -> LlamaCppStatus:
     """Executa a operação set llamacpp config."""
-    from urllib.parse import urlparse
-
-    base_url = body.base_url.strip().rstrip("/")
-    parsed = urlparse(base_url)
-    if parsed.scheme not in {"http", "https"} or not parsed.netloc:
-        raise HTTPException(status_code=400, detail="base_url inválida")
+    base_url = _normalize_llamacpp_base_url(body.base_url)
     if len(base_url) > 500 or len(body.api_key) > 500 or len(body.model) > 300:
         raise HTTPException(status_code=400, detail="configuração excede o limite")
     object.__setattr__(settings, "llamacpp_base_url", base_url)

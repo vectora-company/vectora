@@ -216,7 +216,9 @@ class TestShouldRequireApproval:
         assert should_require_approval("terminal", ctx, {}, []) is False
         assert should_require_approval("file_write", ctx, {}, []) is False
         # git/install continuam pedindo aprovação mesmo jailed.
-        assert should_require_approval("install_learned_skill", ctx, {}, []) is True
+        assert (
+            should_require_approval("install_skill_from_catalog", ctx, {}, []) is True
+        )
 
     @pytest.mark.parametrize("tool", ["terminal", "file_write", "file_edit"])
     @pytest.mark.parametrize("jailed", [True, False])
@@ -232,7 +234,9 @@ class TestShouldRequireApproval:
         )
         ctx = _ctx(permission_mode="plan", workspace_id="ws-1")
         assert should_require_approval(tool, ctx, {}, []) is not jailed
-        assert should_require_approval("install_learned_skill", ctx, {}, []) is True
+        assert (
+            should_require_approval("install_skill_from_catalog", ctx, {}, []) is True
+        )
 
     def test_terminal_em_jail_com_rede_aberta_continua_pedindo_aprovacao(
         self, monkeypatch: pytest.MonkeyPatch

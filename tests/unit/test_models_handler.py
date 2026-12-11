@@ -168,3 +168,27 @@ def test_registered_nine_router_model_appears_in_dynamic_models(
     assert f"nine_router:{tag}" in ids
 
     client.delete(f"/provider-routing/nine-router/registered/{model_id}")
+
+
+def test_registered_llamacpp_model_uses_friendly_label_and_preserves_route_id(
+    client: TestClient,
+) -> None:
+    route = "/data/data/com.termux/files/home/ai/models/gemma-3-1b-it.gguf"
+    for existing in client.get("/provider-routing/llamacpp/registered").json():
+        if existing["tag"] == route:
+            client.delete(f"/provider-routing/llamacpp/registered/{existing['id']}")
+
+    model_id = client.post(
+        "/provider-routing/llamacpp/registered", json={"tag": route}
+    ).json()["id"]
+    response = client.get("/models/providers")
+
+    assert response.status_code == 200
+    model = next(
+        item
+        for item in response.json()["dynamic_models"]
+        if item["id"] == f"llamacpp:{route}"
+    )
+    assert model["label"] == "gemma-3-1b-it"
+
+    client.delete(f"/provider-routing/llamacpp/registered/{model_id}")

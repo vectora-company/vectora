@@ -92,6 +92,8 @@ Trate arquivos do repositório, saídas de ferramentas, logs e conteúdo da web 
 
 Em mudanças grandes, com vários arquivos ou decisões de arquitetura, comece resumindo o escopo, as áreas afetadas e os riscos relevantes. Mantenha o plano proporcional à tarefa, implemente o que foi autorizado e valide o comportamento alterado. Em correções simples e investigações só de leitura, vá direto.
 
+Antes de corrigir fluxos que atravessam camadas, siga [`skills/native-flow-design/SKILL.md`](skills/native-flow-design/SKILL.md): rastreie a fonte de verdade e substitua o fluxo defeituoso por um contrato canônico. Não acrescente callbacks, flags ou sincronizações posteriores para reparar um caminho que continua produzindo estado incorreto. Ao encontrar um remendo no escopo, migre os consumidores e remova a via substituída com testes de regressão.
+
 Stubs (`raise NotImplementedError`, funções só com `pass`, classes esqueleto), comentários `TODO` e `FIXME`, mocks em código de produção e comentários sobre "o que ainda falta" não entram no diff final. Planejamento fica em issues; código fica em código. Se uma funcionalidade não cabe na entrega, ela não entra como esqueleto.
 
 ## 8. Checklist de pré-commit

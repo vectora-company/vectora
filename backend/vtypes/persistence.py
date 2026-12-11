@@ -79,27 +79,6 @@ class PendingApprovalRecord(TypedDict):
     created_at: str
 
 
-class ContextProjectionRecord(TypedDict):
-    """Projeção de contexto persistida fora do transcript canônico."""
-
-    projection_id: str
-    run_id: str
-    source_hash: str
-    covered_from_sequence: int
-    covered_to_sequence: int
-    model: str
-    policy_version: str
-    tokens_before: int
-    tokens_after: int
-    preserved_decisions: list[JsonValue]
-    preserved_errors: list[JsonValue]
-    preserved_approvals: list[JsonValue]
-    pending_tool_calls: list[JsonValue]
-    omitted_sequences: list[JsonValue]
-    content: JsonValue
-    created_at: str
-
-
 class ContextCheckpointRecord(TypedDict):
     """Estado mínimo para retomar uma execução por snapshot e deltas."""
 
@@ -111,13 +90,6 @@ class ContextCheckpointRecord(TypedDict):
     state: JsonObject
     artifact_refs: list[JsonValue]
     created_at: str
-
-
-class PurgedContextCount(TypedDict):
-    """Quantidade de registros de contexto removidos pela retenção."""
-
-    projections: int
-    checkpoints: int
 
 
 class RunEvidence(TypedDict, total=False):

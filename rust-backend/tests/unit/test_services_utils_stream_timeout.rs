@@ -307,9 +307,9 @@ fn r#test_ollama_usa_cliente_nativo_e_nao_init_chat_model(__args: Args) -> Objec
     Object::None
 }
 
-fn r#test_llamacpp_usa_projecao_compacta_para_modelos_locais(__args: Args) -> Object {
+fn r#test_llamacpp_uses_the_native_local_chat_adapter(__args: Args) -> Object {
     let mut r#monkeypatch = __args.bind(0, "monkeypatch", None);
-    let mut r#modelo = Object::Unbound;
+    let mut r#model = Object::Unbound;
     object::call_method(
         &object::local(&r#monkeypatch, "monkeypatch"),
         "setenv",
@@ -342,7 +342,7 @@ fn r#test_llamacpp_usa_projecao_compacta_para_modelos_locais(__args: Args) -> Ob
             vec![],
         ),
     );
-    r#modelo = object::call(
+    r#model = object::call(
         &object::name("backend.llm.fallback_chat_client.load_chat_client"),
         Args::new(
             vec![object::str_("llamacpp:qwen2.5-0.5b-instruct-q2-k")],
@@ -354,32 +354,32 @@ fn r#test_llamacpp_usa_projecao_compacta_para_modelos_locais(__args: Args) -> Ob
             &object::name("builtins.isinstance"),
             Args::new(
                 vec![
-                    object::local(&r#modelo, "modelo"),
+                    object::local(&r#model, "model"),
                     object::name("backend.llm.openrouter.chat_client.OpenRouterChatClient"),
                 ],
                 vec![],
             ),
         ),
-        "unit/test_services_utils_stream_timeout.py:121",
+        "unit/test_services_utils_stream_timeout.py:119",
         None,
     );
     object::assert_(
-        &object::is(
-            &object::getattr(&object::local(&r#modelo, "modelo"), "compact_system_prompt"),
-            &Object::Bool(true),
+        &object::cmp_eq(
+            &object::getattr(&object::local(&r#model, "model"), "media_model_id"),
+            &object::str_("llamacpp:qwen2.5-0.5b-instruct-q2-k"),
         ),
-        "unit/test_services_utils_stream_timeout.py:122",
+        "unit/test_services_utils_stream_timeout.py:120",
         None,
     );
     object::assert_(
         &object::cmp_eq(
             &object::getattr(
-                &object::getattr(&object::local(&r#modelo, "modelo"), "client"),
+                &object::getattr(&object::local(&r#model, "model"), "client"),
                 "_base_url",
             ),
             &object::str_("http://127.0.0.1:18080/v1"),
         ),
-        "unit/test_services_utils_stream_timeout.py:123",
+        "unit/test_services_utils_stream_timeout.py:121",
         None,
     );
     Object::None
@@ -479,13 +479,13 @@ mod cases {
     }
 
     #[test]
-    fn r#case_test_llamacpp_usa_projecao_compacta_para_modelos_locais() {
+    fn r#case_test_llamacpp_uses_the_native_local_chat_adapter() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_services_utils_stream_timeout.py::test_llamacpp_usa_projecao_compacta_para_modelos_locais",
+            "unit/test_services_utils_stream_timeout.py::test_llamacpp_uses_the_native_local_chat_adapter",
             || {
                 let __fixture_monkeypatch = doubles::monkeypatch_fixture();
-                r#test_llamacpp_usa_projecao_compacta_para_modelos_locais(Args::new(
+                r#test_llamacpp_uses_the_native_local_chat_adapter(Args::new(
                     vec![],
                     vec![("monkeypatch", __fixture_monkeypatch.clone())],
                 ))

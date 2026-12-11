@@ -91,15 +91,12 @@ async def test_explicit_delete_removes_legacy_but_preserves_other_workspace() ->
     )
 
 
-async def test_listing_skips_expired_scoped_copy_before_deduplicating(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+async def test_listing_skips_expired_scoped_copy_before_deduplicating() -> None:
     """An expired scoped copy cannot hide the valid legacy copy of the same key."""
     import json
 
-    from backend.services import agent_factory
     from backend.testing.mocks import NativeInMemoryStore
-    from backend.tools.memory import _memory_namespace, get_memory, list_fact_contents
+    from backend.tools.memory import _memory_namespace, get_memory
 
     store = NativeInMemoryStore()
     ctx = ToolContext(user_id="alice", workspace_id="first", store=store)
@@ -111,12 +108,5 @@ async def test_listing_skips_expired_scoped_copy_before_deduplicating(
     listed = json.loads(await get_memory(ctx))["memories"]
     assert [(m["key"], m["content"]) for m in listed] == [("key", "shared")]
 
-    async def _store() -> NativeInMemoryStore:
-        return store
-
-    monkeypatch.setattr(agent_factory, "get_store", _store)
-    assert await list_fact_contents("alice") == ["shared"]
-
     await store.aput(legacy, "key", expired)
     assert json.loads(await get_memory(ctx))["memories"] == []
-    assert await list_fact_contents("alice") == []

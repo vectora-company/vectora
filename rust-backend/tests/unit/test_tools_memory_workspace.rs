@@ -504,9 +504,7 @@ fn r#test_explicit_delete_removes_legacy_but_preserves_other_workspace(__args: A
 }
 
 fn r#test_listing_skips_expired_scoped_copy_before_deduplicating(__args: Args) -> Object {
-    let mut r#monkeypatch = __args.bind(0, "monkeypatch", None);
     object::coroutine(move || {
-        let mut r#_store = Object::Unbound;
         let mut r#ctx = Object::Unbound;
         let mut r#expired = Object::Unbound;
         let mut r#legacy = Object::Unbound;
@@ -598,42 +596,7 @@ fn r#test_listing_skips_expired_scoped_copy_before_deduplicating(__args: Args) -
                     object::str_("shared"),
                 ])]),
             ),
-            "unit/test_tools_memory_workspace.py:112",
-            None,
-        );
-        r#_store = object::func("_store", {
-            let r#_store = r#_store.clone();
-            let r#store = r#store.clone();
-            move |__args: Args| -> Object {
-                let r#_store = r#_store.clone();
-                let r#store = r#store.clone();
-                object::coroutine(move || {
-                    return object::local(&r#store, "store");
-                    Object::None
-                })
-            }
-        });
-        object::call_method(
-            &object::local(&r#monkeypatch, "monkeypatch"),
-            "setattr",
-            Args::new(
-                vec![
-                    object::name("backend.services.agent_factory"),
-                    object::str_("get_store"),
-                    object::local(&r#_store, "_store"),
-                ],
-                vec![],
-            ),
-        );
-        object::assert_(
-            &object::cmp_eq(
-                &object::await_(object::call(
-                    &object::name("backend.tools.memory.list_fact_contents"),
-                    Args::new(vec![object::str_("alice")], vec![]),
-                )),
-                &object::list(vec![object::str_("shared")]),
-            ),
-            "unit/test_tools_memory_workspace.py:118",
+            "unit/test_tools_memory_workspace.py:109",
             None,
         );
         object::await_(object::call_method(
@@ -665,18 +628,7 @@ fn r#test_listing_skips_expired_scoped_copy_before_deduplicating(__args: Args) -
                 ),
                 &object::list(vec![]),
             ),
-            "unit/test_tools_memory_workspace.py:121",
-            None,
-        );
-        object::assert_(
-            &object::cmp_eq(
-                &object::await_(object::call(
-                    &object::name("backend.tools.memory.list_fact_contents"),
-                    Args::new(vec![object::str_("alice")], vec![]),
-                )),
-                &object::list(vec![]),
-            ),
-            "unit/test_tools_memory_workspace.py:122",
+            "unit/test_tools_memory_workspace.py:112",
             None,
         );
         Object::None
@@ -757,10 +709,9 @@ mod cases {
             &[&vectora_test_support::TABLE, &LOCAL],
             "unit/test_tools_memory_workspace.py::test_listing_skips_expired_scoped_copy_before_deduplicating",
             || {
-                let __fixture_monkeypatch = doubles::monkeypatch_fixture();
                 r#test_listing_skips_expired_scoped_copy_before_deduplicating(Args::new(
                     vec![],
-                    vec![("monkeypatch", __fixture_monkeypatch.clone())],
+                    vec![],
                 ))
             },
         );
