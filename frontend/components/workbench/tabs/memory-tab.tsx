@@ -185,6 +185,18 @@ interface WorkspaceRagCollection {
   count: number;
 }
 
+function SavedMemoriesSection() {
+  return (
+    <WorkbenchSection
+      icon={<Brain />}
+      title={m.workbench_memory_saved_title()}
+      testId="saved-memories"
+    >
+      <MemoriesPanel />
+    </WorkbenchSection>
+  );
+}
+
 /** RAG é escopo de workspace (LanceDB persiste entre sessões), não de
  * thread — consulta GET /rag/workspace-summary pra saber o que já está
  * indexado no workspace ATIVO, independente de `ragCitations` da thread. */
@@ -224,85 +236,6 @@ function useWorkspaceRagSummary(workspaceId: string | undefined) {
   }, [workspaceId]);
 
   return collections;
-}
-
-interface JourneyFact {
-  key: string;
-  content: string;
-  source: string;
-  updated_at: string;
-}
-
-interface JourneySkill {
-  id: string;
-  name: string;
-  description: string;
-  installed_at: string;
-}
-
-/** O que o Remember já aprendeu sobre o usuário (fatos com tag `user_model` +
- *  skills geradas pelo learning loop). Só leitura — editar memória tem seu
- *  próprio fluxo pelas tools/painel de configurações. */
-function useJourney() {
-  const [facts, setFacts] = useState<JourneyFact[]>([]);
-  const [skills, setSkills] = useState<JourneySkill[]>([]);
-
-  useEffect(() => {
-    let alive = true;
-    void (async () => {
-      try {
-        const res = await fetch(
-          `/memory/journey?workspace_id=${encodeURIComponent(
-            useWorkspacesStore.getState().getActive()?.id ?? "",
-          )}`,
-        );
-        if (!res.ok || !alive) return;
-        const data = (await res.json()) as {
-          facts?: JourneyFact[];
-          skills?: JourneySkill[];
-        };
-        if (!alive) return;
-        setFacts(Array.isArray(data.facts) ? data.facts : []);
-        setSkills(Array.isArray(data.skills) ? data.skills : []);
-      } catch {
-        if (alive) {
-          setFacts([]);
-          setSkills([]);
-        }
-      }
-    })();
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  return { facts, skills };
-}
-
-/** "O que aprendi sobre você": tudo o que a Vectora guardou sobre a pessoa num
- * lugar só — as memórias salvas (que podem ser editadas, apagadas e
- * adicionadas), os fatos aprendidos e as skills geradas pelo learning loop. */
-function LearnedSection() {
-  const { facts, skills } = useJourney();
-  return (
-    <WorkbenchSection
-      icon={<Sparkles />}
-      title={m.workbench_memory_journey_title()}
-      testId="saved-memories"
-    >
-      <MemoriesPanel
-        compact
-        learned={{
-          facts: facts.map(({ key, content }) => ({ key, content })),
-          skills: skills.map(({ id, name, description }) => ({
-            id,
-            name,
-            description,
-          })),
-        }}
-      />
-    </WorkbenchSection>
-  );
 }
 
 interface RagSearchResult {
@@ -726,7 +659,7 @@ export function MemoryTab({ threadId }: MemoryTabProps) {
         />
         <div className="flex-1 space-y-4 overflow-auto px-3 py-3">
           <BucketsPanel />
-          <LearnedSection />
+          <SavedMemoriesSection />
           {unifiedSection}
           {searchSection}
           {!searchSection && !unifiedSection && (
@@ -771,7 +704,7 @@ export function MemoryTab({ threadId }: MemoryTabProps) {
       />
       <div className="flex-1 space-y-4 overflow-auto px-3 pb-3 pt-3">
         <BucketsPanel />
-        <LearnedSection />
+        <SavedMemoriesSection />
         {unifiedSection}
         {searchSection}
         {hasActivity && (

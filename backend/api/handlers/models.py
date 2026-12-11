@@ -12,6 +12,8 @@ handlers/provider_routing.py) no catálogo estático de deployment-config.ts.
 
 from __future__ import annotations
 
+from pathlib import PurePosixPath
+
 from fastapi import APIRouter
 
 from backend.vtypes.contracts import JsonObject, JsonValue
@@ -74,11 +76,23 @@ async def get_configured_providers() -> JsonObject:
     ):
         for model in models:
             model_id = f"{provider}:{model.tag}"
+            label = model.tag
+            if provider == "llamacpp":
+                # llama.cpp may expose the loaded GGUF path as its API model
+                # ID. Keep that exact route in ``id`` for requests, while the
+                # selector gets a readable filename without its directory or
+                # artifact suffix.
+                filename = PurePosixPath(model.tag.replace("\\", "/")).name
+                label = (
+                    filename[: -len(".gguf")]
+                    if filename.lower().endswith(".gguf")
+                    else filename
+                )
             state = await _model_supports_vision(model_id)
             dynamic_models.append(
                 {
                     "id": model_id,
-                    "label": model.tag,
+                    "label": label,
                     "provider": provider,
                     "available": provider in configured_providers
                     or (provider == "ollama" and ollama_ready),

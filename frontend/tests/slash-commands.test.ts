@@ -63,8 +63,8 @@ describe("parseSlashCommand", () => {
   });
 
   it("suporta underscores no nome do comando", () => {
-    expect(parseSlashCommand("/learn_from_session")).toEqual({
-      name: "learn_from_session",
+    expect(parseSlashCommand("/my_command")).toEqual({
+      name: "my_command",
       arg: "",
     });
   });

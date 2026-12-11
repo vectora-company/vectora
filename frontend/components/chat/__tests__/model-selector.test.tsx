@@ -13,6 +13,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { ModelSelector } from "../model-selector";
+import { APP_EVENTS } from "@/lib/events";
 import {
   getAllowedModels,
   getModelDisplayName,
@@ -146,6 +147,136 @@ describe("ModelSelector", () => {
     // de "provider configurado" que esconde modelos estáticos sem key.
     await waitFor(() => {
       expect(screen.getAllByText("qwen3:8b").length).toBeGreaterThan(0);
+    });
+  });
+
+  it("mostra o nome amigável do llama.cpp e mantém a rota ao selecionar", async () => {
+    const route =
+      "llamacpp:/data/data/com.termux/files/home/ai/models/gemma-3-1b-it.gguf";
+    const onChange = vi.fn();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() =>
+        Promise.resolve(
+          new Response(
+            JSON.stringify({
+              providers: ["llamacpp"],
+              dynamic_models: [
+                {
+                  id: route,
+                  label: "gemma-3-1b-it",
+                  available: true,
+                },
+              ],
+            }),
+            { status: 200, headers: { "Content-Type": "application/json" } },
+          ),
+        ),
+      ),
+    );
+
+    render(<ModelSelector value={route} onChange={onChange} />);
+    await waitFor(() => {
+      expect(screen.getByRole("button", { expanded: false })).toHaveTextContent(
+        "gemma-3-1b-it",
+      );
+    });
+    fireEvent.click(screen.getByRole("button", { expanded: false }));
+    await waitFor(() => {
+      expect(screen.getAllByText("gemma-3-1b-it").length).toBeGreaterThan(1);
+    });
+    const modelLabels = screen.getAllByText("gemma-3-1b-it");
+    const option = modelLabels[modelLabels.length - 1]?.closest("button");
+    expect(option).toBeTruthy();
+    if (option) fireEvent.click(option);
+
+    expect(onChange).toHaveBeenCalledWith(route);
+  });
+
+  it("substitui Gemma removida pelo Qwen llama.cpp ainda registrado", async () => {
+    const removedGemma = "llamacpp:gemma-3-1b-it-turbo";
+    const registeredQwen = "llamacpp:qwen3.5-0.8b-q4_0.gguf";
+    const onChange = vi.fn();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() =>
+        Promise.resolve(
+          new Response(
+            JSON.stringify({
+              providers: [],
+              dynamic_models: [
+                {
+                  id: registeredQwen,
+                  label: "qwen3.5-0.8b-q4_0",
+                  provider: "llamacpp",
+                  available: false,
+                },
+              ],
+            }),
+            { status: 200, headers: { "Content-Type": "application/json" } },
+          ),
+        ),
+      ),
+    );
+
+    render(<ModelSelector value={removedGemma} onChange={onChange} />);
+
+    await waitFor(() => {
+      expect(onChange).toHaveBeenCalledWith(registeredQwen);
+    });
+  });
+
+  it("atualiza as opções quando o cadastro é alterado sem remontar o seletor", async () => {
+    const removedGemma = "llamacpp:gemma-3-1b-it-turbo";
+    const registeredQwen = "llamacpp:qwen3.5-0.8b-q4_0.gguf";
+    const onChange = vi.fn();
+    const gemmaCatalog = new Response(
+      JSON.stringify({
+        providers: ["llamacpp"],
+        dynamic_models: [
+          {
+            id: removedGemma,
+            label: "gemma-3-1b-it-turbo",
+            provider: "llamacpp",
+            available: true,
+          },
+        ],
+      }),
+      { status: 200, headers: { "Content-Type": "application/json" } },
+    );
+    const qwenCatalog = new Response(
+      JSON.stringify({
+        providers: ["llamacpp"],
+        dynamic_models: [
+          {
+            id: registeredQwen,
+            label: "qwen3.5-0.8b-q4_0",
+            provider: "llamacpp",
+            available: false,
+          },
+        ],
+      }),
+      { status: 200, headers: { "Content-Type": "application/json" } },
+    );
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(gemmaCatalog)
+      .mockResolvedValueOnce(qwenCatalog);
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<ModelSelector value={removedGemma} onChange={onChange} />);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+
+    fireEvent(window, new Event(APP_EVENTS.registeredModelsUpdated));
+
+    await waitFor(() => {
+      expect(onChange).toHaveBeenCalledWith(registeredQwen);
+    });
+    fireEvent.click(screen.getByRole("button", { expanded: false }));
+    await waitFor(() => {
+      expect(screen.getAllByText("qwen3.5-0.8b-q4_0").length).toBeGreaterThan(
+        0,
+      );
     });
   });
 

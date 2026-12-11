@@ -93,7 +93,7 @@ fn r#TestMemoryList__test_list_empty(__args: Args) -> Object {
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_memory.py:64",
+        "unit/test_api_memory.py:63",
         None,
     );
     r#data = object::call_method(
@@ -106,7 +106,7 @@ fn r#TestMemoryList__test_list_empty(__args: Args) -> Object {
             &object::getitem(&object::local(&r#data, "data"), &object::str_("memories")),
             &object::list(vec![]),
         ),
-        "unit/test_api_memory.py:66",
+        "unit/test_api_memory.py:65",
         None,
     );
     object::assert_(
@@ -114,7 +114,7 @@ fn r#TestMemoryList__test_list_empty(__args: Args) -> Object {
             &object::getitem(&object::local(&r#data, "data"), &object::str_("total")),
             &Object::Int(0),
         ),
-        "unit/test_api_memory.py:67",
+        "unit/test_api_memory.py:66",
         None,
     );
     Object::None
@@ -149,7 +149,7 @@ fn r#TestMemoryList__test_list_with_items(__args: Args) -> Object {
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_memory.py:76",
+        "unit/test_api_memory.py:75",
         None,
     );
     r#data = object::call_method(
@@ -171,7 +171,7 @@ fn r#TestMemoryList__test_list_with_items(__args: Args) -> Object {
             ),
             &Object::Int(1),
         ),
-        "unit/test_api_memory.py:78",
+        "unit/test_api_memory.py:77",
         None,
     );
     object::assert_(
@@ -196,7 +196,7 @@ fn r#TestMemoryList__test_list_with_items(__args: Args) -> Object {
                 vec![],
             ),
         ),
-        "unit/test_api_memory.py:79",
+        "unit/test_api_memory.py:78",
         None,
     );
     Object::None
@@ -245,7 +245,7 @@ fn r#TestMemoryList__test_list_hides_expired_items(__args: Args) -> Object {
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_memory.py:95",
+        "unit/test_api_memory.py:94",
         None,
     );
     object::assert_(
@@ -260,7 +260,7 @@ fn r#TestMemoryList__test_list_hides_expired_items(__args: Args) -> Object {
             ),
             &Object::Int(0),
         ),
-        "unit/test_api_memory.py:96",
+        "unit/test_api_memory.py:95",
         None,
     );
     Object::None
@@ -310,120 +310,7 @@ fn r#TestMemoryList__test_get_expired_item_returns_not_found(__args: Args) -> Ob
             ),
             &Object::Int(404),
         ),
-        "unit/test_api_memory.py:111",
-        None,
-    );
-    Object::None
-}
-
-fn r#TestMemoryList__test_journey_hides_expired_fact(__args: Args) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#client = __args.bind(1, "client", None);
-    let mut r#store = __args.bind(2, "store", None);
-    let mut r#response = Object::Unbound;
-    object::call(
-        &object::name("asyncio.run"),
-        Args::new(
-            vec![object::call_method(
-                &object::local(&r#store, "store"),
-                "aput",
-                Args::new(
-                    vec![
-                        object::tuple(vec![
-                            object::str_("user"),
-                            object::str_("local"),
-                            object::str_("memories"),
-                        ]),
-                        object::str_("old-fact"),
-                        object::dict(vec![
-                            (object::str_("content"), object::str_("expired")),
-                            (
-                                object::str_("valid_until"),
-                                object::str_("2000-01-01T00:00:00"),
-                            ),
-                            (
-                                object::str_("metadata"),
-                                object::dict(vec![(
-                                    object::str_("tag"),
-                                    object::str_("user_model"),
-                                )]),
-                            ),
-                        ]),
-                    ],
-                    vec![],
-                ),
-            )],
-            vec![],
-        ),
-    );
-    object::call(
-        &object::name("asyncio.run"),
-        Args::new(
-            vec![object::call_method(
-                &object::local(&r#store, "store"),
-                "aput",
-                Args::new(
-                    vec![
-                        object::tuple(vec![
-                            object::str_("user"),
-                            object::str_("local"),
-                            object::str_("memories"),
-                        ]),
-                        object::str_("live-fact"),
-                        object::dict(vec![
-                            (object::str_("content"), object::str_("vigente")),
-                            (
-                                object::str_("metadata"),
-                                object::dict(vec![
-                                    (object::str_("tag"), object::str_("user_model")),
-                                    (object::str_("source"), object::str_("test")),
-                                ]),
-                            ),
-                        ]),
-                    ],
-                    vec![],
-                ),
-            )],
-            vec![],
-        ),
-    );
-    r#response = object::call_method(
-        &object::local(&r#client, "client"),
-        "get",
-        Args::new(vec![object::str_("/memory/journey")], vec![]),
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getattr(&object::local(&r#response, "response"), "status_code"),
-            &Object::Int(200),
-        ),
-        "unit/test_api_memory.py:141",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &{
-                let mut __out = Vec::new();
-                for __item2 in object::iter(&object::getitem(
-                    &object::call_method(
-                        &object::local(&r#response, "response"),
-                        "json",
-                        Args::new(vec![], vec![]),
-                    ),
-                    &object::str_("facts"),
-                )) {
-                    let mut r#fact = Object::Unbound;
-                    r#fact = __item2;
-                    __out.push(object::getitem(
-                        &object::local(&r#fact, "fact"),
-                        &object::str_("key"),
-                    ));
-                }
-                object::list(__out)
-            },
-            &object::list(vec![object::str_("live-fact")]),
-        ),
-        "unit/test_api_memory.py:142",
+        "unit/test_api_memory.py:110",
         None,
     );
     Object::None
@@ -462,17 +349,51 @@ fn __class_TestMemoryList() -> Object {
                             r#TestMemoryList__test_get_expired_item_returns_not_found,
                         ),
                     ),
-                    (
-                        "test_journey_hides_expired_fact",
-                        object::func(
-                            "test_journey_hides_expired_fact",
-                            r#TestMemoryList__test_journey_hides_expired_fact,
-                        ),
-                    ),
                 ],
             )
         })
         .clone()
+}
+
+fn r#TestMemoryCreate__test_automatic_learning_api_is_removed(__args: Args) -> Object {
+    let mut self__ = __args.bind(0, "self", None);
+    let mut r#client = __args.bind(1, "client", None);
+    let mut r#openapi = Object::Unbound;
+    let mut r#response = Object::Unbound;
+    r#response = object::call_method(
+        &object::local(&r#client, "client"),
+        "get",
+        Args::new(vec![object::str_("/memory/journey")], vec![]),
+    );
+    r#openapi = object::call_method(
+        &object::local(&r#client, "client"),
+        "get",
+        Args::new(vec![object::str_("/openapi.json")], vec![]),
+    );
+    object::assert_(
+        &object::cmp_eq(
+            &object::getattr(&object::local(&r#response, "response"), "status_code"),
+            &Object::Int(404),
+        ),
+        "unit/test_api_memory.py:118",
+        None,
+    );
+    object::assert_(
+        &object::not_in(
+            &object::str_("/memory/journey"),
+            &object::getitem(
+                &object::call_method(
+                    &object::local(&r#openapi, "openapi"),
+                    "json",
+                    Args::new(vec![], vec![]),
+                ),
+                &object::str_("paths"),
+            ),
+        ),
+        "unit/test_api_memory.py:119",
+        None,
+    );
+    Object::None
 }
 
 fn r#TestMemoryCreate__test_create_happy(__args: Args) -> Object {
@@ -505,7 +426,7 @@ fn r#TestMemoryCreate__test_create_happy(__args: Args) -> Object {
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(201),
         ),
-        "unit/test_api_memory.py:156",
+        "unit/test_api_memory.py:131",
         None,
     );
     r#data = object::call_method(
@@ -518,7 +439,7 @@ fn r#TestMemoryCreate__test_create_happy(__args: Args) -> Object {
             &object::getitem(&object::local(&r#data, "data"), &object::str_("status")),
             &object::str_("created"),
         ),
-        "unit/test_api_memory.py:158",
+        "unit/test_api_memory.py:133",
         None,
     );
     object::assert_(
@@ -526,7 +447,7 @@ fn r#TestMemoryCreate__test_create_happy(__args: Args) -> Object {
             &object::getitem(&object::local(&r#data, "data"), &object::str_("key")),
             &object::str_("my_key"),
         ),
-        "unit/test_api_memory.py:159",
+        "unit/test_api_memory.py:134",
         None,
     );
     r#get_resp = object::call_method(
@@ -539,7 +460,7 @@ fn r#TestMemoryCreate__test_create_happy(__args: Args) -> Object {
             &object::getattr(&object::local(&r#get_resp, "get_resp"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_memory.py:162",
+        "unit/test_api_memory.py:137",
         None,
     );
     r#mem = object::call_method(
@@ -552,7 +473,7 @@ fn r#TestMemoryCreate__test_create_happy(__args: Args) -> Object {
             &object::getitem(&object::local(&r#mem, "mem"), &object::str_("content")),
             &object::str_("my content"),
         ),
-        "unit/test_api_memory.py:164",
+        "unit/test_api_memory.py:139",
         None,
     );
     Object::None
@@ -595,7 +516,7 @@ fn r#TestMemoryCreate__test_create_duplicate_409(__args: Args) -> Object {
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(409),
         ),
-        "unit/test_api_memory.py:170",
+        "unit/test_api_memory.py:145",
         None,
     );
     Object::None
@@ -609,6 +530,13 @@ fn __class_TestMemoryCreate() -> Object {
                 "TestMemoryCreate",
                 vec![],
                 vec![
+                    (
+                        "test_automatic_learning_api_is_removed",
+                        object::func(
+                            "test_automatic_learning_api_is_removed",
+                            r#TestMemoryCreate__test_automatic_learning_api_is_removed,
+                        ),
+                    ),
                     (
                         "test_create_happy",
                         object::func("test_create_happy", r#TestMemoryCreate__test_create_happy),
@@ -661,7 +589,7 @@ fn r#TestMemoryUpdate__test_update_happy(__args: Args) -> Object {
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_memory.py:182",
+        "unit/test_api_memory.py:157",
         None,
     );
     object::assert_(
@@ -676,7 +604,7 @@ fn r#TestMemoryUpdate__test_update_happy(__args: Args) -> Object {
             ),
             &object::str_("updated"),
         ),
-        "unit/test_api_memory.py:183",
+        "unit/test_api_memory.py:158",
         None,
     );
     r#get_resp = object::call_method(
@@ -696,7 +624,7 @@ fn r#TestMemoryUpdate__test_update_happy(__args: Args) -> Object {
             ),
             &object::str_("updated"),
         ),
-        "unit/test_api_memory.py:186",
+        "unit/test_api_memory.py:161",
         None,
     );
     Object::None
@@ -722,7 +650,7 @@ fn r#TestMemoryUpdate__test_update_nonexistent_404(__args: Args) -> Object {
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(404),
         ),
-        "unit/test_api_memory.py:191",
+        "unit/test_api_memory.py:166",
         None,
     );
     Object::None
@@ -782,7 +710,7 @@ fn r#TestMemoryDelete__test_delete_happy(__args: Args) -> Object {
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(200),
         ),
-        "unit/test_api_memory.py:199",
+        "unit/test_api_memory.py:174",
         None,
     );
     object::assert_(
@@ -797,7 +725,7 @@ fn r#TestMemoryDelete__test_delete_happy(__args: Args) -> Object {
             ),
             &object::str_("deleted"),
         ),
-        "unit/test_api_memory.py:200",
+        "unit/test_api_memory.py:175",
         None,
     );
     r#get_resp = object::call_method(
@@ -810,7 +738,7 @@ fn r#TestMemoryDelete__test_delete_happy(__args: Args) -> Object {
             &object::getattr(&object::local(&r#get_resp, "get_resp"), "status_code"),
             &Object::Int(404),
         ),
-        "unit/test_api_memory.py:203",
+        "unit/test_api_memory.py:178",
         None,
     );
     Object::None
@@ -830,7 +758,7 @@ fn r#TestMemoryDelete__test_delete_nonexistent_404(__args: Args) -> Object {
             &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
             &Object::Int(404),
         ),
-        "unit/test_api_memory.py:208",
+        "unit/test_api_memory.py:183",
         None,
     );
     Object::None
@@ -915,7 +843,7 @@ fn r#TestMemorySharedStoreWithAgent__test_memory_saved_via_agent_tool_appears_in
                 &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
                 &Object::Int(200),
             ),
-            "unit/test_api_memory.py:243",
+            "unit/test_api_memory.py:218",
             None,
         );
         object::assert_(
@@ -930,7 +858,7 @@ fn r#TestMemorySharedStoreWithAgent__test_memory_saved_via_agent_tool_appears_in
                 ),
                 &object::str_("salvo pelo agente"),
             ),
-            "unit/test_api_memory.py:244",
+            "unit/test_api_memory.py:219",
             None,
         );
         Object::None
@@ -1007,7 +935,7 @@ fn r#TestMemorySharedStoreWithAgent__test_memory_saved_in_workspace_appears_in_p
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item3 in object::iter(&object::getitem(
+                    for __item2 in object::iter(&object::getitem(
                         &object::call_method(
                             &object::local(&r#listed, "listed"),
                             "json",
@@ -1016,7 +944,7 @@ fn r#TestMemorySharedStoreWithAgent__test_memory_saved_in_workspace_appears_in_p
                         &object::str_("memories"),
                     )) {
                         let mut r#item = Object::Unbound;
-                        r#item = __item3;
+                        r#item = __item2;
                         __out.push(object::getitem(
                             &object::local(&r#item, "item"),
                             &object::str_("key"),
@@ -1026,7 +954,7 @@ fn r#TestMemorySharedStoreWithAgent__test_memory_saved_in_workspace_appears_in_p
                 },
                 &object::list(vec![object::str_("main_project")]),
             ),
-            "unit/test_api_memory.py:268",
+            "unit/test_api_memory.py:243",
             None,
         );
         r#other = object::call_method(
@@ -1052,7 +980,7 @@ fn r#TestMemorySharedStoreWithAgent__test_memory_saved_in_workspace_appears_in_p
                 ),
                 &object::list(vec![]),
             ),
-            "unit/test_api_memory.py:271",
+            "unit/test_api_memory.py:246",
             None,
         );
         r#edited = object::call_method(
@@ -1071,7 +999,7 @@ fn r#TestMemorySharedStoreWithAgent__test_memory_saved_in_workspace_appears_in_p
                 &object::getattr(&object::local(&r#edited, "edited"), "status_code"),
                 &Object::Int(200),
             ),
-            "unit/test_api_memory.py:277",
+            "unit/test_api_memory.py:252",
             None,
         );
         Object::None
@@ -1140,7 +1068,7 @@ fn r#TestMemorySharedStoreWithAgent__test_memory_created_via_api_is_visible_to_a
                 &object::str_("\"status\": \"found\""),
                 &object::local(&r#out, "out"),
             ),
-            "unit/test_api_memory.py:295",
+            "unit/test_api_memory.py:270",
             None,
         );
         object::assert_(
@@ -1148,7 +1076,7 @@ fn r#TestMemorySharedStoreWithAgent__test_memory_created_via_api_is_visible_to_a
                 &object::str_("salvo pelo painel"),
                 &object::local(&r#out, "out"),
             ),
-            "unit/test_api_memory.py:296",
+            "unit/test_api_memory.py:271",
             None,
         );
         Object::None
@@ -1221,7 +1149,7 @@ fn r#TestMemorySharedStoreWithAgent__test_save_memory_untrusted_content_cannot_p
                 &object::str_("\"status\": \"saved\""),
                 &object::local(&r#result, "result"),
             ),
-            "unit/test_api_memory.py:314",
+            "unit/test_api_memory.py:289",
             None,
         );
         r#saved = object::await_(object::call_method(
@@ -1241,7 +1169,7 @@ fn r#TestMemorySharedStoreWithAgent__test_save_memory_untrusted_content_cannot_p
         ));
         object::assert_(
             &object::is_not(&object::local(&r#saved, "saved"), &Object::None),
-            "unit/test_api_memory.py:316",
+            "unit/test_api_memory.py:291",
             None,
         );
         object::assert_(
@@ -1261,7 +1189,7 @@ fn r#TestMemorySharedStoreWithAgent__test_save_memory_untrusted_content_cannot_p
                 ),
                 &object::str_("untrusted"),
             ),
-            "unit/test_api_memory.py:317",
+            "unit/test_api_memory.py:292",
             None,
         );
         Object::None
@@ -1271,420 +1199,6 @@ fn r#TestMemorySharedStoreWithAgent__test_save_memory_untrusted_content_cannot_p
 fn __class_TestMemorySharedStoreWithAgent() -> Object {
     static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
     VALUE.get_or_init(|| classes::class("TestMemorySharedStoreWithAgent", vec![], vec![("test_memory_saved_via_agent_tool_appears_in_api", object::func("test_memory_saved_via_agent_tool_appears_in_api", r#TestMemorySharedStoreWithAgent__test_memory_saved_via_agent_tool_appears_in_api)), ("test_memory_saved_in_workspace_appears_in_panel_list", object::func("test_memory_saved_in_workspace_appears_in_panel_list", r#TestMemorySharedStoreWithAgent__test_memory_saved_in_workspace_appears_in_panel_list)), ("test_memory_created_via_api_is_visible_to_agent_tool", object::func("test_memory_created_via_api_is_visible_to_agent_tool", r#TestMemorySharedStoreWithAgent__test_memory_created_via_api_is_visible_to_agent_tool)), ("test_save_memory_untrusted_content_cannot_promote_trust", object::func("test_save_memory_untrusted_content_cannot_promote_trust", r#TestMemorySharedStoreWithAgent__test_save_memory_untrusted_content_cannot_promote_trust))])).clone()
-}
-
-fn r#TestJourney__test_usuario_sem_nada_aprendido_retorna_listas_vazias(__args: Args) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#client = __args.bind(1, "client", None);
-    let mut r#monkeypatch = __args.bind(2, "monkeypatch", None);
-    let mut r#resp = Object::Unbound;
-    object::call_method(
-        &object::local(&r#monkeypatch, "monkeypatch"),
-        "setattr",
-        Args::new(
-            vec![
-                object::str_("backend.workspace.skills.list_skills"),
-                object::func("<lambda>", {
-                    move |__args: Args| -> Object {
-                        let mut r#_u = __args.bind(0, "_u", None);
-                        object::list(vec![])
-                    }
-                }),
-            ],
-            vec![],
-        ),
-    );
-    r#resp = object::call_method(
-        &object::local(&r#client, "client"),
-        "get",
-        Args::new(vec![object::str_("/memory/journey")], vec![]),
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
-            &Object::Int(200),
-        ),
-        "unit/test_api_memory.py:333",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::call_method(
-                &object::local(&r#resp, "resp"),
-                "json",
-                Args::new(vec![], vec![]),
-            ),
-            &object::dict(vec![
-                (object::str_("facts"), object::list(vec![])),
-                (object::str_("skills"), object::list(vec![])),
-            ]),
-        ),
-        "unit/test_api_memory.py:334",
-        None,
-    );
-    Object::None
-}
-
-fn r#TestJourney__test_lista_fatos_user_model_e_skills_do_learning_loop(__args: Args) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#client = __args.bind(1, "client", None);
-    let mut r#monkeypatch = __args.bind(2, "monkeypatch", None);
-    let mut r#data = Object::Unbound;
-    object::call_method(
-        &object::local(&r#client, "client"),
-        "post",
-        Args::new(
-            vec![object::str_("/memory")],
-            vec![(
-                "json",
-                object::dict(vec![
-                    (object::str_("key"), object::str_("learned-fact-1")),
-                    (
-                        object::str_("content"),
-                        object::str_("prefere respostas curtas"),
-                    ),
-                    (
-                        object::str_("metadata"),
-                        object::dict(vec![
-                            (object::str_("tag"), object::str_("user_model")),
-                            (object::str_("source"), object::str_("learn_from_session")),
-                        ]),
-                    ),
-                ]),
-            )],
-        ),
-    );
-    object::call_method(
-        &object::local(&r#client, "client"),
-        "post",
-        Args::new(
-            vec![object::str_("/memory")],
-            vec![(
-                "json",
-                object::dict(vec![
-                    (object::str_("key"), object::str_("nota-avulsa")),
-                    (
-                        object::str_("content"),
-                        object::str_("rodar testes antes do commit"),
-                    ),
-                ]),
-            )],
-        ),
-    );
-    object::call_method(
-        &object::local(&r#monkeypatch, "monkeypatch"),
-        "setattr",
-        Args::new(
-            vec![
-                object::str_("backend.workspace.skills.list_skills"),
-                object::func("<lambda>", {
-                    move |__args: Args| -> Object {
-                        let mut r#_u = __args.bind(0, "_u", None);
-                        object::list(vec![
-                            object::call(
-                                &object::name("backend.vtypes.skill.Skill"),
-                                Args::new(
-                                    vec![],
-                                    vec![
-                                        ("id", object::str_("revisar-pr")),
-                                        ("name", object::str_("Revisar PR")),
-                                        ("description", object::str_("Como revisar")),
-                                        ("source", object::str_("learning-loop")),
-                                        ("path", object::str_("/tmp/revisar-pr")),
-                                        ("installed_at", object::str_("2026-07-30T10:00:00+00:00")),
-                                        ("installed_by", object::str_("local")),
-                                    ],
-                                ),
-                            ),
-                            object::call(
-                                &object::name("backend.vtypes.skill.Skill"),
-                                Args::new(
-                                    vec![],
-                                    vec![
-                                        ("id", object::str_("manual")),
-                                        ("name", object::str_("Manual")),
-                                        ("description", object::str_("Instalada à mão")),
-                                        ("source", object::str_("https://github.com/x/y")),
-                                        ("path", object::str_("/tmp/manual")),
-                                        ("installed_at", object::str_("2026-07-29T10:00:00+00:00")),
-                                        ("installed_by", object::str_("local")),
-                                    ],
-                                ),
-                            ),
-                        ])
-                    }
-                }),
-            ],
-            vec![],
-        ),
-    );
-    r#data = object::call_method(
-        &object::call_method(
-            &object::local(&r#client, "client"),
-            "get",
-            Args::new(vec![object::str_("/memory/journey")], vec![]),
-        ),
-        "json",
-        Args::new(vec![], vec![]),
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &{
-                let mut __out = Vec::new();
-                for __item4 in object::iter(&object::getitem(
-                    &object::local(&r#data, "data"),
-                    &object::str_("facts"),
-                )) {
-                    let mut r#f = Object::Unbound;
-                    r#f = __item4;
-                    __out.push(object::getitem(
-                        &object::local(&r#f, "f"),
-                        &object::str_("key"),
-                    ));
-                }
-                object::list(__out)
-            },
-            &object::list(vec![object::str_("learned-fact-1")]),
-        ),
-        "unit/test_api_memory.py:384",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getitem(
-                &object::getitem(
-                    &object::getitem(&object::local(&r#data, "data"), &object::str_("facts")),
-                    &Object::Int(0),
-                ),
-                &object::str_("source"),
-            ),
-            &object::str_("learn_from_session"),
-        ),
-        "unit/test_api_memory.py:385",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &{
-                let mut __out = Vec::new();
-                for __item5 in object::iter(&object::getitem(
-                    &object::local(&r#data, "data"),
-                    &object::str_("skills"),
-                )) {
-                    let mut r#s = Object::Unbound;
-                    r#s = __item5;
-                    __out.push(object::getitem(
-                        &object::local(&r#s, "s"),
-                        &object::str_("id"),
-                    ));
-                }
-                object::list(__out)
-            },
-            &object::list(vec![object::str_("revisar-pr")]),
-        ),
-        "unit/test_api_memory.py:386",
-        None,
-    );
-    Object::None
-}
-
-fn r#TestJourney__test_falha_ao_listar_skills_nao_derruba_o_painel(__args: Args) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#client = __args.bind(1, "client", None);
-    let mut r#monkeypatch = __args.bind(2, "monkeypatch", None);
-    let mut r#_explode = Object::Unbound;
-    let mut r#resp = Object::Unbound;
-    r#_explode = object::func("_explode", {
-        let r#_explode = r#_explode.clone();
-        move |__args: Args| -> Object {
-            let r#_explode = r#_explode.clone();
-            let mut r#_u = __args.bind(0, "_u", None);
-            object::raise(object::call(
-                &object::name("builtins.OSError"),
-                Args::new(vec![object::str_("índice de skills corrompido")], vec![]),
-            ));
-            Object::None
-        }
-    });
-    object::call_method(
-        &object::local(&r#monkeypatch, "monkeypatch"),
-        "setattr",
-        Args::new(
-            vec![
-                object::str_("backend.workspace.skills.list_skills"),
-                object::local(&r#_explode, "_explode"),
-            ],
-            vec![],
-        ),
-    );
-    object::call_method(
-        &object::local(&r#client, "client"),
-        "post",
-        Args::new(
-            vec![object::str_("/memory")],
-            vec![(
-                "json",
-                object::dict(vec![
-                    (object::str_("key"), object::str_("learned-fact-2")),
-                    (object::str_("content"), object::str_("usa Windows")),
-                    (
-                        object::str_("metadata"),
-                        object::dict(vec![(object::str_("tag"), object::str_("user_model"))]),
-                    ),
-                ]),
-            )],
-        ),
-    );
-    r#resp = object::call_method(
-        &object::local(&r#client, "client"),
-        "get",
-        Args::new(vec![object::str_("/memory/journey")], vec![]),
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getattr(&object::local(&r#resp, "resp"), "status_code"),
-            &Object::Int(200),
-        ),
-        "unit/test_api_memory.py:410",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &{
-                let mut __out = Vec::new();
-                for __item6 in object::iter(&object::getitem(
-                    &object::call_method(
-                        &object::local(&r#resp, "resp"),
-                        "json",
-                        Args::new(vec![], vec![]),
-                    ),
-                    &object::str_("facts"),
-                )) {
-                    let mut r#f = Object::Unbound;
-                    r#f = __item6;
-                    __out.push(object::getitem(
-                        &object::local(&r#f, "f"),
-                        &object::str_("key"),
-                    ));
-                }
-                object::list(__out)
-            },
-            &object::list(vec![object::str_("learned-fact-2")]),
-        ),
-        "unit/test_api_memory.py:411",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getitem(
-                &object::call_method(
-                    &object::local(&r#resp, "resp"),
-                    "json",
-                    Args::new(vec![], vec![]),
-                ),
-                &object::str_("skills"),
-            ),
-            &object::list(vec![]),
-        ),
-        "unit/test_api_memory.py:412",
-        None,
-    );
-    Object::None
-}
-
-fn r#TestJourney__test_journey_nao_e_capturado_pela_rota_de_chave(__args: Args) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#client = __args.bind(1, "client", None);
-    let mut r#monkeypatch = __args.bind(2, "monkeypatch", None);
-    object::call_method(
-        &object::local(&r#monkeypatch, "monkeypatch"),
-        "setattr",
-        Args::new(
-            vec![
-                object::str_("backend.workspace.skills.list_skills"),
-                object::func("<lambda>", {
-                    move |__args: Args| -> Object {
-                        let mut r#_u = __args.bind(0, "_u", None);
-                        object::list(vec![])
-                    }
-                }),
-            ],
-            vec![],
-        ),
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getattr(
-                &object::call_method(
-                    &object::local(&r#client, "client"),
-                    "get",
-                    Args::new(vec![object::str_("/memory/journey")], vec![]),
-                ),
-                "status_code",
-            ),
-            &Object::Int(200),
-        ),
-        "unit/test_api_memory.py:421",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getattr(
-                &object::call_method(
-                    &object::local(&r#client, "client"),
-                    "get",
-                    Args::new(vec![object::str_("/memory/chave-inexistente")], vec![]),
-                ),
-                "status_code",
-            ),
-            &Object::Int(404),
-        ),
-        "unit/test_api_memory.py:423",
-        None,
-    );
-    Object::None
-}
-
-fn __class_TestJourney() -> Object {
-    static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
-    VALUE
-        .get_or_init(|| {
-            classes::class(
-                "TestJourney",
-                vec![],
-                vec![
-                    (
-                        "test_usuario_sem_nada_aprendido_retorna_listas_vazias",
-                        object::func(
-                            "test_usuario_sem_nada_aprendido_retorna_listas_vazias",
-                            r#TestJourney__test_usuario_sem_nada_aprendido_retorna_listas_vazias,
-                        ),
-                    ),
-                    (
-                        "test_lista_fatos_user_model_e_skills_do_learning_loop",
-                        object::func(
-                            "test_lista_fatos_user_model_e_skills_do_learning_loop",
-                            r#TestJourney__test_lista_fatos_user_model_e_skills_do_learning_loop,
-                        ),
-                    ),
-                    (
-                        "test_falha_ao_listar_skills_nao_derruba_o_painel",
-                        object::func(
-                            "test_falha_ao_listar_skills_nao_derruba_o_painel",
-                            r#TestJourney__test_falha_ao_listar_skills_nao_derruba_o_painel,
-                        ),
-                    ),
-                    (
-                        "test_journey_nao_e_capturado_pela_rota_de_chave",
-                        object::func(
-                            "test_journey_nao_e_capturado_pela_rota_de_chave",
-                            r#TestJourney__test_journey_nao_e_capturado_pela_rota_de_chave,
-                        ),
-                    ),
-                ],
-            )
-        })
-        .clone()
 }
 
 fn r#test_scoped_dashboard_reads_and_deletes_legacy_memories(__args: Args) -> Object {
@@ -1871,13 +1385,7 @@ fn r#test_scoped_dashboard_reads_and_deletes_legacy_memories(__args: Args) -> Ob
                 vec![
                     object::local(&r#legacy, "legacy"),
                     object::str_("old"),
-                    object::dict(vec![
-                        (object::str_("content"), object::str_("legacy only")),
-                        (
-                            object::str_("metadata"),
-                            object::dict(vec![(object::str_("tag"), object::str_("user_model"))]),
-                        ),
-                    ]),
+                    object::dict(vec![(object::str_("content"), object::str_("legacy only"))]),
                 ],
                 vec![],
             ),
@@ -1997,12 +1505,12 @@ fn r#test_scoped_dashboard_reads_and_deletes_legacy_memories(__args: Args) -> Ob
                 vec![],
             ),
         );
-        let __manager10 = object::call(
+        let __manager5 = object::call(
             &object::name("fastapi.testclient.TestClient"),
             Args::new(vec![object::local(&r#app, "app")], vec![]),
         );
-        let __flow = object::with(&__manager10, |__entered7| {
-            r#client = __entered7;
+        let __flow = object::with(&__manager5, |__entered3| {
+            r#client = __entered3;
             r#response = object::call_method(
                 &object::local(&r#client, "client"),
                 "get",
@@ -2013,7 +1521,7 @@ fn r#test_scoped_dashboard_reads_and_deletes_legacy_memories(__args: Args) -> Ob
                     &object::getattr(&object::local(&r#response, "response"), "status_code"),
                     &Object::Int(200),
                 ),
-                "unit/test_api_memory.py:499",
+                "unit/test_api_memory.py:366",
                 None,
             );
             object::assert_(
@@ -2028,14 +1536,14 @@ fn r#test_scoped_dashboard_reads_and_deletes_legacy_memories(__args: Args) -> Ob
                     ),
                     &Object::Int(3),
                 ),
-                "unit/test_api_memory.py:500",
+                "unit/test_api_memory.py:367",
                 None,
             );
             object::assert_(
                 &object::cmp_eq(
                     &{
                         let mut __out = Vec::new();
-                        for __item8 in object::iter(&object::getitem(
+                        for __item4 in object::iter(&object::getitem(
                             &object::call_method(
                                 &object::local(&r#response, "response"),
                                 "json",
@@ -2044,7 +1552,7 @@ fn r#test_scoped_dashboard_reads_and_deletes_legacy_memories(__args: Args) -> Ob
                             &object::str_("memories"),
                         )) {
                             let mut r#m = Object::Unbound;
-                            r#m = __item8;
+                            r#m = __item4;
                             __out.push((
                                 object::getitem(&object::local(&r#m, "m"), &object::str_("key")),
                                 object::getitem(
@@ -2061,7 +1569,7 @@ fn r#test_scoped_dashboard_reads_and_deletes_legacy_memories(__args: Args) -> Ob
                         (object::str_("hidden-copy"), object::str_("legacy fallback")),
                     ]),
                 ),
-                "unit/test_api_memory.py:501",
+                "unit/test_api_memory.py:368",
                 None,
             );
             object::assert_(
@@ -2080,7 +1588,7 @@ fn r#test_scoped_dashboard_reads_and_deletes_legacy_memories(__args: Args) -> Ob
                     ),
                     &object::str_("legacy only"),
                 ),
-                "unit/test_api_memory.py:506",
+                "unit/test_api_memory.py:373",
                 None,
             );
             object::assert_(
@@ -2099,37 +1607,7 @@ fn r#test_scoped_dashboard_reads_and_deletes_legacy_memories(__args: Args) -> Ob
                     ),
                     &object::str_("scoped"),
                 ),
-                "unit/test_api_memory.py:507",
-                None,
-            );
-            object::assert_(
-                &object::cmp_eq(
-                    &{
-                        let mut __out = Vec::new();
-                        for __item9 in object::iter(&object::getitem(
-                            &object::call_method(
-                                &object::call_method(
-                                    &object::local(&r#client, "client"),
-                                    "get",
-                                    Args::new(vec![object::str_("/memory/journey")], vec![]),
-                                ),
-                                "json",
-                                Args::new(vec![], vec![]),
-                            ),
-                            &object::str_("facts"),
-                        )) {
-                            let mut r#fact = Object::Unbound;
-                            r#fact = __item9;
-                            __out.push(object::getitem(
-                                &object::local(&r#fact, "fact"),
-                                &object::str_("key"),
-                            ));
-                        }
-                        object::list(__out)
-                    },
-                    &object::list(vec![object::str_("old")]),
-                ),
-                "unit/test_api_memory.py:508",
+                "unit/test_api_memory.py:374",
                 None,
             );
             if object::truthy(&object::local(&r#clear_all, "clear_all")) {
@@ -2143,7 +1621,7 @@ fn r#test_scoped_dashboard_reads_and_deletes_legacy_memories(__args: Args) -> Ob
                         &object::getattr(&object::local(&r#response, "response"), "status_code"),
                         &Object::Int(200),
                     ),
-                    "unit/test_api_memory.py:513",
+                    "unit/test_api_memory.py:377",
                     None,
                 );
                 object::assert_(
@@ -2158,7 +1636,7 @@ fn r#test_scoped_dashboard_reads_and_deletes_legacy_memories(__args: Args) -> Ob
                         ),
                         &Object::Int(5),
                     ),
-                    "unit/test_api_memory.py:514",
+                    "unit/test_api_memory.py:378",
                     None,
                 );
             } else {
@@ -2174,7 +1652,7 @@ fn r#test_scoped_dashboard_reads_and_deletes_legacy_memories(__args: Args) -> Ob
                         ),
                         &Object::Int(200),
                     ),
-                    "unit/test_api_memory.py:516",
+                    "unit/test_api_memory.py:380",
                     None,
                 );
                 object::assert_(
@@ -2189,7 +1667,7 @@ fn r#test_scoped_dashboard_reads_and_deletes_legacy_memories(__args: Args) -> Ob
                         ),
                         &Object::Int(200),
                     ),
-                    "unit/test_api_memory.py:517",
+                    "unit/test_api_memory.py:381",
                     None,
                 );
                 object::assert_(
@@ -2204,7 +1682,7 @@ fn r#test_scoped_dashboard_reads_and_deletes_legacy_memories(__args: Args) -> Ob
                         ),
                         &Object::Int(200),
                     ),
-                    "unit/test_api_memory.py:518",
+                    "unit/test_api_memory.py:382",
                     None,
                 );
             }
@@ -2224,7 +1702,7 @@ fn r#test_scoped_dashboard_reads_and_deletes_legacy_memories(__args: Args) -> Ob
                     ),
                     &Object::Int(0),
                 ),
-                "unit/test_api_memory.py:519",
+                "unit/test_api_memory.py:383",
                 None,
             );
             Flow::Normal
@@ -2247,7 +1725,7 @@ fn r#test_scoped_dashboard_reads_and_deletes_legacy_memories(__args: Args) -> Ob
                 )),
                 &Object::None,
             ),
-            "unit/test_api_memory.py:520",
+            "unit/test_api_memory.py:384",
             None,
         );
         object::assert_(
@@ -2262,7 +1740,7 @@ fn r#test_scoped_dashboard_reads_and_deletes_legacy_memories(__args: Args) -> Ob
                 )),
                 &Object::None,
             ),
-            "unit/test_api_memory.py:521",
+            "unit/test_api_memory.py:385",
             None,
         );
         object::assert_(
@@ -2280,7 +1758,7 @@ fn r#test_scoped_dashboard_reads_and_deletes_legacy_memories(__args: Args) -> Ob
                 )),
                 &Object::None,
             ),
-            "unit/test_api_memory.py:522",
+            "unit/test_api_memory.py:386",
             None,
         );
         object::assert_(
@@ -2295,7 +1773,7 @@ fn r#test_scoped_dashboard_reads_and_deletes_legacy_memories(__args: Args) -> Ob
                 )),
                 &Object::None,
             ),
-            "unit/test_api_memory.py:523",
+            "unit/test_api_memory.py:387",
             None,
         );
         object::assert_(
@@ -2312,7 +1790,7 @@ fn r#test_scoped_dashboard_reads_and_deletes_legacy_memories(__args: Args) -> Ob
                 )),
                 &Object::None,
             ),
-            "unit/test_api_memory.py:524",
+            "unit/test_api_memory.py:388",
             None,
         );
         object::assert_(
@@ -2329,7 +1807,7 @@ fn r#test_scoped_dashboard_reads_and_deletes_legacy_memories(__args: Args) -> Ob
                 )),
                 &Object::None,
             ),
-            "unit/test_api_memory.py:525",
+            "unit/test_api_memory.py:389",
             None,
         );
         Object::None
@@ -2453,12 +1931,12 @@ fn r#test_scoped_dashboard_can_edit_legacy_memory_without_changing_other_scopes(
                 vec![],
             ),
         ));
-        let __manager12 = object::call(
+        let __manager7 = object::call(
             &object::name("fastapi.testclient.TestClient"),
             Args::new(vec![object::local(&r#app, "app")], vec![]),
         );
-        let __flow = object::with(&__manager12, |__entered11| {
-            r#client = __entered11;
+        let __flow = object::with(&__manager7, |__entered6| {
+            r#client = __entered6;
             object::assert_(
                 &object::cmp_eq(
                     &object::getitem(
@@ -2475,7 +1953,7 @@ fn r#test_scoped_dashboard_can_edit_legacy_memory_without_changing_other_scopes(
                     ),
                     &object::str_("original"),
                 ),
-                "unit/test_api_memory.py:567",
+                "unit/test_api_memory.py:431",
                 None,
             );
             r#response = object::call_method(
@@ -2505,7 +1983,7 @@ fn r#test_scoped_dashboard_can_edit_legacy_memory_without_changing_other_scopes(
                 &object::getattr(&object::local(&r#response, "response"), "status_code"),
                 &Object::Int(200),
             ),
-            "unit/test_api_memory.py:573",
+            "unit/test_api_memory.py:437",
             None,
         );
         r#scoped_item = object::await_(object::call_method(
@@ -2521,7 +1999,7 @@ fn r#test_scoped_dashboard_can_edit_legacy_memory_without_changing_other_scopes(
         ));
         object::assert_(
             &object::is_not(&object::local(&r#scoped_item, "scoped_item"), &Object::None),
-            "unit/test_api_memory.py:575",
+            "unit/test_api_memory.py:439",
             None,
         );
         object::assert_(
@@ -2532,7 +2010,7 @@ fn r#test_scoped_dashboard_can_edit_legacy_memory_without_changing_other_scopes(
                 ),
                 &object::str_("edited in ws-1"),
             ),
-            "unit/test_api_memory.py:576",
+            "unit/test_api_memory.py:440",
             None,
         );
         object::assert_(
@@ -2546,7 +2024,7 @@ fn r#test_scoped_dashboard_can_edit_legacy_memory_without_changing_other_scopes(
                     (object::str_("trust_level"), object::str_("trusted")),
                 ]),
             ),
-            "unit/test_api_memory.py:577",
+            "unit/test_api_memory.py:441",
             None,
         );
         object::assert_(
@@ -2557,7 +2035,7 @@ fn r#test_scoped_dashboard_can_edit_legacy_memory_without_changing_other_scopes(
                 ),
                 &object::str_("preference"),
             ),
-            "unit/test_api_memory.py:581",
+            "unit/test_api_memory.py:445",
             None,
         );
         object::assert_(
@@ -2565,7 +2043,7 @@ fn r#test_scoped_dashboard_can_edit_legacy_memory_without_changing_other_scopes(
                 &object::getattr(&object::local(&r#scoped_item, "scoped_item"), "value"),
                 &object::str_("updated_at"),
             ),
-            "unit/test_api_memory.py:582",
+            "unit/test_api_memory.py:446",
             None,
         );
         r#legacy_item = object::await_(object::call_method(
@@ -2581,7 +2059,7 @@ fn r#test_scoped_dashboard_can_edit_legacy_memory_without_changing_other_scopes(
         ));
         object::assert_(
             &object::is_not(&object::local(&r#legacy_item, "legacy_item"), &Object::None),
-            "unit/test_api_memory.py:584",
+            "unit/test_api_memory.py:448",
             None,
         );
         object::assert_(
@@ -2592,7 +2070,7 @@ fn r#test_scoped_dashboard_can_edit_legacy_memory_without_changing_other_scopes(
                 ),
                 &object::str_("original"),
             ),
-            "unit/test_api_memory.py:585",
+            "unit/test_api_memory.py:449",
             None,
         );
         Object::None
@@ -2719,12 +2197,12 @@ fn r#test_scoped_dashboard_update_keeps_scoped_copy_ahead_of_legacy(__args: Args
                 vec![],
             ),
         ));
-        let __manager14 = object::call(
+        let __manager9 = object::call(
             &object::name("fastapi.testclient.TestClient"),
             Args::new(vec![object::local(&r#app, "app")], vec![]),
         );
-        let __flow = object::with(&__manager14, |__entered13| {
-            r#client = __entered13;
+        let __flow = object::with(&__manager9, |__entered8| {
+            r#client = __entered8;
             r#response = object::call_method(
                 &object::local(&r#client, "client"),
                 "put",
@@ -2749,7 +2227,7 @@ fn r#test_scoped_dashboard_update_keeps_scoped_copy_ahead_of_legacy(__args: Args
                 &object::getattr(&object::local(&r#response, "response"), "status_code"),
                 &Object::Int(200),
             ),
-            "unit/test_api_memory.py:622",
+            "unit/test_api_memory.py:486",
             None,
         );
         r#scoped_item = object::await_(object::call_method(
@@ -2782,7 +2260,7 @@ fn r#test_scoped_dashboard_update_keeps_scoped_copy_ahead_of_legacy(__args: Args
                     __left
                 }
             },
-            "unit/test_api_memory.py:624",
+            "unit/test_api_memory.py:488",
             None,
         );
         r#legacy_item = object::await_(object::call_method(
@@ -2815,7 +2293,7 @@ fn r#test_scoped_dashboard_update_keeps_scoped_copy_ahead_of_legacy(__args: Args
                     __left
                 }
             },
-            "unit/test_api_memory.py:626",
+            "unit/test_api_memory.py:490",
             None,
         );
         Object::None
@@ -2925,10 +2403,10 @@ mod cases {
     }
 
     #[test]
-    fn r#case_TestMemoryList__test_journey_hides_expired_fact() {
+    fn r#case_TestMemoryCreate__test_automatic_learning_api_is_removed() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_api_memory.py::TestMemoryList.test_journey_hides_expired_fact",
+            "unit/test_api_memory.py::TestMemoryCreate.test_automatic_learning_api_is_removed",
             || {
                 let __fixture_monkeypatch = doubles::monkeypatch_fixture();
                 let __fixture_store = object::fixture(r#store(Args::new(vec![], vec![])));
@@ -2939,12 +2417,9 @@ mod cases {
                         ("store", __fixture_store.clone()),
                     ],
                 )));
-                r#TestMemoryList__test_journey_hides_expired_fact(Args::new(
-                    vec![object::call(&__class_TestMemoryList(), Args::none())],
-                    vec![
-                        ("client", __fixture_client.clone()),
-                        ("store", __fixture_store.clone()),
-                    ],
+                r#TestMemoryCreate__test_automatic_learning_api_is_removed(Args::new(
+                    vec![object::call(&__class_TestMemoryCreate(), Args::none())],
+                    vec![("client", __fixture_client.clone())],
                 ))
             },
         );
@@ -3172,110 +2647,6 @@ mod cases {
                 let __fixture_store = object::fixture(r#store(Args::new(vec![], vec![])));
                 let __fixture_monkeypatch = doubles::monkeypatch_fixture();
                 r#TestMemorySharedStoreWithAgent__test_save_memory_untrusted_content_cannot_promote_trust(Args::new(vec![object::call(&__class_TestMemorySharedStoreWithAgent(), Args::none())], vec![("store", __fixture_store.clone()), ("monkeypatch", __fixture_monkeypatch.clone())]))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_TestJourney__test_usuario_sem_nada_aprendido_retorna_listas_vazias() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_api_memory.py::TestJourney.test_usuario_sem_nada_aprendido_retorna_listas_vazias",
-            || {
-                let __fixture_monkeypatch = doubles::monkeypatch_fixture();
-                let __fixture_store = object::fixture(r#store(Args::new(vec![], vec![])));
-                let __fixture_client = object::fixture(r#client(Args::new(
-                    vec![],
-                    vec![
-                        ("monkeypatch", __fixture_monkeypatch.clone()),
-                        ("store", __fixture_store.clone()),
-                    ],
-                )));
-                r#TestJourney__test_usuario_sem_nada_aprendido_retorna_listas_vazias(Args::new(
-                    vec![object::call(&__class_TestJourney(), Args::none())],
-                    vec![
-                        ("client", __fixture_client.clone()),
-                        ("monkeypatch", __fixture_monkeypatch.clone()),
-                    ],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_TestJourney__test_lista_fatos_user_model_e_skills_do_learning_loop() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_api_memory.py::TestJourney.test_lista_fatos_user_model_e_skills_do_learning_loop",
-            || {
-                let __fixture_monkeypatch = doubles::monkeypatch_fixture();
-                let __fixture_store = object::fixture(r#store(Args::new(vec![], vec![])));
-                let __fixture_client = object::fixture(r#client(Args::new(
-                    vec![],
-                    vec![
-                        ("monkeypatch", __fixture_monkeypatch.clone()),
-                        ("store", __fixture_store.clone()),
-                    ],
-                )));
-                r#TestJourney__test_lista_fatos_user_model_e_skills_do_learning_loop(Args::new(
-                    vec![object::call(&__class_TestJourney(), Args::none())],
-                    vec![
-                        ("client", __fixture_client.clone()),
-                        ("monkeypatch", __fixture_monkeypatch.clone()),
-                    ],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_TestJourney__test_falha_ao_listar_skills_nao_derruba_o_painel() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_api_memory.py::TestJourney.test_falha_ao_listar_skills_nao_derruba_o_painel",
-            || {
-                let __fixture_monkeypatch = doubles::monkeypatch_fixture();
-                let __fixture_store = object::fixture(r#store(Args::new(vec![], vec![])));
-                let __fixture_client = object::fixture(r#client(Args::new(
-                    vec![],
-                    vec![
-                        ("monkeypatch", __fixture_monkeypatch.clone()),
-                        ("store", __fixture_store.clone()),
-                    ],
-                )));
-                r#TestJourney__test_falha_ao_listar_skills_nao_derruba_o_painel(Args::new(
-                    vec![object::call(&__class_TestJourney(), Args::none())],
-                    vec![
-                        ("client", __fixture_client.clone()),
-                        ("monkeypatch", __fixture_monkeypatch.clone()),
-                    ],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_TestJourney__test_journey_nao_e_capturado_pela_rota_de_chave() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_api_memory.py::TestJourney.test_journey_nao_e_capturado_pela_rota_de_chave",
-            || {
-                let __fixture_monkeypatch = doubles::monkeypatch_fixture();
-                let __fixture_store = object::fixture(r#store(Args::new(vec![], vec![])));
-                let __fixture_client = object::fixture(r#client(Args::new(
-                    vec![],
-                    vec![
-                        ("monkeypatch", __fixture_monkeypatch.clone()),
-                        ("store", __fixture_store.clone()),
-                    ],
-                )));
-                r#TestJourney__test_journey_nao_e_capturado_pela_rota_de_chave(Args::new(
-                    vec![object::call(&__class_TestJourney(), Args::none())],
-                    vec![
-                        ("client", __fixture_client.clone()),
-                        ("monkeypatch", __fixture_monkeypatch.clone()),
-                    ],
-                ))
             },
         );
     }

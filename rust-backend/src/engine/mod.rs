@@ -2,7 +2,6 @@
 
 pub mod conversation_loop;
 pub mod decision_record;
-pub mod delegation_policy;
 pub mod goal_mode;
 pub mod guardrails;
 pub mod hitl;

@@ -70,23 +70,14 @@ fn r#test_persisted_same_key_is_idempotent_across_store_instances(__args: Args) 
     );
     object::assert_(
         &object::cmp_eq(
-            &{
-                let mut __out = Vec::new();
-                for __item1 in object::iter(&object::getattr(
-                    &object::call_method(
-                        &object::local(&r#second, "second"),
-                        "retrieve",
-                        Args::new(vec![], vec![("scope_id", object::str_("workspace-a"))]),
-                    ),
-                    "records",
-                )) {
-                    let mut r#item = Object::Unbound;
-                    r#item = __item1;
-                    __out.push(object::getattr(&object::local(&r#item, "item"), "id"));
-                }
-                object::list(__out)
-            },
-            &object::list(vec![object::str_("shared-key")]),
+            &object::getattr(
+                &object::getitem(
+                    &object::getattr(&object::local(&r#second, "second"), "_records"),
+                    &object::str_("shared-key"),
+                ),
+                "content",
+            ),
+            &object::str_("fato"),
         ),
         "unit/test_memory_store.py:34",
         None,
@@ -98,7 +89,6 @@ fn r#test_persisted_same_key_with_different_payload_is_conflict(__args: Args) ->
     let mut r#tmp_path = __args.bind(0, "tmp_path", None);
     let mut r#first = Object::Unbound;
     let mut r#path = Object::Unbound;
-    let mut r#result = Object::Unbound;
     let mut r#second = Object::Unbound;
     r#path = object::div(
         &object::local(&r#tmp_path, "tmp_path"),
@@ -113,7 +103,7 @@ fn r#test_persisted_same_key_with_different_payload_is_conflict(__args: Args) ->
         Args::new(vec![object::local(&r#path, "path")], vec![]),
     );
     r#_store_record(Args::new(vec![object::local(&r#first, "first")], vec![]));
-    let __manager3 = object::call(
+    let __manager2 = object::call(
         &object::name("pytest.raises"),
         Args::new(
             vec![object::name(
@@ -122,7 +112,7 @@ fn r#test_persisted_same_key_with_different_payload_is_conflict(__args: Args) ->
             vec![],
         ),
     );
-    let __flow = object::with(&__manager3, |__entered2| {
+    let __flow = object::with(&__manager2, |__entered1| {
         r#_store_record(Args::new(
             vec![object::local(&r#second, "second")],
             vec![("content", object::str_("conteúdo divergente"))],
@@ -147,26 +137,21 @@ fn r#test_persisted_same_key_with_different_payload_is_conflict(__args: Args) ->
             ),
             &Object::Int(1),
         ),
-        "unit/test_memory_store.py:49",
+        "unit/test_memory_store.py:47",
         None,
-    );
-    r#result = object::call_method(
-        &object::local(&r#first, "first"),
-        "retrieve",
-        Args::new(vec![], vec![("scope_id", object::str_("workspace-a"))]),
     );
     object::assert_(
         &object::cmp_eq(
             &object::getattr(
                 &object::getitem(
-                    &object::getattr(&object::local(&r#result, "result"), "records"),
-                    &Object::Int(0),
+                    &object::getattr(&object::local(&r#first, "first"), "_records"),
+                    &object::str_("shared-key"),
                 ),
                 "content",
             ),
             &object::str_("fato"),
         ),
-        "unit/test_memory_store.py:51",
+        "unit/test_memory_store.py:48",
         None,
     );
     Object::None
@@ -223,7 +208,7 @@ fn r#test_expire_then_purge_invalidated_respects_retention_and_batch(__args: Arg
             ),
             &Object::Int(1),
         ),
-        "unit/test_memory_store.py:67",
+        "unit/test_memory_store.py:64",
         None,
     );
     object::assert_(
@@ -241,30 +226,18 @@ fn r#test_expire_then_purge_invalidated_respects_retention_and_batch(__args: Arg
             ),
             &Object::Int(1),
         ),
-        "unit/test_memory_store.py:68",
+        "unit/test_memory_store.py:65",
         None,
     );
     object::assert_(
-        &object::cmp_eq(
-            &{
-                let mut __out = Vec::new();
-                for __item4 in object::iter(&object::getattr(
-                    &object::call_method(
-                        &object::local(&r#store, "store"),
-                        "retrieve",
-                        Args::new(vec![], vec![("scope_id", object::str_("workspace-a"))]),
-                    ),
-                    "records",
-                )) {
-                    let mut r#item = Object::Unbound;
-                    r#item = __item4;
-                    __out.push(object::getattr(&object::local(&r#item, "item"), "id"));
-                }
-                object::list(__out)
-            },
-            &object::list(vec![object::str_("current")]),
+        &object::getattr(
+            &object::getitem(
+                &object::getattr(&object::local(&r#store, "store"), "_records"),
+                &object::str_("current"),
+            ),
+            "active",
         ),
-        "unit/test_memory_store.py:71",
+        "unit/test_memory_store.py:68",
         None,
     );
     Object::None
@@ -272,14 +245,14 @@ fn r#test_expire_then_purge_invalidated_respects_retention_and_batch(__args: Arg
 
 fn r#test_purge_invalidated_rejeita_batch_invalido(__args: Args) -> Object {
     let mut r#tmp_path = __args.bind(0, "tmp_path", None);
-    let __manager6 = object::call(
+    let __manager4 = object::call(
         &object::name("pytest.raises"),
         Args::new(
             vec![object::name("builtins.ValueError")],
             vec![("match", object::str_("batch_size deve ser positivo"))],
         ),
     );
-    let __flow = object::with(&__manager6, |__entered5| {
+    let __flow = object::with(&__manager4, |__entered3| {
         object::call_method(
             &object::call(
                 &object::name("backend.services.memory_store.MemoryStore"),
@@ -305,181 +278,15 @@ fn r#test_purge_invalidated_rejeita_batch_invalido(__args: Args) -> Object {
     Object::None
 }
 
-fn r#test_memory_authorization_isolates_scopes_and_global_records(__args: Args) -> Object {
-    let mut r#result = Object::Unbound;
-    let mut r#store = Object::Unbound;
-    r#store = object::call(
-        &object::name("backend.services.memory_store.MemoryStore"),
-        Args::new(vec![], vec![]),
-    );
-    object::call_method(
-        &object::local(&r#store, "store"),
-        "store",
-        Args::new(
-            vec![
-                object::str_("a"),
-                object::str_("project"),
-                object::str_("workspace-a"),
-                object::str_("segredo a"),
-            ],
-            vec![],
-        ),
-    );
-    object::call_method(
-        &object::local(&r#store, "store"),
-        "store",
-        Args::new(
-            vec![
-                object::str_("b"),
-                object::str_("project"),
-                object::str_("workspace-b"),
-                object::str_("segredo b"),
-            ],
-            vec![],
-        ),
-    );
-    object::call_method(
-        &object::local(&r#store, "store"),
-        "store",
-        Args::new(
-            vec![
-                object::str_("g"),
-                object::str_("project"),
-                object::str_("global"),
-                object::str_("global"),
-            ],
-            vec![],
-        ),
-    );
-    r#result = object::call_method(
-        &object::local(&r#store, "store"),
-        "retrieve",
-        Args::new(
-            vec![],
-            vec![
-                ("scope_id", object::str_("workspace-a")),
-                (
-                    "authorized_scope_ids",
-                    object::set(vec![object::str_("workspace-a")]),
-                ),
-            ],
-        ),
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &{
-                let mut __out = Vec::new();
-                for __item7 in object::iter(&object::getattr(
-                    &object::local(&r#result, "result"),
-                    "records",
-                )) {
-                    let mut r#item = Object::Unbound;
-                    r#item = __item7;
-                    __out.push(object::getattr(&object::local(&r#item, "item"), "id"));
-                }
-                object::set(__out)
-            },
-            &object::set(vec![object::str_("a")]),
-        ),
-        "unit/test_memory_store.py:90",
-        None,
-    );
-    let __manager9 = object::call(
-        &object::name("pytest.raises"),
-        Args::new(
-            vec![object::name("builtins.PermissionError")],
-            vec![("match", object::str_("não autorizado"))],
-        ),
-    );
-    let __flow = object::with(&__manager9, |__entered8| {
-        object::call_method(
-            &object::local(&r#store, "store"),
-            "retrieve",
-            Args::new(
-                vec![],
-                vec![
-                    ("scope_id", object::str_("workspace-b")),
-                    (
-                        "authorized_scope_ids",
-                        object::set(vec![object::str_("workspace-a")]),
-                    ),
-                ],
-            ),
-        );
-        Flow::Normal
-    });
-    match __flow {
-        Flow::Return(__v) => return __v,
-        Flow::Break => {}
-        Flow::Continue => {}
-        Flow::Normal => {}
-    }
-    object::assert_(
-        &object::cmp_eq(
-            &{
-                let mut __out = Vec::new();
-                for __item10 in object::iter(&object::getattr(
-                    &object::local(&r#result, "result"),
-                    "records",
-                )) {
-                    let mut r#item = Object::Unbound;
-                    r#item = __item10;
-                    __out.push(object::getattr(&object::local(&r#item, "item"), "id"));
-                }
-                object::set(__out)
-            },
-            &object::set(vec![object::str_("a")]),
-        ),
-        "unit/test_memory_store.py:95",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &{
-                let mut __out = Vec::new();
-                for __item11 in object::iter(&object::getattr(
-                    &object::call_method(
-                        &object::local(&r#store, "store"),
-                        "retrieve",
-                        Args::new(
-                            vec![],
-                            vec![
-                                ("scope_id", object::str_("workspace-a")),
-                                (
-                                    "authorized_scope_ids",
-                                    object::set(vec![
-                                        object::str_("workspace-a"),
-                                        object::str_("global"),
-                                    ]),
-                                ),
-                            ],
-                        ),
-                    ),
-                    "records",
-                )) {
-                    let mut r#item = Object::Unbound;
-                    r#item = __item11;
-                    __out.push(object::getattr(&object::local(&r#item, "item"), "id"));
-                }
-                object::set(__out)
-            },
-            &object::set(vec![object::str_("a"), object::str_("g")]),
-        ),
-        "unit/test_memory_store.py:96",
-        None,
-    );
-    Object::None
-}
-
 fn r#test_memory_authorization_rejects_unauthorized_write(__args: Args) -> Object {
-    let __manager13 = object::call(
+    let __manager6 = object::call(
         &object::name("pytest.raises"),
         Args::new(
             vec![object::name("builtins.PermissionError")],
             vec![("match", object::str_("não autorizado"))],
         ),
     );
-    let __flow = object::with(&__manager13, |__entered12| {
+    let __flow = object::with(&__manager6, |__entered5| {
         object::call_method(
             &object::call(
                 &object::name("backend.services.memory_store.MemoryStore"),
@@ -569,20 +376,6 @@ mod cases {
                 r#test_purge_invalidated_rejeita_batch_invalido(Args::new(
                     vec![],
                     vec![("tmp_path", __fixture_tmp_path.clone())],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_memory_authorization_isolates_scopes_and_global_records() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_memory_store.py::test_memory_authorization_isolates_scopes_and_global_records",
-            || {
-                r#test_memory_authorization_isolates_scopes_and_global_records(Args::new(
-                    vec![],
-                    vec![],
                 ))
             },
         );

@@ -19,7 +19,6 @@ pub mod groups;
 pub mod homeassistant;
 pub mod jira;
 pub mod kanban;
-pub mod learning;
 pub mod library;
 pub mod linear;
 pub mod mcp;

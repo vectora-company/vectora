@@ -1,8 +1,8 @@
 """Coleta e parsing de arquivos de contexto do workspace.
 
 Lê e interpreta arquivos de instrução do projeto (AGENTS.md, CLAUDE.md,
-GEMINI.md, VECTORA.md) e quaisquer markdown em .vectora/ com suporte completo
-a frontmatter YAML — incluindo todos os campos Paperclip.
+GEMINI.md, VECTORA.md) e Markdown em .vectora/ com campos de frontmatter
+explicitamente suportados.
 
 Campos Paperclip reconhecidos:
   title        — nome de exibição (default: stem do arquivo)
@@ -10,8 +10,7 @@ Campos Paperclip reconhecidos:
   type         — context | system | instruction | memory | tool_instruction
   weight       — int (maior = injetado primeiro, default 0)
   enabled      — bool (false = ignorado completamente, default true)
-  inject_when  — always | on_request | conditional (default "always")
-  condition    — string (reservado para avaliação futura; ignorado agora)
+  inject_when  — always | on_request (default "always")
   tags         — lista de strings
   truncate_at  — int (limite de chars para o corpo deste arquivo)
 """
@@ -19,8 +18,9 @@ Campos Paperclip reconhecidos:
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
 
 from backend.vtypes.contracts import (
     JsonObject,
@@ -90,11 +90,9 @@ class ContextFile:
     type: str
     weight: int
     enabled: bool
-    inject_when: str
-    condition: str
+    inject_when: Literal["always", "on_request"]
     tags: list[str]
     body: str
-    frontmatter: JsonObject = field(default_factory=dict)
 
     @classmethod
     def from_path(cls, path: Path) -> ContextFile:
@@ -104,6 +102,10 @@ class ContextFile:
             raw = ""
 
         meta, body = parse_frontmatter(raw)
+        if "condition" in meta:
+            raise ValueError(
+                f"condition não é suportado no frontmatter de {path}; use inject_when"
+            )
 
         # Aplica truncate_at ao corpo se especificado no frontmatter.
         truncate_at = (
@@ -111,20 +113,6 @@ class ContextFile:
         )
         if len(body) > truncate_at:
             body = body[:truncate_at] + "\n\n[... truncado ...]"
-
-        from backend.services.prompt_injection import detect_injection
-
-        matched = detect_injection(body)
-        if matched is not None:
-            logger.warning(
-                "context_files: padrão de prompt injection bloqueado",
-                extra={"path": str(path), "pattern": matched},
-            )
-            body = (
-                f"[BLOCKED: conteúdo de {path.name} continha um padrão de "
-                f"possível prompt injection ({matched}) — bloqueado por "
-                "segurança e não foi injetado no contexto do agente.]"
-            )
 
         title = str(meta.get("title") or "") or path.stem
         description = str(meta.get("description") or "")
@@ -138,8 +126,15 @@ class ContextFile:
             bool(enabled_raw) if not isinstance(enabled_raw, bool) else enabled_raw
         )
 
-        inject_when = str(meta.get("inject_when") or "always")
-        condition = str(meta.get("condition") or "")
+        inject_when_value = meta.get("inject_when", "always")
+        if inject_when_value == "always":
+            inject_when: Literal["always", "on_request"] = "always"
+        elif inject_when_value == "on_request":
+            inject_when = "on_request"
+        else:
+            raise ValueError(
+                f"inject_when inválido em {path}: esperado 'always' ou 'on_request'"
+            )
 
         tags_raw = meta.get("tags", [])
         if isinstance(tags_raw, str):
@@ -157,10 +152,8 @@ class ContextFile:
             weight=weight,
             enabled=enabled,
             inject_when=inject_when,
-            condition=condition,
             tags=tags,
             body=body,
-            frontmatter=meta,
         )
 
 

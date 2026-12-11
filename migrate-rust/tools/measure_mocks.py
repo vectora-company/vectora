@@ -244,7 +244,7 @@ if __name__ == "__main__":
         print("ok")
     else:
         result = inventory(args.source)
-        args.output.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
+        args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
         for kind, value in list(result["kinds"].items())[:30]:
             print(f"{value['occurrences']:6} {value['files']:4}  {kind}")
         print(

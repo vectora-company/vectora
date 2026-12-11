@@ -5,7 +5,6 @@ from __future__ import annotations
 from backend.contracts.models import (
     ArtifactRef,
     CheckpointRef,
-    ContextProjection,
     HarnessRunStatus,
     MemoryRecord,
     ProviderCapability,
@@ -23,7 +22,6 @@ __all__ = [
     "CONTRACT_VERSION",
     "ArtifactRef",
     "CheckpointRef",
-    "ContextProjection",
     "HarnessRunStatus",
     "MemoryRecord",
     "ProviderCapability",

@@ -21,6 +21,7 @@ import {
 } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import type { EditedFile, Message } from "@/lib/types";
+import { APP_EVENTS } from "@/lib/events";
 import { m } from "@/lib/paraglide/messages";
 import { MessageItem } from "./message-item";
 import { MessageSkeletons } from "./message-skeleton";
@@ -193,7 +194,7 @@ function ConversationBranchBar({ threadId }: { threadId?: string }) {
                 comparisonCandidateRef.current = null;
                 setComparison(null);
                 window.dispatchEvent(
-                  new CustomEvent("vectora:branch-selected", {
+                  new CustomEvent(APP_EVENTS.branchSelected, {
                     detail: { threadId },
                   }),
                 );

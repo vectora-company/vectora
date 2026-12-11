@@ -41,9 +41,9 @@ unit/test_github_real_fixtures.py:363: test_raw_fixtures_are_valid_json: [fixtur
 unit/test_main_shutdown.py:54: _FakeServer.run: [del] sockets
 unit/test_nats_mq_kv.py:214: test_erro_borda_surrogate_isolado_nao_lanca_unicodeencodeerror: [escape sequence] partial:\ud800
 unit/test_nats_mq_kv.py:233: test_erro_borda_kv_set_com_surrogate_isolado_nao_propaga_excecao: [escape sequence] partial:\ud800
-unit/test_persistence_native_session_store.py:616: TestAppendMessageEGetHistory.test_persistencia_de_imagem_nao_grava_base64: [starred target] _, content_json, *_
-unit/test_persistence_native_session_store.py:630: TestAppendMessageEGetHistory.test_persistencia_preserva_url_legada_sem_metadados: [starred target] _, content_json, *_
-unit/test_persistence_native_session_store.py:640: TestAppendMessageEGetHistory.test_persistencia_remove_data_uri_case_insensitive: [starred target] _, content_json, *_
+unit/test_persistence_native_session_store.py:585: TestAppendMessageEGetHistory.test_persistencia_de_imagem_nao_grava_base64: [starred target] _, content_json, *_
+unit/test_persistence_native_session_store.py:599: TestAppendMessageEGetHistory.test_persistencia_preserva_url_legada_sem_metadados: [starred target] _, content_json, *_
+unit/test_persistence_native_session_store.py:609: TestAppendMessageEGetHistory.test_persistencia_remove_data_uri_case_insensitive: [starred target] _, content_json, *_
 unit/test_postgres_session_store_branches.py:22: <module>: [module statement] if TYPE_CHECKING:
 unit/test_provider_routing_handler.py:50: <module>: [module statement] if TYPE_CHECKING:
 unit/test_release_workflow_simulation.py:21: <module>: [module statement] sys.path.insert(0, str(REPO_ROOT / "utils"))

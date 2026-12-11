@@ -435,6 +435,146 @@ fn r#test_ensure_infra_uses_sqlite_in_lite_mode(__args: Args) -> Object {
     })
 }
 
+fn r#test_concurrent_ensure_infra_calls_share_session_store(__args: Args) -> Object {
+    let mut r#tmp_path = __args.bind(0, "tmp_path", None);
+    object::coroutine(move || {
+        let mut r#build_store = Object::Unbound;
+        let mut r#build_store_slowly = Object::Unbound;
+        let mut r#fake_settings = Object::Unbound;
+        let mut r#fake_store = Object::Unbound;
+        r#fake_settings = object::call(
+            &object::name("unittest.mock.MagicMock"),
+            Args::new(
+                vec![],
+                vec![
+                    ("storage_mode", object::str_("lite")),
+                    ("postgres_dsn", Object::None),
+                    ("vectora_home", object::local(&r#tmp_path, "tmp_path")),
+                ],
+            ),
+        );
+        r#fake_store = object::call(
+            &object::name("unittest.mock.MagicMock"),
+            Args::new(vec![], vec![]),
+        );
+        r#build_store_slowly = object::func("build_store_slowly", {
+            let r#build_store_slowly = r#build_store_slowly.clone();
+            let r#fake_store = r#fake_store.clone();
+            move |__args: Args| -> Object {
+                let r#build_store_slowly = r#build_store_slowly.clone();
+                let r#fake_store = r#fake_store.clone();
+                object::coroutine(move || {
+                    object::await_(object::call(
+                        &object::name("asyncio.sleep"),
+                        Args::new(vec![Object::Float(0.02)], vec![]),
+                    ));
+                    return object::local(&r#fake_store, "fake_store");
+                    Object::None
+                })
+            }
+        });
+        r#build_store = object::call(
+            &object::name("unittest.mock.AsyncMock"),
+            Args::new(
+                vec![],
+                vec![(
+                    "side_effect",
+                    object::local(&r#build_store_slowly, "build_store_slowly"),
+                )],
+            ),
+        );
+        let __manager27 = object::call(
+            &object::name("unittest.mock.patch"),
+            Args::new(
+                vec![
+                    object::str_("backend.settings.settings"),
+                    object::local(&r#fake_settings, "fake_settings"),
+                ],
+                vec![],
+            ),
+        );
+        let __flow = object::with(&__manager27, |__entered23| {
+            let __manager26 = object::call(
+                &object::name("unittest.mock.patch"),
+                Args::new(
+                    vec![object::str_("backend.llm.backends.build_store")],
+                    vec![("new", object::local(&r#build_store, "build_store"))],
+                ),
+            );
+            let __flow = object::with(&__manager26, |__entered24| {
+                object::await_(object::call(
+                    &object::name("asyncio.gather"),
+                    Args::new(vec![], vec![]).spread(
+                        Some({
+                            let mut __out = Vec::new();
+                            for __item25 in object::iter(&object::call(
+                                &object::name("builtins.range"),
+                                Args::new(vec![Object::Int(8)], vec![]),
+                            )) {
+                                let mut ___ = Object::Unbound;
+                                ___ = __item25;
+                                __out.push(object::call(
+                                    &object::name("backend.services.agent_factory._ensure_infra"),
+                                    Args::new(vec![], vec![]),
+                                ));
+                            }
+                            object::list(__out)
+                        }),
+                        None,
+                    ),
+                ));
+                Flow::Normal
+            });
+            match __flow {
+                Flow::Return(__v) => return Flow::Return(__v),
+                Flow::Break => return Flow::Break,
+                Flow::Continue => return Flow::Continue,
+                Flow::Normal => {}
+            }
+            Flow::Normal
+        });
+        match __flow {
+            Flow::Return(__v) => return __v,
+            Flow::Break => {}
+            Flow::Continue => {}
+            Flow::Normal => {}
+        }
+        object::assert_(
+            &object::cmp_eq(
+                &object::getattr(&object::local(&r#build_store, "build_store"), "await_count"),
+                &Object::Int(1),
+            ),
+            "unit/test_agent_factory_postgres_infra.py:147",
+            None,
+        );
+        object::assert_(
+            &object::is_not(
+                &object::name("backend.services.agent_factory._session_store"),
+                &Object::None,
+            ),
+            "unit/test_agent_factory_postgres_infra.py:148",
+            None,
+        );
+        object::assert_(
+            &object::is_not(
+                &object::name("backend.services.agent_factory._session_store_pool"),
+                &Object::None,
+            ),
+            "unit/test_agent_factory_postgres_infra.py:149",
+            None,
+        );
+        object::assert_(
+            &object::cmp_eq(
+                &object::name("backend.services.agent_factory._session_store_pool.size"),
+                &Object::Int(1),
+            ),
+            "unit/test_agent_factory_postgres_infra.py:150",
+            None,
+        );
+        Object::None
+    })
+}
+
 #[cfg(test)]
 mod cases {
     use super::*;
@@ -486,6 +626,24 @@ mod cases {
                 let _ = __fixture__reset_infra_singletons.clone();
                 let __fixture_tmp_path = doubles::tmp_path_fixture();
                 r#test_ensure_infra_uses_sqlite_in_lite_mode(Args::new(
+                    vec![],
+                    vec![("tmp_path", __fixture_tmp_path.clone())],
+                ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_test_concurrent_ensure_infra_calls_share_session_store() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_agent_factory_postgres_infra.py::test_concurrent_ensure_infra_calls_share_session_store",
+            || {
+                let __fixture__reset_infra_singletons =
+                    object::fixture(r#_reset_infra_singletons(Args::new(vec![], vec![])));
+                let _ = __fixture__reset_infra_singletons.clone();
+                let __fixture_tmp_path = doubles::tmp_path_fixture();
+                r#test_concurrent_ensure_infra_calls_share_session_store(Args::new(
                     vec![],
                     vec![("tmp_path", __fixture_tmp_path.clone())],
                 ))

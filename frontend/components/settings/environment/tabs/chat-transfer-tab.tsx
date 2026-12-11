@@ -105,6 +105,9 @@ export function ChatTransferTab() {
 
   const pending = (sessions.data ?? []).filter((s) => !s.imported);
   const chosen = pending.filter((s) => selected.has(keyOf(s)));
+  const allPendingSelected =
+    pending.length > 0 &&
+    pending.every((session) => selected.has(keyOf(session)));
   const busy = importing.isPending || uploading.isPending;
   const results = importing.data ?? uploading.data;
   const failure = importing.error ?? uploading.error;
@@ -192,9 +195,16 @@ export function ChatTransferTab() {
               size="sm"
               variant="outline"
               disabled={importing.isPending || pending.length === 0}
-              onClick={() => setSelected(new Set(pending.map(keyOf)))}
+              aria-pressed={allPendingSelected}
+              onClick={() =>
+                setSelected(
+                  allPendingSelected ? new Set() : new Set(pending.map(keyOf)),
+                )
+              }
             >
-              {m.chat_transfer_select_all()}
+              {allPendingSelected
+                ? m.chat_transfer_deselect_all()
+                : m.chat_transfer_select_all()}
             </Button>
             <Button
               size="sm"

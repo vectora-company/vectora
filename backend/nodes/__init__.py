@@ -65,10 +65,6 @@ _MEMORY_NAMES = frozenset(
         "get_memory",
         "delete_memory",
         "search_memory",
-        "learn_from_session",
-        "install_learned_skill",
-        "save_learned_fact",
-        "apply_memory_consolidation",
     }
 )
 

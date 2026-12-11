@@ -27,7 +27,6 @@ fn r#test_harness_contracts_validate_refs_and_provenance(__args: Args) -> Object
     let mut r#capability = Object::Unbound;
     let mut r#checkpoint = Object::Unbound;
     let mut r#memory = Object::Unbound;
-    let mut r#projection = Object::Unbound;
     r#artifact = object::call(
         &object::name("backend.contracts.models.ArtifactRef"),
         Args::new(
@@ -55,30 +54,6 @@ fn r#test_harness_contracts_validate_refs_and_provenance(__args: Args) -> Object
                 (
                     "artifact_refs",
                     object::list(vec![object::local(&r#artifact, "artifact")]),
-                ),
-            ],
-        ),
-    );
-    r#projection = object::call(
-        &object::name("backend.contracts.models.ContextProjection"),
-        Args::new(
-            vec![],
-            vec![
-                ("projection_id", object::str_("projection-1")),
-                ("thread_id", object::str_("thread-1")),
-                ("run_id", object::str_("run-1")),
-                ("source_hash", __const__HASH()),
-                ("covered_from_sequence", Object::Int(1)),
-                ("covered_to_sequence", Object::Int(12)),
-                ("tokens_before", Object::Int(100)),
-                ("tokens_after", Object::Int(40)),
-                (
-                    "preserved_decisions",
-                    object::list(vec![object::str_("decision-1")]),
-                ),
-                (
-                    "preserved_approvals",
-                    object::list(vec![object::str_("approval-1")]),
                 ),
             ],
         ),
@@ -122,18 +97,7 @@ fn r#test_harness_contracts_validate_refs_and_provenance(__args: Args) -> Object
             ),
             &__const__HASH(),
         ),
-        "unit/contracts/test_harness_contracts.py:67",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getattr(
-                &object::local(&r#projection, "projection"),
-                "covered_to_sequence",
-            ),
-            &Object::Int(12),
-        ),
-        "unit/contracts/test_harness_contracts.py:68",
+        "unit/contracts/test_harness_contracts.py:54",
         None,
     );
     object::assert_(
@@ -141,7 +105,7 @@ fn r#test_harness_contracts_validate_refs_and_provenance(__args: Args) -> Object
             &object::getattr(&object::local(&r#memory, "memory"), "scope"),
             &object::str_("project"),
         ),
-        "unit/contracts/test_harness_contracts.py:69",
+        "unit/contracts/test_harness_contracts.py:55",
         None,
     );
     object::assert_(
@@ -149,7 +113,7 @@ fn r#test_harness_contracts_validate_refs_and_provenance(__args: Args) -> Object
             &object::getattr(&object::local(&r#capability, "capability"), "ready"),
             &Object::Bool(true),
         ),
-        "unit/contracts/test_harness_contracts.py:70",
+        "unit/contracts/test_harness_contracts.py:56",
         None,
     );
     Object::None
@@ -250,7 +214,7 @@ fn r#test_harness_schema_is_generated_and_contains_all_domains(__args: Args) -> 
             "is_file",
             Args::new(vec![], vec![]),
         ),
-        "unit/contracts/test_harness_contracts.py:103",
+        "unit/contracts/test_harness_contracts.py:89",
         None,
     );
     r#schema = object::call(
@@ -269,7 +233,6 @@ fn r#test_harness_schema_is_generated_and_contains_all_domains(__args: Args) -> 
             &object::set(vec![
                 object::str_("ArtifactRef"),
                 object::str_("CheckpointRef"),
-                object::str_("ContextProjection"),
                 object::str_("MemoryRecord"),
                 object::str_("ProviderCapability"),
             ]),
@@ -282,7 +245,7 @@ fn r#test_harness_schema_is_generated_and_contains_all_domains(__args: Args) -> 
                 vec![],
             ),
         ),
-        "unit/contracts/test_harness_contracts.py:105",
+        "unit/contracts/test_harness_contracts.py:91",
         None,
     );
     Object::None

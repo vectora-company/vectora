@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import os
 from collections.abc import Awaitable, Callable, Iterator
-from typing import NoReturn
 
 import pytest
 from fastapi import Response
@@ -110,39 +109,15 @@ class TestMemoryList:
         )
         assert client.get("/memory/old").status_code == 404
 
-    def test_journey_hides_expired_fact(
-        self, client: TestClient, store: NativeInMemoryStore
-    ) -> None:
-        """Verifica o comportamento de journey hides expired fact."""
-        import asyncio
-
-        asyncio.run(
-            store.aput(
-                ("user", "local", "memories"),
-                "old-fact",
-                {
-                    "content": "expired",
-                    "valid_until": "2000-01-01T00:00:00",
-                    "metadata": {"tag": "user_model"},
-                },
-            )
-        )
-        asyncio.run(
-            store.aput(
-                ("user", "local", "memories"),
-                "live-fact",
-                {
-                    "content": "vigente",
-                    "metadata": {"tag": "user_model", "source": "test"},
-                },
-            )
-        )
-        response = client.get("/memory/journey")
-        assert response.status_code == 200
-        assert [fact["key"] for fact in response.json()["facts"]] == ["live-fact"]
-
 
 class TestMemoryCreate:
+    def test_automatic_learning_api_is_removed(self, client: TestClient) -> None:
+        response = client.get("/memory/journey")
+        openapi = client.get("/openapi.json")
+
+        assert response.status_code == 404
+        assert "/memory/journey" not in openapi.json()["paths"]
+
     def test_create_happy(self, client: TestClient) -> None:
         """POST /memory cria nova memória."""
         resp = client.post(
@@ -317,112 +292,6 @@ class TestMemorySharedStoreWithAgent:
         assert dig(saved.value["metadata"], "trust_level") == "untrusted"
 
 
-class TestJourney:
-    """GET /memory/journey — o que o Remember aprendeu sobre o usuário."""
-
-    def test_usuario_sem_nada_aprendido_retorna_listas_vazias(
-        self, client: TestClient, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        """Verifica o comportamento de usuario sem nada aprendido retorna listas vazias."""
-        monkeypatch.setattr("backend.workspace.skills.list_skills", lambda _u: [])
-
-        resp = client.get("/memory/journey")
-
-        # Edge: nada aprendido ainda é estado normal, não erro — o painel
-        # precisa poder renderizar o estado vazio.
-        assert resp.status_code == 200
-        assert resp.json() == {"facts": [], "skills": []}
-
-    def test_lista_fatos_user_model_e_skills_do_learning_loop(
-        self, client: TestClient, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        """Verifica o comportamento de lista fatos user model e skills do learning loop."""
-        from backend.vtypes.skill import Skill
-
-        client.post(
-            "/memory",
-            json={
-                "key": "learned-fact-1",
-                "content": "prefere respostas curtas",
-                "metadata": {"tag": "user_model", "source": "learn_from_session"},
-            },
-        )
-        # Erro/borda: memória comum (sem a tag) NÃO pode vazar pro painel —
-        # senão "o que aprendi sobre você" viraria um dump de tudo.
-        client.post(
-            "/memory",
-            json={"key": "nota-avulsa", "content": "rodar testes antes do commit"},
-        )
-        monkeypatch.setattr(
-            "backend.workspace.skills.list_skills",
-            lambda _u: [
-                Skill(
-                    id="revisar-pr",
-                    name="Revisar PR",
-                    description="Como revisar",
-                    source="learning-loop",
-                    path="/tmp/revisar-pr",
-                    installed_at="2026-07-30T10:00:00+00:00",
-                    installed_by="local",
-                ),
-                # Skill instalada manualmente pelo usuário não é algo que o
-                # agente "aprendeu" — fica de fora.
-                Skill(
-                    id="manual",
-                    name="Manual",
-                    description="Instalada à mão",
-                    source="https://github.com/x/y",
-                    path="/tmp/manual",
-                    installed_at="2026-07-29T10:00:00+00:00",
-                    installed_by="local",
-                ),
-            ],
-        )
-
-        data = client.get("/memory/journey").json()
-
-        assert [f["key"] for f in data["facts"]] == ["learned-fact-1"]
-        assert data["facts"][0]["source"] == "learn_from_session"
-        assert [s["id"] for s in data["skills"]] == ["revisar-pr"]
-
-    def test_falha_ao_listar_skills_nao_derruba_o_painel(
-        self, client: TestClient, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        """Verifica o comportamento de falha ao listar skills nao derruba o painel."""
-
-        def _explode(_u: str) -> NoReturn:
-            """Executa a operação  explode."""
-            raise OSError("índice de skills corrompido")
-
-        monkeypatch.setattr("backend.workspace.skills.list_skills", _explode)
-        client.post(
-            "/memory",
-            json={
-                "key": "learned-fact-2",
-                "content": "usa Windows",
-                "metadata": {"tag": "user_model"},
-            },
-        )
-
-        resp = client.get("/memory/journey")
-
-        # Degrada em vez de 500: os fatos ainda chegam, só as skills somem.
-        assert resp.status_code == 200
-        assert [f["key"] for f in resp.json()["facts"]] == ["learned-fact-2"]
-        assert resp.json()["skills"] == []
-
-    def test_journey_nao_e_capturado_pela_rota_de_chave(
-        self, client: TestClient, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        """Regressão de ordem de rota: se `/{key}` for declarada antes,
-        "journey" vira uma busca por chave e devolve 404."""
-        monkeypatch.setattr("backend.workspace.skills.list_skills", lambda _u: [])
-
-        assert client.get("/memory/journey").status_code == 200
-        # Erro/borda: uma chave que realmente não existe segue dando 404.
-        assert client.get("/memory/chave-inexistente").status_code == 404
-
-
 @pytest.mark.parametrize(
     ("org_id", "workspace_id"), [(None, "ws-1"), ("org-1", None), ("org-1", "ws-1")]
 )
@@ -468,9 +337,7 @@ async def test_scoped_dashboard_reads_and_deletes_legacy_memories(
     legacy = ("user", "alice", "memories")
     other = ("user", "alice", "workspace", "other", "memories")
     await store.aput(legacy, "shared", {"content": "legacy duplicate"})
-    await store.aput(
-        legacy, "old", {"content": "legacy only", "metadata": {"tag": "user_model"}}
-    )
+    await store.aput(legacy, "old", {"content": "legacy only"})
     await store.aput(scoped_ns, "shared", {"content": "scoped"})
     await store.aput(other, "shared", {"content": "other workspace"})
     await store.aput(
@@ -505,9 +372,6 @@ async def test_scoped_dashboard_reads_and_deletes_legacy_memories(
         }
         assert client.get("/memory/old").json()["content"] == "legacy only"
         assert client.get("/memory/shared").json()["content"] == "scoped"
-        assert [
-            fact["key"] for fact in client.get("/memory/journey").json()["facts"]
-        ] == ["old"]
         if clear_all:
             response = client.delete("/memory")
             assert response.status_code == 200

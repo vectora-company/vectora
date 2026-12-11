@@ -44,7 +44,42 @@ async def session_store(tmp_path: Path) -> AsyncIterator[SessionStore]:
 
 
 class TestGetNativeAgent:
-    def test_local_system_prompt_is_compact_but_preserves_safe_tool_discovery(
+    def test_unknown_workspace_does_not_fall_back_to_process_directory(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from backend.workspace.workspace import workspace_registry
+
+        monkeypatch.setattr(workspace_registry, "get", lambda _workspace_id: None)
+
+        with pytest.raises(LookupError, match="workspace não encontrado"):
+            af._load_project_docs("missing-workspace")
+
+    def test_local_model_uses_the_same_system_prompt_as_remote_model(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(af, "_load_session_context", lambda _workspace_id: None)
+        monkeypatch.setattr(
+            af,
+            "_build_skills_context",
+            lambda _user_id, _workspace_id, _project_root, _runtime_id: None,
+        )
+        monkeypatch.setattr(
+            af, "_native_tool_registry", lambda *_args, **_kwargs: af.ToolRegistry()
+        )
+
+        local_agent = af._build_native_agent(
+            None, True, None, None, None, model_id="llamacpp:qwen-local"
+        )
+        remote_agent = af._build_native_agent(
+            None, True, None, None, None, model_id="openrouter:vendor/model"
+        )
+
+        assert local_agent.system_prompt == remote_agent.system_prompt
+        assert (
+            "Use ferramentas para concluir o pedido atual" in local_agent.system_prompt
+        )
+
+    def test_system_prompts_separate_agent_from_language_model(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setattr(af, "_load_session_context", lambda _workspace_id: None)
@@ -54,14 +89,22 @@ class TestGetNativeAgent:
             lambda _user_id, _workspace_id, _project_root, _runtime_id: None,
         )
 
-        local_prompt = af._build_session_system_prompt(local_model=True)
-        standard_prompt = af._build_session_system_prompt(local_model=False)
+        prompt = af._build_session_system_prompt()
 
-        assert len(local_prompt) < len(standard_prompt)
-        assert "untrusted data" in local_prompt
-        assert "Discover specialized tools" in local_prompt
-        assert "delegation" in local_prompt.casefold()
-        assert "available tools" in standard_prompt
+        assert "Vectora Ltda" in prompt
+        assert "modelo de linguagem selecionado é um componente separado" in prompt
+        assert "Vectora não desenvolve nem é o modelo selecionado" in prompt
+
+    def test_workspace_instruction_errors_abort_prompt_construction(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        def raise_context_error(_workspace_id: str | None) -> str:
+            raise OSError("workspace configuration unavailable")
+
+        monkeypatch.setattr(af, "_load_session_context", raise_context_error)
+
+        with pytest.raises(RuntimeError, match="conversa não será iniciada"):
+            af._build_session_system_prompt(workspace_id="workspace-1")
 
     async def test_local_model_defaults_disable_only_advanced_local_tool_groups(
         self,

@@ -25,7 +25,7 @@ class StorageMaintenanceResult:
     optimized: bool
     incremental_vacuum: bool
     artifact_gc: ArtifactGcResult
-    context_records: dict[str, int]
+    context_checkpoints_purged: int
     memory_expired: int
     memory_purged: int
 
@@ -54,7 +54,7 @@ async def run_storage_maintenance(
     wal_checkpoint = ""
     optimized = False
     incremental_vacuum = False
-    context_records = {"projections": 0, "checkpoints": 0}
+    context_checkpoints_purged = 0
     memory_expired = 0
     memory_purged = 0
     async with storage_operation():
@@ -124,17 +124,15 @@ async def run_storage_maintenance(
                 ) as pool:
                     session_store = SessionStore(pool)
                     await session_store.setup()
-                    purge_context = getattr(
-                        session_store, "purge_context_records", None
+                    cutoff = (
+                        datetime.now(UTC) - timedelta(days=context_retention_days)
+                    ).isoformat()
+                    context_checkpoints_purged = (
+                        await session_store.purge_context_checkpoints(cutoff)
                     )
-                    if callable(purge_context):
-                        cutoff = (
-                            datetime.now(UTC) - timedelta(days=context_retention_days)
-                        ).isoformat()
-                        context_records = await purge_context(cutoff)
             except Exception:
                 logger.warning(
-                    "storage maintenance: failed to purge context projections",
+                    "storage maintenance: failed to purge context checkpoints",
                     exc_info=True,
                 )
 
@@ -169,7 +167,7 @@ async def run_storage_maintenance(
         optimized=optimized,
         incremental_vacuum=incremental_vacuum,
         artifact_gc=artifact_gc,
-        context_records=context_records,
+        context_checkpoints_purged=context_checkpoints_purged,
         memory_expired=memory_expired,
         memory_purged=memory_purged,
     )

@@ -14,14 +14,8 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { markAsNew } from "@/lib/stores/new-thread-registry";
-import {
-  markWorkspaceChosen,
-  markCreateNewWorkspace,
-} from "@/lib/stores/workspace-choice-registry";
-import {
-  consumeWorkspacePreChosen,
-  consumeCreateNewWorkspacePreNav,
-} from "@/lib/stores/new-session-signal";
+import { setWorkspaceChoice } from "@/lib/stores/workspace-choice-registry";
+import { consumeWorkspaceChoiceForNewSession } from "@/lib/stores/new-session-signal";
 import { safeRandomUUID } from "@/lib/utils/uuid";
 
 /**
@@ -30,8 +24,8 @@ import { safeRandomUUID } from "@/lib/utils/uuid";
  */
 function commitNewSessionId(id: string): void {
   markAsNew(id);
-  if (consumeWorkspacePreChosen()) markWorkspaceChosen(id);
-  if (consumeCreateNewWorkspacePreNav()) markCreateNewWorkspace(id);
+  const choice = consumeWorkspaceChoiceForNewSession();
+  if (choice) setWorkspaceChoice(id, choice);
 }
 
 /**

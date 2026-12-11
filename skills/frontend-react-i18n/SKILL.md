@@ -6,6 +6,8 @@ Use ao alterar páginas, componentes, rotas, hooks, stores, formulários, estado
 
 ## Regras do projeto
 
+- Para estado que atravessa rota, store, API e cache, siga [`../native-flow-design/SKILL.md`](../native-flow-design/SKILL.md): represente a intenção uma vez e derive a UI e a request dela; não corrija associação ou seleção com callback de reconciliação posterior.
+
 - Siga os componentes, tokens e padrões visuais da área próxima. Prefira componentes menores com uma responsabilidade clara; não replique uma tela inteira para uma variante quando o mesmo componente puder receber estado ou propriedades explícitas.
 - Consulte as stores e hooks existentes antes de introduzir estado duplicado. Mantenha efeitos, subscriptions e listeners com ciclo de vida explícito e cleanup garantido.
 - Use os padrões atuais de TanStack Router, TanStack Query e Zustand na área afetada. Preserve invalidação/atualização de cache, cancelamento de requisições e tratamento de loading/error/empty.

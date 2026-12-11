@@ -15,56 +15,72 @@ static LOCAL: Table = Table {
     capabilities: &[],
 };
 
-fn r#test_prompt_does_not_tell_model_to_look_up_chat_data(__args: Args) -> Object {
+fn r#test_prompts_do_not_copy_codex_host_instructions(__args: Args) -> Object {
+    let mut r#host_only_instructions = Object::Unbound;
+    r#host_only_instructions = object::tuple(vec![
+        object::str_("create_artifact"),
+        object::str_("write_todos"),
+        object::str_("search_sessions"),
+        object::str_("get_task_result"),
+        object::str_("allowed filesystem scope"),
+        object::str_("Plan tab"),
+    ]);
     object::assert_(
-        &object::in_(
-            &object::str_("never call a memory tool to recall it"),
-            &object::name("backend.services.agent_factory._ORCHESTRATOR_PROMPT"),
-        ),
-        "unit/test_agent_factory_memory_policy.py:9",
-        None,
-    );
-    object::assert_(
-        &object::not_in(
-            &object::str_("before answering about the user"),
-            &object::name("backend.services.agent_factory._ORCHESTRATOR_PROMPT"),
-        ),
-        "unit/test_agent_factory_memory_policy.py:10",
+        &object::not(&object::call(
+            &object::name("builtins.any"),
+            Args::new(
+                vec![{
+                    let mut __out = Vec::new();
+                    for __item1 in object::iter(&object::local(
+                        &r#host_only_instructions,
+                        "host_only_instructions",
+                    )) {
+                        let mut r#phrase = Object::Unbound;
+                        r#phrase = __item1;
+                        __out.push(object::in_(
+                            &object::local(&r#phrase, "phrase"),
+                            &object::name("backend.services.agent_factory._ORCHESTRATOR_PROMPT"),
+                        ));
+                    }
+                    object::list(__out)
+                }],
+                vec![],
+            ),
+        )),
+        "unit/test_agent_factory_memory_policy.py:18",
         None,
     );
     Object::None
 }
 
-fn r#test_prompt_limits_save_memory_to_durable_facts(__args: Args) -> Object {
+fn r#test_prompt_defines_model_authorship_without_guessing(__args: Args) -> Object {
+    let mut r#prompt = Object::Unbound;
+    r#prompt = object::call(
+        &object::name("backend.services.agent_factory._ORCHESTRATOR_PROMPT.casefold"),
+        Args::new(vec![], vec![]),
+    );
     object::assert_(
         &object::in_(
-            &object::str_("durable facts"),
-            &object::name("backend.services.agent_factory._ORCHESTRATOR_PROMPT"),
+            &object::str_("vectora não desenvolve nem é o modelo selecionado"),
+            &object::local(&r#prompt, "prompt"),
         ),
-        "unit/test_agent_factory_memory_policy.py:14",
+        "unit/test_agent_factory_memory_policy.py:24",
+        None,
+    );
+    object::assert_(
+        &object::in_(
+            &object::str_("se ela não estiver disponível, diga isso em vez de adivinhar"),
+            &object::local(&r#prompt, "prompt"),
+        ),
+        "unit/test_agent_factory_memory_policy.py:25",
         None,
     );
     object::assert_(
         &object::not_in(
-            &object::str_("immediately"),
-            &object::getitem(
-                &object::call_method(
-                    &object::getitem(
-                        &object::call(
-                            &object::name(
-                                "backend.services.agent_factory._ORCHESTRATOR_PROMPT.split",
-                            ),
-                            Args::new(vec![object::str_("## Persistent memory")], vec![]),
-                        ),
-                        &Object::Int(1),
-                    ),
-                    "split",
-                    Args::new(vec![object::str_("##")], vec![]),
-                ),
-                &Object::Int(0),
-            ),
+            &object::str_("não crie objetivos que a pessoa usuária não pediu"),
+            &object::local(&r#prompt, "prompt"),
         ),
-        "unit/test_agent_factory_memory_policy.py:15",
+        "unit/test_agent_factory_memory_policy.py:26",
         None,
     );
     Object::None
@@ -75,20 +91,20 @@ mod cases {
     use super::*;
 
     #[test]
-    fn r#case_test_prompt_does_not_tell_model_to_look_up_chat_data() {
+    fn r#case_test_prompts_do_not_copy_codex_host_instructions() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_agent_factory_memory_policy.py::test_prompt_does_not_tell_model_to_look_up_chat_data",
-            || r#test_prompt_does_not_tell_model_to_look_up_chat_data(Args::new(vec![], vec![])),
+            "unit/test_agent_factory_memory_policy.py::test_prompts_do_not_copy_codex_host_instructions",
+            || r#test_prompts_do_not_copy_codex_host_instructions(Args::new(vec![], vec![])),
         );
     }
 
     #[test]
-    fn r#case_test_prompt_limits_save_memory_to_durable_facts() {
+    fn r#case_test_prompt_defines_model_authorship_without_guessing() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_agent_factory_memory_policy.py::test_prompt_limits_save_memory_to_durable_facts",
-            || r#test_prompt_limits_save_memory_to_durable_facts(Args::new(vec![], vec![])),
+            "unit/test_agent_factory_memory_policy.py::test_prompt_defines_model_authorship_without_guessing",
+            || r#test_prompt_defines_model_authorship_without_guessing(Args::new(vec![], vec![])),
         );
     }
 }

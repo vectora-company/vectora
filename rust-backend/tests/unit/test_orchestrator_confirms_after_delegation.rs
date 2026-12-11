@@ -33,18 +33,10 @@ fn __const_CODER_PROMPT() -> Object {
 fn r#test_orchestrator_remains_responsible_after_delegation(__args: Args) -> Object {
     object::assert_(
         &object::in_(
-            &object::str_("Delegation through `task()` is optional"),
+            &object::str_("Se delegar uma tarefa, integre e verifique o resultado"),
             &object::name("backend.services.agent_factory._ORCHESTRATOR_PROMPT"),
         ),
         "unit/test_orchestrator_confirms_after_delegation.py:12",
-        None,
-    );
-    object::assert_(
-        &object::in_(
-            &object::str_("remain responsible for integrating and verifying the result"),
-            &object::name("backend.services.agent_factory._ORCHESTRATOR_PROMPT"),
-        ),
-        "unit/test_orchestrator_confirms_after_delegation.py:13",
         None,
     );
     Object::None
@@ -53,10 +45,10 @@ fn r#test_orchestrator_remains_responsible_after_delegation(__args: Args) -> Obj
 fn r#test_orchestrator_does_not_finish_with_raw_subagent_output(__args: Args) -> Object {
     object::assert_(
         &object::in_(
-            &object::str_("never finish with only raw subagent output"),
+            &object::str_("integre e verifique o resultado antes de responder"),
             &object::name("backend.services.agent_factory._ORCHESTRATOR_PROMPT"),
         ),
-        "unit/test_orchestrator_confirms_after_delegation.py:20",
+        "unit/test_orchestrator_confirms_after_delegation.py:18",
         None,
     );
     Object::None
@@ -65,22 +57,22 @@ fn r#test_orchestrator_does_not_finish_with_raw_subagent_output(__args: Args) ->
 fn r#test_coder_confirma_path_do_artifact_e_contagem_de_todos(__args: Args) -> Object {
     object::assert_(
         &object::in_(&object::str_("create_artifact"), &__const_CODER_PROMPT()),
-        "unit/test_orchestrator_confirms_after_delegation.py:24",
+        "unit/test_orchestrator_confirms_after_delegation.py:22",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("file path"), &__const_CODER_PROMPT()),
-        "unit/test_orchestrator_confirms_after_delegation.py:25",
+        "unit/test_orchestrator_confirms_after_delegation.py:23",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("write_todos"), &__const_CODER_PROMPT()),
-        "unit/test_orchestrator_confirms_after_delegation.py:26",
+        "unit/test_orchestrator_confirms_after_delegation.py:24",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("how many tasks"), &__const_CODER_PROMPT()),
-        "unit/test_orchestrator_confirms_after_delegation.py:27",
+        "unit/test_orchestrator_confirms_after_delegation.py:25",
         None,
     );
     Object::None
@@ -106,7 +98,7 @@ fn r#test_writer_docs_e_planner_tambem_confirmam_path_do_artifact(__args: Args) 
                 &object::str_("create_artifact"),
                 &object::local(&r#prompt, "prompt"),
             ),
-            "unit/test_orchestrator_confirms_after_delegation.py:38",
+            "unit/test_orchestrator_confirms_after_delegation.py:36",
             None,
         );
         object::assert_(
@@ -114,7 +106,7 @@ fn r#test_writer_docs_e_planner_tambem_confirmam_path_do_artifact(__args: Args) 
                 &object::str_("file path"),
                 &object::local(&r#prompt, "prompt"),
             ),
-            "unit/test_orchestrator_confirms_after_delegation.py:39",
+            "unit/test_orchestrator_confirms_after_delegation.py:37",
             Some(object::fstring(vec![
                 object::format_value(&object::local(&r#nome, "nome"), "", ""),
                 object::str_(" não confirma o path do artifact"),

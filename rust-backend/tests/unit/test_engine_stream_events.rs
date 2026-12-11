@@ -1297,8 +1297,8 @@ fn r#TestParidadeComOSchemaPydantic__test_error_signal(__args: Args) -> Object {
                 Args::new(
                     vec![],
                     vec![
-                        ("message", object::str_("repetida")),
-                        ("code", object::str_("TOOL_CALL_REPEATED")),
+                        ("message", object::str_("aviso")),
+                        ("code", object::str_("GENERIC_WARNING")),
                         ("severity", object::str_("warning")),
                     ],
                 ),
@@ -1315,7 +1315,7 @@ fn r#TestParidadeComOSchemaPydantic__test_error_signal(__args: Args) -> Object {
                 Args::new(vec![object::str_(" "), object::str_("")], vec![]),
             ),
         ),
-        "unit/test_engine_stream_events.py:333",
+        "unit/test_engine_stream_events.py:331",
         None,
     );
     r#pydantic = object::call(
@@ -1339,7 +1339,7 @@ fn r#TestParidadeComOSchemaPydantic__test_error_signal(__args: Args) -> Object {
             &object::local(&r#nativo, "nativo"),
             &object::local(&r#pydantic, "pydantic"),
         ),
-        "unit/test_engine_stream_events.py:337",
+        "unit/test_engine_stream_events.py:335",
         None,
     );
     object::assert_(
@@ -1350,7 +1350,7 @@ fn r#TestParidadeComOSchemaPydantic__test_error_signal(__args: Args) -> Object {
             ),
             &object::str_("error"),
         ),
-        "unit/test_engine_stream_events.py:338",
+        "unit/test_engine_stream_events.py:336",
         None,
     );
     Object::None
@@ -1397,7 +1397,7 @@ fn r#TestParidadeComOSchemaPydantic__test_done(__args: Args) -> Object {
             &object::local(&r#nativo, "nativo"),
             &object::local(&r#pydantic, "pydantic"),
         ),
-        "unit/test_engine_stream_events.py:345",
+        "unit/test_engine_stream_events.py:343",
         None,
     );
     object::assert_(
@@ -1408,7 +1408,7 @@ fn r#TestParidadeComOSchemaPydantic__test_done(__args: Args) -> Object {
             ),
             &object::str_("done"),
         ),
-        "unit/test_engine_stream_events.py:346",
+        "unit/test_engine_stream_events.py:344",
         None,
     );
     Object::None

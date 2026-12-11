@@ -22,6 +22,7 @@ import {
 } from "@testing-library/react";
 import { ProviderRoutingTab } from "../provider-routing-tab";
 import { AiModelsTab } from "../ai-models-tab";
+import { APP_EVENTS } from "@/lib/events";
 import { overwriteGetLocale, baseLocale } from "@/lib/paraglide/runtime";
 
 afterEach(cleanup);
@@ -37,6 +38,12 @@ afterEach(() => {
 function mockFetch(
   handlers: Partial<{
     registered: object[];
+    ollamaConfig: {
+      configured: boolean;
+      base_url: string;
+      api_key_configured: boolean;
+      api_key_masked: string;
+    };
     ollamaInstallError: string;
     discover: { reachable: boolean; models: object[] };
     registerOk: boolean;
@@ -67,6 +74,15 @@ function mockFetch(
       runtimes: Array<{ id: string; asset: string }>;
     };
     llamacppRuntimeRemoveOk: boolean;
+    llamacppStatus: {
+      configured: boolean;
+      config_saved: boolean;
+      base_url: string;
+      model: string;
+      masked: string;
+      mode: "managed" | "external";
+    };
+    llamacppConfigSaveOk: boolean;
     llamacppRegistered: object[];
     llamacppModels: { reachable: boolean; models: object[] };
     hfModels?: object[];
@@ -90,8 +106,12 @@ function mockFetch(
         return Promise.resolve({
           ok: true,
           json: async () => ({
-            configured: false,
-            base_url: "http://127.0.0.1:11434",
+            ...(handlers.ollamaConfig ?? {
+              configured: false,
+              base_url: "http://127.0.0.1:11434",
+              api_key_configured: false,
+              api_key_masked: "",
+            }),
           }),
         } as Response);
       }
@@ -103,6 +123,17 @@ function mockFetch(
             base_url: "https://ollama.example/v1",
             api_key_configured: true,
             api_key_masked: "sk-test•••1234",
+          }),
+        } as Response);
+      }
+      if (url === "/provider-routing/ollama/config" && method === "DELETE") {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({
+            configured: false,
+            base_url: "http://127.0.0.1:11434",
+            api_key_configured: false,
+            api_key_masked: "",
           }),
         } as Response);
       }
@@ -242,10 +273,45 @@ function mockFetch(
       if (url === "/provider-routing/llamacpp/status") {
         return Promise.resolve({
           ok: true,
+          json: async () =>
+            handlers.llamacppStatus ?? {
+              configured: false,
+              config_saved: false,
+              base_url: "http://127.0.0.1:8080/v1",
+              model: "",
+              masked: "",
+              mode: "external",
+            },
+        } as Response);
+      }
+      if (url === "/provider-routing/llamacpp/config" && method === "POST") {
+        const ok = handlers.llamacppConfigSaveOk ?? true;
+        return Promise.resolve({
+          ok,
+          status: ok ? 200 : 400,
+          json: async () =>
+            ok
+              ? {
+                  configured: true,
+                  config_saved: true,
+                  base_url: "http://127.0.0.1:8080/v1",
+                  model: "",
+                  masked: "bear•••cret",
+                  mode: "external",
+                }
+              : { detail: "Configuração rejeitada" },
+        } as Response);
+      }
+      if (url === "/provider-routing/llamacpp/config" && method === "DELETE") {
+        return Promise.resolve({
+          ok: true,
           json: async () => ({
             configured: false,
+            config_saved: false,
             base_url: "http://127.0.0.1:8080/v1",
             model: "",
+            masked: "",
+            mode: "managed",
           }),
         } as Response);
       }
@@ -606,6 +672,44 @@ describe("ProviderRoutingTab — Docker Model Runner runtime", () => {
     await waitFor(() => expect(ensureRunner).toHaveBeenCalledTimes(1));
   });
 
+  it("exibe configuração salva e permite editá-la no formato compartilhado", async () => {
+    mockFetch({
+      registered: [],
+      dmrHttpStatus: {
+        configured: true,
+        base_url: "http://127.0.0.1:12434",
+        model: "ai/qwen3",
+        reachable: false,
+        contract: null,
+        models: [],
+        managed_models: [],
+        state: "stopped",
+        platform: "linux",
+        architecture: "x64",
+        backend: null,
+        capabilities: {
+          cpus: null,
+          memory_bytes: null,
+          runtimes: [],
+          gpu_backends: [],
+          warnings: [],
+        },
+      },
+    });
+    render(<ProviderRoutingTab />);
+    const card = screen
+      .getByRole("heading", { name: /docker model runner/i })
+      .closest(".rounded-lg.border") as HTMLElement;
+
+    expect(
+      await within(card).findByText(/127\.0\.0\.1:12434 · ai\/qwen3/),
+    ).toBeTruthy();
+    fireEvent.click(within(card).getByRole("button", { name: /editar/i }));
+    expect(
+      within(card).getByLabelText(/endpoint do docker model runner/i),
+    ).toBeTruthy();
+  });
+
   it("expõe a instalação do plugin oficial quando o host Linux a suporta", async () => {
     const ensureRunner = vi.fn(async () => ({
       id: "dmr-plugin-install",
@@ -680,10 +784,13 @@ describe("ProviderRoutingTab — Ollama", () => {
     const card = screen
       .getByRole("heading", { name: /ollama/i })
       .closest(".rounded-lg.border") as HTMLElement;
-    fireEvent.change(within(card).getByLabelText(/endpoint do ollama/i), {
-      target: { value: "https://ollama.example/v1" },
-    });
-    fireEvent.change(within(card).getByLabelText(/chave bearer/i), {
+    fireEvent.change(
+      await within(card).findByLabelText(/endpoint do ollama/i),
+      {
+        target: { value: "https://ollama.example/v1" },
+      },
+    );
+    fireEvent.change(await within(card).findByLabelText(/chave bearer/i), {
       target: { value: "sk-test-secret" },
     });
     fireEvent.click(
@@ -700,7 +807,34 @@ describe("ProviderRoutingTab — Ollama", () => {
         base_url: "https://ollama.example/v1",
         api_key: "sk-test-secret",
       });
+      expect(within(card).getByText(/ollama\.example\/v1/)).toBeTruthy();
+      expect(within(card).getByText(/sk-test•••1234/)).toBeTruthy();
+      expect(
+        within(card).queryByLabelText(/chave bearer/i),
+      ).not.toBeInTheDocument();
     });
+  });
+
+  it("desconecta Ollama e volta ao formulário de configuração", async () => {
+    mockFetch({
+      registered: [],
+      ollamaConfig: {
+        configured: true,
+        base_url: "https://ollama.example/v1",
+        api_key_configured: true,
+        api_key_masked: "sk-test•••1234",
+      },
+    });
+    render(<ProviderRoutingTab />);
+    const card = screen
+      .getByRole("heading", { name: /ollama/i })
+      .closest(".rounded-lg.border") as HTMLElement;
+    fireEvent.click(
+      await within(card).findByRole("button", { name: /desconectar/i }),
+    );
+    await waitFor(() =>
+      expect(within(card).getByLabelText(/chave bearer/i)).toBeTruthy(),
+    );
   });
 
   it("descoberta com host inacessível exibe aviso, sem crashar", async () => {
@@ -846,11 +980,20 @@ describe("ProviderRoutingTab — OpenRouter", () => {
     });
     render(<ProviderRoutingTab />);
     const input = await screen.findByPlaceholderText(/sk-or-v1/i);
+    const card = screen
+      .getByRole("heading", { name: /openrouter/i })
+      .closest(".rounded-lg.border") as HTMLElement;
     fireEvent.change(input, { target: { value: "sk-or-v1-abcdef" } });
-    fireEvent.click(screen.getByRole("button", { name: /^Salvar$/ }));
+    fireEvent.click(
+      within(card).getByRole("button", { name: /salvar configuração/i }),
+    );
 
     await waitFor(() => {
-      expect(screen.getByText(/configurada/i)).toBeTruthy();
+      expect(
+        screen.getByText("Configurado", {
+          selector: '[data-slot="settings-status"]',
+        }),
+      ).toBeTruthy();
       expect(screen.getByText("sk-or-•••cdef")).toBeTruthy();
     });
   });
@@ -863,8 +1006,13 @@ describe("ProviderRoutingTab — OpenRouter", () => {
     });
     render(<ProviderRoutingTab />);
     const input = await screen.findByPlaceholderText(/sk-or-v1/i);
+    const card = screen
+      .getByRole("heading", { name: /openrouter/i })
+      .closest(".rounded-lg.border") as HTMLElement;
     fireEvent.change(input, { target: { value: "bad-key" } });
-    fireEvent.click(screen.getByRole("button", { name: /^Salvar$/ }));
+    fireEvent.click(
+      within(card).getByRole("button", { name: /salvar configuração/i }),
+    );
 
     await waitFor(() => {
       expect(screen.getByText(/key rejeitada/i)).toBeTruthy();
@@ -901,14 +1049,14 @@ describe("ProviderRoutingTab — OpenRouter", () => {
     });
   });
 
-  it("remove a key configurada", async () => {
+  it("desconecta OpenRouter e permite configurar novamente", async () => {
     mockFetch({
       openrouterStatus: { configured: true, masked: "sk-or-•••cdef" },
     });
     render(<ProviderRoutingTab />);
     await waitFor(() => screen.getByText("sk-or-•••cdef"));
 
-    fireEvent.click(screen.getByRole("button", { name: /remover key/i }));
+    fireEvent.click(screen.getByRole("button", { name: /desconectar/i }));
 
     await waitFor(() => {
       expect(screen.getByPlaceholderText(/sk-or-v1/i)).toBeTruthy();
@@ -1189,11 +1337,89 @@ describe("LlamaCppSection", () => {
     overwriteGetLocale(() => "pt");
   });
 
+  it("mostra endpoint e chave mascarada após salvar a configuração", async () => {
+    mockFetch({});
+    render(<ProviderRoutingTab />);
+    const card = screen
+      .getByRole("heading", { name: /llama\.cpp/i })
+      .closest(".rounded-lg.border") as HTMLElement;
+    fireEvent.change(
+      await within(card).findByLabelText(/chave opcional llama\.cpp/i),
+      { target: { value: "bearer-secret" } },
+    );
+    fireEvent.click(
+      within(card).getByRole("button", { name: /salvar configuração/i }),
+    );
+    await waitFor(() =>
+      expect(global.fetch).toHaveBeenCalledWith(
+        "/provider-routing/llamacpp/config",
+        expect.objectContaining({ method: "POST" }),
+      ),
+    );
+    await waitFor(() => {
+      expect(within(card).getByText(/127\.0\.0\.1:8080\/v1/)).toBeTruthy();
+      expect(within(card).getByText(/bear•••cret/)).toBeTruthy();
+      expect(
+        within(card).queryByLabelText(/chave opcional llama\.cpp/i),
+      ).not.toBeInTheDocument();
+    });
+  });
+
+  it("mantém o formulário quando o runtime gerenciado usa só o endpoint padrão", async () => {
+    mockFetch({
+      llamacppStatus: {
+        configured: true,
+        config_saved: false,
+        base_url: "http://127.0.0.1:8080/v1",
+        model: "",
+        masked: "",
+        mode: "managed",
+      },
+    });
+    render(<ProviderRoutingTab />);
+    const card = screen
+      .getByRole("heading", { name: /llama\.cpp/i })
+      .closest(".rounded-lg.border") as HTMLElement;
+
+    expect(
+      await within(card).findByLabelText(/chave opcional llama\.cpp/i),
+    ).toBeTruthy();
+  });
+
+  it("remove a configuração salva sem remover o runtime gerenciado", async () => {
+    mockFetch({
+      llamacppStatus: {
+        configured: true,
+        config_saved: true,
+        base_url: "http://127.0.0.1:8080/v1",
+        model: "",
+        masked: "bear•••cret",
+        mode: "external",
+      },
+    });
+    render(<ProviderRoutingTab />);
+    const card = screen
+      .getByRole("heading", { name: /llama\.cpp/i })
+      .closest(".rounded-lg.border") as HTMLElement;
+    fireEvent.click(
+      await within(card).findByRole("button", { name: /desconectar/i }),
+    );
+    await waitFor(() =>
+      expect(
+        within(card).getByLabelText(/chave opcional llama\.cpp/i),
+      ).toBeTruthy(),
+    );
+    expect(global.fetch).toHaveBeenCalledWith(
+      "/provider-routing/llamacpp/config",
+      expect.objectContaining({ method: "DELETE" }),
+    );
+  });
+
   it("permite registrar um modelo detectado e mostra a lista registrada", async () => {
     mockFetch({
       llamacppModels: {
         reachable: true,
-        models: [{ id: "laya" }],
+        models: [{ id: "qwen-local", name: "gemma-3-1b-it-Q4_K_M.gguf" }],
       },
       llamacppRegistered: [],
     });
@@ -1209,6 +1435,11 @@ describe("LlamaCppSection", () => {
         name: /detectar modelos/i,
       }),
     );
+    expect(
+      await within(llamaCard as HTMLElement).findByText(
+        "gemma-3-1b-it-Q4_K_M.gguf",
+      ),
+    ).toBeTruthy();
     fireEvent.click(await screen.findByRole("button", { name: /registrar/i }));
 
     await waitFor(() =>
@@ -1216,13 +1447,50 @@ describe("LlamaCppSection", () => {
         "/provider-routing/llamacpp/registered",
         expect.objectContaining({
           method: "POST",
-          body: JSON.stringify({ tag: "laya" }),
+          body: JSON.stringify({ tag: "qwen-local" }),
         }),
       ),
     );
     expect(screen.getAllByText("Modelos registrados").length).toBeGreaterThan(
       0,
     );
+  });
+
+  it("avisa o seletor ao remover o modelo llama.cpp selecionado", async () => {
+    mockFetch({
+      llamacppModels: {
+        reachable: true,
+        models: [{ id: "qwen3.5-0.8b-q4_0.gguf", name: "Qwen 3.5 0.8B" }],
+      },
+      llamacppRegistered: [
+        { id: "registered-qwen", tag: "qwen3.5-0.8b-q4_0.gguf" },
+      ],
+    });
+    const dispatchSpy = vi.spyOn(window, "dispatchEvent");
+
+    render(<ProviderRoutingTab />);
+    const llamaCard = screen
+      .getByRole("heading", { name: /llama\.cpp/i })
+      .closest(".rounded-lg.border");
+    expect(llamaCard).not.toBeNull();
+    fireEvent.click(
+      within(llamaCard as HTMLElement).getByRole("button", {
+        name: /detectar modelos/i,
+      }),
+    );
+    const removeButton = await within(llamaCard as HTMLElement).findByRole(
+      "button",
+      { name: "Remover qwen3.5-0.8b-q4_0.gguf" },
+    );
+
+    fireEvent.click(removeButton);
+
+    await waitFor(() => {
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ type: APP_EVENTS.registeredModelsUpdated }),
+      );
+    });
+    dispatchSpy.mockRestore();
   });
 
   it("exibe os cartões na ordem definida para o roteamento", async () => {

@@ -446,14 +446,11 @@ describe("StepWorkspace — bullet do Sandbox", () => {
   });
 });
 
-describe("StepMemory — três camadas", () => {
-  it("renderiza memória de conversa, Remember e RAG/Deep Memory", () => {
+describe("StepMemory", () => {
+  it("renderiza memória da conversa e fontes RAG", () => {
     render(<StepMemory />);
     expect(
       screen.getByText((_, el) => el?.textContent === "Conversation memory"),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText((_, el) => el?.textContent === "Remember"),
     ).toBeInTheDocument();
     expect(
       screen.getByText((_, el) => el?.textContent === "Deep Memory (RAG)"),

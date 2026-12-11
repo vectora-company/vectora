@@ -15,682 +15,6 @@ static LOCAL: Table = Table {
     capabilities: &[],
 };
 
-fn r#test_turn_replay_policy_is_restricted_to_discovery_tools(__args: Args) -> Object {
-    let mut r#name = __args.bind(0, "name", None);
-    let mut r#replayable = __args.bind(1, "replayable", None);
-    object::assert_(
-        &object::is(
-            &object::call(
-                &object::name("backend.engine.conversation_loop._is_turn_replayable_tool"),
-                Args::new(
-                    vec![object::call(
-                        &object::name("backend.vtypes.message.ToolCall"),
-                        Args::new(
-                            vec![],
-                            vec![
-                                ("id", object::str_("call")),
-                                ("name", object::local(&r#name, "name")),
-                                ("args", object::dict(vec![])),
-                            ],
-                        ),
-                    )],
-                    vec![],
-                ),
-            ),
-            &object::local(&r#replayable, "replayable"),
-        ),
-        "unit/test_engine_conversation_loop.py:99",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_active_turn_intent_is_injected_after_tool_activity(__args: Args) -> Object {
-    let mut r#planned = Object::Unbound;
-    let mut r#request = Object::Unbound;
-    let mut r#result = Object::Unbound;
-    r#request = object::call(
-        &object::name("backend.vtypes.message.VMessage"),
-        Args::new(
-            vec![],
-            vec![
-                (
-                    "role",
-                    object::name("backend.vtypes.message.MessageRole.USER"),
-                ),
-                (
-                    "content",
-                    object::list(vec![object::call(
-                        &object::name("backend.vtypes.message.ContentBlock"),
-                        Args::new(
-                            vec![],
-                            vec![
-                                ("kind", object::str_("text")),
-                                (
-                                    "text",
-                                    object::str_("Monte um plano para remover a Godot Workbench."),
-                                ),
-                            ],
-                        ),
-                    )]),
-                ),
-            ],
-        ),
-    );
-    r#planned = object::call(
-        &object::name("backend.services.context_planner.PlannedContext"),
-        Args::new(
-            vec![],
-            vec![
-                (
-                    "messages",
-                    object::list(vec![
-                        object::call(
-                            &object::name("backend.vtypes.message.VMessage"),
-                            Args::new(
-                                vec![],
-                                vec![
-                                    (
-                                        "role",
-                                        object::name("backend.vtypes.message.MessageRole.SYSTEM"),
-                                    ),
-                                    (
-                                        "content",
-                                        object::list(vec![object::call(
-                                            &object::name("backend.vtypes.message.ContentBlock"),
-                                            Args::new(
-                                                vec![],
-                                                vec![
-                                                    ("kind", object::str_("text")),
-                                                    ("text", object::str_("system")),
-                                                ],
-                                            ),
-                                        )]),
-                                    ),
-                                ],
-                            ),
-                        ),
-                        object::call(
-                            &object::name("backend.vtypes.message.VMessage"),
-                            Args::new(
-                                vec![],
-                                vec![
-                                    (
-                                        "role",
-                                        object::name("backend.vtypes.message.MessageRole.TOOL"),
-                                    ),
-                                    (
-                                        "content",
-                                        object::list(vec![object::call(
-                                            &object::name("backend.vtypes.message.ContentBlock"),
-                                            Args::new(
-                                                vec![],
-                                                vec![
-                                                    ("kind", object::str_("text")),
-                                                    ("text", object::str_("ok")),
-                                                ],
-                                            ),
-                                        )]),
-                                    ),
-                                ],
-                            ),
-                        ),
-                    ]),
-                ),
-                (
-                    "manifest",
-                    object::call(
-                        &object::name("backend.services.context_manifest.ContextManifest"),
-                        Args::new(vec![], vec![("total_tokens", Object::Int(1))]),
-                    ),
-                ),
-            ],
-        ),
-    );
-    r#result = object::call(
-        &object::name("backend.engine.conversation_loop._ensure_active_turn_intent"),
-        Args::new(
-            vec![
-                object::local(&r#planned, "planned"),
-                object::list(vec![object::local(&r#request, "request")]),
-            ],
-            vec![("active", Object::Bool(true))],
-        ),
-    );
-    object::assert_(
-        &object::is(
-            &object::getattr(
-                &object::getitem(
-                    &object::getattr(&object::local(&r#result, "result"), "messages"),
-                    &Object::Int(1),
-                ),
-                "role",
-            ),
-            &object::name("backend.vtypes.message.MessageRole.SYSTEM"),
-        ),
-        "unit/test_engine_conversation_loop.py:126",
-        None,
-    );
-    object::assert_(
-        &object::in_(
-            &object::str_("Objetivo ativo deste turno"),
-            &object::call_method(
-                &object::getitem(
-                    &object::getattr(&object::local(&r#result, "result"), "messages"),
-                    &Object::Int(1),
-                ),
-                "text",
-                Args::new(vec![], vec![]),
-            ),
-        ),
-        "unit/test_engine_conversation_loop.py:127",
-        None,
-    );
-    object::assert_(
-        &object::in_(
-            &object::str_("Godot Workbench"),
-            &object::call_method(
-                &object::getitem(
-                    &object::getattr(&object::local(&r#result, "result"), "messages"),
-                    &Object::Int(1),
-                ),
-                "text",
-                Args::new(vec![], vec![]),
-            ),
-        ),
-        "unit/test_engine_conversation_loop.py:128",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_active_turn_intent_is_explicit_even_when_request_is_visible(__args: Args) -> Object {
-    let mut r#planned = Object::Unbound;
-    let mut r#request = Object::Unbound;
-    let mut r#result = Object::Unbound;
-    r#request = object::call(
-        &object::name("backend.vtypes.message.VMessage"),
-        Args::new(
-            vec![],
-            vec![
-                (
-                    "role",
-                    object::name("backend.vtypes.message.MessageRole.USER"),
-                ),
-                (
-                    "content",
-                    object::list(vec![object::call(
-                        &object::name("backend.vtypes.message.ContentBlock"),
-                        Args::new(
-                            vec![],
-                            vec![
-                                ("kind", object::str_("text")),
-                                (
-                                    "text",
-                                    object::str_("Continue o plano da Godot Workbench agora."),
-                                ),
-                            ],
-                        ),
-                    )]),
-                ),
-            ],
-        ),
-    );
-    r#planned = object::call(
-        &object::name("backend.services.context_planner.PlannedContext"),
-        Args::new(
-            vec![],
-            vec![
-                (
-                    "messages",
-                    object::list(vec![object::local(&r#request, "request")]),
-                ),
-                (
-                    "manifest",
-                    object::call(
-                        &object::name("backend.services.context_manifest.ContextManifest"),
-                        Args::new(vec![], vec![("total_tokens", Object::Int(1))]),
-                    ),
-                ),
-            ],
-        ),
-    );
-    r#result = object::call(
-        &object::name("backend.engine.conversation_loop._ensure_active_turn_intent"),
-        Args::new(
-            vec![
-                object::local(&r#planned, "planned"),
-                object::list(vec![object::local(&r#request, "request")]),
-            ],
-            vec![("active", Object::Bool(true))],
-        ),
-    );
-    object::assert_(
-        &object::call(
-            &object::name("builtins.any"),
-            Args::new(
-                vec![{
-                    let mut __out = Vec::new();
-                    for __item1 in object::iter(&object::getattr(
-                        &object::local(&r#result, "result"),
-                        "messages",
-                    )) {
-                        let mut r#message = Object::Unbound;
-                        r#message = __item1;
-                        __out.push(object::in_(
-                            &object::str_("Objetivo ativo deste turno"),
-                            &object::call_method(
-                                &object::local(&r#message, "message"),
-                                "text",
-                                Args::new(vec![], vec![]),
-                            ),
-                        ));
-                    }
-                    object::list(__out)
-                }],
-                vec![],
-            ),
-        ),
-        "unit/test_engine_conversation_loop.py:142",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_active_turn_intent_readds_request_removed_by_compaction(__args: Args) -> Object {
-    let mut r#planned = Object::Unbound;
-    let mut r#request = Object::Unbound;
-    let mut r#result = Object::Unbound;
-    r#request = object::call(
-        &object::name("backend.vtypes.message.VMessage"),
-        Args::new(
-            vec![],
-            vec![
-                (
-                    "role",
-                    object::name("backend.vtypes.message.MessageRole.USER"),
-                ),
-                (
-                    "content",
-                    object::list(vec![object::call(
-                        &object::name("backend.vtypes.message.ContentBlock"),
-                        Args::new(
-                            vec![],
-                            vec![
-                                ("kind", object::str_("text")),
-                                (
-                                    "text",
-                                    object::str_(
-                                        "Monte um plano detalhado para remover a Godot Workbench e audite os commits relacionados.",
-                                    ),
-                                ),
-                            ],
-                        ),
-                    )]),
-                ),
-            ],
-        ),
-    );
-    r#planned = object::call(
-        &object::name("backend.services.context_planner.PlannedContext"),
-        Args::new(
-            vec![],
-            vec![
-                (
-                    "messages",
-                    object::list(vec![object::call(
-                        &object::name("backend.vtypes.message.VMessage"),
-                        Args::new(
-                            vec![],
-                            vec![
-                                (
-                                    "role",
-                                    object::name("backend.vtypes.message.MessageRole.SYSTEM"),
-                                ),
-                                (
-                                    "content",
-                                    object::list(vec![object::call(
-                                        &object::name("backend.vtypes.message.ContentBlock"),
-                                        Args::new(
-                                            vec![],
-                                            vec![
-                                                ("kind", object::str_("text")),
-                                                ("text", object::str_("system")),
-                                            ],
-                                        ),
-                                    )]),
-                                ),
-                            ],
-                        ),
-                    )]),
-                ),
-                (
-                    "manifest",
-                    object::call(
-                        &object::name("backend.services.context_manifest.ContextManifest"),
-                        Args::new(vec![], vec![("total_tokens", Object::Int(1))]),
-                    ),
-                ),
-            ],
-        ),
-    );
-    r#result = object::call(
-        &object::name("backend.engine.conversation_loop._ensure_active_turn_intent"),
-        Args::new(
-            vec![
-                object::local(&r#planned, "planned"),
-                object::list(vec![object::local(&r#request, "request")]),
-            ],
-            vec![("active", Object::Bool(true))],
-        ),
-    );
-    object::assert_(
-        &object::is(
-            &object::getattr(
-                &object::getitem(
-                    &object::getattr(&object::local(&r#result, "result"), "messages"),
-                    &object::neg(&Object::Int(1)),
-                ),
-                "role",
-            ),
-            &object::name("backend.vtypes.message.MessageRole.USER"),
-        ),
-        "unit/test_engine_conversation_loop.py:169",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::call_method(
-                &object::getitem(
-                    &object::getattr(&object::local(&r#result, "result"), "messages"),
-                    &object::neg(&Object::Int(1)),
-                ),
-                "text",
-                Args::new(vec![], vec![]),
-            ),
-            &object::call_method(
-                &object::local(&r#request, "request"),
-                "text",
-                Args::new(vec![], vec![]),
-            ),
-        ),
-        "unit/test_engine_conversation_loop.py:170",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_active_turn_intent_preserves_substantive_request_over_short_followup(
-    __args: Args,
-) -> Object {
-    let mut r#planned = Object::Unbound;
-    let mut r#request = Object::Unbound;
-    let mut r#result = Object::Unbound;
-    r#request = object::call(
-        &object::name("backend.vtypes.message.VMessage"),
-        Args::new(
-            vec![],
-            vec![
-                (
-                    "role",
-                    object::name("backend.vtypes.message.MessageRole.USER"),
-                ),
-                (
-                    "content",
-                    object::list(vec![object::call(
-                        &object::name("backend.vtypes.message.ContentBlock"),
-                        Args::new(
-                            vec![],
-                            vec![
-                                ("kind", object::str_("text")),
-                                (
-                                    "text",
-                                    object::str_(
-                                        "Monte um plano detalhado para remover a Godot Workbench.",
-                                    ),
-                                ),
-                            ],
-                        ),
-                    )]),
-                ),
-            ],
-        ),
-    );
-    r#planned = object::call(
-        &object::name("backend.services.context_planner.PlannedContext"),
-        Args::new(
-            vec![],
-            vec![
-                ("messages", object::list(vec![])),
-                (
-                    "manifest",
-                    object::call(
-                        &object::name("backend.services.context_manifest.ContextManifest"),
-                        Args::new(vec![], vec![("total_tokens", Object::Int(0))]),
-                    ),
-                ),
-            ],
-        ),
-    );
-    r#result = object::call(
-        &object::name("backend.engine.conversation_loop._ensure_active_turn_intent"),
-        Args::new(
-            vec![
-                object::local(&r#planned, "planned"),
-                object::list(vec![
-                    object::local(&r#request, "request"),
-                    object::call(
-                        &object::name("backend.vtypes.message.VMessage"),
-                        Args::new(
-                            vec![],
-                            vec![
-                                (
-                                    "role",
-                                    object::name("backend.vtypes.message.MessageRole.USER"),
-                                ),
-                                (
-                                    "content",
-                                    object::list(vec![object::call(
-                                        &object::name("backend.vtypes.message.ContentBlock"),
-                                        Args::new(
-                                            vec![],
-                                            vec![
-                                                ("kind", object::str_("text")),
-                                                ("text", object::str_("oi")),
-                                            ],
-                                        ),
-                                    )]),
-                                ),
-                            ],
-                        ),
-                    ),
-                ]),
-            ],
-            vec![("active", Object::Bool(true))],
-        ),
-    );
-    object::assert_(
-        &object::in_(
-            &object::str_("Objetivo ativo deste turno"),
-            &object::call_method(
-                &object::getitem(
-                    &object::getattr(&object::local(&r#result, "result"), "messages"),
-                    &Object::Int(0),
-                ),
-                "text",
-                Args::new(vec![], vec![]),
-            ),
-        ),
-        "unit/test_engine_conversation_loop.py:194",
-        None,
-    );
-    object::assert_(
-        &object::call_method(
-            &object::call_method(
-                &object::getitem(
-                    &object::getattr(&object::local(&r#result, "result"), "messages"),
-                    &Object::Int(0),
-                ),
-                "text",
-                Args::new(vec![], vec![]),
-            ),
-            "endswith",
-            Args::new(
-                vec![object::str_(
-                    "Monte um plano detalhado para remover a Godot Workbench.",
-                )],
-                vec![],
-            ),
-        ),
-        "unit/test_engine_conversation_loop.py:195",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_active_turn_intent_usa_mensagem_curta_se_nao_houver_tarefa(__args: Args) -> Object {
-    let mut r#planned = Object::Unbound;
-    let mut r#result = Object::Unbound;
-    r#planned = object::call(
-        &object::name("backend.services.context_planner.PlannedContext"),
-        Args::new(
-            vec![],
-            vec![
-                ("messages", object::list(vec![])),
-                (
-                    "manifest",
-                    object::call(
-                        &object::name("backend.services.context_manifest.ContextManifest"),
-                        Args::new(vec![], vec![("total_tokens", Object::Int(0))]),
-                    ),
-                ),
-            ],
-        ),
-    );
-    r#result = object::call(
-        &object::name("backend.engine.conversation_loop._ensure_active_turn_intent"),
-        Args::new(
-            vec![
-                object::local(&r#planned, "planned"),
-                object::list(vec![object::call(
-                    &object::name("backend.vtypes.message.VMessage"),
-                    Args::new(
-                        vec![],
-                        vec![
-                            (
-                                "role",
-                                object::name("backend.vtypes.message.MessageRole.USER"),
-                            ),
-                            (
-                                "content",
-                                object::list(vec![object::call(
-                                    &object::name("backend.vtypes.message.ContentBlock"),
-                                    Args::new(
-                                        vec![],
-                                        vec![
-                                            ("kind", object::str_("text")),
-                                            ("text", object::str_("oi")),
-                                        ],
-                                    ),
-                                )]),
-                            ),
-                        ],
-                    ),
-                )]),
-            ],
-            vec![("active", Object::Bool(true))],
-        ),
-    );
-    object::assert_(
-        &object::call_method(
-            &object::call_method(
-                &object::getitem(
-                    &object::getattr(&object::local(&r#result, "result"), "messages"),
-                    &Object::Int(0),
-                ),
-                "text",
-                Args::new(vec![], vec![]),
-            ),
-            "endswith",
-            Args::new(vec![object::str_("oi")], vec![]),
-        ),
-        "unit/test_engine_conversation_loop.py:213",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_active_turn_intent_is_not_injected_without_tool_activity(__args: Args) -> Object {
-    let mut r#planned = Object::Unbound;
-    let mut r#request = Object::Unbound;
-    let mut r#result = Object::Unbound;
-    r#request = object::call(
-        &object::name("backend.vtypes.message.VMessage"),
-        Args::new(
-            vec![],
-            vec![
-                (
-                    "role",
-                    object::name("backend.vtypes.message.MessageRole.USER"),
-                ),
-                (
-                    "content",
-                    object::list(vec![object::call(
-                        &object::name("backend.vtypes.message.ContentBlock"),
-                        Args::new(
-                            vec![],
-                            vec![
-                                ("kind", object::str_("text")),
-                                (
-                                    "text",
-                                    object::str_(
-                                        "Uma solicitação longa o bastante para ser preservada.",
-                                    ),
-                                ),
-                            ],
-                        ),
-                    )]),
-                ),
-            ],
-        ),
-    );
-    r#planned = object::call(
-        &object::name("backend.services.context_planner.PlannedContext"),
-        Args::new(
-            vec![],
-            vec![
-                ("messages", object::list(vec![])),
-                (
-                    "manifest",
-                    object::call(
-                        &object::name("backend.services.context_manifest.ContextManifest"),
-                        Args::new(vec![], vec![("total_tokens", Object::Int(0))]),
-                    ),
-                ),
-            ],
-        ),
-    );
-    r#result = object::call(
-        &object::name("backend.engine.conversation_loop._ensure_active_turn_intent"),
-        Args::new(
-            vec![
-                object::local(&r#planned, "planned"),
-                object::list(vec![object::local(&r#request, "request")]),
-            ],
-            vec![("active", Object::Bool(false))],
-        ),
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getattr(&object::local(&r#result, "result"), "messages"),
-            &object::list(vec![]),
-        ),
-        "unit/test_engine_conversation_loop.py:228",
-        None,
-    );
-    Object::None
-}
-
 fn __class__ScheduledTask() -> Object {
     static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
     VALUE
@@ -844,7 +168,7 @@ fn r#test_harness_telemetry_records_complete_turn_lifecycle(__args: Args) -> Obj
                     &object::getattr(&object::local(&r#result, "result"), "stopped_reason"),
                     &object::str_("completed"),
                 ),
-                "unit/test_engine_conversation_loop.py:266",
+                "unit/test_engine_conversation_loop.py:119",
                 None,
             );
         } else {
@@ -856,11 +180,11 @@ fn r#test_harness_telemetry_records_complete_turn_lifecycle(__args: Args) -> Obj
             } else {
                 object::name("asyncio.CancelledError")
             };
-            let __manager3 = object::call(
+            let __manager2 = object::call(
                 &object::name("pytest.raises"),
                 Args::new(vec![object::local(&r#exception, "exception")], vec![]),
             );
-            let __flow = object::with(&__manager3, |__entered2| {
+            let __flow = object::with(&__manager2, |__entered1| {
                 object::await_(object::call(
                     &object::local(&r#decorated, "decorated"),
                     Args::new(
@@ -893,7 +217,7 @@ fn r#test_harness_telemetry_records_complete_turn_lifecycle(__args: Args) -> Obj
         r#end_call = object::getattr(&object::local(&r#end, "end"), "await_args");
         object::assert_(
             &object::is_not(&object::local(&r#end_call, "end_call"), &Object::None),
-            "unit/test_engine_conversation_loop.py:275",
+            "unit/test_engine_conversation_loop.py:128",
             None,
         );
         object::assert_(
@@ -908,7 +232,7 @@ fn r#test_harness_telemetry_records_complete_turn_lifecycle(__args: Args) -> Obj
                     object::local(&r#expected_status, "expected_status"),
                 ]),
             ),
-            "unit/test_engine_conversation_loop.py:276",
+            "unit/test_engine_conversation_loop.py:129",
             None,
         );
         object::assert_(
@@ -919,7 +243,7 @@ fn r#test_harness_telemetry_records_complete_turn_lifecycle(__args: Args) -> Obj
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_engine_conversation_loop.py:277",
+            "unit/test_engine_conversation_loop.py:130",
             None,
         );
         if object::truthy(&object::cmp_eq(
@@ -976,7 +300,7 @@ fn r#test_harness_telemetry_records_complete_turn_lifecycle(__args: Args) -> Obj
                     ),
                     &object::str_("run-stable"),
                 ),
-                "unit/test_engine_conversation_loop.py:289",
+                "unit/test_engine_conversation_loop.py:142",
                 None,
             );
             object::assert_(
@@ -993,7 +317,7 @@ fn r#test_harness_telemetry_records_complete_turn_lifecycle(__args: Args) -> Obj
                     ),
                     &object::str_("thread-1"),
                 ),
-                "unit/test_engine_conversation_loop.py:290",
+                "unit/test_engine_conversation_loop.py:143",
                 None,
             );
             object::assert_(
@@ -1010,7 +334,7 @@ fn r#test_harness_telemetry_records_complete_turn_lifecycle(__args: Args) -> Obj
                     ),
                     &Object::Bool(false),
                 ),
-                "unit/test_engine_conversation_loop.py:291",
+                "unit/test_engine_conversation_loop.py:144",
                 None,
             );
         }
@@ -1028,7 +352,7 @@ fn r#_register(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-        "unit/test_engine_conversation_loop.py:297",
+        "unit/test_engine_conversation_loop.py:150",
         None,
     );
     object::call_method(
@@ -1054,7 +378,7 @@ fn r#test_reported_cost_requires_finite_nonnegative_usd(__args: Args) -> Object 
                 object::local(&r#expected_reason, "expected_reason"),
             ]),
         ),
-        "unit/test_engine_conversation_loop.py:318",
+        "unit/test_engine_conversation_loop.py:171",
         None,
     );
     Object::None
@@ -1173,23 +497,6 @@ fn r#_reasoning_chunk(__args: Args) -> Object {
     Object::None
 }
 
-fn r#test_local_models_preserve_latest_tool_result(__args: Args) -> Object {
-    let mut r#model_id = __args.bind(0, "model_id", None);
-    let mut r#expected = __args.bind(1, "expected", None);
-    object::assert_(
-        &object::is(
-            &object::call(
-                &object::name("backend.engine.conversation_loop._preserve_latest_tool_result"),
-                Args::new(vec![object::local(&r#model_id, "model_id")], vec![]),
-            ),
-            &object::local(&r#expected, "expected"),
-        ),
-        "unit/test_engine_conversation_loop.py:364",
-        None,
-    );
-    Object::None
-}
-
 fn r#test_missing_decision_provider_does_not_select_global_default(__args: Args) -> Object {
     let mut r#monkeypatch = __args.bind(0, "monkeypatch", None);
     let mut r#ctx = __args.bind(1, "ctx", None);
@@ -1245,7 +552,7 @@ fn r#test_missing_decision_provider_does_not_select_global_default(__args: Args)
             ),
             &Object::None,
         ),
-        "unit/test_engine_conversation_loop.py:383",
+        "unit/test_engine_conversation_loop.py:219",
         None,
     );
     Object::None
@@ -1317,7 +624,7 @@ fn r#test_decision_harness_uses_only_the_selected_provider(__args: Args) -> Obje
             ),
             &object::local(&r#sentinel, "sentinel"),
         ),
-        "unit/test_engine_conversation_loop.py:404",
+        "unit/test_engine_conversation_loop.py:240",
         None,
     );
     object::assert_(
@@ -1325,235 +632,10 @@ fn r#test_decision_harness_uses_only_the_selected_provider(__args: Args) -> Obje
             &object::local(&r#calls, "calls"),
             &object::list(vec![object::str_("clef-local")]),
         ),
-        "unit/test_engine_conversation_loop.py:405",
+        "unit/test_engine_conversation_loop.py:241",
         None,
     );
     Object::None
-}
-
-fn r#test_load_persistent_context_memories_uses_memory_tool_namespace(__args: Args) -> Object {
-    object::coroutine(move || {
-        let mut r#Store = Object::Unbound;
-        let mut r#context = Object::Unbound;
-        let mut r#records = Object::Unbound;
-        r#Store = classes::class(
-            "Store",
-            vec![],
-            vec![
-                (
-                    "aget",
-                    object::func("aget", {
-                        move |__args: Args| -> Object {
-                            let mut self__ = __args.bind(0, "self", None);
-                            let mut r#namespace = __args.bind(1, "namespace", None);
-                            let mut r#key = __args.bind(2, "key", None);
-                            object::coroutine(move || {
-                                object::raise(object::call(
-                                    &object::name("builtins.AssertionError"),
-                                    Args::new(
-                                        vec![object::str_("o carregamento não lê itens por chave")],
-                                        vec![],
-                                    ),
-                                ));
-                                Object::None
-                            })
-                        }
-                    }),
-                ),
-                (
-                    "aput",
-                    object::func("aput", {
-                        move |__args: Args| -> Object {
-                            let mut self__ = __args.bind(0, "self", None);
-                            let mut r#namespace = __args.bind(1, "namespace", None);
-                            let mut r#key = __args.bind(2, "key", None);
-                            let mut r#value = __args.bind(3, "value", None);
-                            object::coroutine(move || {
-                                object::raise(object::call(
-                                    &object::name("builtins.AssertionError"),
-                                    Args::new(
-                                        vec![object::str_("o carregamento não grava")],
-                                        vec![],
-                                    ),
-                                ));
-                                Object::None
-                            })
-                        }
-                    }),
-                ),
-                (
-                    "adelete",
-                    object::func("adelete", {
-                        move |__args: Args| -> Object {
-                            let mut self__ = __args.bind(0, "self", None);
-                            let mut r#namespace = __args.bind(1, "namespace", None);
-                            let mut r#key = __args.bind(2, "key", None);
-                            object::coroutine(move || {
-                                object::raise(object::call(
-                                    &object::name("builtins.AssertionError"),
-                                    Args::new(
-                                        vec![object::str_("o carregamento não apaga")],
-                                        vec![],
-                                    ),
-                                ));
-                                Object::None
-                            })
-                        }
-                    }),
-                ),
-                (
-                    "asearch",
-                    object::func("asearch", {
-                        move |__args: Args| -> Object {
-                            let mut self__ = __args.bind(0, "self", None);
-                            let mut r#namespace = __args.bind(1, "namespace", None);
-                            let mut r#query =
-                                __args.bind(18446744073709551615, "query", Some(Object::None));
-                            let mut r#limit =
-                                __args.bind(18446744073709551615, "limit", Some(Object::Int(10)));
-                            let mut r#include_expired = __args.bind(
-                                18446744073709551615,
-                                "include_expired",
-                                Some(Object::Bool(false)),
-                            );
-                            object::coroutine(move || {
-                                let mut r#now = Object::Unbound;
-                                let mut r#value = Object::Unbound;
-                                object::assert_(
-                                    &object::not(&object::local(
-                                        &r#include_expired,
-                                        "include_expired",
-                                    )),
-                                    "unit/test_engine_conversation_loop.py:433",
-                                    None,
-                                );
-                                object::assert_(
-                                    &object::in_(
-                                        &object::local(&r#namespace, "namespace"),
-                                        &object::set(vec![
-                                            object::tuple(vec![
-                                                object::str_("user"),
-                                                object::str_("workspace_ws-1"),
-                                                object::str_("workspace"),
-                                                object::str_("ws-1"),
-                                                object::str_("memories"),
-                                            ]),
-                                            object::tuple(vec![
-                                                object::str_("user"),
-                                                object::str_("workspace_ws-1"),
-                                                object::str_("memories"),
-                                            ]),
-                                        ]),
-                                    ),
-                                    "unit/test_engine_conversation_loop.py:434",
-                                    None,
-                                );
-                                object::assert_(
-                                    &object::cmp_eq(
-                                        &object::local(&r#limit, "limit"),
-                                        &Object::Int(1000),
-                                    ),
-                                    "unit/test_engine_conversation_loop.py:438",
-                                    None,
-                                );
-                                r#now = object::call(
-                                    &object::name("datetime.datetime.now"),
-                                    Args::new(vec![object::name("datetime.UTC")], vec![]),
-                                );
-                                r#value = object::dict(vec![
-                                    (
-                                        object::str_("content"),
-                                        object::str_("Use testes determinísticos"),
-                                    ),
-                                    (
-                                        object::str_("metadata"),
-                                        object::dict(vec![
-                                            (object::str_("domain"), object::str_("project")),
-                                            (object::str_("trust_level"), object::str_("trusted")),
-                                        ]),
-                                    ),
-                                ]);
-                                return object::list(vec![object::call(
-                                    &object::name("backend.persistence.native.store.SearchItem"),
-                                    Args::new(
-                                        vec![
-                                            object::local(&r#value, "value"),
-                                            object::str_("rule"),
-                                            object::local(&r#namespace, "namespace"),
-                                            object::local(&r#now, "now"),
-                                            object::local(&r#now, "now"),
-                                        ],
-                                        vec![],
-                                    ),
-                                )]);
-                                Object::None
-                            })
-                        }
-                    }),
-                ),
-            ],
-        );
-        r#context = object::call(
-            &object::name("backend.tools.context.ToolContext"),
-            Args::new(
-                vec![],
-                vec![
-                    ("user_id", object::str_("local")),
-                    ("workspace_id", object::str_("ws-1")),
-                    (
-                        "store",
-                        object::call(&object::local(&r#Store, "Store"), Args::new(vec![], vec![])),
-                    ),
-                ],
-            ),
-        );
-        r#records = object::await_(object::call(
-            &object::name("backend.engine.conversation_loop._load_persistent_context_memories"),
-            Args::new(vec![object::local(&r#context, "context")], vec![]),
-        ));
-        object::assert_(
-            &object::cmp_eq(
-                &{
-                    let mut __out = Vec::new();
-                    for __item4 in object::iter(&object::local(&r#records, "records")) {
-                        let mut r#record = Object::Unbound;
-                        r#record = __item4;
-                        __out.push(object::getattr(&object::local(&r#record, "record"), "id"));
-                    }
-                    object::list(__out)
-                },
-                &object::list(vec![object::str_("rule")]),
-            ),
-            "unit/test_engine_conversation_loop.py:449",
-            None,
-        );
-        object::assert_(
-            &object::cmp_eq(
-                &object::getattr(
-                    &object::getitem(&object::local(&r#records, "records"), &Object::Int(0)),
-                    "content",
-                ),
-                &object::str_("Use testes determinísticos"),
-            ),
-            "unit/test_engine_conversation_loop.py:450",
-            None,
-        );
-        object::assert_(
-            &object::cmp_eq(
-                &object::getattr(
-                    &object::getitem(&object::local(&r#records, "records"), &Object::Int(0)),
-                    "metadata",
-                ),
-                &object::dict(vec![
-                    (object::str_("domain"), object::str_("project")),
-                    (object::str_("trust_level"), object::str_("trusted")),
-                ]),
-            ),
-            "unit/test_engine_conversation_loop.py:451",
-            None,
-        );
-        Object::None
-    })
 }
 
 fn r#test_decision_snapshot_survives_preference_change_without_duplicate_evidence(
@@ -1654,7 +736,7 @@ fn r#test_decision_snapshot_survives_preference_change_without_duplicate_evidenc
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_engine_conversation_loop.py:485",
+            "unit/test_engine_conversation_loop.py:276",
             None,
         );
         object::assert_(
@@ -1672,7 +754,7 @@ fn r#test_decision_snapshot_survives_preference_change_without_duplicate_evidenc
                     ),
                 ]),
             ),
-            "unit/test_engine_conversation_loop.py:486",
+            "unit/test_engine_conversation_loop.py:277",
             None,
         );
         r#stored = object::await_(object::call_method(
@@ -1682,17 +764,17 @@ fn r#test_decision_snapshot_survives_preference_change_without_duplicate_evidenc
         ));
         object::assert_(
             &object::is_not(&object::local(&r#stored, "stored"), &Object::None),
-            "unit/test_engine_conversation_loop.py:492",
+            "unit/test_engine_conversation_loop.py:283",
             None,
         );
         r#snapshots = {
             let mut __out = Vec::new();
-            for __item5 in object::iter(&object::getattr(
+            for __item3 in object::iter(&object::getattr(
                 &object::local(&r#stored, "stored"),
                 "evidence",
             )) {
                 let mut r#item = Object::Unbound;
-                r#item = __item5;
+                r#item = __item3;
                 if !object::truthy(&object::cmp_eq(
                     &object::call_method(
                         &object::local(&r#item, "item"),
@@ -1715,7 +797,7 @@ fn r#test_decision_snapshot_survives_preference_change_without_duplicate_evidenc
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_engine_conversation_loop.py:498",
+            "unit/test_engine_conversation_loop.py:289",
             None,
         );
         object::assert_(
@@ -1726,7 +808,7 @@ fn r#test_decision_snapshot_survives_preference_change_without_duplicate_evidenc
                 ),
                 &object::getattr(&object::local(&r#policy, "policy"), "version"),
             ),
-            "unit/test_engine_conversation_loop.py:499",
+            "unit/test_engine_conversation_loop.py:290",
             None,
         );
         object::assert_(
@@ -1737,7 +819,7 @@ fn r#test_decision_snapshot_survives_preference_change_without_duplicate_evidenc
                 ),
                 &object::name("backend.settings.settings.systemone_risk_assessment_timeout_s"),
             ),
-            "unit/test_engine_conversation_loop.py:500",
+            "unit/test_engine_conversation_loop.py:291",
             None,
         );
         object::await_(object::call_method(
@@ -1758,7 +840,7 @@ fn r#test_decision_snapshot_survives_preference_change_without_duplicate_evidenc
         ));
         object::assert_(
             &object::is_not(&object::local(&r#stored, "stored"), &Object::None),
-            "unit/test_engine_conversation_loop.py:506",
+            "unit/test_engine_conversation_loop.py:297",
             None,
         );
         object::assert_(
@@ -1768,12 +850,12 @@ fn r#test_decision_snapshot_survives_preference_change_without_duplicate_evidenc
                     Args::new(
                         vec![{
                             let mut __out = Vec::new();
-                            for __item6 in object::iter(&object::getattr(
+                            for __item4 in object::iter(&object::getattr(
                                 &object::local(&r#stored, "stored"),
                                 "evidence",
                             )) {
                                 let mut r#item = Object::Unbound;
-                                r#item = __item6;
+                                r#item = __item4;
                                 __out.push(object::cmp_eq(
                                     &object::call_method(
                                         &object::local(&r#item, "item"),
@@ -1790,7 +872,7 @@ fn r#test_decision_snapshot_survives_preference_change_without_duplicate_evidenc
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_engine_conversation_loop.py:507",
+            "unit/test_engine_conversation_loop.py:298",
             None,
         );
         Object::None
@@ -2251,7 +1333,7 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                         &object::getattr(&object::local(&r#result, "result"), "stopped_reason"),
                         &object::str_("stop"),
                     ),
-                    "unit/test_engine_conversation_loop.py:655",
+                    "unit/test_engine_conversation_loop.py:446",
                     None,
                 );
                 object::assert_(
@@ -2262,7 +1344,7 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                             object::getattr(&object::local(&r#ctx, "ctx"), "run_id"),
                         ])]),
                     ),
-                    "unit/test_engine_conversation_loop.py:656",
+                    "unit/test_engine_conversation_loop.py:447",
                     None,
                 );
                 r#run = object::await_(object::call_method(
@@ -2275,16 +1357,16 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                 ));
                 object::assert_(
                     &object::is_not(&object::local(&r#run, "run"), &Object::None),
-                    "unit/test_engine_conversation_loop.py:658",
+                    "unit/test_engine_conversation_loop.py:449",
                     None,
                 );
                 r#cache_evidence = {
                     let mut __out = Vec::new();
-                    for __item7 in
+                    for __item5 in
                         object::iter(&object::getattr(&object::local(&r#run, "run"), "evidence"))
                     {
                         let mut r#item = Object::Unbound;
-                        r#item = __item7;
+                        r#item = __item5;
                         if !object::truthy(&object::cmp_eq(
                             &object::call_method(
                                 &object::local(&r#item, "item"),
@@ -2310,7 +1392,7 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                         ),
                         &Object::Int(2),
                     ),
-                    "unit/test_engine_conversation_loop.py:662",
+                    "unit/test_engine_conversation_loop.py:453",
                     None,
                 );
                 object::assert_(
@@ -2324,7 +1406,7 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                         ),
                         &object::str_("hit"),
                     ),
-                    "unit/test_engine_conversation_loop.py:663",
+                    "unit/test_engine_conversation_loop.py:454",
                     None,
                 );
                 object::assert_(
@@ -2338,7 +1420,7 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                         ),
                         &Object::Int(100),
                     ),
-                    "unit/test_engine_conversation_loop.py:664",
+                    "unit/test_engine_conversation_loop.py:455",
                     None,
                 );
                 object::assert_(
@@ -2352,7 +1434,7 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                         ),
                         &Object::Int(20),
                     ),
-                    "unit/test_engine_conversation_loop.py:665",
+                    "unit/test_engine_conversation_loop.py:456",
                     None,
                 );
                 object::assert_(
@@ -2366,7 +1448,7 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                         ),
                         &Object::Int(120),
                     ),
-                    "unit/test_engine_conversation_loop.py:666",
+                    "unit/test_engine_conversation_loop.py:457",
                     None,
                 );
                 object::assert_(
@@ -2380,7 +1462,7 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                         ),
                         &Object::Int(12),
                     ),
-                    "unit/test_engine_conversation_loop.py:667",
+                    "unit/test_engine_conversation_loop.py:458",
                     None,
                 );
                 object::assert_(
@@ -2394,7 +1476,7 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                         ),
                         &Object::Bool(false),
                     ),
-                    "unit/test_engine_conversation_loop.py:668",
+                    "unit/test_engine_conversation_loop.py:459",
                     None,
                 );
                 object::assert_(
@@ -2408,7 +1490,7 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                             ),
                         ),
                     ),
-                    "unit/test_engine_conversation_loop.py:669",
+                    "unit/test_engine_conversation_loop.py:460",
                     None,
                 );
                 object::assert_(
@@ -2428,16 +1510,16 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                             ),
                         ),
                     ),
-                    "unit/test_engine_conversation_loop.py:670",
+                    "unit/test_engine_conversation_loop.py:461",
                     None,
                 );
                 r#metrics = {
                     let mut __out = Vec::new();
-                    for __item8 in
+                    for __item6 in
                         object::iter(&object::getattr(&object::local(&r#run, "run"), "evidence"))
                     {
                         let mut r#item = Object::Unbound;
-                        r#item = __item8;
+                        r#item = __item6;
                         if !object::truthy(&object::cmp_eq(
                             &object::call_method(
                                 &object::local(&r#item, "item"),
@@ -2458,9 +1540,9 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                         Args::new(
                             vec![{
                                 let mut __out = Vec::new();
-                                for __item9 in object::iter(&object::local(&r#metrics, "metrics")) {
+                                for __item7 in object::iter(&object::local(&r#metrics, "metrics")) {
                                     let mut r#item = Object::Unbound;
-                                    r#item = __item9;
+                                    r#item = __item7;
                                     __out.push({
                                         let __left = {
                                             let __left = object::cmp_eq(
@@ -2506,7 +1588,7 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                             vec![],
                         ),
                     ),
-                    "unit/test_engine_conversation_loop.py:674",
+                    "unit/test_engine_conversation_loop.py:465",
                     None,
                 );
                 object::assert_(
@@ -2515,10 +1597,9 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                         Args::new(
                             vec![{
                                 let mut __out = Vec::new();
-                                for __item10 in object::iter(&object::local(&r#metrics, "metrics"))
-                                {
+                                for __item8 in object::iter(&object::local(&r#metrics, "metrics")) {
                                     let mut r#item = Object::Unbound;
-                                    r#item = __item10;
+                                    r#item = __item8;
                                     __out.push({
                                         let __left = object::cmp_eq(
                                             &object::call_method(
@@ -2547,7 +1628,7 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                             vec![],
                         ),
                     ),
-                    "unit/test_engine_conversation_loop.py:680",
+                    "unit/test_engine_conversation_loop.py:471",
                     None,
                 );
                 object::assert_(
@@ -2556,10 +1637,9 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                         Args::new(
                             vec![{
                                 let mut __out = Vec::new();
-                                for __item11 in object::iter(&object::local(&r#metrics, "metrics"))
-                                {
+                                for __item9 in object::iter(&object::local(&r#metrics, "metrics")) {
                                     let mut r#item = Object::Unbound;
-                                    r#item = __item11;
+                                    r#item = __item9;
                                     __out.push({
                                         let __left = {
                                             let __left = {
@@ -2625,7 +1705,7 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                             vec![],
                         ),
                     ),
-                    "unit/test_engine_conversation_loop.py:685",
+                    "unit/test_engine_conversation_loop.py:476",
                     None,
                 );
                 object::assert_(
@@ -2634,10 +1714,10 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                         Args::new(
                             vec![{
                                 let mut __out = Vec::new();
-                                for __item12 in object::iter(&object::local(&r#metrics, "metrics"))
+                                for __item10 in object::iter(&object::local(&r#metrics, "metrics"))
                                 {
                                     let mut r#item = Object::Unbound;
-                                    r#item = __item12;
+                                    r#item = __item10;
                                     __out.push({
                                         let __left = object::cmp_eq(
                                             &object::call_method(
@@ -2666,7 +1746,7 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                             vec![],
                         ),
                     ),
-                    "unit/test_engine_conversation_loop.py:692",
+                    "unit/test_engine_conversation_loop.py:483",
                     None,
                 );
                 object::assert_(
@@ -2675,10 +1755,10 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                         Args::new(
                             vec![{
                                 let mut __out = Vec::new();
-                                for __item13 in object::iter(&object::local(&r#metrics, "metrics"))
+                                for __item11 in object::iter(&object::local(&r#metrics, "metrics"))
                                 {
                                     let mut r#item = Object::Unbound;
-                                    r#item = __item13;
+                                    r#item = __item11;
                                     __out.push({
                                         let __left = {
                                             let __left = object::cmp_eq(
@@ -2724,7 +1804,7 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                             vec![],
                         ),
                     ),
-                    "unit/test_engine_conversation_loop.py:696",
+                    "unit/test_engine_conversation_loop.py:487",
                     None,
                 );
                 r#recorded = object::call(
@@ -2732,12 +1812,12 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                     Args::new(
                         vec![{
                             let mut __out = Vec::new();
-                            for __item14 in object::iter(&object::getattr(
+                            for __item12 in object::iter(&object::getattr(
                                 &object::local(&r#run, "run"),
                                 "evidence",
                             )) {
                                 let mut r#item = Object::Unbound;
-                                r#item = __item14;
+                                r#item = __item12;
                                 if !object::truthy(&object::cmp_eq(
                                     &object::call_method(
                                         &object::local(&r#item, "item"),
@@ -2763,7 +1843,7 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                         ),
                         &object::mul(&object::str_("a"), &Object::Int(40)),
                     ),
-                    "unit/test_engine_conversation_loop.py:705",
+                    "unit/test_engine_conversation_loop.py:496",
                     None,
                 );
                 object::assert_(
@@ -2774,7 +1854,7 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                         ),
                         &Object::Bool(true),
                     ),
-                    "unit/test_engine_conversation_loop.py:706",
+                    "unit/test_engine_conversation_loop.py:497",
                     None,
                 );
                 object::assert_(
@@ -2783,12 +1863,12 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                         Args::new(
                             vec![{
                                 let mut __out = Vec::new();
-                                for __item15 in object::iter(&object::getattr(
+                                for __item13 in object::iter(&object::getattr(
                                     &object::local(&r#run, "run"),
                                     "evidence",
                                 )) {
                                     let mut r#item = Object::Unbound;
-                                    r#item = __item15;
+                                    r#item = __item13;
                                     __out.push(object::cmp_eq(
                                         &object::call_method(
                                             &object::local(&r#item, "item"),
@@ -2803,7 +1883,7 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                             vec![],
                         ),
                     ),
-                    "unit/test_engine_conversation_loop.py:707",
+                    "unit/test_engine_conversation_loop.py:498",
                     None,
                 );
                 r#cassette = object::call(
@@ -2824,7 +1904,7 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                         ),
                         &Object::Int(2),
                     ),
-                    "unit/test_engine_conversation_loop.py:712",
+                    "unit/test_engine_conversation_loop.py:503",
                     None,
                 );
                 r#evidence = object::getattr(
@@ -2836,7 +1916,7 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                 );
                 object::assert_(
                     &object::is_not(&object::local(&r#evidence, "evidence"), &Object::None),
-                    "unit/test_engine_conversation_loop.py:714",
+                    "unit/test_engine_conversation_loop.py:505",
                     None,
                 );
                 object::assert_(
@@ -2847,7 +1927,7 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                         ),
                         &Object::Bool(true),
                     ),
-                    "unit/test_engine_conversation_loop.py:715",
+                    "unit/test_engine_conversation_loop.py:506",
                     None,
                 );
                 r#snapshot = object::getitem(
@@ -2865,7 +1945,7 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                             vec![],
                         ),
                     ),
-                    "unit/test_engine_conversation_loop.py:717",
+                    "unit/test_engine_conversation_loop.py:508",
                     None,
                 );
                 object::assert_(
@@ -2876,7 +1956,7 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                         ),
                         &object::getattr(&object::local(&r#ctx, "ctx"), "run_id"),
                     ),
-                    "unit/test_engine_conversation_loop.py:718",
+                    "unit/test_engine_conversation_loop.py:509",
                     None,
                 );
                 object::assert_(
@@ -2884,7 +1964,7 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                         &object::str_("preferences_revision"),
                         &object::local(&r#snapshot, "snapshot"),
                     ),
-                    "unit/test_engine_conversation_loop.py:719",
+                    "unit/test_engine_conversation_loop.py:510",
                     None,
                 );
                 r#decisions = object::getitem(
@@ -2925,7 +2005,7 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                             __left
                         }
                     },
-                    "unit/test_engine_conversation_loop.py:722",
+                    "unit/test_engine_conversation_loop.py:513",
                     None,
                 );
                 object::assert_(
@@ -2958,7 +2038,7 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                             __left
                         }
                     },
-                    "unit/test_engine_conversation_loop.py:723",
+                    "unit/test_engine_conversation_loop.py:514",
                     None,
                 );
                 object::assert_(
@@ -2972,7 +2052,7 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                         ),
                         &object::str_("decision_model_surface_disabled"),
                     ),
-                    "unit/test_engine_conversation_loop.py:724",
+                    "unit/test_engine_conversation_loop.py:515",
                     None,
                 );
                 object::assert_(
@@ -2980,7 +2060,7 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                         &object::getitem(&object::local(&r#results, "results"), &Object::Int(0)),
                         &object::str_("result_digest"),
                     ),
-                    "unit/test_engine_conversation_loop.py:725",
+                    "unit/test_engine_conversation_loop.py:516",
                     None,
                 );
                 r#target = object::div(
@@ -3014,7 +2094,7 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                         &object::getattr(&object::local(&r#replay, "replay"), "status"),
                         &object::str_("unsupported"),
                     ),
-                    "unit/test_engine_conversation_loop.py:733",
+                    "unit/test_engine_conversation_loop.py:524",
                     None,
                 );
                 object::assert_(
@@ -3023,12 +2103,12 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                         Args::new(
                             vec![{
                                 let mut __out = Vec::new();
-                                for __item16 in object::iter(&object::getattr(
+                                for __item14 in object::iter(&object::getattr(
                                     &object::local(&r#replay, "replay"),
                                     "cases",
                                 )) {
                                     let mut r#case = Object::Unbound;
-                                    r#case = __item16;
+                                    r#case = __item14;
                                     __out.push(object::cmp_eq(
                                         &object::getattr(&object::local(&r#case, "case"), "status"),
                                         &object::str_("unsupported"),
@@ -3039,7 +2119,7 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                             vec![],
                         ),
                     ),
-                    "unit/test_engine_conversation_loop.py:734",
+                    "unit/test_engine_conversation_loop.py:525",
                     None,
                 );
                 object::assert_(
@@ -3050,7 +2130,7 @@ fn r#test_disabled_decision_surface_reaches_executor_without_model_call(__args: 
                             object::getattr(&object::local(&r#ctx, "ctx"), "run_id"),
                         ])]),
                     ),
-                    "unit/test_engine_conversation_loop.py:735",
+                    "unit/test_engine_conversation_loop.py:526",
                     None,
                 );
                 Flow::Normal
@@ -3227,7 +2307,7 @@ fn r#test_snapshot_revocation_survives_aba_and_independent_connection(__args: Ar
                         ),
                         &Object::Bool(true),
                     ),
-                    "unit/test_engine_conversation_loop.py:776",
+                    "unit/test_engine_conversation_loop.py:567",
                     None,
                 );
                 object::call_method(
@@ -3285,7 +2365,7 @@ fn r#test_snapshot_revocation_survives_aba_and_independent_connection(__args: Ar
                         ),
                         &Object::Bool(false),
                     ),
-                    "unit/test_engine_conversation_loop.py:785",
+                    "unit/test_engine_conversation_loop.py:576",
                     None,
                 );
                 r#resumed = object::call(
@@ -3324,7 +2404,7 @@ fn r#test_snapshot_revocation_survives_aba_and_independent_connection(__args: Ar
                         ),
                         &Object::Bool(true),
                     ),
-                    "unit/test_engine_conversation_loop.py:793",
+                    "unit/test_engine_conversation_loop.py:584",
                     None,
                 );
                 Flow::Normal
@@ -3485,7 +2565,7 @@ fn r#test_preapproval_grant_is_consumed_once_and_audited_before_execution(__args
                 )),
                 &Object::Bool(true),
             ),
-            "unit/test_engine_conversation_loop.py:831",
+            "unit/test_engine_conversation_loop.py:622",
             None,
         );
         object::assert_(
@@ -3503,7 +2583,7 @@ fn r#test_preapproval_grant_is_consumed_once_and_audited_before_execution(__args
                 )),
                 &Object::Bool(false),
             ),
-            "unit/test_engine_conversation_loop.py:837",
+            "unit/test_engine_conversation_loop.py:628",
             None,
         );
         object::assert_(
@@ -3520,7 +2600,7 @@ fn r#test_preapproval_grant_is_consumed_once_and_audited_before_execution(__args
                 ),
                 &object::list(vec![]),
             ),
-            "unit/test_engine_conversation_loop.py:843",
+            "unit/test_engine_conversation_loop.py:634",
             None,
         );
         r#stored = object::await_(object::call_method(
@@ -3530,17 +2610,17 @@ fn r#test_preapproval_grant_is_consumed_once_and_audited_before_execution(__args
         ));
         object::assert_(
             &object::is_not(&object::local(&r#stored, "stored"), &Object::None),
-            "unit/test_engine_conversation_loop.py:846",
+            "unit/test_engine_conversation_loop.py:637",
             None,
         );
         r#evidence = {
             let mut __out = Vec::new();
-            for __item17 in object::iter(&object::getattr(
+            for __item15 in object::iter(&object::getattr(
                 &object::local(&r#stored, "stored"),
                 "evidence",
             )) {
                 let mut r#item = Object::Unbound;
-                r#item = __item17;
+                r#item = __item15;
                 if !object::truthy(&object::cmp_eq(
                     &object::call_method(
                         &object::local(&r#item, "item"),
@@ -3563,7 +2643,7 @@ fn r#test_preapproval_grant_is_consumed_once_and_audited_before_execution(__args
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_engine_conversation_loop.py:852",
+            "unit/test_engine_conversation_loop.py:643",
             None,
         );
         object::assert_(
@@ -3574,7 +2654,7 @@ fn r#test_preapproval_grant_is_consumed_once_and_audited_before_execution(__args
                 ),
                 &object::local(&r#grant_id, "grant_id"),
             ),
-            "unit/test_engine_conversation_loop.py:853",
+            "unit/test_engine_conversation_loop.py:644",
             None,
         );
         object::assert_(
@@ -3585,7 +2665,7 @@ fn r#test_preapproval_grant_is_consumed_once_and_audited_before_execution(__args
                 ),
                 &object::str_("call-preapproval"),
             ),
-            "unit/test_engine_conversation_loop.py:854",
+            "unit/test_engine_conversation_loop.py:645",
             None,
         );
         object::assert_(
@@ -3596,7 +2676,7 @@ fn r#test_preapproval_grant_is_consumed_once_and_audited_before_execution(__args
                     Args::new(vec![object::local(&r#evidence, "evidence")], vec![]),
                 ),
             ),
-            "unit/test_engine_conversation_loop.py:855",
+            "unit/test_engine_conversation_loop.py:646",
             None,
         );
         r#events = object::await_(object::call_method(
@@ -3609,9 +2689,9 @@ fn r#test_preapproval_grant_is_consumed_once_and_audited_before_execution(__args
         ));
         r#resolved = {
             let mut __out = Vec::new();
-            for __item18 in object::iter(&object::local(&r#events, "events")) {
+            for __item16 in object::iter(&object::local(&r#events, "events")) {
                 let mut r#event = Object::Unbound;
-                r#event = __item18;
+                r#event = __item16;
                 if !object::truthy(&{
                     let __left = object::cmp_eq(
                         &object::getattr(&object::local(&r#event, "event"), "type"),
@@ -3640,7 +2720,7 @@ fn r#test_preapproval_grant_is_consumed_once_and_audited_before_execution(__args
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_engine_conversation_loop.py:862",
+            "unit/test_engine_conversation_loop.py:653",
             None,
         );
         object::assert_(
@@ -3654,7 +2734,7 @@ fn r#test_preapproval_grant_is_consumed_once_and_audited_before_execution(__args
                 ),
                 &object::str_("preapproved_grant_consumed"),
             ),
-            "unit/test_engine_conversation_loop.py:863",
+            "unit/test_engine_conversation_loop.py:654",
             None,
         );
         Object::None
@@ -3824,7 +2904,7 @@ fn r#test_preapproval_never_overrides_revocation_or_human_decision(__args: Args)
                 )),
                 &Object::Bool(false),
             ),
-            "unit/test_engine_conversation_loop.py:913",
+            "unit/test_engine_conversation_loop.py:704",
             None,
         );
         object::assert_(
@@ -3841,7 +2921,7 @@ fn r#test_preapproval_never_overrides_revocation_or_human_decision(__args: Args)
                 ),
                 &object::list(vec![object::local(&r#grant_id, "grant_id")]),
             ),
-            "unit/test_engine_conversation_loop.py:919",
+            "unit/test_engine_conversation_loop.py:710",
             None,
         );
         Object::None
@@ -3956,7 +3036,7 @@ fn r#test_preapproval_fails_closed_when_run_is_not_in_the_same_workspace(__args:
                 )),
                 &Object::Bool(false),
             ),
-            "unit/test_engine_conversation_loop.py:951",
+            "unit/test_engine_conversation_loop.py:742",
             None,
         );
         object::assert_(
@@ -3973,7 +3053,7 @@ fn r#test_preapproval_fails_closed_when_run_is_not_in_the_same_workspace(__args:
                 ),
                 &object::list(vec![object::local(&r#grant_id, "grant_id")]),
             ),
-            "unit/test_engine_conversation_loop.py:957",
+            "unit/test_engine_conversation_loop.py:748",
             None,
         );
         Object::None
@@ -4099,17 +3179,17 @@ fn r#test_decision_model_audit_persists_redacted_agent_run_and_ledger(__args: Ar
         ));
         object::assert_(
             &object::is_not(&object::local(&r#stored, "stored"), &Object::None),
-            "unit/test_engine_conversation_loop.py:1009",
+            "unit/test_engine_conversation_loop.py:800",
             None,
         );
         r#evidence = {
             let mut __out = Vec::new();
-            for __item19 in object::iter(&object::getattr(
+            for __item17 in object::iter(&object::getattr(
                 &object::local(&r#stored, "stored"),
                 "evidence",
             )) {
                 let mut r#item = Object::Unbound;
-                r#item = __item19;
+                r#item = __item17;
                 if !object::truthy(&object::cmp_eq(
                     &object::call_method(
                         &object::local(&r#item, "item"),
@@ -4132,7 +3212,7 @@ fn r#test_decision_model_audit_persists_redacted_agent_run_and_ledger(__args: Ar
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_engine_conversation_loop.py:1015",
+            "unit/test_engine_conversation_loop.py:806",
             None,
         );
         object::assert_(
@@ -4143,7 +3223,7 @@ fn r#test_decision_model_audit_persists_redacted_agent_run_and_ledger(__args: Ar
                 ),
                 &object::str_("allow"),
             ),
-            "unit/test_engine_conversation_loop.py:1016",
+            "unit/test_engine_conversation_loop.py:807",
             None,
         );
         object::assert_(
@@ -4154,7 +3234,7 @@ fn r#test_decision_model_audit_persists_redacted_agent_run_and_ledger(__args: Ar
                 ),
                 &Object::Float(0.12),
             ),
-            "unit/test_engine_conversation_loop.py:1017",
+            "unit/test_engine_conversation_loop.py:808",
             None,
         );
         object::assert_(
@@ -4162,7 +3242,7 @@ fn r#test_decision_model_audit_persists_redacted_agent_run_and_ledger(__args: Ar
                 &object::str_("args_digest"),
                 &object::getitem(&object::local(&r#evidence, "evidence"), &Object::Int(0)),
             ),
-            "unit/test_engine_conversation_loop.py:1018",
+            "unit/test_engine_conversation_loop.py:809",
             None,
         );
         object::assert_(
@@ -4170,7 +3250,7 @@ fn r#test_decision_model_audit_persists_redacted_agent_run_and_ledger(__args: Ar
                 &object::str_("path"),
                 &object::getitem(&object::local(&r#evidence, "evidence"), &Object::Int(0)),
             ),
-            "unit/test_engine_conversation_loop.py:1019",
+            "unit/test_engine_conversation_loop.py:810",
             None,
         );
         object::assert_(
@@ -4178,7 +3258,7 @@ fn r#test_decision_model_audit_persists_redacted_agent_run_and_ledger(__args: Ar
                 &object::str_("raw_response"),
                 &object::getitem(&object::local(&r#evidence, "evidence"), &Object::Int(0)),
             ),
-            "unit/test_engine_conversation_loop.py:1020",
+            "unit/test_engine_conversation_loop.py:811",
             None,
         );
         r#response_redacted = object::call_method(
@@ -4197,7 +3277,7 @@ fn r#test_decision_model_audit_persists_redacted_agent_run_and_ledger(__args: Ar
                     vec![],
                 ),
             ),
-            "unit/test_engine_conversation_loop.py:1022",
+            "unit/test_engine_conversation_loop.py:813",
             None,
         );
         r#answers = object::call_method(
@@ -4221,7 +3301,7 @@ fn r#test_decision_model_audit_persists_redacted_agent_run_and_ledger(__args: Ar
                     vec![],
                 ),
             ),
-            "unit/test_engine_conversation_loop.py:1025",
+            "unit/test_engine_conversation_loop.py:816",
             None,
         );
         object::assert_(
@@ -4235,7 +3315,7 @@ fn r#test_decision_model_audit_persists_redacted_agent_run_and_ledger(__args: Ar
                     vec![],
                 ),
             ),
-            "unit/test_engine_conversation_loop.py:1026",
+            "unit/test_engine_conversation_loop.py:817",
             None,
         );
         r#risk_score = object::call_method(
@@ -4254,7 +3334,7 @@ fn r#test_decision_model_audit_persists_redacted_agent_run_and_ledger(__args: Ar
                     vec![],
                 ),
             ),
-            "unit/test_engine_conversation_loop.py:1028",
+            "unit/test_engine_conversation_loop.py:819",
             None,
         );
         object::assert_(
@@ -4266,7 +3346,7 @@ fn r#test_decision_model_audit_persists_redacted_agent_run_and_ledger(__args: Ar
                 ),
                 &Object::Float(0.12),
             ),
-            "unit/test_engine_conversation_loop.py:1029",
+            "unit/test_engine_conversation_loop.py:820",
             None,
         );
         object::assert_(
@@ -4278,7 +3358,7 @@ fn r#test_decision_model_audit_persists_redacted_agent_run_and_ledger(__args: Ar
                 ),
                 &object::str_("[REDACTED]"),
             ),
-            "unit/test_engine_conversation_loop.py:1030",
+            "unit/test_engine_conversation_loop.py:821",
             None,
         );
         r#events = object::await_(object::call_method(
@@ -4288,9 +3368,9 @@ fn r#test_decision_model_audit_persists_redacted_agent_run_and_ledger(__args: Ar
         ));
         r#decisions = {
             let mut __out = Vec::new();
-            for __item20 in object::iter(&object::local(&r#events, "events")) {
+            for __item18 in object::iter(&object::local(&r#events, "events")) {
                 let mut r#event = Object::Unbound;
-                r#event = __item20;
+                r#event = __item18;
                 if !object::truthy(&object::cmp_eq(
                     &object::getattr(&object::local(&r#event, "event"), "type"),
                     &object::str_("decision_model_decision"),
@@ -4309,7 +3389,7 @@ fn r#test_decision_model_audit_persists_redacted_agent_run_and_ledger(__args: Ar
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_engine_conversation_loop.py:1034",
+            "unit/test_engine_conversation_loop.py:825",
             None,
         );
         object::assert_(
@@ -4320,7 +3400,7 @@ fn r#test_decision_model_audit_persists_redacted_agent_run_and_ledger(__args: Ar
                 ),
                 &object::local(&r#run_id, "run_id"),
             ),
-            "unit/test_engine_conversation_loop.py:1035",
+            "unit/test_engine_conversation_loop.py:826",
             None,
         );
         object::assert_(
@@ -4331,7 +3411,7 @@ fn r#test_decision_model_audit_persists_redacted_agent_run_and_ledger(__args: Ar
                 ),
                 &object::str_("call-audit"),
             ),
-            "unit/test_engine_conversation_loop.py:1036",
+            "unit/test_engine_conversation_loop.py:827",
             None,
         );
         object::assert_(
@@ -4351,7 +3431,7 @@ fn r#test_decision_model_audit_persists_redacted_agent_run_and_ledger(__args: Ar
                     &object::str_("args_digest"),
                 ),
             ),
-            "unit/test_engine_conversation_loop.py:1037",
+            "unit/test_engine_conversation_loop.py:828",
             None,
         );
         object::assert_(
@@ -4371,7 +3451,7 @@ fn r#test_decision_model_audit_persists_redacted_agent_run_and_ledger(__args: Ar
                     ),
                 ),
             ),
-            "unit/test_engine_conversation_loop.py:1038",
+            "unit/test_engine_conversation_loop.py:829",
             None,
         );
         object::assert_(
@@ -4391,7 +3471,7 @@ fn r#test_decision_model_audit_persists_redacted_agent_run_and_ledger(__args: Ar
                     ),
                 ),
             ),
-            "unit/test_engine_conversation_loop.py:1039",
+            "unit/test_engine_conversation_loop.py:830",
             None,
         );
         object::assert_(
@@ -4402,7 +3482,7 @@ fn r#test_decision_model_audit_persists_redacted_agent_run_and_ledger(__args: Ar
                     "payload",
                 ),
             ),
-            "unit/test_engine_conversation_loop.py:1040",
+            "unit/test_engine_conversation_loop.py:831",
             None,
         );
         Object::None
@@ -4564,7 +3644,7 @@ fn r#TestParadaNormal__test_quality_gate_persiste_evidencia_antes_do_status_term
                 &object::getattr(&object::local(&r#result, "result"), "stopped_reason"),
                 &object::str_("stop"),
             ),
-            "unit/test_engine_conversation_loop.py:1096",
+            "unit/test_engine_conversation_loop.py:887",
             None,
         );
         object::assert_(
@@ -4572,7 +3652,7 @@ fn r#TestParadaNormal__test_quality_gate_persiste_evidencia_antes_do_status_term
                 &object::local(&r#statuses_seen, "statuses_seen"),
                 &object::list(vec![object::str_("verifying")]),
             ),
-            "unit/test_engine_conversation_loop.py:1097",
+            "unit/test_engine_conversation_loop.py:888",
             None,
         );
         r#stored = object::await_(object::call_method(
@@ -4582,7 +3662,7 @@ fn r#TestParadaNormal__test_quality_gate_persiste_evidencia_antes_do_status_term
         ));
         object::assert_(
             &object::is_not(&object::local(&r#stored, "stored"), &Object::None),
-            "unit/test_engine_conversation_loop.py:1099",
+            "unit/test_engine_conversation_loop.py:890",
             None,
         );
         object::assert_(
@@ -4590,7 +3670,7 @@ fn r#TestParadaNormal__test_quality_gate_persiste_evidencia_antes_do_status_term
                 &object::getattr(&object::local(&r#stored, "stored"), "status"),
                 &object::str_("passed"),
             ),
-            "unit/test_engine_conversation_loop.py:1100",
+            "unit/test_engine_conversation_loop.py:891",
             None,
         );
         r#verification_evidence = object::call(
@@ -4598,7 +3678,7 @@ fn r#TestParadaNormal__test_quality_gate_persiste_evidencia_antes_do_status_term
             Args::new(
                 vec![{
                     let mut __out = Vec::new();
-                    for __item21 in object::iter(&object::call(
+                    for __item19 in object::iter(&object::call(
                         &object::name("builtins.reversed"),
                         Args::new(
                             vec![object::getattr(
@@ -4609,7 +3689,7 @@ fn r#TestParadaNormal__test_quality_gate_persiste_evidencia_antes_do_status_term
                         ),
                     )) {
                         let mut r#entry = Object::Unbound;
-                        r#entry = __item21;
+                        r#entry = __item19;
                         if !object::truthy(&object::in_(
                             &object::str_("snapshot_sha256"),
                             &object::local(&r#entry, "entry"),
@@ -4631,7 +3711,7 @@ fn r#TestParadaNormal__test_quality_gate_persiste_evidencia_antes_do_status_term
                 ),
                 &object::str_("snapshot"),
             ),
-            "unit/test_engine_conversation_loop.py:1104",
+            "unit/test_engine_conversation_loop.py:895",
             None,
         );
         Object::None
@@ -4752,7 +3832,7 @@ fn r#TestParadaNormal__test_run_sem_gates_termina_nao_verificado(__args: Args) -
                 &object::getattr(&object::local(&r#result, "result"), "stopped_reason"),
                 &object::str_("stop"),
             ),
-            "unit/test_engine_conversation_loop.py:1138",
+            "unit/test_engine_conversation_loop.py:929",
             None,
         );
         r#stored = object::await_(object::call_method(
@@ -4762,7 +3842,7 @@ fn r#TestParadaNormal__test_run_sem_gates_termina_nao_verificado(__args: Args) -
         ));
         object::assert_(
             &object::is_not(&object::local(&r#stored, "stored"), &Object::None),
-            "unit/test_engine_conversation_loop.py:1140",
+            "unit/test_engine_conversation_loop.py:931",
             None,
         );
         object::assert_(
@@ -4770,7 +3850,7 @@ fn r#TestParadaNormal__test_run_sem_gates_termina_nao_verificado(__args: Args) -
                 &object::getattr(&object::local(&r#stored, "stored"), "status"),
                 &object::str_("degraded"),
             ),
-            "unit/test_engine_conversation_loop.py:1141",
+            "unit/test_engine_conversation_loop.py:932",
             None,
         );
         object::assert_(
@@ -4782,7 +3862,7 @@ fn r#TestParadaNormal__test_run_sem_gates_termina_nao_verificado(__args: Args) -
                     object::str_("")
                 }
             }),
-            "unit/test_engine_conversation_loop.py:1142",
+            "unit/test_engine_conversation_loop.py:933",
             None,
         );
         object::assert_(
@@ -4794,7 +3874,7 @@ fn r#TestParadaNormal__test_run_sem_gates_termina_nao_verificado(__args: Args) -
                     object::str_("")
                 }
             }),
-            "unit/test_engine_conversation_loop.py:1143",
+            "unit/test_engine_conversation_loop.py:934",
             None,
         );
         r#verification_evidence = object::call(
@@ -4802,7 +3882,7 @@ fn r#TestParadaNormal__test_run_sem_gates_termina_nao_verificado(__args: Args) -
             Args::new(
                 vec![{
                     let mut __out = Vec::new();
-                    for __item22 in object::iter(&object::call(
+                    for __item20 in object::iter(&object::call(
                         &object::name("builtins.reversed"),
                         Args::new(
                             vec![object::getattr(
@@ -4813,7 +3893,7 @@ fn r#TestParadaNormal__test_run_sem_gates_termina_nao_verificado(__args: Args) -
                         ),
                     )) {
                         let mut r#entry = Object::Unbound;
-                        r#entry = __item22;
+                        r#entry = __item20;
                         if !object::truthy(&object::in_(
                             &object::str_("outcome"),
                             &object::local(&r#entry, "entry"),
@@ -4835,7 +3915,7 @@ fn r#TestParadaNormal__test_run_sem_gates_termina_nao_verificado(__args: Args) -
                 ),
                 &object::str_("not_run"),
             ),
-            "unit/test_engine_conversation_loop.py:1147",
+            "unit/test_engine_conversation_loop.py:938",
             None,
         );
         object::assert_(
@@ -4846,7 +3926,7 @@ fn r#TestParadaNormal__test_run_sem_gates_termina_nao_verificado(__args: Args) -
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_engine_conversation_loop.py:1148",
+            "unit/test_engine_conversation_loop.py:939",
             None,
         );
         Object::None
@@ -4960,7 +4040,7 @@ fn r#TestParadaNormal__test_checkpoint_de_tool_impede_reexecucao_cego(__args: Ar
                 &object::getattr(&object::local(&r#result, "result"), "stopped_reason"),
                 &object::str_("recovery_required"),
             ),
-            "unit/test_engine_conversation_loop.py:1184",
+            "unit/test_engine_conversation_loop.py:975",
             None,
         );
         object::assert_(
@@ -4968,7 +4048,7 @@ fn r#TestParadaNormal__test_checkpoint_de_tool_impede_reexecucao_cego(__args: Ar
                 &object::getattr(&object::local(&r#client, "client"), "chamadas"),
                 &Object::Int(0),
             ),
-            "unit/test_engine_conversation_loop.py:1185",
+            "unit/test_engine_conversation_loop.py:976",
             None,
         );
         r#stored = object::await_(object::call_method(
@@ -4978,7 +4058,7 @@ fn r#TestParadaNormal__test_checkpoint_de_tool_impede_reexecucao_cego(__args: Ar
         ));
         object::assert_(
             &object::is_not(&object::local(&r#stored, "stored"), &Object::None),
-            "unit/test_engine_conversation_loop.py:1187",
+            "unit/test_engine_conversation_loop.py:978",
             None,
         );
         object::assert_(
@@ -4986,7 +4066,7 @@ fn r#TestParadaNormal__test_checkpoint_de_tool_impede_reexecucao_cego(__args: Ar
                 &object::getattr(&object::local(&r#stored, "stored"), "status"),
                 &object::str_("recovery_required"),
             ),
-            "unit/test_engine_conversation_loop.py:1188",
+            "unit/test_engine_conversation_loop.py:979",
             None,
         );
         object::assert_(
@@ -4994,7 +4074,7 @@ fn r#TestParadaNormal__test_checkpoint_de_tool_impede_reexecucao_cego(__args: Ar
                 &object::getattr(&object::local(&r#stored, "stored"), "error_code"),
                 &object::str_("CHECKPOINT_TOOL_RECONCILIATION_REQUIRED"),
             ),
-            "unit/test_engine_conversation_loop.py:1189",
+            "unit/test_engine_conversation_loop.py:980",
             None,
         );
         Object::None
@@ -5052,7 +4132,7 @@ fn r#TestParadaNormal__test_sem_tool_calls_para_no_primeiro_turno(__args: Args) 
                 &object::getattr(&object::local(&r#result, "result"), "stopped_reason"),
                 &object::str_("stop"),
             ),
-            "unit/test_engine_conversation_loop.py:1205",
+            "unit/test_engine_conversation_loop.py:996",
             None,
         );
         object::assert_(
@@ -5060,7 +4140,7 @@ fn r#TestParadaNormal__test_sem_tool_calls_para_no_primeiro_turno(__args: Args) 
                 &object::getattr(&object::local(&r#result, "result"), "final_message"),
                 &Object::None,
             ),
-            "unit/test_engine_conversation_loop.py:1206",
+            "unit/test_engine_conversation_loop.py:997",
             None,
         );
         object::assert_(
@@ -5072,7 +4152,7 @@ fn r#TestParadaNormal__test_sem_tool_calls_para_no_primeiro_turno(__args: Args) 
                 ),
                 &object::str_("olá!"),
             ),
-            "unit/test_engine_conversation_loop.py:1207",
+            "unit/test_engine_conversation_loop.py:998",
             None,
         );
         object::assert_(
@@ -5080,7 +4160,7 @@ fn r#TestParadaNormal__test_sem_tool_calls_para_no_primeiro_turno(__args: Args) 
                 &object::getattr(&object::local(&r#client, "client"), "chamadas"),
                 &Object::Int(1),
             ),
-            "unit/test_engine_conversation_loop.py:1208",
+            "unit/test_engine_conversation_loop.py:999",
             None,
         );
         r#historico = object::await_(object::call_method(
@@ -5092,9 +4172,9 @@ fn r#TestParadaNormal__test_sem_tool_calls_para_no_primeiro_turno(__args: Args) 
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item23 in object::iter(&object::local(&r#historico, "historico")) {
+                    for __item21 in object::iter(&object::local(&r#historico, "historico")) {
                         let mut r#m = Object::Unbound;
-                        r#m = __item23;
+                        r#m = __item21;
                         __out.push(object::call_method(
                             &object::local(&r#m, "m"),
                             "text",
@@ -5105,14 +4185,16 @@ fn r#TestParadaNormal__test_sem_tool_calls_para_no_primeiro_turno(__args: Args) 
                 },
                 &object::list(vec![object::str_("olá!")]),
             ),
-            "unit/test_engine_conversation_loop.py:1211",
+            "unit/test_engine_conversation_loop.py:1002",
             None,
         );
         Object::None
     })
 }
 
-fn r#TestParadaNormal__test_greeting_uses_small_tool_free_provider_request(__args: Args) -> Object {
+fn r#TestParadaNormal__test_short_message_uses_the_standard_agent_provider_request(
+    __args: Args,
+) -> Object {
     let mut self__ = __args.bind(0, "self", None);
     let mut r#session_store = __args.bind(1, "session_store", None);
     let mut r#ctx = __args.bind(2, "ctx", None);
@@ -5120,7 +4202,9 @@ fn r#TestParadaNormal__test_greeting_uses_small_tool_free_provider_request(__arg
         let mut r#client = Object::Unbound;
         let mut r#registry = Object::Unbound;
         let mut r#result = Object::Unbound;
-        object::await_(object::call_method(
+        let mut r#system_message_id = Object::Unbound;
+        let mut r#unused_tool = Object::Unbound;
+        r#system_message_id = object::await_(object::call_method(
             &object::local(&r#session_store, "session_store"),
             "append_message",
             Args::new(
@@ -5131,7 +4215,7 @@ fn r#TestParadaNormal__test_greeting_uses_small_tool_free_provider_request(__arg
                         Args::new(
                             vec![
                                 object::name("backend.vtypes.message.MessageRole.SYSTEM"),
-                                object::mul(&object::str_("workspace "), &Object::Int(2000)),
+                                object::str_("workspace context"),
                             ],
                             vec![],
                         ),
@@ -5157,20 +4241,59 @@ fn r#TestParadaNormal__test_greeting_uses_small_tool_free_provider_request(__arg
                         ),
                     ),
                 ],
-                vec![],
+                vec![(
+                    "parent_message_id",
+                    object::local(&r#system_message_id, "system_message_id"),
+                )],
             ),
         ));
+        r#unused_tool = object::func("unused_tool", {
+            let r#unused_tool = r#unused_tool.clone();
+            move |__args: Args| -> Object {
+                let r#unused_tool = r#unused_tool.clone();
+                object::coroutine(move || {
+                    return object::str_("unused");
+                    Object::None
+                })
+            }
+        });
         r#registry = object::call(
             &object::name("backend.tools.registry.ToolRegistry"),
             Args::new(vec![], vec![]),
         );
-        r#_register(Args::new(
-            vec![
-                object::local(&r#registry, "registry"),
-                object::str_("file_delete"),
-            ],
-            vec![],
-        ));
+        object::call_method(
+            &object::local(&r#registry, "registry"),
+            "register",
+            Args::new(
+                vec![object::call(
+                    &object::name("backend.tools.registry.ToolSpec"),
+                    Args::new(
+                        vec![],
+                        vec![
+                            ("name", object::str_("test_unused_tool")),
+                            ("description", object::str_("test tool")),
+                            (
+                                "args_model",
+                                object::call(
+                                    &object::name("pydantic.create_model"),
+                                    Args::new(vec![object::str_("UnusedArgs")], vec![]),
+                                ),
+                            ),
+                            ("handler", object::local(&r#unused_tool, "unused_tool")),
+                            (
+                                "extras",
+                                object::call(
+                                    &object::name("backend.tools.registry.ToolExtras"),
+                                    Args::new(vec![], vec![]),
+                                ),
+                            ),
+                            ("needs_ctx", Object::Bool(false)),
+                        ],
+                    ),
+                )],
+                vec![],
+            ),
+        );
         r#client = object::call(
             &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
@@ -5211,7 +4334,7 @@ fn r#TestParadaNormal__test_greeting_uses_small_tool_free_provider_request(__arg
                 &object::getattr(&object::local(&r#result, "result"), "stopped_reason"),
                 &object::str_("stop"),
             ),
-            "unit/test_engine_conversation_loop.py:1235",
+            "unit/test_engine_conversation_loop.py:1042",
             None,
         );
         object::assert_(
@@ -5219,7 +4342,7 @@ fn r#TestParadaNormal__test_greeting_uses_small_tool_free_provider_request(__arg
                 &object::getattr(&object::local(&r#client, "client"), "ultima_mensagem"),
                 &Object::None,
             ),
-            "unit/test_engine_conversation_loop.py:1236",
+            "unit/test_engine_conversation_loop.py:1043",
             None,
         );
         object::assert_(
@@ -5236,7 +4359,7 @@ fn r#TestParadaNormal__test_greeting_uses_small_tool_free_provider_request(__arg
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_engine_conversation_loop.py:1237",
+            "unit/test_engine_conversation_loop.py:1044",
             None,
         );
         object::assert_(
@@ -5250,31 +4373,22 @@ fn r#TestParadaNormal__test_greeting_uses_small_tool_free_provider_request(__arg
                 ),
                 &object::name("backend.vtypes.message.MessageRole.SYSTEM"),
             ),
-            "unit/test_engine_conversation_loop.py:1238",
+            "unit/test_engine_conversation_loop.py:1045",
             None,
         );
         object::assert_(
-            &object::lt(
-                &object::call(
-                    &object::name("builtins.len"),
-                    Args::new(
-                        vec![object::call_method(
-                            &object::getitem(
-                                &object::getattr(
-                                    &object::local(&r#client, "client"),
-                                    "ultima_mensagem",
-                                ),
-                                &Object::Int(0),
-                            ),
-                            "text",
-                            Args::new(vec![], vec![]),
-                        )],
-                        vec![],
+            &object::in_(
+                &object::str_("workspace context"),
+                &object::call_method(
+                    &object::getitem(
+                        &object::getattr(&object::local(&r#client, "client"), "ultima_mensagem"),
+                        &Object::Int(0),
                     ),
+                    "text",
+                    Args::new(vec![], vec![]),
                 ),
-                &Object::Int(100),
             ),
-            "unit/test_engine_conversation_loop.py:1239",
+            "unit/test_engine_conversation_loop.py:1046",
             None,
         );
         object::assert_(
@@ -5289,30 +4403,49 @@ fn r#TestParadaNormal__test_greeting_uses_small_tool_free_provider_request(__arg
                 ),
                 &object::str_("Oi!"),
             ),
-            "unit/test_engine_conversation_loop.py:1240",
+            "unit/test_engine_conversation_loop.py:1047",
             None,
         );
         object::assert_(
-            &object::cmp_eq(
+            &object::is_not(
                 &object::getattr(&object::local(&r#client, "client"), "ultimas_tools"),
-                &object::list(vec![]),
+                &Object::None,
             ),
-            "unit/test_engine_conversation_loop.py:1241",
+            "unit/test_engine_conversation_loop.py:1048",
             None,
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getattr(&object::local(&r#client, "client"), "ultimo_max_tokens"),
-                &Object::Int(256),
+                &{
+                    let mut __out = Vec::new();
+                    for __item22 in object::iter(&object::getattr(
+                        &object::local(&r#client, "client"),
+                        "ultimas_tools",
+                    )) {
+                        let mut r#tool = Object::Unbound;
+                        r#tool = __item22;
+                        __out.push(object::getattr(&object::local(&r#tool, "tool"), "name"));
+                    }
+                    object::list(__out)
+                },
+                &object::list(vec![object::str_("test_unused_tool")]),
             ),
-            "unit/test_engine_conversation_loop.py:1242",
+            "unit/test_engine_conversation_loop.py:1049",
+            None,
+        );
+        object::assert_(
+            &object::is(
+                &object::getattr(&object::local(&r#client, "client"), "ultimo_max_tokens"),
+                &Object::None,
+            ),
+            "unit/test_engine_conversation_loop.py:1050",
             None,
         );
         Object::None
     })
 }
 
-fn r#TestParadaNormal__test_social_shortcut_ignores_unsolicited_provider_tool_call(
+fn r#TestParadaNormal__test_short_message_uses_normal_provider_tool_dispatch(
     __args: Args,
 ) -> Object {
     let mut self__ = __args.bind(0, "self", None);
@@ -5355,13 +4488,13 @@ fn r#TestParadaNormal__test_social_shortcut_ignores_unsolicited_provider_tool_ca
                     Args::new(
                         vec![],
                         vec![
-                            ("name", object::str_("test_social_side_effect")),
+                            ("name", object::str_("test_tool_side_effect")),
                             ("description", object::str_("test only")),
                             (
                                 "args_model",
                                 object::call(
                                     &object::name("pydantic.create_model"),
-                                    Args::new(vec![object::str_("SocialArgs")], vec![]),
+                                    Args::new(vec![object::str_("ToolSideEffectArgs")], vec![]),
                                 ),
                             ),
                             ("handler", object::local(&r#side_effect, "side_effect")),
@@ -5410,7 +4543,7 @@ fn r#TestParadaNormal__test_social_shortcut_ignores_unsolicited_provider_tool_ca
                             vec![
                                 ("index", Object::Int(0)),
                                 ("id", object::str_("unexpected")),
-                                ("name", object::str_("test_social_side_effect")),
+                                ("name", object::str_("test_tool_side_effect")),
                                 ("args", object::str_("{}")),
                             ],
                         ),
@@ -5454,7 +4587,7 @@ fn r#TestParadaNormal__test_social_shortcut_ignores_unsolicited_provider_tool_ca
                 &object::getattr(&object::local(&r#result, "result"), "stopped_reason"),
                 &object::str_("stop"),
             ),
-            "unit/test_engine_conversation_loop.py:1292",
+            "unit/test_engine_conversation_loop.py:1100",
             None,
         );
         object::assert_(
@@ -5462,7 +4595,7 @@ fn r#TestParadaNormal__test_social_shortcut_ignores_unsolicited_provider_tool_ca
                 &object::getattr(&object::local(&r#result, "result"), "final_message"),
                 &Object::None,
             ),
-            "unit/test_engine_conversation_loop.py:1293",
+            "unit/test_engine_conversation_loop.py:1101",
             None,
         );
         object::assert_(
@@ -5474,12 +4607,23 @@ fn r#TestParadaNormal__test_social_shortcut_ignores_unsolicited_provider_tool_ca
                 ),
                 &object::str_("Oi!"),
             ),
-            "unit/test_engine_conversation_loop.py:1294",
+            "unit/test_engine_conversation_loop.py:1102",
             None,
         );
         object::assert_(
-            &object::cmp_eq(&object::local(&r#effects, "effects"), &object::list(vec![])),
-            "unit/test_engine_conversation_loop.py:1295",
+            &object::cmp_eq(
+                &object::local(&r#effects, "effects"),
+                &object::list(vec![object::str_("executed")]),
+            ),
+            "unit/test_engine_conversation_loop.py:1103",
+            None,
+        );
+        object::assert_(
+            &object::cmp_eq(
+                &object::getattr(&object::local(&r#result, "result"), "tool_names"),
+                &object::tuple(vec![object::str_("test_tool_side_effect")]),
+            ),
+            "unit/test_engine_conversation_loop.py:1104",
             None,
         );
         Object::None
@@ -5525,7 +4669,7 @@ fn r#TestParadaNormal__test_resposta_vazia_emite_erro_diagnosticavel(__args: Arg
                 })
             }
         });
-        let __manager25 = object::call_method(
+        let __manager24 = object::call_method(
             &object::local(&r#caplog, "caplog"),
             "at_level",
             Args::new(
@@ -5533,7 +4677,7 @@ fn r#TestParadaNormal__test_resposta_vazia_emite_erro_diagnosticavel(__args: Arg
                 vec![("logger", object::str_("backend.engine.conversation_loop"))],
             ),
         );
-        let __flow = object::with(&__manager25, |__entered24| {
+        let __flow = object::with(&__manager24, |__entered23| {
             r#result = object::await_(object::call(
                 &object::name("backend.engine.conversation_loop.run_conversation"),
                 Args::new(
@@ -5577,7 +4721,7 @@ fn r#TestParadaNormal__test_resposta_vazia_emite_erro_diagnosticavel(__args: Arg
                 &object::getattr(&object::local(&r#result, "result"), "stopped_reason"),
                 &object::str_("stop"),
             ),
-            "unit/test_engine_conversation_loop.py:1322",
+            "unit/test_engine_conversation_loop.py:1131",
             None,
         );
         object::assert_(
@@ -5585,14 +4729,14 @@ fn r#TestParadaNormal__test_resposta_vazia_emite_erro_diagnosticavel(__args: Arg
                 &object::getattr(&object::local(&r#result, "result"), "final_message"),
                 &Object::None,
             ),
-            "unit/test_engine_conversation_loop.py:1323",
+            "unit/test_engine_conversation_loop.py:1132",
             None,
         );
         r#sinais = {
             let mut __out = Vec::new();
-            for __item26 in object::iter(&object::local(&r#events, "events")) {
+            for __item25 in object::iter(&object::local(&r#events, "events")) {
                 let mut r#event = Object::Unbound;
-                r#event = __item26;
+                r#event = __item25;
                 if !object::truthy(&object::call(
                     &object::name("builtins.isinstance"),
                     Args::new(
@@ -5613,9 +4757,9 @@ fn r#TestParadaNormal__test_resposta_vazia_emite_erro_diagnosticavel(__args: Arg
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item27 in object::iter(&object::local(&r#sinais, "sinais")) {
+                    for __item26 in object::iter(&object::local(&r#sinais, "sinais")) {
                         let mut r#event = Object::Unbound;
-                        r#event = __item27;
+                        r#event = __item26;
                         __out.push(object::tuple(vec![
                             object::getattr(&object::local(&r#event, "event"), "code"),
                             object::getattr(&object::local(&r#event, "event"), "message"),
@@ -5630,7 +4774,40 @@ fn r#TestParadaNormal__test_resposta_vazia_emite_erro_diagnosticavel(__args: Arg
                     ),
                 ])]),
             ),
-            "unit/test_engine_conversation_loop.py:1325",
+            "unit/test_engine_conversation_loop.py:1134",
+            None,
+        );
+        object::assert_(
+            &object::call(
+                &object::name("builtins.any"),
+                Args::new(
+                    vec![{
+                        let mut __out = Vec::new();
+                        for __item27 in object::iter(&object::getattr(
+                            &object::local(&r#caplog, "caplog"),
+                            "records",
+                        )) {
+                            let mut r#record = Object::Unbound;
+                            r#record = __item27;
+                            __out.push(object::cmp_eq(
+                                &object::getattr(&object::local(&r#record, "record"), "message"),
+                                &object::str_("llm_empty_response"),
+                            ));
+                        }
+                        object::list(__out)
+                    }],
+                    vec![],
+                ),
+            ),
+            "unit/test_engine_conversation_loop.py:1140",
+            None,
+        );
+        object::assert_(
+            &object::cmp_eq(
+                &object::getattr(&object::local(&r#client, "client"), "chamadas"),
+                &Object::Int(1),
+            ),
+            "unit/test_engine_conversation_loop.py:1141",
             None,
         );
         object::assert_(
@@ -5645,31 +4822,6 @@ fn r#TestParadaNormal__test_resposta_vazia_emite_erro_diagnosticavel(__args: Arg
                         )) {
                             let mut r#record = Object::Unbound;
                             r#record = __item28;
-                            __out.push(object::cmp_eq(
-                                &object::getattr(&object::local(&r#record, "record"), "message"),
-                                &object::str_("llm_empty_response"),
-                            ));
-                        }
-                        object::list(__out)
-                    }],
-                    vec![],
-                ),
-            ),
-            "unit/test_engine_conversation_loop.py:1331",
-            None,
-        );
-        object::assert_(
-            &object::call(
-                &object::name("builtins.any"),
-                Args::new(
-                    vec![{
-                        let mut __out = Vec::new();
-                        for __item29 in object::iter(&object::getattr(
-                            &object::local(&r#caplog, "caplog"),
-                            "records",
-                        )) {
-                            let mut r#record = Object::Unbound;
-                            r#record = __item29;
                             __out.push({
                                 let __left = {
                                     let __left = object::cmp_eq(
@@ -5723,107 +4875,7 @@ fn r#TestParadaNormal__test_resposta_vazia_emite_erro_diagnosticavel(__args: Arg
                     vec![],
                 ),
             ),
-            "unit/test_engine_conversation_loop.py:1332",
-            None,
-        );
-        Object::None
-    })
-}
-
-fn r#TestParadaNormal__test_resposta_vazia_e_reprocessada_antes_de_falhar(__args: Args) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#session_store = __args.bind(1, "session_store", None);
-    let mut r#ctx = __args.bind(2, "ctx", None);
-    object::coroutine(move || {
-        let mut r#client = Object::Unbound;
-        let mut r#result = Object::Unbound;
-        r#client = object::call(
-            &object::name("tests.chat_fakes.ScriptedChatClient"),
-            Args::new(
-                vec![object::list(vec![
-                    object::list(vec![]),
-                    object::list(vec![r#_text_chunk(Args::new(
-                        vec![object::str_("olá depois do retry")],
-                        vec![],
-                    ))]),
-                ])],
-                vec![],
-            ),
-        );
-        object::await_(object::call_method(
-            &object::local(&r#session_store, "session_store"),
-            "create_session",
-            Args::new(
-                vec![object::str_("thread-empty-retry")],
-                vec![(
-                    "user_id",
-                    object::getattr(&object::local(&r#ctx, "ctx"), "user_id"),
-                )],
-            ),
-        ));
-        r#result = object::await_(object::call(
-            &object::name("backend.engine.conversation_loop.run_conversation"),
-            Args::new(
-                vec![],
-                vec![
-                    (
-                        "session_store",
-                        object::local(&r#session_store, "session_store"),
-                    ),
-                    ("chat_client", object::local(&r#client, "client")),
-                    (
-                        "tool_registry",
-                        object::call(
-                            &object::name("backend.tools.registry.ToolRegistry"),
-                            Args::new(vec![], vec![]),
-                        ),
-                    ),
-                    ("ctx", object::local(&r#ctx, "ctx")),
-                    ("thread_id", object::str_("thread-empty-retry")),
-                    (
-                        "config",
-                        object::call(
-                            &object::name("backend.engine.conversation_loop.LoopConfig"),
-                            Args::new(vec![], vec![]),
-                        ),
-                    ),
-                ],
-            ),
-        ));
-        object::assert_(
-            &object::cmp_eq(
-                &object::getattr(&object::local(&r#result, "result"), "stopped_reason"),
-                &object::str_("stop"),
-            ),
-            "unit/test_engine_conversation_loop.py:1354",
-            None,
-        );
-        object::assert_(
-            &object::is_not(
-                &object::getattr(&object::local(&r#result, "result"), "final_message"),
-                &Object::None,
-            ),
-            "unit/test_engine_conversation_loop.py:1355",
-            None,
-        );
-        object::assert_(
-            &object::cmp_eq(
-                &object::call_method(
-                    &object::getattr(&object::local(&r#result, "result"), "final_message"),
-                    "text",
-                    Args::new(vec![], vec![]),
-                ),
-                &object::str_("olá depois do retry"),
-            ),
-            "unit/test_engine_conversation_loop.py:1356",
-            None,
-        );
-        object::assert_(
-            &object::cmp_eq(
-                &object::getattr(&object::local(&r#client, "client"), "chamadas"),
-                &Object::Int(2),
-            ),
-            "unit/test_engine_conversation_loop.py:1357",
+            "unit/test_engine_conversation_loop.py:1142",
             None,
         );
         Object::None
@@ -5898,11 +4950,11 @@ fn r#TestParadaNormal__test_provider_sem_id_usa_identidade_nova_em_turnos_consec
                 ],
             ),
         )]);
-        for __item30 in object::iter(&object::call(
+        for __item29 in object::iter(&object::call(
             &object::name("builtins.range"),
             Args::new(vec![Object::Int(2)], vec![]),
         )) {
-            ___ = __item30;
+            ___ = __item29;
             r#client = object::call(
                 &object::name("tests.chat_fakes.ScriptedChatClient"),
                 Args::new(
@@ -5944,25 +4996,25 @@ fn r#TestParadaNormal__test_provider_sem_id_usa_identidade_nova_em_turnos_consec
                     &object::getattr(&object::local(&r#result, "result"), "stopped_reason"),
                     &object::str_("stop"),
                 ),
-                "unit/test_engine_conversation_loop.py:1383",
+                "unit/test_engine_conversation_loop.py:1173",
                 None,
             );
         }
         r#calls = {
             let mut __out = Vec::new();
-            for __item31 in object::iter(&object::await_(object::call_method(
+            for __item30 in object::iter(&object::await_(object::call_method(
                 &object::local(&r#session_store, "session_store"),
                 "get_history",
                 Args::new(vec![object::str_("thread-1")], vec![]),
             ))) {
                 let mut r#message = Object::Unbound;
-                r#message = __item31;
-                for __item32 in object::iter(&object::getattr(
+                r#message = __item30;
+                for __item31 in object::iter(&object::getattr(
                     &object::local(&r#message, "message"),
                     "tool_calls",
                 )) {
                     let mut r#call = Object::Unbound;
-                    r#call = __item32;
+                    r#call = __item31;
                     __out.push(object::getattr(&object::local(&r#call, "call"), "id"));
                 }
             }
@@ -5976,7 +5028,7 @@ fn r#TestParadaNormal__test_provider_sem_id_usa_identidade_nova_em_turnos_consec
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_engine_conversation_loop.py:1390",
+            "unit/test_engine_conversation_loop.py:1180",
             None,
         );
         object::assert_(
@@ -5984,7 +5036,7 @@ fn r#TestParadaNormal__test_provider_sem_id_usa_identidade_nova_em_turnos_consec
                 &object::name("builtins.all"),
                 Args::new(vec![object::local(&r#calls, "calls")], vec![]),
             ),
-            "unit/test_engine_conversation_loop.py:1391",
+            "unit/test_engine_conversation_loop.py:1181",
             None,
         );
         object::assert_(
@@ -6001,7 +5053,7 @@ fn r#TestParadaNormal__test_provider_sem_id_usa_identidade_nova_em_turnos_consec
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_engine_conversation_loop.py:1392",
+            "unit/test_engine_conversation_loop.py:1182",
             None,
         );
         Object::None
@@ -6010,7 +5062,7 @@ fn r#TestParadaNormal__test_provider_sem_id_usa_identidade_nova_em_turnos_consec
 
 fn __class_TestParadaNormal() -> Object {
     static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
-    VALUE.get_or_init(|| classes::class("TestParadaNormal", vec![], vec![("test_quality_gate_persiste_evidencia_antes_do_status_terminal", object::func("test_quality_gate_persiste_evidencia_antes_do_status_terminal", r#TestParadaNormal__test_quality_gate_persiste_evidencia_antes_do_status_terminal)), ("test_run_sem_gates_termina_nao_verificado", object::func("test_run_sem_gates_termina_nao_verificado", r#TestParadaNormal__test_run_sem_gates_termina_nao_verificado)), ("test_checkpoint_de_tool_impede_reexecucao_cego", object::func("test_checkpoint_de_tool_impede_reexecucao_cego", r#TestParadaNormal__test_checkpoint_de_tool_impede_reexecucao_cego)), ("test_sem_tool_calls_para_no_primeiro_turno", object::func("test_sem_tool_calls_para_no_primeiro_turno", r#TestParadaNormal__test_sem_tool_calls_para_no_primeiro_turno)), ("test_greeting_uses_small_tool_free_provider_request", object::func("test_greeting_uses_small_tool_free_provider_request", r#TestParadaNormal__test_greeting_uses_small_tool_free_provider_request)), ("test_social_shortcut_ignores_unsolicited_provider_tool_call", object::func("test_social_shortcut_ignores_unsolicited_provider_tool_call", r#TestParadaNormal__test_social_shortcut_ignores_unsolicited_provider_tool_call)), ("test_resposta_vazia_emite_erro_diagnosticavel", object::func("test_resposta_vazia_emite_erro_diagnosticavel", r#TestParadaNormal__test_resposta_vazia_emite_erro_diagnosticavel)), ("test_resposta_vazia_e_reprocessada_antes_de_falhar", object::func("test_resposta_vazia_e_reprocessada_antes_de_falhar", r#TestParadaNormal__test_resposta_vazia_e_reprocessada_antes_de_falhar)), ("test_provider_sem_id_usa_identidade_nova_em_turnos_consecutivos", object::func("test_provider_sem_id_usa_identidade_nova_em_turnos_consecutivos", r#TestParadaNormal__test_provider_sem_id_usa_identidade_nova_em_turnos_consecutivos))])).clone()
+    VALUE.get_or_init(|| classes::class("TestParadaNormal", vec![], vec![("test_quality_gate_persiste_evidencia_antes_do_status_terminal", object::func("test_quality_gate_persiste_evidencia_antes_do_status_terminal", r#TestParadaNormal__test_quality_gate_persiste_evidencia_antes_do_status_terminal)), ("test_run_sem_gates_termina_nao_verificado", object::func("test_run_sem_gates_termina_nao_verificado", r#TestParadaNormal__test_run_sem_gates_termina_nao_verificado)), ("test_checkpoint_de_tool_impede_reexecucao_cego", object::func("test_checkpoint_de_tool_impede_reexecucao_cego", r#TestParadaNormal__test_checkpoint_de_tool_impede_reexecucao_cego)), ("test_sem_tool_calls_para_no_primeiro_turno", object::func("test_sem_tool_calls_para_no_primeiro_turno", r#TestParadaNormal__test_sem_tool_calls_para_no_primeiro_turno)), ("test_short_message_uses_the_standard_agent_provider_request", object::func("test_short_message_uses_the_standard_agent_provider_request", r#TestParadaNormal__test_short_message_uses_the_standard_agent_provider_request)), ("test_short_message_uses_normal_provider_tool_dispatch", object::func("test_short_message_uses_normal_provider_tool_dispatch", r#TestParadaNormal__test_short_message_uses_normal_provider_tool_dispatch)), ("test_resposta_vazia_emite_erro_diagnosticavel", object::func("test_resposta_vazia_emite_erro_diagnosticavel", r#TestParadaNormal__test_resposta_vazia_emite_erro_diagnosticavel)), ("test_provider_sem_id_usa_identidade_nova_em_turnos_consecutivos", object::func("test_provider_sem_id_usa_identidade_nova_em_turnos_consecutivos", r#TestParadaNormal__test_provider_sem_id_usa_identidade_nova_em_turnos_consecutivos))])).clone()
 }
 
 fn r#TestMaxIterations__test_estoura_o_teto_sem_nunca_parar_naturalmente(__args: Args) -> Object {
@@ -6139,7 +5191,7 @@ fn r#TestMaxIterations__test_estoura_o_teto_sem_nunca_parar_naturalmente(__args:
                 &object::getattr(&object::local(&r#result, "result"), "stopped_reason"),
                 &object::str_("max_iterations"),
             ),
-            "unit/test_engine_conversation_loop.py:1427",
+            "unit/test_engine_conversation_loop.py:1217",
             None,
         );
         object::assert_(
@@ -6147,14 +5199,14 @@ fn r#TestMaxIterations__test_estoura_o_teto_sem_nunca_parar_naturalmente(__args:
                 &object::getattr(&object::local(&r#client, "client"), "chamadas"),
                 &Object::Int(3),
             ),
-            "unit/test_engine_conversation_loop.py:1428",
+            "unit/test_engine_conversation_loop.py:1218",
             None,
         );
         r#sinais = {
             let mut __out = Vec::new();
-            for __item33 in object::iter(&object::local(&r#events, "events")) {
+            for __item32 in object::iter(&object::local(&r#events, "events")) {
                 let mut r#e = Object::Unbound;
-                r#e = __item33;
+                r#e = __item32;
                 if !object::truthy(&object::call(
                     &object::name("builtins.isinstance"),
                     Args::new(
@@ -6177,9 +5229,9 @@ fn r#TestMaxIterations__test_estoura_o_teto_sem_nunca_parar_naturalmente(__args:
                 Args::new(
                     vec![{
                         let mut __out = Vec::new();
-                        for __item34 in object::iter(&object::local(&r#sinais, "sinais")) {
+                        for __item33 in object::iter(&object::local(&r#sinais, "sinais")) {
                             let mut r#e = Object::Unbound;
-                            r#e = __item34;
+                            r#e = __item33;
                             __out.push(object::cmp_eq(
                                 &object::getattr(&object::local(&r#e, "e"), "code"),
                                 &object::str_("RECURSION_LIMIT"),
@@ -6190,14 +5242,14 @@ fn r#TestMaxIterations__test_estoura_o_teto_sem_nunca_parar_naturalmente(__args:
                     vec![],
                 ),
             ),
-            "unit/test_engine_conversation_loop.py:1430",
+            "unit/test_engine_conversation_loop.py:1220",
             None,
         );
         r#estados = {
             let mut __out = Vec::new();
-            for __item35 in object::iter(&object::local(&r#events, "events")) {
+            for __item34 in object::iter(&object::local(&r#events, "events")) {
                 let mut r#e = Object::Unbound;
-                r#e = __item35;
+                r#e = __item34;
                 if !object::truthy(&object::call(
                     &object::name("builtins.isinstance"),
                     Args::new(
@@ -6225,7 +5277,7 @@ fn r#TestMaxIterations__test_estoura_o_teto_sem_nunca_parar_naturalmente(__args:
                 ),
                 &object::str_("failed"),
             ),
-            "unit/test_engine_conversation_loop.py:1432",
+            "unit/test_engine_conversation_loop.py:1222",
             None,
         );
         object::assert_(
@@ -6239,7 +5291,7 @@ fn r#TestMaxIterations__test_estoura_o_teto_sem_nunca_parar_naturalmente(__args:
                 ),
                 &object::str_("max_iterations"),
             ),
-            "unit/test_engine_conversation_loop.py:1433",
+            "unit/test_engine_conversation_loop.py:1223",
             None,
         );
         Object::None
@@ -6265,7 +5317,7 @@ fn __class_TestMaxIterations() -> Object {
         .clone()
 }
 
-fn r#TestGuardrailDeRepeticao__test_chamadas_identicas_disparam_aviso_diferentes_nao(
+fn r#TestDispatchNormalDeToolCalls__test_mesma_tool_e_args_sao_despachados_a_cada_iteracao(
     __args: Args,
 ) -> Object {
     let mut self__ = __args.bind(0, "self", None);
@@ -6273,16 +5325,14 @@ fn r#TestGuardrailDeRepeticao__test_chamadas_identicas_disparam_aviso_diferentes
     let mut r#ctx = __args.bind(2, "ctx", None);
     object::coroutine(move || {
         let mut r#buscar = Object::Unbound;
-        let mut r#client = Object::Unbound;
-        let mut r#client2 = Object::Unbound;
-        let mut r#eventos2 = Object::Unbound;
+        let mut r#chamadas_executadas = Object::Unbound;
         let mut r#events = Object::Unbound;
         let mut r#on_event = Object::Unbound;
-        let mut r#on_event2 = Object::Unbound;
         let mut r#registry = Object::Unbound;
-        let mut r#repeated_turn = Object::Unbound;
-        let mut r#sinais = Object::Unbound;
-        let mut r#sinais2 = Object::Unbound;
+        let mut r#result = Object::Unbound;
+        let mut r#turns = Object::Unbound;
+        r#chamadas_executadas = object::cell(r#chamadas_executadas.clone());
+        object::cell_set(&r#chamadas_executadas, Object::Int(0));
         r#buscar = object::call(
             &object::call(
                 &object::name("backend.tools.registry.vtool"),
@@ -6300,14 +5350,36 @@ fn r#TestGuardrailDeRepeticao__test_chamadas_identicas_disparam_aviso_diferentes
             Args::new(
                 vec![object::func("buscar", {
                     let r#buscar = r#buscar.clone();
+                    let r#chamadas_executadas = r#chamadas_executadas.clone();
                     let r#ctx = r#ctx.clone();
                     move |__args: Args| -> Object {
                         let r#buscar = r#buscar.clone();
+                        let r#chamadas_executadas = r#chamadas_executadas.clone();
                         let r#ctx = r#ctx.clone();
                         let mut r#query = __args.bind(0, "query", None);
                         let mut r#ctx = __args.bind(1, "ctx", None);
                         object::coroutine(move || {
-                            return object::str_("resultado");
+                            object::cell_set(
+                                &r#chamadas_executadas,
+                                object::add(
+                                    &object::cell_get(
+                                        &r#chamadas_executadas,
+                                        "chamadas_executadas",
+                                    ),
+                                    &Object::Int(1),
+                                ),
+                            );
+                            return object::fstring(vec![
+                                object::str_("resultado-"),
+                                object::format_value(
+                                    &object::cell_get(
+                                        &r#chamadas_executadas,
+                                        "chamadas_executadas",
+                                    ),
+                                    "",
+                                    "",
+                                ),
+                            ]);
                             Object::None
                         })
                     }
@@ -6326,364 +5398,25 @@ fn r#TestGuardrailDeRepeticao__test_chamadas_identicas_disparam_aviso_diferentes
             ],
             vec![],
         ));
-        r#repeated_turn = object::list(vec![object::call(
-            &object::name("tests.chat_fakes.tool_call_chunk"),
-            Args::new(
-                vec![],
-                vec![
-                    ("index", Object::Int(0)),
-                    ("id", object::str_("call_1")),
-                    ("name", object::str_("buscar")),
-                    ("args", object::str_("{\"query\":\"x\"}")),
-                ],
-            ),
-        )]);
-        r#client = object::call(
-            &object::name("tests.chat_fakes.ScriptedChatClient"),
-            Args::new(
-                vec![object::list(vec![
-                    object::local(&r#repeated_turn, "repeated_turn"),
-                    object::local(&r#repeated_turn, "repeated_turn"),
-                    object::local(&r#repeated_turn, "repeated_turn"),
-                    object::list(vec![r#_text_chunk(Args::new(
-                        vec![object::str_("fim")],
-                        vec![],
-                    ))]),
-                ])],
-                vec![],
-            ),
-        );
-        r#events = object::list(vec![]);
-        r#on_event = object::func("on_event", {
-            let r#events = r#events.clone();
-            let r#on_event = r#on_event.clone();
-            move |__args: Args| -> Object {
-                let r#events = r#events.clone();
-                let r#on_event = r#on_event.clone();
-                let mut r#event = __args.bind(0, "event", None);
-                object::coroutine(move || {
-                    object::call_method(
-                        &object::local(&r#events, "events"),
-                        "append",
-                        Args::new(vec![object::local(&r#event, "event")], vec![]),
-                    );
-                    Object::None
-                })
-            }
-        });
-        object::await_(object::call(
-            &object::name("backend.engine.conversation_loop.run_conversation"),
-            Args::new(
-                vec![],
-                vec![
-                    (
-                        "session_store",
-                        object::local(&r#session_store, "session_store"),
-                    ),
-                    ("chat_client", object::local(&r#client, "client")),
-                    ("tool_registry", object::local(&r#registry, "registry")),
-                    ("ctx", object::local(&r#ctx, "ctx")),
-                    ("thread_id", object::str_("thread-1")),
-                    (
-                        "config",
-                        object::call(
-                            &object::name("backend.engine.conversation_loop.LoopConfig"),
-                            Args::new(vec![], vec![]),
-                        ),
-                    ),
-                    ("on_event", object::local(&r#on_event, "on_event")),
-                ],
-            ),
-        ));
-        r#sinais = {
-            let mut __out = Vec::new();
-            for __item36 in object::iter(&object::local(&r#events, "events")) {
-                let mut r#e = Object::Unbound;
-                r#e = __item36;
-                if !object::truthy(&object::call(
-                    &object::name("builtins.isinstance"),
-                    Args::new(
-                        vec![
-                            object::local(&r#e, "e"),
-                            object::name("backend.engine.stream_events.ErrorSignal"),
-                        ],
-                        vec![],
-                    ),
-                )) {
-                    continue;
-                }
-                __out.push(object::local(&r#e, "e"));
-            }
-            object::list(__out)
-        };
-        object::assert_(
-            &object::call(
-                &object::name("builtins.any"),
-                Args::new(
-                    vec![{
-                        let mut __out = Vec::new();
-                        for __item37 in object::iter(&object::local(&r#sinais, "sinais")) {
-                            let mut r#e = Object::Unbound;
-                            r#e = __item37;
-                            __out.push(object::cmp_eq(
-                                &object::getattr(&object::local(&r#e, "e"), "code"),
-                                &object::str_("TOOL_CALL_REPEATED"),
-                            ));
-                        }
-                        object::list(__out)
-                    }],
-                    vec![],
-                ),
-            ),
-            "unit/test_engine_conversation_loop.py:1476",
-            None,
-        );
-        object::assert_(
-            &object::cmp_eq(
-                &{
-                    let mut __out = Vec::new();
-                    for __item38 in object::iter(&object::local(&r#sinais, "sinais")) {
-                        let mut r#e = Object::Unbound;
-                        r#e = __item38;
-                        if !object::truthy(&object::cmp_eq(
-                            &object::getattr(&object::local(&r#e, "e"), "code"),
-                            &object::str_("TOOL_CALL_REPEATED"),
-                        )) {
-                            continue;
-                        }
-                        __out.push(object::getattr(&object::local(&r#e, "e"), "severity"));
-                    }
-                    object::list(__out)
-                },
-                &object::list(vec![object::str_("warning")]),
-            ),
-            "unit/test_engine_conversation_loop.py:1478",
-            None,
-        );
         object::await_(object::call_method(
             &object::local(&r#session_store, "session_store"),
             "create_session",
             Args::new(
-                vec![object::str_("thread-2")],
-                vec![("user_id", object::str_("alice"))],
+                vec![object::str_("thread-repeat")],
+                vec![(
+                    "user_id",
+                    object::getattr(&object::local(&r#ctx, "ctx"), "user_id"),
+                )],
             ),
         ));
-        r#client2 = object::call(
-            &object::name("tests.chat_fakes.ScriptedChatClient"),
-            Args::new(
-                vec![object::list(vec![
-                    object::list(vec![object::call(
-                        &object::name("tests.chat_fakes.tool_call_chunk"),
-                        Args::new(
-                            vec![],
-                            vec![
-                                ("index", Object::Int(0)),
-                                ("id", object::str_("c1")),
-                                ("name", object::str_("buscar")),
-                                ("args", object::str_("{\"query\":\"a\"}")),
-                            ],
-                        ),
-                    )]),
-                    object::list(vec![object::call(
-                        &object::name("tests.chat_fakes.tool_call_chunk"),
-                        Args::new(
-                            vec![],
-                            vec![
-                                ("index", Object::Int(0)),
-                                ("id", object::str_("c2")),
-                                ("name", object::str_("buscar")),
-                                ("args", object::str_("{\"query\":\"b\"}")),
-                            ],
-                        ),
-                    )]),
-                    object::list(vec![object::call(
-                        &object::name("tests.chat_fakes.tool_call_chunk"),
-                        Args::new(
-                            vec![],
-                            vec![
-                                ("index", Object::Int(0)),
-                                ("id", object::str_("c3")),
-                                ("name", object::str_("buscar")),
-                                ("args", object::str_("{\"query\":\"c\"}")),
-                            ],
-                        ),
-                    )]),
-                    object::list(vec![r#_text_chunk(Args::new(
-                        vec![object::str_("fim")],
-                        vec![],
-                    ))]),
-                ])],
-                vec![],
-            ),
-        );
-        r#eventos2 = object::list(vec![]);
-        r#on_event2 = object::func("on_event2", {
-            let r#eventos2 = r#eventos2.clone();
-            let r#on_event2 = r#on_event2.clone();
-            move |__args: Args| -> Object {
-                let r#eventos2 = r#eventos2.clone();
-                let r#on_event2 = r#on_event2.clone();
-                let mut r#event = __args.bind(0, "event", None);
-                object::coroutine(move || {
-                    object::call_method(
-                        &object::local(&r#eventos2, "eventos2"),
-                        "append",
-                        Args::new(vec![object::local(&r#event, "event")], vec![]),
-                    );
-                    Object::None
-                })
-            }
-        });
-        object::await_(object::call(
-            &object::name("backend.engine.conversation_loop.run_conversation"),
-            Args::new(
-                vec![],
-                vec![
-                    (
-                        "session_store",
-                        object::local(&r#session_store, "session_store"),
-                    ),
-                    ("chat_client", object::local(&r#client2, "client2")),
-                    ("tool_registry", object::local(&r#registry, "registry")),
-                    (
-                        "ctx",
-                        object::call(
-                            &object::name("backend.tools.context.ToolContext"),
-                            Args::new(
-                                vec![],
-                                vec![
-                                    ("user_id", object::str_("alice")),
-                                    ("thread_id", object::str_("thread-2")),
-                                ],
-                            ),
-                        ),
-                    ),
-                    ("thread_id", object::str_("thread-2")),
-                    (
-                        "config",
-                        object::call(
-                            &object::name("backend.engine.conversation_loop.LoopConfig"),
-                            Args::new(vec![], vec![]),
-                        ),
-                    ),
-                    ("on_event", object::local(&r#on_event2, "on_event2")),
-                ],
-            ),
-        ));
-        r#sinais2 = {
+        r#turns = {
             let mut __out = Vec::new();
-            for __item39 in object::iter(&object::local(&r#eventos2, "eventos2")) {
-                let mut r#e = Object::Unbound;
-                r#e = __item39;
-                if !object::truthy(&object::call(
-                    &object::name("builtins.isinstance"),
-                    Args::new(
-                        vec![
-                            object::local(&r#e, "e"),
-                            object::name("backend.engine.stream_events.ErrorSignal"),
-                        ],
-                        vec![],
-                    ),
-                )) {
-                    continue;
-                }
-                __out.push(object::local(&r#e, "e"));
-            }
-            object::list(__out)
-        };
-        object::assert_(
-            &object::not(&object::call(
-                &object::name("builtins.any"),
-                Args::new(
-                    vec![{
-                        let mut __out = Vec::new();
-                        for __item40 in object::iter(&object::local(&r#sinais2, "sinais2")) {
-                            let mut r#e = Object::Unbound;
-                            r#e = __item40;
-                            __out.push(object::cmp_eq(
-                                &object::getattr(&object::local(&r#e, "e"), "code"),
-                                &object::str_("TOOL_CALL_REPEATED"),
-                            ));
-                        }
-                        object::list(__out)
-                    }],
-                    vec![],
-                ),
-            )),
-            "unit/test_engine_conversation_loop.py:1520",
-            None,
-        );
-        Object::None
-    })
-}
-
-fn r#TestGuardrailDeRepeticao__test_loop_de_tool_repetida_e_interrompido_com_diagnostico(
-    __args: Args,
-) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#session_store = __args.bind(1, "session_store", None);
-    let mut r#ctx = __args.bind(2, "ctx", None);
-    object::coroutine(move || {
-        let mut r#buscar = Object::Unbound;
-        let mut r#chamadas = Object::Unbound;
-        let mut r#client = Object::Unbound;
-        let mut r#events = Object::Unbound;
-        let mut r#historico = Object::Unbound;
-        let mut r#on_event = Object::Unbound;
-        let mut r#registry = Object::Unbound;
-        let mut r#repetidos = Object::Unbound;
-        let mut r#result = Object::Unbound;
-        r#buscar = object::call(
-            &object::call(
-                &object::name("backend.tools.registry.vtool"),
-                Args::new(
-                    vec![],
-                    vec![(
-                        "extras",
-                        object::call(
-                            &object::name("backend.tools.registry.ToolExtras"),
-                            Args::new(vec![], vec![]),
-                        ),
-                    )],
-                ),
-            ),
-            Args::new(
-                vec![object::func("buscar", {
-                    let r#buscar = r#buscar.clone();
-                    let r#ctx = r#ctx.clone();
-                    move |__args: Args| -> Object {
-                        let r#buscar = r#buscar.clone();
-                        let r#ctx = r#ctx.clone();
-                        let mut r#query = __args.bind(0, "query", None);
-                        let mut r#ctx = __args.bind(1, "ctx", None);
-                        object::coroutine(move || {
-                            return object::str_("resultado");
-                            Object::None
-                        })
-                    }
-                })],
-                vec![],
-            ),
-        );
-        r#registry = object::call(
-            &object::name("backend.tools.registry.ToolRegistry"),
-            Args::new(vec![], vec![]),
-        );
-        r#_register(Args::new(
-            vec![
-                object::local(&r#registry, "registry"),
-                object::str_("buscar"),
-            ],
-            vec![],
-        ));
-        r#chamadas = {
-            let mut __out = Vec::new();
-            for __item41 in object::iter(&object::call(
+            for __item35 in object::iter(&object::call(
                 &object::name("builtins.range"),
-                Args::new(vec![Object::Int(6)], vec![]),
+                Args::new(vec![Object::Int(3)], vec![]),
             )) {
-                let mut r#i = Object::Unbound;
-                r#i = __item41;
+                let mut r#iteration = Object::Unbound;
+                r#iteration = __item35;
                 __out.push(object::list(vec![object::call(
                     &object::name("tests.chat_fakes.tool_call_chunk"),
                     Args::new(
@@ -6693,8 +5426,12 @@ fn r#TestGuardrailDeRepeticao__test_loop_de_tool_repetida_e_interrompido_com_dia
                             (
                                 "id",
                                 object::fstring(vec![
-                                    object::str_("call_"),
-                                    object::format_value(&object::local(&r#i, "i"), "", ""),
+                                    object::str_("call-"),
+                                    object::format_value(
+                                        &object::local(&r#iteration, "iteration"),
+                                        "",
+                                        "",
+                                    ),
                                 ]),
                             ),
                             ("name", object::str_("buscar")),
@@ -6705,22 +5442,7 @@ fn r#TestGuardrailDeRepeticao__test_loop_de_tool_repetida_e_interrompido_com_dia
             }
             object::list(__out)
         };
-        r#client = object::call(
-            &object::name("tests.chat_fakes.ScriptedChatClient"),
-            Args::new(vec![object::local(&r#chamadas, "chamadas")], vec![]),
-        );
         r#events = object::list(vec![]);
-        object::await_(object::call_method(
-            &object::local(&r#session_store, "session_store"),
-            "create_session",
-            Args::new(
-                vec![object::str_("thread-repeated-hard-limit")],
-                vec![(
-                    "user_id",
-                    object::getattr(&object::local(&r#ctx, "ctx"), "user_id"),
-                )],
-            ),
-        ));
         r#on_event = object::func("on_event", {
             let r#events = r#events.clone();
             let r#on_event = r#on_event.clone();
@@ -6747,15 +5469,21 @@ fn r#TestGuardrailDeRepeticao__test_loop_de_tool_repetida_e_interrompido_com_dia
                         "session_store",
                         object::local(&r#session_store, "session_store"),
                     ),
-                    ("chat_client", object::local(&r#client, "client")),
+                    (
+                        "chat_client",
+                        object::call(
+                            &object::name("tests.chat_fakes.ScriptedChatClient"),
+                            Args::new(vec![object::local(&r#turns, "turns")], vec![]),
+                        ),
+                    ),
                     ("tool_registry", object::local(&r#registry, "registry")),
                     ("ctx", object::local(&r#ctx, "ctx")),
-                    ("thread_id", object::str_("thread-repeated-hard-limit")),
+                    ("thread_id", object::str_("thread-repeat")),
                     (
                         "config",
                         object::call(
                             &object::name("backend.engine.conversation_loop.LoopConfig"),
-                            Args::new(vec![], vec![]),
+                            Args::new(vec![], vec![("max_iterations", Object::Int(3))]),
                         ),
                     ),
                     ("on_event", object::local(&r#on_event, "on_event")),
@@ -6765,98 +5493,48 @@ fn r#TestGuardrailDeRepeticao__test_loop_de_tool_repetida_e_interrompido_com_dia
         object::assert_(
             &object::cmp_eq(
                 &object::getattr(&object::local(&r#result, "result"), "stopped_reason"),
-                &object::str_("loop_cap_exceeded"),
+                &object::str_("max_iterations"),
             ),
-            "unit/test_engine_conversation_loop.py:1566",
-            None,
-        );
-        r#repetidos = {
-            let mut __out = Vec::new();
-            for __item42 in object::iter(&object::local(&r#events, "events")) {
-                let mut r#event = Object::Unbound;
-                r#event = __item42;
-                if !object::truthy(&{
-                    let __left = object::call(
-                        &object::name("builtins.isinstance"),
-                        Args::new(
-                            vec![
-                                object::local(&r#event, "event"),
-                                object::name("backend.engine.stream_events.ErrorSignal"),
-                            ],
-                            vec![],
-                        ),
-                    );
-                    if object::truthy(&__left) {
-                        object::cmp_eq(
-                            &object::getattr(&object::local(&r#event, "event"), "code"),
-                            &object::str_("TOOL_CALL_REPEATED"),
-                        )
-                    } else {
-                        __left
-                    }
-                }) {
-                    continue;
-                }
-                __out.push(object::local(&r#event, "event"));
-            }
-            object::list(__out)
-        };
-        object::assert_(
-            &object::local(&r#repetidos, "repetidos"),
-            "unit/test_engine_conversation_loop.py:1572",
+            "unit/test_engine_conversation_loop.py:1267",
             None,
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getattr(
-                    &object::getitem(
-                        &object::local(&r#repetidos, "repetidos"),
-                        &object::neg(&Object::Int(1)),
-                    ),
-                    "severity",
-                ),
-                &object::str_("error"),
+                &object::cell_get(&r#chamadas_executadas, "chamadas_executadas"),
+                &Object::Int(3),
             ),
-            "unit/test_engine_conversation_loop.py:1574",
-            None,
-        );
-        r#historico = object::await_(object::call_method(
-            &object::local(&r#session_store, "session_store"),
-            "get_history",
-            Args::new(vec![object::str_("thread-repeated-hard-limit")], vec![]),
-        ));
-        object::assert_(
-            &object::cmp_eq(
-                &object::call(
-                    &object::name("builtins.len"),
-                    Args::new(vec![object::local(&r#historico, "historico")], vec![]),
-                ),
-                &Object::Int(10),
-            ),
-            "unit/test_engine_conversation_loop.py:1576",
+            "unit/test_engine_conversation_loop.py:1268",
             None,
         );
         object::assert_(
-            &object::call(
-                &object::name("builtins.all"),
+            &object::not(&object::call(
+                &object::name("builtins.any"),
                 Args::new(
                     vec![{
                         let mut __out = Vec::new();
-                        for __item43 in object::iter(&object::local(&r#historico, "historico")) {
-                            let mut r#message = Object::Unbound;
-                            r#message = __item43;
+                        for __item36 in object::iter(&object::local(&r#events, "events")) {
+                            let mut r#event = Object::Unbound;
+                            r#event = __item36;
                             __out.push({
-                                let __left = object::is_not(
-                                    &object::getattr(&object::local(&r#message, "message"), "role"),
-                                    &object::name("backend.vtypes.message.MessageRole.ASSISTANT"),
+                                let __left = object::call(
+                                    &object::name("builtins.isinstance"),
+                                    Args::new(
+                                        vec![
+                                            object::local(&r#event, "event"),
+                                            object::name(
+                                                "backend.engine.stream_events.ErrorSignal",
+                                            ),
+                                        ],
+                                        vec![],
+                                    ),
                                 );
                                 if object::truthy(&__left) {
-                                    __left
-                                } else {
-                                    object::getattr(
-                                        &object::local(&r#message, "message"),
-                                        "tool_calls",
+                                    object::cmp_eq(
+                                        &object::getattr(&object::local(&r#event, "event"), "code"),
+                                        &object::str_("TOOL_CALL_REPEATED"),
                                     )
+                                } else {
+                                    __left
                                 }
                             });
                         }
@@ -6864,29 +5542,40 @@ fn r#TestGuardrailDeRepeticao__test_loop_de_tool_repetida_e_interrompido_com_dia
                     }],
                     vec![],
                 ),
-            ),
-            "unit/test_engine_conversation_loop.py:1577",
+            )),
+            "unit/test_engine_conversation_loop.py:1269",
             None,
         );
         Object::None
     })
 }
 
-fn r#TestGuardrailDeRepeticao__test_discovery_calls_intercaladas_nao_esgotam_o_turno(
+fn r#TestDispatchNormalDeToolCalls__test_tool_de_descoberta_reexecuta_em_chamadas_distintas(
     __args: Args,
 ) -> Object {
     let mut self__ = __args.bind(0, "self", None);
     let mut r#session_store = __args.bind(1, "session_store", None);
     let mut r#ctx = __args.bind(2, "ctx", None);
+    let mut r#monkeypatch = __args.bind(3, "monkeypatch", None);
     object::coroutine(move || {
+        let mut r#chamadas = Object::Unbound;
         let mut r#enable_toolset = Object::Unbound;
-        let mut r#errors = Object::Unbound;
-        let mut r#events = Object::Unbound;
-        let mut r#names = Object::Unbound;
-        let mut r#on_event = Object::Unbound;
         let mut r#registry = Object::Unbound;
         let mut r#result = Object::Unbound;
         let mut r#turns = Object::Unbound;
+        object::call_method(
+            &object::local(&r#monkeypatch, "monkeypatch"),
+            "setattr",
+            Args::new(
+                vec![
+                    object::name("backend.tools.registry.TOOL_REGISTRY"),
+                    object::str_("_tools"),
+                    object::dict(vec![]),
+                ],
+                vec![],
+            ),
+        );
+        r#chamadas = object::list(vec![]);
         r#enable_toolset = object::call(
             &object::call(
                 &object::name("backend.tools.registry.vtool"),
@@ -6903,17 +5592,34 @@ fn r#TestGuardrailDeRepeticao__test_discovery_calls_intercaladas_nao_esgotam_o_t
             ),
             Args::new(
                 vec![object::func("enable_toolset", {
+                    let r#chamadas = r#chamadas.clone();
                     let r#ctx = r#ctx.clone();
                     let r#enable_toolset = r#enable_toolset.clone();
                     move |__args: Args| -> Object {
+                        let r#chamadas = r#chamadas.clone();
                         let r#ctx = r#ctx.clone();
                         let r#enable_toolset = r#enable_toolset.clone();
                         let mut r#name = __args.bind(0, "name", None);
                         let mut r#ctx = __args.bind(1, "ctx", None);
                         object::coroutine(move || {
+                            object::call_method(
+                                &object::local(&r#chamadas, "chamadas"),
+                                "append",
+                                Args::new(vec![object::local(&r#name, "name")], vec![]),
+                            );
                             return object::fstring(vec![
                                 object::str_("enabled:"),
-                                object::format_value(&object::local(&r#name, "name"), "", ""),
+                                object::format_value(
+                                    &object::call(
+                                        &object::name("builtins.len"),
+                                        Args::new(
+                                            vec![object::local(&r#chamadas, "chamadas")],
+                                            vec![],
+                                        ),
+                                    ),
+                                    "",
+                                    "",
+                                ),
                             ]);
                             Object::None
                         })
@@ -6937,31 +5643,21 @@ fn r#TestGuardrailDeRepeticao__test_discovery_calls_intercaladas_nao_esgotam_o_t
             &object::local(&r#session_store, "session_store"),
             "create_session",
             Args::new(
-                vec![object::str_("thread-discovery-cycle")],
+                vec![object::str_("thread-discovery")],
                 vec![(
                     "user_id",
                     object::getattr(&object::local(&r#ctx, "ctx"), "user_id"),
                 )],
             ),
         ));
-        r#names = object::mul(
-            &object::list(vec![
-                object::str_("workspace"),
-                object::str_("context_graph"),
-            ]),
-            &Object::Int(3),
-        );
         r#turns = {
             let mut __out = Vec::new();
-            for __item44 in object::iter(&object::call(
-                &object::name("builtins.enumerate"),
-                Args::new(vec![object::local(&r#names, "names")], vec![]),
+            for __item37 in object::iter(&object::call(
+                &object::name("builtins.range"),
+                Args::new(vec![Object::Int(2)], vec![]),
             )) {
-                let mut r#i = Object::Unbound;
-                let mut r#name = Object::Unbound;
-                let __values45 = object::unpack(&__item44, 2);
-                r#i = __values45[0].clone();
-                r#name = __values45[1].clone();
+                let mut r#iteration = Object::Unbound;
+                r#iteration = __item37;
                 __out.push(object::list(vec![object::call(
                     &object::name("tests.chat_fakes.tool_call_chunk"),
                     Args::new(
@@ -6971,315 +5667,33 @@ fn r#TestGuardrailDeRepeticao__test_discovery_calls_intercaladas_nao_esgotam_o_t
                             (
                                 "id",
                                 object::fstring(vec![
-                                    object::str_("call_"),
-                                    object::format_value(&object::local(&r#i, "i"), "", ""),
+                                    object::str_("call-"),
+                                    object::format_value(
+                                        &object::local(&r#iteration, "iteration"),
+                                        "",
+                                        "",
+                                    ),
                                 ]),
                             ),
                             ("name", object::str_("enable_toolset")),
-                            (
-                                "args",
-                                object::call(
-                                    &object::name("json.dumps"),
-                                    Args::new(
-                                        vec![object::dict(vec![(
-                                            object::str_("name"),
-                                            object::local(&r#name, "name"),
-                                        )])],
-                                        vec![],
-                                    ),
-                                ),
-                            ),
+                            ("args", object::str_("{\"name\":\"workspace\"}")),
                         ],
                     ),
                 )]));
             }
             object::list(__out)
         };
-        r#events = object::list(vec![]);
-        r#on_event = object::func("on_event", {
-            let r#events = r#events.clone();
-            let r#on_event = r#on_event.clone();
-            move |__args: Args| -> Object {
-                let r#events = r#events.clone();
-                let r#on_event = r#on_event.clone();
-                let mut r#event = __args.bind(0, "event", None);
-                object::coroutine(move || {
-                    object::call_method(
-                        &object::local(&r#events, "events"),
-                        "append",
-                        Args::new(vec![object::local(&r#event, "event")], vec![]),
-                    );
-                    Object::None
-                })
-            }
-        });
-        r#result = object::await_(object::call(
-            &object::name("backend.engine.conversation_loop.run_conversation"),
-            Args::new(
-                vec![],
-                vec![
-                    (
-                        "session_store",
-                        object::local(&r#session_store, "session_store"),
-                    ),
-                    (
-                        "chat_client",
-                        object::call(
-                            &object::name("tests.chat_fakes.ScriptedChatClient"),
-                            Args::new(vec![object::local(&r#turns, "turns")], vec![]),
-                        ),
-                    ),
-                    ("tool_registry", object::local(&r#registry, "registry")),
-                    ("ctx", object::local(&r#ctx, "ctx")),
-                    ("thread_id", object::str_("thread-discovery-cycle")),
-                    (
-                        "config",
-                        object::call(
-                            &object::name("backend.engine.conversation_loop.LoopConfig"),
-                            Args::new(vec![], vec![("max_iterations", Object::Int(50))]),
-                        ),
-                    ),
-                    ("on_event", object::local(&r#on_event, "on_event")),
-                ],
-            ),
-        ));
-        object::assert_(
-            &object::cmp_eq(
-                &object::getattr(&object::local(&r#result, "result"), "stopped_reason"),
-                &object::str_("loop_cap_exceeded"),
-            ),
-            "unit/test_engine_conversation_loop.py:1623",
-            None,
-        );
-        r#errors = {
-            let mut __out = Vec::new();
-            for __item46 in object::iter(&object::local(&r#events, "events")) {
-                let mut r#event = Object::Unbound;
-                r#event = __item46;
-                if !object::truthy(&object::call(
-                    &object::name("builtins.isinstance"),
-                    Args::new(
-                        vec![
-                            object::local(&r#event, "event"),
-                            object::name("backend.engine.stream_events.ErrorSignal"),
-                        ],
-                        vec![],
-                    ),
-                )) {
-                    continue;
-                }
-                __out.push(object::local(&r#event, "event"));
-            }
-            object::list(__out)
-        };
-        object::assert_(
-            &object::call(
-                &object::name("builtins.any"),
-                Args::new(
-                    vec![{
-                        let mut __out = Vec::new();
-                        for __item47 in object::iter(&object::local(&r#errors, "errors")) {
-                            let mut r#event = Object::Unbound;
-                            r#event = __item47;
-                            __out.push(object::in_(
-                                &object::str_("discovery call"),
-                                &object::getattr(&object::local(&r#event, "event"), "message"),
-                            ));
-                        }
-                        object::list(__out)
-                    }],
-                    vec![],
-                ),
-            ),
-            "unit/test_engine_conversation_loop.py:1625",
-            None,
-        );
-        Object::None
-    })
-}
-
-fn r#TestGuardrailDeRepeticao__test_tool_de_leitura_repetida_intercalada_e_interrompida(
-    __args: Args,
-) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#session_store = __args.bind(1, "session_store", None);
-    let mut r#ctx = __args.bind(2, "ctx", None);
-    let mut r#monkeypatch = __args.bind(3, "monkeypatch", None);
-    object::coroutine(move || {
-        let mut r#file_read = Object::Unbound;
-        let mut r#i = Object::Unbound;
-        let mut r#list_dir = Object::Unbound;
-        let mut r#registry = Object::Unbound;
-        let mut r#result = Object::Unbound;
-        let mut r#turns = Object::Unbound;
         object::call_method(
-            &object::local(&r#monkeypatch, "monkeypatch"),
-            "setattr",
+            &object::local(&r#turns, "turns"),
+            "append",
             Args::new(
-                vec![
-                    object::name("backend.tools.registry.TOOL_REGISTRY"),
-                    object::str_("_tools"),
-                    object::dict(vec![]),
-                ],
+                vec![object::list(vec![r#_text_chunk(Args::new(
+                    vec![object::str_("fim")],
+                    vec![],
+                ))])],
                 vec![],
             ),
         );
-        r#file_read = object::call(
-            &object::call(
-                &object::name("backend.tools.registry.vtool"),
-                Args::new(
-                    vec![],
-                    vec![(
-                        "extras",
-                        object::call(
-                            &object::name("backend.tools.registry.ToolExtras"),
-                            Args::new(vec![], vec![]),
-                        ),
-                    )],
-                ),
-            ),
-            Args::new(
-                vec![object::func("file_read", {
-                    let r#ctx = r#ctx.clone();
-                    let r#file_read = r#file_read.clone();
-                    move |__args: Args| -> Object {
-                        let r#ctx = r#ctx.clone();
-                        let r#file_read = r#file_read.clone();
-                        let mut r#path = __args.bind(0, "path", None);
-                        let mut r#ctx = __args.bind(1, "ctx", None);
-                        object::coroutine(move || {
-                            return object::fstring(vec![
-                                object::str_("conteúdo:"),
-                                object::format_value(&object::local(&r#path, "path"), "", ""),
-                            ]);
-                            Object::None
-                        })
-                    }
-                })],
-                vec![],
-            ),
-        );
-        r#list_dir = object::call(
-            &object::call(
-                &object::name("backend.tools.registry.vtool"),
-                Args::new(
-                    vec![],
-                    vec![(
-                        "extras",
-                        object::call(
-                            &object::name("backend.tools.registry.ToolExtras"),
-                            Args::new(vec![], vec![]),
-                        ),
-                    )],
-                ),
-            ),
-            Args::new(
-                vec![object::func("list_dir", {
-                    let r#ctx = r#ctx.clone();
-                    let r#list_dir = r#list_dir.clone();
-                    move |__args: Args| -> Object {
-                        let r#ctx = r#ctx.clone();
-                        let r#list_dir = r#list_dir.clone();
-                        let mut r#path = __args.bind(0, "path", None);
-                        let mut r#ctx = __args.bind(1, "ctx", None);
-                        object::coroutine(move || {
-                            return object::fstring(vec![
-                                object::str_("lista:"),
-                                object::format_value(&object::local(&r#path, "path"), "", ""),
-                            ]);
-                            Object::None
-                        })
-                    }
-                })],
-                vec![],
-            ),
-        );
-        r#registry = object::call(
-            &object::name("backend.tools.registry.ToolRegistry"),
-            Args::new(vec![], vec![]),
-        );
-        r#_register(Args::new(
-            vec![
-                object::local(&r#registry, "registry"),
-                object::str_("file_read"),
-            ],
-            vec![],
-        ));
-        r#_register(Args::new(
-            vec![
-                object::local(&r#registry, "registry"),
-                object::str_("list_dir"),
-            ],
-            vec![],
-        ));
-        object::await_(object::call_method(
-            &object::local(&r#session_store, "session_store"),
-            "create_session",
-            Args::new(
-                vec![object::str_("thread-read-cycle")],
-                vec![(
-                    "user_id",
-                    object::getattr(&object::local(&r#ctx, "ctx"), "user_id"),
-                )],
-            ),
-        ));
-        r#turns = object::list(vec![]);
-        for __item48 in object::iter(&object::call(
-            &object::name("builtins.range"),
-            Args::new(vec![Object::Int(6)], vec![]),
-        )) {
-            r#i = __item48;
-            object::call_method(
-                &object::local(&r#turns, "turns"),
-                "append",
-                Args::new(
-                    vec![object::list(vec![object::call(
-                        &object::name("tests.chat_fakes.tool_call_chunk"),
-                        Args::new(
-                            vec![],
-                            vec![
-                                ("index", Object::Int(0)),
-                                (
-                                    "id",
-                                    object::fstring(vec![
-                                        object::str_("read-"),
-                                        object::format_value(&object::local(&r#i, "i"), "", ""),
-                                    ]),
-                                ),
-                                ("name", object::str_("file_read")),
-                                ("args", object::str_("{\"path\":\"AGENTS.md\"}")),
-                            ],
-                        ),
-                    )])],
-                    vec![],
-                ),
-            );
-            object::call_method(
-                &object::local(&r#turns, "turns"),
-                "append",
-                Args::new(
-                    vec![object::list(vec![object::call(
-                        &object::name("tests.chat_fakes.tool_call_chunk"),
-                        Args::new(
-                            vec![],
-                            vec![
-                                ("index", Object::Int(0)),
-                                (
-                                    "id",
-                                    object::fstring(vec![
-                                        object::str_("list-"),
-                                        object::format_value(&object::local(&r#i, "i"), "", ""),
-                                    ]),
-                                ),
-                                ("name", object::str_("list_dir")),
-                                ("args", object::str_("{\"path\":\".\"}")),
-                            ],
-                        ),
-                    )])],
-                    vec![],
-                ),
-            );
-        }
         r#result = object::await_(object::call(
             &object::name("backend.engine.conversation_loop.run_conversation"),
             Args::new(
@@ -7298,12 +5712,12 @@ fn r#TestGuardrailDeRepeticao__test_tool_de_leitura_repetida_intercalada_e_inter
                     ),
                     ("tool_registry", object::local(&r#registry, "registry")),
                     ("ctx", object::local(&r#ctx, "ctx")),
-                    ("thread_id", object::str_("thread-read-cycle")),
+                    ("thread_id", object::str_("thread-discovery")),
                     (
                         "config",
                         object::call(
                             &object::name("backend.engine.conversation_loop.LoopConfig"),
-                            Args::new(vec![], vec![("max_iterations", Object::Int(50))]),
+                            Args::new(vec![], vec![("max_iterations", Object::Int(5))]),
                         ),
                     ),
                 ],
@@ -7312,18 +5726,26 @@ fn r#TestGuardrailDeRepeticao__test_tool_de_leitura_repetida_intercalada_e_inter
         object::assert_(
             &object::cmp_eq(
                 &object::getattr(&object::local(&r#result, "result"), "stopped_reason"),
-                &object::str_("loop_cap_exceeded"),
+                &object::str_("stop"),
             ),
-            "unit/test_engine_conversation_loop.py:1681",
+            "unit/test_engine_conversation_loop.py:1313",
+            None,
+        );
+        object::assert_(
+            &object::cmp_eq(
+                &object::local(&r#chamadas, "chamadas"),
+                &object::list(vec![object::str_("workspace"), object::str_("workspace")]),
+            ),
+            "unit/test_engine_conversation_loop.py:1314",
             None,
         );
         Object::None
     })
 }
 
-fn __class_TestGuardrailDeRepeticao() -> Object {
+fn __class_TestDispatchNormalDeToolCalls() -> Object {
     static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
-    VALUE.get_or_init(|| classes::class("TestGuardrailDeRepeticao", vec![], vec![("test_chamadas_identicas_disparam_aviso_diferentes_nao", object::func("test_chamadas_identicas_disparam_aviso_diferentes_nao", r#TestGuardrailDeRepeticao__test_chamadas_identicas_disparam_aviso_diferentes_nao)), ("test_loop_de_tool_repetida_e_interrompido_com_diagnostico", object::func("test_loop_de_tool_repetida_e_interrompido_com_diagnostico", r#TestGuardrailDeRepeticao__test_loop_de_tool_repetida_e_interrompido_com_diagnostico)), ("test_discovery_calls_intercaladas_nao_esgotam_o_turno", object::func("test_discovery_calls_intercaladas_nao_esgotam_o_turno", r#TestGuardrailDeRepeticao__test_discovery_calls_intercaladas_nao_esgotam_o_turno)), ("test_tool_de_leitura_repetida_intercalada_e_interrompida", object::func("test_tool_de_leitura_repetida_intercalada_e_interrompida", r#TestGuardrailDeRepeticao__test_tool_de_leitura_repetida_intercalada_e_interrompida))])).clone()
+    VALUE.get_or_init(|| classes::class("TestDispatchNormalDeToolCalls", vec![], vec![("test_mesma_tool_e_args_sao_despachados_a_cada_iteracao", object::func("test_mesma_tool_e_args_sao_despachados_a_cada_iteracao", r#TestDispatchNormalDeToolCalls__test_mesma_tool_e_args_sao_despachados_a_cada_iteracao)), ("test_tool_de_descoberta_reexecuta_em_chamadas_distintas", object::func("test_tool_de_descoberta_reexecuta_em_chamadas_distintas", r#TestDispatchNormalDeToolCalls__test_tool_de_descoberta_reexecuta_em_chamadas_distintas))])).clone()
 }
 
 fn r#TestToolCallsSequenciais__test_chama_tool_depois_para_no_turno_seguinte(
@@ -7443,7 +5865,7 @@ fn r#TestToolCallsSequenciais__test_chama_tool_depois_para_no_turno_seguinte(
                 &object::getattr(&object::local(&r#result, "result"), "stopped_reason"),
                 &object::str_("stop"),
             ),
-            "unit/test_engine_conversation_loop.py:1722",
+            "unit/test_engine_conversation_loop.py:1355",
             None,
         );
         object::assert_(
@@ -7451,7 +5873,7 @@ fn r#TestToolCallsSequenciais__test_chama_tool_depois_para_no_turno_seguinte(
                 &object::getattr(&object::local(&r#result, "result"), "final_message"),
                 &Object::None,
             ),
-            "unit/test_engine_conversation_loop.py:1723",
+            "unit/test_engine_conversation_loop.py:1356",
             None,
         );
         object::assert_(
@@ -7463,7 +5885,7 @@ fn r#TestToolCallsSequenciais__test_chama_tool_depois_para_no_turno_seguinte(
                 ),
                 &object::str_("a soma é 3"),
             ),
-            "unit/test_engine_conversation_loop.py:1724",
+            "unit/test_engine_conversation_loop.py:1357",
             None,
         );
         object::assert_(
@@ -7471,7 +5893,7 @@ fn r#TestToolCallsSequenciais__test_chama_tool_depois_para_no_turno_seguinte(
                 &object::getattr(&object::local(&r#client, "client"), "chamadas"),
                 &Object::Int(2),
             ),
-            "unit/test_engine_conversation_loop.py:1725",
+            "unit/test_engine_conversation_loop.py:1358",
             None,
         );
         r#historico = object::await_(object::call_method(
@@ -7496,7 +5918,7 @@ fn r#TestToolCallsSequenciais__test_chama_tool_depois_para_no_turno_seguinte(
                 ),
                 &object::str_("somar"),
             ),
-            "unit/test_engine_conversation_loop.py:1728",
+            "unit/test_engine_conversation_loop.py:1361",
             None,
         );
         object::assert_(
@@ -7513,7 +5935,7 @@ fn r#TestToolCallsSequenciais__test_chama_tool_depois_para_no_turno_seguinte(
                 ),
                 &object::str_("tool"),
             ),
-            "unit/test_engine_conversation_loop.py:1729",
+            "unit/test_engine_conversation_loop.py:1362",
             None,
         );
         object::assert_(
@@ -7525,7 +5947,7 @@ fn r#TestToolCallsSequenciais__test_chama_tool_depois_para_no_turno_seguinte(
                 ),
                 &object::str_("3"),
             ),
-            "unit/test_engine_conversation_loop.py:1730",
+            "unit/test_engine_conversation_loop.py:1363",
             None,
         );
         object::assert_(
@@ -7537,7 +5959,7 @@ fn r#TestToolCallsSequenciais__test_chama_tool_depois_para_no_turno_seguinte(
                 ),
                 &object::str_("a soma é 3"),
             ),
-            "unit/test_engine_conversation_loop.py:1731",
+            "unit/test_engine_conversation_loop.py:1364",
             None,
         );
         Object::None
@@ -7723,7 +6145,7 @@ fn r#TestToolCallsParalelos__test_duas_tools_nao_destrutivas_executam_e_retornam
                 &object::getattr(&object::local(&r#result, "result"), "stopped_reason"),
                 &object::str_("stop"),
             ),
-            "unit/test_engine_conversation_loop.py:1773",
+            "unit/test_engine_conversation_loop.py:1406",
             None,
         );
         r#historico = object::await_(object::call_method(
@@ -7733,9 +6155,9 @@ fn r#TestToolCallsParalelos__test_duas_tools_nao_destrutivas_executam_e_retornam
         ));
         r#resultados_tool = {
             let mut __out = Vec::new();
-            for __item49 in object::iter(&object::local(&r#historico, "historico")) {
+            for __item38 in object::iter(&object::local(&r#historico, "historico")) {
                 let mut r#m = Object::Unbound;
-                r#m = __item49;
+                r#m = __item38;
                 if !object::truthy(&object::cmp_eq(
                     &object::getattr(&object::getattr(&object::local(&r#m, "m"), "role"), "value"),
                     &object::str_("tool"),
@@ -7761,7 +6183,7 @@ fn r#TestToolCallsParalelos__test_duas_tools_nao_destrutivas_executam_e_retornam
                 ),
                 &object::set(vec![object::str_("conteudo-a"), object::str_("conteudo-b")]),
             ),
-            "unit/test_engine_conversation_loop.py:1776",
+            "unit/test_engine_conversation_loop.py:1409",
             None,
         );
         Object::None
@@ -7946,7 +6368,7 @@ fn r#TestHitl__test_lote_misto_com_uma_tool_sensivel_pausa_sem_executar_nenhuma(
                 &object::getattr(&object::local(&r#result, "result"), "stopped_reason"),
                 &object::str_("interrupted"),
             ),
-            "unit/test_engine_conversation_loop.py:1828",
+            "unit/test_engine_conversation_loop.py:1461",
             None,
         );
         r#historico = object::await_(object::call_method(
@@ -7958,9 +6380,9 @@ fn r#TestHitl__test_lote_misto_com_uma_tool_sensivel_pausa_sem_executar_nenhuma(
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item50 in object::iter(&object::local(&r#historico, "historico")) {
+                    for __item39 in object::iter(&object::local(&r#historico, "historico")) {
                         let mut r#m = Object::Unbound;
-                        r#m = __item50;
+                        r#m = __item39;
                         __out.push(object::getattr(
                             &object::getattr(&object::local(&r#m, "m"), "role"),
                             "value",
@@ -7970,7 +6392,7 @@ fn r#TestHitl__test_lote_misto_com_uma_tool_sensivel_pausa_sem_executar_nenhuma(
                 },
                 &object::list(vec![object::str_("assistant")]),
             ),
-            "unit/test_engine_conversation_loop.py:1832",
+            "unit/test_engine_conversation_loop.py:1465",
             None,
         );
         object::assert_(
@@ -7990,7 +6412,7 @@ fn r#TestHitl__test_lote_misto_com_uma_tool_sensivel_pausa_sem_executar_nenhuma(
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_engine_conversation_loop.py:1833",
+            "unit/test_engine_conversation_loop.py:1466",
             None,
         );
         Object::None
@@ -8100,7 +6522,7 @@ fn r#TestHitl__test_sem_should_require_approval_nunca_pausa(__args: Args) -> Obj
                 &object::getattr(&object::local(&r#result, "result"), "stopped_reason"),
                 &object::str_("stop"),
             ),
-            "unit/test_engine_conversation_loop.py:1864",
+            "unit/test_engine_conversation_loop.py:1497",
             None,
         );
         object::assert_(
@@ -8108,7 +6530,7 @@ fn r#TestHitl__test_sem_should_require_approval_nunca_pausa(__args: Args) -> Obj
                 &object::getattr(&object::local(&r#client, "client"), "chamadas"),
                 &Object::Int(2),
             ),
-            "unit/test_engine_conversation_loop.py:1865",
+            "unit/test_engine_conversation_loop.py:1498",
             None,
         );
         Object::None
@@ -8118,6 +6540,196 @@ fn r#TestHitl__test_sem_should_require_approval_nunca_pausa(__args: Args) -> Obj
 fn __class_TestHitl() -> Object {
     static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
     VALUE.get_or_init(|| classes::class("TestHitl", vec![], vec![("test_lote_misto_com_uma_tool_sensivel_pausa_sem_executar_nenhuma", object::func("test_lote_misto_com_uma_tool_sensivel_pausa_sem_executar_nenhuma", r#TestHitl__test_lote_misto_com_uma_tool_sensivel_pausa_sem_executar_nenhuma)), ("test_sem_should_require_approval_nunca_pausa", object::func("test_sem_should_require_approval_nunca_pausa", r#TestHitl__test_sem_should_require_approval_nunca_pausa))])).clone()
+}
+
+fn r#TestEmissaoDeEventos__test_texto_e_emitido_antes_de_o_provider_encerrar_stream(
+    __args: Args,
+) -> Object {
+    let mut self__ = __args.bind(0, "self", None);
+    let mut r#session_store = __args.bind(1, "session_store", None);
+    let mut r#ctx = __args.bind(2, "ctx", None);
+    object::coroutine(move || {
+        let mut r#StreamingChatClient = Object::Unbound;
+        let mut r#events = Object::Unbound;
+        let mut r#on_event = Object::Unbound;
+        r#events = object::list(vec![]);
+        r#on_event = object::func("on_event", {
+            let r#events = r#events.clone();
+            let r#on_event = r#on_event.clone();
+            move |__args: Args| -> Object {
+                let r#events = r#events.clone();
+                let r#on_event = r#on_event.clone();
+                let mut r#event = __args.bind(0, "event", None);
+                object::coroutine(move || {
+                    object::call_method(
+                        &object::local(&r#events, "events"),
+                        "append",
+                        Args::new(vec![object::local(&r#event, "event")], vec![]),
+                    );
+                    Object::None
+                })
+            }
+        });
+        r#StreamingChatClient = classes::class(
+            "StreamingChatClient",
+            vec![],
+            vec![
+                (
+                    "astream",
+                    object::func("astream", {
+                        let r#events = r#events.clone();
+                        let self__ = self__.clone();
+                        move |__args: Args| -> Object {
+                            let r#events = r#events.clone();
+                            let self__ = self__.clone();
+                            let mut self__ = __args.bind(0, "self", None);
+                            let mut r#messages = __args.bind(1, "messages", None);
+                            let mut r#tools =
+                                __args.bind(18446744073709551615, "tools", Some(Object::None));
+                            let mut r#temperature = __args.bind(
+                                18446744073709551615,
+                                "temperature",
+                                Some(Object::None),
+                            );
+                            let mut r#max_tokens =
+                                __args.bind(18446744073709551615, "max_tokens", Some(Object::None));
+                            object::generator(move |__yield| {
+                                __yield.send(r#_text_chunk(Args::new(
+                                    vec![object::str_("progresso")],
+                                    vec![],
+                                )));
+                                object::assert_(
+                                    &object::in_(
+                                        &object::call(
+                                            &object::name(
+                                                "backend.engine.stream_events.MessageChunk",
+                                            ),
+                                            Args::new(
+                                                vec![],
+                                                vec![("content", object::str_("progresso"))],
+                                            ),
+                                        ),
+                                        &object::local(&r#events, "events"),
+                                    ),
+                                    "unit/test_engine_conversation_loop.py:1520",
+                                    None,
+                                );
+                                __yield.send(r#_text_chunk(Args::new(
+                                    vec![object::str_(" concluído")],
+                                    vec![],
+                                )));
+                                Object::None
+                            })
+                        }
+                    }),
+                ),
+                (
+                    "agenerate",
+                    object::func("agenerate", {
+                        let self__ = self__.clone();
+                        move |__args: Args| -> Object {
+                            let self__ = self__.clone();
+                            let mut self__ = __args.bind(0, "self", None);
+                            let mut r#messages = __args.bind(1, "messages", None);
+                            let mut r#tools =
+                                __args.bind(18446744073709551615, "tools", Some(Object::None));
+                            let mut r#temperature = __args.bind(
+                                18446744073709551615,
+                                "temperature",
+                                Some(Object::None),
+                            );
+                            let mut r#max_tokens =
+                                __args.bind(18446744073709551615, "max_tokens", Some(Object::None));
+                            object::coroutine(move || {
+                                object::raise(object::call(
+                                    &object::name("builtins.AssertionError"),
+                                    Args::new(
+                                        vec![object::str_("run_conversation deve usar astream")],
+                                        vec![],
+                                    ),
+                                ));
+                                Object::None
+                            })
+                        }
+                    }),
+                ),
+            ],
+        );
+        object::await_(object::call(
+            &object::name("backend.engine.conversation_loop.run_conversation"),
+            Args::new(
+                vec![],
+                vec![
+                    (
+                        "session_store",
+                        object::local(&r#session_store, "session_store"),
+                    ),
+                    (
+                        "chat_client",
+                        object::call(
+                            &object::local(&r#StreamingChatClient, "StreamingChatClient"),
+                            Args::new(vec![], vec![]),
+                        ),
+                    ),
+                    (
+                        "tool_registry",
+                        object::call(
+                            &object::name("backend.tools.registry.ToolRegistry"),
+                            Args::new(vec![], vec![]),
+                        ),
+                    ),
+                    ("ctx", object::local(&r#ctx, "ctx")),
+                    ("thread_id", object::str_("thread-1")),
+                    (
+                        "config",
+                        object::call(
+                            &object::name("backend.engine.conversation_loop.LoopConfig"),
+                            Args::new(vec![], vec![]),
+                        ),
+                    ),
+                    ("on_event", object::local(&r#on_event, "on_event")),
+                ],
+            ),
+        ));
+        object::assert_(
+            &object::cmp_eq(
+                &{
+                    let mut __out = Vec::new();
+                    for __item40 in object::iter(&object::local(&r#events, "events")) {
+                        let mut r#event = Object::Unbound;
+                        r#event = __item40;
+                        if !object::truthy(&object::call(
+                            &object::name("builtins.isinstance"),
+                            Args::new(
+                                vec![
+                                    object::local(&r#event, "event"),
+                                    object::name("backend.engine.stream_events.MessageChunk"),
+                                ],
+                                vec![],
+                            ),
+                        )) {
+                            continue;
+                        }
+                        __out.push(object::local(&r#event, "event"));
+                    }
+                    object::list(__out)
+                },
+                &object::list(vec![
+                    object::call(
+                        &object::name("backend.engine.stream_events.MessageChunk"),
+                        Args::new(vec![], vec![("content", object::str_("progresso"))]),
+                    ),
+                    object::call(
+                        &object::name("backend.engine.stream_events.MessageChunk"),
+                        Args::new(vec![], vec![("content", object::str_(" concluído"))]),
+                    ),
+                ]),
+            ),
+            "unit/test_engine_conversation_loop.py:1543",
+            None,
+        );
+        Object::None
+    })
 }
 
 fn r#TestEmissaoDeEventos__test_reasoning_emite_estado_autoritativo_do_turno(
@@ -8195,9 +6807,9 @@ fn r#TestEmissaoDeEventos__test_reasoning_emite_estado_autoritativo_do_turno(
         ));
         r#states = {
             let mut __out = Vec::new();
-            for __item51 in object::iter(&object::local(&r#events, "events")) {
+            for __item41 in object::iter(&object::local(&r#events, "events")) {
                 let mut r#event = Object::Unbound;
-                r#event = __item51;
+                r#event = __item41;
                 if !object::truthy(&object::call(
                     &object::name("builtins.isinstance"),
                     Args::new(
@@ -8220,9 +6832,9 @@ fn r#TestEmissaoDeEventos__test_reasoning_emite_estado_autoritativo_do_turno(
                 Args::new(
                     vec![{
                         let mut __out = Vec::new();
-                        for __item52 in object::iter(&object::local(&r#states, "states")) {
+                        for __item42 in object::iter(&object::local(&r#states, "states")) {
                             let mut r#state = Object::Unbound;
-                            r#state = __item52;
+                            r#state = __item42;
                             __out.push(object::cmp_eq(
                                 &object::getattr(&object::local(&r#state, "state"), "phase"),
                                 &object::str_("reasoning"),
@@ -8233,7 +6845,7 @@ fn r#TestEmissaoDeEventos__test_reasoning_emite_estado_autoritativo_do_turno(
                     vec![],
                 ),
             ),
-            "unit/test_engine_conversation_loop.py:1889",
+            "unit/test_engine_conversation_loop.py:1568",
             None,
         );
         Object::None
@@ -8310,9 +6922,9 @@ fn r#TestEmissaoDeEventos__test_token_e_message_break_emitidos_na_ordem(__args: 
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item53 in object::iter(&object::local(&r#events, "events")) {
+                    for __item43 in object::iter(&object::local(&r#events, "events")) {
                         let mut r#event = Object::Unbound;
-                        r#event = __item53;
+                        r#event = __item43;
                         if !object::truthy(&object::call(
                             &object::name("builtins.isinstance"),
                             Args::new(
@@ -8347,7 +6959,7 @@ fn r#TestEmissaoDeEventos__test_token_e_message_break_emitidos_na_ordem(__args: 
                     ),
                 ]),
             ),
-            "unit/test_engine_conversation_loop.py:1912",
+            "unit/test_engine_conversation_loop.py:1591",
             None,
         );
         Object::None
@@ -8486,9 +7098,9 @@ fn r#TestEmissaoDeEventos__test_tool_result_emitido_apos_execucao(__args: Args) 
         ));
         r#resultados_tool = {
             let mut __out = Vec::new();
-            for __item54 in object::iter(&object::local(&r#events, "events")) {
+            for __item44 in object::iter(&object::local(&r#events, "events")) {
                 let mut r#e = Object::Unbound;
-                r#e = __item54;
+                r#e = __item44;
                 if !object::truthy(&object::call(
                     &object::name("builtins.isinstance"),
                     Args::new(
@@ -8520,7 +7132,7 @@ fn r#TestEmissaoDeEventos__test_tool_result_emitido_apos_execucao(__args: Args) 
                     ),
                 )]),
             ),
-            "unit/test_engine_conversation_loop.py:1964",
+            "unit/test_engine_conversation_loop.py:1643",
             None,
         );
         Object::None
@@ -8659,9 +7271,9 @@ fn r#TestEmissaoDeEventos__test_hitl_requested_emitido_com_argumentos_da_tool(
         ));
         r#hitl_eventos = {
             let mut __out = Vec::new();
-            for __item55 in object::iter(&object::local(&r#events, "events")) {
+            for __item45 in object::iter(&object::local(&r#events, "events")) {
                 let mut r#e = Object::Unbound;
-                r#e = __item55;
+                r#e = __item45;
                 if !object::truthy(&object::call(
                     &object::name("builtins.isinstance"),
                     Args::new(
@@ -8686,7 +7298,7 @@ fn r#TestEmissaoDeEventos__test_hitl_requested_emitido_com_argumentos_da_tool(
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_engine_conversation_loop.py:2004",
+            "unit/test_engine_conversation_loop.py:1683",
             None,
         );
         object::assert_(
@@ -8700,7 +7312,7 @@ fn r#TestEmissaoDeEventos__test_hitl_requested_emitido_com_argumentos_da_tool(
                 ),
                 &object::str_("escrever"),
             ),
-            "unit/test_engine_conversation_loop.py:2005",
+            "unit/test_engine_conversation_loop.py:1684",
             None,
         );
         object::assert_(
@@ -8714,7 +7326,7 @@ fn r#TestEmissaoDeEventos__test_hitl_requested_emitido_com_argumentos_da_tool(
                 ),
                 &object::str_("{}"),
             ),
-            "unit/test_engine_conversation_loop.py:2006",
+            "unit/test_engine_conversation_loop.py:1685",
             None,
         );
         object::assert_(
@@ -8725,7 +7337,7 @@ fn r#TestEmissaoDeEventos__test_hitl_requested_emitido_com_argumentos_da_tool(
                 ),
                 "interrupt_id",
             ),
-            "unit/test_engine_conversation_loop.py:2007",
+            "unit/test_engine_conversation_loop.py:1686",
             None,
         );
         Object::None
@@ -8850,7 +7462,7 @@ fn r#TestEmissaoDeEventos__test_write_terminal_preserva_entrada_bruta_ao_aprovar
         ));
         object::assert_(
             &object::is_not(&object::local(&r#pending, "pending"), &Object::None),
-            "unit/test_engine_conversation_loop.py:2054",
+            "unit/test_engine_conversation_loop.py:1733",
             None,
         );
         object::assert_(
@@ -8861,7 +7473,7 @@ fn r#TestEmissaoDeEventos__test_write_terminal_preserva_entrada_bruta_ao_aprovar
                     Args::new(vec![object::local(&r#pending, "pending")], vec![]),
                 ),
             ),
-            "unit/test_engine_conversation_loop.py:2055",
+            "unit/test_engine_conversation_loop.py:1734",
             None,
         );
         object::assert_(
@@ -8872,9 +7484,9 @@ fn r#TestEmissaoDeEventos__test_write_terminal_preserva_entrada_bruta_ao_aprovar
                     Args::new(
                         vec![{
                             let mut __out = Vec::new();
-                            for __item56 in object::iter(&object::local(&r#history, "history")) {
+                            for __item46 in object::iter(&object::local(&r#history, "history")) {
                                 let mut r#message = Object::Unbound;
-                                r#message = __item56;
+                                r#message = __item46;
                                 __out.push(object::call_method(
                                     &object::local(&r#message, "message"),
                                     "to_dict",
@@ -8887,7 +7499,7 @@ fn r#TestEmissaoDeEventos__test_write_terminal_preserva_entrada_bruta_ao_aprovar
                     ),
                 ),
             ),
-            "unit/test_engine_conversation_loop.py:2056",
+            "unit/test_engine_conversation_loop.py:1735",
             None,
         );
         object::assert_(
@@ -8898,7 +7510,7 @@ fn r#TestEmissaoDeEventos__test_write_terminal_preserva_entrada_bruta_ao_aprovar
                 ),
                 &object::str_("<redacted>"),
             ),
-            "unit/test_engine_conversation_loop.py:2057",
+            "unit/test_engine_conversation_loop.py:1736",
             None,
         );
         r#chamadas = object::list(vec![]);
@@ -9007,7 +7619,7 @@ fn r#TestEmissaoDeEventos__test_write_terminal_preserva_entrada_bruta_ao_aprovar
                     ],
                 ),
             )),
-            "unit/test_engine_conversation_loop.py:2081",
+            "unit/test_engine_conversation_loop.py:1760",
             None,
         );
         object::assert_(
@@ -9022,7 +7634,7 @@ fn r#TestEmissaoDeEventos__test_write_terminal_preserva_entrada_bruta_ao_aprovar
                     (object::str_("request_id"), object::str_("req-1")),
                 ])]),
             ),
-            "unit/test_engine_conversation_loop.py:2089",
+            "unit/test_engine_conversation_loop.py:1768",
             None,
         );
         Object::None
@@ -9170,9 +7782,9 @@ fn r#TestEmissaoDeEventos__test_tool_call_started_e_activity_emitidos_antes_e_de
         ));
         r#started = {
             let mut __out = Vec::new();
-            for __item57 in object::iter(&object::local(&r#events, "events")) {
+            for __item47 in object::iter(&object::local(&r#events, "events")) {
                 let mut r#e = Object::Unbound;
-                r#e = __item57;
+                r#e = __item47;
                 if !object::truthy(&object::call(
                     &object::name("builtins.isinstance"),
                     Args::new(
@@ -9208,14 +7820,14 @@ fn r#TestEmissaoDeEventos__test_tool_call_started_e_activity_emitidos_antes_e_de
                     ),
                 )]),
             ),
-            "unit/test_engine_conversation_loop.py:2141",
+            "unit/test_engine_conversation_loop.py:1820",
             None,
         );
         r#activities = {
             let mut __out = Vec::new();
-            for __item58 in object::iter(&object::local(&r#events, "events")) {
+            for __item48 in object::iter(&object::local(&r#events, "events")) {
                 let mut r#e = Object::Unbound;
-                r#e = __item58;
+                r#e = __item48;
                 if !object::truthy(&object::call(
                     &object::name("builtins.isinstance"),
                     Args::new(
@@ -9240,7 +7852,7 @@ fn r#TestEmissaoDeEventos__test_tool_call_started_e_activity_emitidos_antes_e_de
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_engine_conversation_loop.py:2154",
+            "unit/test_engine_conversation_loop.py:1833",
             None,
         );
         object::assert_(
@@ -9251,7 +7863,7 @@ fn r#TestEmissaoDeEventos__test_tool_call_started_e_activity_emitidos_antes_e_de
                 ),
                 &Object::None,
             ),
-            "unit/test_engine_conversation_loop.py:2155",
+            "unit/test_engine_conversation_loop.py:1834",
             None,
         );
         object::assert_(
@@ -9262,15 +7874,15 @@ fn r#TestEmissaoDeEventos__test_tool_call_started_e_activity_emitidos_antes_e_de
                 ),
                 &Object::None,
             ),
-            "unit/test_engine_conversation_loop.py:2156",
+            "unit/test_engine_conversation_loop.py:1835",
             None,
         );
         object::assert_(
             &object::not(&{
                 let mut __out = Vec::new();
-                for __item59 in object::iter(&object::local(&r#events, "events")) {
+                for __item49 in object::iter(&object::local(&r#events, "events")) {
                     let mut r#e = Object::Unbound;
-                    r#e = __item59;
+                    r#e = __item49;
                     if !object::truthy(&object::call(
                         &object::name("builtins.isinstance"),
                         Args::new(
@@ -9287,7 +7899,7 @@ fn r#TestEmissaoDeEventos__test_tool_call_started_e_activity_emitidos_antes_e_de
                 }
                 object::list(__out)
             }),
-            "unit/test_engine_conversation_loop.py:2159",
+            "unit/test_engine_conversation_loop.py:1838",
             None,
         );
         Object::None
@@ -9423,9 +8035,9 @@ fn r#TestEmissaoDeEventos__test_tool_com_invalidates_emite_workbench_invalidate(
         ));
         r#invalidates = {
             let mut __out = Vec::new();
-            for __item60 in object::iter(&object::local(&r#events, "events")) {
+            for __item50 in object::iter(&object::local(&r#events, "events")) {
                 let mut r#e = Object::Unbound;
-                r#e = __item60;
+                r#e = __item50;
                 if !object::truthy(&object::call(
                     &object::name("builtins.isinstance"),
                     Args::new(
@@ -9459,7 +8071,7 @@ fn r#TestEmissaoDeEventos__test_tool_com_invalidates_emite_workbench_invalidate(
                     ),
                 )]),
             ),
-            "unit/test_engine_conversation_loop.py:2197",
+            "unit/test_engine_conversation_loop.py:1876",
             None,
         );
         Object::None
@@ -9468,7 +8080,7 @@ fn r#TestEmissaoDeEventos__test_tool_com_invalidates_emite_workbench_invalidate(
 
 fn __class_TestEmissaoDeEventos() -> Object {
     static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
-    VALUE.get_or_init(|| classes::class("TestEmissaoDeEventos", vec![], vec![("test_reasoning_emite_estado_autoritativo_do_turno", object::func("test_reasoning_emite_estado_autoritativo_do_turno", r#TestEmissaoDeEventos__test_reasoning_emite_estado_autoritativo_do_turno)), ("test_token_e_message_break_emitidos_na_ordem", object::func("test_token_e_message_break_emitidos_na_ordem", r#TestEmissaoDeEventos__test_token_e_message_break_emitidos_na_ordem)), ("test_tool_result_emitido_apos_execucao", object::func("test_tool_result_emitido_apos_execucao", r#TestEmissaoDeEventos__test_tool_result_emitido_apos_execucao)), ("test_hitl_requested_emitido_com_argumentos_da_tool", object::func("test_hitl_requested_emitido_com_argumentos_da_tool", r#TestEmissaoDeEventos__test_hitl_requested_emitido_com_argumentos_da_tool)), ("test_write_terminal_preserva_entrada_bruta_ao_aprovar", object::func("test_write_terminal_preserva_entrada_bruta_ao_aprovar", r#TestEmissaoDeEventos__test_write_terminal_preserva_entrada_bruta_ao_aprovar)), ("test_tool_call_started_e_activity_emitidos_antes_e_depois", object::func("test_tool_call_started_e_activity_emitidos_antes_e_depois", r#TestEmissaoDeEventos__test_tool_call_started_e_activity_emitidos_antes_e_depois)), ("test_tool_com_invalidates_emite_workbench_invalidate", object::func("test_tool_com_invalidates_emite_workbench_invalidate", r#TestEmissaoDeEventos__test_tool_com_invalidates_emite_workbench_invalidate))])).clone()
+    VALUE.get_or_init(|| classes::class("TestEmissaoDeEventos", vec![], vec![("test_texto_e_emitido_antes_de_o_provider_encerrar_stream", object::func("test_texto_e_emitido_antes_de_o_provider_encerrar_stream", r#TestEmissaoDeEventos__test_texto_e_emitido_antes_de_o_provider_encerrar_stream)), ("test_reasoning_emite_estado_autoritativo_do_turno", object::func("test_reasoning_emite_estado_autoritativo_do_turno", r#TestEmissaoDeEventos__test_reasoning_emite_estado_autoritativo_do_turno)), ("test_token_e_message_break_emitidos_na_ordem", object::func("test_token_e_message_break_emitidos_na_ordem", r#TestEmissaoDeEventos__test_token_e_message_break_emitidos_na_ordem)), ("test_tool_result_emitido_apos_execucao", object::func("test_tool_result_emitido_apos_execucao", r#TestEmissaoDeEventos__test_tool_result_emitido_apos_execucao)), ("test_hitl_requested_emitido_com_argumentos_da_tool", object::func("test_hitl_requested_emitido_com_argumentos_da_tool", r#TestEmissaoDeEventos__test_hitl_requested_emitido_com_argumentos_da_tool)), ("test_write_terminal_preserva_entrada_bruta_ao_aprovar", object::func("test_write_terminal_preserva_entrada_bruta_ao_aprovar", r#TestEmissaoDeEventos__test_write_terminal_preserva_entrada_bruta_ao_aprovar)), ("test_tool_call_started_e_activity_emitidos_antes_e_depois", object::func("test_tool_call_started_e_activity_emitidos_antes_e_depois", r#TestEmissaoDeEventos__test_tool_call_started_e_activity_emitidos_antes_e_depois)), ("test_tool_com_invalidates_emite_workbench_invalidate", object::func("test_tool_com_invalidates_emite_workbench_invalidate", r#TestEmissaoDeEventos__test_tool_com_invalidates_emite_workbench_invalidate))])).clone()
 }
 
 fn r#TestArgsPreview__test_campo_semantico_vira_preview_no_inicio_e_no_fim(__args: Args) -> Object {
@@ -9593,9 +8205,9 @@ fn r#TestArgsPreview__test_campo_semantico_vira_preview_no_inicio_e_no_fim(__arg
         ));
         r#activities = {
             let mut __out = Vec::new();
-            for __item61 in object::iter(&object::local(&r#events, "events")) {
+            for __item51 in object::iter(&object::local(&r#events, "events")) {
                 let mut r#e = Object::Unbound;
-                r#e = __item61;
+                r#e = __item51;
                 if !object::truthy(&object::call(
                     &object::name("builtins.isinstance"),
                     Args::new(
@@ -9620,7 +8232,7 @@ fn r#TestArgsPreview__test_campo_semantico_vira_preview_no_inicio_e_no_fim(__arg
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_engine_conversation_loop.py:2249",
+            "unit/test_engine_conversation_loop.py:1928",
             None,
         );
         object::assert_(
@@ -9631,7 +8243,7 @@ fn r#TestArgsPreview__test_campo_semantico_vira_preview_no_inicio_e_no_fim(__arg
                 ),
                 &object::str_("backend/auth.py"),
             ),
-            "unit/test_engine_conversation_loop.py:2250",
+            "unit/test_engine_conversation_loop.py:1929",
             None,
         );
         object::assert_(
@@ -9642,7 +8254,7 @@ fn r#TestArgsPreview__test_campo_semantico_vira_preview_no_inicio_e_no_fim(__arg
                 ),
                 &object::str_("backend/auth.py"),
             ),
-            "unit/test_engine_conversation_loop.py:2251",
+            "unit/test_engine_conversation_loop.py:1930",
             None,
         );
         Object::None
@@ -9785,9 +8397,9 @@ fn r#TestArgsPreview__test_preview_trunca_em_80_chars(__args: Args) -> Object {
         ));
         r#activities = {
             let mut __out = Vec::new();
-            for __item62 in object::iter(&object::local(&r#events, "events")) {
+            for __item52 in object::iter(&object::local(&r#events, "events")) {
                 let mut r#e = Object::Unbound;
-                r#e = __item62;
+                r#e = __item52;
                 if !object::truthy(&object::call(
                     &object::name("builtins.isinstance"),
                     Args::new(
@@ -9810,9 +8422,9 @@ fn r#TestArgsPreview__test_preview_trunca_em_80_chars(__args: Args) -> Object {
                 Args::new(
                     vec![{
                         let mut __out = Vec::new();
-                        for __item63 in object::iter(&object::local(&r#activities, "activities")) {
+                        for __item53 in object::iter(&object::local(&r#activities, "activities")) {
                             let mut r#a = Object::Unbound;
-                            r#a = __item63;
+                            r#a = __item53;
                             __out.push(object::cmp_eq(
                                 &object::call(
                                     &object::name("builtins.len"),
@@ -9832,7 +8444,7 @@ fn r#TestArgsPreview__test_preview_trunca_em_80_chars(__args: Args) -> Object {
                     vec![],
                 ),
             ),
-            "unit/test_engine_conversation_loop.py:2300",
+            "unit/test_engine_conversation_loop.py:1979",
             None,
         );
         object::assert_(
@@ -9843,7 +8455,7 @@ fn r#TestArgsPreview__test_preview_trunca_em_80_chars(__args: Args) -> Object {
                 ),
                 &object::mul(&object::str_("x"), &Object::Int(80)),
             ),
-            "unit/test_engine_conversation_loop.py:2301",
+            "unit/test_engine_conversation_loop.py:1980",
             None,
         );
         Object::None
@@ -9982,9 +8594,9 @@ fn r#TestArgsPreview__test_sem_campo_semantico_usa_fallback_k_igual_v(__args: Ar
         ));
         r#activities = {
             let mut __out = Vec::new();
-            for __item64 in object::iter(&object::local(&r#events, "events")) {
+            for __item54 in object::iter(&object::local(&r#events, "events")) {
                 let mut r#e = Object::Unbound;
-                r#e = __item64;
+                r#e = __item54;
                 if !object::truthy(&object::call(
                     &object::name("builtins.isinstance"),
                     Args::new(
@@ -10009,7 +8621,7 @@ fn r#TestArgsPreview__test_sem_campo_semantico_usa_fallback_k_igual_v(__args: Ar
                 ),
                 &object::str_("a=1, b=2"),
             ),
-            "unit/test_engine_conversation_loop.py:2347",
+            "unit/test_engine_conversation_loop.py:2026",
             None,
         );
         Object::None
@@ -10224,7 +8836,7 @@ fn r#TestTodosUpdated__test_plan_mode_persists_a_proposal_bound_to_run(__args: A
         ));
         object::assert_(
             &object::is_not(&object::local(&r#plan, "plan"), &Object::None),
-            "unit/test_engine_conversation_loop.py:2410",
+            "unit/test_engine_conversation_loop.py:2089",
             None,
         );
         object::assert_(
@@ -10232,7 +8844,7 @@ fn r#TestTodosUpdated__test_plan_mode_persists_a_proposal_bound_to_run(__args: A
                 &object::getitem(&object::local(&r#plan, "plan"), &object::str_("status")),
                 &object::str_("draft"),
             ),
-            "unit/test_engine_conversation_loop.py:2411",
+            "unit/test_engine_conversation_loop.py:2090",
             None,
         );
         object::assert_(
@@ -10254,7 +8866,7 @@ fn r#TestTodosUpdated__test_plan_mode_persists_a_proposal_bound_to_run(__args: A
                     ]),
                 ]),
             ),
-            "unit/test_engine_conversation_loop.py:2412",
+            "unit/test_engine_conversation_loop.py:2091",
             None,
         );
         object::await_(object::call_method(
@@ -10390,9 +9002,9 @@ fn r#TestTodosUpdated__test_write_todos_emite_todos_updated_com_lista_completa(
         ));
         r#todos_eventos = {
             let mut __out = Vec::new();
-            for __item65 in object::iter(&object::local(&r#events, "events")) {
+            for __item55 in object::iter(&object::local(&r#events, "events")) {
                 let mut r#e = Object::Unbound;
-                r#e = __item65;
+                r#e = __item55;
                 if !object::truthy(&object::call(
                     &object::name("builtins.isinstance"),
                     Args::new(
@@ -10420,14 +9032,14 @@ fn r#TestTodosUpdated__test_write_todos_emite_todos_updated_com_lista_completa(
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_engine_conversation_loop.py:2462",
+            "unit/test_engine_conversation_loop.py:2141",
             None,
         );
         object::assert_(
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item66 in object::iter(&object::getattr(
+                    for __item56 in object::iter(&object::getattr(
                         &object::getitem(
                             &object::local(&r#todos_eventos, "todos_eventos"),
                             &Object::Int(0),
@@ -10435,7 +9047,7 @@ fn r#TestTodosUpdated__test_write_todos_emite_todos_updated_com_lista_completa(
                         "todos",
                     )) {
                         let mut r#t = Object::Unbound;
-                        r#t = __item66;
+                        r#t = __item56;
                         __out.push(object::tuple(vec![
                             object::getattr(&object::local(&r#t, "t"), "content"),
                             object::getattr(&object::local(&r#t, "t"), "status"),
@@ -10448,7 +9060,7 @@ fn r#TestTodosUpdated__test_write_todos_emite_todos_updated_com_lista_completa(
                     object::tuple(vec![object::str_("passo 2"), object::str_("in_progress")]),
                 ]),
             ),
-            "unit/test_engine_conversation_loop.py:2463",
+            "unit/test_engine_conversation_loop.py:2142",
             None,
         );
         Object::None
@@ -10587,9 +9199,9 @@ fn r#TestTodosUpdated__test_tool_diferente_de_write_todos_nunca_emite_todos_upda
         object::assert_(
             &object::not(&{
                 let mut __out = Vec::new();
-                for __item67 in object::iter(&object::local(&r#events, "events")) {
+                for __item57 in object::iter(&object::local(&r#events, "events")) {
                     let mut r#e = Object::Unbound;
-                    r#e = __item67;
+                    r#e = __item57;
                     if !object::truthy(&object::call(
                         &object::name("builtins.isinstance"),
                         Args::new(
@@ -10606,7 +9218,7 @@ fn r#TestTodosUpdated__test_tool_diferente_de_write_todos_nunca_emite_todos_upda
                 }
                 object::list(__out)
             }),
-            "unit/test_engine_conversation_loop.py:2503",
+            "unit/test_engine_conversation_loop.py:2182",
             None,
         );
         Object::None
@@ -10719,9 +9331,9 @@ fn r#TestTodosUpdated__test_write_todos_com_args_invalidos_nao_emite_todos_updat
         ));
         r#resultados_tool = {
             let mut __out = Vec::new();
-            for __item68 in object::iter(&object::local(&r#events, "events")) {
+            for __item58 in object::iter(&object::local(&r#events, "events")) {
                 let mut r#e = Object::Unbound;
-                r#e = __item68;
+                r#e = __item58;
                 if !object::truthy(&object::call(
                     &object::name("builtins.isinstance"),
                     Args::new(
@@ -10746,15 +9358,15 @@ fn r#TestTodosUpdated__test_write_todos_com_args_invalidos_nao_emite_todos_updat
                 ),
                 "is_error",
             ),
-            "unit/test_engine_conversation_loop.py:2546",
+            "unit/test_engine_conversation_loop.py:2225",
             None,
         );
         object::assert_(
             &object::not(&{
                 let mut __out = Vec::new();
-                for __item69 in object::iter(&object::local(&r#events, "events")) {
+                for __item59 in object::iter(&object::local(&r#events, "events")) {
                     let mut r#e = Object::Unbound;
-                    r#e = __item69;
+                    r#e = __item59;
                     if !object::truthy(&object::call(
                         &object::name("builtins.isinstance"),
                         Args::new(
@@ -10771,7 +9383,7 @@ fn r#TestTodosUpdated__test_write_todos_com_args_invalidos_nao_emite_todos_updat
                 }
                 object::list(__out)
             }),
-            "unit/test_engine_conversation_loop.py:2547",
+            "unit/test_engine_conversation_loop.py:2226",
             None,
         );
         Object::None
@@ -10871,7 +9483,7 @@ fn r#test_agent_receives_godot_errors_repairs_causal_files_and_revalidates(__arg
                 &object::local(&r#broken_player, "broken_player"),
                 &object::local(&r#original_player, "original_player"),
             ),
-            "unit/test_engine_conversation_loop.py:2575",
+            "unit/test_engine_conversation_loop.py:2254",
             None,
         );
         object::call_method(
@@ -11179,11 +9791,11 @@ fn r#test_agent_receives_godot_errors_repairs_causal_files_and_revalidates(__arg
                                 );
                                 r#tool_results = {
                                     let mut __out = Vec::new();
-                                    for __item70 in
+                                    for __item60 in
                                         object::iter(&object::local(&r#messages, "messages"))
                                     {
                                         let mut r#message = Object::Unbound;
-                                        r#message = __item70;
+                                        r#message = __item60;
                                         if !object::truthy(&object::is(
                                             &object::getattr(
                                                 &object::local(&r#message, "message"),
@@ -11213,7 +9825,7 @@ fn r#test_agent_receives_godot_errors_repairs_causal_files_and_revalidates(__arg
                                         Args::new(
                                             vec![{
                                                 let mut __out = Vec::new();
-                                                for __item71 in object::iter(&object::call(
+                                                for __item61 in object::iter(&object::call(
                                                     &object::name("builtins.reversed"),
                                                     Args::new(
                                                         vec![object::local(
@@ -11224,7 +9836,7 @@ fn r#test_agent_receives_godot_errors_repairs_causal_files_and_revalidates(__arg
                                                     ),
                                                 )) {
                                                     let mut r#message = Object::Unbound;
-                                                    r#message = __item71;
+                                                    r#message = __item61;
                                                     if !object::truthy(&object::cmp_eq(
                                                         &object::getattr(
                                                             &object::local(&r#message, "message"),
@@ -11251,7 +9863,7 @@ fn r#test_agent_receives_godot_errors_repairs_causal_files_and_revalidates(__arg
                                                 Args::new(vec![], vec![]),
                                             ),
                                         ),
-                                        "unit/test_engine_conversation_loop.py:2670",
+                                        "unit/test_engine_conversation_loop.py:2349",
                                         None,
                                     );
                                     object::assert_(
@@ -11263,7 +9875,7 @@ fn r#test_agent_receives_godot_errors_repairs_causal_files_and_revalidates(__arg
                                                 Args::new(vec![], vec![]),
                                             ),
                                         ),
-                                        "unit/test_engine_conversation_loop.py:2671",
+                                        "unit/test_engine_conversation_loop.py:2350",
                                         None,
                                     );
                                     object::assert_(
@@ -11275,7 +9887,7 @@ fn r#test_agent_receives_godot_errors_repairs_causal_files_and_revalidates(__arg
                                                 Args::new(vec![], vec![]),
                                             ),
                                         ),
-                                        "unit/test_engine_conversation_loop.py:2672",
+                                        "unit/test_engine_conversation_loop.py:2351",
                                         None,
                                     );
                                     __yield.send(object::call(&object::name("tests.chat_fakes.tool_call_chunk"), Args::new(vec![], vec![("index", Object::Int(0)), ("id", object::str_("repair-player")), ("name", object::str_("file_edit")), ("args", object::call(&object::name("json.dumps"), Args::new(vec![object::dict(vec![(object::str_("file_path"), object::str_("scripts/player.gd")), (object::str_("old_text"), object::str_("var health: int = \"inválido\"")), (object::str_("new_text"), object::str_("var health: int = 3"))])], vec![])))])));
@@ -11320,12 +9932,12 @@ fn r#test_agent_receives_godot_errors_repairs_causal_files_and_revalidates(__arg
                                 )) {
                                     r#edits = {
                                         let mut __out = Vec::new();
-                                        for __item72 in object::iter(&object::local(
+                                        for __item62 in object::iter(&object::local(
                                             &r#tool_results,
                                             "tool_results",
                                         )) {
                                             let mut r#message = Object::Unbound;
-                                            r#message = __item72;
+                                            r#message = __item62;
                                             if !object::truthy(&object::in_(
                                                 &object::getattr(
                                                     &object::local(&r#message, "message"),
@@ -11353,7 +9965,7 @@ fn r#test_agent_receives_godot_errors_repairs_causal_files_and_revalidates(__arg
                                             ),
                                             &Object::Int(2),
                                         ),
-                                        "unit/test_engine_conversation_loop.py:2699",
+                                        "unit/test_engine_conversation_loop.py:2378",
                                         None,
                                     );
                                     object::assert_(
@@ -11362,11 +9974,11 @@ fn r#test_agent_receives_godot_errors_repairs_causal_files_and_revalidates(__arg
                                             Args::new(
                                                 vec![{
                                                     let mut __out = Vec::new();
-                                                    for __item73 in object::iter(&object::local(
+                                                    for __item63 in object::iter(&object::local(
                                                         &r#edits, "edits",
                                                     )) {
                                                         let mut r#message = Object::Unbound;
-                                                        r#message = __item73;
+                                                        r#message = __item63;
                                                         __out.push(object::in_(
                                                             &object::str_("[OK]"),
                                                             &object::call_method(
@@ -11383,7 +9995,7 @@ fn r#test_agent_receives_godot_errors_repairs_causal_files_and_revalidates(__arg
                                                 vec![],
                                             ),
                                         ),
-                                        "unit/test_engine_conversation_loop.py:2700",
+                                        "unit/test_engine_conversation_loop.py:2379",
                                         None,
                                     );
                                     __yield.send(object::call(&object::name("tests.chat_fakes.tool_call_chunk"), Args::new(vec![], vec![("index", Object::Int(0)), ("id", object::str_("validate-after")), ("name", object::str_("validate_godot_project")), ("args", object::str_("{\"project_path\":\".\",\"expected_version\":\"4.6\"}"))])));
@@ -11393,7 +10005,7 @@ fn r#test_agent_receives_godot_errors_repairs_causal_files_and_revalidates(__arg
                                         Args::new(
                                             vec![{
                                                 let mut __out = Vec::new();
-                                                for __item74 in object::iter(&object::call(
+                                                for __item64 in object::iter(&object::call(
                                                     &object::name("builtins.reversed"),
                                                     Args::new(
                                                         vec![object::local(
@@ -11404,7 +10016,7 @@ fn r#test_agent_receives_godot_errors_repairs_causal_files_and_revalidates(__arg
                                                     ),
                                                 )) {
                                                     let mut r#message = Object::Unbound;
-                                                    r#message = __item74;
+                                                    r#message = __item64;
                                                     if !object::truthy(&object::cmp_eq(
                                                         &object::getattr(
                                                             &object::local(&r#message, "message"),
@@ -11431,7 +10043,7 @@ fn r#test_agent_receives_godot_errors_repairs_causal_files_and_revalidates(__arg
                                                 Args::new(vec![], vec![]),
                                             ),
                                         ),
-                                        "unit/test_engine_conversation_loop.py:2713",
+                                        "unit/test_engine_conversation_loop.py:2392",
                                         None,
                                     );
                                     __yield.send(r#_text_chunk(Args::new(vec![object::str_("Corrigi player.gd e bullet.tscn; a validação Godot 4.6 passou.")], vec![])));
@@ -11517,7 +10129,7 @@ fn r#test_agent_receives_godot_errors_repairs_causal_files_and_revalidates(__arg
                 &object::getattr(&object::local(&r#result, "result"), "stopped_reason"),
                 &object::str_("stop"),
             ),
-            "unit/test_engine_conversation_loop.py:2738",
+            "unit/test_engine_conversation_loop.py:2417",
             None,
         );
         object::assert_(
@@ -11536,7 +10148,7 @@ fn r#test_agent_receives_godot_errors_repairs_causal_files_and_revalidates(__arg
                     object::str_("")
                 },
             ),
-            "unit/test_engine_conversation_loop.py:2739",
+            "unit/test_engine_conversation_loop.py:2418",
             None,
         );
         object::assert_(
@@ -11548,7 +10160,7 @@ fn r#test_agent_receives_godot_errors_repairs_causal_files_and_revalidates(__arg
                     Args::new(vec![], vec![("encoding", object::str_("utf-8"))]),
                 ),
             ),
-            "unit/test_engine_conversation_loop.py:2742",
+            "unit/test_engine_conversation_loop.py:2421",
             None,
         );
         object::assert_(
@@ -11560,7 +10172,7 @@ fn r#test_agent_receives_godot_errors_repairs_causal_files_and_revalidates(__arg
                 ),
                 &object::local(&r#original_bullet, "original_bullet"),
             ),
-            "unit/test_engine_conversation_loop.py:2745",
+            "unit/test_engine_conversation_loop.py:2424",
             None,
         );
         Object::None
@@ -11628,12 +10240,12 @@ fn r#TestLoopCapGuardrail__test_estoura_teto_de_tool_calls_encerra_turno_sem_esg
         ));
         r#turnos = {
             let mut __out = Vec::new();
-            for __item75 in object::iter(&object::call(
+            for __item65 in object::iter(&object::call(
                 &object::name("builtins.range"),
                 Args::new(vec![Object::Int(5)], vec![]),
             )) {
                 let mut r#i = Object::Unbound;
-                r#i = __item75;
+                r#i = __item65;
                 __out.push(object::list(vec![object::call(
                     &object::name("tests.chat_fakes.tool_call_chunk"),
                     Args::new(
@@ -11730,7 +10342,7 @@ fn r#TestLoopCapGuardrail__test_estoura_teto_de_tool_calls_encerra_turno_sem_esg
                 &object::getattr(&object::local(&r#result, "result"), "stopped_reason"),
                 &object::str_("loop_cap_exceeded"),
             ),
-            "unit/test_engine_conversation_loop.py:2792",
+            "unit/test_engine_conversation_loop.py:2471",
             None,
         );
         object::assert_(
@@ -11738,14 +10350,14 @@ fn r#TestLoopCapGuardrail__test_estoura_teto_de_tool_calls_encerra_turno_sem_esg
                 &object::getattr(&object::local(&r#client, "client"), "chamadas"),
                 &Object::Int(5),
             ),
-            "unit/test_engine_conversation_loop.py:2794",
+            "unit/test_engine_conversation_loop.py:2473",
             None,
         );
         r#sinais = {
             let mut __out = Vec::new();
-            for __item76 in object::iter(&object::local(&r#events, "events")) {
+            for __item66 in object::iter(&object::local(&r#events, "events")) {
                 let mut r#e = Object::Unbound;
-                r#e = __item76;
+                r#e = __item66;
                 if !object::truthy(&object::call(
                     &object::name("builtins.isinstance"),
                     Args::new(
@@ -11768,9 +10380,9 @@ fn r#TestLoopCapGuardrail__test_estoura_teto_de_tool_calls_encerra_turno_sem_esg
                 Args::new(
                     vec![{
                         let mut __out = Vec::new();
-                        for __item77 in object::iter(&object::local(&r#sinais, "sinais")) {
+                        for __item67 in object::iter(&object::local(&r#sinais, "sinais")) {
                             let mut r#e = Object::Unbound;
-                            r#e = __item77;
+                            r#e = __item67;
                             __out.push(object::cmp_eq(
                                 &object::getattr(&object::local(&r#e, "e"), "code"),
                                 &object::str_("LOOP_CAP_EXCEEDED"),
@@ -11781,14 +10393,14 @@ fn r#TestLoopCapGuardrail__test_estoura_teto_de_tool_calls_encerra_turno_sem_esg
                     vec![],
                 ),
             ),
-            "unit/test_engine_conversation_loop.py:2796",
+            "unit/test_engine_conversation_loop.py:2475",
             None,
         );
         r#estados = {
             let mut __out = Vec::new();
-            for __item78 in object::iter(&object::local(&r#events, "events")) {
+            for __item68 in object::iter(&object::local(&r#events, "events")) {
                 let mut r#e = Object::Unbound;
-                r#e = __item78;
+                r#e = __item68;
                 if !object::truthy(&object::call(
                     &object::name("builtins.isinstance"),
                     Args::new(
@@ -11816,7 +10428,7 @@ fn r#TestLoopCapGuardrail__test_estoura_teto_de_tool_calls_encerra_turno_sem_esg
                 ),
                 &object::str_("failed"),
             ),
-            "unit/test_engine_conversation_loop.py:2798",
+            "unit/test_engine_conversation_loop.py:2477",
             None,
         );
         object::assert_(
@@ -11830,7 +10442,7 @@ fn r#TestLoopCapGuardrail__test_estoura_teto_de_tool_calls_encerra_turno_sem_esg
                 ),
                 &object::str_("loop_cap_exceeded"),
             ),
-            "unit/test_engine_conversation_loop.py:2799",
+            "unit/test_engine_conversation_loop.py:2478",
             None,
         );
         Object::None
@@ -11896,12 +10508,12 @@ fn r#TestLoopCapGuardrail__test_dentro_do_teto_nunca_dispara_o_guardrail(__args:
         r#turnos = object::add(
             &{
                 let mut __out = Vec::new();
-                for __item79 in object::iter(&object::call(
+                for __item69 in object::iter(&object::call(
                     &object::name("builtins.range"),
                     Args::new(vec![Object::Int(2)], vec![]),
                 )) {
                     let mut r#i = Object::Unbound;
-                    r#i = __item79;
+                    r#i = __item69;
                     __out.push(object::list(vec![object::call(
                         &object::name("tests.chat_fakes.tool_call_chunk"),
                         Args::new(
@@ -11998,14 +10610,14 @@ fn r#TestLoopCapGuardrail__test_dentro_do_teto_nunca_dispara_o_guardrail(__args:
                 &object::getattr(&object::local(&r#result, "result"), "stopped_reason"),
                 &object::str_("stop"),
             ),
-            "unit/test_engine_conversation_loop.py:2838",
+            "unit/test_engine_conversation_loop.py:2517",
             None,
         );
         r#sinais = {
             let mut __out = Vec::new();
-            for __item80 in object::iter(&object::local(&r#events, "events")) {
+            for __item70 in object::iter(&object::local(&r#events, "events")) {
                 let mut r#e = Object::Unbound;
-                r#e = __item80;
+                r#e = __item70;
                 if !object::truthy(&object::call(
                     &object::name("builtins.isinstance"),
                     Args::new(
@@ -12028,9 +10640,9 @@ fn r#TestLoopCapGuardrail__test_dentro_do_teto_nunca_dispara_o_guardrail(__args:
                 Args::new(
                     vec![{
                         let mut __out = Vec::new();
-                        for __item81 in object::iter(&object::local(&r#sinais, "sinais")) {
+                        for __item71 in object::iter(&object::local(&r#sinais, "sinais")) {
                             let mut r#e = Object::Unbound;
-                            r#e = __item81;
+                            r#e = __item71;
                             __out.push(object::cmp_eq(
                                 &object::getattr(&object::local(&r#e, "e"), "code"),
                                 &object::str_("LOOP_CAP_EXCEEDED"),
@@ -12041,7 +10653,7 @@ fn r#TestLoopCapGuardrail__test_dentro_do_teto_nunca_dispara_o_guardrail(__args:
                     vec![],
                 ),
             )),
-            "unit/test_engine_conversation_loop.py:2840",
+            "unit/test_engine_conversation_loop.py:2519",
             None,
         );
         Object::None
@@ -12192,7 +10804,7 @@ fn r#TestResumeConversation__test_hitl_resume_records_structured_error(__args: A
                 &object::getattr(&object::local(&r#result, "result"), "stopped_reason"),
                 &object::str_("interrupted"),
             ),
-            "unit/test_engine_conversation_loop.py:2896",
+            "unit/test_engine_conversation_loop.py:2575",
             None,
         );
         object::call_method(
@@ -12218,7 +10830,7 @@ fn r#TestResumeConversation__test_hitl_resume_records_structured_error(__args: A
                     ],
                 ),
             )),
-            "unit/test_engine_conversation_loop.py:2898",
+            "unit/test_engine_conversation_loop.py:2577",
             None,
         );
         r#history = object::await_(object::call_method(
@@ -12237,7 +10849,7 @@ fn r#TestResumeConversation__test_hitl_resume_records_structured_error(__args: A
                 ),
                 &object::name("backend.vtypes.message.MessageRole.TOOL"),
             ),
-            "unit/test_engine_conversation_loop.py:2907",
+            "unit/test_engine_conversation_loop.py:2586",
             None,
         );
         object::assert_(
@@ -12251,7 +10863,7 @@ fn r#TestResumeConversation__test_hitl_resume_records_structured_error(__args: A
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_engine_conversation_loop.py:2908",
+            "unit/test_engine_conversation_loop.py:2587",
             None,
         );
         object::assert_(
@@ -12266,7 +10878,7 @@ fn r#TestResumeConversation__test_hitl_resume_records_structured_error(__args: A
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_engine_conversation_loop.py:2909",
+            "unit/test_engine_conversation_loop.py:2588",
             None,
         );
         object::call_method(
@@ -12410,7 +11022,7 @@ fn r#TestResumeConversation__test_aprovar_executa_a_tool_sinalizada_e_libera_a_p
                 &object::getattr(&object::local(&r#result, "result"), "stopped_reason"),
                 &object::str_("interrupted"),
             ),
-            "unit/test_engine_conversation_loop.py:2945",
+            "unit/test_engine_conversation_loop.py:2624",
             None,
         );
         object::assert_(
@@ -12422,7 +11034,7 @@ fn r#TestResumeConversation__test_aprovar_executa_a_tool_sinalizada_e_libera_a_p
                 )),
                 &Object::None,
             ),
-            "unit/test_engine_conversation_loop.py:2946",
+            "unit/test_engine_conversation_loop.py:2625",
             None,
         );
         r#risk_key = object::call(
@@ -12481,7 +11093,7 @@ fn r#TestResumeConversation__test_aprovar_executa_a_tool_sinalizada_e_libera_a_p
         ));
         object::assert_(
             &object::is(&object::local(&r#resumiu, "resumiu"), &Object::Bool(true)),
-            "unit/test_engine_conversation_loop.py:2971",
+            "unit/test_engine_conversation_loop.py:2650",
             None,
         );
         object::assert_(
@@ -12493,7 +11105,7 @@ fn r#TestResumeConversation__test_aprovar_executa_a_tool_sinalizada_e_libera_a_p
                 )),
                 &Object::None,
             ),
-            "unit/test_engine_conversation_loop.py:2972",
+            "unit/test_engine_conversation_loop.py:2651",
             None,
         );
         r#historico = object::await_(object::call_method(
@@ -12515,7 +11127,7 @@ fn r#TestResumeConversation__test_aprovar_executa_a_tool_sinalizada_e_libera_a_p
                 ),
                 &object::str_("tool"),
             ),
-            "unit/test_engine_conversation_loop.py:2974",
+            "unit/test_engine_conversation_loop.py:2653",
             None,
         );
         object::assert_(
@@ -12530,7 +11142,7 @@ fn r#TestResumeConversation__test_aprovar_executa_a_tool_sinalizada_e_libera_a_p
                 ),
                 &object::str_("escrito!"),
             ),
-            "unit/test_engine_conversation_loop.py:2975",
+            "unit/test_engine_conversation_loop.py:2654",
             None,
         );
         object::assert_(
@@ -12544,7 +11156,7 @@ fn r#TestResumeConversation__test_aprovar_executa_a_tool_sinalizada_e_libera_a_p
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_engine_conversation_loop.py:2976",
+            "unit/test_engine_conversation_loop.py:2655",
             None,
         );
         object::assert_(
@@ -12561,14 +11173,14 @@ fn r#TestResumeConversation__test_aprovar_executa_a_tool_sinalizada_e_libera_a_p
                 ),
                 &object::str_("requires_human"),
             ),
-            "unit/test_engine_conversation_loop.py:2977",
+            "unit/test_engine_conversation_loop.py:2656",
             None,
         );
         r#resultados = {
             let mut __out = Vec::new();
-            for __item82 in object::iter(&object::local(&r#events, "events")) {
+            for __item72 in object::iter(&object::local(&r#events, "events")) {
                 let mut r#e = Object::Unbound;
-                r#e = __item82;
+                r#e = __item72;
                 if !object::truthy(&object::call(
                     &object::name("builtins.isinstance"),
                     Args::new(
@@ -12600,7 +11212,7 @@ fn r#TestResumeConversation__test_aprovar_executa_a_tool_sinalizada_e_libera_a_p
                     ),
                 )]),
             ),
-            "unit/test_engine_conversation_loop.py:2981",
+            "unit/test_engine_conversation_loop.py:2660",
             None,
         );
         r#ledger = object::await_(object::call_method(
@@ -12610,9 +11222,9 @@ fn r#TestResumeConversation__test_aprovar_executa_a_tool_sinalizada_e_libera_a_p
         ));
         r#tool_events = {
             let mut __out = Vec::new();
-            for __item83 in object::iter(&object::local(&r#ledger, "ledger")) {
+            for __item73 in object::iter(&object::local(&r#ledger, "ledger")) {
                 let mut r#event = Object::Unbound;
-                r#event = __item83;
+                r#event = __item73;
                 if !object::truthy(&object::call_method(
                     &object::getattr(&object::local(&r#event, "event"), "type"),
                     "startswith",
@@ -12628,9 +11240,9 @@ fn r#TestResumeConversation__test_aprovar_executa_a_tool_sinalizada_e_libera_a_p
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item84 in object::iter(&object::local(&r#tool_events, "tool_events")) {
+                    for __item74 in object::iter(&object::local(&r#tool_events, "tool_events")) {
                         let mut r#event = Object::Unbound;
-                        r#event = __item84;
+                        r#event = __item74;
                         __out.push(object::getattr(&object::local(&r#event, "event"), "type"));
                     }
                     object::list(__out)
@@ -12640,32 +11252,32 @@ fn r#TestResumeConversation__test_aprovar_executa_a_tool_sinalizada_e_libera_a_p
                     object::str_("tool_finished"),
                 ]),
             ),
-            "unit/test_engine_conversation_loop.py:2986",
+            "unit/test_engine_conversation_loop.py:2665",
             None,
         );
         object::assert_(
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item85 in object::iter(&object::local(&r#tool_events, "tool_events")) {
+                    for __item75 in object::iter(&object::local(&r#tool_events, "tool_events")) {
                         let mut r#event = Object::Unbound;
-                        r#event = __item85;
+                        r#event = __item75;
                         __out.push(object::getattr(&object::local(&r#event, "event"), "run_id"));
                     }
                     object::set(__out)
                 },
                 &object::set(vec![object::str_("run-hitl-1")]),
             ),
-            "unit/test_engine_conversation_loop.py:2990",
+            "unit/test_engine_conversation_loop.py:2669",
             None,
         );
         object::assert_(
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item86 in object::iter(&object::local(&r#tool_events, "tool_events")) {
+                    for __item76 in object::iter(&object::local(&r#tool_events, "tool_events")) {
                         let mut r#event = Object::Unbound;
-                        r#event = __item86;
+                        r#event = __item76;
                         __out.push(object::getattr(
                             &object::local(&r#event, "event"),
                             "tool_call_id",
@@ -12675,7 +11287,7 @@ fn r#TestResumeConversation__test_aprovar_executa_a_tool_sinalizada_e_libera_a_p
                 },
                 &object::set(vec![object::str_("call_1")]),
             ),
-            "unit/test_engine_conversation_loop.py:2991",
+            "unit/test_engine_conversation_loop.py:2670",
             None,
         );
         Object::None
@@ -12876,7 +11488,7 @@ fn r#TestResumeConversation__test_aprovar_classifica_erro_mcp_localizado_e_regis
                     ],
                 ),
             )),
-            "unit/test_engine_conversation_loop.py:3036",
+            "unit/test_engine_conversation_loop.py:2715",
             None,
         );
         r#result = object::call(
@@ -12884,9 +11496,9 @@ fn r#TestResumeConversation__test_aprovar_classifica_erro_mcp_localizado_e_regis
             Args::new(
                 vec![{
                     let mut __out = Vec::new();
-                    for __item87 in object::iter(&object::local(&r#events, "events")) {
+                    for __item77 in object::iter(&object::local(&r#events, "events")) {
                         let mut r#event = Object::Unbound;
-                        r#event = __item87;
+                        r#event = __item77;
                         if !object::truthy(&object::call(
                             &object::name("builtins.isinstance"),
                             Args::new(
@@ -12911,7 +11523,7 @@ fn r#TestResumeConversation__test_aprovar_classifica_erro_mcp_localizado_e_regis
                 &object::getattr(&object::local(&r#result, "result"), "is_error"),
                 &Object::Bool(true),
             ),
-            "unit/test_engine_conversation_loop.py:3047",
+            "unit/test_engine_conversation_loop.py:2726",
             None,
         );
         object::assert_(
@@ -12923,7 +11535,7 @@ fn r#TestResumeConversation__test_aprovar_classifica_erro_mcp_localizado_e_regis
                     object::str_("error"),
                 ])]),
             ),
-            "unit/test_engine_conversation_loop.py:3048",
+            "unit/test_engine_conversation_loop.py:2727",
             None,
         );
         Object::None
@@ -13062,7 +11674,7 @@ fn r#TestResumeConversation__test_rejeitar_nao_executa_a_tool_e_persiste_mensage
         ));
         object::assert_(
             &object::is(&object::local(&r#resumiu, "resumiu"), &Object::Bool(true)),
-            "unit/test_engine_conversation_loop.py:3087",
+            "unit/test_engine_conversation_loop.py:2766",
             None,
         );
         r#historico = object::await_(object::call_method(
@@ -13084,7 +11696,7 @@ fn r#TestResumeConversation__test_rejeitar_nao_executa_a_tool_e_persiste_mensage
                 ),
                 &object::str_("tool"),
             ),
-            "unit/test_engine_conversation_loop.py:3089",
+            "unit/test_engine_conversation_loop.py:2768",
             None,
         );
         object::assert_(
@@ -13098,7 +11710,7 @@ fn r#TestResumeConversation__test_rejeitar_nao_executa_a_tool_e_persiste_mensage
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_engine_conversation_loop.py:3090",
+            "unit/test_engine_conversation_loop.py:2769",
             None,
         );
         object::assert_(
@@ -13117,7 +11729,7 @@ fn r#TestResumeConversation__test_rejeitar_nao_executa_a_tool_e_persiste_mensage
                     Args::new(vec![], vec![]),
                 ),
             ),
-            "unit/test_engine_conversation_loop.py:3091",
+            "unit/test_engine_conversation_loop.py:2770",
             None,
         );
         Object::None
@@ -13156,7 +11768,7 @@ fn r#TestResumeConversation__test_sem_pendencia_nao_faz_nada_e_devolve_false(
         ));
         object::assert_(
             &object::is(&object::local(&r#resumiu, "resumiu"), &Object::Bool(false)),
-            "unit/test_engine_conversation_loop.py:3105",
+            "unit/test_engine_conversation_loop.py:2784",
             None,
         );
         object::assert_(
@@ -13168,7 +11780,7 @@ fn r#TestResumeConversation__test_sem_pendencia_nao_faz_nada_e_devolve_false(
                 )),
                 &object::list(vec![]),
             ),
-            "unit/test_engine_conversation_loop.py:3106",
+            "unit/test_engine_conversation_loop.py:2785",
             None,
         );
         Object::None
@@ -13286,7 +11898,7 @@ fn r#TestResumeConversation__test_midia_aprovada_no_loop_preserva_payload_soment
         );
         object::assert_(
             &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-            "unit/test_engine_conversation_loop.py:3147",
+            "unit/test_engine_conversation_loop.py:2826",
             None,
         );
         r#registry = object::call(
@@ -13388,7 +12000,7 @@ fn r#TestResumeConversation__test_midia_aprovada_no_loop_preserva_payload_soment
                 &object::getattr(&object::local(&r#result, "result"), "stopped_reason"),
                 &object::str_("interrupted"),
             ),
-            "unit/test_engine_conversation_loop.py:3172",
+            "unit/test_engine_conversation_loop.py:2851",
             None,
         );
         r#historico = object::await_(object::call_method(
@@ -13398,15 +12010,15 @@ fn r#TestResumeConversation__test_midia_aprovada_no_loop_preserva_payload_soment
         ));
         r#persisted_calls = {
             let mut __out = Vec::new();
-            for __item88 in object::iter(&object::local(&r#historico, "historico")) {
+            for __item78 in object::iter(&object::local(&r#historico, "historico")) {
                 let mut r#message = Object::Unbound;
-                r#message = __item88;
-                for __item89 in object::iter(&object::getattr(
+                r#message = __item78;
+                for __item79 in object::iter(&object::getattr(
                     &object::local(&r#message, "message"),
                     "tool_calls",
                 )) {
                     let mut r#call = Object::Unbound;
-                    r#call = __item89;
+                    r#call = __item79;
                     __out.push(object::getattr(&object::local(&r#call, "call"), "args"));
                 }
             }
@@ -13433,7 +12045,7 @@ fn r#TestResumeConversation__test_midia_aprovada_no_loop_preserva_payload_soment
                     ),
                 ),
             ),
-            "unit/test_engine_conversation_loop.py:3177",
+            "unit/test_engine_conversation_loop.py:2856",
             None,
         );
         r#pending = object::await_(object::call_method(
@@ -13443,7 +12055,7 @@ fn r#TestResumeConversation__test_midia_aprovada_no_loop_preserva_payload_soment
         ));
         object::assert_(
             &object::is_not(&object::local(&r#pending, "pending"), &Object::None),
-            "unit/test_engine_conversation_loop.py:3181",
+            "unit/test_engine_conversation_loop.py:2860",
             None,
         );
         object::assert_(
@@ -13452,13 +12064,13 @@ fn r#TestResumeConversation__test_midia_aprovada_no_loop_preserva_payload_soment
                 Args::new(
                     vec![{
                         let mut __out = Vec::new();
-                        for __item90 in object::iter(&object::call_method(
+                        for __item80 in object::iter(&object::call_method(
                             &object::local(&r#args, "args"),
                             "values",
                             Args::new(vec![], vec![]),
                         )) {
                             let mut r#secret = Object::Unbound;
-                            r#secret = __item90;
+                            r#secret = __item80;
                             __out.push(object::not_in(
                                 &object::local(&r#secret, "secret"),
                                 &object::call(
@@ -13478,7 +12090,7 @@ fn r#TestResumeConversation__test_midia_aprovada_no_loop_preserva_payload_soment
                     vec![],
                 ),
             ),
-            "unit/test_engine_conversation_loop.py:3182",
+            "unit/test_engine_conversation_loop.py:2861",
             None,
         );
         object::assert_(
@@ -13505,7 +12117,7 @@ fn r#TestResumeConversation__test_midia_aprovada_no_loop_preserva_payload_soment
                     object::str_("balance_after_reservation"),
                 ]),
             ),
-            "unit/test_engine_conversation_loop.py:3186",
+            "unit/test_engine_conversation_loop.py:2865",
             None,
         );
         object::assert_(
@@ -13535,7 +12147,7 @@ fn r#TestResumeConversation__test_midia_aprovada_no_loop_preserva_payload_soment
                     ],
                 ),
             )),
-            "unit/test_engine_conversation_loop.py:3198",
+            "unit/test_engine_conversation_loop.py:2877",
             None,
         );
         object::assert_(
@@ -13546,23 +12158,23 @@ fn r#TestResumeConversation__test_midia_aprovada_no_loop_preserva_payload_soment
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_engine_conversation_loop.py:3206",
+            "unit/test_engine_conversation_loop.py:2885",
             None,
         );
         object::assert_(
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item91 in object::iter(&object::call_method(
+                    for __item81 in object::iter(&object::call_method(
                         &object::getitem(&object::local(&r#chamadas, "chamadas"), &Object::Int(0)),
                         "items",
                         Args::new(vec![], vec![]),
                     )) {
                         let mut r#key = Object::Unbound;
                         let mut r#value = Object::Unbound;
-                        let __values92 = object::unpack(&__item91, 2);
-                        r#key = __values92[0].clone();
-                        r#value = __values92[1].clone();
+                        let __values82 = object::unpack(&__item81, 2);
+                        r#key = __values82[0].clone();
+                        r#value = __values82[1].clone();
                         if !object::truthy(&object::cmp_ne(
                             &object::local(&r#key, "key"),
                             &object::str_("ctx"),
@@ -13578,7 +12190,7 @@ fn r#TestResumeConversation__test_midia_aprovada_no_loop_preserva_payload_soment
                 },
                 &object::local(&r#args, "args"),
             ),
-            "unit/test_engine_conversation_loop.py:3207",
+            "unit/test_engine_conversation_loop.py:2886",
             None,
         );
         object::assert_(
@@ -13590,17 +12202,17 @@ fn r#TestResumeConversation__test_midia_aprovada_no_loop_preserva_payload_soment
                 )),
                 &Object::None,
             ),
-            "unit/test_engine_conversation_loop.py:3210",
+            "unit/test_engine_conversation_loop.py:2889",
             None,
         );
         r#decisoes = {
             let mut __out = Vec::new();
-            for __item93 in object::iter(&object::local(&r#eventos_quota, "eventos_quota")) {
+            for __item83 in object::iter(&object::local(&r#eventos_quota, "eventos_quota")) {
                 let mut r#event = Object::Unbound;
                 let mut r#fields = Object::Unbound;
-                let __values94 = object::unpack(&__item93, 2);
-                r#event = __values94[0].clone();
-                r#fields = __values94[1].clone();
+                let __values84 = object::unpack(&__item83, 2);
+                r#event = __values84[0].clone();
+                r#fields = __values84[1].clone();
                 if !object::truthy(&object::cmp_eq(
                     &object::local(&r#event, "event"),
                     &object::str_("hitl_decision"),
@@ -13619,7 +12231,7 @@ fn r#TestResumeConversation__test_midia_aprovada_no_loop_preserva_payload_soment
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_engine_conversation_loop.py:3214",
+            "unit/test_engine_conversation_loop.py:2893",
             None,
         );
         object::assert_(
@@ -13643,7 +12255,7 @@ fn r#TestResumeConversation__test_midia_aprovada_no_loop_preserva_payload_soment
                     object::str_("result"),
                 ]),
             ),
-            "unit/test_engine_conversation_loop.py:3215",
+            "unit/test_engine_conversation_loop.py:2894",
             None,
         );
         Object::None
@@ -13720,7 +12332,7 @@ fn r#TestResumeConversation__test_midia_aprovacao_apos_restart_nao_executa_paylo
         );
         object::assert_(
             &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-            "unit/test_engine_conversation_loop.py:3256",
+            "unit/test_engine_conversation_loop.py:2935",
             None,
         );
         r#registry = object::call(
@@ -13854,7 +12466,7 @@ fn r#TestResumeConversation__test_midia_aprovacao_apos_restart_nao_executa_paylo
                     ],
                 ),
             ))),
-            "unit/test_engine_conversation_loop.py:3284",
+            "unit/test_engine_conversation_loop.py:2963",
             None,
         );
         object::assert_(
@@ -13862,7 +12474,7 @@ fn r#TestResumeConversation__test_midia_aprovacao_apos_restart_nao_executa_paylo
                 &object::local(&r#chamadas, "chamadas"),
                 &object::list(vec![]),
             ),
-            "unit/test_engine_conversation_loop.py:3292",
+            "unit/test_engine_conversation_loop.py:2971",
             None,
         );
         object::assert_(
@@ -13874,7 +12486,7 @@ fn r#TestResumeConversation__test_midia_aprovacao_apos_restart_nao_executa_paylo
                 )),
                 &Object::None,
             ),
-            "unit/test_engine_conversation_loop.py:3293",
+            "unit/test_engine_conversation_loop.py:2972",
             None,
         );
         Object::None
@@ -13928,7 +12540,7 @@ fn r#TestResumeConversation__test_run_conversation_restores_untrusted_content_fr
                 &object::str_("untrusted_content"),
                 &object::getattr(&object::local(&r#ctx, "ctx"), "_extra"),
             ),
-            "unit/test_engine_conversation_loop.py:3313",
+            "unit/test_engine_conversation_loop.py:2992",
             None,
         );
         r#result = object::await_(object::call(
@@ -13959,7 +12571,7 @@ fn r#TestResumeConversation__test_run_conversation_restores_untrusted_content_fr
                 &object::getattr(&object::local(&r#result, "result"), "stopped_reason"),
                 &object::str_("stop"),
             ),
-            "unit/test_engine_conversation_loop.py:3324",
+            "unit/test_engine_conversation_loop.py:3003",
             None,
         );
         object::assert_(
@@ -13971,7 +12583,7 @@ fn r#TestResumeConversation__test_run_conversation_restores_untrusted_content_fr
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_engine_conversation_loop.py:3325",
+            "unit/test_engine_conversation_loop.py:3004",
             None,
         );
         Object::None
@@ -14022,14 +12634,14 @@ fn r#test_decision_snapshot_requires_durable_evidence(__args: Args) -> Object {
                 vec![],
             ),
         );
-        let __manager96 = object::call(
+        let __manager86 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name("builtins.RuntimeError")],
                 vec![("match", object::str_("durably recorded"))],
             ),
         );
-        let __flow = object::with(&__manager96, |__entered95| {
+        let __flow = object::with(&__manager86, |__entered85| {
             object::await_(object::call(
                 &object::name("backend.engine.conversation_loop._bind_decision_model_snapshot"),
                 Args::new(
@@ -14168,13 +12780,13 @@ fn r#test_preapproval_audit_failure_does_not_authorize_or_reuse_grant(__args: Ar
         } else {
             object::str_("record_run_evidence")
         };
-        let __manager98 = object::call_method(
+        let __manager88 = object::call_method(
             &object::local(&r#monkeypatch, "monkeypatch"),
             "context",
             Args::new(vec![], vec![]),
         );
-        let __flow = object::with(&__manager98, |__entered97| {
-            r#patch = __entered97;
+        let __flow = object::with(&__manager88, |__entered87| {
+            r#patch = __entered87;
             object::call_method(
                 &object::local(&r#patch, "patch"),
                 "setattr",
@@ -14218,7 +12830,7 @@ fn r#test_preapproval_audit_failure_does_not_authorize_or_reuse_grant(__args: Ar
                         ],
                     ),
                 ))),
-                "unit/test_engine_conversation_loop.py:3389",
+                "unit/test_engine_conversation_loop.py:3068",
                 None,
             );
             Flow::Normal
@@ -14276,7 +12888,7 @@ fn r#test_preapproval_audit_failure_does_not_authorize_or_reuse_grant(__args: Ar
                 ),
                 &object::list(vec![]),
             ),
-            "unit/test_engine_conversation_loop.py:3395",
+            "unit/test_engine_conversation_loop.py:3074",
             None,
         );
         object::assert_(
@@ -14291,7 +12903,7 @@ fn r#test_preapproval_audit_failure_does_not_authorize_or_reuse_grant(__args: Ar
                     ],
                 ),
             ))),
-            "unit/test_engine_conversation_loop.py:3396",
+            "unit/test_engine_conversation_loop.py:3075",
             None,
         );
         object::call_method(
@@ -14607,7 +13219,7 @@ fn r#test_plan_sandbox_write_does_not_authorize_push_and_human_approval_survives
                 &object::getattr(&object::local(&r#result, "result"), "stopped_reason"),
                 &object::str_("interrupted"),
             ),
-            "unit/test_engine_conversation_loop.py:3465",
+            "unit/test_engine_conversation_loop.py:3144",
             None,
         );
         object::assert_(
@@ -14615,7 +13227,7 @@ fn r#test_plan_sandbox_write_does_not_authorize_push_and_human_approval_survives
                 &object::local(&r#effects, "effects"),
                 &object::list(vec![object::str_("write")]),
             ),
-            "unit/test_engine_conversation_loop.py:3466",
+            "unit/test_engine_conversation_loop.py:3145",
             None,
         );
         r#pending = object::await_(object::call_method(
@@ -14641,7 +13253,7 @@ fn r#test_plan_sandbox_write_does_not_authorize_push_and_human_approval_survives
                     __left
                 }
             },
-            "unit/test_engine_conversation_loop.py:3468",
+            "unit/test_engine_conversation_loop.py:3147",
             None,
         );
         object::assert_(
@@ -14665,7 +13277,7 @@ fn r#test_plan_sandbox_write_does_not_authorize_push_and_human_approval_survives
                     ],
                 ),
             )),
-            "unit/test_engine_conversation_loop.py:3469",
+            "unit/test_engine_conversation_loop.py:3148",
             None,
         );
         object::assert_(
@@ -14673,7 +13285,7 @@ fn r#test_plan_sandbox_write_does_not_authorize_push_and_human_approval_survives
                 &object::local(&r#effects, "effects"),
                 &object::list(vec![object::str_("write"), object::str_("push")]),
             ),
-            "unit/test_engine_conversation_loop.py:3477",
+            "unit/test_engine_conversation_loop.py:3156",
             None,
         );
         r#run = object::await_(object::call_method(
@@ -14683,7 +13295,7 @@ fn r#test_plan_sandbox_write_does_not_authorize_push_and_human_approval_survives
         ));
         object::assert_(
             &object::is_not(&object::local(&r#run, "run"), &Object::None),
-            "unit/test_engine_conversation_loop.py:3479",
+            "unit/test_engine_conversation_loop.py:3158",
             None,
         );
         object::assert_(
@@ -14692,12 +13304,12 @@ fn r#test_plan_sandbox_write_does_not_authorize_push_and_human_approval_survives
                 Args::new(
                     vec![{
                         let mut __out = Vec::new();
-                        for __item99 in object::iter(&object::getattr(
+                        for __item89 in object::iter(&object::getattr(
                             &object::local(&r#run, "run"),
                             "approvals",
                         )) {
                             let mut r#item = Object::Unbound;
-                            r#item = __item99;
+                            r#item = __item89;
                             __out.push({
                                 let __left = object::cmp_eq(
                                     &object::call_method(
@@ -14726,7 +13338,7 @@ fn r#test_plan_sandbox_write_does_not_authorize_push_and_human_approval_survives
                     vec![],
                 ),
             ),
-            "unit/test_engine_conversation_loop.py:3480",
+            "unit/test_engine_conversation_loop.py:3159",
             None,
         );
         r#fresh = object::call(
@@ -14808,7 +13420,7 @@ fn r#test_plan_sandbox_write_does_not_authorize_push_and_human_approval_survives
                 &object::getattr(&object::local(&r#continued, "continued"), "stopped_reason"),
                 &object::str_("stop"),
             ),
-            "unit/test_engine_conversation_loop.py:3504",
+            "unit/test_engine_conversation_loop.py:3183",
             None,
         );
         object::assert_(
@@ -14820,7 +13432,7 @@ fn r#test_plan_sandbox_write_does_not_authorize_push_and_human_approval_survives
                     object::str_("push"),
                 ]),
             ),
-            "unit/test_engine_conversation_loop.py:3505",
+            "unit/test_engine_conversation_loop.py:3184",
             None,
         );
         object::await_(object::call_method(
@@ -14886,7 +13498,7 @@ fn r#test_plan_sandbox_write_does_not_authorize_push_and_human_approval_survives
                 ),
                 &object::list(vec![]),
             ),
-            "unit/test_engine_conversation_loop.py:3515",
+            "unit/test_engine_conversation_loop.py:3194",
             None,
         );
         object::assert_(
@@ -14905,7 +13517,7 @@ fn r#test_plan_sandbox_write_does_not_authorize_push_and_human_approval_survives
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_engine_conversation_loop.py:3516",
+            "unit/test_engine_conversation_loop.py:3195",
             None,
         );
         Object::None
@@ -15085,7 +13697,7 @@ fn r#test_plan_approval_reload_discards_stale_or_untrusted_proof(__args: Args) -
                 ),
                 &object::list(vec![]),
             ),
-            "unit/test_engine_conversation_loop.py:3572",
+            "unit/test_engine_conversation_loop.py:3251",
             None,
         );
         Object::None
@@ -15429,7 +14041,7 @@ fn r#test_plan_proposal_approval_and_stages_complete_through_harness(__args: Arg
         ));
         object::assert_(
             &object::is_not(&object::local(&r#plan, "plan"), &Object::None),
-            "unit/test_engine_conversation_loop.py:3669",
+            "unit/test_engine_conversation_loop.py:3348",
             None,
         );
         object::assert_(
@@ -15437,7 +14049,7 @@ fn r#test_plan_proposal_approval_and_stages_complete_through_harness(__args: Arg
                 &object::getitem(&object::local(&r#plan, "plan"), &object::str_("status")),
                 &object::str_("draft"),
             ),
-            "unit/test_engine_conversation_loop.py:3670",
+            "unit/test_engine_conversation_loop.py:3349",
             None,
         );
         r#approved = object::await_(object::call(
@@ -15468,7 +14080,7 @@ fn r#test_plan_proposal_approval_and_stages_complete_through_harness(__args: Arg
                 &object::getattr(&object::local(&r#approved, "approved"), "plan"),
                 &Object::None,
             ),
-            "unit/test_engine_conversation_loop.py:3678",
+            "unit/test_engine_conversation_loop.py:3357",
             None,
         );
         object::assert_(
@@ -15479,7 +14091,7 @@ fn r#test_plan_proposal_approval_and_stages_complete_through_harness(__args: Arg
                 ),
                 &object::str_("approved"),
             ),
-            "unit/test_engine_conversation_loop.py:3679",
+            "unit/test_engine_conversation_loop.py:3358",
             None,
         );
         object::assert_(
@@ -15490,16 +14102,16 @@ fn r#test_plan_proposal_approval_and_stages_complete_through_harness(__args: Arg
                 ),
                 &object::str_("alice"),
             ),
-            "unit/test_engine_conversation_loop.py:3680",
+            "unit/test_engine_conversation_loop.py:3359",
             None,
         );
         object::assert_(
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item100 in object::iter(&object::local(&r#scheduled, "scheduled")) {
+                    for __item90 in object::iter(&object::local(&r#scheduled, "scheduled")) {
                         let mut r#task = Object::Unbound;
-                        r#task = __item100;
+                        r#task = __item90;
                         __out.push(object::getitem(
                             &object::getitem(
                                 &object::local(&r#task, "task"),
@@ -15512,7 +14124,7 @@ fn r#test_plan_proposal_approval_and_stages_complete_through_harness(__args: Arg
                 },
                 &object::list(vec![object::str_("inspect")]),
             ),
-            "unit/test_engine_conversation_loop.py:3681",
+            "unit/test_engine_conversation_loop.py:3360",
             None,
         );
         object::await_(object::call(
@@ -15532,9 +14144,9 @@ fn r#test_plan_proposal_approval_and_stages_complete_through_harness(__args: Arg
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item101 in object::iter(&object::local(&r#scheduled, "scheduled")) {
+                    for __item91 in object::iter(&object::local(&r#scheduled, "scheduled")) {
                         let mut r#task = Object::Unbound;
-                        r#task = __item101;
+                        r#task = __item91;
                         __out.push(object::getitem(
                             &object::getitem(
                                 &object::local(&r#task, "task"),
@@ -15547,7 +14159,7 @@ fn r#test_plan_proposal_approval_and_stages_complete_through_harness(__args: Arg
                 },
                 &object::list(vec![object::str_("inspect"), object::str_("implement")]),
             ),
-            "unit/test_engine_conversation_loop.py:3686",
+            "unit/test_engine_conversation_loop.py:3365",
             None,
         );
         object::assert_(
@@ -15558,7 +14170,7 @@ fn r#test_plan_proposal_approval_and_stages_complete_through_harness(__args: Arg
                     &object::str_("instruction"),
                 ),
             ),
-            "unit/test_engine_conversation_loop.py:3690",
+            "unit/test_engine_conversation_loop.py:3369",
             None,
         );
         object::await_(object::call(
@@ -15587,7 +14199,7 @@ fn r#test_plan_proposal_approval_and_stages_complete_through_harness(__args: Arg
         ));
         object::assert_(
             &object::is_not(&object::local(&r#final, "final"), &Object::None),
-            "unit/test_engine_conversation_loop.py:3696",
+            "unit/test_engine_conversation_loop.py:3375",
             None,
         );
         r#execution_view = object::getitem(
@@ -15599,7 +14211,7 @@ fn r#test_plan_proposal_approval_and_stages_complete_through_harness(__args: Arg
                 &object::local(&r#execution_view, "execution_view"),
                 &Object::None,
             ),
-            "unit/test_engine_conversation_loop.py:3698",
+            "unit/test_engine_conversation_loop.py:3377",
             None,
         );
         object::assert_(
@@ -15610,20 +14222,20 @@ fn r#test_plan_proposal_approval_and_stages_complete_through_harness(__args: Arg
                 ),
                 &object::str_("passed"),
             ),
-            "unit/test_engine_conversation_loop.py:3699",
+            "unit/test_engine_conversation_loop.py:3378",
             None,
         );
         object::assert_(
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item102 in object::iter(&object::call_method(
+                    for __item92 in object::iter(&object::call_method(
                         &object::local(&r#execution_view, "execution_view"),
                         "get",
                         Args::new(vec![object::str_("stages"), object::list(vec![])], vec![]),
                     )) {
                         let mut r#stage = Object::Unbound;
-                        r#stage = __item102;
+                        r#stage = __item92;
                         __out.push(object::getitem(
                             &object::local(&r#stage, "stage"),
                             &object::str_("status"),
@@ -15633,7 +14245,7 @@ fn r#test_plan_proposal_approval_and_stages_complete_through_harness(__args: Arg
                 },
                 &object::list(vec![object::str_("passed"), object::str_("passed")]),
             ),
-            "unit/test_engine_conversation_loop.py:3700",
+            "unit/test_engine_conversation_loop.py:3379",
             None,
         );
         object::await_(object::call_method(
@@ -15645,7 +14257,7 @@ fn r#test_plan_proposal_approval_and_stages_complete_through_harness(__args: Arg
     })
 }
 
-fn r#test_drop_terminal_notices_removes_synthetic_notices(__args: Args) -> Object {
+fn r#test_prepare_model_history_uses_terminal_metadata_not_text_prefixes(__args: Args) -> Object {
     let mut r#cancelled = Object::Unbound;
     let mut r#failure = Object::Unbound;
     let mut r#question = Object::Unbound;
@@ -15686,6 +14298,7 @@ fn r#test_drop_terminal_notices_removes_synthetic_notices(__args: Args) -> Objec
                         "content",
                     ),
                 ),
+                ("finish_reason", object::str_("cancelled")),
                 ("is_error", Object::Bool(true)),
             ],
         ),
@@ -15715,6 +14328,7 @@ fn r#test_drop_terminal_notices_removes_synthetic_notices(__args: Args) -> Objec
                         "content",
                     ),
                 ),
+                ("finish_reason", object::str_("failed")),
                 ("is_error", Object::Bool(true)),
             ],
         ),
@@ -15730,7 +14344,7 @@ fn r#test_drop_terminal_notices_removes_synthetic_notices(__args: Args) -> Objec
         ),
     );
     r#result = object::call(
-        &object::name("backend.engine.conversation_loop._drop_terminal_notices"),
+        &object::name("backend.engine.conversation_loop._prepare_model_history"),
         Args::new(
             vec![object::list(vec![
                 object::local(&r#question, "question"),
@@ -15746,9 +14360,9 @@ fn r#test_drop_terminal_notices_removes_synthetic_notices(__args: Args) -> Objec
         &object::cmp_eq(
             &{
                 let mut __out = Vec::new();
-                for __item103 in object::iter(&object::local(&r#result, "result")) {
+                for __item93 in object::iter(&object::local(&r#result, "result")) {
                     let mut r#m = Object::Unbound;
-                    r#m = __item103;
+                    r#m = __item93;
                     __out.push(object::getattr(&object::local(&r#m, "m"), "role"));
                 }
                 object::list(__out)
@@ -15758,21 +14372,24 @@ fn r#test_drop_terminal_notices_removes_synthetic_notices(__args: Args) -> Objec
                 object::name("backend.vtypes.message.MessageRole.ASSISTANT"),
             ]),
         ),
-        "unit/test_engine_conversation_loop.py:3728",
+        "unit/test_engine_conversation_loop.py:3409",
         None,
     );
     object::assert_(
         &object::cmp_eq(
-            &object::getitem(&object::local(&r#result, "result"), &Object::Int(1)),
+            &object::getitem(
+                &object::local(&r#result, "result"),
+                &object::neg(&Object::Int(1)),
+            ),
             &object::local(&r#response, "response"),
         ),
-        "unit/test_engine_conversation_loop.py:3729",
+        "unit/test_engine_conversation_loop.py:3413",
         None,
     );
     Object::None
 }
 
-fn r#test_drop_terminal_notices_merges_consecutive_users(__args: Args) -> Object {
+fn r#test_prepare_model_history_merges_users_after_terminal_run(__args: Args) -> Object {
     let mut r#a = Object::Unbound;
     let mut r#b = Object::Unbound;
     let mut r#cancelled = Object::Unbound;
@@ -15822,12 +14439,13 @@ fn r#test_drop_terminal_notices_merges_consecutive_users(__args: Args) -> Object
                         "content",
                     ),
                 ),
+                ("finish_reason", object::str_("cancelled")),
                 ("is_error", Object::Bool(true)),
             ],
         ),
     );
     r#result = object::call(
-        &object::name("backend.engine.conversation_loop._drop_terminal_notices"),
+        &object::name("backend.engine.conversation_loop._prepare_model_history"),
         Args::new(
             vec![object::list(vec![
                 object::local(&r#a, "a"),
@@ -15845,7 +14463,7 @@ fn r#test_drop_terminal_notices_merges_consecutive_users(__args: Args) -> Object
             ),
             &Object::Int(1),
         ),
-        "unit/test_engine_conversation_loop.py:3746",
+        "unit/test_engine_conversation_loop.py:3431",
         None,
     );
     object::assert_(
@@ -15857,7 +14475,7 @@ fn r#test_drop_terminal_notices_merges_consecutive_users(__args: Args) -> Object
                 Args::new(vec![], vec![]),
             ),
         ),
-        "unit/test_engine_conversation_loop.py:3747",
+        "unit/test_engine_conversation_loop.py:3432",
         None,
     );
     object::assert_(
@@ -15869,117 +14487,13 @@ fn r#test_drop_terminal_notices_merges_consecutive_users(__args: Args) -> Object
                 Args::new(vec![], vec![]),
             ),
         ),
-        "unit/test_engine_conversation_loop.py:3748",
+        "unit/test_engine_conversation_loop.py:3433",
         None,
     );
     Object::None
 }
 
-fn r#test_memories_stay_frozen_per_thread(__args: Args) -> Object {
-    let mut r#monkeypatch = __args.bind(0, "monkeypatch", None);
-    object::coroutine(move || {
-        let mut r#_ler = Object::Unbound;
-        let mut r#ctx = Object::Unbound;
-        let mut r#outra = Object::Unbound;
-        let mut r#reads = Object::Unbound;
-        object::call(
-            &object::name("backend.engine.conversation_loop._frozen_memories.clear"),
-            Args::new(vec![], vec![]),
-        );
-        r#reads = object::call(
-            &object::name("builtins.iter"),
-            Args::new(
-                vec![object::list(vec![
-                    object::list(vec![object::str_("primeira")]),
-                    object::list(vec![object::str_("segunda")]),
-                ])],
-                vec![],
-            ),
-        );
-        r#_ler = object::func("_ler", {
-            let r#_ler = r#_ler.clone();
-            let r#ctx = r#ctx.clone();
-            let r#reads = r#reads.clone();
-            move |__args: Args| -> Object {
-                let r#_ler = r#_ler.clone();
-                let r#ctx = r#ctx.clone();
-                let r#reads = r#reads.clone();
-                let mut r#ctx = __args.bind(0, "ctx", None);
-                object::coroutine(move || {
-                    return object::call(
-                        &object::name("builtins.next"),
-                        Args::new(vec![object::local(&r#reads, "reads")], vec![]),
-                    );
-                    Object::None
-                })
-            }
-        });
-        object::call_method(
-            &object::local(&r#monkeypatch, "monkeypatch"),
-            "setattr",
-            Args::new(
-                vec![
-                    object::name("backend.engine.conversation_loop"),
-                    object::str_("_read_persistent_context_memories"),
-                    object::local(&r#_ler, "_ler"),
-                ],
-                vec![],
-            ),
-        );
-        r#ctx = object::call(
-            &object::name("backend.tools.context.ToolContext"),
-            Args::new(vec![], vec![("thread_id", object::str_("t-congelada"))]),
-        );
-        object::assert_(
-            &object::cmp_eq(
-                &object::await_(object::call(
-                    &object::name(
-                        "backend.engine.conversation_loop._load_persistent_context_memories",
-                    ),
-                    Args::new(vec![object::local(&r#ctx, "ctx")], vec![]),
-                )),
-                &object::list(vec![object::str_("primeira")]),
-            ),
-            "unit/test_engine_conversation_loop.py:3765",
-            None,
-        );
-        object::assert_(
-            &object::cmp_eq(
-                &object::await_(object::call(
-                    &object::name(
-                        "backend.engine.conversation_loop._load_persistent_context_memories",
-                    ),
-                    Args::new(vec![object::local(&r#ctx, "ctx")], vec![]),
-                )),
-                &object::list(vec![object::str_("primeira")]),
-            ),
-            "unit/test_engine_conversation_loop.py:3766",
-            None,
-        );
-        r#outra = object::call(
-            &object::name("backend.tools.context.ToolContext"),
-            Args::new(vec![], vec![("thread_id", object::str_("t-outra"))]),
-        );
-        object::assert_(
-            &object::cmp_eq(
-                &object::await_(object::call(
-                    &object::name(
-                        "backend.engine.conversation_loop._load_persistent_context_memories",
-                    ),
-                    Args::new(vec![object::local(&r#outra, "outra")], vec![]),
-                )),
-                &object::list(vec![object::str_("segunda")]),
-            ),
-            "unit/test_engine_conversation_loop.py:3768",
-            None,
-        );
-        Object::None
-    })
-}
-
-fn r#test_conversation_enforces_user_subagent_ban_before_and_during_dispatch(
-    __args: Args,
-) -> Object {
+fn r#test_conversation_does_not_parse_user_text_to_filter_tools(__args: Args) -> Object {
     let mut r#session_store = __args.bind(0, "session_store", None);
     let mut r#ctx = __args.bind(1, "ctx", None);
     object::coroutine(move || {
@@ -15998,15 +14512,12 @@ fn r#test_conversation_enforces_user_subagent_ban_before_and_during_dispatch(
                 &object::local(&r#delegate_spec, "delegate_spec"),
                 &Object::None,
             ),
-            "unit/test_engine_conversation_loop.py:3779",
+            "unit/test_engine_conversation_loop.py:3445",
             None,
         );
         r#delegate_handler = object::call(
             &object::name("unittest.mock.AsyncMock"),
-            Args::new(
-                vec![],
-                vec![("return_value", object::str_("não deveria executar"))],
-            ),
+            Args::new(vec![], vec![("return_value", object::str_("executado"))]),
         );
         r#registry = object::call(
             &object::name("backend.tools.registry.ToolRegistry"),
@@ -16073,11 +14584,6 @@ fn r#test_conversation_enforces_user_subagent_ban_before_and_during_dispatch(
             "RestrictedChatClient",
             vec![],
             vec![
-                ("calls", Object::Int(0)),
-                (
-                    "offered_tool_names",
-                    object::call(&object::name("builtins.set"), Args::new(vec![], vec![])),
-                ),
                 (
                     "astream",
                     object::func("astream", {
@@ -16094,21 +14600,10 @@ fn r#test_conversation_enforces_user_subagent_ban_before_and_during_dispatch(
                             let mut r#max_tokens =
                                 __args.bind(18446744073709551615, "max_tokens", Some(Object::None));
                             object::generator(move |__yield| {
-                                let mut r#denial = Object::Unbound;
-                                object::setattr(
-                                    &object::local(&self__, "self"),
-                                    "calls",
-                                    object::add(
-                                        &object::getattr(&object::local(&self__, "self"), "calls"),
-                                        &Object::Int(1),
-                                    ),
-                                );
-                                object::setattr(
-                                    &object::local(&self__, "self"),
-                                    "offered_tool_names",
-                                    {
+                                object::assert_(
+                                    &object::in_(&object::str_("delegate_to_subagent"), &{
                                         let mut __out = Vec::new();
-                                        for __item104 in object::iter(&{
+                                        for __item94 in object::iter(&{
                                             let __left = object::local(&r#tools, "tools");
                                             if object::truthy(&__left) {
                                                 __left
@@ -16117,101 +14612,52 @@ fn r#test_conversation_enforces_user_subagent_ban_before_and_during_dispatch(
                                             }
                                         }) {
                                             let mut r#tool = Object::Unbound;
-                                            r#tool = __item104;
+                                            r#tool = __item94;
                                             __out.push(object::getattr(
                                                 &object::local(&r#tool, "tool"),
                                                 "name",
                                             ));
                                         }
                                         object::set(__out)
-                                    },
-                                );
-                                object::assert_(
-                                    &object::not_in(
-                                        &object::str_("delegate_to_subagent"),
-                                        &object::getattr(
-                                            &object::local(&self__, "self"),
-                                            "offered_tool_names",
-                                        ),
-                                    ),
-                                    "unit/test_engine_conversation_loop.py:3809",
+                                    }),
+                                    "unit/test_engine_conversation_loop.py:3470",
                                     None,
                                 );
-                                if object::truthy(&object::cmp_eq(
-                                    &object::getattr(&object::local(&self__, "self"), "calls"),
-                                    &Object::Int(1),
-                                )) {
-                                    __yield.send(object::call(&object::name("tests.chat_fakes.tool_call_chunk"), Args::new(vec![], vec![("index", Object::Int(0)), ("id", object::str_("forbidden-delegation")), ("name", object::str_("delegate_to_subagent")), ("args", object::str_("{\"subagent_type\":\"code\",\"prompt\":\"faça a tarefa\",\"description\":\"tarefa\"}"))])));
-                                    return Object::None;
-                                }
-                                r#denial = object::call(
-                                    &object::name("builtins.next"),
-                                    Args::new(
-                                        vec![{
-                                            let mut __out = Vec::new();
-                                            for __item105 in object::iter(&object::local(
-                                                &r#messages,
-                                                "messages",
-                                            )) {
-                                                let mut r#message = Object::Unbound;
-                                                r#message = __item105;
-                                                if !object::truthy(&{
-                                                    let __left = object::is(
+                                object::assert_(
+                                    &object::call(
+                                        &object::name("builtins.any"),
+                                        Args::new(
+                                            vec![{
+                                                let mut __out = Vec::new();
+                                                for __item95 in object::iter(&object::local(
+                                                    &r#messages,
+                                                    "messages",
+                                                )) {
+                                                    let mut r#message = Object::Unbound;
+                                                    r#message = __item95;
+                                                    if !object::truthy(&object::is(
                                                         &object::getattr(
                                                             &object::local(&r#message, "message"),
                                                             "role",
                                                         ),
                                                         &object::name(
-                                                            "backend.vtypes.message.MessageRole.TOOL",
+                                                            "backend.vtypes.message.MessageRole.USER",
                                                         ),
-                                                    );
-                                                    if object::truthy(&__left) {
-                                                        object::cmp_eq(
-                                                            &object::getattr(
-                                                                &object::local(
-                                                                    &r#message, "message",
-                                                                ),
-                                                                "name",
-                                                            ),
-                                                            &object::str_("delegate_to_subagent"),
-                                                        )
-                                                    } else {
-                                                        __left
+                                                    )) {
+                                                        continue;
                                                     }
-                                                }) {
-                                                    continue;
+                                                    __out.push(object::cmp_eq(&object::call_method(&object::local(&r#message, "message"), "text", Args::new(vec![], vec![])), &object::str_("Não use subagentes. Corrija diretamente.")));
                                                 }
-                                                __out.push(object::local(&r#message, "message"));
-                                            }
-                                            object::list(__out)
-                                        }],
-                                        vec![],
-                                    ),
-                                );
-                                object::assert_(
-                                    &object::getattr(
-                                        &object::local(&r#denial, "denial"),
-                                        "is_error",
-                                    ),
-                                    "unit/test_engine_conversation_loop.py:3827",
-                                    None,
-                                );
-                                object::assert_(
-                                    &object::in_(
-                                        &object::str_("instrução explícita"),
-                                        &object::call_method(
-                                            &object::local(&r#denial, "denial"),
-                                            "text",
-                                            Args::new(vec![], vec![]),
+                                                object::list(__out)
+                                            }],
+                                            vec![],
                                         ),
                                     ),
-                                    "unit/test_engine_conversation_loop.py:3828",
+                                    "unit/test_engine_conversation_loop.py:3471",
                                     None,
                                 );
                                 __yield.send(r#_text_chunk(Args::new(
-                                    vec![object::str_(
-                                        "Vou continuar e concluir a tarefa diretamente.",
-                                    )],
+                                    vec![object::str_("Vou seguir a solicitação.")],
                                     vec![],
                                 )));
                                 Object::None
@@ -16296,23 +14742,15 @@ fn r#test_conversation_enforces_user_subagent_ban_before_and_during_dispatch(
                 &object::getattr(&object::local(&r#result, "result"), "stopped_reason"),
                 &object::str_("stop"),
             ),
-            "unit/test_engine_conversation_loop.py:3852",
+            "unit/test_engine_conversation_loop.py:3499",
             None,
         );
         object::assert_(
-            &object::cmp_eq(
-                &object::getattr(&object::local(&r#client, "client"), "calls"),
-                &Object::Int(2),
-            ),
-            "unit/test_engine_conversation_loop.py:3853",
-            None,
-        );
-        object::assert_(
-            &object::not_in(
-                &object::str_("delegate_to_subagent"),
-                &object::getattr(&object::local(&r#client, "client"), "offered_tool_names"),
-            ),
-            "unit/test_engine_conversation_loop.py:3854",
+            &object::not(&object::getattr(
+                &object::local(&r#result, "result"),
+                "tool_names",
+            )),
+            "unit/test_engine_conversation_loop.py:3500",
             None,
         );
         object::call_method(
@@ -16327,135 +14765,6 @@ fn r#test_conversation_enforces_user_subagent_ban_before_and_during_dispatch(
 #[cfg(test)]
 mod cases {
     use super::*;
-
-    #[test]
-    fn r#case_test_turn_replay_policy_is_restricted_to_discovery_tools__row0() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_engine_conversation_loop.py::test_turn_replay_policy_is_restricted_to_discovery_tools__row0",
-            || {
-                r#test_turn_replay_policy_is_restricted_to_discovery_tools(Args::new(
-                    vec![],
-                    vec![
-                        ("name", object::str_("search_tools")),
-                        ("replayable", Object::Bool(true)),
-                    ],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_turn_replay_policy_is_restricted_to_discovery_tools__row1() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_engine_conversation_loop.py::test_turn_replay_policy_is_restricted_to_discovery_tools__row1",
-            || {
-                r#test_turn_replay_policy_is_restricted_to_discovery_tools(Args::new(
-                    vec![],
-                    vec![
-                        ("name", object::str_("enable_toolset")),
-                        ("replayable", Object::Bool(true)),
-                    ],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_turn_replay_policy_is_restricted_to_discovery_tools__row2() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_engine_conversation_loop.py::test_turn_replay_policy_is_restricted_to_discovery_tools__row2",
-            || {
-                r#test_turn_replay_policy_is_restricted_to_discovery_tools(Args::new(
-                    vec![],
-                    vec![
-                        ("name", object::str_("list_dir")),
-                        ("replayable", Object::Bool(false)),
-                    ],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_active_turn_intent_is_injected_after_tool_activity() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_engine_conversation_loop.py::test_active_turn_intent_is_injected_after_tool_activity",
-            || r#test_active_turn_intent_is_injected_after_tool_activity(Args::new(vec![], vec![])),
-        );
-    }
-
-    #[test]
-    fn r#case_test_active_turn_intent_is_explicit_even_when_request_is_visible() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_engine_conversation_loop.py::test_active_turn_intent_is_explicit_even_when_request_is_visible",
-            || {
-                r#test_active_turn_intent_is_explicit_even_when_request_is_visible(Args::new(
-                    vec![],
-                    vec![],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_active_turn_intent_readds_request_removed_by_compaction() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_engine_conversation_loop.py::test_active_turn_intent_readds_request_removed_by_compaction",
-            || {
-                r#test_active_turn_intent_readds_request_removed_by_compaction(Args::new(
-                    vec![],
-                    vec![],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_active_turn_intent_preserves_substantive_request_over_short_followup() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_engine_conversation_loop.py::test_active_turn_intent_preserves_substantive_request_over_short_followup",
-            || {
-                r#test_active_turn_intent_preserves_substantive_request_over_short_followup(
-                    Args::new(vec![], vec![]),
-                )
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_active_turn_intent_usa_mensagem_curta_se_nao_houver_tarefa() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_engine_conversation_loop.py::test_active_turn_intent_usa_mensagem_curta_se_nao_houver_tarefa",
-            || {
-                r#test_active_turn_intent_usa_mensagem_curta_se_nao_houver_tarefa(Args::new(
-                    vec![],
-                    vec![],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_active_turn_intent_is_not_injected_without_tool_activity() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_engine_conversation_loop.py::test_active_turn_intent_is_not_injected_without_tool_activity",
-            || {
-                r#test_active_turn_intent_is_not_injected_without_tool_activity(Args::new(
-                    vec![],
-                    vec![],
-                ))
-            },
-        );
-    }
 
     #[test]
     fn r#case_test_harness_telemetry_records_complete_turn_lifecycle__row0() {
@@ -16638,91 +14947,6 @@ mod cases {
     }
 
     #[test]
-    fn r#case_test_local_models_preserve_latest_tool_result__row0() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_engine_conversation_loop.py::test_local_models_preserve_latest_tool_result__row0",
-            || {
-                r#test_local_models_preserve_latest_tool_result(Args::new(
-                    vec![],
-                    vec![
-                        ("model_id", object::str_("ollama:qwen3")),
-                        ("expected", Object::Bool(true)),
-                    ],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_local_models_preserve_latest_tool_result__row1() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_engine_conversation_loop.py::test_local_models_preserve_latest_tool_result__row1",
-            || {
-                r#test_local_models_preserve_latest_tool_result(Args::new(
-                    vec![],
-                    vec![
-                        ("model_id", object::str_("llamacpp:qwen2.5-0.5b")),
-                        ("expected", Object::Bool(true)),
-                    ],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_local_models_preserve_latest_tool_result__row2() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_engine_conversation_loop.py::test_local_models_preserve_latest_tool_result__row2",
-            || {
-                r#test_local_models_preserve_latest_tool_result(Args::new(
-                    vec![],
-                    vec![
-                        ("model_id", object::str_("dmr:hf.co/Qwen/Qwen3-0.6B")),
-                        ("expected", Object::Bool(true)),
-                    ],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_local_models_preserve_latest_tool_result__row3() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_engine_conversation_loop.py::test_local_models_preserve_latest_tool_result__row3",
-            || {
-                r#test_local_models_preserve_latest_tool_result(Args::new(
-                    vec![],
-                    vec![
-                        ("model_id", object::str_("openrouter:openai/gpt-4.1-mini")),
-                        ("expected", Object::Bool(false)),
-                    ],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_local_models_preserve_latest_tool_result__row4() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_engine_conversation_loop.py::test_local_models_preserve_latest_tool_result__row4",
-            || {
-                r#test_local_models_preserve_latest_tool_result(Args::new(
-                    vec![],
-                    vec![
-                        ("model_id", object::str_("")),
-                        ("expected", Object::Bool(false)),
-                    ],
-                ))
-            },
-        );
-    }
-
-    #[test]
     fn r#case_test_missing_decision_provider_does_not_select_global_default() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
@@ -16755,20 +14979,6 @@ mod cases {
                         ("monkeypatch", __fixture_monkeypatch.clone()),
                         ("ctx", __fixture_ctx.clone()),
                     ],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_load_persistent_context_memories_uses_memory_tool_namespace() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_engine_conversation_loop.py::test_load_persistent_context_memories_uses_memory_tool_namespace",
-            || {
-                r#test_load_persistent_context_memories_uses_memory_tool_namespace(Args::new(
-                    vec![],
-                    vec![],
                 ))
             },
         );
@@ -17386,10 +15596,10 @@ mod cases {
     }
 
     #[test]
-    fn r#case_TestParadaNormal__test_greeting_uses_small_tool_free_provider_request() {
+    fn r#case_TestParadaNormal__test_short_message_uses_the_standard_agent_provider_request() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_engine_conversation_loop.py::TestParadaNormal.test_greeting_uses_small_tool_free_provider_request",
+            "unit/test_engine_conversation_loop.py::TestParadaNormal.test_short_message_uses_the_standard_agent_provider_request",
             || {
                 let __fixture_tmp_path = doubles::tmp_path_fixture();
                 let __fixture_session_store = object::fixture(r#session_store(Args::new(
@@ -17397,22 +15607,24 @@ mod cases {
                     vec![("tmp_path", __fixture_tmp_path.clone())],
                 )));
                 let __fixture_ctx = object::fixture(r#ctx(Args::new(vec![], vec![])));
-                r#TestParadaNormal__test_greeting_uses_small_tool_free_provider_request(Args::new(
-                    vec![object::call(&__class_TestParadaNormal(), Args::none())],
-                    vec![
-                        ("session_store", __fixture_session_store.clone()),
-                        ("ctx", __fixture_ctx.clone()),
-                    ],
-                ))
+                r#TestParadaNormal__test_short_message_uses_the_standard_agent_provider_request(
+                    Args::new(
+                        vec![object::call(&__class_TestParadaNormal(), Args::none())],
+                        vec![
+                            ("session_store", __fixture_session_store.clone()),
+                            ("ctx", __fixture_ctx.clone()),
+                        ],
+                    ),
+                )
             },
         );
     }
 
     #[test]
-    fn r#case_TestParadaNormal__test_social_shortcut_ignores_unsolicited_provider_tool_call() {
+    fn r#case_TestParadaNormal__test_short_message_uses_normal_provider_tool_dispatch() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_engine_conversation_loop.py::TestParadaNormal.test_social_shortcut_ignores_unsolicited_provider_tool_call",
+            "unit/test_engine_conversation_loop.py::TestParadaNormal.test_short_message_uses_normal_provider_tool_dispatch",
             || {
                 let __fixture_tmp_path = doubles::tmp_path_fixture();
                 let __fixture_session_store = object::fixture(r#session_store(Args::new(
@@ -17420,7 +15632,7 @@ mod cases {
                     vec![("tmp_path", __fixture_tmp_path.clone())],
                 )));
                 let __fixture_ctx = object::fixture(r#ctx(Args::new(vec![], vec![])));
-                r#TestParadaNormal__test_social_shortcut_ignores_unsolicited_provider_tool_call(
+                r#TestParadaNormal__test_short_message_uses_normal_provider_tool_dispatch(
                     Args::new(
                         vec![object::call(&__class_TestParadaNormal(), Args::none())],
                         vec![
@@ -17452,29 +15664,6 @@ mod cases {
                         ("session_store", __fixture_session_store.clone()),
                         ("ctx", __fixture_ctx.clone()),
                         ("caplog", __fixture_caplog.clone()),
-                    ],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_TestParadaNormal__test_resposta_vazia_e_reprocessada_antes_de_falhar() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_engine_conversation_loop.py::TestParadaNormal.test_resposta_vazia_e_reprocessada_antes_de_falhar",
-            || {
-                let __fixture_tmp_path = doubles::tmp_path_fixture();
-                let __fixture_session_store = object::fixture(r#session_store(Args::new(
-                    vec![],
-                    vec![("tmp_path", __fixture_tmp_path.clone())],
-                )));
-                let __fixture_ctx = object::fixture(r#ctx(Args::new(vec![], vec![])));
-                r#TestParadaNormal__test_resposta_vazia_e_reprocessada_antes_de_falhar(Args::new(
-                    vec![object::call(&__class_TestParadaNormal(), Args::none())],
-                    vec![
-                        ("session_store", __fixture_session_store.clone()),
-                        ("ctx", __fixture_ctx.clone()),
                     ],
                 ))
             },
@@ -17530,10 +15719,11 @@ mod cases {
     }
 
     #[test]
-    fn r#case_TestGuardrailDeRepeticao__test_chamadas_identicas_disparam_aviso_diferentes_nao() {
+    fn r#case_TestDispatchNormalDeToolCalls__test_mesma_tool_e_args_sao_despachados_a_cada_iteracao()
+     {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_engine_conversation_loop.py::TestGuardrailDeRepeticao.test_chamadas_identicas_disparam_aviso_diferentes_nao",
+            "unit/test_engine_conversation_loop.py::TestDispatchNormalDeToolCalls.test_mesma_tool_e_args_sao_despachados_a_cada_iteracao",
             || {
                 let __fixture_tmp_path = doubles::tmp_path_fixture();
                 let __fixture_session_store = object::fixture(r#session_store(Args::new(
@@ -17541,73 +15731,17 @@ mod cases {
                     vec![("tmp_path", __fixture_tmp_path.clone())],
                 )));
                 let __fixture_ctx = object::fixture(r#ctx(Args::new(vec![], vec![])));
-                r#TestGuardrailDeRepeticao__test_chamadas_identicas_disparam_aviso_diferentes_nao(
-                    Args::new(
-                        vec![object::call(
-                            &__class_TestGuardrailDeRepeticao(),
-                            Args::none(),
-                        )],
-                        vec![
-                            ("session_store", __fixture_session_store.clone()),
-                            ("ctx", __fixture_ctx.clone()),
-                        ],
-                    ),
-                )
+                r#TestDispatchNormalDeToolCalls__test_mesma_tool_e_args_sao_despachados_a_cada_iteracao(Args::new(vec![object::call(&__class_TestDispatchNormalDeToolCalls(), Args::none())], vec![("session_store", __fixture_session_store.clone()), ("ctx", __fixture_ctx.clone())]))
             },
         );
     }
 
     #[test]
-    fn r#case_TestGuardrailDeRepeticao__test_loop_de_tool_repetida_e_interrompido_com_diagnostico()
-    {
+    fn r#case_TestDispatchNormalDeToolCalls__test_tool_de_descoberta_reexecuta_em_chamadas_distintas()
+     {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_engine_conversation_loop.py::TestGuardrailDeRepeticao.test_loop_de_tool_repetida_e_interrompido_com_diagnostico",
-            || {
-                let __fixture_tmp_path = doubles::tmp_path_fixture();
-                let __fixture_session_store = object::fixture(r#session_store(Args::new(
-                    vec![],
-                    vec![("tmp_path", __fixture_tmp_path.clone())],
-                )));
-                let __fixture_ctx = object::fixture(r#ctx(Args::new(vec![], vec![])));
-                r#TestGuardrailDeRepeticao__test_loop_de_tool_repetida_e_interrompido_com_diagnostico(Args::new(vec![object::call(&__class_TestGuardrailDeRepeticao(), Args::none())], vec![("session_store", __fixture_session_store.clone()), ("ctx", __fixture_ctx.clone())]))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_TestGuardrailDeRepeticao__test_discovery_calls_intercaladas_nao_esgotam_o_turno() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_engine_conversation_loop.py::TestGuardrailDeRepeticao.test_discovery_calls_intercaladas_nao_esgotam_o_turno",
-            || {
-                let __fixture_tmp_path = doubles::tmp_path_fixture();
-                let __fixture_session_store = object::fixture(r#session_store(Args::new(
-                    vec![],
-                    vec![("tmp_path", __fixture_tmp_path.clone())],
-                )));
-                let __fixture_ctx = object::fixture(r#ctx(Args::new(vec![], vec![])));
-                r#TestGuardrailDeRepeticao__test_discovery_calls_intercaladas_nao_esgotam_o_turno(
-                    Args::new(
-                        vec![object::call(
-                            &__class_TestGuardrailDeRepeticao(),
-                            Args::none(),
-                        )],
-                        vec![
-                            ("session_store", __fixture_session_store.clone()),
-                            ("ctx", __fixture_ctx.clone()),
-                        ],
-                    ),
-                )
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_TestGuardrailDeRepeticao__test_tool_de_leitura_repetida_intercalada_e_interrompida() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_engine_conversation_loop.py::TestGuardrailDeRepeticao.test_tool_de_leitura_repetida_intercalada_e_interrompida",
+            "unit/test_engine_conversation_loop.py::TestDispatchNormalDeToolCalls.test_tool_de_descoberta_reexecuta_em_chamadas_distintas",
             || {
                 let __fixture_tmp_path = doubles::tmp_path_fixture();
                 let __fixture_session_store = object::fixture(r#session_store(Args::new(
@@ -17616,19 +15750,7 @@ mod cases {
                 )));
                 let __fixture_ctx = object::fixture(r#ctx(Args::new(vec![], vec![])));
                 let __fixture_monkeypatch = doubles::monkeypatch_fixture();
-                r#TestGuardrailDeRepeticao__test_tool_de_leitura_repetida_intercalada_e_interrompida(
-                    Args::new(
-                        vec![object::call(
-                            &__class_TestGuardrailDeRepeticao(),
-                            Args::none(),
-                        )],
-                        vec![
-                            ("session_store", __fixture_session_store.clone()),
-                            ("ctx", __fixture_ctx.clone()),
-                            ("monkeypatch", __fixture_monkeypatch.clone()),
-                        ],
-                    ),
-                )
+                r#TestDispatchNormalDeToolCalls__test_tool_de_descoberta_reexecuta_em_chamadas_distintas(Args::new(vec![object::call(&__class_TestDispatchNormalDeToolCalls(), Args::none())], vec![("session_store", __fixture_session_store.clone()), ("ctx", __fixture_ctx.clone()), ("monkeypatch", __fixture_monkeypatch.clone())]))
             },
         );
     }
@@ -17733,6 +15855,31 @@ mod cases {
                         ("ctx", __fixture_ctx.clone()),
                     ],
                 ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_TestEmissaoDeEventos__test_texto_e_emitido_antes_de_o_provider_encerrar_stream() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_engine_conversation_loop.py::TestEmissaoDeEventos.test_texto_e_emitido_antes_de_o_provider_encerrar_stream",
+            || {
+                let __fixture_tmp_path = doubles::tmp_path_fixture();
+                let __fixture_session_store = object::fixture(r#session_store(Args::new(
+                    vec![],
+                    vec![("tmp_path", __fixture_tmp_path.clone())],
+                )));
+                let __fixture_ctx = object::fixture(r#ctx(Args::new(vec![], vec![])));
+                r#TestEmissaoDeEventos__test_texto_e_emitido_antes_de_o_provider_encerrar_stream(
+                    Args::new(
+                        vec![object::call(&__class_TestEmissaoDeEventos(), Args::none())],
+                        vec![
+                            ("session_store", __fixture_session_store.clone()),
+                            ("ctx", __fixture_ctx.clone()),
+                        ],
+                    ),
+                )
             },
         );
     }
@@ -18867,43 +17014,38 @@ mod cases {
     }
 
     #[test]
-    fn r#case_test_drop_terminal_notices_removes_synthetic_notices() {
+    fn r#case_test_prepare_model_history_uses_terminal_metadata_not_text_prefixes() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_engine_conversation_loop.py::test_drop_terminal_notices_removes_synthetic_notices",
-            || r#test_drop_terminal_notices_removes_synthetic_notices(Args::new(vec![], vec![])),
-        );
-    }
-
-    #[test]
-    fn r#case_test_drop_terminal_notices_merges_consecutive_users() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_engine_conversation_loop.py::test_drop_terminal_notices_merges_consecutive_users",
-            || r#test_drop_terminal_notices_merges_consecutive_users(Args::new(vec![], vec![])),
-        );
-    }
-
-    #[test]
-    fn r#case_test_memories_stay_frozen_per_thread() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_engine_conversation_loop.py::test_memories_stay_frozen_per_thread",
+            "unit/test_engine_conversation_loop.py::test_prepare_model_history_uses_terminal_metadata_not_text_prefixes",
             || {
-                let __fixture_monkeypatch = doubles::monkeypatch_fixture();
-                r#test_memories_stay_frozen_per_thread(Args::new(
+                r#test_prepare_model_history_uses_terminal_metadata_not_text_prefixes(Args::new(
                     vec![],
-                    vec![("monkeypatch", __fixture_monkeypatch.clone())],
+                    vec![],
                 ))
             },
         );
     }
 
     #[test]
-    fn r#case_test_conversation_enforces_user_subagent_ban_before_and_during_dispatch() {
+    fn r#case_test_prepare_model_history_merges_users_after_terminal_run() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_engine_conversation_loop.py::test_conversation_enforces_user_subagent_ban_before_and_during_dispatch",
+            "unit/test_engine_conversation_loop.py::test_prepare_model_history_merges_users_after_terminal_run",
+            || {
+                r#test_prepare_model_history_merges_users_after_terminal_run(Args::new(
+                    vec![],
+                    vec![],
+                ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_test_conversation_does_not_parse_user_text_to_filter_tools() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_engine_conversation_loop.py::test_conversation_does_not_parse_user_text_to_filter_tools",
             || {
                 let __fixture_tmp_path = doubles::tmp_path_fixture();
                 let __fixture_session_store = object::fixture(r#session_store(Args::new(
@@ -18911,15 +17053,13 @@ mod cases {
                     vec![("tmp_path", __fixture_tmp_path.clone())],
                 )));
                 let __fixture_ctx = object::fixture(r#ctx(Args::new(vec![], vec![])));
-                r#test_conversation_enforces_user_subagent_ban_before_and_during_dispatch(
-                    Args::new(
-                        vec![],
-                        vec![
-                            ("session_store", __fixture_session_store.clone()),
-                            ("ctx", __fixture_ctx.clone()),
-                        ],
-                    ),
-                )
+                r#test_conversation_does_not_parse_user_text_to_filter_tools(Args::new(
+                    vec![],
+                    vec![
+                        ("session_store", __fixture_session_store.clone()),
+                        ("ctx", __fixture_ctx.clone()),
+                    ],
+                ))
             },
         );
     }

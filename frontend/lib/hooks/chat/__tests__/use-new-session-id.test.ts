@@ -14,8 +14,12 @@ import { describe, expect, it } from "vitest";
 import { renderHook } from "@testing-library/react";
 import { useNewSessionId } from "../use-new-session-id";
 import { isNew } from "@/lib/stores/new-thread-registry";
-import { signalWorkspacePreChosen } from "@/lib/stores/new-session-signal";
-import { isWorkspaceChosen } from "@/lib/stores/workspace-choice-registry";
+import { signalWorkspaceChoiceForNewSession } from "@/lib/stores/new-session-signal";
+import {
+  confirmWorkspaceChoice,
+  getWorkspaceChoice,
+  hasWorkspaceChoice,
+} from "@/lib/stores/workspace-choice-registry";
 
 describe("useNewSessionId", () => {
   it("gera um id em /session/new e string vazia fora dele", () => {
@@ -63,9 +67,11 @@ describe("useNewSessionId", () => {
   });
 
   it("consome a escolha de workspace somente depois do commit", () => {
-    signalWorkspacePreChosen();
+    signalWorkspaceChoiceForNewSession(null);
     const { result } = renderHook(() => useNewSessionId("new"));
 
-    expect(isWorkspaceChosen(result.current)).toBe(true);
+    expect(hasWorkspaceChoice(result.current)).toBe(true);
+    expect(getWorkspaceChoice(result.current)).toEqual({ kind: "create" });
+    confirmWorkspaceChoice(result.current);
   });
 });

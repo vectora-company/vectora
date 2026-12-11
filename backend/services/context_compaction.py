@@ -12,7 +12,6 @@ from backend.services.text import text_service
 from backend.vtypes.message import ContentBlock, MessageRole, VMessage
 
 _IMAGE_TOKEN_ESTIMATE = DEFAULT_IMAGE_TOKENS
-_TOOL_RESULT_CONTEXT_LIMIT = 12_000
 
 #: ``asset_id`` dos anexos cujas prévias (páginas de PDF, quadros de vídeo)
 #: seguem ao modelo como imagens neste turno. Só os anexos da mensagem mais
@@ -59,37 +58,6 @@ def count_previews_for(
         _PENDING_PREVIEW_ASSETS.reset(previews)
 
 
-def _bound_tool_results(messages: list[VMessage]) -> list[VMessage]:
-    """Keep large tool payloads available without evicting their call unit."""
-    bounded: list[VMessage] = []
-    for message in messages:
-        if (
-            message.role is not MessageRole.TOOL
-            or len(message.text()) <= _TOOL_RESULT_CONTEXT_LIMIT
-        ):
-            bounded.append(message)
-            continue
-        remaining = _TOOL_RESULT_CONTEXT_LIMIT
-        blocks: list[ContentBlock] = []
-        for block in message.content:
-            if not block.is_textual or not block.text:
-                blocks.append(block)
-                continue
-            excerpt = block.text[:remaining]
-            remaining -= len(excerpt)
-            blocks.append(replace(block, text=excerpt))
-            if remaining <= 0:
-                break
-        blocks.append(
-            ContentBlock(
-                kind="text",
-                text="\n[resultado de ferramenta truncado para manter o contexto]",
-            )
-        )
-        bounded.append(replace(message, content=blocks))
-    return bounded
-
-
 def _message_tokens(message: VMessage) -> int:
     """Estimate tokens for text, images and tool-call arguments."""
     if message.role is MessageRole.SYSTEM and message.text() == "[Context compacted]":
@@ -110,6 +78,34 @@ def _message_tokens(message: VMessage) -> int:
     return max(
         1, text_service.count_tokens(text) + 4 + image_count * _IMAGE_TOKENS.get()
     )
+
+
+def _fit_required_message(message: VMessage, budget: int) -> VMessage:
+    """Trunca somente o texto da mensagem mais recente quando ela excede o orçamento."""
+    if budget <= 0 or _message_tokens(message) <= budget:
+        return message
+    max_chars = max(1, budget * 4)
+    while max_chars > 0:
+        remaining = max_chars
+        blocks: list[ContentBlock] = []
+        for block in message.content:
+            if not block.is_textual or block.text is None:
+                blocks.append(block)
+                continue
+            excerpt = block.text[:remaining]
+            remaining -= len(excerpt)
+            if excerpt:
+                blocks.append(replace(block, text=excerpt))
+            if remaining <= 0:
+                break
+        blocks.append(
+            ContentBlock(kind="text", text="\n[mensagem truncada pelo orçamento]")
+        )
+        candidate = replace(message, content=blocks)
+        if _message_tokens(candidate) <= budget or max_chars == 1:
+            return candidate
+        max_chars = max(1, int(max_chars * 0.75))
+    return message
 
 
 def _marker(removed: int) -> VMessage:
@@ -156,12 +152,10 @@ def compact_messages(
     *,
     max_tokens: int,
     enabled: bool = True,
-    preserve_latest_tool_result: bool = False,
 ) -> list[VMessage]:
     """Keep instructions and the newest work within a deterministic budget."""
     if not enabled or max_tokens <= 0 or len(messages) < 2:
         return messages
-    messages = _bound_tool_results(messages)
     if sum(_message_tokens(message) for message in messages) <= max_tokens:
         return messages
 
@@ -171,20 +165,6 @@ def compact_messages(
     selected_units: list[list[VMessage]] = []
     used = sum(_message_tokens(message) for message in systems)
     if used > max_tokens:
-        if preserve_latest_tool_result:
-            latest_tool_unit = next(
-                (
-                    unit
-                    for unit in reversed(units)
-                    if any(item.role is MessageRole.TOOL for item in unit)
-                ),
-                None,
-            )
-            if latest_tool_unit is not None:
-                # Local providers compact the system prompt and tool result at
-                # request-building time; retaining this unit prevents a large
-                # result from being silently dropped before the next turn.
-                return [*systems, *latest_tool_unit]
         # As instruções de sistema são obrigatórias e nunca podem ser
         # descartadas para satisfazer um orçamento de histórico. Nesse caso
         # preservamos somente essas instruções e falhamos fechado para o
@@ -204,7 +184,15 @@ def compact_messages(
     for unit in reversed(units):
         cost = sum(_message_tokens(message) for message in unit)
         if used + cost > selection_budget:
-            continue
+            if (
+                not selected_units
+                and len(unit) == 1
+                and unit[0].role is not MessageRole.TOOL
+            ):
+                selected_units.append(
+                    [_fit_required_message(unit[0], selection_budget - used)]
+                )
+            break
         selected_units.append(unit)
         used += cost
     selected = [message for unit in reversed(selected_units) for message in unit]

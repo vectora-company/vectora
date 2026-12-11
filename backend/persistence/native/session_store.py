@@ -51,20 +51,15 @@ from backend.persistence.native.ledger import (
     make_run_failed_key,
 )
 from backend.persistence.native.schema import setup_sqlite_session_schema
-from backend.services.context_manifest import (
-    ContextCheckpointContract,
-    ContextProjectionContract,
-)
+from backend.services.context_manifest import ContextCheckpointContract
 from backend.vtypes.contracts import JsonObject, JsonValue, ToolOption
 from backend.vtypes.message import SerializedMessage, VMessage
 from backend.vtypes.persistence import (
     BranchComparison,
     BranchHead,
     ContextCheckpointRecord,
-    ContextProjectionRecord,
     MessageSearchHit,
     PendingApprovalRecord,
-    PurgedContextCount,
     SessionRecord,
     ThreadTokenUsage,
 )
@@ -698,14 +693,12 @@ class SessionStore:
                         clean_evidence = redact_sensitive_data(evidence)
                         evidence_id = (
                             clean_evidence.get("evidence_id")
-                            or clean_evidence.get("projection_id")
                             if isinstance(clean_evidence, dict)
                             else None
                         )
                         if evidence_id is None or not any(
                             isinstance(item, dict)
-                            and (item.get("evidence_id") or item.get("projection_id"))
-                            == evidence_id
+                            and item.get("evidence_id") == evidence_id
                             for item in run.evidence
                         ):
                             run.evidence.append(clean_evidence)
@@ -737,142 +730,6 @@ class SessionStore:
                 except Exception:
                     await conn.execute("ROLLBACK")
                     raise
-
-    async def save_context_projection(
-        self,
-        thread_id: str,
-        run_id: str,
-        projection: ContextProjectionContract | Mapping[str, JsonValue],
-    ) -> None:
-        """Persiste a projeção versionada fora do transcript canônico."""
-        await self.setup()
-        # Token/sequence counters are numeric metadata, not credentials.  The
-        # generic redactor intentionally treats keys containing ``token`` as
-        # sensitive, so redact only the free-form projection payload while
-        # preserving counters for ordering and budget accounting.
-        projection_values = (
-            projection.model_dump()
-            if isinstance(projection, ContextProjectionContract)
-            else projection
-        )
-        clean: JsonObject = {
-            key: value
-            if key
-            in {
-                "start_seq",
-                "end_seq",
-                "tokens_before",
-                "tokens_after",
-            }
-            else redact_sensitive_data(value)
-            for key, value in projection_values.items()
-        }
-        if not isinstance(clean, dict) or not clean.get("projection_id"):
-            raise ValueError("projeção sem projection_id")
-        # ``thread_id`` already participates in the table primary key.  Keep
-        # the projection identity opaque and stable; embedding the thread in
-        # this column made the persisted key differ from the contract and
-        # made migrations/reconciliation unable to address a projection by
-        # its public id.
-        storage_projection_id = str(clean["projection_id"])
-        projection_row = (
-            storage_projection_id,
-            thread_id,
-            run_id,
-            str(clean.get("source_transcript_hash", "")),
-            int(cast("int", clean.get("start_seq", 0))),
-            int(cast("int", clean.get("end_seq", 0))),
-            str(clean.get("model", "")),
-            str(clean.get("policy_version", "")),
-            int(cast("int", clean.get("tokens_before", 0))),
-            int(cast("int", clean.get("tokens_after", 0))),
-            json.dumps(clean.get("preserved_decisions", []), ensure_ascii=False),
-            json.dumps(clean.get("preserved_errors", []), ensure_ascii=False),
-            json.dumps(clean.get("preserved_approvals", []), ensure_ascii=False),
-            json.dumps(clean.get("pending_tool_calls", []), ensure_ascii=False),
-            json.dumps(clean.get("omitted_sequences", []), ensure_ascii=False),
-            json.dumps(clean.get("content"), ensure_ascii=False)
-            if clean.get("content") is not None
-            else None,
-        )
-        async with self._pool.acquire() as conn:
-            existing = await (
-                await conn.execute(
-                    "SELECT projection_id, thread_id, run_id, source_hash, "
-                    "covered_from_sequence, covered_to_sequence, model, policy_version, "
-                    "tokens_before, tokens_after, preserved_decisions_json, "
-                    "preserved_errors_json, preserved_approvals_json, "
-                    "pending_tool_calls_json, omitted_sequences_json, content_json "
-                    "FROM context_projections WHERE thread_id=? AND projection_id=?",
-                    (thread_id, storage_projection_id),
-                )
-            ).fetchone()
-            if existing is not None:
-                if tuple(existing) != projection_row:
-                    raise ValueError(
-                        f"projeção {storage_projection_id!r} já existe com conteúdo diferente"
-                    )
-                return
-            await conn.execute(
-                "INSERT INTO context_projections ("
-                "projection_id, thread_id, run_id, source_hash, covered_from_sequence, "
-                "covered_to_sequence, model, policy_version, tokens_before, tokens_after, "
-                "preserved_decisions_json, preserved_errors_json, preserved_approvals_json, "
-                "pending_tool_calls_json, omitted_sequences_json, content_json, created_at) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                (*projection_row, str(clean.get("created_at", _now()))),
-            )
-            await conn.commit()
-
-    async def get_latest_context_projection(
-        self,
-        thread_id: str,
-        *,
-        policy_version: str | None = None,
-        source_transcript_hash: str | None = None,
-    ) -> ContextProjectionRecord | None:
-        """Carrega projeção compatível com política e hash, se informados."""
-        await self.setup()
-        async with self._pool.acquire() as conn:
-            clauses = ["thread_id = ?"]
-            params: list[str] = [thread_id]
-            if policy_version is not None:
-                clauses.append("policy_version = ?")
-                params.append(policy_version)
-            if source_transcript_hash is not None:
-                clauses.append("source_hash = ?")
-                params.append(source_transcript_hash)
-            cur = await conn.execute(
-                "SELECT projection_id, run_id, source_hash, covered_from_sequence, "  # nosec B608
-                "covered_to_sequence, model, policy_version, tokens_before, tokens_after, "
-                "preserved_decisions_json, preserved_errors_json, preserved_approvals_json, "
-                "pending_tool_calls_json, omitted_sequences_json, content_json, created_at "
-                "FROM context_projections WHERE "
-                + " AND ".join(clauses)
-                + " ORDER BY covered_to_sequence DESC, created_at DESC LIMIT 1",
-                params,
-            )  # nosec B608 — clauses are fixed column names; values stay bound
-            row = await cur.fetchone()
-        if row is None:
-            return None
-        return {
-            "projection_id": str(row[0]),
-            "run_id": row[1],
-            "source_hash": row[2],
-            "covered_from_sequence": row[3],
-            "covered_to_sequence": row[4],
-            "model": row[5],
-            "policy_version": row[6],
-            "tokens_before": row[7],
-            "tokens_after": row[8],
-            "preserved_decisions": json.loads(row[9] or "[]"),
-            "preserved_errors": json.loads(row[10] or "[]"),
-            "preserved_approvals": json.loads(row[11] or "[]"),
-            "pending_tool_calls": json.loads(row[12] or "[]"),
-            "omitted_sequences": json.loads(row[13] or "[]"),
-            "content": json.loads(row[14]) if row[14] else None,
-            "created_at": row[15],
-        }
 
     async def save_context_checkpoint(
         self,
@@ -980,16 +837,10 @@ class SessionStore:
             "created_at": row[7],
         }
 
-    async def purge_context_records(
+    async def purge_context_checkpoints(
         self, older_than: str, *, limit: int = 500
-    ) -> PurgedContextCount:
-        """Remove projections/checkpoints older than a retention cutoff.
-
-        The bounded batch is intentional: maintenance must not hold the
-        SQLite write lock while trying to delete an unbounded history.  IDs
-        are selected before deletion so the two tables are counted and
-        removed atomically, while newer context remains untouched.
-        """
+    ) -> int:
+        """Remove checkpoints antigos em lotes limitados."""
         if not older_than.strip():
             raise ValueError("older_than não pode ser vazio")
         if limit < 1:
@@ -997,45 +848,19 @@ class SessionStore:
         safe_limit = min(int(limit), 5000)
         await self.setup()
         async with self._pool.acquire() as conn:
-            try:
-                projection_cur = await conn.execute(
-                    "SELECT thread_id, projection_id FROM context_projections "
-                    "WHERE created_at < ? ORDER BY created_at ASC LIMIT ?",
-                    (older_than, safe_limit),
+            cur = await conn.execute(
+                "SELECT thread_id, checkpoint_id FROM context_checkpoints "
+                "WHERE created_at < ? ORDER BY created_at ASC LIMIT ?",
+                (older_than, safe_limit),
+            )
+            keys = [(str(row[0]), str(row[1])) for row in await cur.fetchall()]
+            for thread_id, checkpoint_id in keys:
+                await conn.execute(
+                    "DELETE FROM context_checkpoints WHERE thread_id = ? AND checkpoint_id = ?",
+                    (thread_id, checkpoint_id),
                 )
-                projection_keys = [
-                    (str(row[0]), str(row[1]))
-                    for row in await projection_cur.fetchall()
-                ]
-                checkpoint_cur = await conn.execute(
-                    "SELECT thread_id, checkpoint_id FROM context_checkpoints "
-                    "WHERE created_at < ? ORDER BY created_at ASC LIMIT ?",
-                    (older_than, safe_limit),
-                )
-                checkpoint_keys = [
-                    (str(row[0]), str(row[1]))
-                    for row in await checkpoint_cur.fetchall()
-                ]
-                for thread_id, projection_id in projection_keys:
-                    await conn.execute(
-                        "DELETE FROM context_projections "
-                        "WHERE thread_id = ? AND projection_id = ?",
-                        (thread_id, projection_id),
-                    )
-                for thread_id, checkpoint_id in checkpoint_keys:
-                    await conn.execute(
-                        "DELETE FROM context_checkpoints "
-                        "WHERE thread_id = ? AND checkpoint_id = ?",
-                        (thread_id, checkpoint_id),
-                    )
-                await conn.commit()
-            except Exception:
-                await conn.rollback()
-                raise
-        return {
-            "projections": len(projection_keys),
-            "checkpoints": len(checkpoint_keys),
-        }
+            await conn.commit()
+        return len(keys)
 
     async def _get_agent_run_on_conn(
         self, conn: aiosqlite.Connection, run_id: str
@@ -2103,20 +1928,6 @@ class SessionStore:
             row = await cur.fetchone()
             return int(row[0]) if row and row[0] is not None else None
 
-    async def list_active_user_ids(self, since_iso: str) -> list[str]:
-        """`user_id` distintos com pelo menos uma sessão atualizada desde
-        `since_iso` (string ISO comparável lexicograficamente com
-        `updated_at`) — usado pelo scheduler de consolidação de memória
-        pra saber quem teve atividade recente, sem varrer todas as threads."""
-        await self.setup()
-        async with self._pool.acquire() as conn:
-            cur = await conn.execute(
-                "SELECT DISTINCT user_id FROM sessions WHERE updated_at >= ?",
-                (since_iso,),
-            )
-            rows = await cur.fetchall()
-        return [r[0] for r in rows if r[0]]
-
     async def get_pending_approval(
         self, thread_id: str
     ) -> PendingApprovalRecord | None:
@@ -2451,9 +2262,6 @@ class SessionStore:
                 )
                 await conn.execute(
                     "DELETE FROM agent_runs WHERE thread_id = ?", (thread_id,)
-                )
-                await conn.execute(
-                    "DELETE FROM context_projections WHERE thread_id = ?", (thread_id,)
                 )
                 await conn.execute(
                     "DELETE FROM context_checkpoints WHERE thread_id = ?", (thread_id,)

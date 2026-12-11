@@ -28,9 +28,7 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-#: Categorias de fato — mesmo vocabulário usado por
-#: `backend/scheduling/memory_consolidation.py` pra manter uma única
-#: taxonomia em todo o sistema de memória. Validado automaticamente pelo
+#: Categorias de fato, validadas automaticamente pelo
 #: schema Pydantic que `vtool` gera a partir do type hint — valor fora do
 #: Literal nunca chega ao corpo da função (rejeitado na camada de parsing
 #: da tool, ver `tests/unit/test_memory.py`).
@@ -93,33 +91,6 @@ def _memory_namespace_candidates(ctx: ToolContext) -> list[tuple[str, ...]]:
 
 
 _is_memory_expired = is_store_value_expired
-
-
-async def list_fact_contents(user_id: str) -> list[str]:
-    """Conteúdo de todos os fatos salvos de um usuário — usado por
-    `backend/services/remember_trigger.py` pra deduplicar propostas do
-    Remember (`dedupe_fact_drafts`) antes de sugerir de novo um fato já
-    aprovado. Acessor direto (sem passar por `ToolContext`/`vtool`, que o
-    caller — fora do turno do agente — não tem).
-
-    Usa `backend.services.agent_factory.get_store()` (mesma instância
-    injetada no grafo do agente via `create_deep_agent(store=...)`), não
-    `_get_store(ctx)` — o caller roda fire-and-forget depois do turno já
-    terminado, sem um `ToolContext` populado nem contextvar do grafo
-    disponíveis."""
-    from backend.services.agent_factory import get_store as get_agent_store
-
-    store = await get_agent_store()
-    ctx = ToolContext(user_id=user_id)
-    items: list[SearchItem] = []
-    seen: set[str] = set()
-    for ns in _memory_namespace_candidates(ctx):
-        for item in await store.asearch(ns):
-            if _is_memory_expired(item.value) or item.key in seen:
-                continue
-            seen.add(item.key)
-            items.append(item)
-    return [str(item.value.get("content", "")) for item in items]
 
 
 async def _search_unexpired(

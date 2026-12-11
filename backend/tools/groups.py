@@ -355,16 +355,12 @@ register_tool_group(
 register_tool_group(
     ToolGroupSpec(
         name="memory",
-        description="Memória persistente e loop de aprendizado (Remember).",
+        description="Memória persistente e recuperação explícita de contexto.",
         tool_names=[
             "save_memory",
             "get_memory",
             "delete_memory",
             "search_memory",
-            "learn_from_session",
-            "install_learned_skill",
-            "save_learned_fact",
-            "apply_memory_consolidation",
         ],
     )
 )

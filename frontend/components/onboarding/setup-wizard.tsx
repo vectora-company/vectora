@@ -1244,12 +1244,6 @@ export function StepMemory(_props: StepProps) {
         </div>
         <div>
           <p className="text-xs font-medium text-foreground">
-            {m.onboarding_memory_remember_title()}
-          </p>
-          <p className="text-xs">{m.onboarding_memory_remember_body()}</p>
-        </div>
-        <div>
-          <p className="text-xs font-medium text-foreground">
             {m.onboarding_memory_rag_title()}
           </p>
           <p className="text-xs">{m.onboarding_memory_rag_body()}</p>

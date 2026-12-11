@@ -54,6 +54,29 @@ def _judge_response(cumprido: bool, motivo: str) -> VMessage:
     )
 
 
+@pytest.mark.parametrize("cumprido", [True, False])
+def test_judge_json_exige_objeto_e_booleano_real(cumprido: bool) -> None:
+    assert goal_mode._parse_judge_json(
+        json.dumps({"cumprido": cumprido, "motivo": "validado"})
+    ) == (cumprido, "validado")
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        'Resultado: {"cumprido": true, "motivo": "ok"}',
+        '```json\n{"cumprido": true, "motivo": "ok"}\n```',
+        '{"cumprido": "false", "motivo": "ok"}',
+        '{"cumprido": 0, "motivo": "ok"}',
+        '{"cumprido": true, "motivo": 3}',
+        '[true, "ok"]',
+    ],
+)
+def test_judge_json_rejeita_conteudo_ambiguo_ou_tipo_invalido(response: str) -> None:
+    with pytest.raises(ValueError):
+        goal_mode._parse_judge_json(response)
+
+
 class _GoalChatClient:
     """Chat client fake real (astream + agenerate) — `astream` alimenta
     `run_conversation` (um turno por chamada), `agenerate` alimenta o judge

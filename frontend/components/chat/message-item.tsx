@@ -1,4 +1,5 @@
 import { runOutcomeOf } from "@/lib/chat/run-outcome";
+import { APP_EVENTS } from "@/lib/events";
 import {
   Copy,
   Check,
@@ -544,7 +545,7 @@ export const MessageItem = memo(
             queryKey: ["thread-history", threadId],
           });
           document.dispatchEvent(
-            new CustomEvent("vectora:thread-rewound", { detail: { threadId } }),
+            new CustomEvent(APP_EVENTS.threadRewound, { detail: { threadId } }),
           );
         }
       } catch {

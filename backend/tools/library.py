@@ -107,7 +107,6 @@ async def install_mcp_from_registry(connector_id: str, ctx: ToolContext) -> str:
 )
 async def install_skill_from_catalog(skill_id: str, ctx: ToolContext) -> str:
     """Instala uma skill curada do catálogo remoto (`GET /skills/catalog`) —
-    distinto de escrever uma skill nova via `install_learned_skill`.
 
     Args:
         skill_id: id da skill no catálogo.

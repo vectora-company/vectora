@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Literal, NotRequired, Protocol, TypedDict
+from typing import TYPE_CHECKING, Literal, NotRequired, TypedDict
 
 from backend.vtypes.contracts import JsonObject, JsonValue, ToolOption
 
@@ -216,13 +216,3 @@ class UsageWindows(UsageWindow):
 
     five_hour: UsageWindow
     weekly: UsageWindow
-
-
-class StoreEntry(Protocol):
-    """Item de um store com chave e valor."""
-
-    @property
-    def key(self) -> str: ...
-
-    @property
-    def value(self) -> Mapping[str, JsonValue]: ...
