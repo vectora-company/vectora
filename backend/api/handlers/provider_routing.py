@@ -2146,10 +2146,10 @@ def _normalize_llamacpp_base_url(value: str) -> str:
     try:
         parsed = urlparse(base_url)
         hostname = parsed.hostname
-        parsed.port
+        port = parsed.port
     except ValueError as error:
         raise HTTPException(status_code=400, detail="base_url inválida") from error
-    if parsed.scheme not in {"http", "https"} or not hostname:
+    if parsed.scheme not in {"http", "https"} or not hostname or port == 0:
         raise HTTPException(status_code=400, detail="base_url inválida")
     path = parsed.path or "/v1"
     if path == "/":

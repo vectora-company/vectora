@@ -3258,6 +3258,32 @@ class TestLlamaCppConfiguration:
         assert "LLAMACPP_BASE_URL=http://100.115.214.83:8080/v1" in env_file.read_text()
         assert "LLAMACPP_API_KEY=test-key" in env_file.read_text()
 
+    def test_config_rejects_out_of_range_port(
+        self,
+        client: TestClient,
+        clean_llamacpp_config: None,
+    ) -> None:
+        response = client.post(
+            "/provider-routing/llamacpp/config",
+            json={"base_url": "http://100.115.214.83:65536/v1", "api_key": ""},
+        )
+
+        assert response.status_code == 400
+        assert response.json()["detail"] == "base_url inválida"
+
+    def test_config_rejects_zero_port(
+        self,
+        client: TestClient,
+        clean_llamacpp_config: None,
+    ) -> None:
+        response = client.post(
+            "/provider-routing/llamacpp/config",
+            json={"base_url": "http://100.115.214.83:0/v1", "api_key": ""},
+        )
+
+        assert response.status_code == 400
+        assert response.json()["detail"] == "base_url inválida"
+
     @pytest.mark.asyncio
     async def test_runtime_status_reads_installed_manifest(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
