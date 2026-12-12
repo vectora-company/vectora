@@ -90,9 +90,12 @@ class TestSessionWorkspace:
         (config / "user-dirs.dirs").write_text(
             'XDG_DOCUMENTS_DIR="$HOME/Documentos"\n', encoding="utf-8"
         )
+        monkeypatch.setenv("HOME", str(home))
         monkeypatch.setenv("XDG_CONFIG_HOME", str(config))
         monkeypatch.delenv("VECTORA_WORKSPACES_ROOT", raising=False)
-        monkeypatch.setattr(settings, "vectora_home", home / ".vectora-dev")
+        monkeypatch.setattr(
+            settings, "vectora_home", tmp_path / "separate-runtime" / ".vectora-dev"
+        )
         expected = home / "Documentos" / "vectora"
 
         assert _session_workspaces_root() == expected

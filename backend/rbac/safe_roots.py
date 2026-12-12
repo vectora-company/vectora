@@ -37,7 +37,7 @@ def _safe_roots_file() -> Path:
 
 def _default_builtin_root() -> Path:
     """Return the default workspace root."""
-    return default_workspaces_root(settings.vectora_home.parent)
+    return default_workspaces_root(Path.home())
 
 
 class SafeRootRegistry:

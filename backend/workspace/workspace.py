@@ -46,7 +46,7 @@ def _session_workspaces_root() -> Path:
     Por padrão fica em ``Vectora`` dentro da pasta Documentos configurada pelo
     usuário. ``VECTORA_WORKSPACES_ROOT`` permite escolher outra raiz.
     """
-    return default_workspaces_root(settings.vectora_home.parent)
+    return default_workspaces_root(Path.home())
 
 
 class WorkspaceRegistry:
