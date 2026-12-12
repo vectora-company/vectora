@@ -738,7 +738,7 @@ async def create_thread(body: CreateThreadRequest, http_request: Request) -> Thr
 
     Quando `workspace_id` vem vazio, a thread nasce sem workspace — o
     backend cria e atribui o workspace dedicado da sessão
-    (`~/Documents/vectora/<thread_id>`) na primeira mensagem, em
+    (dentro da pasta Documentos configurada pelo usuário) na primeira mensagem, em
     `chat.py::_resolve_workspace_id`.
     """
     db = await _get_db()

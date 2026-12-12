@@ -77,6 +77,33 @@ class TestTrust:
 
 
 class TestSessionWorkspace:
+    def test_session_and_builtin_roots_use_the_configured_documents_directory(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        from backend.rbac.safe_roots import _default_builtin_root
+        from backend.settings import settings
+        from backend.workspace.workspace import _session_workspaces_root
+
+        home = tmp_path / "home"
+        config = tmp_path / "xdg-config"
+        config.mkdir()
+        (config / "user-dirs.dirs").write_text(
+            'XDG_DOCUMENTS_DIR="$HOME/Documentos"\n', encoding="utf-8"
+        )
+        monkeypatch.setenv("XDG_CONFIG_HOME", str(config))
+        monkeypatch.delenv("VECTORA_WORKSPACES_ROOT", raising=False)
+        monkeypatch.setattr(settings, "vectora_home", home / ".vectora-dev")
+        expected = home / "Documentos" / "vectora"
+
+        assert _session_workspaces_root() == expected
+        assert _default_builtin_root() == expected
+
+        workspace = WorkspaceRegistry().get_or_create_session_workspace(
+            "conversation-1", "local"
+        )
+        assert Path(workspace.cwd) == expected / "conversation-1"
+        assert Path(workspace.cwd).is_dir()
+
     def test_session_root_can_be_configured_independently_from_runtime_home(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:

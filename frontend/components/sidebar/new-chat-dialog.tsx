@@ -33,7 +33,7 @@ interface NewChatDialogProps {
 
 /** Pede ao usuário um workspace para a nova conversa: reusar um existente,
  * adicionar uma nova pasta ou deixar o backend criar um dedicado em
- * `~/Documents/vectora/<thread_id>`. */
+ * dentro da pasta Documentos configurada pelo usuário. */
 export function NewChatDialog({
   open,
   onOpenChange,

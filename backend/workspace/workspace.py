@@ -21,6 +21,7 @@ from typing import TYPE_CHECKING, ClassVar, Literal
 
 from backend.settings import settings
 from backend.vtypes import Workspace
+from backend.workspace.paths import default_workspaces_root
 
 if TYPE_CHECKING:
     from backend.vtypes.tools import GitInfo
@@ -42,16 +43,10 @@ def _workspaces_file() -> Path:
 def _session_workspaces_root() -> Path:
     """Pasta base dos workspaces criados automaticamente por sessão.
 
-    Por padrão mora em ``~/Documents/vectora`` (visível ao usuário no
-    Explorer/Finder). ``VECTORA_WORKSPACES_ROOT`` permite separar essa
-    localização da raiz de runtime (por exemplo, manter o runtime e modelos
-    em um SSD enquanto os workspaces ficam em Documentos). Sem a variável,
-    preservamos o isolamento derivado de ``VECTORA_HOME`` usado pelos testes.
+    Por padrão fica em ``Vectora`` dentro da pasta Documentos configurada pelo
+    usuário. ``VECTORA_WORKSPACES_ROOT`` permite escolher outra raiz.
     """
-    configured = os.environ.get("VECTORA_WORKSPACES_ROOT")
-    if configured:
-        return Path(configured).expanduser().resolve()
-    return settings.vectora_home.parent / "Documents" / "vectora"
+    return default_workspaces_root(settings.vectora_home.parent)
 
 
 class WorkspaceRegistry:
@@ -476,7 +471,7 @@ class WorkspaceRegistry:
     def get_or_create_session_workspace(
         self, thread_id: str, user_id: str | None = None
     ) -> Workspace:
-        """Workspace padrão de uma sessão: ``~/Documents/vectora/<thread_id>``.
+        """Workspace padrão de uma sessão dentro da pasta Documentos do usuário.
 
         Cria a pasta no momento em que a sessão escolhe este workspace, para
         que o projeto já exista no disco e possa ser editado ou aberto no

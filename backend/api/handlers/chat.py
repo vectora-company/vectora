@@ -634,7 +634,7 @@ def _resolve_workspace_id(
 
     Com ``requested``, mantém a pasta escolhida pelo cliente. Sem ela, reusa o
     workspace ativo do usuário; só quando não há ativo registra o workspace
-    padrão da sessão em ``~/Documents/vectora/<thread_id>``. Falhas ao preparar
+    padrão dentro da pasta Documentos configurada pelo usuário. Falhas ao preparar
     o workspace abortam a requisição, em vez de executar tools no diretório
     atual sem o workspace escolhido.
 
@@ -652,8 +652,8 @@ def _resolve_workspace_id(
 
         if not force_new:
             # Reusa o workspace ativo do usuário em vez de registrar um por
-            # thread — caso contrário cada conversa cria um
-            # ~/Documents/vectora/<thread_id>, poluindo o seletor.
+            # thread — caso contrário cada conversa cria uma pasta de projeto,
+            # poluindo o seletor.
             active = workspace_registry.get_active(user_id)
             if active is not None:
                 return active.id
@@ -805,8 +805,8 @@ async def stream_chat(
         request.config.workspace_id = ""
         workspace_id = ""
     else:
-        # Resolve o workspace da sessão (cria o padrão em Documents/src/<id>
-        # quando o cliente não escolheu uma pasta) e fixa no config da request.
+        # Resolve o workspace da sessão (cria o padrão em Documentos quando o
+        # cliente não escolheu uma pasta) e fixa no config da request.
         workspace_id = _resolve_workspace_id(
             request.config.workspace_id,
             thread_id,

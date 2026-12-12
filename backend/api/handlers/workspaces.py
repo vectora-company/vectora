@@ -804,7 +804,7 @@ async def browse_dir(
 
     Usuários comuns (member/viewer): só navegam dentro das raízes
     configuradas pelo admin (``SafeRootRegistry``). Sem path, abre na
-    raiz mais próxima do HOME (geralmente ``~/Documents/vectora``).
+    raiz mais próxima do HOME (geralmente a pasta Vectora em Documentos).
     Tentar sair gera 403; o botão "subir um nível" some na borda.
 
     Privilegiados (root/admin/CLI local): navegação livre — necessário

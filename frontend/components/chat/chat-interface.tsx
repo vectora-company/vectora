@@ -320,7 +320,7 @@ export function ChatInterface({
   const router = useRouter();
   // Workspace acompanha a sessão: ao abrir/trocar de chat, ativa o workspace
   // gravado naquela thread. Threads novas (sem workspace ainda) são ignoradas —
-  // o backend cria o padrão em Documents/src/<id> na primeira mensagem.
+  // o backend cria o padrão na pasta Documentos do usuário na primeira mensagem.
   useEffect(() => {
     if (!threadId) return;
     let cancelled = false;

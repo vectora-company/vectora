@@ -18,6 +18,7 @@ from typing import ClassVar
 
 from backend.settings import settings
 from backend.vtypes import SafeRoot
+from backend.workspace.paths import default_workspaces_root
 
 logger = logging.getLogger(__name__)
 
@@ -36,10 +37,7 @@ def _safe_roots_file() -> Path:
 
 def _default_builtin_root() -> Path:
     """Return the default workspace root."""
-    configured = os.environ.get("VECTORA_WORKSPACES_ROOT")
-    if configured:
-        return Path(configured).expanduser().resolve()
-    return settings.vectora_home.parent / "Documents" / "vectora"
+    return default_workspaces_root(settings.vectora_home.parent)
 
 
 class SafeRootRegistry:
@@ -208,10 +206,15 @@ class SafeRootRegistry:
         builtin_path = _default_builtin_root()
         builtin_id = self.derive_id(str(builtin_path))
         existing = self._roots.get(builtin_id)
+        candidate = {
+            root_id: root
+            for root_id, root in self._roots.items()
+            if not root.builtin or root_id == builtin_id
+        }
         if existing is not None:
             if not existing.builtin:
-                candidate = dict(self._roots)
                 candidate[builtin_id] = existing.model_copy(update={"builtin": True})
+            if candidate != self._roots:
                 self._save_roots(candidate)
                 self._roots = candidate
             return
@@ -223,7 +226,6 @@ class SafeRootRegistry:
             created_by="system",
             builtin=True,
         )
-        candidate = dict(self._roots)
         candidate[builtin_id] = builtin
         self._save_roots(candidate)
         self._roots = candidate
