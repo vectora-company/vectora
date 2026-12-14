@@ -69,6 +69,8 @@ type Tab = "local" | "ssh" | "codespace";
 interface WorkspaceTrustDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Notifica o workspace realmente criado para fluxos que precisam selecioná-lo. */
+  onWorkspaceCreated?: (workspaceId: string) => void;
   /** `trust`: adiciona pasta como workspace confiável (default).
    *  `ingest`: usa o directory browser apenas para escolher a pasta e
    *  encaminha o caminho para o chat indexar via tool ingest_docs. */
@@ -82,6 +84,7 @@ interface WorkspaceTrustDialogProps {
 export function WorkspaceTrustDialog({
   open,
   onOpenChange,
+  onWorkspaceCreated,
   mode = "trust",
   onConfirmPath,
   initialPath,
@@ -378,7 +381,10 @@ export function WorkspaceTrustDialog({
       ssh_key_id: sshKeyId || null,
     });
     setSubmitting(false);
-    if (ws) onOpenChange(false);
+    if (ws) {
+      onWorkspaceCreated?.(ws.id);
+      onOpenChange(false);
+    }
   };
 
   const handleConfirmCodespace = async (cs: CodespaceSummary) => {
@@ -389,7 +395,10 @@ export function WorkspaceTrustDialog({
       name: cs.repository || cs.name,
     });
     setSubmitting(false);
-    if (ws) onOpenChange(false);
+    if (ws) {
+      onWorkspaceCreated?.(ws.id);
+      onOpenChange(false);
+    }
   };
 
   const handleConfirm = async () => {
@@ -421,7 +430,10 @@ export function WorkspaceTrustDialog({
       git_init: gitInit,
     });
     setSubmitting(false);
-    if (result.ok) onOpenChange(false);
+    if (result.ok) {
+      onWorkspaceCreated?.(result.data.id);
+      onOpenChange(false);
+    }
   };
 
   return (
