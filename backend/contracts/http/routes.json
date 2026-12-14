@@ -666,6 +666,20 @@
     "methods": [
       "GET"
     ],
+    "name": "get_autopsy_config_debug_autopsy_config_get",
+    "path": "/debug/autopsy/config"
+  },
+  {
+    "methods": [
+      "POST"
+    ],
+    "name": "ingest_autopsy_events_debug_autopsy_events_post",
+    "path": "/debug/autopsy/events"
+  },
+  {
+    "methods": [
+      "GET"
+    ],
     "name": "list_channels_distribution_channels_get",
     "path": "/distribution/channels"
   },
