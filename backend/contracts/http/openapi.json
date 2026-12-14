@@ -2546,6 +2546,21 @@
         "title": "CreateServiceTokenBody",
         "type": "object"
       },
+      "CreateSessionWorkspaceRequest": {
+        "properties": {
+          "workspace_key": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Workspace Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace_key"
+        ],
+        "title": "CreateSessionWorkspaceRequest",
+        "type": "object"
+      },
       "CreateShareRequest": {
         "properties": {
           "permission": {
@@ -31703,6 +31718,48 @@
           }
         },
         "summary": "Create Remote Workspace Rest",
+        "tags": [
+          "workspaces-view"
+        ]
+      }
+    },
+    "/workspaces/create-session": {
+      "post": {
+        "description": "Cria e ativa o workspace Documents antes de iniciar a sessão.",
+        "operationId": "create_session_workspace_rest_workspaces_create_session_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSessionWorkspaceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/backend__api__handlers__workspaces__StatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Session Workspace Rest",
         "tags": [
           "workspaces-view"
         ]

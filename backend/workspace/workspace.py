@@ -469,7 +469,7 @@ class WorkspaceRegistry:
         return ws
 
     def get_or_create_session_workspace(
-        self, thread_id: str, user_id: str | None = None
+        self, workspace_key: str, user_id: str | None = None
     ) -> Workspace:
         """Workspace padrão de uma sessão dentro da pasta Documentos do usuário.
 
@@ -478,13 +478,13 @@ class WorkspaceRegistry:
         Workbench antes da primeira chamada de ferramenta.
         """
         if (
-            not thread_id
-            or Path(thread_id).name != thread_id
-            or "\\" in thread_id
-            or thread_id in {".", ".."}
+            not workspace_key
+            or Path(workspace_key).name != workspace_key
+            or "\\" in workspace_key
+            or workspace_key in {".", ".."}
         ):
-            raise ValueError("thread_id inválido para criar o workspace")
-        base = _session_workspaces_root() / thread_id
+            raise ValueError("workspace_key inválida para criar o workspace")
+        base = _session_workspaces_root() / workspace_key
         base.mkdir(parents=True, exist_ok=True)
         return self.create(str(base), trust=True, user_id=user_id)
 

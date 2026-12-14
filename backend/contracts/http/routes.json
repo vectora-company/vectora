@@ -2286,6 +2286,13 @@
     "methods": [
       "POST"
     ],
+    "name": "create_session_workspace_rest_workspaces_create_session_post",
+    "path": "/workspaces/create-session"
+  },
+  {
+    "methods": [
+      "POST"
+    ],
     "name": "git_init_workspace_rest_workspaces_git_init_post",
     "path": "/workspaces/git-init"
   },

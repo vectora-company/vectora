@@ -119,11 +119,12 @@ import {
   useIsNewThread,
 } from "@/lib/stores/new-thread-registry";
 import {
-  useHasWorkspaceChoice,
-  setWorkspaceChoice,
   workspaceIdForNewSession,
   getWorkspaceChoice,
+  setWorkspaceChoice,
+  useHasWorkspaceChoice,
 } from "@/lib/stores/workspace-choice-registry";
+import { prepareNewCodeWorkspace } from "@/lib/stores/new-code-session";
 import { signalWorkspaceChoiceForNewSession } from "@/lib/stores/new-session-signal";
 import { useNewSessionId } from "@/lib/hooks/chat/use-new-session-id";
 import {
@@ -441,7 +442,7 @@ function SessionPage() {
   // Registry central de atalhos globais (C.11) + command palette / cheatsheet (C.30).
   useGlobalShortcuts({
     "ctrl+t": () => {
-      void handleConfirmNewChat(null);
+      handleNewChat();
       return true;
     },
     "ctrl+backslash": () => {
@@ -537,6 +538,10 @@ function SessionPage() {
     },
     [setSelectedModel],
   );
+  useEffect(() => {
+    if (!isNewRoute || chatMode || getWorkspaceChoice(threadId)) return;
+    setShowNewChatDialog(true);
+  }, [chatMode, isNewRoute, threadId]);
   // A rehidratação do zustand/persist é assíncrona — no primeiro render
   // `selectedModel` ainda pode ser o default da store recém-criada. Mantém
   // `agentConfig.model` em sincronia sempre que `selectedModel` mudar (por
@@ -596,49 +601,53 @@ function SessionPage() {
         return;
       }
       if (selectedWorkspaceId) {
-        signalWorkspaceChoiceForNewSession(selectedWorkspaceId);
-        void navigate({
-          to: "/session/$threadId",
-          params: { threadId: "new" },
-        });
+        void prepareNewCodeWorkspace(selectedWorkspaceId).then(
+          (resolvedWorkspaceId) => {
+            if (!resolvedWorkspaceId) return;
+            if (isNewRoute) {
+              setWorkspaceChoice(threadId, {
+                kind: "existing",
+                workspaceId: resolvedWorkspaceId,
+              });
+            } else {
+              signalWorkspaceChoiceForNewSession(resolvedWorkspaceId);
+              void navigate({
+                to: "/session/$threadId",
+                params: { threadId: "new" },
+              });
+            }
+          },
+        );
         setIsMobileSidebarOpen(false);
         return;
       }
       setShowNewChatDialog(true);
     },
-    [chatMode, navigate],
+    [chatMode, isNewRoute, navigate, threadId],
   );
 
   const handleConfirmNewChat = useCallback(
-    (workspaceId: string | null) => {
-      // Não persiste a thread no backend ainda — isso evita acumular
-      // conversas vazias na sidebar. A thread só é criada (via StreamChat)
-      // quando a primeira mensagem é enviada.
+    async (workspaceId: string | null): Promise<boolean> => {
+      const selectedWorkspaceId = await prepareNewCodeWorkspace(workspaceId);
+      if (!selectedWorkspaceId) return false;
       useWindowsStore.getState().closeAll();
+      setChatMode(false);
       if (isNewRoute) {
-        // Já em /session/new: apenas marca o workspace como escolhido (sem navegar).
-        const choice = workspaceId
-          ? { kind: "existing" as const, workspaceId }
-          : { kind: "create" as const };
-        if (workspaceId) {
-          void useWorkspacesStore.getState().setActive(workspaceId);
-        }
-        setWorkspaceChoice(threadId, choice);
+        setWorkspaceChoice(threadId, {
+          kind: "existing",
+          workspaceId: selectedWorkspaceId,
+        });
       } else {
-        // Saindo de uma sessão existente — mesma decisão de sinal usada pela
-        // tela inicial (index.tsx::handleDialogConfirm), centralizada em
-        // signalWorkspaceChoiceForNewSession pra não duplicar essa lógica
-        // (uma cópia divergente foi exatamente a causa do bug de "criar
-        // novo workspace" virar "sem escolha" a partir da tela inicial).
-        signalWorkspaceChoiceForNewSession(workspaceId);
+        signalWorkspaceChoiceForNewSession(selectedWorkspaceId);
         void navigate({
           to: "/session/$threadId",
           params: { threadId: "new" },
         });
       }
       setIsMobileSidebarOpen(false);
+      return true;
     },
-    [isNewRoute, navigate, threadId],
+    [isNewRoute, navigate, setChatMode, threadId],
   );
 
   const handleDeleteThread = useCallback(
@@ -762,7 +771,7 @@ function SessionPage() {
         label: m.palette_cmd_new_chat(),
         category: m.palette_cat_navigation(),
         shortcut: "Ctrl+T",
-        run: () => void handleConfirmNewChat(null),
+        run: () => handleNewChat(),
       },
       {
         id: "settings",
@@ -1168,7 +1177,10 @@ function SessionPage() {
               onThreadPersistFailed={handleThreadPersistFailed}
               onThreadNotFound={handleThreadNotFound}
               onOpenEditedFile={handleOpenEditedFile}
-              inputLocked={inputLocked}
+              inputLocked={
+                inputLocked ||
+                ((isNewRoute || isNewSession) && !chatMode && !workspaceChosen)
+              }
               // The route is already known to be new during the first render,
               // before useNewSessionId's committed effect registers the local
               // id. Keep the history loader from treating that id as persisted.
@@ -1191,6 +1203,8 @@ function SessionPage() {
       handleThreadPersistFailed,
       handleThreadNotFound,
       inputLocked,
+      chatMode,
+      workspaceChosen,
       isNewRoute,
       isNewSession,
       handleOpenEditedFile,
@@ -1715,7 +1729,7 @@ function SessionPage() {
         <NewChatDialog
           open={showNewChatDialog}
           onOpenChange={setShowNewChatDialog}
-          onConfirm={(workspaceId) => void handleConfirmNewChat(workspaceId)}
+          onConfirm={handleConfirmNewChat}
         />
         <CanvasDocumentWindows
           documents={modalCanvasDocuments}
