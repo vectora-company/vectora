@@ -65,18 +65,20 @@ async def _search_facts(
                 continue
             key = text_or_empty(item.get("key"))
             score = item.get("score")
+            has_score = isinstance(score, int | float) and not isinstance(score, bool)
+            if (
+                query.strip()
+                and not has_score
+                and query.casefold() not in content.casefold()
+            ):
+                continue
             hits.append(
                 MemoryIndexHit(
                     type="fact",
                     id=key,
                     title=key,
                     snippet=content,
-                    score=(
-                        float(score)
-                        if isinstance(score, int | float)
-                        and not isinstance(score, bool)
-                        else None
-                    ),
+                    score=float(score) if has_score else None,
                 )
             )
         return hits
@@ -92,11 +94,9 @@ async def _search_documents(
     if not workspace_id:
         return []
     try:
-        from backend.services.agent_factory import get_store
         from backend.tools.rag import vector_search
 
         context = ToolContext(user_id=user_id, org_id=org_id, workspace_id=workspace_id)
-        context.store = await get_store()
         data = _payload(
             await vector_search(context, query=query, limit=limit), source="document"
         )
