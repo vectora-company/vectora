@@ -471,11 +471,10 @@ class WorkspaceRegistry:
     def get_or_create_session_workspace(
         self, thread_id: str, user_id: str | None = None
     ) -> Workspace:
-        """Workspace padrão de uma sessão dentro da pasta Documentos do usuário.
+        """Cria o workspace da sessão em Documentos como repositório git.
 
-        Cria a pasta no momento em que a sessão escolhe este workspace, para
-        que o projeto já exista no disco e possa ser editado ou aberto no
-        Workbench antes da primeira chamada de ferramenta.
+        Cria a pasta e inicializa git antes de registrá-la. Se a inicialização
+        falhar, a criação é abortada e o workspace não é registrado.
         """
         if (
             not thread_id
@@ -486,6 +485,12 @@ class WorkspaceRegistry:
             raise ValueError("thread_id inválido para criar o workspace")
         base = _session_workspaces_root() / thread_id
         base.mkdir(parents=True, exist_ok=True)
+        from backend.tools.git import git_init_repo
+
+        git_result = git_init_repo(str(base))
+        if git_result.get("status") not in {"ok", "already"}:
+            reason = git_result.get("message") or "resultado inesperado"
+            raise OSError(f"git init falhou para o workspace da sessão: {reason}")
         return self.create(str(base), trust=True, user_id=user_id)
 
     def set_active(self, workspace_id: str, user_id: str | None = None) -> bool:

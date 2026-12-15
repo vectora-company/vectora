@@ -27,9 +27,12 @@ import { m } from "@/lib/paraglide/messages";
 interface NewChatDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** `workspaceId === null` cria imediatamente um workspace dedicado. */
+  /** `workspaceId === null` solicita um workspace dedicado após a confirmação. */
   onConfirm: (workspaceId: string | null) => void | Promise<boolean>;
 }
+
+type WorkspaceSelection =
+  { kind: "create" } | { kind: "existing"; workspaceId: string };
 
 /** Pede ao usuário um workspace para a nova conversa: reusar um existente,
  * adicionar uma nova pasta ou deixar o backend criar um dedicado em
@@ -44,7 +47,7 @@ export function NewChatDialog({
   const hydrate = useWorkspacesStore((s) => s.hydrate);
   const isLoadingWorkspaces = status === "loading" && workspaces.length === 0;
 
-  const [selected, setSelected] = useState<string | undefined>(undefined);
+  const [selection, setSelection] = useState<WorkspaceSelection | null>(null);
   const [trustOpen, setTrustOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -53,7 +56,7 @@ export function NewChatDialog({
   const [prevOpen, setPrevOpen] = useState(open);
   if (open !== prevOpen) {
     setPrevOpen(open);
-    if (open) setSelected(undefined);
+    if (open) setSelection(null);
   }
 
   useEffect(() => {
@@ -62,10 +65,10 @@ export function NewChatDialog({
     if (open) void hydrate();
   }, [open, hydrate]);
 
-  async function handleConfirm(
-    workspaceId: string | null | undefined = selected,
-  ) {
-    if (workspaceId === undefined || isSubmitting) return;
+  async function handleConfirm() {
+    if (!selection || isSubmitting) return;
+    const workspaceId =
+      selection.kind === "create" ? null : selection.workspaceId;
     setIsSubmitting(true);
     try {
       const completed = await onConfirm(workspaceId);
@@ -77,11 +80,6 @@ export function NewChatDialog({
 
   function handleTrustOpenChange(isOpen: boolean) {
     setTrustOpen(isOpen);
-    if (!isOpen) {
-      // WorkspaceTrustDialog chama store.create() que seta active_id
-      const newId = useWorkspacesStore.getState().active_id;
-      if (newId) setSelected(newId);
-    }
   }
 
   return (
@@ -105,8 +103,13 @@ export function NewChatDialog({
               <button
                 type="button"
                 disabled={isSubmitting}
-                onClick={() => void handleConfirm(null)}
-                className="w-full flex items-start gap-3 rounded-md border border-border px-3 py-2.5 text-left transition-colors hover:bg-muted/50 disabled:opacity-60"
+                aria-pressed={selection?.kind === "create"}
+                onClick={() => setSelection({ kind: "create" })}
+                className={`w-full flex items-start gap-3 rounded-md border px-3 py-2.5 text-left transition-colors disabled:opacity-60 ${
+                  selection?.kind === "create"
+                    ? "border-border/80 bg-muted/60"
+                    : "border-border hover:bg-muted/50"
+                }`}
               >
                 {isSubmitting ? (
                   <Loader2 className="w-4 h-4 mt-0.5 shrink-0 animate-spin text-muted-foreground" />
@@ -121,6 +124,9 @@ export function NewChatDialog({
                     {m.new_chat_create_new_desc()}
                   </span>
                 </span>
+                {selection?.kind === "create" && (
+                  <Check className="w-4 h-4 mt-0.5 shrink-0 text-foreground" />
+                )}
               </button>
 
               {isLoadingWorkspaces && (
@@ -140,11 +146,19 @@ export function NewChatDialog({
                 <button
                   key={ws.id}
                   type="button"
-                  onClick={() => setSelected(ws.id)}
+                  disabled={isSubmitting}
+                  aria-pressed={
+                    selection?.kind === "existing" &&
+                    selection.workspaceId === ws.id
+                  }
+                  onClick={() =>
+                    setSelection({ kind: "existing", workspaceId: ws.id })
+                  }
                   className={`w-full flex items-start gap-3 rounded-md border px-3 py-2.5 text-left transition-colors ${
-                    selected === ws.id
+                    selection?.kind === "existing" &&
+                    selection.workspaceId === ws.id
                       ? "border-border/80 bg-muted/60"
-                      : "border-border hover:bg-muted/50"
+                      : "border-border hover:bg-muted/50 disabled:opacity-60"
                   }`}
                 >
                   {ws.is_git_repo ? (
@@ -160,9 +174,10 @@ export function NewChatDialog({
                       {ws.cwd}
                     </span>
                   </span>
-                  {selected === ws.id && (
-                    <Check className="w-4 h-4 mt-0.5 shrink-0 text-foreground" />
-                  )}
+                  {selection?.kind === "existing" &&
+                    selection.workspaceId === ws.id && (
+                      <Check className="w-4 h-4 mt-0.5 shrink-0 text-foreground" />
+                    )}
                 </button>
               ))}
 
@@ -187,7 +202,7 @@ export function NewChatDialog({
             </Button>
             <Button
               onClick={() => void handleConfirm()}
-              disabled={selected === undefined || isSubmitting}
+              disabled={!selection || isSubmitting}
             >
               {isSubmitting ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -201,6 +216,9 @@ export function NewChatDialog({
       <WorkspaceTrustDialog
         open={trustOpen}
         onOpenChange={handleTrustOpenChange}
+        onWorkspaceCreated={(workspaceId) =>
+          setSelection({ kind: "existing", workspaceId })
+        }
       />
     </>
   );

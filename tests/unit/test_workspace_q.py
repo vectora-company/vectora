@@ -128,6 +128,8 @@ class TestSessionWorkspace:
 
         assert ws.cwd == str(workspace_path)
         assert workspace_path.is_dir()
+        assert (workspace_path / ".git").is_dir()
+        assert ws.is_git_repo is True
         assert (workspace_path / ".vectora" / "vectora.toml").is_file()
         assert (workspace_path / ".vectora").is_dir()
 
@@ -178,6 +180,27 @@ class TestSessionWorkspace:
         a = reg.get_or_create_session_workspace("thread123")
         b = reg.get_or_create_session_workspace("thread123")
         assert a.id == b.id
+        assert (Path(a.cwd) / ".git").is_dir()
+
+    def test_session_workspace_creation_fails_if_git_init_fails(
+        self, reg: WorkspaceRegistry, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(
+            "backend.workspace.workspace._session_workspaces_root",
+            lambda: tmp_path / "docs",
+        )
+        monkeypatch.setattr(
+            "backend.tools.git.git_init_repo",
+            lambda _cwd: {"status": "error", "message": "git indisponível"},
+        )
+
+        with pytest.raises(OSError, match="git init"):
+            reg.get_or_create_session_workspace("thread123", "u")
+
+        workspace_path = tmp_path / "docs" / "thread123"
+        assert workspace_path.is_dir()
+        assert not (workspace_path / ".git").exists()
+        assert reg._workspaces == {}
 
 
 # ---------------------------------------------------------------------------

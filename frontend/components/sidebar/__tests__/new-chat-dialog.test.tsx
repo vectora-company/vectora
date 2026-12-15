@@ -50,13 +50,18 @@ vi.mock("@/components/sidebar/workspace-trust-dialog", () => ({
   WorkspaceTrustDialog: ({
     open,
     onOpenChange,
+    onWorkspaceCreated,
   }: {
     open: boolean;
     onOpenChange: (v: boolean) => void;
+    onWorkspaceCreated?: (workspaceId: string) => void;
   }) =>
     open ? (
       <div data-testid="trust-dialog">
         <button onClick={() => onOpenChange(false)}>fechar-trust</button>
+        <button onClick={() => onWorkspaceCreated?.("created-ws")}>
+          criar-trust
+        </button>
       </div>
     ) : null,
 }));
@@ -141,6 +146,56 @@ describe("NewChatDialog", () => {
   });
 
   describe("ações", () => {
+    it("keeps start disabled until a workspace is selected", async () => {
+      const onConfirm = vi.fn();
+      render(
+        <NewChatDialog open onOpenChange={vi.fn()} onConfirm={onConfirm} />,
+      );
+
+      const confirmButton = screen
+        .getByText("new_chat_confirm")
+        .closest("button");
+      expect(confirmButton).toBeDisabled();
+
+      await act(async () => {
+        fireEvent.click(confirmButton!);
+      });
+
+      expect(onConfirm).not.toHaveBeenCalled();
+    });
+
+    it("creates a workspace only after confirming the selected option", async () => {
+      const onConfirm = vi.fn().mockResolvedValue(true);
+      const onOpenChange = vi.fn();
+      render(
+        <NewChatDialog
+          open
+          onOpenChange={onOpenChange}
+          onConfirm={onConfirm}
+        />,
+      );
+
+      await act(async () => {
+        fireEvent.click(
+          screen.getByText("new_chat_create_new").closest("button")!,
+        );
+      });
+
+      expect(onConfirm).not.toHaveBeenCalled();
+      expect(onOpenChange).not.toHaveBeenCalled();
+      expect(
+        screen.getByText("new_chat_confirm").closest("button"),
+      ).not.toBeDisabled();
+
+      await act(async () => {
+        fireEvent.click(screen.getByText("new_chat_confirm"));
+      });
+
+      expect(onConfirm).toHaveBeenCalledTimes(1);
+      expect(onConfirm).toHaveBeenCalledWith(null);
+      expect(onOpenChange).toHaveBeenCalledWith(false);
+    });
+
     it("cancelar chama onOpenChange(false)", async () => {
       const onOpenChange = vi.fn();
       render(
@@ -152,8 +207,8 @@ describe("NewChatDialog", () => {
       expect(onOpenChange).toHaveBeenCalledWith(false);
     });
 
-    it("confirmar chama onConfirm com null quando 'criar novo' está selecionado", async () => {
-      const onConfirm = vi.fn();
+    it("keeps the selection after a failed attempt so it can be retried", async () => {
+      const onConfirm = vi.fn().mockResolvedValue(false);
       const onOpenChange = vi.fn();
       render(
         <NewChatDialog
@@ -170,8 +225,15 @@ describe("NewChatDialog", () => {
       await act(async () => {
         fireEvent.click(screen.getByText("new_chat_confirm"));
       });
+      expect(onConfirm).toHaveBeenCalledTimes(1);
       expect(onConfirm).toHaveBeenCalledWith(null);
-      expect(onOpenChange).toHaveBeenCalledWith(false);
+      expect(onOpenChange).not.toHaveBeenCalled();
+      expect(
+        screen.getByText("new_chat_create_new").closest("button"),
+      ).toHaveAttribute("aria-pressed", "true");
+      expect(
+        screen.getByText("new_chat_confirm").closest("button"),
+      ).toBeEnabled();
     });
 
     it("confirmar chama onConfirm com workspaceId quando workspace existente selecionado", async () => {
@@ -213,8 +275,11 @@ describe("NewChatDialog", () => {
     });
 
     it("fechar WorkspaceTrustDialog sem criar workspace fecha o dialog", async () => {
-      mockGetState.mockReturnValue({ active_id: null });
-      render(<NewChatDialog open onOpenChange={vi.fn()} onConfirm={vi.fn()} />);
+      mockGetState.mockReturnValue({ active_id: "stale-active-ws" });
+      const onConfirm = vi.fn();
+      render(
+        <NewChatDialog open onOpenChange={vi.fn()} onConfirm={onConfirm} />,
+      );
       await act(async () => {
         fireEvent.click(screen.getByText("workspace_add_folder"));
       });
@@ -222,6 +287,10 @@ describe("NewChatDialog", () => {
         fireEvent.click(screen.getByText("fechar-trust"));
       });
       expect(screen.queryByTestId("trust-dialog")).toBeNull();
+      expect(
+        screen.getByText("new_chat_confirm").closest("button"),
+      ).toBeDisabled();
+      expect(onConfirm).not.toHaveBeenCalled();
     });
 
     it("erro: fechar WorkspaceTrustDialog não chama onConfirm automaticamente", async () => {
@@ -237,6 +306,24 @@ describe("NewChatDialog", () => {
         fireEvent.click(screen.getByText("fechar-trust"));
       });
       expect(onConfirm).not.toHaveBeenCalled();
+    });
+
+    it("seleciona somente o workspace que foi criado com sucesso", async () => {
+      mockGetState.mockReturnValue({ active_id: "stale-active-ws" });
+      const onConfirm = vi.fn().mockResolvedValue(true);
+      render(
+        <NewChatDialog open onOpenChange={vi.fn()} onConfirm={onConfirm} />,
+      );
+      await act(async () => {
+        fireEvent.click(screen.getByText("workspace_add_folder"));
+      });
+      await act(async () => {
+        fireEvent.click(screen.getByText("criar-trust"));
+      });
+      await act(async () => {
+        fireEvent.click(screen.getByText("new_chat_confirm"));
+      });
+      expect(onConfirm).toHaveBeenCalledWith("created-ws");
     });
   });
 
