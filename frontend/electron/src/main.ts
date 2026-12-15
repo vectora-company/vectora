@@ -49,6 +49,7 @@ import * as path from "path";
 import { randomInt, randomUUID } from "crypto";
 import { Readable } from "stream";
 import { vectoraBuildInfo } from "./build-info.generated.js";
+import { rendererConsoleMethod } from "./renderer-console-logging.js";
 // tree-kill ships its own types — no @types/tree-kill needed.
 import treeKill = require("tree-kill");
 import { parseSetCookieHeader, buildCookieHeader } from "./cookie-utils.js";
@@ -1153,7 +1154,9 @@ function createWindow(options: { visible?: boolean } = {}): void {
   mainWindow.webContents.on(
     "console-message",
     (_event, level, message, line, sourceId) => {
-      console.info("[renderer]", { level, message, line, sourceId });
+      const method = rendererConsoleMethod(level);
+      if (!method) return;
+      console[method]("[renderer]", { level, message, line, sourceId });
     },
   );
 

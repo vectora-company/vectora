@@ -21,11 +21,13 @@ import { Loader2, Plus, RefreshCw, Search, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ProviderIcon } from "@/components/icons/provider-icons";
+import { ProviderConnectionConfig } from "@/components/settings/provider-connection-config";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { APP_EVENTS } from "@/lib/events";
 import { m } from "@/lib/paraglide/messages";
 import { mDyn } from "@/lib/i18n-dyn";
 import type { VectoraDmrOperation } from "@/lib/types/vectora-bridge";
@@ -209,6 +211,15 @@ interface OllamaConfig {
   base_url: string;
   api_key_configured: boolean;
   api_key_masked: string;
+}
+
+interface LlamaCppConfig {
+  configured: boolean;
+  config_saved: boolean;
+  base_url: string;
+  model: string;
+  masked: string;
+  mode: "managed" | "external";
 }
 
 async function fetchOllamaConfig(): Promise<OllamaConfig> {
@@ -591,6 +602,8 @@ async function waitForDmrOperation(
 
 function DmrSection() {
   const [status, setStatus] = useState<DmrStatus | null>(null);
+  const [loadingConfig, setLoadingConfig] = useState(true);
+  const [editingConfig, setEditingConfig] = useState(false);
   const [baseUrl, setBaseUrl] = useState("http://127.0.0.1:12434");
   const [model, setModel] = useState("");
   const [contextSize, setContextSize] = useState("");
@@ -622,6 +635,8 @@ function DmrSection() {
       setJob(active ?? null);
     } catch {
       setError(m.provider_routing_error_dmr_query_failed());
+    } finally {
+      setLoadingConfig(false);
     }
   }, []);
 
@@ -636,6 +651,7 @@ function DmrSection() {
     setError("");
     try {
       setStatus(await configureDmr(baseUrl, model));
+      setEditingConfig(false);
     } catch {
       setError(m.provider_routing_error_dmr_save_endpoint_failed());
     } finally {
@@ -829,37 +845,52 @@ function DmrSection() {
         title={m.provider_routing_dmr_title()}
         description={m.provider_routing_dmr_subtitle()}
       />
-      <div className="grid gap-2 md:grid-cols-[1fr_1fr_1fr_auto]">
-        <Input
-          aria-label={m.provider_routing_dmr_endpoint()}
-          value={baseUrl}
-          onChange={(event) => setBaseUrl(event.target.value)}
-          placeholder={m.provider_routing_dmr_endpoint_placeholder()}
-        />
-        <Input
-          aria-label={m.provider_routing_dmr_model()}
-          value={model}
-          onChange={(event) => setModel(event.target.value)}
-          placeholder={m.provider_routing_dmr_model_placeholder()}
-        />
-        <Input
-          aria-label={m.provider_routing_hf_ctx_size()}
-          type="number"
-          min={1}
-          max={1000000}
-          value={contextSize}
-          onChange={(event) => setContextSize(event.target.value)}
-          placeholder={m.provider_routing_hf_ctx_size()}
-        />
-        <Button
-          size="sm"
-          type="button"
-          disabled={busy}
-          onClick={() => void save()}
-        >
-          {m.provider_routing_dmr_save()}
-        </Button>
-      </div>
+      <ProviderConnectionConfig
+        loading={loadingConfig}
+        configured={Boolean(status?.configured && !editingConfig)}
+        summary={
+          status ? (
+            <>
+              {status.base_url}
+              {status.model ? ` · ${status.model}` : ""}
+            </>
+          ) : null
+        }
+        actionLabel={m.provider_routing_edit()}
+        onAction={() => setEditingConfig(true)}
+      >
+        <div className="grid gap-2 md:grid-cols-[1fr_1fr_1fr_auto]">
+          <Input
+            aria-label={m.provider_routing_dmr_endpoint()}
+            value={baseUrl}
+            onChange={(event) => setBaseUrl(event.target.value)}
+            placeholder={m.provider_routing_dmr_endpoint_placeholder()}
+          />
+          <Input
+            aria-label={m.provider_routing_dmr_model()}
+            value={model}
+            onChange={(event) => setModel(event.target.value)}
+            placeholder={m.provider_routing_dmr_model_placeholder()}
+          />
+          <Input
+            aria-label={m.provider_routing_hf_ctx_size()}
+            type="number"
+            min={1}
+            max={1000000}
+            value={contextSize}
+            onChange={(event) => setContextSize(event.target.value)}
+            placeholder={m.provider_routing_hf_ctx_size()}
+          />
+          <Button
+            size="sm"
+            type="button"
+            disabled={busy}
+            onClick={() => void save()}
+          >
+            {m.provider_routing_dmr_save()}
+          </Button>
+        </div>
+      </ProviderConnectionConfig>
       <div className="flex flex-wrap gap-2">
         <Button
           size="sm"
@@ -1926,9 +1957,10 @@ function RegisteredModelsList({
 function OllamaSection() {
   const [baseUrl, setBaseUrl] = useState("http://127.0.0.1:11434");
   const [apiKey, setApiKey] = useState("");
-  const [apiKeyMasked, setApiKeyMasked] = useState("");
-  const [apiKeyConfigured, setApiKeyConfigured] = useState(false);
+  const [config, setConfig] = useState<OllamaConfig | null>(null);
+  const [loadingConfig, setLoadingConfig] = useState(true);
   const [savingConfig, setSavingConfig] = useState(false);
+  const [removingConfig, setRemovingConfig] = useState(false);
   const [testingConnection, setTestingConnection] = useState(false);
   const [registered, setRegistered] = useState<RegisteredModel[]>([]);
   const [loadingRegistered, setLoadingRegistered] = useState(true);
@@ -1969,12 +2001,12 @@ function OllamaSection() {
     void loadRegistered();
     void loadRuntime();
     void fetchOllamaConfig()
-      .then((config) => {
-        setBaseUrl(config.base_url);
-        setApiKeyMasked(config.api_key_masked);
-        setApiKeyConfigured(config.api_key_configured);
+      .then((savedConfig) => {
+        setConfig(savedConfig);
+        setBaseUrl(savedConfig.base_url);
       })
-      .catch(() => setError(m.provider_routing_error_load()));
+      .catch(() => setError(m.provider_routing_error_load()))
+      .finally(() => setLoadingConfig(false));
   }, [loadRegistered, loadRuntime]);
 
   useEffect(() => {
@@ -1991,11 +2023,10 @@ function OllamaSection() {
     setSavingConfig(true);
     setError(null);
     try {
-      const config = await saveOllamaConfig(baseUrl, apiKey);
-      setBaseUrl(config.base_url);
+      const savedConfig = await saveOllamaConfig(baseUrl, apiKey);
+      setConfig(savedConfig);
+      setBaseUrl(savedConfig.base_url);
       setApiKey("");
-      setApiKeyMasked(config.api_key_masked);
-      setApiKeyConfigured(config.api_key_configured);
       await handleDiscover();
     } catch (saveError) {
       setError(
@@ -2005,6 +2036,30 @@ function OllamaSection() {
       );
     } finally {
       setSavingConfig(false);
+    }
+  };
+
+  const handleRemoveConfig = async () => {
+    setRemovingConfig(true);
+    setError(null);
+    try {
+      const response = await fetch("/provider-routing/ollama/config", {
+        method: "DELETE",
+      });
+      if (!response.ok)
+        throw new Error(
+          await responseError(response, `Erro ${response.status}`),
+        );
+      const next = (await response.json()) as OllamaConfig;
+      setConfig(next);
+      setBaseUrl(next.base_url);
+      setApiKey("");
+      setDiscovered(null);
+      setReachable(null);
+    } catch {
+      setError(m.provider_routing_error_config_remove());
+    } finally {
+      setRemovingConfig(false);
     }
   };
 
@@ -2268,52 +2323,66 @@ function OllamaSection() {
         </div>
       )}
 
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <Input
-          aria-label={m.provider_routing_ollama_key()}
-          type="password"
-          autoComplete="new-password"
-          value={apiKey}
-          onChange={(event) => setApiKey(event.target.value)}
-          placeholder={
-            apiKeyConfigured
-              ? apiKeyMasked
-              : m.provider_routing_ollama_key_placeholder()
-          }
-        />
-        <Button
-          size="sm"
-          type="button"
-          disabled={savingConfig || testingConnection}
-          onClick={() => void handleSaveConfig()}
-        >
-          {savingConfig ? (
-            <Loader2 className="mr-1.5 size-3.5 animate-spin" />
-          ) : null}
-          {m.provider_routing_dmr_save()}
-        </Button>
-      </div>
-
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <Input
-          aria-label={m.provider_routing_ollama_endpoint()}
-          value={baseUrl}
-          onChange={(event) => setBaseUrl(event.target.value)}
-          placeholder={m.provider_routing_ollama_endpoint_placeholder()}
-        />
-        <Button
-          size="sm"
-          type="button"
-          variant="outline"
-          disabled={testingConnection || savingConfig}
-          onClick={() => void handleTestConnection()}
-        >
-          {testingConnection ? (
-            <Loader2 className="mr-1.5 size-3.5 animate-spin" />
-          ) : null}
-          {m.provider_routing_dmr_test()}
-        </Button>
-      </div>
+      <ProviderConnectionConfig
+        loading={loadingConfig}
+        configured={Boolean(config?.configured)}
+        summary={
+          config ? (
+            <>
+              {config.base_url}
+              {config.api_key_configured ? ` · ${config.api_key_masked}` : ""}
+            </>
+          ) : null
+        }
+        actionLabel={m.provider_routing_disconnect()}
+        actionDestructive
+        actionBusy={removingConfig}
+        onAction={() => void handleRemoveConfig()}
+      >
+        <>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Input
+              aria-label={m.provider_routing_ollama_key()}
+              type="password"
+              autoComplete="new-password"
+              value={apiKey}
+              onChange={(event) => setApiKey(event.target.value)}
+              placeholder={m.provider_routing_ollama_key_placeholder()}
+            />
+            <Button
+              size="sm"
+              type="button"
+              disabled={savingConfig || testingConnection}
+              onClick={() => void handleSaveConfig()}
+            >
+              {savingConfig ? (
+                <Loader2 className="mr-1.5 size-3.5 animate-spin" />
+              ) : null}
+              {m.provider_routing_dmr_save()}
+            </Button>
+          </div>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Input
+              aria-label={m.provider_routing_ollama_endpoint()}
+              value={baseUrl}
+              onChange={(event) => setBaseUrl(event.target.value)}
+              placeholder={m.provider_routing_ollama_endpoint_placeholder()}
+            />
+            <Button
+              size="sm"
+              type="button"
+              variant="outline"
+              disabled={testingConnection || savingConfig}
+              onClick={() => void handleTestConnection()}
+            >
+              {testingConnection ? (
+                <Loader2 className="mr-1.5 size-3.5 animate-spin" />
+              ) : null}
+              {m.provider_routing_dmr_test()}
+            </Button>
+          </div>
+        </>
+      </ProviderConnectionConfig>
 
       <div className="flex flex-col gap-2 sm:flex-row">
         <div className="relative min-w-0 flex-1">
@@ -2421,7 +2490,7 @@ function OpenRouterSection() {
     try {
       setStatus(await fetchOpenRouterStatus());
     } catch {
-      setError(m.provider_routing_openrouter_error_status());
+      setError(m.provider_routing_error_config_status());
     } finally {
       setLoadingStatus(false);
     }
@@ -2471,7 +2540,7 @@ function OpenRouterSection() {
       setError(
         err instanceof Error
           ? err.message
-          : m.provider_routing_openrouter_error_key_save(),
+          : m.provider_routing_error_config_save(),
       );
     } finally {
       setSavingKey(false);
@@ -2486,7 +2555,7 @@ function OpenRouterSection() {
       setStatus({ configured: false, masked: "" });
       setCatalog([]);
     } catch {
-      setError(m.provider_routing_openrouter_error_key_remove());
+      setError(m.provider_routing_error_config_remove());
     } finally {
       setRemovingKey(false);
     }
@@ -2542,34 +2611,15 @@ function OpenRouterSection() {
 
       {error && <SettingsMessage tone="danger">{error}</SettingsMessage>}
 
-      {/* Key */}
-      {loadingStatus ? (
-        <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
-      ) : status?.configured ? (
-        <div className={settingsRowClass}>
-          <div className="flex items-center gap-1.5 text-xs">
-            <SettingsStatus tone="success">
-              {m.provider_routing_openrouter_key_configured()}
-            </SettingsStatus>
-            <span className="font-mono text-muted-foreground">
-              {status.masked}
-            </span>
-          </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="px-2 text-muted-foreground hover:text-destructive shrink-0"
-            onClick={() => void handleRemoveKey()}
-            disabled={removingKey}
-          >
-            {removingKey ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            ) : (
-              m.provider_routing_openrouter_key_remove()
-            )}
-          </Button>
-        </div>
-      ) : (
+      <ProviderConnectionConfig
+        loading={loadingStatus}
+        configured={Boolean(status?.configured)}
+        summary={status?.masked ?? ""}
+        actionLabel={m.provider_routing_disconnect()}
+        actionDestructive
+        actionBusy={removingKey}
+        onAction={() => void handleRemoveKey()}
+      >
         <div className="flex gap-1.5">
           <Input
             type="password"
@@ -2587,11 +2637,11 @@ function OpenRouterSection() {
             {savingKey ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
             ) : (
-              m.provider_routing_openrouter_key_save()
+              m.provider_routing_config_save()
             )}
           </Button>
         </div>
-      )}
+      </ProviderConnectionConfig>
 
       {/* Catálogo */}
       {status?.configured && (
@@ -2696,7 +2746,7 @@ function NineRouterSection() {
     try {
       setStatus(await fetchNineRouterStatus());
     } catch {
-      setError(m.provider_routing_nine_router_error_status());
+      setError(m.provider_routing_error_config_status());
     } finally {
       setLoadingStatus(false);
     }
@@ -2757,7 +2807,7 @@ function NineRouterSection() {
       setError(
         err instanceof Error
           ? err.message
-          : m.provider_routing_nine_router_error_config_save(),
+          : m.provider_routing_error_config_save(),
       );
     } finally {
       setSavingConfig(false);
@@ -2773,7 +2823,7 @@ function NineRouterSection() {
       setDiscovered(null);
       setReachable(null);
     } catch {
-      setError(m.provider_routing_nine_router_error_config_remove());
+      setError(m.provider_routing_error_config_remove());
     } finally {
       setRemovingConfig(false);
     }
@@ -2838,34 +2888,17 @@ function NineRouterSection() {
 
       {error && <SettingsMessage tone="danger">{error}</SettingsMessage>}
 
-      {/* Endpoint + key */}
-      {loadingStatus ? (
-        <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
-      ) : status?.configured ? (
-        <div className={settingsRowClass}>
-          <div className="flex items-center gap-1.5 text-xs min-w-0">
-            <SettingsStatus tone="success" className="shrink-0">
-              {m.provider_routing_nine_router_configured()}
-            </SettingsStatus>
-            <span className="font-mono text-muted-foreground truncate">
-              {status.base_url} · {status.masked}
-            </span>
-          </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="px-2 text-muted-foreground hover:text-destructive shrink-0"
-            onClick={() => void handleRemoveConfig()}
-            disabled={removingConfig}
-          >
-            {removingConfig ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            ) : (
-              m.provider_routing_nine_router_config_remove()
-            )}
-          </Button>
-        </div>
-      ) : (
+      <ProviderConnectionConfig
+        loading={loadingStatus}
+        configured={Boolean(status?.configured)}
+        summary={
+          status?.base_url ? `${status.base_url} · ${status.masked}` : ""
+        }
+        actionLabel={m.provider_routing_disconnect()}
+        actionDestructive
+        actionBusy={removingConfig}
+        onAction={() => void handleRemoveConfig()}
+      >
         <div className="space-y-1.5">
           <Input
             value={baseUrlInput}
@@ -2893,12 +2926,12 @@ function NineRouterSection() {
               {savingConfig ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
               ) : (
-                m.provider_routing_nine_router_config_save()
+                m.provider_routing_connect()
               )}
             </Button>
           </div>
         </div>
-      )}
+      </ProviderConnectionConfig>
 
       {/* Descoberta */}
       {status?.configured && (
@@ -3130,6 +3163,11 @@ export function MediaModelsSection() {
 function LlamaCppSection() {
   const [baseUrl, setBaseUrl] = useState("http://127.0.0.1:18080/v1");
   const [apiKey, setApiKey] = useState("");
+  const [config, setConfig] = useState<LlamaCppConfig | null>(null);
+  const [loadingConfig, setLoadingConfig] = useState(true);
+  const [editingConfig, setEditingConfig] = useState(false);
+  const [savingConfig, setSavingConfig] = useState(false);
+  const [removingConfig, setRemovingConfig] = useState(false);
   const [models, setModels] = useState<LlamaCppModelInfo[]>([]);
   const [registered, setRegistered] = useState<RegisteredModel[]>([]);
   const [loadingRegistered, setLoadingRegistered] = useState(true);
@@ -3152,11 +3190,14 @@ function LlamaCppSection() {
       ]);
       setRuntime(runtimeStatus);
       if (configResponse.ok) {
-        const config = (await configResponse.json()) as { base_url?: string };
-        setBaseUrl(config.base_url ?? "http://127.0.0.1:18080/v1");
+        const next = (await configResponse.json()) as LlamaCppConfig;
+        setConfig(next);
+        setBaseUrl(next.base_url);
       }
     } catch {
       setRuntime(null);
+    } finally {
+      setLoadingConfig(false);
     }
   }, []);
 
@@ -3240,6 +3281,7 @@ function LlamaCppSection() {
 
   async function saveConfig() {
     setError("");
+    setSavingConfig(true);
     try {
       const response = await fetch("/provider-routing/llamacpp/config", {
         method: "POST",
@@ -3250,13 +3292,42 @@ function LlamaCppSection() {
         throw new Error(
           await responseError(response, `Erro ${response.status}`),
         );
+      const next = (await response.json()) as LlamaCppConfig;
+      setConfig(next);
+      setBaseUrl(next.base_url);
       setApiKey("");
+      setEditingConfig(false);
     } catch (saveError) {
       setError(
         saveError instanceof Error
           ? saveError.message
           : m.provider_routing_error_llamacpp_save_failed(),
       );
+    } finally {
+      setSavingConfig(false);
+    }
+  }
+
+  async function removeConfig() {
+    setError("");
+    setRemovingConfig(true);
+    try {
+      const response = await fetch("/provider-routing/llamacpp/config", {
+        method: "DELETE",
+      });
+      if (!response.ok)
+        throw new Error(
+          await responseError(response, `Erro ${response.status}`),
+        );
+      const next = (await response.json()) as LlamaCppConfig;
+      setConfig(next);
+      setBaseUrl(next.base_url);
+      setApiKey("");
+      setEditingConfig(true);
+    } catch {
+      setError(m.provider_routing_error_config_remove());
+    } finally {
+      setRemovingConfig(false);
     }
   }
 
@@ -3299,6 +3370,7 @@ function LlamaCppSection() {
     try {
       await registerModel("llamacpp", id);
       await loadRegistered();
+      window.dispatchEvent(new Event(APP_EVENTS.registeredModelsUpdated));
     } catch {
       setError(m.provider_routing_error_register());
     } finally {
@@ -3312,6 +3384,7 @@ function LlamaCppSection() {
     try {
       await unregisterModel("llamacpp", id);
       setRegistered((current) => current.filter((item) => item.id !== id));
+      window.dispatchEvent(new Event(APP_EVENTS.registeredModelsUpdated));
     } catch {
       setError(m.provider_routing_error_remove());
     } finally {
@@ -3370,9 +3443,13 @@ function LlamaCppSection() {
   for (const item of registered) {
     if (!modelRows.has(item.tag)) modelRows.set(item.tag, { id: item.tag });
   }
-  const filteredModels = [...modelRows.values()].filter((item) =>
-    item.id.toLowerCase().includes(modelQuery.trim().toLowerCase()),
-  );
+  const filteredModels = [...modelRows.values()].filter((item) => {
+    const query = modelQuery.trim().toLowerCase();
+    return (
+      item.id.toLowerCase().includes(query) ||
+      (item.name?.toLowerCase().includes(query) ?? false)
+    );
+  });
 
   return (
     <div className={settingsSectionClass}>
@@ -3469,36 +3546,63 @@ function LlamaCppSection() {
           </div>
         </div>
       )}
-      <div className="flex gap-2">
-        <Input
-          aria-label={m.provider_routing_llamacpp_key()}
-          type="password"
-          autoComplete="new-password"
-          value={apiKey}
-          onChange={(event) => setApiKey(event.target.value)}
-          placeholder={m.provider_routing_llamacpp_key_placeholder()}
-        />
-        <Button size="sm" type="button" onClick={() => void saveConfig()}>
-          {m.provider_routing_dmr_save()}
-        </Button>
-      </div>
-      <div className="flex gap-2">
-        <Input
-          aria-label={m.provider_routing_llamacpp_endpoint()}
-          value={baseUrl}
-          onChange={(event) => setBaseUrl(event.target.value)}
-          placeholder={m.provider_routing_llamacpp_endpoint_placeholder()}
-        />
-        <Button
-          size="sm"
-          type="button"
-          variant="outline"
-          disabled={loading}
-          onClick={() => void testConnection()}
-        >
-          {m.provider_routing_llamacpp_test()}
-        </Button>
-      </div>
+      <ProviderConnectionConfig
+        loading={loadingConfig}
+        configured={Boolean(config?.config_saved && !editingConfig)}
+        summary={
+          config ? (
+            <>
+              {config.base_url}
+              {config.masked ? ` · ${config.masked}` : ""}
+            </>
+          ) : null
+        }
+        actionLabel={m.provider_routing_disconnect()}
+        actionDestructive
+        actionBusy={removingConfig}
+        onAction={() => void removeConfig()}
+      >
+        <>
+          <div className="flex gap-2">
+            <Input
+              aria-label={m.provider_routing_llamacpp_key()}
+              type="password"
+              autoComplete="new-password"
+              value={apiKey}
+              onChange={(event) => setApiKey(event.target.value)}
+              placeholder={m.provider_routing_llamacpp_key_placeholder()}
+            />
+            <Button
+              size="sm"
+              type="button"
+              disabled={savingConfig}
+              onClick={() => void saveConfig()}
+            >
+              {savingConfig ? (
+                <Loader2 className="mr-1.5 size-3.5 animate-spin" />
+              ) : null}
+              {m.provider_routing_dmr_save()}
+            </Button>
+          </div>
+          <div className="flex gap-2">
+            <Input
+              aria-label={m.provider_routing_llamacpp_endpoint()}
+              value={baseUrl}
+              onChange={(event) => setBaseUrl(event.target.value)}
+              placeholder={m.provider_routing_llamacpp_endpoint_placeholder()}
+            />
+            <Button
+              size="sm"
+              type="button"
+              variant="outline"
+              disabled={loading}
+              onClick={() => void testConnection()}
+            >
+              {m.provider_routing_llamacpp_test()}
+            </Button>
+          </div>
+        </>
+      </ProviderConnectionConfig>
       <div className="flex gap-2">
         <div className="relative min-w-0 flex-1">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
@@ -3540,7 +3644,12 @@ function LlamaCppSection() {
           const registeredModel = registeredByTag.get(item.id);
           return (
             <div key={item.id} className={cn(settingsRowClass, "min-w-0")}>
-              <span className="truncate font-mono text-sm">{item.id}</span>
+              <span
+                className="truncate font-mono text-sm"
+                title={item.id === item.name ? undefined : item.id}
+              >
+                {item.name ?? item.id}
+              </span>
               {registeredModel ? (
                 <div className="flex items-center gap-2">
                   <span className="text-sm text-muted-foreground">

@@ -1156,26 +1156,18 @@ fn r#TestParseAnswer__test_plain_json(__args: Args) -> Object {
     Object::None
 }
 
-fn r#TestParseAnswer__test_tolerates_code_fences_and_surrounding_text(__args: Args) -> Object {
+fn r#TestParseAnswer__test_rejects_prose_or_fences_around_json(__args: Args) -> Object {
     let mut self__ = __args.bind(0, "self", None);
-    let mut r#parsed = Object::Unbound;
-    let mut r#raw = Object::Unbound;
-    r#raw = object::str_("Claro!\n```json\n{\"title\": \"fix: y.\", \"description\": \"\"}\n```");
-    r#parsed = object::call(
-        &object::name("backend.services.commit_message._parse_model_answer"),
-        Args::new(vec![object::local(&r#raw, "raw")], vec![]),
-    );
+    let mut r#raw = __args.bind(1, "raw", None);
     object::assert_(
-        &object::is_not(&object::local(&r#parsed, "parsed"), &Object::None),
-        "unit/test_commit_message.py:207",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getattr(&object::local(&r#parsed, "parsed"), "title"),
-            &object::str_("fix: y"),
+        &object::is(
+            &object::call(
+                &object::name("backend.services.commit_message._parse_model_answer"),
+                Args::new(vec![object::local(&r#raw, "raw")], vec![]),
+            ),
+            &Object::None,
         ),
-        "unit/test_commit_message.py:208",
+        "unit/test_commit_message.py:211",
         None,
     );
     Object::None
@@ -1192,7 +1184,7 @@ fn r#TestParseAnswer__test_rejects_invalid_answers(__args: Args) -> Object {
             ),
             &Object::None,
         ),
-        "unit/test_commit_message.py:214",
+        "unit/test_commit_message.py:226",
         None,
     );
     Object::None
@@ -1216,7 +1208,7 @@ fn r#TestParseAnswer__test_truncates_long_title(__args: Args) -> Object {
     );
     object::assert_(
         &object::is_not(&object::local(&r#parsed, "parsed"), &Object::None),
-        "unit/test_commit_message.py:219",
+        "unit/test_commit_message.py:231",
         None,
     );
     object::assert_(
@@ -1233,7 +1225,7 @@ fn r#TestParseAnswer__test_truncates_long_title(__args: Args) -> Object {
             ),
             &Object::Int(72),
         ),
-        "unit/test_commit_message.py:220",
+        "unit/test_commit_message.py:232",
         None,
     );
     Object::None
@@ -1251,7 +1243,7 @@ fn r#TestParseAnswer__test_uses_only_the_first_title_line(__args: Args) -> Objec
     );
     object::assert_(
         &object::is_not(&object::local(&r#parsed, "parsed"), &Object::None),
-        "unit/test_commit_message.py:225",
+        "unit/test_commit_message.py:237",
         None,
     );
     object::assert_(
@@ -1259,7 +1251,7 @@ fn r#TestParseAnswer__test_uses_only_the_first_title_line(__args: Args) -> Objec
             &object::getattr(&object::local(&r#parsed, "parsed"), "title"),
             &object::str_("linha 1"),
         ),
-        "unit/test_commit_message.py:226",
+        "unit/test_commit_message.py:238",
         None,
     );
     Object::None
@@ -1278,10 +1270,10 @@ fn __class_TestParseAnswer() -> Object {
                         object::func("test_plain_json", r#TestParseAnswer__test_plain_json),
                     ),
                     (
-                        "test_tolerates_code_fences_and_surrounding_text",
+                        "test_rejects_prose_or_fences_around_json",
                         object::func(
-                            "test_tolerates_code_fences_and_surrounding_text",
-                            r#TestParseAnswer__test_tolerates_code_fences_and_surrounding_text,
+                            "test_rejects_prose_or_fences_around_json",
+                            r#TestParseAnswer__test_rejects_prose_or_fences_around_json,
                         ),
                     ),
                     (
@@ -1469,7 +1461,7 @@ fn r#TestGenerate__test_uses_the_model_answer(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#suggestion, "suggestion"), "title"),
                 &object::str_("fix(app): corrige retorno"),
             ),
-            "unit/test_commit_message.py:259",
+            "unit/test_commit_message.py:271",
             None,
         );
         Object::None
@@ -1527,7 +1519,7 @@ fn r#TestGenerate__test_prompt_carries_the_diff_and_recent_style(__args: Args) -
         );
         object::assert_(
             &object::in_(&object::str_("+x"), &object::local(&r#prompt, "prompt")),
-            "unit/test_commit_message.py:270",
+            "unit/test_commit_message.py:282",
             None,
         );
         object::assert_(
@@ -1535,7 +1527,7 @@ fn r#TestGenerate__test_prompt_carries_the_diff_and_recent_style(__args: Args) -
                 &object::str_("src/app.py"),
                 &object::local(&r#prompt, "prompt"),
             ),
-            "unit/test_commit_message.py:271",
+            "unit/test_commit_message.py:283",
             None,
         );
         object::assert_(
@@ -1543,7 +1535,7 @@ fn r#TestGenerate__test_prompt_carries_the_diff_and_recent_style(__args: Args) -
                 &object::str_("feat: a"),
                 &object::local(&r#prompt, "prompt"),
             ),
-            "unit/test_commit_message.py:272",
+            "unit/test_commit_message.py:284",
             None,
         );
         object::assert_(
@@ -1551,7 +1543,7 @@ fn r#TestGenerate__test_prompt_carries_the_diff_and_recent_style(__args: Args) -
                 &object::str_("Conventional Commits"),
                 &object::local(&r#prompt, "prompt"),
             ),
-            "unit/test_commit_message.py:273",
+            "unit/test_commit_message.py:285",
             None,
         );
         Object::None
@@ -1604,7 +1596,7 @@ fn r#TestGenerate__test_unavailable_model_falls_back_to_the_diff_heuristic(__arg
                 &object::str_("app.py"),
                 &object::getattr(&object::local(&r#suggestion, "suggestion"), "title"),
             ),
-            "unit/test_commit_message.py:285",
+            "unit/test_commit_message.py:297",
             None,
         );
         object::assert_(
@@ -1612,7 +1604,7 @@ fn r#TestGenerate__test_unavailable_model_falls_back_to_the_diff_heuristic(__arg
                 &object::str_("Atualiza 1 arquivo"),
                 &object::getattr(&object::local(&r#suggestion, "suggestion"), "title"),
             ),
-            "unit/test_commit_message.py:286",
+            "unit/test_commit_message.py:298",
             None,
         );
         Object::None
@@ -1659,7 +1651,7 @@ fn r#TestGenerate__test_invalid_answer_falls_back_to_the_heuristic(__args: Args)
                 &object::str_("app.py"),
                 &object::getattr(&object::local(&r#suggestion, "suggestion"), "title"),
             ),
-            "unit/test_commit_message.py:297",
+            "unit/test_commit_message.py:309",
             None,
         );
         Object::None
@@ -1709,7 +1701,7 @@ fn r#TestGenerate__test_model_error_falls_back_to_the_heuristic(__args: Args) ->
         ));
         object::assert_(
             &object::getattr(&object::local(&r#suggestion, "suggestion"), "title"),
-            "unit/test_commit_message.py:309",
+            "unit/test_commit_message.py:321",
             None,
         );
         Object::None
@@ -1773,7 +1765,7 @@ fn r#TestGenerate__test_no_changes_does_not_call_the_model(__args: Args) -> Obje
                 ]),
                 &object::tuple(vec![object::str_(""), object::list(vec![])]),
             ),
-            "unit/test_commit_message.py:322",
+            "unit/test_commit_message.py:334",
             None,
         );
         Object::None
@@ -1866,7 +1858,7 @@ fn r#TestGenerate__test_diff_sent_to_the_model_is_limited(__args: Args) -> Objec
                 ),
                 &Object::Int(40000),
             ),
-            "unit/test_commit_message.py:335",
+            "unit/test_commit_message.py:347",
             None,
         );
         Object::None
@@ -2322,14 +2314,42 @@ mod cases {
     }
 
     #[test]
-    fn r#case_TestParseAnswer__test_tolerates_code_fences_and_surrounding_text() {
+    fn r#case_TestParseAnswer__test_rejects_prose_or_fences_around_json__row0() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_commit_message.py::TestParseAnswer.test_tolerates_code_fences_and_surrounding_text",
+            "unit/test_commit_message.py::TestParseAnswer.test_rejects_prose_or_fences_around_json__row0",
             || {
-                r#TestParseAnswer__test_tolerates_code_fences_and_surrounding_text(Args::new(
+                r#TestParseAnswer__test_rejects_prose_or_fences_around_json(Args::new(
                     vec![object::call(&__class_TestParseAnswer(), Args::none())],
-                    vec![],
+                    vec![("raw", object::str_("Claro! {\"title\": \"fix: y\"}"))],
+                ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_TestParseAnswer__test_rejects_prose_or_fences_around_json__row1() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_commit_message.py::TestParseAnswer.test_rejects_prose_or_fences_around_json__row1",
+            || {
+                r#TestParseAnswer__test_rejects_prose_or_fences_around_json(Args::new(
+                    vec![object::call(&__class_TestParseAnswer(), Args::none())],
+                    vec![("raw", object::str_("```json\n{\"title\": \"fix: y\"}\n```"))],
+                ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_TestParseAnswer__test_rejects_prose_or_fences_around_json__row2() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_commit_message.py::TestParseAnswer.test_rejects_prose_or_fences_around_json__row2",
+            || {
+                r#TestParseAnswer__test_rejects_prose_or_fences_around_json(Args::new(
+                    vec![object::call(&__class_TestParseAnswer(), Args::none())],
+                    vec![("raw", object::str_("{\"title\": \"fix: y\"} trailing"))],
                 ))
             },
         );
@@ -2400,6 +2420,37 @@ mod cases {
                 r#TestParseAnswer__test_rejects_invalid_answers(Args::new(
                     vec![object::call(&__class_TestParseAnswer(), Args::none())],
                     vec![("raw", object::str_("{\"x\": 1}"))],
+                ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_TestParseAnswer__test_rejects_invalid_answers__row5() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_commit_message.py::TestParseAnswer.test_rejects_invalid_answers__row5",
+            || {
+                r#TestParseAnswer__test_rejects_invalid_answers(Args::new(
+                    vec![object::call(&__class_TestParseAnswer(), Args::none())],
+                    vec![("raw", object::str_("{\"title\": 1}"))],
+                ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_TestParseAnswer__test_rejects_invalid_answers__row6() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_commit_message.py::TestParseAnswer.test_rejects_invalid_answers__row6",
+            || {
+                r#TestParseAnswer__test_rejects_invalid_answers(Args::new(
+                    vec![object::call(&__class_TestParseAnswer(), Args::none())],
+                    vec![(
+                        "raw",
+                        object::str_("{\"title\": \"ok\", \"unexpected\": true}"),
+                    )],
                 ))
             },
         );

@@ -60,7 +60,7 @@ async def test_maintenance_runs_incremental_vacuum_when_enabled(tmp_path: Path) 
     result = await run_storage_maintenance(database)
 
     assert result.incremental_vacuum is True
-    assert result.context_records == {"projections": 0, "checkpoints": 0}
+    assert result.context_checkpoints_purged == 0
     assert result.memory_expired == 0
     assert result.memory_purged == 0
 
@@ -134,4 +134,4 @@ async def test_maintenance_so_cria_schema_de_sessoes_no_banco_de_sessoes(
         await connection.commit()
     result = await run_storage_maintenance(sessions)
     assert {"sessions", "messages"} <= await tables(sessions)
-    assert result.context_records == {"projections": 0, "checkpoints": 0}
+    assert result.context_checkpoints_purged == 0

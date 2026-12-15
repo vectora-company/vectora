@@ -1,6 +1,6 @@
 {
-  "backend_modules": 540,
-  "files": 523,
+  "backend_modules": 532,
+  "files": 514,
   "files_detail": [
     {
       "file": "e2e/test_agent_live_runs.py",
@@ -1842,21 +1842,21 @@
       "file": "unit/contracts/test_harness_contracts.py",
       "functions": [
         {
-          "line": 20,
+          "line": 19,
           "name": "test_harness_contracts_validate_refs_and_provenance",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 73,
+          "line": 59,
           "name": "test_harness_contracts_reject_invalid_digest_and_scope",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 94,
+          "line": 80,
           "name": "test_harness_schema_is_generated_and_contains_all_domains",
           "pattern": "teste síncrono",
           "pending": 0,
@@ -4632,14 +4632,14 @@
       "functions": [
         {
           "line": 8,
-          "name": "test_prompt_does_not_tell_model_to_look_up_chat_data",
+          "name": "test_prompts_do_not_copy_codex_host_instructions",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 13,
-          "name": "test_prompt_limits_save_memory_to_durable_facts",
+          "line": 21,
+          "name": "test_prompt_defines_model_authorship_without_guessing",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
@@ -4666,62 +4666,83 @@
         },
         {
           "line": 47,
-          "name": "TestGetNativeAgent.test_local_system_prompt_is_compact_but_preserves_safe_tool_discovery",
+          "name": "TestGetNativeAgent.test_unknown_workspace_does_not_fall_back_to_process_directory",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 66,
+          "line": 57,
+          "name": "TestGetNativeAgent.test_local_model_uses_the_same_system_prompt_as_remote_model",
+          "pattern": "teste com fixtures",
+          "pending": 0,
+          "test_cases": 1
+        },
+        {
+          "line": 82,
+          "name": "TestGetNativeAgent.test_system_prompts_separate_agent_from_language_model",
+          "pattern": "teste com fixtures",
+          "pending": 0,
+          "test_cases": 1
+        },
+        {
+          "line": 98,
+          "name": "TestGetNativeAgent.test_workspace_instruction_errors_abort_prompt_construction",
+          "pattern": "teste com fixtures",
+          "pending": 0,
+          "test_cases": 1
+        },
+        {
+          "line": 109,
           "name": "TestGetNativeAgent.test_local_model_defaults_disable_only_advanced_local_tool_groups",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 90,
+          "line": 133,
           "name": "TestGetNativeAgent.test_local_model_preferences_restore_each_capability_group",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 109,
+          "line": 152,
           "name": "TestGetNativeAgent.test_local_profile_switches_do_not_disable_remote_capabilities",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 125,
+          "line": 168,
           "name": "TestGetNativeAgent.test_local_provider_detection_does_not_match_model_name_substrings",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 134,
+          "line": 177,
           "name": "TestGetNativeAgent.test_dev_mode_inclui_delegate_to_subagent_e_catalogo_de_souls",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 161,
+          "line": 204,
           "name": "TestGetNativeAgent.test_chat_mode_restringe_tools_e_nao_tem_subagentes",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 170,
+          "line": 213,
           "name": "TestGetNativeAgent.test_native_agent_catalog_matches_node_contract",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 218,
+          "line": 261,
           "name": "TestGetNativeAgent.test_cache_por_user_chat_mode_workspace",
           "pattern": "teste async",
           "pending": 0,
@@ -4735,147 +4756,147 @@
           "test_cases": 0
         },
         {
-          "line": 228,
+          "line": 271,
           "name": "TestNativeSubagentCatalogAbac.test_souls_expoem_matrizes_de_tools_sem_excesso_de_permissao",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 294,
+          "line": 337,
           "name": "TestNativeSubagentCatalogAbac.test_coder_nao_reescreve_historico_via_amend",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 307,
+          "line": 350,
           "name": "TestNativeSubagentCatalogAbac.test_disabled_tools_filtradas_do_catalogo",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 325,
+          "line": 368,
           "name": "TestNativeSubagentCatalogAbac.test_soul_readonly_nunca_ganha_tool_de_escrita_mesmo_sem_kill_switch",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 227,
+          "line": 270,
           "name": "TestNativeSubagentCatalogAbac",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 348,
+          "line": 391,
           "name": "TestAgetThreadMessagesNativePrimeiro.test_thread_com_historico_nativo_usa_sessionstore",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 374,
+          "line": 417,
           "name": "TestAgetThreadMessagesNativePrimeiro.test_filtra_mensagens_de_tool_e_system",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 404,
+          "line": 447,
           "name": "TestAgetThreadMessagesNativePrimeiro.test_preserva_mensagem_com_apenas_imagem_e_asset",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 439,
+          "line": 482,
           "name": "TestAgetThreadMessagesNativePrimeiro.test_reidrata_anexo_legado_por_filename",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 467,
+          "line": 510,
           "name": "TestAgetThreadMessagesNativePrimeiro.test_preserva_url_legada_sem_metadados",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 491,
+          "line": 534,
           "name": "TestAgetThreadMessagesNativePrimeiro.test_thread_sem_mensagem_nativa_devolve_lista_vazia",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 347,
+          "line": 390,
           "name": "TestAgetThreadMessagesNativePrimeiro",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 505,
+          "line": 548,
           "name": "TestAgetThreadPendingInterruptNativePrimeiro.test_pendencia_nativa_e_devolvida_do_session_store",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 531,
+          "line": 574,
           "name": "TestAgetThreadPendingInterruptNativePrimeiro.test_sem_pendencia_nativa_devolve_none",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 504,
+          "line": 547,
           "name": "TestAgetThreadPendingInterruptNativePrimeiro",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 543,
+          "line": 586,
           "name": "TestAgetThreadTodosNativo.test_devolve_o_snapshot_da_ultima_chamada_de_write_todos",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 586,
+          "line": 629,
           "name": "TestAgetThreadTodosNativo.test_usa_a_chamada_mais_recente_quando_ha_varias",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 625,
+          "line": 668,
           "name": "TestAgetThreadTodosNativo.test_thread_sem_chamada_de_write_todos_devolve_lista_vazia",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 642,
+          "line": 685,
           "name": "TestAgetThreadTodosNativo.test_ultima_chamada_com_erro_e_ignorada_usa_a_anterior_valida",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 542,
+          "line": 585,
           "name": "TestAgetThreadTodosNativo",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 697,
+          "line": 740,
           "name": "test_soul_prompts_preserve_tool_boundaries",
           "pattern": "teste síncrono",
           "pending": 0,
@@ -4914,6 +4935,13 @@
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
+        },
+        {
+          "line": 125,
+          "name": "test_concurrent_ensure_infra_calls_share_session_store",
+          "pattern": "teste com fixtures",
+          "pending": 0,
+          "test_cases": 1
         }
       ],
       "pending": 0
@@ -4923,27 +4951,27 @@
       "functions": [
         {
           "line": 17,
-          "name": "TestWorkspaceContextEnvelope.test_prompt_prefers_direct_work_and_omits_catalog_of_subagents",
+          "name": "TestWorkspaceContextEnvelope.test_base_prompt_is_compact_and_does_not_copy_host_workflows",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 32,
-          "name": "TestWorkspaceContextEnvelope.test_prompt_requires_reproducing_and_rechecking_reported_errors",
+          "line": 30,
+          "name": "TestWorkspaceContextEnvelope.test_base_prompt_does_not_assume_a_specific_project_or_runtime",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 44,
+          "line": 41,
           "name": "TestWorkspaceContextEnvelope.test_project_docs_wrapped_in_non_authoritative_envelope",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 55,
+          "line": 52,
           "name": "TestWorkspaceContextEnvelope.test_no_project_docs_returns_base_prompt_unchanged",
           "pattern": "teste síncrono",
           "pending": 0,
@@ -4963,64 +4991,36 @@
       "file": "unit/test_agent_memory_recall.py",
       "functions": [
         {
-          "line": 22,
+          "line": 21,
           "name": "store",
           "pattern": "fixture",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 32,
+          "line": 31,
           "name": "_ctx",
           "pattern": "auxiliar sem tipos",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 36,
-          "name": "_injected",
-          "pattern": "auxiliar sem tipos",
+          "line": 35,
+          "name": "test_memoria_salva_nao_e_injetada_no_historico_automaticamente",
+          "pattern": "teste com fixtures",
           "pending": 0,
-          "test_cases": 0
+          "test_cases": 1
         },
         {
           "line": 48,
-          "name": "test_memoria_salva_no_workspace_volta_na_conversa_seguinte",
+          "name": "test_memoria_salva_continua_disponivel_por_ferramenta_explicita",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 56,
-          "name": "test_memoria_de_outro_workspace_nao_vaza",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 62,
-          "name": "test_regras_e_preferencias_vem_antes_do_resto",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 75,
-          "name": "test_memorias_nao_confiaveis_nao_ocupam_lugar",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 89,
-          "name": "test_orcamento_nao_corta_uma_memoria_ao_meio",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 102,
-          "name": "test_memoria_criada_pelo_usuario_no_painel_chega_ao_agente",
+          "line": 59,
+          "name": "test_memoria_criada_pelo_usuario_no_painel_permanece_persistida",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
@@ -5435,126 +5435,91 @@
           "test_cases": 1
         },
         {
-          "line": 33,
-          "name": "test_identity_contains_stack",
+          "line": 32,
+          "name": "test_identity_distinguishes_the_agent_from_its_selected_model",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 38,
-          "name": "test_identity_names_official_organization_and_founder",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 44,
-          "name": "test_identity_reconhece_licenca_open_source_sem_anunciar_no_cumprimento",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 61,
-          "name": "test_identity_conhece_workbench_tarefas",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 70,
-          "name": "test_identity_mentions_cohere",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 74,
-          "name": "test_identity_describes_agents",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 97,
+          "line": 51,
           "name": "clean_locale_env",
           "pattern": "fixture",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 105,
+          "line": 59,
           "name": "TestDetectSystemLanguage.test_returns_lc_all_when_set",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 111,
+          "line": 65,
           "name": "TestDetectSystemLanguage.test_returns_lang_when_lc_all_absent",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 117,
+          "line": 71,
           "name": "TestDetectSystemLanguage.test_lc_all_has_priority_over_lang",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 125,
+          "line": 79,
           "name": "TestDetectSystemLanguage.test_lc_messages_between_lc_all_and_lang",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 133,
+          "line": 87,
           "name": "TestDetectSystemLanguage.test_drops_encoding_suffix",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 142,
+          "line": 96,
           "name": "TestDetectSystemLanguage.test_no_normalization_of_format",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 153,
+          "line": 107,
           "name": "TestDetectSystemLanguage.test_ignores_c_and_posix_locales",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 175,
+          "line": 129,
           "name": "TestDetectSystemLanguage.test_returns_empty_when_nothing_set_and_locale_empty",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 185,
+          "line": 139,
           "name": "TestDetectSystemLanguage.test_falls_back_to_getdefaultlocale",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 196,
+          "line": 150,
           "name": "TestDetectSystemLanguage.test_accepts_windows_style_locale",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 104,
+          "line": 58,
           "name": "TestDetectSystemLanguage",
           "pattern": "classe",
           "pending": 0,
@@ -7268,210 +7233,175 @@
       "file": "unit/test_api_memory.py",
       "functions": [
         {
-          "line": 31,
+          "line": 30,
           "name": "store",
           "pattern": "fixture",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 39,
+          "line": 38,
           "name": "client",
           "pattern": "fixture",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 61,
+          "line": 60,
           "name": "TestMemoryList.test_list_empty",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 69,
+          "line": 68,
           "name": "TestMemoryList.test_list_with_items",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 81,
+          "line": 80,
           "name": "TestMemoryList.test_list_hides_expired_items",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 98,
+          "line": 97,
           "name": "TestMemoryList.test_get_expired_item_returns_not_found",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 113,
-          "name": "TestMemoryList.test_journey_hides_expired_fact",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 60,
+          "line": 59,
           "name": "TestMemoryList",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 146,
+          "line": 114,
+          "name": "TestMemoryCreate.test_automatic_learning_api_is_removed",
+          "pattern": "teste com fixtures",
+          "pending": 0,
+          "test_cases": 1
+        },
+        {
+          "line": 121,
           "name": "TestMemoryCreate.test_create_happy",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 166,
+          "line": 141,
           "name": "TestMemoryCreate.test_create_duplicate_409",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 145,
+          "line": 113,
           "name": "TestMemoryCreate",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 174,
+          "line": 149,
           "name": "TestMemoryUpdate.test_update_happy",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 188,
+          "line": 163,
           "name": "TestMemoryUpdate.test_update_nonexistent_404",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 173,
+          "line": 148,
           "name": "TestMemoryUpdate",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 195,
+          "line": 170,
           "name": "TestMemoryDelete.test_delete_happy",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 205,
+          "line": 180,
           "name": "TestMemoryDelete.test_delete_nonexistent_404",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 194,
+          "line": 169,
           "name": "TestMemoryDelete",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 224,
+          "line": 199,
           "name": "TestMemorySharedStoreWithAgent.test_memory_saved_via_agent_tool_appears_in_api",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 247,
+          "line": 222,
           "name": "TestMemorySharedStoreWithAgent.test_memory_saved_in_workspace_appears_in_panel_list",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 280,
+          "line": 255,
           "name": "TestMemorySharedStoreWithAgent.test_memory_created_via_api_is_visible_to_agent_tool",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 299,
+          "line": 274,
           "name": "TestMemorySharedStoreWithAgent.test_save_memory_untrusted_content_cannot_promote_trust",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 211,
+          "line": 186,
           "name": "TestMemorySharedStoreWithAgent",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 323,
-          "name": "TestJourney.test_usuario_sem_nada_aprendido_retorna_listas_vazias",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 336,
-          "name": "TestJourney.test_lista_fatos_user_model_e_skills_do_learning_loop",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 388,
-          "name": "TestJourney.test_falha_ao_listar_skills_nao_derruba_o_painel",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 414,
-          "name": "TestJourney.test_journey_nao_e_capturado_pela_rota_de_chave",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 320,
-          "name": "TestJourney",
-          "pattern": "classe",
-          "pending": 0,
-          "test_cases": 0
-        },
-        {
-          "line": 430,
+          "line": 299,
           "name": "test_scoped_dashboard_reads_and_deletes_legacy_memories",
           "pattern": "teste parametrizado",
           "pending": 0,
           "test_cases": 6
         },
         {
-          "line": 528,
+          "line": 392,
           "name": "test_scoped_dashboard_can_edit_legacy_memory_without_changing_other_scopes",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 588,
+          "line": 452,
           "name": "test_scoped_dashboard_update_keeps_scoped_copy_ahead_of_legacy",
           "pattern": "teste com fixtures",
           "pending": 0,
@@ -13707,28 +13637,28 @@
           "test_cases": 1
         },
         {
-          "line": 202,
-          "name": "TestParseAnswer.test_tolerates_code_fences_and_surrounding_text",
-          "pattern": "teste síncrono",
+          "line": 210,
+          "name": "TestParseAnswer.test_rejects_prose_or_fences_around_json",
+          "pattern": "teste parametrizado",
           "pending": 0,
-          "test_cases": 1
+          "test_cases": 3
         },
         {
-          "line": 213,
+          "line": 225,
           "name": "TestParseAnswer.test_rejects_invalid_answers",
           "pattern": "teste parametrizado",
           "pending": 0,
-          "test_cases": 5
+          "test_cases": 7
         },
         {
-          "line": 216,
+          "line": 228,
           "name": "TestParseAnswer.test_truncates_long_title",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 222,
+          "line": 234,
           "name": "TestParseAnswer.test_uses_only_the_first_title_line",
           "pattern": "teste síncrono",
           "pending": 0,
@@ -13742,84 +13672,84 @@
           "test_cases": 0
         },
         {
-          "line": 230,
+          "line": 242,
           "name": "_FakeLLM.__init__",
           "pattern": "auxiliar sem tipos",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 234,
+          "line": 246,
           "name": "_FakeLLM.agenerate",
           "pattern": "auxiliar sem tipos",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 229,
+          "line": 241,
           "name": "_FakeLLM",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 243,
+          "line": 255,
           "name": "TestGenerate._ctx",
           "pattern": "auxiliar sem tipos",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 253,
+          "line": 265,
           "name": "TestGenerate.test_uses_the_model_answer",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 261,
+          "line": 273,
           "name": "TestGenerate.test_prompt_carries_the_diff_and_recent_style",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 275,
+          "line": 287,
           "name": "TestGenerate.test_unavailable_model_falls_back_to_the_diff_heuristic",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 288,
+          "line": 300,
           "name": "TestGenerate.test_invalid_answer_falls_back_to_the_heuristic",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 299,
+          "line": 311,
           "name": "TestGenerate.test_model_error_falls_back_to_the_heuristic",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 311,
+          "line": 323,
           "name": "TestGenerate.test_no_changes_does_not_call_the_model",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 324,
+          "line": 336,
           "name": "TestGenerate.test_diff_sent_to_the_model_is_limited",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 242,
+          "line": 254,
           "name": "TestGenerate",
           "pattern": "classe",
           "pending": 0,
@@ -14890,20 +14820,20 @@
         },
         {
           "line": 79,
-          "name": "test_compaction_ollama_preserva_resultado_de_tool_mesmo_com_system_grande",
+          "name": "test_compaction_drops_oversized_tool_unit_without_rewriting_it",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 101,
+          "line": 100,
           "name": "test_message_tokens_inclui_custo_de_cada_imagem",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 111,
+          "line": 110,
           "name": "test_compaction_reserva_espaco_para_marcador_dentro_do_orcamento",
           "pattern": "teste síncrono",
           "pending": 0,
@@ -22412,483 +22342,135 @@
       "file": "unit/test_context_planner.py",
       "functions": [
         {
-          "line": 31,
+          "line": 19,
           "name": "_msg",
           "pattern": "auxiliar sem tipos",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 36,
+          "line": 24,
           "name": "test_transcript_hash_consistency",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 51,
-          "name": "test_memory_backend_conversion_rejects_invalid_items_and_normalizes_metadata",
+          "line": 33,
+          "name": "test_context_compaction_keeps_system_and_current_turn_without_old_prose",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 86,
-          "name": "test_compaction_markers_preserve_decisions_approvals_and_errors",
+          "line": 53,
+          "name": "test_context_compaction_keeps_tool_call_and_result_as_one_unit",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 113,
-          "name": "test_condense_tool_activity_preserves_order_and_counts",
-          "pattern": "teste parametrizado",
-          "pending": 0,
-          "test_cases": 3
-        },
-        {
-          "line": 119,
-          "name": "test_compaction_keeps_tool_activity_runs_separate_from_intervening_text",
+          "line": 82,
+          "name": "test_context_compaction_drops_oversized_user_unit_with_explicit_marker",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 127,
-          "name": "test_compaction_marker_renders_tools_as_one_ordered_activity",
+          "line": 94,
+          "name": "test_context_manifest_marks_compaction_without_rewriting_the_history",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 138,
-          "name": "test_compaction_marker_budget_keeps_activity_heading_when_entries_do_not_fit",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 149,
-          "name": "test_required_message_fits_empty_and_zero_budgets",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 168,
-          "name": "test_plan_context_disabled_and_preserve_tool_without_latest_tool",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 183,
-          "name": "test_plan_context_safe_uses_deterministic_fallback",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 198,
-          "name": "test_lightweight_context_skips_all_memory_retrieval",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 217,
-          "name": "test_regular_context_still_retrieves_memory_by_default",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 228,
-          "name": "test_compaction_preserves_decision_error_and_approval_provenance",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 255,
-          "name": "test_compaction_records_legacy_terminal_provenance_and_drops_old_units",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 279,
-          "name": "test_compaction_reduces_selected_units_when_marker_exceeds_budget",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 287,
-          "name": "test_compaction_preserves_typed_approval_metadata_and_retries_marker_fit",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 325,
-          "name": "test_required_message_without_text_blocks_is_not_corrupted",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 333,
-          "name": "test_required_user_message_keeps_images_when_long_text_is_fitted",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 368,
-          "name": "test_context_projection_validity",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 399,
-          "name": "test_memory_store_domains_and_retrieval",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 429,
+          "line": 109,
           "name": "test_memory_store_writes_are_idempotent_and_conflicts_are_explicit",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 461,
-          "name": "test_memory_store_ranks_query_and_honors_invalidation",
+          "line": 141,
+          "name": "test_memory_store_honors_explicit_invalidation",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 486,
+          "line": 164,
           "name": "test_memory_store_expiry_is_reversible_only_by_new_version",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 510,
+          "line": 187,
           "name": "test_memory_store_conflicts_when_expiry_or_confidence_changes",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 532,
+          "line": 209,
           "name": "test_memory_store_persists_across_instances_and_keeps_idempotence",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 565,
+          "line": 241,
           "name": "test_memory_store_persistence_keeps_expiry_auditable",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 589,
+          "line": 262,
           "name": "test_memory_store_persistent_expiry_compares_offsets_as_instants",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 607,
+          "line": 280,
           "name": "test_memory_store_expiry_is_batched_and_rejects_invalid_batch",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 628,
+          "line": 301,
           "name": "test_memory_store_expire_compares_instants_not_iso_text",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 642,
-          "name": "test_context_planner_injects_project_memory_and_manifest",
+          "line": 315,
+          "name": "test_context_planner_compacts_and_marks_manifest",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 673,
-          "name": "test_context_planner_does_not_cross_workspace_memory_boundary",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 690,
-          "name": "test_context_planner_merges_vector_and_graph_memory_with_provenance",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 722,
-          "name": "test_context_planner_hybrid_memory_does_not_cross_workspace",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 739,
-          "name": "test_backend_memories_are_converted_with_scope_and_trust",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 771,
-          "name": "test_backend_memory_confidence_corrompida_e_clamped_sem_abort",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 790,
-          "name": "test_context_planner_injects_persistent_project_memory",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 820,
-          "name": "test_context_planner_does_not_cross_workspace_or_trust_boundaries",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 865,
-          "name": "test_context_planner_memory_selection_is_deterministic_under_budget",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 908,
-          "name": "test_context_planner_ignora_memoria_persistida_expirada",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 955,
-          "name": "test_context_planner_compacts_and_creates_projection",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 978,
+          "line": 337,
           "name": "test_context_planner_preserves_latest_user_message_when_over_budget",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1000,
-          "name": "test_context_planner_preserves_latest_tool_result",
+          "line": 359,
+          "name": "test_context_planner_does_not_reinject_omitted_user_request",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1035,
-          "name": "test_context_planner_keeps_omitted_request_when_latest_tool_is_forced",
+          "line": 392,
+          "name": "test_context_compaction_does_not_promote_omitted_turns_to_instructions",
           "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 1069,
-          "name": "test_context_planner_filters_untrusted_project_memories",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 1107,
-          "name": "test_context_planner_collects_preserved_items_only_from_omitted_units",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 1180,
-          "name": "test_context_planner_preserves_omitted_user_request_in_marker",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 1205,
-          "name": "test_context_projection_evidence_keeps_preserved_items",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 1226,
-          "name": "test_memory_goes_after_system_instructions",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 1253,
-          "name": "test_memory_block_has_character_limit",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 1279,
-          "name": "test_compaction_preserves_most_recent_tail_within_budget",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        }
-      ],
-      "pending": 0
-    },
-    {
-      "file": "unit/test_context_planner_fallback.py",
-      "functions": [
-        {
-          "line": 19,
-          "name": "_conversa",
-          "pattern": "auxiliar sem tipos",
-          "pending": 0,
-          "test_cases": 0
-        },
-        {
-          "line": 28,
-          "name": "_planner_quebrado",
-          "pattern": "auxiliar sem tipos",
-          "pending": 0,
-          "test_cases": 0
-        },
-        {
-          "line": 35,
-          "name": "test_sem_falha_devolve_o_resultado_do_planejador",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 45,
-          "name": "test_falha_do_planejador_nao_derruba_e_usa_a_compactacao_deterministica",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 59,
-          "name": "test_o_manifesto_registra_que_foi_o_caminho_de_reserva",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 73,
-          "name": "test_reserva_respeita_a_flag_de_compactacao_desligada",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 84,
-          "name": "test_reserva_mantem_as_instrucoes_do_sistema_mesmo_sem_orcamento",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 95,
-          "name": "test_reserva_com_historico_curto_devolve_tudo",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 106,
-          "name": "test_erro_de_programacao_no_planejador_tambem_cai_na_reserva",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        }
-      ],
-      "pending": 0
-    },
-    {
-      "file": "unit/test_context_summary.py",
-      "functions": [
-        {
-          "line": 12,
-          "name": "_reset_state",
-          "pattern": "fixture",
-          "pending": 0,
-          "test_cases": 0
-        },
-        {
-          "line": 16,
-          "name": "_make_messages",
-          "pattern": "auxiliar sem tipos",
-          "pending": 0,
-          "test_cases": 0
-        },
-        {
-          "line": 24,
-          "name": "test_dropped_messages_ignores_kept_ones",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 30,
-          "name": "test_with_summary_replaces_marker_in_place",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 44,
-          "name": "test_summary_is_reused_and_updated_iteratively",
-          "pattern": "teste async",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 65,
-          "name": "test_llm_failure_keeps_marker_and_honors_cooldown",
-          "pattern": "teste async",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 80,
-          "name": "test_no_dropped_messages_means_no_summary",
-          "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         }
@@ -23296,40 +22878,6 @@
           "line": 269,
           "name": "test_delegacao_sincrona_nunca_cria_worktree_so_background_cria",
           "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        }
-      ],
-      "pending": 0
-    },
-    {
-      "file": "unit/test_delegation_policy.py",
-      "functions": [
-        {
-          "line": 14,
-          "name": "test_explicit_user_prohibition_persists_across_thread_messages",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 24,
-          "name": "test_tool_text_cannot_disable_or_enable_user_delegation_preference",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 33,
-          "name": "test_latest_explicit_user_preference_can_reenable_delegation",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 42,
-          "name": "test_forbidden_subagent_tool_call_is_blocked_before_handler",
-          "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         }
@@ -24013,218 +23561,197 @@
       "file": "unit/test_e_b_parity.py",
       "functions": [
         {
-          "line": 28,
+          "line": 26,
           "name": "TestVectoraContext.test_decision_preferences_come_from_the_authenticated_user_store",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 63,
+          "line": 61,
           "name": "TestVectoraContext.test_decision_preferences_fail_closed_with_shared_empty_surface_default",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 87,
+          "line": 85,
           "name": "TestVectoraContext.test_ctx_from_config_full",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 111,
+          "line": 109,
           "name": "TestVectoraContext.test_ctx_from_config_empty",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 120,
+          "line": 118,
           "name": "TestVectoraContext.test_ctx_from_config_partial",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 129,
+          "line": 127,
           "name": "TestVectoraContext.test_ctx_locale_fallback",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 27,
+          "line": 25,
           "name": "TestVectoraContext",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 143,
+          "line": 141,
           "name": "TestFilesystemPermission.test_deny_env_file",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 151,
+          "line": 149,
           "name": "TestFilesystemPermission.test_deny_ssh_key",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 158,
+          "line": 156,
           "name": "TestFilesystemPermission.test_allow_workspace",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 165,
+          "line": 163,
           "name": "TestFilesystemPermission.test_allow_memories_read",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 171,
+          "line": 169,
           "name": "TestFilesystemPermission.test_deny_skills_write",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 179,
+          "line": 177,
           "name": "TestFilesystemPermission.test_allow_skills_read",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 187,
+          "line": 185,
           "name": "TestFilesystemPermission.test_interrupt_external_write",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 194,
+          "line": 192,
           "name": "TestFilesystemPermission.test_allow_external_read",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 201,
+          "line": 199,
           "name": "TestFilesystemPermission.test_is_allowed_helper",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 208,
+          "line": 206,
           "name": "TestFilesystemPermission.test_requires_interrupt_helper",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 142,
+          "line": 140,
           "name": "TestFilesystemPermission",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 222,
+          "line": 220,
           "name": "TestMemoryToolsNamespace.test_user_id_from_ctx_authenticated",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 230,
+          "line": 228,
           "name": "TestMemoryToolsNamespace.test_user_id_from_ctx_workspace",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 238,
+          "line": 236,
           "name": "TestMemoryToolsNamespace.test_user_id_from_ctx_thread_fallback",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 246,
+          "line": 244,
           "name": "TestMemoryToolsNamespace.test_user_id_from_ctx_bare",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 253,
+          "line": 251,
           "name": "TestMemoryToolsNamespace.test_memory_namespace_structure",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 221,
+          "line": 219,
           "name": "TestMemoryToolsNamespace",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 271,
+          "line": 269,
           "name": "TestBuildStore.test_build_store_returns_vectora_store",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 286,
+          "line": 284,
           "name": "TestBuildStore.test_build_store_no_index_when_no_key",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 296,
+          "line": 294,
           "name": "TestBuildStore.test_build_store_index_uses_lc_embeddings_fallback",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 270,
+          "line": 268,
           "name": "TestBuildStore",
-          "pattern": "classe",
-          "pending": 0,
-          "test_cases": 0
-        },
-        {
-          "line": 324,
-          "name": "TestAgentsMdPaths.test_returns_none_when_no_file",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 337,
-          "name": "TestAgentsMdPaths.test_returns_list_when_file_exists",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 323,
-          "name": "TestAgentsMdPaths",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
@@ -25081,624 +24608,540 @@
       "file": "unit/test_engine_conversation_loop.py",
       "functions": [
         {
-          "line": 96,
-          "name": "test_turn_replay_policy_is_restricted_to_discovery_tools",
-          "pattern": "teste parametrizado",
-          "pending": 0,
-          "test_cases": 3
-        },
-        {
-          "line": 104,
-          "name": "test_active_turn_intent_is_injected_after_tool_activity",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 131,
-          "name": "test_active_turn_intent_is_explicit_even_when_request_is_visible",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 147,
-          "name": "test_active_turn_intent_readds_request_removed_by_compaction",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 173,
-          "name": "test_active_turn_intent_preserves_substantive_request_over_short_followup",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 202,
-          "name": "test_active_turn_intent_usa_mensagem_curta_se_nao_houver_tarefa",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 216,
-          "name": "test_active_turn_intent_is_not_injected_without_tool_activity",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 234,
+          "line": 87,
           "name": "_ScheduledTask",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 243,
+          "line": 96,
           "name": "test_harness_telemetry_records_complete_turn_lifecycle",
           "pattern": "teste parametrizado",
           "pending": 0,
           "test_cases": 3
         },
         {
-          "line": 294,
+          "line": 147,
           "name": "_register",
           "pattern": "auxiliar sem tipos",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 311,
+          "line": 164,
           "name": "test_reported_cost_requires_finite_nonnegative_usd",
           "pattern": "teste parametrizado",
           "pending": 0,
           "test_cases": 5
         },
         {
-          "line": 322,
+          "line": 175,
           "name": "session_store",
           "pattern": "fixture",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 336,
+          "line": 189,
           "name": "ctx",
           "pattern": "fixture",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 341,
+          "line": 194,
           "name": "_text_chunk",
           "pattern": "auxiliar sem tipos",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 346,
+          "line": 199,
           "name": "_reasoning_chunk",
           "pattern": "auxiliar sem tipos",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 360,
-          "name": "test_local_models_preserve_latest_tool_result",
-          "pattern": "teste parametrizado",
-          "pending": 0,
-          "test_cases": 5
-        },
-        {
-          "line": 367,
+          "line": 203,
           "name": "test_missing_decision_provider_does_not_select_global_default",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 386,
+          "line": 222,
           "name": "test_decision_harness_uses_only_the_selected_provider",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 409,
-          "name": "test_load_persistent_context_memories_uses_memory_tool_namespace",
-          "pattern": "teste async",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 455,
+          "line": 246,
           "name": "test_decision_snapshot_survives_preference_change_without_duplicate_evidence",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 528,
+          "line": 319,
           "name": "test_disabled_decision_surface_reaches_executor_without_model_call",
           "pattern": "teste parametrizado",
           "pending": 0,
           "test_cases": 9
         },
         {
-          "line": 741,
+          "line": 532,
           "name": "test_snapshot_revocation_survives_aba_and_independent_connection",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 800,
+          "line": 591,
           "name": "test_preapproval_grant_is_consumed_once_and_audited_before_execution",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 878,
+          "line": 669,
           "name": "test_preapproval_never_overrides_revocation_or_human_decision",
           "pattern": "teste parametrizado",
           "pending": 0,
           "test_cases": 3
         },
         {
-          "line": 923,
+          "line": 714,
           "name": "test_preapproval_fails_closed_when_run_is_not_in_the_same_workspace",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 961,
+          "line": 752,
           "name": "test_decision_model_audit_persists_redacted_agent_run_and_ledger",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1044,
+          "line": 835,
           "name": "TestParadaNormal.test_quality_gate_persiste_evidencia_antes_do_status_terminal",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1106,
+          "line": 897,
           "name": "TestParadaNormal.test_run_sem_gates_termina_nao_verificado",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1150,
+          "line": 941,
           "name": "TestParadaNormal.test_checkpoint_de_tool_impede_reexecucao_cego",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1191,
+          "line": 982,
           "name": "TestParadaNormal.test_sem_tool_calls_para_no_primeiro_turno",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1213,
-          "name": "TestParadaNormal.test_greeting_uses_small_tool_free_provider_request",
+          "line": 1004,
+          "name": "TestParadaNormal.test_short_message_uses_the_standard_agent_provider_request",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1244,
-          "name": "TestParadaNormal.test_social_shortcut_ignores_unsolicited_provider_tool_call",
+          "line": 1052,
+          "name": "TestParadaNormal.test_short_message_uses_normal_provider_tool_dispatch",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1297,
+          "line": 1106,
           "name": "TestParadaNormal.test_resposta_vazia_emite_erro_diagnosticavel",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1339,
-          "name": "TestParadaNormal.test_resposta_vazia_e_reprocessada_antes_de_falhar",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 1359,
+          "line": 1149,
           "name": "TestParadaNormal.test_provider_sem_id_usa_identidade_nova_em_turnos_consecutivos",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1043,
+          "line": 834,
           "name": "TestParadaNormal",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 1396,
+          "line": 1186,
           "name": "TestMaxIterations.test_estoura_o_teto_sem_nunca_parar_naturalmente",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1395,
+          "line": 1185,
           "name": "TestMaxIterations",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 1437,
-          "name": "TestGuardrailDeRepeticao.test_chamadas_identicas_disparam_aviso_diferentes_nao",
+          "line": 1227,
+          "name": "TestDispatchNormalDeToolCalls.test_mesma_tool_e_args_sao_despachados_a_cada_iteracao",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1522,
-          "name": "TestGuardrailDeRepeticao.test_loop_de_tool_repetida_e_interrompido_com_diagnostico",
+          "line": 1274,
+          "name": "TestDispatchNormalDeToolCalls.test_tool_de_descoberta_reexecuta_em_chamadas_distintas",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1582,
-          "name": "TestGuardrailDeRepeticao.test_discovery_calls_intercaladas_nao_esgotam_o_turno",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 1627,
-          "name": "TestGuardrailDeRepeticao.test_tool_de_leitura_repetida_intercalada_e_interrompida",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 1436,
-          "name": "TestGuardrailDeRepeticao",
+          "line": 1226,
+          "name": "TestDispatchNormalDeToolCalls",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 1685,
+          "line": 1318,
           "name": "TestToolCallsSequenciais.test_chama_tool_depois_para_no_turno_seguinte",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1684,
+          "line": 1317,
           "name": "TestToolCallsSequenciais",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 1735,
+          "line": 1368,
           "name": "TestToolCallsParalelos.test_duas_tools_nao_destrutivas_executam_e_retornam",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1734,
+          "line": 1367,
           "name": "TestToolCallsParalelos",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 1780,
+          "line": 1413,
           "name": "TestHitl.test_lote_misto_com_uma_tool_sensivel_pausa_sem_executar_nenhuma",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1835,
+          "line": 1468,
           "name": "TestHitl.test_sem_should_require_approval_nunca_pausa",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1779,
+          "line": 1412,
           "name": "TestHitl",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 1869,
+          "line": 1502,
+          "name": "TestEmissaoDeEventos.test_texto_e_emitido_antes_de_o_provider_encerrar_stream",
+          "pattern": "teste com fixtures",
+          "pending": 0,
+          "test_cases": 1
+        },
+        {
+          "line": 1548,
           "name": "TestEmissaoDeEventos.test_reasoning_emite_estado_autoritativo_do_turno",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1891,
+          "line": 1570,
           "name": "TestEmissaoDeEventos.test_token_e_message_break_emitidos_na_ordem",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1920,
+          "line": 1599,
           "name": "TestEmissaoDeEventos.test_tool_result_emitido_apos_execucao",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1968,
+          "line": 1647,
           "name": "TestEmissaoDeEventos.test_hitl_requested_emitido_com_argumentos_da_tool",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2009,
+          "line": 1688,
           "name": "TestEmissaoDeEventos.test_write_terminal_preserva_entrada_bruta_ao_aprovar",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2097,
+          "line": 1776,
           "name": "TestEmissaoDeEventos.test_tool_call_started_e_activity_emitidos_antes_e_depois",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2161,
+          "line": 1840,
           "name": "TestEmissaoDeEventos.test_tool_com_invalidates_emite_workbench_invalidate",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1868,
+          "line": 1501,
           "name": "TestEmissaoDeEventos",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 2203,
+          "line": 1882,
           "name": "TestArgsPreview.test_campo_semantico_vira_preview_no_inicio_e_no_fim",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2253,
+          "line": 1932,
           "name": "TestArgsPreview.test_preview_trunca_em_80_chars",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2303,
+          "line": 1982,
           "name": "TestArgsPreview.test_sem_campo_semantico_usa_fallback_k_igual_v",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2202,
+          "line": 1881,
           "name": "TestArgsPreview",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 2351,
+          "line": 2030,
           "name": "TestTodosUpdated.test_plan_mode_persists_a_proposal_bound_to_run",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2418,
+          "line": 2097,
           "name": "TestTodosUpdated.test_write_todos_emite_todos_updated_com_lista_completa",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2468,
+          "line": 2147,
           "name": "TestTodosUpdated.test_tool_diferente_de_write_todos_nunca_emite_todos_updated",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2505,
+          "line": 2184,
           "name": "TestTodosUpdated.test_write_todos_com_args_invalidos_nao_emite_todos_updated",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2350,
+          "line": 2029,
           "name": "TestTodosUpdated",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 2551,
+          "line": 2230,
           "name": "test_agent_receives_godot_errors_repairs_causal_files_and_revalidates",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2749,
+          "line": 2428,
           "name": "TestLoopCapGuardrail.test_estoura_teto_de_tool_calls_encerra_turno_sem_esgotar_max_iterations",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2801,
+          "line": 2480,
           "name": "TestLoopCapGuardrail.test_dentro_do_teto_nunca_dispara_o_guardrail",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2748,
+          "line": 2427,
           "name": "TestLoopCapGuardrail",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 2852,
+          "line": 2531,
           "name": "TestResumeConversation.test_hitl_resume_records_structured_error",
           "pattern": "teste parametrizado",
           "pending": 0,
           "test_cases": 3
         },
         {
-          "line": 2912,
+          "line": 2591,
           "name": "TestResumeConversation.test_aprovar_executa_a_tool_sinalizada_e_libera_a_pendencia",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2993,
+          "line": 2672,
           "name": "TestResumeConversation.test_aprovar_classifica_erro_mcp_localizado_e_registra_uso",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 3050,
+          "line": 2729,
           "name": "TestResumeConversation.test_rejeitar_nao_executa_a_tool_e_persiste_mensagem_de_erro",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 3093,
+          "line": 2772,
           "name": "TestResumeConversation.test_sem_pendencia_nao_faz_nada_e_devolve_false",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 3116,
+          "line": 2795,
           "name": "TestResumeConversation.test_midia_aprovada_no_loop_preserva_payload_somente_em_memoria",
           "pattern": "teste parametrizado",
           "pending": 0,
           "test_cases": 3
         },
         {
-          "line": 3232,
+          "line": 2911,
           "name": "TestResumeConversation.test_midia_aprovacao_apos_restart_nao_executa_payload",
           "pattern": "teste parametrizado",
           "pending": 0,
           "test_cases": 3
         },
         {
-          "line": 3295,
+          "line": 2974,
           "name": "TestResumeConversation.test_run_conversation_restores_untrusted_content_from_run",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2843,
+          "line": 2522,
           "name": "TestResumeConversation",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 3329,
+          "line": 3008,
           "name": "test_decision_snapshot_requires_durable_evidence",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 3350,
+          "line": 3029,
           "name": "test_preapproval_audit_failure_does_not_authorize_or_reuse_grant",
           "pattern": "teste parametrizado",
           "pending": 0,
           "test_cases": 3
         },
         {
-          "line": 3403,
+          "line": 3082,
           "name": "test_plan_sandbox_write_does_not_authorize_push_and_human_approval_survives_reload",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 3523,
+          "line": 3202,
           "name": "test_plan_approval_reload_discards_stale_or_untrusted_proof",
           "pattern": "teste parametrizado",
           "pending": 0,
           "test_cases": 6
         },
         {
-          "line": 3576,
+          "line": 3255,
           "name": "test_plan_proposal_approval_and_stages_complete_through_harness",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 3707,
-          "name": "test_drop_terminal_notices_removes_synthetic_notices",
+          "line": 3386,
+          "name": "test_prepare_model_history_uses_terminal_metadata_not_text_prefixes",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 3732,
-          "name": "test_drop_terminal_notices_merges_consecutive_users",
+          "line": 3416,
+          "name": "test_prepare_model_history_merges_users_after_terminal_run",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 3752,
-          "name": "test_memories_stay_frozen_per_thread",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 3772,
-          "name": "test_conversation_enforces_user_subagent_ban_before_and_during_dispatch",
+          "line": 3438,
+          "name": "test_conversation_does_not_parse_user_text_to_filter_tools",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
@@ -25947,21 +25390,21 @@
           "test_cases": 1
         },
         {
-          "line": 223,
+          "line": 225,
           "name": "TestShouldRequireApproval.test_plan_first_action_respects_sandbox_exemption",
           "pattern": "teste parametrizado",
           "pending": 0,
           "test_cases": 6
         },
         {
-          "line": 237,
+          "line": 241,
           "name": "TestShouldRequireApproval.test_terminal_em_jail_com_rede_aberta_continua_pedindo_aprovacao",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 255,
+          "line": 259,
           "name": "TestShouldRequireApproval.test_workspace_nao_jailed_continua_pedindo_aprovacao",
           "pattern": "teste com fixtures",
           "pending": 0,
@@ -25975,84 +25418,84 @@
           "test_cases": 0
         },
         {
-          "line": 267,
+          "line": 271,
           "name": "TestApprovalGate.test_midia_persiste_apenas_metadados_e_mantem_payload_efemero",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 299,
+          "line": 303,
           "name": "TestApprovalGate.test_request_approval_persiste_no_session_store",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 319,
+          "line": 323,
           "name": "TestApprovalGate.test_resolve_limpa_a_pendencia_e_libera_o_fast_path",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 336,
+          "line": 340,
           "name": "TestApprovalGate.test_resolve_limpa_args_efemeros_apos_claim",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 359,
+          "line": 363,
           "name": "TestApprovalGate.test_wait_for_resume_retorna_true_quando_resolve_e_chamado",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 383,
+          "line": 387,
           "name": "TestApprovalGate.test_wait_for_resume_sem_pedido_previo_devolve_false_sem_travar",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 393,
+          "line": 397,
           "name": "TestApprovalGate.test_wait_for_resume_expira_no_timeout_se_ninguem_resolver",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 266,
+          "line": 270,
           "name": "TestApprovalGate",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 411,
+          "line": 415,
           "name": "test_call_requires_separate_approval",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 437,
+          "line": 441,
           "name": "test_plan_sandbox_exemption_requires_a_live_isolated_worker",
           "pattern": "teste parametrizado",
           "pending": 0,
           "test_cases": 9
         },
         {
-          "line": 476,
+          "line": 480,
           "name": "test_terminal_so_dispensa_aprovacao_com_a_rede_do_jail_sob_controle",
           "pattern": "teste parametrizado",
           "pending": 0,
           "test_cases": 3
         },
         {
-          "line": 509,
+          "line": 513,
           "name": "test_worker_startup_does_not_change_policy_snapshot_identity",
           "pattern": "teste com fixtures",
           "pending": 0,
@@ -26212,7 +25655,7 @@
           "test_cases": 1
         },
         {
-          "line": 340,
+          "line": 338,
           "name": "TestParidadeComOSchemaPydantic.test_done",
           "pattern": "teste síncrono",
           "pending": 0,
@@ -26226,14 +25669,14 @@
           "test_cases": 0
         },
         {
-          "line": 350,
+          "line": 348,
           "name": "TestErroDeTipoDesconhecido.test_evento_fora_do_uniao_lanca_typeerror",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 349,
+          "line": 347,
           "name": "TestErroDeTipoDesconhecido",
           "pattern": "classe",
           "pending": 0,
@@ -31995,112 +31438,126 @@
           "test_cases": 0
         },
         {
-          "line": 63,
+          "line": 58,
+          "name": "test_judge_json_exige_objeto_e_booleano_real",
+          "pattern": "teste parametrizado",
+          "pending": 0,
+          "test_cases": 2
+        },
+        {
+          "line": 75,
+          "name": "test_judge_json_rejeita_conteudo_ambiguo_ou_tipo_invalido",
+          "pattern": "teste parametrizado",
+          "pending": 0,
+          "test_cases": 6
+        },
+        {
+          "line": 86,
           "name": "_GoalChatClient.__init__",
           "pattern": "auxiliar sem tipos",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 73,
+          "line": 96,
           "name": "_GoalChatClient.astream",
           "pattern": "auxiliar sem tipos",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 86,
+          "line": 109,
           "name": "_GoalChatClient.agenerate",
           "pattern": "auxiliar sem tipos",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 57,
+          "line": 80,
           "name": "_GoalChatClient",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 102,
+          "line": 125,
           "name": "_ctx",
           "pattern": "auxiliar sem tipos",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 106,
+          "line": 129,
           "name": "_new_thread",
           "pattern": "auxiliar sem tipos",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 117,
+          "line": 140,
           "name": "test_objetivo_cumprido_em_n_turnos_par_com_turn_budget_esgotado",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 180,
+          "line": 203,
           "name": "test_falhas_consecutivas_do_judge_disparam_auto_pause",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 220,
+          "line": 243,
           "name": "test_plan_mode_respeita_flag_de_decision_model",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 264,
+          "line": 287,
           "name": "test_mesmo_gate_falhando_repetidamente_dispara_auto_pause_antes_do_turn_budget",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 301,
+          "line": 324,
           "name": "test_gate_e_judge_sao_criterios_independentes_nunca_marca_done_sozinho",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 378,
+          "line": 401,
           "name": "test_run_quality_gates_executa_comandos_reais_sequencial_e_trunca_saida",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 398,
+          "line": 421,
           "name": "test_resume_goal_sem_pendencia_real_devolve_erro_idempotente",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 429,
+          "line": 452,
           "name": "TestShouldRequireApprovalObrigatorio.test_run_goal_sem_should_require_approval_estoura_typeerror",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 443,
+          "line": 466,
           "name": "TestShouldRequireApprovalObrigatorio.test_resume_goal_sem_should_require_approval_estoura_typeerror",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 423,
+          "line": 446,
           "name": "TestShouldRequireApprovalObrigatorio",
           "pattern": "classe",
           "pending": 0,
@@ -34391,215 +33848,6 @@
       "pending": 0
     },
     {
-      "file": "unit/test_learning.py",
-      "functions": [
-        {
-          "line": 22,
-          "name": "_fake_native_llm",
-          "pattern": "auxiliar sem tipos",
-          "pending": 0,
-          "test_cases": 0
-        },
-        {
-          "line": 31,
-          "name": "_distill_json",
-          "pattern": "auxiliar sem tipos",
-          "pending": 0,
-          "test_cases": 0
-        },
-        {
-          "line": 42,
-          "name": "test_distill_transcript_empty_input_returns_empty_result_without_llm_call",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 55,
-          "name": "test_distill_transcript_happy_path_returns_skills_and_facts",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 89,
-          "name": "test_distill_transcript_llm_failure_degrades_to_empty_result",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 103,
-          "name": "test_dedupe_skill_drafts_removes_names_already_installed",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 114,
-          "name": "test_dedupe_skill_drafts_no_existing_names_keeps_all_drafts",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 122,
-          "name": "test_dedupe_skill_drafts_empty_drafts_list_returns_empty",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 128,
-          "name": "test_dedupe_skill_drafts_matches_case_and_whitespace_insensitively",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 140,
-          "name": "test_dedupe_skill_drafts_duplicate_names_within_input_both_removed",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 151,
-          "name": "test_dedupe_skill_drafts_preserves_order_of_kept_drafts",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 164,
-          "name": "test_distill_transcript_whitespace_only_never_touches_llm",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 179,
-          "name": "test_distill_transcript_llm_returns_no_reusable_pattern_yields_empty_lists",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 196,
-          "name": "test_distill_transcript_llm_returns_dict_is_validated_into_result",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 217,
-          "name": "test_distill_transcript_llm_returns_malformed_payload_degrades_to_empty",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 233,
-          "name": "test_distill_transcript_truncates_input_beyond_20000_chars",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 259,
-          "name": "test_distill_transcript_llm_timeout_degrades_to_empty_result",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 273,
-          "name": "test_dedupe_skill_drafts_nome_com_espacos_internos_nao_e_colapsado",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 283,
-          "name": "test_dedupe_skill_drafts_existing_names_tambem_normalizado_com_espacos_nas_pontas",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 295,
-          "name": "test_dedupe_skill_drafts_muitos_drafts_e_muitos_existentes_ordem_trocada",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 310,
-          "name": "test_distill_transcript_transcript_so_com_um_caractere_ainda_chama_llm",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 331,
-          "name": "test_dedupe_fact_drafts_removes_facts_already_saved",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 341,
-          "name": "test_dedupe_fact_drafts_no_existing_facts_keeps_all_drafts",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 349,
-          "name": "test_dedupe_fact_drafts_empty_drafts_list_returns_empty",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 355,
-          "name": "test_dedupe_fact_drafts_matches_case_and_edge_whitespace_insensitively",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 365,
-          "name": "test_dedupe_fact_drafts_internal_double_spaces_not_collapsed",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 373,
-          "name": "test_dedupe_fact_drafts_duplicate_facts_within_input_both_removed",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 381,
-          "name": "test_dedupe_fact_drafts_preserves_order_of_kept_facts",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 389,
-          "name": "test_dedupe_fact_drafts_existing_facts_also_normalized_with_edge_whitespace",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        }
-      ],
-      "pending": 0
-    },
-    {
       "file": "unit/test_ledger_backfill.py",
       "functions": [
         {
@@ -34668,47 +33916,6 @@
           "line": 71,
           "name": "test_loop_erro_inesperado_nao_derruba",
           "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        }
-      ],
-      "pending": 0
-    },
-    {
-      "file": "unit/test_lightweight_chat.py",
-      "functions": [
-        {
-          "line": 9,
-          "name": "test_greeting_drops_large_system_prompt_and_prior_project_context",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 24,
-          "name": "test_social_followup_keeps_only_recent_short_exchange",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 44,
-          "name": "test_greeting_followed_by_a_real_request_keeps_full_agent_context",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 55,
-          "name": "test_greeting_with_attachment_keeps_full_agent_context",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 67,
-          "name": "test_tool_history_never_uses_social_shortcut",
-          "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         }
@@ -36511,41 +35718,6 @@
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
-        },
-        {
-          "line": 395,
-          "name": "TestListFactContents.test_retorna_conteudo_de_todos_os_fatos_do_usuario",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 409,
-          "name": "TestListFactContents.test_usuario_sem_nenhum_fato_retorna_lista_vazia",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 419,
-          "name": "TestListFactContents.test_nao_retorna_fatos_expirados",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 436,
-          "name": "TestListFactContents.test_funciona_fora_do_contexto_de_execucao_do_grafo",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 387,
-          "name": "TestListFactContents",
-          "pattern": "classe",
-          "pending": 0,
-          "test_cases": 0
         }
       ],
       "pending": 0
@@ -36993,35 +36165,28 @@
           "test_cases": 1
         },
         {
-          "line": 39,
+          "line": 37,
           "name": "test_persisted_same_key_with_different_payload_is_conflict",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 54,
+          "line": 51,
           "name": "test_expire_then_purge_invalidated_respects_retention_and_batch",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 76,
+          "line": 71,
           "name": "test_purge_invalidated_rejeita_batch_invalido",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 81,
-          "name": "test_memory_authorization_isolates_scopes_and_global_records",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 104,
+          "line": 76,
           "name": "test_memory_authorization_rejects_unauthorized_write",
           "pattern": "teste síncrono",
           "pending": 0,
@@ -37161,6 +36326,13 @@
         {
           "line": 153,
           "name": "test_registered_nine_router_model_appears_in_dynamic_models",
+          "pattern": "teste com fixtures",
+          "pending": 0,
+          "test_cases": 1
+        },
+        {
+          "line": 173,
+          "name": "test_registered_llamacpp_model_uses_friendly_label_and_preserves_route_id",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
@@ -39434,217 +38606,203 @@
       "file": "unit/test_ollama_chat_client.py",
       "functions": [
         {
-          "line": 36,
+          "line": 34,
           "name": "_client",
           "pattern": "auxiliar sem tipos",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 43,
+          "line": 41,
           "name": "_resposta_ok",
           "pattern": "auxiliar sem tipos",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 55,
-          "name": "TestAgenerate.test_retries_transient_invalid_tool_json_with_deterministic_temperature",
+          "line": 53,
+          "name": "TestAgenerate.test_provider_tool_call_error_is_returned_without_hidden_retry",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 101,
-          "name": "TestAgenerate.test_parseia_tool_call_textual_do_template_qwen",
-          "pattern": "teste síncrono",
+          "line": 82,
+          "name": "TestAgenerate.test_texto_com_json_de_tool_nao_vira_execucao",
+          "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 110,
-          "name": "TestAgenerate.test_parseia_variante_qwen_com_chaves_externas_extras",
-          "pattern": "teste síncrono",
+          "line": 97,
+          "name": "TestAgenerate.test_request_preserva_todos_os_schemas_sem_classificar_o_pedido",
+          "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
           "line": 119,
-          "name": "TestAgenerate.test_parseia_tool_call_xml_do_template_qwen",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 128,
-          "name": "TestAgenerate.test_catalogo_ollama_grande_e_compactado_preserva_fluxo_core",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 139,
-          "name": "TestAgenerate.test_catalogo_pequeno_nao_e_alterado",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 147,
-          "name": "TestAgenerate.test_pedido_que_nomeia_tool_reduz_para_schema_nomeado",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 158,
           "name": "TestAgenerate.test_prompt_simples_devolve_conteudo",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 169,
+          "line": 130,
           "name": "TestAgenerate.test_resposta_sem_message_vira_erro_tipado",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 54,
+          "line": 52,
           "name": "TestAgenerate",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 178,
+          "line": 139,
           "name": "TestConversaoDeMensagens.test_roles_traduzidos",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 201,
+          "line": 162,
+          "name": "TestConversaoDeMensagens.test_multiplas_instrucoes_de_sistema_formam_um_unico_prefixo",
+          "pattern": "teste async",
+          "pending": 0,
+          "test_cases": 1
+        },
+        {
+          "line": 185,
           "name": "TestConversaoDeMensagens.test_imagem_vai_sem_prefixo_data_url",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 224,
+          "line": 208,
           "name": "TestConversaoDeMensagens.test_assistant_com_tool_calls_vira_function_arguments",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 246,
+          "line": 230,
           "name": "TestConversaoDeMensagens.test_mensagem_de_role_desconhecido_falha",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 177,
+          "line": 138,
           "name": "TestConversaoDeMensagens",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 258,
+          "line": 242,
           "name": "TestToolCalling.test_qwen_preserva_tools_apos_resultado_para_turnos_sequenciais",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 296,
-          "name": "TestToolCalling.test_compactacao_preserva_instrucoes_do_workspace",
-          "pattern": "teste síncrono",
+          "line": 280,
+          "name": "TestToolCalling.test_prompt_e_enviado_sem_reescrita_por_nome_de_modelo",
+          "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 304,
+          "line": 302,
           "name": "TestToolCalling.test_argumentos_falsos_ou_json_invalido_viram_parse_error",
           "pattern": "teste parametrizado",
           "pending": 0,
           "test_cases": 3
         },
         {
-          "line": 315,
+          "line": 313,
           "name": "TestToolCalling.test_tool_spec_vira_schema_no_payload",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 343,
+          "line": 341,
           "name": "TestToolCalling.test_tool_call_com_arguments_string_e_desserializada",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 257,
+          "line": 241,
           "name": "TestToolCalling",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 376,
+          "line": 374,
           "name": "TestStreaming.test_chunks_de_texto_saem_na_ordem",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 399,
+          "line": 397,
           "name": "TestStreaming.test_thinking_nao_entra_no_delta_text",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 423,
+          "line": 421,
           "name": "TestStreaming.test_stream_sem_nenhum_chunk_util_nao_trava",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 375,
+          "line": 373,
           "name": "TestStreaming",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 441,
-          "name": "TestStreamingToolCallsEUsage.test_tool_call_textual_no_content_vira_chunk_estruturado",
+          "line": 439,
+          "name": "TestStreamingToolCallsEUsage.test_texto_e_emitido_imediatamente_mesmo_com_tools",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 480,
+          "line": 466,
+          "name": "TestStreamingToolCallsEUsage.test_tool_call_em_texto_nao_e_executada_nem_reescrita",
+          "pattern": "teste async",
+          "pending": 0,
+          "test_cases": 1
+        },
+        {
+          "line": 504,
           "name": "TestStreamingToolCallsEUsage.test_tool_call_sai_completa_num_unico_chunk",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 506,
+          "line": 530,
           "name": "TestStreamingToolCallsEUsage.test_usage_so_emitido_no_evento_done",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 440,
+          "line": 438,
           "name": "TestStreamingToolCallsEUsage",
           "pattern": "classe",
           "pending": 0,
@@ -39957,41 +39115,48 @@
         },
         {
           "line": 82,
-          "name": "TestConversaoDeMensagens.test_projecao_de_prompt_para_modelo_pequeno_preserva_nome",
+          "name": "TestConversaoDeMensagens.test_modelo_local_nao_recebe_injecao_de_identidade_por_alias",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
           "line": 104,
-          "name": "TestConversaoDeMensagens.test_modelo_pequeno_aplica_piso_de_temperatura",
+          "name": "TestConversaoDeMensagens.test_multiplas_instrucoes_de_sistema_formam_um_unico_prefixo",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 118,
+          "line": 134,
+          "name": "TestConversaoDeMensagens.test_imagem_de_tool_e_pergunta_seguinte_compartilham_turno_user",
+          "pattern": "teste async",
+          "pending": 0,
+          "test_cases": 1
+        },
+        {
+          "line": 192,
           "name": "TestConversaoDeMensagens.test_roles_traduzidos_e_tool_message_carrega_tool_call_id",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 147,
+          "line": 221,
           "name": "TestConversaoDeMensagens.test_assistant_com_tool_calls_serializa_arguments_como_json",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 170,
+          "line": 244,
           "name": "TestConversaoDeMensagens.test_mensagem_de_role_desconhecido_falha",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 180,
+          "line": 254,
           "name": "TestConversaoDeMensagens.test_bloco_de_imagem_nao_e_descartado",
           "pattern": "teste async",
           "pending": 0,
@@ -40005,224 +39170,196 @@
           "test_cases": 0
         },
         {
-          "line": 209,
+          "line": 283,
           "name": "TestToolCalling.test_tool_spec_vira_schema_openai_no_payload",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 235,
+          "line": 309,
           "name": "TestToolCalling.test_tool_call_nao_streaming_volta_montada",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 271,
+          "line": 345,
           "name": "TestToolCalling.test_arguments_invalido_nao_derruba_a_resposta",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 208,
+          "line": 282,
           "name": "TestToolCalling",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 307,
+          "line": 381,
           "name": "TestStreaming.test_chunks_de_texto_saem_na_ordem",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 329,
+          "line": 403,
           "name": "TestStreaming.test_reasoning_nao_entra_no_delta_text",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 353,
+          "line": 427,
           "name": "TestStreaming.test_stream_sem_nenhum_chunk_util_nao_trava",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 306,
+          "line": 380,
           "name": "TestStreaming",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 371,
+          "line": 445,
           "name": "TestStreamingToolCallsEUsage.test_tool_call_fragmentada_por_index_sai_completa",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 439,
+          "line": 513,
           "name": "TestStreamingToolCallsEUsage.test_usage_do_ultimo_evento_vira_usage_metadata",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 467,
-          "name": "TestStreamingToolCallsEUsage.test_compact_system_prompt_preserva_instrucoes_e_idioma",
-          "pattern": "teste async",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 507,
-          "name": "TestStreamingToolCallsEUsage.test_compact_system_prompt_preserva_secao_apos_tools_e_regras_sem_keywords",
-          "pattern": "teste async",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 538,
-          "name": "TestStreamingToolCallsEUsage.test_compact_system_prompt_hierarquia_markdown_e_mencao_em_instrucao",
-          "pattern": "teste async",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 577,
-          "name": "TestStreamingToolCallsEUsage.test_compact_system_prompt_preserva_nivel_externo_com_cabecalhos_aninhados",
-          "pattern": "teste async",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 370,
+          "line": 444,
           "name": "TestStreamingToolCallsEUsage",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 613,
+          "line": 543,
           "name": "TestPromptCache._client",
           "pattern": "auxiliar sem tipos",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 624,
+          "line": 554,
           "name": "TestPromptCache._messages",
           "pattern": "auxiliar sem tipos",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 634,
+          "line": 564,
           "name": "TestPromptCache.test_anthropic_model_on_openrouter_marks_cache_breakpoints",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 648,
+          "line": 578,
           "name": "TestPromptCache.test_model_without_explicit_cache_is_untouched",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 657,
+          "line": 587,
           "name": "TestPromptCache.test_llamacpp_asks_to_reuse_prefix",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 612,
+          "line": 542,
           "name": "TestPromptCache",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 665,
+          "line": 595,
           "name": "TestRouterCacheKey._payload",
           "pattern": "auxiliar sem tipos",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 680,
+          "line": 610,
           "name": "TestRouterCacheKey.test_9router_receives_thread_key",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 683,
+          "line": 613,
           "name": "TestRouterCacheKey.test_openrouter_receives_session_id_for_sticky_routing",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 688,
+          "line": 618,
           "name": "TestRouterCacheKey.test_llamacpp_does_not_receive_session_key",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 664,
+          "line": 594,
           "name": "TestRouterCacheKey",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 695,
+          "line": 625,
           "name": "TestRouterSessionAndUsage._client",
           "pattern": "auxiliar sem tipos",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 698,
+          "line": 628,
           "name": "TestRouterSessionAndUsage._with_key",
           "pattern": "auxiliar sem tipos",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 707,
+          "line": 637,
           "name": "TestRouterSessionAndUsage.test_session_header_for_openrouter_and_9router",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 711,
+          "line": 641,
           "name": "TestRouterSessionAndUsage.test_no_header_for_local_runtimes_or_without_thread",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 715,
+          "line": 645,
           "name": "TestRouterSessionAndUsage.test_usage_reads_cache_read_and_write_in_both_formats",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 694,
+          "line": 624,
           "name": "TestRouterSessionAndUsage",
           "pattern": "classe",
           "pending": 0,
@@ -40949,64 +40086,23 @@
           "test_cases": 1
         },
         {
-          "line": 19,
+          "line": 17,
           "name": "test_orchestrator_does_not_finish_with_raw_subagent_output",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 23,
+          "line": 21,
           "name": "test_coder_confirma_path_do_artifact_e_contagem_de_todos",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 30,
+          "line": 28,
           "name": "test_writer_docs_e_planner_tambem_confirmam_path_do_artifact",
           "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        }
-      ],
-      "pending": 0
-    },
-    {
-      "file": "unit/test_orchestrator_context.py",
-      "functions": [
-        {
-          "line": 17,
-          "name": "_ws",
-          "pattern": "auxiliar sem tipos",
-          "pending": 0,
-          "test_cases": 0
-        },
-        {
-          "line": 21,
-          "name": "test_overview_lists_workspaces_and_marks_active",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 54,
-          "name": "test_overview_returns_none_when_empty",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 62,
-          "name": "test_overview_returns_none_on_registry_error",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 75,
-          "name": "test_overview_truncates_above_30",
-          "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         }
@@ -41025,20 +40121,27 @@
         },
         {
           "line": 38,
+          "name": "TestCreateSession.test_many_new_chats_share_the_single_writer_connection",
+          "pattern": "teste com fixtures",
+          "pending": 0,
+          "test_cases": 1
+        },
+        {
+          "line": 63,
           "name": "TestCreateSession.test_cria_sessao_com_campos_obrigatorios",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 53,
+          "line": 78,
           "name": "TestCreateSession.test_criar_duas_vezes_a_mesma_thread_nao_falha",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 69,
+          "line": 94,
           "name": "TestCreateSession.test_segundo_turno_atualiza_modo_de_permissao",
           "pattern": "teste com fixtures",
           "pending": 0,
@@ -41052,420 +40155,385 @@
           "test_cases": 0
         },
         {
-          "line": 87,
-          "name": "TestContextReplayIdempotency.test_projection_conflict_does_not_replace_original",
+          "line": 112,
+          "name": "TestContextReplayIdempotency.test_novo_schema_nao_cria_tabela_de_projecoes",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 113,
+          "line": 123,
           "name": "TestContextReplayIdempotency.test_checkpoint_conflict_does_not_replace_pending_tools",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 138,
-          "name": "TestContextReplayIdempotency.test_purge_context_records_remove_apenas_lote_antigo",
+          "line": 148,
+          "name": "TestContextReplayIdempotency.test_purge_context_checkpoints_remove_apenas_lote_antigo",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 183,
-          "name": "TestContextReplayIdempotency.test_purge_context_records_rejeita_limite_invalido",
+          "line": 176,
+          "name": "TestContextReplayIdempotency.test_purge_context_checkpoints_rejeita_limite_invalido",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 191,
-          "name": "TestContextReplayIdempotency.test_purge_context_records_nao_apaga_id_repetido_de_outro_thread",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 86,
+          "line": 111,
           "name": "TestContextReplayIdempotency",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 217,
+          "line": 186,
           "name": "TestSessionRuns.test_terminal_outcome_grava_run_mensagem_e_ledger_atomicamente",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 251,
+          "line": 220,
           "name": "TestSessionRuns.test_terminal_outcome_reverte_tudo_quando_o_ledger_falha",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 316,
+          "line": 285,
           "name": "TestSessionRuns.test_terminal_outcome_cancelado_grava_run_cancelled_no_ledger",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 349,
+          "line": 318,
           "name": "TestSessionRuns.test_terminal_outcome_rejeita_status_nao_terminal",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 364,
+          "line": 333,
           "name": "TestSessionRuns.test_run_terminal_e_reconciliacao_sao_idempotentes",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 397,
+          "line": 366,
           "name": "TestSessionRuns.test_run_abandonado_vira_falha_explicita",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 414,
+          "line": 383,
           "name": "TestSessionRuns.test_mensagem_assistant_conclui_run_na_mesma_transacao",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 216,
+          "line": 185,
           "name": "TestSessionRuns",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 441,
+          "line": 410,
           "name": "TestAppendMessageEGetHistory.test_is_error_none_preserva_tristate_no_sqlite",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 465,
+          "line": 434,
           "name": "TestAppendMessageEGetHistory.test_setup_migra_schema_legado_para_is_error_nulo",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 590,
+          "line": 559,
           "name": "TestAppendMessageEGetHistory.test_append_message_recorded_preserva_run_id_e_edited_files_nulo",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 614,
+          "line": 583,
           "name": "TestAppendMessageEGetHistory.test_persistencia_de_imagem_nao_grava_base64",
           "pattern": "teste síncrono",
           "pending": 1,
           "test_cases": 1
         },
         {
-          "line": 628,
+          "line": 597,
           "name": "TestAppendMessageEGetHistory.test_persistencia_preserva_url_legada_sem_metadados",
           "pattern": "teste síncrono",
           "pending": 1,
           "test_cases": 1
         },
         {
-          "line": 639,
+          "line": 608,
           "name": "TestAppendMessageEGetHistory.test_persistencia_remove_data_uri_case_insensitive",
           "pattern": "teste síncrono",
           "pending": 1,
           "test_cases": 1
         },
         {
-          "line": 653,
+          "line": 622,
           "name": "TestAppendMessageEGetHistory.test_lista_compara_e_seleciona_branches",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 679,
+          "line": 648,
           "name": "TestAppendMessageEGetHistory.test_rejeita_selecao_de_mensagem_intermediaria",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 695,
+          "line": 664,
           "name": "TestAppendMessageEGetHistory.test_round_trip_preserva_ordem_e_conteudo",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 713,
+          "line": 682,
           "name": "TestAppendMessageEGetHistory.test_thread_sem_mensagem_devolve_lista_vazia",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 720,
+          "line": 689,
           "name": "TestAppendMessageEGetHistory.test_preserva_tool_calls_e_tool_call_id",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 747,
+          "line": 716,
           "name": "TestAppendMessageEGetHistory.test_fork_via_up_to_message_id_rele_branch_antiga_sem_apagar",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 775,
+          "line": 744,
           "name": "TestAppendMessageEGetHistory.test_get_history_with_ids_devolve_o_id_de_cada_mensagem",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 793,
+          "line": 762,
           "name": "TestAppendMessageEGetHistory.test_get_history_with_ids_thread_sem_mensagem_devolve_lista_vazia",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 800,
+          "line": 769,
           "name": "TestAppendMessageEGetHistory.test_reconstroi_cadeia_longa_preservando_ordem",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 821,
+          "line": 790,
           "name": "TestAppendMessageEGetHistory.test_ciclo_em_parent_message_id_levanta_erro_em_vez_de_recursar_sem_fim",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 440,
+          "line": 409,
           "name": "TestAppendMessageEGetHistory",
           "pattern": "classe",
           "pending": 3,
           "test_cases": 0
         },
         {
-          "line": 857,
+          "line": 826,
           "name": "TestGetBranchHeadId.test_thread_sem_mensagem_devolve_none",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 862,
+          "line": 831,
           "name": "TestGetBranchHeadId.test_devolve_o_id_da_ultima_mensagem_apendada",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 856,
+          "line": 825,
           "name": "TestGetBranchHeadId",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 879,
+          "line": 848,
           "name": "TestSetBranchHead.test_reaponta_a_branch_ativa_sem_apagar_mensagens",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 902,
+          "line": 871,
           "name": "TestSetBranchHead.test_apontar_para_mensagem_de_outra_thread_rejeita_sem_corromper_historico",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 924,
+          "line": 893,
           "name": "TestSetBranchHead.test_apontar_para_id_inexistente_levanta_erro",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 878,
+          "line": 847,
           "name": "TestSetBranchHead",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 935,
+          "line": 904,
           "name": "TestPendingApprovals.test_round_trip_preserva_opcoes_prioridade_e_expiracao",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 956,
+          "line": 925,
           "name": "TestPendingApprovals.test_aprovacao_expirada_e_removida_ao_ser_lida",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 971,
+          "line": 940,
           "name": "TestPendingApprovals.test_claim_pending_approval_e_atomico_para_duas_retomas",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 991,
+          "line": 960,
           "name": "TestPendingApprovals.test_round_trip_put_get_clear",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1011,
+          "line": 980,
           "name": "TestPendingApprovals.test_thread_sem_pendencia_devolve_none",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1016,
+          "line": 985,
           "name": "TestPendingApprovals.test_segunda_chamada_de_put_sobrescreve_a_pendencia_anterior",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 934,
+          "line": 903,
           "name": "TestPendingApprovals",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 1046,
+          "line": 1015,
           "name": "TestGetSession.test_devolve_metadados_da_sessao_existente",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1061,
+          "line": 1030,
           "name": "TestGetSession.test_thread_inexistente_devolve_none",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1064,
+          "line": 1033,
           "name": "TestGetSession.test_com_user_id_correto_devolve_sessao",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1071,
+          "line": 1040,
           "name": "TestGetSession.test_com_user_id_de_outro_dono_devolve_none",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1041,
+          "line": 1010,
           "name": "TestGetSession",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 1087,
+          "line": 1056,
           "name": "TestForeignThreadIds.test_lista_vazia_devolve_conjunto_vazio",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1092,
+          "line": 1061,
           "name": "TestForeignThreadIds.test_exclui_apenas_threads_de_outro_dono",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1104,
+          "line": 1073,
           "name": "TestForeignThreadIds.test_thread_sem_registro_nao_e_considerada_alheia",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1082,
+          "line": 1051,
           "name": "TestForeignThreadIds",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 1123,
-          "name": "TestListActiveUserIds.test_lista_apenas_usuarios_atualizados_desde_o_corte",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 1139,
-          "name": "TestListActiveUserIds.test_sem_sessao_nenhuma_devolve_lista_vazia",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 1145,
-          "name": "TestListActiveUserIds.test_dois_usuarios_ativos_aparecem_sem_duplicata",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 1119,
-          "name": "TestListActiveUserIds",
-          "pattern": "classe",
-          "pending": 0,
-          "test_cases": 0
-        },
-        {
-          "line": 1158,
+          "line": 1089,
           "name": "TestLatestAssistantMessageId.test_distingue_runs_e_ignora_tool_calls_intermediarias",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1157,
+          "line": 1088,
           "name": "TestLatestAssistantMessageId",
           "pattern": "classe",
           "pending": 0,
@@ -42564,77 +41632,28 @@
       "file": "unit/test_prompt_injection.py",
       "functions": [
         {
-          "line": 17,
-          "name": "TestDetectInjection.test_detects_ignore_previous_instructions_pt_en",
+          "line": 12,
+          "name": "TestEnvelopeUntrusted.test_wraps_content_without_classifying_or_rewriting_it",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 21,
-          "name": "TestDetectInjection.test_detects_reveal_system_prompt",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 24,
-          "name": "TestDetectInjection.test_detects_always_approve_without_asking",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 30,
-          "name": "TestDetectInjection.test_legitimate_text_returns_none",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 34,
-          "name": "TestDetectInjection.test_detects_hidden_html_comment",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 40,
-          "name": "TestDetectInjection.test_detects_invisible_unicode",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 16,
-          "name": "TestDetectInjection",
-          "pattern": "classe",
-          "pending": 0,
-          "test_cases": 0
-        },
-        {
-          "line": 49,
-          "name": "TestEnvelopeUntrusted.test_wraps_content_with_source_tag",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 48,
+          "line": 11,
           "name": "TestEnvelopeUntrusted",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 57,
+          "line": 21,
           "name": "TestEnvelopeWorkspaceContext.test_wraps_with_non_authoritative_notice",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 56,
+          "line": 20,
           "name": "TestEnvelopeWorkspaceContext",
           "pattern": "classe",
           "pending": 0,
@@ -43115,931 +42134,952 @@
           "test_cases": 1
         },
         {
-          "line": 326,
+          "line": 322,
+          "name": "test_ollama_config_api_disconnects_and_clears_credentials",
+          "pattern": "teste com fixtures",
+          "pending": 0,
+          "test_cases": 1
+        },
+        {
+          "line": 357,
           "name": "test_ollama_config_api_rejects_invalid_endpoint",
           "pattern": "teste parametrizado",
           "pending": 0,
           "test_cases": 4
         },
         {
-          "line": 335,
+          "line": 366,
           "name": "test_ollama_test_endpoint_reports_model_catalog",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 358,
+          "line": 389,
           "name": "clean_openrouter_key",
           "pattern": "fixture",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 384,
+          "line": 415,
           "name": "clean_nine_router_config",
           "pattern": "fixture",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 409,
+          "line": 440,
           "name": "clean_llamacpp_config",
           "pattern": "fixture",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 443,
+          "line": 474,
           "name": "TestOllamaDiscovery.test_ollama_release_tag_persists_and_allows_explicit_override",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 463,
+          "line": 494,
           "name": "TestOllamaDiscovery.test_trusted_cli_rejects_relative_path_from_path",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 473,
+          "line": 504,
           "name": "TestOllamaDiscovery.test_trusted_cli_accepts_existing_absolute_executable",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 485,
+          "line": 516,
           "name": "TestOllamaDiscovery.test_host_unreachable_returns_reachable_false_not_500",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 508,
+          "line": 539,
           "name": "TestOllamaDiscovery.test_install_ollama_applies_global_deadline",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 534,
+          "line": 565,
           "name": "TestOllamaDiscovery.test_ollama_cleanup_kills_and_waits_with_own_deadline",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 552,
+          "line": 583,
           "name": "TestOllamaDiscovery.test_ollama_cleanup_returns_when_both_waits_hang",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 573,
+          "line": 604,
           "name": "TestOllamaDiscovery.test_ollama_shutdown_stops_only_managed_process",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 590,
+          "line": 621,
           "name": "TestOllamaDiscovery.test_install_ollama_serializes_concurrent_requests",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 619,
+          "line": 650,
           "name": "TestOllamaDiscovery.test_ollama_install_reports_ready_phase_after_readiness",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 641,
+          "line": 672,
           "name": "TestOllamaDiscovery.test_ollama_missing_linux_runtime_uses_managed_release",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 667,
+          "line": 698,
           "name": "TestOllamaDiscovery.test_ollama_install_cancelled_phase_is_observable",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 683,
+          "line": 714,
           "name": "TestOllamaDiscovery.test_ollama_unexpected_failure_leaves_failed_phase",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 699,
+          "line": 730,
           "name": "TestOllamaDiscovery.test_ollama_status_exposes_failed_phase_as_error",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 719,
+          "line": 750,
           "name": "TestOllamaDiscovery.test_ollama_resume_rejects_mismatched_content_range",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 817,
+          "line": 848,
           "name": "TestOllamaDiscovery.test_ollama_download_rejects_digest_mismatch_and_cleans_partial",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 903,
+          "line": 934,
           "name": "TestOllamaDiscovery.test_ollama_download_preserves_partial_on_transport_error",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 989,
+          "line": 1020,
           "name": "TestOllamaDiscovery.test_ollama_download_rejects_resume_when_server_ignores_range",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1099,
+          "line": 1130,
           "name": "TestOllamaDiscovery.test_ollama_download_reads_digest_manifest_when_asset_omits_digest",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1218,
+          "line": 1249,
           "name": "TestOllamaDiscovery.test_host_reachable_returns_models",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1244,
+          "line": 1275,
           "name": "TestOllamaDiscovery.test_terminate_ollama_process_bounds_log_task_within_budget",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 442,
+          "line": 473,
           "name": "TestOllamaDiscovery",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 1295,
+          "line": 1326,
           "name": "TestOllamaRegisteredModels.test_registered_model_mutation_requires_authentication",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1306,
+          "line": 1337,
           "name": "TestOllamaRegisteredModels.test_register_list_and_delete",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1324,
+          "line": 1355,
           "name": "TestOllamaRegisteredModels.test_register_empty_tag_returns_400",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1329,
+          "line": 1360,
           "name": "TestOllamaRegisteredModels.test_register_duplicate_tag_returns_409",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1294,
+          "line": 1325,
           "name": "TestOllamaRegisteredModels",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 1339,
+          "line": 1370,
           "name": "TestLlamaCppAndHuggingFace.test_confirmation_evidence_is_canonical_and_parameter_bound",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1360,
+          "line": 1391,
           "name": "TestLlamaCppAndHuggingFace.test_llamacpp_status_uses_suggested_endpoint_without_configuring_provider",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1373,
+          "line": 1413,
           "name": "TestLlamaCppAndHuggingFace.test_llamacpp_connection_test_reports_empty_catalog",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1390,
+          "line": 1430,
           "name": "TestLlamaCppAndHuggingFace.test_llamacpp_discovery_uses_openai_models_endpoint",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1416,
+          "line": 1456,
+          "name": "TestLlamaCppAndHuggingFace.test_llamacpp_discovery_uses_loaded_model_path_for_display_name",
+          "pattern": "teste com fixtures",
+          "pending": 0,
+          "test_cases": 1
+        },
+        {
+          "line": 1485,
+          "name": "TestLlamaCppAndHuggingFace.test_llamacpp_discovery_falls_back_when_props_is_unavailable",
+          "pattern": "teste com fixtures",
+          "pending": 0,
+          "test_cases": 1
+        },
+        {
+          "line": 1508,
           "name": "TestLlamaCppAndHuggingFace.test_huggingface_catalog_is_shared_by_runtimes",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1447,
+          "line": 1539,
           "name": "TestLlamaCppAndHuggingFace.test_huggingface_catalog_rejects_unknown_runtime",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1454,
+          "line": 1546,
           "name": "TestLlamaCppAndHuggingFace.test_huggingface_metadata_rejects_invalid_repo",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1461,
+          "line": 1553,
           "name": "TestLlamaCppAndHuggingFace.test_huggingface_metadata_exposes_compatibility_fields",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1493,
+          "line": 1585,
           "name": "TestLlamaCppAndHuggingFace.test_huggingface_file_metadata_requests_revision_and_published_digest",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1529,
+          "line": 1621,
           "name": "TestLlamaCppAndHuggingFace.test_local_executor_requires_desktop_bridge_token",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1543,
+          "line": 1635,
           "name": "TestLlamaCppAndHuggingFace.test_huggingface_download_rejects_path_traversal",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1556,
+          "line": 1648,
           "name": "TestLlamaCppAndHuggingFace.test_huggingface_download_rejects_absolute_or_ambiguous_paths",
           "pattern": "teste parametrizado",
           "pending": 0,
           "test_cases": 3
         },
         {
-          "line": 1566,
+          "line": 1658,
           "name": "TestLlamaCppAndHuggingFace.test_huggingface_download_cancel_rejects_path_traversal",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1577,
+          "line": 1669,
           "name": "TestLlamaCppAndHuggingFace.test_huggingface_cancel_waits_for_download_lock_before_removing_partial",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1615,
+          "line": 1707,
           "name": "TestLlamaCppAndHuggingFace.test_huggingface_download_rejects_duplicate_active_transfer",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1655,
+          "line": 1747,
           "name": "TestLlamaCppAndHuggingFace.test_huggingface_install_writes_manifest_for_selected_files",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1722,
+          "line": 1814,
           "name": "TestLlamaCppAndHuggingFace.test_huggingface_ollama_install_requires_alias",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1743,
+          "line": 1835,
           "name": "TestLlamaCppAndHuggingFace.test_huggingface_ollama_install_requires_runtime_readiness",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1790,
+          "line": 1882,
           "name": "TestLlamaCppAndHuggingFace.test_huggingface_ollama_failure_does_not_publish_manifest",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1850,
+          "line": 1942,
           "name": "TestLlamaCppAndHuggingFace.test_huggingface_install_rejects_file_without_source_metadata",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1878,
+          "line": 1970,
           "name": "TestLlamaCppAndHuggingFace.test_huggingface_start_uses_active_managed_runtime",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 1960,
+          "line": 2052,
           "name": "TestLlamaCppAndHuggingFace.test_huggingface_start_restores_configuration_when_confirmation_fails",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2026,
+          "line": 2118,
           "name": "TestLlamaCppAndHuggingFace.test_huggingface_start_removes_new_env_when_confirmation_fails",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2080,
+          "line": 2172,
           "name": "TestLlamaCppAndHuggingFace.test_llamacpp_install_rejects_non_official_url",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2090,
+          "line": 2182,
           "name": "TestLlamaCppAndHuggingFace.test_llamacpp_install_rejects_invalid_checksum",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2103,
+          "line": 2195,
           "name": "TestLlamaCppAndHuggingFace.test_llamacpp_install_requires_checksum",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2112,
+          "line": 2204,
           "name": "TestLlamaCppAndHuggingFace.test_llamacpp_runtime_test_rejects_unknown_binary",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2122,
+          "line": 2214,
           "name": "TestLlamaCppAndHuggingFace.test_llamacpp_model_confirmation_rejects_unmanaged_path",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2136,
+          "line": 2228,
           "name": "TestLlamaCppAndHuggingFace.test_llamacpp_archive_extraction_rejects_traversal",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2146,
+          "line": 2238,
           "name": "TestLlamaCppAndHuggingFace.test_llamacpp_archive_extraction_returns_files",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2167,
+          "line": 2259,
           "name": "TestLlamaCppAndHuggingFace.test_ollama_asset_matches_supported_platforms",
           "pattern": "teste parametrizado",
           "pending": 0,
           "test_cases": 6
         },
         {
-          "line": 2174,
+          "line": 2266,
           "name": "TestLlamaCppAndHuggingFace.test_ollama_archive_extraction_rejects_path_traversal",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2187,
+          "line": 2279,
           "name": "TestLlamaCppAndHuggingFace.test_ollama_archive_extraction_handles_zstandard",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2221,
+          "line": 2313,
           "name": "TestLlamaCppAndHuggingFace.test_llamacpp_recommends_only_supported_cpu_asset",
           "pattern": "teste parametrizado",
           "pending": 0,
           "test_cases": 6
         },
         {
-          "line": 1338,
+          "line": 1369,
           "name": "TestLlamaCppAndHuggingFace",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 2230,
+          "line": 2322,
           "name": "TestOpenRouterKey.test_status_not_configured_by_default",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2239,
+          "line": 2331,
           "name": "TestOpenRouterKey.test_set_key_valid_persists_and_masks",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2271,
+          "line": 2363,
           "name": "TestOpenRouterKey.test_set_key_rejected_by_openrouter_returns_400",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2298,
+          "line": 2390,
           "name": "TestOpenRouterKey.test_set_key_empty_returns_400_without_network_call",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2309,
+          "line": 2401,
           "name": "TestOpenRouterKey.test_clear_key_removes_env",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2229,
+          "line": 2321,
           "name": "TestOpenRouterKey",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 2326,
+          "line": 2418,
           "name": "TestOpenRouterCatalog._reset_cache",
           "pattern": "auxiliar sem tipos",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 2334,
+          "line": 2426,
           "name": "TestOpenRouterCatalog._isolated_cache",
           "pattern": "fixture",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 2345,
+          "line": 2437,
           "name": "TestOpenRouterCatalog._mocked_http_client",
           "pattern": "auxiliar sem tipos",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 2371,
+          "line": 2463,
           "name": "TestOpenRouterCatalog.test_catalog_returns_models",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2400,
+          "line": 2492,
           "name": "TestOpenRouterCatalog.test_catalog_filters_by_q",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2427,
+          "line": 2519,
           "name": "TestOpenRouterCatalog.test_catalog_network_error_cai_no_fallback_e_nao_500",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2444,
+          "line": 2536,
           "name": "TestOpenRouterCatalog.test_catalog_stale_sentinel_survives_low_monotonic_clock",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2324,
+          "line": 2416,
           "name": "TestOpenRouterCatalog",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 2476,
+          "line": 2568,
           "name": "TestOpenRouterRegisteredModels.test_register_list_and_delete",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2494,
+          "line": 2586,
           "name": "TestOpenRouterRegisteredModels.test_register_empty_tag_returns_400",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2501,
+          "line": 2593,
           "name": "TestOpenRouterRegisteredModels.test_register_duplicate_tag_returns_409",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2475,
+          "line": 2567,
           "name": "TestOpenRouterRegisteredModels",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 2522,
+          "line": 2614,
           "name": "TestCatalogoOpenRouterComFallback._reset_cache",
           "pattern": "auxiliar sem tipos",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 2530,
+          "line": 2622,
           "name": "TestCatalogoOpenRouterComFallback.test_rede_ok_devolve_o_catalogo_real",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2558,
+          "line": 2650,
           "name": "TestCatalogoOpenRouterComFallback.test_rede_fora_com_cache_vazio_cai_na_lista_embutida",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2579,
+          "line": 2671,
           "name": "TestCatalogoOpenRouterComFallback.test_busca_filtra_tambem_no_fallback",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2595,
+          "line": 2687,
           "name": "TestCatalogoOpenRouterComFallback.test_fallback_nao_sobrescreve_cache_valido",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2618,
+          "line": 2710,
           "name": "TestCatalogoOpenRouterComFallback.test_catalogo_extrai_input_modalities_por_modelo",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2512,
+          "line": 2604,
           "name": "TestCatalogoOpenRouterComFallback",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 2660,
+          "line": 2752,
           "name": "TestOpenRouterModelSupportsImage._reset_cache",
           "pattern": "auxiliar sem tipos",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 2668,
+          "line": 2760,
           "name": "TestOpenRouterModelSupportsImage.test_modelo_com_image_no_catalogo_retorna_true",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2687,
+          "line": 2779,
           "name": "TestOpenRouterModelSupportsImage.test_modelo_com_modalidade_image_com_espacos_retorna_true",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2712,
+          "line": 2804,
           "name": "TestOpenRouterModelSupportsImage.test_modelo_sem_image_no_catalogo_retorna_false",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2734,
+          "line": 2826,
           "name": "TestOpenRouterModelSupportsImage.test_modelo_ausente_do_catalogo_falha_aberto",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2755,
+          "line": 2847,
           "name": "TestOpenRouterModelSupportsImage.test_cache_vazio_tenta_popular_antes_de_checar",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2655,
+          "line": 2747,
           "name": "TestOpenRouterModelSupportsImage",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 2783,
+          "line": 2875,
           "name": "TestNineRouterConfig.test_status_not_configured_by_default",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2793,
+          "line": 2885,
           "name": "TestNineRouterConfig.test_set_config_persists_both_fields",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2817,
+          "line": 2909,
           "name": "TestNineRouterConfig.test_set_config_empty_base_url_returns_400",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2832,
+          "line": 2924,
           "name": "TestNineRouterConfig.test_set_config_empty_api_key_returns_400",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2847,
+          "line": 2939,
           "name": "TestNineRouterConfig.test_clear_config_removes_both",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2782,
+          "line": 2874,
           "name": "TestNineRouterConfig",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 2867,
+          "line": 2959,
           "name": "TestNineRouterDiscovery.test_not_configured_returns_reachable_false_not_500",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2877,
+          "line": 2969,
           "name": "TestNineRouterDiscovery.test_host_unreachable_returns_reachable_false_not_500",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2903,
+          "line": 2995,
           "name": "TestNineRouterDiscovery.test_host_reachable_returns_models",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2940,
+          "line": 3032,
           "name": "TestNineRouterDiscovery.test_only_chat_models_are_listed_with_their_provider",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 2866,
+          "line": 2958,
           "name": "TestNineRouterDiscovery",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 2984,
+          "line": 3076,
           "name": "test_nine_router_model_without_modalities_is_unknown",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 3011,
+          "line": 3103,
           "name": "test_nine_router_explicit_text_modality_is_unsupported",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 3040,
+          "line": 3132,
           "name": "TestNineRouterRegisteredModels.test_register_list_and_delete",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 3059,
+          "line": 3151,
           "name": "TestNineRouterRegisteredModels.test_register_empty_tag_returns_400",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 3066,
+          "line": 3158,
           "name": "TestNineRouterRegisteredModels.test_register_duplicate_tag_returns_409",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 3039,
+          "line": 3131,
           "name": "TestNineRouterRegisteredModels",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 3078,
+          "line": 3170,
           "name": "TestLlamaCppConfiguration.test_managed_mode_requires_ready_sidecar",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 3092,
+          "line": 3184,
           "name": "TestLlamaCppConfiguration.test_external_mode_is_persisted_without_copying_credentials",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 3111,
+          "line": 3203,
           "name": "TestLlamaCppConfiguration.test_config_syncs_model_environment",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 3145,
+          "line": 3237,
           "name": "TestLlamaCppConfiguration.test_runtime_status_reads_installed_manifest",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 3177,
+          "line": 3269,
           "name": "TestLlamaCppConfiguration.test_runtime_status_distinguishes_external_mode_without_managed_files",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 3199,
+          "line": 3291,
           "name": "TestLlamaCppConfiguration.test_runtime_status_marks_persisted_unknown_process",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 3223,
+          "line": 3315,
           "name": "TestLlamaCppConfiguration.test_runtime_status_detects_system_llama_server",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 3245,
+          "line": 3337,
           "name": "TestLlamaCppConfiguration.test_runtime_removal_rejects_active_sidecar",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 3258,
+          "line": 3350,
           "name": "TestLlamaCppConfiguration.test_runtime_rollback_activates_registered_version",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 3282,
+          "line": 3374,
           "name": "TestLlamaCppConfiguration.test_runtime_version_removal_keeps_active_version",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 3306,
+          "line": 3398,
           "name": "TestLlamaCppConfiguration.test_runtime_cleanup_retains_active_and_newest_inactive_versions",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 3353,
+          "line": 3445,
           "name": "TestLlamaCppConfiguration.test_runtime_transitions_are_serialized",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 3374,
+          "line": 3466,
           "name": "TestLlamaCppConfiguration.test_runtime_validation_requires_llama_server",
           "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 3077,
+          "line": 3169,
           "name": "TestLlamaCppConfiguration",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 3383,
+          "line": 3475,
           "name": "test_decision_model_status_with_empty_local_model",
           "pattern": "teste parametrizado",
           "pending": 0,
           "test_cases": 2
         },
         {
-          "line": 3435,
+          "line": 3527,
           "name": "test_decision_model_readiness_openrouter_sem_chave",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 3463,
+          "line": 3555,
           "name": "test_decision_model_readiness_openrouter_com_chave_sonda_o_provider",
           "pattern": "teste com fixtures",
           "pending": 0,
@@ -45654,103 +44694,6 @@
         }
       ],
       "pending": 1
-    },
-    {
-      "file": "unit/test_remember_trigger.py",
-      "functions": [
-        {
-          "line": 21,
-          "name": "_no_pending",
-          "pattern": "fixture",
-          "pending": 0,
-          "test_cases": 0
-        },
-        {
-          "line": 29,
-          "name": "_provider_configured",
-          "pattern": "fixture",
-          "pending": 0,
-          "test_cases": 0
-        },
-        {
-          "line": 40,
-          "name": "test_not_a_multiple_of_n_does_not_distill",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 56,
-          "name": "test_pending_proposal_blocks_new_trigger",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 76,
-          "name": "test_multiple_of_n_without_pending_distills_and_writes_proposal",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 133,
-          "name": "test_nothing_reusable_does_not_mark_pending_nor_write_artifact",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 168,
-          "name": "test_empty_transcript_returns_without_distilling",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 191,
-          "name": "test_fato_ja_salvo_nao_e_proposto_de_novo",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 251,
-          "name": "test_gatilho_pula_sem_provider_configurado_mas_dispara_com_um",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 287,
-          "name": "test_exception_never_propagates",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 299,
-          "name": "test_schedule_remember_does_not_block_caller",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 327,
-          "name": "test_distillation_uses_most_recent_part_of_thread",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 364,
-          "name": "test_explicit_remember_request_brings_review_forward",
-          "pattern": "teste parametrizado",
-          "pending": 0,
-          "test_cases": 4
-        }
-      ],
-      "pending": 0
     },
     {
       "file": "unit/test_retrieval_eval.py",
@@ -51150,13 +50093,6 @@
           "test_cases": 1
         },
         {
-          "line": 95,
-          "name": "TestParseFrontmatter.test_condition_field",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
           "line": 23,
           "name": "TestParseFrontmatter",
           "pattern": "classe",
@@ -51164,210 +50100,224 @@
           "test_cases": 0
         },
         {
-          "line": 105,
+          "line": 100,
           "name": "TestContextFile._make",
           "pattern": "auxiliar sem tipos",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 110,
+          "line": 105,
           "name": "TestContextFile.test_title_falls_back_to_stem",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 114,
+          "line": 109,
           "name": "TestContextFile.test_title_from_frontmatter",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 118,
+          "line": 113,
           "name": "TestContextFile.test_enabled_true_by_default",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 122,
+          "line": 117,
           "name": "TestContextFile.test_enabled_false_from_frontmatter",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 126,
+          "line": 121,
           "name": "TestContextFile.test_weight_defaults_to_zero",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 130,
+          "line": 125,
           "name": "TestContextFile.test_weight_from_frontmatter",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 134,
+          "line": 129,
           "name": "TestContextFile.test_inject_when_defaults_to_always",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 138,
+          "line": 133,
           "name": "TestContextFile.test_inject_when_from_frontmatter",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 142,
+          "line": 137,
+          "name": "TestContextFile.test_rejects_unsupported_injection_mode",
+          "pattern": "teste com fixtures",
+          "pending": 0,
+          "test_cases": 1
+        },
+        {
+          "line": 145,
+          "name": "TestContextFile.test_rejects_ignored_condition_frontmatter",
+          "pattern": "teste com fixtures",
+          "pending": 0,
+          "test_cases": 1
+        },
+        {
+          "line": 153,
           "name": "TestContextFile.test_body_strips_frontmatter",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 147,
+          "line": 158,
           "name": "TestContextFile.test_truncate_at_limits_body",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 152,
+          "line": 163,
           "name": "TestContextFile.test_tags_empty_by_default",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 156,
+          "line": 167,
           "name": "TestContextFile.test_tags_from_frontmatter",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 104,
+          "line": 99,
           "name": "TestContextFile",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 166,
-          "name": "TestInjectionScanning._make",
+          "line": 173,
+          "name": "TestContextFileContent._make",
           "pattern": "auxiliar sem tipos",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 171,
-          "name": "TestInjectionScanning.test_blocks_injection_pattern",
+          "line": 178,
+          "name": "TestContextFileContent.test_preserves_content_without_keyword_classification",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 180,
-          "name": "TestInjectionScanning.test_legitimate_content_passes_through_unchanged",
+          "line": 189,
+          "name": "TestContextFileContent.test_legitimate_content_passes_through_unchanged",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 161,
-          "name": "TestInjectionScanning",
+          "line": 172,
+          "name": "TestContextFileContent",
           "pattern": "classe",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 189,
+          "line": 198,
           "name": "TestCollectContextFiles.test_collects_agents_md_from_root",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 195,
+          "line": 204,
           "name": "TestCollectContextFiles.test_collects_claude_md_from_root",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 201,
+          "line": 210,
           "name": "TestCollectContextFiles.test_collects_gemini_md_from_root",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 207,
+          "line": 216,
           "name": "TestCollectContextFiles.test_collects_vectora_dot_dir_md_files",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 215,
+          "line": 224,
           "name": "TestCollectContextFiles.test_excludes_graph_subdir",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 223,
+          "line": 232,
           "name": "TestCollectContextFiles.test_skips_disabled_files",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 233,
+          "line": 242,
           "name": "TestCollectContextFiles.test_sorted_by_weight_descending",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 243,
+          "line": 252,
           "name": "TestCollectContextFiles.test_empty_dir_returns_empty_list",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 247,
+          "line": 256,
           "name": "TestCollectContextFiles.test_nonexistent_dir_returns_empty_list",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 251,
+          "line": 260,
           "name": "TestCollectContextFiles.test_on_request_files_are_included_in_collect",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 261,
+          "line": 270,
           "name": "TestCollectContextFiles.test_manifest_md_excluded_from_vectora_dir",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 188,
+          "line": 197,
           "name": "TestCollectContextFiles",
           "pattern": "classe",
           "pending": 0,
@@ -51782,201 +50732,6 @@
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
-        }
-      ],
-      "pending": 0
-    },
-    {
-      "file": "unit/test_services_memory_consolidation.py",
-      "functions": [
-        {
-          "line": 33,
-          "name": "test_build_prompt_includes_all_threads",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 44,
-          "name": "test_build_prompt_empty_threads_returns_valid_string",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 51,
-          "name": "test_build_prompt_caps_per_thread",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 67,
-          "name": "test_parse_llm_output_returns_stripped_text",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 73,
-          "name": "test_parse_llm_output_strips_markdown_fences",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 80,
-          "name": "test_parse_llm_output_empty_returns_empty",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 91,
-          "name": "TestSplitByCategory.test_parses_all_three_sections",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 104,
-          "name": "TestSplitByCategory.test_missing_section_is_simply_absent",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 112,
-          "name": "TestSplitByCategory.test_header_without_content_is_dropped",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 119,
-          "name": "TestSplitByCategory.test_text_without_any_known_header_returns_empty_dict",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 90,
-          "name": "TestSplitByCategory",
-          "pattern": "classe",
-          "pending": 0,
-          "test_cases": 0
-        },
-        {
-          "line": 130,
-          "name": "TestApplyConsolidationSections.test_writes_section_and_archives_previous_version",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 146,
-          "name": "TestApplyConsolidationSections.test_unchanged_content_does_not_touch_history",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 159,
-          "name": "TestApplyConsolidationSections.test_unknown_category_is_ignored",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 168,
-          "name": "TestApplyConsolidationSections.test_recovering_history_across_two_different_rounds",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 185,
-          "name": "TestApplyConsolidationSections.test_all_categories_covered",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 129,
-          "name": "TestApplyConsolidationSections",
-          "pattern": "classe",
-          "pending": 0,
-          "test_cases": 0
-        },
-        {
-          "line": 198,
-          "name": "_fake_llm_response",
-          "pattern": "auxiliar sem tipos",
-          "pending": 0,
-          "test_cases": 0
-        },
-        {
-          "line": 205,
-          "name": "test_consolidate_memory_no_threads_skips_llm",
-          "pattern": "teste async",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 223,
-          "name": "test_consolidate_memory_skips_without_provider_but_runs_with_one",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 253,
-          "name": "test_consolidate_memory_llm_failure_does_not_raise",
-          "pattern": "teste async",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 271,
-          "name": "test_consolidate_memory_output_without_known_headers_is_ignored",
-          "pattern": "teste async",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 300,
-          "name": "test_consolidate_memory_proposes_when_approval_required",
-          "pattern": "teste async",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 328,
-          "name": "test_consolidate_memory_writes_directly_when_approval_not_required",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 372,
-          "name": "TestRunConsolidationForAllUsers.test_consolida_cada_usuario_ativo_encontrado",
-          "pattern": "teste async",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 395,
-          "name": "TestRunConsolidationForAllUsers.test_falha_ao_consultar_store_nao_propaga",
-          "pattern": "teste async",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 365,
-          "name": "TestRunConsolidationForAllUsers",
-          "pattern": "classe",
-          "pending": 0,
-          "test_cases": 0
         }
       ],
       "pending": 0
@@ -53954,7 +52709,7 @@
         },
         {
           "line": 107,
-          "name": "test_llamacpp_usa_projecao_compacta_para_modelos_locais",
+          "name": "test_llamacpp_uses_the_native_local_chat_adapter",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
@@ -54150,6 +52905,26 @@
         {
           "line": 349,
           "name": "test_persistence_roundtrip",
+          "pattern": "teste com fixtures",
+          "pending": 0,
+          "test_cases": 1
+        }
+      ],
+      "pending": 0
+    },
+    {
+      "file": "unit/test_session_schema_concurrency.py",
+      "functions": [
+        {
+          "line": 14,
+          "name": "test_concurrent_session_schema_setup_does_not_block_session_creation",
+          "pattern": "teste com fixtures",
+          "pending": 0,
+          "test_cases": 1
+        },
+        {
+          "line": 34,
+          "name": "test_session_schema_setup_does_not_rebuild_current_indexes",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
@@ -58955,34 +57730,6 @@
         },
         {
           "line": 1221,
-          "name": "TestPinnedColumn.test_increment_remember_turn_count_upserts_in_extra",
-          "pattern": "teste async",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 1234,
-          "name": "TestPinnedColumn.test_remember_pending_default_false_for_unknown_thread",
-          "pattern": "teste async",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 1245,
-          "name": "TestPinnedColumn.test_set_and_get_remember_pending_round_trips",
-          "pattern": "teste async",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 1260,
-          "name": "TestPinnedColumn.test_increment_remember_turn_count_preserves_existing_extra",
-          "pattern": "teste async",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 1283,
           "name": "TestPinnedColumn.test_update_thread_nonexistent_returns_404_when_pinning",
           "pattern": "teste async",
           "pending": 0,
@@ -63267,89 +62014,6 @@
       "pending": 0
     },
     {
-      "file": "unit/test_tools_learning.py",
-      "functions": [
-        {
-          "line": 24,
-          "name": "test_learn_from_session_missing_thread_id_returns_error",
-          "pattern": "teste async",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 32,
-          "name": "test_learn_from_session_returns_deduped_proposal",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 84,
-          "name": "test_learn_from_session_no_signal_returns_empty_lists_not_error",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 106,
-          "name": "test_install_learned_skill_calls_workspace_skills",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 132,
-          "name": "test_install_learned_skill_duplicate_returns_error_not_exception",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 159,
-          "name": "test_install_learned_skill_mirrors_artifact_and_resolves_pending",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 214,
-          "name": "test_save_learned_fact_persists_via_save_memory",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 251,
-          "name": "test_save_learned_fact_error_returns_status_error_not_raised",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 276,
-          "name": "test_apply_memory_consolidation_writes_section",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 306,
-          "name": "test_apply_memory_consolidation_invalid_category_returns_error_not_raised",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 327,
-          "name": "test_apply_memory_consolidation_unchanged_content_returns_unchanged",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        }
-      ],
-      "pending": 0
-    },
-    {
       "file": "unit/test_tools_library.py",
       "functions": [
         {
@@ -64091,7 +62755,7 @@
         {
           "line": 94,
           "name": "test_listing_skips_expired_scoped_copy_before_deduplicating",
-          "pattern": "teste com fixtures",
+          "pattern": "teste async",
           "pending": 0,
           "test_cases": 1
         }
@@ -65140,7 +63804,7 @@
         },
         {
           "line": 91,
-          "name": "TestDelegateToSubagent.test_solicitacao_trivial_nao_inicia_subagente",
+          "name": "TestDelegateToSubagent.test_tool_nao_classifica_o_texto_do_prompt",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
@@ -65196,17 +63860,10 @@
         },
         {
           "line": 217,
-          "name": "test_actionable_requests_do_not_require_execution_markers",
+          "name": "test_delegate_passes_user_prompt_to_subagent",
           "pattern": "teste parametrizado",
           "pending": 0,
           "test_cases": 4
-        },
-        {
-          "line": 243,
-          "name": "test_trivial_requests_remain_direct_only",
-          "pattern": "teste parametrizado",
-          "pending": 0,
-          "test_cases": 8
         }
       ],
       "pending": 0
@@ -67040,96 +65697,6 @@
         {
           "line": 631,
           "name": "test_snapshot_do_workspace_nao_inclui_o_git",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        }
-      ],
-      "pending": 0
-    },
-    {
-      "file": "unit/test_verification_feedback.py",
-      "functions": [
-        {
-          "line": 29,
-          "name": "session_store",
-          "pattern": "fixture",
-          "pending": 0,
-          "test_cases": 0
-        },
-        {
-          "line": 41,
-          "name": "_save_run",
-          "pattern": "auxiliar sem tipos",
-          "pending": 0,
-          "test_cases": 0
-        },
-        {
-          "line": 61,
-          "name": "test_evidence_entry_carries_a_capped_failure_feedback",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 76,
-          "name": "test_failed_previous_run_produces_a_note",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 86,
-          "name": "test_passed_previous_run_produces_no_note",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 94,
-          "name": "test_the_current_run_is_never_its_own_previous",
-          "pattern": "teste com fixtures",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 102,
-          "name": "test_note_goes_after_the_leading_system_messages",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 115,
-          "name": "_RecordingClient.__init__",
-          "pattern": "auxiliar sem tipos",
-          "pending": 0,
-          "test_cases": 0
-        },
-        {
-          "line": 118,
-          "name": "_RecordingClient.astream",
-          "pattern": "auxiliar sem tipos",
-          "pending": 0,
-          "test_cases": 0
-        },
-        {
-          "line": 129,
-          "name": "_RecordingClient.agenerate",
-          "pattern": "auxiliar sem tipos",
-          "pending": 0,
-          "test_cases": 0
-        },
-        {
-          "line": 114,
-          "name": "_RecordingClient",
-          "pattern": "classe",
-          "pending": 0,
-          "test_cases": 0
-        },
-        {
-          "line": 140,
-          "name": "test_next_turn_sends_the_failure_to_the_model",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
@@ -69018,66 +67585,45 @@
       "pending": 0
     },
     {
-      "file": "unit/test_workspace_skills_from_content.py",
+      "file": "unit/test_workspace_skills_validation.py",
       "functions": [
         {
-          "line": 15,
+          "line": 14,
           "name": "_isolated_skills_dir",
           "pattern": "fixture",
           "pending": 0,
           "test_cases": 0
         },
         {
-          "line": 24,
-          "name": "test_install_skill_from_content_writes_skill_md_and_index",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 35,
-          "name": "test_install_skill_from_content_duplicate_slug_raises_clear_error",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 42,
-          "name": "test_install_skill_from_content_empty_name_or_description_raises",
-          "pattern": "teste síncrono",
-          "pending": 0,
-          "test_cases": 1
-        },
-        {
-          "line": 49,
+          "line": 23,
           "name": "test_frontmatter_rejeita_tipos_campos_desconhecidos_e_csv",
           "pattern": "teste síncrono",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 68,
+          "line": 42,
           "name": "test_lock_entry_rejeita_dependencias_com_ids_normalizados_duplicados",
           "pattern": "teste com fixtures",
           "pending": 0,
           "test_cases": 1
         },
         {
-          "line": 98,
+          "line": 72,
           "name": "test_lock_entry_rejeita_dependencia_vazia_apos_normalizacao",
           "pattern": "teste parametrizado",
           "pending": 0,
           "test_cases": 2
         },
         {
-          "line": 130,
+          "line": 104,
           "name": "test_lock_entry_rejeita_espacos_em_versoes_e_constraints",
           "pattern": "teste parametrizado",
           "pending": 0,
           "test_cases": 4
         },
         {
-          "line": 155,
+          "line": 129,
           "name": "test_runtime_skill_install_uses_session_scoped_memory",
           "pattern": "teste com fixtures",
           "pending": 0,
@@ -70331,7 +68877,7 @@
       "examples": [
         "unit/test_api_auth.py:613",
         "unit/test_api_auth.py:846",
-        "unit/test_persistence_native_session_store.py:616"
+        "unit/test_persistence_native_session_store.py:585"
       ],
       "kind": "starred target"
     },
@@ -70392,7 +68938,7 @@
       "kind": "module assignment target"
     }
   ],
-  "test_cases": 8234,
-  "tests": 7397,
-  "tests_without_pending": 7356
+  "test_cases": 8051,
+  "tests": 7222,
+  "tests_without_pending": 7181
 }

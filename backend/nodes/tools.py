@@ -61,9 +61,6 @@ from backend.tools import (
     kanban as _kanban_module,
 )
 from backend.tools import (
-    learning as _learning_module,
-)
-from backend.tools import (
     library as _library_module,
 )
 from backend.tools import (
@@ -194,10 +191,6 @@ ha_list_entities = _bridge("ha_list_entities")
 ha_get_state = _bridge("ha_get_state")
 ha_list_services = _bridge("ha_list_services")
 ha_call_service = _bridge("ha_call_service")
-learn_from_session = _bridge("learn_from_session")
-install_learned_skill = _bridge("install_learned_skill")
-save_learned_fact = _bridge("save_learned_fact")
-apply_memory_consolidation = _bridge("apply_memory_consolidation")
 install_mcp_from_registry = _bridge("install_mcp_from_registry")
 install_skill_from_catalog = _bridge("install_skill_from_catalog")
 install_memory_bucket = _bridge("install_memory_bucket")
@@ -421,17 +414,13 @@ BROWSER_TOOLS: list[ToolSpec] = [
     browser_lighthouse_audit,
 ]
 
-#: Ferramentas de memória — inclui busca semântica e o loop de aprendizado (Remember)
+#: Ferramentas de memória e aprendizado explícito.
 MEMORY_TOOLS: list[ToolSpec] = [
     save_memory,
     get_memory,
     delete_memory,
     search_memory,
     search_sessions,
-    learn_from_session,
-    install_learned_skill,
-    save_learned_fact,
-    apply_memory_consolidation,
 ]
 
 #: Ferramentas da Library: auto-instalar MCP/Skills/Memory Buckets, invocar
@@ -626,10 +615,6 @@ for _t in [
     delete_memory,
     search_memory,
     search_sessions,
-    learn_from_session,
-    install_learned_skill,
-    save_learned_fact,
-    apply_memory_consolidation,
     call_mcp_tool,
     call_extension_tool,
     list_mcp_catalog,

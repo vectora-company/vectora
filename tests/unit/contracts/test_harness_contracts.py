@@ -9,7 +9,6 @@ from pydantic import ValidationError
 from backend.contracts.models import (
     ArtifactRef,
     CheckpointRef,
-    ContextProjection,
     MemoryRecord,
     ProviderCapability,
 )
@@ -35,18 +34,6 @@ def test_harness_contracts_validate_refs_and_provenance() -> None:
         schema_version="1",
         artifact_refs=[artifact],
     )
-    projection = ContextProjection(
-        projection_id="projection-1",
-        thread_id="thread-1",
-        run_id="run-1",
-        source_hash=_HASH,
-        covered_from_sequence=1,
-        covered_to_sequence=12,
-        tokens_before=100,
-        tokens_after=40,
-        preserved_decisions=["decision-1"],
-        preserved_approvals=["approval-1"],
-    )
     memory = MemoryRecord(
         memory_id="memory-1",
         scope="project",
@@ -65,7 +52,6 @@ def test_harness_contracts_validate_refs_and_provenance() -> None:
     )
 
     assert checkpoint.artifact_refs[0].sha256 == _HASH
-    assert projection.covered_to_sequence == 12
     assert memory.scope == "project"
     assert capability.ready is True
 
@@ -105,7 +91,6 @@ def test_harness_schema_is_generated_and_contains_all_domains() -> None:
     assert {
         "ArtifactRef",
         "CheckpointRef",
-        "ContextProjection",
         "MemoryRecord",
         "ProviderCapability",
     }.issubset(schema["definitions"])

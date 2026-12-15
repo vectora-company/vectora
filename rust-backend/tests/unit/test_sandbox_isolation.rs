@@ -704,7 +704,10 @@ fn r#test_previa_mantem_visiveis_as_variaveis_seguras(__args: Args) -> Object {
         None,
     );
     object::assert_(
-        &object::not_in(&object::str_("<oculto>"), &object::local(&r#texto, "texto")),
+        &object::in_(
+            &object::str_("--setenv PATH "),
+            &object::local(&r#texto, "texto"),
+        ),
         "unit/test_sandbox_isolation.py:162",
         None,
     );

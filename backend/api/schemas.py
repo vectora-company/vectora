@@ -183,7 +183,7 @@ class TranscribeAudioResponse(BaseModel):
 
 class CreateThreadRequest(BaseModel):
     """`workspace_id` vazio deixa o backend criar o workspace dedicado da
-    sessão (`~/Documents/vectora/<thread_id>`) na primeira mensagem.
+    sessão dentro da pasta Documentos configurada pelo usuário na primeira mensagem.
 
     `mode` vazio mantém o default histórico deste endpoint (`"code"`) —
     caller que sabe a intenção (chat vs código) deve informar explicitamente

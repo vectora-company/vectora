@@ -55,7 +55,6 @@ class ContextExtras(TypedDict, total=False):
     media_billing_source: str
     plan_approved_tool_call_ids: list[str]
     policy_snapshot: PolicySnapshot | None
-    subagent_delegation_disabled: bool
     subagent_deps: SubagentDeps
     subagent_execution: bool
     systemone_decisions: dict[str, JsonObject]

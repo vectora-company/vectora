@@ -6,7 +6,6 @@ import functools
 import json
 import sqlite3
 import threading
-import time
 from collections.abc import Collection, Generator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -60,16 +59,6 @@ class MemoryRecord:
             return False
 
 
-@dataclass
-class MemoryRetrievalResult:
-    """Resultado com telemetria e custo de recuperação de memórias."""
-
-    records: list[MemoryRecord]
-    latency_ms: int
-    estimated_cost_cents: float = 0.0
-    domain: ContextDomain = "project"
-
-
 class MemoryStore:
     """Repositório de memória unificado separando domínios operacionais e semânticos."""
 
@@ -82,8 +71,6 @@ class MemoryStore:
             "writes": 0,
             "idempotent_writes": 0,
             "conflicts": 0,
-            "retrievals": 0,
-            "hits": 0,
         }
         if self._path is not None:
             self._initialize_persistence()
@@ -349,91 +336,6 @@ class MemoryStore:
                     ) from exc
             self._records[record_id] = record
             return record
-
-    def retrieve(
-        self,
-        domain: ContextDomain | None = None,
-        scope_id: str | None = None,
-        query: str | None = None,
-        limit: int = 10,
-        authorized_scope_ids: Collection[str] | None = None,
-    ) -> MemoryRetrievalResult:
-        """Executa a operação retrieve."""
-        if limit < 0:
-            raise ValueError("limit não pode ser negativo")
-        if scope_id is not None and not scope_id:
-            raise ValueError("scope_id não pode ser vazio")
-        if authorized_scope_ids is not None:
-            allowed = set(authorized_scope_ids)
-            if scope_id is not None and scope_id not in allowed:
-                raise PermissionError(f"escopo de memória não autorizado: {scope_id!r}")
-        else:
-            allowed = None
-        t0 = time.perf_counter()
-        with self._lock:
-            self._metrics["retrievals"] += 1
-        now = datetime.now(UTC)
-        terms = {term for term in (query or "").casefold().split() if term}
-        ranked: list[tuple[float, MemoryRecord]] = []
-
-        with self._lock:
-            records = list(self._records.values())
-        for rec in records:
-            if not rec.active:
-                continue
-            if domain is not None and rec.domain != domain:
-                continue
-            if allowed is not None and rec.scope_id not in allowed:
-                continue
-            if scope_id is not None and rec.scope_id not in (scope_id, "global"):
-                continue
-            content_terms = set(rec.content.casefold().split())
-            if terms and not terms.intersection(content_terms):
-                continue
-            try:
-                age_days = max(
-                    0.0,
-                    (now - datetime.fromisoformat(rec.created_at)).total_seconds()
-                    / 86400.0,
-                )
-            except ValueError:
-                age_days = 365.0
-            recency = 1.0 / (1.0 + age_days / 30.0)
-            lexical = len(terms.intersection(content_terms)) / max(len(terms), 1)
-            trust = {"trusted": 1.0, "verified": 0.8, "untrusted": 0.1}[rec.trust_level]
-            scope_bonus = (
-                0.15 if scope_id is not None and rec.scope_id == scope_id else 0.0
-            )
-            score = (
-                0.35 * lexical
-                + 0.25 * rec.importance
-                + 0.20 * rec.confidence
-                + 0.15 * trust
-                + 0.05 * recency
-                + scope_bonus
-            )
-            ranked.append((score, rec))
-
-        ranked.sort(key=lambda item: (item[0], item[1].created_at), reverse=True)
-        selected = [rec for _, rec in ranked[:limit]]
-        accessed_at = datetime.now(UTC).isoformat()
-        with self._lock:
-            self._metrics["hits"] += len(selected)
-            for rec in selected:
-                rec.accessed_at = accessed_at
-        if self._path is not None and selected:
-            with self._connect() as connection:
-                connection.executemany(
-                    "UPDATE context_memory_records SET accessed_at = ? WHERE record_id = ?",
-                    [(accessed_at, rec.id) for rec in selected],
-                )
-        latency_ms = int((time.perf_counter() - t0) * 1000)
-
-        return MemoryRetrievalResult(
-            records=selected,
-            latency_ms=latency_ms,
-            domain=domain or "project",
-        )
 
     def invalidate(self, record_id: str) -> bool:
         """Invalida uma versão sem removê-la do histórico auditável."""

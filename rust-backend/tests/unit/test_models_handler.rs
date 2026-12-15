@@ -808,6 +808,143 @@ fn r#test_registered_nine_router_model_appears_in_dynamic_models(__args: Args) -
     Object::None
 }
 
+fn r#test_registered_llamacpp_model_uses_friendly_label_and_preserves_route_id(
+    __args: Args,
+) -> Object {
+    let mut r#client = __args.bind(0, "client", None);
+    let mut r#existing = Object::Unbound;
+    let mut r#model = Object::Unbound;
+    let mut r#model_id = Object::Unbound;
+    let mut r#response = Object::Unbound;
+    let mut r#route = Object::Unbound;
+    r#route = object::str_("/data/data/com.termux/files/home/ai/models/gemma-3-1b-it.gguf");
+    for __item8 in object::iter(&object::call_method(
+        &object::call_method(
+            &object::local(&r#client, "client"),
+            "get",
+            Args::new(
+                vec![object::str_("/provider-routing/llamacpp/registered")],
+                vec![],
+            ),
+        ),
+        "json",
+        Args::new(vec![], vec![]),
+    )) {
+        r#existing = __item8;
+        if object::truthy(&object::cmp_eq(
+            &object::getitem(
+                &object::local(&r#existing, "existing"),
+                &object::str_("tag"),
+            ),
+            &object::local(&r#route, "route"),
+        )) {
+            object::call_method(
+                &object::local(&r#client, "client"),
+                "delete",
+                Args::new(
+                    vec![object::fstring(vec![
+                        object::str_("/provider-routing/llamacpp/registered/"),
+                        object::format_value(
+                            &object::getitem(
+                                &object::local(&r#existing, "existing"),
+                                &object::str_("id"),
+                            ),
+                            "",
+                            "",
+                        ),
+                    ])],
+                    vec![],
+                ),
+            );
+        }
+    }
+    r#model_id = object::getitem(
+        &object::call_method(
+            &object::call_method(
+                &object::local(&r#client, "client"),
+                "post",
+                Args::new(
+                    vec![object::str_("/provider-routing/llamacpp/registered")],
+                    vec![(
+                        "json",
+                        object::dict(vec![(
+                            object::str_("tag"),
+                            object::local(&r#route, "route"),
+                        )]),
+                    )],
+                ),
+            ),
+            "json",
+            Args::new(vec![], vec![]),
+        ),
+        &object::str_("id"),
+    );
+    r#response = object::call_method(
+        &object::local(&r#client, "client"),
+        "get",
+        Args::new(vec![object::str_("/models/providers")], vec![]),
+    );
+    object::assert_(
+        &object::cmp_eq(
+            &object::getattr(&object::local(&r#response, "response"), "status_code"),
+            &Object::Int(200),
+        ),
+        "unit/test_models_handler.py:186",
+        None,
+    );
+    r#model = object::call(
+        &object::name("builtins.next"),
+        Args::new(
+            vec![{
+                let mut __out = Vec::new();
+                for __item9 in object::iter(&object::getitem(
+                    &object::call_method(
+                        &object::local(&r#response, "response"),
+                        "json",
+                        Args::new(vec![], vec![]),
+                    ),
+                    &object::str_("dynamic_models"),
+                )) {
+                    let mut r#item = Object::Unbound;
+                    r#item = __item9;
+                    if !object::truthy(&object::cmp_eq(
+                        &object::getitem(&object::local(&r#item, "item"), &object::str_("id")),
+                        &object::fstring(vec![
+                            object::str_("llamacpp:"),
+                            object::format_value(&object::local(&r#route, "route"), "", ""),
+                        ]),
+                    )) {
+                        continue;
+                    }
+                    __out.push(object::local(&r#item, "item"));
+                }
+                object::list(__out)
+            }],
+            vec![],
+        ),
+    );
+    object::assert_(
+        &object::cmp_eq(
+            &object::getitem(&object::local(&r#model, "model"), &object::str_("label")),
+            &object::str_("gemma-3-1b-it"),
+        ),
+        "unit/test_models_handler.py:192",
+        None,
+    );
+    object::call_method(
+        &object::local(&r#client, "client"),
+        "delete",
+        Args::new(
+            vec![object::fstring(vec![
+                object::str_("/provider-routing/llamacpp/registered/"),
+                object::format_value(&object::local(&r#model_id, "model_id"), "", ""),
+            ])],
+            vec![],
+        ),
+    );
+    Object::None
+}
+
 #[cfg(test)]
 mod cases {
     use super::*;
@@ -915,6 +1052,20 @@ mod cases {
                     vec![],
                     vec![("client", __fixture_client.clone())],
                 ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_test_registered_llamacpp_model_uses_friendly_label_and_preserves_route_id() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_models_handler.py::test_registered_llamacpp_model_uses_friendly_label_and_preserves_route_id",
+            || {
+                let __fixture_client = object::fixture(r#client(Args::new(vec![], vec![])));
+                r#test_registered_llamacpp_model_uses_friendly_label_and_preserves_route_id(
+                    Args::new(vec![], vec![("client", __fixture_client.clone())]),
+                )
             },
         );
     }

@@ -1422,6 +1422,7 @@
   },
   {
     "methods": [
+      "DELETE",
       "GET",
       "POST"
     ],
@@ -2287,6 +2288,13 @@
     ],
     "name": "create_remote_workspace_rest_workspaces_create_remote_post",
     "path": "/workspaces/create-remote"
+  },
+  {
+    "methods": [
+      "POST"
+    ],
+    "name": "create_session_workspace_rest_workspaces_create_session_post",
+    "path": "/workspaces/create-session"
   },
   {
     "methods": [

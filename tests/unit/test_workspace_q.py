@@ -77,6 +77,36 @@ class TestTrust:
 
 
 class TestSessionWorkspace:
+    def test_session_and_builtin_roots_use_the_configured_documents_directory(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        from backend.rbac.safe_roots import _default_builtin_root
+        from backend.settings import settings
+        from backend.workspace.workspace import _session_workspaces_root
+
+        home = tmp_path / "home"
+        config = tmp_path / "xdg-config"
+        config.mkdir()
+        (config / "user-dirs.dirs").write_text(
+            'XDG_DOCUMENTS_DIR="$HOME/Documentos"\n', encoding="utf-8"
+        )
+        monkeypatch.setenv("HOME", str(home))
+        monkeypatch.setenv("XDG_CONFIG_HOME", str(config))
+        monkeypatch.delenv("VECTORA_WORKSPACES_ROOT", raising=False)
+        monkeypatch.setattr(
+            settings, "vectora_home", tmp_path / "separate-runtime" / ".vectora-dev"
+        )
+        expected = home / "Documentos" / "vectora"
+
+        assert _session_workspaces_root() == expected
+        assert _default_builtin_root() == expected
+
+        workspace = WorkspaceRegistry().get_or_create_session_workspace(
+            "conversation-1", "local"
+        )
+        assert Path(workspace.cwd) == expected / "conversation-1"
+        assert Path(workspace.cwd).is_dir()
+
     def test_session_root_can_be_configured_independently_from_runtime_home(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:
@@ -86,19 +116,47 @@ class TestSessionWorkspace:
         monkeypatch.setenv("VECTORA_WORKSPACES_ROOT", str(configured))
         assert _session_workspaces_root() == configured.resolve()
 
-    def test_registers_workspace_without_creating_folder(
+    def test_creates_session_folder_when_workspace_is_registered(
         self, reg: WorkspaceRegistry, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """Pasta não é criada no registro; apenas na primeira operação real."""
         monkeypatch.setattr(
             "backend.workspace.workspace._session_workspaces_root",
             lambda: tmp_path / "docs",
         )
         ws = reg.get_or_create_session_workspace("thread123", "u")
-        # O workspace fica registrado com o caminho correto…
-        assert ws.cwd.endswith("thread123")
-        # …mas a pasta em disco NÃO é criada imediatamente.
-        assert not (tmp_path / "docs" / "thread123").exists()
+        workspace_path = tmp_path / "docs" / "thread123"
+
+        assert ws.cwd == str(workspace_path)
+        assert workspace_path.is_dir()
+        assert (workspace_path / ".vectora" / "vectora.toml").is_file()
+        assert (workspace_path / ".vectora").is_dir()
+
+        from backend.api.handlers.workspaces import _resolve_project_directory
+
+        assert (
+            _resolve_project_directory(
+                str(workspace_path), [tmp_path / "docs"], privileged=False
+            )
+            == workspace_path.resolve()
+        )
+
+    @pytest.mark.parametrize("thread_id", ["../outside", "..\\outside", ".."])
+    def test_rejects_thread_id_that_escapes_session_root(
+        self,
+        reg: WorkspaceRegistry,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        thread_id: str,
+    ) -> None:
+        monkeypatch.setattr(
+            "backend.workspace.workspace._session_workspaces_root",
+            lambda: tmp_path / "docs",
+        )
+
+        with pytest.raises(ValueError, match="thread_id inválido"):
+            reg.get_or_create_session_workspace(thread_id, "u")
+
+        assert not (tmp_path / "outside").exists()
 
     def test_session_workspace_is_trusted(
         self, reg: WorkspaceRegistry, tmp_path: Path, monkeypatch: pytest.MonkeyPatch

@@ -142,3 +142,14 @@ def test_initial_tool_discovery_description_does_not_dump_catalog() -> None:
 
     assert "slack_post_sensitive_long_tool_name" not in discovery.description
     assert "team_tools" in discovery.description
+
+
+@pytest.mark.asyncio
+async def test_search_tool_schema_does_not_repeat_the_toolset_catalog() -> None:
+    registry = build_registry_with_deferred([_spec("slack_post", "slack")])
+    search = registry.get(SEARCH_TOOLS_TOOL)
+
+    assert search is not None
+    assert "team_tools" not in search.description
+
+    assert "team_tools" in await search.handler(query="slack")

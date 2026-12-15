@@ -66,18 +66,22 @@ fn r#_ctx(__args: Args) -> Object {
     Object::None
 }
 
-fn r#_injected(__args: Args) -> Object {
-    let mut r#ctx = __args.bind(0, "ctx", None);
+fn r#test_memoria_salva_nao_e_injetada_no_historico_automaticamente(__args: Args) -> Object {
+    let mut r#store = __args.bind(0, "store", None);
     object::coroutine(move || {
+        let mut r#context = Object::Unbound;
         let mut r#planned = Object::Unbound;
-        let mut r#records = Object::Unbound;
-        object::call(
-            &object::name("backend.engine.conversation_loop._frozen_memories.clear"),
-            Args::new(vec![], vec![]),
-        );
-        r#records = object::await_(object::call(
-            &object::name("backend.engine.conversation_loop._load_persistent_context_memories"),
-            Args::new(vec![object::local(&r#ctx, "ctx")], vec![]),
+        r#context = r#_ctx(Args::new(vec![object::local(&r#store, "store")], vec![]));
+        object::await_(object::call(
+            &object::name("backend.tools.memory.save_memory"),
+            Args::new(
+                vec![
+                    object::local(&r#context, "context"),
+                    object::str_("build"),
+                    object::str_("Compile com scons"),
+                ],
+                vec![],
+            ),
         ));
         r#planned = object::call_method(
             &object::call(
@@ -96,359 +100,80 @@ fn r#_injected(__args: Args) -> Object {
                         vec![],
                     ),
                 )])],
-                vec![
-                    ("max_tokens", Object::Int(100000)),
-                    (
-                        "workspace_id",
-                        object::getattr(&object::local(&r#ctx, "ctx"), "workspace_id"),
-                    ),
-                    (
-                        "persistent_memory_records",
-                        object::local(&r#records, "records"),
-                    ),
-                ],
+                vec![("max_tokens", Object::Int(100000))],
             ),
         );
-        return object::call_method(
-            &object::str_("\n"),
-            "join",
-            Args::new(
-                vec![{
+        object::assert_(
+            &object::cmp_eq(
+                &{
                     let mut __out = Vec::new();
                     for __item1 in object::iter(&object::getattr(
                         &object::local(&r#planned, "planned"),
                         "messages",
                     )) {
-                        let mut r#m = Object::Unbound;
-                        r#m = __item1;
-                        if !object::truthy(&object::is(
-                            &object::getattr(&object::local(&r#m, "m"), "role"),
-                            &object::name("backend.vtypes.message.MessageRole.SYSTEM"),
-                        )) {
-                            continue;
-                        }
+                        let mut r#message = Object::Unbound;
+                        r#message = __item1;
                         __out.push(object::call_method(
-                            &object::local(&r#m, "m"),
+                            &object::local(&r#message, "message"),
                             "text",
                             Args::new(vec![], vec![]),
                         ));
                     }
                     object::list(__out)
-                }],
-                vec![],
+                },
+                &object::list(vec![object::str_("oi")]),
             ),
+            "unit/test_agent_memory_recall.py:45",
+            None,
         );
         Object::None
     })
 }
 
-fn r#test_memoria_salva_no_workspace_volta_na_conversa_seguinte(__args: Args) -> Object {
+fn r#test_memoria_salva_continua_disponivel_por_ferramenta_explicita(__args: Args) -> Object {
     let mut r#store = __args.bind(0, "store", None);
     object::coroutine(move || {
+        let mut r#context = Object::Unbound;
+        let mut r#result = Object::Unbound;
+        r#context = r#_ctx(Args::new(vec![object::local(&r#store, "store")], vec![]));
         object::await_(object::call(
             &object::name("backend.tools.memory.save_memory"),
             Args::new(
                 vec![
-                    r#_ctx(Args::new(vec![object::local(&r#store, "store")], vec![])),
+                    object::local(&r#context, "context"),
                     object::str_("build"),
                     object::str_("Compile com scons"),
                 ],
                 vec![],
             ),
         ));
+        r#result = object::await_(object::call(
+            &object::name("backend.tools.memory.get_memory"),
+            Args::new(
+                vec![object::local(&r#context, "context")],
+                vec![("key", object::str_("build"))],
+            ),
+        ));
         object::assert_(
             &object::in_(
                 &object::str_("Compile com scons"),
-                &object::await_(r#_injected(Args::new(
-                    vec![r#_ctx(Args::new(
-                        vec![object::local(&r#store, "store")],
-                        vec![],
-                    ))],
-                    vec![],
-                ))),
+                &object::local(&r#result, "result"),
             ),
-            "unit/test_agent_memory_recall.py:53",
+            "unit/test_agent_memory_recall.py:56",
             None,
         );
         Object::None
     })
 }
 
-fn r#test_memoria_de_outro_workspace_nao_vaza(__args: Args) -> Object {
-    let mut r#store = __args.bind(0, "store", None);
-    object::coroutine(move || {
-        object::await_(object::call(
-            &object::name("backend.tools.memory.save_memory"),
-            Args::new(
-                vec![
-                    r#_ctx(Args::new(
-                        vec![object::local(&r#store, "store"), object::str_("ws-2")],
-                        vec![],
-                    )),
-                    object::str_("segredo"),
-                    object::str_("Detalhe do outro projeto"),
-                ],
-                vec![],
-            ),
-        ));
-        object::assert_(
-            &object::not_in(
-                &object::str_("outro projeto"),
-                &object::await_(r#_injected(Args::new(
-                    vec![r#_ctx(Args::new(
-                        vec![object::local(&r#store, "store"), object::str_("ws-1")],
-                        vec![],
-                    ))],
-                    vec![],
-                ))),
-            ),
-            "unit/test_agent_memory_recall.py:59",
-            None,
-        );
-        Object::None
-    })
-}
-
-fn r#test_regras_e_preferencias_vem_antes_do_resto(__args: Args) -> Object {
-    let mut r#store = __args.bind(0, "store", None);
-    object::coroutine(move || {
-        let mut r#ctx = Object::Unbound;
-        let mut r#numero = Object::Unbound;
-        let mut r#texto = Object::Unbound;
-        r#ctx = r#_ctx(Args::new(vec![object::local(&r#store, "store")], vec![]));
-        object::await_(object::call(
-            &object::name("backend.tools.memory.save_memory"),
-            Args::new(
-                vec![
-                    object::local(&r#ctx, "ctx"),
-                    object::str_("regra"),
-                    object::str_("Nunca force push"),
-                ],
-                vec![("category", object::str_("rule"))],
-            ),
-        ));
-        for __item2 in object::iter(&object::call(
-            &object::name("builtins.range"),
-            Args::new(vec![Object::Int(40)], vec![]),
-        )) {
-            r#numero = __item2;
-            object::await_(object::call(
-                &object::name("backend.tools.memory.save_memory"),
-                Args::new(
-                    vec![
-                        object::local(&r#ctx, "ctx"),
-                        object::fstring(vec![
-                            object::str_("nota-"),
-                            object::format_value(&object::local(&r#numero, "numero"), "", ""),
-                        ]),
-                        object::fstring(vec![
-                            object::str_("Nota número "),
-                            object::format_value(&object::local(&r#numero, "numero"), "", ""),
-                        ]),
-                    ],
-                    vec![],
-                ),
-            ));
-        }
-        r#texto = object::await_(r#_injected(Args::new(
-            vec![object::local(&r#ctx, "ctx")],
-            vec![],
-        )));
-        object::assert_(
-            &object::in_(
-                &object::str_("Nunca force push"),
-                &object::local(&r#texto, "texto"),
-            ),
-            "unit/test_agent_memory_recall.py:70",
-            None,
-        );
-        object::assert_(
-            &object::in_(
-                &object::str_("Nota número 39"),
-                &object::local(&r#texto, "texto"),
-            ),
-            "unit/test_agent_memory_recall.py:71",
-            None,
-        );
-        object::assert_(
-            &object::not_in(
-                &object::str_("Nota número 0\n"),
-                &object::add(&object::local(&r#texto, "texto"), &object::str_("\n")),
-            ),
-            "unit/test_agent_memory_recall.py:72",
-            None,
-        );
-        Object::None
-    })
-}
-
-fn r#test_memorias_nao_confiaveis_nao_ocupam_lugar(__args: Args) -> Object {
-    let mut r#store = __args.bind(0, "store", None);
-    object::coroutine(move || {
-        let mut r#ctx = Object::Unbound;
-        let mut r#numero = Object::Unbound;
-        let mut r#suja = Object::Unbound;
-        let mut r#texto = Object::Unbound;
-        r#ctx = r#_ctx(Args::new(vec![object::local(&r#store, "store")], vec![]));
-        object::await_(object::call(
-            &object::name("backend.tools.memory.save_memory"),
-            Args::new(
-                vec![
-                    object::local(&r#ctx, "ctx"),
-                    object::str_("boa"),
-                    object::str_("Use uv para dependências"),
-                ],
-                vec![],
-            ),
-        ));
-        r#suja = r#_ctx(Args::new(vec![object::local(&r#store, "store")], vec![]));
-        object::setattr(
-            &object::local(&r#suja, "suja"),
-            "_extra",
-            object::dict(vec![(
-                object::str_("untrusted_content"),
-                Object::Bool(true),
-            )]),
-        );
-        for __item3 in object::iter(&object::call(
-            &object::name("builtins.range"),
-            Args::new(vec![Object::Int(20)], vec![]),
-        )) {
-            r#numero = __item3;
-            object::await_(object::call(
-                &object::name("backend.tools.memory.save_memory"),
-                Args::new(
-                    vec![
-                        object::local(&r#suja, "suja"),
-                        object::fstring(vec![
-                            object::str_("web-"),
-                            object::format_value(&object::local(&r#numero, "numero"), "", ""),
-                        ]),
-                        object::fstring(vec![
-                            object::str_("Texto da web "),
-                            object::format_value(&object::local(&r#numero, "numero"), "", ""),
-                        ]),
-                    ],
-                    vec![],
-                ),
-            ));
-        }
-        r#texto = object::await_(r#_injected(Args::new(
-            vec![object::local(&r#ctx, "ctx")],
-            vec![],
-        )));
-        object::assert_(
-            &object::in_(
-                &object::str_("Use uv para dependências"),
-                &object::local(&r#texto, "texto"),
-            ),
-            "unit/test_agent_memory_recall.py:85",
-            None,
-        );
-        object::assert_(
-            &object::not_in(
-                &object::str_("Texto da web"),
-                &object::local(&r#texto, "texto"),
-            ),
-            "unit/test_agent_memory_recall.py:86",
-            None,
-        );
-        Object::None
-    })
-}
-
-fn r#test_orcamento_nao_corta_uma_memoria_ao_meio(__args: Args) -> Object {
-    let mut r#store = __args.bind(0, "store", None);
-    object::coroutine(move || {
-        let mut r#ctx = Object::Unbound;
-        let mut r#numero = Object::Unbound;
-        let mut r#texto = Object::Unbound;
-        r#ctx = r#_ctx(Args::new(vec![object::local(&r#store, "store")], vec![]));
-        for __item4 in object::iter(&object::call(
-            &object::name("builtins.range"),
-            Args::new(vec![Object::Int(10)], vec![]),
-        )) {
-            r#numero = __item4;
-            object::await_(object::call(
-                &object::name("backend.tools.memory.save_memory"),
-                Args::new(
-                    vec![
-                        object::local(&r#ctx, "ctx"),
-                        object::fstring(vec![
-                            object::str_("longa-"),
-                            object::format_value(&object::local(&r#numero, "numero"), "", ""),
-                        ]),
-                        object::add(
-                            &object::add(
-                                &object::fstring(vec![
-                                    object::str_("inicio-"),
-                                    object::format_value(
-                                        &object::local(&r#numero, "numero"),
-                                        "",
-                                        "",
-                                    ),
-                                    object::str_(" "),
-                                ]),
-                                &object::mul(&object::str_("a"), &Object::Int(600)),
-                            ),
-                            &object::fstring(vec![
-                                object::str_(" fim-"),
-                                object::format_value(&object::local(&r#numero, "numero"), "", ""),
-                            ]),
-                        ),
-                    ],
-                    vec![],
-                ),
-            ));
-        }
-        r#texto = object::await_(r#_injected(Args::new(
-            vec![object::local(&r#ctx, "ctx")],
-            vec![],
-        )));
-        object::assert_(
-            &{
-                let __c0 = object::call_method(
-                    &object::local(&r#texto, "texto"),
-                    "count",
-                    Args::new(vec![object::str_("inicio-")], vec![]),
-                );
-                let __c1 = object::call_method(
-                    &object::local(&r#texto, "texto"),
-                    "count",
-                    Args::new(vec![object::str_("fim-")], vec![]),
-                );
-                let __c2 = Object::Int(0);
-                Object::Bool(
-                    object::truthy(&object::cmp_eq(&__c0, &__c1))
-                        && object::truthy(&object::gt(&__c1, &__c2)),
-                )
-            },
-            "unit/test_agent_memory_recall.py:98",
-            None,
-        );
-        object::assert_(
-            &object::lt(
-                &object::call(
-                    &object::name("builtins.len"),
-                    Args::new(vec![object::local(&r#texto, "texto")], vec![]),
-                ),
-                &Object::Int(2400),
-            ),
-            "unit/test_agent_memory_recall.py:99",
-            None,
-        );
-        Object::None
-    })
-}
-
-fn r#test_memoria_criada_pelo_usuario_no_painel_chega_ao_agente(__args: Args) -> Object {
+fn r#test_memoria_criada_pelo_usuario_no_painel_permanece_persistida(__args: Args) -> Object {
     let mut r#store = __args.bind(0, "store", None);
     let mut r#monkeypatch = __args.bind(1, "monkeypatch", None);
     let mut r#app = Object::Unbound;
     let mut r#client = Object::Unbound;
-    let mut r#criado = Object::Unbound;
-    let mut r#editado = Object::Unbound;
+    let mut r#created = Object::Unbound;
     let mut r#get_store = Object::Unbound;
+    let mut r#updated = Object::Unbound;
     r#get_store = object::func("get_store", {
         let r#get_store = r#get_store.clone();
         let r#store = r#store.clone();
@@ -510,7 +235,7 @@ fn r#test_memoria_criada_pelo_usuario_no_painel_chega_ao_agente(__args: Args) ->
             )],
         ),
     );
-    r#criado = object::call_method(
+    r#created = object::call_method(
         &object::call_method(
             &object::local(&r#client, "client"),
             "get",
@@ -533,7 +258,7 @@ fn r#test_memoria_criada_pelo_usuario_no_painel_chega_ao_agente(__args: Args) ->
             )],
         ),
     );
-    r#editado = object::call_method(
+    r#updated = object::call_method(
         &object::call_method(
             &object::local(&r#client, "client"),
             "get",
@@ -546,28 +271,28 @@ fn r#test_memoria_criada_pelo_usuario_no_painel_chega_ao_agente(__args: Args) ->
         &object::cmp_eq(
             &object::getitem(
                 &object::getitem(
-                    &object::local(&r#criado, "criado"),
+                    &object::local(&r#created, "created"),
                     &object::str_("metadata"),
                 ),
                 &object::str_("trust_level"),
             ),
             &object::str_("trusted"),
         ),
-        "unit/test_agent_memory_recall.py:125",
+        "unit/test_agent_memory_recall.py:82",
         None,
     );
     object::assert_(
         &object::cmp_eq(
             &object::getitem(
                 &object::getitem(
-                    &object::local(&r#editado, "editado"),
+                    &object::local(&r#updated, "updated"),
                     &object::str_("metadata"),
                 ),
                 &object::str_("trust_level"),
             ),
             &object::str_("trusted"),
         ),
-        "unit/test_agent_memory_recall.py:126",
+        "unit/test_agent_memory_recall.py:83",
         None,
     );
     Object::None
@@ -578,17 +303,17 @@ mod cases {
     use super::*;
 
     #[test]
-    fn r#case_test_memoria_salva_no_workspace_volta_na_conversa_seguinte() {
+    fn r#case_test_memoria_salva_nao_e_injetada_no_historico_automaticamente() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_agent_memory_recall.py::test_memoria_salva_no_workspace_volta_na_conversa_seguinte",
+            "unit/test_agent_memory_recall.py::test_memoria_salva_nao_e_injetada_no_historico_automaticamente",
             || {
                 let __fixture_tmp_path = doubles::tmp_path_fixture();
                 let __fixture_store = object::fixture(r#store(Args::new(
                     vec![],
                     vec![("tmp_path", __fixture_tmp_path.clone())],
                 )));
-                r#test_memoria_salva_no_workspace_volta_na_conversa_seguinte(Args::new(
+                r#test_memoria_salva_nao_e_injetada_no_historico_automaticamente(Args::new(
                     vec![],
                     vec![("store", __fixture_store.clone())],
                 ))
@@ -597,17 +322,17 @@ mod cases {
     }
 
     #[test]
-    fn r#case_test_memoria_de_outro_workspace_nao_vaza() {
+    fn r#case_test_memoria_salva_continua_disponivel_por_ferramenta_explicita() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_agent_memory_recall.py::test_memoria_de_outro_workspace_nao_vaza",
+            "unit/test_agent_memory_recall.py::test_memoria_salva_continua_disponivel_por_ferramenta_explicita",
             || {
                 let __fixture_tmp_path = doubles::tmp_path_fixture();
                 let __fixture_store = object::fixture(r#store(Args::new(
                     vec![],
                     vec![("tmp_path", __fixture_tmp_path.clone())],
                 )));
-                r#test_memoria_de_outro_workspace_nao_vaza(Args::new(
+                r#test_memoria_salva_continua_disponivel_por_ferramenta_explicita(Args::new(
                     vec![],
                     vec![("store", __fixture_store.clone())],
                 ))
@@ -616,67 +341,10 @@ mod cases {
     }
 
     #[test]
-    fn r#case_test_regras_e_preferencias_vem_antes_do_resto() {
+    fn r#case_test_memoria_criada_pelo_usuario_no_painel_permanece_persistida() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_agent_memory_recall.py::test_regras_e_preferencias_vem_antes_do_resto",
-            || {
-                let __fixture_tmp_path = doubles::tmp_path_fixture();
-                let __fixture_store = object::fixture(r#store(Args::new(
-                    vec![],
-                    vec![("tmp_path", __fixture_tmp_path.clone())],
-                )));
-                r#test_regras_e_preferencias_vem_antes_do_resto(Args::new(
-                    vec![],
-                    vec![("store", __fixture_store.clone())],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_memorias_nao_confiaveis_nao_ocupam_lugar() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_agent_memory_recall.py::test_memorias_nao_confiaveis_nao_ocupam_lugar",
-            || {
-                let __fixture_tmp_path = doubles::tmp_path_fixture();
-                let __fixture_store = object::fixture(r#store(Args::new(
-                    vec![],
-                    vec![("tmp_path", __fixture_tmp_path.clone())],
-                )));
-                r#test_memorias_nao_confiaveis_nao_ocupam_lugar(Args::new(
-                    vec![],
-                    vec![("store", __fixture_store.clone())],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_orcamento_nao_corta_uma_memoria_ao_meio() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_agent_memory_recall.py::test_orcamento_nao_corta_uma_memoria_ao_meio",
-            || {
-                let __fixture_tmp_path = doubles::tmp_path_fixture();
-                let __fixture_store = object::fixture(r#store(Args::new(
-                    vec![],
-                    vec![("tmp_path", __fixture_tmp_path.clone())],
-                )));
-                r#test_orcamento_nao_corta_uma_memoria_ao_meio(Args::new(
-                    vec![],
-                    vec![("store", __fixture_store.clone())],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_memoria_criada_pelo_usuario_no_painel_chega_ao_agente() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_agent_memory_recall.py::test_memoria_criada_pelo_usuario_no_painel_chega_ao_agente",
+            "unit/test_agent_memory_recall.py::test_memoria_criada_pelo_usuario_no_painel_permanece_persistida",
             || {
                 let __fixture_tmp_path = doubles::tmp_path_fixture();
                 let __fixture_store = object::fixture(r#store(Args::new(
@@ -684,7 +352,7 @@ mod cases {
                     vec![("tmp_path", __fixture_tmp_path.clone())],
                 )));
                 let __fixture_monkeypatch = doubles::monkeypatch_fixture();
-                r#test_memoria_criada_pelo_usuario_no_painel_chega_ao_agente(Args::new(
+                r#test_memoria_criada_pelo_usuario_no_painel_permanece_persistida(Args::new(
                     vec![],
                     vec![
                         ("store", __fixture_store.clone()),

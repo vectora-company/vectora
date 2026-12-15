@@ -262,11 +262,11 @@ fn r#test_maintenance_runs_incremental_vacuum_when_enabled(__args: Args) -> Obje
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getattr(&object::local(&r#result, "result"), "context_records"),
-                &object::dict(vec![
-                    (object::str_("projections"), Object::Int(0)),
-                    (object::str_("checkpoints"), Object::Int(0)),
-                ]),
+                &object::getattr(
+                    &object::local(&r#result, "result"),
+                    "context_checkpoints_purged",
+                ),
+                &Object::Int(0),
             ),
             "unit/test_storage_maintenance.py:63",
             None,
@@ -648,11 +648,11 @@ fn r#test_maintenance_so_cria_schema_de_sessoes_no_banco_de_sessoes(__args: Args
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getattr(&object::local(&r#result, "result"), "context_records"),
-                &object::dict(vec![
-                    (object::str_("projections"), Object::Int(0)),
-                    (object::str_("checkpoints"), Object::Int(0)),
-                ]),
+                &object::getattr(
+                    &object::local(&r#result, "result"),
+                    "context_checkpoints_purged",
+                ),
+                &Object::Int(0),
             ),
             "unit/test_storage_maintenance.py:137",
             None,

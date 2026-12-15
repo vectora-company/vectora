@@ -49,6 +49,7 @@ from backend.vtypes.message import (
     VMessage,
     VMessageChunk,
     coerce_json_object,
+    merge_system_messages,
 )
 
 if TYPE_CHECKING:
@@ -154,22 +155,42 @@ def _to_openrouter_message(
     return saida
 
 
+def _prepend_pending_tool_images(
+    pending: list[JsonValue], content: JsonValue
+) -> JsonValue:
+    """Keep tool screenshots and the next user input in one chat turn."""
+    if isinstance(content, list):
+        return [*pending, *content]
+    if isinstance(content, str) and content:
+        return [*pending, {"type": "text", "text": content}]
+    return [*pending]
+
+
 def _to_openrouter_messages(
     messages: list[VMessage], accepted: AcceptedMedia | None = None
 ) -> list[JsonObject]:
     """Traduz o histórico e entrega imagens de ferramentas (screenshots).
 
+    Chat templates OpenAI-compatíveis recebem as instruções de sistema como
+    um único prefixo; o histórico de diálogo mantém a ordem e os papéis.
     Depois de cada sequência de mensagens de tool, as imagens que elas
     trouxeram seguem numa mensagem de usuário, o formato que o Chat
     Completions aceita para imagem.
     """
     saida: list[JsonObject] = []
+    messages = merge_system_messages(messages)
     pendentes: list[JsonValue] = []
     for msg in messages:
+        traduzida = _to_openrouter_message(msg, accepted)
         if msg.role != MessageRole.TOOL and pendentes:
-            saida.append({"role": "user", "content": pendentes})
+            if msg.role == MessageRole.USER:
+                traduzida["content"] = _prepend_pending_tool_images(
+                    pendentes, traduzida.get("content")
+                )
+            else:
+                saida.append({"role": "user", "content": pendentes})
             pendentes = []
-        saida.append(_to_openrouter_message(msg, accepted))
+        saida.append(traduzida)
         if msg.role == MessageRole.TOOL:
             imagens: list[JsonValue] = [
                 {"type": "image_url", "image_url": {"url": b.image_url}}
@@ -300,7 +321,6 @@ class OpenRouterChatClient:
         model: str,
         client: OpenRouterClient,
         *,
-        compact_system_prompt: bool = False,
         media_model_id: str | None = None,
     ) -> None:
         """Inicializa o estado da instância.
@@ -311,7 +331,6 @@ class OpenRouterChatClient:
         """
         self.model = model
         self.client = client
-        self.compact_system_prompt = compact_system_prompt
         self.media_model_id = media_model_id
 
     async def _accepted_media(self, messages: list[VMessage]) -> AcceptedMedia:
@@ -336,22 +355,8 @@ class OpenRouterChatClient:
         """Executa a operação  payload."""
         translated = _to_openrouter_messages(messages, accepted)
         body: JsonObject = {"model": self.model}
-        if self.compact_system_prompt:
-            from backend.llm.prompt_projection import compact_small_model_system_prompt
-
-            for message in translated:
-                content = message.get("content")
-                if message.get("role") == "system" and isinstance(content, str):
-                    message["content"] = compact_small_model_system_prompt(content)
-                    break
         if temperature is not None:
-            # Tiny local models often enter a deterministic repetition loop
-            # at temperature 0 when the prompt contains identity/tool rules.
-            # A small floor keeps coding deterministic enough while avoiding
-            # known repetition loops in tiny local models.
-            body["temperature"] = (
-                max(0.2, temperature) if self.compact_system_prompt else temperature
-            )
+            body["temperature"] = temperature
         if max_tokens is not None:
             body["max_tokens"] = max_tokens
         if tools:

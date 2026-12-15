@@ -1,21 +1,16 @@
 import { useSyncExternalStore } from "react";
 
-/**
- * Registro de threads cujo workspace já foi escolhido nesta navegação SPA.
- *
- * Uma sessão nova em modo Code precisa que o usuário escolha um workspace antes
- * de começar (em vez de herdar silenciosamente o workspace global persistido).
- * Quando o usuário confirma a escolha no modal de "Nova conversa", marcamos o id
- * aqui — assim a rota de sessão sabe que NÃO deve reabrir o seletor para esse id
- * (evita um loop, já que confirmar gera um id novo e marcado).
- *
- * TTL: entradas expiram após 5 minutos, espelhando o new-thread-registry, para
- * que um reload tardio não deixe a marcação presa para sempre.
- */
+/** Intenção de workspace escolhida para uma conversa nova. */
+export type WorkspaceChoice =
+  { kind: "existing"; workspaceId: string } | { kind: "create" };
+
+interface WorkspaceChoiceEntry {
+  choice: WorkspaceChoice;
+  selectedAt: number;
+}
 
 const TTL_MS = 5 * 60 * 1000;
-
-const chosen = new Map<string, number>();
+const choices = new Map<string, WorkspaceChoiceEntry>();
 const listeners = new Map<string, Set<() => void>>();
 const expiryTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
@@ -23,11 +18,7 @@ function notify(threadId: string): void {
   listeners.get(threadId)?.forEach((listener) => listener());
 }
 
-/**
- * Inscreve um consumidor nas mudanças de escolha e devolve a função de cancelamento.
- * A notificação é limitada ao `threadId` informado.
- */
-export function subscribeWorkspaceChosen(
+function subscribeWorkspaceChoice(
   threadId: string,
   listener: () => void,
 ): () => void {
@@ -40,17 +31,20 @@ export function subscribeWorkspaceChosen(
   };
 }
 
-/** Marca que o workspace desta thread já foi escolhido pelo usuário. */
-export function markWorkspaceChosen(threadId: string): void {
+/** Registra a escolha explícita como um único estado discriminado. */
+export function setWorkspaceChoice(
+  threadId: string,
+  choice: WorkspaceChoice,
+): void {
   const previousTimer = expiryTimers.get(threadId);
   if (previousTimer) clearTimeout(previousTimer);
-  const chosenAt = Date.now();
-  chosen.set(threadId, chosenAt);
+  const selectedAt = Date.now();
+  choices.set(threadId, { choice, selectedAt });
   expiryTimers.set(
     threadId,
     setTimeout(() => {
-      if (chosen.get(threadId) !== chosenAt) return;
-      chosen.delete(threadId);
+      if (choices.get(threadId)?.selectedAt !== selectedAt) return;
+      choices.delete(threadId);
       expiryTimers.delete(threadId);
       notify(threadId);
     }, TTL_MS + 1),
@@ -58,66 +52,43 @@ export function markWorkspaceChosen(threadId: string): void {
   notify(threadId);
 }
 
-/** Retorna true se o usuário já escolheu o workspace desta thread. */
-export function isWorkspaceChosen(threadId: string): boolean {
-  const at = chosen.get(threadId);
-  if (at === undefined) return false;
-  return Date.now() - at <= TTL_MS;
+/** Retorna a escolha enquanto a sessão nova ainda não foi confirmada pelo backend. */
+export function getWorkspaceChoice(
+  threadId: string,
+): WorkspaceChoice | undefined {
+  const entry = choices.get(threadId);
+  if (!entry) return undefined;
+  return Date.now() - entry.selectedAt <= TTL_MS ? entry.choice : undefined;
 }
 
-/** Remove a escolha e cancela o timer de expiração do thread. */
-export function clearWorkspaceChosen(threadId: string): void {
+/** Aplica a escolha explícita da conversa antes de considerar o workspace global. */
+export function workspaceIdForNewSession(
+  choice: WorkspaceChoice | undefined,
+  activeWorkspaceId: string | null,
+  chatMode: boolean,
+): string | undefined {
+  if (chatMode || choice?.kind === "create") return undefined;
+  if (choice?.kind === "existing") return choice.workspaceId;
+  return activeWorkspaceId ?? undefined;
+}
+
+export function hasWorkspaceChoice(threadId: string): boolean {
+  return getWorkspaceChoice(threadId) !== undefined;
+}
+
+/** Remove a escolha depois que o workspace foi associado à sessão. */
+export function confirmWorkspaceChoice(threadId: string): void {
   const timer = expiryTimers.get(threadId);
   if (timer) clearTimeout(timer);
   expiryTimers.delete(threadId);
-  chosen.delete(threadId);
+  choices.delete(threadId);
   notify(threadId);
 }
 
-/** Expõe a escolha de workspace de forma reativa para a UI. */
-export function useIsWorkspaceChosen(threadId: string): boolean {
+export function useHasWorkspaceChoice(threadId: string): boolean {
   return useSyncExternalStore(
-    (listener) => subscribeWorkspaceChosen(threadId, listener),
-    () => isWorkspaceChosen(threadId),
+    (listener) => subscribeWorkspaceChoice(threadId, listener),
+    () => hasWorkspaceChoice(threadId),
     () => false,
   );
-}
-
-/**
- * Sinal separado de `markWorkspaceChosen`: o usuário pediu explicitamente
- * "criar novo workspace para essa conversa" no modal (`onConfirm(null)`).
- * Sem isso, `use-stream-handler.ts` mandaria o `active_id` stale do
- * Zustand store (workspace de uma conversa anterior) como `workspace_id` da
- * request, e o backend nunca criaria o workspace dedicado pedido — ver
- * `ChatConfig.create_new_workspace` / `_resolve_workspace_id(force_new=...)`.
- */
-const createNew = new Map<string, number>();
-const createNewTimers = new Map<string, ReturnType<typeof setTimeout>>();
-
-export function markCreateNewWorkspace(threadId: string): void {
-  const previousTimer = createNewTimers.get(threadId);
-  if (previousTimer) clearTimeout(previousTimer);
-  const markedAt = Date.now();
-  createNew.set(threadId, markedAt);
-  createNewTimers.set(
-    threadId,
-    setTimeout(() => {
-      if (createNew.get(threadId) !== markedAt) return;
-      createNew.delete(threadId);
-      createNewTimers.delete(threadId);
-    }, TTL_MS + 1),
-  );
-}
-
-/** Consome o sinal (remove após ler) — vale só pro primeiro turno da
- * conversa; turnos seguintes já têm o workspace_id sincronizado de volta
- * (ver ThreadEvent.workspace_id + syncActiveLocal). */
-export function consumeCreateNewWorkspace(threadId: string): boolean {
-  const at = createNew.get(threadId);
-  const timer = createNewTimers.get(threadId);
-  if (timer) clearTimeout(timer);
-  createNewTimers.delete(threadId);
-  createNew.delete(threadId);
-  if (at === undefined) return false;
-  return Date.now() - at <= TTL_MS;
 }

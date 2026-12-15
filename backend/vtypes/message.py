@@ -9,6 +9,7 @@ persistence/native/session_store.py``) operam todos sobre ``VMessage``.
 from __future__ import annotations
 
 import logging
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Literal, NotRequired, TypedDict
@@ -259,6 +260,24 @@ class VMessage:
                 ],
                 is_error=True,
             )
+
+
+def merge_system_messages(messages: Sequence[VMessage]) -> list[VMessage]:
+    """Return one leading system prefix followed by the original dialogue."""
+    systems = [message for message in messages if message.role is MessageRole.SYSTEM]
+    if len(systems) <= 1:
+        return list(messages)
+
+    content: list[ContentBlock] = []
+    for message in systems:
+        if content and message.content:
+            content.append(ContentBlock(kind="text", text="\n\n"))
+        content.extend(message.content)
+
+    return [
+        VMessage(role=MessageRole.SYSTEM, content=content),
+        *(message for message in messages if message.role is not MessageRole.SYSTEM),
+    ]
 
 
 def text_message(role: MessageRole, text: str, *, name: str | None = None) -> VMessage:

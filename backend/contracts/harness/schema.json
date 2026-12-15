@@ -102,98 +102,6 @@
       "title": "CheckpointRef",
       "type": "object"
     },
-    "ContextProjection": {
-      "description": "Projeção versionada do contexto; nunca substitui o transcript canônico.",
-      "properties": {
-        "covered_from_sequence": {
-          "minimum": 0,
-          "title": "Covered From Sequence",
-          "type": "integer"
-        },
-        "covered_to_sequence": {
-          "minimum": 0,
-          "title": "Covered To Sequence",
-          "type": "integer"
-        },
-        "omitted_sequences": {
-          "items": {
-            "type": "integer"
-          },
-          "title": "Omitted Sequences",
-          "type": "array"
-        },
-        "pending_tool_calls": {
-          "items": {
-            "type": "string"
-          },
-          "title": "Pending Tool Calls",
-          "type": "array"
-        },
-        "preserved_approvals": {
-          "items": {
-            "type": "string"
-          },
-          "title": "Preserved Approvals",
-          "type": "array"
-        },
-        "preserved_decisions": {
-          "items": {
-            "type": "string"
-          },
-          "title": "Preserved Decisions",
-          "type": "array"
-        },
-        "preserved_errors": {
-          "items": {
-            "type": "string"
-          },
-          "title": "Preserved Errors",
-          "type": "array"
-        },
-        "projection_id": {
-          "minLength": 1,
-          "title": "Projection Id",
-          "type": "string"
-        },
-        "run_id": {
-          "minLength": 1,
-          "title": "Run Id",
-          "type": "string"
-        },
-        "source_hash": {
-          "pattern": "^[0-9a-f]{64}$",
-          "title": "Source Hash",
-          "type": "string"
-        },
-        "thread_id": {
-          "minLength": 1,
-          "title": "Thread Id",
-          "type": "string"
-        },
-        "tokens_after": {
-          "default": 0,
-          "minimum": 0,
-          "title": "Tokens After",
-          "type": "integer"
-        },
-        "tokens_before": {
-          "default": 0,
-          "minimum": 0,
-          "title": "Tokens Before",
-          "type": "integer"
-        }
-      },
-      "required": [
-        "projection_id",
-        "thread_id",
-        "run_id",
-        "source_hash",
-        "covered_from_sequence",
-        "covered_to_sequence"
-      ],
-      "title": "ContextProjection",
-      "type": "object"
-    },
     "MemoryRecord": {
       "description": "Fato recuperável com escopo e proveniência explícitos.",
       "properties": {
@@ -378,6 +286,6 @@
       "type": "object"
     }
   },
-  "description": "Contratos canônicos de artifacts, checkpoints, projections, memória e providers.",
+  "description": "Contratos canônicos de artifacts, checkpoints, memória e providers.",
   "title": "HarnessRuntimeContractBundle"
 }

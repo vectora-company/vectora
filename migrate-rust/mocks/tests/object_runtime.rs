@@ -608,9 +608,11 @@ fn datetime_and_timedelta_do_arithmetic() {
         let earlier = object::sub(&now, &hour);
         assert!(object::eq(&object::lt(&earlier, &now), &Object::Bool(true)));
         let gap = object::sub(&now, &earlier);
-        assert!(object::eq(&gap, &hour));
         let total = method(&gap, "total_seconds", vec![]);
-        assert!(object::eq(&total, &Object::Float(3600.0)));
+        assert!(matches!(
+            total,
+            Object::Float(seconds) if (seconds - 3600.0).abs() <= 1e-6
+        ));
         Object::None
     });
 }

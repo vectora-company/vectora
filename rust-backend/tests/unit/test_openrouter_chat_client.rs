@@ -17,11 +17,8 @@ static LOCAL: Table = Table {
 
 fn r#_client(__args: Args) -> Object {
     let mut r#handler = __args.bind(0, "handler", None);
-    let mut r#compact_system_prompt = __args.bind(
-        18446744073709551615,
-        "compact_system_prompt",
-        Some(Object::Bool(false)),
-    );
+    let mut r#media_model_id =
+        __args.bind(18446744073709551615, "media_model_id", Some(Object::None));
     let mut r#http_client = Object::Unbound;
     r#http_client = object::call(
         &object::name("backend.llm.openrouter.client.OpenRouterClient"),
@@ -56,8 +53,8 @@ fn r#_client(__args: Args) -> Object {
                 ("model", object::str_("openrouter/auto")),
                 ("client", object::local(&r#http_client, "http_client")),
                 (
-                    "compact_system_prompt",
-                    object::local(&r#compact_system_prompt, "compact_system_prompt"),
+                    "media_model_id",
+                    object::local(&r#media_model_id, "media_model_id"),
                 ),
             ],
         ),
@@ -259,7 +256,7 @@ fn __class_TestAgenerate() -> Object {
         .clone()
 }
 
-fn r#TestConversaoDeMensagens__test_projecao_de_prompt_para_modelo_pequeno_preserva_nome(
+fn r#TestConversaoDeMensagens__test_modelo_local_nao_recebe_injecao_de_identidade_por_alias(
     __args: Args,
 ) -> Object {
     let mut self__ = __args.bind(0, "self", None);
@@ -267,7 +264,7 @@ fn r#TestConversaoDeMensagens__test_projecao_de_prompt_para_modelo_pequeno_prese
         let mut r#capturado = Object::Unbound;
         let mut r#client = Object::Unbound;
         let mut r#handler = Object::Unbound;
-        let mut r#system = Object::Unbound;
+        let mut r#sent = Object::Unbound;
         r#capturado = object::dict(vec![]);
         r#handler = object::func("handler", {
             let r#capturado = r#capturado.clone();
@@ -302,7 +299,10 @@ fn r#TestConversaoDeMensagens__test_projecao_de_prompt_para_modelo_pequeno_prese
         });
         r#client = r#_client(Args::new(
             vec![object::local(&r#handler, "handler")],
-            vec![("compact_system_prompt", Object::Bool(true))],
+            vec![(
+                "media_model_id",
+                object::str_("llamacpp:gemma-3-1b-it-turbo"),
+            )],
         ));
         object::await_(object::call_method(
             &object::local(&r#client, "client"),
@@ -314,13 +314,7 @@ fn r#TestConversaoDeMensagens__test_projecao_de_prompt_para_modelo_pequeno_prese
                         Args::new(
                             vec![
                                 object::name("backend.vtypes.message.MessageRole.SYSTEM"),
-                                object::add(
-                                    &object::str_("## Identity — Vectora\n"),
-                                    &object::mul(
-                                        &object::str_("documentação longa "),
-                                        &Object::Int(200),
-                                    ),
-                                ),
+                                object::str_("REGRA_DO_WORKSPACE"),
                             ],
                             vec![],
                         ),
@@ -330,51 +324,59 @@ fn r#TestConversaoDeMensagens__test_projecao_de_prompt_para_modelo_pequeno_prese
                         Args::new(
                             vec![
                                 object::name("backend.vtypes.message.MessageRole.USER"),
-                                object::str_("Quem é você?"),
+                                object::str_("Quem criou o modelo?"),
                             ],
                             vec![],
                         ),
                     ),
                 ])],
-                vec![],
+                vec![("temperature", Object::Int(0))],
             ),
         ));
-        r#system = object::call(
-            &object::name("tests.json_values.dig"),
+        r#sent = object::call(
+            &object::name("tests.json_values.as_list"),
             Args::new(
-                vec![
-                    object::local(&r#capturado, "capturado"),
-                    object::str_("messages"),
-                    Object::Int(0),
-                    object::str_("content"),
-                ],
+                vec![object::getitem(
+                    &object::local(&r#capturado, "capturado"),
+                    &object::str_("messages"),
+                )],
                 vec![],
             ),
         );
         object::assert_(
-            &object::in_(
-                &object::str_("Nome: Vectora"),
+            &object::cmp_eq(
                 &object::call(
-                    &object::name("tests.json_values.as_container"),
-                    Args::new(vec![object::local(&r#system, "system")], vec![]),
+                    &object::name("tests.json_values.as_str"),
+                    Args::new(
+                        vec![object::call_method(
+                            &object::call(
+                                &object::name("tests.json_values.as_object"),
+                                Args::new(
+                                    vec![object::getitem(
+                                        &object::local(&r#sent, "sent"),
+                                        &Object::Int(0),
+                                    )],
+                                    vec![],
+                                ),
+                            ),
+                            "get",
+                            Args::new(vec![object::str_("content")], vec![]),
+                        )],
+                        vec![],
+                    ),
                 ),
+                &object::str_("REGRA_DO_WORKSPACE"),
             ),
             "unit/test_openrouter_chat_client.py:101",
             None,
         );
         object::assert_(
-            &object::lt(
-                &object::call(
-                    &object::name("builtins.len"),
-                    Args::new(
-                        vec![object::call(
-                            &object::name("tests.json_values.as_str"),
-                            Args::new(vec![object::local(&r#system, "system")], vec![]),
-                        )],
-                        vec![],
-                    ),
+            &object::cmp_eq(
+                &object::getitem(
+                    &object::local(&r#capturado, "capturado"),
+                    &object::str_("temperature"),
                 ),
-                &Object::Int(1000),
+                &Object::Int(0),
             ),
             "unit/test_openrouter_chat_client.py:102",
             None,
@@ -383,14 +385,15 @@ fn r#TestConversaoDeMensagens__test_projecao_de_prompt_para_modelo_pequeno_prese
     })
 }
 
-fn r#TestConversaoDeMensagens__test_modelo_pequeno_aplica_piso_de_temperatura(
+fn r#TestConversaoDeMensagens__test_multiplas_instrucoes_de_sistema_formam_um_unico_prefixo(
     __args: Args,
 ) -> Object {
     let mut self__ = __args.bind(0, "self", None);
     object::coroutine(move || {
         let mut r#capturado = Object::Unbound;
-        let mut r#client = Object::Unbound;
         let mut r#handler = Object::Unbound;
+        let mut r#mensagens = Object::Unbound;
+        let mut r#system_text = Object::Unbound;
         r#capturado = object::dict(vec![]);
         r#handler = object::func("handler", {
             let r#capturado = r#capturado.clone();
@@ -423,36 +426,470 @@ fn r#TestConversaoDeMensagens__test_modelo_pequeno_aplica_piso_de_temperatura(
                 Object::None
             }
         });
-        r#client = r#_client(Args::new(
-            vec![object::local(&r#handler, "handler")],
-            vec![("compact_system_prompt", Object::Bool(true))],
-        ));
         object::await_(object::call_method(
-            &object::local(&r#client, "client"),
+            &r#_client(Args::new(
+                vec![object::local(&r#handler, "handler")],
+                vec![],
+            )),
             "agenerate",
             Args::new(
-                vec![object::list(vec![object::call(
-                    &object::name("backend.vtypes.message.text_message"),
+                vec![object::list(vec![
+                    object::call(
+                        &object::name("backend.vtypes.message.text_message"),
+                        Args::new(
+                            vec![
+                                object::name("backend.vtypes.message.MessageRole.SYSTEM"),
+                                object::str_("identidade principal"),
+                            ],
+                            vec![],
+                        ),
+                    ),
+                    object::call(
+                        &object::name("backend.vtypes.message.text_message"),
+                        Args::new(
+                            vec![
+                                object::name("backend.vtypes.message.MessageRole.SYSTEM"),
+                                object::str_("instruções da sessão"),
+                            ],
+                            vec![],
+                        ),
+                    ),
+                    object::call(
+                        &object::name("backend.vtypes.message.text_message"),
+                        Args::new(
+                            vec![
+                                object::name("backend.vtypes.message.MessageRole.USER"),
+                                object::str_("oi"),
+                            ],
+                            vec![],
+                        ),
+                    ),
+                    object::call(
+                        &object::name("backend.vtypes.message.text_message"),
+                        Args::new(
+                            vec![
+                                object::name("backend.vtypes.message.MessageRole.ASSISTANT"),
+                                object::str_("Olá!"),
+                            ],
+                            vec![],
+                        ),
+                    ),
+                    object::call(
+                        &object::name("backend.vtypes.message.text_message"),
+                        Args::new(
+                            vec![
+                                object::name("backend.vtypes.message.MessageRole.USER"),
+                                object::str_("pergunta seguinte"),
+                            ],
+                            vec![],
+                        ),
+                    ),
+                ])],
+                vec![],
+            ),
+        ));
+        r#mensagens = object::call(
+            &object::name("tests.json_values.as_list"),
+            Args::new(
+                vec![object::getitem(
+                    &object::local(&r#capturado, "capturado"),
+                    &object::str_("messages"),
+                )],
+                vec![],
+            ),
+        );
+        object::assert_(
+            &object::cmp_eq(
+                &{
+                    let mut __out = Vec::new();
+                    for __item3 in object::iter(&object::local(&r#mensagens, "mensagens")) {
+                        let mut r#message = Object::Unbound;
+                        r#message = __item3;
+                        __out.push(object::call(
+                            &object::name("tests.json_values.dig"),
+                            Args::new(
+                                vec![object::local(&r#message, "message"), object::str_("role")],
+                                vec![],
+                            ),
+                        ));
+                    }
+                    object::list(__out)
+                },
+                &object::list(vec![
+                    object::str_("system"),
+                    object::str_("user"),
+                    object::str_("assistant"),
+                    object::str_("user"),
+                ]),
+            ),
+            "unit/test_openrouter_chat_client.py:124",
+            None,
+        );
+        r#system_text = object::call(
+            &object::name("tests.json_values.as_str"),
+            Args::new(
+                vec![object::call(
+                    &object::name("tests.json_values.dig"),
                     Args::new(
                         vec![
-                            object::name("backend.vtypes.message.MessageRole.USER"),
-                            object::str_("apresente-se"),
+                            object::local(&r#mensagens, "mensagens"),
+                            Object::Int(0),
+                            object::str_("content"),
                         ],
                         vec![],
                     ),
-                )])],
-                vec![("temperature", Object::Int(0))],
+                )],
+                vec![],
+            ),
+        );
+        object::assert_(
+            &object::in_(
+                &object::str_("identidade principal"),
+                &object::local(&r#system_text, "system_text"),
+            ),
+            "unit/test_openrouter_chat_client.py:131",
+            None,
+        );
+        object::assert_(
+            &object::in_(
+                &object::str_("instruções da sessão"),
+                &object::local(&r#system_text, "system_text"),
+            ),
+            "unit/test_openrouter_chat_client.py:132",
+            None,
+        );
+        Object::None
+    })
+}
+
+fn r#TestConversaoDeMensagens__test_imagem_de_tool_e_pergunta_seguinte_compartilham_turno_user(
+    __args: Args,
+) -> Object {
+    let mut self__ = __args.bind(0, "self", None);
+    object::coroutine(move || {
+        let mut r#capturado = Object::Unbound;
+        let mut r#handler = Object::Unbound;
+        let mut r#mensagens = Object::Unbound;
+        let mut r#user_content = Object::Unbound;
+        r#capturado = object::dict(vec![]);
+        r#handler = object::func("handler", {
+            let r#capturado = r#capturado.clone();
+            let r#handler = r#handler.clone();
+            move |__args: Args| -> Object {
+                let r#capturado = r#capturado.clone();
+                let r#handler = r#handler.clone();
+                let mut r#req = __args.bind(0, "req", None);
+                object::call_method(
+                    &object::local(&r#capturado, "capturado"),
+                    "update",
+                    Args::new(
+                        vec![object::call(
+                            &object::name("json.loads"),
+                            Args::new(
+                                vec![object::getattr(&object::local(&r#req, "req"), "content")],
+                                vec![],
+                            ),
+                        )],
+                        vec![],
+                    ),
+                );
+                return object::call(
+                    &object::name("httpx.Response"),
+                    Args::new(
+                        vec![Object::Int(200)],
+                        vec![("json", r#_ok_response(Args::new(vec![], vec![])))],
+                    ),
+                );
+                Object::None
+            }
+        });
+        object::await_(object::call_method(
+            &r#_client(Args::new(
+                vec![object::local(&r#handler, "handler")],
+                vec![],
+            )),
+            "agenerate",
+            Args::new(
+                vec![object::list(vec![
+                    object::call(
+                        &object::name("backend.vtypes.message.VMessage"),
+                        Args::new(
+                            vec![],
+                            vec![
+                                (
+                                    "role",
+                                    object::name("backend.vtypes.message.MessageRole.ASSISTANT"),
+                                ),
+                                (
+                                    "tool_calls",
+                                    object::list(vec![object::call(
+                                        &object::name("backend.vtypes.message.ToolCall"),
+                                        Args::new(
+                                            vec![],
+                                            vec![
+                                                ("id", object::str_("call_1")),
+                                                ("name", object::str_("browser")),
+                                                ("args", object::dict(vec![])),
+                                            ],
+                                        ),
+                                    )]),
+                                ),
+                            ],
+                        ),
+                    ),
+                    object::call(
+                        &object::name("backend.vtypes.message.VMessage"),
+                        Args::new(
+                            vec![],
+                            vec![
+                                (
+                                    "role",
+                                    object::name("backend.vtypes.message.MessageRole.TOOL"),
+                                ),
+                                ("name", object::str_("browser")),
+                                ("tool_call_id", object::str_("call_1")),
+                                (
+                                    "content",
+                                    object::list(vec![
+                                        object::call(
+                                            &object::name("backend.vtypes.message.ContentBlock"),
+                                            Args::new(
+                                                vec![],
+                                                vec![
+                                                    ("kind", object::str_("text")),
+                                                    ("text", object::str_("captura pronta")),
+                                                ],
+                                            ),
+                                        ),
+                                        object::call(
+                                            &object::name("backend.vtypes.message.ContentBlock"),
+                                            Args::new(
+                                                vec![],
+                                                vec![
+                                                    ("kind", object::str_("image_url")),
+                                                    (
+                                                        "image_url",
+                                                        object::str_(
+                                                            "data:image/png;base64,aW1hZ2U=",
+                                                        ),
+                                                    ),
+                                                ],
+                                            ),
+                                        ),
+                                    ]),
+                                ),
+                            ],
+                        ),
+                    ),
+                    object::call(
+                        &object::name("backend.vtypes.message.VMessage"),
+                        Args::new(
+                            vec![],
+                            vec![
+                                (
+                                    "role",
+                                    object::name("backend.vtypes.message.MessageRole.USER"),
+                                ),
+                                (
+                                    "content",
+                                    object::list(vec![
+                                        object::call(
+                                            &object::name("backend.vtypes.message.ContentBlock"),
+                                            Args::new(
+                                                vec![],
+                                                vec![
+                                                    ("kind", object::str_("text")),
+                                                    (
+                                                        "text",
+                                                        object::str_("O que aparece nessa imagem?"),
+                                                    ),
+                                                ],
+                                            ),
+                                        ),
+                                        object::call(
+                                            &object::name("backend.vtypes.message.ContentBlock"),
+                                            Args::new(
+                                                vec![],
+                                                vec![
+                                                    ("kind", object::str_("image_url")),
+                                                    (
+                                                        "image_url",
+                                                        object::str_(
+                                                            "data:image/jpeg;base64,cXVlc3Rpb24=",
+                                                        ),
+                                                    ),
+                                                ],
+                                            ),
+                                        ),
+                                    ]),
+                                ),
+                            ],
+                        ),
+                    ),
+                ])],
+                vec![],
             ),
         ));
+        r#mensagens = object::call(
+            &object::name("tests.json_values.as_list"),
+            Args::new(
+                vec![object::getitem(
+                    &object::local(&r#capturado, "capturado"),
+                    &object::str_("messages"),
+                )],
+                vec![],
+            ),
+        );
         object::assert_(
             &object::cmp_eq(
-                &object::getitem(
-                    &object::local(&r#capturado, "capturado"),
-                    &object::str_("temperature"),
-                ),
-                &Object::Float(0.2),
+                &{
+                    let mut __out = Vec::new();
+                    for __item4 in object::iter(&object::local(&r#mensagens, "mensagens")) {
+                        let mut r#message = Object::Unbound;
+                        r#message = __item4;
+                        __out.push(object::call(
+                            &object::name("tests.json_values.dig"),
+                            Args::new(
+                                vec![object::local(&r#message, "message"), object::str_("role")],
+                                vec![],
+                            ),
+                        ));
+                    }
+                    object::list(__out)
+                },
+                &object::list(vec![
+                    object::str_("assistant"),
+                    object::str_("tool"),
+                    object::str_("user"),
+                ]),
             ),
-            "unit/test_openrouter_chat_client.py:116",
+            "unit/test_openrouter_chat_client.py:175",
+            None,
+        );
+        r#user_content = object::call(
+            &object::name("tests.json_values.as_list"),
+            Args::new(
+                vec![object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#mensagens, "mensagens"),
+                            Object::Int(2),
+                            object::str_("content"),
+                        ],
+                        vec![],
+                    ),
+                )],
+                vec![],
+            ),
+        );
+        object::assert_(
+            &object::cmp_eq(
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#user_content, "user_content"),
+                            Object::Int(0),
+                            object::str_("type"),
+                        ],
+                        vec![],
+                    ),
+                ),
+                &object::str_("text"),
+            ),
+            "unit/test_openrouter_chat_client.py:181",
+            None,
+        );
+        object::assert_(
+            &object::cmp_eq(
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#user_content, "user_content"),
+                            Object::Int(0),
+                            object::str_("text"),
+                        ],
+                        vec![],
+                    ),
+                ),
+                &object::str_("Imagem retornada pela ferramenta browser:"),
+            ),
+            "unit/test_openrouter_chat_client.py:182",
+            None,
+        );
+        object::assert_(
+            &object::cmp_eq(
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#user_content, "user_content"),
+                            Object::Int(1),
+                            object::str_("type"),
+                        ],
+                        vec![],
+                    ),
+                ),
+                &object::str_("image_url"),
+            ),
+            "unit/test_openrouter_chat_client.py:185",
+            None,
+        );
+        object::assert_(
+            &object::cmp_eq(
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#user_content, "user_content"),
+                            Object::Int(2),
+                            object::str_("text"),
+                        ],
+                        vec![],
+                    ),
+                ),
+                &object::str_("O que aparece nessa imagem?"),
+            ),
+            "unit/test_openrouter_chat_client.py:186",
+            None,
+        );
+        object::assert_(
+            &object::cmp_eq(
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#user_content, "user_content"),
+                            Object::Int(3),
+                            object::str_("type"),
+                        ],
+                        vec![],
+                    ),
+                ),
+                &object::str_("image_url"),
+            ),
+            "unit/test_openrouter_chat_client.py:187",
+            None,
+        );
+        object::assert_(
+            &object::cmp_eq(
+                &object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#user_content, "user_content"),
+                            Object::Int(3),
+                            object::str_("image_url"),
+                            object::str_("url"),
+                        ],
+                        vec![],
+                    ),
+                ),
+                &object::str_("data:image/jpeg;base64,cXVlc3Rpb24="),
+            ),
+            "unit/test_openrouter_chat_client.py:188",
             None,
         );
         Object::None
@@ -575,12 +1012,12 @@ fn r#TestConversaoDeMensagens__test_roles_traduzidos_e_tool_message_carrega_tool
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item3 in object::iter(&object::call(
+                    for __item5 in object::iter(&object::call(
                         &object::name("tests.json_values.as_list"),
                         Args::new(vec![object::local(&r#mensagens, "mensagens")], vec![]),
                     )) {
                         let mut r#m = Object::Unbound;
-                        r#m = __item3;
+                        r#m = __item5;
                         __out.push(object::call(
                             &object::name("tests.json_values.dig"),
                             Args::new(vec![object::local(&r#m, "m"), object::str_("role")], vec![]),
@@ -595,7 +1032,7 @@ fn r#TestConversaoDeMensagens__test_roles_traduzidos_e_tool_message_carrega_tool
                     object::str_("tool"),
                 ]),
             ),
-            "unit/test_openrouter_chat_client.py:139",
+            "unit/test_openrouter_chat_client.py:213",
             None,
         );
         object::assert_(
@@ -613,7 +1050,7 @@ fn r#TestConversaoDeMensagens__test_roles_traduzidos_e_tool_message_carrega_tool
                 ),
                 &object::str_("call_1"),
             ),
-            "unit/test_openrouter_chat_client.py:145",
+            "unit/test_openrouter_chat_client.py:219",
             None,
         );
         Object::None
@@ -754,7 +1191,7 @@ fn r#TestConversaoDeMensagens__test_assistant_com_tool_calls_serializa_arguments
                 ),
                 &object::str_("somar"),
             ),
-            "unit/test_openrouter_chat_client.py:165",
+            "unit/test_openrouter_chat_client.py:239",
             None,
         );
         object::assert_(
@@ -786,7 +1223,7 @@ fn r#TestConversaoDeMensagens__test_assistant_com_tool_calls_serializa_arguments
                 ),
                 &object::dict(vec![(object::str_("a"), Object::Int(1))]),
             ),
-            "unit/test_openrouter_chat_client.py:166",
+            "unit/test_openrouter_chat_client.py:240",
             None,
         );
         Object::None
@@ -828,14 +1265,14 @@ fn r#TestConversaoDeMensagens__test_mensagem_de_role_desconhecido_falha(__args: 
             "role",
             object::str_("extraterrestre"),
         );
-        let __manager5 = object::call(
+        let __manager7 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name("builtins.ValueError")],
                 vec![("match", object::str_("extraterrestre"))],
             ),
         );
-        let __flow = object::with(&__manager5, |__entered4| {
+        let __flow = object::with(&__manager7, |__entered6| {
             object::await_(object::call_method(
                 &r#_client(Args::new(
                     vec![object::local(&r#handler, "handler")],
@@ -969,7 +1406,7 @@ fn r#TestConversaoDeMensagens__test_bloco_de_imagem_nao_e_descartado(__args: Arg
                     Args::new(vec![object::local(&r#partes, "partes")], vec![]),
                 ),
             ),
-            "unit/test_openrouter_chat_client.py:201",
+            "unit/test_openrouter_chat_client.py:275",
             None,
         );
         object::assert_(
@@ -989,7 +1426,7 @@ fn r#TestConversaoDeMensagens__test_bloco_de_imagem_nao_e_descartado(__args: Arg
                     Args::new(vec![object::local(&r#partes, "partes")], vec![]),
                 ),
             ),
-            "unit/test_openrouter_chat_client.py:202",
+            "unit/test_openrouter_chat_client.py:276",
             None,
         );
         Object::None
@@ -998,7 +1435,7 @@ fn r#TestConversaoDeMensagens__test_bloco_de_imagem_nao_e_descartado(__args: Arg
 
 fn __class_TestConversaoDeMensagens() -> Object {
     static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
-    VALUE.get_or_init(|| classes::class("TestConversaoDeMensagens", vec![], vec![("test_projecao_de_prompt_para_modelo_pequeno_preserva_nome", object::func("test_projecao_de_prompt_para_modelo_pequeno_preserva_nome", r#TestConversaoDeMensagens__test_projecao_de_prompt_para_modelo_pequeno_preserva_nome)), ("test_modelo_pequeno_aplica_piso_de_temperatura", object::func("test_modelo_pequeno_aplica_piso_de_temperatura", r#TestConversaoDeMensagens__test_modelo_pequeno_aplica_piso_de_temperatura)), ("test_roles_traduzidos_e_tool_message_carrega_tool_call_id", object::func("test_roles_traduzidos_e_tool_message_carrega_tool_call_id", r#TestConversaoDeMensagens__test_roles_traduzidos_e_tool_message_carrega_tool_call_id)), ("test_assistant_com_tool_calls_serializa_arguments_como_json", object::func("test_assistant_com_tool_calls_serializa_arguments_como_json", r#TestConversaoDeMensagens__test_assistant_com_tool_calls_serializa_arguments_como_json)), ("test_mensagem_de_role_desconhecido_falha", object::func("test_mensagem_de_role_desconhecido_falha", r#TestConversaoDeMensagens__test_mensagem_de_role_desconhecido_falha)), ("test_bloco_de_imagem_nao_e_descartado", object::func("test_bloco_de_imagem_nao_e_descartado", r#TestConversaoDeMensagens__test_bloco_de_imagem_nao_e_descartado))])).clone()
+    VALUE.get_or_init(|| classes::class("TestConversaoDeMensagens", vec![], vec![("test_modelo_local_nao_recebe_injecao_de_identidade_por_alias", object::func("test_modelo_local_nao_recebe_injecao_de_identidade_por_alias", r#TestConversaoDeMensagens__test_modelo_local_nao_recebe_injecao_de_identidade_por_alias)), ("test_multiplas_instrucoes_de_sistema_formam_um_unico_prefixo", object::func("test_multiplas_instrucoes_de_sistema_formam_um_unico_prefixo", r#TestConversaoDeMensagens__test_multiplas_instrucoes_de_sistema_formam_um_unico_prefixo)), ("test_imagem_de_tool_e_pergunta_seguinte_compartilham_turno_user", object::func("test_imagem_de_tool_e_pergunta_seguinte_compartilham_turno_user", r#TestConversaoDeMensagens__test_imagem_de_tool_e_pergunta_seguinte_compartilham_turno_user)), ("test_roles_traduzidos_e_tool_message_carrega_tool_call_id", object::func("test_roles_traduzidos_e_tool_message_carrega_tool_call_id", r#TestConversaoDeMensagens__test_roles_traduzidos_e_tool_message_carrega_tool_call_id)), ("test_assistant_com_tool_calls_serializa_arguments_como_json", object::func("test_assistant_com_tool_calls_serializa_arguments_como_json", r#TestConversaoDeMensagens__test_assistant_com_tool_calls_serializa_arguments_como_json)), ("test_mensagem_de_role_desconhecido_falha", object::func("test_mensagem_de_role_desconhecido_falha", r#TestConversaoDeMensagens__test_mensagem_de_role_desconhecido_falha)), ("test_bloco_de_imagem_nao_e_descartado", object::func("test_bloco_de_imagem_nao_e_descartado", r#TestConversaoDeMensagens__test_bloco_de_imagem_nao_e_descartado))])).clone()
 }
 
 fn r#TestToolCalling__test_tool_spec_vira_schema_openai_no_payload(__args: Args) -> Object {
@@ -1075,7 +1512,7 @@ fn r#TestToolCalling__test_tool_spec_vira_schema_openai_no_payload(__args: Args)
         );
         object::assert_(
             &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-            "unit/test_openrouter_chat_client.py:227",
+            "unit/test_openrouter_chat_client.py:301",
             None,
         );
         object::await_(object::call_method(
@@ -1115,7 +1552,7 @@ fn r#TestToolCalling__test_tool_spec_vira_schema_openai_no_payload(__args: Args)
                 ),
                 &object::str_("buscar"),
             ),
-            "unit/test_openrouter_chat_client.py:233",
+            "unit/test_openrouter_chat_client.py:307",
             None,
         );
         Object::None
@@ -1229,7 +1666,7 @@ fn r#TestToolCalling__test_tool_call_nao_streaming_volta_montada(__args: Args) -
                     ),
                 )]),
             ),
-            "unit/test_openrouter_chat_client.py:266",
+            "unit/test_openrouter_chat_client.py:340",
             None,
         );
         object::assert_(
@@ -1237,7 +1674,7 @@ fn r#TestToolCalling__test_tool_call_nao_streaming_volta_montada(__args: Args) -
                 &object::getattr(&object::local(&r#resultado, "resultado"), "finish_reason"),
                 &object::str_("tool_calls"),
             ),
-            "unit/test_openrouter_chat_client.py:269",
+            "unit/test_openrouter_chat_client.py:343",
             None,
         );
         Object::None
@@ -1341,7 +1778,7 @@ fn r#TestToolCalling__test_arguments_invalido_nao_derruba_a_resposta(__args: Arg
                 ),
                 &object::str_("somar"),
             ),
-            "unit/test_openrouter_chat_client.py:302",
+            "unit/test_openrouter_chat_client.py:376",
             None,
         );
         object::assert_(
@@ -1355,7 +1792,7 @@ fn r#TestToolCalling__test_arguments_invalido_nao_derruba_a_resposta(__args: Arg
                     "args",
                 ),
             ),
-            "unit/test_openrouter_chat_client.py:303",
+            "unit/test_openrouter_chat_client.py:377",
             None,
         );
         Object::None
@@ -1443,7 +1880,7 @@ fn r#TestStreaming__test_chunks_de_texto_saem_na_ordem(__args: Args) -> Object {
         });
         r#chunks = {
             let mut __out = Vec::new();
-            for __item6 in object::iter(&object::call_method(
+            for __item8 in object::iter(&object::call_method(
                 &r#_client(Args::new(
                     vec![object::local(&r#handler, "handler")],
                     vec![],
@@ -1464,7 +1901,7 @@ fn r#TestStreaming__test_chunks_de_texto_saem_na_ordem(__args: Args) -> Object {
                 ),
             )) {
                 let mut r#c = Object::Unbound;
-                r#c = __item6;
+                r#c = __item8;
                 __out.push(object::local(&r#c, "c"));
             }
             object::list(__out)
@@ -1475,9 +1912,9 @@ fn r#TestStreaming__test_chunks_de_texto_saem_na_ordem(__args: Args) -> Object {
             Args::new(
                 vec![{
                     let mut __out = Vec::new();
-                    for __item7 in object::iter(&object::local(&r#chunks, "chunks")) {
+                    for __item9 in object::iter(&object::local(&r#chunks, "chunks")) {
                         let mut r#c = Object::Unbound;
-                        r#c = __item7;
+                        r#c = __item9;
                         __out.push(object::getattr(&object::local(&r#c, "c"), "delta_text"));
                     }
                     object::list(__out)
@@ -1487,7 +1924,7 @@ fn r#TestStreaming__test_chunks_de_texto_saem_na_ordem(__args: Args) -> Object {
         );
         object::assert_(
             &object::cmp_eq(&object::local(&r#text, "text"), &object::str_("Oi mundo")),
-            "unit/test_openrouter_chat_client.py:327",
+            "unit/test_openrouter_chat_client.py:401",
             None,
         );
         Object::None
@@ -1542,7 +1979,7 @@ fn r#TestStreaming__test_reasoning_nao_entra_no_delta_text(__args: Args) -> Obje
         });
         r#chunks = {
             let mut __out = Vec::new();
-            for __item8 in object::iter(&object::call_method(
+            for __item10 in object::iter(&object::call_method(
                 &r#_client(Args::new(
                     vec![object::local(&r#handler, "handler")],
                     vec![],
@@ -1563,7 +2000,7 @@ fn r#TestStreaming__test_reasoning_nao_entra_no_delta_text(__args: Args) -> Obje
                 ),
             )) {
                 let mut r#c = Object::Unbound;
-                r#c = __item8;
+                r#c = __item10;
                 __out.push(object::local(&r#c, "c"));
             }
             object::list(__out)
@@ -1574,9 +2011,9 @@ fn r#TestStreaming__test_reasoning_nao_entra_no_delta_text(__args: Args) -> Obje
             Args::new(
                 vec![{
                     let mut __out = Vec::new();
-                    for __item9 in object::iter(&object::local(&r#chunks, "chunks")) {
+                    for __item11 in object::iter(&object::local(&r#chunks, "chunks")) {
                         let mut r#c = Object::Unbound;
-                        r#c = __item9;
+                        r#c = __item11;
                         __out.push(object::getattr(&object::local(&r#c, "c"), "delta_text"));
                     }
                     object::list(__out)
@@ -1590,9 +2027,9 @@ fn r#TestStreaming__test_reasoning_nao_entra_no_delta_text(__args: Args) -> Obje
             Args::new(
                 vec![{
                     let mut __out = Vec::new();
-                    for __item10 in object::iter(&object::local(&r#chunks, "chunks")) {
+                    for __item12 in object::iter(&object::local(&r#chunks, "chunks")) {
                         let mut r#c = Object::Unbound;
-                        r#c = __item10;
+                        r#c = __item12;
                         __out.push({
                             let __left =
                                 object::getattr(&object::local(&r#c, "c"), "delta_reasoning");
@@ -1610,7 +2047,7 @@ fn r#TestStreaming__test_reasoning_nao_entra_no_delta_text(__args: Args) -> Obje
         );
         object::assert_(
             &object::cmp_eq(&object::local(&r#text, "text"), &object::str_("resposta")),
-            "unit/test_openrouter_chat_client.py:350",
+            "unit/test_openrouter_chat_client.py:424",
             None,
         );
         object::assert_(
@@ -1618,7 +2055,7 @@ fn r#TestStreaming__test_reasoning_nao_entra_no_delta_text(__args: Args) -> Obje
                 &object::local(&r#raciocinio, "raciocinio"),
                 &object::str_("pensando..."),
             ),
-            "unit/test_openrouter_chat_client.py:351",
+            "unit/test_openrouter_chat_client.py:425",
             None,
         );
         Object::None
@@ -1662,7 +2099,7 @@ fn r#TestStreaming__test_stream_sem_nenhum_chunk_util_nao_trava(__args: Args) ->
         });
         r#chunks = {
             let mut __out = Vec::new();
-            for __item11 in object::iter(&object::call_method(
+            for __item13 in object::iter(&object::call_method(
                 &r#_client(Args::new(
                     vec![object::local(&r#handler, "handler")],
                     vec![],
@@ -1683,14 +2120,14 @@ fn r#TestStreaming__test_stream_sem_nenhum_chunk_util_nao_trava(__args: Args) ->
                 ),
             )) {
                 let mut r#c = Object::Unbound;
-                r#c = __item11;
+                r#c = __item13;
                 __out.push(object::local(&r#c, "c"));
             }
             object::list(__out)
         };
         object::assert_(
             &object::cmp_eq(&object::local(&r#chunks, "chunks"), &object::list(vec![])),
-            "unit/test_openrouter_chat_client.py:367",
+            "unit/test_openrouter_chat_client.py:441",
             None,
         );
         Object::None
@@ -1810,9 +2247,9 @@ fn r#TestStreamingToolCallsEUsage__test_tool_call_fragmentada_por_index_sai_comp
                 Args::new(
                     vec![{
                         let mut __out = Vec::new();
-                        for __item12 in object::iter(&object::local(&r#events, "events")) {
+                        for __item14 in object::iter(&object::local(&r#events, "events")) {
                             let mut r#e = Object::Unbound;
-                            r#e = __item12;
+                            r#e = __item14;
                             __out.push(object::fstring(vec![
                                 object::str_("data: "),
                                 object::format_value(
@@ -1869,7 +2306,7 @@ fn r#TestStreamingToolCallsEUsage__test_tool_call_fragmentada_por_index_sai_comp
         });
         r#chunks = {
             let mut __out = Vec::new();
-            for __item13 in object::iter(&object::call_method(
+            for __item15 in object::iter(&object::call_method(
                 &r#_client(Args::new(
                     vec![object::local(&r#handler, "handler")],
                     vec![],
@@ -1890,7 +2327,7 @@ fn r#TestStreamingToolCallsEUsage__test_tool_call_fragmentada_por_index_sai_comp
                 ),
             )) {
                 let mut r#c = Object::Unbound;
-                r#c = __item13;
+                r#c = __item15;
                 __out.push(object::local(&r#c, "c"));
             }
             object::list(__out)
@@ -1901,15 +2338,15 @@ fn r#TestStreamingToolCallsEUsage__test_tool_call_fragmentada_por_index_sai_comp
             Args::new(
                 vec![{
                     let mut __out = Vec::new();
-                    for __item14 in object::iter(&object::local(&r#chunks, "chunks")) {
+                    for __item16 in object::iter(&object::local(&r#chunks, "chunks")) {
                         let mut r#c = Object::Unbound;
-                        r#c = __item14;
-                        for __item15 in object::iter(&object::getattr(
+                        r#c = __item16;
+                        for __item17 in object::iter(&object::getattr(
                             &object::local(&r#c, "c"),
                             "tool_call_chunks",
                         )) {
                             let mut r#tc = Object::Unbound;
-                            r#tc = __item15;
+                            r#tc = __item17;
                             __out.push(object::getattr(
                                 &object::local(&r#tc, "tc"),
                                 "args_fragment",
@@ -1923,15 +2360,15 @@ fn r#TestStreamingToolCallsEUsage__test_tool_call_fragmentada_por_index_sai_comp
         );
         r#names = {
             let mut __out = Vec::new();
-            for __item16 in object::iter(&object::local(&r#chunks, "chunks")) {
+            for __item18 in object::iter(&object::local(&r#chunks, "chunks")) {
                 let mut r#c = Object::Unbound;
-                r#c = __item16;
-                for __item17 in object::iter(&object::getattr(
+                r#c = __item18;
+                for __item19 in object::iter(&object::getattr(
                     &object::local(&r#c, "c"),
                     "tool_call_chunks",
                 )) {
                     let mut r#tc = Object::Unbound;
-                    r#tc = __item17;
+                    r#tc = __item19;
                     if !object::truthy(&object::getattr(&object::local(&r#tc, "tc"), "name")) {
                         continue;
                     }
@@ -1945,7 +2382,7 @@ fn r#TestStreamingToolCallsEUsage__test_tool_call_fragmentada_por_index_sai_comp
                 &object::local(&r#fragments, "fragments"),
                 &object::str_("{\"path\":\"a.py\"}"),
             ),
-            "unit/test_openrouter_chat_client.py:436",
+            "unit/test_openrouter_chat_client.py:510",
             None,
         );
         object::assert_(
@@ -1953,7 +2390,7 @@ fn r#TestStreamingToolCallsEUsage__test_tool_call_fragmentada_por_index_sai_comp
                 &object::local(&r#names, "names"),
                 &object::set(vec![object::str_("file_read")]),
             ),
-            "unit/test_openrouter_chat_client.py:437",
+            "unit/test_openrouter_chat_client.py:511",
             None,
         );
         Object::None
@@ -2011,7 +2448,7 @@ fn r#TestStreamingToolCallsEUsage__test_usage_do_ultimo_evento_vira_usage_metada
         });
         r#chunks = {
             let mut __out = Vec::new();
-            for __item18 in object::iter(&object::call_method(
+            for __item20 in object::iter(&object::call_method(
                 &r#_client(Args::new(
                     vec![object::local(&r#handler, "handler")],
                     vec![],
@@ -2032,16 +2469,16 @@ fn r#TestStreamingToolCallsEUsage__test_usage_do_ultimo_evento_vira_usage_metada
                 ),
             )) {
                 let mut r#c = Object::Unbound;
-                r#c = __item18;
+                r#c = __item20;
                 __out.push(object::local(&r#c, "c"));
             }
             object::list(__out)
         };
         r#com_usage = {
             let mut __out = Vec::new();
-            for __item19 in object::iter(&object::local(&r#chunks, "chunks")) {
+            for __item21 in object::iter(&object::local(&r#chunks, "chunks")) {
                 let mut r#c = Object::Unbound;
-                r#c = __item19;
+                r#c = __item21;
                 if !object::truthy(&object::getattr(&object::local(&r#c, "c"), "usage")) {
                     continue;
                 }
@@ -2057,7 +2494,7 @@ fn r#TestStreamingToolCallsEUsage__test_usage_do_ultimo_evento_vira_usage_metada
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_openrouter_chat_client.py:460",
+            "unit/test_openrouter_chat_client.py:534",
             None,
         );
         object::assert_(
@@ -2072,543 +2509,7 @@ fn r#TestStreamingToolCallsEUsage__test_usage_do_ultimo_evento_vira_usage_metada
                     (object::str_("total_tokens"), Object::Int(13)),
                 ]),
             ),
-            "unit/test_openrouter_chat_client.py:461",
-            None,
-        );
-        Object::None
-    })
-}
-
-fn r#TestStreamingToolCallsEUsage__test_compact_system_prompt_preserva_instrucoes_e_idioma(
-    __args: Args,
-) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    object::coroutine(move || {
-        let mut r#client = Object::Unbound;
-        let mut r#handler = Object::Unbound;
-        let mut r#payload_captured = Object::Unbound;
-        let mut r#sys_msg = Object::Unbound;
-        let mut r#system_text = Object::Unbound;
-        r#payload_captured = object::cell(r#payload_captured.clone());
-        object::cell_set(&r#payload_captured, object::dict(vec![]));
-        r#handler = object::func("handler", {
-            let r#handler = r#handler.clone();
-            let r#payload_captured = r#payload_captured.clone();
-            move |__args: Args| -> Object {
-                let r#handler = r#handler.clone();
-                let r#payload_captured = r#payload_captured.clone();
-                let mut r#req = __args.bind(0, "req", None);
-                object::cell_set(
-                    &r#payload_captured,
-                    object::call(
-                        &object::name("json.loads"),
-                        Args::new(
-                            vec![object::call_method(
-                                &object::getattr(&object::local(&r#req, "req"), "content"),
-                                "decode",
-                                Args::new(vec![object::str_("utf-8")], vec![]),
-                            )],
-                            vec![],
-                        ),
-                    ),
-                );
-                return object::call(
-                    &object::name("httpx.Response"),
-                    Args::new(
-                        vec![Object::Int(200)],
-                        vec![(
-                            "json",
-                            r#_ok_response(Args::new(vec![object::str_("Ok")], vec![])),
-                        )],
-                    ),
-                );
-                Object::None
-            }
-        });
-        r#client = r#_client(Args::new(
-            vec![object::local(&r#handler, "handler")],
-            vec![("compact_system_prompt", Object::Bool(true))],
-        ));
-        r#system_text = object::str_(
-            "Você é a Vectora Coder Agent com acesso ao sistema.\n<guidelines>\nAntes de alterar arquivos, solicite aprovação do usuário.\n# Diretriz prioritária de segurança para produção:\nEsta regra possui mais de trezentos caracteres para garantir que diretrizes longas, completas e detalhadas fornecidas pelos usuários ou pelo workspace nunca sejam truncadas ou descartadas por critérios arbitrários de tamanho de linha, mantendo a integridade total de políticas corporativas complexas.\n</guidelines>\nIdioma: Responda em Espanhol.\nRegra: Nunca exclua o arquivo de banco de dados.\nNunca use write_terminal sem aprovação.\n### Tools\n#### 🗂\u{fe0f} Filesystem (main priority)\n- `file_read`, `file_edit`, `file_write` — read, edit, and create files\nMuitas descrições longas sobre a interface e botões que devem ser ignoradas...",
-        );
-        object::await_(object::call_method(
-            &object::local(&r#client, "client"),
-            "agenerate",
-            Args::new(
-                vec![object::list(vec![
-                    object::call(
-                        &object::name("backend.vtypes.message.text_message"),
-                        Args::new(
-                            vec![
-                                object::name("backend.vtypes.message.MessageRole.SYSTEM"),
-                                object::local(&r#system_text, "system_text"),
-                            ],
-                            vec![],
-                        ),
-                    ),
-                    object::call(
-                        &object::name("backend.vtypes.message.text_message"),
-                        Args::new(
-                            vec![
-                                object::name("backend.vtypes.message.MessageRole.USER"),
-                                object::str_("ajuda"),
-                            ],
-                            vec![],
-                        ),
-                    ),
-                ])],
-                vec![],
-            ),
-        ));
-        r#sys_msg = object::getitem(
-            &object::getitem(
-                &object::getitem(
-                    &object::cell_get(&r#payload_captured, "payload_captured"),
-                    &object::str_("messages"),
-                ),
-                &Object::Int(0),
-            ),
-            &object::str_("content"),
-        );
-        object::assert_(
-            &object::in_(
-                &object::str_("Antes de alterar arquivos, solicite aprovação do usuário."),
-                &object::local(&r#sys_msg, "sys_msg"),
-            ),
-            "unit/test_openrouter_chat_client.py:499",
-            None,
-        );
-        object::assert_(
-            &object::in_(
-                &object::str_("Esta regra possui mais de trezentos caracteres"),
-                &object::local(&r#sys_msg, "sys_msg"),
-            ),
-            "unit/test_openrouter_chat_client.py:500",
-            None,
-        );
-        object::assert_(
-            &object::in_(
-                &object::str_("Nunca use write_terminal sem aprovação."),
-                &object::local(&r#sys_msg, "sys_msg"),
-            ),
-            "unit/test_openrouter_chat_client.py:501",
-            None,
-        );
-        object::assert_(
-            &object::in_(
-                &object::str_("Idioma: Responda em Espanhol."),
-                &object::local(&r#sys_msg, "sys_msg"),
-            ),
-            "unit/test_openrouter_chat_client.py:502",
-            None,
-        );
-        object::assert_(
-            &object::in_(
-                &object::str_("Regra: Nunca exclua o arquivo de banco de dados."),
-                &object::local(&r#sys_msg, "sys_msg"),
-            ),
-            "unit/test_openrouter_chat_client.py:503",
-            None,
-        );
-        object::assert_(
-            &object::not_in(
-                &object::str_("Muitas descrições longas"),
-                &object::local(&r#sys_msg, "sys_msg"),
-            ),
-            "unit/test_openrouter_chat_client.py:504",
-            None,
-        );
-        object::assert_(
-            &object::not_in(
-                &object::str_("- `file_read`, `file_edit`"),
-                &object::local(&r#sys_msg, "sys_msg"),
-            ),
-            "unit/test_openrouter_chat_client.py:505",
-            None,
-        );
-        Object::None
-    })
-}
-
-fn r#TestStreamingToolCallsEUsage__test_compact_system_prompt_preserva_secao_apos_tools_e_regras_sem_keywords(
-    __args: Args,
-) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    object::coroutine(move || {
-        let mut r#client = Object::Unbound;
-        let mut r#handler = Object::Unbound;
-        let mut r#payload_captured = Object::Unbound;
-        let mut r#sys_msg = Object::Unbound;
-        let mut r#system_text = Object::Unbound;
-        r#payload_captured = object::cell(r#payload_captured.clone());
-        object::cell_set(&r#payload_captured, object::dict(vec![]));
-        r#handler = object::func("handler", {
-            let r#handler = r#handler.clone();
-            let r#payload_captured = r#payload_captured.clone();
-            move |__args: Args| -> Object {
-                let r#handler = r#handler.clone();
-                let r#payload_captured = r#payload_captured.clone();
-                let mut r#req = __args.bind(0, "req", None);
-                object::cell_set(
-                    &r#payload_captured,
-                    object::call(
-                        &object::name("json.loads"),
-                        Args::new(
-                            vec![object::call_method(
-                                &object::getattr(&object::local(&r#req, "req"), "content"),
-                                "decode",
-                                Args::new(vec![object::str_("utf-8")], vec![]),
-                            )],
-                            vec![],
-                        ),
-                    ),
-                );
-                return object::call(
-                    &object::name("httpx.Response"),
-                    Args::new(
-                        vec![Object::Int(200)],
-                        vec![(
-                            "json",
-                            r#_ok_response(Args::new(vec![object::str_("Ok")], vec![])),
-                        )],
-                    ),
-                );
-                Object::None
-            }
-        });
-        r#client = r#_client(Args::new(
-            vec![object::local(&r#handler, "handler")],
-            vec![("compact_system_prompt", Object::Bool(true))],
-        ));
-        r#system_text = object::str_(
-            "Você é a Vectora, uma assistente.\n### Tools\n#### 🗂\u{fe0f} Filesystem\n- read and write files\n### Segurança\nExecute testes antes de concluir.\n",
-        );
-        object::await_(object::call_method(
-            &object::local(&r#client, "client"),
-            "agenerate",
-            Args::new(
-                vec![object::list(vec![
-                    object::call(
-                        &object::name("backend.vtypes.message.text_message"),
-                        Args::new(
-                            vec![
-                                object::name("backend.vtypes.message.MessageRole.SYSTEM"),
-                                object::local(&r#system_text, "system_text"),
-                            ],
-                            vec![],
-                        ),
-                    ),
-                    object::call(
-                        &object::name("backend.vtypes.message.text_message"),
-                        Args::new(
-                            vec![
-                                object::name("backend.vtypes.message.MessageRole.USER"),
-                                object::str_("olá"),
-                            ],
-                            vec![],
-                        ),
-                    ),
-                ])],
-                vec![],
-            ),
-        ));
-        r#sys_msg = object::getitem(
-            &object::getitem(
-                &object::getitem(
-                    &object::cell_get(&r#payload_captured, "payload_captured"),
-                    &object::str_("messages"),
-                ),
-                &Object::Int(0),
-            ),
-            &object::str_("content"),
-        );
-        object::assert_(
-            &object::not_in(
-                &object::str_("- read and write files"),
-                &object::local(&r#sys_msg, "sys_msg"),
-            ),
-            "unit/test_openrouter_chat_client.py:534",
-            None,
-        );
-        object::assert_(
-            &object::in_(
-                &object::str_("### Segurança"),
-                &object::local(&r#sys_msg, "sys_msg"),
-            ),
             "unit/test_openrouter_chat_client.py:535",
-            None,
-        );
-        object::assert_(
-            &object::in_(
-                &object::str_("Execute testes antes de concluir."),
-                &object::local(&r#sys_msg, "sys_msg"),
-            ),
-            "unit/test_openrouter_chat_client.py:536",
-            None,
-        );
-        Object::None
-    })
-}
-
-fn r#TestStreamingToolCallsEUsage__test_compact_system_prompt_hierarquia_markdown_e_mencao_em_instrucao(
-    __args: Args,
-) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    object::coroutine(move || {
-        let mut r#client = Object::Unbound;
-        let mut r#handler = Object::Unbound;
-        let mut r#payload_captured = Object::Unbound;
-        let mut r#sys_msg = Object::Unbound;
-        let mut r#system_text = Object::Unbound;
-        r#payload_captured = object::cell(r#payload_captured.clone());
-        object::cell_set(&r#payload_captured, object::dict(vec![]));
-        r#handler = object::func("handler", {
-            let r#handler = r#handler.clone();
-            let r#payload_captured = r#payload_captured.clone();
-            move |__args: Args| -> Object {
-                let r#handler = r#handler.clone();
-                let r#payload_captured = r#payload_captured.clone();
-                let mut r#req = __args.bind(0, "req", None);
-                object::cell_set(
-                    &r#payload_captured,
-                    object::call(
-                        &object::name("json.loads"),
-                        Args::new(
-                            vec![object::call_method(
-                                &object::getattr(&object::local(&r#req, "req"), "content"),
-                                "decode",
-                                Args::new(vec![object::str_("utf-8")], vec![]),
-                            )],
-                            vec![],
-                        ),
-                    ),
-                );
-                return object::call(
-                    &object::name("httpx.Response"),
-                    Args::new(
-                        vec![Object::Int(200)],
-                        vec![(
-                            "json",
-                            r#_ok_response(Args::new(vec![object::str_("Ok")], vec![])),
-                        )],
-                    ),
-                );
-                Object::None
-            }
-        });
-        r#client = r#_client(Args::new(
-            vec![object::local(&r#handler, "handler")],
-            vec![("compact_system_prompt", Object::Bool(true))],
-        ));
-        r#system_text = object::str_(
-            "Você é o assistente.\nNão altere a seção ### Tools sem autorização prévia.\n### Tools\n#### Terminal\nDocumentação extensa do terminal que deve ser descartada.\n##### Subseção profunda do terminal\nMais detalhes técnicos irrelevantes.\n### Políticas do Usuário\nSiga rigorosamente as orientações da equipe.\n",
-        );
-        object::await_(object::call_method(
-            &object::local(&r#client, "client"),
-            "agenerate",
-            Args::new(
-                vec![object::list(vec![
-                    object::call(
-                        &object::name("backend.vtypes.message.text_message"),
-                        Args::new(
-                            vec![
-                                object::name("backend.vtypes.message.MessageRole.SYSTEM"),
-                                object::local(&r#system_text, "system_text"),
-                            ],
-                            vec![],
-                        ),
-                    ),
-                    object::call(
-                        &object::name("backend.vtypes.message.text_message"),
-                        Args::new(
-                            vec![
-                                object::name("backend.vtypes.message.MessageRole.USER"),
-                                object::str_("olá"),
-                            ],
-                            vec![],
-                        ),
-                    ),
-                ])],
-                vec![],
-            ),
-        ));
-        r#sys_msg = object::getitem(
-            &object::getitem(
-                &object::getitem(
-                    &object::cell_get(&r#payload_captured, "payload_captured"),
-                    &object::str_("messages"),
-                ),
-                &Object::Int(0),
-            ),
-            &object::str_("content"),
-        );
-        object::assert_(
-            &object::in_(
-                &object::str_("Não altere a seção ### Tools sem autorização prévia."),
-                &object::local(&r#sys_msg, "sys_msg"),
-            ),
-            "unit/test_openrouter_chat_client.py:569",
-            None,
-        );
-        object::assert_(
-            &object::not_in(
-                &object::str_("Documentação extensa do terminal"),
-                &object::local(&r#sys_msg, "sys_msg"),
-            ),
-            "unit/test_openrouter_chat_client.py:571",
-            None,
-        );
-        object::assert_(
-            &object::not_in(
-                &object::str_("Mais detalhes técnicos irrelevantes"),
-                &object::local(&r#sys_msg, "sys_msg"),
-            ),
-            "unit/test_openrouter_chat_client.py:572",
-            None,
-        );
-        object::assert_(
-            &object::in_(
-                &object::str_("### Políticas do Usuário"),
-                &object::local(&r#sys_msg, "sys_msg"),
-            ),
-            "unit/test_openrouter_chat_client.py:574",
-            None,
-        );
-        object::assert_(
-            &object::in_(
-                &object::str_("Siga rigorosamente as orientações da equipe."),
-                &object::local(&r#sys_msg, "sys_msg"),
-            ),
-            "unit/test_openrouter_chat_client.py:575",
-            None,
-        );
-        Object::None
-    })
-}
-
-fn r#TestStreamingToolCallsEUsage__test_compact_system_prompt_preserva_nivel_externo_com_cabecalhos_aninhados(
-    __args: Args,
-) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    object::coroutine(move || {
-        let mut r#client = Object::Unbound;
-        let mut r#handler = Object::Unbound;
-        let mut r#payload_captured = Object::Unbound;
-        let mut r#sys_msg = Object::Unbound;
-        let mut r#system_text = Object::Unbound;
-        r#payload_captured = object::cell(r#payload_captured.clone());
-        object::cell_set(&r#payload_captured, object::dict(vec![]));
-        r#handler = object::func("handler", {
-            let r#handler = r#handler.clone();
-            let r#payload_captured = r#payload_captured.clone();
-            move |__args: Args| -> Object {
-                let r#handler = r#handler.clone();
-                let r#payload_captured = r#payload_captured.clone();
-                let mut r#req = __args.bind(0, "req", None);
-                object::cell_set(
-                    &r#payload_captured,
-                    object::call(
-                        &object::name("json.loads"),
-                        Args::new(
-                            vec![object::call_method(
-                                &object::getattr(&object::local(&r#req, "req"), "content"),
-                                "decode",
-                                Args::new(vec![object::str_("utf-8")], vec![]),
-                            )],
-                            vec![],
-                        ),
-                    ),
-                );
-                return object::call(
-                    &object::name("httpx.Response"),
-                    Args::new(
-                        vec![Object::Int(200)],
-                        vec![(
-                            "json",
-                            r#_ok_response(Args::new(vec![object::str_("Ok")], vec![])),
-                        )],
-                    ),
-                );
-                Object::None
-            }
-        });
-        r#client = r#_client(Args::new(
-            vec![object::local(&r#handler, "handler")],
-            vec![("compact_system_prompt", Object::Bool(true))],
-        ));
-        r#system_text = object::str_(
-            "## Identity\nPreâmbulo de identidade geral que deve ser descartado.\n### Tools\nDocumentação de ferramentas que também deve ser descartada.\n### Outra descrição\nDocumentação ainda pertencente a Identity que NÃO deve reentrar.\n## Regras\nExecute testes antes de concluir.\n",
-        );
-        object::await_(object::call_method(
-            &object::local(&r#client, "client"),
-            "agenerate",
-            Args::new(
-                vec![object::list(vec![
-                    object::call(
-                        &object::name("backend.vtypes.message.text_message"),
-                        Args::new(
-                            vec![
-                                object::name("backend.vtypes.message.MessageRole.SYSTEM"),
-                                object::local(&r#system_text, "system_text"),
-                            ],
-                            vec![],
-                        ),
-                    ),
-                    object::call(
-                        &object::name("backend.vtypes.message.text_message"),
-                        Args::new(
-                            vec![
-                                object::name("backend.vtypes.message.MessageRole.USER"),
-                                object::str_("olá"),
-                            ],
-                            vec![],
-                        ),
-                    ),
-                ])],
-                vec![],
-            ),
-        ));
-        r#sys_msg = object::getitem(
-            &object::getitem(
-                &object::getitem(
-                    &object::cell_get(&r#payload_captured, "payload_captured"),
-                    &object::str_("messages"),
-                ),
-                &Object::Int(0),
-            ),
-            &object::str_("content"),
-        );
-        object::assert_(
-            &object::not_in(
-                &object::str_("Preâmbulo de identidade geral"),
-                &object::local(&r#sys_msg, "sys_msg"),
-            ),
-            "unit/test_openrouter_chat_client.py:606",
-            None,
-        );
-        object::assert_(
-            &object::not_in(
-                &object::str_("Documentação de ferramentas"),
-                &object::local(&r#sys_msg, "sys_msg"),
-            ),
-            "unit/test_openrouter_chat_client.py:607",
-            None,
-        );
-        object::assert_(
-            &object::not_in(
-                &object::str_("Documentação ainda pertencente a Identity"),
-                &object::local(&r#sys_msg, "sys_msg"),
-            ),
-            "unit/test_openrouter_chat_client.py:608",
-            None,
-        );
-        object::assert_(
-            &object::in_(
-                &object::str_("Execute testes antes de concluir."),
-                &object::local(&r#sys_msg, "sys_msg"),
-            ),
-            "unit/test_openrouter_chat_client.py:609",
             None,
         );
         Object::None
@@ -2617,7 +2518,7 @@ fn r#TestStreamingToolCallsEUsage__test_compact_system_prompt_preserva_nivel_ext
 
 fn __class_TestStreamingToolCallsEUsage() -> Object {
     static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
-    VALUE.get_or_init(|| classes::class("TestStreamingToolCallsEUsage", vec![], vec![("test_tool_call_fragmentada_por_index_sai_completa", object::func("test_tool_call_fragmentada_por_index_sai_completa", r#TestStreamingToolCallsEUsage__test_tool_call_fragmentada_por_index_sai_completa)), ("test_usage_do_ultimo_evento_vira_usage_metadata", object::func("test_usage_do_ultimo_evento_vira_usage_metadata", r#TestStreamingToolCallsEUsage__test_usage_do_ultimo_evento_vira_usage_metadata)), ("test_compact_system_prompt_preserva_instrucoes_e_idioma", object::func("test_compact_system_prompt_preserva_instrucoes_e_idioma", r#TestStreamingToolCallsEUsage__test_compact_system_prompt_preserva_instrucoes_e_idioma)), ("test_compact_system_prompt_preserva_secao_apos_tools_e_regras_sem_keywords", object::func("test_compact_system_prompt_preserva_secao_apos_tools_e_regras_sem_keywords", r#TestStreamingToolCallsEUsage__test_compact_system_prompt_preserva_secao_apos_tools_e_regras_sem_keywords)), ("test_compact_system_prompt_hierarquia_markdown_e_mencao_em_instrucao", object::func("test_compact_system_prompt_hierarquia_markdown_e_mencao_em_instrucao", r#TestStreamingToolCallsEUsage__test_compact_system_prompt_hierarquia_markdown_e_mencao_em_instrucao)), ("test_compact_system_prompt_preserva_nivel_externo_com_cabecalhos_aninhados", object::func("test_compact_system_prompt_preserva_nivel_externo_com_cabecalhos_aninhados", r#TestStreamingToolCallsEUsage__test_compact_system_prompt_preserva_nivel_externo_com_cabecalhos_aninhados))])).clone()
+    VALUE.get_or_init(|| classes::class("TestStreamingToolCallsEUsage", vec![], vec![("test_tool_call_fragmentada_por_index_sai_completa", object::func("test_tool_call_fragmentada_por_index_sai_completa", r#TestStreamingToolCallsEUsage__test_tool_call_fragmentada_por_index_sai_completa)), ("test_usage_do_ultimo_evento_vira_usage_metadata", object::func("test_usage_do_ultimo_evento_vira_usage_metadata", r#TestStreamingToolCallsEUsage__test_usage_do_ultimo_evento_vira_usage_metadata))])).clone()
 }
 
 fn r#TestPromptCache___client(__args: Args) -> Object {
@@ -2765,7 +2666,7 @@ fn r#TestPromptCache__test_anthropic_model_on_openrouter_marks_cache_breakpoints
     );
     r#marked = {
         let mut __out = Vec::new();
-        for __item20 in object::iter(&object::call(
+        for __item22 in object::iter(&object::call(
             &object::name("tests.json_values.as_list"),
             Args::new(
                 vec![object::getitem(
@@ -2776,7 +2677,7 @@ fn r#TestPromptCache__test_anthropic_model_on_openrouter_marks_cache_breakpoints
             ),
         )) {
             let mut r#m = Object::Unbound;
-            r#m = __item20;
+            r#m = __item22;
             if !object::truthy(&{
                 let __left = object::call(
                     &object::name("builtins.isinstance"),
@@ -2838,7 +2739,7 @@ fn r#TestPromptCache__test_anthropic_model_on_openrouter_marks_cache_breakpoints
                 object::str_("user"),
             ]),
         ),
-        "unit/test_openrouter_chat_client.py:645",
+        "unit/test_openrouter_chat_client.py:575",
         None,
     );
     object::assert_(
@@ -2857,7 +2758,7 @@ fn r#TestPromptCache__test_anthropic_model_on_openrouter_marks_cache_breakpoints
             ),
             &object::str_("primeira"),
         ),
-        "unit/test_openrouter_chat_client.py:646",
+        "unit/test_openrouter_chat_client.py:576",
         None,
     );
     Object::None
@@ -2898,7 +2799,7 @@ fn r#TestPromptCache__test_model_without_explicit_cache_is_untouched(__args: Arg
             Args::new(
                 vec![{
                     let mut __out = Vec::new();
-                    for __item21 in object::iter(&object::call(
+                    for __item23 in object::iter(&object::call(
                         &object::name("tests.json_values.as_list"),
                         Args::new(
                             vec![object::call(
@@ -2912,7 +2813,7 @@ fn r#TestPromptCache__test_model_without_explicit_cache_is_untouched(__args: Arg
                         ),
                     )) {
                         let mut r#m = Object::Unbound;
-                        r#m = __item21;
+                        r#m = __item23;
                         __out.push(object::call(
                             &object::name("builtins.isinstance"),
                             Args::new(
@@ -2935,7 +2836,7 @@ fn r#TestPromptCache__test_model_without_explicit_cache_is_untouched(__args: Arg
                 vec![],
             ),
         ),
-        "unit/test_openrouter_chat_client.py:652",
+        "unit/test_openrouter_chat_client.py:582",
         None,
     );
     object::assert_(
@@ -2943,7 +2844,7 @@ fn r#TestPromptCache__test_model_without_explicit_cache_is_untouched(__args: Arg
             &object::str_("cache_prompt"),
             &object::local(&r#body, "body"),
         ),
-        "unit/test_openrouter_chat_client.py:655",
+        "unit/test_openrouter_chat_client.py:585",
         None,
     );
     Object::None
@@ -2980,7 +2881,7 @@ fn r#TestPromptCache__test_llamacpp_asks_to_reuse_prefix(__args: Args) -> Object
             ),
             &Object::Bool(true),
         ),
-        "unit/test_openrouter_chat_client.py:661",
+        "unit/test_openrouter_chat_client.py:591",
         None,
     );
     Object::None
@@ -3073,7 +2974,7 @@ fn r#TestRouterCacheKey__test_9router_receives_thread_key(__args: Args) -> Objec
             ),
             &object::str_("thread-9"),
         ),
-        "unit/test_openrouter_chat_client.py:681",
+        "unit/test_openrouter_chat_client.py:611",
         None,
     );
     Object::None
@@ -3094,7 +2995,7 @@ fn r#TestRouterCacheKey__test_openrouter_receives_session_id_for_sticky_routing(
             &object::getitem(&object::local(&r#body, "body"), &object::str_("session_id")),
             &object::str_("thread-9"),
         ),
-        "unit/test_openrouter_chat_client.py:685",
+        "unit/test_openrouter_chat_client.py:615",
         None,
     );
     object::assert_(
@@ -3102,7 +3003,7 @@ fn r#TestRouterCacheKey__test_openrouter_receives_session_id_for_sticky_routing(
             &object::str_("prompt_cache_key"),
             &object::local(&r#body, "body"),
         ),
-        "unit/test_openrouter_chat_client.py:686",
+        "unit/test_openrouter_chat_client.py:616",
         None,
     );
     Object::None
@@ -3121,12 +3022,12 @@ fn r#TestRouterCacheKey__test_llamacpp_does_not_receive_session_key(__args: Args
             &object::str_("prompt_cache_key"),
             &object::local(&r#body, "body"),
         ),
-        "unit/test_openrouter_chat_client.py:690",
+        "unit/test_openrouter_chat_client.py:620",
         None,
     );
     object::assert_(
         &object::not_in(&object::str_("session_id"), &object::local(&r#body, "body")),
-        "unit/test_openrouter_chat_client.py:691",
+        "unit/test_openrouter_chat_client.py:621",
         None,
     );
     Object::None
@@ -3216,7 +3117,7 @@ fn r#TestRouterSessionAndUsage__test_session_header_for_openrouter_and_9router(
                 object::str_("thread-7"),
             )]),
         ),
-        "unit/test_openrouter_chat_client.py:708",
+        "unit/test_openrouter_chat_client.py:638",
         None,
     );
     object::assert_(
@@ -3231,7 +3132,7 @@ fn r#TestRouterSessionAndUsage__test_session_header_for_openrouter_and_9router(
                 object::str_("thread-7"),
             )]),
         ),
-        "unit/test_openrouter_chat_client.py:709",
+        "unit/test_openrouter_chat_client.py:639",
         None,
     );
     Object::None
@@ -3250,7 +3151,7 @@ fn r#TestRouterSessionAndUsage__test_no_header_for_local_runtimes_or_without_thr
             ),
             &Object::None,
         ),
-        "unit/test_openrouter_chat_client.py:712",
+        "unit/test_openrouter_chat_client.py:642",
         None,
     );
     object::assert_(
@@ -3266,7 +3167,7 @@ fn r#TestRouterSessionAndUsage__test_no_header_for_local_runtimes_or_without_thr
             ),
             &Object::None,
         ),
-        "unit/test_openrouter_chat_client.py:713",
+        "unit/test_openrouter_chat_client.py:643",
         None,
     );
     Object::None
@@ -3325,7 +3226,7 @@ fn r#TestRouterSessionAndUsage__test_usage_reads_cache_read_and_write_in_both_fo
                 __left
             }
         },
-        "unit/test_openrouter_chat_client.py:740",
+        "unit/test_openrouter_chat_client.py:670",
         None,
     );
     object::assert_(
@@ -3336,7 +3237,7 @@ fn r#TestRouterSessionAndUsage__test_usage_reads_cache_read_and_write_in_both_fo
             ),
             &Object::Int(800),
         ),
-        "unit/test_openrouter_chat_client.py:741",
+        "unit/test_openrouter_chat_client.py:671",
         None,
     );
     object::assert_(
@@ -3347,7 +3248,7 @@ fn r#TestRouterSessionAndUsage__test_usage_reads_cache_read_and_write_in_both_fo
             ),
             &Object::Int(50),
         ),
-        "unit/test_openrouter_chat_client.py:742",
+        "unit/test_openrouter_chat_client.py:672",
         None,
     );
     object::assert_(
@@ -3358,7 +3259,7 @@ fn r#TestRouterSessionAndUsage__test_usage_reads_cache_read_and_write_in_both_fo
             ),
             &Object::Float(0.0042),
         ),
-        "unit/test_openrouter_chat_client.py:743",
+        "unit/test_openrouter_chat_client.py:673",
         None,
     );
     object::assert_(
@@ -3369,7 +3270,7 @@ fn r#TestRouterSessionAndUsage__test_usage_reads_cache_read_and_write_in_both_fo
             ),
             &Object::Int(70),
         ),
-        "unit/test_openrouter_chat_client.py:744",
+        "unit/test_openrouter_chat_client.py:674",
         None,
     );
     Object::None
@@ -3413,32 +3314,37 @@ mod cases {
     }
 
     #[test]
-    fn r#case_TestConversaoDeMensagens__test_projecao_de_prompt_para_modelo_pequeno_preserva_nome()
-    {
+    fn r#case_TestConversaoDeMensagens__test_modelo_local_nao_recebe_injecao_de_identidade_por_alias()
+     {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_openrouter_chat_client.py::TestConversaoDeMensagens.test_projecao_de_prompt_para_modelo_pequeno_preserva_nome",
+            "unit/test_openrouter_chat_client.py::TestConversaoDeMensagens.test_modelo_local_nao_recebe_injecao_de_identidade_por_alias",
             || {
-                r#TestConversaoDeMensagens__test_projecao_de_prompt_para_modelo_pequeno_preserva_nome(Args::new(vec![object::call(&__class_TestConversaoDeMensagens(), Args::none())], vec![]))
+                r#TestConversaoDeMensagens__test_modelo_local_nao_recebe_injecao_de_identidade_por_alias(Args::new(vec![object::call(&__class_TestConversaoDeMensagens(), Args::none())], vec![]))
             },
         );
     }
 
     #[test]
-    fn r#case_TestConversaoDeMensagens__test_modelo_pequeno_aplica_piso_de_temperatura() {
+    fn r#case_TestConversaoDeMensagens__test_multiplas_instrucoes_de_sistema_formam_um_unico_prefixo()
+     {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_openrouter_chat_client.py::TestConversaoDeMensagens.test_modelo_pequeno_aplica_piso_de_temperatura",
+            "unit/test_openrouter_chat_client.py::TestConversaoDeMensagens.test_multiplas_instrucoes_de_sistema_formam_um_unico_prefixo",
             || {
-                r#TestConversaoDeMensagens__test_modelo_pequeno_aplica_piso_de_temperatura(
-                    Args::new(
-                        vec![object::call(
-                            &__class_TestConversaoDeMensagens(),
-                            Args::none(),
-                        )],
-                        vec![],
-                    ),
-                )
+                r#TestConversaoDeMensagens__test_multiplas_instrucoes_de_sistema_formam_um_unico_prefixo(Args::new(vec![object::call(&__class_TestConversaoDeMensagens(), Args::none())], vec![]))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_TestConversaoDeMensagens__test_imagem_de_tool_e_pergunta_seguinte_compartilham_turno_user()
+     {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_openrouter_chat_client.py::TestConversaoDeMensagens.test_imagem_de_tool_e_pergunta_seguinte_compartilham_turno_user",
+            || {
+                r#TestConversaoDeMensagens__test_imagem_de_tool_e_pergunta_seguinte_compartilham_turno_user(Args::new(vec![object::call(&__class_TestConversaoDeMensagens(), Args::none())], vec![]))
             },
         );
     }
@@ -3619,54 +3525,6 @@ mod cases {
                         vec![],
                     ),
                 )
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_TestStreamingToolCallsEUsage__test_compact_system_prompt_preserva_instrucoes_e_idioma()
-     {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_openrouter_chat_client.py::TestStreamingToolCallsEUsage.test_compact_system_prompt_preserva_instrucoes_e_idioma",
-            || {
-                r#TestStreamingToolCallsEUsage__test_compact_system_prompt_preserva_instrucoes_e_idioma(Args::new(vec![object::call(&__class_TestStreamingToolCallsEUsage(), Args::none())], vec![]))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_TestStreamingToolCallsEUsage__test_compact_system_prompt_preserva_secao_apos_tools_e_regras_sem_keywords()
-     {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_openrouter_chat_client.py::TestStreamingToolCallsEUsage.test_compact_system_prompt_preserva_secao_apos_tools_e_regras_sem_keywords",
-            || {
-                r#TestStreamingToolCallsEUsage__test_compact_system_prompt_preserva_secao_apos_tools_e_regras_sem_keywords(Args::new(vec![object::call(&__class_TestStreamingToolCallsEUsage(), Args::none())], vec![]))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_TestStreamingToolCallsEUsage__test_compact_system_prompt_hierarquia_markdown_e_mencao_em_instrucao()
-     {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_openrouter_chat_client.py::TestStreamingToolCallsEUsage.test_compact_system_prompt_hierarquia_markdown_e_mencao_em_instrucao",
-            || {
-                r#TestStreamingToolCallsEUsage__test_compact_system_prompt_hierarquia_markdown_e_mencao_em_instrucao(Args::new(vec![object::call(&__class_TestStreamingToolCallsEUsage(), Args::none())], vec![]))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_TestStreamingToolCallsEUsage__test_compact_system_prompt_preserva_nivel_externo_com_cabecalhos_aninhados()
-     {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_openrouter_chat_client.py::TestStreamingToolCallsEUsage.test_compact_system_prompt_preserva_nivel_externo_com_cabecalhos_aninhados",
-            || {
-                r#TestStreamingToolCallsEUsage__test_compact_system_prompt_preserva_nivel_externo_com_cabecalhos_aninhados(Args::new(vec![object::call(&__class_TestStreamingToolCallsEUsage(), Args::none())], vec![]))
             },
         );
     }

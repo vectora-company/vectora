@@ -225,24 +225,6 @@ class CheckpointRef(BaseModel):
     artifact_refs: list[ArtifactRef] = Field(default_factory=list)
 
 
-class ContextProjection(BaseModel):
-    """Projeção versionada do contexto; nunca substitui o transcript canônico."""
-
-    projection_id: str = Field(..., min_length=1)
-    thread_id: str = Field(..., min_length=1)
-    run_id: str = Field(..., min_length=1)
-    source_hash: str = Field(..., pattern=r"^[0-9a-f]{64}$")
-    covered_from_sequence: int = Field(..., ge=0)
-    covered_to_sequence: int = Field(..., ge=0)
-    tokens_before: int = Field(default=0, ge=0)
-    tokens_after: int = Field(default=0, ge=0)
-    preserved_decisions: list[str] = Field(default_factory=list)
-    preserved_errors: list[str] = Field(default_factory=list)
-    preserved_approvals: list[str] = Field(default_factory=list)
-    pending_tool_calls: list[str] = Field(default_factory=list)
-    omitted_sequences: list[int] = Field(default_factory=list)
-
-
 class MemoryRecord(BaseModel):
     """Fato recuperável com escopo e proveniência explícitos."""
 

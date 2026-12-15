@@ -47,19 +47,14 @@ from backend.persistence.native.ledger import (
     make_run_failed_key,
 )
 from backend.persistence.native.schema import setup_postgres_session_schema
-from backend.services.context_manifest import (
-    ContextCheckpointContract,
-    ContextProjectionContract,
-)
+from backend.services.context_manifest import ContextCheckpointContract
 from backend.vtypes.contracts import JsonObject, JsonValue, ToolOption
 from backend.vtypes.message import SerializedMessage, VMessage
 from backend.vtypes.persistence import (
     BranchComparison,
     BranchHead,
     ContextCheckpointRecord,
-    ContextProjectionRecord,
     PendingApprovalRecord,
-    PurgedContextCount,
     SessionRecord,
 )
 
@@ -1133,10 +1128,6 @@ class PostgresSessionStore:
                 thread_id,
             )
             await conn.execute(
-                "DELETE FROM vectora_native_context_projections WHERE thread_id = $1",
-                thread_id,
-            )
-            await conn.execute(
                 "DELETE FROM vectora_native_context_checkpoints WHERE thread_id = $1",
                 thread_id,
             )
@@ -1859,14 +1850,12 @@ class PostgresSessionStore:
                         clean_evidence = redact_sensitive_data(evidence)
                         evidence_id = (
                             clean_evidence.get("evidence_id")
-                            or clean_evidence.get("projection_id")
                             if isinstance(clean_evidence, dict)
                             else None
                         )
                         if evidence_id is None or not any(
                             isinstance(item, dict)
-                            and (item.get("evidence_id") or item.get("projection_id"))
-                            == evidence_id
+                            and item.get("evidence_id") == evidence_id
                             for item in run.evidence
                         ):
                             run.evidence.append(clean_evidence)
@@ -1894,171 +1883,6 @@ class PostgresSessionStore:
                     if file_touched:
                         run.files_touched.append(redact_sensitive_data(file_touched))
                     await self._upsert_agent_run_on_conn(conn, run)
-
-    async def save_context_projection(
-        self,
-        thread_id: str,
-        run_id: str,
-        projection: ContextProjectionContract | Mapping[str, JsonValue],
-    ) -> None:
-        """Persiste a projeção versionada fora do transcript canônico."""
-        await self.setup()
-        # Preserve numeric sequence/token metadata; the generic redactor marks
-        # any key containing ``token`` as sensitive, which would corrupt the
-        # projection budget counters.
-        projection_values = (
-            projection.model_dump()
-            if isinstance(projection, ContextProjectionContract)
-            else projection
-        )
-        clean: JsonObject = {
-            key: value
-            if key
-            in {
-                "start_seq",
-                "end_seq",
-                "tokens_before",
-                "tokens_after",
-            }
-            else redact_sensitive_data(value)
-            for key, value in projection_values.items()
-        }
-        if not isinstance(clean, dict) or not clean.get("projection_id"):
-            raise ValueError("projeção sem projection_id")
-        # ``thread_id`` already participates in the table primary key.  Keep
-        # the projection identity opaque and stable so SQLite and PostgreSQL
-        # expose the same persisted key.
-        storage_projection_id = str(clean["projection_id"])
-        async with self._pool.acquire() as conn:
-            existing = await conn.fetchrow(
-                "SELECT run_id, source_hash, covered_from_sequence, covered_to_sequence, model, "
-                "policy_version, tokens_before, tokens_after, preserved_decisions_json, "
-                "preserved_errors_json, preserved_approvals_json, pending_tool_calls_json, "
-                "omitted_sequences_json, content_json FROM vectora_native_context_projections "
-                "WHERE thread_id = $1 AND projection_id = $2",
-                thread_id,
-                storage_projection_id,
-            )
-            expected = (
-                run_id,
-                str(clean.get("source_transcript_hash", "")),
-                int(cast("int", clean.get("start_seq", 0))),
-                int(cast("int", clean.get("end_seq", 0))),
-                str(clean.get("model", "")),
-                str(clean.get("policy_version", "")),
-                int(cast("int", clean.get("tokens_before", 0))),
-                int(cast("int", clean.get("tokens_after", 0))),
-                json.dumps(clean.get("preserved_decisions", []), ensure_ascii=False),
-                json.dumps(clean.get("preserved_errors", []), ensure_ascii=False),
-                json.dumps(clean.get("preserved_approvals", []), ensure_ascii=False),
-                json.dumps(clean.get("pending_tool_calls", []), ensure_ascii=False),
-                json.dumps(clean.get("omitted_sequences", []), ensure_ascii=False),
-                json.dumps(clean.get("content"), ensure_ascii=False)
-                if clean.get("content") is not None
-                else None,
-            )
-            if existing is not None:
-                if tuple(existing.values()) != expected:
-                    raise ValueError(
-                        f"projeção {storage_projection_id!r} já existe com conteúdo diferente"
-                    )
-                return
-            await conn.execute(
-                "INSERT INTO vectora_native_context_projections ("
-                "projection_id, thread_id, run_id, source_hash, covered_from_sequence, "
-                "covered_to_sequence, model, policy_version, tokens_before, tokens_after, "
-                "preserved_decisions_json, preserved_errors_json, preserved_approvals_json, "
-                "pending_tool_calls_json, omitted_sequences_json, content_json, created_at) "
-                "VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17) "
-                "ON CONFLICT (thread_id, projection_id) DO UPDATE SET run_id = EXCLUDED.run_id, "
-                "source_hash = EXCLUDED.source_hash, covered_from_sequence = EXCLUDED.covered_from_sequence, "
-                "covered_to_sequence = EXCLUDED.covered_to_sequence, model = EXCLUDED.model, "
-                "policy_version = EXCLUDED.policy_version, tokens_before = EXCLUDED.tokens_before, "
-                "tokens_after = EXCLUDED.tokens_after, preserved_decisions_json = EXCLUDED.preserved_decisions_json, "
-                "preserved_errors_json = EXCLUDED.preserved_errors_json, preserved_approvals_json = EXCLUDED.preserved_approvals_json, "
-                "pending_tool_calls_json = EXCLUDED.pending_tool_calls_json, omitted_sequences_json = EXCLUDED.omitted_sequences_json, "
-                "content_json = EXCLUDED.content_json, created_at = EXCLUDED.created_at",
-                storage_projection_id,
-                thread_id,
-                run_id,
-                str(clean.get("source_transcript_hash", "")),
-                int(cast("int", clean.get("start_seq", 0))),
-                int(cast("int", clean.get("end_seq", 0))),
-                str(clean.get("model", "")),
-                str(clean.get("policy_version", "")),
-                int(cast("int", clean.get("tokens_before", 0))),
-                int(cast("int", clean.get("tokens_after", 0))),
-                json.dumps(clean.get("preserved_decisions", []), ensure_ascii=False),
-                json.dumps(clean.get("preserved_errors", []), ensure_ascii=False),
-                json.dumps(clean.get("preserved_approvals", []), ensure_ascii=False),
-                json.dumps(clean.get("pending_tool_calls", []), ensure_ascii=False),
-                json.dumps(clean.get("omitted_sequences", []), ensure_ascii=False),
-                json.dumps(clean.get("content"), ensure_ascii=False)
-                if clean.get("content") is not None
-                else None,
-                str(clean.get("created_at", _now())),
-            )
-
-    async def get_latest_context_projection(
-        self,
-        thread_id: str,
-        *,
-        policy_version: str | None = None,
-        source_transcript_hash: str | None = None,
-    ) -> ContextProjectionRecord | None:
-        """Carrega projeção compatível com política e hash, se informados."""
-        await self.setup()
-        async with self._pool.acquire() as conn:
-            query = (
-                "SELECT projection_id, run_id, source_hash, covered_from_sequence, "
-                "covered_to_sequence, model, policy_version, tokens_before, tokens_after, "
-                "preserved_decisions_json, preserved_errors_json, preserved_approvals_json, "
-                "pending_tool_calls_json, omitted_sequences_json, content_json, created_at "
-                "FROM vectora_native_context_projections WHERE thread_id = $1 "
-            )
-            params: list[str] = [thread_id]
-            clauses = ["thread_id = $1"]
-            if policy_version is not None:
-                params.append(policy_version)
-                clauses.append(f"policy_version = ${len(params)}")
-            if source_transcript_hash is not None:
-                params.append(source_transcript_hash)
-                clauses.append(f"source_hash = ${len(params)}")
-            query = query.replace(
-                "FROM vectora_native_context_projections WHERE thread_id = $1 ",
-                "FROM vectora_native_context_projections WHERE "
-                + " AND ".join(clauses)
-                + " ",
-            )
-            query += "ORDER BY covered_to_sequence DESC, created_at DESC LIMIT 1"
-            row = await conn.fetchrow(query, *params)
-        if row is None:
-            return None
-        value = row.get
-        return {
-            "projection_id": str(value("projection_id")),
-            "run_id": value("run_id"),
-            "source_hash": value("source_hash"),
-            "covered_from_sequence": value("covered_from_sequence"),
-            "covered_to_sequence": value("covered_to_sequence"),
-            "model": value("model"),
-            "policy_version": value("policy_version"),
-            "tokens_before": value("tokens_before"),
-            "tokens_after": value("tokens_after"),
-            "preserved_decisions": json.loads(
-                value("preserved_decisions_json") or "[]"
-            ),
-            "preserved_errors": json.loads(value("preserved_errors_json") or "[]"),
-            "preserved_approvals": json.loads(
-                value("preserved_approvals_json") or "[]"
-            ),
-            "pending_tool_calls": json.loads(value("pending_tool_calls_json") or "[]"),
-            "omitted_sequences": json.loads(value("omitted_sequences_json") or "[]"),
-            "content": json.loads(value("content_json"))
-            if value("content_json")
-            else None,
-            "created_at": value("created_at"),
-        }
 
     async def save_context_checkpoint(
         self,
@@ -2142,10 +1966,10 @@ class PostgresSessionStore:
             "created_at": value("created_at"),
         }
 
-    async def purge_context_records(
+    async def purge_context_checkpoints(
         self, older_than: str, *, limit: int = 500
-    ) -> PurgedContextCount:
-        """Remove projections/checkpoints older than a bounded cutoff."""
+    ) -> int:
+        """Remove checkpoints antigos em lotes limitados."""
         if not older_than.strip():
             raise ValueError("older_than não pode ser vazio")
         if limit < 1:
@@ -2153,24 +1977,14 @@ class PostgresSessionStore:
         safe_limit = min(int(limit), 5000)
         await self.setup()
         async with self._pool.acquire() as conn, conn.transaction():
-            projection_result = await conn.execute(
-                "DELETE FROM vectora_native_context_projections "
-                "WHERE ctid IN (SELECT ctid FROM vectora_native_context_projections "
-                "WHERE created_at < $1 ORDER BY created_at ASC LIMIT $2)",
-                older_than,
-                safe_limit,
-            )
-            checkpoint_result = await conn.execute(
+            result = await conn.execute(
                 "DELETE FROM vectora_native_context_checkpoints "
                 "WHERE ctid IN (SELECT ctid FROM vectora_native_context_checkpoints "
                 "WHERE created_at < $1 ORDER BY created_at ASC LIMIT $2)",
                 older_than,
                 safe_limit,
             )
-        return {
-            "projections": int(str(projection_result).split()[-1]),
-            "checkpoints": int(str(checkpoint_result).split()[-1]),
-        }
+        return int(str(result).split()[-1])
 
     async def get_agent_run(self, run_id: str) -> AgentRun | None:
         """Obtém uma execução persistida por run_id."""

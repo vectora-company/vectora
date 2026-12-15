@@ -11,7 +11,7 @@
  * `workspace-selector.tsx`).
  */
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 
 import { ProviderIcon } from "@/components/icons/provider-icons";
@@ -26,6 +26,7 @@ import {
   getModelProvider,
   type ModelOption,
 } from "@/lib/config/deployment-config";
+import { APP_EVENTS } from "@/lib/events";
 import { m } from "@/lib/paraglide/messages";
 
 interface ModelSelectorProps {
@@ -42,6 +43,7 @@ interface ModelSelectorProps {
 interface DynamicModel {
   id: string;
   label: string;
+  provider?: string;
   available?: boolean;
 }
 
@@ -59,79 +61,61 @@ export function ModelSelector({
   const [configuredProviders, setConfiguredProviders] = useState<
     string[] | null
   >(null);
-  // Modelos registrados via gateway (Ollama local, hoje) — nunca fazem parte
-  // do catálogo estático de deployment-config.ts, só existem em runtime.
+  // Modelos registrados em runtimes/gateways locais — não fazem parte do
+  // catálogo estático e são reconciliados com o cadastro em runtime.
   const [dynamicModels, setDynamicModels] = useState<DynamicModel[]>([]);
   const [toolIncompatibleModels, setToolIncompatibleModels] = useState<
     string[]
   >([]);
 
-  useEffect(() => {
+  const refreshProviders = useCallback(async () => {
     if (typeof fetch === "undefined") return;
-    let alive = true;
-
-    const loadProviders = async () => {
-      try {
-        const response = await fetch("/models/providers");
-        if (!response.ok) return;
-        const data: {
-          providers?: string[];
-          dynamic_models?: DynamicModel[];
-          tool_incompatible_models?: string[];
-        } = await response.json();
-        if (!alive) return;
-        if (Array.isArray(data.providers))
-          setConfiguredProviders(data.providers);
-        if (Array.isArray(data.dynamic_models))
-          setDynamicModels(data.dynamic_models);
-        if (Array.isArray(data.tool_incompatible_models))
-          setToolIncompatibleModels(data.tool_incompatible_models);
-      } catch {
-        /* fallback silencioso: mantém a lista estática */
-      }
-    };
-
-    void loadProviders();
-    return () => {
-      alive = false;
-    };
+    try {
+      const response = await fetch("/models/providers");
+      if (!response.ok) return;
+      const data: {
+        providers?: string[];
+        dynamic_models?: DynamicModel[];
+        tool_incompatible_models?: string[];
+      } = await response.json();
+      if (Array.isArray(data.providers)) setConfiguredProviders(data.providers);
+      if (Array.isArray(data.dynamic_models))
+        setDynamicModels(data.dynamic_models);
+      if (Array.isArray(data.tool_incompatible_models))
+        setToolIncompatibleModels(data.tool_incompatible_models);
+    } catch {
+      /* fallback silencioso: mantém a lista atual */
+    }
   }, []);
 
   useEffect(() => {
-    if (!open || typeof fetch === "undefined") return;
-    let alive = true;
-
-    const refreshProviders = async () => {
-      try {
-        const response = await fetch("/models/providers");
-        if (!response.ok) return;
-        const data: {
-          providers?: string[];
-          dynamic_models?: DynamicModel[];
-          tool_incompatible_models?: string[];
-        } = await response.json();
-        if (!alive) return;
-        if (Array.isArray(data.providers))
-          setConfiguredProviders(data.providers);
-        if (Array.isArray(data.dynamic_models))
-          setDynamicModels(data.dynamic_models);
-        if (Array.isArray(data.tool_incompatible_models))
-          setToolIncompatibleModels(data.tool_incompatible_models);
-      } catch {
-        /* fallback silencioso: mantém a lista atual */
-      }
-    };
-
     void refreshProviders();
+  }, [refreshProviders]);
+
+  useEffect(() => {
+    if (!open) return;
+    void refreshProviders();
+  }, [open, refreshProviders]);
+
+  useEffect(() => {
+    window.addEventListener(
+      APP_EVENTS.registeredModelsUpdated,
+      refreshProviders,
+    );
     return () => {
-      alive = false;
+      window.removeEventListener(
+        APP_EVENTS.registeredModelsUpdated,
+        refreshProviders,
+      );
     };
-  }, [open]);
+  }, [refreshProviders]);
 
   // Esconde modelos cujo provider não tem credencial. Mantém sempre o modelo
   // ativo visível (mesmo sem key) para não sumir com a seleção atual.
-  // Modelos dinâmicos (Ollama) não passam por esse filtro — não exigem key,
-  // só existem na lista se o usuário já os registrou explicitamente.
+  // Modelos dinâmicos registrados pelo usuário continuam selecionáveis mesmo
+  // quando o backend não consegue inferir disponibilidade a partir das
+  // configurações. Isso é importante para endpoints externos do llama.cpp:
+  // registro explícito é a fonte de verdade do catálogo.
   const visibleModels: string[] = [
     ...(configuredProviders && configuredProviders.length > 0
       ? allowedModels.filter(
@@ -141,7 +125,12 @@ export function ModelSelector({
         )
       : allowedModels),
     ...dynamicModels
-      .filter((dm) => dm.available !== false || dm.id === value)
+      .filter(
+        (dm) =>
+          dm.available !== false ||
+          dm.provider === "llamacpp" ||
+          dm.id === value,
+      )
       .map((dm) => dm.id),
   ].filter(
     (model) =>
@@ -153,10 +142,39 @@ export function ModelSelector({
   // nunca deixa o usuário preso num modelo que vai falhar no próximo tool
   // call. Não roda em chat mode (o valor atual permanece na lista ali).
   useEffect(() => {
+    // Se o modelo llama.cpp ativo foi removido do registry, não mantenha o
+    // nome antigo no chip. Aguarda a primeira resposta do catálogo para não
+    // trocar a seleção antes de os modelos dinâmicos carregarem.
+    if (
+      configuredProviders !== null &&
+      value.startsWith("llamacpp:") &&
+      !dynamicModels.some((model) => model.id === value)
+    ) {
+      // Replacing an unregistered, stale local model should keep the user on
+      // the explicitly registered local runtime instead of silently falling
+      // back to an unrelated cloud model earlier in `visibleModels`.
+      const fallback =
+        dynamicModels.find(
+          (model) =>
+            model.provider === "llamacpp" &&
+            model.id !== value &&
+            visibleModels.includes(model.id),
+        )?.id ?? visibleModels.find((model) => model !== value);
+      if (fallback) onChange(fallback);
+      return;
+    }
     if (!codeMode || !toolIncompatibleModels.includes(value)) return;
     const fallback = visibleModels.find((model) => model !== value);
     if (fallback) onChange(fallback);
-  }, [codeMode, toolIncompatibleModels, value, visibleModels, onChange]);
+  }, [
+    codeMode,
+    configuredProviders,
+    dynamicModels,
+    toolIncompatibleModels,
+    value,
+    visibleModels,
+    onChange,
+  ]);
 
   const getDisplayLabel = (model: string) =>
     dynamicModels.find((dynamicModel) => dynamicModel.id === model)?.label ??

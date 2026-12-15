@@ -163,6 +163,11 @@ describe("NewChatDialog", () => {
         />,
       );
       await act(async () => {
+        fireEvent.click(
+          screen.getByText("new_chat_create_new").closest("button")!,
+        );
+      });
+      await act(async () => {
         fireEvent.click(screen.getByText("new_chat_confirm"));
       });
       expect(onConfirm).toHaveBeenCalledWith(null);

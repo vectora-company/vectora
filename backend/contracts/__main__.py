@@ -347,7 +347,6 @@ def export_harness(contracts_dir: Path) -> None:
     from backend.contracts.models import (
         ArtifactRef,
         CheckpointRef,
-        ContextProjection,
         MemoryRecord,
         ProviderCapability,
     )
@@ -359,7 +358,6 @@ def export_harness(contracts_dir: Path) -> None:
         [
             (ArtifactRef, "validation"),
             (CheckpointRef, "validation"),
-            (ContextProjection, "validation"),
             (MemoryRecord, "validation"),
             (ProviderCapability, "validation"),
         ],
@@ -369,7 +367,7 @@ def export_harness(contracts_dir: Path) -> None:
     bundle = {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "title": "HarnessRuntimeContractBundle",
-        "description": "Contratos canônicos de artifacts, checkpoints, projections, memória e providers.",
+        "description": "Contratos canônicos de artifacts, checkpoints, memória e providers.",
         "definitions": definitions,
     }
     (harness_dir / "schema.json").write_text(dumps_normalized(bundle), encoding="utf-8")
@@ -586,7 +584,6 @@ def export_typescript(contracts_dir: Path, target_dir: Path | None = None) -> No
         AppearanceSettings,
         ArtifactRef,
         CheckpointRef,
-        ContextProjection,
         EditorSettings,
         FileSettings,
         LintSettings,
@@ -662,7 +659,6 @@ def export_typescript(contracts_dir: Path, target_dir: Path | None = None) -> No
             'export type VerificationOutcome = "passed" | "failed" | "infra_error" | "not_run" | "blocked" | "degraded" | "unverified";',
             _generate_ts_interface(ArtifactRef),
             _generate_ts_interface(CheckpointRef),
-            _generate_ts_interface(ContextProjection),
             _generate_ts_interface(MemoryRecord),
             _generate_ts_interface(ProviderCapability),
         ]

@@ -13,7 +13,6 @@ pub mod ollama;
 pub mod openai;
 pub mod openrouter;
 pub mod prompt_cache;
-pub mod prompt_projection;
 pub mod provider_fallback;
 pub mod reasoning;
 pub mod systemone;

@@ -18,7 +18,7 @@ from typing import (
     TYPE_CHECKING,
 )
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 if TYPE_CHECKING:
     from git import Repo
@@ -43,6 +43,8 @@ _GENERIC_SCOPES = {"src", "lib", "app", "components", "frontend", "backend", "te
 
 class CommitSuggestion(BaseModel):
     """Rascunho editável de título e descrição para um novo commit."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
 
     title: str
     description: str = ""
@@ -378,31 +380,17 @@ def _build_user_prompt(ctx: ChangeContext) -> str:
 
 
 def _parse_model_answer(raw: str) -> CommitSuggestion | None:
-    text = raw.strip()
-    if text.startswith("```"):
-        text = text.strip("`").removeprefix("json").strip()
     try:
-        data = json.loads(text)
-    except ValueError:
-        # Tolera texto em volta: pega o primeiro objeto JSON.
-        match = re.search(r"\{.*\}", text, re.DOTALL)
-        if not match:
-            return None
-        try:
-            data = json.loads(match.group(0))
-        except ValueError:
-            return None
-    if not isinstance(data, dict):
+        parsed = CommitSuggestion.model_validate_json(raw.strip())
+    except (ValidationError, ValueError):
         return None
-    title = str(data.get("title", "")).strip().splitlines()[0:1]
-    title_text = title[0].strip().rstrip(".") if title else ""
+    title_lines = parsed.title.strip().splitlines()
+    title_text = title_lines[0].rstrip(".") if title_lines else ""
     if not title_text:
         return None
     if len(title_text) > _MAX_TITLE_CHARS:
         title_text = title_text[: _MAX_TITLE_CHARS - 1].rstrip() + "…"
-    return CommitSuggestion(
-        title=title_text, description=str(data.get("description", "")).strip()
-    )
+    return CommitSuggestion(title=title_text, description=parsed.description.strip())
 
 
 async def generate_commit_suggestion(ctx: ChangeContext) -> CommitSuggestion:

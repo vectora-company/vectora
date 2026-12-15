@@ -4,8 +4,8 @@ provider/modelo sem chamada de rede real (``load_chat_client`` mockado).
 Cobre a regressão corrigida: `RuntimeSettings` costumava inventar
 "google-genai/gemini-2.5-flash" como provider/modelo ativo em qualquer
 instalação sem setup completo — qualquer chamador de `load_native_llm()`
-sem `model_id` explícito (remember automático, consolidação de memória,
-curator, chat principal sem seleção) herdava esse valor nunca escolhido
+sem `model_id` explícito (curator,
+chat principal sem seleção) herdava esse valor nunca escolhido
 pelo usuário. Agora `load_native_llm()` nunca inventa provider/modelo —
 levanta erro claro quando nada foi configurado.
 """

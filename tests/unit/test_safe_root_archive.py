@@ -15,6 +15,28 @@ from backend.rbac.safe_roots import SafeRootPersistenceError, SafeRootRegistry
 from backend.vtypes import SafeRoot
 
 
+def test_builtin_root_tracks_the_current_documents_location(
+    tmp_path: Path, monkeypatch: MonkeyPatch
+) -> None:
+    """A raiz builtin antiga sai do registro quando a localização muda."""
+    import backend.rbac.safe_roots as safe_roots_module
+
+    safe_file = tmp_path / "safe-roots.json"
+    monkeypatch.setattr(safe_roots_module, "_safe_roots_file", lambda: safe_file)
+    current = tmp_path / "Documentos" / "vectora"
+    legacy = tmp_path / "Documents" / "vectora"
+    monkeypatch.setattr(safe_roots_module, "_default_builtin_root", lambda: legacy)
+    registry = SafeRootRegistry()
+    registry.all_roots()
+
+    monkeypatch.setattr(safe_roots_module, "_default_builtin_root", lambda: current)
+    roots = registry.all_roots()
+    builtin_roots = [root for root in roots if root.builtin]
+
+    assert len(builtin_roots) == 1
+    assert Path(builtin_roots[0].path) == current.resolve()
+
+
 def test_archived_root_is_excluded_from_authorization_and_can_be_restored(
     tmp_path: Path, monkeypatch: MonkeyPatch
 ) -> None:

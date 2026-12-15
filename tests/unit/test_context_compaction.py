@@ -11,15 +11,15 @@ from backend.vtypes.message import (
 def test_compact_messages_preserves_system_and_latest_turn() -> None:
     messages = [
         text_message(MessageRole.SYSTEM, "rules"),
-        text_message(MessageRole.USER, "old objective " * 30),
+        text_message(MessageRole.USER, "old request " * 30),
         text_message(MessageRole.ASSISTANT, "old answer " * 30),
-        text_message(MessageRole.USER, "current objective"),
+        text_message(MessageRole.USER, "current request"),
     ]
 
     result = compact_messages(messages, max_tokens=20)
 
     assert result[0].role is MessageRole.SYSTEM
-    assert result[-1].text() == "current objective"
+    assert result[-1].text() == "current request"
     assert any("Context compacted" in message.text() for message in result)
 
 
@@ -76,26 +76,25 @@ def test_compaction_preserva_system_quando_custo_excede_orcamento() -> None:
     assert compacted == [system]
 
 
-def test_compaction_ollama_preserva_resultado_de_tool_mesmo_com_system_grande() -> None:
-    system = text_message(MessageRole.SYSTEM, "regra obrigatória " * 100)
+def test_compaction_drops_oversized_tool_unit_without_rewriting_it() -> None:
     assistant = VMessage(
         role=MessageRole.ASSISTANT,
-        tool_calls=[ToolCall(id="call-1", name="web_search", args={"query": "x"})],
+        tool_calls=[ToolCall(id="call-1", name="web_search", args={})],
     )
     result = VMessage(
         role=MessageRole.TOOL,
         tool_call_id="call-1",
-        content=[ContentBlock(kind="text", text="resultado")],
+        content=[ContentBlock(kind="text", text="resultado " * 2_000)],
     )
 
     compacted = compact_messages(
-        [system, assistant, result],
-        max_tokens=1,
-        preserve_latest_tool_result=True,
+        [text_message(MessageRole.SYSTEM, "regras"), assistant, result],
+        max_tokens=20,
     )
 
-    assert compacted[0] is system
-    assert compacted[-1] is result
+    assert all(message.role is not MessageRole.TOOL for message in compacted)
+    assert all("resultado" not in message.text() for message in compacted)
+    assert any(message.text() == "[Context compacted]" for message in compacted)
 
 
 def test_message_tokens_inclui_custo_de_cada_imagem() -> None:

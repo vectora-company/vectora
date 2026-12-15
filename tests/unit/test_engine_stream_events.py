@@ -326,9 +326,7 @@ class TestParidadeComOSchemaPydantic:
     def test_error_signal(self) -> None:
         nativo = to_sse_line(ErrorSignal(message="deu ruim", code="RECURSION_LIMIT"))
         aviso = to_sse_line(
-            ErrorSignal(
-                message="repetida", code="TOOL_CALL_REPEATED", severity="warning"
-            )
+            ErrorSignal(message="aviso", code="GENERIC_WARNING", severity="warning")
         )
         assert '"severity":"warning"' in aviso.replace(" ", "")
         pydantic = schemas.encode_event(

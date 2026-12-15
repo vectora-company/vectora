@@ -18,6 +18,7 @@
 import { createSequenceGuard } from "@/lib/api/stream-sequence";
 import { withResume } from "@/lib/api/resumable-stream";
 import { useCallback, useRef } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import type { Message, ToolCall, ImageAttachment } from "../../types";
 import {
   streamChat,
@@ -41,9 +42,10 @@ import { stripMarkdownEnvelope } from "../../utils/string/markdown-envelope";
 import type { AgentConfig } from "@/components/layout/agent-settings";
 import { useSettingsStore } from "@/lib/stores/settings-store";
 import { useWorkspacesStore } from "@/lib/stores/workspaces-store";
+import { updateThreadsCache } from "@/lib/queries/threads";
 import {
-  consumeCreateNewWorkspace,
-  markCreateNewWorkspace,
+  confirmWorkspaceChoice,
+  getWorkspaceChoice,
 } from "@/lib/stores/workspace-choice-registry";
 import { useWorkbenchStore } from "@/lib/stores/workbench-store";
 import { useToastStore } from "@/lib/stores/toast-store";
@@ -113,14 +115,9 @@ export function isNetworkError(err: unknown): boolean {
  * (`RATE_LIMIT`, `AUTH`, `STREAM_ERROR`) — aqui mapeamos para i18n. Erros de
  * limite/quota do provedor (ex.: 429 do Gemini) não vazam o JSON cru.
  */
-/** Texto do aviso não fatal do runtime, por código. */
-export function streamWarningMessage(code?: string): string {
-  switch (code) {
-    case "TOOL_CALL_REPEATED":
-      return m.chat_warning_tool_call_repeated();
-    default:
-      return m.chat_warning_generic();
-  }
+/** Texto localizado para avisos não fatais do runtime. */
+export function streamWarningMessage(): string {
+  return m.chat_warning_generic();
 }
 
 export function streamErrorMessage(code?: string): string {
@@ -334,6 +331,7 @@ export function useStreamHandler({
   shouldInterruptRef,
   onModelSwitched,
 }: UseStreamHandlerProps): UseStreamHandlerReturn {
+  const queryClient = useQueryClient();
   // AbortController para interromper o stream quando shouldInterruptRef === true
   const abortRef = useRef<AbortController | null>(null);
   const toolNamesByIdRef = useRef(new Map<string, string>());
@@ -395,20 +393,15 @@ export function useStreamHandler({
       const settings = useSettingsStore.getState();
       // Modo Chat: conversacional puro, sem workspace/folders.
       config.chat_mode = settings.chatMode;
-      // "criar novo workspace" (modal Nova conversa) — sinal one-shot,
-      // consumido aqui: NÃO manda o active_id stale do store (workspace de
-      // outra conversa), manda create_new_workspace pro backend criar um
-      // dedicado. Ver workspace-choice-registry.ts. Se essa tentativa cair
-      // (transporte ou erro de app) antes do evento `thread` confirmar o
-      // workspace resolvido, o sinal é restaurado abaixo (catch/error) —
-      // sem isso, um retry silenciosamente reusa o active_id stale (era o
-      // bug: 1ª tentativa falha, sinal já consumido, retry cai no workspace
-      // errado mesmo com "criar novo" marcado).
-      const wantsNewWorkspace =
-        !settings.chatMode && consumeCreateNewWorkspace(threadId);
-      let newWorkspaceConfirmed = false;
-      if (wantsNewWorkspace) {
+      // A escolha da conversa governa o destino; o workspace global só vale
+      // quando esta sessão ainda não recebeu uma escolha explícita.
+      const workspaceChoice = settings.chatMode
+        ? undefined
+        : getWorkspaceChoice(threadId);
+      if (workspaceChoice?.kind === "create") {
         config.create_new_workspace = true;
+      } else if (workspaceChoice?.kind === "existing") {
+        config.workspace_id = workspaceChoice.workspaceId;
       } else {
         const activeWorkspaceId = useWorkspacesStore.getState().active_id;
         if (!settings.chatMode && activeWorkspaceId)
@@ -496,6 +489,13 @@ export function useStreamHandler({
           }
 
           if (event.type === "thread" && event.workspace_id) {
+            updateThreadsCache(queryClient, (threads) =>
+              threads.map((thread) =>
+                thread.id === event.thread_id
+                  ? { ...thread, workspace_id: event.workspace_id }
+                  : thread,
+              ),
+            );
             // Sincroniza o workspace resolvido pelo backend de volta pro
             // store local — sem isso, um workspace criado via
             // create_new_workspace nunca aparece no seletor/chip da UI
@@ -503,7 +503,7 @@ export function useStreamHandler({
             // localmente, sem POST redundante — ver syncActiveLocal).
             useWorkspacesStore.getState().syncActiveLocal(event.workspace_id);
             resolvedWorkspaceId = event.workspace_id;
-            newWorkspaceConfirmed = true;
+            if (workspaceChoice) confirmWorkspaceChoice(threadId);
           }
 
           if (event.type === "turn_files_changed" && event.run_id) {
@@ -605,7 +605,7 @@ export function useStreamHandler({
           if (event.type === "error" && event.severity === "warning") {
             // Aviso do runtime: o turno continua, então nada é encerrado nem
             // marcado como erro e o conteúdo parcial fica como está.
-            useToastStore.getState().warning(streamWarningMessage(event.code));
+            useToastStore.getState().warning(streamWarningMessage());
             continue;
           }
           if (event.type === "error") {
@@ -715,14 +715,6 @@ export function useStreamHandler({
           );
         }
       } finally {
-        // Restaura o sinal "criar novo workspace" se essa tentativa terminou
-        // (erro de app, queda de transporte ou abort) sem o backend nunca
-        // confirmar o workspace resolvido — sem isso, um retry reusaria o
-        // active_id stale mesmo com "criar novo" marcado (ver comentário na
-        // montagem do config, acima).
-        if (wantsNewWorkspace && !newWorkspaceConfirmed) {
-          markCreateNewWorkspace(threadId);
-        }
         // Qualquer saída conhecida do loop desmarca a thread como
         // "streaming em andamento". Se terminou sem done/error/abort (loop
         // esgotou em silêncio), a marca fica — mesmo já reconciliado acima,
@@ -760,7 +752,14 @@ export function useStreamHandler({
     // enxerga esse uso e os marca como "extra", mas ambos são genuinamente
     // lidos no corpo do callback (ver linhas acima).
     // oxlint-disable-next-line react/memo-dependencies
-    [threadId, setMessages, agentConfig, shouldInterruptRef, onModelSwitched],
+    [
+      threadId,
+      setMessages,
+      agentConfig,
+      shouldInterruptRef,
+      onModelSwitched,
+      queryClient,
+    ],
   );
 
   // ---------------------------------------------------------------------------
@@ -894,7 +893,7 @@ export function useStreamHandler({
           if (event.type === "error" && event.severity === "warning") {
             // Aviso do runtime: o turno continua, então nada é encerrado nem
             // marcado como erro e o conteúdo parcial fica como está.
-            useToastStore.getState().warning(streamWarningMessage(event.code));
+            useToastStore.getState().warning(streamWarningMessage());
             continue;
           }
           if (event.type === "error") {

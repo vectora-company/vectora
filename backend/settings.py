@@ -345,9 +345,6 @@ class Settings(BaseSettings):
     prompt_cache_enabled: bool = True
     """Marca o prefixo estável (tools, system, últimas mensagens) para o cache de prompt."""
 
-    context_summary_enabled: bool = True
-    """Resume por LLM o que a compactação descartou, em vez de deixar só um marcador."""
-
     max_embedding_queue_size: int = 1000
     """Maximum documents pending embedding before throttling."""
 
@@ -611,36 +608,6 @@ class Settings(BaseSettings):
     rag_hybrid_fetch_limit: int = 20
     """Candidatos por coleção para BM25 (pool maior que o resultado final).
     BM25 reordena esses candidatos; RRF faz a fusão final."""
-
-    # ── Multi-query retrieval ─────────────────────────────────────────────────
-    rag_multi_query_enabled: bool = True
-    """Gera N reformulações da query antes de buscar para aumentar o recall."""
-
-    rag_multi_query_n: int = 3
-    """Número de variantes da query geradas pelo LLM (inclui a original)."""
-
-    # ── HyDE — Hypothetical Document Embedding ────────────────────────────────
-    rag_hyde_enabled: bool = True
-    """Ativa HyDE quando score inicial < threshold: gera documento hipotético,
-    embeda-o e usa o vetor resultante para uma segunda busca."""
-
-    rag_hyde_threshold: float = 0.5
-    """Score abaixo do qual HyDE é ativado — entre _SCORE_LOW (0.4) e _SCORE_HIGH (0.7)."""
-
-    # ── Semantic Memory ────────────────────────────────────────────────────────
-    memory_semantic_enabled: bool = True
-    """Armazena embeddings das memórias para busca semântica via search_memory."""
-
-    memory_consolidation_require_approval: bool = True
-    """Mesma semântica do `[auto_improve] require_approval` do ai-memory:
-    quando True, `memory_consolidation.py` propõe a atualização das seções
-    (decisions/gotchas/preferences) via artifact HITL em vez de escrever
-    direto em disco — o usuário aprova pela mesma tool que já grava fatos
-    aprendidos (`apply_memory_consolidation`)."""
-
-    # ── Parallel Agent Execution ──────────────────────────────────────────────
-    rag_parallel_agents_enabled: bool = True
-    """Permite ao orchestrator disparar múltiplos agentes em paralelo via asyncio.gather."""
 
     # ============================================================================
     # MCP (MODEL CONTEXT PROTOCOL)

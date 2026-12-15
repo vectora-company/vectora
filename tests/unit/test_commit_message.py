@@ -199,16 +199,28 @@ class TestParseAnswer:
 
         assert parsed == cm.CommitSuggestion(title="feat: x", description="d")
 
-    def test_tolerates_code_fences_and_surrounding_text(self) -> None:
-        raw = 'Claro!\n```json\n{"title": "fix: y.", "description": ""}\n```'
-
-        parsed = cm._parse_model_answer(raw)
-
-        assert parsed is not None
-        assert parsed.title == "fix: y"
+    @pytest.mark.parametrize(
+        "raw",
+        [
+            'Claro! {"title": "fix: y"}',
+            '```json\n{"title": "fix: y"}\n```',
+            '{"title": "fix: y"} trailing',
+        ],
+    )
+    def test_rejects_prose_or_fences_around_json(self, raw: str) -> None:
+        assert cm._parse_model_answer(raw) is None
 
     @pytest.mark.parametrize(
-        "raw", ["", "sem json", "[1]", '{"title": ""}', '{"x": 1}']
+        "raw",
+        [
+            "",
+            "sem json",
+            "[1]",
+            '{"title": ""}',
+            '{"x": 1}',
+            '{"title": 1}',
+            '{"title": "ok", "unexpected": true}',
+        ],
     )
     def test_rejects_invalid_answers(self, raw: str) -> None:
         assert cm._parse_model_answer(raw) is None

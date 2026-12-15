@@ -34,7 +34,7 @@ fn r#test_compact_messages_preserves_system_and_latest_turn(__args: Args) -> Obj
             Args::new(
                 vec![
                     object::name("backend.vtypes.message.MessageRole.USER"),
-                    object::mul(&object::str_("old objective "), &Object::Int(30)),
+                    object::mul(&object::str_("old request "), &Object::Int(30)),
                 ],
                 vec![],
             ),
@@ -54,7 +54,7 @@ fn r#test_compact_messages_preserves_system_and_latest_turn(__args: Args) -> Obj
             Args::new(
                 vec![
                     object::name("backend.vtypes.message.MessageRole.USER"),
-                    object::str_("current objective"),
+                    object::str_("current request"),
                 ],
                 vec![],
             ),
@@ -88,7 +88,7 @@ fn r#test_compact_messages_preserves_system_and_latest_turn(__args: Args) -> Obj
                 "text",
                 Args::new(vec![], vec![]),
             ),
-            &object::str_("current objective"),
+            &object::str_("current request"),
         ),
         "unit/test_context_compaction.py:22",
         None,
@@ -396,23 +396,10 @@ fn r#test_compaction_preserva_system_quando_custo_excede_orcamento(__args: Args)
     Object::None
 }
 
-fn r#test_compaction_ollama_preserva_resultado_de_tool_mesmo_com_system_grande(
-    __args: Args,
-) -> Object {
+fn r#test_compaction_drops_oversized_tool_unit_without_rewriting_it(__args: Args) -> Object {
     let mut r#assistant = Object::Unbound;
     let mut r#compacted = Object::Unbound;
     let mut r#result = Object::Unbound;
-    let mut r#system = Object::Unbound;
-    r#system = object::call(
-        &object::name("backend.vtypes.message.text_message"),
-        Args::new(
-            vec![
-                object::name("backend.vtypes.message.MessageRole.SYSTEM"),
-                object::mul(&object::str_("regra obrigatória "), &Object::Int(100)),
-            ],
-            vec![],
-        ),
-    );
     r#assistant = object::call(
         &object::name("backend.vtypes.message.VMessage"),
         Args::new(
@@ -431,10 +418,7 @@ fn r#test_compaction_ollama_preserva_resultado_de_tool_mesmo_com_system_grande(
                             vec![
                                 ("id", object::str_("call-1")),
                                 ("name", object::str_("web_search")),
-                                (
-                                    "args",
-                                    object::dict(vec![(object::str_("query"), object::str_("x"))]),
-                                ),
+                                ("args", object::dict(vec![])),
                             ],
                         ),
                     )]),
@@ -460,7 +444,10 @@ fn r#test_compaction_ollama_preserva_resultado_de_tool_mesmo_com_system_grande(
                             vec![],
                             vec![
                                 ("kind", object::str_("text")),
-                                ("text", object::str_("resultado")),
+                                (
+                                    "text",
+                                    object::mul(&object::str_("resultado "), &Object::Int(2000)),
+                                ),
                             ],
                         ),
                     )]),
@@ -472,33 +459,94 @@ fn r#test_compaction_ollama_preserva_resultado_de_tool_mesmo_com_system_grande(
         &object::name("backend.services.context_compaction.compact_messages"),
         Args::new(
             vec![object::list(vec![
-                object::local(&r#system, "system"),
+                object::call(
+                    &object::name("backend.vtypes.message.text_message"),
+                    Args::new(
+                        vec![
+                            object::name("backend.vtypes.message.MessageRole.SYSTEM"),
+                            object::str_("regras"),
+                        ],
+                        vec![],
+                    ),
+                ),
                 object::local(&r#assistant, "assistant"),
                 object::local(&r#result, "result"),
             ])],
-            vec![
-                ("max_tokens", Object::Int(1)),
-                ("preserve_latest_tool_result", Object::Bool(true)),
-            ],
+            vec![("max_tokens", Object::Int(20))],
         ),
     );
     object::assert_(
-        &object::is(
-            &object::getitem(&object::local(&r#compacted, "compacted"), &Object::Int(0)),
-            &object::local(&r#system, "system"),
+        &object::call(
+            &object::name("builtins.all"),
+            Args::new(
+                vec![{
+                    let mut __out = Vec::new();
+                    for __item4 in object::iter(&object::local(&r#compacted, "compacted")) {
+                        let mut r#message = Object::Unbound;
+                        r#message = __item4;
+                        __out.push(object::is_not(
+                            &object::getattr(&object::local(&r#message, "message"), "role"),
+                            &object::name("backend.vtypes.message.MessageRole.TOOL"),
+                        ));
+                    }
+                    object::list(__out)
+                }],
+                vec![],
+            ),
         ),
-        "unit/test_context_compaction.py:97",
+        "unit/test_context_compaction.py:95",
         None,
     );
     object::assert_(
-        &object::is(
-            &object::getitem(
-                &object::local(&r#compacted, "compacted"),
-                &object::neg(&Object::Int(1)),
+        &object::call(
+            &object::name("builtins.all"),
+            Args::new(
+                vec![{
+                    let mut __out = Vec::new();
+                    for __item5 in object::iter(&object::local(&r#compacted, "compacted")) {
+                        let mut r#message = Object::Unbound;
+                        r#message = __item5;
+                        __out.push(object::not_in(
+                            &object::str_("resultado"),
+                            &object::call_method(
+                                &object::local(&r#message, "message"),
+                                "text",
+                                Args::new(vec![], vec![]),
+                            ),
+                        ));
+                    }
+                    object::list(__out)
+                }],
+                vec![],
             ),
-            &object::local(&r#result, "result"),
         ),
-        "unit/test_context_compaction.py:98",
+        "unit/test_context_compaction.py:96",
+        None,
+    );
+    object::assert_(
+        &object::call(
+            &object::name("builtins.any"),
+            Args::new(
+                vec![{
+                    let mut __out = Vec::new();
+                    for __item6 in object::iter(&object::local(&r#compacted, "compacted")) {
+                        let mut r#message = Object::Unbound;
+                        r#message = __item6;
+                        __out.push(object::cmp_eq(
+                            &object::call_method(
+                                &object::local(&r#message, "message"),
+                                "text",
+                                Args::new(vec![], vec![]),
+                            ),
+                            &object::str_("[Context compacted]"),
+                        ));
+                    }
+                    object::list(__out)
+                }],
+                vec![],
+            ),
+        ),
+        "unit/test_context_compaction.py:97",
         None,
     );
     Object::None
@@ -559,7 +607,7 @@ fn r#test_message_tokens_inclui_custo_de_cada_imagem(__args: Args) -> Object {
                 &Object::Int(1),
             ),
         ),
-        "unit/test_context_compaction.py:108",
+        "unit/test_context_compaction.py:107",
         None,
     );
     Object::None
@@ -603,9 +651,9 @@ fn r#test_compaction_reserva_espaco_para_marcador_dentro_do_orcamento(__args: Ar
             Args::new(
                 vec![{
                     let mut __out = Vec::new();
-                    for __item4 in object::iter(&object::local(&r#compacted, "compacted")) {
+                    for __item7 in object::iter(&object::local(&r#compacted, "compacted")) {
                         let mut r#message = Object::Unbound;
-                        r#message = __item4;
+                        r#message = __item7;
                         __out.push(object::cmp_eq(
                             &object::call_method(
                                 &object::local(&r#message, "message"),
@@ -620,7 +668,7 @@ fn r#test_compaction_reserva_espaco_para_marcador_dentro_do_orcamento(__args: Ar
                 vec![],
             ),
         ),
-        "unit/test_context_compaction.py:119",
+        "unit/test_context_compaction.py:118",
         None,
     );
     object::assert_(
@@ -630,9 +678,9 @@ fn r#test_compaction_reserva_espaco_para_marcador_dentro_do_orcamento(__args: Ar
                 Args::new(
                     vec![{
                         let mut __out = Vec::new();
-                        for __item5 in object::iter(&object::local(&r#compacted, "compacted")) {
+                        for __item8 in object::iter(&object::local(&r#compacted, "compacted")) {
                             let mut r#message = Object::Unbound;
-                            r#message = __item5;
+                            r#message = __item8;
                             __out.push(object::call(
                                 &object::name(
                                     "backend.services.context_compaction._message_tokens",
@@ -647,7 +695,7 @@ fn r#test_compaction_reserva_espaco_para_marcador_dentro_do_orcamento(__args: Ar
             ),
             &Object::Int(20),
         ),
-        "unit/test_context_compaction.py:120",
+        "unit/test_context_compaction.py:119",
         None,
     );
     Object::None
@@ -718,14 +766,15 @@ mod cases {
     }
 
     #[test]
-    fn r#case_test_compaction_ollama_preserva_resultado_de_tool_mesmo_com_system_grande() {
+    fn r#case_test_compaction_drops_oversized_tool_unit_without_rewriting_it() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_compaction.py::test_compaction_ollama_preserva_resultado_de_tool_mesmo_com_system_grande",
+            "unit/test_context_compaction.py::test_compaction_drops_oversized_tool_unit_without_rewriting_it",
             || {
-                r#test_compaction_ollama_preserva_resultado_de_tool_mesmo_com_system_grande(
-                    Args::new(vec![], vec![]),
-                )
+                r#test_compaction_drops_oversized_tool_unit_without_rewriting_it(Args::new(
+                    vec![],
+                    vec![],
+                ))
             },
         );
     }

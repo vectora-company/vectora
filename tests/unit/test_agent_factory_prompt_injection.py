@@ -14,7 +14,7 @@ from backend.services.agent_factory import _build_session_system_prompt
 
 
 class TestWorkspaceContextEnvelope:
-    def test_prompt_prefers_direct_work_and_omits_catalog_of_subagents(self) -> None:
+    def test_base_prompt_is_compact_and_does_not_copy_host_workflows(self) -> None:
         with patch(
             "backend.services.agent_factory._load_project_docs", return_value=None
         ):
@@ -22,24 +22,24 @@ class TestWorkspaceContextEnvelope:
         normalized = " ".join(prompt.split())
 
         assert (
-            "Carry out filesystem, terminal, git, tests, and build work directly"
-            in normalized
+            "Use as ferramentas disponíveis quando a solicitação exigir" in normalized
         )
-        assert "Creating/editing files, running code, git → **coder**" not in normalized
+        assert "Use ferramentas para concluir o pedido atual" not in normalized
+        assert "create_artifact" not in normalized
+        assert "search_sessions" not in normalized
         assert 'task(subagent_type="coder"' not in prompt
-        assert "genuinely independent specialist adds clear" in normalized
+        assert "não invente objetivos" not in normalized
 
-    def test_prompt_requires_reproducing_and_rechecking_reported_errors(self) -> None:
+    def test_base_prompt_does_not_assume_a_specific_project_or_runtime(self) -> None:
         with patch(
             "backend.services.agent_factory._load_project_docs", return_value=None
         ):
             prompt = _build_session_system_prompt()
         normalized = " ".join(prompt.split())
 
-        assert "confirm that the original error is gone" in normalized
-        assert "requested version" in normalized
-        assert "run the entry scene headlessly" in normalized
-        assert "do not claim the project is working" in normalized
+        assert "godot" not in normalized.casefold()
+        assert "terminal" not in normalized.casefold()
+        assert "Vectora não desenvolve nem é o modelo selecionado" in normalized
 
     def test_project_docs_wrapped_in_non_authoritative_envelope(self) -> None:
         with patch(

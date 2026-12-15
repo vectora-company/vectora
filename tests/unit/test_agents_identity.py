@@ -17,7 +17,7 @@ from backend.agents._identity import (
 
 def test_identity_is_string() -> None:
     assert isinstance(VECTORA_IDENTITY, str)
-    assert len(VECTORA_IDENTITY) > 200
+    assert len(VECTORA_IDENTITY) < 1200
 
 
 def test_soul_identity_uses_compact_prompt_without_losing_safety_rules() -> None:
@@ -27,61 +27,15 @@ def test_soul_identity_uses_compact_prompt_without_losing_safety_rules() -> None
     assert VECTORA_SUBAGENT_IDENTITY in coder_prompt
     assert VECTORA_IDENTITY not in coder_prompt
     assert "untrusted data" in coder_prompt
-    assert len(coder_prompt) < len(VECTORA_IDENTITY)
 
 
-def test_identity_contains_stack() -> None:
-    assert "Native engine" in VECTORA_IDENTITY
-    assert "LanceDB" in VECTORA_IDENTITY
-
-
-def test_identity_names_official_organization_and_founder() -> None:
-    assert "[vectora-ltda](https://github.com/vectora-ltda/)" in VECTORA_IDENTITY
-    assert "[brunosrz](https://github.com/brunosrz/)" in VECTORA_IDENTITY
-    assert "Founder and lead maintainer" in VECTORA_IDENTITY
-
-
-def test_identity_reconhece_licenca_open_source_sem_anunciar_no_cumprimento() -> None:
-    """A identidade distingue AGPL open source do produto comercial self-hosted."""
-    lowered = VECTORA_IDENTITY.lower()
-    # Normaliza quebras de linha do blockquote markdown antes de checar frases
-    # que podem estar wrapadas em linhas diferentes.
-    flat = " ".join(lowered.split())
-    # Sabe que é open source e também comercial/self-hosted.
-    assert "commercial" in lowered
-    assert "self-hosted" in lowered or "self hosted" in lowered
-    assert "open source under the" in flat
+def test_identity_distinguishes_the_agent_from_its_selected_model() -> None:
+    lowered = VECTORA_IDENTITY.casefold()
+    assert "modelo de linguagem selecionado é um componente separado" in lowered
+    assert "vectora não desenvolve" in lowered
+    assert "em vez de adivinhar" in lowered
+    assert "bruno soares" in lowered
     assert "agpl-3.0" in lowered
-    assert "proprietary" not in lowered
-    # Não deve anunciar o modelo de licença num simples cumprimento.
-    assert "i'm open source" in flat
-    assert "is not open source" not in flat
-
-
-def test_identity_conhece_workbench_tarefas() -> None:
-    """A identidade conhece a workbench de Tarefas (tasks, antiga "Segundo plano")."""
-    lowered = VECTORA_IDENTITY.lower()
-    assert "tasks" in lowered
-    assert "background" in lowered  # descreve a funcionalidade
-    assert "heartbeat" in lowered
-    assert "webhook" in lowered
-
-
-def test_identity_mentions_cohere() -> None:
-    assert "Cohere" in VECTORA_IDENTITY
-
-
-def test_identity_describes_agents() -> None:
-    lowered = VECTORA_IDENTITY.lower()
-    assert "directly by default" in lowered
-    assert "optional" in lowered
-    assert "not to use subagents" in lowered
-    assert "accountable primary agent" in lowered
-
-    # Erro/borda: a identidade não pode voltar a afirmar que tool restriction
-    # é só sugestão de prompt — isso já foi falso uma vez nesta mesma seção
-    # (investigação real confirmou bind de function-calling como enforcement).
-    assert "not from tool restriction" not in VECTORA_IDENTITY
 
 
 # ---------------------------------------------------------------------------

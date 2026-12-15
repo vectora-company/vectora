@@ -208,19 +208,19 @@ fn r#_handler(__args: Args) -> Object {
     Object::None
 }
 
-fn r#TestDelegateToSubagent__test_solicitacao_trivial_nao_inicia_subagente(__args: Args) -> Object {
+fn r#TestDelegateToSubagent__test_tool_nao_classifica_o_texto_do_prompt(__args: Args) -> Object {
     let mut self__ = __args.bind(0, "self", None);
     let mut r#session_store = __args.bind(1, "session_store", None);
     object::coroutine(move || {
         let mut r#client = Object::Unbound;
         let mut r#deps = Object::Unbound;
-        let mut r#resultado = Object::Unbound;
+        let mut r#result = Object::Unbound;
         r#client = object::call(
             &object::name("tests.chat_fakes.ScriptedChatClient"),
             Args::new(
                 vec![object::list(vec![object::list(vec![object::call(
                     &object::name("tests.chat_fakes.texto_chunk"),
-                    Args::new(vec![object::str_("não deveria ser chamado")], vec![]),
+                    Args::new(vec![object::str_("resposta do subagente")], vec![]),
                 )])])],
                 vec![],
             ),
@@ -246,7 +246,7 @@ fn r#TestDelegateToSubagent__test_solicitacao_trivial_nao_inicia_subagente(__arg
                 ],
             ),
         );
-        r#resultado = object::await_(object::call(
+        r#result = object::await_(object::call(
             &r#_handler(Args::new(vec![], vec![])),
             Args::new(
                 vec![],
@@ -270,10 +270,9 @@ fn r#TestDelegateToSubagent__test_solicitacao_trivial_nao_inicia_subagente(__arg
             ),
         ));
         object::assert_(
-            &object::call_method(
-                &object::local(&r#resultado, "resultado"),
-                "startswith",
-                Args::new(vec![object::str_("Delegação não necessária")], vec![]),
+            &object::cmp_eq(
+                &object::local(&r#result, "result"),
+                &object::str_("resposta do subagente"),
             ),
             "unit/test_tools_subagent_delegate.py:108",
             None,
@@ -281,7 +280,7 @@ fn r#TestDelegateToSubagent__test_solicitacao_trivial_nao_inicia_subagente(__arg
         object::assert_(
             &object::cmp_eq(
                 &object::getattr(&object::local(&r#client, "client"), "chamadas"),
-                &Object::Int(0),
+                &Object::Int(1),
             ),
             "unit/test_tools_subagent_delegate.py:109",
             None,
@@ -596,7 +595,7 @@ fn r#TestDelegateToSubagent__test_sem_dependencias_injetadas_devolve_erro_tipado
 
 fn __class_TestDelegateToSubagent() -> Object {
     static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
-    VALUE.get_or_init(|| classes::class("TestDelegateToSubagent", vec![], vec![("test_solicitacao_trivial_nao_inicia_subagente", object::func("test_solicitacao_trivial_nao_inicia_subagente", r#TestDelegateToSubagent__test_solicitacao_trivial_nao_inicia_subagente)), ("test_registrada_no_tool_registry", object::func("test_registrada_no_tool_registry", r#TestDelegateToSubagent__test_registrada_no_tool_registry)), ("test_delegacao_bem_sucedida_devolve_texto_do_subagente", object::func("test_delegacao_bem_sucedida_devolve_texto_do_subagente", r#TestDelegateToSubagent__test_delegacao_bem_sucedida_devolve_texto_do_subagente)), ("test_soul_inexistente_e_timeout_devolvem_erro_tipado_sem_propagar", object::func("test_soul_inexistente_e_timeout_devolvem_erro_tipado_sem_propagar", r#TestDelegateToSubagent__test_soul_inexistente_e_timeout_devolvem_erro_tipado_sem_propagar)), ("test_sem_dependencias_injetadas_devolve_erro_tipado", object::func("test_sem_dependencias_injetadas_devolve_erro_tipado", r#TestDelegateToSubagent__test_sem_dependencias_injetadas_devolve_erro_tipado))])).clone()
+    VALUE.get_or_init(|| classes::class("TestDelegateToSubagent", vec![], vec![("test_tool_nao_classifica_o_texto_do_prompt", object::func("test_tool_nao_classifica_o_texto_do_prompt", r#TestDelegateToSubagent__test_tool_nao_classifica_o_texto_do_prompt)), ("test_registrada_no_tool_registry", object::func("test_registrada_no_tool_registry", r#TestDelegateToSubagent__test_registrada_no_tool_registry)), ("test_delegacao_bem_sucedida_devolve_texto_do_subagente", object::func("test_delegacao_bem_sucedida_devolve_texto_do_subagente", r#TestDelegateToSubagent__test_delegacao_bem_sucedida_devolve_texto_do_subagente)), ("test_soul_inexistente_e_timeout_devolvem_erro_tipado_sem_propagar", object::func("test_soul_inexistente_e_timeout_devolvem_erro_tipado_sem_propagar", r#TestDelegateToSubagent__test_soul_inexistente_e_timeout_devolvem_erro_tipado_sem_propagar)), ("test_sem_dependencias_injetadas_devolve_erro_tipado", object::func("test_sem_dependencias_injetadas_devolve_erro_tipado", r#TestDelegateToSubagent__test_sem_dependencias_injetadas_devolve_erro_tipado))])).clone()
 }
 
 fn r#TestShouldRequireApprovalObrigatorio__test_subagent_deps_sem_should_require_approval_estoura_typeerror(
@@ -651,7 +650,7 @@ fn __class_TestShouldRequireApprovalObrigatorio() -> Object {
     VALUE.get_or_init(|| classes::class("TestShouldRequireApprovalObrigatorio", vec![], vec![("test_subagent_deps_sem_should_require_approval_estoura_typeerror", object::func("test_subagent_deps_sem_should_require_approval_estoura_typeerror", r#TestShouldRequireApprovalObrigatorio__test_subagent_deps_sem_should_require_approval_estoura_typeerror))])).clone()
 }
 
-fn r#test_actionable_requests_do_not_require_execution_markers(__args: Args) -> Object {
+fn r#test_delegate_passes_user_prompt_to_subagent(__args: Args) -> Object {
     let mut r#prompt = __args.bind(0, "prompt", None);
     let mut r#session_store = __args.bind(1, "session_store", None);
     object::coroutine(move || {
@@ -730,38 +729,22 @@ fn r#test_actionable_requests_do_not_require_execution_markers(__args: Args) -> 
     })
 }
 
-fn r#test_trivial_requests_remain_direct_only(__args: Args) -> Object {
-    let mut r#prompt = __args.bind(0, "prompt", None);
-    object::assert_(
-        &object::is(
-            &object::call(
-                &object::name("backend.tools.subagent_delegate._delegation_is_actionable"),
-                Args::new(vec![object::local(&r#prompt, "prompt")], vec![]),
-            ),
-            &Object::Bool(false),
-        ),
-        "unit/test_tools_subagent_delegate.py:247",
-        None,
-    );
-    Object::None
-}
-
 #[cfg(test)]
 mod cases {
     use super::*;
 
     #[test]
-    fn r#case_TestDelegateToSubagent__test_solicitacao_trivial_nao_inicia_subagente() {
+    fn r#case_TestDelegateToSubagent__test_tool_nao_classifica_o_texto_do_prompt() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_tools_subagent_delegate.py::TestDelegateToSubagent.test_solicitacao_trivial_nao_inicia_subagente",
+            "unit/test_tools_subagent_delegate.py::TestDelegateToSubagent.test_tool_nao_classifica_o_texto_do_prompt",
             || {
                 let __fixture_tmp_path = doubles::tmp_path_fixture();
                 let __fixture_session_store = object::fixture(r#session_store(Args::new(
                     vec![],
                     vec![("tmp_path", __fixture_tmp_path.clone())],
                 )));
-                r#TestDelegateToSubagent__test_solicitacao_trivial_nao_inicia_subagente(Args::new(
+                r#TestDelegateToSubagent__test_tool_nao_classifica_o_texto_do_prompt(Args::new(
                     vec![object::call(
                         &__class_TestDelegateToSubagent(),
                         Args::none(),
@@ -867,17 +850,17 @@ mod cases {
     }
 
     #[test]
-    fn r#case_test_actionable_requests_do_not_require_execution_markers__row0() {
+    fn r#case_test_delegate_passes_user_prompt_to_subagent__row0() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_tools_subagent_delegate.py::test_actionable_requests_do_not_require_execution_markers__row0",
+            "unit/test_tools_subagent_delegate.py::test_delegate_passes_user_prompt_to_subagent__row0",
             || {
                 let __fixture_tmp_path = doubles::tmp_path_fixture();
                 let __fixture_session_store = object::fixture(r#session_store(Args::new(
                     vec![],
                     vec![("tmp_path", __fixture_tmp_path.clone())],
                 )));
-                r#test_actionable_requests_do_not_require_execution_markers(Args::new(
+                r#test_delegate_passes_user_prompt_to_subagent(Args::new(
                     vec![],
                     vec![
                         ("prompt", object::str_("Documente a API de buckets")),
@@ -889,17 +872,17 @@ mod cases {
     }
 
     #[test]
-    fn r#case_test_actionable_requests_do_not_require_execution_markers__row1() {
+    fn r#case_test_delegate_passes_user_prompt_to_subagent__row1() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_tools_subagent_delegate.py::test_actionable_requests_do_not_require_execution_markers__row1",
+            "unit/test_tools_subagent_delegate.py::test_delegate_passes_user_prompt_to_subagent__row1",
             || {
                 let __fixture_tmp_path = doubles::tmp_path_fixture();
                 let __fixture_session_store = object::fixture(r#session_store(Args::new(
                     vec![],
                     vec![("tmp_path", __fixture_tmp_path.clone())],
                 )));
-                r#test_actionable_requests_do_not_require_execution_markers(Args::new(
+                r#test_delegate_passes_user_prompt_to_subagent(Args::new(
                     vec![],
                     vec![
                         ("prompt", object::str_("implementar o endpoint")),
@@ -911,17 +894,17 @@ mod cases {
     }
 
     #[test]
-    fn r#case_test_actionable_requests_do_not_require_execution_markers__row2() {
+    fn r#case_test_delegate_passes_user_prompt_to_subagent__row2() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_tools_subagent_delegate.py::test_actionable_requests_do_not_require_execution_markers__row2",
+            "unit/test_tools_subagent_delegate.py::test_delegate_passes_user_prompt_to_subagent__row2",
             || {
                 let __fixture_tmp_path = doubles::tmp_path_fixture();
                 let __fixture_session_store = object::fixture(r#session_store(Args::new(
                     vec![],
                     vec![("tmp_path", __fixture_tmp_path.clone())],
                 )));
-                r#test_actionable_requests_do_not_require_execution_markers(Args::new(
+                r#test_delegate_passes_user_prompt_to_subagent(Args::new(
                     vec![],
                     vec![
                         ("prompt", object::str_("corrigir os testes")),
@@ -933,134 +916,22 @@ mod cases {
     }
 
     #[test]
-    fn r#case_test_actionable_requests_do_not_require_execution_markers__row3() {
+    fn r#case_test_delegate_passes_user_prompt_to_subagent__row3() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_tools_subagent_delegate.py::test_actionable_requests_do_not_require_execution_markers__row3",
+            "unit/test_tools_subagent_delegate.py::test_delegate_passes_user_prompt_to_subagent__row3",
             || {
                 let __fixture_tmp_path = doubles::tmp_path_fixture();
                 let __fixture_session_store = object::fixture(r#session_store(Args::new(
                     vec![],
                     vec![("tmp_path", __fixture_tmp_path.clone())],
                 )));
-                r#test_actionable_requests_do_not_require_execution_markers(Args::new(
+                r#test_delegate_passes_user_prompt_to_subagent(Args::new(
                     vec![],
                     vec![
                         ("prompt", object::str_("Teste")),
                         ("session_store", __fixture_session_store.clone()),
                     ],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_trivial_requests_remain_direct_only__row0() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_tools_subagent_delegate.py::test_trivial_requests_remain_direct_only__row0",
-            || {
-                r#test_trivial_requests_remain_direct_only(Args::new(
-                    vec![],
-                    vec![("prompt", object::str_(""))],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_trivial_requests_remain_direct_only__row1() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_tools_subagent_delegate.py::test_trivial_requests_remain_direct_only__row1",
-            || {
-                r#test_trivial_requests_remain_direct_only(Args::new(
-                    vec![],
-                    vec![("prompt", object::str_("  "))],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_trivial_requests_remain_direct_only__row2() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_tools_subagent_delegate.py::test_trivial_requests_remain_direct_only__row2",
-            || {
-                r#test_trivial_requests_remain_direct_only(Args::new(
-                    vec![],
-                    vec![("prompt", object::str_("Olá!"))],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_trivial_requests_remain_direct_only__row3() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_tools_subagent_delegate.py::test_trivial_requests_remain_direct_only__row3",
-            || {
-                r#test_trivial_requests_remain_direct_only(Args::new(
-                    vec![],
-                    vec![("prompt", object::str_("bom dia"))],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_trivial_requests_remain_direct_only__row4() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_tools_subagent_delegate.py::test_trivial_requests_remain_direct_only__row4",
-            || {
-                r#test_trivial_requests_remain_direct_only(Args::new(
-                    vec![],
-                    vec![("prompt", object::str_("Obrigado"))],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_trivial_requests_remain_direct_only__row5() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_tools_subagent_delegate.py::test_trivial_requests_remain_direct_only__row5",
-            || {
-                r#test_trivial_requests_remain_direct_only(Args::new(
-                    vec![],
-                    vec![("prompt", object::str_("Olá, quem é você?"))],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_trivial_requests_remain_direct_only__row6() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_tools_subagent_delegate.py::test_trivial_requests_remain_direct_only__row6",
-            || {
-                r#test_trivial_requests_remain_direct_only(Args::new(
-                    vec![],
-                    vec![("prompt", object::str_("ok"))],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_trivial_requests_remain_direct_only__row7() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_tools_subagent_delegate.py::test_trivial_requests_remain_direct_only__row7",
-            || {
-                r#test_trivial_requests_remain_direct_only(Args::new(
-                    vec![],
-                    vec![("prompt", object::str_("sim"))],
                 ))
             },
         );

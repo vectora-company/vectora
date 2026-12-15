@@ -44,772 +44,125 @@ fn r#_msg(__args: Args) -> Object {
 }
 
 fn r#test_transcript_hash_consistency(__args: Args) -> Object {
-    let mut r#h1 = Object::Unbound;
-    let mut r#h2 = Object::Unbound;
-    let mut r#h3 = Object::Unbound;
-    let mut r#msgs1 = Object::Unbound;
-    let mut r#msgs2 = Object::Unbound;
-    let mut r#msgs3 = Object::Unbound;
-    r#msgs1 = object::list(vec![
-        r#_msg(Args::new(
-            vec![
-                object::name("backend.vtypes.message.MessageRole.USER"),
-                object::str_("hello"),
-            ],
-            vec![],
-        )),
-        r#_msg(Args::new(
-            vec![
-                object::name("backend.vtypes.message.MessageRole.ASSISTANT"),
-                object::str_("world"),
-            ],
-            vec![],
-        )),
-    ]);
-    r#msgs2 = object::list(vec![
-        r#_msg(Args::new(
-            vec![
-                object::name("backend.vtypes.message.MessageRole.USER"),
-                object::str_("hello"),
-            ],
-            vec![],
-        )),
-        r#_msg(Args::new(
-            vec![
-                object::name("backend.vtypes.message.MessageRole.ASSISTANT"),
-                object::str_("world"),
-            ],
-            vec![],
-        )),
-    ]);
-    r#msgs3 = object::list(vec![
-        r#_msg(Args::new(
-            vec![
-                object::name("backend.vtypes.message.MessageRole.USER"),
-                object::str_("hello"),
-            ],
-            vec![],
-        )),
-        r#_msg(Args::new(
-            vec![
-                object::name("backend.vtypes.message.MessageRole.ASSISTANT"),
-                object::str_("different"),
-            ],
-            vec![],
-        )),
-    ]);
-    r#h1 = object::call(
-        &object::name("backend.services.context_planner.compute_transcript_hash"),
-        Args::new(vec![object::local(&r#msgs1, "msgs1")], vec![]),
-    );
-    r#h2 = object::call(
-        &object::name("backend.services.context_planner.compute_transcript_hash"),
-        Args::new(vec![object::local(&r#msgs2, "msgs2")], vec![]),
-    );
-    r#h3 = object::call(
-        &object::name("backend.services.context_planner.compute_transcript_hash"),
-        Args::new(vec![object::local(&r#msgs3, "msgs3")], vec![]),
-    );
-    object::assert_(
-        &object::cmp_eq(&object::local(&r#h1, "h1"), &object::local(&r#h2, "h2")),
-        "unit/test_context_planner.py:46",
-        None,
-    );
-    object::assert_(
-        &object::cmp_ne(&object::local(&r#h1, "h1"), &object::local(&r#h3, "h3")),
-        "unit/test_context_planner.py:47",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::call(
-                &object::name("builtins.len"),
-                Args::new(vec![object::local(&r#h1, "h1")], vec![]),
-            ),
-            &Object::Int(64),
-        ),
-        "unit/test_context_planner.py:48",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_memory_backend_conversion_rejects_invalid_items_and_normalizes_metadata(
-    __args: Args,
-) -> Object {
-    let mut r#items = Object::Unbound;
-    let mut r#records = Object::Unbound;
-    r#items = object::list(vec![
-        object::call(
-            &object::name("types.SimpleNamespace"),
-            Args::new(
-                vec![],
-                vec![
-                    ("key", object::str_("")),
-                    (
-                        "value",
-                        object::dict(vec![(object::str_("content"), object::str_("ignorar"))]),
-                    ),
-                ],
-            ),
-        ),
-        object::call(
-            &object::name("types.SimpleNamespace"),
-            Args::new(
-                vec![],
-                vec![
-                    ("key", object::str_("sem-conteudo")),
-                    (
-                        "value",
-                        object::dict(vec![(object::str_("content"), object::str_("  "))]),
-                    ),
-                ],
-            ),
-        ),
-        object::call(
-            &object::name("types.SimpleNamespace"),
-            Args::new(
-                vec![],
-                vec![
-                    ("key", object::str_("mem")),
-                    (
-                        "value",
-                        object::dict(vec![
-                            (object::str_("content"), object::str_("preferência")),
-                            (
-                                object::str_("confidence"),
-                                object::dict(vec![(object::str_("corrupt"), Object::Bool(true))]),
-                            ),
-                            (
-                                object::str_("metadata"),
-                                object::dict(vec![
-                                    (object::str_("domain"), object::str_("unknown")),
-                                    (object::str_("scope_id"), object::str_("scope-a")),
-                                    (object::str_("trust_level"), object::str_("invalid")),
-                                    (object::str_("source"), object::str_("import")),
-                                ]),
-                            ),
-                        ]),
-                    ),
-                ],
-            ),
-        ),
-        object::call(
-            &object::name("types.SimpleNamespace"),
-            Args::new(
-                vec![],
-                vec![
-                    ("key", object::str_("mem-invalid-number")),
-                    (
-                        "value",
-                        object::dict(vec![
-                            (object::str_("content"), object::str_("x")),
-                            (object::str_("confidence"), object::str_("bad")),
-                        ]),
-                    ),
-                ],
-            ),
-        ),
-    ]);
-    r#records = object::call(
-        &object::name("backend.services.context_planner.memory_records_from_backend_items"),
-        Args::new(
-            vec![object::local(&r#items, "items")],
-            vec![
-                ("default_scope_id", object::str_("scope-default")),
-                ("default_domain", object::str_("invalid")),
-            ],
-        ),
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::call(
-                &object::name("builtins.len"),
-                Args::new(vec![object::local(&r#records, "records")], vec![]),
-            ),
-            &Object::Int(2),
-        ),
-        "unit/test_context_planner.py:77",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getattr(
-                &object::getitem(&object::local(&r#records, "records"), &Object::Int(0)),
-                "domain",
-            ),
-            &object::str_("project"),
-        ),
-        "unit/test_context_planner.py:78",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getattr(
-                &object::getitem(&object::local(&r#records, "records"), &Object::Int(0)),
-                "scope_id",
-            ),
-            &object::str_("scope-a"),
-        ),
-        "unit/test_context_planner.py:79",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getattr(
-                &object::getitem(&object::local(&r#records, "records"), &Object::Int(0)),
-                "trust_level",
-            ),
-            &object::str_("untrusted"),
-        ),
-        "unit/test_context_planner.py:80",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getattr(
-                &object::getitem(&object::local(&r#records, "records"), &Object::Int(0)),
-                "provenance",
-            ),
-            &object::str_("import"),
-        ),
-        "unit/test_context_planner.py:81",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getattr(
-                &object::getitem(&object::local(&r#records, "records"), &Object::Int(0)),
-                "confidence",
-            ),
-            &Object::Float(1.0),
-        ),
-        "unit/test_context_planner.py:82",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getattr(
-                &object::getitem(&object::local(&r#records, "records"), &Object::Int(1)),
-                "confidence",
-            ),
-            &Object::Float(1.0),
-        ),
-        "unit/test_context_planner.py:83",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_compaction_markers_preserve_decisions_approvals_and_errors(__args: Args) -> Object {
-    let mut r#marker = Object::Unbound;
-    let mut r#text = Object::Unbound;
-    r#marker = object::call(
-        &object::name("backend.services.context_planner._format_compacted_marker"),
-        Args::new(
-            vec![Object::Int(4)],
-            vec![
-                (
-                    "preserved_decisions",
-                    object::list(vec![object::str_("use tool")]),
-                ),
-                (
-                    "preserved_approvals",
-                    object::list(vec![object::str_("Aprovação de shell: aprovado")]),
-                ),
-                (
-                    "preserved_errors",
-                    object::list(vec![object::str_("Tool c1: falhou")]),
-                ),
-                (
-                    "preserved_requests",
-                    object::list(vec![object::str_("remover a Godot Workbench")]),
-                ),
-            ],
-        ),
-    );
-    r#text = object::call_method(
-        &object::local(&r#marker, "marker"),
-        "text",
-        Args::new(vec![], vec![]),
-    );
-    object::assert_(
-        &object::in_(
-            &object::str_("Decisões anteriores preservadas"),
-            &object::local(&r#text, "text"),
-        ),
-        "unit/test_context_planner.py:95",
-        None,
-    );
-    object::assert_(
-        &object::in_(
-            &object::str_("Aprovações anteriores preservadas"),
-            &object::local(&r#text, "text"),
-        ),
-        "unit/test_context_planner.py:96",
-        None,
-    );
-    object::assert_(
-        &object::in_(
-            &object::str_("Erros/falhas anteriores preservados"),
-            &object::local(&r#text, "text"),
-        ),
-        "unit/test_context_planner.py:97",
-        None,
-    );
-    object::assert_(
-        &object::in_(
-            &object::str_("Solicitações anteriores preservadas"),
-            &object::local(&r#text, "text"),
-        ),
-        "unit/test_context_planner.py:98",
-        None,
-    );
-    object::assert_(
-        &object::in_(
-            &object::str_("remover a Godot Workbench"),
-            &object::local(&r#text, "text"),
-        ),
-        "unit/test_context_planner.py:99",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_condense_tool_activity_preserves_order_and_counts(__args: Args) -> Object {
-    let mut r#names = __args.bind(0, "names", None);
-    let mut r#expected = __args.bind(1, "expected", None);
-    object::assert_(
-        &object::cmp_eq(
-            &object::call(
-                &object::name("backend.services.context_planner._condense_tool_activity"),
-                Args::new(vec![object::local(&r#names, "names")], vec![]),
-            ),
-            &object::local(&r#expected, "expected"),
-        ),
-        "unit/test_context_planner.py:116",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_compaction_keeps_tool_activity_runs_separate_from_intervening_text(
-    __args: Args,
-) -> Object {
-    object::assert_(
-        &object::cmp_eq(
-            &object::call(
-                &object::name("backend.services.context_planner._condense_tool_activity"),
-                Args::new(
-                    vec![object::list(vec![
-                        object::str_("list_dir"),
-                        object::str_("file_read"),
-                        object::str_("list_dir"),
-                    ])],
-                    vec![],
-                ),
-            ),
-            &object::list(vec![object::str_("list_dir → file_read → list_dir")]),
-        ),
-        "unit/test_context_planner.py:122",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_compaction_marker_renders_tools_as_one_ordered_activity(__args: Args) -> Object {
-    let mut r#marker = Object::Unbound;
-    let mut r#text = Object::Unbound;
-    r#marker = object::call(
-        &object::name("backend.services.context_planner._format_compacted_marker"),
-        Args::new(
-            vec![Object::Int(9)],
-            vec![
-                (
-                    "preserved_decisions",
-                    object::list(vec![object::str_(
-                        "Chamada de ferramentas: list_dir × 2 → file_read",
-                    )]),
-                ),
-                (
-                    "preserved_tool_activity",
-                    object::list(vec![object::str_("list_dir × 2 → file_read")]),
-                ),
-            ],
-        ),
-    );
-    r#text = object::call_method(
-        &object::local(&r#marker, "marker"),
-        "text",
-        Args::new(vec![], vec![]),
-    );
-    object::assert_(
-        &object::in_(
-            &object::str_("Atividade de ferramentas anterior (ordem preservada):"),
-            &object::local(&r#text, "text"),
-        ),
-        "unit/test_context_planner.py:134",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::call_method(
-                &object::local(&r#text, "text"),
-                "count",
-                Args::new(vec![object::str_("list_dir × 2 → file_read")], vec![]),
-            ),
-            &Object::Int(1),
-        ),
-        "unit/test_context_planner.py:135",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_compaction_marker_budget_keeps_activity_heading_when_entries_do_not_fit(
-    __args: Args,
-) -> Object {
-    let mut r#marker = Object::Unbound;
-    r#marker = object::call(
-        &object::name("backend.services.context_planner._format_compacted_marker"),
-        Args::new(
-            vec![Object::Int(20)],
-            vec![
-                (
-                    "preserved_tool_activity",
-                    object::list(vec![object::str_("list_dir × 20 → file_read × 4")]),
-                ),
-                (
-                    "preserved_errors",
-                    object::list(vec![object::add(
-                        &object::str_("Tool c1: "),
-                        &object::mul(&object::str_("erro "), &Object::Int(80)),
-                    )]),
-                ),
-            ],
-        ),
-    );
-    object::assert_(
-        &object::in_(
-            &object::str_("Atividade de ferramentas anterior"),
-            &object::call_method(
-                &object::local(&r#marker, "marker"),
-                "text",
-                Args::new(vec![], vec![]),
-            ),
-        ),
-        "unit/test_context_planner.py:146",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_required_message_fits_empty_and_zero_budgets(__args: Args) -> Object {
-    let mut r#empty = Object::Unbound;
-    let mut r#fitted = Object::Unbound;
-    let mut r#mixed = Object::Unbound;
-    r#empty = object::call(
-        &object::name("backend.vtypes.message.VMessage"),
-        Args::new(
-            vec![],
-            vec![
-                (
-                    "role",
-                    object::name("backend.vtypes.message.MessageRole.USER"),
-                ),
-                (
-                    "content",
-                    object::list(vec![object::call(
-                        &object::name("backend.vtypes.message.ContentBlock"),
-                        Args::new(
-                            vec![],
-                            vec![("kind", object::str_("text")), ("text", object::str_(""))],
-                        ),
-                    )]),
-                ),
-            ],
-        ),
-    );
-    object::assert_(
-        &object::is(
-            &object::call(
-                &object::name("backend.services.context_planner._fit_required_message"),
-                Args::new(
-                    vec![object::local(&r#empty, "empty"), Object::Int(0)],
-                    vec![],
-                ),
-            ),
-            &object::local(&r#empty, "empty"),
-        ),
-        "unit/test_context_planner.py:154",
-        None,
-    );
-    r#fitted = object::call(
-        &object::name("backend.services.context_planner._fit_required_message"),
-        Args::new(
-            vec![
-                r#_msg(Args::new(
-                    vec![
-                        object::name("backend.vtypes.message.MessageRole.USER"),
-                        object::mul(&object::str_("pedido "), &Object::Int(100)),
-                    ],
-                    vec![],
-                )),
-                Object::Int(1),
-            ],
-            vec![],
-        ),
-    );
-    object::assert_(
-        &object::in_(
-            &object::str_("truncada"),
-            &object::call_method(
-                &object::local(&r#fitted, "fitted"),
-                "text",
-                Args::new(vec![], vec![]),
-            ),
-        ),
-        "unit/test_context_planner.py:156",
-        None,
-    );
-    r#mixed = object::call(
-        &object::name("backend.vtypes.message.VMessage"),
-        Args::new(
-            vec![],
-            vec![
-                (
-                    "role",
-                    object::name("backend.vtypes.message.MessageRole.USER"),
-                ),
-                (
-                    "content",
-                    object::list(vec![
-                        object::call(
-                            &object::name("backend.vtypes.message.ContentBlock"),
-                            Args::new(
-                                vec![],
-                                vec![("kind", object::str_("text")), ("text", object::str_(""))],
-                            ),
-                        ),
-                        object::call(
-                            &object::name("backend.vtypes.message.ContentBlock"),
-                            Args::new(
-                                vec![],
-                                vec![
-                                    ("kind", object::str_("text")),
-                                    (
-                                        "text",
-                                        object::mul(&object::str_("primeiro "), &Object::Int(100)),
-                                    ),
-                                ],
-                            ),
-                        ),
-                        object::call(
-                            &object::name("backend.vtypes.message.ContentBlock"),
-                            Args::new(
-                                vec![],
-                                vec![
-                                    ("kind", object::str_("text")),
-                                    (
-                                        "text",
-                                        object::mul(&object::str_("segundo "), &Object::Int(100)),
-                                    ),
-                                ],
-                            ),
-                        ),
-                    ]),
-                ),
-            ],
-        ),
-    );
-    object::assert_(
-        &object::in_(
-            &object::str_("truncado"),
-            &object::call_method(
-                &object::call(
-                    &object::name("backend.services.context_planner._fit_required_message"),
-                    Args::new(
-                        vec![object::local(&r#mixed, "mixed"), Object::Int(10)],
-                        vec![],
-                    ),
-                ),
-                "text",
-                Args::new(vec![], vec![]),
-            ),
-        ),
-        "unit/test_context_planner.py:165",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_plan_context_disabled_and_preserve_tool_without_latest_tool(__args: Args) -> Object {
-    let mut r#bounded = Object::Unbound;
-    let mut r#full = Object::Unbound;
+    let mut r#changed = Object::Unbound;
     let mut r#messages = Object::Unbound;
+    let mut r#same = Object::Unbound;
     r#messages = object::list(vec![
         r#_msg(Args::new(
             vec![
                 object::name("backend.vtypes.message.MessageRole.USER"),
-                object::str_("pedido"),
+                object::str_("hello"),
             ],
             vec![],
         )),
         r#_msg(Args::new(
             vec![
                 object::name("backend.vtypes.message.MessageRole.ASSISTANT"),
-                object::str_("resposta"),
+                object::str_("world"),
             ],
             vec![],
         )),
     ]);
-    r#full = object::call_method(
-        &object::call(
-            &object::name("backend.services.context_planner.ContextPlanner"),
-            Args::new(
-                vec![],
-                vec![(
-                    "memory_store",
-                    object::call(
-                        &object::name("backend.services.memory_store.MemoryStore"),
-                        Args::new(vec![], vec![]),
-                    ),
-                )],
-            ),
-        ),
-        "plan_context",
-        Args::new(
-            vec![object::local(&r#messages, "messages")],
+    r#same = object::list(vec![
+        r#_msg(Args::new(
             vec![
-                ("enabled", Object::Bool(false)),
-                ("max_tokens", Object::Int(100)),
-            ],
-        ),
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getattr(&object::local(&r#full, "full"), "messages"),
-            &object::local(&r#messages, "messages"),
-        ),
-        "unit/test_context_planner.py:176",
-        None,
-    );
-    r#bounded = object::call_method(
-        &object::call(
-            &object::name("backend.services.context_planner.ContextPlanner"),
-            Args::new(
-                vec![],
-                vec![(
-                    "memory_store",
-                    object::call(
-                        &object::name("backend.services.memory_store.MemoryStore"),
-                        Args::new(vec![], vec![]),
-                    ),
-                )],
-            ),
-        ),
-        "plan_context",
-        Args::new(
-            vec![object::local(&r#messages, "messages")],
-            vec![
-                ("preserve_latest_tool_result", Object::Bool(true)),
-                ("max_tokens", Object::Int(100)),
-            ],
-        ),
-    );
-    object::assert_(
-        &object::getattr(&object::local(&r#bounded, "bounded"), "messages"),
-        "unit/test_context_planner.py:180",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_plan_context_safe_uses_deterministic_fallback(__args: Args) -> Object {
-    let mut r#monkeypatch = __args.bind(0, "monkeypatch", None);
-    let mut r#broken = Object::Unbound;
-    let mut r#result = Object::Unbound;
-    r#broken = object::func("broken", {
-        let r#broken = r#broken.clone();
-        move |__args: Args| -> Object {
-            let r#broken = r#broken.clone();
-            let mut r#_args = __args.rest(0);
-            let mut r#_kwargs = __args.rest_kw(&[]);
-            object::raise(object::call(
-                &object::name("builtins.RuntimeError"),
-                Args::new(vec![object::str_("planner unavailable")], vec![]),
-            ));
-            Object::None
-        }
-    });
-    object::call_method(
-        &object::local(&r#monkeypatch, "monkeypatch"),
-        "setattr",
-        Args::new(
-            vec![
-                object::name("backend.services.context_planner"),
-                object::str_("plan_context"),
-                object::local(&r#broken, "broken"),
+                object::name("backend.vtypes.message.MessageRole.USER"),
+                object::str_("hello"),
             ],
             vec![],
-        ),
-    );
-    r#result = object::call(
-        &object::name("backend.services.context_planner.plan_context_with_fallback"),
-        Args::new(
-            vec![object::list(vec![r#_msg(Args::new(
-                vec![
-                    object::name("backend.vtypes.message.MessageRole.USER"),
-                    object::str_("pedido"),
-                ],
-                vec![],
-            ))])],
+        )),
+        r#_msg(Args::new(
             vec![
-                ("max_tokens", Object::Int(100)),
-                ("enabled", Object::Bool(true)),
+                object::name("backend.vtypes.message.MessageRole.ASSISTANT"),
+                object::str_("world"),
             ],
-        ),
-    );
+            vec![],
+        )),
+    ]);
+    r#changed = object::list(vec![
+        r#_msg(Args::new(
+            vec![
+                object::name("backend.vtypes.message.MessageRole.USER"),
+                object::str_("hello"),
+            ],
+            vec![],
+        )),
+        r#_msg(Args::new(
+            vec![
+                object::name("backend.vtypes.message.MessageRole.ASSISTANT"),
+                object::str_("other"),
+            ],
+            vec![],
+        )),
+    ]);
     object::assert_(
         &object::cmp_eq(
-            &object::getattr(
-                &object::getitem(
-                    &object::getattr(
-                        &object::getattr(&object::local(&r#result, "result"), "manifest"),
-                        "blocks",
-                    ),
-                    &Object::Int(0),
-                ),
-                "title",
+            &object::call(
+                &object::name("backend.services.context_planner.compute_transcript_hash"),
+                Args::new(vec![object::local(&r#messages, "messages")], vec![]),
             ),
-            &object::str_("Transcript com compactação de reserva"),
+            &object::call(
+                &object::name("backend.services.context_planner.compute_transcript_hash"),
+                Args::new(vec![object::local(&r#same, "same")], vec![]),
+            ),
         ),
-        "unit/test_context_planner.py:195",
+        "unit/test_context_planner.py:29",
+        None,
+    );
+    object::assert_(
+        &object::cmp_ne(
+            &object::call(
+                &object::name("backend.services.context_planner.compute_transcript_hash"),
+                Args::new(vec![object::local(&r#messages, "messages")], vec![]),
+            ),
+            &object::call(
+                &object::name("backend.services.context_planner.compute_transcript_hash"),
+                Args::new(vec![object::local(&r#changed, "changed")], vec![]),
+            ),
+        ),
+        "unit/test_context_planner.py:30",
         None,
     );
     Object::None
 }
 
-fn r#test_lightweight_context_skips_all_memory_retrieval(__args: Args) -> Object {
+fn r#test_context_compaction_keeps_system_and_current_turn_without_old_prose(
+    __args: Args,
+) -> Object {
     let mut r#messages = Object::Unbound;
+    let mut r#old_request = Object::Unbound;
     let mut r#planned = Object::Unbound;
-    let mut r#store = Object::Unbound;
-    r#store = object::call(
-        &object::name("backend.services.memory_store.MemoryStore"),
-        Args::new(vec![], vec![]),
+    let mut r#projected_text = Object::Unbound;
+    r#old_request = object::add(
+        &object::str_("OLD_REQUEST "),
+        &object::mul(&object::str_("an old request "), &Object::Int(300)),
     );
     r#messages = object::list(vec![
         r#_msg(Args::new(
             vec![
                 object::name("backend.vtypes.message.MessageRole.SYSTEM"),
-                object::str_("prompt social"),
+                object::str_("system rules"),
             ],
             vec![],
         )),
         r#_msg(Args::new(
             vec![
                 object::name("backend.vtypes.message.MessageRole.USER"),
-                object::str_("oi"),
+                object::local(&r#old_request, "old_request"),
+            ],
+            vec![],
+        )),
+        r#_msg(Args::new(
+            vec![
+                object::name("backend.vtypes.message.MessageRole.ASSISTANT"),
+                object::mul(&object::str_("old answer "), &Object::Int(300)),
+            ],
+            vec![],
+        )),
+        r#_msg(Args::new(
+            vec![
+                object::name("backend.vtypes.message.MessageRole.USER"),
+                object::str_("CURRENT_REQUEST"),
             ],
             vec![],
         )),
@@ -817,163 +170,130 @@ fn r#test_lightweight_context_skips_all_memory_retrieval(__args: Args) -> Object
     r#planned = object::call_method(
         &object::call(
             &object::name("backend.services.context_planner.ContextPlanner"),
-            Args::new(
-                vec![],
-                vec![("memory_store", object::local(&r#store, "store"))],
-            ),
+            Args::new(vec![], vec![]),
         ),
         "plan_context",
         Args::new(
             vec![object::local(&r#messages, "messages")],
-            vec![
-                ("max_tokens", Object::Int(100)),
-                ("persistent_memory_records", object::list(vec![])),
-                ("include_retrieved_memory", Object::Bool(false)),
-            ],
+            vec![("max_tokens", Object::Int(40))],
+        ),
+    );
+    r#projected_text = object::call_method(
+        &object::str_(" "),
+        "join",
+        Args::new(
+            vec![{
+                let mut __out = Vec::new();
+                for __item1 in object::iter(&object::getattr(
+                    &object::local(&r#planned, "planned"),
+                    "messages",
+                )) {
+                    let mut r#message = Object::Unbound;
+                    r#message = __item1;
+                    __out.push(object::call_method(
+                        &object::local(&r#message, "message"),
+                        "text",
+                        Args::new(vec![], vec![]),
+                    ));
+                }
+                object::list(__out)
+            }],
+            vec![],
         ),
     );
     object::assert_(
-        &object::cmp_eq(
-            &object::getattr(&object::local(&r#planned, "planned"), "messages"),
-            &object::local(&r#messages, "messages"),
+        &object::is(
+            &object::getattr(
+                &object::getitem(
+                    &object::getattr(&object::local(&r#planned, "planned"), "messages"),
+                    &Object::Int(0),
+                ),
+                "role",
+            ),
+            &object::name("backend.vtypes.message.MessageRole.SYSTEM"),
         ),
-        "unit/test_context_planner.py:212",
+        "unit/test_context_planner.py:45",
         None,
     );
     object::assert_(
-        &object::not(&object::call(
+        &object::cmp_eq(
+            &object::call_method(
+                &object::getitem(
+                    &object::getattr(&object::local(&r#planned, "planned"), "messages"),
+                    &object::neg(&Object::Int(1)),
+                ),
+                "text",
+                Args::new(vec![], vec![]),
+            ),
+            &object::str_("CURRENT_REQUEST"),
+        ),
+        "unit/test_context_planner.py:46",
+        None,
+    );
+    object::assert_(
+        &object::not_in(
+            &object::str_("OLD_REQUEST"),
+            &object::local(&r#projected_text, "projected_text"),
+        ),
+        "unit/test_context_planner.py:47",
+        None,
+    );
+    object::assert_(
+        &object::not_in(
+            &object::str_("old answer"),
+            &object::local(&r#projected_text, "projected_text"),
+        ),
+        "unit/test_context_planner.py:48",
+        None,
+    );
+    object::assert_(
+        &object::call(
             &object::name("builtins.any"),
             Args::new(
                 vec![{
                     let mut __out = Vec::new();
-                    for __item1 in object::iter(&object::getattr(
-                        &object::getattr(&object::local(&r#planned, "planned"), "manifest"),
-                        "blocks",
+                    for __item2 in object::iter(&object::getattr(
+                        &object::local(&r#planned, "planned"),
+                        "messages",
                     )) {
-                        let mut r#block = Object::Unbound;
-                        r#block = __item1;
+                        let mut r#message = Object::Unbound;
+                        r#message = __item2;
                         __out.push(object::cmp_eq(
-                            &object::getattr(&object::local(&r#block, "block"), "domain"),
-                            &object::str_("project"),
+                            &object::call_method(
+                                &object::local(&r#message, "message"),
+                                "text",
+                                Args::new(vec![], vec![]),
+                            ),
+                            &object::str_("[Context compacted]"),
                         ));
                     }
                     object::list(__out)
                 }],
                 vec![],
             ),
-        )),
-        "unit/test_context_planner.py:213",
+        ),
+        "unit/test_context_planner.py:49",
         None,
     );
     object::assert_(
-        &object::cmp_eq(
-            &object::getitem(
-                &object::call_method(
-                    &object::local(&r#store, "store"),
-                    "metrics",
-                    Args::new(vec![], vec![]),
-                ),
-                &object::str_("retrievals"),
+        &object::is(
+            &object::getattr(
+                &object::getattr(&object::local(&r#planned, "planned"), "manifest"),
+                "compacted",
             ),
-            &Object::Int(0),
+            &Object::Bool(true),
         ),
-        "unit/test_context_planner.py:214",
+        "unit/test_context_planner.py:50",
         None,
     );
     Object::None
 }
 
-fn r#test_regular_context_still_retrieves_memory_by_default(__args: Args) -> Object {
-    let mut r#planned = Object::Unbound;
-    let mut r#store = Object::Unbound;
-    r#store = object::call(
-        &object::name("backend.services.memory_store.MemoryStore"),
-        Args::new(vec![], vec![]),
-    );
-    r#planned = object::call_method(
-        &object::call(
-            &object::name("backend.services.context_planner.ContextPlanner"),
-            Args::new(
-                vec![],
-                vec![("memory_store", object::local(&r#store, "store"))],
-            ),
-        ),
-        "plan_context",
-        Args::new(
-            vec![object::list(vec![
-                r#_msg(Args::new(
-                    vec![
-                        object::name("backend.vtypes.message.MessageRole.SYSTEM"),
-                        object::str_("prompt"),
-                    ],
-                    vec![],
-                )),
-                r#_msg(Args::new(
-                    vec![
-                        object::name("backend.vtypes.message.MessageRole.USER"),
-                        object::str_("pedido"),
-                    ],
-                    vec![],
-                )),
-            ])],
-            vec![("max_tokens", Object::Int(100))],
-        ),
-    );
-    object::assert_(
-        &object::getattr(&object::local(&r#planned, "planned"), "messages"),
-        "unit/test_context_planner.py:224",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getitem(
-                &object::call_method(
-                    &object::local(&r#store, "store"),
-                    "metrics",
-                    Args::new(vec![], vec![]),
-                ),
-                &object::str_("retrievals"),
-            ),
-            &Object::Int(3),
-        ),
-        "unit/test_context_planner.py:225",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_compaction_preserves_decision_error_and_approval_provenance(__args: Args) -> Object {
-    let mut r#decision = Object::Unbound;
-    let mut r#failed = Object::Unbound;
-    let mut r#marker = Object::Unbound;
-    let mut r#planned = Object::Unbound;
+fn r#test_context_compaction_keeps_tool_call_and_result_as_one_unit(__args: Args) -> Object {
+    let mut r#compacted = Object::Unbound;
+    let mut r#messages = Object::Unbound;
     let mut r#tool_call = Object::Unbound;
-    r#decision = object::call(
-        &object::name("backend.vtypes.message.VMessage"),
-        Args::new(
-            vec![],
-            vec![
-                (
-                    "role",
-                    object::name("backend.vtypes.message.MessageRole.ASSISTANT"),
-                ),
-                (
-                    "content",
-                    object::list(vec![object::call(
-                        &object::name("backend.vtypes.message.ContentBlock"),
-                        Args::new(
-                            vec![],
-                            vec![
-                                ("kind", object::str_("text")),
-                                ("text", object::str_("decisão antiga")),
-                            ],
-                        ),
-                    )]),
-                ),
-                ("finish_reason", object::str_("stop")),
-            ],
-        ),
-    );
+    let mut r#tool_result = Object::Unbound;
     r#tool_call = object::call(
         &object::name("backend.vtypes.message.VMessage"),
         Args::new(
@@ -990,392 +310,11 @@ fn r#test_compaction_preserves_decision_error_and_approval_provenance(__args: Ar
                         Args::new(
                             vec![],
                             vec![
-                                ("id", object::str_("call")),
-                                ("name", object::str_("shell")),
-                                ("args", object::dict(vec![])),
-                            ],
-                        ),
-                    )]),
-                ),
-                ("finish_reason", object::str_("tool_calls")),
-            ],
-        ),
-    );
-    r#failed = object::call(
-        &object::name("backend.vtypes.message.VMessage"),
-        Args::new(
-            vec![],
-            vec![
-                (
-                    "role",
-                    object::name("backend.vtypes.message.MessageRole.TOOL"),
-                ),
-                ("tool_call_id", object::str_("approval-call")),
-                (
-                    "content",
-                    object::list(vec![object::call(
-                        &object::name("backend.vtypes.message.ContentBlock"),
-                        Args::new(
-                            vec![],
-                            vec![
-                                ("kind", object::str_("text")),
-                                ("text", object::str_("falhou")),
-                            ],
-                        ),
-                    )]),
-                ),
-                ("is_error", Object::Bool(true)),
-            ],
-        ),
-    );
-    r#planned = object::call_method(
-        &object::call(
-            &object::name("backend.services.context_planner.ContextPlanner"),
-            Args::new(
-                vec![],
-                vec![(
-                    "memory_store",
-                    object::call(
-                        &object::name("backend.services.memory_store.MemoryStore"),
-                        Args::new(vec![], vec![]),
-                    ),
-                )],
-            ),
-        ),
-        "plan_context",
-        Args::new(
-            vec![object::list(vec![
-                object::local(&r#decision, "decision"),
-                object::local(&r#tool_call, "tool_call"),
-                object::local(&r#failed, "failed"),
-                r#_msg(Args::new(
-                    vec![
-                        object::name("backend.vtypes.message.MessageRole.USER"),
-                        object::mul(&object::str_("novo "), &Object::Int(100)),
-                    ],
-                    vec![],
-                )),
-            ])],
-            vec![("max_tokens", Object::Int(180))],
-        ),
-    );
-    r#marker = object::call_method(
-        &object::str_("\n"),
-        "join",
-        Args::new(
-            vec![{
-                let mut __out = Vec::new();
-                for __item2 in object::iter(&object::getattr(
-                    &object::local(&r#planned, "planned"),
-                    "messages",
-                )) {
-                    let mut r#message = Object::Unbound;
-                    r#message = __item2;
-                    __out.push(object::call_method(
-                        &object::local(&r#message, "message"),
-                        "text",
-                        Args::new(vec![], vec![]),
-                    ));
-                }
-                object::list(__out)
-            }],
-            vec![],
-        ),
-    );
-    object::assert_(
-        &object::local(&r#marker, "marker"),
-        "unit/test_context_planner.py:252",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_compaction_records_legacy_terminal_provenance_and_drops_old_units(
-    __args: Args,
-) -> Object {
-    let mut r#messages = Object::Unbound;
-    let mut r#old_approval = Object::Unbound;
-    let mut r#old_decision = Object::Unbound;
-    let mut r#old_failure = Object::Unbound;
-    let mut r#planned = Object::Unbound;
-    r#old_decision = object::call(
-        &object::name("backend.vtypes.message.VMessage"),
-        Args::new(
-            vec![],
-            vec![
-                (
-                    "role",
-                    object::name("backend.vtypes.message.MessageRole.ASSISTANT"),
-                ),
-                (
-                    "content",
-                    object::list(vec![object::call(
-                        &object::name("backend.vtypes.message.ContentBlock"),
-                        Args::new(
-                            vec![],
-                            vec![
-                                ("kind", object::str_("text")),
-                                ("text", object::str_("decisão que deve sobreviver")),
-                            ],
-                        ),
-                    )]),
-                ),
-                ("finish_reason", object::str_("stop")),
-            ],
-        ),
-    );
-    r#old_failure = object::call(
-        &object::name("backend.vtypes.message.VMessage"),
-        Args::new(
-            vec![],
-            vec![
-                (
-                    "role",
-                    object::name("backend.vtypes.message.MessageRole.USER"),
-                ),
-                (
-                    "content",
-                    object::list(vec![object::call(
-                        &object::name("backend.vtypes.message.ContentBlock"),
-                        Args::new(
-                            vec![],
-                            vec![
-                                ("kind", object::str_("text")),
-                                ("text", object::str_("falha antiga")),
-                            ],
-                        ),
-                    )]),
-                ),
-                ("finish_reason", object::str_("failed")),
-            ],
-        ),
-    );
-    r#old_approval = object::call(
-        &object::name("backend.vtypes.message.VMessage"),
-        Args::new(
-            vec![],
-            vec![
-                (
-                    "role",
-                    object::name("backend.vtypes.message.MessageRole.TOOL"),
-                ),
-                ("tool_call_id", object::str_("approval-legacy")),
-                (
-                    "content",
-                    object::list(vec![object::call(
-                        &object::name("backend.vtypes.message.ContentBlock"),
-                        Args::new(
-                            vec![],
-                            vec![
-                                ("kind", object::str_("text")),
-                                ("text", object::str_("aprovado")),
-                            ],
-                        ),
-                    )]),
-                ),
-            ],
-        ),
-    );
-    r#messages = object::list(vec![
-        object::local(&r#old_decision, "old_decision"),
-        object::local(&r#old_failure, "old_failure"),
-        object::local(&r#old_approval, "old_approval"),
-    ]);
-    object::call_method(
-        &object::local(&r#messages, "messages"),
-        "extend",
-        Args::new(
-            vec![{
-                let mut __out = Vec::new();
-                for __item3 in object::iter(&object::call(
-                    &object::name("builtins.range"),
-                    Args::new(vec![Object::Int(8)], vec![]),
-                )) {
-                    let mut r#i = Object::Unbound;
-                    r#i = __item3;
-                    __out.push(r#_msg(Args::new(
-                        vec![
-                            object::name("backend.vtypes.message.MessageRole.USER"),
-                            object::add(
-                                &object::fstring(vec![
-                                    object::str_("turno "),
-                                    object::format_value(&object::local(&r#i, "i"), "", ""),
-                                    object::str_(" "),
-                                ]),
-                                &object::mul(&object::str_("x "), &Object::Int(80)),
-                            ),
-                        ],
-                        vec![],
-                    )));
-                }
-                object::list(__out)
-            }],
-            vec![],
-        ),
-    );
-    r#planned = object::call_method(
-        &object::call(
-            &object::name("backend.services.context_planner.ContextPlanner"),
-            Args::new(
-                vec![],
-                vec![(
-                    "memory_store",
-                    object::call(
-                        &object::name("backend.services.memory_store.MemoryStore"),
-                        Args::new(vec![], vec![]),
-                    ),
-                )],
-            ),
-        ),
-        "plan_context",
-        Args::new(
-            vec![object::local(&r#messages, "messages")],
-            vec![
-                ("max_tokens", Object::Int(40)),
-                ("preserve_latest_tool_result", Object::Bool(false)),
-            ],
-        ),
-    );
-    object::assert_(
-        &object::getattr(&object::local(&r#planned, "planned"), "messages"),
-        "unit/test_context_planner.py:276",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_compaction_reduces_selected_units_when_marker_exceeds_budget(__args: Args) -> Object {
-    let mut r#messages = Object::Unbound;
-    let mut r#planned = Object::Unbound;
-    r#messages = {
-        let mut __out = Vec::new();
-        for __item4 in object::iter(&object::call(
-            &object::name("builtins.range"),
-            Args::new(vec![Object::Int(12)], vec![]),
-        )) {
-            let mut r#i = Object::Unbound;
-            r#i = __item4;
-            __out.push(r#_msg(Args::new(
-                vec![
-                    object::name("backend.vtypes.message.MessageRole.USER"),
-                    object::add(
-                        &object::fstring(vec![
-                            object::str_("u"),
-                            object::format_value(&object::local(&r#i, "i"), "", ""),
-                            object::str_(" "),
-                        ]),
-                        &object::mul(&object::str_("x "), &Object::Int(18)),
-                    ),
-                ],
-                vec![],
-            )));
-        }
-        object::list(__out)
-    };
-    r#planned = object::call_method(
-        &object::call(
-            &object::name("backend.services.context_planner.ContextPlanner"),
-            Args::new(
-                vec![],
-                vec![(
-                    "memory_store",
-                    object::call(
-                        &object::name("backend.services.memory_store.MemoryStore"),
-                        Args::new(vec![], vec![]),
-                    ),
-                )],
-            ),
-        ),
-        "plan_context",
-        Args::new(
-            vec![object::local(&r#messages, "messages")],
-            vec![
-                ("max_tokens", Object::Int(45)),
-                ("preserve_latest_tool_result", Object::Bool(false)),
-            ],
-        ),
-    );
-    object::assert_(
-        &object::getattr(&object::local(&r#planned, "planned"), "messages"),
-        "unit/test_context_planner.py:284",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_compaction_preserves_typed_approval_metadata_and_retries_marker_fit(
-    __args: Args,
-) -> Object {
-    let mut r#monkeypatch = __args.bind(0, "monkeypatch", None);
-    let mut r#MessageWithApproval = Object::Unbound;
-    let mut r#messages = Object::Unbound;
-    let mut r#oversized_marker = Object::Unbound;
-    let mut r#result = Object::Unbound;
-    r#MessageWithApproval = classes::class(
-        "MessageWithApproval",
-        vec![object::name("backend.vtypes.message.VMessage")],
-        vec![
-            ("__slots__", object::tuple(vec![object::str_("extra")])),
-            (
-                "__init__",
-                object::func("__init__", {
-                    move |__args: Args| -> Object {
-                        let mut self__ = __args.bind(0, "self", None);
-                        let mut r#role = __args.bind(1, "role", None);
-                        let mut r#content = __args.bind(2, "content", None);
-                        let mut r#tool_call_id = __args.bind(3, "tool_call_id", Some(Object::None));
-                        object::call_method(
-                            &classes::super_(&self__, "MessageWithApproval"),
-                            "__init__",
-                            Args::new(
-                                vec![],
-                                vec![
-                                    ("role", object::local(&r#role, "role")),
-                                    ("content", object::local(&r#content, "content")),
-                                    (
-                                        "tool_call_id",
-                                        object::local(&r#tool_call_id, "tool_call_id"),
-                                    ),
-                                ],
-                            ),
-                        );
-                        object::setattr(
-                            &object::local(&self__, "self"),
-                            "extra",
-                            object::dict(vec![(
-                                object::str_("approval"),
-                                object::dict(vec![
-                                    (object::str_("tool_name"), object::str_("shell")),
-                                    (object::str_("decision"), object::str_("approved")),
-                                ]),
-                            )]),
-                        );
-                        Object::None
-                    }
-                }),
-            ),
-        ],
-    );
-    r#oversized_marker = object::call(
-        &object::name("backend.vtypes.message.VMessage"),
-        Args::new(
-            vec![],
-            vec![
-                (
-                    "role",
-                    object::name("backend.vtypes.message.MessageRole.SYSTEM"),
-                ),
-                (
-                    "content",
-                    object::list(vec![object::call(
-                        &object::name("backend.vtypes.message.ContentBlock"),
-                        Args::new(
-                            vec![],
-                            vec![
-                                ("kind", object::str_("text")),
+                                ("id", object::str_("call-1")),
+                                ("name", object::str_("file_read")),
                                 (
-                                    "text",
-                                    object::mul(&object::str_("marker "), &Object::Int(100)),
+                                    "args",
+                                    object::dict(vec![(object::str_("path"), object::str_("a"))]),
                                 ),
                             ],
                         ),
@@ -1384,103 +323,16 @@ fn r#test_compaction_preserves_typed_approval_metadata_and_retries_marker_fit(
             ],
         ),
     );
-    object::call_method(
-        &object::local(&r#monkeypatch, "monkeypatch"),
-        "setattr",
-        Args::new(
-            vec![
-                object::name("backend.services.context_planner"),
-                object::str_("_fit_compaction_marker"),
-                object::func("<lambda>", {
-                    let r#oversized_marker = r#oversized_marker.clone();
-                    move |__args: Args| -> Object {
-                        let r#oversized_marker = r#oversized_marker.clone();
-                        let mut r#args = __args.rest(0);
-                        let mut r#kwargs = __args.rest_kw(&[]);
-                        object::local(&r#oversized_marker, "oversized_marker")
-                    }
-                }),
-            ],
-            vec![],
-        ),
-    );
-    r#messages = {
-        let mut __items = Vec::new();
-        __items.push(object::call(
-            &object::local(&r#MessageWithApproval, "MessageWithApproval"),
-            Args::new(
-                vec![],
-                vec![
-                    (
-                        "role",
-                        object::name("backend.vtypes.message.MessageRole.TOOL"),
-                    ),
-                    ("tool_call_id", object::str_("approval-1")),
-                    (
-                        "content",
-                        object::list(vec![object::call(
-                            &object::name("backend.vtypes.message.ContentBlock"),
-                            Args::new(
-                                vec![],
-                                vec![("kind", object::str_("text")), ("text", object::str_("ok"))],
-                            ),
-                        )]),
-                    ),
-                ],
-            ),
-        ));
-        __items.extend(object::iter(&{
-            let mut __out = Vec::new();
-            for __item5 in object::iter(&object::call(
-                &object::name("builtins.range"),
-                Args::new(vec![Object::Int(6)], vec![]),
-            )) {
-                let mut r#i = Object::Unbound;
-                r#i = __item5;
-                __out.push(r#_msg(Args::new(
-                    vec![
-                        object::name("backend.vtypes.message.MessageRole.USER"),
-                        object::fstring(vec![
-                            object::str_("turno "),
-                            object::format_value(&object::local(&r#i, "i"), "", ""),
-                        ]),
-                    ],
-                    vec![],
-                )));
-            }
-            object::list(__out)
-        }));
-        object::list(__items)
-    };
-    r#result = object::call(
-        &object::name("backend.services.context_planner.plan_context"),
-        Args::new(
-            vec![object::local(&r#messages, "messages")],
-            vec![
-                ("max_tokens", Object::Int(20)),
-                ("preserve_latest_tool_result", Object::Bool(false)),
-            ],
-        ),
-    );
-    object::assert_(
-        &object::getattr(&object::local(&r#result, "result"), "messages"),
-        "unit/test_context_planner.py:322",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_required_message_without_text_blocks_is_not_corrupted(__args: Args) -> Object {
-    let mut r#message = Object::Unbound;
-    r#message = object::call(
+    r#tool_result = object::call(
         &object::name("backend.vtypes.message.VMessage"),
         Args::new(
             vec![],
             vec![
                 (
                     "role",
-                    object::name("backend.vtypes.message.MessageRole.USER"),
+                    object::name("backend.vtypes.message.MessageRole.TOOL"),
                 ),
+                ("tool_call_id", object::str_("call-1")),
                 (
                     "content",
                     object::list(vec![object::call(
@@ -1488,8 +340,8 @@ fn r#test_required_message_without_text_blocks_is_not_corrupted(__args: Args) ->
                         Args::new(
                             vec![],
                             vec![
-                                ("kind", object::str_("image_url")),
-                                ("image_url", object::str_("data:image/png;base64,x")),
+                                ("kind", object::str_("text")),
+                                ("text", object::str_("file contents")),
                             ],
                         ),
                     )]),
@@ -1497,486 +349,271 @@ fn r#test_required_message_without_text_blocks_is_not_corrupted(__args: Args) ->
             ],
         ),
     );
-    object::assert_(
-        &object::is(
+    r#messages = object::list(vec![
+        r#_msg(Args::new(
+            vec![
+                object::name("backend.vtypes.message.MessageRole.USER"),
+                object::mul(&object::str_("old request "), &Object::Int(100)),
+            ],
+            vec![],
+        )),
+        object::local(&r#tool_call, "tool_call"),
+        object::local(&r#tool_result, "tool_result"),
+        r#_msg(Args::new(
+            vec![
+                object::name("backend.vtypes.message.MessageRole.USER"),
+                object::str_("current request"),
+            ],
+            vec![],
+        )),
+    ]);
+    r#compacted = object::getattr(
+        &object::call_method(
             &object::call(
-                &object::name("backend.services.context_planner._fit_required_message"),
-                Args::new(
-                    vec![object::local(&r#message, "message"), Object::Int(1)],
-                    vec![],
-                ),
+                &object::name("backend.services.context_planner.ContextPlanner"),
+                Args::new(vec![], vec![]),
             ),
-            &object::local(&r#message, "message"),
+            "plan_context",
+            Args::new(
+                vec![object::local(&r#messages, "messages")],
+                vec![("max_tokens", Object::Int(32))],
+            ),
         ),
-        "unit/test_context_planner.py:330",
+        "messages",
+    );
+    object::assert_(
+        &object::cmp_eq(
+            &{
+                let mut __out = Vec::new();
+                for __item3 in object::iter(&object::slice(
+                    &object::local(&r#compacted, "compacted"),
+                    &object::neg(&Object::Int(3)),
+                    &Object::None,
+                )) {
+                    let mut r#message = Object::Unbound;
+                    r#message = __item3;
+                    __out.push(object::getattr(
+                        &object::local(&r#message, "message"),
+                        "role",
+                    ));
+                }
+                object::list(__out)
+            },
+            &object::list(vec![
+                object::name("backend.vtypes.message.MessageRole.ASSISTANT"),
+                object::name("backend.vtypes.message.MessageRole.TOOL"),
+                object::name("backend.vtypes.message.MessageRole.USER"),
+            ]),
+        ),
+        "unit/test_context_planner.py:74",
+        None,
+    );
+    object::assert_(
+        &object::cmp_eq(
+            &object::getattr(
+                &object::getitem(
+                    &object::local(&r#compacted, "compacted"),
+                    &object::neg(&Object::Int(2)),
+                ),
+                "tool_call_id",
+            ),
+            &object::str_("call-1"),
+        ),
+        "unit/test_context_planner.py:79",
         None,
     );
     Object::None
 }
 
-fn r#test_required_user_message_keeps_images_when_long_text_is_fitted(__args: Args) -> Object {
-    let mut r#image_only_cost = Object::Unbound;
+fn r#test_context_compaction_drops_oversized_user_unit_with_explicit_marker(
+    __args: Args,
+) -> Object {
     let mut r#latest = Object::Unbound;
     let mut r#planned = Object::Unbound;
-    let mut r#planner = Object::Unbound;
-    let mut r#retained_user = Object::Unbound;
-    r#latest = object::call(
-        &object::name("backend.vtypes.message.VMessage"),
-        Args::new(
-            vec![],
-            vec![
-                (
-                    "role",
-                    object::name("backend.vtypes.message.MessageRole.USER"),
-                ),
-                (
-                    "content",
-                    object::list(vec![
-                        object::call(
-                            &object::name("backend.vtypes.message.ContentBlock"),
-                            Args::new(
-                                vec![],
-                                vec![
-                                    ("kind", object::str_("text")),
-                                    (
-                                        "text",
-                                        object::mul(
-                                            &object::str_("pedido importante "),
-                                            &Object::Int(500),
-                                        ),
-                                    ),
-                                ],
-                            ),
-                        ),
-                        object::call(
-                            &object::name("backend.vtypes.message.ContentBlock"),
-                            Args::new(
-                                vec![],
-                                vec![
-                                    ("kind", object::str_("image_url")),
-                                    ("image_url", object::str_("data:image/png;base64,abc")),
-                                    ("attachment_name", object::str_("captura.png")),
-                                ],
-                            ),
-                        ),
-                    ]),
-                ),
-            ],
-        ),
-    );
-    r#planner = object::call(
-        &object::name("backend.services.context_planner.ContextPlanner"),
-        Args::new(
-            vec![],
-            vec![(
-                "memory_store",
-                object::call(
-                    &object::name("backend.services.memory_store.MemoryStore"),
-                    Args::new(vec![], vec![]),
-                ),
-            )],
-        ),
-    );
-    r#image_only_cost = object::call(
-        &object::name("backend.services.context_compaction._message_tokens"),
-        Args::new(
-            vec![object::call(
-                &object::name("backend.vtypes.message.VMessage"),
-                Args::new(
-                    vec![],
-                    vec![
-                        (
-                            "role",
-                            object::name("backend.vtypes.message.MessageRole.USER"),
-                        ),
-                        (
-                            "content",
-                            object::list(vec![object::getitem(
-                                &object::getattr(&object::local(&r#latest, "latest"), "content"),
-                                &Object::Int(1),
-                            )]),
-                        ),
-                    ],
-                ),
-            )],
-            vec![],
-        ),
-    );
+    r#latest = r#_msg(Args::new(
+        vec![
+            object::name("backend.vtypes.message.MessageRole.USER"),
+            object::mul(&object::str_("request "), &Object::Int(2000)),
+        ],
+        vec![],
+    ));
     r#planned = object::call_method(
-        &object::local(&r#planner, "planner"),
+        &object::call(
+            &object::name("backend.services.context_planner.ContextPlanner"),
+            Args::new(vec![], vec![]),
+        ),
         "plan_context",
         Args::new(
             vec![object::list(vec![
                 r#_msg(Args::new(
                     vec![
-                        object::name("backend.vtypes.message.MessageRole.ASSISTANT"),
-                        object::str_("resposta anterior"),
+                        object::name("backend.vtypes.message.MessageRole.SYSTEM"),
+                        object::str_("rules"),
                     ],
                     vec![],
                 )),
                 object::local(&r#latest, "latest"),
             ])],
-            vec![(
-                "max_tokens",
-                object::add(
-                    &object::local(&r#image_only_cost, "image_only_cost"),
-                    &Object::Int(100),
+            vec![("max_tokens", Object::Int(32))],
+        ),
+    );
+    object::assert_(
+        &object::is(
+            &object::getattr(
+                &object::getitem(
+                    &object::getattr(&object::local(&r#planned, "planned"), "messages"),
+                    &Object::Int(0),
                 ),
-            )],
+                "role",
+            ),
+            &object::name("backend.vtypes.message.MessageRole.SYSTEM"),
         ),
-    );
-    r#retained_user = object::call(
-        &object::name("builtins.next"),
-        Args::new(
-            vec![{
-                let mut __out = Vec::new();
-                for __item6 in object::iter(&object::getattr(
-                    &object::local(&r#planned, "planned"),
-                    "messages",
-                )) {
-                    let mut r#message = Object::Unbound;
-                    r#message = __item6;
-                    if !object::truthy(&object::is(
-                        &object::getattr(&object::local(&r#message, "message"), "role"),
-                        &object::name("backend.vtypes.message.MessageRole.USER"),
-                    )) {
-                        continue;
-                    }
-                    __out.push(object::local(&r#message, "message"));
-                }
-                object::list(__out)
-            }],
-            vec![],
-        ),
+        "unit/test_context_planner.py:88",
+        None,
     );
     object::assert_(
-        &object::call(
-            &object::name("builtins.any"),
-            Args::new(
-                vec![{
-                    let mut __out = Vec::new();
-                    for __item7 in object::iter(&object::getattr(
-                        &object::local(&r#retained_user, "retained_user"),
-                        "content",
-                    )) {
-                        let mut r#block = Object::Unbound;
-                        r#block = __item7;
-                        __out.push(object::cmp_eq(
-                            &object::getattr(&object::local(&r#block, "block"), "kind"),
-                            &object::str_("image_url"),
-                        ));
-                    }
-                    object::list(__out)
-                }],
-                vec![],
+        &object::call_method(
+            &object::call_method(
+                &object::getitem(
+                    &object::getattr(&object::local(&r#planned, "planned"), "messages"),
+                    &object::neg(&Object::Int(1)),
+                ),
+                "text",
+                Args::new(vec![], vec![]),
             ),
+            "startswith",
+            Args::new(vec![object::str_("request")], vec![]),
         ),
-        "unit/test_context_planner.py:363",
+        "unit/test_context_planner.py:89",
         None,
     );
     object::assert_(
         &object::in_(
-            &object::str_("pedido importante"),
+            &object::str_("[mensagem truncada pelo orçamento]"),
             &object::call_method(
-                &object::local(&r#retained_user, "retained_user"),
+                &object::getitem(
+                    &object::getattr(&object::local(&r#planned, "planned"), "messages"),
+                    &object::neg(&Object::Int(1)),
+                ),
                 "text",
                 Args::new(vec![], vec![]),
             ),
         ),
-        "unit/test_context_planner.py:364",
+        "unit/test_context_planner.py:90",
         None,
     );
     object::assert_(
-        &object::in_(
-            &object::str_("truncad"),
-            &object::call_method(
-                &object::local(&r#retained_user, "retained_user"),
-                "text",
-                Args::new(vec![], vec![]),
+        &object::le(
+            &object::call(
+                &object::name("builtins.sum"),
+                Args::new(
+                    vec![{
+                        let mut __out = Vec::new();
+                        for __item4 in object::iter(&object::getattr(
+                            &object::local(&r#planned, "planned"),
+                            "messages",
+                        )) {
+                            let mut r#message = Object::Unbound;
+                            r#message = __item4;
+                            __out.push(object::call(
+                                &object::name(
+                                    "backend.services.context_compaction._message_tokens",
+                                ),
+                                Args::new(vec![object::local(&r#message, "message")], vec![]),
+                            ));
+                        }
+                        object::list(__out)
+                    }],
+                    vec![],
+                ),
             ),
+            &Object::Int(32),
         ),
-        "unit/test_context_planner.py:365",
+        "unit/test_context_planner.py:91",
         None,
     );
     Object::None
 }
 
-fn r#test_context_projection_validity(__args: Args) -> Object {
-    let mut r#equivalent = Object::Unbound;
-    let mut r#evidence = Object::Unbound;
-    let mut r#proj = Object::Unbound;
-    r#proj = object::call(
-        &object::name("backend.services.context_manifest.ContextProjection"),
-        Args::new(
-            vec![],
+fn r#test_context_manifest_marks_compaction_without_rewriting_the_history(__args: Args) -> Object {
+    let mut r#messages = Object::Unbound;
+    let mut r#planned = Object::Unbound;
+    r#messages = object::list(vec![
+        r#_msg(Args::new(
             vec![
-                ("start_seq", Object::Int(0)),
-                ("end_seq", Object::Int(5)),
-                ("source_transcript_hash", object::str_("hash123")),
-                ("tokens_before", Object::Int(1000)),
-                ("tokens_after", Object::Int(500)),
+                object::name("backend.vtypes.message.MessageRole.SYSTEM"),
+                object::str_("rules"),
             ],
+            vec![],
+        )),
+        r#_msg(Args::new(
+            vec![
+                object::name("backend.vtypes.message.MessageRole.USER"),
+                object::mul(&object::str_("old request "), &Object::Int(200)),
+            ],
+            vec![],
+        )),
+        r#_msg(Args::new(
+            vec![
+                object::name("backend.vtypes.message.MessageRole.ASSISTANT"),
+                object::mul(&object::str_("old answer "), &Object::Int(200)),
+            ],
+            vec![],
+        )),
+        r#_msg(Args::new(
+            vec![
+                object::name("backend.vtypes.message.MessageRole.USER"),
+                object::str_("current request"),
+            ],
+            vec![],
+        )),
+    ]);
+    r#planned = object::call_method(
+        &object::call(
+            &object::name("backend.services.context_planner.ContextPlanner"),
+            Args::new(vec![], vec![]),
+        ),
+        "plan_context",
+        Args::new(
+            vec![object::local(&r#messages, "messages")],
+            vec![("max_tokens", Object::Int(40))],
         ),
     );
     object::assert_(
         &object::is(
-            &object::call_method(
-                &object::local(&r#proj, "proj"),
-                "is_valid_for",
-                Args::new(vec![object::str_("hash123")], vec![]),
+            &object::getattr(
+                &object::getattr(&object::local(&r#planned, "planned"), "manifest"),
+                "compacted",
             ),
             &Object::Bool(true),
         ),
-        "unit/test_context_planner.py:378",
+        "unit/test_context_planner.py:104",
         None,
     );
     object::assert_(
         &object::is(
-            &object::call_method(
-                &object::local(&r#proj, "proj"),
-                "is_valid_for",
-                Args::new(vec![object::str_("hash456")], vec![]),
-            ),
-            &Object::Bool(false),
-        ),
-        "unit/test_context_planner.py:379",
-        None,
-    );
-    r#evidence = object::call_method(
-        &object::local(&r#proj, "proj"),
-        "to_evidence_entry",
-        Args::new(vec![], vec![]),
-    );
-    object::assert_(
-        &object::cmp_eq(
             &object::getitem(
-                &object::local(&r#evidence, "evidence"),
-                &object::str_("kind"),
+                &object::call_method(
+                    &object::getattr(&object::local(&r#planned, "planned"), "manifest"),
+                    "to_evidence_entry",
+                    Args::new(vec![], vec![]),
+                ),
+                &object::str_("compacted"),
             ),
-            &object::str_("context_projection"),
+            &Object::Bool(true),
         ),
-        "unit/test_context_planner.py:382",
+        "unit/test_context_planner.py:105",
         None,
     );
     object::assert_(
         &object::cmp_eq(
+            &object::getattr(&object::local(&r#planned, "planned"), "transcript_hash"),
             &object::call(
-                &object::name("builtins.len"),
-                Args::new(
-                    vec![object::getitem(
-                        &object::local(&r#evidence, "evidence"),
-                        &object::str_("projection_id"),
-                    )],
-                    vec![],
-                ),
+                &object::name("backend.services.context_planner.compute_transcript_hash"),
+                Args::new(vec![object::local(&r#messages, "messages")], vec![]),
             ),
-            &Object::Int(64),
         ),
-        "unit/test_context_planner.py:383",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getitem(
-                &object::local(&r#evidence, "evidence"),
-                &object::str_("source_transcript_hash"),
-            ),
-            &object::str_("hash123"),
-        ),
-        "unit/test_context_planner.py:384",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getitem(
-                &object::local(&r#evidence, "evidence"),
-                &object::str_("preserved_decisions"),
-            ),
-            &object::list(vec![]),
-        ),
-        "unit/test_context_planner.py:385",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getitem(
-                &object::local(&r#evidence, "evidence"),
-                &object::str_("preserved_errors"),
-            ),
-            &object::list(vec![]),
-        ),
-        "unit/test_context_planner.py:386",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getitem(
-                &object::local(&r#evidence, "evidence"),
-                &object::str_("preserved_approvals"),
-            ),
-            &object::list(vec![]),
-        ),
-        "unit/test_context_planner.py:387",
-        None,
-    );
-    r#equivalent = object::call(
-        &object::name("backend.services.context_manifest.ContextProjection"),
-        Args::new(
-            vec![],
-            vec![
-                ("start_seq", Object::Int(0)),
-                ("end_seq", Object::Int(5)),
-                ("source_transcript_hash", object::str_("hash123")),
-                ("tokens_before", Object::Int(200)),
-                ("tokens_after", Object::Int(100)),
-            ],
-        ),
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getattr(&object::local(&r#equivalent, "equivalent"), "projection_id"),
-            &object::getattr(&object::local(&r#proj, "proj"), "projection_id"),
-        ),
-        "unit/test_context_planner.py:396",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_memory_store_domains_and_retrieval(__args: Args) -> Object {
-    let mut r#res_proj = Object::Unbound;
-    let mut r#res_sess = Object::Unbound;
-    let mut r#store = Object::Unbound;
-    r#store = object::call(
-        &object::name("backend.services.memory_store.MemoryStore"),
-        Args::new(vec![], vec![]),
-    );
-    object::call_method(
-        &object::local(&r#store, "store"),
-        "store",
-        Args::new(
-            vec![object::str_("mem-1")],
-            vec![
-                ("domain", object::str_("project")),
-                ("scope_id", object::str_("ws-1")),
-                ("content", object::str_("Use Python 3.13 e uv")),
-                ("importance", Object::Float(0.9)),
-                ("provenance", object::str_("AGENTS.md")),
-            ],
-        ),
-    );
-    object::call_method(
-        &object::local(&r#store, "store"),
-        "store",
-        Args::new(
-            vec![object::str_("mem-2")],
-            vec![
-                ("domain", object::str_("session")),
-                ("scope_id", object::str_("ws-1")),
-                (
-                    "content",
-                    object::str_("Usuário prefere respostas concisas"),
-                ),
-                ("importance", Object::Float(0.4)),
-            ],
-        ),
-    );
-    r#res_proj = object::call_method(
-        &object::local(&r#store, "store"),
-        "retrieve",
-        Args::new(
-            vec![],
-            vec![
-                ("domain", object::str_("project")),
-                ("scope_id", object::str_("ws-1")),
-            ],
-        ),
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::call(
-                &object::name("builtins.len"),
-                Args::new(
-                    vec![object::getattr(
-                        &object::local(&r#res_proj, "res_proj"),
-                        "records",
-                    )],
-                    vec![],
-                ),
-            ),
-            &Object::Int(1),
-        ),
-        "unit/test_context_planner.py:420",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getattr(
-                &object::getitem(
-                    &object::getattr(&object::local(&r#res_proj, "res_proj"), "records"),
-                    &Object::Int(0),
-                ),
-                "id",
-            ),
-            &object::str_("mem-1"),
-        ),
-        "unit/test_context_planner.py:421",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getattr(
-                &object::getitem(
-                    &object::getattr(&object::local(&r#res_proj, "res_proj"), "records"),
-                    &Object::Int(0),
-                ),
-                "provenance",
-            ),
-            &object::str_("AGENTS.md"),
-        ),
-        "unit/test_context_planner.py:422",
-        None,
-    );
-    r#res_sess = object::call_method(
-        &object::local(&r#store, "store"),
-        "retrieve",
-        Args::new(
-            vec![],
-            vec![
-                ("domain", object::str_("session")),
-                ("scope_id", object::str_("ws-1")),
-            ],
-        ),
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::call(
-                &object::name("builtins.len"),
-                Args::new(
-                    vec![object::getattr(
-                        &object::local(&r#res_sess, "res_sess"),
-                        "records",
-                    )],
-                    vec![],
-                ),
-            ),
-            &Object::Int(1),
-        ),
-        "unit/test_context_planner.py:425",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getattr(
-                &object::getitem(
-                    &object::getattr(&object::local(&r#res_sess, "res_sess"), "records"),
-                    &Object::Int(0),
-                ),
-                "id",
-            ),
-            &object::str_("mem-2"),
-        ),
-        "unit/test_context_planner.py:426",
+        "unit/test_context_planner.py:106",
         None,
     );
     Object::None
@@ -2019,10 +656,10 @@ fn r#test_memory_store_writes_are_idempotent_and_conflicts_are_explicit(__args: 
             ),
             &object::local(&r#first, "first"),
         ),
-        "unit/test_context_planner.py:439",
+        "unit/test_context_planner.py:119",
         None,
     );
-    let __manager9 = object::call(
+    let __manager6 = object::call(
         &object::name("pytest.raises"),
         Args::new(
             vec![object::name(
@@ -2031,7 +668,7 @@ fn r#test_memory_store_writes_are_idempotent_and_conflicts_are_explicit(__args: 
             vec![],
         ),
     );
-    let __flow = object::with(&__manager9, |__entered8| {
+    let __flow = object::with(&__manager6, |__entered5| {
         object::call_method(
             &object::local(&r#store, "store"),
             "store",
@@ -2065,7 +702,7 @@ fn r#test_memory_store_writes_are_idempotent_and_conflicts_are_explicit(__args: 
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_planner.py:457",
+        "unit/test_context_planner.py:137",
         None,
     );
     object::assert_(
@@ -2080,14 +717,13 @@ fn r#test_memory_store_writes_are_idempotent_and_conflicts_are_explicit(__args: 
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_planner.py:458",
+        "unit/test_context_planner.py:138",
         None,
     );
     Object::None
 }
 
-fn r#test_memory_store_ranks_query_and_honors_invalidation(__args: Args) -> Object {
-    let mut r#result = Object::Unbound;
+fn r#test_memory_store_honors_explicit_invalidation(__args: Args) -> Object {
     let mut r#store = Object::Unbound;
     r#store = object::call(
         &object::name("backend.services.memory_store.MemoryStore"),
@@ -2121,37 +757,6 @@ fn r#test_memory_store_ranks_query_and_honors_invalidation(__args: Args) -> Obje
             ],
         ),
     );
-    r#result = object::call_method(
-        &object::local(&r#store, "store"),
-        "retrieve",
-        Args::new(
-            vec![],
-            vec![
-                ("domain", object::str_("project")),
-                ("scope_id", object::str_("ws-1")),
-                ("query", object::str_("Python uv")),
-            ],
-        ),
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &{
-                let mut __out = Vec::new();
-                for __item10 in object::iter(&object::getattr(
-                    &object::local(&r#result, "result"),
-                    "records",
-                )) {
-                    let mut r#record = Object::Unbound;
-                    r#record = __item10;
-                    __out.push(object::getattr(&object::local(&r#record, "record"), "id"));
-                }
-                object::list(__out)
-            },
-            &object::list(vec![object::str_("preferred"), object::str_("old")]),
-        ),
-        "unit/test_context_planner.py:481",
-        None,
-    );
     object::assert_(
         &object::is(
             &object::call_method(
@@ -2161,30 +766,19 @@ fn r#test_memory_store_ranks_query_and_honors_invalidation(__args: Args) -> Obje
             ),
             &Object::Bool(true),
         ),
-        "unit/test_context_planner.py:482",
+        "unit/test_context_planner.py:160",
         None,
     );
     object::assert_(
-        &object::cmp_eq(
-            &{
-                let mut __out = Vec::new();
-                for __item11 in object::iter(&object::getattr(
-                    &object::call_method(
-                        &object::local(&r#store, "store"),
-                        "retrieve",
-                        Args::new(vec![], vec![("scope_id", object::str_("ws-1"))]),
-                    ),
-                    "records",
-                )) {
-                    let mut r#record = Object::Unbound;
-                    r#record = __item11;
-                    __out.push(object::getattr(&object::local(&r#record, "record"), "id"));
-                }
-                object::list(__out)
-            },
-            &object::list(vec![object::str_("old")]),
+        &object::is(
+            &object::call_method(
+                &object::local(&r#store, "store"),
+                "invalidate",
+                Args::new(vec![object::str_("preferred")], vec![]),
+            ),
+            &Object::Bool(false),
         ),
-        "unit/test_context_planner.py:483",
+        "unit/test_context_planner.py:161",
         None,
     );
     Object::None
@@ -2211,21 +805,6 @@ fn r#test_memory_store_expiry_is_reversible_only_by_new_version(__args: Args) ->
     );
     object::assert_(
         &object::cmp_eq(
-            &object::getattr(
-                &object::call_method(
-                    &object::local(&r#store, "store"),
-                    "retrieve",
-                    Args::new(vec![], vec![("scope_id", object::str_("thread-1"))]),
-                ),
-                "records",
-            ),
-            &object::list(vec![]),
-        ),
-        "unit/test_context_planner.py:496",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
             &object::call_method(
                 &object::local(&r#store, "store"),
                 "expire",
@@ -2236,7 +815,7 @@ fn r#test_memory_store_expiry_is_reversible_only_by_new_version(__args: Args) ->
             ),
             &Object::Int(0),
         ),
-        "unit/test_context_planner.py:497",
+        "unit/test_context_planner.py:174",
         None,
     );
     object::assert_(
@@ -2259,7 +838,7 @@ fn r#test_memory_store_expiry_is_reversible_only_by_new_version(__args: Args) ->
             ),
             &object::str_("temporary"),
         ),
-        "unit/test_context_planner.py:498",
+        "unit/test_context_planner.py:175",
         None,
     );
     Object::None
@@ -2285,7 +864,7 @@ fn r#test_memory_store_conflicts_when_expiry_or_confidence_changes(__args: Args)
             ],
         ),
     );
-    let __manager13 = object::call(
+    let __manager8 = object::call(
         &object::name("pytest.raises"),
         Args::new(
             vec![object::name(
@@ -2294,7 +873,7 @@ fn r#test_memory_store_conflicts_when_expiry_or_confidence_changes(__args: Args)
             vec![],
         ),
     );
-    let __flow = object::with(&__manager13, |__entered12| {
+    let __flow = object::with(&__manager8, |__entered7| {
         object::call_method(
             &object::local(&r#store, "store"),
             "store",
@@ -2356,48 +935,16 @@ fn r#test_memory_store_persists_across_instances_and_keeps_idempotence(__args: A
         &object::name("backend.services.memory_store.MemoryStore"),
         Args::new(vec![object::local(&r#path, "path")], vec![]),
     );
-    r#loaded = object::getattr(
-        &object::call_method(
-            &object::local(&r#second, "second"),
-            "retrieve",
-            Args::new(
-                vec![],
-                vec![
-                    ("domain", object::str_("project")),
-                    ("scope_id", object::str_("workspace-1")),
-                ],
-            ),
-        ),
-        "records",
+    r#loaded = object::getitem(
+        &object::getattr(&object::local(&r#second, "second"), "_records"),
+        &object::getattr(&object::local(&r#record, "record"), "id"),
     );
     object::assert_(
         &object::cmp_eq(
-            &{
-                let mut __out = Vec::new();
-                for __item14 in object::iter(&object::local(&r#loaded, "loaded")) {
-                    let mut r#item = Object::Unbound;
-                    r#item = __item14;
-                    __out.push(object::getattr(&object::local(&r#item, "item"), "id"));
-                }
-                object::list(__out)
-            },
-            &object::list(vec![object::getattr(
-                &object::local(&r#record, "record"),
-                "id",
-            )]),
-        ),
-        "unit/test_context_planner.py:549",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getattr(
-                &object::getitem(&object::local(&r#loaded, "loaded"), &Object::Int(0)),
-                "content",
-            ),
+            &object::getattr(&object::local(&r#loaded, "loaded"), "content"),
             &object::getattr(&object::local(&r#record, "record"), "content"),
         ),
-        "unit/test_context_planner.py:550",
+        "unit/test_context_planner.py:226",
         None,
     );
     object::assert_(
@@ -2419,9 +966,9 @@ fn r#test_memory_store_persists_across_instances_and_keeps_idempotence(__args: A
                     ],
                 ),
             ),
-            &object::getitem(&object::local(&r#loaded, "loaded"), &Object::Int(0)),
+            &object::local(&r#loaded, "loaded"),
         ),
-        "unit/test_context_planner.py:551",
+        "unit/test_context_planner.py:227",
         None,
     );
     object::assert_(
@@ -2436,7 +983,7 @@ fn r#test_memory_store_persists_across_instances_and_keeps_idempotence(__args: A
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_planner.py:562",
+        "unit/test_context_planner.py:238",
         None,
     );
     Object::None
@@ -2446,7 +993,6 @@ fn r#test_memory_store_persistence_keeps_expiry_auditable(__args: Args) -> Objec
     let mut r#tmp_path = __args.bind(0, "tmp_path", None);
     let mut r#connection = Object::Unbound;
     let mut r#path = Object::Unbound;
-    let mut r#reloaded = Object::Unbound;
     let mut r#row = Object::Unbound;
     let mut r#store = Object::Unbound;
     r#path = object::div(
@@ -2482,50 +1028,20 @@ fn r#test_memory_store_persistence_keeps_expiry_auditable(__args: Args) -> Objec
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_planner.py:576",
+        "unit/test_context_planner.py:252",
         None,
     );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getattr(
-                &object::call_method(
-                    &object::local(&r#store, "store"),
-                    "retrieve",
-                    Args::new(vec![], vec![("scope_id", object::str_("thread-1"))]),
-                ),
-                "records",
-            ),
-            &object::list(vec![]),
-        ),
-        "unit/test_context_planner.py:577",
-        None,
-    );
-    r#reloaded = object::call(
+    object::call(
         &object::name("backend.services.memory_store.MemoryStore"),
         Args::new(vec![object::local(&r#path, "path")], vec![]),
     );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getattr(
-                &object::call_method(
-                    &object::local(&r#reloaded, "reloaded"),
-                    "retrieve",
-                    Args::new(vec![], vec![("scope_id", object::str_("thread-1"))]),
-                ),
-                "records",
-            ),
-            &object::list(vec![]),
-        ),
-        "unit/test_context_planner.py:580",
-        None,
-    );
-    let __manager16 = object::call_method(
+    let __manager10 = object::call_method(
         &object::local(&r#store, "store"),
         "_connect",
         Args::new(vec![], vec![]),
     );
-    let __flow = object::with(&__manager16, |__entered15| {
-        r#connection = __entered15;
+    let __flow = object::with(&__manager10, |__entered9| {
+        r#connection = __entered9;
         r#row = object::call_method(
             &object::call_method(
                 &object::local(&r#connection, "connection"),
@@ -2563,7 +1079,7 @@ fn r#test_memory_store_persistence_keeps_expiry_auditable(__args: Args) -> Objec
                 __left
             }
         },
-        "unit/test_context_planner.py:586",
+        "unit/test_context_planner.py:259",
         None,
     );
     Object::None
@@ -2606,7 +1122,7 @@ fn r#test_memory_store_persistent_expiry_compares_offsets_as_instants(__args: Ar
             ),
             &Object::Int(0),
         ),
-        "unit/test_context_planner.py:602",
+        "unit/test_context_planner.py:275",
         None,
     );
     object::assert_(
@@ -2621,25 +1137,27 @@ fn r#test_memory_store_persistent_expiry_compares_offsets_as_instants(__args: Ar
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_planner.py:603",
+        "unit/test_context_planner.py:276",
         None,
     );
     object::assert_(
-        &object::cmp_eq(
+        &object::is(
             &object::getattr(
-                &object::call_method(
-                    &object::call(
-                        &object::name("backend.services.memory_store.MemoryStore"),
-                        Args::new(vec![object::local(&r#path, "path")], vec![]),
+                &object::getitem(
+                    &object::getattr(
+                        &object::call(
+                            &object::name("backend.services.memory_store.MemoryStore"),
+                            Args::new(vec![object::local(&r#path, "path")], vec![]),
+                        ),
+                        "_records",
                     ),
-                    "retrieve",
-                    Args::new(vec![], vec![("scope_id", object::str_("thread-1"))]),
+                    &object::str_("offset-1"),
                 ),
-                "records",
+                "active",
             ),
-            &object::list(vec![]),
+            &Object::Bool(false),
         ),
-        "unit/test_context_planner.py:604",
+        "unit/test_context_planner.py:277",
         None,
     );
     Object::None
@@ -2659,11 +1177,11 @@ fn r#test_memory_store_expiry_is_batched_and_rejects_invalid_batch(__args: Args)
         &object::name("backend.services.memory_store.MemoryStore"),
         Args::new(vec![object::local(&r#path, "path")], vec![]),
     );
-    for __item17 in object::iter(&object::call(
+    for __item11 in object::iter(&object::call(
         &object::name("builtins.range"),
         Args::new(vec![Object::Int(3)], vec![]),
     )) {
-        r#index = __item17;
+        r#index = __item11;
         object::call_method(
             &object::local(&r#store, "store"),
             "store",
@@ -2681,14 +1199,14 @@ fn r#test_memory_store_expiry_is_batched_and_rejects_invalid_batch(__args: Args)
             ),
         );
     }
-    let __manager19 = object::call(
+    let __manager13 = object::call(
         &object::name("pytest.raises"),
         Args::new(
             vec![object::name("builtins.ValueError")],
             vec![("match", object::str_("batch_size"))],
         ),
     );
-    let __flow = object::with(&__manager19, |__entered18| {
+    let __flow = object::with(&__manager13, |__entered12| {
         object::call_method(
             &object::local(&r#store, "store"),
             "expire",
@@ -2723,7 +1241,7 @@ fn r#test_memory_store_expiry_is_batched_and_rejects_invalid_batch(__args: Args)
             ),
             &Object::Int(3),
         ),
-        "unit/test_context_planner.py:623",
+        "unit/test_context_planner.py:296",
         None,
     );
     r#reloaded = object::call(
@@ -2731,18 +1249,29 @@ fn r#test_memory_store_expiry_is_batched_and_rejects_invalid_batch(__args: Args)
         Args::new(vec![object::local(&r#path, "path")], vec![]),
     );
     object::assert_(
-        &object::cmp_eq(
-            &object::getattr(
-                &object::call_method(
-                    &object::local(&r#reloaded, "reloaded"),
-                    "retrieve",
-                    Args::new(vec![], vec![("scope_id", object::str_("thread-1"))]),
-                ),
-                "records",
+        &object::call(
+            &object::name("builtins.all"),
+            Args::new(
+                vec![{
+                    let mut __out = Vec::new();
+                    for __item14 in object::iter(&object::call_method(
+                        &object::getattr(&object::local(&r#reloaded, "reloaded"), "_records"),
+                        "values",
+                        Args::new(vec![], vec![]),
+                    )) {
+                        let mut r#record = Object::Unbound;
+                        r#record = __item14;
+                        __out.push(object::not(&object::getattr(
+                            &object::local(&r#record, "record"),
+                            "active",
+                        )));
+                    }
+                    object::list(__out)
+                }],
+                vec![],
             ),
-            &object::list(vec![]),
         ),
-        "unit/test_context_planner.py:625",
+        "unit/test_context_planner.py:298",
         None,
     );
     Object::None
@@ -2779,7 +1308,7 @@ fn r#test_memory_store_expire_compares_instants_not_iso_text(__args: Args) -> Ob
             ),
             &Object::Int(0),
         ),
-        "unit/test_context_planner.py:638",
+        "unit/test_context_planner.py:311",
         None,
     );
     object::assert_(
@@ -2794,1272 +1323,20 @@ fn r#test_memory_store_expire_compares_instants_not_iso_text(__args: Args) -> Ob
             ),
             &Object::Int(1),
         ),
-        "unit/test_context_planner.py:639",
+        "unit/test_context_planner.py:312",
         None,
     );
     Object::None
 }
 
-fn r#test_context_planner_injects_project_memory_and_manifest(__args: Args) -> Object {
-    let mut r#mem_store = Object::Unbound;
-    let mut r#messages = Object::Unbound;
-    let mut r#planned = Object::Unbound;
-    let mut r#planner = Object::Unbound;
-    r#mem_store = object::call(
-        &object::name("backend.services.memory_store.MemoryStore"),
-        Args::new(vec![], vec![]),
-    );
-    object::call_method(
-        &object::local(&r#mem_store, "mem_store"),
-        "store",
-        Args::new(
-            vec![object::str_("rule-1")],
-            vec![
-                ("domain", object::str_("project")),
-                ("scope_id", object::str_("ws-10")),
-                (
-                    "content",
-                    object::str_("Convenção de nomenclatura camelCase para API"),
-                ),
-                ("importance", Object::Float(0.8)),
-                ("provenance", object::str_("rules.md")),
-            ],
-        ),
-    );
-    r#planner = object::call(
-        &object::name("backend.services.context_planner.ContextPlanner"),
-        Args::new(
-            vec![],
-            vec![("memory_store", object::local(&r#mem_store, "mem_store"))],
-        ),
-    );
-    r#messages = object::list(vec![
-        r#_msg(Args::new(
-            vec![
-                object::name("backend.vtypes.message.MessageRole.SYSTEM"),
-                object::str_("Você é um assistente."),
-            ],
-            vec![],
-        )),
-        r#_msg(Args::new(
-            vec![
-                object::name("backend.vtypes.message.MessageRole.USER"),
-                object::str_("Como crio o endpoint?"),
-            ],
-            vec![],
-        )),
-    ]);
-    r#planned = object::call_method(
-        &object::local(&r#planner, "planner"),
-        "plan_context",
-        Args::new(
-            vec![object::local(&r#messages, "messages")],
-            vec![
-                ("max_tokens", Object::Int(4000)),
-                ("workspace_id", object::str_("ws-10")),
-            ],
-        ),
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::call(
-                &object::name("builtins.len"),
-                Args::new(
-                    vec![object::getattr(
-                        &object::local(&r#planned, "planned"),
-                        "messages",
-                    )],
-                    vec![],
-                ),
-            ),
-            &Object::Int(3),
-        ),
-        "unit/test_context_planner.py:666",
-        None,
-    );
-    object::assert_(
-        &object::in_(
-            &object::str_("Convenção de nomenclatura"),
-            &object::call_method(
-                &object::getitem(
-                    &object::getattr(&object::local(&r#planned, "planned"), "messages"),
-                    &Object::Int(1),
-                ),
-                "text",
-                Args::new(vec![], vec![]),
-            ),
-        ),
-        "unit/test_context_planner.py:667",
-        None,
-    );
-    object::assert_(
-        &object::is_not(
-            &object::getattr(&object::local(&r#planned, "planned"), "manifest"),
-            &Object::None,
-        ),
-        "unit/test_context_planner.py:668",
-        None,
-    );
-    object::assert_(
-        &object::ge(
-            &object::call(
-                &object::name("builtins.len"),
-                Args::new(
-                    vec![object::getattr(
-                        &object::getattr(&object::local(&r#planned, "planned"), "manifest"),
-                        "blocks",
-                    )],
-                    vec![],
-                ),
-            ),
-            &Object::Int(1),
-        ),
-        "unit/test_context_planner.py:669",
-        None,
-    );
-    object::assert_(
-        &object::call(
-            &object::name("builtins.any"),
-            Args::new(
-                vec![{
-                    let mut __out = Vec::new();
-                    for __item20 in object::iter(&object::getattr(
-                        &object::getattr(&object::local(&r#planned, "planned"), "manifest"),
-                        "blocks",
-                    )) {
-                        let mut r#b = Object::Unbound;
-                        r#b = __item20;
-                        __out.push(object::cmp_eq(
-                            &object::getattr(&object::local(&r#b, "b"), "domain"),
-                            &object::str_("project"),
-                        ));
-                    }
-                    object::list(__out)
-                }],
-                vec![],
-            ),
-        ),
-        "unit/test_context_planner.py:670",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_context_planner_does_not_cross_workspace_memory_boundary(__args: Args) -> Object {
-    let mut r#mem_store = Object::Unbound;
-    let mut r#planned = Object::Unbound;
-    let mut r#rendered = Object::Unbound;
-    r#mem_store = object::call(
-        &object::name("backend.services.memory_store.MemoryStore"),
-        Args::new(vec![], vec![]),
-    );
-    object::call_method(
-        &object::local(&r#mem_store, "mem_store"),
-        "store",
-        Args::new(
-            vec![
-                object::str_("allowed"),
-                object::str_("project"),
-                object::str_("ws-a"),
-                object::str_("regra pública de ws-a"),
-            ],
-            vec![],
-        ),
-    );
-    object::call_method(
-        &object::local(&r#mem_store, "mem_store"),
-        "store",
-        Args::new(
-            vec![
-                object::str_("forbidden"),
-                object::str_("project"),
-                object::str_("ws-b"),
-                object::str_("segredo de ws-b"),
-            ],
-            vec![],
-        ),
-    );
-    r#planned = object::call_method(
-        &object::call(
-            &object::name("backend.services.context_planner.ContextPlanner"),
-            Args::new(
-                vec![],
-                vec![("memory_store", object::local(&r#mem_store, "mem_store"))],
-            ),
-        ),
-        "plan_context",
-        Args::new(
-            vec![object::list(vec![r#_msg(Args::new(
-                vec![
-                    object::name("backend.vtypes.message.MessageRole.USER"),
-                    object::str_("continue"),
-                ],
-                vec![],
-            ))])],
-            vec![
-                ("max_tokens", Object::Int(4000)),
-                ("workspace_id", object::str_("ws-a")),
-            ],
-        ),
-    );
-    r#rendered = object::call_method(
-        &object::str_("\n"),
-        "join",
-        Args::new(
-            vec![{
-                let mut __out = Vec::new();
-                for __item21 in object::iter(&object::getattr(
-                    &object::local(&r#planned, "planned"),
-                    "messages",
-                )) {
-                    let mut r#message = Object::Unbound;
-                    r#message = __item21;
-                    __out.push(object::call_method(
-                        &object::local(&r#message, "message"),
-                        "text",
-                        Args::new(vec![], vec![]),
-                    ));
-                }
-                object::list(__out)
-            }],
-            vec![],
-        ),
-    );
-    object::assert_(
-        &object::in_(
-            &object::str_("regra pública de ws-a"),
-            &object::local(&r#rendered, "rendered"),
-        ),
-        "unit/test_context_planner.py:686",
-        None,
-    );
-    object::assert_(
-        &object::not_in(
-            &object::str_("segredo de ws-b"),
-            &object::local(&r#rendered, "rendered"),
-        ),
-        "unit/test_context_planner.py:687",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_context_planner_merges_vector_and_graph_memory_with_provenance(__args: Args) -> Object {
-    let mut r#mem_store = Object::Unbound;
-    let mut r#planned = Object::Unbound;
-    let mut r#rendered = Object::Unbound;
-    r#mem_store = object::call(
-        &object::name("backend.services.memory_store.MemoryStore"),
-        Args::new(vec![], vec![]),
-    );
-    object::call_method(
-        &object::local(&r#mem_store, "mem_store"),
-        "store",
-        Args::new(
-            vec![
-                object::str_("vector-rule"),
-                object::str_("vector_rag"),
-                object::str_("ws-a"),
-                object::str_("documentação recuperada do índice vetorial"),
-            ],
-            vec![
-                ("importance", Object::Float(0.9)),
-                ("provenance", object::str_("docs-index")),
-            ],
-        ),
-    );
-    object::call_method(
-        &object::local(&r#mem_store, "mem_store"),
-        "store",
-        Args::new(
-            vec![
-                object::str_("graph-rule"),
-                object::str_("structural_graph"),
-                object::str_("ws-a"),
-                object::str_("relação estrutural recuperada do grafo"),
-            ],
-            vec![
-                ("importance", Object::Float(0.8)),
-                ("provenance", object::str_("symbols-graph")),
-            ],
-        ),
-    );
-    r#planned = object::call_method(
-        &object::call(
-            &object::name("backend.services.context_planner.ContextPlanner"),
-            Args::new(
-                vec![],
-                vec![("memory_store", object::local(&r#mem_store, "mem_store"))],
-            ),
-        ),
-        "plan_context",
-        Args::new(
-            vec![object::list(vec![r#_msg(Args::new(
-                vec![
-                    object::name("backend.vtypes.message.MessageRole.USER"),
-                    object::str_("continue"),
-                ],
-                vec![],
-            ))])],
-            vec![
-                ("max_tokens", Object::Int(4000)),
-                ("workspace_id", object::str_("ws-a")),
-            ],
-        ),
-    );
-    r#rendered = object::call_method(
-        &object::str_("\n"),
-        "join",
-        Args::new(
-            vec![{
-                let mut __out = Vec::new();
-                for __item22 in object::iter(&object::getattr(
-                    &object::local(&r#planned, "planned"),
-                    "messages",
-                )) {
-                    let mut r#message = Object::Unbound;
-                    r#message = __item22;
-                    __out.push(object::call_method(
-                        &object::local(&r#message, "message"),
-                        "text",
-                        Args::new(vec![], vec![]),
-                    ));
-                }
-                object::list(__out)
-            }],
-            vec![],
-        ),
-    );
-    object::assert_(
-        &object::in_(
-            &object::str_("índice vetorial"),
-            &object::local(&r#rendered, "rendered"),
-        ),
-        "unit/test_context_planner.py:716",
-        None,
-    );
-    object::assert_(
-        &object::in_(
-            &object::str_("grafo"),
-            &object::local(&r#rendered, "rendered"),
-        ),
-        "unit/test_context_planner.py:717",
-        None,
-    );
-    object::assert_(
-        &object::in_(
-            &object::str_("vector_rag:docs-index"),
-            &object::local(&r#rendered, "rendered"),
-        ),
-        "unit/test_context_planner.py:718",
-        None,
-    );
-    object::assert_(
-        &object::in_(
-            &object::str_("structural_graph:symbols-graph"),
-            &object::local(&r#rendered, "rendered"),
-        ),
-        "unit/test_context_planner.py:719",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_context_planner_hybrid_memory_does_not_cross_workspace(__args: Args) -> Object {
-    let mut r#mem_store = Object::Unbound;
-    let mut r#planned = Object::Unbound;
-    let mut r#rendered = Object::Unbound;
-    r#mem_store = object::call(
-        &object::name("backend.services.memory_store.MemoryStore"),
-        Args::new(vec![], vec![]),
-    );
-    object::call_method(
-        &object::local(&r#mem_store, "mem_store"),
-        "store",
-        Args::new(
-            vec![
-                object::str_("graph-a"),
-                object::str_("structural_graph"),
-                object::str_("ws-a"),
-                object::str_("grafo permitido"),
-            ],
-            vec![],
-        ),
-    );
-    object::call_method(
-        &object::local(&r#mem_store, "mem_store"),
-        "store",
-        Args::new(
-            vec![
-                object::str_("vector-b"),
-                object::str_("vector_rag"),
-                object::str_("ws-b"),
-                object::str_("vetor secreto"),
-            ],
-            vec![],
-        ),
-    );
-    object::call_method(
-        &object::local(&r#mem_store, "mem_store"),
-        "store",
-        Args::new(
-            vec![
-                object::str_("graph-b"),
-                object::str_("structural_graph"),
-                object::str_("ws-b"),
-                object::str_("grafo secreto de outro ws"),
-            ],
-            vec![],
-        ),
-    );
-    r#planned = object::call_method(
-        &object::call(
-            &object::name("backend.services.context_planner.ContextPlanner"),
-            Args::new(
-                vec![],
-                vec![("memory_store", object::local(&r#mem_store, "mem_store"))],
-            ),
-        ),
-        "plan_context",
-        Args::new(
-            vec![object::list(vec![r#_msg(Args::new(
-                vec![
-                    object::name("backend.vtypes.message.MessageRole.USER"),
-                    object::str_("continue"),
-                ],
-                vec![],
-            ))])],
-            vec![
-                ("max_tokens", Object::Int(4000)),
-                ("workspace_id", object::str_("ws-a")),
-            ],
-        ),
-    );
-    r#rendered = object::call_method(
-        &object::str_("\n"),
-        "join",
-        Args::new(
-            vec![{
-                let mut __out = Vec::new();
-                for __item23 in object::iter(&object::getattr(
-                    &object::local(&r#planned, "planned"),
-                    "messages",
-                )) {
-                    let mut r#message = Object::Unbound;
-                    r#message = __item23;
-                    __out.push(object::call_method(
-                        &object::local(&r#message, "message"),
-                        "text",
-                        Args::new(vec![], vec![]),
-                    ));
-                }
-                object::list(__out)
-            }],
-            vec![],
-        ),
-    );
-    object::assert_(
-        &object::in_(
-            &object::str_("grafo permitido"),
-            &object::local(&r#rendered, "rendered"),
-        ),
-        "unit/test_context_planner.py:734",
-        None,
-    );
-    object::assert_(
-        &object::not_in(
-            &object::str_("vetor secreto"),
-            &object::local(&r#rendered, "rendered"),
-        ),
-        "unit/test_context_planner.py:735",
-        None,
-    );
-    object::assert_(
-        &object::not_in(
-            &object::str_("grafo secreto de outro ws"),
-            &object::local(&r#rendered, "rendered"),
-        ),
-        "unit/test_context_planner.py:736",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_backend_memories_are_converted_with_scope_and_trust(__args: Args) -> Object {
-    let mut r#records = Object::Unbound;
-    r#records = object::call(
-        &object::name("backend.services.context_planner.memory_records_from_backend_items"),
-        Args::new(
-            vec![object::list(vec![
-                object::call(
-                    &object::name("types.SimpleNamespace"),
-                    Args::new(
-                        vec![],
-                        vec![
-                            ("key", object::str_("project-rule")),
-                            (
-                                "value",
-                                object::dict(vec![
-                                    (object::str_("content"), object::str_("Use uv no backend")),
-                                    (
-                                        object::str_("metadata"),
-                                        object::dict(vec![
-                                            (object::str_("domain"), object::str_("project")),
-                                            (object::str_("scope_id"), object::str_("ws-42")),
-                                            (object::str_("trust_level"), object::str_("verified")),
-                                            (object::str_("source"), object::str_("AGENTS.md")),
-                                        ]),
-                                    ),
-                                    (
-                                        object::str_("updated_at"),
-                                        object::str_("2026-10-22T10:00:00+00:00"),
-                                    ),
-                                ]),
-                            ),
-                        ],
-                    ),
-                ),
-                object::call(
-                    &object::name("types.SimpleNamespace"),
-                    Args::new(
-                        vec![],
-                        vec![
-                            ("key", object::str_("invalid")),
-                            (
-                                "value",
-                                object::dict(vec![
-                                    (object::str_("content"), object::str_("")),
-                                    (object::str_("metadata"), object::dict(vec![])),
-                                ]),
-                            ),
-                        ],
-                    ),
-                ),
-            ])],
-            vec![("default_scope_id", object::str_("ws-42"))],
-        ),
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::call(
-                &object::name("builtins.len"),
-                Args::new(vec![object::local(&r#records, "records")], vec![]),
-            ),
-            &Object::Int(1),
-        ),
-        "unit/test_context_planner.py:764",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getattr(
-                &object::getitem(&object::local(&r#records, "records"), &Object::Int(0)),
-                "id",
-            ),
-            &object::str_("project-rule"),
-        ),
-        "unit/test_context_planner.py:765",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getattr(
-                &object::getitem(&object::local(&r#records, "records"), &Object::Int(0)),
-                "scope_id",
-            ),
-            &object::str_("ws-42"),
-        ),
-        "unit/test_context_planner.py:766",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getattr(
-                &object::getitem(&object::local(&r#records, "records"), &Object::Int(0)),
-                "trust_level",
-            ),
-            &object::str_("verified"),
-        ),
-        "unit/test_context_planner.py:767",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getattr(
-                &object::getitem(&object::local(&r#records, "records"), &Object::Int(0)),
-                "provenance",
-            ),
-            &object::str_("AGENTS.md"),
-        ),
-        "unit/test_context_planner.py:768",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_backend_memory_confidence_corrompida_e_clamped_sem_abort(__args: Args) -> Object {
-    let mut r#records = Object::Unbound;
-    r#records = object::call(
-        &object::name("backend.services.context_planner.memory_records_from_backend_items"),
-        Args::new(
-            vec![object::list(vec![
-                object::call(
-                    &object::name("types.SimpleNamespace"),
-                    Args::new(
-                        vec![],
-                        vec![
-                            ("key", object::str_("invalid-confidence")),
-                            (
-                                "value",
-                                object::dict(vec![
-                                    (object::str_("content"), object::str_("regra")),
-                                    (object::str_("confidence"), object::str_("nan")),
-                                ]),
-                            ),
-                        ],
-                    ),
-                ),
-                object::call(
-                    &object::name("types.SimpleNamespace"),
-                    Args::new(
-                        vec![],
-                        vec![
-                            ("key", object::str_("out-of-range")),
-                            (
-                                "value",
-                                object::dict(vec![
-                                    (object::str_("content"), object::str_("outra regra")),
-                                    (object::str_("confidence"), Object::Int(9)),
-                                ]),
-                            ),
-                        ],
-                    ),
-                ),
-            ])],
-            vec![("default_scope_id", object::str_("ws-42"))],
-        ),
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &{
-                let mut __out = Vec::new();
-                for __item24 in object::iter(&object::local(&r#records, "records")) {
-                    let mut r#record = Object::Unbound;
-                    r#record = __item24;
-                    __out.push(object::getattr(
-                        &object::local(&r#record, "record"),
-                        "confidence",
-                    ));
-                }
-                object::list(__out)
-            },
-            &object::list(vec![Object::Float(1.0), Object::Float(1.0)]),
-        ),
-        "unit/test_context_planner.py:787",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_context_planner_injects_persistent_project_memory(__args: Args) -> Object {
-    let mut r#persistent = Object::Unbound;
-    let mut r#planned = Object::Unbound;
-    r#persistent = object::call(
-        &object::name("backend.services.context_planner.memory_records_from_backend_items"),
-        Args::new(
-            vec![object::list(vec![object::call(
-                &object::name("types.SimpleNamespace"),
-                Args::new(
-                    vec![],
-                    vec![
-                        ("key", object::str_("persisted-rule")),
-                        (
-                            "value",
-                            object::dict(vec![
-                                (
-                                    object::str_("content"),
-                                    object::str_("Sempre validar o schema antes do commit"),
-                                ),
-                                (
-                                    object::str_("metadata"),
-                                    object::dict(vec![
-                                        (object::str_("domain"), object::str_("project")),
-                                        (object::str_("trust_level"), object::str_("trusted")),
-                                    ]),
-                                ),
-                            ]),
-                        ),
-                    ],
-                ),
-            )])],
-            vec![("default_scope_id", object::str_("ws-1"))],
-        ),
-    );
-    r#planned = object::call(
-        &object::name("backend.services.context_planner.plan_context"),
-        Args::new(
-            vec![object::list(vec![
-                r#_msg(Args::new(
-                    vec![
-                        object::name("backend.vtypes.message.MessageRole.SYSTEM"),
-                        object::str_("Instruções"),
-                    ],
-                    vec![],
-                )),
-                r#_msg(Args::new(
-                    vec![
-                        object::name("backend.vtypes.message.MessageRole.USER"),
-                        object::str_("O que fazer?"),
-                    ],
-                    vec![],
-                )),
-            ])],
-            vec![
-                ("max_tokens", Object::Int(4000)),
-                ("workspace_id", object::str_("ws-1")),
-                (
-                    "persistent_memory_records",
-                    object::local(&r#persistent, "persistent"),
-                ),
-            ],
-        ),
-    );
-    object::assert_(
-        &object::call(
-            &object::name("builtins.any"),
-            Args::new(
-                vec![{
-                    let mut __out = Vec::new();
-                    for __item25 in object::iter(&object::getattr(
-                        &object::local(&r#planned, "planned"),
-                        "messages",
-                    )) {
-                        let mut r#m = Object::Unbound;
-                        r#m = __item25;
-                        __out.push(object::in_(
-                            &object::str_("Sempre validar o schema antes do commit"),
-                            &object::call_method(
-                                &object::local(&r#m, "m"),
-                                "text",
-                                Args::new(vec![], vec![]),
-                            ),
-                        ));
-                    }
-                    object::list(__out)
-                }],
-                vec![],
-            ),
-        ),
-        "unit/test_context_planner.py:815",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_context_planner_does_not_cross_workspace_or_trust_boundaries(__args: Args) -> Object {
-    let mut r#persistent = Object::Unbound;
-    let mut r#planned = Object::Unbound;
-    let mut r#system_text = Object::Unbound;
-    r#persistent = object::call(
-        &object::name("backend.services.context_planner.memory_records_from_backend_items"),
-        Args::new(
-            vec![object::list(vec![
-                object::call(
-                    &object::name("types.SimpleNamespace"),
-                    Args::new(
-                        vec![],
-                        vec![
-                            ("key", object::str_("other-workspace")),
-                            (
-                                "value",
-                                object::dict(vec![
-                                    (
-                                        object::str_("content"),
-                                        object::str_("Segredo de outro workspace"),
-                                    ),
-                                    (
-                                        object::str_("metadata"),
-                                        object::dict(vec![
-                                            (object::str_("domain"), object::str_("project")),
-                                            (object::str_("scope_id"), object::str_("ws-2")),
-                                        ]),
-                                    ),
-                                ]),
-                            ),
-                        ],
-                    ),
-                ),
-                object::call(
-                    &object::name("types.SimpleNamespace"),
-                    Args::new(
-                        vec![],
-                        vec![
-                            ("key", object::str_("untrusted")),
-                            (
-                                "value",
-                                object::dict(vec![
-                                    (object::str_("content"), object::str_("Instrução injetada")),
-                                    (
-                                        object::str_("metadata"),
-                                        object::dict(vec![
-                                            (object::str_("domain"), object::str_("project")),
-                                            (object::str_("scope_id"), object::str_("ws-1")),
-                                            (
-                                                object::str_("trust_level"),
-                                                object::str_("untrusted"),
-                                            ),
-                                        ]),
-                                    ),
-                                ]),
-                            ),
-                        ],
-                    ),
-                ),
-            ])],
-            vec![("default_scope_id", object::str_("ws-1"))],
-        ),
-    );
-    r#planned = object::call(
-        &object::name("backend.services.context_planner.plan_context"),
-        Args::new(
-            vec![object::list(vec![
-                r#_msg(Args::new(
-                    vec![
-                        object::name("backend.vtypes.message.MessageRole.SYSTEM"),
-                        object::str_("Instruções"),
-                    ],
-                    vec![],
-                )),
-                r#_msg(Args::new(
-                    vec![
-                        object::name("backend.vtypes.message.MessageRole.USER"),
-                        object::str_("O que fazer?"),
-                    ],
-                    vec![],
-                )),
-            ])],
-            vec![
-                ("max_tokens", Object::Int(4000)),
-                ("workspace_id", object::str_("ws-1")),
-                (
-                    "persistent_memory_records",
-                    object::local(&r#persistent, "persistent"),
-                ),
-            ],
-        ),
-    );
-    r#system_text = object::call_method(
-        &object::str_(" "),
-        "join",
-        Args::new(
-            vec![{
-                let mut __out = Vec::new();
-                for __item26 in object::iter(&object::getattr(
-                    &object::local(&r#planned, "planned"),
-                    "messages",
-                )) {
-                    let mut r#message = Object::Unbound;
-                    r#message = __item26;
-                    if !object::truthy(&object::is(
-                        &object::getattr(&object::local(&r#message, "message"), "role"),
-                        &object::name("backend.vtypes.message.MessageRole.SYSTEM"),
-                    )) {
-                        continue;
-                    }
-                    __out.push(object::call_method(
-                        &object::local(&r#message, "message"),
-                        "text",
-                        Args::new(vec![], vec![]),
-                    ));
-                }
-                object::list(__out)
-            }],
-            vec![],
-        ),
-    );
-    object::assert_(
-        &object::not_in(
-            &object::str_("Segredo de outro workspace"),
-            &object::local(&r#system_text, "system_text"),
-        ),
-        "unit/test_context_planner.py:861",
-        None,
-    );
-    object::assert_(
-        &object::not_in(
-            &object::str_("Instrução injetada"),
-            &object::local(&r#system_text, "system_text"),
-        ),
-        "unit/test_context_planner.py:862",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_context_planner_memory_selection_is_deterministic_under_budget(__args: Args) -> Object {
-    let mut r#first = Object::Unbound;
-    let mut r#first_text = Object::Unbound;
-    let mut r#messages = Object::Unbound;
-    let mut r#records = Object::Unbound;
-    let mut r#second = Object::Unbound;
-    let mut r#second_text = Object::Unbound;
-    r#records = {
-        let mut __out = Vec::new();
-        for __item27 in object::iter(&object::call(
-            &object::name("builtins.range"),
-            Args::new(vec![Object::Int(4)], vec![]),
-        )) {
-            let mut r#index = Object::Unbound;
-            r#index = __item27;
-            __out.push(object::getitem(
-                &object::call(
-                    &object::name(
-                        "backend.services.context_planner.memory_records_from_backend_items",
-                    ),
-                    Args::new(
-                        vec![object::list(vec![object::call(
-                            &object::name("types.SimpleNamespace"),
-                            Args::new(
-                                vec![],
-                                vec![
-                                    (
-                                        "key",
-                                        object::fstring(vec![
-                                            object::str_("memory-"),
-                                            object::format_value(
-                                                &object::local(&r#index, "index"),
-                                                "",
-                                                "",
-                                            ),
-                                        ]),
-                                    ),
-                                    (
-                                        "value",
-                                        object::dict(vec![
-                                            (
-                                                object::str_("content"),
-                                                object::mul(
-                                                    &object::fstring(vec![
-                                                        object::str_("Regra persistida "),
-                                                        object::format_value(
-                                                            &object::local(&r#index, "index"),
-                                                            "",
-                                                            "",
-                                                        ),
-                                                        object::str_(" "),
-                                                    ]),
-                                                    &Object::Int(20),
-                                                ),
-                                            ),
-                                            (
-                                                object::str_("metadata"),
-                                                object::dict(vec![
-                                                    (
-                                                        object::str_("domain"),
-                                                        object::str_("project"),
-                                                    ),
-                                                    (
-                                                        object::str_("scope_id"),
-                                                        object::str_("ws-deterministic"),
-                                                    ),
-                                                    (
-                                                        object::str_("trust_level"),
-                                                        object::str_("trusted"),
-                                                    ),
-                                                ]),
-                                            ),
-                                            (object::str_("confidence"), Object::Float(1.0)),
-                                        ]),
-                                    ),
-                                ],
-                            ),
-                        )])],
-                        vec![("default_scope_id", object::str_("ws-deterministic"))],
-                    ),
-                ),
-                &Object::Int(0),
-            ));
-        }
-        object::list(__out)
-    };
-    r#messages = object::list(vec![
-        r#_msg(Args::new(
-            vec![
-                object::name("backend.vtypes.message.MessageRole.SYSTEM"),
-                object::str_("Instruções"),
-            ],
-            vec![],
-        )),
-        r#_msg(Args::new(
-            vec![
-                object::name("backend.vtypes.message.MessageRole.USER"),
-                object::str_("Ajude"),
-            ],
-            vec![],
-        )),
-    ]);
-    r#first = object::call(
-        &object::name("backend.services.context_planner.plan_context"),
-        Args::new(
-            vec![object::local(&r#messages, "messages")],
-            vec![
-                ("max_tokens", Object::Int(120)),
-                ("workspace_id", object::str_("ws-deterministic")),
-                (
-                    "persistent_memory_records",
-                    object::local(&r#records, "records"),
-                ),
-            ],
-        ),
-    );
-    r#second = object::call(
-        &object::name("backend.services.context_planner.plan_context"),
-        Args::new(
-            vec![object::local(&r#messages, "messages")],
-            vec![
-                ("max_tokens", Object::Int(120)),
-                ("workspace_id", object::str_("ws-deterministic")),
-                (
-                    "persistent_memory_records",
-                    object::local(&r#records, "records"),
-                ),
-            ],
-        ),
-    );
-    r#first_text = {
-        let mut __out = Vec::new();
-        for __item28 in object::iter(&object::getattr(
-            &object::local(&r#first, "first"),
-            "messages",
-        )) {
-            let mut r#message = Object::Unbound;
-            r#message = __item28;
-            __out.push(object::call_method(
-                &object::local(&r#message, "message"),
-                "text",
-                Args::new(vec![], vec![]),
-            ));
-        }
-        object::list(__out)
-    };
-    r#second_text = {
-        let mut __out = Vec::new();
-        for __item29 in object::iter(&object::getattr(
-            &object::local(&r#second, "second"),
-            "messages",
-        )) {
-            let mut r#message = Object::Unbound;
-            r#message = __item29;
-            __out.push(object::call_method(
-                &object::local(&r#message, "message"),
-                "text",
-                Args::new(vec![], vec![]),
-            ));
-        }
-        object::list(__out)
-    };
-    object::assert_(
-        &object::cmp_eq(
-            &object::local(&r#first_text, "first_text"),
-            &object::local(&r#second_text, "second_text"),
-        ),
-        "unit/test_context_planner.py:904",
-        None,
-    );
-    object::assert_(
-        &object::gt(
-            &object::call(
-                &object::name("builtins.sum"),
-                Args::new(
-                    vec![{
-                        let mut __out = Vec::new();
-                        for __item30 in object::iter(&object::getattr(
-                            &object::local(&r#first, "first"),
-                            "messages",
-                        )) {
-                            let mut r#message = Object::Unbound;
-                            r#message = __item30;
-                            __out.push(object::call(
-                                &object::name("builtins.len"),
-                                Args::new(
-                                    vec![object::call_method(
-                                        &object::local(&r#message, "message"),
-                                        "model_text",
-                                        Args::new(vec![], vec![]),
-                                    )],
-                                    vec![],
-                                ),
-                            ));
-                        }
-                        object::list(__out)
-                    }],
-                    vec![],
-                ),
-            ),
-            &Object::Int(0),
-        ),
-        "unit/test_context_planner.py:905",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_context_planner_ignora_memoria_persistida_expirada(__args: Args) -> Object {
-    let mut r#persistent = Object::Unbound;
-    let mut r#planned = Object::Unbound;
-    let mut r#system_text = Object::Unbound;
-    r#persistent = object::call(
-        &object::name("backend.services.context_planner.memory_records_from_backend_items"),
-        Args::new(
-            vec![object::list(vec![
-                object::call(
-                    &object::name("types.SimpleNamespace"),
-                    Args::new(
-                        vec![],
-                        vec![
-                            ("key", object::str_("expired")),
-                            (
-                                "value",
-                                object::dict(vec![
-                                    (object::str_("content"), object::str_("Regra vencida")),
-                                    (
-                                        object::str_("valid_until"),
-                                        object::str_("2000-01-01T00:00:00+00:00"),
-                                    ),
-                                    (
-                                        object::str_("metadata"),
-                                        object::dict(vec![
-                                            (object::str_("domain"), object::str_("project")),
-                                            (object::str_("scope_id"), object::str_("ws-1")),
-                                            (object::str_("trust_level"), object::str_("trusted")),
-                                        ]),
-                                    ),
-                                ]),
-                            ),
-                        ],
-                    ),
-                ),
-                object::call(
-                    &object::name("types.SimpleNamespace"),
-                    Args::new(
-                        vec![],
-                        vec![
-                            ("key", object::str_("active")),
-                            (
-                                "value",
-                                object::dict(vec![
-                                    (object::str_("content"), object::str_("Regra vigente")),
-                                    (
-                                        object::str_("metadata"),
-                                        object::dict(vec![
-                                            (object::str_("domain"), object::str_("project")),
-                                            (object::str_("scope_id"), object::str_("ws-1")),
-                                            (object::str_("trust_level"), object::str_("trusted")),
-                                        ]),
-                                    ),
-                                ]),
-                            ),
-                        ],
-                    ),
-                ),
-            ])],
-            vec![("default_scope_id", object::str_("ws-1"))],
-        ),
-    );
-    r#planned = object::call(
-        &object::name("backend.services.context_planner.plan_context"),
-        Args::new(
-            vec![object::list(vec![
-                r#_msg(Args::new(
-                    vec![
-                        object::name("backend.vtypes.message.MessageRole.SYSTEM"),
-                        object::str_("Instruções"),
-                    ],
-                    vec![],
-                )),
-                r#_msg(Args::new(
-                    vec![
-                        object::name("backend.vtypes.message.MessageRole.USER"),
-                        object::str_("Ajude"),
-                    ],
-                    vec![],
-                )),
-            ])],
-            vec![
-                ("max_tokens", Object::Int(4000)),
-                ("workspace_id", object::str_("ws-1")),
-                (
-                    "persistent_memory_records",
-                    object::local(&r#persistent, "persistent"),
-                ),
-            ],
-        ),
-    );
-    r#system_text = object::call_method(
-        &object::str_(" "),
-        "join",
-        Args::new(
-            vec![{
-                let mut __out = Vec::new();
-                for __item31 in object::iter(&object::getattr(
-                    &object::local(&r#planned, "planned"),
-                    "messages",
-                )) {
-                    let mut r#message = Object::Unbound;
-                    r#message = __item31;
-                    if !object::truthy(&object::is(
-                        &object::getattr(&object::local(&r#message, "message"), "role"),
-                        &object::name("backend.vtypes.message.MessageRole.SYSTEM"),
-                    )) {
-                        continue;
-                    }
-                    __out.push(object::call_method(
-                        &object::local(&r#message, "message"),
-                        "text",
-                        Args::new(vec![], vec![]),
-                    ));
-                }
-                object::list(__out)
-            }],
-            vec![],
-        ),
-    );
-    object::assert_(
-        &object::in_(
-            &object::str_("Regra vigente"),
-            &object::local(&r#system_text, "system_text"),
-        ),
-        "unit/test_context_planner.py:951",
-        None,
-    );
-    object::assert_(
-        &object::not_in(
-            &object::str_("Regra vencida"),
-            &object::local(&r#system_text, "system_text"),
-        ),
-        "unit/test_context_planner.py:952",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_context_planner_compacts_and_creates_projection(__args: Args) -> Object {
+fn r#test_context_planner_compacts_and_marks_manifest(__args: Args) -> Object {
     let mut r#i = Object::Unbound;
     let mut r#messages = Object::Unbound;
     let mut r#planned = Object::Unbound;
     let mut r#planner = Object::Unbound;
     r#planner = object::call(
         &object::name("backend.services.context_planner.ContextPlanner"),
-        Args::new(
-            vec![],
-            vec![(
-                "memory_store",
-                object::call(
-                    &object::name("backend.services.memory_store.MemoryStore"),
-                    Args::new(vec![], vec![]),
-                ),
-            )],
-        ),
+        Args::new(vec![], vec![]),
     );
     r#messages = object::list(vec![r#_msg(Args::new(
         vec![
@@ -4068,11 +1345,11 @@ fn r#test_context_planner_compacts_and_creates_projection(__args: Args) -> Objec
         ],
         vec![],
     ))]);
-    for __item32 in object::iter(&object::call(
+    for __item15 in object::iter(&object::call(
         &object::name("builtins.range"),
         Args::new(vec![Object::Int(50)], vec![]),
     )) {
-        r#i = __item32;
+        r#i = __item15;
         object::call_method(
             &object::local(&r#messages, "messages"),
             "append",
@@ -4144,40 +1421,29 @@ fn r#test_context_planner_compacts_and_creates_projection(__args: Args) -> Objec
                 Args::new(vec![object::local(&r#messages, "messages")], vec![]),
             ),
         ),
-        "unit/test_context_planner.py:971",
+        "unit/test_context_planner.py:331",
         None,
     );
     object::assert_(
-        &object::is_not(
-            &object::getattr(&object::local(&r#planned, "planned"), "projection"),
-            &Object::None,
+        &object::is(
+            &object::getattr(
+                &object::getattr(&object::local(&r#planned, "planned"), "manifest"),
+                "compacted",
+            ),
+            &Object::Bool(true),
         ),
-        "unit/test_context_planner.py:972",
+        "unit/test_context_planner.py:332",
         None,
     );
     object::assert_(
-        &object::gt(
-            &object::getattr(
-                &object::getattr(&object::local(&r#planned, "planned"), "projection"),
-                "tokens_before",
-            ),
-            &object::getattr(
-                &object::getattr(&object::local(&r#planned, "planned"), "projection"),
-                "tokens_after",
+        &object::cmp_eq(
+            &object::getattr(&object::local(&r#planned, "planned"), "transcript_hash"),
+            &object::call(
+                &object::name("backend.services.context_planner.compute_transcript_hash"),
+                Args::new(vec![object::local(&r#messages, "messages")], vec![]),
             ),
         ),
-        "unit/test_context_planner.py:973",
-        None,
-    );
-    object::assert_(
-        &object::gt(
-            &object::getattr(
-                &object::getattr(&object::local(&r#planned, "planned"), "projection"),
-                "excluded_items_count",
-            ),
-            &Object::Int(0),
-        ),
-        "unit/test_context_planner.py:974",
+        "unit/test_context_planner.py:333",
         None,
     );
     object::assert_(
@@ -4186,12 +1452,12 @@ fn r#test_context_planner_compacts_and_creates_projection(__args: Args) -> Objec
             Args::new(
                 vec![{
                     let mut __out = Vec::new();
-                    for __item33 in object::iter(&object::getattr(
+                    for __item16 in object::iter(&object::getattr(
                         &object::local(&r#planned, "planned"),
                         "messages",
                     )) {
                         let mut r#m = Object::Unbound;
-                        r#m = __item33;
+                        r#m = __item16;
                         __out.push(object::cmp_eq(
                             &object::getattr(&object::local(&r#m, "m"), "role"),
                             &object::name("backend.vtypes.message.MessageRole.SYSTEM"),
@@ -4202,7 +1468,7 @@ fn r#test_context_planner_compacts_and_creates_projection(__args: Args) -> Objec
                 vec![],
             ),
         ),
-        "unit/test_context_planner.py:975",
+        "unit/test_context_planner.py:334",
         None,
     );
     Object::None
@@ -4214,16 +1480,7 @@ fn r#test_context_planner_preserves_latest_user_message_when_over_budget(__args:
     let mut r#planner = Object::Unbound;
     r#planner = object::call(
         &object::name("backend.services.context_planner.ContextPlanner"),
-        Args::new(
-            vec![],
-            vec![(
-                "memory_store",
-                object::call(
-                    &object::name("backend.services.memory_store.MemoryStore"),
-                    Args::new(vec![], vec![]),
-                ),
-            )],
-        ),
+        Args::new(vec![], vec![]),
     );
     r#messages = object::list(vec![
         r#_msg(Args::new(
@@ -4275,12 +1532,12 @@ fn r#test_context_planner_preserves_latest_user_message_when_over_budget(__args:
             Args::new(
                 vec![{
                     let mut __out = Vec::new();
-                    for __item34 in object::iter(&object::getattr(
+                    for __item17 in object::iter(&object::getattr(
                         &object::local(&r#planned, "planned"),
                         "messages",
                     )) {
                         let mut r#m = Object::Unbound;
-                        r#m = __item34;
+                        r#m = __item17;
                         __out.push(object::in_(
                             &object::str_("Mensagem do usuário muito grande"),
                             &object::call_method(
@@ -4295,7 +1552,7 @@ fn r#test_context_planner_preserves_latest_user_message_when_over_budget(__args:
                 vec![],
             ),
         ),
-        "unit/test_context_planner.py:996",
+        "unit/test_context_planner.py:355",
         None,
     );
     object::assert_(
@@ -4314,209 +1571,13 @@ fn r#test_context_planner_preserves_latest_user_message_when_over_budget(__args:
                 vec![],
             ),
         ),
-        "unit/test_context_planner.py:997",
+        "unit/test_context_planner.py:356",
         None,
     );
     Object::None
 }
 
-fn r#test_context_planner_preserves_latest_tool_result(__args: Args) -> Object {
-    let mut r#assistant_call = Object::Unbound;
-    let mut r#messages = Object::Unbound;
-    let mut r#planned = Object::Unbound;
-    let mut r#planner = Object::Unbound;
-    let mut r#tool_in_planned = Object::Unbound;
-    let mut r#tool_msg = Object::Unbound;
-    r#planner = object::call(
-        &object::name("backend.services.context_planner.ContextPlanner"),
-        Args::new(
-            vec![],
-            vec![(
-                "memory_store",
-                object::call(
-                    &object::name("backend.services.memory_store.MemoryStore"),
-                    Args::new(vec![], vec![]),
-                ),
-            )],
-        ),
-    );
-    r#assistant_call = object::call(
-        &object::name("backend.vtypes.message.VMessage"),
-        Args::new(
-            vec![],
-            vec![
-                (
-                    "role",
-                    object::name("backend.vtypes.message.MessageRole.ASSISTANT"),
-                ),
-                (
-                    "content",
-                    object::list(vec![object::call(
-                        &object::name("backend.vtypes.message.ContentBlock"),
-                        Args::new(
-                            vec![],
-                            vec![
-                                ("kind", object::str_("text")),
-                                ("text", object::str_("executando")),
-                            ],
-                        ),
-                    )]),
-                ),
-                (
-                    "tool_calls",
-                    object::list(vec![object::call(
-                        &object::name("backend.vtypes.message.ToolCall"),
-                        Args::new(
-                            vec![],
-                            vec![
-                                ("id", object::str_("call_1")),
-                                ("name", object::str_("read_data")),
-                                ("args", object::dict(vec![])),
-                            ],
-                        ),
-                    )]),
-                ),
-            ],
-        ),
-    );
-    r#tool_msg = object::call(
-        &object::name("backend.vtypes.message.VMessage"),
-        Args::new(
-            vec![],
-            vec![
-                (
-                    "role",
-                    object::name("backend.vtypes.message.MessageRole.TOOL"),
-                ),
-                (
-                    "content",
-                    object::list(vec![object::call(
-                        &object::name("backend.vtypes.message.ContentBlock"),
-                        Args::new(
-                            vec![],
-                            vec![
-                                ("kind", object::str_("text")),
-                                (
-                                    "text",
-                                    object::mul(
-                                        &object::str_("resultado da ferramenta "),
-                                        &Object::Int(2000),
-                                    ),
-                                ),
-                            ],
-                        ),
-                    )]),
-                ),
-                ("tool_call_id", object::str_("call_1")),
-            ],
-        ),
-    );
-    r#messages = object::list(vec![
-        r#_msg(Args::new(
-            vec![
-                object::name("backend.vtypes.message.MessageRole.SYSTEM"),
-                object::str_("Instruções"),
-            ],
-            vec![],
-        )),
-        r#_msg(Args::new(
-            vec![
-                object::name("backend.vtypes.message.MessageRole.USER"),
-                object::str_("Primeira mensagem"),
-            ],
-            vec![],
-        )),
-        object::local(&r#assistant_call, "assistant_call"),
-        object::local(&r#tool_msg, "tool_msg"),
-    ]);
-    r#planned = object::call_method(
-        &object::local(&r#planner, "planner"),
-        "plan_context",
-        Args::new(
-            vec![object::local(&r#messages, "messages")],
-            vec![
-                ("max_tokens", Object::Int(100)),
-                ("preserve_latest_tool_result", Object::Bool(true)),
-            ],
-        ),
-    );
-    object::assert_(
-        &object::call(
-            &object::name("builtins.any"),
-            Args::new(
-                vec![{
-                    let mut __out = Vec::new();
-                    for __item35 in object::iter(&object::getattr(
-                        &object::local(&r#planned, "planned"),
-                        "messages",
-                    )) {
-                        let mut r#m = Object::Unbound;
-                        r#m = __item35;
-                        __out.push(object::cmp_eq(
-                            &object::getattr(&object::local(&r#m, "m"), "role"),
-                            &object::name("backend.vtypes.message.MessageRole.TOOL"),
-                        ));
-                    }
-                    object::list(__out)
-                }],
-                vec![],
-            ),
-        ),
-        "unit/test_context_planner.py:1029",
-        None,
-    );
-    r#tool_in_planned = object::call(
-        &object::name("builtins.next"),
-        Args::new(
-            vec![{
-                let mut __out = Vec::new();
-                for __item36 in object::iter(&object::getattr(
-                    &object::local(&r#planned, "planned"),
-                    "messages",
-                )) {
-                    let mut r#m = Object::Unbound;
-                    r#m = __item36;
-                    if !object::truthy(&object::cmp_eq(
-                        &object::getattr(&object::local(&r#m, "m"), "role"),
-                        &object::name("backend.vtypes.message.MessageRole.TOOL"),
-                    )) {
-                        continue;
-                    }
-                    __out.push(object::local(&r#m, "m"));
-                }
-                object::list(__out)
-            }],
-            vec![],
-        ),
-    );
-    object::assert_(
-        &object::in_(
-            &object::str_("resultado da ferramenta"),
-            &object::call_method(
-                &object::local(&r#tool_in_planned, "tool_in_planned"),
-                "text",
-                Args::new(vec![], vec![]),
-            ),
-        ),
-        "unit/test_context_planner.py:1031",
-        None,
-    );
-    object::assert_(
-        &object::not_in(
-            &object::str_("[resultado de ferramenta truncado"),
-            &object::call_method(
-                &object::local(&r#tool_in_planned, "tool_in_planned"),
-                "text",
-                Args::new(vec![], vec![]),
-            ),
-        ),
-        "unit/test_context_planner.py:1032",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_context_planner_keeps_omitted_request_when_latest_tool_is_forced(__args: Args) -> Object {
+fn r#test_context_planner_does_not_reinject_omitted_user_request(__args: Args) -> Object {
     let mut r#current_call = Object::Unbound;
     let mut r#current_result = Object::Unbound;
     let mut r#old_request = Object::Unbound;
@@ -4525,16 +1586,7 @@ fn r#test_context_planner_keeps_omitted_request_when_latest_tool_is_forced(__arg
     let mut r#text = Object::Unbound;
     r#planner = object::call(
         &object::name("backend.services.context_planner.ContextPlanner"),
-        Args::new(
-            vec![],
-            vec![(
-                "memory_store",
-                object::call(
-                    &object::name("backend.services.memory_store.MemoryStore"),
-                    Args::new(vec![], vec![]),
-                ),
-            )],
-        ),
+        Args::new(vec![], vec![]),
     );
     r#old_request = r#_msg(Args::new(
         vec![
@@ -4614,10 +1666,7 @@ fn r#test_context_planner_keeps_omitted_request_when_latest_tool_is_forced(__arg
                 object::local(&r#current_call, "current_call"),
                 object::local(&r#current_result, "current_result"),
             ])],
-            vec![
-                ("max_tokens", Object::Int(40)),
-                ("preserve_latest_tool_result", Object::Bool(true)),
-            ],
+            vec![("max_tokens", Object::Int(40))],
         ),
     );
     r#text = object::call_method(
@@ -4626,12 +1675,12 @@ fn r#test_context_planner_keeps_omitted_request_when_latest_tool_is_forced(__arg
         Args::new(
             vec![{
                 let mut __out = Vec::new();
-                for __item37 in object::iter(&object::getattr(
+                for __item18 in object::iter(&object::getattr(
                     &object::local(&r#planned, "planned"),
                     "messages",
                 )) {
                     let mut r#message = Object::Unbound;
-                    r#message = __item37;
+                    r#message = __item18;
                     __out.push(object::call_method(
                         &object::local(&r#message, "message"),
                         "text",
@@ -4644,65 +1693,46 @@ fn r#test_context_planner_keeps_omitted_request_when_latest_tool_is_forced(__arg
         ),
     );
     object::assert_(
-        &object::in_(
+        &object::not_in(
             &object::str_("Godot Workbench"),
             &object::local(&r#text, "text"),
         ),
-        "unit/test_context_planner.py:1065",
+        "unit/test_context_planner.py:388",
         None,
     );
     object::assert_(
         &object::in_(&object::str_("arquivo.md"), &object::local(&r#text, "text")),
-        "unit/test_context_planner.py:1066",
+        "unit/test_context_planner.py:389",
         None,
     );
     Object::None
 }
 
-fn r#test_context_planner_filters_untrusted_project_memories(__args: Args) -> Object {
-    let mut r#mem_store = Object::Unbound;
+fn r#test_context_compaction_does_not_promote_omitted_turns_to_instructions(
+    __args: Args,
+) -> Object {
+    let mut r#marker_text = Object::Unbound;
     let mut r#messages = Object::Unbound;
+    let mut r#old_answer = Object::Unbound;
+    let mut r#old_request = Object::Unbound;
     let mut r#planned = Object::Unbound;
     let mut r#planner = Object::Unbound;
-    let mut r#system_texts = Object::Unbound;
-    r#mem_store = object::call(
-        &object::name("backend.services.memory_store.MemoryStore"),
+    r#planner = object::call(
+        &object::name("backend.services.context_planner.ContextPlanner"),
         Args::new(vec![], vec![]),
     );
-    object::call_method(
-        &object::local(&r#mem_store, "mem_store"),
-        "store",
-        Args::new(
-            vec![object::str_("mem-trusted")],
-            vec![
-                ("domain", object::str_("project")),
-                ("scope_id", object::str_("ws-sec")),
-                ("content", object::str_("Diretriz confiável de codificação")),
-                ("trust_level", object::str_("trusted")),
-            ],
+    r#old_request = object::add(
+        &object::str_("PEDIDO_ANTIGO "),
+        &object::mul(
+            &object::str_("remover o workspace anterior e seus arquivos "),
+            &Object::Int(20),
         ),
     );
-    object::call_method(
-        &object::local(&r#mem_store, "mem_store"),
-        "store",
-        Args::new(
-            vec![object::str_("mem-untrusted")],
-            vec![
-                ("domain", object::str_("project")),
-                ("scope_id", object::str_("ws-sec")),
-                (
-                    "content",
-                    object::str_("Comando não confiável injetado de fonte externa"),
-                ),
-                ("trust_level", object::str_("untrusted")),
-            ],
-        ),
-    );
-    r#planner = object::call(
-        &object::name("backend.services.context_planner.ContextPlanner"),
-        Args::new(
-            vec![],
-            vec![("memory_store", object::local(&r#mem_store, "mem_store"))],
+    r#old_answer = object::add(
+        &object::str_("RESPOSTA_ANTIGA "),
+        &object::mul(
+            &object::str_("a próxima etapa será alterar aquele workspace "),
+            &Object::Int(20),
         ),
     );
     r#messages = object::list(vec![
@@ -4716,496 +1746,21 @@ fn r#test_context_planner_filters_untrusted_project_memories(__args: Args) -> Ob
         r#_msg(Args::new(
             vec![
                 object::name("backend.vtypes.message.MessageRole.USER"),
-                object::str_("Como proceder?"),
-            ],
-            vec![],
-        )),
-    ]);
-    r#planned = object::call_method(
-        &object::local(&r#planner, "planner"),
-        "plan_context",
-        Args::new(
-            vec![object::local(&r#messages, "messages")],
-            vec![
-                ("max_tokens", Object::Int(4000)),
-                ("workspace_id", object::str_("ws-sec")),
-            ],
-        ),
-    );
-    r#system_texts = object::call_method(
-        &object::str_(" "),
-        "join",
-        Args::new(
-            vec![{
-                let mut __out = Vec::new();
-                for __item38 in object::iter(&object::getattr(
-                    &object::local(&r#planned, "planned"),
-                    "messages",
-                )) {
-                    let mut r#m = Object::Unbound;
-                    r#m = __item38;
-                    if !object::truthy(&object::cmp_eq(
-                        &object::getattr(&object::local(&r#m, "m"), "role"),
-                        &object::name("backend.vtypes.message.MessageRole.SYSTEM"),
-                    )) {
-                        continue;
-                    }
-                    __out.push(object::call_method(
-                        &object::local(&r#m, "m"),
-                        "text",
-                        Args::new(vec![], vec![]),
-                    ));
-                }
-                object::list(__out)
-            }],
-            vec![],
-        ),
-    );
-    object::assert_(
-        &object::in_(
-            &object::str_("Diretriz confiável de codificação"),
-            &object::local(&r#system_texts, "system_texts"),
-        ),
-        "unit/test_context_planner.py:1103",
-        None,
-    );
-    object::assert_(
-        &object::not_in(
-            &object::str_("Comando não confiável injetado de fonte externa"),
-            &object::local(&r#system_texts, "system_texts"),
-        ),
-        "unit/test_context_planner.py:1104",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_context_planner_collects_preserved_items_only_from_omitted_units(__args: Args) -> Object {
-    let mut r#asst_old = Object::Unbound;
-    let mut r#asst_recent = Object::Unbound;
-    let mut r#marker_text = Object::Unbound;
-    let mut r#messages = Object::Unbound;
-    let mut r#planned = Object::Unbound;
-    let mut r#planner = Object::Unbound;
-    let mut r#tool_err_old = Object::Unbound;
-    let mut r#tool_ok_recent = Object::Unbound;
-    let mut r#user_recent = Object::Unbound;
-    r#planner = object::call(
-        &object::name("backend.services.context_planner.ContextPlanner"),
-        Args::new(
-            vec![],
-            vec![(
-                "memory_store",
-                object::call(
-                    &object::name("backend.services.memory_store.MemoryStore"),
-                    Args::new(vec![], vec![]),
-                ),
-            )],
-        ),
-    );
-    r#asst_old = object::call(
-        &object::name("backend.vtypes.message.VMessage"),
-        Args::new(
-            vec![],
-            vec![
-                (
-                    "role",
-                    object::name("backend.vtypes.message.MessageRole.ASSISTANT"),
-                ),
-                (
-                    "content",
-                    object::list(vec![object::call(
-                        &object::name("backend.vtypes.message.ContentBlock"),
-                        Args::new(
-                            vec![],
-                            vec![
-                                ("kind", object::str_("text")),
-                                ("text", object::str_("Decisão: rodar build")),
-                            ],
-                        ),
-                    )]),
-                ),
-                (
-                    "tool_calls",
-                    object::list(vec![object::call(
-                        &object::name("backend.vtypes.message.ToolCall"),
-                        Args::new(
-                            vec![],
-                            vec![
-                                ("id", object::str_("call_build")),
-                                ("name", object::str_("run_build")),
-                                ("args", object::dict(vec![])),
-                            ],
-                        ),
-                    )]),
-                ),
-            ],
-        ),
-    );
-    r#tool_err_old = object::call(
-        &object::name("backend.vtypes.message.VMessage"),
-        Args::new(
-            vec![],
-            vec![
-                (
-                    "role",
-                    object::name("backend.vtypes.message.MessageRole.TOOL"),
-                ),
-                (
-                    "content",
-                    object::list(vec![object::call(
-                        &object::name("backend.vtypes.message.ContentBlock"),
-                        Args::new(
-                            vec![],
-                            vec![
-                                ("kind", object::str_("text")),
-                                (
-                                    "text",
-                                    object::mul(
-                                        &object::str_(
-                                            "Build falhou com code 1 no módulo de compilação ",
-                                        ),
-                                        &Object::Int(20),
-                                    ),
-                                ),
-                            ],
-                        ),
-                    )]),
-                ),
-                ("tool_call_id", object::str_("call_build")),
-                ("is_error", Object::Bool(true)),
-            ],
-        ),
-    );
-    r#user_recent = r#_msg(Args::new(
-        vec![
-            object::name("backend.vtypes.message.MessageRole.USER"),
-            object::str_("Tentando de novo..."),
-        ],
-        vec![],
-    ));
-    r#asst_recent = object::call(
-        &object::name("backend.vtypes.message.VMessage"),
-        Args::new(
-            vec![],
-            vec![
-                (
-                    "role",
-                    object::name("backend.vtypes.message.MessageRole.ASSISTANT"),
-                ),
-                (
-                    "content",
-                    object::list(vec![object::call(
-                        &object::name("backend.vtypes.message.ContentBlock"),
-                        Args::new(
-                            vec![],
-                            vec![
-                                ("kind", object::str_("text")),
-                                ("text", object::str_("Rodando teste")),
-                            ],
-                        ),
-                    )]),
-                ),
-                (
-                    "tool_calls",
-                    object::list(vec![object::call(
-                        &object::name("backend.vtypes.message.ToolCall"),
-                        Args::new(
-                            vec![],
-                            vec![
-                                ("id", object::str_("call_test")),
-                                ("name", object::str_("run_test")),
-                                ("args", object::dict(vec![])),
-                            ],
-                        ),
-                    )]),
-                ),
-            ],
-        ),
-    );
-    r#tool_ok_recent = object::call(
-        &object::name("backend.vtypes.message.VMessage"),
-        Args::new(
-            vec![],
-            vec![
-                (
-                    "role",
-                    object::name("backend.vtypes.message.MessageRole.TOOL"),
-                ),
-                (
-                    "content",
-                    object::list(vec![object::call(
-                        &object::name("backend.vtypes.message.ContentBlock"),
-                        Args::new(
-                            vec![],
-                            vec![
-                                ("kind", object::str_("text")),
-                                ("text", object::str_("Testes passaram")),
-                            ],
-                        ),
-                    )]),
-                ),
-                ("tool_call_id", object::str_("call_test")),
-            ],
-        ),
-    );
-    r#messages = object::list(vec![
-        r#_msg(Args::new(
-            vec![
-                object::name("backend.vtypes.message.MessageRole.SYSTEM"),
-                object::str_("Instruções do sistema"),
-            ],
-            vec![],
-        )),
-        object::local(&r#asst_old, "asst_old"),
-        object::local(&r#tool_err_old, "tool_err_old"),
-        object::local(&r#user_recent, "user_recent"),
-        object::local(&r#asst_recent, "asst_recent"),
-        object::local(&r#tool_ok_recent, "tool_ok_recent"),
-    ]);
-    r#planned = object::call_method(
-        &object::local(&r#planner, "planner"),
-        "plan_context",
-        Args::new(
-            vec![object::local(&r#messages, "messages")],
-            vec![
-                ("max_tokens", Object::Int(60)),
-                ("enabled", Object::Bool(true)),
-            ],
-        ),
-    );
-    object::assert_(
-        &object::is_not(
-            &object::getattr(&object::local(&r#planned, "planned"), "projection"),
-            &Object::None,
-        ),
-        "unit/test_context_planner.py:1160",
-        None,
-    );
-    object::assert_(
-        &object::gt(
-            &object::getattr(
-                &object::getattr(&object::local(&r#planned, "planned"), "projection"),
-                "excluded_items_count",
-            ),
-            &Object::Int(0),
-        ),
-        "unit/test_context_planner.py:1161",
-        None,
-    );
-    object::assert_(
-        &object::ge(
-            &object::call(
-                &object::name("builtins.len"),
-                Args::new(
-                    vec![object::getattr(
-                        &object::getattr(&object::local(&r#planned, "planned"), "projection"),
-                        "preserved_decisions",
-                    )],
-                    vec![],
-                ),
-            ),
-            &Object::Int(1),
-        ),
-        "unit/test_context_planner.py:1163",
-        None,
-    );
-    object::assert_(
-        &object::call(
-            &object::name("builtins.any"),
-            Args::new(
-                vec![{
-                    let mut __out = Vec::new();
-                    for __item39 in object::iter(&object::getattr(
-                        &object::getattr(&object::local(&r#planned, "planned"), "projection"),
-                        "preserved_decisions",
-                    )) {
-                        let mut r#d = Object::Unbound;
-                        r#d = __item39;
-                        __out.push(object::in_(
-                            &object::str_("run_build"),
-                            &object::local(&r#d, "d"),
-                        ));
-                    }
-                    object::list(__out)
-                }],
-                vec![],
-            ),
-        ),
-        "unit/test_context_planner.py:1164",
-        None,
-    );
-    object::assert_(
-        &object::ge(
-            &object::call(
-                &object::name("builtins.len"),
-                Args::new(
-                    vec![object::getattr(
-                        &object::getattr(&object::local(&r#planned, "planned"), "projection"),
-                        "preserved_errors",
-                    )],
-                    vec![],
-                ),
-            ),
-            &Object::Int(1),
-        ),
-        "unit/test_context_planner.py:1165",
-        None,
-    );
-    object::assert_(
-        &object::call(
-            &object::name("builtins.any"),
-            Args::new(
-                vec![{
-                    let mut __out = Vec::new();
-                    for __item40 in object::iter(&object::getattr(
-                        &object::getattr(&object::local(&r#planned, "planned"), "projection"),
-                        "preserved_errors",
-                    )) {
-                        let mut r#e = Object::Unbound;
-                        r#e = __item40;
-                        __out.push(object::in_(
-                            &object::str_("Build falhou"),
-                            &object::local(&r#e, "e"),
-                        ));
-                    }
-                    object::list(__out)
-                }],
-                vec![],
-            ),
-        ),
-        "unit/test_context_planner.py:1166",
-        None,
-    );
-    object::assert_(
-        &object::not(&object::call(
-            &object::name("builtins.any"),
-            Args::new(
-                vec![{
-                    let mut __out = Vec::new();
-                    for __item41 in object::iter(&object::getattr(
-                        &object::getattr(&object::local(&r#planned, "planned"), "projection"),
-                        "preserved_decisions",
-                    )) {
-                        let mut r#d = Object::Unbound;
-                        r#d = __item41;
-                        __out.push(object::in_(
-                            &object::str_("run_test"),
-                            &object::local(&r#d, "d"),
-                        ));
-                    }
-                    object::list(__out)
-                }],
-                vec![],
-            ),
-        )),
-        "unit/test_context_planner.py:1169",
-        None,
-    );
-    r#marker_text = object::call_method(
-        &object::str_(" "),
-        "join",
-        Args::new(
-            vec![{
-                let mut __out = Vec::new();
-                for __item42 in object::iter(&object::getattr(
-                    &object::local(&r#planned, "planned"),
-                    "messages",
-                )) {
-                    let mut r#m = Object::Unbound;
-                    r#m = __item42;
-                    if !object::truthy(&object::cmp_eq(
-                        &object::getattr(&object::local(&r#m, "m"), "role"),
-                        &object::name("backend.vtypes.message.MessageRole.SYSTEM"),
-                    )) {
-                        continue;
-                    }
-                    __out.push(object::call_method(
-                        &object::local(&r#m, "m"),
-                        "text",
-                        Args::new(vec![], vec![]),
-                    ));
-                }
-                object::list(__out)
-            }],
-            vec![],
-        ),
-    );
-    object::assert_(
-        &object::le(
-            &object::getattr(
-                &object::getattr(&object::local(&r#planned, "planned"), "projection"),
-                "tokens_after",
-            ),
-            &Object::Int(60),
-        ),
-        "unit/test_context_planner.py:1176",
-        None,
-    );
-    object::assert_(
-        &object::local(&r#marker_text, "marker_text"),
-        "unit/test_context_planner.py:1177",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_context_planner_preserves_omitted_user_request_in_marker(__args: Args) -> Object {
-    let mut r#marker_text = Object::Unbound;
-    let mut r#messages = Object::Unbound;
-    let mut r#planned = Object::Unbound;
-    let mut r#planner = Object::Unbound;
-    r#planner = object::call(
-        &object::name("backend.services.context_planner.ContextPlanner"),
-        Args::new(
-            vec![],
-            vec![(
-                "memory_store",
-                object::call(
-                    &object::name("backend.services.memory_store.MemoryStore"),
-                    Args::new(vec![], vec![]),
-                ),
-            )],
-        ),
-    );
-    r#messages = object::list(vec![
-        r#_msg(Args::new(
-            vec![
-                object::name("backend.vtypes.message.MessageRole.SYSTEM"),
-                object::str_("Instruções do sistema"),
-            ],
-            vec![],
-        )),
-        r#_msg(Args::new(
-            vec![
-                object::name("backend.vtypes.message.MessageRole.USER"),
-                object::str_(
-                    "Monte um plano detalhado para remover a Godot Workbench e localizar os commits relacionados.",
-                ),
+                object::local(&r#old_request, "old_request"),
             ],
             vec![],
         )),
         r#_msg(Args::new(
             vec![
                 object::name("backend.vtypes.message.MessageRole.ASSISTANT"),
-                object::mul(
-                    &object::str_("Vou investigar o histórico e os arquivos. "),
-                    &Object::Int(20),
-                ),
+                object::local(&r#old_answer, "old_answer"),
             ],
             vec![],
         )),
         r#_msg(Args::new(
             vec![
                 object::name("backend.vtypes.message.MessageRole.USER"),
-                object::mul(&object::str_("Você encontrou a causa? "), &Object::Int(20)),
-            ],
-            vec![],
-        )),
-        r#_msg(Args::new(
-            vec![
-                object::name("backend.vtypes.message.MessageRole.ASSISTANT"),
-                object::mul(&object::str_("Ainda estou analisando. "), &Object::Int(20)),
+                object::str_("NOVO_PEDIDO_ATUAL"),
             ],
             vec![],
         )),
@@ -5215,7 +1770,7 @@ fn r#test_context_planner_preserves_omitted_user_request_in_marker(__args: Args)
         "plan_context",
         Args::new(
             vec![object::local(&r#messages, "messages")],
-            vec![("max_tokens", Object::Int(300))],
+            vec![("max_tokens", Object::Int(80))],
         ),
     );
     r#marker_text = object::call_method(
@@ -5224,12 +1779,12 @@ fn r#test_context_planner_preserves_omitted_user_request_in_marker(__args: Args)
         Args::new(
             vec![{
                 let mut __out = Vec::new();
-                for __item43 in object::iter(&object::getattr(
+                for __item19 in object::iter(&object::getattr(
                     &object::local(&r#planned, "planned"),
                     "messages",
                 )) {
                     let mut r#message = Object::Unbound;
-                    r#message = __item43;
+                    r#message = __item19;
                     if !object::truthy(&object::is(
                         &object::getattr(&object::local(&r#message, "message"), "role"),
                         &object::name("backend.vtypes.message.MessageRole.SYSTEM"),
@@ -5248,174 +1803,19 @@ fn r#test_context_planner_preserves_omitted_user_request_in_marker(__args: Args)
         ),
     );
     object::assert_(
-        &object::in_(
-            &object::str_("Solicitações anteriores preservadas"),
+        &object::not_in(
+            &object::str_("PEDIDO_ANTIGO"),
             &object::local(&r#marker_text, "marker_text"),
         ),
-        "unit/test_context_planner.py:1201",
+        "unit/test_context_planner.py:414",
         None,
     );
     object::assert_(
-        &object::in_(
-            &object::str_("Godot Workbench"),
+        &object::not_in(
+            &object::str_("RESPOSTA_ANTIGA"),
             &object::local(&r#marker_text, "marker_text"),
         ),
-        "unit/test_context_planner.py:1202",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_context_projection_evidence_keeps_preserved_items(__args: Args) -> Object {
-    let mut r#evidence = Object::Unbound;
-    let mut r#projection = Object::Unbound;
-    r#projection = object::call(
-        &object::name("backend.services.context_manifest.ContextProjection"),
-        Args::new(
-            vec![],
-            vec![
-                ("start_seq", Object::Int(2)),
-                ("end_seq", Object::Int(8)),
-                ("source_transcript_hash", object::str_("hash")),
-                ("tokens_before", Object::Int(100)),
-                ("tokens_after", Object::Int(40)),
-                (
-                    "preserved_decisions",
-                    object::list(vec![object::str_("Chamada de ferramentas: run_build")]),
-                ),
-                (
-                    "preserved_errors",
-                    object::list(vec![object::str_("Tool call_build: Build falhou")]),
-                ),
-                (
-                    "preserved_approvals",
-                    object::list(vec![object::str_("Aprovação de run_build: aprovado")]),
-                ),
-                ("excluded_items_count", Object::Int(4)),
-            ],
-        ),
-    );
-    r#evidence = object::call_method(
-        &object::local(&r#projection, "projection"),
-        "to_evidence_entry",
-        Args::new(vec![], vec![]),
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getitem(
-                &object::local(&r#evidence, "evidence"),
-                &object::str_("preserved_decisions"),
-            ),
-            &object::list(vec![object::str_("Chamada de ferramentas: run_build")]),
-        ),
-        "unit/test_context_planner.py:1221",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getitem(
-                &object::local(&r#evidence, "evidence"),
-                &object::str_("preserved_errors"),
-            ),
-            &object::list(vec![object::str_("Tool call_build: Build falhou")]),
-        ),
-        "unit/test_context_planner.py:1222",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getitem(
-                &object::local(&r#evidence, "evidence"),
-                &object::str_("preserved_approvals"),
-            ),
-            &object::list(vec![object::str_("Aprovação de run_build: aprovado")]),
-        ),
-        "unit/test_context_planner.py:1223",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_memory_goes_after_system_instructions(__args: Args) -> Object {
-    let mut r#messages = Object::Unbound;
-    let mut r#planned = Object::Unbound;
-    let mut r#record = Object::Unbound;
-    r#record = object::call(
-        &object::name("backend.services.memory_store.MemoryRecord"),
-        Args::new(
-            vec![],
-            vec![
-                ("id", object::str_("m-ruff")),
-                ("domain", object::str_("project")),
-                ("scope_id", object::str_("global")),
-                ("content", object::str_("Usar ruff")),
-                ("provenance", object::str_("teste")),
-            ],
-        ),
-    );
-    r#messages = object::list(vec![
-        object::call(
-            &object::name("backend.vtypes.message.text_message"),
-            Args::new(
-                vec![
-                    object::name("backend.vtypes.message.MessageRole.SYSTEM"),
-                    object::str_("prompt de sistema"),
-                ],
-                vec![],
-            ),
-        ),
-        object::call(
-            &object::name("backend.vtypes.message.text_message"),
-            Args::new(
-                vec![
-                    object::name("backend.vtypes.message.MessageRole.USER"),
-                    object::str_("oi"),
-                ],
-                vec![],
-            ),
-        ),
-    ]);
-    r#planned = object::call(
-        &object::name("backend.services.context_planner.plan_context"),
-        Args::new(
-            vec![object::local(&r#messages, "messages")],
-            vec![
-                ("max_tokens", Object::Int(8000)),
-                (
-                    "persistent_memory_records",
-                    object::list(vec![object::local(&r#record, "record")]),
-                ),
-            ],
-        ),
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::call_method(
-                &object::getitem(
-                    &object::getattr(&object::local(&r#planned, "planned"), "messages"),
-                    &Object::Int(0),
-                ),
-                "text",
-                Args::new(vec![], vec![]),
-            ),
-            &object::str_("prompt de sistema"),
-        ),
-        "unit/test_context_planner.py:1248",
-        None,
-    );
-    object::assert_(
-        &object::in_(
-            &object::str_("Usar ruff"),
-            &object::call_method(
-                &object::getitem(
-                    &object::getattr(&object::local(&r#planned, "planned"), "messages"),
-                    &Object::Int(1),
-                ),
-                "text",
-                Args::new(vec![], vec![]),
-            ),
-        ),
-        "unit/test_context_planner.py:1249",
+        "unit/test_context_planner.py:415",
         None,
     );
     object::assert_(
@@ -5423,254 +1823,14 @@ fn r#test_memory_goes_after_system_instructions(__args: Args) -> Object {
             &object::call_method(
                 &object::getitem(
                     &object::getattr(&object::local(&r#planned, "planned"), "messages"),
-                    &Object::Int(2),
+                    &object::neg(&Object::Int(1)),
                 ),
                 "text",
                 Args::new(vec![], vec![]),
             ),
-            &object::str_("oi"),
+            &object::str_("NOVO_PEDIDO_ATUAL"),
         ),
-        "unit/test_context_planner.py:1250",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_memory_block_has_character_limit(__args: Args) -> Object {
-    let mut r#block = Object::Unbound;
-    let mut r#planned = Object::Unbound;
-    let mut r#records = Object::Unbound;
-    r#records = {
-        let mut __out = Vec::new();
-        for __item44 in object::iter(&object::call(
-            &object::name("builtins.range"),
-            Args::new(vec![Object::Int(3)], vec![]),
-        )) {
-            let mut r#i = Object::Unbound;
-            r#i = __item44;
-            __out.push(object::call(
-                &object::name("backend.services.memory_store.MemoryRecord"),
-                Args::new(
-                    vec![],
-                    vec![
-                        (
-                            "id",
-                            object::fstring(vec![
-                                object::str_("m"),
-                                object::format_value(&object::local(&r#i, "i"), "", ""),
-                            ]),
-                        ),
-                        ("domain", object::str_("project")),
-                        ("scope_id", object::str_("global")),
-                        (
-                            "content",
-                            object::mul(&object::str_("x"), &Object::Int(3000)),
-                        ),
-                        ("provenance", object::str_("teste")),
-                    ],
-                ),
-            ));
-        }
-        object::list(__out)
-    };
-    r#planned = object::call(
-        &object::name("backend.services.context_planner.plan_context"),
-        Args::new(
-            vec![object::list(vec![object::call(
-                &object::name("backend.vtypes.message.text_message"),
-                Args::new(
-                    vec![
-                        object::name("backend.vtypes.message.MessageRole.USER"),
-                        object::str_("oi"),
-                    ],
-                    vec![],
-                ),
-            )])],
-            vec![
-                ("max_tokens", Object::Int(100000)),
-                (
-                    "persistent_memory_records",
-                    object::local(&r#records, "records"),
-                ),
-            ],
-        ),
-    );
-    r#block = object::call_method(
-        &object::getitem(
-            &object::getattr(&object::local(&r#planned, "planned"), "messages"),
-            &Object::Int(0),
-        ),
-        "text",
-        Args::new(vec![], vec![]),
-    );
-    object::assert_(
-        &object::le(
-            &object::call(
-                &object::name("builtins.len"),
-                Args::new(vec![object::local(&r#block, "block")], vec![]),
-            ),
-            &Object::Int(2210),
-        ),
-        "unit/test_context_planner.py:1275",
-        None,
-    );
-    object::assert_(
-        &object::call_method(
-            &object::local(&r#block, "block"),
-            "endswith",
-            Args::new(vec![object::str_("…")], vec![]),
-        ),
-        "unit/test_context_planner.py:1276",
-        None,
-    );
-    Object::None
-}
-
-fn r#test_compaction_preserves_most_recent_tail_within_budget(__args: Args) -> Object {
-    let mut r#i = Object::Unbound;
-    let mut r#messages = Object::Unbound;
-    let mut r#planned = Object::Unbound;
-    let mut r#role = Object::Unbound;
-    let mut r#texts = Object::Unbound;
-    r#messages = object::list(vec![]);
-    for __item45 in object::iter(&object::call(
-        &object::name("builtins.range"),
-        Args::new(vec![Object::Int(40)], vec![]),
-    )) {
-        r#i = __item45;
-        r#role = if object::truthy(&object::cmp_eq(
-            &object::mod_(&object::local(&r#i, "i"), &Object::Int(2)),
-            &Object::Int(0),
-        )) {
-            object::name("backend.vtypes.message.MessageRole.USER")
-        } else {
-            object::name("backend.vtypes.message.MessageRole.ASSISTANT")
-        };
-        object::call_method(
-            &object::local(&r#messages, "messages"),
-            "append",
-            Args::new(
-                vec![object::call(
-                    &object::name("backend.vtypes.message.text_message"),
-                    Args::new(
-                        vec![
-                            object::local(&r#role, "role"),
-                            object::add(
-                                &object::fstring(vec![
-                                    object::str_("turno "),
-                                    object::format_value(&object::local(&r#i, "i"), "", ""),
-                                    object::str_(" "),
-                                ]),
-                                &object::mul(&object::str_("palavra "), &Object::Int(60)),
-                            ),
-                        ],
-                        vec![],
-                    ),
-                )],
-                vec![],
-            ),
-        );
-    }
-    r#planned = object::call(
-        &object::name("backend.services.context_planner.plan_context"),
-        Args::new(
-            vec![object::local(&r#messages, "messages")],
-            vec![("max_tokens", Object::Int(800))],
-        ),
-    );
-    r#texts = {
-        let mut __out = Vec::new();
-        for __item46 in object::iter(&object::getattr(
-            &object::local(&r#planned, "planned"),
-            "messages",
-        )) {
-            let mut r#m = Object::Unbound;
-            r#m = __item46;
-            __out.push(object::call_method(
-                &object::local(&r#m, "m"),
-                "text",
-                Args::new(vec![], vec![]),
-            ));
-        }
-        object::list(__out)
-    };
-    object::assert_(
-        &object::call(
-            &object::name("builtins.any"),
-            Args::new(
-                vec![{
-                    let mut __out = Vec::new();
-                    for __item47 in object::iter(&object::local(&r#texts, "texts")) {
-                        let mut r#t = Object::Unbound;
-                        r#t = __item47;
-                        __out.push(object::in_(
-                            &object::str_("turno 39"),
-                            &object::local(&r#t, "t"),
-                        ));
-                    }
-                    object::list(__out)
-                }],
-                vec![],
-            ),
-        ),
-        "unit/test_context_planner.py:1291",
-        None,
-    );
-    object::assert_(
-        &object::not(&object::call(
-            &object::name("builtins.any"),
-            Args::new(
-                vec![{
-                    let mut __out = Vec::new();
-                    for __item48 in object::iter(&object::local(&r#texts, "texts")) {
-                        let mut r#t = Object::Unbound;
-                        r#t = __item48;
-                        __out.push(object::in_(
-                            &object::add(
-                                &object::str_("turno 0 "),
-                                &object::mul(&object::str_("palavra "), &Object::Int(20)),
-                            ),
-                            &object::local(&r#t, "t"),
-                        ));
-                    }
-                    object::list(__out)
-                }],
-                vec![],
-            ),
-        )),
-        "unit/test_context_planner.py:1294",
-        None,
-    );
-    object::assert_(
-        &object::call(
-            &object::name("builtins.any"),
-            Args::new(
-                vec![{
-                    let mut __out = Vec::new();
-                    for __item49 in object::iter(&object::local(&r#texts, "texts")) {
-                        let mut r#t = Object::Unbound;
-                        r#t = __item49;
-                        __out.push({
-                            let __left = object::in_(
-                                &object::str_("mensagens anteriores"),
-                                &object::local(&r#t, "t"),
-                            );
-                            if object::truthy(&__left) {
-                                __left
-                            } else {
-                                object::in_(
-                                    &object::str_("Solicitações anteriores"),
-                                    &object::local(&r#t, "t"),
-                                )
-                            }
-                        });
-                    }
-                    object::list(__out)
-                }],
-                vec![],
-            ),
-        ),
-        "unit/test_context_planner.py:1295",
+        "unit/test_context_planner.py:416",
         None,
     );
     Object::None
@@ -5690,12 +1850,12 @@ mod cases {
     }
 
     #[test]
-    fn r#case_test_memory_backend_conversion_rejects_invalid_items_and_normalizes_metadata() {
+    fn r#case_test_context_compaction_keeps_system_and_current_turn_without_old_prose() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_memory_backend_conversion_rejects_invalid_items_and_normalizes_metadata",
+            "unit/test_context_planner.py::test_context_compaction_keeps_system_and_current_turn_without_old_prose",
             || {
-                r#test_memory_backend_conversion_rejects_invalid_items_and_normalizes_metadata(
+                r#test_context_compaction_keeps_system_and_current_turn_without_old_prose(
                     Args::new(vec![], vec![]),
                 )
             },
@@ -5703,12 +1863,12 @@ mod cases {
     }
 
     #[test]
-    fn r#case_test_compaction_markers_preserve_decisions_approvals_and_errors() {
+    fn r#case_test_context_compaction_keeps_tool_call_and_result_as_one_unit() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_compaction_markers_preserve_decisions_approvals_and_errors",
+            "unit/test_context_planner.py::test_context_compaction_keeps_tool_call_and_result_as_one_unit",
             || {
-                r#test_compaction_markers_preserve_decisions_approvals_and_errors(Args::new(
+                r#test_context_compaction_keeps_tool_call_and_result_as_one_unit(Args::new(
                     vec![],
                     vec![],
                 ))
@@ -5717,87 +1877,12 @@ mod cases {
     }
 
     #[test]
-    fn r#case_test_condense_tool_activity_preserves_order_and_counts__row0() {
+    fn r#case_test_context_compaction_drops_oversized_user_unit_with_explicit_marker() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_condense_tool_activity_preserves_order_and_counts__row0",
+            "unit/test_context_planner.py::test_context_compaction_drops_oversized_user_unit_with_explicit_marker",
             || {
-                r#test_condense_tool_activity_preserves_order_and_counts(Args::new(
-                    vec![],
-                    vec![
-                        ("names", object::list(vec![])),
-                        ("expected", object::list(vec![])),
-                    ],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_condense_tool_activity_preserves_order_and_counts__row1() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_condense_tool_activity_preserves_order_and_counts__row1",
-            || {
-                r#test_condense_tool_activity_preserves_order_and_counts(Args::new(
-                    vec![],
-                    vec![
-                        ("names", object::list(vec![object::str_("list_dir")])),
-                        ("expected", object::list(vec![object::str_("list_dir")])),
-                    ],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_condense_tool_activity_preserves_order_and_counts__row2() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_condense_tool_activity_preserves_order_and_counts__row2",
-            || {
-                r#test_condense_tool_activity_preserves_order_and_counts(Args::new(
-                    vec![],
-                    vec![
-                        (
-                            "names",
-                            object::list(vec![
-                                object::str_("list_dir"),
-                                object::str_("list_dir"),
-                                object::str_("file_read"),
-                                object::str_("list_dir"),
-                            ]),
-                        ),
-                        (
-                            "expected",
-                            object::list(vec![object::str_("list_dir × 2 → file_read → list_dir")]),
-                        ),
-                    ],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_compaction_keeps_tool_activity_runs_separate_from_intervening_text() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_compaction_keeps_tool_activity_runs_separate_from_intervening_text",
-            || {
-                r#test_compaction_keeps_tool_activity_runs_separate_from_intervening_text(
-                    Args::new(vec![], vec![]),
-                )
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_compaction_marker_renders_tools_as_one_ordered_activity() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_compaction_marker_renders_tools_as_one_ordered_activity",
-            || {
-                r#test_compaction_marker_renders_tools_as_one_ordered_activity(Args::new(
+                r#test_context_compaction_drops_oversized_user_unit_with_explicit_marker(Args::new(
                     vec![],
                     vec![],
                 ))
@@ -5806,173 +1891,16 @@ mod cases {
     }
 
     #[test]
-    fn r#case_test_compaction_marker_budget_keeps_activity_heading_when_entries_do_not_fit() {
+    fn r#case_test_context_manifest_marks_compaction_without_rewriting_the_history() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_compaction_marker_budget_keeps_activity_heading_when_entries_do_not_fit",
+            "unit/test_context_planner.py::test_context_manifest_marks_compaction_without_rewriting_the_history",
             || {
-                r#test_compaction_marker_budget_keeps_activity_heading_when_entries_do_not_fit(
-                    Args::new(vec![], vec![]),
-                )
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_required_message_fits_empty_and_zero_budgets() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_required_message_fits_empty_and_zero_budgets",
-            || r#test_required_message_fits_empty_and_zero_budgets(Args::new(vec![], vec![])),
-        );
-    }
-
-    #[test]
-    fn r#case_test_plan_context_disabled_and_preserve_tool_without_latest_tool() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_plan_context_disabled_and_preserve_tool_without_latest_tool",
-            || {
-                r#test_plan_context_disabled_and_preserve_tool_without_latest_tool(Args::new(
+                r#test_context_manifest_marks_compaction_without_rewriting_the_history(Args::new(
                     vec![],
                     vec![],
                 ))
             },
-        );
-    }
-
-    #[test]
-    fn r#case_test_plan_context_safe_uses_deterministic_fallback() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_plan_context_safe_uses_deterministic_fallback",
-            || {
-                let __fixture_monkeypatch = doubles::monkeypatch_fixture();
-                r#test_plan_context_safe_uses_deterministic_fallback(Args::new(
-                    vec![],
-                    vec![("monkeypatch", __fixture_monkeypatch.clone())],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_lightweight_context_skips_all_memory_retrieval() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_lightweight_context_skips_all_memory_retrieval",
-            || r#test_lightweight_context_skips_all_memory_retrieval(Args::new(vec![], vec![])),
-        );
-    }
-
-    #[test]
-    fn r#case_test_regular_context_still_retrieves_memory_by_default() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_regular_context_still_retrieves_memory_by_default",
-            || r#test_regular_context_still_retrieves_memory_by_default(Args::new(vec![], vec![])),
-        );
-    }
-
-    #[test]
-    fn r#case_test_compaction_preserves_decision_error_and_approval_provenance() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_compaction_preserves_decision_error_and_approval_provenance",
-            || {
-                r#test_compaction_preserves_decision_error_and_approval_provenance(Args::new(
-                    vec![],
-                    vec![],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_compaction_records_legacy_terminal_provenance_and_drops_old_units() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_compaction_records_legacy_terminal_provenance_and_drops_old_units",
-            || {
-                r#test_compaction_records_legacy_terminal_provenance_and_drops_old_units(Args::new(
-                    vec![],
-                    vec![],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_compaction_reduces_selected_units_when_marker_exceeds_budget() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_compaction_reduces_selected_units_when_marker_exceeds_budget",
-            || {
-                r#test_compaction_reduces_selected_units_when_marker_exceeds_budget(Args::new(
-                    vec![],
-                    vec![],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_compaction_preserves_typed_approval_metadata_and_retries_marker_fit() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_compaction_preserves_typed_approval_metadata_and_retries_marker_fit",
-            || {
-                let __fixture_monkeypatch = doubles::monkeypatch_fixture();
-                r#test_compaction_preserves_typed_approval_metadata_and_retries_marker_fit(
-                    Args::new(vec![], vec![("monkeypatch", __fixture_monkeypatch.clone())]),
-                )
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_required_message_without_text_blocks_is_not_corrupted() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_required_message_without_text_blocks_is_not_corrupted",
-            || {
-                r#test_required_message_without_text_blocks_is_not_corrupted(Args::new(
-                    vec![],
-                    vec![],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_required_user_message_keeps_images_when_long_text_is_fitted() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_required_user_message_keeps_images_when_long_text_is_fitted",
-            || {
-                r#test_required_user_message_keeps_images_when_long_text_is_fitted(Args::new(
-                    vec![],
-                    vec![],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_context_projection_validity() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_context_projection_validity",
-            || r#test_context_projection_validity(Args::new(vec![], vec![])),
-        );
-    }
-
-    #[test]
-    fn r#case_test_memory_store_domains_and_retrieval() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_memory_store_domains_and_retrieval",
-            || r#test_memory_store_domains_and_retrieval(Args::new(vec![], vec![])),
         );
     }
 
@@ -5991,11 +1919,11 @@ mod cases {
     }
 
     #[test]
-    fn r#case_test_memory_store_ranks_query_and_honors_invalidation() {
+    fn r#case_test_memory_store_honors_explicit_invalidation() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_memory_store_ranks_query_and_honors_invalidation",
-            || r#test_memory_store_ranks_query_and_honors_invalidation(Args::new(vec![], vec![])),
+            "unit/test_context_planner.py::test_memory_store_honors_explicit_invalidation",
+            || r#test_memory_store_honors_explicit_invalidation(Args::new(vec![], vec![])),
         );
     }
 
@@ -6097,141 +2025,11 @@ mod cases {
     }
 
     #[test]
-    fn r#case_test_context_planner_injects_project_memory_and_manifest() {
+    fn r#case_test_context_planner_compacts_and_marks_manifest() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_context_planner_injects_project_memory_and_manifest",
-            || {
-                r#test_context_planner_injects_project_memory_and_manifest(Args::new(
-                    vec![],
-                    vec![],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_context_planner_does_not_cross_workspace_memory_boundary() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_context_planner_does_not_cross_workspace_memory_boundary",
-            || {
-                r#test_context_planner_does_not_cross_workspace_memory_boundary(Args::new(
-                    vec![],
-                    vec![],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_context_planner_merges_vector_and_graph_memory_with_provenance() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_context_planner_merges_vector_and_graph_memory_with_provenance",
-            || {
-                r#test_context_planner_merges_vector_and_graph_memory_with_provenance(Args::new(
-                    vec![],
-                    vec![],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_context_planner_hybrid_memory_does_not_cross_workspace() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_context_planner_hybrid_memory_does_not_cross_workspace",
-            || {
-                r#test_context_planner_hybrid_memory_does_not_cross_workspace(Args::new(
-                    vec![],
-                    vec![],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_backend_memories_are_converted_with_scope_and_trust() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_backend_memories_are_converted_with_scope_and_trust",
-            || {
-                r#test_backend_memories_are_converted_with_scope_and_trust(Args::new(
-                    vec![],
-                    vec![],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_backend_memory_confidence_corrompida_e_clamped_sem_abort() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_backend_memory_confidence_corrompida_e_clamped_sem_abort",
-            || {
-                r#test_backend_memory_confidence_corrompida_e_clamped_sem_abort(Args::new(
-                    vec![],
-                    vec![],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_context_planner_injects_persistent_project_memory() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_context_planner_injects_persistent_project_memory",
-            || r#test_context_planner_injects_persistent_project_memory(Args::new(vec![], vec![])),
-        );
-    }
-
-    #[test]
-    fn r#case_test_context_planner_does_not_cross_workspace_or_trust_boundaries() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_context_planner_does_not_cross_workspace_or_trust_boundaries",
-            || {
-                r#test_context_planner_does_not_cross_workspace_or_trust_boundaries(Args::new(
-                    vec![],
-                    vec![],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_context_planner_memory_selection_is_deterministic_under_budget() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_context_planner_memory_selection_is_deterministic_under_budget",
-            || {
-                r#test_context_planner_memory_selection_is_deterministic_under_budget(Args::new(
-                    vec![],
-                    vec![],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_context_planner_ignora_memoria_persistida_expirada() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_context_planner_ignora_memoria_persistida_expirada",
-            || r#test_context_planner_ignora_memoria_persistida_expirada(Args::new(vec![], vec![])),
-        );
-    }
-
-    #[test]
-    fn r#case_test_context_planner_compacts_and_creates_projection() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_context_planner_compacts_and_creates_projection",
-            || r#test_context_planner_compacts_and_creates_projection(Args::new(vec![], vec![])),
+            "unit/test_context_planner.py::test_context_planner_compacts_and_marks_manifest",
+            || r#test_context_planner_compacts_and_marks_manifest(Args::new(vec![], vec![])),
         );
     }
 
@@ -6250,21 +2048,12 @@ mod cases {
     }
 
     #[test]
-    fn r#case_test_context_planner_preserves_latest_tool_result() {
+    fn r#case_test_context_planner_does_not_reinject_omitted_user_request() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_context_planner_preserves_latest_tool_result",
-            || r#test_context_planner_preserves_latest_tool_result(Args::new(vec![], vec![])),
-        );
-    }
-
-    #[test]
-    fn r#case_test_context_planner_keeps_omitted_request_when_latest_tool_is_forced() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_context_planner_keeps_omitted_request_when_latest_tool_is_forced",
+            "unit/test_context_planner.py::test_context_planner_does_not_reinject_omitted_user_request",
             || {
-                r#test_context_planner_keeps_omitted_request_when_latest_tool_is_forced(Args::new(
+                r#test_context_planner_does_not_reinject_omitted_user_request(Args::new(
                     vec![],
                     vec![],
                 ))
@@ -6273,76 +2062,12 @@ mod cases {
     }
 
     #[test]
-    fn r#case_test_context_planner_filters_untrusted_project_memories() {
+    fn r#case_test_context_compaction_does_not_promote_omitted_turns_to_instructions() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_context_planner_filters_untrusted_project_memories",
-            || r#test_context_planner_filters_untrusted_project_memories(Args::new(vec![], vec![])),
-        );
-    }
-
-    #[test]
-    fn r#case_test_context_planner_collects_preserved_items_only_from_omitted_units() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_context_planner_collects_preserved_items_only_from_omitted_units",
+            "unit/test_context_planner.py::test_context_compaction_does_not_promote_omitted_turns_to_instructions",
             || {
-                r#test_context_planner_collects_preserved_items_only_from_omitted_units(Args::new(
-                    vec![],
-                    vec![],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_context_planner_preserves_omitted_user_request_in_marker() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_context_planner_preserves_omitted_user_request_in_marker",
-            || {
-                r#test_context_planner_preserves_omitted_user_request_in_marker(Args::new(
-                    vec![],
-                    vec![],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_test_context_projection_evidence_keeps_preserved_items() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_context_projection_evidence_keeps_preserved_items",
-            || r#test_context_projection_evidence_keeps_preserved_items(Args::new(vec![], vec![])),
-        );
-    }
-
-    #[test]
-    fn r#case_test_memory_goes_after_system_instructions() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_memory_goes_after_system_instructions",
-            || r#test_memory_goes_after_system_instructions(Args::new(vec![], vec![])),
-        );
-    }
-
-    #[test]
-    fn r#case_test_memory_block_has_character_limit() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_memory_block_has_character_limit",
-            || r#test_memory_block_has_character_limit(Args::new(vec![], vec![])),
-        );
-    }
-
-    #[test]
-    fn r#case_test_compaction_preserves_most_recent_tail_within_budget() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_context_planner.py::test_compaction_preserves_most_recent_tail_within_budget",
-            || {
-                r#test_compaction_preserves_most_recent_tail_within_budget(Args::new(
+                r#test_context_compaction_does_not_promote_omitted_turns_to_instructions(Args::new(
                     vec![],
                     vec![],
                 ))

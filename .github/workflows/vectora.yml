@@ -732,7 +732,7 @@ jobs:
           for root in dist/vectora resources; do
             [[ -d "$root" ]] || continue
             while IFS= read -r -d '' binary; do
-              if file -b "$binary" | grep -q 'Mach-O'; then
+              if file -b "$binary" | grep 'Mach-O' >/dev/null; then
                 codesign --force --sign - --timestamp=none "$binary"
               fi
             done < <(find "$root" -type f -print0)

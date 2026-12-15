@@ -2670,7 +2670,7 @@
         "type": "object"
       },
       "CreateThreadRequest": {
-        "description": "`workspace_id` vazio deixa o backend criar o workspace dedicado da\nsessão (`~/Documents/vectora/<thread_id>`) na primeira mensagem.\n\n`mode` vazio mantém o default histórico deste endpoint (`\"code\"`) —\ncaller que sabe a intenção (chat vs código) deve informar explicitamente\nem vez de depender do default.",
+        "description": "`workspace_id` vazio deixa o backend criar o workspace dedicado da\nsessão dentro da pasta Documentos configurada pelo usuário na primeira mensagem.\n\n`mode` vazio mantém o default histórico deste endpoint (`\"code\"`) —\ncaller que sabe a intenção (chat vs código) deve informar explicitamente\nem vez de depender do default.",
         "properties": {
           "mode": {
             "default": "",
@@ -7229,86 +7229,6 @@
         "title": "JobLogResponse",
         "type": "object"
       },
-      "JourneyFact": {
-        "properties": {
-          "content": {
-            "title": "Content",
-            "type": "string"
-          },
-          "key": {
-            "title": "Key",
-            "type": "string"
-          },
-          "source": {
-            "default": "",
-            "title": "Source",
-            "type": "string"
-          },
-          "updated_at": {
-            "default": "",
-            "title": "Updated At",
-            "type": "string"
-          }
-        },
-        "required": [
-          "key",
-          "content"
-        ],
-        "title": "JourneyFact",
-        "type": "object"
-      },
-      "JourneyResponse": {
-        "properties": {
-          "facts": {
-            "items": {
-              "$ref": "#/components/schemas/JourneyFact"
-            },
-            "title": "Facts",
-            "type": "array"
-          },
-          "skills": {
-            "items": {
-              "$ref": "#/components/schemas/JourneySkill"
-            },
-            "title": "Skills",
-            "type": "array"
-          }
-        },
-        "required": [
-          "facts",
-          "skills"
-        ],
-        "title": "JourneyResponse",
-        "type": "object"
-      },
-      "JourneySkill": {
-        "properties": {
-          "description": {
-            "title": "Description",
-            "type": "string"
-          },
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "installed_at": {
-            "default": "",
-            "title": "Installed At",
-            "type": "string"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "description"
-        ],
-        "title": "JourneySkill",
-        "type": "object"
-      },
       "JsonObject-Input": {
         "additionalProperties": {
           "$ref": "#/components/schemas/JsonValue-Input"
@@ -7956,6 +7876,10 @@
             "title": "Base Url",
             "type": "string"
           },
+          "config_saved": {
+            "title": "Config Saved",
+            "type": "boolean"
+          },
           "configured": {
             "title": "Configured",
             "type": "boolean"
@@ -7979,6 +7903,7 @@
         },
         "required": [
           "configured",
+          "config_saved",
           "base_url",
           "model",
           "masked",
@@ -11565,7 +11490,7 @@
           },
           "builtin": {
             "default": false,
-            "description": "True para entradas que a Vectora cria por padrão (ex.: ~/Documents/vectora). Builtins não podem ser removidos.",
+            "description": "True para entradas que a Vectora cria por padrão (a pasta Vectora dentro de Documentos). Builtins não podem ser removidos.",
             "title": "Builtin",
             "type": "boolean"
           },
@@ -22823,28 +22748,6 @@
         ]
       }
     },
-    "/memory/journey": {
-      "get": {
-        "description": "O que o Remember aprendeu sobre este usuário: fatos gravados com a\ntag ``user_model`` + skills geradas pelo learning loop.\n\nPrecisa ficar declarado **antes** de ``/{key}`` — a rota dinâmica\ncasaria com \"journey\" e devolveria 404 de memória inexistente.\n\nFalha de leitura degrada pra lista vazia em vez de 500: um painel de\nleitura vazio é aceitável, derrubar o Memory tab inteiro não.",
-        "operationId": "get_journey_memory_journey_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/JourneyResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Get Journey",
-        "tags": [
-          "memory"
-        ]
-      }
-    },
     "/memory/{key}": {
       "delete": {
         "description": "Deleta uma memória específica pelo key.",
@@ -25944,6 +25847,26 @@
       }
     },
     "/provider-routing/ollama/config": {
+      "delete": {
+        "description": "Remove endpoint e credencial persistidos do Ollama.",
+        "operationId": "clear_ollama_config_provider_routing_ollama_config_delete",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OllamaConfigStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Clear Ollama Config",
+        "tags": [
+          "provider-routing"
+        ]
+      },
       "get": {
         "operationId": "get_ollama_config_provider_routing_ollama_config_get",
         "responses": {
@@ -30361,7 +30284,7 @@
     },
     "/vectora.chat.v1.ThreadService/CreateThread": {
       "post": {
-        "description": "Cria uma nova thread e a associa ao workspace escolhido pelo usuário.\n\nQuando `workspace_id` vem vazio, a thread nasce sem workspace — o\nbackend cria e atribui o workspace dedicado da sessão\n(`~/Documents/vectora/<thread_id>`) na primeira mensagem, em\n`chat.py::_resolve_workspace_id`.",
+        "description": "Cria uma nova thread e a associa ao workspace escolhido pelo usuário.\n\nQuando `workspace_id` vem vazio, a thread nasce sem workspace — o\nbackend cria e atribui o workspace dedicado da sessão\n(dentro da pasta Documentos configurada pelo usuário) na primeira mensagem, em\n`chat.py::_resolve_workspace_id`.",
         "operationId": "create_thread_vectora_chat_v1_ThreadService_CreateThread_post",
         "requestBody": {
           "content": {
@@ -30861,7 +30784,7 @@
     },
     "/vectora.workspace.v1.WorkspaceService/BrowseDir": {
       "get": {
-        "description": "Lista subdiretórios de um caminho, respeitando safe-roots.\n\nUsuários comuns (member/viewer): só navegam dentro das raízes\nconfiguradas pelo admin (``SafeRootRegistry``). Sem path, abre na\nraiz mais próxima do HOME (geralmente ``~/Documents/vectora``).\nTentar sair gera 403; o botão \"subir um nível\" some na borda.\n\nPrivilegiados (root/admin/CLI local): navegação livre — necessário\npara o admin escolher novas pastas a marcar como confiáveis.",
+        "description": "Lista subdiretórios de um caminho, respeitando safe-roots.\n\nUsuários comuns (member/viewer): só navegam dentro das raízes\nconfiguradas pelo admin (``SafeRootRegistry``). Sem path, abre na\nraiz mais próxima do HOME (geralmente a pasta Vectora em Documentos).\nTentar sair gera 403; o botão \"subir um nível\" some na borda.\n\nPrivilegiados (root/admin/CLI local): navegação livre — necessário\npara o admin escolher novas pastas a marcar como confiáveis.",
         "operationId": "browse_dir_vectora_workspace_v1_WorkspaceService_BrowseDir_get",
         "parameters": [
           {

@@ -142,6 +142,62 @@ fn r#_judge_response(__args: Args) -> Object {
     Object::None
 }
 
+fn r#test_judge_json_exige_objeto_e_booleano_real(__args: Args) -> Object {
+    let mut r#cumprido = __args.bind(0, "cumprido", None);
+    object::assert_(
+        &object::cmp_eq(
+            &object::call(
+                &object::name("backend.engine.goal_mode._parse_judge_json"),
+                Args::new(
+                    vec![object::call(
+                        &object::name("json.dumps"),
+                        Args::new(
+                            vec![object::dict(vec![
+                                (
+                                    object::str_("cumprido"),
+                                    object::local(&r#cumprido, "cumprido"),
+                                ),
+                                (object::str_("motivo"), object::str_("validado")),
+                            ])],
+                            vec![],
+                        ),
+                    )],
+                    vec![],
+                ),
+            ),
+            &object::tuple(vec![
+                object::local(&r#cumprido, "cumprido"),
+                object::str_("validado"),
+            ]),
+        ),
+        "unit/test_goal_mode.py:59",
+        None,
+    );
+    Object::None
+}
+
+fn r#test_judge_json_rejeita_conteudo_ambiguo_ou_tipo_invalido(__args: Args) -> Object {
+    let mut r#response = __args.bind(0, "response", None);
+    let __manager2 = object::call(
+        &object::name("pytest.raises"),
+        Args::new(vec![object::name("builtins.ValueError")], vec![]),
+    );
+    let __flow = object::with(&__manager2, |__entered1| {
+        object::call(
+            &object::name("backend.engine.goal_mode._parse_judge_json"),
+            Args::new(vec![object::local(&r#response, "response")], vec![]),
+        );
+        Flow::Normal
+    });
+    match __flow {
+        Flow::Return(__v) => return __v,
+        Flow::Break => {}
+        Flow::Continue => {}
+        Flow::Normal => {}
+    }
+    Object::None
+}
+
 fn r#_GoalChatClient____init__(__args: Args) -> Object {
     let mut self__ = __args.bind(0, "self", None);
     let mut r#turnos = __args.bind(1, "turnos", None);
@@ -190,8 +246,8 @@ fn r#_GoalChatClient__astream(__args: Args) -> Object {
                 &Object::Int(1),
             ),
         );
-        for __item1 in object::iter(&object::local(&r#turno, "turno")) {
-            r#chunk = __item1;
+        for __item3 in object::iter(&object::local(&r#turno, "turno")) {
+            r#chunk = __item3;
             __yield.send(object::local(&r#chunk, "chunk"));
         }
         Object::None
@@ -232,9 +288,9 @@ fn r#_GoalChatClient__agenerate(__args: Args) -> Object {
         )) {
             object::raise(object::local(&r#item, "item"));
         }
-        let __values2 = object::unpack(&object::local(&r#item, "item"), 2);
-        r#cumprido = __values2[0].clone();
-        r#motivo = __values2[1].clone();
+        let __values4 = object::unpack(&object::local(&r#item, "item"), 2);
+        r#cumprido = __values4[0].clone();
+        r#motivo = __values4[1].clone();
         return r#_judge_response(Args::new(
             vec![
                 object::local(&r#cumprido, "cumprido"),
@@ -428,7 +484,7 @@ fn r#test_objetivo_cumprido_em_n_turnos_par_com_turn_budget_esgotado(__args: Arg
                 &object::getattr(&object::local(&r#outcome, "outcome"), "status"),
                 &object::str_("done"),
             ),
-            "unit/test_goal_mode.py:146",
+            "unit/test_goal_mode.py:169",
             None,
         );
         object::assert_(
@@ -436,7 +492,7 @@ fn r#test_objetivo_cumprido_em_n_turnos_par_com_turn_budget_esgotado(__args: Arg
                 &object::getattr(&object::local(&r#outcome, "outcome"), "turns_used"),
                 &Object::Int(2),
             ),
-            "unit/test_goal_mode.py:147",
+            "unit/test_goal_mode.py:170",
             None,
         );
         object::assert_(
@@ -444,7 +500,7 @@ fn r#test_objetivo_cumprido_em_n_turnos_par_com_turn_budget_esgotado(__args: Arg
                 &object::getattr(&object::local(&r#chat_client, "chat_client"), "turn_calls"),
                 &Object::Int(2),
             ),
-            "unit/test_goal_mode.py:148",
+            "unit/test_goal_mode.py:171",
             None,
         );
         object::assert_(
@@ -452,7 +508,7 @@ fn r#test_objetivo_cumprido_em_n_turnos_par_com_turn_budget_esgotado(__args: Arg
                 &object::getattr(&object::local(&r#chat_client, "chat_client"), "judge_calls"),
                 &Object::Int(2),
             ),
-            "unit/test_goal_mode.py:149",
+            "unit/test_goal_mode.py:172",
             None,
         );
         object::assert_(
@@ -460,7 +516,7 @@ fn r#test_objetivo_cumprido_em_n_turnos_par_com_turn_budget_esgotado(__args: Arg
                 &object::getattr(&object::local(&r#outcome, "outcome"), "reason"),
                 &object::str_("objetivo cumprido de fato"),
             ),
-            "unit/test_goal_mode.py:150",
+            "unit/test_goal_mode.py:173",
             None,
         );
         r#thread_id_erro = object::str_("goal-turn-budget");
@@ -478,12 +534,12 @@ fn r#test_objetivo_cumprido_em_n_turnos_par_com_turn_budget_esgotado(__args: Arg
                 vec![
                     ("turnos", {
                         let mut __out = Vec::new();
-                        for __item3 in object::iter(&object::call(
+                        for __item5 in object::iter(&object::call(
                             &object::name("builtins.range"),
                             Args::new(vec![Object::Int(3)], vec![]),
                         )) {
                             let mut r#i = Object::Unbound;
-                            r#i = __item3;
+                            r#i = __item5;
                             __out.push(r#_text_turn(Args::new(
                                 vec![object::fstring(vec![
                                     object::str_("tentativa "),
@@ -496,12 +552,12 @@ fn r#test_objetivo_cumprido_em_n_turnos_par_com_turn_budget_esgotado(__args: Arg
                     }),
                     ("judgments", {
                         let mut __out = Vec::new();
-                        for __item4 in object::iter(&object::call(
+                        for __item6 in object::iter(&object::call(
                             &object::name("builtins.range"),
                             Args::new(vec![Object::Int(3)], vec![]),
                         )) {
                             let mut ___ = Object::Unbound;
-                            ___ = __item4;
+                            ___ = __item6;
                             __out.push(object::tuple(vec![
                                 Object::Bool(false),
                                 object::str_("nunca fica bom"),
@@ -561,7 +617,7 @@ fn r#test_objetivo_cumprido_em_n_turnos_par_com_turn_budget_esgotado(__args: Arg
                 &object::getattr(&object::local(&r#outcome_erro, "outcome_erro"), "status"),
                 &object::str_("error"),
             ),
-            "unit/test_goal_mode.py:174",
+            "unit/test_goal_mode.py:197",
             None,
         );
         object::assert_(
@@ -569,7 +625,7 @@ fn r#test_objetivo_cumprido_em_n_turnos_par_com_turn_budget_esgotado(__args: Arg
                 &object::str_("turn budget esgotado"),
                 &object::getattr(&object::local(&r#outcome_erro, "outcome_erro"), "reason"),
             ),
-            "unit/test_goal_mode.py:175",
+            "unit/test_goal_mode.py:198",
             None,
         );
         object::assert_(
@@ -580,7 +636,7 @@ fn r#test_objetivo_cumprido_em_n_turnos_par_com_turn_budget_esgotado(__args: Arg
                 ),
                 &Object::Int(3),
             ),
-            "unit/test_goal_mode.py:176",
+            "unit/test_goal_mode.py:199",
             None,
         );
         object::assert_(
@@ -591,7 +647,7 @@ fn r#test_objetivo_cumprido_em_n_turnos_par_com_turn_budget_esgotado(__args: Arg
                 ),
                 &Object::Int(3),
             ),
-            "unit/test_goal_mode.py:177",
+            "unit/test_goal_mode.py:200",
             None,
         );
         Object::None
@@ -619,12 +675,12 @@ fn r#test_falhas_consecutivas_do_judge_disparam_auto_pause(__args: Args) -> Obje
                 vec![
                     ("turnos", {
                         let mut __out = Vec::new();
-                        for __item5 in object::iter(&object::call(
+                        for __item7 in object::iter(&object::call(
                             &object::name("builtins.range"),
                             Args::new(vec![Object::Int(10)], vec![]),
                         )) {
                             let mut r#i = Object::Unbound;
-                            r#i = __item5;
+                            r#i = __item7;
                             __out.push(r#_text_turn(Args::new(
                                 vec![object::fstring(vec![
                                     object::str_("tentativa "),
@@ -698,7 +754,7 @@ fn r#test_falhas_consecutivas_do_judge_disparam_auto_pause(__args: Args) -> Obje
                 &object::getattr(&object::local(&r#outcome, "outcome"), "status"),
                 &object::str_("error"),
             ),
-            "unit/test_goal_mode.py:212",
+            "unit/test_goal_mode.py:235",
             None,
         );
         object::assert_(
@@ -706,7 +762,7 @@ fn r#test_falhas_consecutivas_do_judge_disparam_auto_pause(__args: Args) -> Obje
                 &object::str_("judge falhou"),
                 &object::getattr(&object::local(&r#outcome, "outcome"), "reason"),
             ),
-            "unit/test_goal_mode.py:213",
+            "unit/test_goal_mode.py:236",
             None,
         );
         object::assert_(
@@ -714,7 +770,7 @@ fn r#test_falhas_consecutivas_do_judge_disparam_auto_pause(__args: Args) -> Obje
                 &object::str_("turn budget esgotado"),
                 &object::getattr(&object::local(&r#outcome, "outcome"), "reason"),
             ),
-            "unit/test_goal_mode.py:214",
+            "unit/test_goal_mode.py:237",
             None,
         );
         object::assert_(
@@ -722,7 +778,7 @@ fn r#test_falhas_consecutivas_do_judge_disparam_auto_pause(__args: Args) -> Obje
                 &object::getattr(&object::local(&r#outcome, "outcome"), "turns_used"),
                 &Object::Int(3),
             ),
-            "unit/test_goal_mode.py:215",
+            "unit/test_goal_mode.py:238",
             None,
         );
         object::assert_(
@@ -730,7 +786,7 @@ fn r#test_falhas_consecutivas_do_judge_disparam_auto_pause(__args: Args) -> Obje
                 &object::getattr(&object::local(&r#chat_client, "chat_client"), "judge_calls"),
                 &Object::Int(3),
             ),
-            "unit/test_goal_mode.py:216",
+            "unit/test_goal_mode.py:239",
             None,
         );
         Object::None
@@ -879,7 +935,7 @@ fn r#test_plan_mode_respeita_flag_de_decision_model(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#result, "result"), "status"),
                 &object::str_("done"),
             ),
-            "unit/test_goal_mode.py:259",
+            "unit/test_goal_mode.py:282",
             None,
         );
         object::assert_(
@@ -887,7 +943,7 @@ fn r#test_plan_mode_respeita_flag_de_decision_model(__args: Args) -> Object {
                 &object::local(&r#model_calls, "model_calls"),
                 &object::list(vec![]),
             ),
-            "unit/test_goal_mode.py:260",
+            "unit/test_goal_mode.py:283",
             None,
         );
         object::assert_(
@@ -895,7 +951,7 @@ fn r#test_plan_mode_respeita_flag_de_decision_model(__args: Args) -> Object {
                 &object::getattr(&object::local(&r#chat_client, "chat_client"), "judge_calls"),
                 &Object::Int(1),
             ),
-            "unit/test_goal_mode.py:261",
+            "unit/test_goal_mode.py:284",
             None,
         );
         Object::None
@@ -926,12 +982,12 @@ fn r#test_mesmo_gate_falhando_repetidamente_dispara_auto_pause_antes_do_turn_bud
                 vec![
                     ("turnos", {
                         let mut __out = Vec::new();
-                        for __item6 in object::iter(&object::call(
+                        for __item8 in object::iter(&object::call(
                             &object::name("builtins.range"),
                             Args::new(vec![Object::Int(10)], vec![]),
                         )) {
                             let mut r#i = Object::Unbound;
-                            r#i = __item6;
+                            r#i = __item8;
                             __out.push(r#_text_turn(Args::new(
                                 vec![object::fstring(vec![
                                     object::str_("tentativa "),
@@ -944,12 +1000,12 @@ fn r#test_mesmo_gate_falhando_repetidamente_dispara_auto_pause_antes_do_turn_bud
                     }),
                     ("judgments", {
                         let mut __out = Vec::new();
-                        for __item7 in object::iter(&object::call(
+                        for __item9 in object::iter(&object::call(
                             &object::name("builtins.range"),
                             Args::new(vec![Object::Int(10)], vec![]),
                         )) {
                             let mut ___ = Object::Unbound;
-                            ___ = __item7;
+                            ___ = __item9;
                             __out.push(object::tuple(vec![
                                 Object::Bool(true),
                                 object::str_("parece pronto"),
@@ -1015,7 +1071,7 @@ fn r#test_mesmo_gate_falhando_repetidamente_dispara_auto_pause_antes_do_turn_bud
                 &object::getattr(&object::local(&r#outcome, "outcome"), "status"),
                 &object::str_("error"),
             ),
-            "unit/test_goal_mode.py:294",
+            "unit/test_goal_mode.py:317",
             None,
         );
         object::assert_(
@@ -1023,7 +1079,7 @@ fn r#test_mesmo_gate_falhando_repetidamente_dispara_auto_pause_antes_do_turn_bud
                 &object::str_("gate de qualidade"),
                 &object::getattr(&object::local(&r#outcome, "outcome"), "reason"),
             ),
-            "unit/test_goal_mode.py:295",
+            "unit/test_goal_mode.py:318",
             None,
         );
         object::assert_(
@@ -1031,7 +1087,7 @@ fn r#test_mesmo_gate_falhando_repetidamente_dispara_auto_pause_antes_do_turn_bud
                 &object::str_("turn budget esgotado"),
                 &object::getattr(&object::local(&r#outcome, "outcome"), "reason"),
             ),
-            "unit/test_goal_mode.py:296",
+            "unit/test_goal_mode.py:319",
             None,
         );
         object::assert_(
@@ -1039,7 +1095,7 @@ fn r#test_mesmo_gate_falhando_repetidamente_dispara_auto_pause_antes_do_turn_bud
                 &object::getattr(&object::local(&r#outcome, "outcome"), "turns_used"),
                 &Object::Int(20),
             ),
-            "unit/test_goal_mode.py:298",
+            "unit/test_goal_mode.py:321",
             None,
         );
         Object::None
@@ -1149,7 +1205,7 @@ fn r#test_gate_e_judge_sao_criterios_independentes_nunca_marca_done_sozinho(
                 &object::getattr(&object::local(&r#outcome_1, "outcome_1"), "turns_used"),
                 &Object::Int(2),
             ),
-            "unit/test_goal_mode.py:334",
+            "unit/test_goal_mode.py:357",
             None,
         );
         object::assert_(
@@ -1157,7 +1213,7 @@ fn r#test_gate_e_judge_sao_criterios_independentes_nunca_marca_done_sozinho(
                 &object::getattr(&object::local(&r#outcome_1, "outcome_1"), "status"),
                 &object::str_("done"),
             ),
-            "unit/test_goal_mode.py:335",
+            "unit/test_goal_mode.py:358",
             None,
         );
         r#contador_path = object::div(
@@ -1203,12 +1259,12 @@ fn r#test_gate_e_judge_sao_criterios_independentes_nunca_marca_done_sozinho(
                     ),
                     ("judgments", {
                         let mut __out = Vec::new();
-                        for __item8 in object::iter(&object::call(
+                        for __item10 in object::iter(&object::call(
                             &object::name("builtins.range"),
                             Args::new(vec![Object::Int(2)], vec![]),
                         )) {
                             let mut ___ = Object::Unbound;
-                            ___ = __item8;
+                            ___ = __item10;
                             __out.push(object::tuple(vec![
                                 Object::Bool(true),
                                 object::str_("já está pronto na minha avaliação"),
@@ -1276,7 +1332,7 @@ fn r#test_gate_e_judge_sao_criterios_independentes_nunca_marca_done_sozinho(
                 &object::getattr(&object::local(&r#outcome_2, "outcome_2"), "status"),
                 &object::str_("done"),
             ),
-            "unit/test_goal_mode.py:373",
+            "unit/test_goal_mode.py:396",
             None,
         );
         object::assert_(
@@ -1284,7 +1340,7 @@ fn r#test_gate_e_judge_sao_criterios_independentes_nunca_marca_done_sozinho(
                 &object::getattr(&object::local(&r#outcome_2, "outcome_2"), "turns_used"),
                 &Object::Int(2),
             ),
-            "unit/test_goal_mode.py:374",
+            "unit/test_goal_mode.py:397",
             None,
         );
         object::assert_(
@@ -1296,7 +1352,7 @@ fn r#test_gate_e_judge_sao_criterios_independentes_nunca_marca_done_sozinho(
                 ),
                 &object::str_("2"),
             ),
-            "unit/test_goal_mode.py:375",
+            "unit/test_goal_mode.py:398",
             None,
         );
         Object::None
@@ -1339,7 +1395,7 @@ fn r#test_run_quality_gates_executa_comandos_reais_sequencial_e_trunca_saida(
                 ),
                 &Object::Int(2),
             ),
-            "unit/test_goal_mode.py:389",
+            "unit/test_goal_mode.py:412",
             None,
         );
         object::assert_(
@@ -1350,7 +1406,7 @@ fn r#test_run_quality_gates_executa_comandos_reais_sequencial_e_trunca_saida(
                 ),
                 &Object::Bool(true),
             ),
-            "unit/test_goal_mode.py:390",
+            "unit/test_goal_mode.py:413",
             None,
         );
         object::assert_(
@@ -1361,7 +1417,7 @@ fn r#test_run_quality_gates_executa_comandos_reais_sequencial_e_trunca_saida(
                 ),
                 &Object::Int(0),
             ),
-            "unit/test_goal_mode.py:391",
+            "unit/test_goal_mode.py:414",
             None,
         );
         object::assert_(
@@ -1372,7 +1428,7 @@ fn r#test_run_quality_gates_executa_comandos_reais_sequencial_e_trunca_saida(
                     "output",
                 ),
             ),
-            "unit/test_goal_mode.py:392",
+            "unit/test_goal_mode.py:415",
             None,
         );
         object::assert_(
@@ -1383,7 +1439,7 @@ fn r#test_run_quality_gates_executa_comandos_reais_sequencial_e_trunca_saida(
                 ),
                 &Object::Bool(false),
             ),
-            "unit/test_goal_mode.py:393",
+            "unit/test_goal_mode.py:416",
             None,
         );
         object::assert_(
@@ -1394,7 +1450,7 @@ fn r#test_run_quality_gates_executa_comandos_reais_sequencial_e_trunca_saida(
                 ),
                 &Object::Int(3),
             ),
-            "unit/test_goal_mode.py:394",
+            "unit/test_goal_mode.py:417",
             None,
         );
         object::assert_(
@@ -1405,7 +1461,7 @@ fn r#test_run_quality_gates_executa_comandos_reais_sequencial_e_trunca_saida(
                     "output",
                 ),
             ),
-            "unit/test_goal_mode.py:395",
+            "unit/test_goal_mode.py:418",
             None,
         );
         Object::None
@@ -1473,7 +1529,7 @@ fn r#test_resume_goal_sem_pendencia_real_devolve_erro_idempotente(__args: Args) 
                 &object::getattr(&object::local(&r#outcome, "outcome"), "status"),
                 &object::str_("error"),
             ),
-            "unit/test_goal_mode.py:419",
+            "unit/test_goal_mode.py:442",
             None,
         );
         object::assert_(
@@ -1481,7 +1537,7 @@ fn r#test_resume_goal_sem_pendencia_real_devolve_erro_idempotente(__args: Args) 
                 &object::str_("pendente"),
                 &object::getattr(&object::local(&r#outcome, "outcome"), "reason"),
             ),
-            "unit/test_goal_mode.py:420",
+            "unit/test_goal_mode.py:443",
             None,
         );
         Object::None
@@ -1494,14 +1550,14 @@ fn r#TestShouldRequireApprovalObrigatorio__test_run_goal_sem_should_require_appr
     let mut self__ = __args.bind(0, "self", None);
     let mut r#session_store = __args.bind(1, "session_store", None);
     object::coroutine(move || {
-        let __manager10 = object::call(
+        let __manager12 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name("builtins.TypeError")],
                 vec![("match", object::str_("should_require_approval"))],
             ),
         );
-        let __flow = object::with(&__manager10, |__entered9| {
+        let __flow = object::with(&__manager12, |__entered11| {
             object::await_(object::call(
                 &object::name("backend.engine.goal_mode.run_goal"),
                 Args::new(
@@ -1562,14 +1618,14 @@ fn r#TestShouldRequireApprovalObrigatorio__test_resume_goal_sem_should_require_a
     let mut self__ = __args.bind(0, "self", None);
     let mut r#session_store = __args.bind(1, "session_store", None);
     object::coroutine(move || {
-        let __manager12 = object::call(
+        let __manager14 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name("builtins.TypeError")],
                 vec![("match", object::str_("should_require_approval"))],
             ),
         );
-        let __flow = object::with(&__manager12, |__entered11| {
+        let __flow = object::with(&__manager14, |__entered13| {
             object::await_(object::call(
                 &object::name("backend.engine.goal_mode.resume_goal"),
                 Args::new(
@@ -1633,6 +1689,133 @@ fn __class_TestShouldRequireApprovalObrigatorio() -> Object {
 #[cfg(test)]
 mod cases {
     use super::*;
+
+    #[test]
+    fn r#case_test_judge_json_exige_objeto_e_booleano_real__row0() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_goal_mode.py::test_judge_json_exige_objeto_e_booleano_real__row0",
+            || {
+                r#test_judge_json_exige_objeto_e_booleano_real(Args::new(
+                    vec![],
+                    vec![("cumprido", Object::Bool(true))],
+                ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_test_judge_json_exige_objeto_e_booleano_real__row1() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_goal_mode.py::test_judge_json_exige_objeto_e_booleano_real__row1",
+            || {
+                r#test_judge_json_exige_objeto_e_booleano_real(Args::new(
+                    vec![],
+                    vec![("cumprido", Object::Bool(false))],
+                ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_test_judge_json_rejeita_conteudo_ambiguo_ou_tipo_invalido__row0() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_goal_mode.py::test_judge_json_rejeita_conteudo_ambiguo_ou_tipo_invalido__row0",
+            || {
+                r#test_judge_json_rejeita_conteudo_ambiguo_ou_tipo_invalido(Args::new(
+                    vec![],
+                    vec![(
+                        "response",
+                        object::str_("Resultado: {\"cumprido\": true, \"motivo\": \"ok\"}"),
+                    )],
+                ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_test_judge_json_rejeita_conteudo_ambiguo_ou_tipo_invalido__row1() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_goal_mode.py::test_judge_json_rejeita_conteudo_ambiguo_ou_tipo_invalido__row1",
+            || {
+                r#test_judge_json_rejeita_conteudo_ambiguo_ou_tipo_invalido(Args::new(
+                    vec![],
+                    vec![(
+                        "response",
+                        object::str_("```json\n{\"cumprido\": true, \"motivo\": \"ok\"}\n```"),
+                    )],
+                ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_test_judge_json_rejeita_conteudo_ambiguo_ou_tipo_invalido__row2() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_goal_mode.py::test_judge_json_rejeita_conteudo_ambiguo_ou_tipo_invalido__row2",
+            || {
+                r#test_judge_json_rejeita_conteudo_ambiguo_ou_tipo_invalido(Args::new(
+                    vec![],
+                    vec![(
+                        "response",
+                        object::str_("{\"cumprido\": \"false\", \"motivo\": \"ok\"}"),
+                    )],
+                ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_test_judge_json_rejeita_conteudo_ambiguo_ou_tipo_invalido__row3() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_goal_mode.py::test_judge_json_rejeita_conteudo_ambiguo_ou_tipo_invalido__row3",
+            || {
+                r#test_judge_json_rejeita_conteudo_ambiguo_ou_tipo_invalido(Args::new(
+                    vec![],
+                    vec![(
+                        "response",
+                        object::str_("{\"cumprido\": 0, \"motivo\": \"ok\"}"),
+                    )],
+                ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_test_judge_json_rejeita_conteudo_ambiguo_ou_tipo_invalido__row4() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_goal_mode.py::test_judge_json_rejeita_conteudo_ambiguo_ou_tipo_invalido__row4",
+            || {
+                r#test_judge_json_rejeita_conteudo_ambiguo_ou_tipo_invalido(Args::new(
+                    vec![],
+                    vec![(
+                        "response",
+                        object::str_("{\"cumprido\": true, \"motivo\": 3}"),
+                    )],
+                ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_test_judge_json_rejeita_conteudo_ambiguo_ou_tipo_invalido__row5() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_goal_mode.py::test_judge_json_rejeita_conteudo_ambiguo_ou_tipo_invalido__row5",
+            || {
+                r#test_judge_json_rejeita_conteudo_ambiguo_ou_tipo_invalido(Args::new(
+                    vec![],
+                    vec![("response", object::str_("[true, \"ok\"]"))],
+                ))
+            },
+        );
+    }
 
     #[test]
     fn r#case_test_objetivo_cumprido_em_n_turnos_par_com_turn_budget_esgotado() {

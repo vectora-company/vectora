@@ -7,13 +7,11 @@ Cobertura:
     - Memory tools: namespace correto + store API
     - backends.build_store: InMemoryStore sem index quando sem API key
     - agent_factory._subagent_specs: ABAC filtering
-    - agent_factory._agents_md_paths: retorna None se não há AGENTS.md
 """
 
 from __future__ import annotations
 
-from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 
@@ -313,38 +311,3 @@ class TestBuildStore:
         assert result["fields"] == ["content"]
         vetores = await result["embed"](["a"])
         assert vetores == [[0.1] * 1024]
-
-
-# ---------------------------------------------------------------------------
-# _agents_md_paths
-# ---------------------------------------------------------------------------
-
-
-class TestAgentsMdPaths:
-    def test_returns_none_when_no_file(self, tmp_path: Path) -> None:
-        """Sem AGENTS.md retorna None."""
-        from backend.services.agent_factory import _agents_md_paths
-
-        with patch("backend.services.agent_factory.Path") as mock_path_cls:
-            mock_home = MagicMock()
-            mock_path_cls.home.return_value = mock_home
-            mock_agents_md = MagicMock()
-            mock_agents_md.is_file.return_value = False
-            mock_home.__truediv__.return_value.__truediv__.return_value = mock_agents_md
-            result = _agents_md_paths()
-        assert result is None
-
-    def test_returns_list_when_file_exists(self) -> None:
-        """Com AGENTS.md existente retorna lista com o path."""
-        from backend.services.agent_factory import _agents_md_paths
-
-        with patch("backend.services.agent_factory.Path") as mock_path_cls:
-            mock_home = MagicMock()
-            mock_path_cls.home.return_value = mock_home
-            mock_agents_md = MagicMock()
-            mock_agents_md.is_file.return_value = True
-            mock_agents_md.__str__.return_value = "/home/user/.vectora/AGENTS.md"
-            mock_home.__truediv__.return_value.__truediv__.return_value = mock_agents_md
-            result = _agents_md_paths()
-        assert isinstance(result, list)
-        assert len(result) == 1

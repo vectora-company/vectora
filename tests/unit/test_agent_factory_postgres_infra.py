@@ -119,3 +119,32 @@ async def test_ensure_infra_uses_sqlite_in_lite_mode(tmp_path: Path) -> None:
 
     assert agent_factory._store is fake_store
     assert agent_factory._store_ctx is None
+
+
+@pytest.mark.asyncio
+async def test_concurrent_ensure_infra_calls_share_session_store(
+    tmp_path: Path,
+) -> None:
+    """Concurrent first requests must not open competing sessions.db pools."""
+    import asyncio
+
+    fake_settings = MagicMock(
+        storage_mode="lite", postgres_dsn=None, vectora_home=tmp_path
+    )
+    fake_store = MagicMock()
+
+    async def build_store_slowly() -> MagicMock:
+        await asyncio.sleep(0.02)
+        return fake_store
+
+    build_store = AsyncMock(side_effect=build_store_slowly)
+    with (
+        patch("backend.settings.settings", fake_settings),
+        patch("backend.llm.backends.build_store", new=build_store),
+    ):
+        await asyncio.gather(*(agent_factory._ensure_infra() for _ in range(8)))
+
+    assert build_store.await_count == 1
+    assert agent_factory._session_store is not None
+    assert agent_factory._session_store_pool is not None
+    assert agent_factory._session_store_pool.size == 1

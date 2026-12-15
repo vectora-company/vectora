@@ -7,12 +7,12 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { act, render } from "@testing-library/react";
 import {
-  markWorkspaceChosen,
-  isWorkspaceChosen,
-  clearWorkspaceChosen,
-  useIsWorkspaceChosen,
-  markCreateNewWorkspace,
-  consumeCreateNewWorkspace,
+  hasWorkspaceChoice,
+  confirmWorkspaceChoice,
+  useHasWorkspaceChoice,
+  setWorkspaceChoice,
+  getWorkspaceChoice,
+  workspaceIdForNewSession,
 } from "../workspace-choice-registry";
 
 function WorkspaceChoiceProbe({
@@ -24,15 +24,25 @@ function WorkspaceChoiceProbe({
 }) {
   return (
     <output data-testid={testId}>
-      {String(useIsWorkspaceChosen(threadId))}
+      {String(useHasWorkspaceChoice(threadId))}
     </output>
   );
 }
 
 afterEach(() => {
   vi.useRealTimers();
-  for (const id of ["t1", "t2", "a", "b", "reativa", "timer"]) {
-    clearWorkspaceChosen(id);
+  for (const id of [
+    "t1",
+    "t2",
+    "a",
+    "b",
+    "reativa",
+    "timer",
+    "t-novo",
+    "t-expira",
+    "t-confirmado",
+  ]) {
+    confirmWorkspaceChoice(id);
   }
 });
 
@@ -42,9 +52,11 @@ describe("workspace-choice-registry", () => {
       <WorkspaceChoiceProbe threadId="reativa" testId="state" />,
     );
     expect(view.getByTestId("state").textContent).toBe("false");
-    act(() => markWorkspaceChosen("reativa"));
+    act(() =>
+      setWorkspaceChoice("reativa", { kind: "existing", workspaceId: "ws-1" }),
+    );
     expect(view.getByTestId("state").textContent).toBe("true");
-    act(() => clearWorkspaceChosen("reativa"));
+    act(() => confirmWorkspaceChoice("reativa"));
     expect(view.getByTestId("state").textContent).toBe("false");
   });
 
@@ -53,31 +65,35 @@ describe("workspace-choice-registry", () => {
     const view = render(
       <WorkspaceChoiceProbe threadId="timer" testId="state" />,
     );
-    act(() => markWorkspaceChosen("timer"));
+    act(() => setWorkspaceChoice("timer", { kind: "create" }));
     act(() => vi.advanceTimersByTime(5 * 60 * 1000 + 1));
     expect(view.getByTestId("state").textContent).toBe("false");
   });
   it("thread desconhecida não foi escolhida", () => {
-    expect(isWorkspaceChosen("nunca-visto")).toBe(false);
+    expect(hasWorkspaceChoice("nunca-visto")).toBe(false);
   });
 
   it("marca e reconhece a escolha", () => {
-    markWorkspaceChosen("t1");
-    expect(isWorkspaceChosen("t1")).toBe(true);
+    setWorkspaceChoice("t1", { kind: "existing", workspaceId: "ws-1" });
+    expect(hasWorkspaceChoice("t1")).toBe(true);
+    expect(getWorkspaceChoice("t1")).toEqual({
+      kind: "existing",
+      workspaceId: "ws-1",
+    });
   });
 
   it("a marcação expira após o TTL (5min)", () => {
     vi.useFakeTimers();
-    markWorkspaceChosen("t2");
-    expect(isWorkspaceChosen("t2")).toBe(true);
+    setWorkspaceChoice("t2", { kind: "create" });
+    expect(hasWorkspaceChoice("t2")).toBe(true);
     vi.advanceTimersByTime(5 * 60 * 1000 + 1);
-    expect(isWorkspaceChosen("t2")).toBe(false);
+    expect(hasWorkspaceChoice("t2")).toBe(false);
   });
 
   it("ids distintos não se misturam", () => {
-    markWorkspaceChosen("a");
-    expect(isWorkspaceChosen("a")).toBe(true);
-    expect(isWorkspaceChosen("b")).toBe(false);
+    setWorkspaceChoice("a", { kind: "create" });
+    expect(hasWorkspaceChoice("a")).toBe(true);
+    expect(hasWorkspaceChoice("b")).toBe(false);
   });
 
   it("mantém um identificador vazio de forma reativa", () => {
@@ -85,36 +101,58 @@ describe("workspace-choice-registry", () => {
       <WorkspaceChoiceProbe threadId="" testId="empty-state" />,
     );
     expect(view.getByTestId("empty-state").textContent).toBe("false");
-    act(() => markWorkspaceChosen(""));
+    act(() => setWorkspaceChoice("", { kind: "create" }));
     expect(view.getByTestId("empty-state").textContent).toBe("true");
-    act(() => clearWorkspaceChosen(""));
+    act(() => confirmWorkspaceChoice(""));
     expect(view.getByTestId("empty-state").textContent).toBe("false");
   });
 });
 
-describe("workspace-choice-registry — sinal de 'criar novo workspace'", () => {
-  it("marca e consome (one-shot); thread desconhecida não foi marcada (edge)", () => {
-    markCreateNewWorkspace("t-novo");
-    expect(consumeCreateNewWorkspace("t-novo")).toBe(true);
-    // consumido: a segunda leitura não encontra mais o sinal
-    expect(consumeCreateNewWorkspace("t-novo")).toBe(false);
-    // thread nunca marcada
-    expect(consumeCreateNewWorkspace("nunca-marcada")).toBe(false);
+describe("workspace-choice-registry — destino da conversa nova", () => {
+  it("mantém a intenção de criar até a confirmação do backend", () => {
+    setWorkspaceChoice("t-novo", { kind: "create" });
+    expect(getWorkspaceChoice("t-novo")).toEqual({ kind: "create" });
+    expect(hasWorkspaceChoice("t-novo")).toBe(true);
+    confirmWorkspaceChoice("t-novo");
+    expect(getWorkspaceChoice("t-novo")).toBeUndefined();
   });
 
   it("expira após o TTL (5min)", () => {
     vi.useFakeTimers();
-    markCreateNewWorkspace("t-expira");
+    setWorkspaceChoice("t-expira", { kind: "create" });
     vi.advanceTimersByTime(5 * 60 * 1000 + 1);
-    expect(consumeCreateNewWorkspace("t-expira")).toBe(false);
+    expect(getWorkspaceChoice("t-expira")).toBeUndefined();
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it("cancela a expiração quando o sinal é consumido", () => {
-    vi.useFakeTimers();
-    markCreateNewWorkspace("t-consumido");
-    expect(vi.getTimerCount()).toBe(1);
-    expect(consumeCreateNewWorkspace("t-consumido")).toBe(true);
-    expect(vi.getTimerCount()).toBe(0);
+  it("conserva escolha por conversa, sem alterar sessões não escolhidas", () => {
+    setWorkspaceChoice("t-confirmado", {
+      kind: "existing",
+      workspaceId: "ws-1",
+    });
+    expect(getWorkspaceChoice("t-confirmado")).toEqual({
+      kind: "existing",
+      workspaceId: "ws-1",
+    });
+    expect(getWorkspaceChoice("outra-thread")).toBeUndefined();
+  });
+
+  it("faz a escolha explícita prevalecer sobre o workspace global", () => {
+    expect(
+      workspaceIdForNewSession({ kind: "create" }, "ws-antigo", false),
+    ).toBeUndefined();
+    expect(
+      workspaceIdForNewSession(
+        { kind: "existing", workspaceId: "ws-escolhido" },
+        "ws-antigo",
+        false,
+      ),
+    ).toBe("ws-escolhido");
+    expect(workspaceIdForNewSession(undefined, "ws-ativo", false)).toBe(
+      "ws-ativo",
+    );
+    expect(
+      workspaceIdForNewSession(undefined, "ws-ativo", true),
+    ).toBeUndefined();
   });
 });

@@ -992,13 +992,6 @@
   },
   {
     "methods": [
-      "GET"
-    ],
-    "name": "get_journey_memory_journey_get",
-    "path": "/memory/journey"
-  },
-  {
-    "methods": [
       "DELETE",
       "GET",
       "PUT"
@@ -1422,6 +1415,7 @@
   },
   {
     "methods": [
+      "DELETE",
       "GET",
       "POST"
     ],

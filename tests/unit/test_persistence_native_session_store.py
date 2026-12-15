@@ -35,6 +35,31 @@ async def store(tmp_path: Path) -> AsyncIterator[SessionStore]:
 
 
 class TestCreateSession:
+    async def test_many_new_chats_share_the_single_writer_connection(
+        self, tmp_path: Path
+    ) -> None:
+        pool = AsyncConnectionPool(tmp_path / "concurrent-sessions.db", max_size=1)
+        await pool.open()
+        sessions = SessionStore(pool)
+        try:
+            await sessions.setup()
+            await asyncio.gather(
+                *(
+                    sessions.create_session(f"thread-{index}", user_id="alice")
+                    for index in range(24)
+                )
+            )
+            stored = await asyncio.gather(
+                *(
+                    sessions.get_session(f"thread-{index}", user_id="alice")
+                    for index in range(24)
+                )
+            )
+        finally:
+            await pool.close()
+
+        assert all(session is not None for session in stored)
+
     async def test_cria_sessao_com_campos_obrigatorios(
         self, store: SessionStore
     ) -> None:
@@ -84,31 +109,16 @@ class TestCreateSession:
 
 
 class TestContextReplayIdempotency:
-    async def test_projection_conflict_does_not_replace_original(
+    async def test_novo_schema_nao_cria_tabela_de_projecoes(
         self, store: SessionStore
     ) -> None:
-        await store.create_session("thread-projection", user_id="alice")
-        base: JsonObject = {
-            "projection_id": "projection-1",
-            "source_transcript_hash": "a" * 64,
-            "start_seq": 1,
-            "end_seq": 2,
-            "policy_version": "p1",
-            "content": {"text": "original"},
-        }
-        await store.save_context_projection("thread-projection", "run-1", base)
-        await store.save_context_projection("thread-projection", "run-1", base)
-        with pytest.raises(ValueError, match="conteúdo diferente"):
-            await store.save_context_projection(
-                "thread-projection",
-                "run-1",
-                {**base, "content": {"text": "alterado"}},
+        async with store._pool.acquire() as conn:
+            cur = await conn.execute(
+                "SELECT name FROM sqlite_master WHERE type = 'table' "
+                "AND name = 'context_projections'"
             )
-        projection = await store.get_latest_context_projection(
-            "thread-projection", source_transcript_hash="a" * 64
-        )
-        assert projection is not None
-        assert projection["content"] == {"text": "original"}
+
+            assert await cur.fetchone() is None
 
     async def test_checkpoint_conflict_does_not_replace_pending_tools(
         self, store: SessionStore
@@ -135,21 +145,11 @@ class TestContextReplayIdempotency:
         state = cast("dict[str, object]", checkpoint["state"])
         assert state["pending_tool_call_ids"] == ["t1"]
 
-    async def test_purge_context_records_remove_apenas_lote_antigo(
+    async def test_purge_context_checkpoints_remove_apenas_lote_antigo(
         self, store: SessionStore
     ) -> None:
         """Retention removes old rows without touching current context."""
         await store.create_session("thread-retention", user_id="alice")
-        await store.save_context_projection(
-            "thread-retention",
-            "run-old",
-            {"projection_id": "projection-old", "content": {"text": "old"}},
-        )
-        await store.save_context_projection(
-            "thread-retention",
-            "run-new",
-            {"projection_id": "projection-new", "content": {"text": "new"}},
-        )
         await store.save_context_checkpoint(
             "thread-retention",
             "run-old",
@@ -162,55 +162,24 @@ class TestContextReplayIdempotency:
         )
         async with store._pool.acquire() as conn:
             await conn.execute(
-                "UPDATE context_projections SET created_at = ? WHERE projection_id = ?",
-                ("2020-01-01T00:00:00+00:00", "projection-old"),
-            )
-            await conn.execute(
                 "UPDATE context_checkpoints SET created_at = ? WHERE checkpoint_id = ?",
                 ("2020-01-01T00:00:00+00:00", "checkpoint-old"),
             )
             await conn.commit()
 
-        purged = await store.purge_context_records("2021-01-01T00:00:00+00:00")
-        assert purged == {"projections": 1, "checkpoints": 1}
-        assert (
-            await store.get_latest_context_projection("thread-retention")
-        ) is not None
+        purged = await store.purge_context_checkpoints("2021-01-01T00:00:00+00:00")
+        assert purged == 1
         assert (
             await store.get_latest_context_checkpoint("thread-retention")
         ) is not None
 
-    async def test_purge_context_records_rejeita_limite_invalido(
+    async def test_purge_context_checkpoints_rejeita_limite_invalido(
         self, store: SessionStore
     ) -> None:
         with pytest.raises(ValueError, match="limit deve ser positivo"):
-            await store.purge_context_records("2021-01-01T00:00:00+00:00", limit=0)
+            await store.purge_context_checkpoints("2021-01-01T00:00:00+00:00", limit=0)
         with pytest.raises(ValueError, match="older_than não pode ser vazio"):
-            await store.purge_context_records("   ")
-
-    async def test_purge_context_records_nao_apaga_id_repetido_de_outro_thread(
-        self, store: SessionStore
-    ) -> None:
-        """A retenção deve excluir pela chave composta thread + id."""
-        await store.create_session("thread-old", user_id="alice")
-        await store.create_session("thread-new", user_id="alice")
-        projection: JsonObject = {"projection_id": "same-id", "content": {"text": "x"}}
-        await store.save_context_projection("thread-old", "run-old", projection)
-        await store.save_context_projection("thread-new", "run-new", projection)
-        async with store._pool.acquire() as conn:
-            await conn.execute(
-                "UPDATE context_projections SET created_at = ? "
-                "WHERE thread_id = ? AND projection_id = ?",
-                ("2020-01-01T00:00:00+00:00", "thread-old", "same-id"),
-            )
-            await conn.commit()
-
-        assert await store.purge_context_records("2021-01-01T00:00:00+00:00") == {
-            "projections": 1,
-            "checkpoints": 0,
-        }
-        assert await store.get_latest_context_projection("thread-old") is None
-        assert await store.get_latest_context_projection("thread-new") is not None
+            await store.purge_context_checkpoints("   ")
 
 
 class TestSessionRuns:
@@ -1114,44 +1083,6 @@ class TestForeignThreadIds:
         )
 
         assert foreign == set()
-
-
-class TestListActiveUserIds:
-    """``list_active_user_ids`` — usado pelo scheduler de consolidação de
-    memória pra saber quais usuários tiveram atividade recente."""
-
-    async def test_lista_apenas_usuarios_atualizados_desde_o_corte(
-        self, store: SessionStore
-    ) -> None:
-        await store.create_session("thread-recente", user_id="alice")
-        await store.create_session("thread-antiga", user_id="bob")
-        async with store._pool.acquire() as conn:
-            await conn.execute(
-                "UPDATE sessions SET updated_at = ? WHERE thread_id = ?",
-                ("2020-01-01T00:00:00", "thread-antiga"),
-            )
-            await conn.commit()
-
-        users = await store.list_active_user_ids("2025-01-01T00:00:00")
-
-        assert users == ["alice"]
-
-    async def test_sem_sessao_nenhuma_devolve_lista_vazia(
-        self, store: SessionStore
-    ) -> None:
-        """Erro/borda: banco vazio nunca lança, devolve lista vazia."""
-        assert await store.list_active_user_ids("2020-01-01T00:00:00") == []
-
-    async def test_dois_usuarios_ativos_aparecem_sem_duplicata(
-        self, store: SessionStore
-    ) -> None:
-        await store.create_session("thread-a", user_id="alice")
-        await store.create_session("thread-a2", user_id="alice")
-        await store.create_session("thread-b", user_id="bob")
-
-        users = await store.list_active_user_ids("2020-01-01T00:00:00")
-
-        assert sorted(users) == ["alice", "bob"]
 
 
 class TestLatestAssistantMessageId:

@@ -4,8 +4,8 @@ contrato SSE de produção — origem do stream de ``StreamChat``/``ResumeChat``
 ``EngineEvent`` pro schema Pydantic servido ao frontend.
 
 Efeitos colaterais do turno (checkpoint de rewind, persistência de conteúdo
-parcial no KV, gatilho do Remember, registro de delegação de subagente na
-aba Tarefas, streaming ao vivo da tool `terminal`, detecção de desconexão do
+parcial no KV, registro de delegação de subagente na aba Tarefas, streaming
+ao vivo da tool `terminal`, detecção de desconexão do
 cliente) são tratados aqui em cima do vocabulário nativo — a lógica de cada
 efeito em si vem de ``backend/api/adapters.py`` (mesmas funções, sem
 duplicar).
@@ -64,6 +64,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 _workspace_run_locks: dict[str, asyncio.Lock] = {}
 _active_run_tasks: dict[tuple[str, str], asyncio.Task[None]] = {}
+_run_update_tasks: set[asyncio.Task[None]] = set()
 
 
 def cancel_active_runs(thread_id: str) -> int:
@@ -453,6 +454,21 @@ async def _update_persisted_run(
         )
 
 
+def _schedule_run_update(
+    run_id: str,
+    *,
+    status: str,
+    partial_text: str | None = None,
+) -> None:
+    """Persiste estado transitório sem bloquear a entrega dos eventos SSE."""
+    task = asyncio.create_task(
+        _update_persisted_run(run_id, status=status, partial_text=partial_text),
+        name=f"persist-run-{status}-{run_id}",
+    )
+    _run_update_tasks.add(task)
+    task.add_done_callback(_run_update_tasks.discard)
+
+
 def stream_engine_events(
     run: Callable[[EventSink], Awaitable[str]],
     *,
@@ -474,7 +490,7 @@ def stream_engine_events(
     ``"noop"`` — este último quando um resume não tinha nada pendente).
 
     Os efeitos de fim-de-turno (checkpoint de rewind, limpar conteúdo
-    parcial do KV, gatilho do Remember) só disparam quando
+    parcial do KV) só disparam quando
     ``stopped_reason == "stop"`` — uma pausa HITL (aguardando aprovação)
     não é uma conclusão real de turno, então nenhum desses efeitos roda
     até o turno de fato terminar.
@@ -674,17 +690,6 @@ def stream_engine_events(
                             )
                         if workspace_id:
                             _schedule_turn_checkpoint(workspace_id, thread_id)
-                        from backend.services.remember_trigger import (
-                            schedule_remember,
-                        )
-
-                        try:
-                            schedule_remember(thread_id, user_id or "local")
-                        except Exception:
-                            logger.warning(
-                                "native_stream: falha ao agendar remember",
-                                exc_info=True,
-                            )
                 await queue.put(_SENTINEL)
 
         term_queue: asyncio.Queue[str] = asyncio.Queue()
@@ -794,12 +799,6 @@ def stream_engine_events(
                                                 thread_id,
                                                 {"run_id": str(uuid.uuid4())},
                                             )
-                                    from backend.services.remember_trigger import (
-                                        schedule_remember,
-                                    )
-
-                                    with contextlib.suppress(Exception):
-                                        schedule_remember(thread_id, user_id or "local")
                             finally:
                                 _release_workspace_lock()
                                 with contextlib.suppress(Exception):
@@ -865,7 +864,7 @@ def stream_engine_events(
                         )
                     if not content_started:
                         content_started = True
-                        await _update_persisted_run(
+                        _schedule_run_update(
                             resolved_run_id,
                             status="streaming",
                             partial_text=accumulated_partial_content,

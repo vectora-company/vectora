@@ -634,9 +634,9 @@ def _resolve_workspace_id(
 
     Com ``requested``, mantém a pasta escolhida pelo cliente. Sem ela, reusa o
     workspace ativo do usuário; só quando não há ativo registra o workspace
-    padrão da sessão em ``~/Documents/vectora/<thread_id>``. Degrada para
-    string vazia se a resolução falhar — nesse caso as tools usam o fallback
-    de diretório atual.
+    padrão dentro da pasta Documentos configurada pelo usuário. Falhas ao preparar
+    o workspace abortam a requisição, em vez de executar tools no diretório
+    atual sem o workspace escolhido.
 
     ``force_new`` — sinal explícito do cliente ("criar novo workspace para
     essa conversa" no modal de nova conversa, ver ``ChatConfig
@@ -652,8 +652,8 @@ def _resolve_workspace_id(
 
         if not force_new:
             # Reusa o workspace ativo do usuário em vez de registrar um por
-            # thread — caso contrário cada conversa cria um
-            # ~/Documents/vectora/<thread_id>, poluindo o seletor.
+            # thread — caso contrário cada conversa cria uma pasta de projeto,
+            # poluindo o seletor.
             active = workspace_registry.get_active(user_id)
             if active is not None:
                 return active.id
@@ -661,11 +661,14 @@ def _resolve_workspace_id(
         ws = workspace_registry.get_or_create_session_workspace(thread_id, user_id)
         workspace_registry.set_active(ws.id, user_id)
         return ws.id
-    except Exception:
-        logger.warning(
+    except Exception as error:
+        logger.exception(
             "api/chat: falha ao criar workspace de sessão para %s", thread_id
         )
-        return ""
+        raise HTTPException(
+            status_code=500,
+            detail="Não foi possível preparar o workspace da conversa.",
+        ) from error
 
 
 def _user_name_from_request(http_request: Request) -> str:
@@ -802,8 +805,8 @@ async def stream_chat(
         request.config.workspace_id = ""
         workspace_id = ""
     else:
-        # Resolve o workspace da sessão (cria o padrão em Documents/src/<id>
-        # quando o cliente não escolheu uma pasta) e fixa no config da request.
+        # Resolve o workspace da sessão (cria o padrão em Documentos quando o
+        # cliente não escolheu uma pasta) e fixa no config da request.
         workspace_id = _resolve_workspace_id(
             request.config.workspace_id,
             thread_id,

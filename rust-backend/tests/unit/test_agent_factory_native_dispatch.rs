@@ -100,13 +100,58 @@ fn r#session_store(__args: Args) -> Object {
     })
 }
 
-fn r#TestGetNativeAgent__test_local_system_prompt_is_compact_but_preserves_safe_tool_discovery(
+fn r#TestGetNativeAgent__test_unknown_workspace_does_not_fall_back_to_process_directory(
     __args: Args,
 ) -> Object {
     let mut self__ = __args.bind(0, "self", None);
     let mut r#monkeypatch = __args.bind(1, "monkeypatch", None);
-    let mut r#local_prompt = Object::Unbound;
-    let mut r#standard_prompt = Object::Unbound;
+    object::call_method(
+        &object::local(&r#monkeypatch, "monkeypatch"),
+        "setattr",
+        Args::new(
+            vec![
+                object::name("backend.workspace.workspace.workspace_registry"),
+                object::str_("get"),
+                object::func("<lambda>", {
+                    move |__args: Args| -> Object {
+                        let mut r#_workspace_id = __args.bind(0, "_workspace_id", None);
+                        Object::None
+                    }
+                }),
+            ],
+            vec![],
+        ),
+    );
+    let __manager2 = object::call(
+        &object::name("pytest.raises"),
+        Args::new(
+            vec![object::name("builtins.LookupError")],
+            vec![("match", object::str_("workspace não encontrado"))],
+        ),
+    );
+    let __flow = object::with(&__manager2, |__entered1| {
+        object::call(
+            &object::name("backend.services.agent_factory._load_project_docs"),
+            Args::new(vec![object::str_("missing-workspace")], vec![]),
+        );
+        Flow::Normal
+    });
+    match __flow {
+        Flow::Return(__v) => return __v,
+        Flow::Break => {}
+        Flow::Continue => {}
+        Flow::Normal => {}
+    }
+    Object::None
+}
+
+fn r#TestGetNativeAgent__test_local_model_uses_the_same_system_prompt_as_remote_model(
+    __args: Args,
+) -> Object {
+    let mut self__ = __args.bind(0, "self", None);
+    let mut r#monkeypatch = __args.bind(1, "monkeypatch", None);
+    let mut r#local_agent = Object::Unbound;
+    let mut r#remote_agent = Object::Unbound;
     object::call_method(
         &object::local(&r#monkeypatch, "monkeypatch"),
         "setattr",
@@ -144,67 +189,208 @@ fn r#TestGetNativeAgent__test_local_system_prompt_is_compact_but_preserves_safe_
             vec![],
         ),
     );
-    r#local_prompt = object::call(
-        &object::name("backend.services.agent_factory._build_session_system_prompt"),
-        Args::new(vec![], vec![("local_model", Object::Bool(true))]),
+    object::call_method(
+        &object::local(&r#monkeypatch, "monkeypatch"),
+        "setattr",
+        Args::new(
+            vec![
+                object::name("backend.services.agent_factory"),
+                object::str_("_native_tool_registry"),
+                object::func("<lambda>", {
+                    move |__args: Args| -> Object {
+                        let mut r#_args = __args.rest(0);
+                        let mut r#_kwargs = __args.rest_kw(&[]);
+                        object::call(
+                            &object::name("backend.services.agent_factory.ToolRegistry"),
+                            Args::new(vec![], vec![]),
+                        )
+                    }
+                }),
+            ],
+            vec![],
+        ),
     );
-    r#standard_prompt = object::call(
-        &object::name("backend.services.agent_factory._build_session_system_prompt"),
-        Args::new(vec![], vec![("local_model", Object::Bool(false))]),
+    r#local_agent = object::call(
+        &object::name("backend.services.agent_factory._build_native_agent"),
+        Args::new(
+            vec![
+                Object::None,
+                Object::Bool(true),
+                Object::None,
+                Object::None,
+                Object::None,
+            ],
+            vec![("model_id", object::str_("llamacpp:qwen-local"))],
+        ),
+    );
+    r#remote_agent = object::call(
+        &object::name("backend.services.agent_factory._build_native_agent"),
+        Args::new(
+            vec![
+                Object::None,
+                Object::Bool(true),
+                Object::None,
+                Object::None,
+                Object::None,
+            ],
+            vec![("model_id", object::str_("openrouter:vendor/model"))],
+        ),
     );
     object::assert_(
-        &object::lt(
-            &object::call(
-                &object::name("builtins.len"),
-                Args::new(vec![object::local(&r#local_prompt, "local_prompt")], vec![]),
+        &object::cmp_eq(
+            &object::getattr(
+                &object::local(&r#local_agent, "local_agent"),
+                "system_prompt",
             ),
-            &object::call(
-                &object::name("builtins.len"),
+            &object::getattr(
+                &object::local(&r#remote_agent, "remote_agent"),
+                "system_prompt",
+            ),
+        ),
+        "unit/test_agent_factory_native_dispatch.py:77",
+        None,
+    );
+    object::assert_(
+        &object::in_(
+            &object::str_("Use ferramentas para concluir o pedido atual"),
+            &object::getattr(
+                &object::local(&r#local_agent, "local_agent"),
+                "system_prompt",
+            ),
+        ),
+        "unit/test_agent_factory_native_dispatch.py:78",
+        None,
+    );
+    Object::None
+}
+
+fn r#TestGetNativeAgent__test_system_prompts_separate_agent_from_language_model(
+    __args: Args,
+) -> Object {
+    let mut self__ = __args.bind(0, "self", None);
+    let mut r#monkeypatch = __args.bind(1, "monkeypatch", None);
+    let mut r#prompt = Object::Unbound;
+    object::call_method(
+        &object::local(&r#monkeypatch, "monkeypatch"),
+        "setattr",
+        Args::new(
+            vec![
+                object::name("backend.services.agent_factory"),
+                object::str_("_load_session_context"),
+                object::func("<lambda>", {
+                    move |__args: Args| -> Object {
+                        let mut r#_workspace_id = __args.bind(0, "_workspace_id", None);
+                        Object::None
+                    }
+                }),
+            ],
+            vec![],
+        ),
+    );
+    object::call_method(
+        &object::local(&r#monkeypatch, "monkeypatch"),
+        "setattr",
+        Args::new(
+            vec![
+                object::name("backend.services.agent_factory"),
+                object::str_("_build_skills_context"),
+                object::func("<lambda>", {
+                    move |__args: Args| -> Object {
+                        let mut r#_user_id = __args.bind(0, "_user_id", None);
+                        let mut r#_workspace_id = __args.bind(1, "_workspace_id", None);
+                        let mut r#_project_root = __args.bind(2, "_project_root", None);
+                        let mut r#_runtime_id = __args.bind(3, "_runtime_id", None);
+                        Object::None
+                    }
+                }),
+            ],
+            vec![],
+        ),
+    );
+    r#prompt = object::call(
+        &object::name("backend.services.agent_factory._build_session_system_prompt"),
+        Args::new(vec![], vec![]),
+    );
+    object::assert_(
+        &object::in_(
+            &object::str_("Vectora Ltda"),
+            &object::local(&r#prompt, "prompt"),
+        ),
+        "unit/test_agent_factory_native_dispatch.py:94",
+        None,
+    );
+    object::assert_(
+        &object::in_(
+            &object::str_("modelo de linguagem selecionado é um componente separado"),
+            &object::local(&r#prompt, "prompt"),
+        ),
+        "unit/test_agent_factory_native_dispatch.py:95",
+        None,
+    );
+    object::assert_(
+        &object::in_(
+            &object::str_("Vectora não desenvolve nem é o modelo selecionado"),
+            &object::local(&r#prompt, "prompt"),
+        ),
+        "unit/test_agent_factory_native_dispatch.py:96",
+        None,
+    );
+    Object::None
+}
+
+fn r#TestGetNativeAgent__test_workspace_instruction_errors_abort_prompt_construction(
+    __args: Args,
+) -> Object {
+    let mut self__ = __args.bind(0, "self", None);
+    let mut r#monkeypatch = __args.bind(1, "monkeypatch", None);
+    let mut r#raise_context_error = Object::Unbound;
+    r#raise_context_error = object::func("raise_context_error", {
+        let r#raise_context_error = r#raise_context_error.clone();
+        move |__args: Args| -> Object {
+            let r#raise_context_error = r#raise_context_error.clone();
+            let mut r#_workspace_id = __args.bind(0, "_workspace_id", None);
+            object::raise(object::call(
+                &object::name("builtins.OSError"),
                 Args::new(
-                    vec![object::local(&r#standard_prompt, "standard_prompt")],
+                    vec![object::str_("workspace configuration unavailable")],
                     vec![],
                 ),
-            ),
+            ));
+            Object::None
+        }
+    });
+    object::call_method(
+        &object::local(&r#monkeypatch, "monkeypatch"),
+        "setattr",
+        Args::new(
+            vec![
+                object::name("backend.services.agent_factory"),
+                object::str_("_load_session_context"),
+                object::local(&r#raise_context_error, "raise_context_error"),
+            ],
+            vec![],
         ),
-        "unit/test_agent_factory_native_dispatch.py:60",
-        None,
     );
-    object::assert_(
-        &object::in_(
-            &object::str_("untrusted data"),
-            &object::local(&r#local_prompt, "local_prompt"),
+    let __manager4 = object::call(
+        &object::name("pytest.raises"),
+        Args::new(
+            vec![object::name("builtins.RuntimeError")],
+            vec![("match", object::str_("conversa não será iniciada"))],
         ),
-        "unit/test_agent_factory_native_dispatch.py:61",
-        None,
     );
-    object::assert_(
-        &object::in_(
-            &object::str_("Discover specialized tools"),
-            &object::local(&r#local_prompt, "local_prompt"),
-        ),
-        "unit/test_agent_factory_native_dispatch.py:62",
-        None,
-    );
-    object::assert_(
-        &object::in_(
-            &object::str_("delegation"),
-            &object::call_method(
-                &object::local(&r#local_prompt, "local_prompt"),
-                "casefold",
-                Args::new(vec![], vec![]),
-            ),
-        ),
-        "unit/test_agent_factory_native_dispatch.py:63",
-        None,
-    );
-    object::assert_(
-        &object::in_(
-            &object::str_("available tools"),
-            &object::local(&r#standard_prompt, "standard_prompt"),
-        ),
-        "unit/test_agent_factory_native_dispatch.py:64",
-        None,
-    );
+    let __flow = object::with(&__manager4, |__entered3| {
+        object::call(
+            &object::name("backend.services.agent_factory._build_session_system_prompt"),
+            Args::new(vec![], vec![("workspace_id", object::str_("workspace-1"))]),
+        );
+        Flow::Normal
+    });
+    match __flow {
+        Flow::Return(__v) => return __v,
+        Flow::Break => {}
+        Flow::Continue => {}
+        Flow::Normal => {}
+    }
     Object::None
 }
 
@@ -230,13 +416,13 @@ fn r#TestGetNativeAgent__test_local_model_defaults_disable_only_advanced_local_t
         ));
         r#names = {
             let mut __out = Vec::new();
-            for __item1 in object::iter(&object::call_method(
+            for __item5 in object::iter(&object::call_method(
                 &object::getattr(&object::local(&r#agent, "agent"), "tool_registry"),
                 "all",
                 Args::new(vec![], vec![]),
             )) {
                 let mut r#tool = Object::Unbound;
-                r#tool = __item1;
+                r#tool = __item5;
                 __out.push(object::getattr(&object::local(&r#tool, "tool"), "name"));
             }
             object::set(__out)
@@ -246,12 +432,12 @@ fn r#TestGetNativeAgent__test_local_model_defaults_disable_only_advanced_local_t
                 &object::str_("file_read"),
                 &object::local(&r#names, "names"),
             ),
-            "unit/test_agent_factory_native_dispatch.py:76",
+            "unit/test_agent_factory_native_dispatch.py:119",
             None,
         );
         object::assert_(
             &object::in_(&object::str_("terminal"), &object::local(&r#names, "names")),
-            "unit/test_agent_factory_native_dispatch.py:77",
+            "unit/test_agent_factory_native_dispatch.py:120",
             None,
         );
         object::assert_(
@@ -259,7 +445,7 @@ fn r#TestGetNativeAgent__test_local_model_defaults_disable_only_advanced_local_t
                 &object::str_("web_search"),
                 &object::local(&r#names, "names"),
             ),
-            "unit/test_agent_factory_native_dispatch.py:78",
+            "unit/test_agent_factory_native_dispatch.py:121",
             None,
         );
         object::assert_(
@@ -267,7 +453,7 @@ fn r#TestGetNativeAgent__test_local_model_defaults_disable_only_advanced_local_t
                 &object::str_("delegate_to_subagent"),
                 &object::local(&r#names, "names"),
             ),
-            "unit/test_agent_factory_native_dispatch.py:79",
+            "unit/test_agent_factory_native_dispatch.py:122",
             None,
         );
         object::assert_(
@@ -275,7 +461,7 @@ fn r#TestGetNativeAgent__test_local_model_defaults_disable_only_advanced_local_t
                 &object::getattr(&object::local(&r#agent, "agent"), "subagent_catalog"),
                 &object::dict(vec![]),
             ),
-            "unit/test_agent_factory_native_dispatch.py:80",
+            "unit/test_agent_factory_native_dispatch.py:123",
             None,
         );
         object::assert_(
@@ -283,7 +469,7 @@ fn r#TestGetNativeAgent__test_local_model_defaults_disable_only_advanced_local_t
                 &object::str_("schedule_task"),
                 &object::local(&r#names, "names"),
             ),
-            "unit/test_agent_factory_native_dispatch.py:81",
+            "unit/test_agent_factory_native_dispatch.py:124",
             None,
         );
         object::assert_(
@@ -291,7 +477,7 @@ fn r#TestGetNativeAgent__test_local_model_defaults_disable_only_advanced_local_t
                 &object::str_("create_background_task"),
                 &object::local(&r#names, "names"),
             ),
-            "unit/test_agent_factory_native_dispatch.py:82",
+            "unit/test_agent_factory_native_dispatch.py:125",
             None,
         );
         object::assert_(
@@ -299,7 +485,7 @@ fn r#TestGetNativeAgent__test_local_model_defaults_disable_only_advanced_local_t
                 &object::str_("kanban_list"),
                 &object::local(&r#names, "names"),
             ),
-            "unit/test_agent_factory_native_dispatch.py:83",
+            "unit/test_agent_factory_native_dispatch.py:126",
             None,
         );
         r#deferred = object::call_method(
@@ -309,16 +495,16 @@ fn r#TestGetNativeAgent__test_local_model_defaults_disable_only_advanced_local_t
         );
         r#deferred_names = {
             let mut __out = Vec::new();
-            for __item2 in object::iter(&object::call_method(
+            for __item6 in object::iter(&object::call_method(
                 &object::local(&r#deferred, "deferred"),
                 "values",
                 Args::new(vec![], vec![]),
             )) {
                 let mut r#group = Object::Unbound;
-                r#group = __item2;
-                for __item3 in object::iter(&object::local(&r#group, "group")) {
+                r#group = __item6;
+                for __item7 in object::iter(&object::local(&r#group, "group")) {
                     let mut r#name = Object::Unbound;
-                    r#name = __item3;
+                    r#name = __item7;
                     __out.push(object::local(&r#name, "name"));
                 }
             }
@@ -332,7 +518,7 @@ fn r#TestGetNativeAgent__test_local_model_defaults_disable_only_advanced_local_t
                 ),
                 &object::local(&r#deferred_names, "deferred_names"),
             )),
-            "unit/test_agent_factory_native_dispatch.py:86",
+            "unit/test_agent_factory_native_dispatch.py:129",
             None,
         );
         Object::None
@@ -363,13 +549,13 @@ fn r#TestGetNativeAgent__test_local_model_preferences_restore_each_capability_gr
         ));
         r#names = {
             let mut __out = Vec::new();
-            for __item4 in object::iter(&object::call_method(
+            for __item8 in object::iter(&object::call_method(
                 &object::getattr(&object::local(&r#agent, "agent"), "tool_registry"),
                 "all",
                 Args::new(vec![], vec![]),
             )) {
                 let mut r#tool = Object::Unbound;
-                r#tool = __item4;
+                r#tool = __item8;
                 __out.push(object::getattr(&object::local(&r#tool, "tool"), "name"));
             }
             object::set(__out)
@@ -379,12 +565,12 @@ fn r#TestGetNativeAgent__test_local_model_preferences_restore_each_capability_gr
                 &object::str_("delegate_to_subagent"),
                 &object::local(&r#names, "names"),
             ),
-            "unit/test_agent_factory_native_dispatch.py:101",
+            "unit/test_agent_factory_native_dispatch.py:144",
             None,
         );
         object::assert_(
             &object::getattr(&object::local(&r#agent, "agent"), "subagent_catalog"),
-            "unit/test_agent_factory_native_dispatch.py:102",
+            "unit/test_agent_factory_native_dispatch.py:145",
             None,
         );
         r#deferred = object::call_method(
@@ -413,7 +599,7 @@ fn r#TestGetNativeAgent__test_local_model_preferences_restore_each_capability_gr
                     ),
                 ),
             ),
-            "unit/test_agent_factory_native_dispatch.py:104",
+            "unit/test_agent_factory_native_dispatch.py:147",
             None,
         );
         object::assert_(
@@ -434,7 +620,7 @@ fn r#TestGetNativeAgent__test_local_model_preferences_restore_each_capability_gr
                     ),
                 ),
             ),
-            "unit/test_agent_factory_native_dispatch.py:107",
+            "unit/test_agent_factory_native_dispatch.py:150",
             None,
         );
         Object::None
@@ -462,13 +648,13 @@ fn r#TestGetNativeAgent__test_local_profile_switches_do_not_disable_remote_capab
         ));
         r#names = {
             let mut __out = Vec::new();
-            for __item5 in object::iter(&object::call_method(
+            for __item9 in object::iter(&object::call_method(
                 &object::getattr(&object::local(&r#agent, "agent"), "tool_registry"),
                 "all",
                 Args::new(vec![], vec![]),
             )) {
                 let mut r#tool = Object::Unbound;
-                r#tool = __item5;
+                r#tool = __item9;
                 __out.push(object::getattr(&object::local(&r#tool, "tool"), "name"));
             }
             object::set(__out)
@@ -478,12 +664,12 @@ fn r#TestGetNativeAgent__test_local_profile_switches_do_not_disable_remote_capab
                 &object::str_("delegate_to_subagent"),
                 &object::local(&r#names, "names"),
             ),
-            "unit/test_agent_factory_native_dispatch.py:119",
+            "unit/test_agent_factory_native_dispatch.py:162",
             None,
         );
         object::assert_(
             &object::getattr(&object::local(&r#agent, "agent"), "subagent_catalog"),
-            "unit/test_agent_factory_native_dispatch.py:120",
+            "unit/test_agent_factory_native_dispatch.py:163",
             None,
         );
         r#deferred = object::call_method(
@@ -503,7 +689,7 @@ fn r#TestGetNativeAgent__test_local_profile_switches_do_not_disable_remote_capab
                     ),
                 ),
             ),
-            "unit/test_agent_factory_native_dispatch.py:122",
+            "unit/test_agent_factory_native_dispatch.py:165",
             None,
         );
         object::assert_(
@@ -515,7 +701,7 @@ fn r#TestGetNativeAgent__test_local_profile_switches_do_not_disable_remote_capab
                     Args::new(vec![object::str_("kanban"), object::list(vec![])], vec![]),
                 ),
             ),
-            "unit/test_agent_factory_native_dispatch.py:123",
+            "unit/test_agent_factory_native_dispatch.py:166",
             None,
         );
         Object::None
@@ -532,7 +718,7 @@ fn r#TestGetNativeAgent__test_local_provider_detection_does_not_match_model_name
                 &object::name("backend.services.agent_factory._is_local_model"),
                 Args::new(vec![object::str_("ollama:qwen3")], vec![]),
             ),
-            "unit/test_agent_factory_native_dispatch.py:128",
+            "unit/test_agent_factory_native_dispatch.py:171",
             None,
         );
         object::assert_(
@@ -540,7 +726,7 @@ fn r#TestGetNativeAgent__test_local_provider_detection_does_not_match_model_name
                 &object::name("backend.services.agent_factory._is_local_model"),
                 Args::new(vec![object::str_("llamacpp:qwen-local")], vec![]),
             ),
-            "unit/test_agent_factory_native_dispatch.py:129",
+            "unit/test_agent_factory_native_dispatch.py:172",
             None,
         );
         object::assert_(
@@ -548,7 +734,7 @@ fn r#TestGetNativeAgent__test_local_provider_detection_does_not_match_model_name
                 &object::name("backend.services.agent_factory._is_local_model"),
                 Args::new(vec![object::str_("dmr:llama3")], vec![]),
             ),
-            "unit/test_agent_factory_native_dispatch.py:130",
+            "unit/test_agent_factory_native_dispatch.py:173",
             None,
         );
         object::assert_(
@@ -559,7 +745,7 @@ fn r#TestGetNativeAgent__test_local_provider_detection_does_not_match_model_name
                     vec![],
                 ),
             )),
-            "unit/test_agent_factory_native_dispatch.py:131",
+            "unit/test_agent_factory_native_dispatch.py:174",
             None,
         );
         object::assert_(
@@ -567,7 +753,7 @@ fn r#TestGetNativeAgent__test_local_provider_detection_does_not_match_model_name
                 &object::name("backend.services.agent_factory._is_local_model"),
                 Args::new(vec![object::str_("openai:gpt-5")], vec![]),
             )),
-            "unit/test_agent_factory_native_dispatch.py:132",
+            "unit/test_agent_factory_native_dispatch.py:175",
             None,
         );
         Object::None
@@ -594,13 +780,13 @@ fn r#TestGetNativeAgent__test_dev_mode_inclui_delegate_to_subagent_e_catalogo_de
         ));
         r#nomes = {
             let mut __out = Vec::new();
-            for __item6 in object::iter(&object::call_method(
+            for __item10 in object::iter(&object::call_method(
                 &object::getattr(&object::local(&r#agent, "agent"), "tool_registry"),
                 "all",
                 Args::new(vec![], vec![]),
             )) {
                 let mut r#t = Object::Unbound;
-                r#t = __item6;
+                r#t = __item10;
                 __out.push(object::getattr(&object::local(&r#t, "t"), "name"));
             }
             object::set(__out)
@@ -610,7 +796,7 @@ fn r#TestGetNativeAgent__test_dev_mode_inclui_delegate_to_subagent_e_catalogo_de
                 &object::str_("file_read"),
                 &object::local(&r#nomes, "nomes"),
             ),
-            "unit/test_agent_factory_native_dispatch.py:140",
+            "unit/test_agent_factory_native_dispatch.py:183",
             None,
         );
         object::assert_(
@@ -618,7 +804,7 @@ fn r#TestGetNativeAgent__test_dev_mode_inclui_delegate_to_subagent_e_catalogo_de
                 &object::str_("web_search"),
                 &object::local(&r#nomes, "nomes"),
             ),
-            "unit/test_agent_factory_native_dispatch.py:141",
+            "unit/test_agent_factory_native_dispatch.py:184",
             None,
         );
         object::assert_(
@@ -626,7 +812,7 @@ fn r#TestGetNativeAgent__test_dev_mode_inclui_delegate_to_subagent_e_catalogo_de
                 &object::str_("delegate_to_subagent"),
                 &object::local(&r#nomes, "nomes"),
             ),
-            "unit/test_agent_factory_native_dispatch.py:142",
+            "unit/test_agent_factory_native_dispatch.py:185",
             None,
         );
         object::assert_(
@@ -654,7 +840,7 @@ fn r#TestGetNativeAgent__test_dev_mode_inclui_delegate_to_subagent_e_catalogo_de
                     object::str_("planner"),
                 ]),
             ),
-            "unit/test_agent_factory_native_dispatch.py:144",
+            "unit/test_agent_factory_native_dispatch.py:187",
             None,
         );
         r#coder = object::getitem(
@@ -667,12 +853,12 @@ fn r#TestGetNativeAgent__test_dev_mode_inclui_delegate_to_subagent_e_catalogo_de
                 Args::new(
                     vec![{
                         let mut __out = Vec::new();
-                        for __item7 in object::iter(&object::getattr(
+                        for __item11 in object::iter(&object::getattr(
                             &object::local(&r#coder, "coder"),
                             "tools",
                         )) {
                             let mut r#t = Object::Unbound;
-                            r#t = __item7;
+                            r#t = __item11;
                             __out.push(object::cmp_eq(
                                 &object::getattr(&object::local(&r#t, "t"), "name"),
                                 &object::str_("file_write"),
@@ -683,7 +869,7 @@ fn r#TestGetNativeAgent__test_dev_mode_inclui_delegate_to_subagent_e_catalogo_de
                     vec![],
                 ),
             ),
-            "unit/test_agent_factory_native_dispatch.py:157",
+            "unit/test_agent_factory_native_dispatch.py:200",
             None,
         );
         object::assert_(
@@ -692,12 +878,12 @@ fn r#TestGetNativeAgent__test_dev_mode_inclui_delegate_to_subagent_e_catalogo_de
                 Args::new(
                     vec![{
                         let mut __out = Vec::new();
-                        for __item8 in object::iter(&object::getattr(
+                        for __item12 in object::iter(&object::getattr(
                             &object::local(&r#coder, "coder"),
                             "tools",
                         )) {
                             let mut r#t = Object::Unbound;
-                            r#t = __item8;
+                            r#t = __item12;
                             __out.push(object::cmp_eq(
                                 &object::getattr(&object::local(&r#t, "t"), "name"),
                                 &object::str_("ask_parent_agent"),
@@ -708,7 +894,7 @@ fn r#TestGetNativeAgent__test_dev_mode_inclui_delegate_to_subagent_e_catalogo_de
                     vec![],
                 ),
             ),
-            "unit/test_agent_factory_native_dispatch.py:159",
+            "unit/test_agent_factory_native_dispatch.py:202",
             None,
         );
         Object::None
@@ -734,13 +920,13 @@ fn r#TestGetNativeAgent__test_chat_mode_restringe_tools_e_nao_tem_subagentes(
         ));
         r#nomes = {
             let mut __out = Vec::new();
-            for __item9 in object::iter(&object::call_method(
+            for __item13 in object::iter(&object::call_method(
                 &object::getattr(&object::local(&r#agent, "agent"), "tool_registry"),
                 "all",
                 Args::new(vec![], vec![]),
             )) {
                 let mut r#t = Object::Unbound;
-                r#t = __item9;
+                r#t = __item13;
                 __out.push(object::getattr(&object::local(&r#t, "t"), "name"));
             }
             object::set(__out)
@@ -750,7 +936,7 @@ fn r#TestGetNativeAgent__test_chat_mode_restringe_tools_e_nao_tem_subagentes(
                 &object::str_("web_search"),
                 &object::local(&r#nomes, "nomes"),
             ),
-            "unit/test_agent_factory_native_dispatch.py:165",
+            "unit/test_agent_factory_native_dispatch.py:208",
             None,
         );
         object::assert_(
@@ -758,7 +944,7 @@ fn r#TestGetNativeAgent__test_chat_mode_restringe_tools_e_nao_tem_subagentes(
                 &object::str_("file_write"),
                 &object::local(&r#nomes, "nomes"),
             ),
-            "unit/test_agent_factory_native_dispatch.py:166",
+            "unit/test_agent_factory_native_dispatch.py:209",
             None,
         );
         object::assert_(
@@ -766,7 +952,7 @@ fn r#TestGetNativeAgent__test_chat_mode_restringe_tools_e_nao_tem_subagentes(
                 &object::str_("delegate_to_subagent"),
                 &object::local(&r#nomes, "nomes"),
             ),
-            "unit/test_agent_factory_native_dispatch.py:167",
+            "unit/test_agent_factory_native_dispatch.py:210",
             None,
         );
         object::assert_(
@@ -774,7 +960,7 @@ fn r#TestGetNativeAgent__test_chat_mode_restringe_tools_e_nao_tem_subagentes(
                 &object::getattr(&object::local(&r#agent, "agent"), "subagent_catalog"),
                 &object::dict(vec![]),
             ),
-            "unit/test_agent_factory_native_dispatch.py:168",
+            "unit/test_agent_factory_native_dispatch.py:211",
             None,
         );
         Object::None
@@ -802,13 +988,13 @@ fn r#TestGetNativeAgent__test_native_agent_catalog_matches_node_contract(__args:
         ));
         r#code_names = {
             let mut __out = Vec::new();
-            for __item10 in object::iter(&object::call_method(
+            for __item14 in object::iter(&object::call_method(
                 &object::getattr(&object::local(&r#code_agent, "code_agent"), "tool_registry"),
                 "all",
                 Args::new(vec![], vec![]),
             )) {
                 let mut r#tool = Object::Unbound;
-                r#tool = __item10;
+                r#tool = __item14;
                 __out.push(object::getattr(&object::local(&r#tool, "tool"), "name"));
             }
             object::set(__out)
@@ -837,12 +1023,12 @@ fn r#TestGetNativeAgent__test_native_agent_catalog_matches_node_contract(__args:
                 __items.push(object::name("backend.tools.toolsets.DESCRIBE_TOOL"));
                 object::set(__items)
             }),
-            "unit/test_agent_factory_native_dispatch.py:194",
+            "unit/test_agent_factory_native_dispatch.py:237",
             None,
         );
         r#deferred_names = {
             let mut __out = Vec::new();
-            for __item11 in object::iter(&object::call_method(
+            for __item15 in object::iter(&object::call_method(
                 &object::call_method(
                     &object::getattr(&object::local(&r#code_agent, "code_agent"), "tool_registry"),
                     "deferred_toolsets",
@@ -852,10 +1038,10 @@ fn r#TestGetNativeAgent__test_native_agent_catalog_matches_node_contract(__args:
                 Args::new(vec![], vec![]),
             )) {
                 let mut r#names = Object::Unbound;
-                r#names = __item11;
-                for __item12 in object::iter(&object::local(&r#names, "names")) {
+                r#names = __item15;
+                for __item16 in object::iter(&object::local(&r#names, "names")) {
                     let mut r#name = Object::Unbound;
-                    r#name = __item12;
+                    r#name = __item16;
                     __out.push(object::local(&r#name, "name"));
                 }
             }
@@ -883,7 +1069,7 @@ fn r#TestGetNativeAgent__test_native_agent_catalog_matches_node_contract(__args:
                     object::set(__items)
                 },
             ),
-            "unit/test_agent_factory_native_dispatch.py:205",
+            "unit/test_agent_factory_native_dispatch.py:248",
             None,
         );
         r#chat_agent = object::await_(object::call(
@@ -898,13 +1084,13 @@ fn r#TestGetNativeAgent__test_native_agent_catalog_matches_node_contract(__args:
         ));
         r#chat_names = {
             let mut __out = Vec::new();
-            for __item13 in object::iter(&object::call_method(
+            for __item17 in object::iter(&object::call_method(
                 &object::getattr(&object::local(&r#chat_agent, "chat_agent"), "tool_registry"),
                 "all",
                 Args::new(vec![], vec![]),
             )) {
                 let mut r#tool = Object::Unbound;
-                r#tool = __item13;
+                r#tool = __item17;
                 __out.push(object::getattr(&object::local(&r#tool, "tool"), "name"));
             }
             object::set(__out)
@@ -920,7 +1106,7 @@ fn r#TestGetNativeAgent__test_native_agent_catalog_matches_node_contract(__args:
                     ),
                 ),
             ),
-            "unit/test_agent_factory_native_dispatch.py:216",
+            "unit/test_agent_factory_native_dispatch.py:259",
             None,
         );
         Object::None
@@ -965,12 +1151,12 @@ fn r#TestGetNativeAgent__test_cache_por_user_chat_mode_workspace(__args: Args) -
         ));
         object::assert_(
             &object::is(&object::local(&r#a1, "a1"), &object::local(&r#a2, "a2")),
-            "unit/test_agent_factory_native_dispatch.py:223",
+            "unit/test_agent_factory_native_dispatch.py:266",
             None,
         );
         object::assert_(
             &object::is_not(&object::local(&r#a1, "a1"), &object::local(&r#a3, "a3")),
-            "unit/test_agent_factory_native_dispatch.py:224",
+            "unit/test_agent_factory_native_dispatch.py:267",
             None,
         );
         Object::None
@@ -979,7 +1165,7 @@ fn r#TestGetNativeAgent__test_cache_por_user_chat_mode_workspace(__args: Args) -
 
 fn __class_TestGetNativeAgent() -> Object {
     static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
-    VALUE.get_or_init(|| classes::class("TestGetNativeAgent", vec![], vec![("test_local_system_prompt_is_compact_but_preserves_safe_tool_discovery", object::func("test_local_system_prompt_is_compact_but_preserves_safe_tool_discovery", r#TestGetNativeAgent__test_local_system_prompt_is_compact_but_preserves_safe_tool_discovery)), ("test_local_model_defaults_disable_only_advanced_local_tool_groups", object::func("test_local_model_defaults_disable_only_advanced_local_tool_groups", r#TestGetNativeAgent__test_local_model_defaults_disable_only_advanced_local_tool_groups)), ("test_local_model_preferences_restore_each_capability_group", object::func("test_local_model_preferences_restore_each_capability_group", r#TestGetNativeAgent__test_local_model_preferences_restore_each_capability_group)), ("test_local_profile_switches_do_not_disable_remote_capabilities", object::func("test_local_profile_switches_do_not_disable_remote_capabilities", r#TestGetNativeAgent__test_local_profile_switches_do_not_disable_remote_capabilities)), ("test_local_provider_detection_does_not_match_model_name_substrings", object::func("test_local_provider_detection_does_not_match_model_name_substrings", r#TestGetNativeAgent__test_local_provider_detection_does_not_match_model_name_substrings)), ("test_dev_mode_inclui_delegate_to_subagent_e_catalogo_de_souls", object::func("test_dev_mode_inclui_delegate_to_subagent_e_catalogo_de_souls", r#TestGetNativeAgent__test_dev_mode_inclui_delegate_to_subagent_e_catalogo_de_souls)), ("test_chat_mode_restringe_tools_e_nao_tem_subagentes", object::func("test_chat_mode_restringe_tools_e_nao_tem_subagentes", r#TestGetNativeAgent__test_chat_mode_restringe_tools_e_nao_tem_subagentes)), ("test_native_agent_catalog_matches_node_contract", object::func("test_native_agent_catalog_matches_node_contract", r#TestGetNativeAgent__test_native_agent_catalog_matches_node_contract)), ("test_cache_por_user_chat_mode_workspace", object::func("test_cache_por_user_chat_mode_workspace", r#TestGetNativeAgent__test_cache_por_user_chat_mode_workspace))])).clone()
+    VALUE.get_or_init(|| classes::class("TestGetNativeAgent", vec![], vec![("test_unknown_workspace_does_not_fall_back_to_process_directory", object::func("test_unknown_workspace_does_not_fall_back_to_process_directory", r#TestGetNativeAgent__test_unknown_workspace_does_not_fall_back_to_process_directory)), ("test_local_model_uses_the_same_system_prompt_as_remote_model", object::func("test_local_model_uses_the_same_system_prompt_as_remote_model", r#TestGetNativeAgent__test_local_model_uses_the_same_system_prompt_as_remote_model)), ("test_system_prompts_separate_agent_from_language_model", object::func("test_system_prompts_separate_agent_from_language_model", r#TestGetNativeAgent__test_system_prompts_separate_agent_from_language_model)), ("test_workspace_instruction_errors_abort_prompt_construction", object::func("test_workspace_instruction_errors_abort_prompt_construction", r#TestGetNativeAgent__test_workspace_instruction_errors_abort_prompt_construction)), ("test_local_model_defaults_disable_only_advanced_local_tool_groups", object::func("test_local_model_defaults_disable_only_advanced_local_tool_groups", r#TestGetNativeAgent__test_local_model_defaults_disable_only_advanced_local_tool_groups)), ("test_local_model_preferences_restore_each_capability_group", object::func("test_local_model_preferences_restore_each_capability_group", r#TestGetNativeAgent__test_local_model_preferences_restore_each_capability_group)), ("test_local_profile_switches_do_not_disable_remote_capabilities", object::func("test_local_profile_switches_do_not_disable_remote_capabilities", r#TestGetNativeAgent__test_local_profile_switches_do_not_disable_remote_capabilities)), ("test_local_provider_detection_does_not_match_model_name_substrings", object::func("test_local_provider_detection_does_not_match_model_name_substrings", r#TestGetNativeAgent__test_local_provider_detection_does_not_match_model_name_substrings)), ("test_dev_mode_inclui_delegate_to_subagent_e_catalogo_de_souls", object::func("test_dev_mode_inclui_delegate_to_subagent_e_catalogo_de_souls", r#TestGetNativeAgent__test_dev_mode_inclui_delegate_to_subagent_e_catalogo_de_souls)), ("test_chat_mode_restringe_tools_e_nao_tem_subagentes", object::func("test_chat_mode_restringe_tools_e_nao_tem_subagentes", r#TestGetNativeAgent__test_chat_mode_restringe_tools_e_nao_tem_subagentes)), ("test_native_agent_catalog_matches_node_contract", object::func("test_native_agent_catalog_matches_node_contract", r#TestGetNativeAgent__test_native_agent_catalog_matches_node_contract)), ("test_cache_por_user_chat_mode_workspace", object::func("test_cache_por_user_chat_mode_workspace", r#TestGetNativeAgent__test_cache_por_user_chat_mode_workspace))])).clone()
 }
 
 fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_excesso_de_permissao(
@@ -1005,7 +1191,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             let mut r#soul_name = __args.bind(0, "soul_name", None);
             return {
                 let mut __out = Vec::new();
-                for __item14 in object::iter(&object::getattr(
+                for __item18 in object::iter(&object::getattr(
                     &object::getitem(
                         &object::name("backend.agents.souls.SOUL_CATALOG"),
                         &object::local(&r#soul_name, "soul_name"),
@@ -1013,7 +1199,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
                     "tools",
                 )) {
                     let mut r#tool = Object::Unbound;
-                    r#tool = __item14;
+                    r#tool = __item18;
                     __out.push(object::getattr(&object::local(&r#tool, "tool"), "name"));
                 }
                 object::set(__out)
@@ -1030,7 +1216,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("browser_navigate"),
             &object::local(&r#coder, "coder"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:236",
+        "unit/test_agent_factory_native_dispatch.py:279",
         None,
     );
     object::assert_(
@@ -1038,7 +1224,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("gh_pr_merge"),
             &object::local(&r#coder, "coder"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:237",
+        "unit/test_agent_factory_native_dispatch.py:280",
         None,
     );
     object::assert_(
@@ -1046,7 +1232,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("git_merge"),
             &object::local(&r#coder, "coder"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:238",
+        "unit/test_agent_factory_native_dispatch.py:281",
         None,
     );
     object::assert_(
@@ -1054,7 +1240,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("git_revert"),
             &object::local(&r#coder, "coder"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:239",
+        "unit/test_agent_factory_native_dispatch.py:282",
         None,
     );
     r#reviewer = object::call(
@@ -1078,7 +1264,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
                 object::str_("ask_parent_agent"),
             ]),
         ),
-        "unit/test_agent_factory_native_dispatch.py:242",
+        "unit/test_agent_factory_native_dispatch.py:285",
         None,
     );
     r#writer = object::call(
@@ -1090,7 +1276,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("terminal"),
             &object::local(&r#writer, "writer"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:257",
+        "unit/test_agent_factory_native_dispatch.py:300",
         None,
     );
     object::assert_(
@@ -1098,7 +1284,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("file_delete"),
             &object::local(&r#writer, "writer"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:258",
+        "unit/test_agent_factory_native_dispatch.py:301",
         None,
     );
     object::assert_(
@@ -1106,7 +1292,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("file_move"),
             &object::local(&r#writer, "writer"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:259",
+        "unit/test_agent_factory_native_dispatch.py:302",
         None,
     );
     object::assert_(
@@ -1114,7 +1300,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("git_commit"),
             &object::local(&r#writer, "writer"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:260",
+        "unit/test_agent_factory_native_dispatch.py:303",
         None,
     );
     r#planner = object::call(
@@ -1126,7 +1312,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("file_write"),
             &object::local(&r#planner, "planner"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:263",
+        "unit/test_agent_factory_native_dispatch.py:306",
         None,
     );
     object::assert_(
@@ -1134,7 +1320,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("terminal"),
             &object::local(&r#planner, "planner"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:264",
+        "unit/test_agent_factory_native_dispatch.py:307",
         None,
     );
     object::assert_(
@@ -1142,7 +1328,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("git_commit"),
             &object::local(&r#planner, "planner"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:265",
+        "unit/test_agent_factory_native_dispatch.py:308",
         None,
     );
     r#search = object::call(
@@ -1154,7 +1340,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("vector_search"),
             &object::local(&r#search, "search"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:268",
+        "unit/test_agent_factory_native_dispatch.py:311",
         None,
     );
     object::assert_(
@@ -1162,7 +1348,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("ingest_docs"),
             &object::local(&r#search, "search"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:269",
+        "unit/test_agent_factory_native_dispatch.py:312",
         None,
     );
     object::assert_(
@@ -1170,7 +1356,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("embedding"),
             &object::local(&r#search, "search"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:270",
+        "unit/test_agent_factory_native_dispatch.py:313",
         None,
     );
     object::assert_(
@@ -1178,7 +1364,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("manage_retriever"),
             &object::local(&r#search, "search"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:271",
+        "unit/test_agent_factory_native_dispatch.py:314",
         None,
     );
     r#security = object::call(
@@ -1190,7 +1376,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("git_branch"),
             &object::local(&r#security, "security"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:274",
+        "unit/test_agent_factory_native_dispatch.py:317",
         None,
     );
     object::assert_(
@@ -1198,7 +1384,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("file_write"),
             &object::local(&r#security, "security"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:275",
+        "unit/test_agent_factory_native_dispatch.py:318",
         None,
     );
     object::assert_(
@@ -1206,7 +1392,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("manage_retriever"),
             &object::local(&r#security, "security"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:276",
+        "unit/test_agent_factory_native_dispatch.py:319",
         None,
     );
     r#analyst = object::call(
@@ -1218,7 +1404,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("write_terminal"),
             &object::local(&r#analyst, "analyst"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:279",
+        "unit/test_agent_factory_native_dispatch.py:322",
         None,
     );
     object::assert_(
@@ -1226,7 +1412,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("terminal"),
             &object::local(&r#analyst, "analyst"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:280",
+        "unit/test_agent_factory_native_dispatch.py:323",
         None,
     );
     object::assert_(
@@ -1234,7 +1420,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
             &object::str_("file_write"),
             &object::local(&r#analyst, "analyst"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:281",
+        "unit/test_agent_factory_native_dispatch.py:324",
         None,
     );
     r#readonly_git = object::set(vec![
@@ -1245,8 +1431,8 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
         object::str_("git_log"),
         object::str_("git_diff"),
     ]);
-    for __item15 in object::iter(&object::name("backend.agents.souls.SOUL_CATALOG")) {
-        r#soul_name = __item15;
+    for __item19 in object::iter(&object::name("backend.agents.souls.SOUL_CATALOG")) {
+        r#soul_name = __item19;
         object::assert_(
             &object::le(
                 &object::local(&r#readonly_git, "readonly_git"),
@@ -1255,7 +1441,7 @@ fn r#TestNativeSubagentCatalogAbac__test_souls_expoem_matrizes_de_tools_sem_exce
                     Args::new(vec![object::local(&r#soul_name, "soul_name")], vec![]),
                 ),
             ),
-            "unit/test_agent_factory_native_dispatch.py:292",
+            "unit/test_agent_factory_native_dispatch.py:335",
             Some(object::local(&r#soul_name, "soul_name")),
         );
     }
@@ -1279,7 +1465,7 @@ fn r#TestNativeSubagentCatalogAbac__test_coder_nao_reescreve_historico_via_amend
             Args::new(
                 vec![{
                     let mut __out = Vec::new();
-                    for __item16 in object::iter(&object::getattr(
+                    for __item20 in object::iter(&object::getattr(
                         &object::getitem(
                             &object::local(&r#catalog, "catalog"),
                             &object::str_("coder"),
@@ -1287,7 +1473,7 @@ fn r#TestNativeSubagentCatalogAbac__test_coder_nao_reescreve_historico_via_amend
                         "tools",
                     )) {
                         let mut r#t = Object::Unbound;
-                        r#t = __item16;
+                        r#t = __item20;
                         if !object::truthy(&object::cmp_eq(
                             &object::getattr(&object::local(&r#t, "t"), "name"),
                             &object::str_("git_commit"),
@@ -1325,7 +1511,7 @@ fn r#TestNativeSubagentCatalogAbac__test_coder_nao_reescreve_historico_via_amend
                 "startswith",
                 Args::new(vec![object::str_("Error:")], vec![]),
             ),
-            "unit/test_agent_factory_native_dispatch.py:304",
+            "unit/test_agent_factory_native_dispatch.py:347",
             None,
         );
         object::assert_(
@@ -1333,7 +1519,7 @@ fn r#TestNativeSubagentCatalogAbac__test_coder_nao_reescreve_historico_via_amend
                 &object::str_("amend"),
                 &object::local(&r#resultado, "resultado"),
             ),
-            "unit/test_agent_factory_native_dispatch.py:305",
+            "unit/test_agent_factory_native_dispatch.py:348",
             None,
         );
         Object::None
@@ -1370,7 +1556,7 @@ fn r#TestNativeSubagentCatalogAbac__test_disabled_tools_filtradas_do_catalogo(
     );
     r#coder_tools = {
         let mut __out = Vec::new();
-        for __item17 in object::iter(&object::getattr(
+        for __item21 in object::iter(&object::getattr(
             &object::getitem(
                 &object::local(&r#catalog, "catalog"),
                 &object::str_("coder"),
@@ -1378,7 +1564,7 @@ fn r#TestNativeSubagentCatalogAbac__test_disabled_tools_filtradas_do_catalogo(
             "tools",
         )) {
             let mut r#t = Object::Unbound;
-            r#t = __item17;
+            r#t = __item21;
             __out.push(object::getattr(&object::local(&r#t, "t"), "name"));
         }
         object::set(__out)
@@ -1388,7 +1574,7 @@ fn r#TestNativeSubagentCatalogAbac__test_disabled_tools_filtradas_do_catalogo(
             &object::str_("file_write"),
             &object::local(&r#coder_tools, "coder_tools"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:320",
+        "unit/test_agent_factory_native_dispatch.py:363",
         None,
     );
     object::assert_(
@@ -1396,7 +1582,7 @@ fn r#TestNativeSubagentCatalogAbac__test_disabled_tools_filtradas_do_catalogo(
             &object::str_("terminal"),
             &object::local(&r#coder_tools, "coder_tools"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:321",
+        "unit/test_agent_factory_native_dispatch.py:364",
         None,
     );
     object::assert_(
@@ -1404,7 +1590,7 @@ fn r#TestNativeSubagentCatalogAbac__test_disabled_tools_filtradas_do_catalogo(
             &object::str_("ask_parent_agent"),
             &object::local(&r#coder_tools, "coder_tools"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:323",
+        "unit/test_agent_factory_native_dispatch.py:366",
         None,
     );
     Object::None
@@ -1440,7 +1626,7 @@ fn r#TestNativeSubagentCatalogAbac__test_soul_readonly_nunca_ganha_tool_de_escri
     );
     r#reviewer_tools = {
         let mut __out = Vec::new();
-        for __item18 in object::iter(&object::getattr(
+        for __item22 in object::iter(&object::getattr(
             &object::getitem(
                 &object::local(&r#catalog, "catalog"),
                 &object::str_("reviewer"),
@@ -1448,7 +1634,7 @@ fn r#TestNativeSubagentCatalogAbac__test_soul_readonly_nunca_ganha_tool_de_escri
             "tools",
         )) {
             let mut r#t = Object::Unbound;
-            r#t = __item18;
+            r#t = __item22;
             __out.push(object::getattr(&object::local(&r#t, "t"), "name"));
         }
         object::set(__out)
@@ -1458,7 +1644,7 @@ fn r#TestNativeSubagentCatalogAbac__test_soul_readonly_nunca_ganha_tool_de_escri
             &object::str_("file_write"),
             &object::local(&r#reviewer_tools, "reviewer_tools"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:340",
+        "unit/test_agent_factory_native_dispatch.py:383",
         None,
     );
     object::assert_(
@@ -1466,7 +1652,7 @@ fn r#TestNativeSubagentCatalogAbac__test_soul_readonly_nunca_ganha_tool_de_escri
             &object::str_("file_edit"),
             &object::local(&r#reviewer_tools, "reviewer_tools"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:341",
+        "unit/test_agent_factory_native_dispatch.py:384",
         None,
     );
     object::assert_(
@@ -1474,7 +1660,7 @@ fn r#TestNativeSubagentCatalogAbac__test_soul_readonly_nunca_ganha_tool_de_escri
             &object::str_("terminal"),
             &object::local(&r#reviewer_tools, "reviewer_tools"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:342",
+        "unit/test_agent_factory_native_dispatch.py:385",
         None,
     );
     object::assert_(
@@ -1482,7 +1668,7 @@ fn r#TestNativeSubagentCatalogAbac__test_soul_readonly_nunca_ganha_tool_de_escri
             &object::str_("git_status"),
             &object::local(&r#reviewer_tools, "reviewer_tools"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:343",
+        "unit/test_agent_factory_native_dispatch.py:386",
         None,
     );
     object::assert_(
@@ -1490,7 +1676,7 @@ fn r#TestNativeSubagentCatalogAbac__test_soul_readonly_nunca_ganha_tool_de_escri
             &object::str_("ask_parent_agent"),
             &object::local(&r#reviewer_tools, "reviewer_tools"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:344",
+        "unit/test_agent_factory_native_dispatch.py:387",
         None,
     );
     Object::None
@@ -1577,7 +1763,7 @@ fn r#TestAgetThreadMessagesNativePrimeiro__test_thread_com_historico_nativo_usa_
                 vec![("parent_message_id", object::local(&r#id_user, "id_user"))],
             ),
         ));
-        let __manager20 = object::call(
+        let __manager24 = object::call(
             &object::name("unittest.mock.patch.object"),
             Args::new(
                 vec![
@@ -1597,7 +1783,7 @@ fn r#TestAgetThreadMessagesNativePrimeiro__test_thread_com_historico_nativo_usa_
                 vec![],
             ),
         );
-        let __flow = object::with(&__manager20, |__entered19| {
+        let __flow = object::with(&__manager24, |__entered23| {
             r#pairs = object::await_(object::call(
                 &object::name("backend.services.agent_factory.aget_thread_messages"),
                 Args::new(vec![object::str_("thread-nativa")], vec![]),
@@ -1614,9 +1800,9 @@ fn r#TestAgetThreadMessagesNativePrimeiro__test_thread_com_historico_nativo_usa_
             &object::cmp_eq(
                 &{
                     let mut __out = Vec::new();
-                    for __item21 in object::iter(&object::local(&r#pairs, "pairs")) {
+                    for __item25 in object::iter(&object::local(&r#pairs, "pairs")) {
                         let mut r#p = Object::Unbound;
-                        r#p = __item21;
+                        r#p = __item25;
                         __out.push(object::slice(
                             &object::local(&r#p, "p"),
                             &Object::None,
@@ -1630,7 +1816,7 @@ fn r#TestAgetThreadMessagesNativePrimeiro__test_thread_com_historico_nativo_usa_
                     object::tuple(vec![object::str_("assistant"), object::str_("olá!")]),
                 ]),
             ),
-            "unit/test_agent_factory_native_dispatch.py:369",
+            "unit/test_agent_factory_native_dispatch.py:412",
             None,
         );
         object::assert_(
@@ -1644,7 +1830,7 @@ fn r#TestAgetThreadMessagesNativePrimeiro__test_thread_com_historico_nativo_usa_
                     Args::new(vec![object::local(&r#id_user, "id_user")], vec![]),
                 ),
             ),
-            "unit/test_agent_factory_native_dispatch.py:372",
+            "unit/test_agent_factory_native_dispatch.py:415",
             None,
         );
         Object::None
@@ -1734,7 +1920,7 @@ fn r#TestAgetThreadMessagesNativePrimeiro__test_filtra_mensagens_de_tool_e_syste
                 vec![("parent_message_id", object::local(&r#id_a, "id_a"))],
             ),
         ));
-        let __manager23 = object::call(
+        let __manager27 = object::call(
             &object::name("unittest.mock.patch.object"),
             Args::new(
                 vec![
@@ -1754,7 +1940,7 @@ fn r#TestAgetThreadMessagesNativePrimeiro__test_filtra_mensagens_de_tool_e_syste
                 vec![],
             ),
         );
-        let __flow = object::with(&__manager23, |__entered22| {
+        let __flow = object::with(&__manager27, |__entered26| {
             r#pairs = object::await_(object::call(
                 &object::name("backend.services.agent_factory.aget_thread_messages"),
                 Args::new(vec![object::str_("thread-2")], vec![]),
@@ -1769,7 +1955,7 @@ fn r#TestAgetThreadMessagesNativePrimeiro__test_filtra_mensagens_de_tool_e_syste
         }
         object::assert_(
             &object::cmp_eq(&object::local(&r#pairs, "pairs"), &object::list(vec![])),
-            "unit/test_agent_factory_native_dispatch.py:402",
+            "unit/test_agent_factory_native_dispatch.py:445",
             None,
         );
         Object::None
@@ -1830,7 +2016,7 @@ fn r#TestAgetThreadMessagesNativePrimeiro__test_preserva_mensagem_com_apenas_ima
                 vec![],
             ),
         ));
-        let __manager25 = object::call(
+        let __manager29 = object::call(
             &object::name("unittest.mock.patch.object"),
             Args::new(
                 vec![
@@ -1850,7 +2036,7 @@ fn r#TestAgetThreadMessagesNativePrimeiro__test_preserva_mensagem_com_apenas_ima
                 vec![],
             ),
         );
-        let __flow = object::with(&__manager25, |__entered24| {
+        let __flow = object::with(&__manager29, |__entered28| {
             r#pairs = object::await_(object::call(
                 &object::name("backend.services.agent_factory.aget_thread_messages"),
                 Args::new(vec![object::str_("thread-image")], vec![]),
@@ -1871,7 +2057,7 @@ fn r#TestAgetThreadMessagesNativePrimeiro__test_preserva_mensagem_com_apenas_ima
                 ),
                 &object::str_(""),
             ),
-            "unit/test_agent_factory_native_dispatch.py:427",
+            "unit/test_agent_factory_native_dispatch.py:470",
             None,
         );
         object::assert_(
@@ -1892,7 +2078,7 @@ fn r#TestAgetThreadMessagesNativePrimeiro__test_preserva_mensagem_com_apenas_ima
                     (object::str_("asset_id"), object::str_("asset-1")),
                 ])]),
             ),
-            "unit/test_agent_factory_native_dispatch.py:428",
+            "unit/test_agent_factory_native_dispatch.py:471",
             None,
         );
         Object::None
@@ -1949,7 +2135,7 @@ fn r#TestAgetThreadMessagesNativePrimeiro__test_reidrata_anexo_legado_por_filena
                 vec![],
             ),
         ));
-        let __manager27 = object::call(
+        let __manager31 = object::call(
             &object::name("unittest.mock.patch.object"),
             Args::new(
                 vec![
@@ -1969,7 +2155,7 @@ fn r#TestAgetThreadMessagesNativePrimeiro__test_reidrata_anexo_legado_por_filena
                 vec![],
             ),
         );
-        let __flow = object::with(&__manager27, |__entered26| {
+        let __flow = object::with(&__manager31, |__entered30| {
             r#pairs = object::await_(object::call(
                 &object::name("backend.services.agent_factory.aget_thread_messages"),
                 Args::new(vec![object::str_("thread-legacy-image")], vec![]),
@@ -2000,7 +2186,7 @@ fn r#TestAgetThreadMessagesNativePrimeiro__test_reidrata_anexo_legado_por_filena
                     (object::str_("attachment_name"), object::str_("old.png")),
                 ])]),
             ),
-            "unit/test_agent_factory_native_dispatch.py:456",
+            "unit/test_agent_factory_native_dispatch.py:499",
             None,
         );
         Object::None
@@ -2062,7 +2248,7 @@ fn r#TestAgetThreadMessagesNativePrimeiro__test_preserva_url_legada_sem_metadado
                 vec![],
             ),
         ));
-        let __manager29 = object::call(
+        let __manager33 = object::call(
             &object::name("unittest.mock.patch.object"),
             Args::new(
                 vec![
@@ -2082,7 +2268,7 @@ fn r#TestAgetThreadMessagesNativePrimeiro__test_preserva_url_legada_sem_metadado
                 vec![],
             ),
         );
-        let __flow = object::with(&__manager29, |__entered28| {
+        let __flow = object::with(&__manager33, |__entered32| {
             r#pairs = object::await_(object::call(
                 &object::name("backend.services.agent_factory.aget_thread_messages"),
                 Args::new(vec![object::str_("thread-legacy-url")], vec![]),
@@ -2109,7 +2295,7 @@ fn r#TestAgetThreadMessagesNativePrimeiro__test_preserva_url_legada_sem_metadado
                 ),
                 &object::str_("https://cdn.example.test/legacy.png"),
             ),
-            "unit/test_agent_factory_native_dispatch.py:489",
+            "unit/test_agent_factory_native_dispatch.py:532",
             None,
         );
         Object::None
@@ -2123,7 +2309,7 @@ fn r#TestAgetThreadMessagesNativePrimeiro__test_thread_sem_mensagem_nativa_devol
     let mut r#session_store = __args.bind(1, "session_store", None);
     object::coroutine(move || {
         let mut r#pairs = Object::Unbound;
-        let __manager31 = object::call(
+        let __manager35 = object::call(
             &object::name("unittest.mock.patch.object"),
             Args::new(
                 vec![
@@ -2143,7 +2329,7 @@ fn r#TestAgetThreadMessagesNativePrimeiro__test_thread_sem_mensagem_nativa_devol
                 vec![],
             ),
         );
-        let __flow = object::with(&__manager31, |__entered30| {
+        let __flow = object::with(&__manager35, |__entered34| {
             r#pairs = object::await_(object::call(
                 &object::name("backend.services.agent_factory.aget_thread_messages"),
                 Args::new(vec![object::str_("thread-inexistente")], vec![]),
@@ -2158,7 +2344,7 @@ fn r#TestAgetThreadMessagesNativePrimeiro__test_thread_sem_mensagem_nativa_devol
         }
         object::assert_(
             &object::cmp_eq(&object::local(&r#pairs, "pairs"), &object::list(vec![])),
-            "unit/test_agent_factory_native_dispatch.py:501",
+            "unit/test_agent_factory_native_dispatch.py:544",
             None,
         );
         Object::None
@@ -2201,7 +2387,7 @@ fn r#TestAgetThreadPendingInterruptNativePrimeiro__test_pendencia_nativa_e_devol
                 ],
             ),
         ));
-        let __manager33 = object::call(
+        let __manager37 = object::call(
             &object::name("unittest.mock.patch.object"),
             Args::new(
                 vec![
@@ -2221,7 +2407,7 @@ fn r#TestAgetThreadPendingInterruptNativePrimeiro__test_pendencia_nativa_e_devol
                 vec![],
             ),
         );
-        let __flow = object::with(&__manager33, |__entered32| {
+        let __flow = object::with(&__manager37, |__entered36| {
             r#pending = object::await_(object::call(
                 &object::name("backend.services.agent_factory.aget_thread_pending_interrupt"),
                 Args::new(vec![object::str_("thread-hitl")], vec![]),
@@ -2249,7 +2435,7 @@ fn r#TestAgetThreadPendingInterruptNativePrimeiro__test_pendencia_nativa_e_devol
                     (object::str_("expires_at"), Object::None),
                 ]),
             ),
-            "unit/test_agent_factory_native_dispatch.py:522",
+            "unit/test_agent_factory_native_dispatch.py:565",
             None,
         );
         Object::None
@@ -2263,7 +2449,7 @@ fn r#TestAgetThreadPendingInterruptNativePrimeiro__test_sem_pendencia_nativa_dev
     let mut r#session_store = __args.bind(1, "session_store", None);
     object::coroutine(move || {
         let mut r#pending = Object::Unbound;
-        let __manager35 = object::call(
+        let __manager39 = object::call(
             &object::name("unittest.mock.patch.object"),
             Args::new(
                 vec![
@@ -2283,7 +2469,7 @@ fn r#TestAgetThreadPendingInterruptNativePrimeiro__test_sem_pendencia_nativa_dev
                 vec![],
             ),
         );
-        let __flow = object::with(&__manager35, |__entered34| {
+        let __flow = object::with(&__manager39, |__entered38| {
             r#pending = object::await_(object::call(
                 &object::name("backend.services.agent_factory.aget_thread_pending_interrupt"),
                 Args::new(vec![object::str_("thread-sem-pendencia")], vec![]),
@@ -2298,7 +2484,7 @@ fn r#TestAgetThreadPendingInterruptNativePrimeiro__test_sem_pendencia_nativa_dev
         }
         object::assert_(
             &object::is(&object::local(&r#pending, "pending"), &Object::None),
-            "unit/test_agent_factory_native_dispatch.py:539",
+            "unit/test_agent_factory_native_dispatch.py:582",
             None,
         );
         Object::None
@@ -2432,7 +2618,7 @@ fn r#TestAgetThreadTodosNativo__test_devolve_o_snapshot_da_ultima_chamada_de_wri
                 vec![("parent_message_id", object::local(&r#id_a, "id_a"))],
             ),
         ));
-        let __manager37 = object::call(
+        let __manager41 = object::call(
             &object::name("unittest.mock.patch.object"),
             Args::new(
                 vec![
@@ -2452,7 +2638,7 @@ fn r#TestAgetThreadTodosNativo__test_devolve_o_snapshot_da_ultima_chamada_de_wri
                 vec![],
             ),
         );
-        let __flow = object::with(&__manager37, |__entered36| {
+        let __flow = object::with(&__manager41, |__entered40| {
             r#todos = object::await_(object::call(
                 &object::name("backend.services.agent_factory.aget_thread_todos"),
                 Args::new(vec![object::str_("thread-todos")], vec![]),
@@ -2479,7 +2665,7 @@ fn r#TestAgetThreadTodosNativo__test_devolve_o_snapshot_da_ultima_chamada_de_wri
                     ]),
                 ]),
             ),
-            "unit/test_agent_factory_native_dispatch.py:581",
+            "unit/test_agent_factory_native_dispatch.py:624",
             None,
         );
         Object::None
@@ -2506,7 +2692,7 @@ fn r#TestAgetThreadTodosNativo__test_usa_a_chamada_mais_recente_quando_ha_varias
             ),
         ));
         r#parent_id = Object::None;
-        for __item38 in object::iter(&object::call(
+        for __item42 in object::iter(&object::call(
             &object::name("builtins.enumerate"),
             Args::new(
                 vec![object::list(vec![
@@ -2522,9 +2708,9 @@ fn r#TestAgetThreadTodosNativo__test_usa_a_chamada_mais_recente_quando_ha_varias
                 vec![],
             ),
         )) {
-            let __values39 = object::unpack(&__item38, 2);
-            r#i = __values39[0].clone();
-            r#todos_json = __values39[1].clone();
+            let __values43 = object::unpack(&__item42, 2);
+            r#i = __values43[0].clone();
+            r#todos_json = __values43[1].clone();
             r#assistente = object::call(
                 &object::name("backend.vtypes.message.VMessage"),
                 Args::new(
@@ -2635,7 +2821,7 @@ fn r#TestAgetThreadTodosNativo__test_usa_a_chamada_mais_recente_quando_ha_varias
                 ),
             ));
         }
-        let __manager41 = object::call(
+        let __manager45 = object::call(
             &object::name("unittest.mock.patch.object"),
             Args::new(
                 vec![
@@ -2655,7 +2841,7 @@ fn r#TestAgetThreadTodosNativo__test_usa_a_chamada_mais_recente_quando_ha_varias
                 vec![],
             ),
         );
-        let __flow = object::with(&__manager41, |__entered40| {
+        let __flow = object::with(&__manager45, |__entered44| {
             r#todos = object::await_(object::call(
                 &object::name("backend.services.agent_factory.aget_thread_todos"),
                 Args::new(vec![object::str_("thread-todos-2")], vec![]),
@@ -2676,7 +2862,7 @@ fn r#TestAgetThreadTodosNativo__test_usa_a_chamada_mais_recente_quando_ha_varias
                     (object::str_("status"), object::str_("completed")),
                 ])]),
             ),
-            "unit/test_agent_factory_native_dispatch.py:623",
+            "unit/test_agent_factory_native_dispatch.py:666",
             None,
         );
         Object::None
@@ -2718,7 +2904,7 @@ fn r#TestAgetThreadTodosNativo__test_thread_sem_chamada_de_write_todos_devolve_l
                 vec![],
             ),
         ));
-        let __manager43 = object::call(
+        let __manager47 = object::call(
             &object::name("unittest.mock.patch.object"),
             Args::new(
                 vec![
@@ -2738,7 +2924,7 @@ fn r#TestAgetThreadTodosNativo__test_thread_sem_chamada_de_write_todos_devolve_l
                 vec![],
             ),
         );
-        let __flow = object::with(&__manager43, |__entered42| {
+        let __flow = object::with(&__manager47, |__entered46| {
             r#todos = object::await_(object::call(
                 &object::name("backend.services.agent_factory.aget_thread_todos"),
                 Args::new(vec![object::str_("thread-sem-todos")], vec![]),
@@ -2753,7 +2939,7 @@ fn r#TestAgetThreadTodosNativo__test_thread_sem_chamada_de_write_todos_devolve_l
         }
         object::assert_(
             &object::cmp_eq(&object::local(&r#todos, "todos"), &object::list(vec![])),
-            "unit/test_agent_factory_native_dispatch.py:640",
+            "unit/test_agent_factory_native_dispatch.py:683",
             None,
         );
         Object::None
@@ -2961,7 +3147,7 @@ fn r#TestAgetThreadTodosNativo__test_ultima_chamada_com_erro_e_ignorada_usa_a_an
                 )],
             ),
         ));
-        let __manager45 = object::call(
+        let __manager49 = object::call(
             &object::name("unittest.mock.patch.object"),
             Args::new(
                 vec![
@@ -2981,7 +3167,7 @@ fn r#TestAgetThreadTodosNativo__test_ultima_chamada_com_erro_e_ignorada_usa_a_an
                 vec![],
             ),
         );
-        let __flow = object::with(&__manager45, |__entered44| {
+        let __flow = object::with(&__manager49, |__entered48| {
             r#todos = object::await_(object::call(
                 &object::name("backend.services.agent_factory.aget_thread_todos"),
                 Args::new(vec![object::str_("thread-todos-erro")], vec![]),
@@ -3002,7 +3188,7 @@ fn r#TestAgetThreadTodosNativo__test_ultima_chamada_com_erro_e_ignorada_usa_a_an
                     (object::str_("status"), object::str_("pending")),
                 ])]),
             ),
-            "unit/test_agent_factory_native_dispatch.py:694",
+            "unit/test_agent_factory_native_dispatch.py:737",
             None,
         );
         Object::None
@@ -3029,7 +3215,7 @@ fn r#test_soul_prompts_preserve_tool_boundaries(__args: Args) -> Object {
             &object::str_("unrestricted"),
             &object::local(&r#coder, "coder"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:702",
+        "unit/test_agent_factory_native_dispatch.py:745",
         None,
     );
     object::assert_(
@@ -3037,7 +3223,7 @@ fn r#test_soul_prompts_preserve_tool_boundaries(__args: Args) -> Object {
             &object::str_("browser_navigate"),
             &object::local(&r#coder, "coder"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:703",
+        "unit/test_agent_factory_native_dispatch.py:746",
         None,
     );
     object::assert_(
@@ -3045,7 +3231,7 @@ fn r#test_soul_prompts_preserve_tool_boundaries(__args: Args) -> Object {
             &object::str_("The Coder Agent has no browser tools"),
             &object::local(&r#coder, "coder"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:704",
+        "unit/test_agent_factory_native_dispatch.py:747",
         None,
     );
     object::assert_(
@@ -3053,7 +3239,7 @@ fn r#test_soul_prompts_preserve_tool_boundaries(__args: Args) -> Object {
             &object::str_("### Git and terminal boundary"),
             &object::local(&r#coder, "coder"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:705",
+        "unit/test_agent_factory_native_dispatch.py:748",
         None,
     );
     object::assert_(
@@ -3061,7 +3247,7 @@ fn r#test_soul_prompts_preserve_tool_boundaries(__args: Args) -> Object {
             &object::str_("`file_read`, `file_edit`, `file_write`"),
             &object::local(&r#coder, "coder"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:706",
+        "unit/test_agent_factory_native_dispatch.py:749",
         None,
     );
     object::assert_(
@@ -3069,7 +3255,7 @@ fn r#test_soul_prompts_preserve_tool_boundaries(__args: Args) -> Object {
             &object::str_("`save_memory`, `get_memory`, `delete_memory`"),
             &object::local(&r#coder, "coder"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:707",
+        "unit/test_agent_factory_native_dispatch.py:750",
         None,
     );
     r#search = object::getattr(
@@ -3084,7 +3270,7 @@ fn r#test_soul_prompts_preserve_tool_boundaries(__args: Args) -> Object {
             &object::str_("manage_retriever"),
             &object::local(&r#search, "search"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:709",
+        "unit/test_agent_factory_native_dispatch.py:752",
         None,
     );
     object::assert_(
@@ -3092,7 +3278,7 @@ fn r#test_soul_prompts_preserve_tool_boundaries(__args: Args) -> Object {
             &object::str_("cleanup to the Coder Agent"),
             &object::local(&r#search, "search"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:710",
+        "unit/test_agent_factory_native_dispatch.py:753",
         None,
     );
     object::assert_(
@@ -3100,7 +3286,7 @@ fn r#test_soul_prompts_preserve_tool_boundaries(__args: Args) -> Object {
             &object::str_("### Read-only RAG-first strategy"),
             &object::local(&r#search, "search"),
         ),
-        "unit/test_agent_factory_native_dispatch.py:711",
+        "unit/test_agent_factory_native_dispatch.py:754",
         None,
     );
     Object::None
@@ -3111,17 +3297,81 @@ mod cases {
     use super::*;
 
     #[test]
-    fn r#case_TestGetNativeAgent__test_local_system_prompt_is_compact_but_preserves_safe_tool_discovery()
-     {
+    fn r#case_TestGetNativeAgent__test_unknown_workspace_does_not_fall_back_to_process_directory() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_agent_factory_native_dispatch.py::TestGetNativeAgent.test_local_system_prompt_is_compact_but_preserves_safe_tool_discovery",
+            "unit/test_agent_factory_native_dispatch.py::TestGetNativeAgent.test_unknown_workspace_does_not_fall_back_to_process_directory",
             || {
                 let __fixture__limpa_cache_native_agent =
                     object::fixture(r#_limpa_cache_native_agent(Args::new(vec![], vec![])));
                 let _ = __fixture__limpa_cache_native_agent.clone();
                 let __fixture_monkeypatch = doubles::monkeypatch_fixture();
-                r#TestGetNativeAgent__test_local_system_prompt_is_compact_but_preserves_safe_tool_discovery(Args::new(vec![object::call(&__class_TestGetNativeAgent(), Args::none())], vec![("monkeypatch", __fixture_monkeypatch.clone())]))
+                r#TestGetNativeAgent__test_unknown_workspace_does_not_fall_back_to_process_directory(
+                    Args::new(
+                        vec![object::call(&__class_TestGetNativeAgent(), Args::none())],
+                        vec![("monkeypatch", __fixture_monkeypatch.clone())],
+                    ),
+                )
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_TestGetNativeAgent__test_local_model_uses_the_same_system_prompt_as_remote_model() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_agent_factory_native_dispatch.py::TestGetNativeAgent.test_local_model_uses_the_same_system_prompt_as_remote_model",
+            || {
+                let __fixture__limpa_cache_native_agent =
+                    object::fixture(r#_limpa_cache_native_agent(Args::new(vec![], vec![])));
+                let _ = __fixture__limpa_cache_native_agent.clone();
+                let __fixture_monkeypatch = doubles::monkeypatch_fixture();
+                r#TestGetNativeAgent__test_local_model_uses_the_same_system_prompt_as_remote_model(
+                    Args::new(
+                        vec![object::call(&__class_TestGetNativeAgent(), Args::none())],
+                        vec![("monkeypatch", __fixture_monkeypatch.clone())],
+                    ),
+                )
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_TestGetNativeAgent__test_system_prompts_separate_agent_from_language_model() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_agent_factory_native_dispatch.py::TestGetNativeAgent.test_system_prompts_separate_agent_from_language_model",
+            || {
+                let __fixture__limpa_cache_native_agent =
+                    object::fixture(r#_limpa_cache_native_agent(Args::new(vec![], vec![])));
+                let _ = __fixture__limpa_cache_native_agent.clone();
+                let __fixture_monkeypatch = doubles::monkeypatch_fixture();
+                r#TestGetNativeAgent__test_system_prompts_separate_agent_from_language_model(
+                    Args::new(
+                        vec![object::call(&__class_TestGetNativeAgent(), Args::none())],
+                        vec![("monkeypatch", __fixture_monkeypatch.clone())],
+                    ),
+                )
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_TestGetNativeAgent__test_workspace_instruction_errors_abort_prompt_construction() {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_agent_factory_native_dispatch.py::TestGetNativeAgent.test_workspace_instruction_errors_abort_prompt_construction",
+            || {
+                let __fixture__limpa_cache_native_agent =
+                    object::fixture(r#_limpa_cache_native_agent(Args::new(vec![], vec![])));
+                let _ = __fixture__limpa_cache_native_agent.clone();
+                let __fixture_monkeypatch = doubles::monkeypatch_fixture();
+                r#TestGetNativeAgent__test_workspace_instruction_errors_abort_prompt_construction(
+                    Args::new(
+                        vec![object::call(&__class_TestGetNativeAgent(), Args::none())],
+                        vec![("monkeypatch", __fixture_monkeypatch.clone())],
+                    ),
+                )
             },
         );
     }

@@ -130,28 +130,21 @@ describe("HomeScreen — excluir thread", () => {
 });
 
 describe("HomeScreen — nova conversa", () => {
-  it("ignora o evento de clique e não o persiste como workspace", () => {
-    vi.useFakeTimers();
+  it("abre a seleção de workspace quando recebe o evento do botão", () => {
     render(<HomeScreen />);
 
     expect(() => fireEvent.click(screen.getByTestId("new-chat"))).not.toThrow();
-    vi.advanceTimersByTime(350);
-    expect(navigateSpy).toHaveBeenCalledWith({
-      to: "/session/$threadId",
-      params: { threadId: "new" },
-    });
-    vi.useRealTimers();
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(navigateSpy).not.toHaveBeenCalled();
   });
 
-  it("cancela a navegação pendente se a tela inicial desmontar", () => {
-    vi.useFakeTimers();
+  it("não inicia navegação ao desmontar com a seleção de workspace aberta", () => {
     const { unmount } = render(<HomeScreen />);
 
     fireEvent.click(screen.getByTestId("new-chat"));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
     unmount();
-    vi.advanceTimersByTime(350);
 
     expect(navigateSpy).not.toHaveBeenCalled();
-    vi.useRealTimers();
   });
 });

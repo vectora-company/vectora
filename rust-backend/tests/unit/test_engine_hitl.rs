@@ -981,7 +981,7 @@ fn r#TestShouldRequireApproval__test_workspace_jailed_dispensa_aprovacao_de_term
                 &object::name("backend.engine.hitl.should_require_approval"),
                 Args::new(
                     vec![
-                        object::str_("install_learned_skill"),
+                        object::str_("install_skill_from_catalog"),
                         object::local(&r#ctx, "ctx"),
                         object::dict(vec![]),
                         object::list(vec![]),
@@ -1062,7 +1062,7 @@ fn r#TestShouldRequireApproval__test_plan_first_action_respects_sandbox_exemptio
             ),
             &object::local(&r#jailed, "jailed"),
         ),
-        "unit/test_engine_hitl.py:234",
+        "unit/test_engine_hitl.py:236",
         None,
     );
     object::assert_(
@@ -1071,7 +1071,7 @@ fn r#TestShouldRequireApproval__test_plan_first_action_respects_sandbox_exemptio
                 &object::name("backend.engine.hitl.should_require_approval"),
                 Args::new(
                     vec![
-                        object::str_("install_learned_skill"),
+                        object::str_("install_skill_from_catalog"),
                         object::local(&r#ctx, "ctx"),
                         object::dict(vec![]),
                         object::list(vec![]),
@@ -1081,7 +1081,7 @@ fn r#TestShouldRequireApproval__test_plan_first_action_respects_sandbox_exemptio
             ),
             &Object::Bool(true),
         ),
-        "unit/test_engine_hitl.py:235",
+        "unit/test_engine_hitl.py:237",
         None,
     );
     Object::None
@@ -1148,7 +1148,7 @@ fn r#TestShouldRequireApproval__test_terminal_em_jail_com_rede_aberta_continua_p
             ),
             &Object::Bool(true),
         ),
-        "unit/test_engine_hitl.py:250",
+        "unit/test_engine_hitl.py:254",
         None,
     );
     object::assert_(
@@ -1167,7 +1167,7 @@ fn r#TestShouldRequireApproval__test_terminal_em_jail_com_rede_aberta_continua_p
             ),
             &Object::Bool(false),
         ),
-        "unit/test_engine_hitl.py:252",
+        "unit/test_engine_hitl.py:256",
         None,
     );
     object::assert_(
@@ -1186,7 +1186,7 @@ fn r#TestShouldRequireApproval__test_terminal_em_jail_com_rede_aberta_continua_p
             ),
             &Object::Bool(false),
         ),
-        "unit/test_engine_hitl.py:253",
+        "unit/test_engine_hitl.py:257",
         None,
     );
     Object::None
@@ -1237,7 +1237,7 @@ fn r#TestShouldRequireApproval__test_workspace_nao_jailed_continua_pedindo_aprov
             ),
             &Object::Bool(true),
         ),
-        "unit/test_engine_hitl.py:263",
+        "unit/test_engine_hitl.py:267",
         None,
     );
     Object::None
@@ -1300,7 +1300,7 @@ fn r#TestApprovalGate__test_midia_persiste_apenas_metadados_e_mantem_payload_efe
         ));
         object::assert_(
             &object::is_not(&object::local(&r#pending, "pending"), &Object::None),
-            "unit/test_engine_hitl.py:294",
+            "unit/test_engine_hitl.py:298",
             None,
         );
         object::assert_(
@@ -1308,7 +1308,7 @@ fn r#TestApprovalGate__test_midia_persiste_apenas_metadados_e_mantem_payload_efe
                 &object::getitem(&object::local(&r#pending, "pending"), &object::str_("args")),
                 &object::local(&r#metadata, "metadata"),
             ),
-            "unit/test_engine_hitl.py:295",
+            "unit/test_engine_hitl.py:299",
             None,
         );
         object::assert_(
@@ -1316,7 +1316,7 @@ fn r#TestApprovalGate__test_midia_persiste_apenas_metadados_e_mantem_payload_efe
                 &object::str_("prompt"),
                 &object::getitem(&object::local(&r#pending, "pending"), &object::str_("args")),
             ),
-            "unit/test_engine_hitl.py:296",
+            "unit/test_engine_hitl.py:300",
             None,
         );
         object::assert_(
@@ -1328,7 +1328,7 @@ fn r#TestApprovalGate__test_midia_persiste_apenas_metadados_e_mantem_payload_efe
                 ),
                 &object::local(&r#args, "args"),
             ),
-            "unit/test_engine_hitl.py:297",
+            "unit/test_engine_hitl.py:301",
             None,
         );
         Object::None
@@ -1372,7 +1372,7 @@ fn r#TestApprovalGate__test_request_approval_persiste_no_session_store(__args: A
         ));
         object::assert_(
             &object::is_not(&object::local(&r#pendente, "pendente"), &Object::None),
-            "unit/test_engine_hitl.py:315",
+            "unit/test_engine_hitl.py:319",
             None,
         );
         object::assert_(
@@ -1383,7 +1383,7 @@ fn r#TestApprovalGate__test_request_approval_persiste_no_session_store(__args: A
                 ),
                 &object::str_("file_write"),
             ),
-            "unit/test_engine_hitl.py:316",
+            "unit/test_engine_hitl.py:320",
             None,
         );
         object::assert_(
@@ -1394,7 +1394,7 @@ fn r#TestApprovalGate__test_request_approval_persiste_no_session_store(__args: A
                 ),
                 &object::dict(vec![(object::str_("path"), object::str_("a.py"))]),
             ),
-            "unit/test_engine_hitl.py:317",
+            "unit/test_engine_hitl.py:321",
             None,
         );
         Object::None
@@ -1440,7 +1440,7 @@ fn r#TestApprovalGate__test_resolve_limpa_a_pendencia_e_libera_o_fast_path(__arg
                 )),
                 &Object::None,
             ),
-            "unit/test_engine_hitl.py:334",
+            "unit/test_engine_hitl.py:338",
             None,
         );
         Object::None
@@ -1486,7 +1486,7 @@ fn r#TestApprovalGate__test_resolve_limpa_args_efemeros_apos_claim(__args: Args)
         ));
         object::assert_(
             &object::is_not(&object::local(&r#claimed, "claimed"), &Object::None),
-            "unit/test_engine_hitl.py:352",
+            "unit/test_engine_hitl.py:356",
             None,
         );
         object::assert_(
@@ -1498,7 +1498,7 @@ fn r#TestApprovalGate__test_resolve_limpa_args_efemeros_apos_claim(__args: Args)
                 ),
                 &object::dict(vec![(object::str_("prompt"), object::str_("segredo"))]),
             ),
-            "unit/test_engine_hitl.py:353",
+            "unit/test_engine_hitl.py:357",
             None,
         );
         object::await_(object::call_method(
@@ -1518,7 +1518,7 @@ fn r#TestApprovalGate__test_resolve_limpa_args_efemeros_apos_claim(__args: Args)
                 ),
                 &Object::None,
             ),
-            "unit/test_engine_hitl.py:357",
+            "unit/test_engine_hitl.py:361",
             None,
         );
         Object::None
@@ -1596,7 +1596,7 @@ fn r#TestApprovalGate__test_wait_for_resume_retorna_true_quando_resolve_e_chamad
         object::await_(object::local(&r#resolver_task, "resolver_task"));
         object::assert_(
             &object::is(&object::local(&r#liberado, "liberado"), &Object::Bool(true)),
-            "unit/test_engine_hitl.py:381",
+            "unit/test_engine_hitl.py:385",
             None,
         );
         Object::None
@@ -1631,7 +1631,7 @@ fn r#TestApprovalGate__test_wait_for_resume_sem_pedido_previo_devolve_false_sem_
                 &object::local(&r#liberado, "liberado"),
                 &Object::Bool(false),
             ),
-            "unit/test_engine_hitl.py:391",
+            "unit/test_engine_hitl.py:395",
             None,
         );
         Object::None
@@ -1679,7 +1679,7 @@ fn r#TestApprovalGate__test_wait_for_resume_expira_no_timeout_se_ninguem_resolve
                 &object::local(&r#liberado, "liberado"),
                 &Object::Bool(false),
             ),
-            "unit/test_engine_hitl.py:408",
+            "unit/test_engine_hitl.py:412",
             None,
         );
         Object::None
@@ -1700,7 +1700,7 @@ fn r#test_call_requires_separate_approval(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_engine_hitl.py:414",
+        "unit/test_engine_hitl.py:418",
         None,
     );
     object::assert_(
@@ -1711,7 +1711,7 @@ fn r#test_call_requires_separate_approval(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_engine_hitl.py:415",
+        "unit/test_engine_hitl.py:419",
         None,
     );
     object::assert_(
@@ -1728,7 +1728,7 @@ fn r#test_call_requires_separate_approval(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_engine_hitl.py:418",
+        "unit/test_engine_hitl.py:422",
         None,
     );
     object::assert_(
@@ -1745,7 +1745,7 @@ fn r#test_call_requires_separate_approval(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_engine_hitl.py:421",
+        "unit/test_engine_hitl.py:425",
         None,
     );
     object::assert_(
@@ -1759,7 +1759,7 @@ fn r#test_call_requires_separate_approval(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_engine_hitl.py:422",
+        "unit/test_engine_hitl.py:426",
         None,
     );
     object::assert_(
@@ -1776,7 +1776,7 @@ fn r#test_call_requires_separate_approval(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_engine_hitl.py:423",
+        "unit/test_engine_hitl.py:427",
         None,
     );
     object::assert_(
@@ -1793,7 +1793,7 @@ fn r#test_call_requires_separate_approval(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_engine_hitl.py:424",
+        "unit/test_engine_hitl.py:428",
         None,
     );
     object::assert_(
@@ -1810,7 +1810,7 @@ fn r#test_call_requires_separate_approval(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_engine_hitl.py:425",
+        "unit/test_engine_hitl.py:429",
         None,
     );
     object::assert_(
@@ -1827,7 +1827,7 @@ fn r#test_call_requires_separate_approval(__args: Args) -> Object {
             ),
             &Object::Bool(true),
         ),
-        "unit/test_engine_hitl.py:426",
+        "unit/test_engine_hitl.py:430",
         None,
     );
     object::assert_(
@@ -1844,7 +1844,7 @@ fn r#test_call_requires_separate_approval(__args: Args) -> Object {
             ),
             &Object::Bool(false),
         ),
-        "unit/test_engine_hitl.py:429",
+        "unit/test_engine_hitl.py:433",
         None,
     );
     Object::None
@@ -1988,7 +1988,7 @@ fn r#test_plan_sandbox_exemption_requires_a_live_isolated_worker(__args: Args) -
             ),
             &object::local(&r#expected, "expected"),
         ),
-        "unit/test_engine_hitl.py:468",
+        "unit/test_engine_hitl.py:472",
         None,
     );
     object::assert_(
@@ -2007,7 +2007,7 @@ fn r#test_plan_sandbox_exemption_requires_a_live_isolated_worker(__args: Args) -
             ),
             &Object::Bool(true),
         ),
-        "unit/test_engine_hitl.py:469",
+        "unit/test_engine_hitl.py:473",
         None,
     );
     Object::None
@@ -2145,7 +2145,7 @@ fn r#test_terminal_so_dispensa_aprovacao_com_a_rede_do_jail_sob_controle(__args:
             ),
             &object::local(&r#terminal_pauses, "terminal_pauses"),
         ),
-        "unit/test_engine_hitl.py:505",
+        "unit/test_engine_hitl.py:509",
         None,
     );
     object::assert_(
@@ -2164,7 +2164,7 @@ fn r#test_terminal_so_dispensa_aprovacao_com_a_rede_do_jail_sob_controle(__args:
             ),
             &Object::Bool(false),
         ),
-        "unit/test_engine_hitl.py:506",
+        "unit/test_engine_hitl.py:510",
         None,
     );
     Object::None
@@ -2272,7 +2272,7 @@ fn r#test_worker_startup_does_not_change_policy_snapshot_identity(__args: Args) 
             ),
             &Object::Bool(true),
         ),
-        "unit/test_engine_hitl.py:529",
+        "unit/test_engine_hitl.py:533",
         None,
     );
     object::setitem(
@@ -2301,7 +2301,7 @@ fn r#test_worker_startup_does_not_change_policy_snapshot_identity(__args: Args) 
             &object::getattr(&object::local(&r#before, "before"), "version"),
             &object::getattr(&object::local(&r#after, "after"), "version"),
         ),
-        "unit/test_engine_hitl.py:534",
+        "unit/test_engine_hitl.py:538",
         None,
     );
     object::assert_(
@@ -2320,7 +2320,7 @@ fn r#test_worker_startup_does_not_change_policy_snapshot_identity(__args: Args) 
             ),
             &Object::Bool(false),
         ),
-        "unit/test_engine_hitl.py:535",
+        "unit/test_engine_hitl.py:539",
         None,
     );
     Object::None

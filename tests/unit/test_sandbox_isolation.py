@@ -159,7 +159,7 @@ def test_previa_mantem_visiveis_as_variaveis_seguras(tmp_path: Path) -> None:
     texto = " ".join(argv)
 
     assert "--setenv HOME /home/vectora-worker" in texto
-    assert "<oculto>" not in texto
+    assert "--setenv PATH " in texto
 
 
 # ── auditoria do jail real ──────────────────────────────────────────────────

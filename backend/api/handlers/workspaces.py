@@ -131,6 +131,10 @@ class CreateWorkspaceRequest(BaseModel):
     git_init: bool = False
 
 
+class CreateSessionWorkspaceRequest(BaseModel):
+    workspace_key: str = Field(min_length=1, max_length=64)
+
+
 class UpdateLocalWorkspaceRequest(BaseModel):
     name: str = Field(min_length=1, max_length=120)
     path: str = Field(min_length=1)
@@ -804,7 +808,7 @@ async def browse_dir(
 
     Usuários comuns (member/viewer): só navegam dentro das raízes
     configuradas pelo admin (``SafeRootRegistry``). Sem path, abre na
-    raiz mais próxima do HOME (geralmente ``~/Documents/vectora``).
+    raiz mais próxima do HOME (geralmente a pasta Vectora em Documentos).
     Tentar sair gera 403; o botão "subir um nível" some na borda.
 
     Privilegiados (root/admin/CLI local): navegação livre — necessário
@@ -1352,6 +1356,37 @@ async def create_workspace_rest(
     request: Request, body: CreateWorkspaceRequest
 ) -> StatusResponse:
     return await create_workspace(request, body)
+
+
+@view_router.post("/create-session", response_model=StatusResponse)
+async def create_session_workspace_rest(
+    request: Request, body: CreateSessionWorkspaceRequest
+) -> StatusResponse:
+    """Cria e ativa o workspace Documents antes de iniciar a sessão."""
+    from backend.workspace.workspace import workspace_registry
+
+    user_id = _user_id(request)
+    try:
+        workspace = await asyncio.to_thread(
+            workspace_registry.get_or_create_session_workspace,
+            body.workspace_key,
+            user_id,
+        )
+        activated = await asyncio.to_thread(
+            workspace_registry.set_active, workspace.id, user_id
+        )
+    except (OSError, ValueError) as exc:
+        logger.exception("workspaces: falha ao criar workspace para sessão")
+        raise HTTPException(
+            status_code=500,
+            detail="Não foi possível criar o workspace da conversa.",
+        ) from exc
+    if not activated:
+        raise HTTPException(
+            status_code=500,
+            detail="Não foi possível ativar o workspace da conversa.",
+        )
+    return StatusResponse(status="ok", workspace=_to_info(workspace))
 
 
 @view_router.patch("/{workspace_id}", response_model=StatusResponse)

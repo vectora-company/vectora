@@ -19,7 +19,12 @@ from typing import cast
 import pytest
 
 from backend.api.native_stream import stream_engine_events
-from backend.engine.stream_events import ErrorSignal, EventSink, MessageBreak
+from backend.engine.stream_events import (
+    ErrorSignal,
+    EventSink,
+    MessageBreak,
+    MessageChunk,
+)
 from backend.persistence.native.ledger import LedgerEventTypeLiteral, ThreadLedgerEvent
 from backend.vtypes.contracts import JsonObject, JsonValue
 from backend.vtypes.message import MessageRole, VMessage, text_message
@@ -32,6 +37,65 @@ def _parse(sse: str) -> JsonObject:
 
 
 class TestErroDeExecucaoFicaLogado:
+    async def test_primeiro_token_nao_espera_persistencia_do_estado(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Persistência lenta não deve reter tokens já produzidos pelo provider."""
+        import asyncio
+
+        from backend.services import agent_factory
+
+        persist_started = asyncio.Event()
+        allow_persist = asyncio.Event()
+
+        class _Store:
+            async def update_run(
+                self, run_id: str, *, status: str, **_kwargs: JsonValue
+            ) -> None:
+                if status == "streaming":
+                    persist_started.set()
+                    await allow_persist.wait()
+
+            async def update_agent_run_status(
+                self, run_id: str, *, status: str, **_kwargs: JsonValue
+            ) -> None:
+                return None
+
+            async def latest_assistant_message_id(
+                self, thread_id: str, run_id: str
+            ) -> None:
+                return None
+
+        async def _get_store() -> _Store:
+            return _Store()
+
+        monkeypatch.setattr(agent_factory, "get_session_store", _get_store)
+
+        async def _run(on_event: EventSink) -> str:
+            await on_event(MessageChunk(content="primeiro"))
+            await on_event(MessageChunk(content=" segundo"))
+            return "stop"
+
+        stream = stream_engine_events(_run, thread_id="t-stream-persist")
+        first = _parse(await anext(stream))
+        assert first["type"] == "thread"
+
+        token_task = asyncio.create_task(anext(stream))
+        await asyncio.wait_for(persist_started.wait(), timeout=1)
+        ready, _ = await asyncio.wait({token_task}, timeout=0.1)
+        delivered_before_persistence = token_task in ready
+        allow_persist.set()
+        token = _parse(await token_task)
+        remaining = [_parse(line) async for line in stream]
+
+        assert delivered_before_persistence
+        assert token["type"] == "token"
+        assert token["content"] == "primeiro"
+        assert any(
+            event["type"] == "token" and event["content"] == " segundo"
+            for event in remaining
+        )
+
     async def test_fallback_repara_evento_apos_falha_parcial_do_ledger(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:

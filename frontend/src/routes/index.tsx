@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Sidebar } from "@/components/sidebar/sidebar";
+import { NewChatDialog } from "@/components/sidebar/new-chat-dialog";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { LicenseBanner } from "@/components/layout/license-banner";
 import { useAuthStore } from "@/lib/stores/auth-store";
@@ -20,6 +21,7 @@ import { disposeBrowserThread } from "@/lib/browser-session-store";
 import { useToastStore } from "@/lib/stores/toast-store";
 import { m } from "@/lib/paraglide/messages";
 import { useIsNarrowViewport } from "@/lib/hooks/use-media-query";
+import { prepareNewCodeWorkspace } from "@/lib/stores/new-code-session";
 import { signalWorkspaceChoiceForNewSession } from "@/lib/stores/new-session-signal";
 
 /** Largura da sidebar na tela inicial — mais larga que o normal para dar destaque. */
@@ -53,11 +55,13 @@ function HomeScreen() {
   const threadsPaging = useThreadsPaging(userId);
   const deleteThread = useDeleteThread();
   const setChatMode = useSettingsStore((s) => s.setChatMode);
+  const chatMode = useSettingsStore((s) => s.chatMode);
   const sidebarWidth = useSettingsStore((s) => s.sidebarWidth);
   const isNarrowViewport = useIsNarrowViewport();
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const [showNewChatDialog, setShowNewChatDialog] = useState(false);
   const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(
@@ -99,11 +103,45 @@ function HomeScreen() {
     // circular do elemento) chegar ao store/API.
     const selectedWorkspaceId =
       typeof workspaceId === "string" ? workspaceId : undefined;
-    if (selectedWorkspaceId)
-      signalWorkspaceChoiceForNewSession(selectedWorkspaceId);
+    if (chatMode && !selectedWorkspaceId) {
+      go(() => {
+        void navigate({
+          to: "/session/$threadId",
+          params: { threadId: "new" },
+        });
+      });
+      return;
+    }
+    if (!selectedWorkspaceId) {
+      setShowNewChatDialog(true);
+      return;
+    }
+    void prepareNewCodeWorkspace(selectedWorkspaceId).then(
+      (resolvedWorkspaceId) => {
+        if (!resolvedWorkspaceId) return;
+        setChatMode(false);
+        signalWorkspaceChoiceForNewSession(resolvedWorkspaceId);
+        go(() => {
+          void navigate({
+            to: "/session/$threadId",
+            params: { threadId: "new" },
+          });
+        });
+      },
+    );
+  };
+
+  const handleConfirmNewChat = async (
+    workspaceId: string | null,
+  ): Promise<boolean> => {
+    const selectedWorkspaceId = await prepareNewCodeWorkspace(workspaceId);
+    if (!selectedWorkspaceId) return false;
+    setChatMode(false);
+    signalWorkspaceChoiceForNewSession(selectedWorkspaceId);
     go(() => {
       void navigate({ to: "/session/$threadId", params: { threadId: "new" } });
     });
+    return true;
   };
 
   const handleDeleteThread = async (id: string) => {
@@ -182,6 +220,11 @@ function HomeScreen() {
           <EmptyStateHeader showTitle={false} showHomeGuidance />
         </main>
       </div>
+      <NewChatDialog
+        open={showNewChatDialog}
+        onOpenChange={setShowNewChatDialog}
+        onConfirm={handleConfirmNewChat}
+      />
     </div>
   );
 }

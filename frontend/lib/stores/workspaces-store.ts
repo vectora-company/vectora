@@ -143,7 +143,7 @@ interface WorkspacesState {
 
   // ── Async (proxy Hono) ──────────────────────────────────────────────────────
   hydrate: () => Promise<void>;
-  setActive: (id: string) => Promise<void>;
+  setActive: (id: string) => Promise<boolean>;
   /** Só atualiza o estado local (sem POST /workspaces/set-active) — usado
    * quando o backend já persistiu a escolha sozinho (ex.: workspace criado
    * via ChatConfig.create_new_workspace, sincronizado de volta pelo
@@ -153,6 +153,9 @@ interface WorkspacesState {
   create: (
     path: string,
     opts?: { trust?: boolean; git_init?: boolean },
+  ) => Promise<ActionResult<WorkspaceInfo>>;
+  createForSession: (
+    workspaceKey: string,
   ) => Promise<ActionResult<WorkspaceInfo>>;
   updateProject: (
     id: string,
@@ -413,15 +416,19 @@ export const useWorkspacesStore = create<WorkspacesState>()(
           body: JSON.stringify({ workspace_id: id }),
         });
         if (result.kind === "response" && result.data?.status === "ok") {
-          return;
+          return true;
         }
         if (result.kind === "ambiguous") {
           await get().hydrate();
-          return;
+          return (
+            get().active_id === id &&
+            get().workspaces.some((workspace) => workspace.id === id)
+          );
         }
         if (get().active_id === id) {
           set({ active_id: previousId });
         }
+        return false;
       },
 
       syncActiveLocal: (id) => {
@@ -455,6 +462,43 @@ export const useWorkspacesStore = create<WorkspacesState>()(
           await get().hydrate();
           set({ active_id: data.workspace.id });
           return { ok: true, data: data.workspace as WorkspaceInfo };
+        } catch (err) {
+          const message = toErrorMessage(err);
+          useToastStore.getState().error(m.workspaces_error_create(), {
+            description: message,
+          });
+          return { ok: false, error: message };
+        } finally {
+          setPending(set, "create", false);
+        }
+      },
+
+      createForSession: async (workspaceKey) => {
+        setPending(set, "create", true);
+        try {
+          const res = await fetch("/workspaces/create-session", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ workspace_key: workspaceKey }),
+          });
+          if (!res.ok) throw new Error(await readErrorMessage(res));
+          const data = await res.json();
+          if (data?.status !== "ok" || !data.workspace) {
+            throw new Error(
+              typeof data?.message === "string"
+                ? data.message
+                : m.workspaces_error_unexpected_response(),
+            );
+          }
+          const workspace = data.workspace as WorkspaceInfo;
+          set((state) => ({
+            workspaces: [
+              ...state.workspaces.filter((item) => item.id !== workspace.id),
+              workspace,
+            ],
+            active_id: workspace.id,
+          }));
+          return { ok: true, data: workspace };
         } catch (err) {
           const message = toErrorMessage(err);
           useToastStore.getState().error(m.workspaces_error_create(), {

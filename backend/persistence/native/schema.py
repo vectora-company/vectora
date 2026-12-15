@@ -6,6 +6,7 @@ do consumo de dados feito por `SessionStore` e `PostgresSessionStore`.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from typing import (
     TYPE_CHECKING,
@@ -18,6 +19,7 @@ if TYPE_CHECKING:
     from backend.storage.sqlite.pool import AsyncConnectionPool
 
 logger = logging.getLogger(__name__)
+_SQLITE_SESSION_SCHEMA_LOCK = asyncio.Lock()
 
 # ---------------------------------------------------------------------------
 # SQLite Schema (sessions.db)
@@ -142,28 +144,6 @@ CREATE TABLE IF NOT EXISTS ledger_backfill (
     started_at TEXT NOT NULL,
     completed_at TEXT
 );
-CREATE TABLE IF NOT EXISTS context_projections (
-    projection_id TEXT NOT NULL,
-    thread_id TEXT NOT NULL REFERENCES sessions(thread_id),
-    run_id TEXT NOT NULL,
-    source_hash TEXT NOT NULL,
-    covered_from_sequence INTEGER NOT NULL,
-    covered_to_sequence INTEGER NOT NULL,
-    model TEXT NOT NULL DEFAULT '',
-    policy_version TEXT NOT NULL,
-    tokens_before INTEGER NOT NULL DEFAULT 0,
-    tokens_after INTEGER NOT NULL DEFAULT 0,
-    preserved_decisions_json TEXT NOT NULL DEFAULT '[]',
-    preserved_errors_json TEXT NOT NULL DEFAULT '[]',
-    preserved_approvals_json TEXT NOT NULL DEFAULT '[]',
-    pending_tool_calls_json TEXT NOT NULL DEFAULT '[]',
-    omitted_sequences_json TEXT NOT NULL DEFAULT '[]',
-    content_json TEXT,
-    created_at TEXT NOT NULL,
-    PRIMARY KEY (thread_id, projection_id)
-);
-CREATE INDEX IF NOT EXISTS ix_context_projections_thread
-    ON context_projections(thread_id, covered_to_sequence DESC, created_at DESC);
 CREATE TABLE IF NOT EXISTS context_checkpoints (
     checkpoint_id TEXT PRIMARY KEY,
     thread_id TEXT NOT NULL REFERENCES sessions(thread_id),
@@ -221,6 +201,12 @@ CREATE TABLE IF NOT EXISTS tool_policy_versions (
 
 
 async def setup_sqlite_session_schema(pool: AsyncConnectionPool) -> None:
+    """Serializa setup/migração quando mais de um pool usa ``sessions.db``."""
+    async with _SQLITE_SESSION_SCHEMA_LOCK:
+        await _setup_sqlite_session_schema(pool)
+
+
+async def _setup_sqlite_session_schema(pool: AsyncConnectionPool) -> None:
     """Cria e migra todas as tabelas e índices necessários no SQLite (sessions.db)."""
     async with pool.acquire() as conn:
         await conn.executescript(SQLITE_SESSIONS_SCHEMA)
@@ -237,14 +223,27 @@ async def setup_sqlite_session_schema(pool: AsyncConnectionPool) -> None:
                     f"ALTER TABLE sessions ADD COLUMN {column_name} {column_sql}"
                 )
         # The run is part of checkpoint identity: two runs may legitimately
-        # checkpoint the same transcript sequence under different state.
-        await conn.execute(
-            "DROP INDEX IF EXISTS ix_context_checkpoints_thread_sequence"
+        # checkpoint the same transcript sequence under different state. Only
+        # rebuild legacy indexes; dropping/recreating the current index on each
+        # setup takes a SQLite write lock during ordinary maintenance/startup.
+        index_info = await conn.execute_fetchall(
+            "PRAGMA index_info(ix_context_checkpoints_thread_sequence)"
         )
-        await conn.execute(
-            "CREATE UNIQUE INDEX IF NOT EXISTS ix_context_checkpoints_thread_sequence "
-            "ON context_checkpoints(thread_id, run_id, last_sequence, source_hash)"
+        index_columns = tuple(str(row[2]) for row in index_info)
+        expected_index_columns = (
+            "thread_id",
+            "run_id",
+            "last_sequence",
+            "source_hash",
         )
+        if index_columns != expected_index_columns:
+            await conn.execute(
+                "DROP INDEX IF EXISTS ix_context_checkpoints_thread_sequence"
+            )
+            await conn.execute(
+                "CREATE UNIQUE INDEX ix_context_checkpoints_thread_sequence "
+                "ON context_checkpoints(thread_id, run_id, last_sequence, source_hash)"
+            )
         # Expande a constraint de status sem perder AgentRuns já persistidos.
         # SQLite não suporta ALTER CONSTRAINT; a reconstrução é idempotente e
         # mantém a mesma ordem de colunas usada pelo store.
@@ -662,28 +661,6 @@ CREATE TABLE IF NOT EXISTS vectora_native_ledger_backfill (
     started_at TEXT NOT NULL,
     completed_at TEXT
 );
-CREATE TABLE IF NOT EXISTS vectora_native_context_projections (
-    projection_id TEXT NOT NULL,
-    thread_id TEXT NOT NULL REFERENCES vectora_native_sessions(thread_id),
-    run_id TEXT NOT NULL,
-    source_hash TEXT NOT NULL,
-    covered_from_sequence BIGINT NOT NULL,
-    covered_to_sequence BIGINT NOT NULL,
-    model TEXT NOT NULL DEFAULT '',
-    policy_version TEXT NOT NULL,
-    tokens_before INTEGER NOT NULL DEFAULT 0,
-    tokens_after INTEGER NOT NULL DEFAULT 0,
-    preserved_decisions_json TEXT NOT NULL DEFAULT '[]',
-    preserved_errors_json TEXT NOT NULL DEFAULT '[]',
-    preserved_approvals_json TEXT NOT NULL DEFAULT '[]',
-    pending_tool_calls_json TEXT NOT NULL DEFAULT '[]',
-    omitted_sequences_json TEXT NOT NULL DEFAULT '[]',
-    content_json TEXT,
-    created_at TEXT NOT NULL,
-    PRIMARY KEY (thread_id, projection_id)
-);
-CREATE INDEX IF NOT EXISTS ix_vectora_native_context_projections_thread
-    ON vectora_native_context_projections(thread_id, covered_to_sequence DESC, created_at DESC);
 CREATE TABLE IF NOT EXISTS vectora_native_context_checkpoints (
     checkpoint_id TEXT PRIMARY KEY,
     thread_id TEXT NOT NULL REFERENCES vectora_native_sessions(thread_id),

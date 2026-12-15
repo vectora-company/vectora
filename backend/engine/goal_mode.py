@@ -105,17 +105,22 @@ class GoalOutcome:
     final_message: VMessage | None = None
 
 
-def _parse_judge_json(texto: str) -> JsonObject:
-    """Extrai o JSON `{"cumprido", "motivo"}` da resposta do judge —
-    tolera o modelo envolver o JSON em texto/markdown ao redor."""
+def _parse_judge_json(texto: str) -> tuple[bool, str]:
+    """Valida o objeto JSON exato exigido pelo protocolo do judge."""
     try:
-        return json.loads(texto)
-    except json.JSONDecodeError:
-        inicio, fim = texto.find("{"), texto.rfind("}")
-        if inicio == -1 or fim == -1 or fim <= inicio:
-            msg = f"resposta do judge não contém JSON válido: {texto[:200]!r}"
-            raise ValueError(msg) from None
-        return json.loads(texto[inicio : fim + 1])
+        payload = json.loads(texto)
+    except json.JSONDecodeError as exc:
+        msg = "resposta do judge não é JSON válido"
+        raise ValueError(msg) from exc
+    if not isinstance(payload, dict):
+        raise ValueError("resposta do judge deve ser um objeto JSON")
+    cumprido = payload.get("cumprido")
+    if not isinstance(cumprido, bool):
+        raise ValueError("campo 'cumprido' do judge deve ser booleano")
+    motivo = payload.get("motivo", "")
+    if not isinstance(motivo, str):
+        raise ValueError("campo 'motivo' do judge deve ser texto")
+    return cumprido, motivo
 
 
 async def _judge_goal(
@@ -146,8 +151,7 @@ async def _judge_goal(
             ),
         ]
     )
-    dados = _parse_judge_json(resposta.text().strip())
-    return bool(dados["cumprido"]), str(dados.get("motivo", ""))
+    return _parse_judge_json(resposta.text().strip())
 
 
 async def _run_quality_gates(commands: list[list[str]]) -> list[GateResult]:

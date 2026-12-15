@@ -1,5 +1,4 @@
-"""Remember — install_skill_from_content: instala uma skill gerada pelo
-learning loop diretamente a partir de conteúdo em memória (sem git/path)."""
+"""Valida o carregamento e o bloqueio de dependências de skills."""
 
 from __future__ import annotations
 
@@ -19,31 +18,6 @@ def _isolated_skills_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Non
         lambda user_id, scope="user", target=None: tmp_path / user_id,
     )
     skills._versions.clear()
-
-
-def test_install_skill_from_content_writes_skill_md_and_index() -> None:
-    skill = skills.install_skill_from_content(
-        "u1", "Debug de streaming", "Use quando o SSE duplicar tokens", "1. Faça X"
-    )
-
-    assert skill.id == "debug-de-streaming"
-    assert (skills._skills_dir("u1") / skill.id / "SKILL.md").is_file()
-    installed = skills.list_skills("u1")
-    assert [s.id for s in installed] == ["debug-de-streaming"]
-
-
-def test_install_skill_from_content_duplicate_slug_raises_clear_error() -> None:
-    skills.install_skill_from_content("u1", "Minha Skill", "desc", "corpo")
-
-    with pytest.raises(ValueError, match="já instalada"):
-        skills.install_skill_from_content("u1", "Minha Skill", "outra desc", "outro")
-
-
-def test_install_skill_from_content_empty_name_or_description_raises() -> None:
-    with pytest.raises(ValueError, match="name vazio"):
-        skills.install_skill_from_content("u1", "  ", "desc", "corpo")
-    with pytest.raises(ValueError, match="description vazio"):
-        skills.install_skill_from_content("u1", "Nome", "  ", "corpo")
 
 
 def test_frontmatter_rejeita_tipos_campos_desconhecidos_e_csv() -> None:

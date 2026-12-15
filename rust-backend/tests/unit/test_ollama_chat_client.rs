@@ -73,14 +73,13 @@ fn r#_resposta_ok(__args: Args) -> Object {
     Object::None
 }
 
-fn r#TestAgenerate__test_retries_transient_invalid_tool_json_with_deterministic_temperature(
+fn r#TestAgenerate__test_provider_tool_call_error_is_returned_without_hidden_retry(
     __args: Args,
 ) -> Object {
     let mut self__ = __args.bind(0, "self", None);
     object::coroutine(move || {
         let mut r#calls = Object::Unbound;
         let mut r#handler = Object::Unbound;
-        let mut r#resultado = Object::Unbound;
         let mut r#spec = Object::Unbound;
         r#calls = object::cell(r#calls.clone());
         object::cell_set(&r#calls, Object::Int(0));
@@ -91,65 +90,23 @@ fn r#TestAgenerate__test_retries_transient_invalid_tool_json_with_deterministic_
                 let r#calls = r#calls.clone();
                 let r#handler = r#handler.clone();
                 let mut r#req = __args.bind(0, "req", None);
-                let mut r#payload = Object::Unbound;
                 object::cell_set(
                     &r#calls,
                     object::add(&object::cell_get(&r#calls, "calls"), &Object::Int(1)),
                 );
-                if object::truthy(&object::cmp_eq(
-                    &object::cell_get(&r#calls, "calls"),
-                    &Object::Int(1),
-                )) {
-                    return object::call(
-                        &object::name("httpx.Response"),
-                        Args::new(
-                            vec![Object::Int(500)],
-                            vec![(
-                                "json",
-                                object::dict(vec![(
-                                    object::str_("error"),
-                                    object::str_(
-                                        "invalid tool call arguments: unexpected end of JSON input",
-                                    ),
-                                )]),
-                            )],
-                        ),
-                    );
-                }
-                r#payload = r#_resposta_ok(Args::new(
-                    vec![],
-                    vec![
-                        ("texto", object::str_("")),
-                        (
-                            "message",
-                            object::dict(vec![
-                                (object::str_("role"), object::str_("assistant")),
-                                (object::str_("content"), object::str_("")),
-                                (
-                                    object::str_("tool_calls"),
-                                    object::list(vec![object::dict(vec![(
-                                        object::str_("function"),
-                                        object::dict(vec![
-                                            (object::str_("name"), object::str_("terminal")),
-                                            (
-                                                object::str_("arguments"),
-                                                object::dict(vec![(
-                                                    object::str_("command"),
-                                                    object::str_("echo ok"),
-                                                )]),
-                                            ),
-                                        ]),
-                                    )])]),
-                                ),
-                            ]),
-                        ),
-                    ],
-                ));
                 return object::call(
                     &object::name("httpx.Response"),
                     Args::new(
-                        vec![Object::Int(200)],
-                        vec![("json", object::local(&r#payload, "payload"))],
+                        vec![Object::Int(500)],
+                        vec![(
+                            "json",
+                            object::dict(vec![(
+                                object::str_("error"),
+                                object::str_(
+                                    "invalid tool call arguments: unexpected end of JSON input",
+                                ),
+                            )]),
+                        )],
                     ),
                 );
                 Object::None
@@ -183,9 +140,88 @@ fn r#TestAgenerate__test_retries_transient_invalid_tool_json_with_deterministic_
         );
         object::assert_(
             &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-            "unit/test_ollama_chat_client.py:93",
+            "unit/test_ollama_chat_client.py:74",
             None,
         );
+        let __manager3 = object::call(
+            &object::name("pytest.raises"),
+            Args::new(
+                vec![object::name(
+                    "backend.llm.ollama.client.OllamaResponseError",
+                )],
+                vec![("match", object::str_("invalid tool call arguments"))],
+            ),
+        );
+        let __flow = object::with(&__manager3, |__entered2| {
+            object::await_(object::call_method(
+                &r#_client(Args::new(
+                    vec![object::local(&r#handler, "handler")],
+                    vec![],
+                )),
+                "agenerate",
+                Args::new(
+                    vec![object::list(vec![object::call(
+                        &object::name("backend.vtypes.message.text_message"),
+                        Args::new(
+                            vec![
+                                object::name("backend.vtypes.message.MessageRole.USER"),
+                                object::str_("use terminal"),
+                            ],
+                            vec![],
+                        ),
+                    )])],
+                    vec![("tools", object::list(vec![object::local(&r#spec, "spec")]))],
+                ),
+            ));
+            Flow::Normal
+        });
+        match __flow {
+            Flow::Return(__v) => return __v,
+            Flow::Break => {}
+            Flow::Continue => {}
+            Flow::Normal => {}
+        }
+        object::assert_(
+            &object::cmp_eq(&object::cell_get(&r#calls, "calls"), &Object::Int(1)),
+            "unit/test_ollama_chat_client.py:80",
+            None,
+        );
+        Object::None
+    })
+}
+
+fn r#TestAgenerate__test_texto_com_json_de_tool_nao_vira_execucao(__args: Args) -> Object {
+    let mut self__ = __args.bind(0, "self", None);
+    object::coroutine(move || {
+        let mut r#handler = Object::Unbound;
+        let mut r#resultado = Object::Unbound;
+        let mut r#texto = Object::Unbound;
+        r#texto = object::str_(
+            "<tool_call>{\"name\":\"terminal\",\"arguments\":{\"command\":\"id\"}}</tool_call>",
+        );
+        r#handler = object::func("handler", {
+            let r#handler = r#handler.clone();
+            let r#texto = r#texto.clone();
+            move |__args: Args| -> Object {
+                let r#handler = r#handler.clone();
+                let r#texto = r#texto.clone();
+                let mut r#_req = __args.bind(0, "_req", None);
+                return object::call(
+                    &object::name("httpx.Response"),
+                    Args::new(
+                        vec![Object::Int(200)],
+                        vec![(
+                            "json",
+                            r#_resposta_ok(Args::new(
+                                vec![object::local(&r#texto, "texto")],
+                                vec![],
+                            )),
+                        )],
+                    ),
+                );
+                Object::None
+            }
+        });
         r#resultado = object::await_(object::call_method(
             &r#_client(Args::new(
                 vec![object::local(&r#handler, "handler")],
@@ -198,331 +234,177 @@ fn r#TestAgenerate__test_retries_transient_invalid_tool_json_with_deterministic_
                     Args::new(
                         vec![
                             object::name("backend.vtypes.message.MessageRole.USER"),
-                            object::str_("use terminal"),
+                            object::str_("oi"),
                         ],
                         vec![],
                     ),
                 )])],
-                vec![("tools", object::list(vec![object::local(&r#spec, "spec")]))],
+                vec![("tools", object::list(vec![]))],
             ),
         ));
         object::assert_(
-            &object::cmp_eq(&object::cell_get(&r#calls, "calls"), &Object::Int(2)),
-            "unit/test_ollama_chat_client.py:98",
+            &object::cmp_eq(
+                &object::call_method(
+                    &object::local(&r#resultado, "resultado"),
+                    "text",
+                    Args::new(vec![], vec![]),
+                ),
+                &object::local(&r#texto, "texto"),
+            ),
+            "unit/test_ollama_chat_client.py:94",
             None,
         );
         object::assert_(
             &object::cmp_eq(
-                &object::getattr(
-                    &object::getitem(
-                        &object::getattr(&object::local(&r#resultado, "resultado"), "tool_calls"),
-                        &Object::Int(0),
-                    ),
-                    "name",
-                ),
-                &object::str_("terminal"),
+                &object::getattr(&object::local(&r#resultado, "resultado"), "tool_calls"),
+                &object::list(vec![]),
             ),
-            "unit/test_ollama_chat_client.py:99",
+            "unit/test_ollama_chat_client.py:95",
             None,
         );
         Object::None
     })
 }
 
-fn r#TestAgenerate__test_parseia_tool_call_textual_do_template_qwen(__args: Args) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#chamadas = Object::Unbound;
-    r#chamadas = object::call(
-        &object::name("backend.llm.ollama.chat_client._parse_textual_tool_calls"),
-        Args::new(
-            vec![object::str_(
-                "{{\"name\": \"terminal\", \"arguments\": {\"command\": \"echo ok\"}}}",
-            )],
-            vec![],
-        ),
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::call(
-                &object::name("builtins.len"),
-                Args::new(vec![object::local(&r#chamadas, "chamadas")], vec![]),
-            ),
-            &Object::Int(1),
-        ),
-        "unit/test_ollama_chat_client.py:106",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getattr(
-                &object::getitem(&object::local(&r#chamadas, "chamadas"), &Object::Int(0)),
-                "name",
-            ),
-            &object::str_("terminal"),
-        ),
-        "unit/test_ollama_chat_client.py:107",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::getattr(
-                &object::getitem(&object::local(&r#chamadas, "chamadas"), &Object::Int(0)),
-                "args",
-            ),
-            &object::dict(vec![(object::str_("command"), object::str_("echo ok"))]),
-        ),
-        "unit/test_ollama_chat_client.py:108",
-        None,
-    );
-    Object::None
-}
-
-fn r#TestAgenerate__test_parseia_variante_qwen_com_chaves_externas_extras(__args: Args) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#chamadas = Object::Unbound;
-    r#chamadas = object::call(
-        &object::name("backend.llm.ollama.chat_client._parse_textual_tool_calls"),
-        Args::new(
-            vec![object::str_(
-                "{{\"name\": \"web_search\", \"arguments\": {\"query\": \"Vectora\"}}}}",
-            )],
-            vec![],
-        ),
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &{
-                let mut __out = Vec::new();
-                for __item2 in object::iter(&object::local(&r#chamadas, "chamadas")) {
-                    let mut r#call = Object::Unbound;
-                    r#call = __item2;
-                    __out.push(object::tuple(vec![
-                        object::getattr(&object::local(&r#call, "call"), "name"),
-                        object::getattr(&object::local(&r#call, "call"), "args"),
-                    ]));
-                }
-                object::list(__out)
-            },
-            &object::list(vec![object::tuple(vec![
-                object::str_("web_search"),
-                object::dict(vec![(object::str_("query"), object::str_("Vectora"))]),
-            ])]),
-        ),
-        "unit/test_ollama_chat_client.py:115",
-        None,
-    );
-    Object::None
-}
-
-fn r#TestAgenerate__test_parseia_tool_call_xml_do_template_qwen(__args: Args) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#chamadas = Object::Unbound;
-    r#chamadas = object::call(
-        &object::name("backend.llm.ollama.chat_client._parse_textual_tool_calls"),
-        Args::new(
-            vec![object::str_(
-                "<tool_call>\n{\"name\":\"browser_read_dom\",\"arguments\":{}}\n</tool_call>",
-            )],
-            vec![],
-        ),
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &{
-                let mut __out = Vec::new();
-                for __item3 in object::iter(&object::local(&r#chamadas, "chamadas")) {
-                    let mut r#call = Object::Unbound;
-                    r#call = __item3;
-                    __out.push(object::tuple(vec![
-                        object::getattr(&object::local(&r#call, "call"), "name"),
-                        object::getattr(&object::local(&r#call, "call"), "args"),
-                    ]));
-                }
-                object::list(__out)
-            },
-            &object::list(vec![object::tuple(vec![
-                object::str_("browser_read_dom"),
-                object::dict(vec![]),
-            ])]),
-        ),
-        "unit/test_ollama_chat_client.py:124",
-        None,
-    );
-    Object::None
-}
-
-fn r#TestAgenerate__test_catalogo_ollama_grande_e_compactado_preserva_fluxo_core(
+fn r#TestAgenerate__test_request_preserva_todos_os_schemas_sem_classificar_o_pedido(
     __args: Args,
 ) -> Object {
     let mut self__ = __args.bind(0, "self", None);
-    let mut r#compactado = Object::Unbound;
-    let mut r#nomes = Object::Unbound;
-    let mut r#selecionadas = Object::Unbound;
-    let __values4 = object::unpack(
-        &object::call(
-            &object::name("backend.llm.ollama.chat_client._payload_tools"),
-            Args::new(
-                vec![object::name("backend.nodes.tools.ALL_TOOL_SPECS")],
+    object::coroutine(move || {
+        let mut r#capturado = Object::Unbound;
+        let mut r#handler = Object::Unbound;
+        let mut r#schemas = Object::Unbound;
+        r#capturado = object::dict(vec![]);
+        r#handler = object::func("handler", {
+            let r#capturado = r#capturado.clone();
+            let r#handler = r#handler.clone();
+            move |__args: Args| -> Object {
+                let r#capturado = r#capturado.clone();
+                let r#handler = r#handler.clone();
+                let mut r#req = __args.bind(0, "req", None);
+                object::call_method(
+                    &object::local(&r#capturado, "capturado"),
+                    "update",
+                    Args::new(
+                        vec![object::call(
+                            &object::name("json.loads"),
+                            Args::new(
+                                vec![object::getattr(&object::local(&r#req, "req"), "content")],
+                                vec![],
+                            ),
+                        )],
+                        vec![],
+                    ),
+                );
+                return object::call(
+                    &object::name("httpx.Response"),
+                    Args::new(
+                        vec![Object::Int(200)],
+                        vec![("json", r#_resposta_ok(Args::new(vec![], vec![])))],
+                    ),
+                );
+                Object::None
+            }
+        });
+        object::await_(object::call_method(
+            &r#_client(Args::new(
+                vec![object::local(&r#handler, "handler")],
                 vec![],
+            )),
+            "agenerate",
+            Args::new(
+                vec![object::list(vec![object::call(
+                    &object::name("backend.vtypes.message.text_message"),
+                    Args::new(
+                        vec![
+                            object::name("backend.vtypes.message.MessageRole.USER"),
+                            object::str_("oi"),
+                        ],
+                        vec![],
+                    ),
+                )])],
+                vec![("tools", object::name("backend.nodes.tools.ALL_TOOL_SPECS"))],
             ),
-        ),
-        2,
-    );
-    r#selecionadas = __values4[0].clone();
-    r#compactado = __values4[1].clone();
-    object::assert_(
-        &object::is(
-            &object::local(&r#compactado, "compactado"),
-            &Object::Bool(true),
-        ),
-        "unit/test_ollama_chat_client.py:133",
-        None,
-    );
-    object::assert_(
-        &object::lt(
+        ));
+        r#schemas = object::call_method(
+            &object::local(&r#capturado, "capturado"),
+            "get",
+            Args::new(vec![object::str_("tools")], vec![]),
+        );
+        object::assert_(
             &object::call(
-                &object::name("builtins.len"),
-                Args::new(vec![object::local(&r#selecionadas, "selecionadas")], vec![]),
-            ),
-            &object::call(
-                &object::name("builtins.len"),
+                &object::name("builtins.isinstance"),
                 Args::new(
-                    vec![object::name("backend.nodes.tools.ALL_TOOL_SPECS")],
+                    vec![
+                        object::local(&r#schemas, "schemas"),
+                        object::name("builtins.list"),
+                    ],
                     vec![],
                 ),
             ),
-        ),
-        "unit/test_ollama_chat_client.py:134",
-        None,
-    );
-    r#nomes = {
-        let mut __out = Vec::new();
-        for __item5 in object::iter(&object::local(&r#selecionadas, "selecionadas")) {
-            let mut r#spec = Object::Unbound;
-            r#spec = __item5;
-            __out.push(object::getattr(&object::local(&r#spec, "spec"), "name"));
-        }
-        object::set(__out)
-    };
-    object::assert_(
-        &object::le(
-            &object::set(vec![
-                object::str_("terminal"),
-                object::str_("web_search"),
-                object::str_("browser_navigate"),
-            ]),
-            &object::local(&r#nomes, "nomes"),
-        ),
-        "unit/test_ollama_chat_client.py:136",
-        None,
-    );
-    object::assert_(
-        &object::not_in(
-            &object::str_("open_terminal"),
-            &object::local(&r#nomes, "nomes"),
-        ),
-        "unit/test_ollama_chat_client.py:137",
-        None,
-    );
-    Object::None
-}
-
-fn r#TestAgenerate__test_catalogo_pequeno_nao_e_alterado(__args: Args) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#compactado = Object::Unbound;
-    let mut r#selecionadas = Object::Unbound;
-    let __values6 = object::unpack(
-        &object::call(
-            &object::name("backend.llm.ollama.chat_client._payload_tools"),
-            Args::new(
-                vec![object::slice(
-                    &object::name("backend.nodes.tools.ALL_TOOL_SPECS"),
-                    &Object::None,
-                    &Object::Int(1),
-                )],
-                vec![],
+            "unit/test_ollama_chat_client.py:113",
+            None,
+        );
+        object::assert_(
+            &object::cmp_eq(
+                &object::call(
+                    &object::name("builtins.len"),
+                    Args::new(vec![object::local(&r#schemas, "schemas")], vec![]),
+                ),
+                &object::call(
+                    &object::name("builtins.len"),
+                    Args::new(
+                        vec![object::name("backend.nodes.tools.ALL_TOOL_SPECS")],
+                        vec![],
+                    ),
+                ),
             ),
-        ),
-        2,
-    );
-    r#selecionadas = __values6[0].clone();
-    r#compactado = __values6[1].clone();
-    object::assert_(
-        &object::is(
-            &object::local(&r#compactado, "compactado"),
-            &Object::Bool(false),
-        ),
-        "unit/test_ollama_chat_client.py:144",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &object::local(&r#selecionadas, "selecionadas"),
-            &object::slice(
-                &object::name("backend.nodes.tools.ALL_TOOL_SPECS"),
-                &Object::None,
-                &Object::Int(1),
+            "unit/test_ollama_chat_client.py:114",
+            None,
+        );
+        object::assert_(
+            &object::cmp_eq(
+                &{
+                    let mut __out = Vec::new();
+                    for __item4 in object::iter(&object::local(&r#schemas, "schemas")) {
+                        let mut r#item = Object::Unbound;
+                        r#item = __item4;
+                        __out.push(object::call(
+                            &object::name("tests.json_values.as_str"),
+                            Args::new(
+                                vec![object::call(
+                                    &object::name("tests.json_values.dig"),
+                                    Args::new(
+                                        vec![
+                                            object::local(&r#item, "item"),
+                                            object::str_("function"),
+                                            object::str_("name"),
+                                        ],
+                                        vec![],
+                                    ),
+                                )],
+                                vec![],
+                            ),
+                        ));
+                    }
+                    object::set(__out)
+                },
+                &{
+                    let mut __out = Vec::new();
+                    for __item5 in object::iter(&object::name("backend.nodes.tools.ALL_TOOL_SPECS"))
+                    {
+                        let mut r#spec = Object::Unbound;
+                        r#spec = __item5;
+                        __out.push(object::getattr(&object::local(&r#spec, "spec"), "name"));
+                    }
+                    object::set(__out)
+                },
             ),
-        ),
-        "unit/test_ollama_chat_client.py:145",
-        None,
-    );
-    Object::None
-}
-
-fn r#TestAgenerate__test_pedido_que_nomeia_tool_reduz_para_schema_nomeado(__args: Args) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    let mut r#compactado = Object::Unbound;
-    let mut r#selecionadas = Object::Unbound;
-    let __values7 = object::unpack(
-        &object::call(
-            &object::name("backend.llm.ollama.chat_client._payload_tools"),
-            Args::new(
-                vec![
-                    object::name("backend.nodes.tools.ALL_TOOL_SPECS"),
-                    object::list(vec![object::call(
-                        &object::name("backend.vtypes.message.text_message"),
-                        Args::new(
-                            vec![
-                                object::name("backend.vtypes.message.MessageRole.USER"),
-                                object::str_("chame browser_read_dom agora"),
-                            ],
-                            vec![],
-                        ),
-                    )]),
-                ],
-                vec![],
-            ),
-        ),
-        2,
-    );
-    r#selecionadas = __values7[0].clone();
-    r#compactado = __values7[1].clone();
-    object::assert_(
-        &object::is(
-            &object::local(&r#compactado, "compactado"),
-            &Object::Bool(true),
-        ),
-        "unit/test_ollama_chat_client.py:155",
-        None,
-    );
-    object::assert_(
-        &object::cmp_eq(
-            &{
-                let mut __out = Vec::new();
-                for __item8 in object::iter(&object::local(&r#selecionadas, "selecionadas")) {
-                    let mut r#spec = Object::Unbound;
-                    r#spec = __item8;
-                    __out.push(object::getattr(&object::local(&r#spec, "spec"), "name"));
-                }
-                object::list(__out)
-            },
-            &object::list(vec![object::str_("browser_read_dom")]),
-        ),
-        "unit/test_ollama_chat_client.py:156",
-        None,
-    );
-    Object::None
+            "unit/test_ollama_chat_client.py:115",
+            None,
+        );
+        Object::None
+    })
 }
 
 fn r#TestAgenerate__test_prompt_simples_devolve_conteudo(__args: Args) -> Object {
@@ -577,7 +459,7 @@ fn r#TestAgenerate__test_prompt_simples_devolve_conteudo(__args: Args) -> Object
                 ),
                 &object::str_("Olá do Ollama"),
             ),
-            "unit/test_ollama_chat_client.py:166",
+            "unit/test_ollama_chat_client.py:127",
             None,
         );
         object::assert_(
@@ -585,7 +467,7 @@ fn r#TestAgenerate__test_prompt_simples_devolve_conteudo(__args: Args) -> Object
                 &object::getattr(&object::local(&r#resultado, "resultado"), "role"),
                 &object::name("backend.vtypes.message.MessageRole.ASSISTANT"),
             ),
-            "unit/test_ollama_chat_client.py:167",
+            "unit/test_ollama_chat_client.py:128",
             None,
         );
         Object::None
@@ -617,7 +499,7 @@ fn r#TestAgenerate__test_resposta_sem_message_vira_erro_tipado(__args: Args) -> 
                 Object::None
             }
         });
-        let __manager10 = object::call(
+        let __manager7 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name(
@@ -626,7 +508,7 @@ fn r#TestAgenerate__test_resposta_sem_message_vira_erro_tipado(__args: Args) -> 
                 vec![("match", object::str_("message"))],
             ),
         );
-        let __flow = object::with(&__manager10, |__entered9| {
+        let __flow = object::with(&__manager7, |__entered6| {
             object::await_(object::call_method(
                 &r#_client(Args::new(
                     vec![object::local(&r#handler, "handler")],
@@ -661,7 +543,7 @@ fn r#TestAgenerate__test_resposta_sem_message_vira_erro_tipado(__args: Args) -> 
 
 fn __class_TestAgenerate() -> Object {
     static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
-    VALUE.get_or_init(|| classes::class("TestAgenerate", vec![], vec![("test_retries_transient_invalid_tool_json_with_deterministic_temperature", object::func("test_retries_transient_invalid_tool_json_with_deterministic_temperature", r#TestAgenerate__test_retries_transient_invalid_tool_json_with_deterministic_temperature)), ("test_parseia_tool_call_textual_do_template_qwen", object::func("test_parseia_tool_call_textual_do_template_qwen", r#TestAgenerate__test_parseia_tool_call_textual_do_template_qwen)), ("test_parseia_variante_qwen_com_chaves_externas_extras", object::func("test_parseia_variante_qwen_com_chaves_externas_extras", r#TestAgenerate__test_parseia_variante_qwen_com_chaves_externas_extras)), ("test_parseia_tool_call_xml_do_template_qwen", object::func("test_parseia_tool_call_xml_do_template_qwen", r#TestAgenerate__test_parseia_tool_call_xml_do_template_qwen)), ("test_catalogo_ollama_grande_e_compactado_preserva_fluxo_core", object::func("test_catalogo_ollama_grande_e_compactado_preserva_fluxo_core", r#TestAgenerate__test_catalogo_ollama_grande_e_compactado_preserva_fluxo_core)), ("test_catalogo_pequeno_nao_e_alterado", object::func("test_catalogo_pequeno_nao_e_alterado", r#TestAgenerate__test_catalogo_pequeno_nao_e_alterado)), ("test_pedido_que_nomeia_tool_reduz_para_schema_nomeado", object::func("test_pedido_que_nomeia_tool_reduz_para_schema_nomeado", r#TestAgenerate__test_pedido_que_nomeia_tool_reduz_para_schema_nomeado)), ("test_prompt_simples_devolve_conteudo", object::func("test_prompt_simples_devolve_conteudo", r#TestAgenerate__test_prompt_simples_devolve_conteudo)), ("test_resposta_sem_message_vira_erro_tipado", object::func("test_resposta_sem_message_vira_erro_tipado", r#TestAgenerate__test_resposta_sem_message_vira_erro_tipado))])).clone()
+    VALUE.get_or_init(|| classes::class("TestAgenerate", vec![], vec![("test_provider_tool_call_error_is_returned_without_hidden_retry", object::func("test_provider_tool_call_error_is_returned_without_hidden_retry", r#TestAgenerate__test_provider_tool_call_error_is_returned_without_hidden_retry)), ("test_texto_com_json_de_tool_nao_vira_execucao", object::func("test_texto_com_json_de_tool_nao_vira_execucao", r#TestAgenerate__test_texto_com_json_de_tool_nao_vira_execucao)), ("test_request_preserva_todos_os_schemas_sem_classificar_o_pedido", object::func("test_request_preserva_todos_os_schemas_sem_classificar_o_pedido", r#TestAgenerate__test_request_preserva_todos_os_schemas_sem_classificar_o_pedido)), ("test_prompt_simples_devolve_conteudo", object::func("test_prompt_simples_devolve_conteudo", r#TestAgenerate__test_prompt_simples_devolve_conteudo)), ("test_resposta_sem_message_vira_erro_tipado", object::func("test_resposta_sem_message_vira_erro_tipado", r#TestAgenerate__test_resposta_sem_message_vira_erro_tipado))])).clone()
 }
 
 fn r#TestConversaoDeMensagens__test_roles_traduzidos(__args: Args) -> Object {
@@ -772,7 +654,7 @@ fn r#TestConversaoDeMensagens__test_roles_traduzidos(__args: Args) -> Object {
         ));
         r#roles = {
             let mut __out = Vec::new();
-            for __item11 in object::iter(&object::call(
+            for __item8 in object::iter(&object::call(
                 &object::name("tests.json_values.as_list"),
                 Args::new(
                     vec![object::call(
@@ -789,7 +671,7 @@ fn r#TestConversaoDeMensagens__test_roles_traduzidos(__args: Args) -> Object {
                 ),
             )) {
                 let mut r#m = Object::Unbound;
-                r#m = __item11;
+                r#m = __item8;
                 __out.push(object::call(
                     &object::name("tests.json_values.dig"),
                     Args::new(vec![object::local(&r#m, "m"), object::str_("role")], vec![]),
@@ -807,7 +689,159 @@ fn r#TestConversaoDeMensagens__test_roles_traduzidos(__args: Args) -> Object {
                     object::str_("tool"),
                 ]),
             ),
-            "unit/test_ollama_chat_client.py:199",
+            "unit/test_ollama_chat_client.py:160",
+            None,
+        );
+        Object::None
+    })
+}
+
+fn r#TestConversaoDeMensagens__test_multiplas_instrucoes_de_sistema_formam_um_unico_prefixo(
+    __args: Args,
+) -> Object {
+    let mut self__ = __args.bind(0, "self", None);
+    object::coroutine(move || {
+        let mut r#capturado = Object::Unbound;
+        let mut r#handler = Object::Unbound;
+        let mut r#mensagens = Object::Unbound;
+        let mut r#system_text = Object::Unbound;
+        r#capturado = object::dict(vec![]);
+        r#handler = object::func("handler", {
+            let r#capturado = r#capturado.clone();
+            let r#handler = r#handler.clone();
+            move |__args: Args| -> Object {
+                let r#capturado = r#capturado.clone();
+                let r#handler = r#handler.clone();
+                let mut r#req = __args.bind(0, "req", None);
+                object::call_method(
+                    &object::local(&r#capturado, "capturado"),
+                    "update",
+                    Args::new(
+                        vec![object::call(
+                            &object::name("json.loads"),
+                            Args::new(
+                                vec![object::getattr(&object::local(&r#req, "req"), "content")],
+                                vec![],
+                            ),
+                        )],
+                        vec![],
+                    ),
+                );
+                return object::call(
+                    &object::name("httpx.Response"),
+                    Args::new(
+                        vec![Object::Int(200)],
+                        vec![("json", r#_resposta_ok(Args::new(vec![], vec![])))],
+                    ),
+                );
+                Object::None
+            }
+        });
+        object::await_(object::call_method(
+            &r#_client(Args::new(
+                vec![object::local(&r#handler, "handler")],
+                vec![],
+            )),
+            "agenerate",
+            Args::new(
+                vec![object::list(vec![
+                    object::call(
+                        &object::name("backend.vtypes.message.text_message"),
+                        Args::new(
+                            vec![
+                                object::name("backend.vtypes.message.MessageRole.SYSTEM"),
+                                object::str_("identidade principal"),
+                            ],
+                            vec![],
+                        ),
+                    ),
+                    object::call(
+                        &object::name("backend.vtypes.message.text_message"),
+                        Args::new(
+                            vec![
+                                object::name("backend.vtypes.message.MessageRole.SYSTEM"),
+                                object::str_("instruções da sessão"),
+                            ],
+                            vec![],
+                        ),
+                    ),
+                    object::call(
+                        &object::name("backend.vtypes.message.text_message"),
+                        Args::new(
+                            vec![
+                                object::name("backend.vtypes.message.MessageRole.USER"),
+                                object::str_("pergunta"),
+                            ],
+                            vec![],
+                        ),
+                    ),
+                ])],
+                vec![],
+            ),
+        ));
+        r#mensagens = object::call(
+            &object::name("tests.json_values.as_list"),
+            Args::new(
+                vec![object::getitem(
+                    &object::local(&r#capturado, "capturado"),
+                    &object::str_("messages"),
+                )],
+                vec![],
+            ),
+        );
+        object::assert_(
+            &object::cmp_eq(
+                &{
+                    let mut __out = Vec::new();
+                    for __item9 in object::iter(&object::local(&r#mensagens, "mensagens")) {
+                        let mut r#message = Object::Unbound;
+                        r#message = __item9;
+                        __out.push(object::call(
+                            &object::name("tests.json_values.dig"),
+                            Args::new(
+                                vec![object::local(&r#message, "message"), object::str_("role")],
+                                vec![],
+                            ),
+                        ));
+                    }
+                    object::list(__out)
+                },
+                &object::list(vec![object::str_("system"), object::str_("user")]),
+            ),
+            "unit/test_ollama_chat_client.py:180",
+            None,
+        );
+        r#system_text = object::call(
+            &object::name("builtins.str"),
+            Args::new(
+                vec![object::call(
+                    &object::name("tests.json_values.dig"),
+                    Args::new(
+                        vec![
+                            object::local(&r#mensagens, "mensagens"),
+                            Object::Int(0),
+                            object::str_("content"),
+                        ],
+                        vec![],
+                    ),
+                )],
+                vec![],
+            ),
+        );
+        object::assert_(
+            &object::in_(
+                &object::str_("identidade principal"),
+                &object::local(&r#system_text, "system_text"),
+            ),
+            "unit/test_ollama_chat_client.py:182",
+            None,
+        );
+        object::assert_(
+            &object::in_(
+                &object::str_("instruções da sessão"),
+                &object::local(&r#system_text, "system_text"),
+            ),
+            "unit/test_ollama_chat_client.py:183",
             None,
         );
         Object::None
@@ -926,7 +960,7 @@ fn r#TestConversaoDeMensagens__test_imagem_vai_sem_prefixo_data_url(__args: Args
                 ),
                 &object::str_("olha essa imagem"),
             ),
-            "unit/test_ollama_chat_client.py:221",
+            "unit/test_ollama_chat_client.py:205",
             None,
         );
         object::assert_(
@@ -940,7 +974,7 @@ fn r#TestConversaoDeMensagens__test_imagem_vai_sem_prefixo_data_url(__args: Args
                 ),
                 &object::list(vec![object::str_("abc123")]),
             ),
-            "unit/test_ollama_chat_client.py:222",
+            "unit/test_ollama_chat_client.py:206",
             None,
         );
         Object::None
@@ -1087,7 +1121,7 @@ fn r#TestConversaoDeMensagens__test_assistant_com_tool_calls_vira_function_argum
                     ]),
                 )])]),
             ),
-            "unit/test_ollama_chat_client.py:242",
+            "unit/test_ollama_chat_client.py:226",
             None,
         );
         Object::None
@@ -1129,14 +1163,14 @@ fn r#TestConversaoDeMensagens__test_mensagem_de_role_desconhecido_falha(__args: 
             "role",
             object::str_("extraterrestre"),
         );
-        let __manager13 = object::call(
+        let __manager11 = object::call(
             &object::name("pytest.raises"),
             Args::new(
                 vec![object::name("builtins.ValueError")],
                 vec![("match", object::str_("extraterrestre"))],
             ),
         );
-        let __flow = object::with(&__manager13, |__entered12| {
+        let __flow = object::with(&__manager11, |__entered10| {
             object::await_(object::call_method(
                 &r#_client(Args::new(
                     vec![object::local(&r#handler, "handler")],
@@ -1162,7 +1196,7 @@ fn r#TestConversaoDeMensagens__test_mensagem_de_role_desconhecido_falha(__args: 
 
 fn __class_TestConversaoDeMensagens() -> Object {
     static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
-    VALUE.get_or_init(|| classes::class("TestConversaoDeMensagens", vec![], vec![("test_roles_traduzidos", object::func("test_roles_traduzidos", r#TestConversaoDeMensagens__test_roles_traduzidos)), ("test_imagem_vai_sem_prefixo_data_url", object::func("test_imagem_vai_sem_prefixo_data_url", r#TestConversaoDeMensagens__test_imagem_vai_sem_prefixo_data_url)), ("test_assistant_com_tool_calls_vira_function_arguments", object::func("test_assistant_com_tool_calls_vira_function_arguments", r#TestConversaoDeMensagens__test_assistant_com_tool_calls_vira_function_arguments)), ("test_mensagem_de_role_desconhecido_falha", object::func("test_mensagem_de_role_desconhecido_falha", r#TestConversaoDeMensagens__test_mensagem_de_role_desconhecido_falha))])).clone()
+    VALUE.get_or_init(|| classes::class("TestConversaoDeMensagens", vec![], vec![("test_roles_traduzidos", object::func("test_roles_traduzidos", r#TestConversaoDeMensagens__test_roles_traduzidos)), ("test_multiplas_instrucoes_de_sistema_formam_um_unico_prefixo", object::func("test_multiplas_instrucoes_de_sistema_formam_um_unico_prefixo", r#TestConversaoDeMensagens__test_multiplas_instrucoes_de_sistema_formam_um_unico_prefixo)), ("test_imagem_vai_sem_prefixo_data_url", object::func("test_imagem_vai_sem_prefixo_data_url", r#TestConversaoDeMensagens__test_imagem_vai_sem_prefixo_data_url)), ("test_assistant_com_tool_calls_vira_function_arguments", object::func("test_assistant_com_tool_calls_vira_function_arguments", r#TestConversaoDeMensagens__test_assistant_com_tool_calls_vira_function_arguments)), ("test_mensagem_de_role_desconhecido_falha", object::func("test_mensagem_de_role_desconhecido_falha", r#TestConversaoDeMensagens__test_mensagem_de_role_desconhecido_falha))])).clone()
 }
 
 fn r#TestToolCalling__test_qwen_preserva_tools_apos_resultado_para_turnos_sequenciais(
@@ -1340,7 +1374,7 @@ fn r#TestToolCalling__test_qwen_preserva_tools_apos_resultado_para_turnos_sequen
                 ),
                 &object::str_("resultado final"),
             ),
-            "unit/test_ollama_chat_client.py:292",
+            "unit/test_ollama_chat_client.py:276",
             None,
         );
         object::assert_(
@@ -1348,7 +1382,7 @@ fn r#TestToolCalling__test_qwen_preserva_tools_apos_resultado_para_turnos_sequen
                 &object::str_("tools"),
                 &object::local(&r#capturado, "capturado"),
             ),
-            "unit/test_ollama_chat_client.py:293",
+            "unit/test_ollama_chat_client.py:277",
             None,
         );
         object::assert_(
@@ -1367,37 +1401,142 @@ fn r#TestToolCalling__test_qwen_preserva_tools_apos_resultado_para_turnos_sequen
                 ),
                 &object::str_("tool"),
             ),
-            "unit/test_ollama_chat_client.py:294",
+            "unit/test_ollama_chat_client.py:278",
             None,
         );
         Object::None
     })
 }
 
-fn r#TestToolCalling__test_compactacao_preserva_instrucoes_do_workspace(__args: Args) -> Object {
+fn r#TestToolCalling__test_prompt_e_enviado_sem_reescrita_por_nome_de_modelo(
+    __args: Args,
+) -> Object {
     let mut self__ = __args.bind(0, "self", None);
-    let mut r#compacted = Object::Unbound;
-    r#compacted = object::call(
-        &object::name("backend.llm.ollama.chat_client._compact_system_prompt"),
-        Args::new(vec![object::str_("REGRA_WORKSPACE_UNICA")], vec![]),
-    );
-    object::assert_(
-        &object::in_(
-            &object::str_("REGRA_WORKSPACE_UNICA"),
-            &object::local(&r#compacted, "compacted"),
-        ),
-        "unit/test_ollama_chat_client.py:300",
-        None,
-    );
-    object::assert_(
-        &object::in_(
-            &object::str_("Você é a Vectora"),
-            &object::local(&r#compacted, "compacted"),
-        ),
-        "unit/test_ollama_chat_client.py:301",
-        None,
-    );
-    Object::None
+    object::coroutine(move || {
+        let mut r#capturado = Object::Unbound;
+        let mut r#client = Object::Unbound;
+        let mut r#first_message = Object::Unbound;
+        let mut r#handler = Object::Unbound;
+        let mut r#messages = Object::Unbound;
+        r#capturado = object::dict(vec![]);
+        r#handler = object::func("handler", {
+            let r#capturado = r#capturado.clone();
+            let r#handler = r#handler.clone();
+            move |__args: Args| -> Object {
+                let r#capturado = r#capturado.clone();
+                let r#handler = r#handler.clone();
+                let mut r#req = __args.bind(0, "req", None);
+                object::call_method(
+                    &object::local(&r#capturado, "capturado"),
+                    "update",
+                    Args::new(
+                        vec![object::call(
+                            &object::name("json.loads"),
+                            Args::new(
+                                vec![object::getattr(&object::local(&r#req, "req"), "content")],
+                                vec![],
+                            ),
+                        )],
+                        vec![],
+                    ),
+                );
+                return object::call(
+                    &object::name("httpx.Response"),
+                    Args::new(
+                        vec![Object::Int(200)],
+                        vec![("json", r#_resposta_ok(Args::new(vec![], vec![])))],
+                    ),
+                );
+                Object::None
+            }
+        });
+        r#client = r#_client(Args::new(
+            vec![object::local(&r#handler, "handler")],
+            vec![],
+        ));
+        object::await_(object::call_method(
+            &object::local(&r#client, "client"),
+            "agenerate",
+            Args::new(
+                vec![object::list(vec![
+                    object::call(
+                        &object::name("backend.vtypes.message.text_message"),
+                        Args::new(
+                            vec![
+                                object::name("backend.vtypes.message.MessageRole.SYSTEM"),
+                                object::str_("REGRA_DO_WORKSPACE"),
+                            ],
+                            vec![],
+                        ),
+                    ),
+                    object::call(
+                        &object::name("backend.vtypes.message.text_message"),
+                        Args::new(
+                            vec![
+                                object::name("backend.vtypes.message.MessageRole.USER"),
+                                object::str_("Quem criou o modelo?"),
+                            ],
+                            vec![],
+                        ),
+                    ),
+                ])],
+                vec![],
+            ),
+        ));
+        r#messages = object::call_method(
+            &object::local(&r#capturado, "capturado"),
+            "get",
+            Args::new(vec![object::str_("messages")], vec![]),
+        );
+        object::assert_(
+            &object::call(
+                &object::name("builtins.isinstance"),
+                Args::new(
+                    vec![
+                        object::local(&r#messages, "messages"),
+                        object::name("builtins.list"),
+                    ],
+                    vec![],
+                ),
+            ),
+            "unit/test_ollama_chat_client.py:296",
+            None,
+        );
+        r#first_message = object::getitem(&object::local(&r#messages, "messages"), &Object::Int(0));
+        object::assert_(
+            &object::call(
+                &object::name("builtins.isinstance"),
+                Args::new(
+                    vec![
+                        object::local(&r#first_message, "first_message"),
+                        object::name("builtins.dict"),
+                    ],
+                    vec![],
+                ),
+            ),
+            "unit/test_ollama_chat_client.py:298",
+            None,
+        );
+        object::assert_(
+            &object::cmp_eq(
+                &object::call(
+                    &object::name("tests.json_values.as_str"),
+                    Args::new(
+                        vec![object::call_method(
+                            &object::local(&r#first_message, "first_message"),
+                            "get",
+                            Args::new(vec![object::str_("content")], vec![]),
+                        )],
+                        vec![],
+                    ),
+                ),
+                &object::str_("REGRA_DO_WORKSPACE"),
+            ),
+            "unit/test_ollama_chat_client.py:299",
+            None,
+        );
+        Object::None
+    })
 }
 
 fn r#TestToolCalling__test_argumentos_falsos_ou_json_invalido_viram_parse_error(
@@ -1430,7 +1569,7 @@ fn r#TestToolCalling__test_argumentos_falsos_ou_json_invalido_viram_parse_error(
             ),
             &object::str_("_parse_error"),
         ),
-        "unit/test_ollama_chat_client.py:311",
+        "unit/test_ollama_chat_client.py:309",
         None,
     );
     if object::truthy(&object::call(
@@ -1454,7 +1593,7 @@ fn r#TestToolCalling__test_argumentos_falsos_ou_json_invalido_viram_parse_error(
                 ),
                 &object::local(&r#arguments, "arguments"),
             ),
-            "unit/test_ollama_chat_client.py:313",
+            "unit/test_ollama_chat_client.py:311",
             None,
         );
     }
@@ -1535,7 +1674,7 @@ fn r#TestToolCalling__test_tool_spec_vira_schema_no_payload(__args: Args) -> Obj
         );
         object::assert_(
             &object::is_not(&object::local(&r#spec, "spec"), &Object::None),
-            "unit/test_ollama_chat_client.py:333",
+            "unit/test_ollama_chat_client.py:331",
             None,
         );
         object::await_(object::call_method(
@@ -1575,25 +1714,24 @@ fn r#TestToolCalling__test_tool_spec_vira_schema_no_payload(__args: Args) -> Obj
                 ),
                 &object::str_("buscar"),
             ),
-            "unit/test_ollama_chat_client.py:339",
+            "unit/test_ollama_chat_client.py:337",
             None,
         );
         object::assert_(
-            &object::cmp_eq(
+            &object::not_in(
+                &object::str_("temperature"),
                 &object::call(
-                    &object::name("tests.json_values.dig"),
+                    &object::name("tests.json_values.as_object"),
                     Args::new(
-                        vec![
-                            object::local(&r#capturado, "capturado"),
-                            object::str_("options"),
-                            object::str_("temperature"),
-                        ],
+                        vec![object::getitem(
+                            &object::local(&r#capturado, "capturado"),
+                            &object::str_("options"),
+                        )],
                         vec![],
                     ),
                 ),
-                &Object::Float(0.2),
             ),
-            "unit/test_ollama_chat_client.py:340",
+            "unit/test_ollama_chat_client.py:338",
             None,
         );
         object::assert_(
@@ -1611,7 +1749,7 @@ fn r#TestToolCalling__test_tool_spec_vira_schema_no_payload(__args: Args) -> Obj
                 ),
                 &Object::Int(256),
             ),
-            "unit/test_ollama_chat_client.py:341",
+            "unit/test_ollama_chat_client.py:339",
             None,
         );
         Object::None
@@ -1704,7 +1842,7 @@ fn r#TestToolCalling__test_tool_call_com_arguments_string_e_desserializada(__arg
                     ),
                 )]),
             ),
-            "unit/test_ollama_chat_client.py:369",
+            "unit/test_ollama_chat_client.py:367",
             None,
         );
         object::assert_(
@@ -1712,7 +1850,7 @@ fn r#TestToolCalling__test_tool_call_com_arguments_string_e_desserializada(__arg
                 &object::getattr(&object::local(&r#resultado, "resultado"), "finish_reason"),
                 &object::str_("tool_calls"),
             ),
-            "unit/test_ollama_chat_client.py:372",
+            "unit/test_ollama_chat_client.py:370",
             None,
         );
         Object::None
@@ -1721,7 +1859,7 @@ fn r#TestToolCalling__test_tool_call_com_arguments_string_e_desserializada(__arg
 
 fn __class_TestToolCalling() -> Object {
     static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
-    VALUE.get_or_init(|| classes::class("TestToolCalling", vec![], vec![("test_qwen_preserva_tools_apos_resultado_para_turnos_sequenciais", object::func("test_qwen_preserva_tools_apos_resultado_para_turnos_sequenciais", r#TestToolCalling__test_qwen_preserva_tools_apos_resultado_para_turnos_sequenciais)), ("test_compactacao_preserva_instrucoes_do_workspace", object::func("test_compactacao_preserva_instrucoes_do_workspace", r#TestToolCalling__test_compactacao_preserva_instrucoes_do_workspace)), ("test_argumentos_falsos_ou_json_invalido_viram_parse_error", object::func("test_argumentos_falsos_ou_json_invalido_viram_parse_error", r#TestToolCalling__test_argumentos_falsos_ou_json_invalido_viram_parse_error)), ("test_tool_spec_vira_schema_no_payload", object::func("test_tool_spec_vira_schema_no_payload", r#TestToolCalling__test_tool_spec_vira_schema_no_payload)), ("test_tool_call_com_arguments_string_e_desserializada", object::func("test_tool_call_com_arguments_string_e_desserializada", r#TestToolCalling__test_tool_call_com_arguments_string_e_desserializada))])).clone()
+    VALUE.get_or_init(|| classes::class("TestToolCalling", vec![], vec![("test_qwen_preserva_tools_apos_resultado_para_turnos_sequenciais", object::func("test_qwen_preserva_tools_apos_resultado_para_turnos_sequenciais", r#TestToolCalling__test_qwen_preserva_tools_apos_resultado_para_turnos_sequenciais)), ("test_prompt_e_enviado_sem_reescrita_por_nome_de_modelo", object::func("test_prompt_e_enviado_sem_reescrita_por_nome_de_modelo", r#TestToolCalling__test_prompt_e_enviado_sem_reescrita_por_nome_de_modelo)), ("test_argumentos_falsos_ou_json_invalido_viram_parse_error", object::func("test_argumentos_falsos_ou_json_invalido_viram_parse_error", r#TestToolCalling__test_argumentos_falsos_ou_json_invalido_viram_parse_error)), ("test_tool_spec_vira_schema_no_payload", object::func("test_tool_spec_vira_schema_no_payload", r#TestToolCalling__test_tool_spec_vira_schema_no_payload)), ("test_tool_call_com_arguments_string_e_desserializada", object::func("test_tool_call_com_arguments_string_e_desserializada", r#TestToolCalling__test_tool_call_com_arguments_string_e_desserializada))])).clone()
 }
 
 fn r#TestStreaming__test_chunks_de_texto_saem_na_ordem(__args: Args) -> Object {
@@ -1750,6 +1888,107 @@ fn r#TestStreaming__test_chunks_de_texto_saem_na_ordem(__args: Args) -> Object {
             95u8, 99u8, 111u8, 117u8, 110u8, 116u8, 34u8, 58u8, 49u8, 48u8, 44u8, 34u8, 101u8,
             118u8, 97u8, 108u8, 95u8, 99u8, 111u8, 117u8, 110u8, 116u8, 34u8, 58u8, 51u8, 125u8,
             10u8,
+        ]);
+        r#handler = object::func("handler", {
+            let r#corpo = r#corpo.clone();
+            let r#handler = r#handler.clone();
+            move |__args: Args| -> Object {
+                let r#corpo = r#corpo.clone();
+                let r#handler = r#handler.clone();
+                let mut r#_req = __args.bind(0, "_req", None);
+                return object::call(
+                    &object::name("httpx.Response"),
+                    Args::new(
+                        vec![Object::Int(200)],
+                        vec![
+                            ("content", object::local(&r#corpo, "corpo")),
+                            (
+                                "headers",
+                                object::dict(vec![(
+                                    object::str_("content-type"),
+                                    object::str_("application/x-ndjson"),
+                                )]),
+                            ),
+                        ],
+                    ),
+                );
+                Object::None
+            }
+        });
+        r#chunks = {
+            let mut __out = Vec::new();
+            for __item12 in object::iter(&object::call_method(
+                &r#_client(Args::new(
+                    vec![object::local(&r#handler, "handler")],
+                    vec![],
+                )),
+                "astream",
+                Args::new(
+                    vec![object::list(vec![object::call(
+                        &object::name("backend.vtypes.message.text_message"),
+                        Args::new(
+                            vec![
+                                object::name("backend.vtypes.message.MessageRole.USER"),
+                                object::str_("oi"),
+                            ],
+                            vec![],
+                        ),
+                    )])],
+                    vec![],
+                ),
+            )) {
+                let mut r#c = Object::Unbound;
+                r#c = __item12;
+                __out.push(object::local(&r#c, "c"));
+            }
+            object::list(__out)
+        };
+        r#texto = object::call_method(
+            &object::str_(""),
+            "join",
+            Args::new(
+                vec![{
+                    let mut __out = Vec::new();
+                    for __item13 in object::iter(&object::local(&r#chunks, "chunks")) {
+                        let mut r#c = Object::Unbound;
+                        r#c = __item13;
+                        __out.push(object::getattr(&object::local(&r#c, "c"), "delta_text"));
+                    }
+                    object::list(__out)
+                }],
+                vec![],
+            ),
+        );
+        object::assert_(
+            &object::cmp_eq(&object::local(&r#texto, "texto"), &object::str_("Oi mundo")),
+            "unit/test_ollama_chat_client.py:395",
+            None,
+        );
+        Object::None
+    })
+}
+
+fn r#TestStreaming__test_thinking_nao_entra_no_delta_text(__args: Args) -> Object {
+    let mut self__ = __args.bind(0, "self", None);
+    object::coroutine(move || {
+        let mut r#chunks = Object::Unbound;
+        let mut r#corpo = Object::Unbound;
+        let mut r#handler = Object::Unbound;
+        let mut r#raciocinio = Object::Unbound;
+        let mut r#texto = Object::Unbound;
+        r#corpo = object::bytes(&[
+            123u8, 34u8, 109u8, 101u8, 115u8, 115u8, 97u8, 103u8, 101u8, 34u8, 58u8, 123u8, 34u8,
+            114u8, 111u8, 108u8, 101u8, 34u8, 58u8, 34u8, 97u8, 115u8, 115u8, 105u8, 115u8, 116u8,
+            97u8, 110u8, 116u8, 34u8, 44u8, 34u8, 99u8, 111u8, 110u8, 116u8, 101u8, 110u8, 116u8,
+            34u8, 58u8, 34u8, 34u8, 44u8, 34u8, 116u8, 104u8, 105u8, 110u8, 107u8, 105u8, 110u8,
+            103u8, 34u8, 58u8, 34u8, 112u8, 101u8, 110u8, 115u8, 97u8, 110u8, 100u8, 111u8, 46u8,
+            46u8, 46u8, 34u8, 125u8, 44u8, 34u8, 100u8, 111u8, 110u8, 101u8, 34u8, 58u8, 102u8,
+            97u8, 108u8, 115u8, 101u8, 125u8, 10u8, 123u8, 34u8, 109u8, 101u8, 115u8, 115u8, 97u8,
+            103u8, 101u8, 34u8, 58u8, 123u8, 34u8, 114u8, 111u8, 108u8, 101u8, 34u8, 58u8, 34u8,
+            97u8, 115u8, 115u8, 105u8, 115u8, 116u8, 97u8, 110u8, 116u8, 34u8, 44u8, 34u8, 99u8,
+            111u8, 110u8, 116u8, 101u8, 110u8, 116u8, 34u8, 58u8, 34u8, 114u8, 101u8, 115u8, 112u8,
+            111u8, 115u8, 116u8, 97u8, 34u8, 125u8, 44u8, 34u8, 100u8, 111u8, 110u8, 101u8, 34u8,
+            58u8, 116u8, 114u8, 117u8, 101u8, 125u8, 10u8,
         ]);
         r#handler = object::func("handler", {
             let r#corpo = r#corpo.clone();
@@ -1821,116 +2060,15 @@ fn r#TestStreaming__test_chunks_de_texto_saem_na_ordem(__args: Args) -> Object {
                 vec![],
             ),
         );
-        object::assert_(
-            &object::cmp_eq(&object::local(&r#texto, "texto"), &object::str_("Oi mundo")),
-            "unit/test_ollama_chat_client.py:397",
-            None,
-        );
-        Object::None
-    })
-}
-
-fn r#TestStreaming__test_thinking_nao_entra_no_delta_text(__args: Args) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    object::coroutine(move || {
-        let mut r#chunks = Object::Unbound;
-        let mut r#corpo = Object::Unbound;
-        let mut r#handler = Object::Unbound;
-        let mut r#raciocinio = Object::Unbound;
-        let mut r#texto = Object::Unbound;
-        r#corpo = object::bytes(&[
-            123u8, 34u8, 109u8, 101u8, 115u8, 115u8, 97u8, 103u8, 101u8, 34u8, 58u8, 123u8, 34u8,
-            114u8, 111u8, 108u8, 101u8, 34u8, 58u8, 34u8, 97u8, 115u8, 115u8, 105u8, 115u8, 116u8,
-            97u8, 110u8, 116u8, 34u8, 44u8, 34u8, 99u8, 111u8, 110u8, 116u8, 101u8, 110u8, 116u8,
-            34u8, 58u8, 34u8, 34u8, 44u8, 34u8, 116u8, 104u8, 105u8, 110u8, 107u8, 105u8, 110u8,
-            103u8, 34u8, 58u8, 34u8, 112u8, 101u8, 110u8, 115u8, 97u8, 110u8, 100u8, 111u8, 46u8,
-            46u8, 46u8, 34u8, 125u8, 44u8, 34u8, 100u8, 111u8, 110u8, 101u8, 34u8, 58u8, 102u8,
-            97u8, 108u8, 115u8, 101u8, 125u8, 10u8, 123u8, 34u8, 109u8, 101u8, 115u8, 115u8, 97u8,
-            103u8, 101u8, 34u8, 58u8, 123u8, 34u8, 114u8, 111u8, 108u8, 101u8, 34u8, 58u8, 34u8,
-            97u8, 115u8, 115u8, 105u8, 115u8, 116u8, 97u8, 110u8, 116u8, 34u8, 44u8, 34u8, 99u8,
-            111u8, 110u8, 116u8, 101u8, 110u8, 116u8, 34u8, 58u8, 34u8, 114u8, 101u8, 115u8, 112u8,
-            111u8, 115u8, 116u8, 97u8, 34u8, 125u8, 44u8, 34u8, 100u8, 111u8, 110u8, 101u8, 34u8,
-            58u8, 116u8, 114u8, 117u8, 101u8, 125u8, 10u8,
-        ]);
-        r#handler = object::func("handler", {
-            let r#corpo = r#corpo.clone();
-            let r#handler = r#handler.clone();
-            move |__args: Args| -> Object {
-                let r#corpo = r#corpo.clone();
-                let r#handler = r#handler.clone();
-                let mut r#_req = __args.bind(0, "_req", None);
-                return object::call(
-                    &object::name("httpx.Response"),
-                    Args::new(
-                        vec![Object::Int(200)],
-                        vec![
-                            ("content", object::local(&r#corpo, "corpo")),
-                            (
-                                "headers",
-                                object::dict(vec![(
-                                    object::str_("content-type"),
-                                    object::str_("application/x-ndjson"),
-                                )]),
-                            ),
-                        ],
-                    ),
-                );
-                Object::None
-            }
-        });
-        r#chunks = {
-            let mut __out = Vec::new();
-            for __item16 in object::iter(&object::call_method(
-                &r#_client(Args::new(
-                    vec![object::local(&r#handler, "handler")],
-                    vec![],
-                )),
-                "astream",
-                Args::new(
-                    vec![object::list(vec![object::call(
-                        &object::name("backend.vtypes.message.text_message"),
-                        Args::new(
-                            vec![
-                                object::name("backend.vtypes.message.MessageRole.USER"),
-                                object::str_("oi"),
-                            ],
-                            vec![],
-                        ),
-                    )])],
-                    vec![],
-                ),
-            )) {
-                let mut r#c = Object::Unbound;
-                r#c = __item16;
-                __out.push(object::local(&r#c, "c"));
-            }
-            object::list(__out)
-        };
-        r#texto = object::call_method(
-            &object::str_(""),
-            "join",
-            Args::new(
-                vec![{
-                    let mut __out = Vec::new();
-                    for __item17 in object::iter(&object::local(&r#chunks, "chunks")) {
-                        let mut r#c = Object::Unbound;
-                        r#c = __item17;
-                        __out.push(object::getattr(&object::local(&r#c, "c"), "delta_text"));
-                    }
-                    object::list(__out)
-                }],
-                vec![],
-            ),
-        );
         r#raciocinio = object::call_method(
             &object::str_(""),
             "join",
             Args::new(
                 vec![{
                     let mut __out = Vec::new();
-                    for __item18 in object::iter(&object::local(&r#chunks, "chunks")) {
+                    for __item16 in object::iter(&object::local(&r#chunks, "chunks")) {
                         let mut r#c = Object::Unbound;
-                        r#c = __item18;
+                        r#c = __item16;
                         __out.push({
                             let __left =
                                 object::getattr(&object::local(&r#c, "c"), "delta_reasoning");
@@ -1948,7 +2086,7 @@ fn r#TestStreaming__test_thinking_nao_entra_no_delta_text(__args: Args) -> Objec
         );
         object::assert_(
             &object::cmp_eq(&object::local(&r#texto, "texto"), &object::str_("resposta")),
-            "unit/test_ollama_chat_client.py:420",
+            "unit/test_ollama_chat_client.py:418",
             None,
         );
         object::assert_(
@@ -1956,7 +2094,7 @@ fn r#TestStreaming__test_thinking_nao_entra_no_delta_text(__args: Args) -> Objec
                 &object::local(&r#raciocinio, "raciocinio"),
                 &object::str_("pensando..."),
             ),
-            "unit/test_ollama_chat_client.py:421",
+            "unit/test_ollama_chat_client.py:419",
             None,
         );
         Object::None
@@ -2005,7 +2143,7 @@ fn r#TestStreaming__test_stream_sem_nenhum_chunk_util_nao_trava(__args: Args) ->
         });
         r#chunks = {
             let mut __out = Vec::new();
-            for __item19 in object::iter(&object::call_method(
+            for __item17 in object::iter(&object::call_method(
                 &r#_client(Args::new(
                     vec![object::local(&r#handler, "handler")],
                     vec![],
@@ -2026,14 +2164,14 @@ fn r#TestStreaming__test_stream_sem_nenhum_chunk_util_nao_trava(__args: Args) ->
                 ),
             )) {
                 let mut r#c = Object::Unbound;
-                r#c = __item19;
+                r#c = __item17;
                 __out.push(object::local(&r#c, "c"));
             }
             object::list(__out)
         };
         object::assert_(
             &object::cmp_eq(&object::local(&r#chunks, "chunks"), &object::list(vec![])),
-            "unit/test_ollama_chat_client.py:437",
+            "unit/test_ollama_chat_client.py:435",
             None,
         );
         Object::None
@@ -2075,7 +2213,133 @@ fn __class_TestStreaming() -> Object {
         .clone()
 }
 
-fn r#TestStreamingToolCallsEUsage__test_tool_call_textual_no_content_vira_chunk_estruturado(
+fn r#TestStreamingToolCallsEUsage__test_texto_e_emitido_imediatamente_mesmo_com_tools(
+    __args: Args,
+) -> Object {
+    let mut self__ = __args.bind(0, "self", None);
+    object::coroutine(move || {
+        let mut r#chunks = Object::Unbound;
+        let mut r#corpo = Object::Unbound;
+        let mut r#handler = Object::Unbound;
+        r#corpo = object::bytes(&[
+            123u8, 34u8, 109u8, 101u8, 115u8, 115u8, 97u8, 103u8, 101u8, 34u8, 58u8, 123u8, 34u8,
+            114u8, 111u8, 108u8, 101u8, 34u8, 58u8, 34u8, 97u8, 115u8, 115u8, 105u8, 115u8, 116u8,
+            97u8, 110u8, 116u8, 34u8, 44u8, 34u8, 99u8, 111u8, 110u8, 116u8, 101u8, 110u8, 116u8,
+            34u8, 58u8, 34u8, 112u8, 114u8, 111u8, 103u8, 114u8, 101u8, 115u8, 115u8, 111u8, 34u8,
+            44u8, 34u8, 116u8, 111u8, 111u8, 108u8, 95u8, 99u8, 97u8, 108u8, 108u8, 115u8, 34u8,
+            58u8, 91u8, 123u8, 34u8, 102u8, 117u8, 110u8, 99u8, 116u8, 105u8, 111u8, 110u8, 34u8,
+            58u8, 123u8, 34u8, 110u8, 97u8, 109u8, 101u8, 34u8, 58u8, 34u8, 102u8, 105u8, 108u8,
+            101u8, 95u8, 114u8, 101u8, 97u8, 100u8, 34u8, 44u8, 34u8, 97u8, 114u8, 103u8, 117u8,
+            109u8, 101u8, 110u8, 116u8, 115u8, 34u8, 58u8, 123u8, 34u8, 112u8, 97u8, 116u8, 104u8,
+            34u8, 58u8, 34u8, 97u8, 46u8, 112u8, 121u8, 34u8, 125u8, 125u8, 125u8, 93u8, 125u8,
+            44u8, 34u8, 100u8, 111u8, 110u8, 101u8, 34u8, 58u8, 102u8, 97u8, 108u8, 115u8, 101u8,
+            125u8, 10u8, 123u8, 34u8, 109u8, 101u8, 115u8, 115u8, 97u8, 103u8, 101u8, 34u8, 58u8,
+            123u8, 34u8, 114u8, 111u8, 108u8, 101u8, 34u8, 58u8, 34u8, 97u8, 115u8, 115u8, 105u8,
+            115u8, 116u8, 97u8, 110u8, 116u8, 34u8, 44u8, 34u8, 99u8, 111u8, 110u8, 116u8, 101u8,
+            110u8, 116u8, 34u8, 58u8, 34u8, 34u8, 125u8, 44u8, 34u8, 100u8, 111u8, 110u8, 101u8,
+            34u8, 58u8, 116u8, 114u8, 117u8, 101u8, 125u8, 10u8,
+        ]);
+        r#handler = object::func("handler", {
+            let r#corpo = r#corpo.clone();
+            let r#handler = r#handler.clone();
+            move |__args: Args| -> Object {
+                let r#corpo = r#corpo.clone();
+                let r#handler = r#handler.clone();
+                let mut r#_req = __args.bind(0, "_req", None);
+                return object::call(
+                    &object::name("httpx.Response"),
+                    Args::new(
+                        vec![Object::Int(200)],
+                        vec![
+                            ("content", object::local(&r#corpo, "corpo")),
+                            (
+                                "headers",
+                                object::dict(vec![(
+                                    object::str_("content-type"),
+                                    object::str_("application/x-ndjson"),
+                                )]),
+                            ),
+                        ],
+                    ),
+                );
+                Object::None
+            }
+        });
+        r#chunks = {
+            let mut __out = Vec::new();
+            for __item18 in object::iter(&object::call_method(
+                &r#_client(Args::new(
+                    vec![object::local(&r#handler, "handler")],
+                    vec![],
+                )),
+                "astream",
+                Args::new(
+                    vec![object::list(vec![object::call(
+                        &object::name("backend.vtypes.message.text_message"),
+                        Args::new(
+                            vec![
+                                object::name("backend.vtypes.message.MessageRole.USER"),
+                                object::str_("Leia o arquivo"),
+                            ],
+                            vec![],
+                        ),
+                    )])],
+                    vec![(
+                        "tools",
+                        object::list(vec![object::name("backend.nodes.tools.file_read")]),
+                    )],
+                ),
+            )) {
+                let mut r#chunk = Object::Unbound;
+                r#chunk = __item18;
+                __out.push(object::local(&r#chunk, "chunk"));
+            }
+            object::list(__out)
+        };
+        object::assert_(
+            &object::cmp_eq(
+                &object::getattr(
+                    &object::getitem(&object::local(&r#chunks, "chunks"), &Object::Int(0)),
+                    "delta_text",
+                ),
+                &object::str_("progresso"),
+            ),
+            "unit/test_ollama_chat_client.py:462",
+            None,
+        );
+        object::assert_(
+            &object::cmp_eq(
+                &object::getattr(
+                    &object::getitem(&object::local(&r#chunks, "chunks"), &Object::Int(0)),
+                    "tool_call_chunks",
+                ),
+                &object::list(vec![]),
+            ),
+            "unit/test_ollama_chat_client.py:463",
+            None,
+        );
+        object::assert_(
+            &object::cmp_eq(
+                &object::call(
+                    &object::name("builtins.len"),
+                    Args::new(
+                        vec![object::getattr(
+                            &object::getitem(&object::local(&r#chunks, "chunks"), &Object::Int(1)),
+                            "tool_call_chunks",
+                        )],
+                        vec![],
+                    ),
+                ),
+                &Object::Int(1),
+            ),
+            "unit/test_ollama_chat_client.py:464",
+            None,
+        );
+        Object::None
+    })
+}
+
+fn r#TestStreamingToolCallsEUsage__test_tool_call_em_texto_nao_e_executada_nem_reescrita(
     __args: Args,
 ) -> Object {
     let mut self__ = __args.bind(0, "self", None);
@@ -2084,6 +2348,9 @@ fn r#TestStreamingToolCallsEUsage__test_tool_call_textual_no_content_vira_chunk_
         let mut r#chunks = Object::Unbound;
         let mut r#corpo = Object::Unbound;
         let mut r#handler = Object::Unbound;
+        let mut r#texto = Object::Unbound;
+        r#texto =
+            object::str_("{{\"name\": \"terminal\", \"arguments\": {\"command\": \"echo ok\"}}}");
         r#corpo = object::call_method(
             &object::add(
                 &object::add(
@@ -2098,9 +2365,7 @@ fn r#TestStreamingToolCallsEUsage__test_tool_call_textual_no_content_vira_chunk_
                                             (object::str_("role"), object::str_("assistant")),
                                             (
                                                 object::str_("content"),
-                                                object::str_(
-                                                    "{{\"name\": \"terminal\", \"arguments\": {\"command\": \"echo ok\"}}}",
-                                                ),
+                                                object::local(&r#texto, "texto"),
                                             ),
                                         ]),
                                     ),
@@ -2161,7 +2426,7 @@ fn r#TestStreamingToolCallsEUsage__test_tool_call_textual_no_content_vira_chunk_
         });
         r#chunks = {
             let mut __out = Vec::new();
-            for __item20 in object::iter(&object::call_method(
+            for __item19 in object::iter(&object::call_method(
                 &r#_client(Args::new(
                     vec![object::local(&r#handler, "handler")],
                     vec![],
@@ -2185,56 +2450,56 @@ fn r#TestStreamingToolCallsEUsage__test_tool_call_textual_no_content_vira_chunk_
                 ),
             )) {
                 let mut r#c = Object::Unbound;
-                r#c = __item20;
+                r#c = __item19;
                 __out.push(object::local(&r#c, "c"));
             }
             object::list(__out)
         };
         r#calls = {
             let mut __out = Vec::new();
-            for __item21 in object::iter(&object::local(&r#chunks, "chunks")) {
+            for __item20 in object::iter(&object::local(&r#chunks, "chunks")) {
                 let mut r#chunk = Object::Unbound;
-                r#chunk = __item21;
-                for __item22 in object::iter(&object::getattr(
+                r#chunk = __item20;
+                for __item21 in object::iter(&object::getattr(
                     &object::local(&r#chunk, "chunk"),
                     "tool_call_chunks",
                 )) {
-                    let mut r#tc = Object::Unbound;
-                    r#tc = __item22;
-                    __out.push(object::local(&r#tc, "tc"));
+                    let mut r#call = Object::Unbound;
+                    r#call = __item21;
+                    __out.push(object::local(&r#call, "call"));
                 }
             }
             object::list(__out)
         };
         object::assert_(
+            &object::cmp_eq(&object::local(&r#calls, "calls"), &object::list(vec![])),
+            "unit/test_ollama_chat_client.py:501",
+            None,
+        );
+        object::assert_(
             &object::cmp_eq(
-                &{
-                    let mut __out = Vec::new();
-                    for __item23 in object::iter(&object::local(&r#calls, "calls")) {
-                        let mut r#call = Object::Unbound;
-                        r#call = __item23;
-                        __out.push(object::tuple(vec![
-                            object::getattr(&object::local(&r#call, "call"), "name"),
-                            object::call(
-                                &object::name("json.loads"),
-                                Args::new(
-                                    vec![object::getattr(
-                                        &object::local(&r#call, "call"),
-                                        "args_fragment",
-                                    )],
-                                    vec![],
-                                ),
-                            ),
-                        ]));
-                    }
-                    object::list(__out)
-                },
-                &object::list(vec![object::tuple(vec![
-                    object::str_("terminal"),
-                    object::dict(vec![(object::str_("command"), object::str_("echo ok"))]),
-                ])]),
+                &object::call_method(
+                    &object::str_(""),
+                    "join",
+                    Args::new(
+                        vec![{
+                            let mut __out = Vec::new();
+                            for __item22 in object::iter(&object::local(&r#chunks, "chunks")) {
+                                let mut r#chunk = Object::Unbound;
+                                r#chunk = __item22;
+                                __out.push(object::getattr(
+                                    &object::local(&r#chunk, "chunk"),
+                                    "delta_text",
+                                ));
+                            }
+                            object::list(__out)
+                        }],
+                        vec![],
+                    ),
+                ),
+                &object::local(&r#texto, "texto"),
             ),
-            "unit/test_ollama_chat_client.py:476",
+            "unit/test_ollama_chat_client.py:502",
             None,
         );
         Object::None
@@ -2298,7 +2563,7 @@ fn r#TestStreamingToolCallsEUsage__test_tool_call_sai_completa_num_unico_chunk(
         });
         r#chunks = {
             let mut __out = Vec::new();
-            for __item24 in object::iter(&object::call_method(
+            for __item23 in object::iter(&object::call_method(
                 &r#_client(Args::new(
                     vec![object::local(&r#handler, "handler")],
                     vec![],
@@ -2319,22 +2584,22 @@ fn r#TestStreamingToolCallsEUsage__test_tool_call_sai_completa_num_unico_chunk(
                 ),
             )) {
                 let mut r#c = Object::Unbound;
-                r#c = __item24;
+                r#c = __item23;
                 __out.push(object::local(&r#c, "c"));
             }
             object::list(__out)
         };
         r#tool_chunks = {
             let mut __out = Vec::new();
-            for __item25 in object::iter(&object::local(&r#chunks, "chunks")) {
+            for __item24 in object::iter(&object::local(&r#chunks, "chunks")) {
                 let mut r#c = Object::Unbound;
-                r#c = __item25;
-                for __item26 in object::iter(&object::getattr(
+                r#c = __item24;
+                for __item25 in object::iter(&object::getattr(
                     &object::local(&r#c, "c"),
                     "tool_call_chunks",
                 )) {
                     let mut r#tc = Object::Unbound;
-                    r#tc = __item26;
+                    r#tc = __item25;
                     __out.push(object::local(&r#tc, "tc"));
                 }
             }
@@ -2348,7 +2613,7 @@ fn r#TestStreamingToolCallsEUsage__test_tool_call_sai_completa_num_unico_chunk(
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_ollama_chat_client.py:502",
+            "unit/test_ollama_chat_client.py:526",
             None,
         );
         object::assert_(
@@ -2362,7 +2627,7 @@ fn r#TestStreamingToolCallsEUsage__test_tool_call_sai_completa_num_unico_chunk(
                 ),
                 &object::str_("file_read"),
             ),
-            "unit/test_ollama_chat_client.py:503",
+            "unit/test_ollama_chat_client.py:527",
             None,
         );
         object::assert_(
@@ -2382,7 +2647,7 @@ fn r#TestStreamingToolCallsEUsage__test_tool_call_sai_completa_num_unico_chunk(
                 ),
                 &object::dict(vec![(object::str_("path"), object::str_("a.py"))]),
             ),
-            "unit/test_ollama_chat_client.py:504",
+            "unit/test_ollama_chat_client.py:528",
             None,
         );
         Object::None
@@ -2439,7 +2704,7 @@ fn r#TestStreamingToolCallsEUsage__test_usage_so_emitido_no_evento_done(__args: 
         });
         r#chunks = {
             let mut __out = Vec::new();
-            for __item27 in object::iter(&object::call_method(
+            for __item26 in object::iter(&object::call_method(
                 &r#_client(Args::new(
                     vec![object::local(&r#handler, "handler")],
                     vec![],
@@ -2460,16 +2725,16 @@ fn r#TestStreamingToolCallsEUsage__test_usage_so_emitido_no_evento_done(__args: 
                 ),
             )) {
                 let mut r#c = Object::Unbound;
-                r#c = __item27;
+                r#c = __item26;
                 __out.push(object::local(&r#c, "c"));
             }
             object::list(__out)
         };
         r#com_usage = {
             let mut __out = Vec::new();
-            for __item28 in object::iter(&object::local(&r#chunks, "chunks")) {
+            for __item27 in object::iter(&object::local(&r#chunks, "chunks")) {
                 let mut r#c = Object::Unbound;
-                r#c = __item28;
+                r#c = __item27;
                 if !object::truthy(&object::getattr(&object::local(&r#c, "c"), "usage")) {
                     continue;
                 }
@@ -2485,7 +2750,7 @@ fn r#TestStreamingToolCallsEUsage__test_usage_so_emitido_no_evento_done(__args: 
                 ),
                 &Object::Int(1),
             ),
-            "unit/test_ollama_chat_client.py:526",
+            "unit/test_ollama_chat_client.py:550",
             None,
         );
         object::assert_(
@@ -2500,7 +2765,7 @@ fn r#TestStreamingToolCallsEUsage__test_usage_so_emitido_no_evento_done(__args: 
                     (object::str_("total_tokens"), Object::Int(13)),
                 ]),
             ),
-            "unit/test_ollama_chat_client.py:527",
+            "unit/test_ollama_chat_client.py:551",
             None,
         );
         Object::None
@@ -2509,7 +2774,7 @@ fn r#TestStreamingToolCallsEUsage__test_usage_so_emitido_no_evento_done(__args: 
 
 fn __class_TestStreamingToolCallsEUsage() -> Object {
     static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
-    VALUE.get_or_init(|| classes::class("TestStreamingToolCallsEUsage", vec![], vec![("test_tool_call_textual_no_content_vira_chunk_estruturado", object::func("test_tool_call_textual_no_content_vira_chunk_estruturado", r#TestStreamingToolCallsEUsage__test_tool_call_textual_no_content_vira_chunk_estruturado)), ("test_tool_call_sai_completa_num_unico_chunk", object::func("test_tool_call_sai_completa_num_unico_chunk", r#TestStreamingToolCallsEUsage__test_tool_call_sai_completa_num_unico_chunk)), ("test_usage_so_emitido_no_evento_done", object::func("test_usage_so_emitido_no_evento_done", r#TestStreamingToolCallsEUsage__test_usage_so_emitido_no_evento_done))])).clone()
+    VALUE.get_or_init(|| classes::class("TestStreamingToolCallsEUsage", vec![], vec![("test_texto_e_emitido_imediatamente_mesmo_com_tools", object::func("test_texto_e_emitido_imediatamente_mesmo_com_tools", r#TestStreamingToolCallsEUsage__test_texto_e_emitido_imediatamente_mesmo_com_tools)), ("test_tool_call_em_texto_nao_e_executada_nem_reescrita", object::func("test_tool_call_em_texto_nao_e_executada_nem_reescrita", r#TestStreamingToolCallsEUsage__test_tool_call_em_texto_nao_e_executada_nem_reescrita)), ("test_tool_call_sai_completa_num_unico_chunk", object::func("test_tool_call_sai_completa_num_unico_chunk", r#TestStreamingToolCallsEUsage__test_tool_call_sai_completa_num_unico_chunk)), ("test_usage_so_emitido_no_evento_done", object::func("test_usage_so_emitido_no_evento_done", r#TestStreamingToolCallsEUsage__test_usage_so_emitido_no_evento_done))])).clone()
 }
 
 #[cfg(test)]
@@ -2517,66 +2782,12 @@ mod cases {
     use super::*;
 
     #[test]
-    fn r#case_TestAgenerate__test_retries_transient_invalid_tool_json_with_deterministic_temperature()
-     {
+    fn r#case_TestAgenerate__test_provider_tool_call_error_is_returned_without_hidden_retry() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_ollama_chat_client.py::TestAgenerate.test_retries_transient_invalid_tool_json_with_deterministic_temperature",
+            "unit/test_ollama_chat_client.py::TestAgenerate.test_provider_tool_call_error_is_returned_without_hidden_retry",
             || {
-                r#TestAgenerate__test_retries_transient_invalid_tool_json_with_deterministic_temperature(Args::new(vec![object::call(&__class_TestAgenerate(), Args::none())], vec![]))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_TestAgenerate__test_parseia_tool_call_textual_do_template_qwen() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_ollama_chat_client.py::TestAgenerate.test_parseia_tool_call_textual_do_template_qwen",
-            || {
-                r#TestAgenerate__test_parseia_tool_call_textual_do_template_qwen(Args::new(
-                    vec![object::call(&__class_TestAgenerate(), Args::none())],
-                    vec![],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_TestAgenerate__test_parseia_variante_qwen_com_chaves_externas_extras() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_ollama_chat_client.py::TestAgenerate.test_parseia_variante_qwen_com_chaves_externas_extras",
-            || {
-                r#TestAgenerate__test_parseia_variante_qwen_com_chaves_externas_extras(Args::new(
-                    vec![object::call(&__class_TestAgenerate(), Args::none())],
-                    vec![],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_TestAgenerate__test_parseia_tool_call_xml_do_template_qwen() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_ollama_chat_client.py::TestAgenerate.test_parseia_tool_call_xml_do_template_qwen",
-            || {
-                r#TestAgenerate__test_parseia_tool_call_xml_do_template_qwen(Args::new(
-                    vec![object::call(&__class_TestAgenerate(), Args::none())],
-                    vec![],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_TestAgenerate__test_catalogo_ollama_grande_e_compactado_preserva_fluxo_core() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_ollama_chat_client.py::TestAgenerate.test_catalogo_ollama_grande_e_compactado_preserva_fluxo_core",
-            || {
-                r#TestAgenerate__test_catalogo_ollama_grande_e_compactado_preserva_fluxo_core(
+                r#TestAgenerate__test_provider_tool_call_error_is_returned_without_hidden_retry(
                     Args::new(
                         vec![object::call(&__class_TestAgenerate(), Args::none())],
                         vec![],
@@ -2587,12 +2798,12 @@ mod cases {
     }
 
     #[test]
-    fn r#case_TestAgenerate__test_catalogo_pequeno_nao_e_alterado() {
+    fn r#case_TestAgenerate__test_texto_com_json_de_tool_nao_vira_execucao() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_ollama_chat_client.py::TestAgenerate.test_catalogo_pequeno_nao_e_alterado",
+            "unit/test_ollama_chat_client.py::TestAgenerate.test_texto_com_json_de_tool_nao_vira_execucao",
             || {
-                r#TestAgenerate__test_catalogo_pequeno_nao_e_alterado(Args::new(
+                r#TestAgenerate__test_texto_com_json_de_tool_nao_vira_execucao(Args::new(
                     vec![object::call(&__class_TestAgenerate(), Args::none())],
                     vec![],
                 ))
@@ -2601,15 +2812,17 @@ mod cases {
     }
 
     #[test]
-    fn r#case_TestAgenerate__test_pedido_que_nomeia_tool_reduz_para_schema_nomeado() {
+    fn r#case_TestAgenerate__test_request_preserva_todos_os_schemas_sem_classificar_o_pedido() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_ollama_chat_client.py::TestAgenerate.test_pedido_que_nomeia_tool_reduz_para_schema_nomeado",
+            "unit/test_ollama_chat_client.py::TestAgenerate.test_request_preserva_todos_os_schemas_sem_classificar_o_pedido",
             || {
-                r#TestAgenerate__test_pedido_que_nomeia_tool_reduz_para_schema_nomeado(Args::new(
-                    vec![object::call(&__class_TestAgenerate(), Args::none())],
-                    vec![],
-                ))
+                r#TestAgenerate__test_request_preserva_todos_os_schemas_sem_classificar_o_pedido(
+                    Args::new(
+                        vec![object::call(&__class_TestAgenerate(), Args::none())],
+                        vec![],
+                    ),
+                )
             },
         );
     }
@@ -2655,6 +2868,18 @@ mod cases {
                     )],
                     vec![],
                 ))
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_TestConversaoDeMensagens__test_multiplas_instrucoes_de_sistema_formam_um_unico_prefixo()
+     {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_ollama_chat_client.py::TestConversaoDeMensagens.test_multiplas_instrucoes_de_sistema_formam_um_unico_prefixo",
+            || {
+                r#TestConversaoDeMensagens__test_multiplas_instrucoes_de_sistema_formam_um_unico_prefixo(Args::new(vec![object::call(&__class_TestConversaoDeMensagens(), Args::none())], vec![]))
             },
         );
     }
@@ -2729,15 +2954,17 @@ mod cases {
     }
 
     #[test]
-    fn r#case_TestToolCalling__test_compactacao_preserva_instrucoes_do_workspace() {
+    fn r#case_TestToolCalling__test_prompt_e_enviado_sem_reescrita_por_nome_de_modelo() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_ollama_chat_client.py::TestToolCalling.test_compactacao_preserva_instrucoes_do_workspace",
+            "unit/test_ollama_chat_client.py::TestToolCalling.test_prompt_e_enviado_sem_reescrita_por_nome_de_modelo",
             || {
-                r#TestToolCalling__test_compactacao_preserva_instrucoes_do_workspace(Args::new(
-                    vec![object::call(&__class_TestToolCalling(), Args::none())],
-                    vec![],
-                ))
+                r#TestToolCalling__test_prompt_e_enviado_sem_reescrita_por_nome_de_modelo(
+                    Args::new(
+                        vec![object::call(&__class_TestToolCalling(), Args::none())],
+                        vec![],
+                    ),
+                )
             },
         );
     }
@@ -2861,13 +3088,32 @@ mod cases {
     }
 
     #[test]
-    fn r#case_TestStreamingToolCallsEUsage__test_tool_call_textual_no_content_vira_chunk_estruturado()
-     {
+    fn r#case_TestStreamingToolCallsEUsage__test_texto_e_emitido_imediatamente_mesmo_com_tools() {
         object::run_test(
             &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_ollama_chat_client.py::TestStreamingToolCallsEUsage.test_tool_call_textual_no_content_vira_chunk_estruturado",
+            "unit/test_ollama_chat_client.py::TestStreamingToolCallsEUsage.test_texto_e_emitido_imediatamente_mesmo_com_tools",
             || {
-                r#TestStreamingToolCallsEUsage__test_tool_call_textual_no_content_vira_chunk_estruturado(Args::new(vec![object::call(&__class_TestStreamingToolCallsEUsage(), Args::none())], vec![]))
+                r#TestStreamingToolCallsEUsage__test_texto_e_emitido_imediatamente_mesmo_com_tools(
+                    Args::new(
+                        vec![object::call(
+                            &__class_TestStreamingToolCallsEUsage(),
+                            Args::none(),
+                        )],
+                        vec![],
+                    ),
+                )
+            },
+        );
+    }
+
+    #[test]
+    fn r#case_TestStreamingToolCallsEUsage__test_tool_call_em_texto_nao_e_executada_nem_reescrita()
+    {
+        object::run_test(
+            &[&vectora_test_support::TABLE, &LOCAL],
+            "unit/test_ollama_chat_client.py::TestStreamingToolCallsEUsage.test_tool_call_em_texto_nao_e_executada_nem_reescrita",
+            || {
+                r#TestStreamingToolCallsEUsage__test_tool_call_em_texto_nao_e_executada_nem_reescrita(Args::new(vec![object::call(&__class_TestStreamingToolCallsEUsage(), Args::none())], vec![]))
             },
         );
     }

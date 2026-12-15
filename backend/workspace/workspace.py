@@ -21,6 +21,7 @@ from typing import TYPE_CHECKING, ClassVar, Literal
 
 from backend.settings import settings
 from backend.vtypes import Workspace
+from backend.workspace.paths import default_workspaces_root
 
 if TYPE_CHECKING:
     from backend.vtypes.tools import GitInfo
@@ -42,16 +43,10 @@ def _workspaces_file() -> Path:
 def _session_workspaces_root() -> Path:
     """Pasta base dos workspaces criados automaticamente por sessão.
 
-    Por padrão mora em ``~/Documents/vectora`` (visível ao usuário no
-    Explorer/Finder). ``VECTORA_WORKSPACES_ROOT`` permite separar essa
-    localização da raiz de runtime (por exemplo, manter o runtime e modelos
-    em um SSD enquanto os workspaces ficam em Documentos). Sem a variável,
-    preservamos o isolamento derivado de ``VECTORA_HOME`` usado pelos testes.
+    Por padrão fica em ``Vectora`` dentro da pasta Documentos configurada pelo
+    usuário. ``VECTORA_WORKSPACES_ROOT`` permite escolher outra raiz.
     """
-    configured = os.environ.get("VECTORA_WORKSPACES_ROOT")
-    if configured:
-        return Path(configured).expanduser().resolve()
-    return settings.vectora_home.parent / "Documents" / "vectora"
+    return default_workspaces_root(Path.home())
 
 
 class WorkspaceRegistry:
@@ -476,19 +471,21 @@ class WorkspaceRegistry:
     def get_or_create_session_workspace(
         self, thread_id: str, user_id: str | None = None
     ) -> Workspace:
-        """Workspace padrão de uma sessão: ``~/Documents/vectora/<thread_id>``.
+        """Workspace padrão de uma sessão dentro da pasta Documentos do usuário.
 
-        Registra o workspace e o marca como confiável, mas NÃO cria a pasta
-        em disco imediatamente — a pasta só é materializada quando uma ferramenta
-        de fs/git a usar pela primeira vez. Isso evita pastas órfãs em conversas
-        que não utilizam o sistema de arquivos.
+        Cria a pasta no momento em que a sessão escolhe este workspace, para
+        que o projeto já exista no disco e possa ser editado ou aberto no
+        Workbench antes da primeira chamada de ferramenta.
         """
+        if (
+            not thread_id
+            or Path(thread_id).name != thread_id
+            or "\\" in thread_id
+            or thread_id in {".", ".."}
+        ):
+            raise ValueError("thread_id inválido para criar o workspace")
         base = _session_workspaces_root() / thread_id
-        # Não cria base.mkdir() aqui. A pasta é criada sob demanda:
-        #   - escrita de arquivo: path.parent.mkdir(parents=True, exist_ok=True)
-        #     em src/tools/fs.py já garante a criação na primeira operação real.
-        #   - acesso de leitura/listagem a um workspace ainda vazio retorna erro
-        #     adequado (diretório não encontrado), o que é o comportamento correto.
+        base.mkdir(parents=True, exist_ok=True)
         return self.create(str(base), trust=True, user_id=user_id)
 
     def set_active(self, workspace_id: str, user_id: str | None = None) -> bool:

@@ -8,8 +8,14 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { renderHook } from "@testing-library/react";
-import type { Dispatch, SetStateAction } from "react";
+import { renderHook as renderHookBase } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  createElement,
+  type Dispatch,
+  type PropsWithChildren,
+  type SetStateAction,
+} from "react";
 import type { Message } from "@/lib/types";
 import type { StreamEvent } from "@/lib/api/vectora-client";
 // Alias evita sombrear o `m` usado como nome de parâmetro em
@@ -17,15 +23,32 @@ import type { StreamEvent } from "@/lib/api/vectora-client";
 import { m as paraglideMessages } from "@/lib/paraglide/messages";
 import { useWorkspacesStore } from "@/lib/stores/workspaces-store";
 import { useWorkbenchStore } from "@/lib/stores/workbench-store";
+import { threadsQueryKey } from "@/lib/queries/threads";
 import {
-  markCreateNewWorkspace,
-  consumeCreateNewWorkspace,
+  confirmWorkspaceChoice,
+  setWorkspaceChoice,
+  getWorkspaceChoice,
 } from "@/lib/stores/workspace-choice-registry";
 
 const streamChatMock = vi.fn();
 const resumeChatMock = vi.fn();
 const getHistoryMock = vi.fn();
 const resumeStreamMock = vi.fn();
+let testQueryClient = new QueryClient();
+function QueryProvider({ children }: PropsWithChildren) {
+  return createElement(
+    QueryClientProvider,
+    { client: testQueryClient },
+    children,
+  );
+}
+function renderHook<Result, Props>(
+  render: (props: Props) => Result,
+  options?: Parameters<typeof renderHookBase<Result, Props>>[1],
+) {
+  testQueryClient = new QueryClient();
+  return renderHookBase(render, { ...options, wrapper: QueryProvider });
+}
 const deferredSetMessages: Dispatch<SetStateAction<Message[]>> = () => {};
 
 vi.mock("@/lib/api/vectora-client", async (importOriginal) => ({
@@ -76,6 +99,7 @@ describe("useStreamHandler.processStream", () => {
 
   beforeEach(() => {
     messages = [];
+    confirmWorkspaceChoice("t1");
     streamChatMock.mockReset();
     resumeChatMock.mockReset();
     getHistoryMock.mockReset();
@@ -375,7 +399,7 @@ describe("useStreamHandler.processStream", () => {
     expect(assistant?.content).not.toMatch(/Erro no stream:/i);
   });
 
-  it("aviso do runtime não encerra o turno nem marca erro: o texto continua até o done", async () => {
+  it("aviso genérico do runtime não encerra o turno nem marca erro", async () => {
     useToastStore.setState({ toasts: [] });
     streamChatMock.mockReturnValue(
       gen([
@@ -383,8 +407,8 @@ describe("useStreamHandler.processStream", () => {
         { type: "token", content: "Antes " },
         {
           type: "error",
-          code: "TOOL_CALL_REPEATED",
-          message: "repetida",
+          code: "GENERIC_WARNING",
+          message: "aviso",
           severity: "warning",
         },
         { type: "token", content: "depois" },
@@ -404,7 +428,7 @@ describe("useStreamHandler.processStream", () => {
       .getState()
       .toasts.filter((t) => t.level === "warning");
     expect(avisos.map((t) => t.title)).toEqual([
-      paraglideMessages.chat_warning_tool_call_repeated(),
+      paraglideMessages.chat_warning_generic(),
     ]);
   });
 
@@ -1950,16 +1974,13 @@ describe("useStreamHandler — workspace de sessão nova", () => {
     useWorkspacesStore.setState({ active_id: null, workspaces: [] });
   });
 
-  it("consome o sinal 'criar novo workspace': manda create_new_workspace e nunca o active_id stale", async () => {
+  it("aplica a escolha tipada de workspace novo e ignora active_id anterior", async () => {
     // active_id stale de uma conversa anterior nunca deve vazar como
     // config.workspace_id quando o usuário pediu um workspace novo.
     useWorkspacesStore.setState({ active_id: "ws-antigo" });
-    markCreateNewWorkspace("t1");
+    setWorkspaceChoice("t1", { kind: "create" });
 
-    // Resposta realista do backend: create_new_workspace=true sempre resolve
-    // pra um workspace_id não-vazio no evento thread, confirmando o sinal
-    // (o finally de use-stream-handler só re-marca "t1" na ausência dessa
-    // confirmação).
+    // A escolha permanece registrada até o evento thread confirmar o destino.
     streamChatMock.mockReturnValue(
       gen([
         { type: "thread", thread_id: "t1", workspace_id: "ws-novo" },
@@ -2003,6 +2024,63 @@ describe("useStreamHandler — workspace de sessão nova", () => {
     expect(sentConfig.create_new_workspace).toBeUndefined();
   });
 
+  it("usa o workspace escolhido para esta conversa antes do workspace global", async () => {
+    useWorkspacesStore.setState({ active_id: "ws-antigo" });
+    setWorkspaceChoice("t1", {
+      kind: "existing",
+      workspaceId: "ws-escolhido",
+    });
+    streamChatMock.mockReturnValue(
+      gen([
+        { type: "thread", thread_id: "t1", workspace_id: "ws-escolhido" },
+        { type: "token", content: "oi" },
+        { type: "done", thread_id: "t1" },
+      ]),
+    );
+
+    const { result } = renderHook(() =>
+      useStreamHandler({ threadId: "t1", setMessages }),
+    );
+    await result.current.processStream("mensagem", "a1");
+
+    const sentConfig = (
+      streamChatMock.mock.calls[0]![0] as { config: Record<string, unknown> }
+    ).config;
+    expect(sentConfig.workspace_id).toBe("ws-escolhido");
+    expect(sentConfig.create_new_workspace).toBeUndefined();
+  });
+
+  it("associa o workspace ao item da sidebar ao receber o evento thread", async () => {
+    streamChatMock.mockReturnValue(
+      gen([
+        { type: "thread", thread_id: "t1", workspace_id: "ws-recem-criado" },
+        { type: "token", content: "oi" },
+        { type: "done", thread_id: "t1" },
+      ]),
+    );
+
+    const { result } = renderHook(() =>
+      useStreamHandler({ threadId: "t1", setMessages }),
+    );
+    testQueryClient.setQueryData(threadsQueryKey(), {
+      threads: [
+        {
+          id: "t1",
+          created_at: "2026-12-11T00:00:00Z",
+          updated_at: "2026-12-11T00:00:00Z",
+          mode: "code",
+        },
+      ],
+    });
+    await result.current.processStream("cria um workspace novo", "a1");
+
+    expect(
+      testQueryClient.getQueryData<{
+        threads: { id: string; workspace_id?: string }[];
+      }>(threadsQueryKey())?.threads[0]?.workspace_id,
+    ).toBe("ws-recem-criado");
+  });
+
   it("sincroniza active_id ao receber o workspace_id resolvido no evento thread", async () => {
     streamChatMock.mockReturnValue(
       gen([
@@ -2018,11 +2096,12 @@ describe("useStreamHandler — workspace de sessão nova", () => {
     await result.current.processStream("cria um workspace novo", "a1");
 
     expect(useWorkspacesStore.getState().active_id).toBe("ws-recem-criado");
+    expect(getWorkspaceChoice("t1")).toBeUndefined();
   });
 
-  it("restaura o sinal 'criar novo workspace' se a conexão cair antes do evento thread confirmar (evita retry com workspace stale)", async () => {
+  it("mantém a intenção de workspace novo no retry se a conexão cair antes da confirmação", async () => {
     useWorkspacesStore.setState({ active_id: "ws-antigo" });
-    markCreateNewWorkspace("t1");
+    setWorkspaceChoice("t1", { kind: "create" });
 
     // Queda de transporte total — nenhum evento chega, nem o `thread` que
     // confirmaria o workspace resolvido. Iterável assíncrono manual (não
@@ -2038,13 +2117,13 @@ describe("useStreamHandler — workspace de sessão nova", () => {
     );
     await result.current.processStream("cria um workspace novo", "a1");
 
-    // O sinal deve ter voltado — um retry no mesmo thread ainda pede
-    // workspace novo, em vez de silenciosamente reusar o active_id stale.
-    expect(consumeCreateNewWorkspace("t1")).toBe(true);
+    // A escolha continua sendo a fonte de verdade até o servidor confirmar
+    // o workspace associado à sessão.
+    expect(getWorkspaceChoice("t1")).toEqual({ kind: "create" });
   });
 
   it("NÃO restaura o sinal se o workspace já foi confirmado antes de um erro posterior (edge — evitaria criar workspace duplicado num retry)", async () => {
-    markCreateNewWorkspace("t1");
+    setWorkspaceChoice("t1", { kind: "create" });
 
     streamChatMock.mockReturnValue(
       gen([
@@ -2058,7 +2137,7 @@ describe("useStreamHandler — workspace de sessão nova", () => {
     );
     await result.current.processStream("cria um workspace novo", "a1");
 
-    expect(consumeCreateNewWorkspace("t1")).toBe(false);
+    expect(getWorkspaceChoice("t1")).toBeUndefined();
   });
 });
 

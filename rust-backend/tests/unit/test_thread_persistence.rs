@@ -5061,76 +5061,13 @@ fn r#TestPinnedColumn__test_update_thread_pin_only_does_not_touch_title(__args: 
     })
 }
 
-fn r#TestPinnedColumn__test_increment_remember_turn_count_upserts_in_extra(__args: Args) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    object::coroutine(move || {
-        let mut r#db = Object::Unbound;
-        let mut r#first = Object::Unbound;
-        let mut r#second = Object::Unbound;
-        r#db = object::await_(object::call_method(
-            &object::local(&self__, "self"),
-            "_fresh_db",
-            Args::new(vec![], vec![]),
-        ));
-        let __manager91 = object::call(
-            &object::name("unittest.mock.patch.object"),
-            Args::new(
-                vec![
-                    object::name("backend.api.handlers.threads"),
-                    object::str_("_get_db"),
-                ],
-                vec![(
-                    "new",
-                    object::call(
-                        &object::name("unittest.mock.AsyncMock"),
-                        Args::new(vec![], vec![("return_value", object::local(&r#db, "db"))]),
-                    ),
-                )],
-            ),
-        );
-        let __flow = object::with(&__manager91, |__entered90| {
-            r#first = object::await_(object::call(
-                &object::name("backend.api.handlers.threads.increment_remember_turn_count"),
-                Args::new(vec![object::str_("t-remember")], vec![]),
-            ));
-            r#second = object::await_(object::call(
-                &object::name("backend.api.handlers.threads.increment_remember_turn_count"),
-                Args::new(vec![object::str_("t-remember")], vec![]),
-            ));
-            Flow::Normal
-        });
-        match __flow {
-            Flow::Return(__v) => return __v,
-            Flow::Break => {}
-            Flow::Continue => {}
-            Flow::Normal => {}
-        }
-        object::await_(object::call_method(
-            &object::local(&r#db, "db"),
-            "close",
-            Args::new(vec![], vec![]),
-        ));
-        object::assert_(
-            &object::cmp_eq(&object::local(&r#first, "first"), &Object::Int(1)),
-            "unit/test_thread_persistence.py:1230",
-            None,
-        );
-        object::assert_(
-            &object::cmp_eq(&object::local(&r#second, "second"), &Object::Int(2)),
-            "unit/test_thread_persistence.py:1231",
-            None,
-        );
-        Object::None
-    })
-}
-
-fn r#TestPinnedColumn__test_remember_pending_default_false_for_unknown_thread(
+fn r#TestPinnedColumn__test_update_thread_nonexistent_returns_404_when_pinning(
     __args: Args,
 ) -> Object {
     let mut self__ = __args.bind(0, "self", None);
     object::coroutine(move || {
         let mut r#db = Object::Unbound;
-        let mut r#pending = Object::Unbound;
+        let mut r#exc_info = Object::Unbound;
         r#db = object::await_(object::call_method(
             &object::local(&self__, "self"),
             "_fresh_db",
@@ -5152,264 +5089,13 @@ fn r#TestPinnedColumn__test_remember_pending_default_false_for_unknown_thread(
                 )],
             ),
         );
-        let __flow = object::with(&__manager93, |__entered92| {
-            r#pending = object::await_(object::call(
-                &object::name("backend.api.handlers.threads.get_remember_pending"),
-                Args::new(vec![object::str_("does-not-exist")], vec![]),
-            ));
-            Flow::Normal
-        });
-        match __flow {
-            Flow::Return(__v) => return __v,
-            Flow::Break => {}
-            Flow::Continue => {}
-            Flow::Normal => {}
-        }
-        object::await_(object::call_method(
-            &object::local(&r#db, "db"),
-            "close",
-            Args::new(vec![], vec![]),
-        ));
-        object::assert_(
-            &object::is(&object::local(&r#pending, "pending"), &Object::Bool(false)),
-            "unit/test_thread_persistence.py:1242",
-            None,
-        );
-        Object::None
-    })
-}
-
-fn r#TestPinnedColumn__test_set_and_get_remember_pending_round_trips(__args: Args) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    object::coroutine(move || {
-        let mut r#db = Object::Unbound;
-        let mut r#pending_false = Object::Unbound;
-        let mut r#pending_true = Object::Unbound;
-        r#db = object::await_(object::call_method(
-            &object::local(&self__, "self"),
-            "_fresh_db",
-            Args::new(vec![], vec![]),
-        ));
-        let __manager95 = object::call(
-            &object::name("unittest.mock.patch.object"),
-            Args::new(
-                vec![
-                    object::name("backend.api.handlers.threads"),
-                    object::str_("_get_db"),
-                ],
-                vec![(
-                    "new",
-                    object::call(
-                        &object::name("unittest.mock.AsyncMock"),
-                        Args::new(vec![], vec![("return_value", object::local(&r#db, "db"))]),
-                    ),
-                )],
-            ),
-        );
-        let __flow = object::with(&__manager95, |__entered94| {
-            object::await_(object::call(
-                &object::name("backend.api.handlers.threads.set_remember_pending"),
-                Args::new(vec![object::str_("t-pending"), Object::Bool(true)], vec![]),
-            ));
-            r#pending_true = object::await_(object::call(
-                &object::name("backend.api.handlers.threads.get_remember_pending"),
-                Args::new(vec![object::str_("t-pending")], vec![]),
-            ));
-            object::await_(object::call(
-                &object::name("backend.api.handlers.threads.set_remember_pending"),
-                Args::new(vec![object::str_("t-pending"), Object::Bool(false)], vec![]),
-            ));
-            r#pending_false = object::await_(object::call(
-                &object::name("backend.api.handlers.threads.get_remember_pending"),
-                Args::new(vec![object::str_("t-pending")], vec![]),
-            ));
-            Flow::Normal
-        });
-        match __flow {
-            Flow::Return(__v) => return __v,
-            Flow::Break => {}
-            Flow::Continue => {}
-            Flow::Normal => {}
-        }
-        object::await_(object::call_method(
-            &object::local(&r#db, "db"),
-            "close",
-            Args::new(vec![], vec![]),
-        ));
-        object::assert_(
-            &object::is(
-                &object::local(&r#pending_true, "pending_true"),
-                &Object::Bool(true),
-            ),
-            "unit/test_thread_persistence.py:1256",
-            None,
-        );
-        object::assert_(
-            &object::is(
-                &object::local(&r#pending_false, "pending_false"),
-                &Object::Bool(false),
-            ),
-            "unit/test_thread_persistence.py:1257",
-            None,
-        );
-        Object::None
-    })
-}
-
-fn r#TestPinnedColumn__test_increment_remember_turn_count_preserves_existing_extra(
-    __args: Args,
-) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    object::coroutine(move || {
-        let mut r#cur = Object::Unbound;
-        let mut r#db = Object::Unbound;
-        let mut r#extra = Object::Unbound;
-        let mut r#row = Object::Unbound;
-        r#db = object::await_(object::call_method(
-            &object::local(&self__, "self"),
-            "_fresh_db",
-            Args::new(vec![], vec![]),
-        ));
-        let __manager99 = object::call(
-            &object::name("unittest.mock.patch.object"),
-            Args::new(
-                vec![
-                    object::name("backend.api.handlers.threads"),
-                    object::str_("_get_db"),
-                ],
-                vec![(
-                    "new",
-                    object::call(
-                        &object::name("unittest.mock.AsyncMock"),
-                        Args::new(vec![], vec![("return_value", object::local(&r#db, "db"))]),
-                    ),
-                )],
-            ),
-        );
-        let __flow = object::with(&__manager99, |__entered96| {
-            object::await_(object::call(
-                &object::name("backend.api.handlers.threads._upsert_session"),
-                Args::new(
-                    vec![object::str_("t-mixed")],
-                    vec![("title", object::str_("Título preservado"))],
-                ),
-            ));
-            object::await_(object::call(
-                &object::name("backend.api.handlers.threads.increment_remember_turn_count"),
-                Args::new(vec![object::str_("t-mixed")], vec![]),
-            ));
-            let __manager98 = object::call_method(
-                &object::local(&r#db, "db"),
-                "execute",
-                Args::new(
-                    vec![
-                        object::str_("SELECT extra FROM vectora_sessions WHERE thread_id = ?"),
-                        object::tuple(vec![object::str_("t-mixed")]),
-                    ],
-                    vec![],
-                ),
-            );
-            let __flow = object::with(&__manager98, |__entered97| {
-                r#cur = __entered97;
-                r#row = object::await_(object::call_method(
-                    &object::local(&r#cur, "cur"),
-                    "fetchone",
-                    Args::new(vec![], vec![]),
-                ));
-                Flow::Normal
-            });
-            match __flow {
-                Flow::Return(__v) => return Flow::Return(__v),
-                Flow::Break => return Flow::Break,
-                Flow::Continue => return Flow::Continue,
-                Flow::Normal => {}
-            }
-            Flow::Normal
-        });
-        match __flow {
-            Flow::Return(__v) => return __v,
-            Flow::Break => {}
-            Flow::Continue => {}
-            Flow::Normal => {}
-        }
-        object::await_(object::call_method(
-            &object::local(&r#db, "db"),
-            "close",
-            Args::new(vec![], vec![]),
-        ));
-        object::assert_(
-            &object::is_not(&object::local(&r#row, "row"), &Object::None),
-            "unit/test_thread_persistence.py:1277",
-            None,
-        );
-        r#extra = object::call(
-            &object::name("json.loads"),
-            Args::new(
-                vec![object::getitem(
-                    &object::local(&r#row, "row"),
-                    &Object::Int(0),
-                )],
-                vec![],
-            ),
-        );
-        object::assert_(
-            &object::cmp_eq(
-                &object::getitem(&object::local(&r#extra, "extra"), &object::str_("title")),
-                &object::str_("Título preservado"),
-            ),
-            "unit/test_thread_persistence.py:1279",
-            None,
-        );
-        object::assert_(
-            &object::cmp_eq(
-                &object::getitem(
-                    &object::local(&r#extra, "extra"),
-                    &object::str_("remember_turn_count"),
-                ),
-                &Object::Int(1),
-            ),
-            "unit/test_thread_persistence.py:1280",
-            None,
-        );
-        Object::None
-    })
-}
-
-fn r#TestPinnedColumn__test_update_thread_nonexistent_returns_404_when_pinning(
-    __args: Args,
-) -> Object {
-    let mut self__ = __args.bind(0, "self", None);
-    object::coroutine(move || {
-        let mut r#db = Object::Unbound;
-        let mut r#exc_info = Object::Unbound;
-        r#db = object::await_(object::call_method(
-            &object::local(&self__, "self"),
-            "_fresh_db",
-            Args::new(vec![], vec![]),
-        ));
-        let __manager103 = object::call(
-            &object::name("unittest.mock.patch.object"),
-            Args::new(
-                vec![
-                    object::name("backend.api.handlers.threads"),
-                    object::str_("_get_db"),
-                ],
-                vec![(
-                    "new",
-                    object::call(
-                        &object::name("unittest.mock.AsyncMock"),
-                        Args::new(vec![], vec![("return_value", object::local(&r#db, "db"))]),
-                    ),
-                )],
-            ),
-        );
-        let __flow = object::with(&__manager103, |__entered100| {
-            let __manager102 = object::call(
+        let __flow = object::with(&__manager93, |__entered90| {
+            let __manager92 = object::call(
                 &object::name("pytest.raises"),
                 Args::new(vec![object::name("fastapi.HTTPException")], vec![]),
             );
-            let __flow = object::with(&__manager102, |__entered101| {
-                r#exc_info = __entered101;
+            let __flow = object::with(&__manager92, |__entered91| {
+                r#exc_info = __entered91;
                 object::await_(object::call(
                     &object::name("backend.api.handlers.threads.update_thread"),
                     Args::new(
@@ -5455,7 +5141,7 @@ fn r#TestPinnedColumn__test_update_thread_nonexistent_returns_404_when_pinning(
                 ),
                 &Object::Int(404),
             ),
-            "unit/test_thread_persistence.py:1296",
+            "unit/test_thread_persistence.py:1234",
             None,
         );
         Object::None
@@ -5464,7 +5150,7 @@ fn r#TestPinnedColumn__test_update_thread_nonexistent_returns_404_when_pinning(
 
 fn __class_TestPinnedColumn() -> Object {
     static VALUE: std::sync::OnceLock<Object> = std::sync::OnceLock::new();
-    VALUE.get_or_init(|| classes::class("TestPinnedColumn", vec![], vec![("_fresh_db", object::func("_fresh_db", r#TestPinnedColumn___fresh_db)), ("test_migrate_adds_column_on_old_schema", object::func("test_migrate_adds_column_on_old_schema", r#TestPinnedColumn__test_migrate_adds_column_on_old_schema)), ("test_migrate_pinned_is_idempotent", object::func("test_migrate_pinned_is_idempotent", r#TestPinnedColumn__test_migrate_pinned_is_idempotent)), ("test_list_threads_orders_pinned_before_last_activity", object::func("test_list_threads_orders_pinned_before_last_activity", r#TestPinnedColumn__test_list_threads_orders_pinned_before_last_activity)), ("test_update_thread_pin_only_does_not_touch_title", object::func("test_update_thread_pin_only_does_not_touch_title", r#TestPinnedColumn__test_update_thread_pin_only_does_not_touch_title)), ("test_increment_remember_turn_count_upserts_in_extra", object::func("test_increment_remember_turn_count_upserts_in_extra", r#TestPinnedColumn__test_increment_remember_turn_count_upserts_in_extra)), ("test_remember_pending_default_false_for_unknown_thread", object::func("test_remember_pending_default_false_for_unknown_thread", r#TestPinnedColumn__test_remember_pending_default_false_for_unknown_thread)), ("test_set_and_get_remember_pending_round_trips", object::func("test_set_and_get_remember_pending_round_trips", r#TestPinnedColumn__test_set_and_get_remember_pending_round_trips)), ("test_increment_remember_turn_count_preserves_existing_extra", object::func("test_increment_remember_turn_count_preserves_existing_extra", r#TestPinnedColumn__test_increment_remember_turn_count_preserves_existing_extra)), ("test_update_thread_nonexistent_returns_404_when_pinning", object::func("test_update_thread_nonexistent_returns_404_when_pinning", r#TestPinnedColumn__test_update_thread_nonexistent_returns_404_when_pinning))])).clone()
+    VALUE.get_or_init(|| classes::class("TestPinnedColumn", vec![], vec![("_fresh_db", object::func("_fresh_db", r#TestPinnedColumn___fresh_db)), ("test_migrate_adds_column_on_old_schema", object::func("test_migrate_adds_column_on_old_schema", r#TestPinnedColumn__test_migrate_adds_column_on_old_schema)), ("test_migrate_pinned_is_idempotent", object::func("test_migrate_pinned_is_idempotent", r#TestPinnedColumn__test_migrate_pinned_is_idempotent)), ("test_list_threads_orders_pinned_before_last_activity", object::func("test_list_threads_orders_pinned_before_last_activity", r#TestPinnedColumn__test_list_threads_orders_pinned_before_last_activity)), ("test_update_thread_pin_only_does_not_touch_title", object::func("test_update_thread_pin_only_does_not_touch_title", r#TestPinnedColumn__test_update_thread_pin_only_does_not_touch_title)), ("test_update_thread_nonexistent_returns_404_when_pinning", object::func("test_update_thread_nonexistent_returns_404_when_pinning", r#TestPinnedColumn__test_update_thread_nonexistent_returns_404_when_pinning))])).clone()
 }
 
 #[cfg(test)]
@@ -6097,66 +5783,6 @@ mod cases {
                     vec![object::call(&__class_TestPinnedColumn(), Args::none())],
                     vec![],
                 ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_TestPinnedColumn__test_increment_remember_turn_count_upserts_in_extra() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_thread_persistence.py::TestPinnedColumn.test_increment_remember_turn_count_upserts_in_extra",
-            || {
-                r#TestPinnedColumn__test_increment_remember_turn_count_upserts_in_extra(Args::new(
-                    vec![object::call(&__class_TestPinnedColumn(), Args::none())],
-                    vec![],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_TestPinnedColumn__test_remember_pending_default_false_for_unknown_thread() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_thread_persistence.py::TestPinnedColumn.test_remember_pending_default_false_for_unknown_thread",
-            || {
-                r#TestPinnedColumn__test_remember_pending_default_false_for_unknown_thread(
-                    Args::new(
-                        vec![object::call(&__class_TestPinnedColumn(), Args::none())],
-                        vec![],
-                    ),
-                )
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_TestPinnedColumn__test_set_and_get_remember_pending_round_trips() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_thread_persistence.py::TestPinnedColumn.test_set_and_get_remember_pending_round_trips",
-            || {
-                r#TestPinnedColumn__test_set_and_get_remember_pending_round_trips(Args::new(
-                    vec![object::call(&__class_TestPinnedColumn(), Args::none())],
-                    vec![],
-                ))
-            },
-        );
-    }
-
-    #[test]
-    fn r#case_TestPinnedColumn__test_increment_remember_turn_count_preserves_existing_extra() {
-        object::run_test(
-            &[&vectora_test_support::TABLE, &LOCAL],
-            "unit/test_thread_persistence.py::TestPinnedColumn.test_increment_remember_turn_count_preserves_existing_extra",
-            || {
-                r#TestPinnedColumn__test_increment_remember_turn_count_preserves_existing_extra(
-                    Args::new(
-                        vec![object::call(&__class_TestPinnedColumn(), Args::none())],
-                        vec![],
-                    ),
-                )
             },
         );
     }

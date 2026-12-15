@@ -27,34 +27,33 @@ import { m } from "@/lib/paraglide/messages";
 interface NewChatDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** `workspaceId === null` pede ao backend para criar um workspace dedicado. */
-  onConfirm: (workspaceId: string | null) => void;
+  /** `workspaceId === null` cria imediatamente um workspace dedicado. */
+  onConfirm: (workspaceId: string | null) => void | Promise<boolean>;
 }
 
 /** Pede ao usuário um workspace para a nova conversa: reusar um existente,
  * adicionar uma nova pasta ou deixar o backend criar um dedicado em
- * `~/Documents/vectora/<thread_id>`. */
+ * dentro da pasta Documentos configurada pelo usuário. */
 export function NewChatDialog({
   open,
   onOpenChange,
   onConfirm,
 }: NewChatDialogProps) {
   const workspaces = useWorkspacesStore((s) => s.workspaces);
-  const activeId = useWorkspacesStore((s) => s.active_id);
   const status = useWorkspacesStore((s) => s.status);
   const hydrate = useWorkspacesStore((s) => s.hydrate);
   const isLoadingWorkspaces = status === "loading" && workspaces.length === 0;
 
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | undefined>(undefined);
   const [trustOpen, setTrustOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Reseta a seleção pro workspace ativo sempre que o diálogo reabre —
-  // comparação durante o render (não num effect), como recomendado em
-  // https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes
+  // Toda sessão de código começa com uma escolha explícita, sem herdar o
+  // workspace ativo ou uma seleção que possa ter sido removida.
   const [prevOpen, setPrevOpen] = useState(open);
   if (open !== prevOpen) {
     setPrevOpen(open);
-    if (open) setSelected(activeId ?? null);
+    if (open) setSelected(undefined);
   }
 
   useEffect(() => {
@@ -63,9 +62,17 @@ export function NewChatDialog({
     if (open) void hydrate();
   }, [open, hydrate]);
 
-  function handleConfirm() {
-    onConfirm(selected);
-    onOpenChange(false);
+  async function handleConfirm(
+    workspaceId: string | null | undefined = selected,
+  ) {
+    if (workspaceId === undefined || isSubmitting) return;
+    setIsSubmitting(true);
+    try {
+      const completed = await onConfirm(workspaceId);
+      if (completed !== false) onOpenChange(false);
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   function handleTrustOpenChange(isOpen: boolean) {
@@ -97,14 +104,15 @@ export function NewChatDialog({
             <div className="space-y-1">
               <button
                 type="button"
-                onClick={() => setSelected(null)}
-                className={`w-full flex items-start gap-3 rounded-md border px-3 py-2.5 text-left transition-colors ${
-                  selected === null
-                    ? "border-border/80 bg-muted/60"
-                    : "border-border hover:bg-muted/50"
-                }`}
+                disabled={isSubmitting}
+                onClick={() => void handleConfirm(null)}
+                className="w-full flex items-start gap-3 rounded-md border border-border px-3 py-2.5 text-left transition-colors hover:bg-muted/50 disabled:opacity-60"
               >
-                <FolderPlus className="w-4 h-4 mt-0.5 shrink-0 text-muted-foreground" />
+                {isSubmitting ? (
+                  <Loader2 className="w-4 h-4 mt-0.5 shrink-0 animate-spin text-muted-foreground" />
+                ) : (
+                  <FolderPlus className="w-4 h-4 mt-0.5 shrink-0 text-muted-foreground" />
+                )}
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-medium text-foreground">
                     {m.new_chat_create_new()}
@@ -113,9 +121,6 @@ export function NewChatDialog({
                     {m.new_chat_create_new_desc()}
                   </span>
                 </span>
-                {selected === null && (
-                  <Check className="w-4 h-4 mt-0.5 shrink-0 text-foreground" />
-                )}
               </button>
 
               {isLoadingWorkspaces && (
@@ -173,10 +178,22 @@ export function NewChatDialog({
           </ScrollArea>
 
           <DialogFooter>
-            <Button variant="outline" onClick={() => onOpenChange(false)}>
+            <Button
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+              disabled={isSubmitting}
+            >
               {m.new_chat_cancel()}
             </Button>
-            <Button onClick={handleConfirm}>{m.new_chat_confirm()}</Button>
+            <Button
+              onClick={() => void handleConfirm()}
+              disabled={selected === undefined || isSubmitting}
+            >
+              {isSubmitting ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : null}
+              {m.new_chat_confirm()}
+            </Button>
           </DialogFooter>
         </ResizableDialogContent>
       </Dialog>

@@ -187,7 +187,10 @@ def build_registry_with_deferred(
     registry.register(
         ToolSpec(
             name=SEARCH_TOOLS_TOOL,
-            description=_search_description(pending, include_tools=False),
+            description=(
+                "Pesquisa os toolsets adiados por capacidade ou nome e retorna "
+                "os grupos correspondentes. Ative um grupo com enable_toolset."
+            ),
             args_model=_SearchToolsArgs,
             handler=_search,
             extras=ToolExtras(category="meta", icon="search"),
