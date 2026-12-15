@@ -1,3 +1,23 @@
+## [0.1.28] (2026-12-15)
+
+Esta seção reúne as alterações publicadas nesta versão.
+
+### Features
+
+Os recursos incluídos nesta versão são listados abaixo.
+
+- feat: registrar autópsia de interações (#156)
+
+### Bug Fixes
+
+As correções incluídas nesta versão são listadas abaixo.
+
+- fix: iniciar workspace dedicado como projeto git (#158)
+- fix(chat): reduzir contexto em conversas simples (#152)
+- fix: manter a posição do Settings (#150)
+- fix: usar digest SHA-256 do GitHub nas atualizações (#148)
+- fix: padroniza o nome e o gênero da Vectora (#146)
+
 ## [0.1.27] (2026-12-03)
 
 Esta seção reúne as alterações publicadas nesta versão.
