@@ -36663,7 +36663,7 @@
     },
     "/workspaces/{workspace_id}/memory/search": {
       "get": {
-        "description": "Busca combinada em fatos + skills + buckets RAG — a mesma consulta\nque popula a busca da Memory Tab. `types` é uma lista separada por\nvírgula (`fact,skill,rag_bucket`); valores desconhecidos são ignorados,\nnunca derrubam a query.",
+        "description": "Busca memórias textuais e chunks RAG para a busca da Memory Workbench.\n\n`types` aceita `fact,document`; valores desconhecidos são ignorados.",
         "operationId": "search_memory_unified_workspaces__workspace_id__memory_search_get",
         "parameters": [
           {

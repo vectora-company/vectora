@@ -6324,10 +6324,10 @@ async def search_memory_unified(
     types: str | None = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
 ) -> MemorySearchResponse:
-    """Busca combinada em fatos + skills + buckets RAG — a mesma consulta
-    que popula a busca da Memory Tab. `types` é uma lista separada por
-    vírgula (`fact,skill,rag_bucket`); valores desconhecidos são ignorados,
-    nunca derrubam a query."""
+    """Busca memórias textuais e chunks RAG para a busca da Memory Workbench.
+
+    `types` aceita `fact,document`; valores desconhecidos são ignorados.
+    """
     from backend.services.memory_index import (
         ALL_MEMORY_HIT_TYPES,
         MemoryHitType,
@@ -6349,6 +6349,7 @@ async def search_memory_unified(
     hits = await search_unified_memory(
         q,
         user_id=_user_id(request),
+        org_id=str(getattr(request.state, "org_id", "") or ""),
         workspace_id=workspace_id,
         types=wanted,
         limit=limit,

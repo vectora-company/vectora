@@ -20,7 +20,6 @@ import {
   Loader2,
   Plus,
   Search,
-  Sparkles,
   Trash2,
 } from "lucide-react";
 import { useThreadMessages } from "@/lib/hooks/chat/use-thread-messages";
@@ -53,18 +52,28 @@ interface RagBucketEntry {
  * (`GET/PATCH/DELETE /workspaces/{id}/rag/buckets`). */
 function useWorkspaceRagBuckets(workspaceId: string | undefined) {
   const [buckets, setBuckets] = useState<RagBucketEntry[]>([]);
+  const [loaded, setLoaded] = useState(false);
 
   const refetch = useCallback(() => {
     if (!workspaceId) {
       setBuckets([]);
+      setLoaded(true);
       return;
     }
+    setLoaded(false);
     fetch(`/workspaces/${encodeURIComponent(workspaceId)}/rag/buckets`)
-      .then((r) => (r.ok ? r.json() : []))
-      .then((data: RagBucketEntry[]) =>
-        setBuckets(Array.isArray(data) ? data : []),
-      )
-      .catch(() => setBuckets([]));
+      .then((r) => {
+        if (!r.ok) throw new Error(`Erro ${r.status}`);
+        return r.json();
+      })
+      .then((data: RagBucketEntry[]) => {
+        setBuckets(Array.isArray(data) ? data : []);
+        setLoaded(true);
+      })
+      .catch(() => {
+        setBuckets([]);
+        setLoaded(false);
+      });
   }, [workspaceId]);
 
   // Busca de dados ao montar (I/O de rede), não estado derivado de prop —
@@ -74,14 +83,22 @@ function useWorkspaceRagBuckets(workspaceId: string | undefined) {
     refetch();
   }, [refetch]);
 
-  return { buckets, refetch };
+  return { buckets, loaded, refetch };
 }
 
-function BucketsPanel() {
+function BucketsPanel({
+  onContentChange,
+}: {
+  onContentChange: (count: number, loaded: boolean) => void;
+}) {
   const { confirm, dialog } = useConfirm();
   const workspaceId = useWorkspacesStore((s) => s.getActive()?.id);
-  const { buckets, refetch } = useWorkspaceRagBuckets(workspaceId);
+  const { buckets, loaded, refetch } = useWorkspaceRagBuckets(workspaceId);
   const [ingestOpen, setIngestOpen] = useState(false);
+
+  useEffect(() => {
+    onContentChange(buckets.length, loaded);
+  }, [buckets.length, loaded, onContentChange]);
 
   async function handleToggle(bucketId: string, active: boolean) {
     if (!workspaceId) return;
@@ -130,11 +147,7 @@ function BucketsPanel() {
           {m.workbench_memory_buckets_index_button()}
         </button>
       </div>
-      {buckets.length === 0 ? (
-        <WorkbenchEmpty compact>
-          {m.workbench_memory_buckets_empty()}
-        </WorkbenchEmpty>
-      ) : (
+      {buckets.length > 0 &&
         buckets.map((bucket) => (
           <div
             key={bucket.id}
@@ -165,8 +178,7 @@ function BucketsPanel() {
               <Trash2 className="h-3.5 w-3.5" />
             </button>
           </div>
-        ))
-      )}
+        ))}
       <WorkspaceTrustDialog
         open={ingestOpen}
         onOpenChange={(open) => {
@@ -180,100 +192,21 @@ function BucketsPanel() {
   );
 }
 
-interface WorkspaceRagCollection {
-  name: string;
-  count: number;
-}
-
-function SavedMemoriesSection() {
-  return (
-    <WorkbenchSection
-      icon={<Brain />}
-      title={m.workbench_memory_saved_title()}
-      testId="saved-memories"
-    >
-      <MemoriesPanel />
-    </WorkbenchSection>
-  );
-}
-
-/** RAG é escopo de workspace (LanceDB persiste entre sessões), não de
- * thread — consulta GET /rag/workspace-summary pra saber o que já está
- * indexado no workspace ATIVO, independente de `ragCitations` da thread. */
-function useWorkspaceRagSummary(workspaceId: string | undefined) {
-  const [collections, setCollections] = useState<WorkspaceRagCollection[]>([]);
-
-  useEffect(() => {
-    if (!workspaceId) {
-      // Sincroniza com o fetch abaixo — sem workspace não há resumo a
-      // buscar.
-      // oxlint-disable-next-line react/set-state-in-effect
-      setCollections([]);
-      return;
-    }
-    let alive = true;
-    void (async () => {
-      try {
-        const res = await fetch(
-          `/rag/workspace-summary?workspace_id=${encodeURIComponent(workspaceId)}`,
-        );
-        if (!res.ok || !alive) return;
-        const data = (await res.json()) as {
-          collections?: WorkspaceRagCollection[];
-        };
-        if (alive) {
-          setCollections(
-            Array.isArray(data.collections) ? data.collections : [],
-          );
-        }
-      } catch {
-        if (alive) setCollections([]);
-      }
-    })();
-    return () => {
-      alive = false;
-    };
-  }, [workspaceId]);
-
-  return collections;
-}
-
-interface RagSearchResult {
-  content: string;
-  collection: string;
-  score?: number;
-  relevance_score?: number;
-  metadata?: { source?: string };
-}
-
-type UnifiedHitType = "fact" | "skill" | "rag_bucket";
+type MemoryContentType = "fact" | "document";
 
 interface UnifiedMemoryHit {
-  type: UnifiedHitType;
+  type: MemoryContentType;
   id: string;
   title: string;
   snippet: string;
   score?: number;
 }
 
-const UNIFIED_TYPE_ICON: Record<UnifiedHitType, typeof Brain> = {
-  fact: Brain,
-  skill: Sparkles,
-  rag_bucket: Database,
-};
-
-/** Busca combinada em fatos + skills + buckets RAG (metadados, não chunks) —
- * GET /workspaces/{id}/memory/search. Complementa `useRagSearch` (que busca
- * conteúdo de chunk indexado), unificando os três tipos de memória do
- * produto numa única caixa de busca. */
-function useUnifiedMemorySearch(
-  workspaceId: string | undefined,
-  query: string,
-  types: UnifiedHitType[],
-) {
+/** Busca fatos e chunks RAG juntos no endpoint da Memory Workbench. */
+function useMemoryContentSearch(workspaceId: string | undefined) {
+  const [query, setQuery] = useState("");
   const [results, setResults] = useState<UnifiedMemoryHit[] | null>(null);
   const [loading, setLoading] = useState(false);
-  const typesKey = types.join(",");
 
   useEffect(() => {
     const trimmed = query.trim();
@@ -287,62 +220,12 @@ function useUnifiedMemorySearch(
       void (async () => {
         try {
           const params = new URLSearchParams({ q: trimmed });
-          if (typesKey) params.set("types", typesKey);
           const res = await fetch(
             `/workspaces/${encodeURIComponent(workspaceId)}/memory/search?${params.toString()}`,
           );
           if (!res.ok || !alive) return;
           const data = (await res.json()) as { hits?: UnifiedMemoryHit[] };
           if (alive) setResults(Array.isArray(data.hits) ? data.hits : []);
-        } catch {
-          if (alive) setResults([]);
-        } finally {
-          if (alive) setLoading(false);
-        }
-      })();
-    }, 300);
-    return () => {
-      alive = false;
-      clearTimeout(handle);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, workspaceId, typesKey]);
-
-  return { results, loading };
-}
-
-/** Busca direta do usuário na base RAG — POST /rag/search, mesma
- * `vector_search` que o agente usa. Não substitui `ragCitations` (o que o
- * agente já recuperou nesta resposta): é uma consulta explícita, disparada
- * pelo usuário, escopada ao workspace ativo. */
-function useRagSearch(workspaceId: string | undefined) {
-  const [query, setQuery] = useState("");
-  const [results, setResults] = useState<RagSearchResult[] | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    const trimmed = query.trim();
-    if (!trimmed) {
-      // Sincroniza com a busca debounçada abaixo — query vazia não tem
-      // request pendente a esperar.
-      // oxlint-disable-next-line react/set-state-in-effect
-      setResults(null);
-      return;
-    }
-    let alive = true;
-    setLoading(true);
-    const handle = setTimeout(() => {
-      void (async () => {
-        try {
-          const res = await fetch("/rag/search", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ query: trimmed, workspace_id: workspaceId }),
-          });
-          if (!res.ok || !alive) return;
-          const data = (await res.json()) as { results?: RagSearchResult[] };
-          if (alive)
-            setResults(Array.isArray(data.results) ? data.results : []);
         } catch {
           if (alive) setResults([]);
         } finally {
@@ -365,7 +248,7 @@ interface MemoryTabProps {
 
 interface MemoryItem {
   id: string;
-  kind: "rag" | "web";
+  kind: "fact" | "rag" | "web";
   title: string;
   subtitle?: string;
   content: string;
@@ -391,7 +274,8 @@ function baseName(path: string): string {
 
 function MemoryPill({ item }: { item: MemoryItem }) {
   const [open, setOpen] = useState(false);
-  const Icon = item.kind === "rag" ? Database : Globe;
+  const Icon =
+    item.kind === "fact" ? Brain : item.kind === "rag" ? Database : Globe;
   return (
     <div className="rounded-lg border border-border/60 bg-card/30">
       <button
@@ -449,27 +333,37 @@ export function MemoryTab({ threadId }: MemoryTabProps) {
   const jobs = useRagJobsStore((s) => s.jobs);
   const retryJob = useRagJobsStore((s) => s.retry);
   const loadJobs = useRagJobsStore((s) => s.load);
+  const search = useMemoryContentSearch(activeWorkspaceId);
+  const ragSettings = useRagSettings();
+  const [memoryCount, setMemoryCount] = useState(0);
+  const [memoryLoaded, setMemoryLoaded] = useState(false);
+  const [bucketCount, setBucketCount] = useState(0);
+  const [bucketsLoaded, setBucketsLoaded] = useState(false);
+
+  const onMemoryContentChange = useCallback(
+    (count: number, loaded: boolean) => {
+      setMemoryCount(count);
+      setMemoryLoaded(loaded);
+    },
+    [],
+  );
+  const onBucketContentChange = useCallback(
+    (count: number, loaded: boolean) => {
+      setBucketCount(count);
+      setBucketsLoaded(loaded);
+    },
+    [],
+  );
+
   useEffect(() => {
     if (activeWorkspaceId) void loadJobs(activeWorkspaceId);
   }, [activeWorkspaceId, loadJobs]);
-  const workspaceSummary = useWorkspaceRagSummary(activeWorkspaceId);
-  const search = useRagSearch(activeWorkspaceId);
-  const ragSettings = useRagSettings();
-  const [unifiedTypeFilter, setUnifiedTypeFilter] = useState<UnifiedHitType[]>(
-    [],
-  );
-  const unified = useUnifiedMemorySearch(
-    activeWorkspaceId,
-    search.query,
-    unifiedTypeFilter,
-  );
 
-  // Jobs de indexação RAG do workspace ativo (atividade ao vivo).
   const ragJobs = useMemo(
     () =>
       Object.values(jobs).filter(
-        (j) =>
-          Boolean(activeWorkspaceId) && j.workspaceId === activeWorkspaceId,
+        (job) =>
+          Boolean(activeWorkspaceId) && job.workspaceId === activeWorkspaceId,
       ),
     [jobs, activeWorkspaceId],
   );
@@ -481,16 +375,16 @@ export function MemoryTab({ threadId }: MemoryTabProps) {
     const seenRag = new Set<string>();
 
     for (const msg of messages) {
-      for (const c of msg.ragCitations ?? []) {
-        const key = `${c.source}::${c.chunk.slice(0, 64)}`;
+      for (const citation of msg.ragCitations ?? []) {
+        const key = `${citation.source}::${citation.chunk.slice(0, 64)}`;
         if (seenRag.has(key)) continue;
         seenRag.add(key);
         ragItems.push({
           id: `rag-${ragItems.length}`,
           kind: "rag",
-          title: c.source,
-          subtitle: `[${c.index}]`,
-          content: c.chunk,
+          title: citation.source,
+          subtitle: `[${citation.index}]`,
+          content: citation.chunk,
         });
       }
       for (const call of msg.toolCalls ?? []) {
@@ -500,7 +394,6 @@ export function MemoryTab({ threadId }: MemoryTabProps) {
           (typeof args.query === "string" && args.query) ||
           (typeof args.url === "string" && args.url) ||
           call.name;
-        // Sem output ainda → busca em andamento (deep research ao vivo).
         if (call.output == null || call.output === "") {
           activeWebItems.push(title);
           continue;
@@ -518,91 +411,14 @@ export function MemoryTab({ threadId }: MemoryTabProps) {
   }, [messages]);
 
   const hasActivity = ragJobs.length > 0 || activeWeb.length > 0;
-  const isEmpty = !hasActivity && rag.length === 0 && web.length === 0;
-  const indexedInWorkspace = workspaceSummary.reduce(
-    (total, c) => total + c.count,
-    0,
-  );
-
-  const unifiedSection = search.query.trim() && (
-    <section className="space-y-1.5">
-      <div className="flex items-center justify-between">
-        <h3 className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-          <Search className="h-3 w-3" />
-          {m.workbench_memory_unified_results()}
-          {unified.results && ` (${unified.results.length})`}
-        </h3>
-        <div className="flex gap-1">
-          {(
-            [
-              ["fact", m.workbench_memory_search_filter_fact()],
-              ["skill", m.workbench_memory_search_filter_skill()],
-              ["rag_bucket", m.workbench_memory_search_filter_rag_bucket()],
-            ] as [UnifiedHitType, string][]
-          ).map(([type, label]) => {
-            const Icon = UNIFIED_TYPE_ICON[type];
-            const active = unifiedTypeFilter.includes(type);
-            return (
-              <button
-                key={type}
-                type="button"
-                aria-pressed={active}
-                aria-label={label}
-                title={label}
-                onClick={() =>
-                  setUnifiedTypeFilter((prev) =>
-                    prev.includes(type)
-                      ? prev.filter((t) => t !== type)
-                      : [...prev, type],
-                  )
-                }
-                className={`flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] ${
-                  active
-                    ? "border-primary bg-primary/10 text-primary"
-                    : "border-border/60 text-muted-foreground"
-                }`}
-              >
-                <Icon className="h-3 w-3" />
-              </button>
-            );
-          })}
-        </div>
-      </div>
-      {unified.loading && (
-        <div className="flex items-center gap-2 px-2.5 py-2 text-xs text-muted-foreground">
-          <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
-          {m.workbench_memory_searching()}
-        </div>
-      )}
-      {!unified.loading && unified.results?.length === 0 && (
-        <p className="px-2.5 py-2 text-xs text-muted-foreground">
-          {m.workbench_memory_search_no_results()}
-        </p>
-      )}
-      {!unified.loading &&
-        unified.results?.map((hit) => {
-          const Icon = UNIFIED_TYPE_ICON[hit.type];
-          return (
-            <div
-              key={`${hit.type}-${hit.id}`}
-              className="rounded-lg border border-border/60 bg-card/30 px-2.5 py-2"
-            >
-              <div className="flex items-center gap-2">
-                <Icon className="h-3.5 w-3.5 shrink-0 text-primary" />
-                <span className="min-w-0 flex-1 truncate text-xs font-medium text-foreground">
-                  {hit.title}
-                </span>
-              </div>
-              {hit.snippet && (
-                <p className="mt-1 truncate text-[10px] text-muted-foreground">
-                  {hit.snippet}
-                </p>
-              )}
-            </div>
-          );
-        })}
-    </section>
-  );
+  const hasSessionContext = hasActivity || rag.length > 0 || web.length > 0;
+  const persistedContentLoaded = memoryLoaded && bucketsLoaded;
+  const hasPersistedContent = memoryCount > 0 || bucketCount > 0;
+  const showEmptyState =
+    persistedContentLoaded &&
+    !hasPersistedContent &&
+    !hasSessionContext &&
+    !search.query.trim();
 
   const searchSection = search.query.trim() && (
     <section className="space-y-1.5">
@@ -623,66 +439,23 @@ export function MemoryTab({ threadId }: MemoryTabProps) {
         </p>
       )}
       {!search.loading &&
-        search.results?.map((r, i) => (
+        search.results?.map((hit) => (
           <MemoryPill
-            key={`search-${i}`}
+            key={`${hit.type}-${hit.id}`}
             item={{
-              id: `search-${i}`,
-              kind: "rag",
-              title: r.metadata?.source ?? r.collection,
-              subtitle: r.collection,
-              content: r.content,
+              id: `${hit.type}-${hit.id}`,
+              kind: hit.type === "fact" ? "fact" : "rag",
+              title: hit.title,
+              subtitle:
+                hit.type === "fact"
+                  ? m.workbench_memory_type_fact()
+                  : m.workbench_memory_type_document(),
+              content: hit.snippet,
             }}
           />
         ))}
     </section>
   );
-
-  if (isEmpty) {
-    return (
-      <div className="flex h-full flex-col">
-        <div className="flex shrink-0 items-center gap-2 px-3 pt-3">
-          <MemorySearchBox query={search.query} onChange={search.setQuery} />
-          <RagSettingsButton
-            open={ragSettings.open}
-            onToggle={ragSettings.toggle}
-          />
-        </div>
-        <WorkbenchSettingsSurface
-          descriptor={memorySettings}
-          context={{ threadId, workspaceId: activeWorkspaceId ?? null }}
-          open={ragSettings.open}
-          onOpenChange={(open) =>
-            open ? ragSettings.toggle() : ragSettings.close()
-          }
-          testId="rag-settings-panel"
-        />
-        <div className="flex-1 space-y-4 overflow-auto px-3 py-3">
-          <BucketsPanel />
-          <SavedMemoriesSection />
-          {unifiedSection}
-          {searchSection}
-          {!searchSection && !unifiedSection && (
-            <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
-              <Brain className="h-8 w-8 shrink-0 text-muted-foreground/40" />
-              <div className="max-w-[240px]">
-                <p className="text-sm font-medium text-foreground">
-                  {indexedInWorkspace > 0
-                    ? m.workbench_memory_indexed_title()
-                    : m.workbench_memory_empty_title()}
-                </p>
-                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                  {indexedInWorkspace > 0
-                    ? m.workbench_memory_indexed_desc({ n: indexedInWorkspace })
-                    : m.workbench_memory_empty_desc()}
-                </p>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="flex h-full flex-col">
@@ -703,9 +476,27 @@ export function MemoryTab({ threadId }: MemoryTabProps) {
         testId="rag-settings-panel"
       />
       <div className="flex-1 space-y-4 overflow-auto px-3 pb-3 pt-3">
-        <BucketsPanel />
-        <SavedMemoriesSection />
-        {unifiedSection}
+        <WorkbenchSection
+          icon={<Brain />}
+          title={m.workbench_memory_content_title()}
+          testId="saved-memory-content"
+        >
+          <BucketsPanel onContentChange={onBucketContentChange} />
+          <MemoriesPanel
+            compact
+            hideEmpty
+            onContentChange={onMemoryContentChange}
+          />
+          {showEmptyState && (
+            <WorkbenchEmpty
+              compact
+              icon={<Brain className="mx-auto h-5 w-5" />}
+            >
+              {m.workbench_memory_content_empty()}
+            </WorkbenchEmpty>
+          )}
+        </WorkbenchSection>
+
         {searchSection}
         {hasActivity && (
           <section className="space-y-1.5">
@@ -776,9 +567,9 @@ export function MemoryTab({ threadId }: MemoryTabProps) {
                 </div>
               );
             })}
-            {activeWeb.map((query, i) => (
+            {activeWeb.map((query, index) => (
               <div
-                key={`active-web-${i}`}
+                key={`active-web-${index}`}
                 className="flex items-center gap-2 rounded-lg border border-border/60 bg-card/30 px-2.5 py-2"
               >
                 <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-primary" />

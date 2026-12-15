@@ -32,7 +32,10 @@ import { mDyn } from "@/lib/i18n-dyn";
 // Tipos
 // ---------------------------------------------------------------------------
 import { settingsItemClass } from "@/components/settings/primitives";
-import { WorkbenchActions } from "@/components/workbench/primitives";
+import {
+  WorkbenchActions,
+  WorkbenchEmpty,
+} from "@/components/workbench/primitives";
 import { cn } from "@/lib/utils";
 
 interface MemoryItem {
@@ -51,10 +54,8 @@ interface ListMemoriesResponse {
 // API helpers
 // ---------------------------------------------------------------------------
 
-/** URL do REST de memória com o workspace ativo, para ler o mesmo escopo
- * em que as memory tools do agente gravam. */
-function memoryUrl(path: string): string {
-  const workspaceId = useWorkspacesStore.getState().getActive()?.id;
+/** URL do REST de memória no workspace associado a esta renderização. */
+function memoryUrl(path: string, workspaceId?: string): string {
   if (!workspaceId) return path;
   const separator = path.includes("?") ? "&" : "?";
   return `${path}${separator}workspace_id=${encodeURIComponent(workspaceId)}`;
@@ -63,35 +64,54 @@ function memoryUrl(path: string): string {
 async function fetchMemories(
   limit = 50,
   offset = 0,
+  workspaceId?: string,
 ): Promise<ListMemoriesResponse> {
-  const res = await fetch(memoryUrl(`/memory?limit=${limit}&offset=${offset}`));
+  const res = await fetch(
+    memoryUrl(`/memory?limit=${limit}&offset=${offset}`, workspaceId),
+  );
   if (!res.ok) throw new Error(`Erro ${res.status}`);
   return res.json();
 }
 
-async function updateMemory(key: string, content: string): Promise<void> {
-  const res = await fetch(memoryUrl(`/memory/${encodeURIComponent(key)}`), {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ content }),
-  });
+async function updateMemory(
+  key: string,
+  content: string,
+  workspaceId?: string,
+): Promise<void> {
+  const res = await fetch(
+    memoryUrl(`/memory/${encodeURIComponent(key)}`, workspaceId),
+    {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ content }),
+    },
+  );
   if (!res.ok) throw new Error(`Erro ${res.status}`);
 }
 
-async function deleteMemory(key: string): Promise<void> {
-  const res = await fetch(memoryUrl(`/memory/${encodeURIComponent(key)}`), {
+async function deleteMemory(key: string, workspaceId?: string): Promise<void> {
+  const res = await fetch(
+    memoryUrl(`/memory/${encodeURIComponent(key)}`, workspaceId),
+    {
+      method: "DELETE",
+    },
+  );
+  if (!res.ok) throw new Error(`Erro ${res.status}`);
+}
+
+async function clearAllMemories(workspaceId?: string): Promise<void> {
+  const res = await fetch(memoryUrl(`/memory`, workspaceId), {
     method: "DELETE",
   });
   if (!res.ok) throw new Error(`Erro ${res.status}`);
 }
 
-async function clearAllMemories(): Promise<void> {
-  const res = await fetch(memoryUrl(`/memory`), { method: "DELETE" });
-  if (!res.ok) throw new Error(`Erro ${res.status}`);
-}
-
-async function createMemory(key: string, content: string): Promise<void> {
-  const res = await fetch(memoryUrl(`/memory`), {
+async function createMemory(
+  key: string,
+  content: string,
+  workspaceId?: string,
+): Promise<void> {
+  const res = await fetch(memoryUrl(`/memory`, workspaceId), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ key, content }),
@@ -108,7 +128,20 @@ async function createMemory(key: string, content: string): Promise<void> {
 // Componente principal
 // ---------------------------------------------------------------------------
 
-export function MemoriesPanel() {
+interface MemoriesPanelProps {
+  /** Layout denso usado dentro da Memory Workbench. */
+  compact?: boolean;
+  /** A Workbench apresenta um estado vazio conjunto para texto e RAG. */
+  hideEmpty?: boolean;
+  onContentChange?: (count: number, loaded: boolean) => void;
+}
+
+export function MemoriesPanel({
+  compact = false,
+  hideEmpty = false,
+  onContentChange,
+}: MemoriesPanelProps = {}) {
+  const workspaceId = useWorkspacesStore((s) => s.getActive()?.id);
   const [memories, setMemories] = useState<MemoryItem[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -134,7 +167,7 @@ export function MemoriesPanel() {
     setLoading(true);
     setError(null);
     try {
-      const data = await fetchMemories();
+      const data = await fetchMemories(50, 0, workspaceId);
       // Resposta sem a lista (backend antigo ou falha parcial) vale como vazia.
       setMemories(data.memories ?? []);
       setTotal(data.total ?? 0);
@@ -143,13 +176,17 @@ export function MemoriesPanel() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [workspaceId]);
 
   useEffect(() => {
     // Carrega memórias do backend ao montar, não estado derivado.
     // oxlint-disable-next-line react/set-state-in-effect
     void load();
   }, [load]);
+
+  useEffect(() => {
+    onContentChange?.(total, !loading && !error);
+  }, [error, loading, onContentChange, total]);
 
   const handleEditStart = (mem: MemoryItem) => {
     setEditingKey(mem.key);
@@ -160,7 +197,7 @@ export function MemoriesPanel() {
     if (!editingKey) return;
     setSaving(true);
     try {
-      await updateMemory(editingKey, editContent);
+      await updateMemory(editingKey, editContent, workspaceId);
       setMemories((prev) =>
         prev.map((item) =>
           item.key === editingKey ? { ...item, content: editContent } : item,
@@ -177,7 +214,7 @@ export function MemoriesPanel() {
   const handleDelete = async (key: string) => {
     setDeletingKey(key);
     try {
-      await deleteMemory(key);
+      await deleteMemory(key, workspaceId);
       setMemories((prev) => prev.filter((item) => item.key !== key));
       setTotal((prev) => prev - 1);
     } catch {
@@ -196,7 +233,7 @@ export function MemoriesPanel() {
       `mem_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
     setAdding(true);
     try {
-      await createMemory(key, newContent.trim());
+      await createMemory(key, newContent.trim(), workspaceId);
       await load();
       setAddOpen(false);
       setNewKey("");
@@ -211,7 +248,7 @@ export function MemoriesPanel() {
   const handleClearAll = async () => {
     setClearing(true);
     try {
-      await clearAllMemories();
+      await clearAllMemories(workspaceId);
       setMemories([]);
       setTotal(0);
       setClearConfirmOpen(false);
@@ -243,20 +280,34 @@ export function MemoriesPanel() {
 
   const nothingToShow = memories.length === 0;
 
+  // Tamanhos: no layout denso usam-se as variações menores do tema.
+  const actionSize = compact ? "xs" : "sm";
+  const iconClass = compact ? "" : "w-3.5 h-3.5 mr-1.5";
+  const cardClass = compact
+    ? "space-y-1.5 rounded-lg border border-border/60 bg-card/30 px-2.5 py-2"
+    : cn(settingsItemClass, "space-y-2 p-3");
+  const bodyTextClass = compact
+    ? "text-xs text-foreground line-clamp-3"
+    : "text-sm text-foreground/90 line-clamp-3";
+
   const actions = (
     <WorkbenchActions testId="memory-actions">
-      <Button variant="outline" size="sm" onClick={() => setAddOpen(true)}>
-        <Plus className="w-3.5 h-3.5 mr-1.5" />
+      <Button
+        variant="outline"
+        size={actionSize}
+        onClick={() => setAddOpen(true)}
+      >
+        <Plus className={iconClass} />
         {m.memory_add()}
       </Button>
       {memories.length > 0 && (
         <Button
           variant="outline"
-          size="sm"
+          size={actionSize}
           className="text-destructive hover:text-destructive dark:hover:text-destructive"
           onClick={() => setClearConfirmOpen(true)}
         >
-          <Trash2 className="w-3.5 h-3.5 mr-1.5" />
+          <Trash2 className={iconClass} />
           {m.memory_clear_all()}
         </Button>
       )}
@@ -264,15 +315,37 @@ export function MemoriesPanel() {
   );
 
   return (
-    <div className="space-y-4">
+    <div className={compact ? "space-y-2" : "space-y-4"}>
       {/* Resumo e, numa linha abaixo, as ações */}
-      <div className="flex items-center justify-between">
-        <div className="space-y-0.5">
-          <p className="text-sm font-medium">{headerTitle}</p>
-          <p className="text-xs text-muted-foreground">{m.memory_subtitle()}</p>
+      {compact && hideEmpty && nothingToShow ? (
+        actions
+      ) : (
+        <div
+          className={
+            compact ? "space-y-1.5" : "flex items-center justify-between"
+          }
+        >
+          <div className="space-y-0.5">
+            <p
+              className={
+                compact ? "text-xs font-medium" : "text-sm font-medium"
+              }
+            >
+              {headerTitle}
+            </p>
+            <p
+              className={
+                compact
+                  ? "text-[10px] text-muted-foreground"
+                  : "text-xs text-muted-foreground"
+              }
+            >
+              {m.memory_subtitle()}
+            </p>
+          </div>
+          {actions}
         </div>
-        {actions}
-      </div>
+      )}
 
       {/* Erro */}
       {error && (
@@ -282,28 +355,33 @@ export function MemoriesPanel() {
       )}
 
       {/* Empty state: um só, no lugar de vários textos repetidos */}
-      {nothingToShow && !loading && (
-        <div className="flex flex-col items-center justify-center py-10 text-center space-y-3">
-          <Brain className="w-10 h-10 text-muted-foreground/30" />
-          <p className="text-sm text-muted-foreground">
-            {m.memory_empty_hint()}
-          </p>
-          <p className="text-xs text-muted-foreground/70 max-w-[260px]">
-            {m.memory_empty_hint2()}
-          </p>
-        </div>
-      )}
+      {nothingToShow &&
+        !loading &&
+        !hideEmpty &&
+        (compact ? (
+          <WorkbenchEmpty compact>{m.memory_empty_hint()}</WorkbenchEmpty>
+        ) : (
+          <div className="flex flex-col items-center justify-center py-10 text-center space-y-3">
+            <Brain className="w-10 h-10 text-muted-foreground/30" />
+            <p className="text-sm text-muted-foreground">
+              {m.memory_empty_hint()}
+            </p>
+            <p className="text-xs text-muted-foreground/70 max-w-[260px]">
+              {m.memory_empty_hint2()}
+            </p>
+          </div>
+        ))}
 
-      {/* Memórias salvas explicitamente pelo usuário ou pelo agente */}
-      <div className="space-y-2">
+      {/* Memórias textuais persistentes. */}
+      <div className={compact ? "space-y-1.5" : "space-y-2"}>
         {memories.map((mem) => (
-          <div key={mem.key} className={cn(settingsItemClass, "space-y-2 p-3")}>
+          <div key={mem.key} className={cardClass}>
             {/* Key + data */}
             <div className="flex items-start justify-between gap-2">
               <span
                 className={cn(
                   "font-mono text-muted-foreground truncate",
-                  "text-xs",
+                  compact ? "text-[10px]" : "text-xs",
                 )}
               >
                 {mem.key}
@@ -325,14 +403,18 @@ export function MemoriesPanel() {
                   autoFocus
                 />
                 <WorkbenchActions>
-                  <Button size="sm" onClick={handleEditSave} disabled={saving}>
+                  <Button
+                    size={compact ? "xs" : "sm"}
+                    onClick={handleEditSave}
+                    disabled={saving}
+                  >
                     {saving && (
                       <Loader2 className="w-3 h-3 animate-spin mr-1" />
                     )}
                     {m.memory_save()}
                   </Button>
                   <Button
-                    size="sm"
+                    size={compact ? "xs" : "sm"}
                     variant="ghost"
                     onClick={() => setEditingKey(null)}
                     disabled={saving}
@@ -342,9 +424,7 @@ export function MemoriesPanel() {
                 </WorkbenchActions>
               </div>
             ) : (
-              <p className="text-sm text-foreground/90 line-clamp-3">
-                {mem.content}
-              </p>
+              <p className={bodyTextClass}>{mem.content}</p>
             )}
 
             {/* Ações */}
