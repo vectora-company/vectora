@@ -422,7 +422,7 @@ jobs:
       - name: Verifica o drift dos contratos
         if: ${{ !cancelled() }}
         env:
-          GITHUB_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          VECTORA_CONTRACT_BASE_REF: origin/${{ github.event.pull_request.base.ref }}
           PR_BODY: ${{ github.event.pull_request.body }}
         run: uv run python -m backend.contracts check
       - name: Executa testes das utilidades de release
