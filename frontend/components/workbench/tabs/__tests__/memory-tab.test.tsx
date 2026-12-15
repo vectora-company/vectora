@@ -349,6 +349,8 @@ describe("MemoryTab", () => {
 
     expect(await screen.findByText("Preferência")).toBeInTheDocument();
     expect(await screen.findByText("Guia")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Preferência/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Guia/ }));
     expect(screen.getByText("chunk RAG")).toBeInTheDocument();
     expect(
       fetchMock.mock.calls.some((call) =>
@@ -558,6 +560,8 @@ describe("MemoryTab — busca conjunta de texto e RAG", () => {
 
     expect(await screen.findByText("Preferência")).toBeInTheDocument();
     expect(await screen.findByText("Guia")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Preferência/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Guia/ }));
     expect(screen.getByText("texto salvo")).toBeInTheDocument();
     expect(screen.getByText("trecho indexado")).toBeInTheDocument();
   });

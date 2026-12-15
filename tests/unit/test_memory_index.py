@@ -244,7 +244,9 @@ class TestSearchFactsSubstringFallback:
             {"content": "trabalha com rust", "metadata": {}},
         )
 
-        hits = await _search_facts("python", "user-1", limit=10)
+        hits = await _search_facts(
+            "python", user_id="user-1", org_id="", workspace_id="", limit=10
+        )
 
         assert [h.id for h in hits] == ["f1"]
 
@@ -274,7 +276,9 @@ class TestSearchFactsSubstringFallback:
             AsyncMock(return_value=_FakeScoredStore()),
         )
 
-        hits = await _search_facts("conciso", "user-1", limit=10)
+        hits = await _search_facts(
+            "conciso", user_id="user-1", org_id="", workspace_id="", limit=10
+        )
 
         assert [h.id for h in hits] == ["f1"]
 
@@ -295,6 +299,8 @@ class TestSearchFactsSubstringFallback:
             {"content": "fato dois", "metadata": {}},
         )
 
-        hits = await _search_facts("", "user-1", limit=10)
+        hits = await _search_facts(
+            "", user_id="user-1", org_id="", workspace_id="", limit=10
+        )
 
         assert {h.id for h in hits} == {"f1", "f2"}

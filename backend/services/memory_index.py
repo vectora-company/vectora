@@ -81,10 +81,7 @@ async def _search_facts(
             )
         return hits
     except Exception:
-        logger.exception(
-            "memory_index: busca de memórias falhou (workspace_id=%s)",
-            workspace_id,
-        )
+        logger.exception("memory_index: busca de memórias falhou")
         return []
 
 
@@ -127,9 +124,7 @@ async def _search_documents(
             )
         return hits
     except Exception:
-        logger.exception(
-            "memory_index: busca RAG falhou (workspace_id=%s)", workspace_id
-        )
+        logger.exception("memory_index: busca RAG falhou")
         return []
 
 
