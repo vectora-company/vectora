@@ -56,6 +56,12 @@ class ChatConfig(BaseModel):
     reasoning_effort: str = ""  # low|medium|high|max (vazio = default do modelo)
     context_max_tokens: int | None = Field(default=None, ge=1)
     context_compaction_enabled: bool = True
+    # Preferências do perfil para modelos locais. O backend só as aplica a
+    # modelos identificados como locais; modelos remotos mantêm o conjunto
+    # completo de capacidades.
+    local_subagents_enabled: bool = False
+    local_background_tasks_enabled: bool = False
+    local_kanban_enabled: bool = False
     # Idioma preferido do usuário (BCP-47 ou código curto: pt, en, es). Quando
     # vazio, o agente segue a heurística "adapte ao idioma da conversa".
     language: str = ""

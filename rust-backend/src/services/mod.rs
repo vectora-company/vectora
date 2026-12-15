@@ -44,6 +44,7 @@ pub mod ipc_pipe_win;
 pub mod launch_handshake;
 pub mod learning;
 pub mod license;
+pub mod lightweight_chat;
 pub mod llamacpp_sidecar;
 pub mod log_setup;
 pub mod maintenance;

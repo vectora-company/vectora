@@ -1550,6 +1550,14 @@ async def run_conversation(  # noqa: PLR0911
             for spec in tool_registry.all()
             if not (delegation_disabled and spec.name == "delegate_to_subagent")
         ]
+        from backend.services.lightweight_chat import compact_social_turn
+
+        compact_history = compact_social_turn(raw_history)
+        lightweight_turn = compact_history is not None
+        context_history = raw_history
+        if compact_history is not None:
+            context_history = compact_history
+            tools = []
         if ctx.permission_mode == "plan":
             await _hydrate_plan_approvals(
                 session_store, ctx, config.run_id, raw_history
@@ -1576,7 +1584,7 @@ async def run_conversation(  # noqa: PLR0911
         from backend.services.context_planner import plan_context_with_fallback
 
         planned_context = plan_context_with_fallback(
-            raw_history,
+            context_history,
             max_tokens=effective_max_tokens,
             enabled=config.context_compaction_enabled,
             # Once this turn has executed a tool, keep the in-flight assistant
@@ -1588,15 +1596,19 @@ async def run_conversation(  # noqa: PLR0911
             ),
             workspace_id=ctx.workspace_id or None,
             policy_snapshot=policy_snapshot,
-            persistent_memory_records=await _load_persistent_context_memories(ctx),
+            persistent_memory_records=(
+                [] if lightweight_turn else await _load_persistent_context_memories(ctx)
+            ),
             model=str(ctx.model) if ctx.model else None,
+            include_retrieved_memory=not lightweight_turn,
         )
         planned_context = await _with_llm_summary(
-            planned_context, raw_history, thread_id
+            planned_context, context_history, thread_id
         )
-        planned_context = _ensure_active_turn_intent(
-            planned_context, raw_history, active=True
-        )
+        if not lightweight_turn:
+            planned_context = _ensure_active_turn_intent(
+                planned_context, context_history, active=True
+            )
         if verification_note:
             planned_context = replace(
                 planned_context,
@@ -1720,6 +1732,7 @@ async def run_conversation(  # noqa: PLR0911
                 "iteration": _iteracao + 1,
                 "history_messages": len(historico),
                 "tool_count": len(tools),
+                "prompt_mode": "lightweight_social" if lightweight_turn else "agent",
                 "model": str(getattr(chat_client, "last_model_id", "") or ""),
                 "turn_status": turn_state.status.value,
                 "turn_sequence": turn_state.sequence,
@@ -1744,7 +1757,7 @@ async def run_conversation(  # noqa: PLR0911
             historico,
             tools=tools,
             temperature=config.temperature,
-            max_tokens=config.max_tokens,
+            max_tokens=256 if lightweight_turn else config.max_tokens,
         ):
             chunk_count += 1
             if chunk.finish_reason:
@@ -1864,6 +1877,18 @@ async def run_conversation(  # noqa: PLR0911
 
         texto_final = "".join(partes_texto)
         tool_calls = _resolve_tool_calls(tool_call_chunks_por_indice)
+        if lightweight_turn and tool_calls:
+            logger.warning(
+                "lightweight_social_tool_call_ignored",
+                extra={
+                    "thread_id": thread_id,
+                    "run_id": config.run_id or "",
+                    "tool_names": ",".join(
+                        sorted({tool_call.name for tool_call in tool_calls})
+                    ),
+                },
+            )
+            tool_calls = []
         record_agent_audit(
             phase="provider_output",
             thread_id=thread_id,

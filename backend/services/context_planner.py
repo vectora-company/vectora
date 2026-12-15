@@ -388,6 +388,7 @@ class ContextPlanner:
         workspace_id: str | None = None,
         policy_snapshot: PolicySnapshot | None = None,
         persistent_memory_records: Sequence[MemoryRecord] | None = None,
+        include_retrieved_memory: bool = True,
     ) -> PlannedContext:
         """Seleciona deterministicamente o contexto ideal respeitando orçamentos e prioridades."""
         transcript_hash = compute_transcript_hash(messages)
@@ -395,19 +396,23 @@ class ContextPlanner:
 
         blocks: list[ContextBlock] = []
 
-        # 1. Recupera regras e memórias de cada fonte persistente. A seleção
-        # híbrida mantém a proveniência do grafo estrutural e do índice vetorial
-        # sem permitir que uma fonte ultrapasse o orçamento de memória.
+        # 1. Recupera regras e memórias de cada fonte persistente quando o
+        # turno precisa de contexto de trabalho. Turnos sociais seguros podem
+        # pular essa etapa porque o prompt leve não usa memórias recuperadas.
         authorized_scopes = {workspace_id, "global"} if workspace_id else {"global"}
-        retrieved_by_domain = {
-            domain: self._memory_store.retrieve(
-                domain=domain,
-                scope_id=workspace_id or "global",
-                limit=3,
-                authorized_scope_ids=authorized_scopes,
-            ).records
-            for domain in ("project", "vector_rag", "structural_graph")
-        }
+        retrieved_by_domain = (
+            {
+                domain: self._memory_store.retrieve(
+                    domain=domain,
+                    scope_id=workspace_id or "global",
+                    limit=3,
+                    authorized_scope_ids=authorized_scopes,
+                ).records
+                for domain in ("project", "vector_rag", "structural_graph")
+            }
+            if include_retrieved_memory
+            else {}
+        )
         retrieved_records = [
             record for records in retrieved_by_domain.values() for record in records
         ]
@@ -791,6 +796,7 @@ def plan_context(
     policy_snapshot: PolicySnapshot | None = None,
     persistent_memory_records: Sequence[MemoryRecord] | None = None,
     model: str | None = None,
+    include_retrieved_memory: bool = True,
 ) -> PlannedContext:
     """Função conveniente para planejar o contexto de um turno.
 
@@ -807,6 +813,7 @@ def plan_context(
             workspace_id=workspace_id,
             policy_snapshot=policy_snapshot,
             persistent_memory_records=persistent_memory_records,
+            include_retrieved_memory=include_retrieved_memory,
         )
 
 
@@ -820,6 +827,7 @@ def plan_context_with_fallback(
     policy_snapshot: PolicySnapshot | None = None,
     persistent_memory_records: Sequence[MemoryRecord] | None = None,
     model: str | None = None,
+    include_retrieved_memory: bool = True,
 ) -> PlannedContext:
     """``plan_context`` que nunca derruba o turno.
 
@@ -839,6 +847,7 @@ def plan_context_with_fallback(
             policy_snapshot=policy_snapshot,
             persistent_memory_records=persistent_memory_records,
             model=model,
+            include_retrieved_memory=include_retrieved_memory,
         )
     except Exception:
         logger.exception(

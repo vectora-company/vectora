@@ -65,6 +65,9 @@ class ThreadSelector(TypedDict, total=False):
     context_max_tokens: int | None
     context_compaction_enabled: bool
     reasoning_effort: str | None
+    local_subagents_enabled: bool
+    local_background_tasks_enabled: bool
+    local_kanban_enabled: bool
 
 
 class CollectionCount(TypedDict):

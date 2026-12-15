@@ -39,6 +39,9 @@ export interface ChatConfig {
   reasoning_effort?: string;
   context_max_tokens?: number;
   context_compaction_enabled?: boolean;
+  local_subagents_enabled?: boolean;
+  local_background_tasks_enabled?: boolean;
+  local_kanban_enabled?: boolean;
   /** Fork de checkpoint (editar mensagem / regenerar resposta) — checkpoint_id
    * pai da mensagem alvo (ver HistoryMessage.checkpoint_id). Resumir a
    * partir dele faz o histórico ramificar dali; o histórico original

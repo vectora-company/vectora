@@ -55,13 +55,18 @@ def test_workbench_catalogs_are_registered_without_duplicates() -> None:
 
 
 @pytest.mark.asyncio
-async def test_every_workbench_tool_is_in_native_agent_registry() -> None:
+async def test_every_workbench_tool_is_available_to_native_agent() -> None:
     agent = await get_native_agent(user_id="tool-contract-matrix", chat_mode=False)
     agent_specs = {spec.name: spec for spec in agent.tool_registry.all()}
+    deferred_specs = {
+        name
+        for names in agent.tool_registry.deferred_toolsets().values()
+        for name in names
+    }
 
     for spec in _workbench_specs():
-        assert agent_specs.get(spec.name) is spec, (
-            f"tool {spec.name} está na Workbench, mas não no NativeAgent"
+        assert agent_specs.get(spec.name) is spec or spec.name in deferred_specs, (
+            f"tool {spec.name} está na Workbench, mas não está ativa nem descoberta pelo NativeAgent"
         )
 
 

@@ -922,6 +922,9 @@ async def stream_chat(
         "context_max_tokens": request.config.context_max_tokens,
         "context_compaction_enabled": request.config.context_compaction_enabled,
         "reasoning_effort": request.config.reasoning_effort or None,
+        "local_subagents_enabled": request.config.local_subagents_enabled,
+        "local_background_tasks_enabled": request.config.local_background_tasks_enabled,
+        "local_kanban_enabled": request.config.local_kanban_enabled,
     }
     try:
         session_store = await agent_factory.get_session_store()
@@ -951,6 +954,10 @@ async def stream_chat(
             workspace_id=workspace_id or None,
             project_root=project_root,
             runtime_id=thread_id,
+            model_id=selected_model,
+            local_subagents_enabled=request.config.local_subagents_enabled,
+            local_background_tasks_enabled=request.config.local_background_tasks_enabled,
+            local_kanban_enabled=request.config.local_kanban_enabled,
         )
         from backend.services.tool_resolver import resolve_registry
 
@@ -1354,6 +1361,13 @@ async def resume_chat(
     selector_workspace_id = selector.get("workspace_id")
     selector_context_max_tokens = selector.get("context_max_tokens")
     selector_compaction_enabled = bool(selector.get("context_compaction_enabled", True))
+    selector_local_subagents_enabled = bool(
+        selector.get("local_subagents_enabled", False)
+    )
+    selector_local_background_tasks_enabled = bool(
+        selector.get("local_background_tasks_enabled", False)
+    )
+    selector_local_kanban_enabled = bool(selector.get("local_kanban_enabled", False))
     pending = await pending_store.get_pending_approval(request.thread_id)
     if pending is None or pending["interrupt_id"] != request.interrupt_id:
         raise HTTPException(
@@ -1398,6 +1412,10 @@ async def resume_chat(
             workspace_id=selector_workspace_id,
             project_root=project_root,
             runtime_id=request.thread_id,
+            model_id=selector_model,
+            local_subagents_enabled=selector_local_subagents_enabled,
+            local_background_tasks_enabled=selector_local_background_tasks_enabled,
+            local_kanban_enabled=selector_local_kanban_enabled,
         )
         from backend.services.tool_resolver import resolve_registry
 

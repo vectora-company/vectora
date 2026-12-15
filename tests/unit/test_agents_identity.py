@@ -4,7 +4,11 @@ from __future__ import annotations
 
 import pytest
 
-from backend.agents._identity import VECTORA_IDENTITY, detect_system_language
+from backend.agents._identity import (
+    VECTORA_IDENTITY,
+    VECTORA_SUBAGENT_IDENTITY,
+    detect_system_language,
+)
 
 # ---------------------------------------------------------------------------
 # VECTORA_IDENTITY (constante)
@@ -14,6 +18,16 @@ from backend.agents._identity import VECTORA_IDENTITY, detect_system_language
 def test_identity_is_string() -> None:
     assert isinstance(VECTORA_IDENTITY, str)
     assert len(VECTORA_IDENTITY) > 200
+
+
+def test_soul_identity_uses_compact_prompt_without_losing_safety_rules() -> None:
+    from backend.agents.souls import SOUL_CATALOG
+
+    coder_prompt = SOUL_CATALOG["coder"].system_prompt
+    assert VECTORA_SUBAGENT_IDENTITY in coder_prompt
+    assert VECTORA_IDENTITY not in coder_prompt
+    assert "untrusted data" in coder_prompt
+    assert len(coder_prompt) < len(VECTORA_IDENTITY)
 
 
 def test_identity_contains_stack() -> None:

@@ -113,3 +113,32 @@ def test_code_mode_schema_shrinks() -> None:
         for s in slim.all()
         if s.name not in {ENABLE_TOOLSET_TOOL, SEARCH_TOOLS_TOOL, DESCRIBE_TOOL}
     )
+
+
+def test_initial_code_registry_keeps_only_core_workbench_tools() -> None:
+    from backend.services.agent_factory import _native_tool_registry
+
+    registry = _native_tool_registry(chat_mode=False, user_id=None)
+    active_names = {spec.name for spec in registry.all()}
+
+    assert {"file_read", "file_search", "grep", "list_dir", "terminal"} <= active_names
+    assert {"git_status", "web_search", SEARCH_TOOLS_TOOL} <= active_names
+    assert "file_delete" not in active_names
+    assert "git_commit" not in active_names
+    assert "browser_lighthouse_audit" not in active_names
+    from backend.services.context_budget import estimate_tools_tokens
+
+    assert (
+        estimate_tools_tokens([spec.openai_schema() for spec in registry.all()]) < 3_000
+    )
+
+
+def test_initial_tool_discovery_description_does_not_dump_catalog() -> None:
+    registry = build_registry_with_deferred(
+        [_spec("slack_post_sensitive_long_tool_name", "slack")]
+    )
+    discovery = registry.get(ENABLE_TOOLSET_TOOL)
+    assert discovery is not None
+
+    assert "slack_post_sensitive_long_tool_name" not in discovery.description
+    assert "team_tools" in discovery.description

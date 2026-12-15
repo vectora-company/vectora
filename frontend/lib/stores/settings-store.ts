@@ -247,6 +247,12 @@ export interface SettingsState {
   gitBypassEnabled: boolean;
   /** Compacta o histórico quando a conversa passa do limite de contexto do modelo. */
   contextCompactionEnabled: boolean;
+  /** Permite subagents e Souls quando a sessão usa um modelo local. */
+  localSubagentsEnabled: boolean;
+  /** Permite tarefas agendadas e em segundo plano com modelos locais. */
+  localBackgroundTasksEnabled: boolean;
+  /** Permite ferramentas Kanban com modelos locais. */
+  localKanbanEnabled: boolean;
   /** Expande automaticamente itens de planos recém-abertos. */
   planAutoExpand: boolean;
   /** Ordem usada para listar itens do plano. */
@@ -274,6 +280,9 @@ export interface SettingsState {
   setTrainingInstructions: (v: string[]) => void;
   setLanguage: (v: Lang) => void;
   setContextCompactionEnabled: (v: boolean) => void;
+  setLocalSubagentsEnabled: (v: boolean) => void;
+  setLocalBackgroundTasksEnabled: (v: boolean) => void;
+  setLocalKanbanEnabled: (v: boolean) => void;
   setPermissionMode: (v: PermissionMode) => void;
   setReasoningEffort: (v: ReasoningEffort) => void;
   setDecisionModelsEnabled: (v: boolean) => void;
@@ -497,6 +506,9 @@ const DEFAULTS = {
   gitSignoffEnabled: false,
   gitBypassEnabled: false,
   contextCompactionEnabled: true,
+  localSubagentsEnabled: false,
+  localBackgroundTasksEnabled: false,
+  localKanbanEnabled: false,
   planAutoExpand: true,
   planSort: "created" as "created" | "title",
   taskNotifications: true,
@@ -726,6 +738,10 @@ export const useSettingsStore = create<SettingsState>()(
       setGitSignoffEnabled: (v) => set({ gitSignoffEnabled: v }),
       setGitBypassEnabled: (v) => set({ gitBypassEnabled: v }),
       setContextCompactionEnabled: (v) => set({ contextCompactionEnabled: v }),
+      setLocalSubagentsEnabled: (v) => set({ localSubagentsEnabled: v }),
+      setLocalBackgroundTasksEnabled: (v) =>
+        set({ localBackgroundTasksEnabled: v }),
+      setLocalKanbanEnabled: (v) => set({ localKanbanEnabled: v }),
       setPlanAutoExpand: (v) => set({ planAutoExpand: v }),
       setPlanSort: (v) => set({ planSort: v }),
       setTaskNotifications: (v) => set({ taskNotifications: v }),
@@ -839,6 +855,9 @@ export const useSettingsStore = create<SettingsState>()(
         gitSignoffEnabled: state.gitSignoffEnabled,
         gitBypassEnabled: state.gitBypassEnabled,
         contextCompactionEnabled: state.contextCompactionEnabled,
+        localSubagentsEnabled: state.localSubagentsEnabled,
+        localBackgroundTasksEnabled: state.localBackgroundTasksEnabled,
+        localKanbanEnabled: state.localKanbanEnabled,
         planAutoExpand: state.planAutoExpand,
         planSort: state.planSort,
         taskNotifications: state.taskNotifications,

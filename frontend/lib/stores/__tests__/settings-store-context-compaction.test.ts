@@ -49,3 +49,26 @@ describe("settings-store — contextCompactionEnabled", () => {
     expect(useSettingsStore.getState().contextCompactionEnabled).toBe(true);
   });
 });
+
+describe("settings-store — local model capabilities", () => {
+  it("mantém os grupos avançados locais desligados por padrão", () => {
+    const state = useSettingsStore.getState();
+    expect(state.localSubagentsEnabled).toBe(false);
+    expect(state.localBackgroundTasksEnabled).toBe(false);
+    expect(state.localKanbanEnabled).toBe(false);
+  });
+
+  it("persiste e reativa cada grupo separadamente", () => {
+    useSettingsStore.getState().setLocalSubagentsEnabled(true);
+    useSettingsStore.getState().setLocalBackgroundTasksEnabled(true);
+    expect(useSettingsStore.getState().localKanbanEnabled).toBe(false);
+
+    const serialized = window.localStorage.getItem("vectora-settings-local");
+    expect(serialized).toBeDefined();
+    expect(JSON.parse(serialized ?? "{}").state).toMatchObject({
+      localSubagentsEnabled: true,
+      localBackgroundTasksEnabled: true,
+      localKanbanEnabled: false,
+    });
+  });
+});

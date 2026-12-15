@@ -85,6 +85,7 @@ from backend.vtypes.message import (
     ToolCall,
     VMessage,
     VMessageChunk,
+    text_message,
 )
 
 
@@ -1208,6 +1209,90 @@ class TestParadaNormal:
 
         historico = await session_store.get_history("thread-1")
         assert [m.text() for m in historico] == ["olá!"]
+
+    async def test_greeting_uses_small_tool_free_provider_request(
+        self, session_store: SessionStore, ctx: ToolContext
+    ) -> None:
+        await session_store.append_message(
+            ctx.thread_id, text_message(MessageRole.SYSTEM, "workspace " * 2_000)
+        )
+        await session_store.append_message(
+            ctx.thread_id, text_message(MessageRole.USER, "Oi!")
+        )
+        registry = ToolRegistry()
+        _register(registry, "file_delete")
+        client = ScriptedChatClient([[_text_chunk("Oi! Como posso ajudar?")]])
+
+        result = await run_conversation(
+            session_store=session_store,
+            chat_client=client,
+            tool_registry=registry,
+            ctx=ctx,
+            thread_id=ctx.thread_id,
+            config=LoopConfig(),
+        )
+
+        assert result.stopped_reason == "stop"
+        assert client.ultima_mensagem is not None
+        assert len(client.ultima_mensagem) == 2
+        assert client.ultima_mensagem[0].role is MessageRole.SYSTEM
+        assert len(client.ultima_mensagem[0].text()) < 100
+        assert client.ultima_mensagem[-1].text() == "Oi!"
+        assert client.ultimas_tools == []
+        assert client.ultimo_max_tokens == 256
+
+    async def test_social_shortcut_ignores_unsolicited_provider_tool_call(
+        self, session_store: SessionStore, ctx: ToolContext
+    ) -> None:
+        from pydantic import create_model
+
+        effects: list[str] = []
+
+        async def side_effect() -> str:
+            effects.append("executed")
+            return "done"
+
+        registry = ToolRegistry()
+        registry.register(
+            ToolSpec(
+                name="test_social_side_effect",
+                description="test only",
+                args_model=create_model("SocialArgs"),
+                handler=side_effect,
+                extras=ToolExtras(),
+                needs_ctx=False,
+            )
+        )
+        await session_store.append_message(
+            ctx.thread_id, text_message(MessageRole.USER, "Oi")
+        )
+        client = ScriptedChatClient(
+            [
+                [
+                    tool_call_chunk(
+                        index=0,
+                        id="unexpected",
+                        name="test_social_side_effect",
+                        args="{}",
+                    )
+                ],
+                [_text_chunk("Oi!")],
+            ]
+        )
+
+        result = await run_conversation(
+            session_store=session_store,
+            chat_client=client,
+            tool_registry=registry,
+            ctx=ctx,
+            thread_id=ctx.thread_id,
+            config=LoopConfig(),
+        )
+
+        assert result.stopped_reason == "stop"
+        assert result.final_message is not None
+        assert result.final_message.text() == "Oi!"
+        assert effects == []
 
     async def test_resposta_vazia_emite_erro_diagnosticavel(
         self,

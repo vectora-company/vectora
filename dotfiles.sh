@@ -80,7 +80,7 @@ has_pyenv_version() {
 printf 'Vectora Linux bootstrap — distro=%s (%s), modo=%s\n' "$DISTRO" "$PACKAGE_MANAGER" "$MODE"
 printf '\nFerramentas detectadas:\n'
 PENDING=0
-for tool in git curl gcc make node pnpm bun pyenv python uv scons go rustup gitleaks prettier claude omniroute wrangler vercel flatpak flatpak-builder bsdtar fusermount3 rpmbuild vulkaninfo; do
+for tool in git curl gcc make node pnpm bun pyenv python uv scons go rustup gitleaks prettier claude wrangler vercel flatpak flatpak-builder bsdtar fusermount3 rpmbuild vulkaninfo; do
   if command_exists "$tool"; then printf '  [ok]      %s: %s\n' "$tool" "$(command -v "$tool")"
   else printf '  [pendente] %s\n' "$tool"; ((PENDING+=1))
   fi
@@ -325,11 +325,10 @@ if [[ "$MODE" != check ]]; then
   mkdir -p "$HOME/.local/bin"
   if ! command_exists gitleaks; then GOBIN="$HOME/.local/bin" go install github.com/zricethezav/gitleaks/v8@latest; fi
 
-  for tool in prettier @anthropic-ai/claude-code omniroute wrangler vercel; do
+  for tool in prettier @anthropic-ai/claude-code wrangler vercel; do
     case "$tool" in
       prettier) executable=prettier ;;
       @anthropic-ai/claude-code) executable=claude ;;
-      omniroute) executable=omniroute ;;
       wrangler) executable=wrangler ;;
       vercel) executable=vercel ;;
     esac

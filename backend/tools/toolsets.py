@@ -23,6 +23,7 @@ DESCRIBE_TOOL = "describe_tool"
 
 # toolset -> (descrição curta, módulos cujas tools pertencem a ele)
 DEFERRED_TOOLSETS: dict[str, tuple[str, frozenset[str]]] = {
+    "browser": ("navegação e automação do navegador", frozenset({"browser"})),
     "browser_devtools": (
         "DevTools do navegador: rede, console, DOM, performance, storage",
         frozenset({"browser_devtools"}),
@@ -36,6 +37,8 @@ DEFERRED_TOOLSETS: dict[str, tuple[str, frozenset[str]]] = {
         frozenset({"crypto_utils"}),
     ),
     "context_graph": ("grafo de contexto do código", frozenset({"context_graph"})),
+    "fs": ("leitura, edição, busca e operações de arquivos", frozenset({"fs"})),
+    "git": ("operações Git e GitHub", frozenset({"git", "github", "gh"})),
     "google_workspace": ("Gmail e Google Drive", frozenset({"gmail", "gdrive"})),
     "team_tools": (
         "Slack, Jira, Linear e Notion",
@@ -72,7 +75,9 @@ class _EnableToolsetArgs(BaseModel):
     name: str = Field(description="Nome do toolset a ativar.")
 
 
-def _enable_description(toolsets: dict[str, list[str]]) -> str:
+def _enable_description(
+    toolsets: dict[str, list[str]], *, include_tools: bool = True
+) -> str:
     lines = [
         (
             "Ativa um grupo de tools que não está no schema atual. As tools "
@@ -81,10 +86,10 @@ def _enable_description(toolsets: dict[str, list[str]]) -> str:
         )
     ]
     for name, tools in sorted(toolsets.items()):
-        names = ", ".join(tools)
-        lines.append(
-            f"- {name}: {toolset_description(name)} ({len(tools)} tools: {names})"
-        )
+        summary = f"- {name}: {toolset_description(name)} ({len(tools)} tools"
+        if include_tools:
+            summary += f": {', '.join(tools)}"
+        lines.append(f"{summary})")
     return "\n".join(lines)
 
 
@@ -98,11 +103,15 @@ class _DescribeToolArgs(BaseModel):
     name: str = Field(description="Nome da tool ou grupo a descrever.")
 
 
-def _search_description(toolsets: dict[str, list[str]]) -> str:
+def _search_description(
+    toolsets: dict[str, list[str]], *, include_tools: bool = True
+) -> str:
     return (
         "Pesquisa o catálogo de capacidades que ainda não está no schema. "
         "Use antes de tentar uma integração ou ferramenta especializada. "
-        "Grupos disponíveis:\n" + _enable_description(toolsets)
+        "Os resultados mostram os nomes das ferramentas encontradas. "
+        "Grupos disponíveis:\n"
+        + _enable_description(toolsets, include_tools=include_tools)
     )
 
 
@@ -168,7 +177,7 @@ def build_registry_with_deferred(
     registry.register(
         ToolSpec(
             name=ENABLE_TOOLSET_TOOL,
-            description=_enable_description(pending),
+            description=_enable_description(pending, include_tools=False),
             args_model=_EnableToolsetArgs,
             handler=_enable,
             extras=ToolExtras(category="meta", icon="plug"),
@@ -178,7 +187,7 @@ def build_registry_with_deferred(
     registry.register(
         ToolSpec(
             name=SEARCH_TOOLS_TOOL,
-            description=_search_description(pending),
+            description=_search_description(pending, include_tools=False),
             args_model=_SearchToolsArgs,
             handler=_search,
             extras=ToolExtras(category="meta", icon="search"),
