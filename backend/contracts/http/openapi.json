@@ -7244,6 +7244,86 @@
         "title": "JobLogResponse",
         "type": "object"
       },
+      "JourneyFact": {
+        "properties": {
+          "content": {
+            "title": "Content",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "source": {
+            "default": "",
+            "title": "Source",
+            "type": "string"
+          },
+          "updated_at": {
+            "default": "",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "content"
+        ],
+        "title": "JourneyFact",
+        "type": "object"
+      },
+      "JourneyResponse": {
+        "properties": {
+          "facts": {
+            "items": {
+              "$ref": "#/components/schemas/JourneyFact"
+            },
+            "title": "Facts",
+            "type": "array"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/JourneySkill"
+            },
+            "title": "Skills",
+            "type": "array"
+          }
+        },
+        "required": [
+          "facts",
+          "skills"
+        ],
+        "title": "JourneyResponse",
+        "type": "object"
+      },
+      "JourneySkill": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "installed_at": {
+            "default": "",
+            "title": "Installed At",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description"
+        ],
+        "title": "JourneySkill",
+        "type": "object"
+      },
       "JsonObject-Input": {
         "additionalProperties": {
           "$ref": "#/components/schemas/JsonValue-Input"
@@ -22760,6 +22840,28 @@
         "summary": "Post Publish",
         "tags": [
           "memory-buckets"
+        ]
+      }
+    },
+    "/memory/journey": {
+      "get": {
+        "description": "O que o Remember aprendeu sobre este usuário: fatos gravados com a\ntag ``user_model`` + skills geradas pelo learning loop.\n\nPrecisa ficar declarado **antes** de ``/{key}`` — a rota dinâmica\ncasaria com \"journey\" e devolveria 404 de memória inexistente.\n\nFalha de leitura degrada pra lista vazia em vez de 500: um painel de\nleitura vazio é aceitável, derrubar o Memory tab inteiro não.",
+        "operationId": "get_journey_memory_journey_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JourneyResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Journey",
+        "tags": [
+          "memory"
         ]
       }
     },

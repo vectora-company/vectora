@@ -111,12 +111,13 @@ class TestMemoryList:
 
 
 class TestMemoryCreate:
-    def test_automatic_learning_api_is_removed(self, client: TestClient) -> None:
+    def test_journey_api_contract_is_preserved(self, client: TestClient) -> None:
         response = client.get("/memory/journey")
         openapi = client.get("/openapi.json")
 
-        assert response.status_code == 404
-        assert "/memory/journey" not in openapi.json()["paths"]
+        assert response.status_code == 200
+        assert response.json() == {"facts": [], "skills": []}
+        assert "/memory/journey" in openapi.json()["paths"]
 
     def test_create_happy(self, client: TestClient) -> None:
         """POST /memory cria nova memória."""
