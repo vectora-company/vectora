@@ -72,11 +72,13 @@ _API_PREFIXES: tuple[str, ...] = (
     "/models",
     "/smart-approval",
     "/settings",
+    "/debug/autopsy/",
 )
 
 # Rotas de API que são publicamente acessíveis (sem token).
 # Sobrepõe _API_PREFIXES: um path que bate aqui é público mesmo sendo API.
 _EXTRA_PUBLIC_PREFIXES: tuple[str, ...] = (
+    "/debug/autopsy/",
     "/threads/share/",  # viewer público de conversas compartilhadas
     "/settings/flags",  # feature flags — frontend precisa antes do login
 )

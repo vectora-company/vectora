@@ -426,7 +426,8 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help=(
             "Grava o raio-X do contexto, payloads do provider, tools e respostas "
-            "em $VECTORA_HOME/logs/agent-audit.{jsonl,md}."
+            "em $VECTORA_HOME/logs/agent-audit.{jsonl,md} e a autópsia "
+            "correlacionada de cliques, rede e backend em autopsy.jsonl."
         ),
     )
     graphics = start_p.add_argument_group("gráficos do Electron")

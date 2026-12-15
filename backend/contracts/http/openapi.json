@@ -804,6 +804,24 @@
         "title": "AuditEntry",
         "type": "object"
       },
+      "AutopsyConfig": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "write_key": {
+            "default": "",
+            "title": "Write Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "AutopsyConfig",
+        "type": "object"
+      },
       "BackupCategoryResult": {
         "description": "Resultado da restauração de uma categoria do backup.",
         "properties": {
@@ -20720,6 +20738,446 @@
         "summary": "Set Platform Enabled",
         "tags": [
           "connect"
+        ]
+      }
+    },
+    "/debug/autopsy/config": {
+      "get": {
+        "operationId": "get_autopsy_config_debug_autopsy_config_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutopsyConfig"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Autopsy Config",
+        "tags": [
+          "autopsy"
+        ]
+      }
+    },
+    "/debug/autopsy/events": {
+      "post": {
+        "operationId": "ingest_autopsy_events_debug_autopsy_events_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Vectora-Autopsy-Key",
+            "required": true,
+            "schema": {
+              "title": "X-Vectora-Autopsy-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$defs": {
+                  "AutopsyClientEvent": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "byte_count": {
+                        "anyOf": [
+                          {
+                            "maximum": 9007199254740992,
+                            "minimum": 0,
+                            "type": "integer"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Byte Count"
+                      },
+                      "close_code": {
+                        "anyOf": [
+                          {
+                            "maximum": 4999,
+                            "minimum": 100,
+                            "type": "integer"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Close Code"
+                      },
+                      "components": {
+                        "items": {
+                          "$ref": "#/$defs/AutopsyComponent"
+                        },
+                        "maxItems": 8,
+                        "title": "Components",
+                        "type": "array"
+                      },
+                      "device_pixel_ratio": {
+                        "anyOf": [
+                          {
+                            "maximum": 16,
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Device Pixel Ratio"
+                      },
+                      "duration_ms": {
+                        "anyOf": [
+                          {
+                            "maximum": 86400000,
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Duration Ms"
+                      },
+                      "endpoint": {
+                        "anyOf": [
+                          {
+                            "maxLength": 256,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Endpoint"
+                      },
+                      "error_type": {
+                        "anyOf": [
+                          {
+                            "maxLength": 100,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Error Type"
+                      },
+                      "event": {
+                        "enum": [
+                          "frontend.ui.click",
+                          "frontend.ui.input",
+                          "frontend.route.change",
+                          "frontend.fetch.start",
+                          "frontend.fetch.response",
+                          "frontend.fetch.error",
+                          "frontend.transport",
+                          "frontend.runtime.error"
+                        ],
+                        "title": "Event",
+                        "type": "string"
+                      },
+                      "event_id": {
+                        "maxLength": 80,
+                        "minLength": 1,
+                        "title": "Event Id",
+                        "type": "string"
+                      },
+                      "interaction_id": {
+                        "anyOf": [
+                          {
+                            "maxLength": 80,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Interaction Id"
+                      },
+                      "method": {
+                        "anyOf": [
+                          {
+                            "maxLength": 12,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Method"
+                      },
+                      "page_x": {
+                        "anyOf": [
+                          {
+                            "maximum": 100000,
+                            "minimum": -100000,
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Page X"
+                      },
+                      "page_y": {
+                        "anyOf": [
+                          {
+                            "maximum": 100000,
+                            "minimum": -100000,
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Page Y"
+                      },
+                      "request_id": {
+                        "anyOf": [
+                          {
+                            "maxLength": 128,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Request Id"
+                      },
+                      "route": {
+                        "default": "",
+                        "maxLength": 256,
+                        "title": "Route",
+                        "type": "string"
+                      },
+                      "screen_x": {
+                        "anyOf": [
+                          {
+                            "maximum": 100000,
+                            "minimum": -100000,
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Screen X"
+                      },
+                      "screen_y": {
+                        "anyOf": [
+                          {
+                            "maximum": 100000,
+                            "minimum": -100000,
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Screen Y"
+                      },
+                      "state": {
+                        "anyOf": [
+                          {
+                            "enum": [
+                              "open",
+                              "message",
+                              "error",
+                              "close",
+                              "send"
+                            ],
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "State"
+                      },
+                      "status": {
+                        "anyOf": [
+                          {
+                            "maximum": 599,
+                            "minimum": 100,
+                            "type": "integer"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Status"
+                      },
+                      "timestamp": {
+                        "format": "date-time",
+                        "title": "Timestamp",
+                        "type": "string"
+                      },
+                      "transport": {
+                        "anyOf": [
+                          {
+                            "enum": [
+                              "eventsource",
+                              "websocket"
+                            ],
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Transport"
+                      },
+                      "x": {
+                        "anyOf": [
+                          {
+                            "maximum": 100000,
+                            "minimum": -100000,
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "X"
+                      },
+                      "y": {
+                        "anyOf": [
+                          {
+                            "maximum": 100000,
+                            "minimum": -100000,
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Y"
+                      }
+                    },
+                    "required": [
+                      "event_id",
+                      "timestamp",
+                      "event"
+                    ],
+                    "title": "AutopsyClientEvent",
+                    "type": "object"
+                  },
+                  "AutopsyComponent": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "component": {
+                        "anyOf": [
+                          {
+                            "maxLength": 100,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Component"
+                      },
+                      "role": {
+                        "anyOf": [
+                          {
+                            "maxLength": 48,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Role"
+                      },
+                      "slot": {
+                        "anyOf": [
+                          {
+                            "maxLength": 100,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Slot"
+                      },
+                      "tag": {
+                        "maxLength": 24,
+                        "minLength": 1,
+                        "title": "Tag",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "tag"
+                    ],
+                    "title": "AutopsyComponent",
+                    "type": "object"
+                  }
+                },
+                "additionalProperties": false,
+                "properties": {
+                  "events": {
+                    "items": {
+                      "$ref": "#/$defs/AutopsyClientEvent"
+                    },
+                    "maxItems": 64,
+                    "minItems": 1,
+                    "title": "Events",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "events"
+                ],
+                "title": "AutopsyBatch",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "title": "Response Ingest Autopsy Events Debug Autopsy Events Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Chave de autópsia inválida."
+          },
+          "413": {
+            "description": "Lote de eventos excede o limite."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ingest Autopsy Events",
+        "tags": [
+          "autopsy"
         ]
       }
     },

@@ -101,5 +101,19 @@ def record(
                 f"\n- context hash: `{payload['context_hash']}`"
                 f"\n\n```json\n{json.dumps(payload, ensure_ascii=False, indent=2)}\n```\n"
             )
+        from backend.services.autopsy import record as record_autopsy
+
+        record_autopsy(
+            f"backend.agent.{phase}",
+            thread_id=thread_id,
+            run_id=run_id or "",
+            iteration=iteration,
+            model=model,
+            message_count=len(message_payload),
+            context_hash=payload["context_hash"],
+            tools=tool_payload,
+            output_hash=str(payload.get("output_hash", "")),
+            usage=cast("JsonValue", usage or {}),
+        )
     except OSError as exc:
         logger.warning("agent_audit_write_failed: %s", exc)

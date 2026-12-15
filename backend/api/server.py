@@ -44,6 +44,7 @@ from backend.api.handlers.admin import router as admin_router
 from backend.api.handlers.agent_profiles import router as agent_profiles_router
 from backend.api.handlers.artifacts import router as artifacts_router
 from backend.api.handlers.auth import router as auth_router
+from backend.api.handlers.autopsy import router as autopsy_router
 from backend.api.handlers.background import router as background_router
 from backend.api.handlers.backup import router as backup_router
 from backend.api.handlers.boards import router as boards_router
@@ -878,6 +879,8 @@ def create_app(serve_static: bool = True) -> FastAPI:
             "X-Correlation-ID",
             "X-Request-ID",
             "X-Vectora-Device-Id",
+            "X-Vectora-Interaction-ID",
+            "X-Vectora-Autopsy-Key",
         ],
         expose_headers=[
             "X-Vectora-Chat-Persisted",
@@ -886,6 +889,11 @@ def create_app(serve_static: bool = True) -> FastAPI:
             "X-Vectora-Contract-Version",
         ],
     )
+
+    # O middleware fica abaixo da correlação para gravar os IDs já validados.
+    from backend.services.autopsy import AutopsyMiddleware
+
+    app.add_middleware(AutopsyMiddleware)
 
     # ── Correlation & Contract Version Middleware ─────────────────────────────
     # Registrado por último para ser o middleware mais externo na pilha do Starlette,
@@ -897,6 +905,7 @@ def create_app(serve_static: bool = True) -> FastAPI:
 
     # ── Routers ───────────────────────────────────────────────────────────────
     app.include_router(flags_router)
+    app.include_router(autopsy_router)
     app.include_router(feedback_router)
     app.include_router(auth_router)
     app.include_router(connect_router)
