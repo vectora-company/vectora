@@ -1,28 +1,30 @@
-"""Índice de busca unificado sobre fatos, skills e buckets RAG.
+"""Busca conjunta do conteúdo persistente disponível na Memory Workbench.
 
-Cada storage físico permanece exatamente onde está — fatos no BaseStore
-(``backend/tools/memory.py``), skills como ``SKILL.md`` em disco
-(``backend/workspace/skills.py``), buckets RAG no catálogo do workspace
-(``backend/services/rag_buckets.py``) — este módulo só combina os três atrás
-de uma única busca, consumida pela Memory Tab (``GET
-/workspaces/{id}/memory/search``). É unificação de **índice**, não de
-storage: skills continuam sendo arquivo em disco porque
-``create_deep_agent(skills=[...])`` exige isso (CLAUDE.md §17).
+Memórias textuais e documentos RAG continuam usando seus próprios stores e
+recuperadores. Este módulo apenas entrega os resultados dos dois caminhos no
+mesmo contrato de apresentação, sem transformar metadados de buckets em
+resultados de conhecimento.
 """
 
 from __future__ import annotations
 
+import json
 import logging
 from dataclasses import dataclass
 from typing import Literal
 
+from backend.tools.context import ToolContext
+from backend.vtypes.contracts import (
+    JsonObject,
+    object_or_empty,
+    objects_in,
+    text_or_empty,
+)
+
 logger = logging.getLogger(__name__)
 
-MemoryHitType = Literal["fact", "skill", "rag_bucket"]
-
-ALL_MEMORY_HIT_TYPES: frozenset[MemoryHitType] = frozenset(
-    {"fact", "skill", "rag_bucket"}
-)
+MemoryHitType = Literal["fact", "document"]
+ALL_MEMORY_HIT_TYPES: frozenset[MemoryHitType] = frozenset({"fact", "document"})
 
 
 @dataclass(slots=True)
@@ -34,114 +36,141 @@ class MemoryIndexHit:
     score: float | None = None
 
 
-async def _search_facts(query: str, user_id: str, limit: int) -> list[MemoryIndexHit]:
+def _payload(raw: str, *, source: str) -> JsonObject:
+    try:
+        value = json.loads(raw)
+    except (TypeError, ValueError):
+        logger.warning("memory_index: resposta inválida do recuperador %s", source)
+        return {}
+    return object_or_empty(value)
+
+
+async def _search_facts(
+    query: str, *, user_id: str, org_id: str, workspace_id: str, limit: int
+) -> list[MemoryIndexHit]:
+    """Use o mesmo escopo e recuperador semântico da ferramenta de memória."""
     try:
         from backend.services.agent_factory import get_store
+        from backend.tools.memory import search_memory
 
-        store = await get_store()
-        ns = ("user", user_id, "memories")
-        items = await store.asearch(ns, query=query, limit=limit)
-        hits = [
-            MemoryIndexHit(
-                type="fact",
-                id=item.key,
-                title=item.key,
-                snippet=str(item.value.get("content", "")),
-                score=getattr(item, "score", None),
-            )
-            for item in items
-        ]
-        # Sem embedding configurado, `asearch` ignora `query` e devolve tudo
-        # (mesmo sinal de `has_scores` que `search_memory` tool usa em
-        # backend/tools/memory.py) — sem esse fallback, a busca de fato
-        # ficaria inconsistente com skill/bucket, que sempre fazem substring
-        # match.
-        has_scores = any(h.score is not None for h in hits)
-        q = query.strip().lower()
-        if not has_scores and q:
-            hits = [h for h in hits if q in h.title.lower() or q in h.snippet.lower()]
-        return hits[:limit]
-    except Exception:
-        logger.exception("memory_index: busca de fatos falhou (user_id=%s)", user_id)
-        return []
-
-
-def _search_skills(query: str, user_id: str, limit: int) -> list[MemoryIndexHit]:
-    try:
-        from backend.workspace.skills import list_skills
-
-        q = query.strip().lower()
+        context = ToolContext(user_id=user_id, org_id=org_id, workspace_id=workspace_id)
+        context.store = await get_store()
+        data = _payload(
+            await search_memory(context, query=query, limit=limit), source="fact"
+        )
         hits: list[MemoryIndexHit] = []
-        for skill in list_skills(user_id):
-            haystack = f"{skill.name}\n{skill.description}".lower()
-            if q and q not in haystack:
+        for item in objects_in(data.get("memories", []))[:limit]:
+            content = text_or_empty(item.get("content"))
+            if not content:
+                continue
+            key = text_or_empty(item.get("key"))
+            score = item.get("score")
+            has_score = isinstance(score, int | float) and not isinstance(score, bool)
+            if (
+                query.strip()
+                and not has_score
+                and query.casefold() not in content.casefold()
+            ):
                 continue
             hits.append(
                 MemoryIndexHit(
-                    type="skill",
-                    id=skill.id,
-                    title=skill.name,
-                    snippet=skill.description,
+                    type="fact",
+                    id=key,
+                    title=key,
+                    snippet=content,
+                    score=float(score) if has_score else None,
                 )
             )
-        return hits[:limit]
+        return hits
     except Exception:
-        logger.exception("memory_index: busca de skills falhou (user_id=%s)", user_id)
+        logger.exception("memory_index: busca de memórias falhou")
         return []
 
 
-def _search_rag_buckets(
-    query: str, workspace_id: str | None, limit: int
+async def _search_documents(
+    query: str, *, user_id: str, org_id: str, workspace_id: str, limit: int
 ) -> list[MemoryIndexHit]:
+    """Use a busca RAG do agente, incluindo chunks e reranking configurado."""
     if not workspace_id:
         return []
     try:
-        from backend.services import rag_buckets
-        from backend.workspace.runtime_settings import runtime_settings
+        from backend.tools.rag import vector_search
 
-        q = query.strip().lower()
+        context = ToolContext(user_id=user_id, org_id=org_id, workspace_id=workspace_id)
+        data = _payload(
+            await vector_search(context, query=query, limit=limit), source="document"
+        )
         hits: list[MemoryIndexHit] = []
-        for bucket in rag_buckets.list_buckets(runtime_settings, workspace_id):
-            haystack = f"{bucket.name}\n{bucket.description_md}".lower()
-            if q and q not in haystack:
+        for index, item in enumerate(objects_in(data.get("results", []))[:limit]):
+            content = text_or_empty(item.get("content"))
+            if not content:
                 continue
+            metadata = object_or_empty(item.get("metadata", {}))
+            collection = text_or_empty(item.get("collection")) or "rag"
+            score = item.get("score")
             hits.append(
                 MemoryIndexHit(
-                    type="rag_bucket",
-                    id=bucket.id,
-                    title=bucket.name,
-                    snippet=bucket.description_md,
+                    type="document",
+                    id=text_or_empty(item.get("id")) or f"{collection}:{index}",
+                    title=text_or_empty(metadata.get("source")) or collection,
+                    snippet=content,
+                    score=(
+                        float(score)
+                        if isinstance(score, int | float)
+                        and not isinstance(score, bool)
+                        else None
+                    ),
                 )
             )
-        return hits[:limit]
+        return hits
     except Exception:
-        logger.exception(
-            "memory_index: busca de buckets falhou (workspace_id=%s)",
-            workspace_id,
-        )
+        logger.exception("memory_index: busca RAG falhou")
         return []
 
 
 async def search_unified_memory(
     query: str,
     user_id: str,
+    org_id: str = "",
     workspace_id: str | None = None,
     types: frozenset[MemoryHitType] | None = None,
     limit: int = 20,
 ) -> list[MemoryIndexHit]:
-    """Busca combinada em fatos, skills e buckets RAG.
+    """Busca fatos e chunks RAG na mesma solicitação, com peso igual por tipo.
 
-    Cada tipo é buscado isoladamente — uma falha num storage (ex.: skills
-    com ``index.json`` corrompido) não derruba a busca dos outros dois.
+    Os stores são diferentes e seus scores não são comparáveis. Por isso,
+    preservamos a ordem de relevância fornecida por cada recuperador e
+    intercalamos os resultados, impedindo que a escala de um backend esconda
+    todo o outro tipo de conhecimento.
     """
+    if not query.strip() or limit <= 0:
+        return []
     wanted = types or ALL_MEMORY_HIT_TYPES
-    hits: list[MemoryIndexHit] = []
-
+    facts: list[MemoryIndexHit] = []
+    documents: list[MemoryIndexHit] = []
     if "fact" in wanted:
-        hits.extend(await _search_facts(query, user_id, limit))
-    if "skill" in wanted:
-        hits.extend(_search_skills(query, user_id, limit))
-    if "rag_bucket" in wanted:
-        hits.extend(_search_rag_buckets(query, workspace_id, limit))
+        facts = await _search_facts(
+            query,
+            user_id=user_id,
+            org_id=org_id,
+            workspace_id=workspace_id or "",
+            limit=limit,
+        )
+    if "document" in wanted:
+        documents = await _search_documents(
+            query,
+            user_id=user_id,
+            org_id=org_id,
+            workspace_id=workspace_id or "",
+            limit=limit,
+        )
 
-    return hits[:limit]
+    combined: list[MemoryIndexHit] = []
+    for index in range(max(len(facts), len(documents))):
+        if index < len(facts):
+            combined.append(facts[index])
+        if index < len(documents):
+            combined.append(documents[index])
+        if len(combined) >= limit:
+            break
+    return combined[:limit]

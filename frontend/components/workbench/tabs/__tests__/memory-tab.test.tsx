@@ -1,10 +1,5 @@
 // @vitest-environment jsdom
-/**
- * RAG é escopo de workspace (LanceDB persiste entre sessões), não de thread
- * — uma sessão nova (sem ragCitations ainda) num workspace já indexado não
- * pode mostrar o mesmo "vazio" genérico de um workspace de verdade vazio.
- * A aba consulta GET /rag/workspace-summary pra distinguir os dois casos.
- */
+/** Conteúdo textual e RAG aparecem na mesma experiência de memória. */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import {
   render,
@@ -28,8 +23,8 @@ function bucketsFetchMock(
   }[],
 ) {
   return vi.fn(async (url: string, init?: RequestInit) => {
-    if (String(url).includes("/rag/workspace-summary")) {
-      return new Response(JSON.stringify({ collections: [] }));
+    if (String(url).startsWith("/memory?")) {
+      return new Response(JSON.stringify({ total: 0, memories: [] }));
     }
     if (String(url) === "/workspaces/ws-1/rag/buckets") {
       return new Response(JSON.stringify(buckets));
@@ -140,19 +135,19 @@ describe("MemoryTab — memórias salvas", () => {
 
     render(<MemoryTab threadId="t1" />);
 
-    const section = await screen.findByTestId("saved-memories");
+    const section = await screen.findByTestId("saved-memory-content");
     expect(
       await within(section).findByText("Prefere respostas em português"),
     ).toBeInTheDocument();
     expect(
       within(section).getByRole("heading", {
-        name: "workbench_memory_saved_title",
+        name: "workbench_memory_content_title",
       }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("heading", { name: "settings_category_memoria" }),
     ).toBeNull();
-    expect(screen.getAllByTestId("saved-memories")).toHaveLength(1);
+    expect(screen.getAllByTestId("saved-memory-content")).toHaveLength(1);
   });
 
   it("adicionar e limpar ficam juntos, numa linha abaixo do resumo", async () => {
@@ -178,34 +173,12 @@ describe("MemoryTab — memórias salvas", () => {
 });
 
 describe("MemoryTab", () => {
-  it("mostra 'memória vazia' genérico quando o workspace nunca foi indexado (edge)", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => new Response(JSON.stringify({ collections: [] }))),
-    );
-
-    render(<MemoryTab threadId="t1" />);
-
-    await waitFor(() =>
-      expect(
-        screen.getByText("workbench_memory_empty_title"),
-      ).toBeInTheDocument(),
-    );
-  });
-
-  it("mostra que já há conteúdo indexado quando o workspace tem RAG de sessão anterior", async () => {
+  it("mostra um único estado vazio quando memória e RAG não têm conteúdo", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) => {
-        if (String(url).includes("/rag/workspace-summary")) {
-          return new Response(
-            JSON.stringify({
-              collections: [
-                { name: "articles", count: 3 },
-                { name: "web_cache", count: 2 },
-              ],
-            }),
-          );
+        if (String(url).startsWith("/memory?")) {
+          return new Response(JSON.stringify({ total: 0, memories: [] }));
         }
         if (String(url).includes("/rag/buckets")) {
           return new Response(JSON.stringify([]));
@@ -218,38 +191,81 @@ describe("MemoryTab", () => {
 
     await waitFor(() =>
       expect(
-        screen.getByText("workbench_memory_indexed_title"),
-      ).toBeInTheDocument(),
+        screen.getAllByText("workbench_memory_content_empty"),
+      ).toHaveLength(1),
     );
-    expect(
-      screen.getByText('workbench_memory_indexed_desc({"n":5})'),
-    ).toBeInTheDocument();
-    // Não deve mostrar o "vazio" genérico junto.
-    expect(
-      screen.queryByText("workbench_memory_empty_title"),
-    ).not.toBeInTheDocument();
   });
 
-  it("chama /rag/workspace-summary com o workspace_id ativo", async () => {
-    const fetchMock = vi.fn(
-      async () => new Response(JSON.stringify({ collections: [] })),
+  it("mantém os buckets existentes na mesma seção do conteúdo salvo", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        if (String(url).startsWith("/memory?")) {
+          return new Response(JSON.stringify({ total: 0, memories: [] }));
+        }
+        if (String(url).includes("/rag/buckets")) {
+          return new Response(
+            JSON.stringify([
+              {
+                id: "b1",
+                name: "Docs indexados",
+                description_md: "",
+                source_path: "/docs",
+                created_at: "2026-01-01T00:00:00Z",
+                active: true,
+              },
+            ]),
+          );
+        }
+        throw new Error(`unmocked fetch: ${url}`);
+      }),
     );
+
+    render(<MemoryTab threadId="t1" />);
+
+    expect(await screen.findByText("Docs indexados")).toBeInTheDocument();
+    expect(screen.queryByText("workbench_memory_content_empty")).toBeNull();
+  });
+
+  it("carrega a lista de memórias e buckets do workspace ativo", async () => {
+    const fetchMock = vi.fn(async (url: string) => {
+      if (String(url).startsWith("/memory?")) {
+        return new Response(JSON.stringify({ total: 0, memories: [] }));
+      }
+      if (String(url).includes("/rag/buckets")) {
+        return new Response(JSON.stringify([]));
+      }
+      throw new Error(`unmocked fetch: ${url}`);
+    });
     vi.stubGlobal("fetch", fetchMock);
 
     render(<MemoryTab threadId="t1" />);
 
-    await waitFor(() =>
-      expect(fetchMock).toHaveBeenCalledWith(
-        "/rag/workspace-summary?workspace_id=ws-1",
-      ),
-    );
+    await waitFor(() => {
+      expect(
+        fetchMock.mock.calls.some((call) =>
+          String(call[0]).includes("workspace_id=ws-1"),
+        ),
+      ).toBe(true);
+      expect(
+        fetchMock.mock.calls.some(
+          (call) => String(call[0]) === "/workspaces/ws-1/rag/buckets",
+        ),
+      ).toBe(true);
+    });
   });
 
-  it("tolera falha de rede no resumo do workspace e cai no vazio genérico (edge)", async () => {
+  it("não mostra vazio quando falha o carregamento de uma fonte", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () => {
-        throw new Error("network down");
+      vi.fn(async (url: string) => {
+        if (String(url).startsWith("/memory?")) {
+          throw new Error("network down");
+        }
+        if (String(url).includes("/rag/buckets")) {
+          return new Response(JSON.stringify([]));
+        }
+        throw new Error(`unmocked fetch: ${url}`);
       }),
     );
 
@@ -257,20 +273,24 @@ describe("MemoryTab", () => {
 
     await waitFor(() =>
       expect(
-        screen.getByText("workbench_memory_empty_title"),
+        screen.getByPlaceholderText("workbench_memory_search_placeholder"),
       ).toBeInTheDocument(),
     );
+    expect(screen.queryByText("workbench_memory_content_empty")).toBeNull();
   });
 
-  it("prioriza atividade/citações da thread atual sobre o resumo do workspace quando ambos existem", async () => {
+  it("mostra citações RAG efetivamente recuperadas na conversa", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(
-        async () =>
-          new Response(
-            JSON.stringify({ collections: [{ name: "articles", count: 3 }] }),
-          ),
-      ),
+      vi.fn(async (url: string) => {
+        if (String(url).startsWith("/memory?")) {
+          return new Response(JSON.stringify({ total: 0, memories: [] }));
+        }
+        if (String(url).includes("/rag/buckets")) {
+          return new Response(JSON.stringify([]));
+        }
+        throw new Error(`unmocked fetch: ${url}`);
+      }),
     );
     mockMessages.mockReturnValue([
       {
@@ -285,85 +305,86 @@ describe("MemoryTab", () => {
 
     render(<MemoryTab threadId="t1" />);
 
-    await waitFor(() => expect(screen.getByText("doc.md")).toBeInTheDocument());
-    expect(
-      screen.queryByText("workbench_memory_indexed_title"),
-    ).not.toBeInTheDocument();
+    expect(await screen.findByText("doc.md")).toBeInTheDocument();
+    expect(screen.queryByText("workbench_memory_content_empty")).toBeNull();
   });
 
-  it("busca /rag/search com o texto digitado e mostra os resultados", async () => {
-    const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
-      if (String(url).includes("/rag/workspace-summary")) {
-        return new Response(JSON.stringify({ collections: [] }));
-      }
-      if (String(url) === "/rag/search") {
-        const body = JSON.parse(String(init?.body));
-        expect(body).toEqual({ query: "auth", workspace_id: "ws-1" });
-        return new Response(
-          JSON.stringify({
-            results: [{ content: "trecho sobre auth", collection: "articles" }],
-          }),
-        );
-      }
-      if (String(url).includes("/memory/search")) {
-        return new Response(JSON.stringify({ hits: [] }));
+  it("busca fatos e chunks RAG pela mesma consulta", async () => {
+    const fetchMock = vi.fn(async (url: string) => {
+      if (String(url).startsWith("/memory?")) {
+        return new Response(JSON.stringify({ total: 0, memories: [] }));
       }
       if (String(url).includes("/rag/buckets")) {
         return new Response(JSON.stringify([]));
+      }
+      if (String(url).includes("/memory/search")) {
+        return new Response(
+          JSON.stringify({
+            hits: [
+              {
+                type: "fact",
+                id: "f1",
+                title: "Preferência",
+                snippet: "texto",
+              },
+              {
+                type: "document",
+                id: "d1",
+                title: "Guia",
+                snippet: "chunk RAG",
+              },
+            ],
+          }),
+        );
       }
       throw new Error(`unmocked fetch: ${url}`);
     });
     vi.stubGlobal("fetch", fetchMock);
 
     render(<MemoryTab threadId="t1" />);
-
     fireEvent.change(
       screen.getByPlaceholderText("workbench_memory_search_placeholder"),
       { target: { value: "auth" } },
     );
 
-    await waitFor(
-      () => expect(screen.getAllByText("articles").length).toBeGreaterThan(0),
-      { timeout: 2000 },
-    );
-    fireEvent.click(screen.getByRole("button", { name: /articles/ }));
-    expect(screen.getByText("trecho sobre auth")).toBeInTheDocument();
+    expect(await screen.findByText("Preferência")).toBeInTheDocument();
+    expect(await screen.findByText("Guia")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Preferência/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Guia/ }));
+    expect(screen.getByText("chunk RAG")).toBeInTheDocument();
+    expect(
+      fetchMock.mock.calls.some((call) =>
+        String(call[0]).includes("/memory/search?q=auth"),
+      ),
+    ).toBe(true);
   });
 
-  it("mostra 'nenhum resultado' quando a busca não encontra nada (edge)", async () => {
+  it("mostra nenhum resultado quando as duas fontes não encontram conteúdo", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) => {
-        if (String(url).includes("/rag/workspace-summary")) {
-          return new Response(JSON.stringify({ collections: [] }));
-        }
-        if (String(url) === "/rag/search") {
-          return new Response(JSON.stringify({ results: [] }));
-        }
-        if (String(url).includes("/memory/search")) {
-          return new Response(JSON.stringify({ hits: [] }));
+        if (String(url).startsWith("/memory?")) {
+          return new Response(JSON.stringify({ total: 0, memories: [] }));
         }
         if (String(url).includes("/rag/buckets")) {
           return new Response(JSON.stringify([]));
+        }
+        if (String(url).includes("/memory/search")) {
+          return new Response(JSON.stringify({ hits: [] }));
         }
         throw new Error(`unmocked fetch: ${url}`);
       }),
     );
 
     render(<MemoryTab threadId="t1" />);
-
     fireEvent.change(
       screen.getByPlaceholderText("workbench_memory_search_placeholder"),
-      { target: { value: "nada-aqui" } },
+      { target: { value: "missing" } },
     );
 
-    await waitFor(
-      () =>
-        expect(
-          screen.getAllByText("workbench_memory_search_no_results").length,
-        ).toBeGreaterThan(0),
-      { timeout: 2000 },
-    );
+    expect(
+      await screen.findByText("workbench_memory_search_no_results"),
+    ).toBeInTheDocument();
   });
 
   describe("painel de buckets", () => {
@@ -397,7 +418,7 @@ describe("MemoryTab", () => {
 
       await waitFor(() =>
         expect(
-          screen.getByText("workbench_memory_buckets_empty"),
+          screen.getByText("workbench_memory_content_empty"),
         ).toBeInTheDocument(),
       );
     });
@@ -498,8 +519,8 @@ describe("MemoryTab", () => {
 
 function unifiedFetchMock(hits: unknown[]) {
   return vi.fn(async (url: string) => {
-    if (String(url).includes("/rag/workspace-summary")) {
-      return new Response(JSON.stringify({ collections: [] }));
+    if (String(url).startsWith("/memory?")) {
+      return new Response(JSON.stringify({ total: 0, memories: [] }));
     }
     if (String(url).includes("/memory/search")) {
       return new Response(JSON.stringify({ hits }));
@@ -507,95 +528,72 @@ function unifiedFetchMock(hits: unknown[]) {
     if (String(url).includes("/rag/buckets")) {
       return new Response(JSON.stringify([]));
     }
-    if (String(url) === "/rag/search") {
-      return new Response(JSON.stringify({ results: [] }));
-    }
     throw new Error(`unmocked fetch: ${url}`);
   });
 }
 
-describe("MemoryTab — busca unificada (fatos + skills + buckets)", () => {
-  it("digitar na busca chama /memory/search e mostra fato+skill+bucket combinados", async () => {
+describe("MemoryTab — busca conjunta de texto e RAG", () => {
+  it("mostra memórias textuais e documentos indexados na mesma lista", async () => {
     vi.stubGlobal(
       "fetch",
       unifiedFetchMock([
-        { type: "fact", id: "f1", title: "f1", snippet: "conteúdo do fato" },
-        { type: "skill", id: "s1", title: "Skill X", snippet: "descrição" },
-        { type: "rag_bucket", id: "b1", title: "Bucket Y", snippet: "docs" },
+        {
+          type: "fact",
+          id: "f1",
+          title: "Preferência",
+          snippet: "texto salvo",
+        },
+        {
+          type: "document",
+          id: "d1",
+          title: "Guia",
+          snippet: "trecho indexado",
+        },
       ]),
     );
 
     render(<MemoryTab threadId="t1" />);
-
     fireEvent.change(
       screen.getByPlaceholderText("workbench_memory_search_placeholder"),
       { target: { value: "godot" } },
     );
 
-    await waitFor(() =>
-      expect(screen.getByText("Skill X")).toBeInTheDocument(),
-    );
-    expect(screen.getByText("Bucket Y")).toBeInTheDocument();
-    expect(screen.getByText("conteúdo do fato")).toBeInTheDocument();
+    expect(await screen.findByText("Preferência")).toBeInTheDocument();
+    expect(await screen.findByText("Guia")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Preferência/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Guia/ }));
+    expect(screen.getByText("texto salvo")).toBeInTheDocument();
+    expect(screen.getByText("trecho indexado")).toBeInTheDocument();
   });
 
-  it("erro/borda: falha de rede na busca unificada não derruba a aba (degrada pra vazio)", async () => {
+  it("uma falha de rede na busca não derruba a Workbench", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) => {
-        if (String(url).includes("/rag/workspace-summary")) {
-          return new Response(JSON.stringify({ collections: [] }));
-        }
-        if (String(url).includes("/memory/search")) {
-          throw new Error("network down");
+        if (String(url).startsWith("/memory?")) {
+          return new Response(JSON.stringify({ total: 0, memories: [] }));
         }
         if (String(url).includes("/rag/buckets")) {
           return new Response(JSON.stringify([]));
         }
-        if (String(url) === "/rag/search") {
-          return new Response(JSON.stringify({ results: [] }));
+        if (String(url).includes("/memory/search")) {
+          throw new Error("network down");
         }
         throw new Error(`unmocked fetch: ${url}`);
       }),
     );
 
     render(<MemoryTab threadId="t1" />);
-
     fireEvent.change(
       screen.getByPlaceholderText("workbench_memory_search_placeholder"),
       { target: { value: "godot" } },
     );
 
-    await waitFor(() =>
-      expect(
-        screen.getAllByText("workbench_memory_search_no_results").length,
-      ).toBeGreaterThan(0),
-    );
-  });
-
-  it("clicar num chip de tipo filtra a busca por esse tipo (fact,skill,rag_bucket)", async () => {
-    const fetchMock = unifiedFetchMock([
-      { type: "fact", id: "f1", title: "f1", snippet: "conteúdo" },
-    ]);
-    vi.stubGlobal("fetch", fetchMock);
-
-    render(<MemoryTab threadId="t1" />);
-
-    fireEvent.change(
+    expect(
+      await screen.findByText("workbench_memory_search_no_results"),
+    ).toBeInTheDocument();
+    expect(
       screen.getByPlaceholderText("workbench_memory_search_placeholder"),
-      { target: { value: "godot" } },
-    );
-    await waitFor(() =>
-      expect(screen.getByText("conteúdo")).toBeInTheDocument(),
-    );
-
-    fireEvent.click(
-      screen.getByLabelText("workbench_memory_search_filter_fact"),
-    );
-
-    await waitFor(() => {
-      const calls = fetchMock.mock.calls;
-      expect(calls.some((c) => String(c[0]).includes("types=fact"))).toBe(true);
-    });
+    ).toBeInTheDocument();
   });
 });

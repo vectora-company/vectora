@@ -1,15 +1,14 @@
-"""Tests — índice de busca unificado (fatos + skills + buckets RAG).
+"""Tests — índice de busca unificado (memórias textuais + documentos RAG).
 
 Verifica:
-- busca com termo presente nos três tipos retorna os três (happy path)
-- usuário sem nenhuma memória de nenhum tipo retorna lista vazia sem lançar
-- falha isolada num tipo (skills corrompidas) não derruba os outros dois
+- busca combina fatos e documentos sem confundir buckets com conteúdo
+- falha isolada num backend não derruba os resultados do outro
 - filtro por `types` restringe a busca a um subconjunto
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import json
 from unittest.mock import AsyncMock
 
 import pytest
@@ -17,16 +16,6 @@ import pytest
 from backend.services.memory_index import _search_facts, search_unified_memory
 from backend.testing.mocks import NativeInMemoryStore
 from backend.vtypes.contracts import JsonObject
-from backend.vtypes.skill import Skill
-
-
-@dataclass
-class _FakeBucket:
-    id: str
-    name: str
-    description_md: str
-    source_path: str | None = None
-    created_at: str = ""
 
 
 @pytest.fixture
@@ -34,22 +23,10 @@ def store() -> NativeInMemoryStore:
     return NativeInMemoryStore()
 
 
-def _make_skill(name: str = "godot-helper") -> Skill:
-    return Skill(
-        id="skill-1",
-        name=name,
-        description="Ajuda com projetos Godot 4.7",
-        source="https://example.com/skill.git",
-        path="/tmp/skill",
-        installed_at="2026-08-08T00:00:00Z",
-        installed_by="user-1",
-    )
-
-
 class TestSearchUnifiedMemoryHappyPath:
-    """Query que bate nos três tipos retorna os três simultaneamente."""
+    """A busca inclui os dois formatos de conhecimento persistente."""
 
-    async def test_returns_fact_skill_and_bucket(
+    async def test_returns_fact_and_rag_document(
         self, store: NativeInMemoryStore, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         await store.aput(
@@ -61,18 +38,22 @@ class TestSearchUnifiedMemoryHappyPath:
             "backend.services.agent_factory.get_store", AsyncMock(return_value=store)
         )
         monkeypatch.setattr(
-            "backend.workspace.skills.list_skills",
-            lambda user_id: [_make_skill("godot-helper")],
-        )
-        monkeypatch.setattr(
-            "backend.services.rag_buckets.list_buckets",
-            lambda rs, workspace_id: [
-                _FakeBucket(
-                    id="bucket-1",
-                    name="Godot Docs",
-                    description_md="Documentação oficial do Godot 4.7",
+            "backend.tools.rag.vector_search",
+            AsyncMock(
+                return_value=json.dumps(
+                    {
+                        "results": [
+                            {
+                                "id": "doc-1",
+                                "content": "Documentação oficial do Godot 4.7",
+                                "collection": "godot-docs",
+                                "metadata": {"source": "Manual do Godot"},
+                                "score": 0.9,
+                            }
+                        ]
+                    }
                 )
-            ],
+            ),
         )
 
         hits = await search_unified_memory(
@@ -80,10 +61,9 @@ class TestSearchUnifiedMemoryHappyPath:
         )
 
         types = {h.type for h in hits}
-        assert types == {"fact", "skill", "rag_bucket"}
+        assert types == {"fact", "document"}
         assert any(h.id == "godot-fact" for h in hits)
-        assert any(h.id == "skill-1" for h in hits)
-        assert any(h.id == "bucket-1" for h in hits)
+        assert any(h.id == "doc-1" for h in hits)
 
 
 class TestSearchUnifiedMemoryEmptyUser:
@@ -95,10 +75,9 @@ class TestSearchUnifiedMemoryEmptyUser:
         monkeypatch.setattr(
             "backend.services.agent_factory.get_store", AsyncMock(return_value=store)
         )
-        monkeypatch.setattr("backend.workspace.skills.list_skills", lambda user_id: [])
         monkeypatch.setattr(
-            "backend.services.rag_buckets.list_buckets",
-            lambda rs, workspace_id: [],
+            "backend.tools.rag.vector_search",
+            AsyncMock(return_value=json.dumps({"results": []})),
         )
 
         hits = await search_unified_memory(
@@ -113,19 +92,21 @@ class TestSearchUnifiedMemoryEmptyUser:
         monkeypatch.setattr(
             "backend.services.agent_factory.get_store", AsyncMock(return_value=store)
         )
-        monkeypatch.setattr("backend.workspace.skills.list_skills", lambda user_id: [])
+        vector_search = AsyncMock(return_value=json.dumps({"results": []}))
+        monkeypatch.setattr("backend.tools.rag.vector_search", vector_search)
 
         hits = await search_unified_memory(
             "qualquer coisa", user_id="user-1", workspace_id=None
         )
 
         assert hits == []
+        vector_search.assert_not_awaited()
 
 
 class TestSearchUnifiedMemoryIsolatesFailures:
-    """Storage corrompido num tipo não derruba a busca dos outros dois."""
+    """Falhas no store textual e na busca RAG são independentes."""
 
-    async def test_corrupted_skills_index_does_not_break_facts_and_buckets(
+    async def test_rag_failure_does_not_break_text_memories(
         self, store: NativeInMemoryStore, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         await store.aput(
@@ -137,17 +118,9 @@ class TestSearchUnifiedMemoryIsolatesFailures:
             "backend.services.agent_factory.get_store", AsyncMock(return_value=store)
         )
 
-        def _raise(user_id: str) -> list[Skill]:
-            raise RuntimeError("index.json corrompido")
-
-        monkeypatch.setattr("backend.workspace.skills.list_skills", _raise)
         monkeypatch.setattr(
-            "backend.services.rag_buckets.list_buckets",
-            lambda rs, workspace_id: [
-                _FakeBucket(
-                    id="bucket-1", name="Bucket", description_md="fato de teste"
-                )
-            ],
+            "backend.tools.rag.vector_search",
+            AsyncMock(side_effect=RuntimeError("índice RAG indisponível")),
         )
 
         hits = await search_unified_memory(
@@ -155,11 +128,10 @@ class TestSearchUnifiedMemoryIsolatesFailures:
         )
 
         types = {h.type for h in hits}
-        assert "skill" not in types
         assert "fact" in types
-        assert "rag_bucket" in types
+        assert "document" not in types
 
-    async def test_broken_store_does_not_break_skills_and_buckets(
+    async def test_broken_text_store_does_not_break_rag_documents(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setattr(
@@ -167,12 +139,21 @@ class TestSearchUnifiedMemoryIsolatesFailures:
             AsyncMock(side_effect=RuntimeError("store indisponível")),
         )
         monkeypatch.setattr(
-            "backend.workspace.skills.list_skills",
-            lambda user_id: [_make_skill()],
-        )
-        monkeypatch.setattr(
-            "backend.services.rag_buckets.list_buckets",
-            lambda rs, workspace_id: [],
+            "backend.tools.rag.vector_search",
+            AsyncMock(
+                return_value=json.dumps(
+                    {
+                        "results": [
+                            {
+                                "id": "doc-1",
+                                "content": "documento disponível",
+                                "collection": "docs",
+                                "metadata": {},
+                            }
+                        ]
+                    }
+                )
+            ),
         )
 
         hits = await search_unified_memory(
@@ -181,7 +162,7 @@ class TestSearchUnifiedMemoryIsolatesFailures:
 
         types = {h.type for h in hits}
         assert "fact" not in types
-        assert "skill" in types
+        assert "document" in types
 
 
 class TestSearchUnifiedMemoryTypesFilter:
@@ -195,21 +176,11 @@ class TestSearchUnifiedMemoryTypesFilter:
             "a-fact",
             {"content": "conteúdo", "metadata": {}},
         )
-        skills_called = False
-
-        def _list_skills(user_id: str) -> list[Skill]:
-            nonlocal skills_called
-            skills_called = True
-            return [_make_skill()]
-
         monkeypatch.setattr(
             "backend.services.agent_factory.get_store", AsyncMock(return_value=store)
         )
-        monkeypatch.setattr("backend.workspace.skills.list_skills", _list_skills)
-        monkeypatch.setattr(
-            "backend.services.rag_buckets.list_buckets",
-            lambda rs, workspace_id: [],
-        )
+        vector_search = AsyncMock(return_value=json.dumps({"results": []}))
+        monkeypatch.setattr("backend.tools.rag.vector_search", vector_search)
 
         hits = await search_unified_memory(
             "conteúdo",
@@ -219,13 +190,11 @@ class TestSearchUnifiedMemoryTypesFilter:
         )
 
         assert all(h.type == "fact" for h in hits)
-        assert skills_called is False
+        vector_search.assert_not_awaited()
 
 
 class TestSearchFactsSubstringFallback:
-    """Sem embedding configurado, `asearch` ignora `query` — `_search_facts`
-    precisa filtrar por substring pra não ficar inconsistente com
-    `_search_skills`/`_search_rag_buckets` (que sempre filtram)."""
+    """Sem score semântico, fatos devem corresponder à consulta textual."""
 
     async def test_sem_score_aplica_filtro_substring(
         self, store: NativeInMemoryStore, monkeypatch: pytest.MonkeyPatch
@@ -244,7 +213,9 @@ class TestSearchFactsSubstringFallback:
             {"content": "trabalha com rust", "metadata": {}},
         )
 
-        hits = await _search_facts("python", "user-1", limit=10)
+        hits = await _search_facts(
+            "python", user_id="user-1", org_id="", workspace_id="", limit=10
+        )
 
         assert [h.id for h in hits] == ["f1"]
 
@@ -274,7 +245,9 @@ class TestSearchFactsSubstringFallback:
             AsyncMock(return_value=_FakeScoredStore()),
         )
 
-        hits = await _search_facts("conciso", "user-1", limit=10)
+        hits = await _search_facts(
+            "conciso", user_id="user-1", org_id="", workspace_id="", limit=10
+        )
 
         assert [h.id for h in hits] == ["f1"]
 
@@ -295,6 +268,8 @@ class TestSearchFactsSubstringFallback:
             {"content": "fato dois", "metadata": {}},
         )
 
-        hits = await _search_facts("", "user-1", limit=10)
+        hits = await _search_facts(
+            "", user_id="user-1", org_id="", workspace_id="", limit=10
+        )
 
         assert {h.id for h in hits} == {"f1", "f2"}

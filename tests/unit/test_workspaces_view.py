@@ -1364,11 +1364,10 @@ class TestLocalWorkspaceUpdate:
 
 
 class TestMemorySearchUnified:
-    """GET /workspaces/{id}/memory/search — busca combinada em fatos +
-    skills + buckets RAG, consumida pela busca da Memory Tab."""
+    """GET /workspaces/{id}/memory/search — busca fatos e documentos RAG."""
 
     @pytest.mark.asyncio
-    async def test_combina_os_tres_tipos(
+    async def test_combina_memorias_textuais_e_documentos(
         self, trusted_ws: tuple[str, Path], monkeypatch: pytest.MonkeyPatch
     ) -> None:
         from backend.api.handlers.workspaces import search_memory_unified
@@ -1380,8 +1379,9 @@ class TestMemorySearchUnified:
             query: str,
             *,
             user_id: str,
+            org_id: str,
             workspace_id: str,
-            types: list[str] | None,
+            types: frozenset[str] | None,
             limit: int,
         ) -> list[MemoryIndexHit]:
             return [
@@ -1389,10 +1389,7 @@ class TestMemorySearchUnified:
                     type="fact", id="f1", title="f1", snippet="conteúdo do fato"
                 ),
                 MemoryIndexHit(
-                    type="skill", id="s1", title="Skill", snippet="descrição"
-                ),
-                MemoryIndexHit(
-                    type="rag_bucket", id="b1", title="Bucket", snippet="docs"
+                    type="document", id="d1", title="Documento", snippet="docs"
                 ),
             ]
 
@@ -1404,7 +1401,7 @@ class TestMemorySearchUnified:
             workspace_id=wsid, request=_fake_request(), q="qualquer"
         )
 
-        assert {h.type for h in resp.hits} == {"fact", "skill", "rag_bucket"}
+        assert {h.type for h in resp.hits} == {"fact", "document"}
 
     @pytest.mark.asyncio
     async def test_workspace_inexistente_retorna_404(self) -> None:
@@ -1433,8 +1430,9 @@ class TestMemorySearchUnified:
             query: str,
             *,
             user_id: str,
+            org_id: str,
             workspace_id: str,
-            types: list[str] | None,
+            types: frozenset[str] | None,
             limit: int,
         ) -> list[JsonObject]:
             captured["types"] = types
@@ -1467,8 +1465,9 @@ class TestMemorySearchUnified:
             query: str,
             *,
             user_id: str,
+            org_id: str,
             workspace_id: str,
-            types: frozenset[str],
+            types: frozenset[str] | None,
             limit: int,
         ) -> list[JsonObject]:
             captured["types"] = types
