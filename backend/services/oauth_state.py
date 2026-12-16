@@ -1,27 +1,21 @@
-"""Transações do fluxo OAuth local: ``state`` aleatório, uso único e PKCE.
-
-O ``state`` identifica a transação e nunca o usuário. Cada início de fluxo gera
-um valor imprevisível, que vale uma vez e expira em poucos minutos; o callback só
-vira token para o usuário que iniciou aquela transação. O PKCE (S256) impede
-que um ``code`` interceptado seja trocado por quem não tem o verificador.
-"""
+"""Transações OAuth locais apoiadas pelo contrato da Engine."""
 
 from __future__ import annotations
 
-import base64
-import hashlib
-import secrets
-import threading
+import json
 import time
 from dataclasses import dataclass
-from typing import Final
+from typing import TYPE_CHECKING, Final
+
+if TYPE_CHECKING:
+    from vectora_engine import OAuthStates  # ty: ignore[import-not-found]
 
 STATE_TTL_SECONDS: Final = 300.0
 _MAX_PENDING: Final = 1024
 
 
 class OAuthStateError(Exception):
-    """O ``state`` do callback é desconhecido, expirado, repetido ou de outro provider."""
+    """O state é inválido, expirou ou pertence a outra integração."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -32,45 +26,36 @@ class OAuthTransaction:
     expires_at: float
 
 
-_pending: dict[str, OAuthTransaction] = {}
-_lock = threading.Lock()
+_states: OAuthStates | None = None
 
 
-def _purge(now: float) -> None:
-    for key in [key for key, txn in _pending.items() if txn.expires_at <= now]:
-        del _pending[key]
+def _store() -> OAuthStates:
+    global _states
+    if _states is None:
+        from vectora_engine import OAuthStates  # ty: ignore[import-not-found]
+
+        _states = OAuthStates(int(STATE_TTL_SECONDS * 1000), _MAX_PENDING)
+    return _states
 
 
-def _challenge(verifier: str) -> str:
-    digest = hashlib.sha256(verifier.encode("ascii")).digest()
-    return base64.urlsafe_b64encode(digest).rstrip(b"=").decode("ascii")
+def _clock(now: float | None) -> int:
+    return int((time.monotonic() if now is None else now) * 1000)
 
 
 def begin(user_id: str, provider: str, *, now: float | None = None) -> tuple[str, str]:
-    """Abre uma transação e devolve ``(state, code_challenge)``."""
-    moment = time.monotonic() if now is None else now
-    state = secrets.token_urlsafe(32)
-    verifier = secrets.token_urlsafe(48)
-    with _lock:
-        _purge(moment)
-        if len(_pending) >= _MAX_PENDING:
-            oldest = min(_pending, key=lambda key: _pending[key].expires_at)
-            del _pending[oldest]
-        _pending[state] = OAuthTransaction(
-            user_id=user_id,
-            provider=provider,
-            code_verifier=verifier,
-            expires_at=moment + STATE_TTL_SECONDS,
-        )
-    return state, _challenge(verifier)
+    """Abre uma transação e devolve state e desafio PKCE."""
+    return _store().begin(user_id, provider, _clock(now))
 
 
 def consume(state: str, provider: str, *, now: float | None = None) -> OAuthTransaction:
-    """Valida e consome a transação; repetir o mesmo ``state`` falha."""
-    moment = time.monotonic() if now is None else now
-    with _lock:
-        _purge(moment)
-        txn = _pending.pop(state, None)
-    if txn is None or txn.provider != provider:
-        raise OAuthStateError("state inválido, expirado ou já usado")
-    return txn
+    """Consome a transação uma única vez para o provedor esperado."""
+    try:
+        payload = json.loads(_store().consume(state, provider, _clock(now)))
+    except RuntimeError as exc:
+        raise OAuthStateError("state inválido, expirado ou já usado") from exc
+    return OAuthTransaction(
+        user_id=payload["user_id"],
+        provider=payload["provider"],
+        code_verifier=payload["code_verifier"],
+        expires_at=payload["expires_at_ms"] / 1000,
+    )
