@@ -15,6 +15,7 @@ requires-python = ">=3.13"
 classifiers = ["Private :: Do Not Upload"]
 
 dependencies = [
+    "vectora-engine",
     "fastapi>=0.165.0",
     "defusedxml>=0.7.1",
     "uvicorn[standard]>=0.55.0",
@@ -504,3 +505,6 @@ constraint-dependencies = [
     "pyasn1>=0.6.5",
     "setuptools>=84.1.0",
 ]
+
+[tool.uv.sources]
+vectora-engine = { git = "https://github.com/vectora-company/engine.git", rev = "127f12b", subdirectory = "bindings/python" }

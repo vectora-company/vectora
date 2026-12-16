@@ -299,3 +299,29 @@ def read_lockfile(path: Path) -> JsonObject:
         raise ValueError("skills.lock.json inválido")
     validate_lock_entries(skills)
     return payload
+
+
+def validate_installed_dependencies(
+    candidates: Mapping[str, SkillCandidate | list[SkillCandidate]],
+) -> list[str]:
+    """Valida o conjunto instalado usando o contrato compartilhado da Engine."""
+    if any(isinstance(candidate, list) for candidate in candidates.values()):
+        return resolve_dependencies(candidates)
+
+    from vectora_engine import validate_installed_skills  # ty: ignore[import-not-found]
+
+    try:
+        return validate_installed_skills(
+            {
+                key: value
+                for key, value in candidates.items()
+                if isinstance(value, tuple)
+            }
+        )
+    except RuntimeError as exc:
+        message = str(exc)
+        if "missing dependency" in message:
+            raise ValueError(f"dependência ausente: {message}") from exc
+        if "incompatible version" in message:
+            raise ValueError(f"versão incompatível: {message}") from exc
+        raise ValueError(f"skills inválidas: {message}") from exc

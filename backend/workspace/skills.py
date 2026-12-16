@@ -351,7 +351,7 @@ def _write_scope_lock(
         if not skill_id or skill_id in entries:
             raise ValueError(f"ids de skills duplicados após normalização: {skill.id}")
         entries[skill_id] = _skill_lock_entry(skill)
-    skills_lock.resolve_dependencies(_candidates(entries))
+    skills_lock.validate_installed_dependencies(_candidates(entries))
     selected_versions = {
         skill_id: str(entry["version"]) for skill_id, entry in entries.items()
     }
@@ -400,7 +400,7 @@ def _validate_scope_lock(skills: list[Skill]) -> None:
         if not skill_id or skill_id in entries:
             raise ValueError(f"ids de skills duplicados após normalização: {skill.id}")
         entries[skill_id] = _skill_lock_entry(skill)
-    skills_lock.resolve_dependencies(_candidates(entries))
+    skills_lock.validate_installed_dependencies(_candidates(entries))
 
 
 # ---------------------------------------------------------------------------
