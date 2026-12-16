@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import time
 from dataclasses import dataclass
+from threading import Lock
 from typing import TYPE_CHECKING, Final
 
 if TYPE_CHECKING:
@@ -27,15 +28,17 @@ class OAuthTransaction:
 
 
 _states: OAuthStates | None = None
+_states_lock = Lock()
 
 
 def _store() -> OAuthStates:
     global _states
-    if _states is None:
-        from vectora_engine import OAuthStates  # ty: ignore[import-not-found]
+    with _states_lock:
+        if _states is None:
+            from vectora_engine import OAuthStates  # ty: ignore[import-not-found]
 
-        _states = OAuthStates(int(STATE_TTL_SECONDS * 1000), _MAX_PENDING)
-    return _states
+            _states = OAuthStates(int(STATE_TTL_SECONDS * 1000), _MAX_PENDING)
+        return _states
 
 
 def _clock(now: float | None) -> int:
