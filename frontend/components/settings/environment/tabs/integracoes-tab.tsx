@@ -182,8 +182,43 @@ async function disconnectOAuth(provider: string): Promise<void> {
   });
 }
 
-function startOAuth(provider: string): void {
-  window.location.href = `/auth/${provider}`;
+async function startOAuth(provider: string): Promise<void> {
+  const desktop = typeof window !== "undefined" && !!window.vectora?.openExternal;
+  const popup = desktop ? null : window.open("", "_blank");
+  if (popup) popup.opener = null;
+  try {
+    const response = await fetch(`/oauth/integrations/${encodeURIComponent(provider)}/start`, {
+      method: "POST",
+      credentials: "include",
+    });
+    if (!response.ok) throw new Error("OAuth");
+    const { state, authorizationUrl } = (await response.json()) as {
+      state: string;
+      authorizationUrl: string;
+    };
+    if (desktop && window.vectora?.openExternal) {
+      await window.vectora.openExternal(authorizationUrl);
+    } else if (popup) {
+      popup.location.href = authorizationUrl;
+    } else {
+      throw new Error("Popup");
+    }
+    for (let attempt = 0; attempt < 160; attempt++) {
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      const status = await fetch(
+        `/oauth/integrations/${encodeURIComponent(provider)}/status/${encodeURIComponent(state)}`,
+        { credentials: "include" },
+      );
+      if (!status.ok) throw new Error("OAuth");
+      const result = (await status.json()) as { status: string };
+      if (result.status === "connected") return;
+      if (result.status !== "pending") throw new Error("OAuth");
+    }
+    throw new Error("OAuth");
+  } catch {
+    popup?.close();
+    throw new Error("OAuth");
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -207,6 +242,7 @@ function IntegrationCard({
   );
   const [keyValue, setKeyValue] = useState("");
   const [showKey, setShowKey] = useState(false);
+  const [connecting, setConnecting] = useState(false);
   const [saving, setSaving] = useState(false);
   const [removing, setRemoving] = useState(false);
   const [verifyState, setVerifyState] = useState<VerifyState>("idle");
@@ -263,6 +299,19 @@ function IntegrationCard({
     } catch {
       setVerifyState("error");
       setVerifyMsg("Falha na verificação");
+    }
+  };
+
+  const handleOAuthConnect = async () => {
+    setConnecting(true);
+    setError(null);
+    try {
+      await startOAuth(integ.parent ?? integ.id);
+      onUpdated();
+    } catch {
+      setError(m.integrations_oauth_connection_failed());
+    } finally {
+      setConnecting(false);
     }
   };
 
@@ -458,9 +507,9 @@ function IntegrationCard({
             </a>
           </div>
 
-          {error && <p className="text-xs text-destructive">{error}</p>}
         </div>
       )}
+      {error && <p className="px-3 pb-2 text-xs text-destructive" role="alert">{error}</p>}
 
       {/* OAuth section — os apps são mantidos pela Vectora LTDA no Worker;
           o usuário apenas autoriza o acesso no provider. */}
@@ -490,9 +539,10 @@ function IntegrationCard({
               <Button
                 size="sm"
                 className="h-7 text-xs"
-                onClick={() => startOAuth(integ.id)}
+                onClick={() => void handleOAuthConnect()}
+                disabled={connecting}
               >
-                <GitBranch className="w-3 h-3 mr-1.5" />
+                {connecting ? <Loader2 className="w-3 h-3 mr-1.5 animate-spin" /> : <GitBranch className="w-3 h-3 mr-1.5" />}
                 {m.integrations_connect_oauth()}
               </Button>
             </div>

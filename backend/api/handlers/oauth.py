@@ -21,18 +21,15 @@ de refresh, não implementado aqui) — GITHUB_OAUTH_CLIENT_ID/SECRET vêm
 das credenciais desse GitHub App.
 
 Os client IDs e secrets dos providers são mantidos pelo Worker services. O
-backend local usa apenas VECTORA_OAUTH_BROKER_URL e VECTORA_OAUTH_SECRET para
-iniciar o fluxo e consumir o resultado one-shot; as variáveis dos providers
+backend local usa um verificador aleatório por conexão para consumir o resultado
+one-shot; as variáveis dos providers
 abaixo só permanecem como fallback de compatibilidade para instalações antigas.
 """
 
 from __future__ import annotations
 
 import asyncio
-import base64
-import binascii
 import hashlib
-import hmac
 import logging
 import os
 import secrets
@@ -48,7 +45,6 @@ from fastapi.responses import RedirectResponse
 from backend.services import oauth_state
 from backend.services.availability import require_services, services_enabled
 from backend.services.integration_validation import is_oauth_validated
-from backend.services.license import get_license_token
 from backend.settings import settings
 from backend.vtypes.api import Integration
 from backend.vtypes.contracts import JsonObject
@@ -63,71 +59,33 @@ router = APIRouter(tags=["oauth"])
 _GATEWAY_TOKEN_PATH = settings.vectora_home / "gateway_token"
 _BROKER_STATE_TTL: float = 300.0
 _BROKER_PROVIDER_SUCCESS_CACHE_TTL: float = 60.0
-_broker_provider_cache: tuple[float, str, set[str]] | None = None
 
 
-@dataclass(frozen=True)
-class _BrokerTransaction:
-    """One short-lived browser-bound transaction for a broker callback."""
+_BROKER_PROVIDERS = frozenset({"github", "gitlab", "google"})
+_broker_provider_cache: tuple[float, set[str]] | None = None
 
-    state: str
+
+@dataclass
+class IntegrationJob:
     user_id: str
     provider: str
-    proof: str
-    expires_at: int
+    expires_at: float
+    status: str = "pending"
+    task: asyncio.Task[None] | None = None
 
 
-_broker_transactions: dict[str, _BrokerTransaction] = {}
-
-
-def _purge_expired_broker_transactions(now: int | None = None) -> None:
-    """Remove broker transactions whose short-lived callback window elapsed."""
-    current = int(time.time()) if now is None else now
-    for state, transaction in tuple(_broker_transactions.items()):
-        if transaction.expires_at < current:
-            _broker_transactions.pop(state, None)
+_integration_jobs: dict[str, IntegrationJob] = {}
 
 
 def _broker_url() -> str:
-    """Executa a operação broker url."""
     if not services_enabled():
         return ""
-    return os.getenv("VECTORA_OAUTH_BROKER_URL", "").strip()
-
-
-def _broker_secret() -> str:
-    """Executa a operação broker secret."""
-    return os.getenv("VECTORA_OAUTH_SECRET", "").strip()
-
-
-def _broker_enabled() -> bool:
-    """Executa a operação broker enabled."""
-    return bool(_broker_url() and _broker_secret())
-
-
-def _consume_broker_transaction(
-    request: Request, state: str, provider: str, user_id: str
-) -> bool:
-    """Executa a operação consume broker transaction."""
-    _purge_expired_broker_transactions()
-    proof = request.query_params.get("oauth_proof", "")
-    transaction = _broker_transactions.get(state)
-    if transaction is None:
-        return False
-    valid = (
-        hmac.compare_digest(transaction.proof, proof)
-        and transaction.state == state
-        and transaction.provider == provider
-        and transaction.user_id == user_id
-        and transaction.expires_at >= int(time.time())
-    )
-    if valid:
-        _broker_transactions.pop(state, None)
-    return valid
+    return os.getenv(
+        "VECTORA_OAUTH_BROKER_URL", "https://services.vectora.company"
+    ).rstrip("/")
 
 
 def _local_oauth_fallback_enabled() -> bool:
-    """Allow legacy local OAuth only when explicitly enabled for compatibility."""
     return os.getenv("VECTORA_ALLOW_LOCAL_OAUTH_FALLBACK", "").lower() in {
         "1",
         "true",
@@ -136,258 +94,142 @@ def _local_oauth_fallback_enabled() -> bool:
 
 
 async def _broker_providers() -> set[str]:
-    """Executa a operação broker providers."""
     global _broker_provider_cache
-    if not _broker_enabled():
+    url = _broker_url()
+    if not url:
         return set()
-    broker_url = _broker_url()
-    broker_secret = _broker_secret()
-    license_token = get_license_token()
-    if not license_token:
-        return set()
-    token_fingerprint = hashlib.sha256(license_token.encode()).hexdigest()
     now = time.monotonic()
-    if (
-        _broker_provider_cache
-        and now < _broker_provider_cache[0]
-        and _broker_provider_cache[1] == token_fingerprint
-    ):
-        return set(_broker_provider_cache[2])
-    try:
-        import httpx
+    if _broker_provider_cache and now < _broker_provider_cache[0]:
+        return set(_broker_provider_cache[1])
+    import httpx
 
+    try:
         async with httpx.AsyncClient(timeout=5) as client:
-            response = await client.get(
-                f"{broker_url}/oauth/integrations/providers",
-                headers={
-                    "Authorization": f"Bearer {broker_secret}",
-                    "X-Vectora-Token": license_token,
-                },
-            )
+            response = await client.get(f"{url}/oauth/integrations/providers")
         if response.is_success:
-            providers = {str(item) for item in response.json().get("providers", [])}
+            providers = set(response.json().get("providers", [])) & _BROKER_PROVIDERS
             _broker_provider_cache = (
                 now + _BROKER_PROVIDER_SUCCESS_CACHE_TTL,
-                token_fingerprint,
                 providers,
             )
-            return set(providers)
-    except Exception as exc:
-        logger.warning("OAuth broker provider discovery failed: %s", exc)
+            return providers
+    except (httpx.HTTPError, ValueError, TypeError):
+        logger.warning("Falha ao consultar provedores OAuth")
     return set()
 
 
-async def _broker_start(request: Request, provider: str) -> RedirectResponse:
-    """Executa a operação broker start."""
-    require_services()
-    _purge_expired_broker_transactions()
-    user = _get_user(request)
-    broker_url = _broker_url()
-    broker_secret = _broker_secret()
-    license_token = get_license_token()
-    expires_at = int(time.time()) + int(_BROKER_STATE_TTL)
-    proof = secrets.token_urlsafe(32)
-    # Keep the signed state below the gateway's compact-state limit while
-    # retaining enough entropy for a short-lived, one-time callback.
-    payload = f"{user.id}:{provider}:{expires_at}:{secrets.token_urlsafe(12)}"
-    signature = hmac.new(
-        broker_secret.encode(), payload.encode(), hashlib.sha256
-    ).digest()[:12]
-    state = (
-        base64.urlsafe_b64encode(
-            f"{payload}:{base64.urlsafe_b64encode(signature).decode()}".encode()
-        )
-        .decode()
-        .rstrip("=")
-    )
-    _broker_transactions[state] = _BrokerTransaction(
-        state=state,
-        user_id=user.id,
-        provider=provider,
-        proof=proof,
-        expires_at=expires_at,
-    )
-    try:
-        callback = _gateway_callback_url(provider)
-        if not callback:
-            raise HTTPException(
-                status_code=503,
-                detail="OAuth centralizado exige um gateway Vectora conectado",
-            )
-        callback_url = callback
-        separator = "&" if "?" in callback_url else "?"
-        callback_url = f"{callback_url}{separator}oauth_proof={proof}"
-        import httpx
-
-        async with httpx.AsyncClient(timeout=10, follow_redirects=False) as client:
-            response = await client.get(
-                f"{broker_url}/oauth/integrations/{provider}/start",
-                params={"state": state, "return_to": callback_url},
-                headers={
-                    "Authorization": f"Bearer {broker_secret}",
-                    "X-Vectora-Token": license_token or "",
-                },
-            )
-        if response.status_code != 302:
-            if 200 <= response.status_code < 300:
-                logger.warning(
-                    "OAuth broker start inesperado para %s: HTTP %s",
-                    provider,
-                    response.status_code,
-                )
-                raise HTTPException(status_code=502, detail="Falha ao iniciar OAuth")
-            detail = (
-                "OAuth broker não configurado"
-                if response.status_code == 503
-                else "Falha ao iniciar OAuth"
-            )
-            raise HTTPException(status_code=response.status_code, detail=detail)
-        location = response.headers.get("location")
-        if not location:
-            raise HTTPException(
-                status_code=502, detail="Broker OAuth não retornou redirect"
-            )
-        return RedirectResponse(url=location, status_code=302)
-    except Exception:
-        _broker_transactions.pop(state, None)
-        raise
-
-
-async def _try_broker_start(request: Request, provider: str) -> RedirectResponse | None:
-    """Start company-managed OAuth, with an explicit legacy escape hatch."""
-    if not _broker_enabled():
-        if _local_oauth_fallback_enabled():
-            return None
-        raise HTTPException(
-            status_code=503,
-            detail="OAuth centralizado não está configurado neste Vectora",
-        )
-    if provider not in await _broker_providers():
-        if _local_oauth_fallback_enabled():
-            return None
-        raise HTTPException(
-            status_code=503,
-            detail=f"OAuth centralizado não oferece o provider {provider}",
-        )
-    try:
-        return await _broker_start(request, provider)
-    except HTTPException as exc:
-        if exc.status_code not in (502, 503):
-            raise
-        logger.warning("OAuth broker unavailable for %s: %s", provider, exc.detail)
-    except Exception as exc:
-        logger.warning("OAuth broker transport failed for %s: %s", provider, exc)
-    if _local_oauth_fallback_enabled():
-        return None
-    raise HTTPException(
-        status_code=503,
-        detail="OAuth centralizado indisponível; tente novamente mais tarde",
-    )
-
-
-async def _broker_callback(
-    provider: str, state: str, request: Request
-) -> RedirectResponse:
-    """Executa a operação broker callback."""
-    try:
-        padded = state + "=" * (-len(state) % 4)
-        decoded = base64.urlsafe_b64decode(padded).decode()
-        user_id, state_provider, expires_at, nonce, encoded_signature = decoded.split(
-            ":", 4
-        )
-        signed_payload = f"{user_id}:{state_provider}:{expires_at}:{nonce}"
-        expected = hmac.new(
-            _broker_secret().encode(), signed_payload.encode(), hashlib.sha256
-        ).digest()[:12]
-        actual = base64.urlsafe_b64decode(encoded_signature + "=")
-        expires_epoch = int(expires_at)
-        valid = hmac.compare_digest(actual, expected)
-    except (ValueError, UnicodeDecodeError, binascii.Error):
-        valid = False
-        user_id = ""
-        state_provider = ""
-        expires_epoch = 0
-    if not valid or state_provider != provider or expires_epoch < int(time.time()):
-        raise HTTPException(status_code=400, detail="Estado OAuth expirado ou inválido")
-    if not _consume_broker_transaction(request, state, provider, user_id):
-        raise HTTPException(
-            status_code=400, detail="Transação OAuth ausente ou inválida"
-        )
+async def _poll_integration(state: str, verifier: str, job: IntegrationJob) -> None:
     import httpx
 
-    response = None
-    try:
-        async with httpx.AsyncClient(timeout=10) as client:
-            for attempt in range(5):
-                response = await client.get(
-                    f"{_broker_url()}/oauth/integrations/{provider}/result/{state}",
-                    headers={"Authorization": f"Bearer {_broker_secret()}"},
-                )
-                if response.status_code != 202:
-                    break
-                await asyncio.sleep(0.2 * (attempt + 1))
-    except httpx.RequestError as exc:
-        logger.warning("OAuth broker result transport failed for %s: %s", provider, exc)
-        return RedirectResponse(
-            url=f"/?oauth_error={provider}_broker_unavailable", status_code=302
-        )
-    if response is None or response.status_code == 202:
-        raise HTTPException(
-            status_code=502, detail="Resultado OAuth ainda não disponível"
-        )
-    if not response.is_success:
-        raise HTTPException(
-            status_code=502, detail="Broker OAuth falhou ao recuperar o token"
-        )
-    try:
-        payload = response.json()
-    except ValueError:
-        payload = None
-    if not isinstance(payload, dict):
-        logger.warning("OAuth broker retornou payload inesperado para %s", provider)
-        return RedirectResponse(
-            url=f"/?oauth_error={provider}_broker_error", status_code=302
-        )
-    error = payload.get("error")
-    if isinstance(error, str) and error:
-        safe_error = "".join(char for char in error if char.isalnum() or char in "-_")
-        return RedirectResponse(
-            url=f"/?oauth_error={provider}_{safe_error or 'broker_error'}",
-            status_code=302,
-        )
-    access_token = payload.get("accessToken")
-    if not isinstance(access_token, str) or not access_token:
-        raise HTTPException(status_code=502, detail="Broker OAuth não retornou token")
-    env_var = _REGISTRY_BY_ID[provider]["env_var"]
     from backend.rbac import auth as auth_svc
 
     try:
-        await auth_svc.set_env_override(user_id, env_var, access_token, source="oauth")
-        refresh_token = payload.get("refreshToken")
-        if provider == "google" and isinstance(refresh_token, str) and refresh_token:
-            await auth_svc.set_env_override(
-                user_id, "GOOGLE_REFRESH_TOKEN", refresh_token, source="oauth"
-            )
-    except Exception as exc:
-        logger.exception("OAuth broker: falha ao salvar token: %s", exc)
-        return RedirectResponse(
-            url=f"/?oauth_error={provider}_save_failed", status_code=302
-        )
-    logger.info(
-        "OAuth broker: token salvo para provider=%s user_id=%s", provider, user_id
-    )
-    return RedirectResponse(url=f"/?oauth_success={provider}", status_code=302)
+        async with httpx.AsyncClient(timeout=10) as client:
+            while time.monotonic() < job.expires_at:
+                try:
+                    response = await client.post(
+                        f"{_broker_url()}/oauth/integrations/{job.provider}/result/{state}",
+                        json={"verifier": verifier},
+                    )
+                except httpx.RequestError:
+                    await asyncio.sleep(2)
+                    continue
+                if response.status_code == 202:
+                    await asyncio.sleep(2)
+                    continue
+                if not response.is_success:
+                    job.status = "error"
+                    return
+                payload = response.json()
+                token = payload.get("accessToken")
+                if (
+                    payload.get("provider") != job.provider
+                    or not isinstance(token, str)
+                    or not token
+                ):
+                    job.status = "error"
+                    return
+                await auth_svc.set_env_override(
+                    job.user_id,
+                    _REGISTRY_BY_ID[job.provider]["env_var"],
+                    token,
+                    source="oauth",
+                )
+                refresh = payload.get("refreshToken")
+                if job.provider == "google" and isinstance(refresh, str) and refresh:
+                    await auth_svc.set_env_override(
+                        job.user_id, "GOOGLE_REFRESH_TOKEN", refresh, source="oauth"
+                    )
+                job.status = "connected"
+                return
+        job.status = "expired"
+    except Exception:
+        logger.exception("Falha ao concluir conexão OAuth")
+        job.status = "error"
 
 
-def _looks_like_broker_state(state: str, provider: str) -> bool:
-    """Executa a operação looks like broker state."""
+async def _begin_integration(user_id: str, provider: str) -> tuple[str, str]:
+    import httpx
+
+    if provider not in _BROKER_PROVIDERS or not _broker_url():
+        raise HTTPException(status_code=503, detail="Provedor OAuth indisponível")
+    now = time.monotonic()
+    for key, job in tuple(_integration_jobs.items()):
+        if job.expires_at <= now and (job.task is None or job.task.done()):
+            del _integration_jobs[key]
+    if len(_integration_jobs) >= 1024:
+        raise HTTPException(status_code=503, detail="Muitas conexões OAuth pendentes")
+    verifier = secrets.token_urlsafe(32)
+    claim_hash = hashlib.sha256(verifier.encode()).hexdigest()
     try:
-        padded = state + "=" * (-len(state) % 4)
-        decoded = base64.urlsafe_b64decode(padded).decode()
-        parts = decoded.split(":", 4)
-        return len(parts) == 5 and parts[1] == provider
-    except (ValueError, UnicodeDecodeError, binascii.Error):
-        return False
+        async with httpx.AsyncClient(timeout=10) as client:
+            response = await client.post(
+                f"{_broker_url()}/oauth/integrations/{provider}/start",
+                json={"claimHash": claim_hash},
+            )
+        response.raise_for_status()
+        data = response.json()
+        state, url = data["state"], data["authorizationUrl"]
+        if (
+            not isinstance(state, str)
+            or not isinstance(url, str)
+            or not url.startswith("https://")
+        ):
+            raise ValueError("Resposta OAuth inválida")
+    except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
+        raise HTTPException(
+            status_code=503, detail="Não foi possível iniciar OAuth"
+        ) from exc
+    job = IntegrationJob(user_id, provider, now + _BROKER_STATE_TTL)
+    _integration_jobs[state] = job
+    job.task = asyncio.create_task(_poll_integration(state, verifier, job))
+    return state, url
+
+
+@router.post("/oauth/integrations/{provider}/start")
+async def start_integration_oauth(provider: str, request: Request) -> JsonObject:
+    state, url = await _begin_integration(_get_user(request).id, provider)
+    return {"state": state, "authorizationUrl": url}
+
+
+@router.get("/oauth/integrations/{provider}/status/{state}")
+async def integration_oauth_status(
+    provider: str, state: str, request: Request
+) -> JsonObject:
+    user = _get_user(request)
+    job = _integration_jobs.get(state)
+    if job is None or job.user_id != user.id or job.provider != provider:
+        raise HTTPException(status_code=404, detail="Conexão OAuth não encontrada")
+    return {"status": job.status}
+
+
+async def _try_broker_start(request: Request, provider: str) -> RedirectResponse | None:
+    if not _broker_url():
+        if _local_oauth_fallback_enabled():
+            return None
+        raise HTTPException(status_code=503, detail="Serviços OAuth desabilitados")
+    _, url = await _begin_integration(_get_user(request).id, provider)
+    return RedirectResponse(url=url, status_code=302)
 
 
 def _gateway_callback_url(
@@ -1060,8 +902,6 @@ async def github_oauth_callback(
     request: Request, code: str = "", state: str = ""
 ) -> RedirectResponse:
     """Callback do GitHub — troca code por token e salva como env_override."""
-    if _broker_enabled() and _looks_like_broker_state(state, "github"):
-        return await _broker_callback("github", state, request)
     if not code:
         raise HTTPException(status_code=400, detail="Parâmetro 'code' ausente")
 
@@ -1220,8 +1060,6 @@ async def gitlab_oauth_callback(
     request: Request, code: str = "", state: str = ""
 ) -> RedirectResponse:
     """Executa a operação gitlab oauth callback."""
-    if _broker_enabled() and _looks_like_broker_state(state, "gitlab"):
-        return await _broker_callback("gitlab", state, request)
     if not code:
         raise HTTPException(status_code=400, detail="Parâmetro 'code' ausente")
     client_id, client_secret, base_url, redirect_uri = _gitlab_cfg()
@@ -1373,8 +1211,6 @@ async def google_oauth_callback(
     request: Request, code: str = "", state: str = ""
 ) -> RedirectResponse:
     """Executa a operação google oauth callback."""
-    if _broker_enabled() and _looks_like_broker_state(state, "google"):
-        return await _broker_callback("google", state, request)
     if not code:
         raise HTTPException(status_code=400, detail="Parâmetro 'code' ausente")
     client_id, client_secret, redirect_uri = _google_cfg()
