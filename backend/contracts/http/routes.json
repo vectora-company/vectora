@@ -1043,6 +1043,20 @@
   },
   {
     "methods": [
+      "POST"
+    ],
+    "name": "start_integration_oauth_oauth_integrations__provider__start_post",
+    "path": "/oauth/integrations/{provider}/start"
+  },
+  {
+    "methods": [
+      "GET"
+    ],
+    "name": "integration_oauth_status_oauth_integrations__provider__status__state__get",
+    "path": "/oauth/integrations/{provider}/status/{state}"
+  },
+  {
+    "methods": [
       "GET",
       "POST"
     ],

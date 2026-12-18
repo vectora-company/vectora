@@ -7,8 +7,9 @@ from __future__ import annotations
 
 import base64
 import logging
-import os
 
+from backend.services.google_oauth import google_access_token
+from backend.tools.context import ToolContext
 from backend.tools.registry import ToolExtras, vtool
 from backend.vtypes.contracts import (
     JsonObject,
@@ -22,13 +23,8 @@ logger = logging.getLogger(__name__)
 _GMAIL_BASE = "https://gmail.googleapis.com/gmail/v1/users/me"
 
 
-def _token() -> str:
-    tok = os.environ.get("GOOGLE_ACCESS_TOKEN", "")
-    if not tok:
-        raise RuntimeError(
-            "GOOGLE_ACCESS_TOKEN não configurado. Conecte o Google em Integrações."
-        )
-    return tok
+async def _token(ctx: ToolContext | None) -> str:
+    return await google_access_token(ctx.user_id if ctx else "local")
 
 
 def _decode_body(part: JsonObject) -> str:
@@ -59,7 +55,9 @@ def _extract_text(payload: JsonObject) -> str:
 
 
 @vtool(extras=ToolExtras(destructive=False, category="integrations", icon="mail"))
-async def gmail_list(query: str = "", max_results: int = 10) -> str:
+async def gmail_list(
+    query: str = "", max_results: int = 10, ctx: ToolContext | None = None
+) -> str:
     """Lista emails do Gmail com filtros opcionais.
 
     Args:
@@ -69,7 +67,7 @@ async def gmail_list(query: str = "", max_results: int = 10) -> str:
     try:
         import httpx
 
-        token = _token()
+        token = await _token(ctx)
         params: dict[str, str | int] = {
             "maxResults": min(max_results, 50),
             "labelIds": "INBOX",
@@ -115,7 +113,7 @@ async def gmail_list(query: str = "", max_results: int = 10) -> str:
 
 
 @vtool(extras=ToolExtras(destructive=False, category="integrations", icon="file-text"))
-async def gmail_read(message_id: str) -> str:
+async def gmail_read(message_id: str, ctx: ToolContext | None = None) -> str:
     """Lê o conteúdo completo de um email do Gmail.
 
     Args:
@@ -124,7 +122,7 @@ async def gmail_read(message_id: str) -> str:
     try:
         import httpx
 
-        token = _token()
+        token = await _token(ctx)
         async with httpx.AsyncClient(timeout=10) as client:
             r = await client.get(
                 f"{_GMAIL_BASE}/messages/{message_id}",
