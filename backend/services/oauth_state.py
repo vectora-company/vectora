@@ -9,7 +9,7 @@ from threading import Lock
 from typing import TYPE_CHECKING, Final
 
 if TYPE_CHECKING:
-    from vectora_engine import OAuthStates  # ty: ignore[import-not-found]
+    from vectora_engine import OAuthStates
 
 STATE_TTL_SECONDS: Final = 300.0
 _MAX_PENDING: Final = 1024
@@ -35,7 +35,7 @@ def _store() -> OAuthStates:
     global _states
     with _states_lock:
         if _states is None:
-            from vectora_engine import OAuthStates  # ty: ignore[import-not-found]
+            from vectora_engine import OAuthStates
 
             _states = OAuthStates(int(STATE_TTL_SECONDS * 1000), _MAX_PENDING)
         return _states
