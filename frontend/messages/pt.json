@@ -781,6 +781,7 @@
   "integrations_loading": "Carregando integrações...",
   "integrations_many_active": "{count} integrações ativas",
   "integrations_none_active": "Nenhuma integração configurada",
+  "integrations_oauth_connection_failed": "Não foi possível concluir a conexão OAuth. Tente novamente.",
   "integrations_oauth_callback_copy": "Copiar callback URL",
   "integrations_oauth_callback_hint": "Cadastre seu próprio app OAuth com esta callback URL:",
   "integrations_oauth_unvalidated": "O OAuth desta integração ainda não foi validado em produção; se falhar, use a chave de acesso.",
