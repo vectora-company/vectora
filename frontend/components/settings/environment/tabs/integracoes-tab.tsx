@@ -183,14 +183,18 @@ async function disconnectOAuth(provider: string): Promise<void> {
 }
 
 async function startOAuth(provider: string): Promise<void> {
-  const desktop = typeof window !== "undefined" && !!window.vectora?.openExternal;
+  const desktop =
+    typeof window !== "undefined" && !!window.vectora?.openExternal;
   const popup = desktop ? null : window.open("", "_blank");
   if (popup) popup.opener = null;
   try {
-    const response = await fetch(`/oauth/integrations/${encodeURIComponent(provider)}/start`, {
-      method: "POST",
-      credentials: "include",
-    });
+    const response = await fetch(
+      `/oauth/integrations/${encodeURIComponent(provider)}/start`,
+      {
+        method: "POST",
+        credentials: "include",
+      },
+    );
     if (!response.ok) throw new Error("OAuth");
     const { state, authorizationUrl } = (await response.json()) as {
       state: string;
@@ -506,10 +510,13 @@ function IntegrationCard({
               <ExternalLink className="w-2.5 h-2.5" />
             </a>
           </div>
-
         </div>
       )}
-      {error && <p className="px-3 pb-2 text-xs text-destructive" role="alert">{error}</p>}
+      {error && (
+        <p className="px-3 pb-2 text-xs text-destructive" role="alert">
+          {error}
+        </p>
+      )}
 
       {/* OAuth section — os apps são mantidos pela Vectora LTDA no Worker;
           o usuário apenas autoriza o acesso no provider. */}
@@ -542,7 +549,11 @@ function IntegrationCard({
                 onClick={() => void handleOAuthConnect()}
                 disabled={connecting}
               >
-                {connecting ? <Loader2 className="w-3 h-3 mr-1.5 animate-spin" /> : <GitBranch className="w-3 h-3 mr-1.5" />}
+                {connecting ? (
+                  <Loader2 className="w-3 h-3 mr-1.5 animate-spin" />
+                ) : (
+                  <GitBranch className="w-3 h-3 mr-1.5" />
+                )}
                 {m.integrations_connect_oauth()}
               </Button>
             </div>

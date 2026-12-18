@@ -156,6 +156,22 @@ async def _poll_integration(state: str, verifier: str, job: IntegrationJob) -> N
                     source="oauth",
                 )
                 refresh = payload.get("refreshToken")
+                if job.provider == "google":
+                    if not isinstance(refresh, str) or not refresh:
+                        await auth_svc.delete_env_override(
+                            job.user_id, "GOOGLE_REFRESH_TOKEN"
+                        )
+                    await auth_svc.delete_env_override(
+                        job.user_id, "GOOGLE_TOKEN_EXPIRES_AT"
+                    )
+                    lifetime = payload.get("expiresIn")
+                    if isinstance(lifetime, (int, float)) and lifetime > 0:
+                        await auth_svc.set_env_override(
+                            job.user_id,
+                            "GOOGLE_TOKEN_EXPIRES_AT",
+                            str(time.time() + lifetime),
+                            source="oauth",
+                        )
                 if job.provider == "google" and isinstance(refresh, str) and refresh:
                     await auth_svc.set_env_override(
                         job.user_id, "GOOGLE_REFRESH_TOKEN", refresh, source="oauth"
@@ -1316,6 +1332,7 @@ async def google_oauth_disconnect(request: Request) -> JsonObject:
 
         await auth_svc.delete_env_override(user.id, "GOOGLE_ACCESS_TOKEN")
         await auth_svc.delete_env_override(user.id, "GOOGLE_REFRESH_TOKEN")
+        await auth_svc.delete_env_override(user.id, "GOOGLE_TOKEN_EXPIRES_AT")
     except Exception as exc:
         logger.warning("Google disconnect error: %s", exc)
     return {"status": "disconnected"}

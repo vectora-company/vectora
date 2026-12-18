@@ -6,8 +6,9 @@ Requer GOOGLE_ACCESS_TOKEN no ambiente (configurado via OAuth /auth/google).
 from __future__ import annotations
 
 import logging
-import os
 
+from backend.services.google_oauth import google_access_token
+from backend.tools.context import ToolContext
 from backend.tools.registry import ToolExtras, vtool
 
 logger = logging.getLogger(__name__)
@@ -20,17 +21,14 @@ _EXPORT_MIME: dict[str, str] = {
 }
 
 
-def _token() -> str:
-    tok = os.environ.get("GOOGLE_ACCESS_TOKEN", "")
-    if not tok:
-        raise RuntimeError(
-            "GOOGLE_ACCESS_TOKEN não configurado. Conecte o Google em Integrações."
-        )
-    return tok
+async def _token(ctx: ToolContext | None) -> str:
+    return await google_access_token(ctx.user_id if ctx else "local")
 
 
 @vtool(extras=ToolExtras(destructive=False, category="integrations", icon="folder"))
-async def google_drive_list(folder_id: str = "root") -> str:
+async def google_drive_list(
+    folder_id: str = "root", ctx: ToolContext | None = None
+) -> str:
     """Lista arquivos e pastas do Google Drive.
 
     Args:
@@ -39,7 +37,7 @@ async def google_drive_list(folder_id: str = "root") -> str:
     try:
         import httpx
 
-        token = _token()
+        token = await _token(ctx)
         params: dict[str, str | int] = {
             "q": f"'{folder_id}' in parents and trashed=false",
             "fields": "files(id,name,mimeType,size,modifiedTime)",
@@ -66,7 +64,7 @@ async def google_drive_list(folder_id: str = "root") -> str:
 
 
 @vtool(extras=ToolExtras(destructive=False, category="integrations", icon="file-text"))
-async def google_drive_read(file_id: str) -> str:
+async def google_drive_read(file_id: str, ctx: ToolContext | None = None) -> str:
     """Lê o conteúdo de um arquivo do Google Drive.
 
     Documentos Google Docs são exportados como texto; arquivos binários retornam
@@ -78,7 +76,7 @@ async def google_drive_read(file_id: str) -> str:
     try:
         import httpx
 
-        token = _token()
+        token = await _token(ctx)
         async with httpx.AsyncClient(timeout=15) as client:
             # Descobre o mimeType
             meta = await client.get(
@@ -112,7 +110,9 @@ async def google_drive_read(file_id: str) -> str:
 
 
 @vtool(extras=ToolExtras(destructive=False, category="integrations", icon="search"))
-async def google_drive_search(query: str, max_results: int = 10) -> str:
+async def google_drive_search(
+    query: str, max_results: int = 10, ctx: ToolContext | None = None
+) -> str:
     """Busca arquivos no Google Drive por nome ou conteúdo.
 
     Args:
@@ -122,7 +122,7 @@ async def google_drive_search(query: str, max_results: int = 10) -> str:
     try:
         import httpx
 
-        token = _token()
+        token = await _token(ctx)
         params: dict[str, str | int] = {
             "q": f"fullText contains '{query}' and trashed=false",
             "fields": "files(id,name,mimeType,modifiedTime)",
