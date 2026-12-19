@@ -45,6 +45,7 @@ from fastapi.responses import RedirectResponse
 from backend.services import oauth_state
 from backend.services.availability import require_services, services_enabled
 from backend.services.integration_validation import is_oauth_validated
+from backend.services.oauth_products import oauth_products
 from backend.settings import settings
 from backend.vtypes.api import Integration
 from backend.vtypes.contracts import JsonObject
@@ -61,7 +62,24 @@ _BROKER_STATE_TTL: float = 300.0
 _BROKER_PROVIDER_SUCCESS_CACHE_TTL: float = 60.0
 
 
-_BROKER_PROVIDERS = frozenset({"github", "gitlab", "google"})
+_BROKER_PROVIDERS = frozenset(
+    {"github", "gitlab", "google", "slack", "discord"}
+    | {product["id"] for product in oauth_products()}
+)
+_OAUTH_TOKEN_VARIABLES = {
+    "slack": "SLACK_USER_TOKEN",
+    "discord": "DISCORD_OAUTH_TOKEN",
+    "linear": "LINEAR_OAUTH_TOKEN",
+    "jira": "JIRA_OAUTH_TOKEN",
+    "notion": "NOTION_OAUTH_TOKEN",
+}
+
+
+def _oauth_token_variable(provider: str) -> str:
+    """Separa tokens OAuth de chaves manuais e tokens de bot."""
+    return _OAUTH_TOKEN_VARIABLES.get(provider, _REGISTRY_BY_ID[provider]["env_var"])
+
+
 _broker_provider_cache: tuple[float, set[str]] | None = None
 
 
@@ -151,11 +169,34 @@ async def _poll_integration(state: str, verifier: str, job: IntegrationJob) -> N
                     return
                 await auth_svc.set_env_override(
                     job.user_id,
-                    _REGISTRY_BY_ID[job.provider]["env_var"],
+                    _oauth_token_variable(job.provider),
                     token,
                     source="oauth",
                 )
                 refresh = payload.get("refreshToken")
+                if job.provider != "google":
+                    prefix = _oauth_token_variable(job.provider).removesuffix("_TOKEN")
+                    await auth_svc.delete_env_override(
+                        job.user_id, prefix + "_REFRESH_TOKEN"
+                    )
+                    await auth_svc.delete_env_override(
+                        job.user_id, prefix + "_EXPIRES_AT"
+                    )
+                    if isinstance(refresh, str) and refresh:
+                        await auth_svc.set_env_override(
+                            job.user_id,
+                            prefix + "_REFRESH_TOKEN",
+                            refresh,
+                            source="oauth",
+                        )
+                    lifetime = payload.get("expiresIn")
+                    if isinstance(lifetime, (int, float)) and lifetime > 0:
+                        await auth_svc.set_env_override(
+                            job.user_id,
+                            prefix + "_EXPIRES_AT",
+                            str(time.time() + lifetime),
+                            source="oauth",
+                        )
                 if job.provider == "google":
                     if not isinstance(refresh, str) or not refresh:
                         await auth_svc.delete_env_override(
@@ -532,6 +573,14 @@ INTEGRATIONS_REGISTRY: list[Integration] = [
     },
 ]
 
+for _product in oauth_products():
+    if not any(item["id"] == _product["id"] for item in INTEGRATIONS_REGISTRY):
+        INTEGRATIONS_REGISTRY.append(_product)
+
+for _integration in INTEGRATIONS_REGISTRY:
+    if _integration["id"] in _OAUTH_TOKEN_VARIABLES:
+        _integration["kind"] = "hybrid"
+
 # Índice rápido por id
 _REGISTRY_BY_ID: dict[str, Integration] = {i["id"]: i for i in INTEGRATIONS_REGISTRY}
 
@@ -620,10 +669,16 @@ async def list_integrations(request: Request) -> JsonObject:
         # num provider `hybrid` como GitHub — a UI usa isto pra decidir se
         # mostra as ações OAuth (desconectar via /auth/<provider>) em vez do
         # badge/remoção manual genéricos.
-        oauth_connected = any(
-            overrides.get(v) and is_oauth_sourced(overrides, v) for v in env_vars
-        )
         oauth_provider_id = integ.get("parent", integ["id"])
+        oauth_var = (
+            _oauth_token_variable(oauth_provider_id)
+            if oauth_provider_id in _BROKER_PROVIDERS
+            else integ["env_var"]
+        )
+        oauth_connected = bool(
+            overrides.get(oauth_var) and is_oauth_sourced(overrides, oauth_var)
+        )
+        connected = connected or bool(overrides.get(oauth_var))
         items.append(
             {
                 **integ,
@@ -1335,4 +1390,19 @@ async def google_oauth_disconnect(request: Request) -> JsonObject:
         await auth_svc.delete_env_override(user.id, "GOOGLE_TOKEN_EXPIRES_AT")
     except Exception as exc:
         logger.warning("Google disconnect error: %s", exc)
+    return {"status": "disconnected"}
+
+
+@router.delete("/auth/{provider}")
+async def disconnect_integration_oauth(provider: str, request: Request) -> JsonObject:
+    """Remove apenas as credenciais OAuth da integração do usuário."""
+    user = _get_user(request)
+    if provider not in _BROKER_PROVIDERS:
+        raise HTTPException(status_code=404, detail="Integração OAuth desconhecida")
+    from backend.rbac import auth as auth_svc
+
+    token_var = _oauth_token_variable(provider)
+    prefix = token_var.removesuffix("_TOKEN")
+    for key in (token_var, prefix + "_REFRESH_TOKEN", prefix + "_EXPIRES_AT"):
+        await auth_svc.delete_env_override(user.id, key)
     return {"status": "disconnected"}
