@@ -73,5 +73,4 @@ def test_oauth_broker_is_disabled_despite_configured_credentials(
 
     monkeypatch.setenv("VECTORA_NO_SERVICES", "1")
     monkeypatch.setenv("VECTORA_OAUTH_BROKER_URL", "https://example.invalid")
-    monkeypatch.setenv("VECTORA_OAUTH_SECRET", "configured")
-    assert not oauth._broker_enabled()
+    assert oauth._broker_url() == ""

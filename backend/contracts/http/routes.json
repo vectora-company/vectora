@@ -543,6 +543,13 @@
   },
   {
     "methods": [
+      "DELETE"
+    ],
+    "name": "disconnect_integration_oauth_auth__provider__delete",
+    "path": "/auth/{provider}"
+  },
+  {
+    "methods": [
       "GET",
       "POST"
     ],
@@ -1040,6 +1047,20 @@
     ],
     "name": "get_configured_providers_models_providers_get",
     "path": "/models/providers"
+  },
+  {
+    "methods": [
+      "POST"
+    ],
+    "name": "start_integration_oauth_oauth_integrations__provider__start_post",
+    "path": "/oauth/integrations/{provider}/start"
+  },
+  {
+    "methods": [
+      "GET"
+    ],
+    "name": "integration_oauth_status_oauth_integrations__provider__status__state__get",
+    "path": "/oauth/integrations/{provider}/status/{state}"
   },
   {
     "methods": [
