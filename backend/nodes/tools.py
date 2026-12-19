@@ -37,6 +37,9 @@ from backend.tools import (
     extensions as _extensions_module,
 )
 from backend.tools import (
+    figma as _figma_module,
+)
+from backend.tools import (
     fs as _fs_module,
 )
 from backend.tools import (
@@ -277,6 +280,7 @@ asana_list_tasks = _bridge("asana_list_tasks")
 discord_list_guilds = _bridge("discord_list_guilds")
 todoist_list_tasks = _bridge("todoist_list_tasks")
 todoist_list_projects = _bridge("todoist_list_projects")
+figma_read_file = _bridge("figma_read_file")
 linear_list_issues = _bridge("linear_list_issues")
 linear_create_issue = _bridge("linear_create_issue")
 linear_update_issue = _bridge("linear_update_issue")
@@ -712,6 +716,7 @@ for _t in [
     discord_list_guilds,
     todoist_list_tasks,
     todoist_list_projects,
+    figma_read_file,
     linear_list_issues,
     linear_create_issue,
     linear_update_issue,
@@ -813,6 +818,7 @@ CHAT_TOOLS: list[ToolSpec] = [
     discord_list_guilds,
     todoist_list_tasks,
     todoist_list_projects,
+    figma_read_file,
     linear_list_issues,
     linear_create_issue,
     linear_update_issue,
