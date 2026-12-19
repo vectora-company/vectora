@@ -1,5 +1,17 @@
 [
   {
+    "category": "integrations",
+    "description": "Lista as bases disponíveis na conta Airtable conectada.",
+    "destructive": false,
+    "name": "airtable_list_bases",
+    "render_hint": "default",
+    "schema": {
+      "properties": {},
+      "title": "airtable_list_basesArgs",
+      "type": "object"
+    }
+  },
+  {
     "category": "media",
     "description": "Responde uma pergunta sobre o conteúdo de um vídeo em disco.",
     "destructive": false,
@@ -1374,6 +1386,18 @@
         "arguments"
       ],
       "title": "call_mcp_toolArgs",
+      "type": "object"
+    }
+  },
+  {
+    "category": "integrations",
+    "description": "Lista os designs disponíveis na conta Canva conectada.",
+    "destructive": false,
+    "name": "canva_list_designs",
+    "render_hint": "default",
+    "schema": {
+      "properties": {},
+      "title": "canva_list_designsArgs",
       "type": "object"
     }
   },
@@ -3707,6 +3731,45 @@
     }
   },
   {
+    "category": "integrations",
+    "description": "Consulta dados do Google Workspace e canais do YouTube.",
+    "destructive": false,
+    "name": "google_workspace_read",
+    "render_hint": "default",
+    "schema": {
+      "properties": {
+        "resource": {
+          "description": "Tipo de recurso a consultar.",
+          "enum": [
+            "calendar",
+            "document",
+            "spreadsheet",
+            "presentation",
+            "form",
+            "tasklists",
+            "contacts",
+            "courses",
+            "search_sites",
+            "youtube_channels"
+          ],
+          "title": "Resource",
+          "type": "string"
+        },
+        "resource_id": {
+          "default": "",
+          "description": "ID do documento, planilha, apresentação ou formulário.",
+          "title": "Resource Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "resource"
+      ],
+      "title": "google_workspace_readArgs",
+      "type": "object"
+    }
+  },
+  {
     "category": "general",
     "description": "Encontra todos os componentes afetados se o nó consultado mudar.",
     "destructive": false,
@@ -4125,6 +4188,25 @@
         "url"
       ],
       "title": "http_requestArgs",
+      "type": "object"
+    }
+  },
+  {
+    "category": "integrations",
+    "description": "Lista contatos do HubSpot.",
+    "destructive": false,
+    "name": "hubspot_list_contacts",
+    "render_hint": "default",
+    "schema": {
+      "properties": {
+        "limit": {
+          "default": 50,
+          "description": "Número máximo de contatos, até 100.",
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "title": "hubspot_list_contactsArgs",
       "type": "object"
     }
   },
@@ -4786,6 +4868,56 @@
         "action"
       ],
       "title": "manage_retrieverArgs",
+      "type": "object"
+    }
+  },
+  {
+    "category": "integrations",
+    "description": "Lista as planilhas de uma pasta de trabalho Excel no OneDrive.",
+    "destructive": false,
+    "name": "microsoft_excel_read",
+    "render_hint": "default",
+    "schema": {
+      "properties": {
+        "item_id": {
+          "description": "ID do arquivo no OneDrive.",
+          "title": "Item Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "item_id"
+      ],
+      "title": "microsoft_excel_readArgs",
+      "type": "object"
+    }
+  },
+  {
+    "category": "integrations",
+    "description": "Lista dados autorizados no Microsoft Graph.",
+    "destructive": false,
+    "name": "microsoft_graph_read",
+    "render_hint": "default",
+    "schema": {
+      "properties": {
+        "resource": {
+          "description": "Tipo de recurso a consultar.",
+          "enum": [
+            "mail",
+            "calendar",
+            "files",
+            "sites",
+            "tasklists",
+            "teams"
+          ],
+          "title": "Resource",
+          "type": "string"
+        }
+      },
+      "required": [
+        "resource"
+      ],
+      "title": "microsoft_graph_readArgs",
       "type": "object"
     }
   },
@@ -5550,6 +5682,25 @@
         "message"
       ],
       "title": "slack_sendArgs",
+      "type": "object"
+    }
+  },
+  {
+    "category": "integrations",
+    "description": "Lista playlists do usuário Spotify.",
+    "destructive": false,
+    "name": "spotify_list_playlists",
+    "render_hint": "default",
+    "schema": {
+      "properties": {
+        "limit": {
+          "default": 20,
+          "description": "Número máximo de playlists, entre 1 e 50.",
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "title": "spotify_list_playlistsArgs",
       "type": "object"
     }
   },
