@@ -1644,6 +1644,25 @@
     }
   },
   {
+    "category": "integrations",
+    "description": "Lista servidores Discord da conta conectada.",
+    "destructive": false,
+    "name": "discord_list_guilds",
+    "render_hint": "default",
+    "schema": {
+      "properties": {
+        "limit": {
+          "default": 50,
+          "description": "Número máximo de servidores, até 200.",
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "title": "discord_list_guildsArgs",
+      "type": "object"
+    }
+  },
+  {
     "category": "rag",
     "description": "Enfileira documento para embedding assíncrono (fire-and-forget).",
     "destructive": false,
