@@ -1817,6 +1817,33 @@
     }
   },
   {
+    "category": "integrations",
+    "description": "Lê a estrutura de um arquivo Figma pela chave do arquivo.",
+    "destructive": false,
+    "name": "figma_read_file",
+    "render_hint": "default",
+    "schema": {
+      "properties": {
+        "depth": {
+          "default": 2,
+          "description": "Profundidade da estrutura, de 1 a 5.",
+          "title": "Depth",
+          "type": "integer"
+        },
+        "file_key": {
+          "description": "Chave presente na URL do arquivo Figma.",
+          "title": "File Key",
+          "type": "string"
+        }
+      },
+      "required": [
+        "file_key"
+      ],
+      "title": "figma_read_fileArgs",
+      "type": "object"
+    }
+  },
+  {
     "category": "filesystem",
     "description": "Cria um diretório dentro do workspace confiável.",
     "destructive": true,
