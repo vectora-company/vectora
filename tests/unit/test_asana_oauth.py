@@ -7,8 +7,30 @@ from unittest.mock import AsyncMock
 import httpx
 import pytest
 
+from backend.api.handlers.oauth import _verify_apikey
 from backend.tools import asana
 from backend.tools.context import ToolContext
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("status", [200, 403])
+async def test_verifica_asana_com_escopo_de_projetos(
+    monkeypatch: pytest.MonkeyPatch, status: int
+) -> None:
+    def respond(request: httpx.Request) -> httpx.Response:
+        assert request.url.path == "/api/1.0/projects"
+        assert request.url.params["limit"] == "1"
+        assert request.headers["Authorization"] == "Bearer private"
+        return httpx.Response(status, json={"data": []})
+
+    client = httpx.AsyncClient
+    monkeypatch.setattr(
+        httpx,
+        "AsyncClient",
+        lambda **kw: client(transport=httpx.MockTransport(respond), **kw),
+    )
+    ok, _ = await _verify_apikey("asana", "private")
+    assert ok is (status == 200)
 
 
 @pytest.mark.asyncio

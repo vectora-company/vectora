@@ -868,6 +868,16 @@ async def _verify_apikey(integration_id: str, token: str) -> tuple[bool, str]:  
                 return True, f"Conectado como {name}"
             return False, f"Linear retornou {r.status_code}"
 
+        if integration_id == "asana":
+            r = await client.get(
+                "https://app.asana.com/api/1.0/projects",
+                params={"limit": 1},
+                headers={"Authorization": f"Bearer {token}"},
+            )
+            if r.status_code == 200:
+                return True, "Conexão Asana válida"
+            return False, f"Asana retornou {r.status_code}"
+
         if integration_id == "notion":
             r = await client.get(
                 "https://api.notion.com/v1/users/me",
