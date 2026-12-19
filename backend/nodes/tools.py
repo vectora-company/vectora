@@ -31,6 +31,9 @@ from backend.tools import (
     context_graph as _context_graph_module,
 )
 from backend.tools import (
+    discord as _discord_module,
+)
+from backend.tools import (
     extensions as _extensions_module,
 )
 from backend.tools import (
@@ -268,6 +271,7 @@ notion_read_page = _bridge("notion_read_page")
 notion_create_page = _bridge("notion_create_page")
 asana_list_projects = _bridge("asana_list_projects")
 asana_list_tasks = _bridge("asana_list_tasks")
+discord_list_guilds = _bridge("discord_list_guilds")
 linear_list_issues = _bridge("linear_list_issues")
 linear_create_issue = _bridge("linear_create_issue")
 linear_update_issue = _bridge("linear_update_issue")
@@ -700,6 +704,7 @@ for _t in [
     slack_read,
     asana_list_projects,
     asana_list_tasks,
+    discord_list_guilds,
     linear_list_issues,
     linear_create_issue,
     linear_update_issue,
@@ -798,6 +803,7 @@ CHAT_TOOLS: list[ToolSpec] = [
     slack_read,
     asana_list_projects,
     asana_list_tasks,
+    discord_list_guilds,
     linear_list_issues,
     linear_create_issue,
     linear_update_issue,
