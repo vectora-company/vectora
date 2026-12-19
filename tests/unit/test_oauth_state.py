@@ -17,8 +17,8 @@ from backend.services import oauth_state
 
 
 @pytest.fixture(autouse=True)
-def _clean_state() -> None:
-    oauth_state._pending.clear()
+def _clean_state(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(oauth_state, "_states", None)
 
 
 def test_state_is_random_and_not_derived_from_the_user() -> None:
@@ -33,7 +33,7 @@ def test_state_is_random_and_not_derived_from_the_user() -> None:
 def test_challenge_is_the_s256_of_the_stored_verifier() -> None:
     state, challenge = oauth_state.begin("user-1", "gitlab")
 
-    verifier = oauth_state._pending[state].code_verifier
+    verifier = oauth_state.consume(state, "gitlab").code_verifier
     expected = (
         base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest())
         .rstrip(b"=")
@@ -72,10 +72,11 @@ def test_consume_rejects_expired_state() -> None:
 
 
 def test_pending_transactions_are_bounded() -> None:
-    for _ in range(oauth_state._MAX_PENDING + 20):
-        oauth_state.begin("user-1", "github")
-
-    assert len(oauth_state._pending) == oauth_state._MAX_PENDING
+    first, _ = oauth_state.begin("user-1", "github", now=1000.0)
+    for index in range(oauth_state._MAX_PENDING):
+        oauth_state.begin("user-1", "github", now=1001.0 + index / 1000)
+    with pytest.raises(oauth_state.OAuthStateError):
+        oauth_state.consume(first, "github", now=1003.0)
 
 
 @pytest.fixture
@@ -145,14 +146,19 @@ def test_token_exchange_sends_the_pkce_verifier(client: TestClient) -> None:
         context.__aexit__ = AsyncMock(return_value=False)
         context.post = AsyncMock(return_value=ok)
         http.return_value = context
-        state, _ = oauth_state.begin("user-123", "github")
-        verifier = oauth_state._pending[state].code_verifier
+        state, challenge = oauth_state.begin("user-123", "github")
 
         client.get(f"/auth/github/callback?code=a&state={state}")
 
     assert context.post.await_args is not None
     assert save.await_args is not None
-    assert context.post.await_args.kwargs["json"]["code_verifier"] == verifier
+    verifier = context.post.await_args.kwargs["json"]["code_verifier"]
+    actual = (
+        base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest())
+        .rstrip(b"=")
+        .decode()
+    )
+    assert actual == challenge
     assert save.await_args.args[0] == "user-123"
 
 
