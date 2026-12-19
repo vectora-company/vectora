@@ -113,6 +113,9 @@ from backend.tools import (
     thinking as _thinking_module,
 )
 from backend.tools import (
+    todoist as _todoist_module,
+)
+from backend.tools import (
     web as _web_module,
 )
 from backend.tools import (
@@ -272,6 +275,8 @@ notion_create_page = _bridge("notion_create_page")
 asana_list_projects = _bridge("asana_list_projects")
 asana_list_tasks = _bridge("asana_list_tasks")
 discord_list_guilds = _bridge("discord_list_guilds")
+todoist_list_tasks = _bridge("todoist_list_tasks")
+todoist_list_projects = _bridge("todoist_list_projects")
 linear_list_issues = _bridge("linear_list_issues")
 linear_create_issue = _bridge("linear_create_issue")
 linear_update_issue = _bridge("linear_update_issue")
@@ -705,6 +710,8 @@ for _t in [
     asana_list_projects,
     asana_list_tasks,
     discord_list_guilds,
+    todoist_list_tasks,
+    todoist_list_projects,
     linear_list_issues,
     linear_create_issue,
     linear_update_issue,
@@ -804,6 +811,8 @@ CHAT_TOOLS: list[ToolSpec] = [
     asana_list_projects,
     asana_list_tasks,
     discord_list_guilds,
+    todoist_list_tasks,
+    todoist_list_projects,
     linear_list_issues,
     linear_create_issue,
     linear_update_issue,

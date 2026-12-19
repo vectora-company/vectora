@@ -5756,6 +5756,44 @@
     }
   },
   {
+    "category": "integrations",
+    "description": "Lista projetos do Todoist.",
+    "destructive": false,
+    "name": "todoist_list_projects",
+    "render_hint": "default",
+    "schema": {
+      "properties": {
+        "limit": {
+          "default": 50,
+          "description": "Número máximo de projetos, até 200.",
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "title": "todoist_list_projectsArgs",
+      "type": "object"
+    }
+  },
+  {
+    "category": "integrations",
+    "description": "Lista tarefas ativas do Todoist.",
+    "destructive": false,
+    "name": "todoist_list_tasks",
+    "render_hint": "default",
+    "schema": {
+      "properties": {
+        "limit": {
+          "default": 50,
+          "description": "Número máximo de tarefas, até 200.",
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "title": "todoist_list_tasksArgs",
+      "type": "object"
+    }
+  },
+  {
     "category": "workspace",
     "description": "Liga ou desliga uma tarefa em segundo plano já existente, sem apagá-la.",
     "destructive": false,
