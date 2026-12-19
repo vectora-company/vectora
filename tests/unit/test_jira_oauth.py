@@ -46,7 +46,7 @@ async def test_jira_oauth_seleciona_site_sem_enviar_token_ao_dominio_configurado
     monkeypatch.setattr(
         httpx, "AsyncClient", lambda **kw: client(transport=transport, **kw)
     )
-    ctx = cast(ToolContext, SimpleNamespace(user_id="alice", _extra={}))
+    ctx = cast("ToolContext", SimpleNamespace(user_id="alice", _extra={}))
     url, headers = await jira._auth(ctx)
     assert url == "https://api.atlassian.com/ex/jira/cloud-id"
     assert headers["Authorization"] == "Bearer token"
@@ -76,4 +76,6 @@ async def test_jira_oauth_recusa_sites_ambiguos(
         httpx, "AsyncClient", lambda **kw: client(transport=transport, **kw)
     )
     with pytest.raises(RuntimeError, match="JIRA_BASE_URL"):
-        await jira._auth(cast(ToolContext, SimpleNamespace(user_id="alice", _extra={})))
+        await jira._auth(
+            cast("ToolContext", SimpleNamespace(user_id="alice", _extra={}))
+        )

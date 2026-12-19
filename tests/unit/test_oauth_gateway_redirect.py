@@ -193,7 +193,7 @@ async def test_resultado_salva_apenas_no_usuario_que_iniciou(
     monkeypatch.delenv("VECTORA_NO_SERVICES", raising=False)
     monkeypatch.setenv("VECTORA_OAUTH_BROKER_URL", "https://services.example")
     save = AsyncMock()
-    monkeypatch.setattr(auth, "set_env_override", save)
+    monkeypatch.setattr(auth, "update_env_overrides", save)
     transport = httpx.MockTransport(
         lambda _request: httpx.Response(
             200,
@@ -211,5 +211,12 @@ async def test_resultado_salva_apenas_no_usuario_que_iniciou(
     job = oauth.IntegrationJob("local", "google", time.monotonic() + 10)
     await oauth._poll_integration("a" * 64, "v" * 43, job)
     assert job.status == "connected"
-    assert save.await_args_list[0].args == ("local", "GOOGLE_ACCESS_TOKEN", "access")
-    assert save.await_args_list[1].args == ("local", "GOOGLE_REFRESH_TOKEN", "refresh")
+    save.assert_awaited_once_with(
+        "local",
+        {
+            "GOOGLE_ACCESS_TOKEN": "access",
+            "GOOGLE_REFRESH_TOKEN": "refresh",
+            "GOOGLE_TOKEN_EXPIRES_AT": None,
+        },
+        source="oauth",
+    )

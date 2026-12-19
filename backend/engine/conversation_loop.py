@@ -1038,7 +1038,7 @@ async def _report_media_routing(
 
 
 @_record_turn_telemetry
-async def run_conversation(  # noqa: PLR0911
+async def run_conversation(
     *,
     session_store: SessionStore,
     chat_client: ChatClient,

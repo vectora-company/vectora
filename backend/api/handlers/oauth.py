@@ -140,7 +140,7 @@ async def _broker_providers() -> set[str]:
 async def _poll_integration(state: str, verifier: str, job: IntegrationJob) -> None:
     import httpx
 
-    from backend.rbac import auth as auth_svc
+    from backend.services.oauth_credentials import save_oauth_tokens
 
     try:
         async with httpx.AsyncClient(timeout=10) as client:
@@ -168,56 +168,15 @@ async def _poll_integration(state: str, verifier: str, job: IntegrationJob) -> N
                 ):
                     job.status = "error"
                     return
-                await auth_svc.set_env_override(
+                refresh = payload.get("refreshToken")
+                lifetime = payload.get("expiresIn")
+                await save_oauth_tokens(
                     job.user_id,
                     _oauth_token_variable(job.provider),
                     token,
-                    source="oauth",
+                    refresh if isinstance(refresh, str) else None,
+                    lifetime if isinstance(lifetime, (int, float)) else None,
                 )
-                refresh = payload.get("refreshToken")
-                if job.provider != "google":
-                    prefix = _oauth_token_variable(job.provider).removesuffix("_TOKEN")
-                    await auth_svc.delete_env_override(
-                        job.user_id, prefix + "_REFRESH_TOKEN"
-                    )
-                    await auth_svc.delete_env_override(
-                        job.user_id, prefix + "_EXPIRES_AT"
-                    )
-                    if isinstance(refresh, str) and refresh:
-                        await auth_svc.set_env_override(
-                            job.user_id,
-                            prefix + "_REFRESH_TOKEN",
-                            refresh,
-                            source="oauth",
-                        )
-                    lifetime = payload.get("expiresIn")
-                    if isinstance(lifetime, (int, float)) and lifetime > 0:
-                        await auth_svc.set_env_override(
-                            job.user_id,
-                            prefix + "_EXPIRES_AT",
-                            str(time.time() + lifetime),
-                            source="oauth",
-                        )
-                if job.provider == "google":
-                    if not isinstance(refresh, str) or not refresh:
-                        await auth_svc.delete_env_override(
-                            job.user_id, "GOOGLE_REFRESH_TOKEN"
-                        )
-                    await auth_svc.delete_env_override(
-                        job.user_id, "GOOGLE_TOKEN_EXPIRES_AT"
-                    )
-                    lifetime = payload.get("expiresIn")
-                    if isinstance(lifetime, (int, float)) and lifetime > 0:
-                        await auth_svc.set_env_override(
-                            job.user_id,
-                            "GOOGLE_TOKEN_EXPIRES_AT",
-                            str(time.time() + lifetime),
-                            source="oauth",
-                        )
-                if job.provider == "google" and isinstance(refresh, str) and refresh:
-                    await auth_svc.set_env_override(
-                        job.user_id, "GOOGLE_REFRESH_TOKEN", refresh, source="oauth"
-                    )
                 job.status = "connected"
                 return
         job.status = "expired"
@@ -1331,18 +1290,16 @@ async def google_oauth_callback(
         return RedirectResponse(url="/?oauth_error=google_no_token", status_code=302)
 
     try:
-        from backend.rbac import auth as auth_svc
+        from backend.services.oauth_credentials import save_oauth_tokens
 
-        await auth_svc.set_env_override(
-            transaction.user_id, "GOOGLE_ACCESS_TOKEN", access_token, source="oauth"
+        lifetime = data.get("expires_in")
+        await save_oauth_tokens(
+            transaction.user_id,
+            "GOOGLE_ACCESS_TOKEN",
+            access_token,
+            refresh_token or None,
+            lifetime if isinstance(lifetime, (int, float)) else None,
         )
-        if refresh_token:
-            await auth_svc.set_env_override(
-                transaction.user_id,
-                "GOOGLE_REFRESH_TOKEN",
-                refresh_token,
-                source="oauth",
-            )
         logger.info("Google OAuth: token salvo para user_id=%s", transaction.user_id)
     except Exception as exc:
         logger.exception("Google OAuth: falha ao salvar token: %s", exc)
@@ -1359,11 +1316,11 @@ async def google_oauth_status(request: Request) -> JsonObject:
         from backend.rbac import auth as auth_svc
 
         overrides = await auth_svc.get_env_overrides(user.id)
-        token = overrides.get("GOOGLE_ACCESS_TOKEN") or os.environ.get(
-            "GOOGLE_ACCESS_TOKEN", ""
-        )
+        token = overrides.get("GOOGLE_ACCESS_TOKEN", "")
+        if not token and user.id == "local":
+            token = os.environ.get("GOOGLE_ACCESS_TOKEN", "")
     except Exception:
-        token = os.environ.get("GOOGLE_ACCESS_TOKEN", "")
+        return {"connected": False, "email": None}
 
     if not token:
         return {"connected": False, "email": None}
@@ -1392,16 +1349,7 @@ async def google_oauth_status(request: Request) -> JsonObject:
 @router.delete("/auth/google")
 async def google_oauth_disconnect(request: Request) -> JsonObject:
     """Executa a operação google oauth disconnect."""
-    user = _get_user(request)
-    try:
-        from backend.rbac import auth as auth_svc
-
-        await auth_svc.delete_env_override(user.id, "GOOGLE_ACCESS_TOKEN")
-        await auth_svc.delete_env_override(user.id, "GOOGLE_REFRESH_TOKEN")
-        await auth_svc.delete_env_override(user.id, "GOOGLE_TOKEN_EXPIRES_AT")
-    except Exception as exc:
-        logger.warning("Google disconnect error: %s", exc)
-    return {"status": "disconnected"}
+    return await disconnect_integration_oauth("google", request)
 
 
 @router.delete("/auth/{provider}")
@@ -1411,9 +1359,11 @@ async def disconnect_integration_oauth(provider: str, request: Request) -> JsonO
     if provider not in _BROKER_PROVIDERS:
         raise HTTPException(status_code=404, detail="Integração OAuth desconhecida")
     from backend.rbac import auth as auth_svc
+    from backend.services.oauth_credentials import token_metadata_keys
 
     token_var = _oauth_token_variable(provider)
-    prefix = token_var.removesuffix("_TOKEN")
-    for key in (token_var, prefix + "_REFRESH_TOKEN", prefix + "_EXPIRES_AT"):
-        await auth_svc.delete_env_override(user.id, key)
+    refresh_key, expiry_key = token_metadata_keys(token_var)
+    await auth_svc.update_env_overrides(
+        user.id, {token_var: None, refresh_key: None, expiry_key: None}
+    )
     return {"status": "disconnected"}

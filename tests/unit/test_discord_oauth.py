@@ -15,7 +15,7 @@ from backend.tools.context import ToolContext
 async def test_lista_servidores_com_token_individual(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    ctx = cast(ToolContext, SimpleNamespace(user_id="alice"))
+    ctx = cast("ToolContext", SimpleNamespace(user_id="alice"))
     token = AsyncMock(return_value=("private", True))
     monkeypatch.setattr(discord, "integration_token", token)
 

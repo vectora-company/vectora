@@ -37,7 +37,7 @@ async def test_verifica_asana_com_escopo_de_projetos(
 async def test_lista_projetos_com_token_do_usuario(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    ctx = cast(ToolContext, SimpleNamespace(user_id="alice"))
+    ctx = cast("ToolContext", SimpleNamespace(user_id="alice"))
     token = AsyncMock(return_value=("private", True))
     monkeypatch.setattr(asana, "integration_token", token)
 

@@ -952,61 +952,45 @@ async def set_env_override(
     escrita manual (`POST /auth/envs`, que aceita qualquer nome de chave)
     poderia forjar `__oauth_source__:GITHUB_TOKEN` e, se `GITHUB_TOKEN` já
     existisse, fazer `is_oauth_sourced` mentir que veio de OAuth."""
-    if key.startswith(_OAUTH_SOURCE_PREFIX):
-        msg = f"chave reservada, não pode ser setada diretamente: {key!r}"
-        raise ValueError(msg)
+    await update_env_overrides(user_id, {key: value}, source=source)
+
+
+async def update_env_overrides(
+    user_id: str, changes: dict[str, str | None], *, source: str = "manual"
+) -> None:
+    """Atualiza valores e sua origem em uma única operação no banco."""
+    if any(key.startswith(_OAUTH_SOURCE_PREFIX) for key in changes):
+        raise ValueError("chave reservada")
+    patch: dict[str, str | None] = dict(changes)
+    for key, value in changes.items():
+        patch[_OAUTH_SOURCE_PREFIX + key] = (
+            "1" if value is not None and source == "oauth" else None
+        )
     if user_id == "local":
         from backend.workspace.runtime_settings import runtime_settings
 
         overrides = _local_env_overrides()
-        overrides[key] = value
-        _apply_oauth_source(overrides, key, source)
+        for key, value in patch.items():
+            if value is None:
+                overrides.pop(key, None)
+            else:
+                overrides[key] = value
         runtime_settings.set(_LOCAL_ENV_OVERRIDES_KEY, {**overrides})
         return
 
     import json
 
-    overrides = await get_env_overrides(user_id)
-    overrides[key] = value
-    _apply_oauth_source(overrides, key, source)
     db = await _get_db()
     await db.execute(
-        "UPDATE users SET env_overrides_json = ? WHERE id = ?",
-        (json.dumps(overrides), user_id),
+        "UPDATE users SET env_overrides_json = json_patch(COALESCE(env_overrides_json, '{}'), ?) WHERE id = ?",
+        (json.dumps(patch), user_id),
     )
     await db.commit()
-
-
-def _apply_oauth_source(overrides: dict[str, str], key: str, source: str) -> None:
-    shadow_key = _OAUTH_SOURCE_PREFIX + key
-    if source == "oauth":
-        overrides[shadow_key] = "1"
-    else:
-        overrides.pop(shadow_key, None)
 
 
 async def delete_env_override(user_id: str, key: str) -> None:
     """Remove um env override do usuário."""
-    if user_id == "local":
-        from backend.workspace.runtime_settings import runtime_settings
-
-        overrides = _local_env_overrides()
-        overrides.pop(key, None)
-        overrides.pop(_OAUTH_SOURCE_PREFIX + key, None)
-        runtime_settings.set(_LOCAL_ENV_OVERRIDES_KEY, {**overrides})
-        return
-
-    import json
-
-    overrides = await get_env_overrides(user_id)
-    overrides.pop(key, None)
-    overrides.pop(_OAUTH_SOURCE_PREFIX + key, None)
-    db = await _get_db()
-    await db.execute(
-        "UPDATE users SET env_overrides_json = ? WHERE id = ?",
-        (json.dumps(overrides), user_id),
-    )
-    await db.commit()
+    await update_env_overrides(user_id, {key: None})
 
 
 def is_oauth_sourced(overrides: dict[str, str], key: str) -> bool:

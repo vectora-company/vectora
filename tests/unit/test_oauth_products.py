@@ -33,18 +33,22 @@ async def test_desconectar_slack_preserva_token_do_bot(
     from backend.rbac import auth
 
     delete = AsyncMock()
-    monkeypatch.setattr(auth, "delete_env_override", delete)
+    monkeypatch.setattr(auth, "update_env_overrides", delete)
     request = cast(
-        Request, SimpleNamespace(state=SimpleNamespace(user=SimpleNamespace(id="user")))
+        "Request",
+        SimpleNamespace(state=SimpleNamespace(user=SimpleNamespace(id="user"))),
     )
     assert await oauth.disconnect_integration_oauth("slack", request) == {
         "status": "disconnected"
     }
-    assert [call.args[1] for call in delete.await_args_list] == [
-        "SLACK_USER_TOKEN",
-        "SLACK_USER_REFRESH_TOKEN",
-        "SLACK_USER_EXPIRES_AT",
-    ]
+    delete.assert_awaited_once_with(
+        "user",
+        {
+            "SLACK_USER_TOKEN": None,
+            "SLACK_USER_REFRESH_TOKEN": None,
+            "SLACK_USER_EXPIRES_AT": None,
+        },
+    )
     with pytest.raises(HTTPException) as error:
         await oauth.disconnect_integration_oauth("unknown", request)
     assert error.value.status_code == 404
@@ -64,8 +68,8 @@ async def test_token_oauth_isola_usuarios_e_preserva_chave_manual(
         )
 
     monkeypatch.setattr(auth, "get_env_overrides", values)
-    alice = cast(ToolContext, SimpleNamespace(user_id="alice", _extra={}))
-    bob = cast(ToolContext, SimpleNamespace(user_id="bob", _extra={}))
+    alice = cast("ToolContext", SimpleNamespace(user_id="alice", _extra={}))
+    bob = cast("ToolContext", SimpleNamespace(user_id="bob", _extra={}))
     assert await integration_token(
         alice, "linear", "LINEAR_OAUTH_TOKEN", "LINEAR_API_KEY"
     ) == ("oauth", True)
@@ -96,7 +100,7 @@ async def test_renova_token_expirado_sem_expor_segredos(
         ),
     )
     save = AsyncMock()
-    monkeypatch.setattr(auth, "set_env_override", save)
+    monkeypatch.setattr(auth, "update_env_overrides", save)
     transport = httpx.MockTransport(
         lambda request: httpx.Response(
             200,
@@ -107,11 +111,11 @@ async def test_renova_token_expirado_sem_expor_segredos(
     monkeypatch.setattr(
         httpx, "AsyncClient", lambda **kw: client(transport=transport, **kw)
     )
-    ctx = cast(ToolContext, SimpleNamespace(user_id="alice", _extra={}))
+    ctx = cast("ToolContext", SimpleNamespace(user_id="alice", _extra={}))
     assert await integration_token(
         ctx, "linear", "LINEAR_OAUTH_TOKEN", "LINEAR_API_KEY"
     ) == ("new", True)
-    assert any(
-        call.args[1:3] == ("LINEAR_OAUTH_REFRESH_TOKEN", "rotated")
-        for call in save.await_args_list
-    )
+    save.assert_awaited_once()
+    assert save.await_args is not None
+    assert save.await_args.args[0] == "alice"
+    assert save.await_args.args[1]["LINEAR_OAUTH_REFRESH_TOKEN"] == "rotated"

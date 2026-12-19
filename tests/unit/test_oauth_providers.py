@@ -49,6 +49,7 @@ def _begin_state(provider: str) -> str:
 def allow_legacy_local_oauth(monkeypatch: pytest.MonkeyPatch) -> None:
     """Keep provider unit tests focused on local compatibility handlers."""
     monkeypatch.setenv("VECTORA_ALLOW_LOCAL_OAUTH_FALLBACK", "1")
+    monkeypatch.setenv("VECTORA_NO_SERVICES", "1")
 
 
 # ---------------------------------------------------------------------------
@@ -149,7 +150,7 @@ class TestGoogleOAuth:
             r = client.get("/auth/google/callback")
         assert r.status_code == 400
 
-    @patch("backend.rbac.auth.set_env_override", new_callable=AsyncMock)
+    @patch("backend.rbac.auth.update_env_overrides", new_callable=AsyncMock)
     def test_callback_salva_access_e_refresh(
         self, mock_set: AsyncMock, client: TestClient
     ) -> None:
@@ -188,13 +189,13 @@ class TestGoogleOAuth:
             r = client.get("/auth/google/status")
         assert r.json()["connected"] is False
 
-    @patch("backend.rbac.auth.delete_env_override", new_callable=AsyncMock)
+    @patch("backend.rbac.auth.update_env_overrides", new_callable=AsyncMock)
     def test_disconnect_remove_ambos_tokens(
         self, mock_del: AsyncMock, client: TestClient
     ) -> None:
         r = client.request("DELETE", "/auth/google")
         assert r.status_code == 200
-        assert mock_del.await_count == 2  # access + refresh
+        assert mock_del.await_count == 1
 
 
 # ---------------------------------------------------------------------------
@@ -231,17 +232,12 @@ class TestIntegrationsRegistry:
         for integ in INTEGRATIONS_REGISTRY:
             assert "env_var" in integ, f"{integ['id']} sem env_var"
 
-    def test_oauth_providers_tem_scopes(self) -> None:
-        from backend.api.handlers.oauth import INTEGRATIONS_REGISTRY
+    def test_oauth_providers_tem_contrato_no_broker(self) -> None:
+        from backend.api.handlers.oauth import _BROKER_PROVIDERS, INTEGRATIONS_REGISTRY
 
-        # Deriva do próprio `kind` em vez de uma lista fixa de ids: quando uma
-        # integração deixa de ser OAuth (Slack virou Socket Mode com token
-        # colado), a lista fixa passa a exigir scopes de quem não tem mais.
         for integ in INTEGRATIONS_REGISTRY:
             if integ["kind"] in ("oauth", "hybrid"):
-                assert integ.get("oauth_scopes") or integ.get("parent"), (
-                    f"{integ['id']} oauth sem oauth_scopes nem parent"
-                )
+                assert integ.get("parent", integ["id"]) in _BROKER_PROVIDERS
 
         # Erro/borda: integração `apikey` não pode carregar `oauth_scopes` —
         # seria configuração morta induzindo a UI a oferecer botão de OAuth.

@@ -12,9 +12,7 @@ from backend.services.google_oauth import google_access_token
 
 @pytest.mark.asyncio
 async def test_uses_only_current_users_token() -> None:
-    with patch(
-        "backend.services.google_oauth.auth.get_env_overrides", new_callable=AsyncMock
-    ) as read:
+    with patch("backend.rbac.auth.get_env_overrides", new_callable=AsyncMock) as read:
         read.return_value = {
             "GOOGLE_ACCESS_TOKEN": "alice",
             "GOOGLE_TOKEN_EXPIRES_AT": str(time.time() + 3600),
@@ -40,7 +38,7 @@ async def test_expired_token_is_renewed_for_same_user() -> None:
     context.__aexit__ = AsyncMock(return_value=False)
     with (
         patch(
-            "backend.services.google_oauth.auth.get_env_overrides",
+            "backend.rbac.auth.get_env_overrides",
             new_callable=AsyncMock,
             return_value={
                 "GOOGLE_ACCESS_TOKEN": "old",
@@ -49,14 +47,17 @@ async def test_expired_token_is_renewed_for_same_user() -> None:
             },
         ),
         patch(
-            "backend.services.google_oauth.auth.set_env_override",
+            "backend.rbac.auth.update_env_overrides",
             new_callable=AsyncMock,
         ) as write,
-        patch("backend.services.google_oauth.services_enabled", return_value=True),
+        patch("backend.services.oauth_credentials.services_enabled", return_value=True),
         patch("httpx.AsyncClient", return_value=context),
     ):
         assert await google_access_token("alice") == "new"
-    assert all(call.args[0] == "alice" for call in write.await_args_list)
+    write.assert_awaited_once()
+    assert write.await_args is not None
+    assert write.await_args.args[0] == "alice"
+    assert write.await_args.args[1]["GOOGLE_REFRESH_TOKEN"] == "rotated"
     client.post.assert_awaited_once()
     assert client.post.await_args is not None
     assert client.post.await_args.kwargs["json"] == {"refreshToken": "refresh"}
@@ -68,7 +69,7 @@ async def test_authenticated_user_never_falls_back_to_global_token(
 ) -> None:
     monkeypatch.setenv("GOOGLE_ACCESS_TOKEN", "global")
     with patch(
-        "backend.services.google_oauth.auth.get_env_overrides",
+        "backend.rbac.auth.get_env_overrides",
         new_callable=AsyncMock,
         return_value={},
     ):
