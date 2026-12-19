@@ -13,6 +13,9 @@ a lista canônica consumida pelo agente principal.
 from __future__ import annotations
 
 from backend.tools import (
+    asana as _asana_module,
+)
+from backend.tools import (
     background as _background_module,
 )
 from backend.tools import (
@@ -263,6 +266,8 @@ slack_read = _bridge("slack_read")
 notion_search = _bridge("notion_search")
 notion_read_page = _bridge("notion_read_page")
 notion_create_page = _bridge("notion_create_page")
+asana_list_projects = _bridge("asana_list_projects")
+asana_list_tasks = _bridge("asana_list_tasks")
 linear_list_issues = _bridge("linear_list_issues")
 linear_create_issue = _bridge("linear_create_issue")
 linear_update_issue = _bridge("linear_update_issue")
@@ -693,6 +698,8 @@ for _t in [
     slack_send,
     slack_list_channels,
     slack_read,
+    asana_list_projects,
+    asana_list_tasks,
     linear_list_issues,
     linear_create_issue,
     linear_update_issue,
@@ -789,6 +796,8 @@ CHAT_TOOLS: list[ToolSpec] = [
     slack_send,
     slack_list_channels,
     slack_read,
+    asana_list_projects,
+    asana_list_tasks,
     linear_list_issues,
     linear_create_issue,
     linear_update_issue,

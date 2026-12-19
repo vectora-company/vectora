@@ -54,6 +54,60 @@
     }
   },
   {
+    "category": "integrations",
+    "description": "Lista projetos de um workspace Asana.",
+    "destructive": false,
+    "name": "asana_list_projects",
+    "render_hint": "default",
+    "schema": {
+      "properties": {
+        "limit": {
+          "default": 20,
+          "description": "Número máximo de projetos, até 100.",
+          "title": "Limit",
+          "type": "integer"
+        },
+        "workspace_id": {
+          "description": "Identificador do workspace.",
+          "title": "Workspace Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "workspace_id"
+      ],
+      "title": "asana_list_projectsArgs",
+      "type": "object"
+    }
+  },
+  {
+    "category": "integrations",
+    "description": "Lista tarefas de um projeto Asana.",
+    "destructive": false,
+    "name": "asana_list_tasks",
+    "render_hint": "default",
+    "schema": {
+      "properties": {
+        "limit": {
+          "default": 20,
+          "description": "Número máximo de tarefas, até 100.",
+          "title": "Limit",
+          "type": "integer"
+        },
+        "project_id": {
+          "description": "Identificador do projeto.",
+          "title": "Project Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project_id"
+      ],
+      "title": "asana_list_tasksArgs",
+      "type": "object"
+    }
+  },
+  {
     "category": "interaction",
     "description": "Solicita ao usuário uma escolha ou resposta livre, sem duplicar pedidos.",
     "destructive": false,

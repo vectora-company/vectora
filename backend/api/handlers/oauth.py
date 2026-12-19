@@ -70,6 +70,7 @@ _OAUTH_TOKEN_VARIABLES = {
     "slack": "SLACK_USER_TOKEN",
     "discord": "DISCORD_OAUTH_TOKEN",
     "linear": "LINEAR_OAUTH_TOKEN",
+    "asana": "ASANA_OAUTH_TOKEN",
     "jira": "JIRA_OAUTH_TOKEN",
     "notion": "NOTION_OAUTH_TOKEN",
 }
