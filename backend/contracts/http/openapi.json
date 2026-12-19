@@ -19915,6 +19915,49 @@
         ]
       }
     },
+    "/auth/{provider}": {
+      "delete": {
+        "description": "Remove apenas as credenciais OAuth da integração do usuário.",
+        "operationId": "disconnect_integration_oauth_auth__provider__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "provider",
+            "required": true,
+            "schema": {
+              "title": "Provider",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JsonObject-Output"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Disconnect Integration Oauth",
+        "tags": [
+          "oauth"
+        ]
+      }
+    },
     "/boards": {
       "get": {
         "description": "Executa a operação get boards.",

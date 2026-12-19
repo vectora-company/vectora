@@ -6,8 +6,9 @@ Requer NOTION_API_KEY no ambiente.
 from __future__ import annotations
 
 import logging
-import os
 
+from backend.services.oauth_credentials import integration_token
+from backend.tools.context import ToolContext
 from backend.tools.registry import ToolExtras, vtool
 from backend.vtypes.contracts import (
     JsonObject,
@@ -22,8 +23,10 @@ _NOTION_BASE = "https://api.notion.com/v1"
 _NOTION_VERSION = "2022-06-28"
 
 
-def _headers() -> dict[str, str]:
-    key = os.environ.get("NOTION_API_KEY", "")
+async def _headers(ctx: ToolContext | None) -> dict[str, str]:
+    key, _ = await integration_token(
+        ctx, "notion", "NOTION_OAUTH_TOKEN", "NOTION_API_KEY"
+    )
     if not key:
         raise RuntimeError("NOTION_API_KEY não configurado. Adicione em Integrações.")
     return {
@@ -46,7 +49,9 @@ def _rich_text_content(blocks: list[JsonObject]) -> str:
 
 
 @vtool(extras=ToolExtras(destructive=False, category="integrations", icon="search"))
-async def notion_search(query: str, limit: int = 10) -> str:
+async def notion_search(
+    query: str, limit: int = 10, ctx: ToolContext | None = None
+) -> str:
     """Busca páginas e databases no Notion.
 
     Args:
@@ -60,7 +65,7 @@ async def notion_search(query: str, limit: int = 10) -> str:
             r = await client.post(
                 f"{_NOTION_BASE}/search",
                 json={"query": query, "page_size": min(limit, 50)},
-                headers=_headers(),
+                headers=await _headers(ctx),
             )
         r.raise_for_status()
         results = r.json().get("results", [])
@@ -89,7 +94,7 @@ async def notion_search(query: str, limit: int = 10) -> str:
 
 
 @vtool(extras=ToolExtras(destructive=False, category="integrations", icon="file-text"))
-async def notion_read_page(page_id: str) -> str:
+async def notion_read_page(page_id: str, ctx: ToolContext | None = None) -> str:
     """Lê o conteúdo de uma página do Notion.
 
     Args:
@@ -100,13 +105,15 @@ async def notion_read_page(page_id: str) -> str:
 
         async with httpx.AsyncClient(timeout=10) as client:
             # Metadados da página
-            pr = await client.get(f"{_NOTION_BASE}/pages/{page_id}", headers=_headers())
+            pr = await client.get(
+                f"{_NOTION_BASE}/pages/{page_id}", headers=await _headers(ctx)
+            )
             pr.raise_for_status()
             page = pr.json()
 
             # Conteúdo (blocos)
             br = await client.get(
-                f"{_NOTION_BASE}/blocks/{page_id}/children", headers=_headers()
+                f"{_NOTION_BASE}/blocks/{page_id}/children", headers=await _headers(ctx)
             )
             br.raise_for_status()
             blocks = br.json().get("results", [])
@@ -127,7 +134,9 @@ async def notion_read_page(page_id: str) -> str:
 
 
 @vtool(extras=ToolExtras(destructive=True, category="integrations", icon="plus-square"))
-async def notion_create_page(parent_id: str, title: str, content: str = "") -> str:
+async def notion_create_page(
+    parent_id: str, title: str, content: str = "", ctx: ToolContext | None = None
+) -> str:
     """Cria uma nova página no Notion.
 
     Args:
@@ -157,7 +166,7 @@ async def notion_create_page(parent_id: str, title: str, content: str = "") -> s
 
         async with httpx.AsyncClient(timeout=10) as client:
             r = await client.post(
-                f"{_NOTION_BASE}/pages", json=body, headers=_headers()
+                f"{_NOTION_BASE}/pages", json=body, headers=await _headers(ctx)
             )
         r.raise_for_status()
         page = r.json()

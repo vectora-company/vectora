@@ -543,6 +543,13 @@
   },
   {
     "methods": [
+      "DELETE"
+    ],
+    "name": "disconnect_integration_oauth_auth__provider__delete",
+    "path": "/auth/{provider}"
+  },
+  {
+    "methods": [
       "GET",
       "POST"
     ],
