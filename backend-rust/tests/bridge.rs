@@ -3,7 +3,7 @@ use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
     net::TcpListener,
 };
-use vectora_backend::Host;
+use vectora_backend::{Host, validate_provider_base_url};
 
 #[test]
 fn rejects_non_loopback_bridge() {
@@ -310,4 +310,29 @@ async fn engine_chat_stream_translates_provider_deltas() {
     assert!(response.contains("Olá"), "{response}");
     upstream_task.abort();
     proxy_task.abort();
+}
+
+#[test]
+fn provider_destination_policy_blocks_local_network_targets() {
+    for allowed in [
+        "http://127.0.0.1:11434/v1",
+        "http://localhost:11434/v1",
+        "https://api.example.com/v1",
+        "https://8.8.8.8/v1",
+    ] {
+        assert!(validate_provider_base_url(allowed).is_ok(), "{allowed}");
+    }
+    for blocked in [
+        "http://api.example.com/v1",
+        "http://192.168.0.10/v1",
+        "https://10.0.0.5/v1",
+        "https://169.254.169.254/latest/meta-data",
+        "https://[fd00::1]/v1",
+        "https://user:secret@api.example.com/v1",
+        "https://printer.local/v1",
+        "https://intranet/v1",
+        "ftp://api.example.com/v1",
+    ] {
+        assert!(validate_provider_base_url(blocked).is_err(), "{blocked}");
+    }
 }

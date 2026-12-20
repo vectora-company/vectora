@@ -134,11 +134,84 @@ async fn project_context(State(host): State<Host>, request: Request) -> Response
     }
 }
 
+/// Destination policy for provider calls made by the host.
+///
+/// The caller chooses the provider, so the host must not become a proxy into
+/// the local network: plain HTTP is only accepted on loopback, public
+/// destinations require HTTPS, credentials embedded in the URL are refused,
+/// and private, link-local, unspecified or multicast addresses are refused.
+/// Hostnames are not resolved here; a public name that resolves to a private
+/// address remains the responsibility of the network boundary.
+pub fn validate_provider_base_url(value: &str) -> Result<(), &'static str> {
+    let uri: Uri = value.parse().map_err(|_| "invalid provider URL")?;
+    let scheme = uri.scheme_str().ok_or("invalid provider URL")?;
+    if scheme != "http" && scheme != "https" {
+        return Err("provider URL must use http or https");
+    }
+    let authority = uri.authority().ok_or("invalid provider URL")?;
+    if authority.as_str().contains('@') {
+        return Err("provider URL must not embed credentials");
+    }
+    let host = authority.host();
+    if host.is_empty() {
+        return Err("invalid provider URL");
+    }
+    if let Ok(address) = host
+        .trim_start_matches('[')
+        .trim_end_matches(']')
+        .parse::<std::net::IpAddr>()
+    {
+        if address.is_loopback() {
+            return Ok(());
+        }
+        let blocked = match address {
+            std::net::IpAddr::V4(v4) => {
+                v4.is_private()
+                    || v4.is_link_local()
+                    || v4.is_unspecified()
+                    || v4.is_multicast()
+                    || v4.is_broadcast()
+                    || v4.is_documentation()
+            }
+            std::net::IpAddr::V6(v6) => {
+                v6.is_unspecified()
+                    || v6.is_multicast()
+                    || v6.is_unique_local()
+                    || v6.is_unicast_link_local()
+                    || v6.segments()[..2] == [0x2001, 0x0db8]
+            }
+        };
+        if blocked {
+            return Err("provider URL must not target a private address");
+        }
+        if scheme != "https" {
+            return Err("public provider URL must use https");
+        }
+        return Ok(());
+    }
+    let lower = host.to_ascii_lowercase();
+    if lower == "localhost" || lower.ends_with(".localhost") {
+        return Ok(());
+    }
+    if !lower.contains('.')
+        || lower.ends_with(".local")
+        || lower.ends_with(".internal")
+        || lower.ends_with(".lan")
+        || lower.ends_with(".home")
+        || lower.ends_with(".corp")
+    {
+        return Err("provider URL must not target a local name");
+    }
+    if scheme != "https" {
+        return Err("public provider URL must use https");
+    }
+    Ok(())
+}
+
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 struct EngineChatRequest {
     base_url: String,
-    api_key: Option<String>,
     chat: engine::chat::ChatRequest,
 }
 
@@ -168,9 +241,22 @@ async fn engine_chat_stream(State(host): State<Host>, request: Request) -> Respo
         Ok(input) => input,
         Err(_) => return StatusCode::BAD_REQUEST.into_response(),
     };
+    if let Err(message) = validate_provider_base_url(&input.base_url) {
+        return (
+            StatusCode::BAD_REQUEST,
+            axum::Json(serde_json::json!({
+                "code": "PROVIDER_CONFIGURATION", "message": message
+            })),
+        )
+            .into_response();
+    }
     let mut config = engine::chat::OpenAiCompatibleConfig::new(input.base_url);
-    if let Some(key) = input.api_key {
-        config = config.api_key(key);
+    // The key comes from the host environment, never from the request body,
+    // so a caller cannot make the host send a chosen credential elsewhere.
+    if let Ok(key) = std::env::var("VECTORA_ENGINE_PROVIDER_API_KEY") {
+        if !key.is_empty() {
+            config = config.api_key(key);
+        }
     }
     let client =
         match engine::chat::OpenAiCompatibleClient::new(config) {

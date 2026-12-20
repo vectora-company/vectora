@@ -34,3 +34,7 @@ Para uma instalação autenticada, forneça o token por `VECTORA_BENCH_TOKEN`. A
 A versão do produto tem fonte única no `pyproject.toml` da raiz: o `build.rs` lê esse valor e o expõe ao host em tempo de compilação. O campo `version` do `Cargo.toml` fica em `0.0.0` com `publish = false` de propósito, para não criar uma segunda versão manual que diverge a cada release.
 
 A Engine entra como dependência Git fixada por revisão (`rev` no `Cargo.toml`) enquanto não é publicada no registro de pacotes. Para atualizar o pino: escolha a revisão desejada no repositório da Engine, troque o `rev`, rode `cargo update -p vectora-engine --manifest-path backend-rust/Cargo.toml` para regenerar o lockfile e valide com `cargo test --locked --manifest-path backend-rust/Cargo.toml` antes de commitar os dois arquivos juntos. Quem propõe a atualização é quem precisa da revisão nova; a troca nunca é automática nem segue a ponta da branch principal da Engine.
+
+## Streaming de providers
+
+O endpoint `/protocol/engine/chat/stream` recebe o endereço base do provider e a conversa, mas nunca a chave: a credencial vem da variável de ambiente `VECTORA_ENGINE_PROVIDER_API_KEY` do processo do host, quando definida. O destino segue uma política fixa: HTTP simples só em loopback, destinos públicos exigem HTTPS, credenciais embutidas na URL são recusadas e endereços privados, link-local ou nomes locais são bloqueados. A autenticação continua sendo a da ponte Python; não há permissão fina por capacidade, então qualquer sessão autenticada pode usar o streaming dentro dessa política.
