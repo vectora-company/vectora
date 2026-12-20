@@ -493,6 +493,35 @@ class TestChangePassword:
 
 class TestEnvOverrides:
     @pytest.mark.asyncio
+    async def test_concurrent_updates_preserve_credentials_and_source(self) -> None:
+        import asyncio
+
+        from backend.rbac.auth import (
+            get_env_overrides,
+            is_oauth_sourced,
+            signup,
+            update_env_overrides,
+        )
+
+        user, _, _ = await signup("concurrent@example.com", "senhasegura1234")
+        await asyncio.gather(
+            update_env_overrides(
+                user.id, {"ACCESS": "access", "REFRESH": "refresh"}, source="oauth"
+            ),
+            update_env_overrides(user.id, {"OTHER": "value"}),
+        )
+        values = await get_env_overrides(user.id)
+        assert values["ACCESS"] == "access"
+        assert values["REFRESH"] == "refresh"
+        assert values["OTHER"] == "value"
+        assert is_oauth_sourced(values, "ACCESS")
+        await update_env_overrides(user.id, {"ACCESS": None, "REFRESH": None})
+        values = await get_env_overrides(user.id)
+        assert "ACCESS" not in values and "REFRESH" not in values
+        assert not is_oauth_sourced(values, "ACCESS")
+        assert values["OTHER"] == "value"
+
+    @pytest.mark.asyncio
     async def test_set_and_get_override(self) -> None:
         from backend.rbac.auth import get_env_overrides, set_env_override, signup
 

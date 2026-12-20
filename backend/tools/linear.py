@@ -6,8 +6,9 @@ Requer LINEAR_API_KEY no ambiente.
 from __future__ import annotations
 
 import logging
-import os
 
+from backend.services.oauth_credentials import integration_token
+from backend.tools.context import ToolContext
 from backend.tools.registry import ToolExtras, vtool
 from backend.vtypes.contracts import JsonObject
 
@@ -16,16 +17,21 @@ logger = logging.getLogger(__name__)
 _GRAPHQL = "https://api.linear.app/graphql"
 
 
-def _headers() -> dict[str, str]:
-    key = os.environ.get("LINEAR_API_KEY", "")
+async def _headers(ctx: ToolContext | None) -> dict[str, str]:
+    key, oauth = await integration_token(
+        ctx, "linear", "LINEAR_OAUTH_TOKEN", "LINEAR_API_KEY"
+    )
     if not key:
         raise RuntimeError("LINEAR_API_KEY não configurado. Adicione em Integrações.")
-    return {"Authorization": key, "Content-Type": "application/json"}
+    return {
+        "Authorization": f"Bearer {key}" if oauth else key,
+        "Content-Type": "application/json",
+    }
 
 
 @vtool(extras=ToolExtras(destructive=False, category="integrations", icon="list"))
 async def linear_list_issues(
-    team_key: str = "", state: str = "", limit: int = 20
+    team_key: str = "", state: str = "", limit: int = 20, ctx: ToolContext | None = None
 ) -> str:
     """Lista issues do Linear.
 
@@ -52,7 +58,9 @@ async def linear_list_issues(
         }}
         """
         async with httpx.AsyncClient(timeout=10) as client:
-            r = await client.post(_GRAPHQL, json={"query": query}, headers=_headers())
+            r = await client.post(
+                _GRAPHQL, json={"query": query}, headers=await _headers(ctx)
+            )
         r.raise_for_status()
         issues = r.json().get("data", {}).get("issues", {}).get("nodes", [])
         if not issues:
@@ -72,7 +80,11 @@ async def linear_list_issues(
 
 @vtool(extras=ToolExtras(destructive=True, category="integrations", icon="plus-circle"))
 async def linear_create_issue(
-    title: str, team_key: str, description: str = "", priority: int = 0
+    title: str,
+    team_key: str,
+    description: str = "",
+    priority: int = 0,
+    ctx: ToolContext | None = None,
 ) -> str:
     """Cria uma issue no Linear.
 
@@ -88,7 +100,9 @@ async def linear_create_issue(
         # Resolve team ID a partir da key
         team_q = f'query {{ teams(filter: {{ key: {{ eq: "{team_key}" }} }}) {{ nodes {{ id }} }} }}'
         async with httpx.AsyncClient(timeout=10) as client:
-            tr = await client.post(_GRAPHQL, json={"query": team_q}, headers=_headers())
+            tr = await client.post(
+                _GRAPHQL, json={"query": team_q}, headers=await _headers(ctx)
+            )
         teams = tr.json().get("data", {}).get("teams", {}).get("nodes", [])
         if not teams:
             return f"Time '{team_key}' não encontrado."
@@ -111,7 +125,7 @@ async def linear_create_issue(
             r = await client.post(
                 _GRAPHQL,
                 json={"query": mutation, "variables": variables},
-                headers=_headers(),
+                headers=await _headers(ctx),
             )
         r.raise_for_status()
         issue = r.json().get("data", {}).get("issueCreate", {}).get("issue", {})
@@ -125,7 +139,10 @@ async def linear_create_issue(
 
 @vtool(extras=ToolExtras(destructive=True, category="integrations", icon="edit"))
 async def linear_update_issue(
-    issue_id: str, state_name: str = "", assignee_id: str = ""
+    issue_id: str,
+    state_name: str = "",
+    assignee_id: str = "",
+    ctx: ToolContext | None = None,
 ) -> str:
     """Atualiza o estado ou assignee de uma issue no Linear.
 
@@ -141,7 +158,9 @@ async def linear_update_issue(
         if "-" in issue_id and not issue_id.startswith("id:"):
             q = f'query {{ issue(id: "{issue_id}") {{ id }} }}'
             async with httpx.AsyncClient(timeout=10) as client:
-                r = await client.post(_GRAPHQL, json={"query": q}, headers=_headers())
+                r = await client.post(
+                    _GRAPHQL, json={"query": q}, headers=await _headers(ctx)
+                )
             issue_id = r.json().get("data", {}).get("issue", {}).get("id", issue_id)
 
         update: JsonObject = {}
@@ -149,7 +168,9 @@ async def linear_update_issue(
             # Busca o state ID
             sq = f'query {{ workflowStates(filter: {{ name: {{ eq: "{state_name}" }} }}) {{ nodes {{ id }} }} }}'
             async with httpx.AsyncClient(timeout=10) as client:
-                sr = await client.post(_GRAPHQL, json={"query": sq}, headers=_headers())
+                sr = await client.post(
+                    _GRAPHQL, json={"query": sq}, headers=await _headers(ctx)
+                )
             states = (
                 sr.json().get("data", {}).get("workflowStates", {}).get("nodes", [])
             )
@@ -170,7 +191,7 @@ async def linear_update_issue(
                     "query": mutation,
                     "variables": {"id": issue_id, "input": update},
                 },
-                headers=_headers(),
+                headers=await _headers(ctx),
             )
         r.raise_for_status()
         updated = r.json().get("data", {}).get("issueUpdate", {}).get("issue", {})

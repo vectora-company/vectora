@@ -13,6 +13,9 @@ a lista canônica consumida pelo agente principal.
 from __future__ import annotations
 
 from backend.tools import (
+    asana as _asana_module,
+)
+from backend.tools import (
     background as _background_module,
 )
 from backend.tools import (
@@ -22,13 +25,22 @@ from backend.tools import (
     browser_devtools as _browser_devtools_module,
 )
 from backend.tools import (
+    business_integrations as _business_integrations_module,
+)
+from backend.tools import (
     computer_use as _computer_use_module,
 )
 from backend.tools import (
     context_graph as _context_graph_module,
 )
 from backend.tools import (
+    discord as _discord_module,
+)
+from backend.tools import (
     extensions as _extensions_module,
+)
+from backend.tools import (
+    figma as _figma_module,
 )
 from backend.tools import (
     fs as _fs_module,
@@ -85,6 +97,9 @@ from backend.tools import (
     notion as _notion_module,
 )
 from backend.tools import (
+    office as _office_module,
+)
+from backend.tools import (
     planning as _planning_module,
 )
 from backend.tools import questions as _questions_module
@@ -98,6 +113,9 @@ from backend.tools import (
     slack as _slack_module,
 )
 from backend.tools import (
+    spotify as _spotify_module,
+)
+from backend.tools import (
     systemone_tools as _systemone_tools_module,
 )
 from backend.tools import (
@@ -105,6 +123,9 @@ from backend.tools import (
 )
 from backend.tools import (
     thinking as _thinking_module,
+)
+from backend.tools import (
+    todoist as _todoist_module,
 )
 from backend.tools import (
     web as _web_module,
@@ -263,12 +284,25 @@ slack_read = _bridge("slack_read")
 notion_search = _bridge("notion_search")
 notion_read_page = _bridge("notion_read_page")
 notion_create_page = _bridge("notion_create_page")
+asana_list_projects = _bridge("asana_list_projects")
+asana_list_tasks = _bridge("asana_list_tasks")
+discord_list_guilds = _bridge("discord_list_guilds")
+todoist_list_tasks = _bridge("todoist_list_tasks")
+todoist_list_projects = _bridge("todoist_list_projects")
+figma_read_file = _bridge("figma_read_file")
 linear_list_issues = _bridge("linear_list_issues")
 linear_create_issue = _bridge("linear_create_issue")
 linear_update_issue = _bridge("linear_update_issue")
 jira_list_issues = _bridge("jira_list_issues")
 jira_create_issue = _bridge("jira_create_issue")
 jira_transition = _bridge("jira_transition")
+hubspot_list_contacts = _bridge("hubspot_list_contacts")
+canva_list_designs = _bridge("canva_list_designs")
+airtable_list_bases = _bridge("airtable_list_bases")
+spotify_list_playlists = _bridge("spotify_list_playlists")
+google_workspace_read = _bridge("google_workspace_read")
+microsoft_graph_read = _bridge("microsoft_graph_read")
+microsoft_excel_read = _bridge("microsoft_excel_read")
 google_drive_list = _bridge("google_drive_list")
 google_drive_read = _bridge("google_drive_read")
 google_drive_search = _bridge("google_drive_search")
@@ -685,6 +719,13 @@ for _t in [
     github_post_pr_comment,
     # Integrações externas (configuradas via OAuth/API key; cada tool degrada
     # para erro tipado quando o provider não está conectado).
+    hubspot_list_contacts,
+    canva_list_designs,
+    airtable_list_bases,
+    spotify_list_playlists,
+    google_workspace_read,
+    microsoft_graph_read,
+    microsoft_excel_read,
     google_drive_list,
     google_drive_read,
     google_drive_search,
@@ -693,6 +734,12 @@ for _t in [
     slack_send,
     slack_list_channels,
     slack_read,
+    asana_list_projects,
+    asana_list_tasks,
+    discord_list_guilds,
+    todoist_list_tasks,
+    todoist_list_projects,
+    figma_read_file,
     linear_list_issues,
     linear_create_issue,
     linear_update_issue,
@@ -781,6 +828,13 @@ CHAT_TOOLS: list[ToolSpec] = [
     delete_memory,
     search_memory,
     search_sessions,
+    hubspot_list_contacts,
+    canva_list_designs,
+    airtable_list_bases,
+    spotify_list_playlists,
+    google_workspace_read,
+    microsoft_graph_read,
+    microsoft_excel_read,
     google_drive_list,
     google_drive_read,
     google_drive_search,
@@ -789,6 +843,12 @@ CHAT_TOOLS: list[ToolSpec] = [
     slack_send,
     slack_list_channels,
     slack_read,
+    asana_list_projects,
+    asana_list_tasks,
+    discord_list_guilds,
+    todoist_list_tasks,
+    todoist_list_projects,
+    figma_read_file,
     linear_list_issues,
     linear_create_issue,
     linear_update_issue,

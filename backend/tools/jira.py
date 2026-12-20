@@ -8,16 +8,55 @@ from __future__ import annotations
 import base64
 import logging
 import os
+import re
 
+from backend.services.oauth_credentials import integration_token
+from backend.tools.context import ToolContext
 from backend.tools.registry import ToolExtras, vtool
 
 logger = logging.getLogger(__name__)
 
 
-def _auth() -> tuple[str, dict[str, str]]:
-    token = os.environ.get("JIRA_API_TOKEN", "")
-    email = os.environ.get("JIRA_EMAIL", "")
-    base_url = os.environ.get("JIRA_BASE_URL", "").rstrip("/")
+async def _auth(ctx: ToolContext | None) -> tuple[str, dict[str, str]]:
+    token, oauth = await integration_token(
+        ctx, "jira", "JIRA_OAUTH_TOKEN", "JIRA_API_TOKEN"
+    )
+    values = dict(os.environ) if ctx is None else {}
+    if ctx is not None:
+        from backend.rbac.auth import get_env_overrides
+
+        values = await get_env_overrides(ctx.user_id)
+        if bool(ctx._extra.get("allow_global_credentials")):
+            values = {**os.environ, **values}
+    email = values.get("JIRA_EMAIL", "")
+    base_url = values.get("JIRA_BASE_URL", "").rstrip("/")
+    if oauth:
+        import httpx
+
+        headers = {"Authorization": f"Bearer {token}", "Accept": "application/json"}
+        async with httpx.AsyncClient(timeout=10, follow_redirects=False) as client:
+            response = await client.get(
+                "https://api.atlassian.com/oauth/token/accessible-resources",
+                headers=headers,
+            )
+        response.raise_for_status()
+        resources = response.json()
+        if not isinstance(resources, list):
+            raise RuntimeError("Resposta inválida do Jira.")
+        sites = [
+            site
+            for site in resources
+            if isinstance(site, dict)
+            and isinstance(site.get("id"), str)
+            and re.fullmatch(r"[a-zA-Z0-9-]+", site["id"])
+            and any("jira" in str(scope) for scope in site.get("scopes", []))
+            and (not base_url or str(site.get("url", "")).rstrip("/") == base_url)
+        ]
+        if len(sites) != 1:
+            raise RuntimeError(
+                "Configure JIRA_BASE_URL para selecionar um site autorizado."
+            )
+        return f"https://api.atlassian.com/ex/jira/{sites[0]['id']}", headers
     if not token or not email or not base_url:
         raise RuntimeError(
             "JIRA_API_TOKEN, JIRA_EMAIL e JIRA_BASE_URL são obrigatórios. Configure em Integrações."
@@ -32,7 +71,9 @@ def _auth() -> tuple[str, dict[str, str]]:
 
 @vtool(extras=ToolExtras(destructive=False, category="integrations", icon="list"))
 async def jira_list_issues(
-    jql: str = "assignee = currentUser() ORDER BY updated DESC", max_results: int = 20
+    jql: str = "assignee = currentUser() ORDER BY updated DESC",
+    max_results: int = 20,
+    ctx: ToolContext | None = None,
 ) -> str:
     """Lista issues do Jira usando JQL.
 
@@ -43,7 +84,7 @@ async def jira_list_issues(
     try:
         import httpx
 
-        base_url, headers = _auth()
+        base_url, headers = await _auth(ctx)
         params = {
             "jql": jql,
             "maxResults": min(max_results, 50),
@@ -74,7 +115,11 @@ async def jira_list_issues(
 
 @vtool(extras=ToolExtras(destructive=True, category="integrations", icon="plus-circle"))
 async def jira_create_issue(
-    project_key: str, summary: str, description: str = "", issue_type: str = "Task"
+    project_key: str,
+    summary: str,
+    description: str = "",
+    issue_type: str = "Task",
+    ctx: ToolContext | None = None,
 ) -> str:
     """Cria uma issue no Jira.
 
@@ -87,7 +132,7 @@ async def jira_create_issue(
     try:
         import httpx
 
-        base_url, headers = _auth()
+        base_url, headers = await _auth(ctx)
         body = {
             "fields": {
                 "project": {"key": project_key},
@@ -120,7 +165,9 @@ async def jira_create_issue(
 
 
 @vtool(extras=ToolExtras(destructive=True, category="integrations", icon="move"))
-async def jira_transition(issue_key: str, transition_name: str) -> str:
+async def jira_transition(
+    issue_key: str, transition_name: str, ctx: ToolContext | None = None
+) -> str:
     """Muda o status de uma issue do Jira.
 
     Args:
@@ -130,7 +177,7 @@ async def jira_transition(issue_key: str, transition_name: str) -> str:
     try:
         import httpx
 
-        base_url, headers = _auth()
+        base_url, headers = await _auth(ctx)
         async with httpx.AsyncClient(timeout=10) as client:
             tr = await client.get(
                 f"{base_url}/rest/api/3/issue/{issue_key}/transitions", headers=headers

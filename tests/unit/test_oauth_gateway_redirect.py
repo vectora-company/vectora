@@ -4,12 +4,9 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from types import TracebackType
-from typing import NoReturn
 from unittest.mock import patch
 
 import pytest
-from starlette.requests import Request
 
 
 @pytest.fixture
@@ -96,115 +93,130 @@ class TestGithubCfgRedirect:
         assert redirect_uri == "http://localhost:8080/auth/github/callback"
 
 
-class TestBrokerTransaction:
-    @pytest.fixture(autouse=True)
-    def clear_transactions(self) -> None:
-        from backend.api.handlers import oauth
-
-        oauth._broker_transactions.clear()
-
-    def test_remove_transacoes_expiradas_antes_de_consultar(self) -> None:
-        from backend.api.handlers import oauth
-
-        oauth._broker_transactions["expired"] = oauth._BrokerTransaction(
-            state="expired",
-            user_id="user-1",
-            provider="github",
-            proof="old-proof",
-            expires_at=1,
-        )
-        request = Request({"type": "http", "query_string": b"oauth_proof=old-proof"})
-
-        assert not oauth._consume_broker_transaction(
-            request, "expired", "github", "user-1"
-        )
-        assert "expired" not in oauth._broker_transactions
-
+class TestIntegrationBroker:
     @pytest.mark.asyncio
-    async def test_gateway_ausente_remove_transacao_criada(
-        self, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        from backend.api.handlers import oauth
-
-        monkeypatch.setattr(
-            oauth, "_get_user", lambda _request: type("User", (), {"id": "user-1"})()
-        )
-        monkeypatch.setattr(oauth, "_gateway_callback_url", lambda _provider: None)
-        monkeypatch.setenv("VECTORA_OAUTH_BROKER_URL", "https://services.example")
-        monkeypatch.setenv("VECTORA_OAUTH_SECRET", "secret")
-        request = Request({"type": "http", "query_string": b""})
-
-        with pytest.raises(Exception, match="gateway Vectora conectado"):
-            await oauth._broker_start(request, "github")
-        assert oauth._broker_transactions == {}
-
-    @pytest.mark.asyncio
-    async def test_falha_de_transporte_remove_transacao_criada(
+    async def test_lista_provedores_sem_licenca(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         import httpx
 
         from backend.api.handlers import oauth
 
-        monkeypatch.setattr(
-            oauth, "_get_user", lambda _request: type("User", (), {"id": "user-1"})()
-        )
-        monkeypatch.setattr(
-            oauth,
-            "_gateway_callback_url",
-            lambda _provider: "https://token.vectora.chat/auth/github/callback",
-        )
+        monkeypatch.delenv("VECTORA_OAUTH_SECRET", raising=False)
+        monkeypatch.delenv("VECTORA_NO_SERVICES", raising=False)
         monkeypatch.setenv("VECTORA_OAUTH_BROKER_URL", "https://services.example")
-        monkeypatch.setenv("VECTORA_OAUTH_SECRET", "secret")
-        request = Request({"type": "http", "query_string": b""})
+        monkeypatch.setattr(oauth, "_broker_provider_cache", None)
+        transport = httpx.MockTransport(
+            lambda request: httpx.Response(
+                200, json={"providers": ["github", "google", "unknown"]}
+            )
+        )
+        real_client = httpx.AsyncClient
+        monkeypatch.setattr(
+            httpx, "AsyncClient", lambda **kw: real_client(transport=transport, **kw)
+        )
+        assert await oauth._broker_providers() == {"github", "google"}
 
-        class FailingClient:
-            async def __aenter__(self) -> FailingClient:
-                return self
+    @pytest.mark.asyncio
+    async def test_inicia_sem_gateway_ou_conta_vectora(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        import asyncio
+        import hashlib
+        import json
 
-            async def __aexit__(
-                self,
-                _exc_type: type[BaseException] | None,
-                _exc: BaseException | None,
-                _traceback: TracebackType | None,
-            ) -> None:
-                return None
+        import httpx
 
-            async def get[**P](self, *_args: P.args, **_kwargs: P.kwargs) -> NoReturn:
-                raise httpx.ConnectError("broker offline")
-
-        monkeypatch.setattr(httpx, "AsyncClient", lambda **_kwargs: FailingClient())
-
-        with pytest.raises(httpx.ConnectError):
-            await oauth._broker_start(request, "github")
-        assert oauth._broker_transactions == {}
-
-    def test_transacao_eh_one_shot_e_vinculada_a_prova_do_callback(self) -> None:
         from backend.api.handlers import oauth
 
-        request = Request(
-            {
-                "type": "http",
-                "query_string": b"oauth_proof=signed-proof",
-                "headers": [
-                    (
-                        b"x-test",
-                        b"1",
-                    )
-                ],
-            }
-        )
-        oauth._broker_transactions["signed-state"] = oauth._BrokerTransaction(
-            state="signed-state",
-            user_id="user-1",
-            provider="github",
-            proof="signed-proof",
-            expires_at=9999999999,
-        )
+        monkeypatch.delenv("VECTORA_OAUTH_SECRET", raising=False)
+        monkeypatch.delenv("VECTORA_NO_SERVICES", raising=False)
+        monkeypatch.setenv("VECTORA_OAUTH_BROKER_URL", "https://services.example")
+        oauth._integration_jobs.clear()
+        seen: list[dict[str, str]] = []
 
-        assert oauth._consume_broker_transaction(
-            request, "signed-state", "github", "user-1"
+        def respond(request: httpx.Request) -> httpx.Response:
+            if request.url.path.endswith("/start"):
+                seen.append(json.loads(request.content))
+                assert "X-Vectora-Token" not in request.headers
+                return httpx.Response(
+                    200,
+                    json={
+                        "state": "a" * 64,
+                        "authorizationUrl": "https://github.com/login/oauth/authorize",
+                    },
+                )
+            return httpx.Response(403)
+
+        transport = httpx.MockTransport(respond)
+        real_client = httpx.AsyncClient
+        monkeypatch.setattr(
+            httpx, "AsyncClient", lambda **kw: real_client(transport=transport, **kw)
         )
-        assert not oauth._consume_broker_transaction(
-            request, "signed-state", "github", "user-1"
+        state, url = await oauth._begin_integration("local", "github")
+        assert url.startswith("https://github.com/")
+        job = oauth._integration_jobs[state]
+        assert job.user_id == "local"
+        assert job.task is not None
+        await asyncio.wait_for(job.task, 2)
+        assert job.status == "error"
+        assert len(seen[0]["claimHash"]) == hashlib.sha256().digest_size * 2
+        oauth._integration_jobs.clear()
+
+    @pytest.mark.asyncio
+    async def test_provedor_desconhecido_e_services_desligado(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from fastapi import HTTPException
+
+        from backend.api.handlers import oauth
+
+        monkeypatch.setenv("VECTORA_NO_SERVICES", "1")
+        assert await oauth._broker_providers() == set()
+        with pytest.raises(HTTPException) as error:
+            await oauth._begin_integration("local", "github")
+        assert error.value.status_code == 503
+
+
+@pytest.mark.asyncio
+async def test_resultado_salva_apenas_no_usuario_que_iniciou(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import time
+    from unittest.mock import AsyncMock
+
+    import httpx
+
+    from backend.api.handlers import oauth
+    from backend.rbac import auth
+
+    monkeypatch.delenv("VECTORA_NO_SERVICES", raising=False)
+    monkeypatch.setenv("VECTORA_OAUTH_BROKER_URL", "https://services.example")
+    save = AsyncMock()
+    monkeypatch.setattr(auth, "update_env_overrides", save)
+    transport = httpx.MockTransport(
+        lambda _request: httpx.Response(
+            200,
+            json={
+                "provider": "google",
+                "accessToken": "access",
+                "refreshToken": "refresh",
+            },
         )
+    )
+    real_client = httpx.AsyncClient
+    monkeypatch.setattr(
+        httpx, "AsyncClient", lambda **kw: real_client(transport=transport, **kw)
+    )
+    job = oauth.IntegrationJob("local", "google", time.monotonic() + 10)
+    await oauth._poll_integration("a" * 64, "v" * 43, job)
+    assert job.status == "connected"
+    save.assert_awaited_once_with(
+        "local",
+        {
+            "GOOGLE_ACCESS_TOKEN": "access",
+            "GOOGLE_REFRESH_TOKEN": "refresh",
+            "GOOGLE_TOKEN_EXPIRES_AT": None,
+        },
+        source="oauth",
+    )

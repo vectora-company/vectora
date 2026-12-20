@@ -1,13 +1,14 @@
 """Tools de Slack para o agente.
 
-Requer SLACK_BOT_TOKEN no ambiente, com credenciais do Socket Mode configuradas pelo administrador.
+Usa a conexão OAuth ou o token de bot autorizado para o usuário.
 """
 
 from __future__ import annotations
 
 import logging
-import os
 
+from backend.services.oauth_credentials import integration_token
+from backend.tools.context import ToolContext
 from backend.tools.registry import ToolExtras, vtool
 
 logger = logging.getLogger(__name__)
@@ -15,17 +16,17 @@ logger = logging.getLogger(__name__)
 _SLACK_BASE = "https://slack.com/api"
 
 
-def _token() -> str:
-    tok = os.environ.get("SLACK_BOT_TOKEN", "")
+async def _token(ctx: ToolContext | None = None) -> str:
+    tok, _ = await integration_token(
+        ctx, "slack", "SLACK_USER_TOKEN", "SLACK_BOT_TOKEN"
+    )
     if not tok:
-        raise RuntimeError(
-            "SLACK_BOT_TOKEN não configurado. Conecte o Slack em Integrações."
-        )
+        raise RuntimeError("Conecte o Slack em Integrações.")
     return tok
 
 
 @vtool(extras=ToolExtras(destructive=True, category="integrations", icon="send"))
-async def slack_send(channel: str, message: str) -> str:
+async def slack_send(channel: str, message: str, ctx: ToolContext | None = None) -> str:
     """Envia uma mensagem para um canal do Slack.
 
     Args:
@@ -35,7 +36,7 @@ async def slack_send(channel: str, message: str) -> str:
     try:
         import httpx
 
-        token = _token()
+        token = await _token(ctx)
         async with httpx.AsyncClient(timeout=10) as client:
             r = await client.post(
                 f"{_SLACK_BASE}/chat.postMessage",
@@ -55,7 +56,7 @@ async def slack_send(channel: str, message: str) -> str:
 
 
 @vtool(extras=ToolExtras(destructive=False, category="integrations", icon="hash"))
-async def slack_list_channels(limit: int = 20) -> str:
+async def slack_list_channels(limit: int = 20, ctx: ToolContext | None = None) -> str:
     """Lista canais públicos do Slack.
 
     Args:
@@ -64,7 +65,7 @@ async def slack_list_channels(limit: int = 20) -> str:
     try:
         import httpx
 
-        token = _token()
+        token = await _token(ctx)
         async with httpx.AsyncClient(timeout=10) as client:
             r = await client.get(
                 f"{_SLACK_BASE}/conversations.list",
@@ -90,7 +91,9 @@ async def slack_list_channels(limit: int = 20) -> str:
 @vtool(
     extras=ToolExtras(destructive=False, category="integrations", icon="message-square")
 )
-async def slack_read(channel: str, limit: int = 20) -> str:
+async def slack_read(
+    channel: str, limit: int = 20, ctx: ToolContext | None = None
+) -> str:
     """Lê mensagens recentes de um canal do Slack.
 
     Args:
@@ -100,7 +103,7 @@ async def slack_read(channel: str, limit: int = 20) -> str:
     try:
         import httpx
 
-        token = _token()
+        token = await _token(ctx)
         async with httpx.AsyncClient(timeout=10) as client:
             r = await client.get(
                 f"{_SLACK_BASE}/conversations.history",
