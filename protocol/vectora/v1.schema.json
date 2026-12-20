@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Vectora protocol v1",
+  "$defs": {
+    "Capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "implemented",
+        "installed",
+        "configured",
+        "authorized"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "implemented": {
+          "type": "boolean"
+        },
+        "installed": {
+          "type": ["boolean", "null"]
+        },
+        "configured": {
+          "type": ["boolean", "null"]
+        },
+        "authorized": {
+          "type": ["boolean", "null"]
+        }
+      }
+    },
+    "Capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocol_version", "backend", "capabilities"],
+      "properties": {
+        "protocol_version": {
+          "type": "string",
+          "enum": ["1"]
+        },
+        "backend": {
+          "type": "string",
+          "enum": ["python", "rust"]
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Capability"
+          }
+        }
+      }
+    }
+  },
+  "$ref": "#/$defs/Capabilities"
+}

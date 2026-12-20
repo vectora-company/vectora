@@ -68,6 +68,7 @@ from backend.api.handlers.models import router as models_router
 from backend.api.handlers.oauth import router as oauth_router
 from backend.api.handlers.oidc import router as oidc_router
 from backend.api.handlers.plugins import router as plugins_router
+from backend.api.handlers.protocol import router as protocol_router
 from backend.api.handlers.provider_routing import router as provider_routing_router
 from backend.api.handlers.rag import router as rag_router
 from backend.api.handlers.share import router as share_router
@@ -935,6 +936,7 @@ def create_app(serve_static: bool = True) -> FastAPI:
     app.include_router(tools_router)
     app.include_router(url_preview_router)
     app.include_router(models_router)
+    app.include_router(protocol_router)
     app.include_router(provider_routing_router)
     app.include_router(rag_router)
     app.include_router(terminal_router)

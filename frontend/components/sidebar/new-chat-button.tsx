@@ -9,11 +9,13 @@ interface NewChatButtonProps {
   onClick: () => void;
   /** true quando a sessão atual é nova/vazia — destaca o botão como ativo. */
   active?: boolean;
+  disabled?: boolean;
 }
 
 export const NewChatButton = memo(function NewChatButton({
   onClick,
   active = false,
+  disabled = false,
 }: NewChatButtonProps) {
   const { offline } = useNetworkStatus();
   const sidebarOnRight = useSettingsStore((s) => s.sidebarPosition === "right");
@@ -23,7 +25,7 @@ export const NewChatButton = memo(function NewChatButton({
     <div className="px-3 py-1.5">
       <button
         onClick={onClick}
-        disabled={offline}
+        disabled={offline || disabled}
         aria-label={label}
         aria-current={active ? "page" : undefined}
         className={`group w-full h-8 inline-flex items-center ${sidebarOnRight ? "justify-end" : "justify-start"} gap-1.5 pl-3 pr-3 border rounded-md text-xs transition-colors duration-150 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed ${

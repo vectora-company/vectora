@@ -1344,6 +1344,93 @@
         "title": "CancelRunRequest",
         "type": "object"
       },
+      "Capabilities": {
+        "additionalProperties": false,
+        "properties": {
+          "backend": {
+            "enum": [
+              "python",
+              "rust"
+            ],
+            "title": "Backend",
+            "type": "string"
+          },
+          "capabilities": {
+            "items": {
+              "$ref": "#/components/schemas/Capability"
+            },
+            "title": "Capabilities",
+            "type": "array"
+          },
+          "protocol_version": {
+            "const": "1",
+            "title": "Protocol Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "protocol_version",
+          "backend",
+          "capabilities"
+        ],
+        "title": "Capabilities",
+        "type": "object"
+      },
+      "Capability": {
+        "additionalProperties": false,
+        "properties": {
+          "authorized": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Authorized"
+          },
+          "configured": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Configured"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "implemented": {
+            "title": "Implemented",
+            "type": "boolean"
+          },
+          "installed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Installed"
+          }
+        },
+        "required": [
+          "id",
+          "implemented",
+          "installed",
+          "configured",
+          "authorized"
+        ],
+        "title": "Capability",
+        "type": "object"
+      },
       "CatalogSkillInstallRequest": {
         "description": "Referência a uma skill publicada no catálogo agregado.",
         "properties": {
@@ -23890,6 +23977,28 @@
         "summary": "Verify Plugin",
         "tags": [
           "plugins"
+        ]
+      }
+    },
+    "/protocol/capabilities": {
+      "get": {
+        "description": "Describe the protocol surface without assuming runtime readiness or access.",
+        "operationId": "get_capabilities_protocol_capabilities_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Capabilities"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Capabilities",
+        "tags": [
+          "protocol"
         ]
       }
     },
