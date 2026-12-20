@@ -16,12 +16,16 @@ export type SaveFileResult =
 export async function fetchFile(
   workspaceId: string,
   path: string,
+  options?: { requireSuccess?: boolean },
 ): Promise<FileContent | null> {
   const qs = new URLSearchParams({ path });
   const res = await fetch(
     `/workspaces/${encodeURIComponent(workspaceId)}/file?${qs}`,
   );
-  if (!res.ok) return null;
+  if (!res.ok) {
+    if (options?.requireSuccess) throw new Error("File read failed");
+    return null;
+  }
   return res.json();
 }
 

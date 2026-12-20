@@ -1293,12 +1293,11 @@ _cmd("frontend", _action_build_chat_and_electron)
 
 
 def _action_build_rust(target, source, env):
-    """Compila o host Rust usando a revisão da Engine fixada no lockfile."""
+    """Compila o host Rust com a revisão fixada da Engine."""
     _run(
         ["cargo", "build", "--locked", "--manifest-path", "backend-rust/Cargo.toml"],
         env={
             "CARGO_BUILD_JOBS": os.environ.get("CARGO_BUILD_JOBS", "2"),
-            "CARGO_PROFILE_DEV_DEBUG": os.environ.get("CARGO_PROFILE_DEV_DEBUG", "0"),
         },
     )
 

@@ -112,6 +112,7 @@ function SandboxSettingsForm({
   const [loadingFile, setLoadingFile] = useState(false);
   const [savingFile, setSavingFile] = useState(false);
   const [fileExists, setFileExists] = useState(false);
+  const [fileReady, setFileReady] = useState(false);
   const [fileContent, setContent] = useState(DEFAULT_SANDBOX_TOML);
   const [fileSha256, setFileSha256] = useState<string | null>(null);
   const [initError, setInitError] = useState<string | null>(null);
@@ -131,10 +132,20 @@ function SandboxSettingsForm({
     setLoadingFile(true);
     setSaveError(null);
     setSaveHint(null);
-    fetchFile(workspaceId, WORKSPACE_CONFIG_PATH)
+    setFileReady(false);
+    fetchFile(workspaceId, WORKSPACE_CONFIG_PATH, { requireSuccess: true })
       .then((file) => {
         if (cancelled) return;
-        if (typeof file?.content === "string") {
+        if (
+          !file ||
+          file.kind !== "text" ||
+          file.truncated ||
+          (typeof file.content !== "string" && file.size > 0) ||
+          (typeof file.content === "string" && !file.sha256)
+        ) {
+          throw new Error("Configuração indisponível para edição segura");
+        }
+        if (typeof file.content === "string") {
           setFileExists(true);
           setContent(file.content);
           setFileSha256(file.sha256 ?? null);
@@ -143,12 +154,12 @@ function SandboxSettingsForm({
           setContent(DEFAULT_SANDBOX_TOML);
           setFileSha256(null);
         }
+        setFileReady(true);
       })
       .catch(() => {
         if (!cancelled) {
-          setFileExists(false);
-          setContent(DEFAULT_SANDBOX_TOML);
-          setFileSha256(null);
+          setSaveError(m.terminal_sandbox_init_error());
+          setFileReady(false);
         }
       })
       .finally(() => {
@@ -299,7 +310,7 @@ function SandboxSettingsForm({
           <Button
             size="sm"
             onClick={() => void handleSave()}
-            disabled={loadingFile || savingFile}
+            disabled={loadingFile || savingFile || !fileReady}
           >
             {savingFile ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />

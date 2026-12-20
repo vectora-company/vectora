@@ -80,7 +80,7 @@ has_pyenv_version() {
 printf 'Vectora Linux bootstrap — distro=%s (%s), modo=%s\n' "$DISTRO" "$PACKAGE_MANAGER" "$MODE"
 printf '\nFerramentas detectadas:\n'
 PENDING=0
-for tool in git curl gcc make node pnpm bun pyenv python uv scons go gitleaks prettier claude wrangler vercel flatpak flatpak-builder bsdtar fusermount3 rpmbuild vulkaninfo; do
+for tool in git curl gcc make rustup cargo protoc node pnpm bun pyenv python uv scons go gitleaks prettier claude wrangler vercel flatpak flatpak-builder bsdtar fusermount3 rpmbuild vulkaninfo; do
   if command_exists "$tool"; then printf '  [ok]      %s: %s\n' "$tool" "$(command -v "$tool")"
   else printf '  [pendente] %s\n' "$tool"; ((PENDING+=1))
   fi
@@ -150,7 +150,7 @@ install_packages() {
   local packages=() package
   case "$PACKAGE_MANAGER" in
     apt)
-      local -a wanted=(build-essential curl ca-certificates git python3 pkg-config cmake \
+      local -a wanted=(build-essential curl ca-certificates git python3 pkg-config cmake protobuf-compiler \
         libssl-dev zlib1g-dev libbz2-dev libreadline-dev libsqlite3-dev libncursesw5-dev \
         xz-utils tk-dev libxml2-dev libxmlsec1-dev libffi-dev liblzma-dev libgdbm-dev \
         libnss3-dev libpq-dev libatomic1 libayatana-appindicator3-dev flatpak \
@@ -168,7 +168,7 @@ install_packages() {
       if ((${#packages[@]})); then run_privileged apt-get update; run_privileged env DEBIAN_FRONTEND=noninteractive apt-get install -y "${packages[@]}"; fi
       ;;
     dnf)
-      local -a wanted=(gcc gcc-c++ make curl git python3 pkgconf-pkg-config cmake openssl-devel \
+      local -a wanted=(gcc gcc-c++ make curl git python3 pkgconf-pkg-config cmake protobuf-compiler openssl-devel \
         zlib-devel bzip2-devel readline-devel sqlite-devel ncurses-devel xz-devel tk-devel \
         libffi-devel libxml2-devel libxslt-devel gdbm-devel libatomic libpq-devel \
         flatpak flatpak-builder fuse3 bsdtar rpm-build snapd mesa-vulkan-drivers \
@@ -180,7 +180,7 @@ install_packages() {
       if ((${#packages[@]})); then run_privileged dnf install -y "${packages[@]}"; fi
       ;;
     pacman)
-      local -a wanted=(base-devel curl ca-certificates git python pkgconf cmake openssl zlib bzip2 \
+      local -a wanted=(base-devel curl ca-certificates git python pkgconf cmake protobuf openssl zlib bzip2 \
         readline sqlite ncurses xz tk libxml2 libffi gdbm postgresql-libs \
         flatpak flatpak-builder fuse3 libarchive rpm-tools vulkan-icd-loader \
         vulkan-intel vulkan-headers vulkan-tools libva libva-utils patchelf binutils)
@@ -191,7 +191,7 @@ install_packages() {
       if ((${#packages[@]})); then run_privileged pacman -S --needed "${packages[@]}"; fi
       ;;
     apk)
-      local -a wanted=(bash build-base curl ca-certificates git python3 pkgconf cmake linux-headers \
+      local -a wanted=(bash build-base curl ca-certificates git python3 pkgconf cmake protobuf linux-headers \
         openssl-dev zlib-dev bzip2-dev readline-dev sqlite-dev ncurses-dev xz-dev tk-dev \
         libxml2-dev libffi-dev gdbm-dev postgresql-dev flatpak flatpak-builder fuse3 \
         libarchive-tools mesa-vulkan-intel vulkan-loader vulkan-headers vulkan-tools \
@@ -217,6 +217,11 @@ install_packages() {
 
 if [[ "$MODE" != check ]]; then
   install_packages
+  if ! command_exists rustup; then
+    curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain 1.95
+  fi
+  export PATH="$HOME/.cargo/bin:$PATH"
+  rustup toolchain install 1.95 --profile minimal --component rustfmt --component clippy
   if [[ "$PACKAGE_MANAGER" == dnf ]] && command_exists systemctl; then
     run_privileged systemctl enable --now snapd.socket
     if [[ ! -e /snap && ! -L /snap ]]; then

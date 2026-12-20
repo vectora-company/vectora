@@ -78,12 +78,22 @@ def test_consume_rejects_expired_state() -> None:
         )
 
 
-def test_pending_transactions_are_bounded() -> None:
+def test_pending_transactions_are_bounded_without_eviction(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(oauth_state, "_MAX_PENDING", 3)
+    monkeypatch.setattr(oauth_state, "_MAX_PENDING_PER_USER", 2)
     first, _ = oauth_state.begin("user-1", "github", now=1000.0)
-    for index in range(oauth_state._MAX_PENDING):
-        oauth_state.begin("user-1", "github", now=1001.0 + index / 1000)
-    with pytest.raises(oauth_state.OAuthStateError):
-        oauth_state.consume(first, "github", now=1003.0)
+    oauth_state.begin("user-1", "github", now=1001.0)
+    with pytest.raises(oauth_state.OAuthStateCapacityError):
+        oauth_state.begin("user-1", "github", now=1002.0)
+    oauth_state.begin("user-2", "github", now=1002.0)
+    with pytest.raises(oauth_state.OAuthStateCapacityError):
+        oauth_state.begin("user-3", "github", now=1002.0)
+    assert oauth_state.consume(first, "github", now=1003.0).user_id == "user-1"
+    oauth_state.begin(
+        "user-3", "github", now=1000.0 + oauth_state.STATE_TTL_SECONDS + 1
+    )
 
 
 @pytest.fixture

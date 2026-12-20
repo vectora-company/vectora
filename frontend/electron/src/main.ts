@@ -44,6 +44,7 @@ import {
 } from "electron";
 import { autoUpdater } from "electron-updater";
 import * as http from "http";
+import { createTerminalProxy } from "./terminal-proxy.js";
 import * as os from "os";
 import * as path from "path";
 import { randomInt, randomUUID } from "crypto";
@@ -368,6 +369,11 @@ let backendShutdownPromise: Promise<void> | null = null;
 let backendPidFileWrite: Promise<void> | null = null;
 let shutdownResourcesDisposed = false;
 let backendPort: number | null = null;
+let terminalProxy: Awaited<ReturnType<typeof createTerminalProxy>> | null =
+  null;
+let terminalProxyStarting: Promise<
+  Awaited<ReturnType<typeof createTerminalProxy>>
+> | null = null;
 let backendPipePath: string | null = null; // Windows named pipe path (\\.\pipe\vectora-<pid>)
 let backendReady = false;
 let mainWindow: BrowserWindow | null = null;
@@ -1660,15 +1666,20 @@ function registerIpc(): void {
     () => mainWindow?.isMaximized() ?? false,
   );
 
-  // WebSocket não passa pelo protocol.handle(APP_SCHEME, forwardToBackend)
-  // (só cobre fetch/HTTP) — o renderer carrega de vectora-app://, um scheme
-  // custom contra o qual `new WebSocket("/caminho")` não resolve pra ws://
-  // como resolveria numa origem http:// normal. O backend sempre escuta em
-  // TCP loopback (mesmo quando o transporte HTTP principal é UDS/named
-  // pipe), então expõe essa origem pro renderer construir URLs absolutas.
-  ipcMain.handle("vectora:get-backend-ws-origin", () =>
-    backendPort !== null ? `ws://127.0.0.1:${backendPort}` : null,
-  );
+  // Only terminal upgrades reach the backend IPC socket.
+  ipcMain.handle("vectora:get-backend-ws-origin", async (event) => {
+    if (!isTrustedBrowserSender(event)) throw new Error("origem IPC inválida");
+    if (!terminalProxyStarting) {
+      terminalProxyStarting = createTerminalProxy(backendTransport).catch(
+        (error: unknown) => {
+          terminalProxyStarting = null;
+          throw error;
+        },
+      );
+    }
+    terminalProxy = await terminalProxyStarting;
+    return terminalProxy.origin;
+  });
 
   // Browser real da aba Browser (ver getBrowserViewManager) — comandos
   // invoke/handle (resposta esperada) + eventos fire-and-forget, mesmo
@@ -2030,6 +2041,9 @@ app.on("before-quit", (event) => {
   (app as unknown as { isQuitting: boolean }).isQuitting = true;
   if (!shutdownResourcesDisposed) {
     shutdownResourcesDisposed = true;
+    terminalProxy?.close();
+    terminalProxy = null;
+    terminalProxyStarting = null;
     dmrOperations?.dispose();
     electronCdpProxy?.close();
     electronCdpProxy = null;

@@ -13,10 +13,15 @@ from typing import Final
 
 STATE_TTL_SECONDS: Final = 300.0
 _MAX_PENDING: Final = 1024
+_MAX_PENDING_PER_USER: Final = 32
 
 
 class OAuthStateError(Exception):
     """O state é inválido, expirou ou pertence a outra integração."""
+
+
+class OAuthStateCapacityError(OAuthStateError):
+    """O limite de transações pendentes foi atingido."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -52,8 +57,12 @@ def begin(user_id: str, provider: str, *, now: float | None = None) -> tuple[str
         for key, transaction in list(_states.items()):
             if transaction.expires_at <= timestamp:
                 del _states[key]
-        while len(_states) >= _MAX_PENDING:
-            _states.popitem(last=False)
+        if (
+            len(_states) >= _MAX_PENDING
+            or sum(transaction.user_id == user_id for transaction in _states.values())
+            >= _MAX_PENDING_PER_USER
+        ):
+            raise OAuthStateCapacityError("limite de transações OAuth atingido")
         _states[state] = OAuthTransaction(
             user_id, provider, verifier, timestamp + STATE_TTL_SECONDS
         )
