@@ -143,6 +143,7 @@ export default defineConfig({
       "/tools": apiProxy,
       "/artifacts": apiProxy,
       "/health": apiProxy,
+      "/protocol": apiProxy,
       "/metrics": apiProxy,
       "/mcp": apiProxy,
       "/url-preview": apiProxy,
