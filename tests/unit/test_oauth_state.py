@@ -62,6 +62,13 @@ def test_consume_rejects_unknown_state_and_other_provider() -> None:
         oauth_state.consume(state, "gitlab")
 
 
+def test_wrong_provider_cannot_consume_a_valid_state() -> None:
+    state, _ = oauth_state.begin("user-1", "github")
+    with pytest.raises(oauth_state.OAuthStateError):
+        oauth_state.consume(state, "gitlab")
+    assert oauth_state.consume(state, "github").user_id == "user-1"
+
+
 def test_consume_rejects_expired_state() -> None:
     state, _ = oauth_state.begin("user-1", "github", now=1000.0)
 

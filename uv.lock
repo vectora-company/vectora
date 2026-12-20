@@ -4892,7 +4892,6 @@ dependencies = [
     { name = "tree-sitter-typescript" },
     { name = "typer" },
     { name = "uvicorn", extra = ["standard"] },
-    { name = "vectora-engine" },
     { name = "watchdog" },
     { name = "youtube-transcript-api" },
     { name = "yt-dlp", extra = ["curl-cffi", "default"] },
@@ -4991,7 +4990,6 @@ requires-dist = [
     { name = "tree-sitter-typescript", specifier = ">=0.23.2,<0.25" },
     { name = "typer", specifier = ">=0.29.3" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.55.0" },
-    { name = "vectora-engine", git = "https://github.com/vectora-company/engine.git?subdirectory=bindings%2Fpython&rev=21ca2d1" },
     { name = "watchdog", specifier = ">=7.1.1" },
     { name = "youtube-transcript-api", specifier = ">=1.2.6" },
     { name = "yt-dlp", extras = ["curl-cffi", "default"], specifier = ">=2026.11.23" },
@@ -5018,11 +5016,6 @@ dev = [
     { name = "ty", specifier = ">=0.0.51" },
     { name = "types-python-dateutil", specifier = ">=2.9.0.20260518" },
 ]
-
-[[package]]
-name = "vectora-engine"
-version = "0.1.0"
-source = { git = "https://github.com/vectora-company/engine.git?subdirectory=bindings%2Fpython&rev=21ca2d1#21ca2d1d03a93d8d76eed2b753ce800bb6974a07" }
 
 [[package]]
 name = "watchdog"

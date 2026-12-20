@@ -1,15 +1,15 @@
-"""Transações OAuth locais apoiadas pelo contrato da Engine."""
+"""State e PKCE dos fluxos OAuth locais."""
 
 from __future__ import annotations
 
-import json
+import base64
+import hashlib
+import secrets
 import time
+from collections import OrderedDict
 from dataclasses import dataclass
 from threading import Lock
-from typing import TYPE_CHECKING, Final
-
-if TYPE_CHECKING:
-    from vectora_engine import OAuthStates
+from typing import Final
 
 STATE_TTL_SECONDS: Final = 300.0
 _MAX_PENDING: Final = 1024
@@ -27,38 +27,52 @@ class OAuthTransaction:
     expires_at: float
 
 
-_states: OAuthStates | None = None
+_states: OrderedDict[str, OAuthTransaction] | None = None
 _states_lock = Lock()
 
 
-def _store() -> OAuthStates:
-    global _states
-    with _states_lock:
-        if _states is None:
-            from vectora_engine import OAuthStates
-
-            _states = OAuthStates(int(STATE_TTL_SECONDS * 1000), _MAX_PENDING)
-        return _states
+def _now(now: float | None) -> float:
+    return time.monotonic() if now is None else now
 
 
-def _clock(now: float | None) -> int:
-    return int((time.monotonic() if now is None else now) * 1000)
+def _base64url(value: bytes) -> str:
+    return base64.urlsafe_b64encode(value).rstrip(b"=").decode("ascii")
 
 
 def begin(user_id: str, provider: str, *, now: float | None = None) -> tuple[str, str]:
-    """Abre uma transação e devolve state e desafio PKCE."""
-    return _store().begin(user_id, provider, _clock(now))
+    """Abre uma transação e devolve state e desafio PKCE S256."""
+    global _states
+    timestamp = _now(now)
+    state = secrets.token_urlsafe(32)
+    verifier = secrets.token_urlsafe(32)
+    challenge = _base64url(hashlib.sha256(verifier.encode("ascii")).digest())
+    with _states_lock:
+        if _states is None:
+            _states = OrderedDict()
+        for key, transaction in list(_states.items()):
+            if transaction.expires_at <= timestamp:
+                del _states[key]
+        while len(_states) >= _MAX_PENDING:
+            _states.popitem(last=False)
+        _states[state] = OAuthTransaction(
+            user_id, provider, verifier, timestamp + STATE_TTL_SECONDS
+        )
+    return state, challenge
 
 
 def consume(state: str, provider: str, *, now: float | None = None) -> OAuthTransaction:
-    """Consome a transação uma única vez para o provedor esperado."""
-    try:
-        payload = json.loads(_store().consume(state, provider, _clock(now)))
-    except RuntimeError as exc:
-        raise OAuthStateError("state inválido, expirado ou já usado") from exc
-    return OAuthTransaction(
-        user_id=payload["user_id"],
-        provider=payload["provider"],
-        code_verifier=payload["code_verifier"],
-        expires_at=payload["expires_at_ms"] / 1000,
-    )
+    """Consome uma única vez o state do provedor esperado."""
+    timestamp = _now(now)
+    with _states_lock:
+        if _states is None:
+            raise OAuthStateError("state inválido, expirado ou já usado")
+        transaction = _states.get(state)
+        if transaction is None:
+            raise OAuthStateError("state inválido, expirado ou já usado")
+        if transaction.expires_at <= timestamp:
+            del _states[state]
+            raise OAuthStateError("state inválido, expirado ou já usado")
+        if transaction.provider != provider:
+            raise OAuthStateError("state inválido, expirado ou já usado")
+        del _states[state]
+        return transaction
