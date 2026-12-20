@@ -1,8 +1,9 @@
 """Backend-independent protocol discovery."""
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 
 from backend.contracts.protocol_v1 import Capabilities, Capability, EngineContracts
+from backend.rbac.permissions import has_min_role
 
 router = APIRouter(prefix="/protocol", tags=["protocol"])
 
@@ -11,9 +12,18 @@ router = APIRouter(prefix="/protocol", tags=["protocol"])
 PYTHON_CAPABILITIES = ("chat.stream", "chat.cancel", "threads.create", "workspaces")
 
 
+# Native host operations share the product's role policy even when the Python
+# backend does not implement them. Provider credentials are host-owned.
+NATIVE_CAPABILITY_ROLES = {
+    "engine.context.project_byte_bounded": "member",
+    "engine.chat.stream": "admin",
+}
+
+
 @router.get("/capabilities")
-async def get_capabilities() -> Capabilities:
+async def get_capabilities(request: Request) -> Capabilities:
     """Describe the protocol surface without assuming runtime readiness or access."""
+    user = getattr(request.state, "user", None)
     return Capabilities(
         protocol_version="1",
         backend="python",
@@ -21,11 +31,21 @@ async def get_capabilities() -> Capabilities:
             Capability(
                 id=capability,
                 implemented=True,
-                installed=None,
-                configured=None,
-                authorized=None,
+                installed=True,
+                configured=True if capability == "threads.create" else None,
+                authorized=has_min_role(user, "member"),
             )
             for capability in PYTHON_CAPABILITIES
+        ]
+        + [
+            Capability(
+                id=capability,
+                implemented=False,
+                installed=False,
+                configured=False,
+                authorized=has_min_role(user, role),
+            )
+            for capability, role in NATIVE_CAPABILITY_ROLES.items()
         ],
     )
 

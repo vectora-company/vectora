@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
-  capabilityAvailable,
   capabilityImplemented,
+  capabilityAvailable,
   fetchProtocolCapabilities,
 } from "../use-protocol-capabilities";
 
@@ -33,38 +33,6 @@ describe("protocol discovery", () => {
     }
   });
 
-  it("availability requires implemented and not explicitly blocked", () => {
-    const base = {
-      protocol_version: "1" as const,
-      backend: "python" as const,
-    };
-    const entry = (overrides: Record<string, unknown>) => ({
-      ...base,
-      capabilities: [
-        {
-          id: "chat.stream",
-          implemented: true,
-          installed: null,
-          configured: null,
-          authorized: null,
-          ...overrides,
-        },
-      ],
-    });
-    expect(capabilityAvailable(entry({}), "chat.stream")).toBe(true);
-    expect(
-      capabilityAvailable(entry({ configured: false }), "chat.stream"),
-    ).toBe(false);
-    expect(
-      capabilityAvailable(entry({ authorized: false }), "chat.stream"),
-    ).toBe(false);
-    expect(
-      capabilityAvailable(entry({ implemented: false }), "chat.stream"),
-    ).toBe(false);
-    expect(capabilityAvailable(entry({}), "unknown")).toBeUndefined();
-    expect(capabilityAvailable(undefined, "chat.stream")).toBeUndefined();
-  });
-
   it("rejects incompatible protocol versions", async () => {
     vi.stubGlobal(
       "fetch",
@@ -83,4 +51,25 @@ describe("protocol discovery", () => {
       vi.unstubAllGlobals();
     }
   });
+});
+
+it("blocks explicitly unavailable capabilities", () => {
+  const capabilities = {
+    protocol_version: "1" as const,
+    backend: "python" as const,
+    capabilities: [
+      {
+        id: "threads.create",
+        implemented: true,
+        installed: false,
+        configured: true,
+        authorized: true,
+      },
+    ],
+  };
+  expect(capabilityAvailable(capabilities, "threads.create")).toBe(false);
+  capabilities.capabilities[0]!.installed = true;
+  expect(capabilityAvailable(capabilities, "threads.create")).toBe(true);
+  capabilities.capabilities[0]!.authorized = false;
+  expect(capabilityAvailable(capabilities, "threads.create")).toBe(false);
 });

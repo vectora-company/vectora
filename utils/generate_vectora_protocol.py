@@ -81,7 +81,7 @@ def generate() -> dict[Path, str]:
         "",
         "from typing import Literal",
         "",
-        "from pydantic import BaseModel, ConfigDict",
+        "from pydantic import BaseModel, ConfigDict, Field",
     ]
     ts = [f"// {HEADER}", 'import { z } from "zod";']
     rs = [f"// {HEADER}", "use serde::{Deserialize, Serialize};"]
@@ -113,7 +113,10 @@ def generate() -> dict[Path, str]:
             ]
         )
         for key, spec in fields.items():
-            py.append(f"    {key}: {field_type(spec, 'python')}")
+            if spec.get("type") == "integer" and spec.get("minimum") == 0:
+                py.append(f"    {key}: int = Field(ge=0)")
+            else:
+                py.append(f"    {key}: {field_type(spec, 'python')}")
             ts.append(f"  {key}: {field_type(spec, 'typescript')};")
             if "enum" in spec:
                 enum_name = name + "".join(part.capitalize() for part in key.split("_"))

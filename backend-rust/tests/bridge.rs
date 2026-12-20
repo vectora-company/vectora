@@ -1,9 +1,9 @@
-use axum::{Router, http::StatusCode, routing::get};
+use axum::{Router, http::StatusCode, response::IntoResponse, routing::get};
 use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
     net::TcpListener,
 };
-use vectora_backend::{Host, validate_provider_base_url};
+use vectora_backend::Host;
 
 #[test]
 fn rejects_non_loopback_bridge() {
@@ -228,9 +228,13 @@ async fn engine_projection_requires_auth_and_uses_native_engine() {
                 .get("authorization")
                 .is_some_and(|v| v == "Bearer test")
             {
-                StatusCode::OK
+                (StatusCode::OK, axum::Json(serde_json::json!({
+                    "protocol_version": "1", "backend": "python",
+                    "capabilities": [{"id": "engine.context.project_byte_bounded",
+                        "implemented": false, "installed": false, "configured": false, "authorized": true}]
+                }))).into_response()
             } else {
-                StatusCode::UNAUTHORIZED
+                StatusCode::UNAUTHORIZED.into_response()
             }
         }),
     );
@@ -274,7 +278,7 @@ async fn engine_chat_stream_translates_provider_deltas() {
     let upstream = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let upstream_address = upstream.local_addr().unwrap();
     let app = Router::new()
-        .route("/protocol/capabilities", get(|| async { StatusCode::OK }))
+        .route("/protocol/capabilities", get(|| async { axum::Json(serde_json::json!({ "protocol_version": "1", "backend": "python", "capabilities": [{"id": "engine.chat.stream", "implemented": false, "installed": false, "configured": false, "authorized": true}] })) }))
         .route(
             "/v1/chat/completions",
             axum::routing::post(|| async {
@@ -290,14 +294,47 @@ async fn engine_chat_stream_translates_provider_deltas() {
     let proxy = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let proxy_address = proxy.local_addr().unwrap();
     let proxy_task = tokio::spawn(async move {
-        axum::serve(proxy, Host::new(upstream_address).unwrap().router())
-            .await
-            .unwrap();
+        axum::serve(
+            proxy,
+            Host::new(upstream_address)
+                .unwrap()
+                .with_provider(
+                    format!("http://{upstream_address}/v1"),
+                    "test".into(),
+                    Some("fixture-key".into()),
+                )
+                .unwrap()
+                .router(),
+        )
+        .await
+        .unwrap();
     });
     let body = serde_json::json!({
         "base_url": format!("http://{upstream_address}/v1"),
         "chat": {"contract_version": 1, "model": "test", "messages": [{"role": "user", "content": "oi"}]}
     }).to_string();
+    let original: serde_json::Value = serde_json::from_str(&body).unwrap();
+    let mut wrong_url = original.clone();
+    wrong_url["base_url"] = "https://attacker.example/v1".into();
+    let mut wrong_model = original.clone();
+    wrong_model["chat"]["model"] = "other-model".into();
+    let mut injected_key = original;
+    injected_key["api_key"] = "injected".into();
+    for (mutated, expected) in [
+        (wrong_url.to_string(), "HTTP/1.1 403"),
+        (wrong_model.to_string(), "HTTP/1.1 403"),
+        (injected_key.to_string(), "HTTP/1.1 400"),
+    ] {
+        let mut connection = tokio::net::TcpStream::connect(proxy_address).await.unwrap();
+        let request = format!(
+            "POST /protocol/engine/chat/stream HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{mutated}",
+            mutated.len()
+        );
+        connection.write_all(request.as_bytes()).await.unwrap();
+        let mut response = String::new();
+        connection.read_to_string(&mut response).await.unwrap();
+        assert!(response.starts_with(expected), "{response}");
+    }
     let mut connection = tokio::net::TcpStream::connect(proxy_address).await.unwrap();
     let request = format!(
         "POST /protocol/engine/chat/stream HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
@@ -308,31 +345,8 @@ async fn engine_chat_stream_translates_provider_deltas() {
     connection.read_to_string(&mut response).await.unwrap();
     assert!(response.starts_with("HTTP/1.1 200"), "{response}");
     assert!(response.contains("Olá"), "{response}");
+    assert!(response.contains(r#""seq":1"#), "{response}");
+    assert!(response.contains(r#""event_id":"#), "{response}");
     upstream_task.abort();
     proxy_task.abort();
-}
-
-#[test]
-fn provider_destination_policy_blocks_local_network_targets() {
-    for allowed in [
-        "http://127.0.0.1:11434/v1",
-        "http://localhost:11434/v1",
-        "https://api.example.com/v1",
-        "https://8.8.8.8/v1",
-    ] {
-        assert!(validate_provider_base_url(allowed).is_ok(), "{allowed}");
-    }
-    for blocked in [
-        "http://api.example.com/v1",
-        "http://192.168.0.10/v1",
-        "https://10.0.0.5/v1",
-        "https://169.254.169.254/latest/meta-data",
-        "https://[fd00::1]/v1",
-        "https://user:secret@api.example.com/v1",
-        "https://printer.local/v1",
-        "https://intranet/v1",
-        "ftp://api.example.com/v1",
-    ] {
-        assert!(validate_provider_base_url(blocked).is_err(), "{blocked}");
-    }
 }

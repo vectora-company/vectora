@@ -86,7 +86,8 @@
       "required": ["seq", "event_id"],
       "properties": {
         "seq": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 0
         },
         "event_id": {
           "type": "string"

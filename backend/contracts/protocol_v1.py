@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class Capability(BaseModel):
@@ -40,7 +40,7 @@ class EngineContracts(BaseModel):
 class StreamCursor(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
-    seq: int
+    seq: int = Field(ge=0)
     event_id: str
 
 

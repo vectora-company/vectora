@@ -29,12 +29,31 @@ uv run python utils/compare_backends.py compare python.json rust.json
 
 Para uma instalação autenticada, forneça o token por `VECTORA_BENCH_TOKEN`. As medições cobrem as sondas e a descoberta, sem executar ferramentas ou gerar respostas de modelos. Compare também a matriz de capacidades e os códigos HTTP.
 
-## Versão e dependência da Engine
-
-A versão do produto tem fonte única no `pyproject.toml` da raiz: o `build.rs` lê esse valor e o expõe ao host em tempo de compilação. O campo `version` do `Cargo.toml` fica em `0.0.0` com `publish = false` de propósito, para não criar uma segunda versão manual que diverge a cada release.
-
-A Engine entra como dependência Git fixada por revisão (`rev` no `Cargo.toml`) enquanto não é publicada no registro de pacotes. Para atualizar o pino: escolha a revisão desejada no repositório da Engine, troque o `rev`, rode `cargo update -p vectora-engine --manifest-path backend-rust/Cargo.toml` para regenerar o lockfile e valide com `cargo test --locked --manifest-path backend-rust/Cargo.toml` antes de commitar os dois arquivos juntos. Quem propõe a atualização é quem precisa da revisão nova; a troca nunca é automática nem segue a ponta da branch principal da Engine.
-
 ## Streaming de providers
 
-O endpoint `/protocol/engine/chat/stream` recebe o endereço base do provider e a conversa, mas nunca a chave: a credencial vem da variável de ambiente `VECTORA_ENGINE_PROVIDER_API_KEY` do processo do host, quando definida. O destino segue uma política fixa: HTTP simples só em loopback, destinos públicos exigem HTTPS, credenciais embutidas na URL são recusadas e endereços privados, link-local ou nomes locais são bloqueados. A autenticação continua sendo a da ponte Python; não há permissão fina por capacidade, então qualquer sessão autenticada pode usar o streaming dentro dessa política.
+O host exige `VECTORA_ENGINE_PROVIDER_BASE_URL` e
+`VECTORA_ENGINE_PROVIDER_MODEL` para habilitar o stream nativo. A chave
+opcional `VECTORA_ENGINE_PROVIDER_API_KEY` pertence ao destino configurado
+pelo operador e nunca é recebida no corpo da requisição. O endereço e o modelo
+solicitados precisam coincidir com a configuração. Redirecionamentos do
+provider não são seguidos pela Engine. O acesso requer o papel admin.
+A projeção de contexto requer o papel member ou superior.
+O host limita a quatro streams simultâneos e libera a vaga ao encerrar a conexão.
+
+A revisão da Engine é definida em `Cargo.toml`. Para atualizá-la, altere o
+`rev`, execute `cargo update -p vectora-engine --manifest-path backend-rust/Cargo.toml`
+e valide os testes com `--locked`. Um checkout isolado do Vectora é suficiente
+para compilar.
+
+## Cenários de conformidade
+
+Com cada backend em execução, valide os cenários versionados e registre as
+latências com o mesmo número de amostras.
+
+\`\`\`bash
+uv run python -m utils.verify_backend_scenarios --url http://127.0.0.1:8080 --backend python --auth-required
+uv run python -m utils.verify_backend_scenarios --url http://127.0.0.1:8080 --backend rust --auth-required
+\`\`\`
+
+Use \`VECTORA_BENCH_TOKEN\` para fornecer a sessão quando a autenticação estiver
+ativa. Cenários não aplicáveis são identificados separadamente de aprovações.
