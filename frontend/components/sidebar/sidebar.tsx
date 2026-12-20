@@ -6,7 +6,7 @@ import { MOTION_INSTANT, PANEL_TRANSITION } from "@/lib/motion/transitions";
 import type { Thread } from "@/lib/hooks/threads";
 import { useAuthStore } from "@/lib/stores/auth-store";
 import {
-  capabilityImplemented,
+  capabilityAvailable,
   useProtocolCapabilities,
 } from "@/lib/hooks/use-protocol-capabilities";
 import { useWorkspacesStore } from "@/lib/stores/workspaces-store";
@@ -76,7 +76,7 @@ export const Sidebar = memo(function Sidebar({
 
   const userId = useAuthStore((s) => s.user?.id ?? null);
   const { data: protocol } = useProtocolCapabilities(userId);
-  const canCreateThread = capabilityImplemented(protocol, "threads.create");
+  const canCreateThread = capabilityAvailable(protocol, "threads.create");
   const workspaces = useWorkspacesStore((s) => s.workspaces);
   const chatMode = useSettingsStore((s) => s.chatMode);
   const activeWorkspaceId = useWorkspacesStore((s) => s.active_id);

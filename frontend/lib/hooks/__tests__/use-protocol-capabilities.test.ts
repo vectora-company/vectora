@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  capabilityAvailable,
   capabilityImplemented,
   fetchProtocolCapabilities,
 } from "../use-protocol-capabilities";
@@ -30,6 +31,38 @@ describe("protocol discovery", () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  it("availability requires implemented and not explicitly blocked", () => {
+    const base = {
+      protocol_version: "1" as const,
+      backend: "python" as const,
+    };
+    const entry = (overrides: Record<string, unknown>) => ({
+      ...base,
+      capabilities: [
+        {
+          id: "chat.stream",
+          implemented: true,
+          installed: null,
+          configured: null,
+          authorized: null,
+          ...overrides,
+        },
+      ],
+    });
+    expect(capabilityAvailable(entry({}), "chat.stream")).toBe(true);
+    expect(
+      capabilityAvailable(entry({ configured: false }), "chat.stream"),
+    ).toBe(false);
+    expect(
+      capabilityAvailable(entry({ authorized: false }), "chat.stream"),
+    ).toBe(false);
+    expect(
+      capabilityAvailable(entry({ implemented: false }), "chat.stream"),
+    ).toBe(false);
+    expect(capabilityAvailable(entry({}), "unknown")).toBeUndefined();
+    expect(capabilityAvailable(undefined, "chat.stream")).toBeUndefined();
   });
 
   it("rejects incompatible protocol versions", async () => {
