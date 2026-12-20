@@ -21,3 +21,17 @@ class Capabilities(BaseModel):
     protocol_version: Literal["1"]
     backend: Literal["python", "rust"]
     capabilities: list[Capability]
+
+
+class EngineContract(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    id: str
+    version: str
+
+
+class EngineContracts(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    engine_version: str | None
+    contracts: list[EngineContract]

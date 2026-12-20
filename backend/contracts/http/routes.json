@@ -1095,6 +1095,13 @@
     "methods": [
       "GET"
     ],
+    "name": "get_engine_contracts_protocol_engine_contracts_get",
+    "path": "/protocol/engine/contracts"
+  },
+  {
+    "methods": [
+      "GET"
+    ],
     "name": "get_decision_models_catalog_provider_routing_decision_models_catalog_get",
     "path": "/provider-routing/decision-models/catalog"
   },

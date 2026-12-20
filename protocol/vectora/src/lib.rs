@@ -32,3 +32,17 @@ pub enum CapabilitiesBackend {
     #[serde(rename = "rust")]
     Rust,
 }
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EngineContract {
+    pub id: String,
+    pub version: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EngineContracts {
+    pub engine_version: Option<String>,
+    pub contracts: Vec<EngineContract>,
+}

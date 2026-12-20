@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter
 
-from backend.contracts.protocol_v1 import Capabilities, Capability
+from backend.contracts.protocol_v1 import Capabilities, Capability, EngineContracts
 
 router = APIRouter(prefix="/protocol", tags=["protocol"])
 
@@ -28,3 +28,9 @@ async def get_capabilities() -> Capabilities:
             for capability in PYTHON_CAPABILITIES
         ],
     )
+
+
+@router.get("/engine/contracts")
+async def get_engine_contracts() -> EngineContracts:
+    """Report the absence of a native Engine in the Python backend."""
+    return EngineContracts(engine_version=None, contracts=[])

@@ -50,6 +50,35 @@
           }
         }
       }
+    },
+    "EngineContract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version"],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "EngineContracts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["engine_version", "contracts"],
+      "properties": {
+        "engine_version": {
+          "type": ["string", "null"]
+        },
+        "contracts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EngineContract"
+          }
+        }
+      }
     }
   },
   "$ref": "#/$defs/Capabilities"

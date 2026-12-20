@@ -1,0 +1,17 @@
+[package]
+name = "vectora-backend"
+version = "0.1.28"
+edition = "2024"
+rust-version = "1.95"
+license = "AGPL-3.0-only"
+
+[dependencies]
+axum = "0.8"
+hyper = { version = "1", features = ["http1", "server", "client"] }
+hyper-util = { version = "0.1", features = ["client-legacy", "http1", "tokio"] }
+http-body-util = "0.1"
+serde_json = "1"
+uuid = { version = "1", features = ["v4"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "io-util", "signal", "time", "sync"] }
+vectora-protocol = { path = "../protocol/vectora" }
+vectora-engine = { git = "https://github.com/vectora-company/engine.git", rev = "6bb1b902c7d63b652f23030fc5aed0b029753758" }

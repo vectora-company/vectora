@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from backend.api.handlers.protocol import router
-from backend.contracts.protocol_v1 import Capabilities
+from backend.contracts.protocol_v1 import Capabilities, EngineContracts
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -40,3 +40,12 @@ def test_schema_and_generated_bindings_are_current() -> None:
     assert schema["$ref"] == "#/$defs/Capabilities"
     for path, expected in generate().items():
         assert path.read_text() == expected, f"Regenerate {path}"
+
+
+def test_python_reports_no_native_engine() -> None:
+    app = FastAPI()
+    app.include_router(router)
+    response = TestClient(app).get("/protocol/engine/contracts")
+    assert response.status_code == 200
+    assert EngineContracts.model_validate(response.json()).engine_version is None
+    assert response.json()["contracts"] == []
