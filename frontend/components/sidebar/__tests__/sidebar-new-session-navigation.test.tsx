@@ -171,14 +171,21 @@ describe("Sidebar — navegação da sessão nova", () => {
       onSelectThread: noop,
       onDeleteThread: noop,
     };
-    const { rerender } = render(<Sidebar {...props} threads={[]} />);
+    const client = new QueryClient();
+    const { rerender } = render(
+      <QueryClientProvider client={client}>
+        <Sidebar {...props} threads={[]} />
+      </QueryClientProvider>,
+    );
     rerender(
-      <Sidebar
-        {...props}
-        threads={[
-          { thread_id: "draft-thread", mode: "code", metadata: {} } as Thread,
-        ]}
-      />,
+      <QueryClientProvider client={client}>
+        <Sidebar
+          {...props}
+          threads={[
+            { thread_id: "draft-thread", mode: "code", metadata: {} } as Thread,
+          ]}
+        />
+      </QueryClientProvider>,
     );
     expect(screen.getByTestId("expanded-threads").textContent).toBe(
       "draft-thread",
