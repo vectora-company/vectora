@@ -61,7 +61,7 @@ export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
 export BUN_INSTALL="${BUN_INSTALL:-$HOME/.bun}"
 export PNPM_HOME="${PNPM_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/pnpm}"
 export GOPATH="${GOPATH:-$HOME/go}"
-export PATH="$HOME/.local/bin:$BUN_INSTALL/bin:$PNPM_HOME:$HOME/.pyenv/bin:$HOME/.pyenv/shims:$HOME/.cargo/bin:$GOPATH/bin:$HOME/.local/share/go/bin:$PATH"
+export PATH="$HOME/.local/bin:$BUN_INSTALL/bin:$PNPM_HOME:$HOME/.pyenv/bin:$HOME/.pyenv/shims:$GOPATH/bin:$HOME/.local/share/go/bin:$PATH"
 for node_bin in "$NVM_DIR"/versions/node/v26*/bin; do
   [[ -d "$node_bin" ]] && { PATH="$HOME/.local/bin:$BUN_INSTALL/bin:$PNPM_HOME:$node_bin:$PATH"; break; }
 done
@@ -80,7 +80,7 @@ has_pyenv_version() {
 printf 'Vectora Linux bootstrap — distro=%s (%s), modo=%s\n' "$DISTRO" "$PACKAGE_MANAGER" "$MODE"
 printf '\nFerramentas detectadas:\n'
 PENDING=0
-for tool in git curl gcc make node pnpm bun pyenv python uv scons go rustup gitleaks prettier claude wrangler vercel flatpak flatpak-builder bsdtar fusermount3 rpmbuild vulkaninfo; do
+for tool in git curl gcc make node pnpm bun pyenv python uv scons go gitleaks prettier claude wrangler vercel flatpak flatpak-builder bsdtar fusermount3 rpmbuild vulkaninfo; do
   if command_exists "$tool"; then printf '  [ok]      %s: %s\n' "$tool" "$(command -v "$tool")"
   else printf '  [pendente] %s\n' "$tool"; ((PENDING+=1))
   fi
@@ -193,7 +193,7 @@ install_packages() {
     apk)
       local -a wanted=(bash build-base curl ca-certificates git python3 pkgconf cmake linux-headers \
         openssl-dev zlib-dev bzip2-dev readline-dev sqlite-dev ncurses-dev xz-dev tk-dev \
-        libxml2-dev libffi-dev gdbm-dev postgresql-dev cargo flatpak flatpak-builder fuse3 \
+        libxml2-dev libffi-dev gdbm-dev postgresql-dev flatpak flatpak-builder fuse3 \
         libarchive-tools mesa-vulkan-intel vulkan-loader vulkan-headers vulkan-tools \
         libva patchelf binutils)
       if [[ "$GPU_TOOLS" == 1 ]]; then
@@ -316,12 +316,6 @@ if [[ "$MODE" != check ]]; then
     export PATH="$HOME/.local/share/go/bin:$GOPATH/bin:$PATH"
   fi
   export PATH="$HOME/.local/share/go/bin:$GOPATH/bin:$PATH"
-  if ! command_exists rustup; then
-    curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs | sh -s -- -y --profile default --default-toolchain stable --no-modify-path
-  fi
-  export PATH="$HOME/.cargo/bin:$PATH"
-  rustup toolchain install stable --profile default
-  rustup component add rustfmt clippy rust-analyzer rust-src --toolchain stable
   mkdir -p "$HOME/.local/bin"
   if ! command_exists gitleaks; then GOBIN="$HOME/.local/bin" go install github.com/zricethezav/gitleaks/v8@latest; fi
 
