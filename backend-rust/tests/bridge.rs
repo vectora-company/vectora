@@ -216,3 +216,55 @@ async fn engine_inventory_uses_linked_contract_versions() {
     upstream_task.abort();
     proxy_task.abort();
 }
+
+#[tokio::test]
+async fn engine_projection_requires_auth_and_uses_native_engine() {
+    let upstream = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = upstream.local_addr().unwrap();
+    let app = Router::new().route(
+        "/protocol/capabilities",
+        get(|headers: axum::http::HeaderMap| async move {
+            if headers
+                .get("authorization")
+                .is_some_and(|v| v == "Bearer test")
+            {
+                StatusCode::OK
+            } else {
+                StatusCode::UNAUTHORIZED
+            }
+        }),
+    );
+    let upstream_task = tokio::spawn(async move {
+        axum::serve(upstream, app).await.unwrap();
+    });
+    let proxy = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let proxy_address = proxy.local_addr().unwrap();
+    let proxy_task = tokio::spawn(async move {
+        axum::serve(proxy, Host::new(address).unwrap().router())
+            .await
+            .unwrap();
+    });
+    let body = r#"{"chat":{"contract_version":1,"model":"test","messages":[{"role":"user","content":"oi"}]},"budget":{"window_tokens":1024,"reserved_output_tokens":128}}"#;
+    for (authorized, expected) in [(false, "HTTP/1.1 401"), (true, "HTTP/1.1 200")] {
+        let mut connection = tokio::net::TcpStream::connect(proxy_address).await.unwrap();
+        let authorization = if authorized {
+            "Authorization: Bearer test\r\n"
+        } else {
+            ""
+        };
+        let request = format!(
+            "POST /protocol/engine/context/project-byte-bounded HTTP/1.1\r\nHost: localhost\r\n{authorization}Content-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+            body.len()
+        );
+        connection.write_all(request.as_bytes()).await.unwrap();
+        let mut response = String::new();
+        connection.read_to_string(&mut response).await.unwrap();
+        assert!(response.starts_with(expected), "{response}");
+        if authorized {
+            assert!(response.contains("\"projection\""));
+            assert!(response.contains("\"retained_indices\":[0]"));
+        }
+    }
+    upstream_task.abort();
+    proxy_task.abort();
+}
