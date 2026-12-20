@@ -14,6 +14,8 @@ import json
 import time
 from collections.abc import AsyncGenerator
 
+from backend.contracts.protocol_v1 import StreamCursor
+
 _DATA_PREFIX = "data: {"
 
 #: Teto de eventos guardados por run para retomada e quantos runs ficam na memória.
@@ -138,9 +140,9 @@ def stamp_event(chunk: str, run_id: str, seq: int) -> str:
     """
     if not chunk.startswith(_DATA_PREFIX):
         return chunk
-    event_id = f"{run_id}:{seq}"
+    cursor = StreamCursor(seq=seq, event_id=f"{run_id}:{seq}")
     return (
-        f'data: {{"seq": {seq}, "event_id": {json.dumps(event_id)}, '
+        f'data: {{"seq": {cursor.seq}, "event_id": {json.dumps(cursor.event_id)}, '
         f"{chunk[len(_DATA_PREFIX) :]}"
     )
 

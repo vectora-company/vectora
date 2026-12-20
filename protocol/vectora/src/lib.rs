@@ -46,3 +46,17 @@ pub struct EngineContracts {
     pub engine_version: Option<String>,
     pub contracts: Vec<EngineContract>,
 }
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StreamCursor {
+    pub seq: u64,
+    pub event_id: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ErrorDetail {
+    pub code: String,
+    pub message: String,
+}

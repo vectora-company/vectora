@@ -50,9 +50,9 @@ def field_type(schema: SchemaNode, language: str) -> str:
             "rust": f"Vec<{inner}>",
         }[language]
     return {
-        "python": {"string": "str", "boolean": "bool"},
-        "typescript": {"string": "string", "boolean": "boolean"},
-        "rust": {"string": "String", "boolean": "bool"},
+        "python": {"string": "str", "boolean": "bool", "integer": "int"},
+        "typescript": {"string": "string", "boolean": "boolean", "integer": "number"},
+        "rust": {"string": "String", "boolean": "bool", "integer": "u64"},
     }[language][kind]
 
 
@@ -67,7 +67,11 @@ def zod_type(schema: SchemaNode) -> str:
         return zod_type({"type": kind[0]}) + ".nullable()"
     if kind == "array":
         return "z.array(" + zod_type(schema["items"]) + ")"
-    return {"string": "z.string()", "boolean": "z.boolean()"}[kind]
+    return {
+        "string": "z.string()",
+        "boolean": "z.boolean()",
+        "integer": "z.number().int().nonnegative().safe()",
+    }[kind]
 
 
 def generate() -> dict[Path, str]:
