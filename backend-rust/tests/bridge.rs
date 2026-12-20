@@ -268,3 +268,46 @@ async fn engine_projection_requires_auth_and_uses_native_engine() {
     upstream_task.abort();
     proxy_task.abort();
 }
+
+#[tokio::test]
+async fn engine_chat_stream_translates_provider_deltas() {
+    let upstream = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let upstream_address = upstream.local_addr().unwrap();
+    let app = Router::new()
+        .route("/protocol/capabilities", get(|| async { StatusCode::OK }))
+        .route(
+            "/v1/chat/completions",
+            axum::routing::post(|| async {
+                (
+                    [("content-type", "text/event-stream")],
+                    "data: {\"id\":\"test\",\"object\":\"chat.completion.chunk\",\"created\":1,\"model\":\"test\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"Olá\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"test\",\"object\":\"chat.completion.chunk\",\"created\":1,\"model\":\"test\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n",
+                )
+            }),
+        );
+    let upstream_task = tokio::spawn(async move {
+        axum::serve(upstream, app).await.unwrap();
+    });
+    let proxy = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let proxy_address = proxy.local_addr().unwrap();
+    let proxy_task = tokio::spawn(async move {
+        axum::serve(proxy, Host::new(upstream_address).unwrap().router())
+            .await
+            .unwrap();
+    });
+    let body = serde_json::json!({
+        "base_url": format!("http://{upstream_address}/v1"),
+        "chat": {"contract_version": 1, "model": "test", "messages": [{"role": "user", "content": "oi"}]}
+    }).to_string();
+    let mut connection = tokio::net::TcpStream::connect(proxy_address).await.unwrap();
+    let request = format!(
+        "POST /protocol/engine/chat/stream HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+        body.len()
+    );
+    connection.write_all(request.as_bytes()).await.unwrap();
+    let mut response = String::new();
+    connection.read_to_string(&mut response).await.unwrap();
+    assert!(response.starts_with("HTTP/1.1 200"), "{response}");
+    assert!(response.contains("Olá"), "{response}");
+    upstream_task.abort();
+    proxy_task.abort();
+}

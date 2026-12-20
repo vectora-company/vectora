@@ -23,3 +23,16 @@ A operação deve ser usada apenas quando o tokenizer do modelo satisfaz a
 premissa de limite por bytes da Engine. A rota não altera automaticamente o
 chat existente. O frontend pode consultar a capacidade
 `engine.context.project_byte_bounded` antes de oferecê-la.
+
+## Stream nativo da Engine
+
+O host Rust oferece `POST /protocol/engine/chat/stream` para integração
+explícita com um provider OpenAI-compatible. O JSON recebe `base_url`,
+`api_key` opcional e `chat` no contrato da Engine. O corpo é limitado a
+256 KiB e a credencial é usada somente na chamada. A resposta é SSE com
+eventos da Engine. Encerrar a conexão descarta o stream do provider.
+
+A rota requer autenticação do produto e `Content-Type: application/json`.
+Chamadas de ferramentas são devolvidas como dados. A autorização, execução e
+persistência das ferramentas continuam sob responsabilidade do host do produto.
+A integração ainda não substitui o stream de conversa do Vectora.

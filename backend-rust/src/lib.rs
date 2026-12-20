@@ -47,9 +47,36 @@ impl Host {
                 "/protocol/engine/context/project-byte-bounded",
                 post(project_context),
             )
+            .route("/protocol/engine/chat/stream", post(engine_chat_stream))
             .fallback(any(forward))
             .with_state(self)
     }
+}
+
+async fn authenticate(host: &Host, headers: &HeaderMap) -> Result<(), Response> {
+    // Authenticate through the product's existing boundary without forwarding
+    // the projection body or executing a provider request.
+    let mut auth = Request::builder()
+        .method("GET")
+        .uri(format!("http://{}/protocol/capabilities", host.upstream));
+    for name in [header::AUTHORIZATION, header::COOKIE] {
+        if let Some(value) = headers.get(&name) {
+            auth = auth.header(name, value);
+        }
+    }
+    let auth = match auth.body(Body::empty()) {
+        Ok(request) => request,
+        Err(_) => return Err(StatusCode::BAD_REQUEST.into_response()),
+    };
+    let authenticated = match host.client.request(auth).await {
+        Ok(response) => response,
+        Err(_) => return Err(StatusCode::BAD_GATEWAY.into_response()),
+    };
+    if !authenticated.status().is_success() {
+        let (parts, body) = authenticated.into_parts();
+        return Err(Response::from_parts(parts, Body::new(body)));
+    }
+    Ok(())
 }
 
 /// Explicit byte-bounded projection. Callers must choose it only for models
@@ -62,27 +89,17 @@ struct ProjectionRequest {
 }
 
 async fn project_context(State(host): State<Host>, request: Request) -> Response {
-    // Authenticate through the product's existing boundary without forwarding
-    // the projection body or executing a provider request.
-    let mut auth = Request::builder()
-        .method("GET")
-        .uri(format!("http://{}/protocol/capabilities", host.upstream));
-    for name in [header::AUTHORIZATION, header::COOKIE] {
-        if let Some(value) = request.headers().get(&name) {
-            auth = auth.header(name, value);
-        }
+    if let Err(response) = authenticate(&host, request.headers()).await {
+        return response;
     }
-    let auth = match auth.body(Body::empty()) {
-        Ok(request) => request,
-        Err(_) => return StatusCode::BAD_REQUEST.into_response(),
-    };
-    let authenticated = match host.client.request(auth).await {
-        Ok(response) => response,
-        Err(_) => return StatusCode::BAD_GATEWAY.into_response(),
-    };
-    if !authenticated.status().is_success() {
-        let (parts, body) = authenticated.into_parts();
-        return Response::from_parts(parts, Body::new(body));
+    let json = request
+        .headers()
+        .get(header::CONTENT_TYPE)
+        .and_then(|value| value.to_str().ok())
+        .and_then(|value| value.split(';').next())
+        .is_some_and(|value| value.trim().eq_ignore_ascii_case("application/json"));
+    if !json {
+        return StatusCode::UNSUPPORTED_MEDIA_TYPE.into_response();
     }
     let bytes = match axum::body::to_bytes(request.into_body(), 256 * 1024).await {
         Ok(bytes) => bytes,
@@ -115,6 +132,79 @@ async fn project_context(State(host): State<Host>, request: Request) -> Response
         )
             .into_response(),
     }
+}
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct EngineChatRequest {
+    base_url: String,
+    api_key: Option<String>,
+    chat: engine::chat::ChatRequest,
+}
+
+/// Streams Engine events. Tool calls are returned as data and never executed here.
+async fn engine_chat_stream(State(host): State<Host>, request: Request) -> Response {
+    use axum::response::sse::{Event, Sse};
+    use futures_util::StreamExt;
+    use std::convert::Infallible;
+
+    if let Err(response) = authenticate(&host, request.headers()).await {
+        return response;
+    }
+    let json = request
+        .headers()
+        .get(header::CONTENT_TYPE)
+        .and_then(|value| value.to_str().ok())
+        .and_then(|value| value.split(';').next())
+        .is_some_and(|value| value.trim().eq_ignore_ascii_case("application/json"));
+    if !json {
+        return StatusCode::UNSUPPORTED_MEDIA_TYPE.into_response();
+    }
+    let bytes = match axum::body::to_bytes(request.into_body(), 256 * 1024).await {
+        Ok(bytes) => bytes,
+        Err(_) => return StatusCode::PAYLOAD_TOO_LARGE.into_response(),
+    };
+    let input: EngineChatRequest = match serde_json::from_slice(&bytes) {
+        Ok(input) => input,
+        Err(_) => return StatusCode::BAD_REQUEST.into_response(),
+    };
+    let mut config = engine::chat::OpenAiCompatibleConfig::new(input.base_url);
+    if let Some(key) = input.api_key {
+        config = config.api_key(key);
+    }
+    let client =
+        match engine::chat::OpenAiCompatibleClient::new(config) {
+            Ok(client) => client,
+            Err(_) => return (
+                StatusCode::BAD_REQUEST,
+                axum::Json(serde_json::json!({
+                    "code": "PROVIDER_CONFIGURATION", "message": "Invalid provider configuration"
+                })),
+            )
+                .into_response(),
+        };
+    let stream = match client.stream(input.chat).await {
+        Ok(stream) => stream,
+        Err(error) => {
+            return (
+                StatusCode::BAD_GATEWAY,
+                axum::Json(serde_json::json!({
+                    "code": "PROVIDER_STREAM", "message": error.to_string()
+                })),
+            )
+                .into_response();
+        }
+    };
+    let events = stream.map(|result| {
+        let event = match result {
+            Ok(event) => Event::default().json_data(event),
+            Err(error) => Event::default().json_data(serde_json::json!({
+                "code": "PROVIDER_STREAM", "message": error.to_string()
+            })),
+        };
+        Ok::<_, Infallible>(event.unwrap_or_else(|_| Event::default().event("encoding_error")))
+    });
+    Sse::new(events).into_response()
 }
 
 /// Report the versions of the Engine contracts linked into this host.
@@ -281,6 +371,13 @@ async fn forward(State(host): State<Host>, mut request: Request) -> Response {
         });
         capabilities.capabilities.push(Capability {
             id: "engine.context.project_byte_bounded".to_owned(),
+            implemented: true,
+            installed: Some(true),
+            configured: None,
+            authorized: None,
+        });
+        capabilities.capabilities.push(Capability {
+            id: "engine.chat.stream".to_owned(),
             implemented: true,
             installed: Some(true),
             configured: None,
