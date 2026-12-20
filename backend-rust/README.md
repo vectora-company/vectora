@@ -28,3 +28,9 @@ uv run python utils/compare_backends.py compare python.json rust.json
 ```
 
 Para uma instalação autenticada, forneça o token por `VECTORA_BENCH_TOKEN`. As medições cobrem as sondas e a descoberta, sem executar ferramentas ou gerar respostas de modelos. Compare também a matriz de capacidades e os códigos HTTP.
+
+## Versão e dependência da Engine
+
+A versão do produto tem fonte única no `pyproject.toml` da raiz: o `build.rs` lê esse valor e o expõe ao host em tempo de compilação. O campo `version` do `Cargo.toml` fica em `0.0.0` com `publish = false` de propósito, para não criar uma segunda versão manual que diverge a cada release.
+
+A Engine entra como dependência Git fixada por revisão (`rev` no `Cargo.toml`) enquanto não é publicada no registro de pacotes. Para atualizar o pino: escolha a revisão desejada no repositório da Engine, troque o `rev`, rode `cargo update -p vectora-engine --manifest-path backend-rust/Cargo.toml` para regenerar o lockfile e valide com `cargo test --locked --manifest-path backend-rust/Cargo.toml` antes de commitar os dois arquivos juntos. Quem propõe a atualização é quem precisa da revisão nova; a troca nunca é automática nem segue a ponta da branch principal da Engine.
