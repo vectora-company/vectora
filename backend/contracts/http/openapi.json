@@ -7469,6 +7469,35 @@
         "title": "LaunchJsonModel",
         "type": "object"
       },
+      "LayaConnectionTestResponse": {
+        "description": "Resultado público da consulta de saúde do Laya configurado.",
+        "properties": {
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ready",
+                  "unauthorized",
+                  "not_ready",
+                  "unavailable",
+                  "invalid_response"
+                ],
+                "type": "string"
+              },
+              {
+                "const": "unconfigured",
+                "type": "string"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "LayaConnectionTestResponse",
+        "type": "object"
+      },
       "LimitSetting": {
         "description": "Valor efetivo de um limite de mídia e a faixa aceita.",
         "properties": {
@@ -23923,6 +23952,28 @@
           }
         },
         "summary": "Update Decision Models Config",
+        "tags": [
+          "provider-routing"
+        ]
+      }
+    },
+    "/provider-routing/decision-models/laya/test": {
+      "post": {
+        "description": "Testa a configuração salva mesmo quando o Decision Model está desabilitado.",
+        "operationId": "probe_laya_connection_provider_routing_decision_models_laya_test_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LayaConnectionTestResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Probe Laya Connection",
         "tags": [
           "provider-routing"
         ]

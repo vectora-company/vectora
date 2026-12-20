@@ -15,8 +15,53 @@ from backend.llm.systemone.types import (
     ScoreQuestion,
     SystemOneRequest,
 )
-from backend.vtypes.contracts import JsonObject
+from backend.vtypes.contracts import JsonObject, JsonValue
 from tests.json_values import dig
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("status_code", "body", "expected"),
+    [
+        (200, {"status": "ok", "model_ready": True}, "ready"),
+        (200, {"status": "ok", "model_ready": False}, "not_ready"),
+        (200, {"status": "loading", "model_ready": True}, "not_ready"),
+        (200, {"status": "ok"}, "invalid_response"),
+        (200, {"status": "ok", "model_ready": "true"}, "invalid_response"),
+        (200, [], "invalid_response"),
+        (401, {}, "unauthorized"),
+        (403, {}, "unauthorized"),
+        (500, {}, "unavailable"),
+    ],
+)
+async def test_laya_health_probe(
+    status_code: int, body: JsonValue, expected: str
+) -> None:
+    """O teste usa a credencial salva e exige que o modelo esteja pronto."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.path == "/health"
+        assert request.headers["Authorization"] == "Bearer test-key"
+        return httpx.Response(status_code, json=body)
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        adapter = LayaLocalAdapter(
+            "http://laya:8123", api_key="test-key", client=client
+        )
+        assert await adapter.probe_health() == expected
+
+
+@pytest.mark.asyncio
+async def test_laya_health_probe_network_failure() -> None:
+    """Falhas de rede são reportadas sem expor dados da requisição."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("offline", request=request)
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        adapter = LayaLocalAdapter(client=client)
+        assert await adapter.probe_health() == "unavailable"
+        assert not await adapter.health()
 
 
 def _request() -> SystemOneRequest:

@@ -9,6 +9,7 @@ contrato canônico da Vectora.
 from __future__ import annotations
 
 import time
+from typing import Literal
 
 import httpx
 
@@ -33,6 +34,9 @@ from backend.llm.systemone.types import (
 from backend.vtypes.contracts import JsonObject, JsonValue
 
 _DEFAULT_TIMEOUT_SECONDS = 30.0
+LayaHealth = Literal[
+    "ready", "unauthorized", "not_ready", "unavailable", "invalid_response"
+]
 
 
 class LayaLocalAdapter(SystemOneProvider):
@@ -81,7 +85,11 @@ class LayaLocalAdapter(SystemOneProvider):
         )
 
     async def health(self) -> bool:
-        """Executa a operação health."""
+        """Indica se o servidor e o modelo estão prontos."""
+        return await self.probe_health() == "ready"
+
+    async def probe_health(self) -> LayaHealth:
+        """Consulta o estado do modelo sem expor credenciais ou respostas do servidor."""
         headers = self._headers()
         try:
             if self._external_client is not None:
@@ -93,9 +101,27 @@ class LayaLocalAdapter(SystemOneProvider):
                     response = await client.get(
                         f"{self._base_url}/health", headers=headers
                     )
-            return response.status_code == 200
+            return self._parse_health(response)
         except (httpx.HTTPError, OSError):
-            return False
+            return "unavailable"
+
+    @staticmethod
+    def _parse_health(response: httpx.Response) -> LayaHealth:
+        if response.status_code in (401, 403):
+            return "unauthorized"
+        if response.status_code != 200:
+            return "unavailable"
+        try:
+            data = response.json()
+        except ValueError:
+            return "invalid_response"
+        if not isinstance(data, dict) or not isinstance(data.get("model_ready"), bool):
+            return "invalid_response"
+        return (
+            "ready"
+            if data.get("status") == "ok" and data["model_ready"]
+            else "not_ready"
+        )
 
     def _headers(self) -> dict[str, str]:
         """Executa a operação headers."""
