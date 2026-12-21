@@ -188,3 +188,20 @@ async def test_log_fica_registrado_por_run_e_cursor_e_validado() -> None:
     assert parse_event_id("run:com:dois:3") == ("run:com:dois", 3)
     assert parse_event_id("sem-seq") is None
     assert parse_event_id("run:x") is None
+
+
+def test_cursores_correspondem_aos_exemplos_do_protocolo() -> None:
+    from pathlib import Path
+
+    from backend.contracts.protocol_v1 import StreamCursor
+
+    fixture = (
+        Path(__file__).resolve().parents[2]
+        / "protocol/vectora/fixtures/stream-cursors.json"
+    )
+    for item in json.loads(fixture.read_text()):
+        cursor = StreamCursor.model_validate(item)
+        event = _payload(
+            stamp_event(encode_event(TokenEvent(content="oi")), "run-9", cursor.seq)
+        )
+        assert {key: event[key] for key in ("seq", "event_id")} == cursor.model_dump()

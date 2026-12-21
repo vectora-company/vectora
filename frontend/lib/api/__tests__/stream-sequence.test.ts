@@ -1,3 +1,5 @@
+import cursors from "../../../../protocol/vectora/fixtures/stream-cursors.json";
+import { StreamCursorSchema } from "@/lib/contracts/protocol-v1";
 import { describe, expect, it } from "vitest";
 import { createSequenceGuard } from "../stream-sequence";
 
@@ -61,4 +63,18 @@ describe("createSequenceGuard", () => {
     expect(guard.accept({ type: "done", seq: 4 })).toBe(true);
     expect(guard.finished()).toBe(true);
   });
+});
+
+it("aceita os cursores compartilhados e encerra no evento terminal", () => {
+  const guard = createSequenceGuard();
+  for (const cursor of cursors) {
+    expect(StreamCursorSchema.parse(cursor)).toEqual(cursor);
+    expect(guard.accept({ type: "token", ...cursor })).toBe(true);
+  }
+  expect(guard.accept({ type: "done", seq: 4, event_id: "run-9:4" })).toBe(
+    true,
+  );
+  expect(guard.accept({ type: "token", seq: 5, event_id: "run-9:5" })).toBe(
+    false,
+  );
 });

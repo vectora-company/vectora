@@ -73,6 +73,7 @@
       "type": "object"
     },
     "ErrorEvent": {
+      "additionalProperties": false,
       "properties": {
         "code": {
           "default": "INTERNAL",

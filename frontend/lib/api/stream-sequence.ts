@@ -8,10 +8,10 @@
  * concluída nunca ser reaberta por um retransmitido atrasado. Eventos sem
  * `seq` (backend antigo) passam sempre, até o terminal.
  */
-export interface SequencedEvent {
+import type { StreamCursor } from "@/lib/contracts/protocol-v1";
+
+export interface SequencedEvent extends Partial<StreamCursor> {
   type: string;
-  seq?: number;
-  event_id?: string;
 }
 
 export interface SequenceGuard {

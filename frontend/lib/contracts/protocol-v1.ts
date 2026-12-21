@@ -56,3 +56,27 @@ export const EngineContractsSchema = z
     contracts: z.array(EngineContractSchema),
   })
   .strict();
+
+export interface StreamCursor {
+  seq: number;
+  event_id: string;
+}
+
+export const StreamCursorSchema = z
+  .object({
+    seq: z.number().int().nonnegative().safe(),
+    event_id: z.string(),
+  })
+  .strict();
+
+export interface ErrorDetail {
+  code: string;
+  message: string;
+}
+
+export const ErrorDetailSchema = z
+  .object({
+    code: z.string(),
+    message: z.string(),
+  })
+  .strict();

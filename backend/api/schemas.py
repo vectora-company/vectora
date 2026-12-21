@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING, Literal
 
 from pydantic import BaseModel, Field, model_validator
 
+from backend.contracts.protocol_v1 import ErrorDetail
 from backend.services.media_types import (
     MAX_ATTACHMENT_BYTES,
     MAX_BYTES_BY_KIND,
@@ -423,8 +424,7 @@ class RagCitationEvent(BaseModel):
     citations: list[RagCitation]
 
 
-class ErrorEvent(BaseModel):
-    message: str
+class ErrorEvent(ErrorDetail):
     code: str = "INTERNAL"
     #: ``warning``: o turno continua; ``error``: terminal (valor de eventos antigos).
     severity: Literal["warning", "error"] = "error"

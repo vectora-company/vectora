@@ -35,3 +35,17 @@ class EngineContracts(BaseModel):
 
     engine_version: str | None
     contracts: list[EngineContract]
+
+
+class StreamCursor(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    seq: int
+    event_id: str
+
+
+class ErrorDetail(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    code: str
+    message: str
