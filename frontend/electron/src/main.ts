@@ -1528,7 +1528,8 @@ function registerIpc(): void {
   );
   ipcMain.handle(
     "vectora:backup-inspect",
-    async (_event, selectedPath: string) => {
+    async (event, selectedPath: string) => {
+      assertTrustedRenderer(event);
       selectedBackupPath = null;
       if (typeof selectedPath !== "string" || !path.isAbsolute(selectedPath)) {
         throw new Error("O caminho do backup selecionado é inválido.");
@@ -1558,18 +1559,17 @@ function registerIpc(): void {
   );
   ipcMain.handle(
     "vectora:backup-restore",
-    async (_event, categories: string[]) => {
+    async (event, categories: string[]) => {
+      assertTrustedRenderer(event);
       if (!selectedBackupPath) return null;
-      try {
-        return await postBackendJson(
-          backendTransport(),
-          "/storage/backup/restore",
-          { archive_path: selectedBackupPath, categories, confirmed: true },
-          { "x-vectora-desktop-bridge": desktopBridgeToken },
-        );
-      } finally {
-        selectedBackupPath = null;
-      }
+      const result = await postBackendJson(
+        backendTransport(),
+        "/storage/backup/restore",
+        { archive_path: selectedBackupPath, categories, confirmed: true },
+        { "x-vectora-desktop-bridge": desktopBridgeToken },
+      );
+      if (result) selectedBackupPath = null;
+      return result;
     },
   );
   ipcMain.handle("vectora:capture-screenshot", async () => {

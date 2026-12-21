@@ -7,6 +7,7 @@
  * StepMemory → StepCapabilities → StepDone.
  */
 
+import { BackupStep } from "./backup-step";
 import { useState, useCallback, useEffect, useRef } from "react";
 import {
   Loader2,
@@ -1284,6 +1285,7 @@ export function StepDone(_props: StepProps) {
  * pelo passo "identity" do PreAuthWizard. */
 export const ONBOARDING_CONTINUATION_STEPS = [
   StepToken,
+  BackupStep,
   StepMode,
   StepApiKeys,
   StepWorkspace,
@@ -1295,6 +1297,7 @@ export const ONBOARDING_CONTINUATION_STEPS = [
 
 export const ONBOARDING_CONTINUATION_TITLE_KEYS = [
   "onboarding.step3_title",
+  "onboarding.backup_title",
   "onboarding.step4_title",
   "onboarding.step4b_title",
   "onboarding.step5_title",
