@@ -1,13 +1,12 @@
 """Testes para backend/services/context_graph/export.py.
 
-Cobre: _obsidian_tag, _strip_diacritics, _yaml_str, backup_if_protected,
+Cobre: _obsidian_tag, _strip_diacritics, _yaml_str,
 prune_dangling_edges, to_json, to_html (light), _cypher_escape, _cypher_label.
 """
 
 from __future__ import annotations
 
 import json
-import os
 from pathlib import Path
 
 import networkx as nx
@@ -130,89 +129,6 @@ class TestYamlStr:
         assert "\\x01" in result
 
 
-class TestBackupIfProtected:
-    def test_no_graph_json_no_backup(
-        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        from backend.context_graph.export import backup_if_protected
-
-        monkeypatch.delenv("GRAPH_NO_BACKUP", raising=False)
-        result = backup_if_protected(tmp_path)
-        assert result is None
-
-    def test_env_var_disables_backup(self, tmp_path: Path) -> None:
-        from backend.context_graph.export import backup_if_protected
-
-        os.environ["GRAPH_NO_BACKUP"] = "1"
-        try:
-            result = backup_if_protected(tmp_path)
-            assert result is None
-        finally:
-            del os.environ["GRAPH_NO_BACKUP"]
-
-    def test_non_semantic_non_curated_no_backup(
-        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        from backend.context_graph.export import backup_if_protected
-
-        monkeypatch.delenv("GRAPH_NO_BACKUP", raising=False)
-        (tmp_path / "graph.json").write_text("{}", encoding="utf-8")
-        result = backup_if_protected(tmp_path)
-        assert result is None
-
-    def test_semantic_marker_triggers_backup(
-        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        from backend.context_graph.export import backup_if_protected
-
-        monkeypatch.delenv("GRAPH_NO_BACKUP", raising=False)
-        (tmp_path / "graph.json").write_text("{}", encoding="utf-8")
-        (tmp_path / ".vectora_semantic_marker").write_text("1", encoding="utf-8")
-        result = backup_if_protected(tmp_path)
-        assert result is not None
-        assert result.exists()
-
-    def test_curated_labels_trigger_backup(
-        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        from backend.context_graph.export import backup_if_protected
-
-        monkeypatch.delenv("GRAPH_NO_BACKUP", raising=False)
-        (tmp_path / "graph.json").write_text("{}", encoding="utf-8")
-        labels = {"0": "My Custom Label", "1": "Community 1"}
-        (tmp_path / ".vectora_labels.json").write_text(
-            json.dumps(labels), encoding="utf-8"
-        )
-        result = backup_if_protected(tmp_path)
-        assert result is not None
-
-    def test_default_labels_no_backup(
-        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        from backend.context_graph.export import backup_if_protected
-
-        monkeypatch.delenv("GRAPH_NO_BACKUP", raising=False)
-        (tmp_path / "graph.json").write_text("{}", encoding="utf-8")
-        labels = {"0": "Community 0", "1": "Community 1"}
-        (tmp_path / ".vectora_labels.json").write_text(
-            json.dumps(labels), encoding="utf-8"
-        )
-        result = backup_if_protected(tmp_path)
-        assert result is None
-
-    def test_identical_backup_not_duplicated(
-        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        from backend.context_graph.export import backup_if_protected
-
-        monkeypatch.delenv("GRAPH_NO_BACKUP", raising=False)
-        (tmp_path / "graph.json").write_text('{"nodes":[]}', encoding="utf-8")
-        (tmp_path / ".vectora_semantic_marker").write_text("1", encoding="utf-8")
-        backup1 = backup_if_protected(tmp_path)
-        backup2 = backup_if_protected(tmp_path)
-        assert backup1 == backup2
-
-
 class TestPruneDanglingEdges:
     def test_removes_dangling_edges(self) -> None:
         from backend.context_graph.export import prune_dangling_edges
@@ -256,7 +172,6 @@ class TestToJson:
     ) -> None:
         from backend.context_graph.export import to_json
 
-        monkeypatch.setenv("GRAPH_NO_BACKUP", "1")
         G = _simple_graph()
         output = str(tmp_path / "graph.json")
         to_json(G, {0: ["a", "b"]}, output)
@@ -267,7 +182,6 @@ class TestToJson:
     ) -> None:
         from backend.context_graph.export import to_json
 
-        monkeypatch.setenv("GRAPH_NO_BACKUP", "1")
         G = _simple_graph()
         output = str(tmp_path / "graph.json")
         to_json(G, {0: ["a", "b"]}, output)
@@ -280,7 +194,6 @@ class TestToJson:
     ) -> None:
         from backend.context_graph.export import to_json
 
-        monkeypatch.setenv("GRAPH_NO_BACKUP", "1")
         # Create a larger existing graph (more nodes than our new one)
         big_graph = {
             "nodes": [{"id": f"n{i}", "label": f"N{i}"} for i in range(100)],
@@ -298,7 +211,6 @@ class TestToJson:
     ) -> None:
         from backend.context_graph.export import to_json
 
-        monkeypatch.setenv("GRAPH_NO_BACKUP", "1")
         G = _simple_graph()
         output = str(tmp_path / "graph.json")
         Path(output).write_text('{"original": true}', encoding="utf-8")
@@ -350,7 +262,6 @@ class TestToHtml:
     ) -> None:
         from backend.context_graph.export import to_html
 
-        monkeypatch.setenv("GRAPH_NO_BACKUP", "1")
         G = _simple_graph()
         output = str(tmp_path / "graph.html")
         communities = {0: ["a", "b"]}
@@ -364,7 +275,6 @@ class TestToHtml:
     ) -> None:
         from backend.context_graph.export import to_html
 
-        monkeypatch.setenv("GRAPH_NO_BACKUP", "1")
         G = _simple_graph()
         output = str(tmp_path / "graph.html")
         to_html(G, {0: ["a", "b"]}, output, community_labels={0: "Auth"})

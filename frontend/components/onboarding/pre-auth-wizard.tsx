@@ -21,7 +21,7 @@
  *   nos mesmos passos de continuação antes do reload final.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import {
   Loader2,
@@ -33,8 +33,6 @@ import {
   Moon,
   Sun,
   Laptop,
-  Database,
-  Upload,
 } from "lucide-react";
 import { m } from "@/lib/paraglide/messages";
 import {
@@ -42,7 +40,6 @@ import {
   useServicesDisabled,
 } from "@/components/layout/services-off-notice";
 import { mDyn } from "@/lib/i18n-dyn";
-import { FileManagerDialog } from "@/components/files/file-manager-dialog";
 import { signalVpsGatePassed } from "@/lib/stores/onboarding-signal";
 import { useOnboardingDraftStore } from "@/lib/stores/onboarding-draft-store";
 import {
@@ -69,14 +66,7 @@ import {
   StepIndicator,
 } from "./setup-wizard";
 
-type Step = "identity" | "mode" | "vps-token" | "restore" | "continuation";
-
-type BackupPreview = {
-  categories: Record<string, number>;
-  size_bytes: number;
-  storage_mode: string;
-  results?: Record<string, { status: string; count: number }>;
-};
+type Step = "identity" | "mode" | "vps-token" | "continuation";
 
 const VPS_FEATURE_LABELS = [
   m.onboarding_pre_vps_feature_1,
@@ -154,17 +144,6 @@ export function PreAuthWizard({
   const [validating, setValidating] = useState(false);
   const servicesOff = useServicesDisabled();
   const [settingUpLocal, setSettingUpLocal] = useState(false);
-  const [backupPickerOpen, setBackupPickerOpen] = useState(false);
-  const backupPathSelectedRef = useRef(false);
-  const [backupPreview, setBackupPreview] = useState<BackupPreview | null>(
-    null,
-  );
-  const [backupSelection, setBackupSelection] = useState<string[]>([]);
-  const [backupBusy, setBackupBusy] = useState(false);
-  const [backupError, setBackupError] = useState(false);
-  const [backupImported, setBackupImported] = useState(false);
-  const [backupResult, setBackupResult] = useState<BackupPreview | null>(null);
-
   // O rascunho vive em um store externo ao wizard. Sincronizar seu username
   // durante o render atualiza outro componente e dispara o aviso do React;
   // o effect aplica o valor derivado após o nome ser confirmado no store.
@@ -252,61 +231,11 @@ export function PreAuthWizard({
         return;
       }
       setSettingUpLocal(false);
-      if (window.vectora?.backupInspect) setBackupPickerOpen(true);
-      else {
-        setStep("continuation");
-        setContinuationIndex(0);
-      }
+      setStep("continuation");
+      setContinuationIndex(0);
     } catch {
       setNameError(m.onboarding_pre_setup_error());
       setSettingUpLocal(false);
-    }
-  }
-
-  async function handleBackupSelected(archivePath: string): Promise<void> {
-    backupPathSelectedRef.current = true;
-    try {
-      const preview = await window.vectora?.backupInspect?.(archivePath);
-      if (preview?.compatible && preview.storage_mode === "lite") {
-        setBackupPreview(preview);
-        setBackupSelection(Object.keys(preview.categories));
-        setStep("restore");
-      } else {
-        setStep("continuation");
-        setContinuationIndex(0);
-      }
-    } catch {
-      setBackupError(true);
-      setStep("continuation");
-      setContinuationIndex(0);
-    } finally {
-      backupPathSelectedRef.current = false;
-    }
-  }
-
-  function handleBackupPickerOpenChange(open: boolean): void {
-    setBackupPickerOpen(open);
-    if (!open && !backupPathSelectedRef.current) {
-      setStep("continuation");
-      setContinuationIndex(0);
-    }
-  }
-
-  async function handleBackupRestore(): Promise<void> {
-    setBackupBusy(true);
-    setBackupError(false);
-    try {
-      const result = await window.vectora?.backupRestore?.(backupSelection);
-      if (!result) {
-        setBackupError(true);
-        return;
-      }
-      setBackupResult(result);
-      setBackupImported(true);
-    } catch {
-      setBackupError(true);
-    } finally {
-      setBackupBusy(false);
     }
   }
 
@@ -419,103 +348,6 @@ export function PreAuthWizard({
               {isLastContinuationStep
                 ? m.onboarding_finish()
                 : m.onboarding_next()}
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (step === "restore" && backupPreview) {
-    const labels: Record<string, () => string> = {
-      workspaces: m.onboarding_backup_category_workspaces,
-      threads: m.onboarding_backup_category_threads,
-      memories: m.onboarding_backup_category_memories,
-    };
-    return (
-      <div className="min-h-full flex items-center justify-center bg-background px-4">
-        <div className="w-full max-w-sm space-y-5">
-          <div className="flex flex-col items-center gap-2 text-center">
-            <Upload className="h-8 w-8 text-primary" aria-hidden="true" />
-            <h1 className="text-xl font-semibold text-foreground">
-              {m.onboarding_backup_title()}
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              {m.onboarding_backup_body()}
-            </p>
-          </div>
-          <div
-            className="space-y-2"
-            role="group"
-            aria-label={m.onboarding_backup_title()}
-          >
-            {Object.entries(backupPreview.categories)
-              .filter(([category]) => category !== "database")
-              .map(([category, count]) => (
-                <label
-                  key={category}
-                  className="flex items-center gap-3 rounded-md border border-border p-3 text-sm"
-                >
-                  <input
-                    type="checkbox"
-                    checked={backupSelection.includes(category)}
-                    onChange={(event) =>
-                      setBackupSelection((current) =>
-                        event.target.checked
-                          ? [...current, category]
-                          : current.filter((item) => item !== category),
-                      )
-                    }
-                  />
-                  <Database
-                    className="h-4 w-4 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                  <span className="flex-1">
-                    {labels[category]?.() ?? category}
-                  </span>
-                  <span className="text-xs text-muted-foreground">
-                    {m.onboarding_backup_count({ n: count })}
-                  </span>
-                </label>
-              ))}
-          </div>
-          {backupError && (
-            <p role="alert" className="text-xs text-destructive">
-              {m.onboarding_backup_error()}
-            </p>
-          )}
-          {backupImported && (
-            <div role="status" className="space-y-1 text-xs text-green-600">
-              <p>{m.onboarding_backup_success()}</p>
-              {Object.entries(backupResult?.results ?? {}).map(
-                ([category, item]) => (
-                  <p key={category}>
-                    {category}: {item.status} ({item.count})
-                  </p>
-                ),
-              )}
-            </div>
-          )}
-          <div className="flex justify-between gap-2">
-            <button
-              type="button"
-              className="text-xs text-muted-foreground hover:text-foreground"
-              onClick={() => {
-                setStep("continuation");
-                setContinuationIndex(0);
-              }}
-              disabled={backupBusy}
-            >
-              {m.onboarding_backup_skip()}
-            </button>
-            <button
-              type="button"
-              className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-60"
-              onClick={() => void handleBackupRestore()}
-              disabled={backupBusy || backupImported}
-            >
-              {m.onboarding_backup_import()}
             </button>
           </div>
         </div>
@@ -835,13 +667,6 @@ export function PreAuthWizard({
           </div>
         )}
       </div>
-      <FileManagerDialog
-        open={backupPickerOpen}
-        onOpenChange={handleBackupPickerOpenChange}
-        selection="file"
-        acceptExtensions={["zip", "gz"]}
-        onSelect={(archivePath) => void handleBackupSelected(archivePath)}
-      />
     </div>
   );
 }

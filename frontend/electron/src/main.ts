@@ -131,12 +131,6 @@ import {
   searchMarketplaceThemes,
 } from "./vscode-marketplace.js";
 import {
-  createRotatingUpdateBackup,
-  listUpdateBackups,
-  restoreUpdateBackup,
-} from "./update-backup.js";
-import { startUpdateDownload as startUpdateDownloadAfterBackup } from "./updater-download.js";
-import {
   resolveRuntimeProfile,
   runtimeHome as resolveRuntimeHome,
   runtimeUserDataName,
@@ -401,8 +395,6 @@ let updateReady = false;
 let browserViewManager: BrowserViewManager | null = null;
 const desktopBridgeToken =
   process.env.VECTORA_DESKTOP_BRIDGE_TOKEN ?? randomUUID();
-let selectedBackupPath: string | null = null;
-let pendingBackupPromise: Promise<void> | null = null;
 let updateDownloadPromise: Promise<void> | null = null;
 let dmrOperations: DmrOperations | null = null;
 
@@ -423,49 +415,13 @@ function startUpdateDownload(): Promise<void> {
   if (servicesDisabled())
     return Promise.reject(new Error("Services disabled (--no-services)"));
   if (updateDownloadPromise) return updateDownloadPromise;
-  const pending = startUpdateDownloadAfterBackup(
-    pendingBackupPromise,
-    async () => {
-      await autoUpdater.downloadUpdate();
-    },
-  );
+  const pending = autoUpdater.downloadUpdate().then(() => undefined);
   const tracked = pending.catch((error: unknown) => {
     if (updateDownloadPromise === tracked) updateDownloadPromise = null;
     throw error;
   });
   updateDownloadPromise = tracked;
   return tracked;
-}
-
-function pendingUpdatePath(): string {
-  return path.join(app.getPath("userData"), "pending-update.json");
-}
-
-async function clearPendingUpdate(): Promise<void> {
-  await fs.promises
-    .rm(pendingUpdatePath(), { force: true })
-    .catch(() => undefined);
-}
-
-async function rollbackPendingUpdate(): Promise<boolean> {
-  try {
-    const marker = JSON.parse(
-      await fs.promises.readFile(pendingUpdatePath(), "utf8"),
-    ) as { backupId?: string };
-    if (!marker.backupId) return false;
-    const userData = app.getPath("userData");
-    const backupRoot = path.join(userData, "update-backups");
-    const backup = (await listUpdateBackups(backupRoot)).find(
-      (entry) => entry.id === marker.backupId,
-    );
-    if (!backup) return false;
-    await restoreUpdateBackup(backup, userData, backupRoot);
-    await clearPendingUpdate();
-    return true;
-  } catch (error) {
-    console.error("[updater] rollback automático falhou", error);
-    return false;
-  }
 }
 
 /**
@@ -954,10 +910,6 @@ async function restartBackend(): Promise<void> {
       createWindow();
     }
   } catch (err) {
-    if (await rollbackPendingUpdate()) {
-      requestElectronRestart();
-      return;
-    }
     dialog.showErrorBox(
       "Vectora",
       `Falha ao reiniciar backend: ${(err as Error).message}`,
@@ -1450,17 +1402,6 @@ function setupAutoUpdater(): void {
           .join("\n")
       : (info.releaseNotes ?? "");
     updateDownloadPromise = null;
-    pendingBackupPromise = createRotatingUpdateBackup(
-      app.getPath("userData"),
-      path.join(app.getPath("userData"), "update-backups"),
-      app.getVersion(),
-    ).then(async (backup) => {
-      await fs.promises.writeFile(
-        pendingUpdatePath(),
-        JSON.stringify({ version: info.version, backupId: backup.id }, null, 2),
-        { mode: 0o600 },
-      );
-    });
     broadcast({ state: "available", message: info.version, changelog: notes });
     void fetchPackagedChangelog(notes, info.version).then((changelog) => {
       if (changelog && changelog !== notes) {
@@ -1526,52 +1467,6 @@ function registerIpc(): void {
   ipcMain.handle("vectora:open-external", (_event, url: string) =>
     shell.openExternal(url),
   );
-  ipcMain.handle(
-    "vectora:backup-inspect",
-    async (_event, selectedPath: string) => {
-      selectedBackupPath = null;
-      if (typeof selectedPath !== "string" || !path.isAbsolute(selectedPath)) {
-        throw new Error("O caminho do backup selecionado é inválido.");
-      }
-      const archivePath = path.resolve(selectedPath);
-      const extension = path.extname(archivePath).toLowerCase();
-      if (extension !== ".zip" && extension !== ".gz") {
-        throw new Error("Selecione um backup ZIP ou GZIP da Vectora.");
-      }
-      const stats = await fs.promises.stat(archivePath);
-      if (!stats.isFile())
-        throw new Error("O caminho selecionado não é um arquivo.");
-      try {
-        const preview = await postBackendJson(
-          backendTransport(),
-          "/storage/backup/inspect",
-          { archive_path: archivePath },
-          { "x-vectora-desktop-bridge": desktopBridgeToken },
-        );
-        if (!preview) return null;
-        selectedBackupPath = archivePath;
-        return preview;
-      } finally {
-        if (!selectedBackupPath) selectedBackupPath = null;
-      }
-    },
-  );
-  ipcMain.handle(
-    "vectora:backup-restore",
-    async (_event, categories: string[]) => {
-      if (!selectedBackupPath) return null;
-      try {
-        return await postBackendJson(
-          backendTransport(),
-          "/storage/backup/restore",
-          { archive_path: selectedBackupPath, categories, confirmed: true },
-          { "x-vectora-desktop-bridge": desktopBridgeToken },
-        );
-      } finally {
-        selectedBackupPath = null;
-      }
-    },
-  );
   ipcMain.handle("vectora:capture-screenshot", async () => {
     const sources = await desktopCapturer.getSources({
       types: ["screen", "window"],
@@ -1617,16 +1512,6 @@ function registerIpc(): void {
   ipcMain.on("vectora:check-for-update", () => {
     void safeCheckForUpdates();
   });
-  ipcMain.handle("vectora:list-update-backups", () =>
-    listUpdateBackups(path.join(app.getPath("userData"), "update-backups")),
-  );
-  ipcMain.handle("vectora:restore-update-backup", (_event, backup: unknown) =>
-    restoreUpdateBackup(
-      backup as Parameters<typeof restoreUpdateBackup>[0],
-      app.getPath("userData"),
-      path.join(app.getPath("userData"), "update-backups"),
-    ),
-  );
   ipcMain.on("vectora:download-update", () => {
     void startUpdateDownload().catch((error: unknown) => {
       console.warn("[updater] downloadUpdate falhou", error);
@@ -2001,7 +1886,6 @@ app.whenReady().then(async () => {
     await waitForBackend();
     backendReady = true;
     emitSmokeStage("backend_ready");
-    await clearPendingUpdate();
     const webMode = process.env.VECTORA_WEB_MODE === "1";
     // In `vectora web`, keep a hidden renderer alive so BrowserViews/CDP use
     // the bundled Chromium, but leave the visible UI to the user's browser.
@@ -2012,10 +1896,6 @@ app.whenReady().then(async () => {
       scheduleAutoUpdateChecks();
     }
   } catch (err) {
-    if (await rollbackPendingUpdate()) {
-      requestElectronRestart();
-      return;
-    }
     dialog.showErrorBox(
       "Vectora",
       `Falha ao iniciar: ${(err as Error).message}`,
