@@ -112,6 +112,7 @@ export interface ExternalBackendConnection {
   port: number | null;
   pipePath: string | null;
   webMode: boolean;
+  http?: boolean;
 }
 
 /** Selects the desktop IPC transport or the externally exposed web transport. */
@@ -125,8 +126,8 @@ export function backendTransportOptions(
     return { host: "127.0.0.1", port: external?.port ?? undefined };
   }
   if (external) {
-    if (external.webMode) {
-      return { host: "127.0.0.1", port: external.port ?? undefined };
+    if ((external.webMode || external.http) && external.port) {
+      return { host: "127.0.0.1", port: external.port };
     }
     return { socketPath: path.join(runtimeHome, "vectora.sock") };
   }
@@ -138,12 +139,14 @@ export function resolveExternalBackendConnection(env: {
   VECTORA_PORT?: string;
   VECTORA_IPC_PIPE?: string;
   VECTORA_WEB_MODE?: string;
+  VECTORA_EXTERNAL_HTTP?: string;
 }): ExternalBackendConnection | null {
   if (env.VECTORA_EXTERNAL_BACKEND !== "1") return null;
   return {
     port: Number(env.VECTORA_PORT) || null,
     pipePath: env.VECTORA_IPC_PIPE ?? null,
     webMode: env.VECTORA_WEB_MODE === "1",
+    ...(env.VECTORA_EXTERNAL_HTTP === "1" ? { http: true } : {}),
   };
 }
 
