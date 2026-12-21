@@ -123,6 +123,10 @@ def _is_public_route(path: str, method: str = "GET") -> bool:
     3. Arquivos estáticos (extensão na última parte do path) → públicos.
     4. Prefixos explicitamente públicos da API (_PUBLIC_PREFIXES).
     """
+    # O logo precisa estar disponível antes do login. O namespace
+    # /vectora.* também contém RPCs autenticados e permanece protegido.
+    if path == "/vectora.svg" and method.upper() in {"GET", "HEAD"}:
+        return True
     # Rotas fora da API → frontend → pública
     if not any(_matches_prefix(path, p) for p in _API_PREFIXES):
         return True
