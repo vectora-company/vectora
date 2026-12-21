@@ -1291,6 +1291,34 @@ def _action_build_chat_and_electron(target, source, env):
 
 _cmd("frontend", _action_build_chat_and_electron)
 
+
+def _action_build_rust(target, source, env):
+    """Compila o host Rust usando a revisão da Engine fixada no lockfile."""
+    _run(
+        ["cargo", "build", "--locked", "--manifest-path", "backend-rust/Cargo.toml"],
+        env={
+            "CARGO_BUILD_JOBS": os.environ.get("CARGO_BUILD_JOBS", "2"),
+            "CARGO_PROFILE_DEV_DEBUG": os.environ.get("CARGO_PROFILE_DEV_DEBUG", "0"),
+        },
+    )
+
+
+def _action_dev_backend(target, source, env):
+    """Sobe o backend escolhido para desenvolvimento local."""
+    backend = ARGUMENTS.get("backend", "python")
+    port = ARGUMENTS.get("port", "8080")
+    if backend not in ("python", "rust"):
+        raise ValueError("backend deve ser python ou rust")
+    if backend == "rust":
+        _action_build_rust(target, source, env)
+    _run(["uv", "run", "--no-sync", "python", "utils/dev_backend.py",
+          "--backend", backend, "--port", port])
+
+
+_cmd("build-rust", _action_build_rust)
+_cmd("dev", _action_dev_backend)
+
+
 # O binário nats-server precisa estar em resources/ ANTES tanto do
 # PyInstaller (build-hybrid.py agora embute via --add-binary numa pasta
 # nats/, pro standalone/VPS) quanto do electron-builder (extraResources, pro

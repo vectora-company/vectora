@@ -4508,6 +4508,54 @@
         "title": "EmbeddingQueueState",
         "type": "object"
       },
+      "EngineContract": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "version"
+        ],
+        "title": "EngineContract",
+        "type": "object"
+      },
+      "EngineContracts": {
+        "additionalProperties": false,
+        "properties": {
+          "contracts": {
+            "items": {
+              "$ref": "#/components/schemas/EngineContract"
+            },
+            "title": "Contracts",
+            "type": "array"
+          },
+          "engine_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Engine Version"
+          }
+        },
+        "required": [
+          "engine_version",
+          "contracts"
+        ],
+        "title": "EngineContracts",
+        "type": "object"
+      },
       "EnvOverrideRequest": {
         "properties": {
           "key": {
@@ -23997,6 +24045,28 @@
           }
         },
         "summary": "Get Capabilities",
+        "tags": [
+          "protocol"
+        ]
+      }
+    },
+    "/protocol/engine/contracts": {
+      "get": {
+        "description": "Report the absence of a native Engine in the Python backend.",
+        "operationId": "get_engine_contracts_protocol_engine_contracts_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EngineContracts"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Engine Contracts",
         "tags": [
           "protocol"
         ]
