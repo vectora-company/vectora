@@ -492,7 +492,7 @@ def _action_install(target, source, env):
 
     Idempotente: binários já presentes em ``resources/`` são pulados.
     """
-    total = 8
+    total = 9
     host = build_env.detect_host()
     versions = _install_versions()
 
@@ -564,9 +564,21 @@ def _action_install(target, source, env):
         header(7, "Helper de fala do macOS")
         print(f"  ignorado: este sistema é {host.system}, não macOS")
 
+    def _fetch_rust_dependencies() -> None:
+        engine_manifest = os.path.join(
+            ROOT, "..", "engine", "crates", "vectora-engine", "Cargo.toml"
+        )
+        if shutil.which("cargo") is None or not os.path.isfile(engine_manifest):
+            print(
+                "  ignorado: backend Rust requer Rust e o checkout irmão "
+                "engine; os demais componentes seguem instaláveis"
+            )
+            return
+        _run(["cargo", "fetch", "--locked", "--manifest-path", "backend-rust/Cargo.toml"])
+
     step(
         8, "Dependências do backend Rust e Engine local",
-        lambda: _run(["cargo", "fetch", "--locked", "--manifest-path", "backend-rust/Cargo.toml"]),
+        _fetch_rust_dependencies,
         "Instale Rust e disponibilize o checkout irmão engine",
     )
     header(9, "Verificação")
@@ -1295,8 +1307,6 @@ def _action_build_chat_and_electron(target, source, env):
 
 
 
-
-
 def _action_build_rust(target, source, env):
     """Compila o host usando o checkout irmão da Engine."""
     _run(
@@ -1318,6 +1328,11 @@ def _action_dev_backend(target, source, env):
         raise ValueError("backend deve ser python ou rust")
     if backend == "rust":
         _action_build_rust(target, source, env)
+        electron_main = os.path.join(
+            ROOT, "frontend", "electron", "dist", "main.js"
+        )
+        if not os.path.isfile(electron_main):
+            _action_build_chat_and_electron(target, source, env)
     _run(["uv", "run", "--no-sync", "python", "utils/dev_backend.py",
           "--backend", backend, "--port", port],
          env={"CARGO_TARGET_DIR": os.environ.get(
