@@ -72,13 +72,9 @@ repos:
     hooks:
       - id: trailing-whitespace
         name: Trim Trailing Whitespace
-        # Saídas do migrador: formatá-las aqui as faria divergir da geração.
-        exclude: ^(rust-backend|migrate-rust/reports)/
         args: [--markdown-linebreak-ext=md]
       - id: end-of-file-fixer
         name: Fix End of File
-        # Saídas do migrador: formatá-las aqui as faria divergir da geração.
-        exclude: ^(rust-backend|migrate-rust/reports)/
       - id: check-yaml
         name: Validate YAML
         args: ["--allow-multiple-documents", "--unsafe"]
@@ -148,8 +144,6 @@ repos:
     hooks:
       - id: prettier
         name: Prettier
-        # Saídas do migrador: formatá-las aqui as faria divergir da geração.
-        exclude: ^(rust-backend|migrate-rust/reports)/
         entry: prettier --write
         # `language: node` com versão fixa: o pre-commit cria um ambiente
         # isolado com esse prettier exato (o mesmo do package.json), igual

@@ -616,7 +616,7 @@ def test_dotfiles_installs_flatpak_and_snap_tools_on_supported_distributions() -
     assert "if command_exists snap && ! command_exists snapcraft; then" in dotfiles
     assert "snap (pacote snapd)" in dotfiles
     assert "snapcraft (snap install snapcraft --classic)" in dotfiles
-    assert "cargo flatpak flatpak-builder fuse3" in dotfiles
+    assert "flatpak flatpak-builder fuse3 libarchive" in dotfiles
     assert "https://dl.flathub.org/repo/flathub.flatpakrepo" in dotfiles
     assert "flathub org.flatpak.Builder" in dotfiles
     assert "flatpak info --user org.flatpak.Builder" in dotfiles
