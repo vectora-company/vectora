@@ -1100,6 +1100,13 @@
   },
   {
     "methods": [
+      "POST"
+    ],
+    "name": "probe_laya_connection_provider_routing_decision_models_laya_test_post",
+    "path": "/provider-routing/decision-models/laya/test"
+  },
+  {
+    "methods": [
       "GET"
     ],
     "name": "get_decision_model_readiness_provider_routing_decision_models_readiness_get",

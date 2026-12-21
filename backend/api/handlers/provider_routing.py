@@ -5014,6 +5014,7 @@ from pydantic import BaseModel, Field
 
 from backend.contracts import ProviderCapability
 from backend.llm.systemone.errors import SystemOneAuthenticationError
+from backend.llm.systemone.laya_local import LayaHealth, LayaLocalAdapter
 from backend.llm.systemone.settings import (
     SystemOneSettings,
     get_systemone_provider,
@@ -5262,6 +5263,25 @@ class DecisionModelReadinessResponse(BaseModel):
     healthy: bool
     ready: bool
     diagnostic: str | None = None
+
+
+class LayaConnectionTestResponse(BaseModel):
+    """Resultado público da consulta de saúde do Laya configurado."""
+
+    status: LayaHealth | Literal["unconfigured"]
+
+
+@router.post("/decision-models/laya/test")
+async def probe_laya_connection(_admin: ProviderAdmin) -> LayaConnectionTestResponse:
+    """Testa a configuração salva mesmo quando o Decision Model está desabilitado."""
+    if not settings.systemone_laya_base_url or not settings.systemone_laya_model:
+        return LayaConnectionTestResponse(status="unconfigured")
+    adapter = LayaLocalAdapter(
+        base_url=settings.systemone_laya_base_url,
+        model=settings.systemone_laya_model,
+        api_key=settings.systemone_laya_api_key,
+    )
+    return LayaConnectionTestResponse(status=await adapter.probe_health())
 
 
 @router.get("/decision-models/readiness", response_model=DecisionModelReadinessResponse)

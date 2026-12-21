@@ -55,6 +55,41 @@ const status = {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("SystemOneConfiguration", () => {
+  it("tests the saved Laya configuration and reports readiness", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => status })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ status: "ready" }),
+      });
+    vi.stubGlobal("fetch", fetchMock);
+    render(<SystemOneConfiguration />);
+
+    const button = await screen.findByRole("button", {
+      name: "Test connection",
+    });
+    fireEvent.click(button);
+    await screen.findByText("Laya connected and model ready.");
+    expect(fetchMock).toHaveBeenLastCalledWith(
+      "/provider-routing/decision-models/laya/test",
+      { method: "POST" },
+    );
+  });
+
+  it("requires saving Laya changes before testing", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({ ok: true, json: async () => status }),
+    );
+    render(<SystemOneConfiguration />);
+    const url = await screen.findByDisplayValue(status.laya_base_url);
+    fireEvent.change(url, { target: { value: "http://localhost:8123" } });
+    expect(
+      screen.getByRole("button", { name: "Test connection" }),
+    ).toBeDisabled();
+  });
+
   it("loads provider settings without exposing an existing credential", async () => {
     vi.stubGlobal(
       "fetch",

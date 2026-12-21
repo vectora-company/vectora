@@ -225,8 +225,20 @@ interface SystemOneConfig {
   risk_assessment_timeout_s: number;
 }
 
+type LayaTestStatus =
+  | "ready"
+  | "unauthorized"
+  | "not_ready"
+  | "unavailable"
+  | "invalid_response"
+  | "unconfigured"
+  | "error";
+
 export function SystemOneConfiguration() {
   const [config, setConfig] = useState<SystemOneConfig | null>(null);
+  const [savedConfig, setSavedConfig] = useState<SystemOneConfig | null>(null);
+  const [layaTest, setLayaTest] = useState<LayaTestStatus | null>(null);
+  const [testing, setTesting] = useState(false);
   const [secret, setSecret] = useState("");
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
@@ -240,7 +252,10 @@ export function SystemOneConfiguration() {
         return (await response.json()) as SystemOneConfig;
       })
       .then((value) => {
-        if (active) setConfig(value);
+        if (active) {
+          setConfig(value);
+          setSavedConfig(value);
+        }
       })
       .catch(() => {
         if (active) setMessage(mDyn("ai_models_systemone_load_failed"));
@@ -253,6 +268,7 @@ export function SystemOneConfiguration() {
   async function save(changes: Record<string, unknown>) {
     setSaving(true);
     setMessage("");
+    setLayaTest(null);
     try {
       const response = await fetch("/provider-routing/decision-models/config", {
         method: "POST",
@@ -262,12 +278,33 @@ export function SystemOneConfiguration() {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const updated = (await response.json()) as SystemOneConfig;
       setConfig(updated);
+      setSavedConfig(updated);
       setSecret("");
       setMessage(mDyn("ai_models_configuration_saved"));
     } catch {
       setMessage(mDyn("ai_models_configuration_save_failed"));
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function testLaya() {
+    setTesting(true);
+    setLayaTest(null);
+    try {
+      const response = await fetch(
+        "/provider-routing/decision-models/laya/test",
+        {
+          method: "POST",
+        },
+      );
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const result = (await response.json()) as { status: LayaTestStatus };
+      setLayaTest(result.status);
+    } catch {
+      setLayaTest("error");
+    } finally {
+      setTesting(false);
     }
   }
 
@@ -324,6 +361,11 @@ export function SystemOneConfiguration() {
   const accountValue = selected === "clef-api" ? config.clef_account_id : "";
   const baseUrl = config[baseUrlKey as keyof SystemOneConfig] as string;
   const model = config[modelKey as keyof SystemOneConfig] as string;
+  const layaChanged =
+    !savedConfig ||
+    config.laya_base_url !== savedConfig.laya_base_url ||
+    config.laya_model !== savedConfig.laya_model ||
+    Boolean(secret);
 
   return (
     <SettingsSection
@@ -437,6 +479,7 @@ export function SystemOneConfiguration() {
         type="button"
         disabled={
           saving ||
+          testing ||
           !Number.isFinite(config.risk_assessment_timeout_s) ||
           config.risk_assessment_timeout_s < 0.1 ||
           config.risk_assessment_timeout_s > 120
@@ -455,6 +498,27 @@ export function SystemOneConfiguration() {
       >
         {mDyn("ai_models_save_provider_configuration")}
       </Button>
+      {selected === "laya-local" && (
+        <div className="space-y-2">
+          <Button
+            variant="outline"
+            size="sm"
+            type="button"
+            disabled={saving || testing || layaChanged}
+            onClick={() => void testLaya()}
+          >
+            {mDyn(testing ? "ai_models_laya_testing" : "ai_models_laya_test")}
+          </Button>
+          <p className="text-xs text-muted-foreground">
+            {mDyn("ai_models_laya_test_hint")}
+          </p>
+          {layaTest && !layaChanged && (
+            <p role="status" className="text-xs text-muted-foreground">
+              {mDyn(`ai_models_laya_test_${layaTest}`)}
+            </p>
+          )}
+        </div>
+      )}
       {message && (
         <p role="status" className="text-xs text-muted-foreground">
           {message}
