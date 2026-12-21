@@ -28,12 +28,7 @@ export function capabilityImplemented(
     ?.implemented;
 }
 
-/**
- * Availability for enabling UI: the capability must be implemented and must
- * not be explicitly unconfigured or unauthorized. A null state means the
- * backend did not resolve it per request, so it does not block on its own;
- * the owning service still authorizes each operation.
- */
+/** UI availability is advisory; the backend authorizes each operation. */
 export function capabilityAvailable(
   capabilities: ReturnType<typeof CapabilitiesSchema.parse> | undefined,
   id: string,
@@ -42,7 +37,8 @@ export function capabilityAvailable(
   if (!entry) return undefined;
   return (
     entry.implemented &&
-    entry.configured !== false &&
-    entry.authorized !== false
+    entry.installed === true &&
+    entry.configured === true &&
+    entry.authorized === true
   );
 }

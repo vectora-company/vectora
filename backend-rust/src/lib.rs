@@ -1,6 +1,7 @@
 //! Vectora's product host for the shared Engine and the Python compatibility bridge.
 
-use std::net::SocketAddr;
+use std::{net::SocketAddr, sync::Arc, time::Duration};
+use tokio::sync::Semaphore;
 
 use axum::{
     Router,
@@ -26,6 +27,15 @@ pub use vectora_engine as engine;
 pub struct Host {
     upstream: SocketAddr,
     client: Client<HttpConnector, Body>,
+    provider: Option<Arc<Provider>>,
+    streams: Arc<Semaphore>,
+}
+
+// Credentials belong to one host-configured destination and model.
+struct Provider {
+    base_url: String,
+    model: String,
+    api_key: Option<String>,
 }
 
 impl Host {
@@ -33,10 +43,36 @@ impl Host {
         if !upstream.ip().is_loopback() || upstream.port() == 0 {
             return Err("Python bridge must use a loopback address and a nonzero port");
         }
+        let mut connector = HttpConnector::new();
+        connector.set_connect_timeout(Some(Duration::from_secs(10)));
         Ok(Self {
             upstream,
-            client: Client::builder(TokioExecutor::new()).build_http(),
+            client: Client::builder(TokioExecutor::new()).build(connector),
+            provider: None,
+            streams: Arc::new(Semaphore::new(4)),
         })
+    }
+
+    /// Configure the only provider destination that native chat may contact.
+    pub fn with_provider(
+        mut self,
+        base_url: String,
+        model: String,
+        api_key: Option<String>,
+    ) -> Result<Self, &'static str> {
+        if model.trim().is_empty() || base_url.trim() != base_url {
+            return Err("Invalid provider configuration");
+        }
+        engine::chat::OpenAiCompatibleClient::new(engine::chat::OpenAiCompatibleConfig::new(
+            &base_url,
+        ))
+        .map_err(|_| "Invalid provider configuration")?;
+        self.provider = Some(Arc::new(Provider {
+            base_url,
+            model,
+            api_key,
+        }));
+        Ok(self)
     }
 
     pub fn router(self) -> Router {
@@ -47,9 +83,47 @@ impl Host {
                 "/protocol/engine/context/project-byte-bounded",
                 post(project_context),
             )
+            .route("/protocol/engine/chat/stream", post(engine_chat_stream))
             .fallback(any(forward))
             .with_state(self)
     }
+}
+
+async fn authenticate(host: &Host, headers: &HeaderMap, capability: &str) -> Result<(), Response> {
+    // The Python product owns identity and role policy for native operations.
+    let mut auth = Request::builder()
+        .method("GET")
+        .uri(format!("http://{}/protocol/capabilities", host.upstream));
+    for name in [header::AUTHORIZATION, header::COOKIE] {
+        if let Some(value) = headers.get(&name) {
+            auth = auth.header(name, value);
+        }
+    }
+    let auth = auth
+        .body(Body::empty())
+        .map_err(|_| StatusCode::BAD_REQUEST.into_response())?;
+    let response = tokio::time::timeout(Duration::from_secs(10), host.client.request(auth))
+        .await
+        .map_err(|_| StatusCode::BAD_GATEWAY.into_response())?
+        .map_err(|_| StatusCode::BAD_GATEWAY.into_response())?;
+    if !response.status().is_success() {
+        return Err(response.status().into_response());
+    }
+    let bytes = http_body_util::Limited::new(response.into_body(), 64 * 1024)
+        .collect()
+        .await
+        .map_err(|_| StatusCode::BAD_GATEWAY.into_response())?
+        .to_bytes();
+    let capabilities: Capabilities =
+        serde_json::from_slice(&bytes).map_err(|_| StatusCode::BAD_GATEWAY.into_response())?;
+    if !capabilities
+        .capabilities
+        .iter()
+        .any(|entry| entry.id == capability && entry.authorized == Some(true))
+    {
+        return Err(StatusCode::FORBIDDEN.into_response());
+    }
+    Ok(())
 }
 
 /// Explicit byte-bounded projection. Callers must choose it only for models
@@ -62,27 +136,23 @@ struct ProjectionRequest {
 }
 
 async fn project_context(State(host): State<Host>, request: Request) -> Response {
-    // Authenticate through the product's existing boundary without forwarding
-    // the projection body or executing a provider request.
-    let mut auth = Request::builder()
-        .method("GET")
-        .uri(format!("http://{}/protocol/capabilities", host.upstream));
-    for name in [header::AUTHORIZATION, header::COOKIE] {
-        if let Some(value) = request.headers().get(&name) {
-            auth = auth.header(name, value);
-        }
+    if let Err(response) = authenticate(
+        &host,
+        request.headers(),
+        "engine.context.project_byte_bounded",
+    )
+    .await
+    {
+        return response;
     }
-    let auth = match auth.body(Body::empty()) {
-        Ok(request) => request,
-        Err(_) => return StatusCode::BAD_REQUEST.into_response(),
-    };
-    let authenticated = match host.client.request(auth).await {
-        Ok(response) => response,
-        Err(_) => return StatusCode::BAD_GATEWAY.into_response(),
-    };
-    if !authenticated.status().is_success() {
-        let (parts, body) = authenticated.into_parts();
-        return Response::from_parts(parts, Body::new(body));
+    let json = request
+        .headers()
+        .get(header::CONTENT_TYPE)
+        .and_then(|value| value.to_str().ok())
+        .and_then(|value| value.split(';').next())
+        .is_some_and(|value| value.trim().eq_ignore_ascii_case("application/json"));
+    if !json {
+        return StatusCode::UNSUPPORTED_MEDIA_TYPE.into_response();
     }
     let bytes = match axum::body::to_bytes(request.into_body(), 256 * 1024).await {
         Ok(bytes) => bytes,
@@ -107,14 +177,110 @@ async fn project_context(State(host): State<Host>, request: Request) -> Response
             "chat": input.chat
         }))
         .into_response(),
-        Err(error) => (
+        Err(_) => (
             StatusCode::UNPROCESSABLE_ENTITY,
             axum::Json(serde_json::json!({
-                "code": "CONTEXT_PROJECTION", "message": error.to_string()
+                "code": "CONTEXT_PROJECTION", "message": "Invalid context projection"
             })),
         )
             .into_response(),
     }
+}
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct EngineChatRequest {
+    base_url: String,
+    chat: engine::chat::ChatRequest,
+}
+
+/// Streams Engine events. Tool calls are returned as data and never executed here.
+async fn engine_chat_stream(State(host): State<Host>, request: Request) -> Response {
+    use axum::response::sse::{Event, Sse};
+    use futures_util::StreamExt;
+    use std::convert::Infallible;
+
+    if let Err(response) = authenticate(&host, request.headers(), "engine.chat.stream").await {
+        return response;
+    }
+    let json = request
+        .headers()
+        .get(header::CONTENT_TYPE)
+        .and_then(|value| value.to_str().ok())
+        .and_then(|value| value.split(';').next())
+        .is_some_and(|value| value.trim().eq_ignore_ascii_case("application/json"));
+    if !json {
+        return StatusCode::UNSUPPORTED_MEDIA_TYPE.into_response();
+    }
+    let bytes = match axum::body::to_bytes(request.into_body(), 256 * 1024).await {
+        Ok(bytes) => bytes,
+        Err(_) => return StatusCode::PAYLOAD_TOO_LARGE.into_response(),
+    };
+    let input: EngineChatRequest = match serde_json::from_slice(&bytes) {
+        Ok(input) => input,
+        Err(_) => return StatusCode::BAD_REQUEST.into_response(),
+    };
+    let Some(provider) = host.provider.as_ref() else {
+        return StatusCode::SERVICE_UNAVAILABLE.into_response();
+    };
+    if input.base_url != provider.base_url || input.chat.model != provider.model {
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    let permit = match host.streams.clone().try_acquire_owned() {
+        Ok(permit) => permit,
+        Err(_) => return StatusCode::TOO_MANY_REQUESTS.into_response(),
+    };
+    let mut config = engine::chat::OpenAiCompatibleConfig::new(&provider.base_url);
+    if let Some(key) = &provider.api_key {
+        config = config.api_key(key);
+    }
+    let client =
+        match engine::chat::OpenAiCompatibleClient::new(config) {
+            Ok(client) => client,
+            Err(_) => return (
+                StatusCode::BAD_REQUEST,
+                axum::Json(serde_json::json!({
+                    "code": "PROVIDER_CONFIGURATION", "message": "Invalid provider configuration"
+                })),
+            )
+                .into_response(),
+        };
+    let stream = match client.stream(input.chat).await {
+        Ok(stream) => stream,
+        Err(_) => {
+            return (
+                StatusCode::BAD_GATEWAY,
+                axum::Json(serde_json::json!({
+                    "code": "PROVIDER_STREAM", "message": "Provider stream failed"
+                })),
+            )
+                .into_response();
+        }
+    };
+    let run_id = uuid::Uuid::new_v4().to_string();
+    let mut seq = 0_u64;
+    let events =
+        stream.map(move |result| {
+            // The permit lives for the entire stream, including client cancellation.
+            let _keep_alive = &permit;
+            seq += 1;
+            let event_id = format!("{run_id}:{seq}");
+            let mut value = match result {
+            Ok(event) => serde_json::to_value(event).unwrap_or_else(|_| serde_json::json!({
+                "type": "error", "code": "PROVIDER_STREAM", "message": "Event encoding failed"
+            })),
+            Err(_) => serde_json::json!({
+                "type": "error", "code": "PROVIDER_STREAM", "message": "Provider stream failed"
+            }),
+        };
+            if let Some(object) = value.as_object_mut() {
+                object.insert("seq".into(), seq.into());
+                object.insert("event_id".into(), event_id.clone().into());
+            }
+            let event = Event::default().id(event_id).json_data(value);
+            Ok::<_, Infallible>(event.unwrap_or_else(|_| Event::default().event("encoding_error")))
+        });
+    Sse::new(events).into_response()
 }
 
 /// Report the versions of the Engine contracts linked into this host.
@@ -237,10 +403,12 @@ async fn forward(State(host): State<Host>, mut request: Request) -> Response {
     };
     *request.uri_mut() = uri;
     strip_hop_headers(request.headers_mut(), upgrading);
-    let mut response = match host.client.request(request).await {
-        Ok(response) => response,
-        Err(_) => return StatusCode::BAD_GATEWAY.into_response(),
-    };
+    // Bound the wait for response headers while allowing established streams.
+    let mut response =
+        match tokio::time::timeout(Duration::from_secs(30), host.client.request(request)).await {
+            Ok(Ok(response)) => response,
+            _ => return StatusCode::BAD_GATEWAY.into_response(),
+        };
 
     if upgrading && response.status() == StatusCode::SWITCHING_PROTOCOLS {
         let upstream_upgrade = hyper::upgrade::on(&mut response);
@@ -272,20 +440,29 @@ async fn forward(State(host): State<Host>, mut request: Request) -> Response {
             Err(_) => return StatusCode::BAD_GATEWAY.into_response(),
         };
         capabilities.backend = CapabilitiesBackend::Rust;
-        capabilities.capabilities.push(Capability {
-            id: "engine.contracts".to_owned(),
-            implemented: true,
-            installed: Some(true),
-            configured: None,
-            authorized: None,
-        });
-        capabilities.capabilities.push(Capability {
-            id: "engine.context.project_byte_bounded".to_owned(),
-            implemented: true,
-            installed: Some(true),
-            configured: None,
-            authorized: None,
-        });
+        for (id, configured) in [
+            ("engine.contracts", true),
+            ("engine.context.project_byte_bounded", true),
+            ("engine.chat.stream", host.provider.is_some()),
+        ] {
+            let authorized = if id == "engine.contracts" {
+                Some(true)
+            } else {
+                capabilities
+                    .capabilities
+                    .iter()
+                    .find(|entry| entry.id == id)
+                    .and_then(|entry| entry.authorized)
+            };
+            capabilities.capabilities.retain(|entry| entry.id != id);
+            capabilities.capabilities.push(Capability {
+                id: id.to_owned(),
+                implemented: true,
+                installed: Some(true),
+                configured: Some(configured),
+                authorized,
+            });
+        }
         let bytes = match serde_json::to_vec(&capabilities) {
             Ok(bytes) => bytes,
             Err(_) => return StatusCode::BAD_GATEWAY.into_response(),
