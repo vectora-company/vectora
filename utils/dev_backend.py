@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import os
+import signal
 import socket
 import subprocess  # nosec B404
 import sys
@@ -107,9 +108,14 @@ def run_backend(backend: str, port: int) -> int:
         except KeyboardInterrupt:
             return 0
         finally:
-            for child in reversed(children):
-                with contextlib.suppress(ProcessLookupError):
-                    stop_process(child)
+            # A second terminal interrupt must not interrupt child cleanup.
+            previous = signal.signal(signal.SIGINT, signal.SIG_IGN)
+            try:
+                for child in reversed(children):
+                    with contextlib.suppress(ProcessLookupError):
+                        stop_process(child)
+            finally:
+                signal.signal(signal.SIGINT, previous)
 
 
 def main() -> None:

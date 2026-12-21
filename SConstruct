@@ -564,7 +564,12 @@ def _action_install(target, source, env):
         header(7, "Helper de fala do macOS")
         print(f"  ignorado: este sistema é {host.system}, não macOS")
 
-    header(8, "Verificação")
+    step(
+        8, "Dependências do backend Rust e Engine local",
+        lambda: _run(["cargo", "fetch", "--locked", "--manifest-path", "backend-rust/Cargo.toml"]),
+        "Instale Rust e disponibilize o checkout irmão engine",
+    )
+    header(9, "Verificação")
     components = _installed_components(host, versions)
     print(build_env.render_components(components))
     if not build_env.components_ok(components):
@@ -1289,15 +1294,18 @@ def _action_build_chat_and_electron(target, source, env):
     _action_build_desktop(target, source, env)
 
 
-_cmd("frontend", _action_build_chat_and_electron)
+
 
 
 def _action_build_rust(target, source, env):
-    """Compila o host Rust com a revisão fixada da Engine."""
+    """Compila o host usando o checkout irmão da Engine."""
     _run(
         ["cargo", "build", "--locked", "--manifest-path", "backend-rust/Cargo.toml"],
         env={
             "CARGO_BUILD_JOBS": os.environ.get("CARGO_BUILD_JOBS", "2"),
+            "CARGO_TARGET_DIR": os.environ.get(
+                "CARGO_TARGET_DIR", os.path.join(ROOT, "..", "engine", "target")
+            ),
         },
     )
 
@@ -1311,7 +1319,10 @@ def _action_dev_backend(target, source, env):
     if backend == "rust":
         _action_build_rust(target, source, env)
     _run(["uv", "run", "--no-sync", "python", "utils/dev_backend.py",
-          "--backend", backend, "--port", port])
+          "--backend", backend, "--port", port],
+         env={"CARGO_TARGET_DIR": os.environ.get(
+             "CARGO_TARGET_DIR", os.path.join(ROOT, "..", "engine", "target")
+         )} if backend == "rust" else None)
 
 
 _cmd("build-rust", _action_build_rust)
@@ -1354,7 +1365,13 @@ _build_desktop = _node(
     deps=[_build_chat, _inst_desktop, _fetch_nats, _fetch_ffmpeg],
 )
 
-_FULL_DEPS = [_build_chat, _fetch_nats, _fetch_ffmpeg, _build_backend, _build_desktop]
+_build_rust = _node("build-rust-host", _action_build_rust)
+# Development builds use the Rust host. The Python distribution remains an
+# explicit build-python/release dependency.
+_cmd("frontend", lambda target, source, env: None, deps=[_build_chat, _build_desktop])
+_cmd("build", lambda target, source, env: None,
+     deps=[_build_chat, _build_desktop, _build_rust])
+_FULL_DEPS = [_build_chat, _fetch_nats, _fetch_ffmpeg, _build_backend, _build_desktop, _build_rust]
 
 _cmd("release", lambda target, source, env: _action_package(target, source, env), deps=_FULL_DEPS)
 # Sem deps=[_build_backend]: esse node é AlwaysBuild, então depender dele

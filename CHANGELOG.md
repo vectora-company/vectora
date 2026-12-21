@@ -1,10 +1,6 @@
-## Não publicado
+# Changelog
 
-### Correções
-
-- Corrige validação de destino e credenciais do streaming nativo, limites de streams e autenticação dos endpoints do host Rust (#176).
-- Reforça a ponte local, o estado OAuth, a validação de terminal e a conformidade dos cenários de backend (#177).
-- Preserva capacidades com configuração desconhecida na descoberta do protocolo.
+Este arquivo registra as alterações da Vectora, organizadas por versão.
 
 ## [0.1.28] (2026-12-15)
 
@@ -132,10 +128,6 @@ As correções incluídas nesta versão são listadas abaixo.
 - fix: persistir journal de efeitos dos cenários (#32)
 - fix: exigir trilha de aprovação humana no replay (#31)
 - fix(ci): corrigir verificações do lint e CodeQL (#20)
-
-# Changelog
-
-Este arquivo registra as alterações da Vectora, organizadas por versão.
 
 ## [0.1.25] (2026-11-24)
 
