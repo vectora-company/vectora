@@ -8,7 +8,7 @@ use axum::{
     extract::{Request, State},
     http::{HeaderMap, HeaderName, StatusCode, Uri, header},
     response::{IntoResponse, Response},
-    routing::{any, get},
+    routing::{any, get, post},
 };
 use http_body_util::BodyExt;
 use hyper_util::{
@@ -43,8 +43,77 @@ impl Host {
         Router::new()
             .route("/health/live", get(liveness))
             .route("/protocol/engine/contracts", get(engine_contracts))
+            .route(
+                "/protocol/engine/context/project-byte-bounded",
+                post(project_context),
+            )
             .fallback(any(forward))
             .with_state(self)
+    }
+}
+
+/// Explicit byte-bounded projection. Callers must choose it only for models
+/// whose tokenizer satisfies the Engine's byte-bound assumption.
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ProjectionRequest {
+    chat: engine::chat::ChatRequest,
+    budget: engine::context_window::ContextBudget,
+}
+
+async fn project_context(State(host): State<Host>, request: Request) -> Response {
+    // Authenticate through the product's existing boundary without forwarding
+    // the projection body or executing a provider request.
+    let mut auth = Request::builder()
+        .method("GET")
+        .uri(format!("http://{}/protocol/capabilities", host.upstream));
+    for name in [header::AUTHORIZATION, header::COOKIE] {
+        if let Some(value) = request.headers().get(&name) {
+            auth = auth.header(name, value);
+        }
+    }
+    let auth = match auth.body(Body::empty()) {
+        Ok(request) => request,
+        Err(_) => return StatusCode::BAD_REQUEST.into_response(),
+    };
+    let authenticated = match host.client.request(auth).await {
+        Ok(response) => response,
+        Err(_) => return StatusCode::BAD_GATEWAY.into_response(),
+    };
+    if !authenticated.status().is_success() {
+        let (parts, body) = authenticated.into_parts();
+        return Response::from_parts(parts, Body::new(body));
+    }
+    let bytes = match axum::body::to_bytes(request.into_body(), 256 * 1024).await {
+        Ok(bytes) => bytes,
+        Err(_) => return StatusCode::PAYLOAD_TOO_LARGE.into_response(),
+    };
+    let mut input: ProjectionRequest = match serde_json::from_slice(&bytes) {
+        Ok(input) => input,
+        Err(_) => return StatusCode::BAD_REQUEST.into_response(),
+    };
+    if input.chat.contract_version != engine::chat::CHAT_CONTRACT_VERSION {
+        return (
+            StatusCode::UNPROCESSABLE_ENTITY,
+            axum::Json(serde_json::json!({
+                "code": "CONTRACT_VERSION", "message": "Unsupported chat contract version"
+            })),
+        )
+            .into_response();
+    }
+    match engine::context_window::project_byte_bounded_request(&mut input.chat, input.budget) {
+        Ok(projection) => axum::Json(serde_json::json!({
+            "projection": projection,
+            "chat": input.chat
+        }))
+        .into_response(),
+        Err(error) => (
+            StatusCode::UNPROCESSABLE_ENTITY,
+            axum::Json(serde_json::json!({
+                "code": "CONTEXT_PROJECTION", "message": error.to_string()
+            })),
+        )
+            .into_response(),
     }
 }
 
@@ -205,6 +274,13 @@ async fn forward(State(host): State<Host>, mut request: Request) -> Response {
         capabilities.backend = CapabilitiesBackend::Rust;
         capabilities.capabilities.push(Capability {
             id: "engine.contracts".to_owned(),
+            implemented: true,
+            installed: Some(true),
+            configured: None,
+            authorized: None,
+        });
+        capabilities.capabilities.push(Capability {
+            id: "engine.context.project_byte_bounded".to_owned(),
             implemented: true,
             installed: Some(true),
             configured: None,

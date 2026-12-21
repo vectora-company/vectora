@@ -68,6 +68,7 @@ _API_PREFIXES: tuple[str, ...] = (
     "/favicon",
     "/api/updates",
     "/provider-routing",
+    "/protocol",
     "/runs",
     "/models",
     "/smart-approval",

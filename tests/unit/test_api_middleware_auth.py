@@ -545,3 +545,11 @@ class TestAuthMiddlewareIntegration:
             "/admin/system", headers={"Authorization": f"Bearer {raw}"}
         )
         assert response.status_code == 403
+
+
+def test_rotas_do_protocolo_exigem_autenticacao() -> None:
+    from backend.api.middleware.auth import _is_public_route
+
+    assert not _is_public_route("/protocol/capabilities")
+    assert not _is_public_route("/protocol/engine/contracts")
+    assert not _is_public_route("/protocol/engine/context/project-byte-bounded", "POST")

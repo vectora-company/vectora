@@ -9,3 +9,17 @@ O schema `v1.schema.json` define a descoberta de capacidades compartilhada pelos
 A identidade do backend serve para diagnóstico. O frontend usa os identificadores de capacidade para decidir quais operações oferecer. O endpoint mantém a autenticação normal da API.
 
 O contrato HTTP e os eventos SSE existentes continuam documentados em `backend/contracts/http` e `backend/contracts/sse`. A evolução desses contratos deve preservar os clientes existentes e ser validada por testes de conformidade entre os backends.
+
+## Projeção nativa de contexto
+
+No host Rust, `POST /protocol/engine/context/project-byte-bounded` recebe
+`chat` no contrato de chat da Engine e `budget` com `window_tokens` e
+`reserved_output_tokens`. Retorna `projection` e o `chat` projetado.
+A operação é somente leitura e usa a autenticação do produto. O corpo é
+limitado a 256 KiB. Entradas inválidas retornam 400, orçamento ou sequência
+incompatível retornam 422. Mídia não é suportada por este estimador.
+
+A operação deve ser usada apenas quando o tokenizer do modelo satisfaz a
+premissa de limite por bytes da Engine. A rota não altera automaticamente o
+chat existente. O frontend pode consultar a capacidade
+`engine.context.project_byte_bounded` antes de oferecê-la.
