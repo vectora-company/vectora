@@ -1,6 +1,6 @@
 # Host Rust do Vectora
 
-O host usa a Engine como biblioteca Rust fixada por revisão. O protocolo do produto fica em `protocol/vectora`. O host encaminha as operações ainda atendidas pelo Python por HTTP local, preservando os fluxos SSE e os upgrades WebSocket. O Python continua responsável pela autenticação dessas operações e pelos efeitos executados nelas.
+O host usa a Engine como biblioteca Rust fixada por revisão. A integração com Python usa uma ponte HTTP local autenticada que também encaminha SSE e WebSocket. PyO3 não é usado nessa ponte. O protocolo do produto fica em `protocol/vectora`. O host encaminha as operações ainda atendidas pelo Python por HTTP local, preservando os fluxos SSE e os upgrades WebSocket. O Python continua responsável pela autenticação dessas operações e pelos efeitos executados nelas.
 
 ## Desenvolvimento
 

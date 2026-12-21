@@ -32,13 +32,6 @@ inputs:
 runs:
   using: composite
   steps:
-    # A Engine compila dependências com Protocol Buffers durante o uv sync.
-    - name: Install Protocol Buffers compiler
-      uses: arduino/setup-protoc@v3
-      with:
-        version: "29.3"
-        repo-token: ${{ github.token }}
-
     - name: Set up Python ${{ inputs.python-version }}
       uses: actions/setup-python@v6
       with:

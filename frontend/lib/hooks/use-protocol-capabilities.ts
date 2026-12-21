@@ -35,10 +35,13 @@ export function capabilityAvailable(
 ): boolean | undefined {
   const entry = capabilities?.capabilities.find((item) => item.id === id);
   if (!entry) return undefined;
-  return (
-    entry.implemented &&
-    entry.installed === true &&
-    entry.configured === true &&
-    entry.authorized === true
-  );
+  const states = new Set([
+    entry.implemented,
+    entry.installed,
+    entry.configured,
+    entry.authorized,
+  ]);
+  if (states.has(false)) return false;
+  if (states.has(null)) return undefined;
+  return true;
 }

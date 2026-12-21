@@ -73,3 +73,22 @@ it("blocks explicitly unavailable capabilities", () => {
   capabilities.capabilities[0]!.authorized = false;
   expect(capabilityAvailable(capabilities, "threads.create")).toBe(false);
 });
+
+it("preserva estado desconhecido sem esconder uma capacidade implementada", () => {
+  const caps = {
+    protocol_version: "1" as const,
+    backend: "python" as const,
+    capabilities: [
+      {
+        id: "chat.stream",
+        implemented: true,
+        installed: true,
+        configured: null,
+        authorized: true,
+      },
+    ],
+  };
+  expect(capabilityAvailable(caps, "chat.stream")).toBeUndefined();
+  caps.capabilities[0]!.implemented = false;
+  expect(capabilityAvailable(caps, "chat.stream")).toBe(false);
+});
