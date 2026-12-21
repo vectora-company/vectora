@@ -573,6 +573,15 @@ def _oauth_configured(provider_id: str) -> bool:
     )
 
 
+def _begin_oauth(user_id: str, provider: str) -> tuple[str, str]:
+    try:
+        return oauth_state.begin(user_id, provider)
+    except oauth_state.OAuthStateCapacityError as exc:
+        raise HTTPException(
+            status_code=429, detail="Muitas conexões OAuth pendentes."
+        ) from exc
+
+
 def _github_cfg() -> tuple[str, str, str]:
     """Lê configuração do GitHub App nas env vars (client_id/secret do App
     registrado em https://github.com/settings/apps, não de um OAuth App
@@ -924,7 +933,7 @@ async def github_oauth_start(request: Request) -> RedirectResponse:
     )
     # O state é aleatório e de uso único; só o usuário que iniciou a transação
     # consegue finalizá-la (ver backend/services/oauth_state.py).
-    state, challenge = oauth_state.begin(user.id, "github")
+    state, challenge = _begin_oauth(user.id, "github")
     url = "https://github.com/login/oauth/authorize?" + urllib.parse.urlencode(
         {
             "client_id": client_id,
@@ -1081,7 +1090,7 @@ async def gitlab_oauth_start(request: Request) -> RedirectResponse:
     scopes = " ".join(
         _REGISTRY_BY_ID["gitlab"].get("oauth_scopes", ["api", "read_user"])
     )
-    state, challenge = oauth_state.begin(user.id, "gitlab")
+    state, challenge = _begin_oauth(user.id, "gitlab")
     url = f"{base_url}/oauth/authorize?" + urllib.parse.urlencode(
         {
             "client_id": client_id,
@@ -1230,7 +1239,7 @@ async def google_oauth_start(request: Request) -> RedirectResponse:
         "https://www.googleapis.com/auth/drive.readonly "
         "https://www.googleapis.com/auth/gmail.readonly"
     )
-    state, challenge = oauth_state.begin(user.id, "google")
+    state, challenge = _begin_oauth(user.id, "google")
     url = "https://accounts.google.com/o/oauth2/v2/auth?" + urllib.parse.urlencode(
         {
             "client_id": client_id,

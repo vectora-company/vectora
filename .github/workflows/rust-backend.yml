@@ -31,12 +31,14 @@ jobs:
       - name: Install Protobuf compiler
         run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
       - name: Install Rust
-        run: rustup toolchain install stable --profile minimal --component rustfmt
+        run: rustup toolchain install 1.95 --profile minimal --component rustfmt --component clippy
       - name: Check protocol formatting
-        run: cargo +stable fmt --manifest-path protocol/vectora/Cargo.toml -- --check
+        run: cargo +1.95 fmt --manifest-path protocol/vectora/Cargo.toml -- --check
       - name: Check backend formatting
-        run: cargo +stable fmt --manifest-path backend-rust/Cargo.toml -- --check
+        run: cargo +1.95 fmt --manifest-path backend-rust/Cargo.toml -- --check
       - name: Test protocol
-        run: cargo +stable test --locked --manifest-path protocol/vectora/Cargo.toml
+        run: cargo +1.95 test --locked --manifest-path protocol/vectora/Cargo.toml
       - name: Test backend
-        run: cargo +stable test --locked --manifest-path backend-rust/Cargo.toml
+        run: cargo +1.95 test --locked --manifest-path backend-rust/Cargo.toml
+      - name: Lint backend
+        run: cargo +1.95 clippy --locked --manifest-path backend-rust/Cargo.toml --all-targets -- -D warnings

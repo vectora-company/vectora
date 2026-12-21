@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "scenarios": [
+    {
+      "id": "protocol.discovery",
+      "method": "GET",
+      "path": "/protocol/capabilities",
+      "auth": "session",
+      "backends": ["python", "rust"],
+      "status": [200],
+      "fields": { "protocol_version": "1" }
+    },
+    {
+      "id": "protocol.discovery.requires_auth",
+      "method": "GET",
+      "path": "/protocol/capabilities",
+      "auth": "none",
+      "requires_auth": true,
+      "backends": ["python", "rust"],
+      "status": [401, 403]
+    },
+    {
+      "id": "engine.stream.requires_auth",
+      "method": "POST",
+      "path": "/protocol/engine/chat/stream",
+      "auth": "none",
+      "requires_auth": true,
+      "backends": ["rust"],
+      "body": {},
+      "status": [401, 403]
+    }
+  ]
+}

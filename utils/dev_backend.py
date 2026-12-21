@@ -27,6 +27,8 @@ def rust_binary() -> Path:
     """Resolve the development binary built by Cargo."""
     name = "vectora-backend.exe" if os.name == "nt" else "vectora-backend"
     target = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "backend-rust/target"))
+    if not target.is_absolute():
+        target = ROOT / target
     return target / "debug" / name
 
 

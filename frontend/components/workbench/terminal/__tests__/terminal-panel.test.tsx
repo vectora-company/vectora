@@ -150,7 +150,12 @@ async function flush(): Promise<void> {
 describe("TerminalPanel", () => {
   it("edita .vectora/vectora.toml e adiciona [sandbox] sem remover seções", async () => {
     const existing = '[workspace]\nname = "teste"\n';
-    mockFetchFile.mockResolvedValue({ content: existing, sha256: "before" });
+    mockFetchFile.mockResolvedValue({
+      kind: "text",
+      size: existing.length,
+      content: existing,
+      sha256: "before",
+    });
     mockUpdateFile.mockResolvedValue({ ok: true, sha256: "after" });
     render(<TerminalPanel threadId="t1" />);
     await flush();
@@ -160,6 +165,7 @@ describe("TerminalPanel", () => {
       expect(mockFetchFile).toHaveBeenCalledWith(
         "ws1",
         ".vectora/vectora.toml",
+        { requireSuccess: true },
       ),
     );
     await waitFor(() => expect(editor).toHaveValue(existing));
@@ -170,6 +176,17 @@ describe("TerminalPanel", () => {
     await waitFor(() => expect(mockUpdateFile).toHaveBeenCalledTimes(1));
     expect(mockUpdateFile.mock.calls[0][2]).toContain(existing);
     expect(mockUpdateFile.mock.calls[0][2]).toContain("[sandbox]");
+    expect(mockCreateFile).not.toHaveBeenCalled();
+  });
+
+  it("impede salvar quando não consegue ler a configuração", async () => {
+    mockFetchFile.mockRejectedValue(new Error("offline"));
+    render(<TerminalPanel threadId="t1" />);
+    await flush();
+    fireEvent.click(await screen.findByText("terminal_sandbox_configure_link"));
+    const save = await screen.findByText("terminal_sandbox_editor_create");
+    await waitFor(() => expect(save).toBeDisabled());
+    expect(mockUpdateFile).not.toHaveBeenCalled();
     expect(mockCreateFile).not.toHaveBeenCalled();
   });
 

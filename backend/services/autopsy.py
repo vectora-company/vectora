@@ -44,6 +44,15 @@ def client_write_key() -> str:
     return _write_key
 
 
+def safe_path(value: str) -> str:
+    """Remove queries, fragments and volatile identifiers from recorded paths."""
+    path = value.split("?", 1)[0].split("#", 1)[0]
+    return "/".join(
+        "{id}" if _VOLATILE_PATH_SEGMENT.fullmatch(part) else part
+        for part in path.split("/")
+    )[:256]
+
+
 def _safe_path(scope: Scope) -> str:
     route = scope.get("route")
     route_path = getattr(route, "path", None)
@@ -51,10 +60,7 @@ def _safe_path(scope: Scope) -> str:
         return route_path[:256]
     raw_path = scope.get("path", "")
     path = raw_path if isinstance(raw_path, str) else ""
-    return "/".join(
-        "{id}" if _VOLATILE_PATH_SEGMENT.fullmatch(part) else part
-        for part in path.split("/")
-    )[:256]
+    return safe_path(path)
 
 
 def _byte_length(value: str | bytes) -> int:
@@ -90,7 +96,7 @@ def record_frontend(event: AutopsyClientEvent) -> None:
         source="frontend",
         client_event_id=event.event_id,
         client_timestamp=event.timestamp.isoformat(),
-        route=event.route,
+        route=safe_path(event.route),
         components=[
             component.model_dump(exclude_none=True) for component in event.components
         ],
@@ -104,7 +110,7 @@ def record_frontend(event: AutopsyClientEvent) -> None:
         request_id=event.request_id,
         interaction_id=event.interaction_id,
         method=event.method,
-        endpoint=event.endpoint,
+        endpoint=safe_path(event.endpoint) if event.endpoint else None,
         status=event.status,
         close_code=event.close_code,
         duration_ms=event.duration_ms,
