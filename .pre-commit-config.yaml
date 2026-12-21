@@ -201,6 +201,13 @@ repos:
   # mudar, o hook falha e deixa os arquivos atualizados para o `git add`.
   - repo: local
     hooks:
+      - id: vectora-protocol
+        name: Verifica os bindings do protocolo Vectora
+        entry: uv run --no-sync python utils/generate_vectora_protocol.py --check
+        language: system
+        files: ^(protocol/vectora/|utils/generate_vectora_protocol.py|backend/contracts/protocol_v1.py|frontend/lib/contracts/protocol-v1.ts)
+        pass_filenames: false
+
       - id: contracts
         name: Regenera os contratos (backend/contracts)
         entry: uv run --no-sync python -m backend.contracts export

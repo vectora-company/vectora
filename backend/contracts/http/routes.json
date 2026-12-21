@@ -1088,6 +1088,13 @@
     "methods": [
       "GET"
     ],
+    "name": "get_capabilities_protocol_capabilities_get",
+    "path": "/protocol/capabilities"
+  },
+  {
+    "methods": [
+      "GET"
+    ],
     "name": "get_decision_models_catalog_provider_routing_decision_models_catalog_get",
     "path": "/provider-routing/decision-models/catalog"
   },

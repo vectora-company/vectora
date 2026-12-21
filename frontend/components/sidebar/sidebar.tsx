@@ -4,6 +4,11 @@ import { useState, useMemo, memo, useCallback } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { MOTION_INSTANT, PANEL_TRANSITION } from "@/lib/motion/transitions";
 import type { Thread } from "@/lib/hooks/threads";
+import { useAuthStore } from "@/lib/stores/auth-store";
+import {
+  capabilityAvailable,
+  useProtocolCapabilities,
+} from "@/lib/hooks/use-protocol-capabilities";
 import { useWorkspacesStore } from "@/lib/stores/workspaces-store";
 import {
   getWorkspaceChoice,
@@ -69,6 +74,9 @@ export const Sidebar = memo(function Sidebar({
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [newSessionTimestamp] = useState(() => new Date().toISOString());
 
+  const userId = useAuthStore((s) => s.user?.id ?? null);
+  const { data: protocol } = useProtocolCapabilities(userId);
+  const canCreateThread = capabilityAvailable(protocol, "threads.create");
   const workspaces = useWorkspacesStore((s) => s.workspaces);
   const chatMode = useSettingsStore((s) => s.chatMode);
   const activeWorkspaceId = useWorkspacesStore((s) => s.active_id);
@@ -264,6 +272,7 @@ export const Sidebar = memo(function Sidebar({
                 <NewChatButton
                   onClick={() => onNewChat()}
                   active={isNewSession}
+                  disabled={canCreateThread === false}
                 />
               )}
 
