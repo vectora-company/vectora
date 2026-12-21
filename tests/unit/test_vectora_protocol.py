@@ -90,5 +90,6 @@ def test_native_capability_roles(
     capabilities = {
         item["id"]: item["authorized"] for item in response.json()["capabilities"]
     }
+    assert capabilities["engine.contracts"] is True
     assert capabilities["engine.context.project_byte_bounded"] is context_allowed
     assert capabilities["engine.chat.stream"] is stream_allowed

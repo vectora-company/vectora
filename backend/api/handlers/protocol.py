@@ -15,6 +15,7 @@ PYTHON_CAPABILITIES = ("chat.stream", "chat.cancel", "threads.create", "workspac
 # Native host operations share the product's role policy even when the Python
 # backend does not implement them. Provider credentials are host-owned.
 NATIVE_CAPABILITY_ROLES = {
+    "engine.contracts": "viewer",
     "engine.context.project_byte_bounded": "member",
     "engine.chat.stream": "admin",
 }
