@@ -26,8 +26,6 @@ PYTHON_CAPABILITIES = (
     "threads.create",
     "workspaces",
 )
-
-
 TRANSFER_ROLES = {
     f"transfer.{kind}.{operation}": ("member" if kind == "config" else "admin")
     for kind in ("config", "users", "data")
