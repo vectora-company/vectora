@@ -119,9 +119,6 @@ def run_backend(backend: str, port: int) -> int:
                     VECTORA_RUST_LISTEN=f"127.0.0.1:{port}",
                     VECTORA_PYTHON_BRIDGE=f"127.0.0.1:{python_port}",
                 )
-                node = shutil.which("node")
-                if node is None:
-                    raise FileNotFoundError("Node.js necessário para iniciar o desktop")
                 children.append(
                     subprocess.Popen([str(binary)], cwd=ROOT, env=environment)  # noqa: S603  # nosec B603
                 )
