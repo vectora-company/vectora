@@ -822,83 +822,6 @@
         "title": "AutopsyConfig",
         "type": "object"
       },
-      "BackupCategoryResult": {
-        "description": "Resultado da restauração de uma categoria do backup.",
-        "properties": {
-          "count": {
-            "title": "Count",
-            "type": "integer"
-          },
-          "skipped": {
-            "title": "Skipped",
-            "type": "integer"
-          },
-          "status": {
-            "enum": [
-              "imported",
-              "skipped"
-            ],
-            "title": "Status",
-            "type": "string"
-          }
-        },
-        "required": [
-          "status",
-          "count"
-        ],
-        "title": "BackupCategoryResult",
-        "type": "object"
-      },
-      "BackupPreviewPayload": {
-        "description": "Prévia de um arquivo de backup antes da importação.",
-        "properties": {
-          "app_version": {
-            "title": "App Version",
-            "type": "string"
-          },
-          "categories": {
-            "additionalProperties": {
-              "type": "integer"
-            },
-            "title": "Categories",
-            "type": "object"
-          },
-          "compatible": {
-            "title": "Compatible",
-            "type": "boolean"
-          },
-          "results": {
-            "additionalProperties": {
-              "$ref": "#/components/schemas/BackupCategoryResult"
-            },
-            "title": "Results",
-            "type": "object"
-          },
-          "size_bytes": {
-            "title": "Size Bytes",
-            "type": "integer"
-          },
-          "storage_mode": {
-            "title": "Storage Mode",
-            "type": "string"
-          },
-          "version": {
-            "title": "Version",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "version",
-          "app_version",
-          "size_bytes",
-          "categories",
-          "compatible",
-          "storage_mode",
-          "results"
-        ],
-        "title": "BackupPreviewPayload",
-        "type": "object"
-      },
       "BoardColumnOut": {
         "properties": {
           "status": {
@@ -6942,20 +6865,6 @@
         "title": "ImportSessionsResponse",
         "type": "object"
       },
-      "InspectBackupRequest": {
-        "properties": {
-          "archive_path": {
-            "minLength": 1,
-            "title": "Archive Path",
-            "type": "string"
-          }
-        },
-        "required": [
-          "archive_path"
-        ],
-        "title": "InspectBackupRequest",
-        "type": "object"
-      },
       "InviteInfo": {
         "properties": {
           "created_at": {
@@ -11159,39 +11068,6 @@
           "resolution"
         ],
         "title": "ResolveConflictRequest",
-        "type": "object"
-      },
-      "RestoreBackupRequest": {
-        "properties": {
-          "archive_path": {
-            "minLength": 1,
-            "title": "Archive Path",
-            "type": "string"
-          },
-          "categories": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Categories"
-          },
-          "confirmed": {
-            "default": false,
-            "title": "Confirmed",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "archive_path"
-        ],
-        "title": "RestoreBackupRequest",
         "type": "object"
       },
       "ResumeChatRequest": {
@@ -29310,126 +29186,6 @@
           }
         },
         "summary": "Add Smart Approval Allowlist"
-      }
-    },
-    "/storage/backup/inspect": {
-      "post": {
-        "description": "Inspeciona arquivo escolhido pelo diálogo nativo sem escrever estado.",
-        "operationId": "inspect_local_backup_storage_backup_inspect_post",
-        "parameters": [
-          {
-            "in": "header",
-            "name": "x-vectora-desktop-bridge",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Vectora-Desktop-Bridge"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/InspectBackupRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BackupPreviewPayload"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Inspect Local Backup",
-        "tags": [
-          "backup"
-        ]
-      }
-    },
-    "/storage/backup/restore": {
-      "post": {
-        "description": "Importa categorias confirmadas usando o banco configurado no backend.",
-        "operationId": "restore_local_backup_storage_backup_restore_post",
-        "parameters": [
-          {
-            "in": "header",
-            "name": "x-vectora-desktop-bridge",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Vectora-Desktop-Bridge"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RestoreBackupRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BackupPreviewPayload"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Restore Local Backup",
-        "tags": [
-          "backup"
-        ]
       }
     },
     "/threads/device/revoke": {

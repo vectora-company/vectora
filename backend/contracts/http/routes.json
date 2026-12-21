@@ -1801,20 +1801,6 @@
     "methods": [
       "POST"
     ],
-    "name": "inspect_local_backup_storage_backup_inspect_post",
-    "path": "/storage/backup/inspect"
-  },
-  {
-    "methods": [
-      "POST"
-    ],
-    "name": "restore_local_backup_storage_backup_restore_post",
-    "path": "/storage/backup/restore"
-  },
-  {
-    "methods": [
-      "POST"
-    ],
     "name": "revoke_current_device_threads_device_revoke_post",
     "path": "/threads/device/revoke"
   },

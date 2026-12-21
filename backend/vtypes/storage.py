@@ -60,14 +60,6 @@ class QdrantCloudConfig(TypedDict):
     retrieval_mode: str
 
 
-class BackupCategoryResult(TypedDict):
-    """Resultado da restauração de uma categoria do backup."""
-
-    status: Literal["imported", "skipped"]
-    count: int
-    skipped: NotRequired[int]
-
-
 class TableMigration(TypedDict):
     """Linhas copiadas e ignoradas de uma tabela."""
 

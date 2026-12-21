@@ -1,6 +1,6 @@
 """Persistência de estado: checkpoints de workspace, KV transiente e traces.
 
-``checkpoint.py`` (backup/restore de workspace via git/snapshot — rewind),
+``checkpoint.py`` (revisões de workspace via git/snapshot — rewind),
 ``kv.py`` (KV genérico com fallback Redis/SQLite) e ``tracer.py`` (coleta
 de traces de execução do grafo para diagnóstico).
 

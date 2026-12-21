@@ -754,13 +754,13 @@ def _remove_skill_unlocked(
     lock_path = _scope_lock_path(user_id, scope, target)
     index_snapshot = _file_snapshot(index_path)
     lock_snapshot = _file_snapshot(lock_path)
-    backup = p.with_name(f".{p.name}.rollback") if p.is_dir() else None
-    if backup is not None and backup.exists():
-        shutil.rmtree(backup, ignore_errors=True)
+    previous_directory = p.with_name(f".{p.name}.rollback") if p.is_dir() else None
+    if previous_directory is not None and previous_directory.exists():
+        shutil.rmtree(previous_directory, ignore_errors=True)
     published = False
     try:
-        if backup is not None:
-            p.rename(backup)
+        if previous_directory is not None:
+            p.rename(previous_directory)
         if scope == "runtime":
             _runtime_skills[f"{user_id}:{target}"] = remaining
         else:
@@ -773,10 +773,14 @@ def _remove_skill_unlocked(
             _restore_file(lock_path, lock_snapshot)
             if scope == "runtime":
                 _runtime_skills[f"{user_id}:{target}"] = skills
-            if backup is not None and backup.exists() and not p.exists():
-                backup.rename(p)
-        elif backup is not None and backup.exists():
-            shutil.rmtree(backup, ignore_errors=True)
+            if (
+                previous_directory is not None
+                and previous_directory.exists()
+                and not p.exists()
+            ):
+                previous_directory.rename(p)
+        elif previous_directory is not None and previous_directory.exists():
+            shutil.rmtree(previous_directory, ignore_errors=True)
     _bump_version(user_id)
     return True
 

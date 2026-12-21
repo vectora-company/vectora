@@ -4,8 +4,6 @@
  * declarações divergentes em componentes diferentes.
  */
 
-import type { UpdateBackupEntry } from "./update-backup";
-
 /** Arquivo ou pasta que o sistema entregou ao app ("Abrir com Vectora"). */
 export type VectoraOpenedPath =
   | {
@@ -146,11 +144,6 @@ export interface VectoraDesktopBridge {
   readonly platform?: NodeJS.Platform;
   readonly appVersion?: string;
   openExternal?: (url: string) => Promise<void>;
-  /** Verifica um backup escolhido no gerenciador interno de arquivos. */
-  backupInspect?: (archivePath: string) => Promise<VectoraBackupPreview | null>;
-  backupRestore?: (
-    categories: string[],
-  ) => Promise<VectoraBackupPreview | null>;
   captureScreenshot?: () => Promise<Uint8Array | null>;
   acknowledgeDeepLink?: (url: string) => void;
   onDeepLink?: (handler: (url: string) => void) => () => void;
@@ -167,8 +160,6 @@ export interface VectoraDesktopBridge {
   /** Dispara uma checagem manual de atualização — independente do toggle
    * de auto-update (que só gate os timers automáticos, ver main.ts). */
   checkForUpdate?: () => void;
-  listUpdateBackups?: () => Promise<ReadonlyArray<UpdateBackupEntry>>;
-  restoreUpdateBackup?: (backup: UpdateBackupEntry) => Promise<void>;
   downloadUpdate?: () => void;
   /** Origem `ws://127.0.0.1:{porta}` do backend — necessária porque o
    * renderer carrega de `vectora-app://`, scheme custom contra o qual uma
@@ -253,16 +244,6 @@ export interface VectoraDesktopBridge {
     listOperations: () => Promise<VectoraDmrOperation[]>;
     cancel: (id: string) => Promise<boolean>;
   };
-}
-
-export interface VectoraBackupPreview {
-  version: number;
-  app_version: string;
-  size_bytes: number;
-  categories: Record<string, number>;
-  compatible: boolean;
-  storage_mode: string;
-  results?: Record<string, { status: string; count: number }>;
 }
 
 declare global {

@@ -267,7 +267,7 @@ Comandos:
   start --headless     Sobe somente o backend, sem janela Electron
   web                  Sobe o webapp HTTP com Electron/Chromium, sem bandeja Python
   config               Mostra/edita settings; subcomandos: keys, docker, qdrant, redis
-  storage              Migrations, diagnóstico, backup/restore, wizard BaaS
+  storage              Migrations, diagnóstico, wizard BaaS
   sessions             Listar todas as sessões salvas
 
 Opções de start:
