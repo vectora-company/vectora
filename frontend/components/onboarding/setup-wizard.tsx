@@ -8,6 +8,7 @@
  */
 
 import { useState, useCallback, useEffect, useRef } from "react";
+import { TransferPanel } from "@/components/settings/transfer-panel";
 import {
   Loader2,
   CheckCircle2,
@@ -1282,8 +1283,13 @@ export function StepDone(_props: StepProps) {
 /** Passos compartilhados (Local e VPS) após o gate de identidade/modo do
  * PreAuthWizard — StepWelcome/StepLanguage não entram aqui: já cobertos
  * pelo passo "identity" do PreAuthWizard. */
+function StepImportConfig(_props: StepProps) {
+  return <TransferPanel kind="config" importOnly />;
+}
+
 export const ONBOARDING_CONTINUATION_STEPS = [
   StepToken,
+  StepImportConfig,
   StepMode,
   StepApiKeys,
   StepWorkspace,
@@ -1295,6 +1301,7 @@ export const ONBOARDING_CONTINUATION_STEPS = [
 
 export const ONBOARDING_CONTINUATION_TITLE_KEYS = [
   "onboarding.step3_title",
+  "transfer.config_step",
   "onboarding.step4_title",
   "onboarding.step4b_title",
   "onboarding.step5_title",

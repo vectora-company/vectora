@@ -50,8 +50,12 @@ CREATE TABLE IF NOT EXISTS invites (
     created_by  TEXT,
     expires_at  TEXT    NOT NULL,
     used_at     TEXT,
-    created_at  TEXT    NOT NULL
+  created_at  TEXT    NOT NULL,
+  portable_name TEXT,
+  portable_username TEXT
 );
+ALTER TABLE invites ADD COLUMN portable_name TEXT;
+ALTER TABLE invites ADD COLUMN portable_username TEXT;
 
 CREATE INDEX IF NOT EXISTS idx_users_email         ON users(email);
 -- Identidade por username: índice único parcial (ignora '' — só existe

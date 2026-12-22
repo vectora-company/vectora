@@ -227,24 +227,37 @@ async def signup_endpoint(
     from backend.rbac import auth as auth_svc
 
     invite_role = None
+    signup_name, signup_username = body.name, body.username
     invite_token = body.invite_token.strip()
 
-    if await auth_svc.has_users():
+    if invite_token or await auth_svc.has_users():
         invite = await auth_svc.validate_invite(invite_token) if invite_token else None
         if invite is None:
             raise HTTPException(
                 status_code=403,
                 detail="Signup público desabilitado. Contate o administrador.",
             )
+        if (
+            invite["email"]
+            and invite["email"].strip().lower() != body.email.strip().lower()
+        ):
+            raise HTTPException(
+                status_code=403, detail="Convite destinado a outro e-mail."
+            )
         invite_role = invite["role"]
+        if invite.get("portable_username"):
+            if "@" not in body.email:
+                raise HTTPException(status_code=422, detail="Informe um e-mail válido.")
+            signup_name = invite.get("portable_name") or ""
+            signup_username = invite["portable_username"] or ""
 
     try:
         user, access_token, refresh_token = await auth_svc.signup(
             body.email,
             body.password,
             role=invite_role,
-            name=body.name,
-            username=body.username,
+            name=signup_name,
+            username=signup_username,
         )
     except auth_svc.UsernameTakenError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc

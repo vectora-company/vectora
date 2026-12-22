@@ -285,7 +285,9 @@ async def _ensure_schema(db: aiosqlite.Connection) -> None:
             created_by  TEXT,
             expires_at  TEXT    NOT NULL,
             used_at     TEXT,
-            created_at  TEXT    NOT NULL
+            created_at  TEXT    NOT NULL,
+            portable_name TEXT,
+            portable_username TEXT
         );
 
         CREATE TABLE IF NOT EXISTS service_tokens (
@@ -315,6 +317,10 @@ async def _ensure_schema(db: aiosqlite.Connection) -> None:
         await db.execute(
             "ALTER TABLE users ADD COLUMN username TEXT NOT NULL DEFAULT ''"
         )
+    with contextlib.suppress(Exception):
+        await db.execute("ALTER TABLE invites ADD COLUMN portable_name TEXT")
+    with contextlib.suppress(Exception):
+        await db.execute("ALTER TABLE invites ADD COLUMN portable_username TEXT")
     await db.commit()
     # Backfill de username para rows que ainda não têm, seguido de índice
     # único parcial (ignora '' — só existe transitoriamente antes do
@@ -502,10 +508,8 @@ async def signup(
 
     db = await _get_db()
     count = await _count_users(db)
-    if count == 0:
-        role = "root"
-    elif role is None:
-        role = "member"
+    if role is None:
+        role = "root" if count == 0 else "member"
 
     from backend.rbac.username import normalize_username, unique_username
 
@@ -1088,6 +1092,8 @@ async def validate_invite(token: str) -> InviteInfo | None:
         "email": row["email"],
         "role": TypeAdapter(Role).validate_python(row["role"]),
         "expires_at": row["expires_at"],
+        "portable_name": row["portable_name"],
+        "portable_username": row["portable_username"],
     }
 
 

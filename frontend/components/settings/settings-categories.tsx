@@ -12,6 +12,7 @@
  * navega até ela), nunca reescreve a lógica de negócio de dentro.
  */
 
+import { TransferPanel } from "@/components/settings/transfer-panel";
 import { createElement, type ComponentType } from "react";
 
 import { lazyWithRetry } from "@/lib/lazy-with-retry";
@@ -197,6 +198,18 @@ function extensionPageComponent(
   return component;
 }
 
+function UsersTransferTab() {
+  return (
+    <>
+      <UsersPanel />
+      <TransferPanel kind="users" />
+    </>
+  );
+}
+function DataTransferTab() {
+  return <TransferPanel kind="data" />;
+}
+
 /** Monta as categorias visíveis, respeitando feature flag (Connect) e role. */
 export function buildSettingsCategoryGroups({
   connectEnabled,
@@ -307,7 +320,13 @@ export function buildSettingsCategoryGroups({
             id: "admin_users",
             group: "administracao",
             label: m.admin_tab_users(),
-            Component: UsersPanel,
+            Component: UsersTransferTab,
+          },
+          {
+            id: "admin_data_transfer",
+            group: "administracao",
+            label: m.transfer_data(),
+            Component: DataTransferTab,
           },
           {
             id: "admin_saferoots",

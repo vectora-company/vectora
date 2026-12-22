@@ -74,6 +74,7 @@ from backend.api.handlers.skills import router as skills_router
 from backend.api.handlers.terminal import router as terminal_router
 from backend.api.handlers.threads import router as thread_router
 from backend.api.handlers.tools import router as tools_router
+from backend.api.handlers.transfer import router as transfer_router
 from backend.api.handlers.url_preview import router as url_preview_router
 from backend.api.handlers.usage import router as usage_router
 from backend.api.handlers.webhooks import router as webhooks_router
@@ -889,6 +890,7 @@ def create_app(serve_static: bool = True) -> FastAPI:
 
     # ── Routers ───────────────────────────────────────────────────────────────
     app.include_router(flags_router)
+    app.include_router(transfer_router)
     app.include_router(autopsy_router)
     app.include_router(feedback_router)
     app.include_router(auth_router)

@@ -1747,6 +1747,41 @@
   },
   {
     "methods": [
+      "GET"
+    ],
+    "name": "transfer_destinations_settings_transfer_destinations_get",
+    "path": "/settings/transfer/destinations"
+  },
+  {
+    "methods": [
+      "POST"
+    ],
+    "name": "prepare_workspace_settings_transfer_workspaces_post",
+    "path": "/settings/transfer/workspaces"
+  },
+  {
+    "methods": [
+      "POST"
+    ],
+    "name": "apply_transfer_settings_transfer__kind__apply_post",
+    "path": "/settings/transfer/{kind}/apply"
+  },
+  {
+    "methods": [
+      "POST"
+    ],
+    "name": "export_transfer_settings_transfer__kind__export_post",
+    "path": "/settings/transfer/{kind}/export"
+  },
+  {
+    "methods": [
+      "POST"
+    ],
+    "name": "inspect_transfer_settings_transfer__kind__inspect_post",
+    "path": "/settings/transfer/{kind}/inspect"
+  },
+  {
+    "methods": [
       "GET",
       "POST"
     ],
