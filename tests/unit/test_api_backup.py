@@ -77,7 +77,58 @@ def test_backup_restore_exige_confirmacao_explicita(
     response = client.post(
         "/storage/backup/restore",
         headers={"x-vectora-desktop-bridge": "bridge-token"},
-        json={"archive_path": "backup.zip", "confirmed": False},
+        json={
+            "archive_path": "backup.zip",
+            "categories": ["memories"],
+            "confirmed": False,
+        },
     )
     assert response.status_code == 400
     assert "confirmação" in response.json()["detail"]
+
+
+@pytest.mark.parametrize(
+    "categories",
+    [
+        None,
+        [],
+        ["database"],
+        ["memories", "database"],
+        ["arbitrary"],
+        ["memories", "memories"],
+    ],
+)
+def test_backup_restore_rejeita_categorias_fora_da_allowlist_do_onboarding(
+    monkeypatch: pytest.MonkeyPatch, categories: list[str] | None
+) -> None:
+    monkeypatch.setenv("VECTORA_AUTH_REQUIRED", "false")
+    monkeypatch.setenv("VECTORA_DESKTOP_BRIDGE_TOKEN", "bridge-token")
+    from backend.api.server import create_app
+
+    client = TestClient(create_app(serve_static=False), raise_server_exceptions=False)
+    response = client.post(
+        "/storage/backup/restore",
+        headers={"x-vectora-desktop-bridge": "bridge-token"},
+        json={
+            "archive_path": "backup.zip",
+            "categories": categories,
+            "confirmed": True,
+        },
+    )
+    assert response.status_code == 422
+
+
+def test_backup_inspect_rejeita_legado_gzip_no_onboarding(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("VECTORA_AUTH_REQUIRED", "false")
+    monkeypatch.setenv("VECTORA_DESKTOP_BRIDGE_TOKEN", "bridge-token")
+    from backend.api.server import create_app
+
+    client = TestClient(create_app(serve_static=False), raise_server_exceptions=False)
+    response = client.post(
+        "/storage/backup/inspect",
+        headers={"x-vectora-desktop-bridge": "bridge-token"},
+        json={"archive_path": "backup.db.gz"},
+    )
+    assert response.status_code == 400

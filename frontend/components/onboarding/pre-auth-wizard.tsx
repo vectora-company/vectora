@@ -60,11 +60,8 @@ import {
   type Lang,
   type Theme,
 } from "@/lib/stores/settings-store";
-import {
-  ONBOARDING_CONTINUATION_STEPS,
-  ONBOARDING_CONTINUATION_TITLE_KEYS,
-  StepIndicator,
-} from "./setup-wizard";
+import { useBackupImportAvailable } from "./backup-step";
+import { getOnboardingContinuationSteps, StepIndicator } from "./setup-wizard";
 
 type Step = "identity" | "mode" | "vps-token" | "continuation";
 
@@ -121,6 +118,9 @@ export function PreAuthWizard({
     startAtContinuation ? "continuation" : "identity",
   );
   const [continuationIndex, setContinuationIndex] = useState(0);
+  const [continuationEnvironment, setContinuationEnvironment] = useState<
+    "local" | "vps"
+  >(startAtContinuation ? "vps" : "local");
   const [continuationValid, setContinuationValid] = useState(true);
   const [selectedWorkspace, setSelectedWorkspace] = useState<string | null>(
     null,
@@ -231,6 +231,7 @@ export function PreAuthWizard({
         return;
       }
       setSettingUpLocal(false);
+      setContinuationEnvironment("local");
       setStep("continuation");
       setContinuationIndex(0);
     } catch {
@@ -277,8 +278,19 @@ export function PreAuthWizard({
     }
   }
 
+  const backupAvailable = useBackupImportAvailable(
+    step === "continuation" && continuationEnvironment === "local",
+  );
+  const continuationSteps = getOnboardingContinuationSteps(backupAvailable);
+
+  useEffect(() => {
+    if (continuationIndex >= continuationSteps.length) {
+      setContinuationIndex(Math.max(0, continuationSteps.length - 1));
+    }
+  }, [continuationIndex, continuationSteps.length]);
+
   function handleContinuationNext() {
-    if (continuationIndex < ONBOARDING_CONTINUATION_STEPS.length - 1) {
+    if (continuationIndex < continuationSteps.length - 1) {
       setContinuationIndex((i) => i + 1);
       return;
     }
@@ -290,8 +302,12 @@ export function PreAuthWizard({
     setContinuationIndex((i) => Math.max(0, i - 1));
   }
 
-  const ContinuationStep = ONBOARDING_CONTINUATION_STEPS[continuationIndex]!;
-  const continuationTotal = ONBOARDING_CONTINUATION_STEPS.length;
+  const continuationStep =
+    continuationSteps[
+      Math.min(continuationIndex, continuationSteps.length - 1)
+    ]!;
+  const ContinuationStep = continuationStep.component;
+  const continuationTotal = continuationSteps.length;
   const isFirstContinuationStep = continuationIndex === 0;
   const isLastContinuationStep = continuationIndex === continuationTotal - 1;
 
@@ -315,7 +331,7 @@ export function PreAuthWizard({
               </h1>
             </div>
             <p className="text-sm font-medium text-foreground text-center">
-              {mDyn(ONBOARDING_CONTINUATION_TITLE_KEYS[continuationIndex]!)}
+              {mDyn(continuationStep.titleKey)}
             </p>
           </div>
 

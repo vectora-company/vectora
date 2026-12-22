@@ -7,7 +7,13 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, cleanup, fireEvent } from "@testing-library/react";
+import {
+  render,
+  screen,
+  cleanup,
+  fireEvent,
+  waitFor,
+} from "@testing-library/react";
 import { useSettingsStore } from "@/lib/stores/settings-store";
 import { useOnboardingDraftStore } from "@/lib/stores/onboarding-draft-store";
 import { PreAuthWizard } from "../pre-auth-wizard";
@@ -128,5 +134,76 @@ describe("PreAuthWizard — username: autocomplete a partir do nome + obrigatór
     expect(screen.getByText("Choose a username.")).toBeInTheDocument();
     // Não avançou pro step "mode" — o formulário de identidade continua na tela.
     expect(screen.getByLabelText("Username")).toBeInTheDocument();
+  });
+});
+
+describe("PreAuthWizard — backup somente por ação explícita", () => {
+  it("escolher o computador não abre seletor nem lista arquivos", async () => {
+    const inspect = vi.fn();
+    Object.defineProperty(window, "vectora", {
+      configurable: true,
+      value: { backupInspect: inspect, backupRestore: vi.fn() },
+    });
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url === "/protocol/capabilities") {
+        return {
+          ok: true,
+          json: async () => ({
+            protocol_version: "1",
+            backend: "python",
+            capabilities: [
+              {
+                id: "storage.backup",
+                implemented: true,
+                installed: true,
+                configured: true,
+                authorized: true,
+              },
+            ],
+          }),
+        };
+      }
+      return { ok: true, json: async () => ({}) };
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    renderWithQuery(<PreAuthWizard />);
+    fireEvent.change(screen.getByLabelText("Your name"), {
+      target: { value: "Bruno" },
+    });
+    fireEvent.click(screen.getByText("Next"));
+    fireEvent.click(screen.getByText("On my computer"));
+
+    expect(await screen.findByText("License token")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(inspect).not.toHaveBeenCalled();
+    expect(
+      fetchMock.mock.calls.some(([input]) =>
+        String(input).includes("/workspaces/browse"),
+      ),
+    ).toBe(false);
+    Reflect.deleteProperty(window, "vectora");
+  });
+
+  it("continuação VPS omite a etapa de backup local", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({ ok: true, json: async () => ({}) })),
+    );
+    renderWithQuery(<PreAuthWizard startAtContinuation />);
+    expect(await screen.findByText("License token")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Next"));
+    expect(await screen.findByText("Storage mode")).toBeInTheDocument();
+    expect(screen.queryByText("Restore backup")).toBeNull();
+    await waitFor(() =>
+      expect(
+        vi
+          .mocked(fetch)
+          .mock.calls.some(([input]) =>
+            String(input).includes("/protocol/capabilities"),
+          ),
+      ).toBe(false),
+    );
   });
 });

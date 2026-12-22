@@ -11,10 +11,11 @@ import asyncio
 import contextlib
 import hmac
 import os
-from typing import Annotated
+from pathlib import Path
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Header, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from backend.services.maintenance import maintenance_bypass, maintenance_window
 from backend.settings import settings
@@ -35,16 +36,36 @@ class InspectBackupRequest(BaseModel):
     archive_path: str = Field(min_length=1)
 
 
+OnboardingBackupCategory = Literal["workspaces", "threads", "memories", "artifacts"]
+
+
 class RestoreBackupRequest(BaseModel):
     archive_path: str = Field(min_length=1)
-    categories: list[str] | None = None
+    categories: list[OnboardingBackupCategory] = Field(min_length=1)
     confirmed: bool = False
+
+    @field_validator("categories")
+    @classmethod
+    def reject_duplicate_categories(
+        cls, categories: list[OnboardingBackupCategory]
+    ) -> list[OnboardingBackupCategory]:
+        if len(categories) != len(set(categories)):
+            raise ValueError("categorias duplicadas não são permitidas")
+        return categories
 
 
 def _require_desktop_bridge(token: str | None) -> None:
     expected = os.getenv("VECTORA_DESKTOP_BRIDGE_TOKEN", "")
     if not expected or token is None or not hmac.compare_digest(token, expected):
         raise HTTPException(status_code=403, detail="ponte local não autorizada")
+
+
+def _require_onboarding_archive(archive_path: str) -> None:
+    if Path(archive_path).suffix.lower() != ".zip":
+        raise HTTPException(
+            status_code=400,
+            detail="somente backups ZIP são aceitos no onboarding",
+        )
 
 
 def _preview_payload(preview: BackupPreview) -> BackupPreviewPayload:
@@ -66,6 +87,7 @@ async def inspect_local_backup(
 ) -> BackupPreviewPayload:
     """Inspeciona arquivo escolhido pelo diálogo nativo sem escrever estado."""
     _require_desktop_bridge(x_vectora_desktop_bridge)
+    _require_onboarding_archive(payload.archive_path)
     return _preview_payload(inspect_backup(payload.archive_path))
 
 
@@ -76,10 +98,11 @@ async def restore_local_backup(
 ) -> BackupPreviewPayload:
     """Importa categorias confirmadas usando o banco configurado no backend."""
     _require_desktop_bridge(x_vectora_desktop_bridge)
+    _require_onboarding_archive(payload.archive_path)
     if not payload.confirmed:
         raise HTTPException(status_code=400, detail="confirmação explícita necessária")
     db_path = settings.db_file or settings.vectora_home / "data" / "backend.db"
-    selected = None if payload.categories is None else set(payload.categories)
+    selected: set[str] = set(payload.categories)
     from backend.api.handlers import threads
     from backend.rbac import auth
     from backend.services import agent_factory
@@ -90,7 +113,7 @@ async def restore_local_backup(
         # inode anterior (especialmente no Windows).
         snapshots = snapshot_targets(
             db_path,
-            set(selected or {"database", "workspaces", "threads", "memories"}),
+            selected,
             boundary=(
                 db_path.parent.parent
                 if db_path.parent.name == "data"
@@ -136,7 +159,7 @@ async def restore_local_backup(
                         )
                         / "artifacts",
                     )
-                    if selected is None or "artifacts" in selected
+                    if "artifacts" in selected
                     else ()
                 ),
             )

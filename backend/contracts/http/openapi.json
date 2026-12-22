@@ -11169,18 +11169,18 @@
             "type": "string"
           },
           "categories": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Categories"
+            "items": {
+              "enum": [
+                "workspaces",
+                "threads",
+                "memories",
+                "artifacts"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Categories",
+            "type": "array"
           },
           "confirmed": {
             "default": false,
@@ -11189,7 +11189,8 @@
           }
         },
         "required": [
-          "archive_path"
+          "archive_path",
+          "categories"
         ],
         "title": "RestoreBackupRequest",
         "type": "object"

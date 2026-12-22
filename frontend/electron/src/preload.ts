@@ -39,7 +39,11 @@ export interface VectoraDesktopBridge {
     storage_mode: string;
   } | null>;
   /** Publica categorias confirmadas do backup previamente selecionado. */
-  backupRestore: (categories: string[]) => Promise<{
+  backupRestore: (
+    categories: readonly (
+      "workspaces" | "threads" | "memories" | "artifacts"
+    )[],
+  ) => Promise<{
     version: number;
     app_version: string;
     size_bytes: number;

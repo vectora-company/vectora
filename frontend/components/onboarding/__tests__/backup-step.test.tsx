@@ -155,4 +155,97 @@ describe("BackupStep", () => {
     expect(await screen.findByRole("alert")).toBeTruthy();
     expect(restore).not.toHaveBeenCalled();
   });
+
+  it.each([
+    { configured: true, authorized: false },
+    { configured: null, authorized: true },
+    { configured: false, authorized: true },
+  ])(
+    "omite a etapa sem capability configurada e autorizada: %j",
+    async ({ configured, authorized }) => {
+      vi.mocked(fetch).mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          protocol_version: "1",
+          backend: "python",
+          capabilities: [
+            {
+              id: "storage.backup",
+              implemented: true,
+              installed: true,
+              configured,
+              authorized,
+            },
+          ],
+        }),
+      } as Response);
+      const { container } = render(<BackupStep />);
+      await waitFor(() => expect(fetch).toHaveBeenCalled());
+      expect(container).toBeEmptyDOMElement();
+      expect(screen.queryByRole("button")).toBeNull();
+    },
+  );
+
+  it("explica quando o backup só contém o banco não restaurável", async () => {
+    inspect.mockResolvedValue({
+      compatible: true,
+      storage_mode: "lite",
+      version: 1,
+      app_version: "0.1.28",
+      size_bytes: 2048,
+      categories: { database: 1 },
+    });
+    render(<BackupStep />);
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: /select backup|selecionar backup|seleccionar copia/i,
+      }),
+    );
+    fireEvent.click(screen.getByText("Choose"));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      /no restorable data|nenhum dado restaurável|ningún dato restaurable/i,
+    );
+    expect(restore).not.toHaveBeenCalled();
+  });
+
+  it("mostra metadados da prévia e não permite restaurar duas vezes", async () => {
+    inspect.mockResolvedValue({
+      compatible: true,
+      storage_mode: "lite",
+      version: 1,
+      app_version: "0.1.28",
+      size_bytes: 2048,
+      categories: { memories: 2 },
+    });
+    restore.mockResolvedValue({
+      compatible: true,
+      storage_mode: "lite",
+      version: 1,
+      app_version: "0.1.28",
+      size_bytes: 2048,
+      categories: { memories: 2 },
+      results: { memories: { status: "restored", count: 2 } },
+    });
+    render(<BackupStep />);
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: /select backup|selecionar backup|seleccionar copia/i,
+      }),
+    );
+    fireEvent.click(screen.getByText("Choose"));
+    expect(await screen.findByText(/0\.1\.28/)).toBeInTheDocument();
+    expect(screen.getByText(/2\s*(KB|KiB)/i)).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /restore selected|restaurar selecionados|restaurar seleccionados/i,
+      }),
+    );
+    expect(await screen.findByRole("status")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", {
+        name: /select backup|selecionar backup|seleccionar copia/i,
+      }),
+    ).toBeNull();
+    expect(restore).toHaveBeenCalledTimes(1);
+  });
 });

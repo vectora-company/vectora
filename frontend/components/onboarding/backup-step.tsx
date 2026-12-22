@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FolderOpen, Loader2 } from "lucide-react";
 import { FileManagerDialog } from "@/components/files/file-manager-dialog";
 import { CapabilitiesSchema } from "@/lib/contracts/protocol-v1";
@@ -14,13 +14,14 @@ const RESTORABLE_CATEGORIES = [
   "artifacts",
 ] as const;
 type Category = (typeof RESTORABLE_CATEGORIES)[number];
+type BackupError = "invalid" | "incompatible" | "no-categories" | "restore";
 type BackupState =
-  | { kind: "choose"; error?: boolean }
+  | { kind: "choose"; error?: BackupError }
   | {
       kind: "preview";
       preview: VectoraBackupPreview;
       selected: Category[];
-      error?: boolean;
+      error?: BackupError;
     }
   | { kind: "restored"; preview: VectoraBackupPreview };
 
@@ -28,15 +29,19 @@ interface BackupStepProps {
   onValidityChange?: (valid: boolean) => void;
 }
 
-/** A seleção e a leitura de arquivos começam somente por ação explícita. */
-export function BackupStep({ onValidityChange }: BackupStepProps) {
+/** Disponibilidade completa da capability, sem oferecer ação não autorizada. */
+export function useBackupImportAvailable(enabled: boolean): boolean {
   const [available, setAvailable] = useState(false);
-  const [pickerOpen, setPickerOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [state, setState] = useState<BackupState>({ kind: "choose" });
 
   useEffect(() => {
-    if (!window.vectora?.backupInspect || !window.vectora.backupRestore) return;
+    if (
+      !enabled ||
+      !window.vectora?.backupInspect ||
+      !window.vectora.backupRestore
+    ) {
+      setAvailable(false);
+      return;
+    }
     const controller = new AbortController();
     void fetch("/protocol/capabilities", {
       credentials: "include",
@@ -45,39 +50,75 @@ export function BackupStep({ onValidityChange }: BackupStepProps) {
       .then((response) => (response.ok ? response.json() : null))
       .then((data: unknown) => {
         const parsed = CapabilitiesSchema.safeParse(data);
-        if (!controller.signal.aborted && parsed.success) {
+        if (!controller.signal.aborted) {
           setAvailable(
-            parsed.data.capabilities.some(
-              (entry) =>
-                entry.id === "storage.backup" &&
-                entry.implemented &&
-                entry.installed === true,
-            ),
+            parsed.success &&
+              parsed.data.capabilities.some(
+                (entry) =>
+                  entry.id === "storage.backup" &&
+                  entry.implemented &&
+                  entry.installed === true &&
+                  entry.configured === true &&
+                  entry.authorized === true,
+              ),
           );
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!controller.signal.aborted) setAvailable(false);
+      });
     return () => controller.abort();
-  }, []);
+  }, [enabled]);
+
+  return available;
+}
+
+function formatBackupSize(sizeBytes: number): string {
+  if (sizeBytes < 1024) return `${sizeBytes} B`;
+  if (sizeBytes < 1024 * 1024) return `${Math.round(sizeBytes / 1024)} KB`;
+  return `${(sizeBytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+/** A seleção e a leitura de arquivos começam somente por ação explícita. */
+export function BackupStep({ onValidityChange }: BackupStepProps) {
+  const available = useBackupImportAvailable(true);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [state, setState] = useState<BackupState>({ kind: "choose" });
+  const previewRef = useRef<HTMLDivElement>(null);
+  const statusRef = useRef<HTMLParagraphElement>(null);
+  const errorRef = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
     onValidityChange?.(!busy);
   }, [busy, onValidityChange]);
+
+  useEffect(() => {
+    if (state.kind === "preview" && !state.error) previewRef.current?.focus();
+    if (state.kind === "restored") statusRef.current?.focus();
+    if (state.kind !== "restored" && state.error) errorRef.current?.focus();
+  }, [state]);
 
   async function inspect(path: string) {
     setBusy(true);
     setState({ kind: "choose" });
     try {
       const preview = await window.vectora?.backupInspect?.(path);
-      if (!preview?.compatible || preview.storage_mode !== "lite")
-        throw new Error("Incompatible backup");
+      if (!preview) throw new Error("invalid");
+      if (!preview.compatible || preview.storage_mode !== "lite") {
+        setState({ kind: "choose", error: "incompatible" });
+        return;
+      }
       const selected = RESTORABLE_CATEGORIES.filter(
         (key) => key in preview.categories,
       );
-      if (!selected.length) throw new Error("No restorable categories");
+      if (!selected.length) {
+        setState({ kind: "choose", error: "no-categories" });
+        return;
+      }
       setState({ kind: "preview", preview, selected });
     } catch {
-      setState({ kind: "choose", error: true });
+      setState({ kind: "choose", error: "invalid" });
     } finally {
       setBusy(false);
     }
@@ -91,7 +132,7 @@ export function BackupStep({ onValidityChange }: BackupStepProps) {
       if (!result) throw new Error("Restore failed");
       setState({ kind: "restored", preview: result });
     } catch {
-      setState({ ...state, error: true });
+      setState({ ...state, error: "restore" });
     } finally {
       setBusy(false);
     }
@@ -103,13 +144,14 @@ export function BackupStep({ onValidityChange }: BackupStepProps) {
     memories: m.onboarding_backup_category_memories,
     artifacts: m.onboarding_backup_category_artifacts,
   };
+  const errorMessages: Record<BackupError, () => string> = {
+    invalid: m.onboarding_backup_error_invalid,
+    incompatible: m.onboarding_backup_error_incompatible,
+    "no-categories": m.onboarding_backup_error_no_categories,
+    restore: m.onboarding_backup_error,
+  };
 
-  if (!available)
-    return (
-      <p className="text-sm text-muted-foreground">
-        {m.onboarding_backup_unavailable()}
-      </p>
-    );
+  if (!available) return null;
 
   return (
     <div className="space-y-4">
@@ -118,10 +160,19 @@ export function BackupStep({ onValidityChange }: BackupStepProps) {
       </p>
       {state.kind === "preview" && (
         <div
-          className="space-y-2"
+          ref={previewRef}
+          tabIndex={-1}
+          className="space-y-2 outline-none"
           role="group"
           aria-label={m.onboarding_backup_title()}
         >
+          <p className="text-xs text-muted-foreground">
+            {m.onboarding_backup_preview_meta({
+              appVersion: state.preview.app_version,
+              version: state.preview.version,
+              size: formatBackupSize(state.preview.size_bytes),
+            })}
+          </p>
           {RESTORABLE_CATEGORIES.filter(
             (key) => key in state.preview.categories,
           ).map((key) => (
@@ -161,28 +212,44 @@ export function BackupStep({ onValidityChange }: BackupStepProps) {
         </div>
       )}
       {state.kind === "restored" && (
-        <p role="status" className="text-sm text-green-600">
+        <p
+          ref={statusRef}
+          tabIndex={-1}
+          role="status"
+          className="text-sm text-green-600 outline-none"
+        >
           {m.onboarding_backup_success()}
         </p>
       )}
       {(state.kind === "choose" || state.kind === "preview") && state.error && (
-        <p role="alert" className="text-sm text-destructive">
-          {m.onboarding_backup_error()}
+        <p
+          ref={errorRef}
+          tabIndex={-1}
+          role="alert"
+          className="text-sm text-destructive outline-none"
+        >
+          {errorMessages[state.error]()}
         </p>
       )}
-      <button
-        type="button"
-        disabled={busy}
-        onClick={() => setPickerOpen(true)}
-        className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm hover:bg-muted disabled:opacity-60"
-      >
-        {busy ? (
-          <Loader2 className="h-4 w-4 animate-spin" />
-        ) : (
-          <FolderOpen className="h-4 w-4" aria-hidden="true" />
-        )}
-        {m.onboarding_backup_select()}
-      </button>
+      {state.kind !== "restored" && (
+        <button
+          type="button"
+          disabled={busy}
+          aria-busy={busy}
+          onClick={() => setPickerOpen(true)}
+          className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm hover:bg-muted disabled:opacity-60"
+        >
+          {busy ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              <span className="sr-only">{m.onboarding_backup_loading()}</span>
+            </>
+          ) : (
+            <FolderOpen className="h-4 w-4" aria-hidden="true" />
+          )}
+          {m.onboarding_backup_select()}
+        </button>
+      )}
       <FileManagerDialog
         open={pickerOpen}
         onOpenChange={setPickerOpen}

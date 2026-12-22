@@ -55,6 +55,10 @@ import { rendererConsoleMethod } from "./renderer-console-logging.js";
 import treeKill = require("tree-kill");
 import { parseSetCookieHeader, buildCookieHeader } from "./cookie-utils.js";
 import { backendRequestPath } from "./backend-request-path.js";
+import {
+  assertOnboardingBackupCategories,
+  isOnboardingBackupPath,
+} from "./backup-validation.js";
 import { createOpenPathsDispatcher, pathsFromArgv } from "./open-paths.js";
 import {
   buildContextMenuTemplate,
@@ -1535,9 +1539,8 @@ function registerIpc(): void {
         throw new Error("O caminho do backup selecionado é inválido.");
       }
       const archivePath = path.resolve(selectedPath);
-      const extension = path.extname(archivePath).toLowerCase();
-      if (extension !== ".zip" && extension !== ".gz") {
-        throw new Error("Selecione um backup ZIP ou GZIP da Vectora.");
+      if (!isOnboardingBackupPath(archivePath)) {
+        throw new Error("Selecione um backup ZIP da Vectora.");
       }
       const stats = await fs.promises.stat(archivePath);
       if (!stats.isFile())
@@ -1559,13 +1562,18 @@ function registerIpc(): void {
   );
   ipcMain.handle(
     "vectora:backup-restore",
-    async (event, categories: string[]) => {
+    async (event, categories: unknown) => {
       assertTrustedRenderer(event);
+      const validatedCategories = assertOnboardingBackupCategories(categories);
       if (!selectedBackupPath) return null;
       const result = await postBackendJson(
         backendTransport(),
         "/storage/backup/restore",
-        { archive_path: selectedBackupPath, categories, confirmed: true },
+        {
+          archive_path: selectedBackupPath,
+          categories: validatedCategories,
+          confirmed: true,
+        },
         { "x-vectora-desktop-bridge": desktopBridgeToken },
       );
       if (result) selectedBackupPath = null;

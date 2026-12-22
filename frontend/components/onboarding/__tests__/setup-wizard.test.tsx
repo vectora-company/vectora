@@ -18,6 +18,7 @@ import {
   fireEvent,
 } from "@testing-library/react";
 import {
+  getOnboardingContinuationSteps,
   StepToken,
   StepMode,
   StepApiKeys,
@@ -462,5 +463,29 @@ describe("StepCapabilities", () => {
   it("renderiza a introdução de capacidades do agente", () => {
     render(<StepCapabilities />);
     expect(screen.getByText(/Sandbox/)).toBeInTheDocument();
+  });
+});
+
+describe("ordem da continuação do onboarding", () => {
+  it("backup opcional fica depois do token e antes do armazenamento", () => {
+    expect(getOnboardingContinuationSteps(true).map((step) => step.id)).toEqual(
+      [
+        "token",
+        "backup",
+        "mode",
+        "api-keys",
+        "workspace",
+        "workspace-select",
+        "memory",
+        "capabilities",
+        "done",
+      ],
+    );
+  });
+
+  it("omite backup quando indisponível", () => {
+    expect(
+      getOnboardingContinuationSteps(false).map((step) => step.id),
+    ).not.toContain("backup");
   });
 });

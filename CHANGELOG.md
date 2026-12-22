@@ -2,6 +2,16 @@
 
 Este arquivo registra as alterações da Vectora, organizadas por versão.
 
+## Não publicado
+
+### Correções
+
+- Corrige validação de destino e credenciais do streaming nativo, limites de streams e autenticação dos endpoints do host Rust (#176).
+- Reforça a ponte local, o estado OAuth, a validação de terminal e a conformidade dos cenários de backend (#177).
+- Preserva capacidades com configuração desconhecida na descoberta do protocolo.
+- Integra o backend Rust ao fluxo SCons com a Engine do checkout irmão, abre o desktop com esse backend e disponibiliza o logo antes da autenticação.
+- Torna a importação de backup opcional no onboarding, sem abrir o seletor de arquivos automaticamente e sem permitir restaurar o banco de identidade nessa etapa.
+
 ## [0.1.28] (2026-12-15)
 
 Esta seção reúne as alterações publicadas nesta versão.

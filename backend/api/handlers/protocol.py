@@ -39,7 +39,9 @@ async def get_capabilities(request: Request) -> Capabilities:
                 id=capability,
                 implemented=True,
                 installed=True,
-                configured=True if capability == "threads.create" else None,
+                configured=True
+                if capability in {"threads.create", "storage.backup"}
+                else None,
                 authorized=has_min_role(user, "member"),
             )
             for capability in PYTHON_CAPABILITIES

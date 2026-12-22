@@ -1283,29 +1283,39 @@ export function StepDone(_props: StepProps) {
 /** Passos compartilhados (Local e VPS) após o gate de identidade/modo do
  * PreAuthWizard — StepWelcome/StepLanguage não entram aqui: já cobertos
  * pelo passo "identity" do PreAuthWizard. */
-export const ONBOARDING_CONTINUATION_STEPS = [
-  StepToken,
-  BackupStep,
-  StepMode,
-  StepApiKeys,
-  StepWorkspace,
-  StepWorkspaceSelect,
-  StepMemory,
-  StepCapabilities,
-  StepDone,
-];
-
-export const ONBOARDING_CONTINUATION_TITLE_KEYS = [
-  "onboarding.step3_title",
-  "onboarding.backup_title",
-  "onboarding.step4_title",
-  "onboarding.step4b_title",
-  "onboarding.step5_title",
-  "onboarding.workspace_select_title",
-  "onboarding.step6_title",
-  "onboarding.step_capabilities_title",
-  "onboarding.step7_title",
+const ONBOARDING_CONTINUATION_STEP_DEFINITIONS = [
+  { id: "token", component: StepToken, titleKey: "onboarding.step3_title" },
+  { id: "backup", component: BackupStep, titleKey: "onboarding.backup_title" },
+  { id: "mode", component: StepMode, titleKey: "onboarding.step4_title" },
+  {
+    id: "api-keys",
+    component: StepApiKeys,
+    titleKey: "onboarding.step4b_title",
+  },
+  {
+    id: "workspace",
+    component: StepWorkspace,
+    titleKey: "onboarding.step5_title",
+  },
+  {
+    id: "workspace-select",
+    component: StepWorkspaceSelect,
+    titleKey: "onboarding.workspace_select_title",
+  },
+  { id: "memory", component: StepMemory, titleKey: "onboarding.step6_title" },
+  {
+    id: "capabilities",
+    component: StepCapabilities,
+    titleKey: "onboarding.step_capabilities_title",
+  },
+  { id: "done", component: StepDone, titleKey: "onboarding.step7_title" },
 ] as const;
+
+export function getOnboardingContinuationSteps(backupAvailable: boolean) {
+  return ONBOARDING_CONTINUATION_STEP_DEFINITIONS.filter(
+    (step) => backupAvailable || step.id !== "backup",
+  );
+}
 
 // ===========================================================================
 // Step indicator — bolinhas de progresso conectadas por "ganchos"

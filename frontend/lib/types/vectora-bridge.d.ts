@@ -149,7 +149,9 @@ export interface VectoraDesktopBridge {
   /** Verifica um backup escolhido no gerenciador interno de arquivos. */
   backupInspect?: (archivePath: string) => Promise<VectoraBackupPreview | null>;
   backupRestore?: (
-    categories: string[],
+    categories: readonly (
+      "workspaces" | "threads" | "memories" | "artifacts"
+    )[],
   ) => Promise<VectoraBackupPreview | null>;
   captureScreenshot?: () => Promise<Uint8Array | null>;
   acknowledgeDeepLink?: (url: string) => void;
