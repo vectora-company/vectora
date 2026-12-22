@@ -119,7 +119,12 @@ export function TransferPanel({
           const data = (await response.json()) as {
             capabilities: Capability[];
           };
-          if (live) setCaps(data.capabilities);
+          if (live)
+            setCaps(
+              Array.isArray(data?.capabilities)
+                ? data.capabilities.filter((cap) => typeof cap?.id === "string")
+                : [],
+            );
         }
       })
       .catch(() => undefined);
