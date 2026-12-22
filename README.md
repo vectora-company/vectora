@@ -182,6 +182,12 @@ uv run vectora eval compare-runs --baseline base.json --candidate candidate.json
 
 ---
 
+## Backend Rust e Engine
+
+O backend Rust usa a Engine como biblioteca pelo checkout irmão `../engine`. Para compilar ou executar esse backend, instale Cargo/Rust e mantenha os repositórios lado a lado. O backend Python continua disponível sem esse checkout.
+
+A dependência por caminho permite desenvolver e testar alterações locais da Engine sem clonar ou compilar uma segunda cópia. Na CI, o workflow `rust-backend.yml` fixa o SHA da Engine para reproduzir o build. Bruno Soares é responsável por atualizar esse SHA após validar a compatibilidade do host e os testes Rust.
+
 ## Build (SCons)
 
 O sistema de build usa [SCons](https://scons.org/), incluído como dependência de dev, invocado a partir da **raiz do repositório**. Funciona direto no PowerShell, cmd, bash ou zsh — sem dependência de sintaxe shell específica.
