@@ -162,7 +162,7 @@ async def apply_transfer(
                 allow_privileged=privileged,
                 actor_id=user_id,
             )
-            return {"invitations": {key: value for key, value in tokens.items()}}
+            return {"invitations": dict(tokens)}
         from backend.rbac.auth import list_users
         from backend.services.agent_factory import get_session_store
         from backend.transfer.data import apply_data
@@ -174,7 +174,7 @@ async def apply_transfer(
         mapping = await asyncio.to_thread(
             apply_data, payload, body.owners, body.workspaces, allowed
         )
-        return {"mapping": {key: value for key, value in mapping.items()}}
+        return {"mapping": dict(mapping)}
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
 
