@@ -6774,6 +6774,7 @@
         "type": "object"
       },
       "ImageFallbackModelBody": {
+        "additionalProperties": false,
         "properties": {
           "model": {
             "default": "",
@@ -8562,6 +8563,7 @@
         "type": "object"
       },
       "MediaLimitsBody": {
+        "additionalProperties": false,
         "description": "Campos ausentes (``None``) não mudam; fora da faixa é recusado.",
         "properties": {
           "max_images": {
@@ -8624,6 +8626,7 @@
         "type": "object"
       },
       "MediaModelsBody": {
+        "additionalProperties": false,
         "description": "String vazia **limpa** a escolha (volta a valer a env var); `None`\nsignifica \"não mexe nesta chave\".",
         "properties": {
           "ollama_image_model": {
@@ -9550,6 +9553,7 @@
         "type": "object"
       },
       "PatchConfigBody": {
+        "additionalProperties": false,
         "properties": {
           "allow_public_signup": {
             "anyOf": [
@@ -9576,6 +9580,7 @@
           "max_recursion": {
             "anyOf": [
               {
+                "exclusiveMinimum": 0.0,
                 "type": "integer"
               },
               {
@@ -10829,6 +10834,7 @@
         "type": "object"
       },
       "RagSettingsBody": {
+        "additionalProperties": false,
         "properties": {
           "embed_model": {
             "anyOf": [
@@ -10880,6 +10886,7 @@
           "reranker_top_k": {
             "anyOf": [
               {
+                "exclusiveMinimum": 0.0,
                 "type": "integer"
               },
               {
@@ -14010,6 +14017,7 @@
         "type": "object"
       },
       "TimezoneBody": {
+        "additionalProperties": false,
         "properties": {
           "timezone": {
             "default": "",
@@ -14336,6 +14344,7 @@
         "type": "object"
       },
       "TranscriptionSettingsBody": {
+        "additionalProperties": false,
         "description": "Campos ausentes (``None``) não mudam; string vazia limpa a escolha.",
         "properties": {
           "language": {
@@ -28682,7 +28691,7 @@
         ]
       },
       "patch": {
-        "description": "Mescla preferências enviadas pelo frontend e devolve o estado final.\n\nCampos não reconhecidos são ignorados (ver\n``runtime_settings._ALLOWED_FRONTEND_PREF_KEYS``) — forward-compat com um\nfrontend mais novo que o backend.",
+        "description": "Mescla preferências enviadas pelo frontend e devolve o estado final.\n\nCampos e valores desconhecidos são recusados antes de qualquer gravação.",
         "operationId": "update_prefs_settings_prefs_patch",
         "responses": {
           "200": {
