@@ -565,7 +565,7 @@ fn execute(
                     !v.is_null()
                         && match k.as_str() {
                             "reranker_enabled" => !v.is_boolean(),
-                            "reranker_top_k" => !v.as_i64().is_some_and(|n| n > 0),
+                            "reranker_top_k" => v.as_i64().is_none_or(|n| n <= 0),
                             "rerank_model" | "embed_model" => !v.is_string(),
                             "ingest_file_types" => {
                                 !v.as_array().is_some_and(|a| a.iter().all(Value::is_string))
