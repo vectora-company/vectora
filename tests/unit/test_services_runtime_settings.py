@@ -355,8 +355,8 @@ class TestReload:
             )
             conn.commit()
 
-        # Antes do reload — valor antigo em memória (cache não invalidado)
-        assert rs.get("key") == "original"
+        # A leitura observa imediatamente a transação de outro processo.
+        assert rs.get("key") == "updated"
 
         rs.reload()
         assert rs.get("key") == "updated"

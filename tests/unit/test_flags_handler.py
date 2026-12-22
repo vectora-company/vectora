@@ -75,9 +75,8 @@ class TestGetFlags:
         response = client.patch(
             "/settings/prefs", json={"decisionModelProvider": [], "theme": "dark"}
         )
-        assert response.status_code == 200
-        assert response.json() == {"theme": "dark"}
-        assert client.get("/settings/prefs").json() == {"theme": "dark"}
+        assert response.status_code == 422
+        assert client.get("/settings/prefs").json() == {}
 
     def test_always_enabled_by_default(
         self, client: TestClient, monkeypatch: pytest.MonkeyPatch

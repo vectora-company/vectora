@@ -17,7 +17,7 @@ from __future__ import annotations
 import logging
 
 from fastapi import APIRouter, HTTPException, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
 from backend.vtypes.api import (
     CollectionCount,
@@ -34,8 +34,9 @@ router = APIRouter(prefix="/rag", tags=["rag"])
 
 
 class RagSettingsBody(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
     reranker_enabled: bool | None = None
-    reranker_top_k: int | None = None
+    reranker_top_k: int | None = Field(default=None, gt=0)
     rerank_model: str | None = None
     embed_model: str | None = None
     ingest_file_types: list[str] | None = None

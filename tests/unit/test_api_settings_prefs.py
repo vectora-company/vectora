@@ -80,11 +80,13 @@ def test_update_merge_parcial() -> None:
     assert out == {"theme": "dark", "language": "pt"}
 
 
-def test_update_ignora_campo_desconhecido() -> None:
-    result = asyncio.run(
-        update_prefs(_req("u1", {"theme": "dark", "campo_esquisito": 1}))
-    )
-    assert result == {"theme": "dark"}
+def test_update_rejeita_campo_desconhecido_sem_gravar() -> None:
+    from fastapi import HTTPException
+
+    with pytest.raises(HTTPException) as exc:
+        asyncio.run(update_prefs(_req("u1", {"theme": "dark", "campo_esquisito": 1})))
+    assert exc.value.status_code == 422
+    assert asyncio.run(get_prefs(_req("u1"))) == {}
 
 
 def test_isola_por_usuario() -> None:
@@ -119,7 +121,11 @@ def test_transcription_mode_persists_only_supported_values() -> None:
     assert asyncio.run(get_prefs(_req("u1"))) == {"transcriptionMode": "local"}
 
     # Negative regression: unknown modes must not silently become a route.
-    asyncio.run(update_prefs(_req("u1", {"transcriptionMode": "mystery"})))
+    from fastapi import HTTPException
+
+    with pytest.raises(HTTPException) as exc:
+        asyncio.run(update_prefs(_req("u1", {"transcriptionMode": "mystery"})))
+    assert exc.value.status_code == 422
     assert asyncio.run(get_prefs(_req("u1"))) == {"transcriptionMode": "local"}
 
 
@@ -172,10 +178,9 @@ def test_auto_update_enabled_persiste_e_convive_com_outras_prefs() -> None:
     out = asyncio.run(get_prefs(_req("u1")))
     assert out == {"theme": "dark", "autoUpdateEnabled": False}
 
-    # Par de erro/borda: o backend não valida tipo (só a allowlist de chave);
-    # o Electron trata qualquer valor != False como "ligado" (fail-open) —
-    # documentado aqui pra não haver surpresa se alguém adicionar validação
-    # de tipo depois sem revisar esse contrato.
-    asyncio.run(update_prefs(_req("u1", {"autoUpdateEnabled": "nao-eh-bool"})))
-    out = asyncio.run(get_prefs(_req("u1")))
-    assert out["autoUpdateEnabled"] == "nao-eh-bool"
+    from fastapi import HTTPException
+
+    with pytest.raises(HTTPException) as exc:
+        asyncio.run(update_prefs(_req("u1", {"autoUpdateEnabled": "nao-eh-bool"})))
+    assert exc.value.status_code == 422
+    assert asyncio.run(get_prefs(_req("u1"))) == out

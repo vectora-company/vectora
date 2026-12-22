@@ -21,10 +21,10 @@ import os
 import platform
 import sys
 from pathlib import Path
-from typing import TYPE_CHECKING, Annotated
+from typing import TYPE_CHECKING, Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from backend.api.schemas import (
     CreateInviteRequest,
@@ -132,10 +132,16 @@ class ToolOverrideBody(BaseModel):
     disabled: list[str] = []
 
 
-class PatchConfigBody(BaseModel):
+class SettingsBody(BaseModel):
+    """Contratos de settings recusam campos e tipos desconhecidos."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+
+class PatchConfigBody(SettingsBody):
     allow_public_signup: bool | None = None
     default_model: str | None = None
-    max_recursion: int | None = None
+    max_recursion: int | None = Field(default=None, gt=0)
     # `vectora_token`: token de licença do produto. Persiste em
     # `~/.vectora/config.toml`; aplica imediatamente no `os.environ`,
     # mas o `LicenseStatusInfo` cacheado só renova no próximo
@@ -675,7 +681,11 @@ async def get_server_config(request: Request) -> JsonObject:
     require_admin(user)
 
     try:
+        from backend.config.server_file import read_server_config
+        from backend.services.license import CONFIG_PATH
         from backend.settings import settings
+
+        server = read_server_config(CONFIG_PATH)
 
         raw_token = os.environ.get("VECTORA_TOKEN", "").strip()
         # Mostra prefixo + sufixo para o operador conferir sem expor o segredo.
@@ -686,9 +696,15 @@ async def get_server_config(request: Request) -> JsonObject:
         )
 
         return {
-            "default_model": getattr(settings, "default_model", ""),
-            "max_recursion": getattr(settings, "max_recursion", 50),
-            "allow_public_signup": getattr(settings, "allow_public_signup", False),
+            "default_model": server.get(
+                "default_model", getattr(settings, "default_model", "")
+            ),
+            "max_recursion": server.get(
+                "max_recursion", getattr(settings, "max_recursion", 50)
+            ),
+            "allow_public_signup": server.get(
+                "allow_public_signup", getattr(settings, "allow_public_signup", False)
+            ),
             "db_dsn": getattr(settings, "db_dsn", ""),
             "vectora_token_masked": masked,
             "vectora_token_configured": bool(raw_token),
@@ -755,7 +771,7 @@ async def patch_server_config(request: Request, body: PatchConfigBody) -> JsonOb
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
 
-class ImageFallbackModelBody(BaseModel):
+class ImageFallbackModelBody(SettingsBody):
     model: str = ""
 
 
@@ -778,12 +794,26 @@ async def patch_image_fallback_model(
     request: Request, body: ImageFallbackModelBody
 ) -> JsonObject:
     """Define (ou limpa, com string vazia) o modelo de fallback de imagem."""
+    await validate_image_fallback_model(request, body)
+    from backend.config.registry import get_field
+
+    model = body.model.strip()
+    field = get_field("image_fallback_model")
+    if field is not None:
+        field.set(model)
+    return {"status": "updated", "model": model}
+
+
+@router.post("/model/image-fallback/validate", include_in_schema=False)
+async def validate_image_fallback_model(
+    request: Request, body: ImageFallbackModelBody
+) -> JsonObject:
+    """Valida a capacidade do provider sem alterar a configuração."""
     require_admin(_get_user(request))
     from backend.api.handlers.chat import (
         _coerce_capability_state,
         _model_supports_vision,
     )
-    from backend.config.registry import get_field
     from backend.settings import CapabilityState
 
     model = body.model.strip()
@@ -806,13 +836,10 @@ async def patch_image_fallback_model(
                 status_code=422,
                 detail="O modelo precisa declarar suporte conhecido a imagens",
             )
-    field = get_field("image_fallback_model")
-    if field is not None:
-        field.set(model)
-    return {"status": "updated", "model": model}
+    return {"model": model}
 
 
-class TranscriptionSettingsBody(BaseModel):
+class TranscriptionSettingsBody(SettingsBody):
     """Campos ausentes (``None``) não mudam; string vazia limpa a escolha."""
 
     model: str | None = None
@@ -870,7 +897,7 @@ async def patch_transcription_settings(
     return stt_settings()
 
 
-class MediaLimitsBody(BaseModel):
+class MediaLimitsBody(SettingsBody):
     """Campos ausentes (``None``) não mudam; fora da faixa é recusado."""
 
     pdf_pages: int | None = None
@@ -920,7 +947,7 @@ async def patch_media_limits(
     return limits_settings()
 
 
-class MediaModelsBody(BaseModel):
+class MediaModelsBody(SettingsBody):
     """String vazia **limpa** a escolha (volta a valer a env var); `None`
     significa "não mexe nesta chave"."""
 
@@ -987,7 +1014,7 @@ async def patch_media_models(request: Request, body: MediaModelsBody) -> JsonObj
     }
 
 
-class TimezoneBody(BaseModel):
+class TimezoneBody(SettingsBody):
     timezone: str = ""
 
 
@@ -1525,6 +1552,22 @@ async def test_storage_connection(request: Request) -> JsonObject:
     return result
 
 
+class StorageServiceBody(SettingsBody):
+    self_hosted: bool = False
+    start_command: str | None = None
+
+
+class StorageUpdateBody(SettingsBody):
+    storage_mode: Literal["lite", "complete"] | None = None
+    postgres_dsn: str | None = None
+    redis_url: str | None = None
+    qdrant_url: str | None = None
+    qdrant_api_key: str | None = None
+    services: (
+        dict[Literal["postgres", "redis", "qdrant"], StorageServiceBody] | None
+    ) = None
+
+
 @router.patch("/storage")
 async def update_storage_config(request: Request) -> JsonObject:
     """Atualiza configurações de storage em runtime.
@@ -1548,7 +1591,16 @@ async def update_storage_config(request: Request) -> JsonObject:
     user = _get_user(request)
     require_admin(user)
 
-    body = await request.json()
+    try:
+        body = StorageUpdateBody.model_validate(await request.json()).model_dump(
+            exclude_unset=True
+        )
+        if any(value is None for value in body.values()):
+            raise ValueError("Campos de storage não podem ser nulos.")
+    except (ValidationError, ValueError) as exc:
+        raise HTTPException(
+            status_code=422, detail="Configuração de storage inválida."
+        ) from exc
 
     from backend.workspace.runtime_settings import runtime_settings
 

@@ -5,6 +5,45 @@ use tokio::{
 };
 use vectora_backend::Host;
 
+#[tokio::test]
+async fn native_settings_reject_unauthenticated_and_non_admin_requests() {
+    let upstream = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = upstream.local_addr().unwrap();
+    let app = Router::new().route(
+        "/auth/me",
+        get(|headers: axum::http::HeaderMap| async move {
+            if headers.contains_key("authorization") {
+                axum::Json(serde_json::json!({"id":"member","role":"member"})).into_response()
+            } else {
+                StatusCode::UNAUTHORIZED.into_response()
+            }
+        }),
+    );
+    let upstream_task = tokio::spawn(async move { axum::serve(upstream, app).await.unwrap() });
+    let proxy = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let proxy_address = proxy.local_addr().unwrap();
+    let proxy_task = tokio::spawn(async move {
+        axum::serve(proxy, Host::new(address).unwrap().router())
+            .await
+            .unwrap()
+    });
+    for (authorization, expected) in [("", "401"), ("Authorization: Bearer user\r\n", "403")] {
+        let mut connection = tokio::net::TcpStream::connect(proxy_address).await.unwrap();
+        let request = format!(
+            "PATCH /admin/timezone HTTP/1.1\r\nHost: localhost\r\n{authorization}Content-Type: application/json\r\nContent-Length: 18\r\nConnection: close\r\n\r\n{{\"timezone\":\"UTC\"}}"
+        );
+        connection.write_all(request.as_bytes()).await.unwrap();
+        let mut response = String::new();
+        connection.read_to_string(&mut response).await.unwrap();
+        assert!(
+            response.starts_with(&format!("HTTP/1.1 {expected}")),
+            "{response}"
+        );
+    }
+    upstream_task.abort();
+    proxy_task.abort();
+}
+
 #[test]
 fn rejects_non_loopback_bridge() {
     assert!(Host::new("192.0.2.1:8080".parse().unwrap()).is_err());

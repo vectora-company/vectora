@@ -23,3 +23,25 @@ vectora-engine = { path = "../../engine/crates/vectora-engine" }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
+
+[dependencies.chrono]
+version = "0.4"
+
+[dependencies.chrono-tz]
+version = "0.10"
+
+[dependencies.rusqlite]
+version = "0.41"
+
+
+[dependencies.fs2]
+version = "0.4"
+
+[dependencies.sha2]
+version = "0.10"
+
+[dependencies.tempfile]
+version = "3"
+
+[dependencies.toml_edit]
+version = "0.25"

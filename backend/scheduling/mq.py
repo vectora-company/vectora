@@ -326,7 +326,9 @@ async def get_mq() -> MQ:
         from backend.settings import settings
 
         url = (settings.redis_url or "").strip()
-        if settings.storage_mode == "complete" and url and redis_reachable(url):
+        from backend.services.license import get_effective_storage_mode
+
+        if get_effective_storage_mode() == "complete" and url and redis_reachable(url):
             try:
                 _mq = RedisMQ(url)
                 logger.info("mq: backend Redis Streams")

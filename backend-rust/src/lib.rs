@@ -23,6 +23,9 @@ use vectora_protocol::{
 /// The product uses the same public Rust contracts as other Engine consumers.
 pub use vectora_engine as engine;
 
+mod safe_roots;
+mod settings;
+
 #[derive(Clone)]
 pub struct Host {
     upstream: SocketAddr,
@@ -425,6 +428,9 @@ async fn transfer(State(host): State<Host>, request: Request) -> Response {
     if let Err(response) = authenticate(&host, request.headers(), &capability).await {
         return response;
     }
+    if kind == Kind::Config {
+        return settings::transfer_config(host, request, parts[4]).await;
+    }
     let (head, body) = request.into_parts();
     let bytes = match axum::body::to_bytes(body, 45 * 1024 * 1024).await {
         Ok(bytes) => bytes,
@@ -491,6 +497,12 @@ async fn transfer(State(host): State<Host>, request: Request) -> Response {
 }
 
 async fn forward(State(host): State<Host>, mut request: Request) -> Response {
+    if safe_roots::handles(request.uri().path(), request.method().as_str()) {
+        return safe_roots::handle(host, request).await;
+    }
+    if settings::handles(request.uri().path(), request.method().as_str()) {
+        return settings::handle(host, request).await;
+    }
     let discovery = request.method() == "GET" && request.uri().path() == "/protocol/capabilities";
     let upgrading = request.headers().contains_key(header::UPGRADE);
     let incoming_upgrade = upgrading.then(|| hyper::upgrade::on(&mut request));
@@ -572,6 +584,21 @@ async fn forward(State(host): State<Host>, mut request: Request) -> Response {
                 implemented: true,
                 installed: Some(true),
                 configured: Some(configured),
+                authorized,
+            });
+        }
+        for &id in settings::CAPABILITIES {
+            let authorized = capabilities
+                .capabilities
+                .iter()
+                .find(|entry| entry.id == id)
+                .and_then(|entry| entry.authorized);
+            capabilities.capabilities.retain(|entry| entry.id != id);
+            capabilities.capabilities.push(Capability {
+                id: id.to_owned(),
+                implemented: true,
+                installed: Some(true),
+                configured: Some(settings::configured(id)),
                 authorized,
             });
         }
