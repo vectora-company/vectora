@@ -185,7 +185,7 @@ async def test_persistence_failure_returns_503_and_rolls_back(
     operation: str,
     failure: str,
 ) -> None:
-    """HTTP failures preserve grants in cache, SQLite and subsequent reloads."""
+    """HTTP failures preserve grants in SQLite and subsequent reloads."""
     from backend.services.smart_approval import add_to_allowlist, get_allowlist
     from backend.workspace.runtime_settings import RuntimeSettings
 
@@ -197,8 +197,10 @@ async def test_persistence_failure_returns_503_and_rolls_back(
             body.workspace_id, body.tool_name, body.args, run_id=body.run_id
         )
     before = get_allowlist(body.workspace_id)
-    cached_before = dict(settings._data)
     connection = settings._conn
+    rows_before = connection.execute(
+        "SELECT key, value FROM app_settings ORDER BY key"
+    ).fetchall()
 
     class FailingConnection:
         def execute(
@@ -233,7 +235,12 @@ async def test_persistence_failure_returns_503_and_rolls_back(
                     json={"workspace_id": body.workspace_id, "rule_id": before[0]},
                 )
         assert response.status_code == 503
-        assert settings._data == cached_before
+        assert (
+            connection.execute(
+                "SELECT key, value FROM app_settings ORDER BY key"
+            ).fetchall()
+            == rows_before
+        )
         assert not connection.in_transaction
         assert get_allowlist(body.workspace_id) == before
 
@@ -241,7 +248,12 @@ async def test_persistence_failure_returns_503_and_rolls_back(
     assert get_allowlist(body.workspace_id) == before
     other = RuntimeSettings(settings._path)
     try:
-        assert other._data == settings._data
+        assert (
+            other._conn.execute(
+                "SELECT key, value FROM app_settings ORDER BY key"
+            ).fetchall()
+            == rows_before
+        )
     finally:
         other._conn.close()
     # The failed transaction must release its lock and allow a subsequent write.
