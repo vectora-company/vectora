@@ -441,7 +441,7 @@ SOFTWARE.
 | opentelemetry-api                                                             | 1.45.2                                      | Apache-2.0                                         |
 | packaging                                                                     | 26.3                                        | Apache-2.0 OR BSD-2-Clause                         |
 | pandas                                                                        | 3.1.1                                       | BSD-3-Clause                                       |
-| pillow                                                                        | 13.0.0                                      | MIT-CMU                                            |
+| pillow                                                                        | 13.1.0.dev0                                      | MIT-CMU                                            |
 | playwright                                                                    | 1.65.2                                      | Apache-2.0                                         |
 | pluggy                                                                        | 1.7.0                                       | MIT                                                |
 | portalocker                                                                   | 4.4.2                                       | BSD-3-Clause                                       |
