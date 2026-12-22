@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 from pydantic import BaseModel
+from starlette.middleware.base import RequestResponseEndpoint
 
 from backend.persistence.native.schema import SQLITE_SESSIONS_SCHEMA
 from backend.services.memory_store import MemoryStore
@@ -505,7 +506,7 @@ def test_real_exports_exclude_identity_secrets(
         AsyncMock(return_value=store),
     )
     monkeypatch.setattr(
-        WorkspaceRegistry, "instance", lambda: SimpleNamespace(list_all=lambda: [])
+        WorkspaceRegistry, "instance", lambda: SimpleNamespace(list_all=list)
     )
     monkeypatch.setattr(
         "backend.transfer.data.get_memory_store",
@@ -548,7 +549,7 @@ def test_third_party_data_requires_root(
     from types import SimpleNamespace
     from unittest.mock import AsyncMock
 
-    from fastapi import FastAPI, Request
+    from fastapi import FastAPI, Request, Response
     from fastapi.testclient import TestClient
 
     from backend.api.handlers.transfer import router
@@ -556,7 +557,9 @@ def test_third_party_data_requires_root(
     app = FastAPI()
 
     @app.middleware("http")
-    async def principal(request: Request, call_next):
+    async def principal(
+        request: Request, call_next: RequestResponseEndpoint
+    ) -> Response:
         request.state.user = SimpleNamespace(id="actor", role=role)
         return await call_next(request)
 
