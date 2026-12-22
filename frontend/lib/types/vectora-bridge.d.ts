@@ -144,6 +144,11 @@ export interface VectoraDesktopBridge {
   readonly platform?: NodeJS.Platform;
   readonly appVersion?: string;
   openExternal?: (url: string) => Promise<void>;
+  transferFile?: (
+    operation: "read" | "write",
+    kind: "config" | "users" | "data",
+    data?: string,
+  ) => Promise<string | boolean | null>;
   captureScreenshot?: () => Promise<Uint8Array | null>;
   acknowledgeDeepLink?: (url: string) => void;
   onDeepLink?: (handler: (url: string) => void) => () => void;

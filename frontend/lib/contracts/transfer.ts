@@ -1,0 +1,13 @@
+// Gerado por utils/generate_transfer_contracts.py. Não editar.
+export type TransferConfig = { "theme"?: "system" | "dark" | "light" | null; "language"?: "pt" | "en" | "es" | null; "timezone"?: string | null; "selectedModel"?: string | null; "sidebarPosition"?: "left" | "right" | null };
+export type TransferUsersPortableUser = { "source_id": string; "name": string; "username": string; "email": string; "proposed_role": "root" | "admin" | "member" | "viewer" };
+export type TransferUsers = { "users": Array<TransferUsersPortableUser> };
+export type TransferDataArtifactRecord = { "kind": "artifact"; "source_id": string; "owner": string; "workspace": string | null; "media_type": "image/png" | "image/jpeg" | "image/gif" | "image/webp" | "audio/mpeg" | "audio/wav" | "audio/ogg" | "audio/webm" | "audio/mp4" | "audio/flac" | "video/mp4" | "video/webm" | "video/quicktime" | "application/pdf" | "application/vnd.openxmlformats-officedocument.wordprocessingml.document" | "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" | "application/vnd.openxmlformats-officedocument.presentationml.presentation" | "application/vnd.oasis.opendocument.text" | "application/vnd.oasis.opendocument.spreadsheet" | "application/vnd.oasis.opendocument.presentation"; "content_base64": string; "conversation"?: string | null };
+export type TransferDataConversationRecord = { "kind": "conversation"; "source_id": string; "owner": string; "workspace": string | null; "messages": Array<TransferDataPortableMessage> };
+export type TransferDataJsonValue = unknown;
+export type TransferDataMemoryRecord = { "kind": "memory"; "source_id": string; "owner": string; "workspace": string | null; "scope_kind": "workspace" | "conversation"; "scope_id": string; "text": string };
+export type TransferDataPortableMessage = { "role": "user" | "assistant" | "tool"; "text": string; "asset_ids"?: Array<string>; "tool_calls"?: Array<TransferDataPortableToolCall>; "tool_call_id"?: string | null; "name"?: string | null };
+export type TransferDataPortableToolCall = { "id": string; "name": string; "args": Record<string, TransferDataJsonValue> };
+export type TransferDataWorkspaceRecord = { "kind": "workspace"; "source_id": string; "owner": string; "name": string };
+export type TransferData = { "records": Array<TransferDataConversationRecord | TransferDataMemoryRecord | TransferDataArtifactRecord | TransferDataWorkspaceRecord> };
+export type TransferEnvelope = { "kind": "config" | "users" | "data"; "format_version": 1; "schema_version": 1; "application_version": string; "encryption": "none" | "pbkdf2-aes256gcm"; "salt": string; "nonce": string; "count": number; "sha256": string; "payload": string };

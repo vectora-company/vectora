@@ -17,4 +17,6 @@ serde_json = "1"
 uuid = { version = "1", features = ["v4"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "io-util", "signal", "time", "sync"] }
 vectora-protocol = { path = "../protocol/vectora" }
+vectora-transfer = { path = "../protocol/transfer/rust" }
+base64 = "0.22"
 vectora-engine = { path = "../../engine/crates/vectora-engine" }

@@ -11,5 +11,9 @@
 graphify-out/
 backend/contracts/
 
+# Gerados por utils/generate_transfer_contracts.py
+protocol/transfer/*.schema.json
+frontend/lib/contracts/transfer.ts
+
 # Gerado por utils/third_party_notices.py
 THIRD_PARTY_NOTICES.md

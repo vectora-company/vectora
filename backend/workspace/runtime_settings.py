@@ -79,6 +79,7 @@ _VALID_LANGUAGES = ("en", "es", "pt-BR")
 _ALLOWED_FRONTEND_PREF_KEYS = frozenset(
     {
         "selectedModel",
+        "timezone",
         "theme",
         "language",
         "chatMode",
@@ -583,6 +584,7 @@ class RuntimeSettings:
         changes: JsonObject,
         *,
         workspace_id: str | None = None,
+        global_timezone: str | None = None,
     ) -> JsonObject:
         """Mescla ``changes`` nas preferências do frontend de ``user_id`` e persiste.
 
@@ -701,8 +703,20 @@ class RuntimeSettings:
                         datetime.now(UTC).isoformat(),
                     ),
                 )
+                if global_timezone is not None:
+                    self._conn.execute(
+                        "INSERT INTO app_settings (key, value, updated_at) VALUES (?, ?, ?) "
+                        "ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at",
+                        (
+                            "user_timezone",
+                            json.dumps(global_timezone),
+                            datetime.now(UTC).isoformat(),
+                        ),
+                    )
                 self._conn.commit()
                 self._data["frontend_prefs"] = all_prefs
+                if global_timezone is not None:
+                    self._data["user_timezone"] = global_timezone
             except Exception:
                 self._conn.rollback()
                 raise

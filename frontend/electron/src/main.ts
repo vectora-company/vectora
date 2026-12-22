@@ -1464,6 +1464,69 @@ function scheduleAutoUpdateChecks(): void {
 // ---------------------------------------------------------------------------
 
 function registerIpc(): void {
+  ipcMain.handle(
+    "vectora:transfer-file",
+    async (event, operation: unknown, kind: unknown, data: unknown) => {
+      if (!isTrustedBrowserSender(event))
+        throw new Error("origem IPC inválida");
+      if (
+        (operation !== "read" && operation !== "write") ||
+        (kind !== "config" && kind !== "users" && kind !== "data")
+      ) {
+        throw new Error("operação inválida");
+      }
+      const extension = `vectora-${kind}`;
+      if (operation === "read") {
+        const result = await dialog.showOpenDialog({
+          properties: ["openFile"],
+          filters: [{ name: extension, extensions: [extension] }],
+        });
+        if (result.canceled || !result.filePaths[0]) return null;
+        const file = result.filePaths[0];
+        if (!file.endsWith(`.${extension}`)) throw new Error("tipo inválido");
+        const handle = await fs.promises.open(
+          file,
+          fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0),
+        );
+        try {
+          const stat = await handle.stat();
+          if (!stat.isFile() || stat.size > 32 * 1024 * 1024)
+            throw new Error("arquivo inválido");
+          return (await handle.readFile()).toString("base64");
+        } finally {
+          await handle.close();
+        }
+      }
+      if (
+        typeof data !== "string" ||
+        data.length > 45 * 1024 * 1024 ||
+        !/^[A-Za-z0-9+/]*={0,2}$/.test(data)
+      ) {
+        throw new Error("conteúdo inválido");
+      }
+      const result = await dialog.showSaveDialog({
+        defaultPath: `vectora.${extension}`,
+        filters: [{ name: extension, extensions: [extension] }],
+      });
+      if (result.canceled || !result.filePath) return null;
+      if (!result.filePath.endsWith(`.${extension}`))
+        throw new Error("tipo inválido");
+      const handle = await fs.promises.open(
+        result.filePath,
+        fs.constants.O_WRONLY |
+          fs.constants.O_CREAT |
+          (fs.constants.O_NOFOLLOW ?? 0),
+        0o600,
+      );
+      try {
+        await handle.truncate(0);
+        await handle.writeFile(Buffer.from(data, "base64"));
+      } finally {
+        await handle.close();
+      }
+      return true;
+    },
+  );
   ipcMain.handle("vectora:open-external", (_event, url: string) =>
     shell.openExternal(url),
   );

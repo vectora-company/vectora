@@ -625,6 +625,15 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Finaliza sem pedir confirmação (uso não-interativo/scriptável).",
     )
 
+    transfer_p = sub.add_parser("transfer", help="Importa e exporta arquivos portáteis")
+    transfer_p.add_argument("kind", choices=["config", "users", "data"])
+    transfer_p.add_argument("operation", choices=["export", "inspect", "apply"])
+    transfer_p.add_argument("--file", required=True)
+    transfer_p.add_argument(
+        "--selection", help="JSON com seleção e mapeamentos explícitos"
+    )
+    transfer_p.add_argument("--url", default="http://127.0.0.1:8000")
+
     # ── storage ───────────────────────────────────────────────────────────────
     storage_p = sub.add_parser(
         "storage",
@@ -1311,6 +1320,12 @@ def _run_sessions_command(_args: argparse.Namespace) -> None:
     run_sessions()
 
 
+def _run_transfer_command(args: argparse.Namespace) -> None:
+    from backend.cli.transfer import run_transfer
+
+    run_transfer(args)
+
+
 def _run_storage_command(args: argparse.Namespace) -> None:
     """Executa a operação run storage command."""
     from backend.cli.storage import run_storage
@@ -1389,6 +1404,7 @@ def _run_eval_command(args: argparse.Namespace) -> None:
 _COMMAND_HANDLERS: dict[str, Callable[[argparse.Namespace], None]] = {
     "config": _run_config_command,
     "sessions": _run_sessions_command,
+    "transfer": _run_transfer_command,
     "storage": _run_storage_command,
     "doctor": _run_doctor_command,
     "auth": _run_auth_command,

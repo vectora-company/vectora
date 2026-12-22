@@ -28,6 +28,11 @@ export interface VectoraDesktopBridge {
   readonly appVersion: string;
   /** Abre uma URL no navegador padrão (Stripe portal, dashboard, docs). */
   openExternal: (url: string) => Promise<void>;
+  transferFile: (
+    operation: "read" | "write",
+    kind: "config" | "users" | "data",
+    data?: string,
+  ) => Promise<string | boolean | null>;
   /** Captura uma tela/janela após escolha explícita; null significa cancelar. */
   captureScreenshot: () => Promise<Uint8Array | null>;
   /** Notifica o main que o renderer recebeu um deep-link e o processou. */
@@ -159,6 +164,8 @@ export interface VectoraDesktopBridge {
 const bridge: VectoraDesktopBridge = {
   platform: process.platform,
   appVersion: process.env.VECTORA_APP_VERSION ?? "0.0.0",
+  transferFile: (operation, kind, data) =>
+    ipcRenderer.invoke("vectora:transfer-file", operation, kind, data),
   openExternal: (url) => ipcRenderer.invoke("vectora:open-external", url),
   captureScreenshot: () => ipcRenderer.invoke("vectora:capture-screenshot"),
   acknowledgeDeepLink: (url) => ipcRenderer.send("vectora:deep-link-ack", url),
