@@ -170,7 +170,7 @@ def run_backend(backend: str, port: int) -> int:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--backend", choices=("python", "rust"), default="python")
+    parser.add_argument("--backend", choices=("python", "rust"), default="rust")
     parser.add_argument("--port", type=int, default=8080)
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:

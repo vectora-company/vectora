@@ -20,3 +20,6 @@ vectora-protocol = { path = "../protocol/vectora" }
 vectora-transfer = { path = "../protocol/transfer/rust" }
 base64 = "0.22"
 vectora-engine = { path = "../../engine/crates/vectora-engine" }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

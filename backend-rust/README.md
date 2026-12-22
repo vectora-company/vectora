@@ -15,7 +15,7 @@ O seletor é destinado ao servidor de desenvolvimento acessível pelo navegador.
 
 `cargo test --locked --manifest-path backend-rust/Cargo.toml` verifica o host. O contrato de descoberta é autenticado pela ponte e informa o host selecionado. O endpoint `/protocol/engine/contracts` informa as versões dos contratos efetivamente vinculados da Engine. O backend Python retorna uma lista vazia quando não possui a Engine nativa. O encaminhamento mantém o corpo em streaming e não concede permissões próprias.
 
-A distribuição desktop ainda usa o launcher Python. A adoção nativa das capacidades da Engine e a retirada da ponte exigem validação por capacidade antes da troca do padrão.
+O desktop empacotado inicia `vectora-backend --desktop` por padrão. O host supervisiona a ponte Python para as operações ainda não migradas. Ambos os transportes locais são autenticados. `VECTORA_DESKTOP_BACKEND=python` seleciona o launcher Python para diagnóstico. O release inclui os dois executáveis.
 
 ## Comparação
 

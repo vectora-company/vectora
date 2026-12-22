@@ -31,6 +31,7 @@ export async function createTerminalProxy(
       path: rawPath,
       headers: {
         ...request.headers,
+        ...transport().headers,
         host: "localhost",
         connection: "Upgrade",
         upgrade: "websocket",

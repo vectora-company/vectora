@@ -829,6 +829,12 @@ def create_app(serve_static: bool = True) -> FastAPI:
     from backend.api.middleware.auth import AuthMiddleware
 
     app.add_middleware(AuthMiddleware)
+    if os.environ.get("VECTORA_RUST_BRIDGE") == "1":
+        from backend.api.middleware.rust_bridge import RustBridgeMiddleware
+
+        app.add_middleware(
+            RustBridgeMiddleware, token=os.environ.get("VECTORA_RUST_BRIDGE_TOKEN", "")
+        )
 
     # ── Rate limiting ─────────────────────────────────────────────────────────
     from backend.api.middleware.rate_limit import attach_limiter

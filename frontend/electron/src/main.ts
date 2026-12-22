@@ -65,6 +65,7 @@ import {
 import {
   getFreePort,
   backendLaunch,
+  usesRustDesktop,
   backendPath,
   backendTransportOptions,
   isInstalledTestsMode,
@@ -565,6 +566,15 @@ protocol.registerSchemesAsPrivileged([
  */
 /** Build the IPC transport for the currently isolated runtime profile. */
 function backendTransport(): http.RequestOptions {
+  if (usesRustDesktop(process.env, app.isPackaged)) {
+    return {
+      host: "127.0.0.1",
+      port: backendPort ?? undefined,
+      headers: {
+        "x-vectora-desktop-host": process.env.VECTORA_LAUNCH_TOKEN ?? "",
+      },
+    };
+  }
   return backendTransportOptions(
     process.platform,
     runtimeHome,
@@ -689,7 +699,10 @@ async function forwardToBackend(request: Request): Promise<Response> {
         ...backendTransport(),
         method: request.method,
         path: backendRequestPath(url),
-        headers,
+        headers: {
+          ...headers,
+          ...(backendTransport().headers as Record<string, string> | undefined),
+        },
       },
       (res) => {
         void (async () => {
@@ -769,7 +782,11 @@ async function startBackend(): Promise<void> {
   }
   backendPort = await getFreePort();
   process.env.VECTORA_LAUNCH_MODE = "electron-primary";
-  process.env.VECTORA_LAUNCH_TOKEN ??= randomUUID();
+  if (usesRustDesktop(process.env, app.isPackaged)) {
+    process.env.VECTORA_LAUNCH_TOKEN = randomUUID();
+  } else {
+    process.env.VECTORA_LAUNCH_TOKEN ??= randomUUID();
+  }
   const natsBin = natsBinaryPath(
     process.env,
     process.platform,
@@ -799,6 +816,7 @@ async function startBackend(): Promise<void> {
     process.platform,
     _resourcesPath(),
     path.join(__dirname, "..", "..", ".."),
+    app.isPackaged,
   );
   backend = spawnBackendProcess(
     launch.executable,
