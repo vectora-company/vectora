@@ -1013,7 +1013,12 @@ def _run_start(args: argparse.Namespace, *, force_web: bool = False) -> None:
     )
 
     dev_electron = should_spawn_electron()
-    if not dev_electron and not force_web and desktop_build_missing():
+    if (
+        not dev_electron
+        and not force_web
+        and os.environ.get("VECTORA_RUST_BRIDGE") != "1"
+        and desktop_build_missing()
+    ):
         print(
             "❌ `vectora start` abre o app desktop, mas o build do Electron não foi "
             "encontrado.\n"
@@ -1055,9 +1060,11 @@ def _run_start(args: argparse.Namespace, *, force_web: bool = False) -> None:
     # TLS opcional — CLI tem prioridade; settings (env SSL_CERTFILE/SSL_KEYFILE
     # ou ~/.vectora/.env) é o fallback. Com cert+key o uvicorn serve https://,
     # necessário para Secure Context (crypto.randomUUID etc.) via IP de LAN.
-    ssl_certfile = args.ssl_certfile
-    ssl_keyfile = args.ssl_keyfile
-    if not ssl_certfile or not ssl_keyfile:
+    rust_bridge = os.environ.get("VECTORA_RUST_BRIDGE") == "1"
+    # A ponte autenticada usa HTTP exclusivamente em loopback.
+    ssl_certfile = None if rust_bridge else args.ssl_certfile
+    ssl_keyfile = None if rust_bridge else args.ssl_keyfile
+    if not rust_bridge and (not ssl_certfile or not ssl_keyfile):
         try:
             from backend.settings import settings as _settings
 
@@ -1077,7 +1084,11 @@ def _run_start(args: argparse.Namespace, *, force_web: bool = False) -> None:
     # não expõe porta TCP ao SO. Em Linux/macOS usa unix socket; no Windows usa
     # named pipe (ipc_pipe_win). Web/VPS mantém TCP (servidor de rede, por design).
     uds_path: str | None = None
-    if os.environ.get("VECTORA_DESKTOP") and sys.platform != "win32":
+    if (
+        os.environ.get("VECTORA_DESKTOP")
+        and sys.platform != "win32"
+        and not rust_bridge
+    ):
         from backend.settings import settings as _settings_ipc
 
         sock_dir = _settings_ipc.vectora_home
@@ -1088,8 +1099,10 @@ def _run_start(args: argparse.Namespace, *, force_web: bool = False) -> None:
 
     # The desktop transport is the named pipe (Windows) bridging to this
     # listener; it must stay on loopback and never be reachable from the LAN.
-    desktop_ipc = bool(os.environ.get("VECTORA_DESKTOP")) and not force_web
-    host = "127.0.0.1" if desktop_ipc else args.host
+    desktop_ipc = (
+        bool(os.environ.get("VECTORA_DESKTOP")) and not force_web and not rust_bridge
+    )
+    host = "127.0.0.1" if desktop_ipc or rust_bridge else args.host
 
     app = create_app()
     scheme = "https" if use_tls else "http"
@@ -1199,7 +1212,11 @@ def _run_start(args: argparse.Namespace, *, force_web: bool = False) -> None:
 
     # Windows + VECTORA_DESKTOP: named pipe em vez de TCP — nenhuma porta TCP é
     # exposta ao SO. O Electron conecta via \\.\pipe\vectora-<pid>, lido de stdout.
-    if sys.platform == "win32" and os.environ.get("VECTORA_DESKTOP"):
+    if (
+        sys.platform == "win32"
+        and os.environ.get("VECTORA_DESKTOP")
+        and not rust_bridge
+    ):
         from backend.services.ipc_pipe_win import PIPE_ENV_VAR, pipe_name, serve_pipe
 
         _pipe = pipe_name()
@@ -1243,7 +1260,8 @@ def _run_start(args: argparse.Namespace, *, force_web: bool = False) -> None:
         os._exit(_exit_status())
         return  # pragma: no cover - os._exit não retorna fora de teste
 
-    if force_web:
+    if force_web or rust_bridge:
+        # O host Rust possui o ciclo de vida do desktop; o bridge usa TCP local sem bandeja.
         # `vectora web`: sem bandeja Python, mas com Electron sidecar quando
         # disponível. O backend continua em TCP para clientes web externos.
         logger.warning(

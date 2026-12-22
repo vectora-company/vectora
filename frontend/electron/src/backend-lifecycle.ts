@@ -49,6 +49,8 @@ export interface PathResolutionEnv {
   VECTORA_DEV_BACKEND?: string;
   VECTORA_DEV_BACKEND_EXECUTABLE?: string;
   VECTORA_NATS_BINARY?: string;
+  VECTORA_DESKTOP_BACKEND?: string;
+  VECTORA_EXTERNAL_BACKEND?: string;
 }
 
 export interface BackendLaunch {
@@ -79,11 +81,23 @@ export function backendPath(
 }
 
 /** Resolve o backend que o Electron deve iniciar no modo alternativo de dev. */
+export function usesRustDesktop(
+  env: PathResolutionEnv,
+  packaged: boolean,
+): boolean {
+  return (
+    packaged &&
+    env.VECTORA_EXTERNAL_BACKEND !== "1" &&
+    env.VECTORA_DESKTOP_BACKEND !== "python"
+  );
+}
+
 export function backendLaunch(
   env: PathResolutionEnv,
   platform: NodeJS.Platform,
   resourcesPath: string,
   sourceRoot: string,
+  packaged = false,
 ): BackendLaunch {
   if (env.VECTORA_DEV_BACKEND === "source") {
     return {
@@ -92,6 +106,16 @@ export function backendLaunch(
         (platform === "win32" ? "uv.exe" : "uv"),
       args: ["run", "vectora", "start"],
       cwd: sourceRoot,
+    };
+  }
+  if (usesRustDesktop(env, packaged)) {
+    return {
+      executable: path.join(
+        resourcesPath,
+        "vectora-core",
+        platform === "win32" ? "vectora-backend.exe" : "vectora-backend",
+      ),
+      args: ["--desktop"],
     };
   }
   return {
@@ -285,6 +309,7 @@ export function signLaunchHandshake(
         method: "POST",
         path: "/internal/desktop/handshake",
         headers: {
+          ...(transport.headers as Record<string, string> | undefined),
           "x-vectora-launch-mode": mode,
           "x-vectora-launch-token": token,
         },
@@ -347,7 +372,10 @@ export function fetchBackendJson<T = unknown>(
         ...transport,
         method: "GET",
         path: urlPath,
-        ...(Object.keys(headers).length > 0 ? { headers } : {}),
+        headers: {
+          ...(transport.headers as Record<string, string> | undefined),
+          ...headers,
+        },
       },
       (res) => {
         if ((res.statusCode ?? 500) >= 400) {
@@ -388,6 +416,7 @@ export function postBackendJson<T = unknown>(
         method: "POST",
         path: urlPath,
         headers: {
+          ...(transport.headers as Record<string, string> | undefined),
           "content-type": "application/json",
           "content-length": Buffer.byteLength(body),
           ...headers,

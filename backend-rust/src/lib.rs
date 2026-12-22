@@ -29,6 +29,7 @@ pub struct Host {
     client: Client<HttpConnector, Body>,
     provider: Option<Arc<Provider>>,
     streams: Arc<Semaphore>,
+    bridge_token: Option<Arc<str>>,
 }
 
 // Credentials belong to one host-configured destination and model.
@@ -50,7 +51,14 @@ impl Host {
             client: Client::builder(TokioExecutor::new()).build(connector),
             provider: None,
             streams: Arc::new(Semaphore::new(4)),
+            bridge_token: None,
         })
+    }
+
+    /// Authenticate calls to the private Python bridge in packaged desktop mode.
+    pub fn with_bridge_token(mut self, token: String) -> Self {
+        self.bridge_token = Some(token.into());
+        self
     }
 
     /// Configure the only provider destination that native chat may contact.
@@ -95,6 +103,9 @@ async fn authenticate(host: &Host, headers: &HeaderMap, capability: &str) -> Res
     let mut auth = Request::builder()
         .method("GET")
         .uri(format!("http://{}/protocol/capabilities", host.upstream));
+    if let Some(token) = &host.bridge_token {
+        auth = auth.header("x-vectora-rust-bridge", token.as_ref());
+    }
     for name in [header::AUTHORIZATION, header::COOKIE] {
         if let Some(value) = headers.get(&name) {
             auth = auth.header(name, value);
@@ -494,6 +505,16 @@ async fn forward(State(host): State<Host>, mut request: Request) -> Response {
     };
     *request.uri_mut() = uri;
     strip_hop_headers(request.headers_mut(), upgrading);
+    request.headers_mut().remove("x-vectora-desktop-host");
+    request.headers_mut().remove("x-vectora-rust-bridge");
+    if let Some(token) = &host.bridge_token {
+        match axum::http::HeaderValue::from_bytes(token.as_bytes()) {
+            Ok(value) => {
+                request.headers_mut().insert("x-vectora-rust-bridge", value);
+            }
+            Err(_) => return StatusCode::BAD_GATEWAY.into_response(),
+        }
+    }
     // Bound the wait for response headers while allowing established streams.
     let mut response =
         match tokio::time::timeout(Duration::from_secs(30), host.client.request(request)).await {

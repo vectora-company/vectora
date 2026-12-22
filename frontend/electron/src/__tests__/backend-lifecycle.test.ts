@@ -39,7 +39,29 @@ describe("backendLaunch", () => {
     });
   });
 
-  it("mantém o backend empacotado como padrão", () => {
+  it("inicia o host Rust no desktop empacotado", () => {
+    expect(
+      backendLaunch({}, "linux", "/resources", "/workspace/vectora", true),
+    ).toEqual({
+      executable: "/resources/vectora-core/vectora-backend",
+      args: ["--desktop"],
+    });
+    expect(
+      backendLaunch({}, "win32", "/resources", "/workspace/vectora", true)
+        .executable,
+    ).toContain("vectora-backend.exe");
+    expect(
+      backendLaunch(
+        { VECTORA_DESKTOP_BACKEND: "python" },
+        "linux",
+        "/resources",
+        "/workspace/vectora",
+        true,
+      ).args,
+    ).toEqual(["start"]);
+  });
+
+  it("mantém o backend de desenvolvimento como padrão", () => {
     expect(
       backendLaunch({}, "linux", "/resources", "/workspace/vectora"),
     ).toEqual({

@@ -3,7 +3,7 @@
 # Gera instaladores nativos (Windows NSIS .exe + MSI, macOS .dmg/.zip e Linux
 # AppImage, DEB, RPM, Pacman e Flatpak). A assinatura/notarização é configurada pelo workflow
 # segundo as credenciais disponíveis. Cada instalador empacota a shell Electron
-# + o backend empacotado (PyInstaller) como extraResource.
+# + o host Rust e a ponte Python empacotada como extraResources.
 #
 # Pre-req:
 # - Win: CSC_LINK + CSC_KEY_PASSWORD (certificado Authenticode confiável).
@@ -299,7 +299,7 @@ files:
 # a PASTA dist/vectora/ (vectora.exe + _internal/); copiamos ela inteira para
 # resources/vectora-core/. onedir (sem compressão) é o que habilita o delta do
 # electron-updater: arquivos não-alterados ficam byte-idênticos entre versões.
-# O app spawna resources/vectora-core/vectora.exe (electron/src/main.ts).
+# O app inicia resources/vectora-core/vectora-backend (ou .exe).
 #
 # dist/vectora/ fica na raiz do repositório — projectDir aqui é frontend/
 # (onde mora o package.json), um nível abaixo da raiz, daí o "..".

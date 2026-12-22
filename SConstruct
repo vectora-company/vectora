@@ -33,6 +33,7 @@ import glob
 import os
 import re
 import shutil
+import secrets
 import subprocess
 import sys
 import tempfile
@@ -243,54 +244,49 @@ def _action_build_python(target, source, env):
 
 
 def _action_smoke(target, source, env):
-    """Sobe o binário híbrido empacotado de verdade (não o source interpretado)
-    e confirma que `/health` responde 200.
-
-    O único smoke test que já existia (CI, job `release-native`) roda só
-    `vectora --version` — confirma que o processo abre e fecha, não que o
-    servidor FastAPI de fato sobe dentro do congelamento do PyInstaller
-    (rotas montadas, settings carregadas, storage inicializado). Um binário
-    que quebra nesse caminho só seria descoberto num release real sem isso.
-    """
-    binary_name = "vectora.exe" if sys.platform == "win32" else "vectora"
-    binary = os.path.join(ROOT, "dist", "vectora", binary_name)
+    """Verifica o host Rust empacotado e a ponte Python que ele inicia."""
+    name = "vectora-backend.exe" if sys.platform == "win32" else "vectora-backend"
+    binary = os.path.join(ROOT, "dist", "vectora", name)
     if not os.path.isfile(binary):
-        raise SystemExit(
-            f"ERRO: {binary} não existe -- rode `scons build-python` ou `scons release` primeiro."
-        )
+        raise SystemExit("Host Rust ausente. Rode `scons release`.")
+    import socket
 
-    port = 8781  # porta alta, fora do default (8080) para não colidir com um dev server local
+    with socket.socket() as reservation:
+        reservation.bind(("127.0.0.1", 0))
+        port = reservation.getsockname()[1]
     home_dir = tempfile.mkdtemp(prefix="vectora-smoke-")
+    token = secrets.token_urlsafe(32)
     proc = subprocess.Popen(
-        [binary, "web", "--port", str(port)],
+        [binary, "--desktop"],
         cwd=ROOT,
-        env={**os.environ, "VECTORA_LICENSE_BYPASS": "1", "VECTORA_HOME": home_dir},
+        env={**os.environ, "VECTORA_LICENSE_BYPASS": "1", "VECTORA_HOME": home_dir,
+             "VECTORA_PORT": str(port), "VECTORA_LAUNCH_MODE": "electron-primary",
+             "VECTORA_LAUNCH_TOKEN": token, "VECTORA_DESKTOP_BRIDGE_TOKEN": token},
     )
     try:
         url = f"http://127.0.0.1:{port}/health"
-        deadline = time.monotonic() + 30
+        request = urllib.request.Request(url, headers={"x-vectora-desktop-host": token})
+        deadline = time.monotonic() + 90
         last_error: Exception | None = None
         while time.monotonic() < deadline:
             if proc.poll() is not None:
-                raise SystemExit(
-                    f"ERRO: binário empacotado saiu (código {proc.returncode}) "
-                    "antes do /health responder -- ver stdout/stderr acima."
-                )
+                raise SystemExit(f"Host Rust encerrou antes da verificação ({proc.returncode}).")
             try:
-                with urllib.request.urlopen(url, timeout=2) as resp:  # nosec B310
+                with urllib.request.urlopen(request, timeout=2) as resp:  # nosec B310
                     if resp.status == 200:
-                        print(f">> smoke test ok: {url} respondeu 200")
+                        print(f">> smoke Rust e ponte Python ok: {url}")
                         return
             except (urllib.error.URLError, ConnectionError, TimeoutError) as exc:
                 last_error = exc
             time.sleep(1)
-        raise SystemExit(f"ERRO: {url} não respondeu 200 em 30s (último erro: {last_error})")
+        raise SystemExit(f"Host Rust não respondeu: {last_error}")
     finally:
         proc.terminate()
         try:
             proc.wait(timeout=10)
         except subprocess.TimeoutExpired:
             proc.kill()
+            proc.wait()
         shutil.rmtree(home_dir, ignore_errors=True)
 
 
@@ -1322,7 +1318,7 @@ def _action_build_rust(target, source, env):
 
 def _action_dev_backend(target, source, env):
     """Sobe o backend escolhido para desenvolvimento local."""
-    backend = ARGUMENTS.get("backend", "python")
+    backend = ARGUMENTS.get("backend", "rust")
     port = ARGUMENTS.get("port", "8080")
     if backend not in ("python", "rust"):
         raise ValueError("backend deve ser python ou rust")
