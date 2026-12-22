@@ -82,9 +82,7 @@ async def get_prefs(request: Request) -> JsonObject:
 async def update_prefs(request: Request) -> JsonObject:
     """Mescla preferências enviadas pelo frontend e devolve o estado final.
 
-    Campos não reconhecidos são ignorados (ver
-    ``runtime_settings._ALLOWED_FRONTEND_PREF_KEYS``) — forward-compat com um
-    frontend mais novo que o backend.
+    Campos e valores desconhecidos são recusados antes de qualquer gravação.
     """
     from backend.workspace.runtime_settings import runtime_settings
 
@@ -101,6 +99,10 @@ async def update_prefs(request: Request) -> JsonObject:
         from backend.api.handlers.workspaces import require_workspace_access
 
         require_workspace_access(workspace_id, request)
+    from backend.workspace.preference_schema import valid_preferences
+
+    if not valid_preferences(changes):
+        raise HTTPException(status_code=422, detail="Preferências inválidas.")
     try:
         return await asyncio.to_thread(
             runtime_settings.set_frontend_prefs,

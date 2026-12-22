@@ -109,8 +109,7 @@ class RuntimeSettings:
 
     def __init__(self, path: Path = _DB_PATH) -> None:
         self._path = path
-        self._data: JsonObject = {}
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()
         self._path.parent.mkdir(parents=True, exist_ok=True)
         self._conn = sqlite3.connect(str(self._path), check_same_thread=False)
         # Mesmos PRAGMAs de rbac/auth.py::_get_db() — WAL + busy_timeout
@@ -120,7 +119,6 @@ class RuntimeSettings:
             "PRAGMA journal_mode=WAL;PRAGMA busy_timeout=30000;PRAGMA synchronous=NORMAL;"
         )
         self._ensure_schema()
-        self._load()
 
     # ─── I/O ────────────────────────────────────────────────────────────────
 
@@ -130,27 +128,6 @@ class RuntimeSettings:
             "key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL)"
         )
         self._conn.commit()
-
-    def _load(self) -> None:
-        """Carrega todas as chaves do SQLite pro cache em memória; silencia erros."""
-        try:
-            rows = self._conn.execute("SELECT key, value FROM app_settings").fetchall()
-        except Exception as e:
-            logger.warning(
-                "runtime_settings: erro ao carregar (%s) — usando defaults", e
-            )
-            self._data = {}
-            return
-        data: JsonObject = {}
-        for key, raw in rows:
-            try:
-                data[key] = json.loads(raw)
-            except (TypeError, ValueError):
-                logger.warning(
-                    "runtime_settings: valor inválido pra %r, ignorando", key
-                )
-        self._data = data
-        logger.debug("runtime_settings: carregado de %s", self._path)
 
     def _persist(self, key: str, value: JsonValue) -> None:
         """Grava uma chave no SQLite. Chamar só dentro de `self._lock`."""
@@ -194,37 +171,49 @@ class RuntimeSettings:
                 raise
 
     def reload(self) -> None:
-        """Recarrega do SQLite (útil após mudanças externas)."""
+        """Verifica a conexão após alterações externas; leituras já consultam o banco."""
         with self._lock:
-            self._load()
+            self._conn.execute("SELECT 1 FROM app_settings LIMIT 1").fetchone()
 
-    # ─── Acesso genérico ─────────────────────────────────────────────────────
+    def _read(self, key: str) -> tuple[bool, JsonValue]:
+        row = self._conn.execute(
+            "SELECT value FROM app_settings WHERE key = ?", (key,)
+        ).fetchone()
+        return (False, None) if row is None else (True, json.loads(row[0]))
 
     def get(self, key: str, default: JsonValue = None) -> JsonValue:
-        """Retorna valor do cache em memória, com fallback para _DEFAULTS."""
-        return self._data.get(key, _DEFAULTS.get(key, default))
+        """Lê o valor confirmado no SQLite compartilhado."""
+        with self._lock:
+            found, value = self._read(key)
+            return value if found else _DEFAULTS.get(key, default)
 
     def has(self, key: str) -> bool:
-        """True se `key` foi explicitamente persistida — ignora `_DEFAULTS`.
-
-        `get()` sempre cai no default quando a chave não está em `self._data`,
-        então nunca é `None`/falsy pra chaves com default — inútil pra
-        distinguir "nunca configurado" de "configurado igual ao default".
-        """
-        return key in self._data
+        """Indica se a chave foi persistida, sem considerar defaults."""
+        with self._lock:
+            return self._read(key)[0]
 
     def set(self, key: str, value: JsonValue) -> None:
-        """Persiste um valor de forma thread-safe (SQLite + cache em memória)."""
+        """Persiste um valor no SQLite compartilhado."""
         with self._lock:
-            previous = self._data.get(key)
-            self._data[key] = value
+            self._persist(key, value)
+
+    def _set_many(self, values: JsonObject) -> None:
+        """Grava um conjunto de campos numa única transação."""
+        with self._lock:
             try:
-                self._persist(key, value)
+                self._conn.execute("BEGIN IMMEDIATE")
+                now = datetime.now(UTC).isoformat()
+                self._conn.executemany(
+                    "INSERT INTO app_settings (key, value, updated_at) VALUES (?, ?, ?) "
+                    "ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at",
+                    [
+                        (key, json.dumps(value, ensure_ascii=False), now)
+                        for key, value in values.items()
+                    ],
+                )
+                self._conn.commit()
             except Exception:
-                if previous is None:
-                    self._data.pop(key, None)
-                else:
-                    self._data[key] = previous
+                self._conn.rollback()
                 raise
 
     def update_list(
@@ -260,7 +249,6 @@ class RuntimeSettings:
                     (key, payload, now),
                 )
                 self._conn.commit()
-                self._data[key] = updated
             except Exception:
                 try:
                     self._conn.rollback()
@@ -318,14 +306,10 @@ class RuntimeSettings:
 
     def set_local_user(self, name: str, company: str, username: str = "") -> None:
         """Define nome/empresa/username do usuário local (modo sem conta) e persiste."""
-        with self._lock:
-            self._data["local_user_name"] = name
-            self._persist("local_user_name", name)
-            self._data["local_user_company"] = company
-            self._persist("local_user_company", company)
-            if username:
-                self._data["local_username"] = username
-                self._persist("local_username", username)
+        values: JsonObject = {"local_user_name": name, "local_user_company": company}
+        if username:
+            values["local_username"] = username
+        self._set_many(values)
 
     # ─── Auth ─────────────────────────────────────────────────────────────────
 
@@ -378,24 +362,33 @@ class RuntimeSettings:
         self, service: str, *, self_hosted: bool, start_command: str | None
     ) -> None:
         """Persiste a configuração de auto-start de um serviço self-hosted."""
+        # A transação protege a leitura e a escrita contra outros processos.
         with self._lock:
-            services = self._data.get("storage_services", {})
-            if not isinstance(services, dict):
-                services = {}
-            services[service] = {
-                "self_hosted": self_hosted,
-                "start_command": start_command,
-            }
-            self._data["storage_services"] = services
-            self._persist("storage_services", services)
+            try:
+                self._conn.execute("BEGIN IMMEDIATE")
+                _, raw = self._read("storage_services")
+                services = dict(raw) if isinstance(raw, dict) else {}
+                services[service] = {
+                    "self_hosted": self_hosted,
+                    "start_command": start_command,
+                }
+                self._conn.execute(
+                    "INSERT INTO app_settings (key,value,updated_at) VALUES (?,?,?) "
+                    "ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at",
+                    (
+                        "storage_services",
+                        json.dumps(services),
+                        datetime.now(UTC).isoformat(),
+                    ),
+                )
+                self._conn.commit()
+            except Exception:
+                self._conn.rollback()
+                raise
 
     def set_active_model(self, provider: str, model: str) -> None:
         """Troca provider + model ativos e persiste (thread-safe)."""
-        with self._lock:
-            self._data["active_provider"] = provider
-            self._persist("active_provider", provider)
-            self._data["active_model"] = model
-            self._persist("active_model", model)
+        self._set_many({"active_provider": provider, "active_model": model})
         logger.info("runtime_settings: provider=%s model=%s", provider, model)
 
     def set_theme(self, theme: str) -> None:
@@ -510,7 +503,6 @@ class RuntimeSettings:
         with self._lock:
             mapping: JsonObject = {**self.last_session_by_dir}
             mapping[cwd] = thread_id
-            self._data["last_session_by_dir"] = mapping
             self._persist("last_session_by_dir", mapping)
 
     def _read_frontend_prefs(self) -> JsonObject:
@@ -714,9 +706,6 @@ class RuntimeSettings:
                         ),
                     )
                 self._conn.commit()
-                self._data["frontend_prefs"] = all_prefs
-                if global_timezone is not None:
-                    self._data["user_timezone"] = global_timezone
             except Exception:
                 self._conn.rollback()
                 raise

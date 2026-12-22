@@ -344,68 +344,13 @@ def validate_license_sync() -> LicenseStatusInfo:
     return asyncio.run(validate_license_async())
 
 
-def _toml_value(value: str | int | bool) -> str:
-    if isinstance(value, bool):
-        return "true" if value else "false"
-    if isinstance(value, int):
-        return str(value)
-    return f'"{value}"'
-
-
 def write_config_section(
     section: str, values: dict[str, str | int | bool | None]
 ) -> None:
-    """Persiste pares chave/valor em ``~/.vectora/config.toml`` (seção
-    ``[<section>]``), preservando demais seções e chaves.
+    """Persiste configuração local com bloqueio e substituição atômica."""
+    from backend.config.server_file import update_section
 
-    Usado para ``[license]`` (token) e ``[server]`` (config admin) — todo
-    estado de configuração da Vectora vive em SQLite/JSON/TOML, **nunca** em
-    Postgres, mesmo no modo de armazenamento "complete" (ver
-    ``src/storage/factory.py``).
-
-    Valor ``None`` remove a chave (sem deletar a seção inteira).
-    """
-    CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
-
-    raw = ""
-    if CONFIG_PATH.is_file():
-        raw = CONFIG_PATH.read_text(encoding="utf-8")
-
-    lines = raw.splitlines()
-    in_target = False
-    found_keys: set[str] = set()
-    new_lines: list[str] = []
-
-    for line in lines:
-        stripped = line.strip()
-        if stripped.startswith("[") and stripped.endswith("]"):
-            in_target = stripped == f"[{section}]"
-            new_lines.append(line)
-            continue
-        if in_target:
-            key = stripped.split("=", 1)[0].strip()
-            if key in values:
-                found_keys.add(key)
-                value = values[key]
-                if value is not None:
-                    new_lines.append(f"{key} = {_toml_value(value)}")
-                # Valor None → linha removida.
-                continue
-        new_lines.append(line)
-
-    pending = {k: v for k, v in values.items() if k not in found_keys and v is not None}
-    if pending:
-        if not any(line.strip() == f"[{section}]" for line in new_lines):
-            if new_lines and new_lines[-1] != "":
-                new_lines.append("")
-            new_lines.append(f"[{section}]")
-        for key, value in pending.items():
-            new_lines.append(f"{key} = {_toml_value(value)}")
-
-    CONFIG_PATH.write_text("\n".join(new_lines) + "\n", encoding="utf-8")
-    # Permissão restritiva (apenas o owner lê) em Unix; no-op em Windows.
-    with contextlib.suppress(OSError):
-        CONFIG_PATH.chmod(0o600)
+    update_section(CONFIG_PATH, section, values)
 
 
 def write_token_to_config(token: str) -> None:
@@ -446,5 +391,10 @@ def read_cached_status() -> LicenseStatusInfo | None:
 def get_effective_storage_mode() -> str:
     """Retorna o modo de storage escolhido pelo operador, sem gate de assinatura."""
     from backend.settings import settings
+    from backend.workspace.runtime_settings import runtime_settings
 
-    return settings.storage_mode
+    return (
+        runtime_settings.storage_mode
+        if runtime_settings.has("storage_mode")
+        else settings.storage_mode
+    )
