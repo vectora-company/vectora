@@ -76,6 +76,18 @@ NATIVE_CAPABILITY_ROLES = {
     "engine.contracts": "viewer",
     "engine.context.project_byte_bounded": "member",
     "engine.chat.stream": "admin",
+    "settings.preferences.read": "viewer",
+    "settings.preferences.write": "viewer",
+    "settings.timezone": "admin",
+    "settings.rag": "viewer",
+    "settings.media_limits": "admin",
+    "settings.media_models": "admin",
+    "settings.transcription": "admin",
+    "settings.image_fallback": "admin",
+    "settings.server.read": "admin",
+    "settings.server.write": "root",
+    "settings.safe_roots": "admin",
+    "settings.storage.preferences": "admin",
 }
 
 
