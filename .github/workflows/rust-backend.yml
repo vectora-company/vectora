@@ -38,7 +38,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: vectora-company/engine
-          ref: main
+          # Bruno Soares mantém este SHA ao atualizar a compatibilidade com a Engine.
+          ref: 7f60c80db4fc116ccc910e66c418e25dcbe5ff74
           path: engine
       - name: Install Protobuf compiler
         run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
