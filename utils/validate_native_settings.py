@@ -127,7 +127,14 @@ def validate(binary: Path) -> None:
         wait(rust_port, rust)
 
         cases: list[tuple[str, JsonObject]] = [
-            ("/settings/prefs", {"theme": "light", "selectedModel": "test:model"}),
+            (
+                "/settings/prefs",
+                {
+                    "theme": "light",
+                    "selectedModel": "test:model",
+                    "decisionModelSurfaces": {"subagents": True, "hitl": False},
+                },
+            ),
             ("/admin/timezone", {"timezone": "America/Sao_Paulo"}),
             ("/rag/settings", {"reranker_top_k": 8, "embed_model": "test:embed"}),
             ("/admin/media-limits", {"pdf_pages": 33, "quality": 91}),
