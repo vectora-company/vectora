@@ -14,8 +14,21 @@ import git
 import pytest
 from starlette.requests import Request
 
-from backend.files.http.handlers.workspaces import GitCherryPickRequest, GitCommitRequest, GitReorderRequest, GitSquashRequest, PullRequestCreateRequest, git_cherry_pick_inline, git_commit_inline, git_commit_suggestion, git_reorder_inline, git_squash_inline, pr_create, pr_list
 from backend.core.types.contracts import JsonObject
+from backend.files.http.handlers.workspaces import (
+    GitCherryPickRequest,
+    GitCommitRequest,
+    GitReorderRequest,
+    GitSquashRequest,
+    PullRequestCreateRequest,
+    git_cherry_pick_inline,
+    git_commit_inline,
+    git_commit_suggestion,
+    git_reorder_inline,
+    git_squash_inline,
+    pr_create,
+    pr_list,
+)
 
 
 @pytest.fixture
@@ -109,7 +122,10 @@ async def test_commit_suggestion_uses_staged_files(
 async def test_commit_suggestion_only_for_chosen_paths(
     ws_repo: tuple[git.Repo, Path],
 ) -> None:
-    from backend.files.http.handlers.workspaces import GitCommitSuggestionRequest, git_commit_suggestion_for_paths
+    from backend.files.http.handlers.workspaces import (
+        GitCommitSuggestionRequest,
+        git_commit_suggestion_for_paths,
+    )
 
     _repo, tmp_path = ws_repo
     (tmp_path / "b.txt").write_text("b\n")

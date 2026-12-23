@@ -17,7 +17,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Final, Literal
 
-from backend.files.workspace.workspace_config import existing_workspace_config_path, workspace_config_path
+from backend.files.workspace.workspace_config import (
+    existing_workspace_config_path,
+    workspace_config_path,
+)
 
 RepoKind = Literal["root", "repo", "submodule", "worktree"]
 

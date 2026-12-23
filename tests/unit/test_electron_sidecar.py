@@ -78,7 +78,9 @@ class TestShouldSpawnElectron:
     def test_sem_display_retorna_false(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.delenv("VECTORA_DESKTOP", raising=False)
         monkeypatch.delenv("VECTORA_HEADLESS", raising=False)
-        with patch("backend.host.desktop.electron_sidecar.has_display", return_value=False):
+        with patch(
+            "backend.host.desktop.electron_sidecar.has_display", return_value=False
+        ):
             assert electron_sidecar.should_spawn_electron() is False
 
     def test_sem_build_de_dev_retorna_false(
@@ -89,7 +91,9 @@ class TestShouldSpawnElectron:
         monkeypatch.delenv("VECTORA_DESKTOP", raising=False)
         monkeypatch.delenv("VECTORA_HEADLESS", raising=False)
         with (
-            patch("backend.host.desktop.electron_sidecar.has_display", return_value=True),
+            patch(
+                "backend.host.desktop.electron_sidecar.has_display", return_value=True
+            ),
             patch(
                 "backend.host.desktop.electron_sidecar.resolve_electron_launch",
                 return_value=None,
@@ -103,7 +107,9 @@ class TestShouldSpawnElectron:
         monkeypatch.delenv("VECTORA_DESKTOP", raising=False)
         monkeypatch.delenv("VECTORA_HEADLESS", raising=False)
         with (
-            patch("backend.host.desktop.electron_sidecar.has_display", return_value=True),
+            patch(
+                "backend.host.desktop.electron_sidecar.has_display", return_value=True
+            ),
             patch(
                 "backend.host.desktop.electron_sidecar.resolve_electron_launch",
                 return_value=("electron.exe", ["main.js"]),
@@ -370,7 +376,9 @@ class TestJobObjectIntegration:
                 "asyncio.create_subprocess_exec",
                 new=AsyncMock(return_value=fake_proc),
             ),
-            patch("backend.host.desktop.win_job_object.create_job_object") as create_mock,
+            patch(
+                "backend.host.desktop.win_job_object.create_job_object"
+            ) as create_mock,
         ):
             await electron_sidecar.ensure_electron_sidecar()
             await asyncio.sleep(0)
@@ -649,7 +657,8 @@ class TestDesktopBuildMissing:
             monkeypatch.setenv(name, value)
         with (
             patch(
-                "backend.host.desktop.electron_sidecar.has_display", return_value=display
+                "backend.host.desktop.electron_sidecar.has_display",
+                return_value=display,
             ),
             patch(
                 "backend.host.desktop.electron_sidecar.resolve_electron_launch",

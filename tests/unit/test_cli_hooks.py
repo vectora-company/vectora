@@ -9,10 +9,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from backend.host.cli.hooks import run_hooks
 from backend.core.types.contracts import JsonObject
 from backend.files.workspace import workspace as workspace_module
-from backend.files.workspace.workspace_config import hook_rules_digest, load_workspace_config
+from backend.files.workspace.workspace_config import (
+    hook_rules_digest,
+    load_workspace_config,
+)
+from backend.host.cli.hooks import run_hooks
 from tests.json_values import as_list, as_object, as_str, dig
 
 PY = json.dumps(sys.executable)

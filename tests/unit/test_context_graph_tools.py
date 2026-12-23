@@ -616,7 +616,10 @@ async def test_graph_cancel_build_cancela_task_ativa(tmp_path: Path) -> None:
     try:
         with (
             _patch_registry(ws),
-            patch("backend.memory.http.handlers.context_graph._active_builds", {"ws1": task}),
+            patch(
+                "backend.memory.http.handlers.context_graph._active_builds",
+                {"ws1": task},
+            ),
         ):
             result = await graph_cancel_build(_ctx("ws1"))
         assert "cancelado" in result.lower()
@@ -639,6 +642,8 @@ async def test_graph_cancel_build_task_ja_concluida_nao_conta_como_ativa() -> No
     task = _asyncio.get_event_loop().create_task(_noop())
     await task  # já terminou
 
-    with patch("backend.memory.http.handlers.context_graph._active_builds", {"ws1": task}):
+    with patch(
+        "backend.memory.http.handlers.context_graph._active_builds", {"ws1": task}
+    ):
         result = await graph_cancel_build(_ctx("ws1"))
     assert "nenhum build em andamento" in result.lower()

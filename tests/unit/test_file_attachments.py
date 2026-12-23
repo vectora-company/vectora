@@ -21,7 +21,12 @@ import pytest
 from pydantic import ValidationError
 from starlette.responses import StreamingResponse
 
-from backend.host.http.schemas import Attachment, AttachmentKind, ChatConfig, StreamChatRequest
+from backend.host.http.schemas import (
+    Attachment,
+    AttachmentKind,
+    ChatConfig,
+    StreamChatRequest,
+)
 from backend.models.transcription.speech_to_text import SpeechToTextError
 from backend.settings.settings import CapabilityState
 
@@ -644,8 +649,8 @@ def _native_dispatch_patches() -> list[_patch[MagicMock | AsyncMock]]:
     dentro de `backend.api.handlers.chat`) — usados pelos testes que
     precisam que `stream_chat` alcance o dispatch de verdade (fluxo "não
     bloqueado") sem rodar o loop de conversa real."""
-    from backend.chat.loop.conversation_loop import LoopResult
     from backend.chat.agent_factory import NativeAgent
+    from backend.chat.loop.conversation_loop import LoopResult
     from backend.tools.registry import ToolRegistry
 
     fake_agent = NativeAgent(
@@ -758,9 +763,7 @@ class TestStreamChatBlocksImageForNonVisionProvider:
 
         mock_get_native_agent = AsyncMock()
         with (
-            patch(
-                "backend.chat.agent_factory.get_native_agent", mock_get_native_agent
-            ),
+            patch("backend.chat.agent_factory.get_native_agent", mock_get_native_agent),
             patch(
                 "backend.providers.http.handlers.provider_routing.openrouter_model_image_state",
                 new=AsyncMock(return_value=CapabilityState.UNSUPPORTED),
@@ -967,7 +970,10 @@ class TestStreamChatEnforcesAllowedModels:
         self,
     ) -> None:
         from backend.chat.http.handlers import chat as chat_mod
-        from backend.files.workspace.workspace_config import AgentSection, WorkspaceConfig
+        from backend.files.workspace.workspace_config import (
+            AgentSection,
+            WorkspaceConfig,
+        )
 
         fake_ws = MagicMock(cwd="/fake/workspace")
         mock_get_native_agent = AsyncMock()
@@ -982,9 +988,7 @@ class TestStreamChatEnforcesAllowedModels:
                     agent=AgentSection(allowed_models=["anthropic:claude-sonnet-4-6"])
                 ),
             ),
-            patch(
-                "backend.chat.agent_factory.get_native_agent", mock_get_native_agent
-            ),
+            patch("backend.chat.agent_factory.get_native_agent", mock_get_native_agent),
         ):
             request = StreamChatRequest(
                 content="oi",
@@ -1005,7 +1009,10 @@ class TestStreamChatEnforcesAllowedModels:
     @pytest.mark.asyncio
     async def test_model_inside_allowed_models_is_accepted(self) -> None:
         from backend.chat.http.handlers import chat as chat_mod
-        from backend.files.workspace.workspace_config import AgentSection, WorkspaceConfig
+        from backend.files.workspace.workspace_config import (
+            AgentSection,
+            WorkspaceConfig,
+        )
 
         fake_ws = MagicMock(cwd="/fake/workspace")
 

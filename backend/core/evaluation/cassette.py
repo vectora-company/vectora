@@ -8,8 +8,8 @@ from pathlib import Path
 
 from pydantic import BaseModel, Field
 
-from backend.storage.persistence.native.agent_run import redact_sensitive_data
 from backend.core.types import JsonObject
+from backend.storage.persistence.native.agent_run import redact_sensitive_data
 
 
 def _now_iso() -> str:

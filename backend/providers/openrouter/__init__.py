@@ -5,7 +5,15 @@ Cliente próprio pra dar caminho de primeira classe a provider routing,
 imagem, TTS, STT e vídeo.
 """
 
-from backend.providers.openrouter.client import OpenRouterAuthError, OpenRouterClient, OpenRouterCreditError, OpenRouterError, OpenRouterRateLimitError, OpenRouterResponseError, OpenRouterServerError
+from backend.providers.openrouter.client import (
+    OpenRouterAuthError,
+    OpenRouterClient,
+    OpenRouterCreditError,
+    OpenRouterError,
+    OpenRouterRateLimitError,
+    OpenRouterResponseError,
+    OpenRouterServerError,
+)
 
 __all__ = [
     "OpenRouterAuthError",

@@ -25,13 +25,13 @@ def serve_python(port: int) -> None:
     import uvicorn
     from fastapi import FastAPI
 
-    from backend.host.http.handlers.admin import router as admin
     from backend.auth.http.handlers.auth import router as auth
-    from backend.settings.http.handlers.flags import router as flags
     from backend.core.http.handlers.protocol import router as protocol
+    from backend.host.http.handlers.admin import router as admin
+    from backend.host.http.middleware.auth import AuthMiddleware
     from backend.memory.http.handlers.rag import router as rag
     from backend.onboarding.http.handlers.transfer import router as transfer
-    from backend.host.http.middleware.auth import AuthMiddleware
+    from backend.settings.http.handlers.flags import router as flags
 
     app = FastAPI()
     app.add_middleware(AuthMiddleware)

@@ -20,7 +20,15 @@ from starlette.requests import Request
 
 import backend
 from backend.scheduling.http.handlers.background import CreateTaskRequest, post_task
-from backend.workbenches.tasks.http.handlers.boards import CreateBoardRequest, UpdateBoardRequest, delete_board_endpoint, get_board_view, get_boards, patch_board, post_board
+from backend.workbenches.tasks.http.handlers.boards import (
+    CreateBoardRequest,
+    UpdateBoardRequest,
+    delete_board_endpoint,
+    get_board_view,
+    get_boards,
+    patch_board,
+    post_board,
+)
 
 _UUID = "aa844f17-7e0e-4b0a-8991-c3aab9bdcc63"
 _OUTRO_UUID = "bb844f17-7e0e-4b0a-8991-c3aab9bdcc64"
@@ -210,7 +218,11 @@ async def test_board_batch_queries_treatem_ids_como_dados(
     """IDs com sintaxe SQL devem continuar sendo valores, nunca parte da query."""
     from backend.scheduling import background_tasks as bg
     from backend.scheduling import kanban
-    from backend.scheduling.kanban import get_comment_counts_batch, get_dependencies_batch, get_progress_batch
+    from backend.scheduling.kanban import (
+        get_comment_counts_batch,
+        get_dependencies_batch,
+        get_progress_batch,
+    )
 
     ids = ["id-inexistente'); DROP TABLE vectora_background_tasks; --"]
     queries: list[tuple[str, tuple[str, ...]]] = []

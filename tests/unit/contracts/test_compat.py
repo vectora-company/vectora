@@ -122,7 +122,11 @@ def test_schema_compat_nested_schemas_and_refs() -> None:
 
 def test_openapi_endpoint_and_request_schema_removal_detection() -> None:
     """Verifica o comportamento de openapi endpoint and request schema removal detection."""
-    from backend.core.contracts.__main__ import _classify_openapi_schemas, _removed_operations, _removed_request_schemas
+    from backend.core.contracts.__main__ import (
+        _classify_openapi_schemas,
+        _removed_operations,
+        _removed_request_schemas,
+    )
 
     baseline_openapi: JsonObject = {
         "paths": {

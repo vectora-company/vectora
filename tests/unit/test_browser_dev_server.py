@@ -79,8 +79,8 @@ async def test_snapshot_libera_porta_do_dev_server_em_execucao(
     mesmo quando a porta não está na lista configurada."""
     from unittest.mock import AsyncMock
 
-    from backend.tools import policy_compiler
     from backend.sandbox.egress_policy import EgressPolicy
+    from backend.tools import policy_compiler
     from backend.workbenches.browser.tools import browser as browser_mod
 
     monkeypatch.setattr(
@@ -110,8 +110,8 @@ async def test_snapshot_sem_dev_server_nao_libera_porta_local(
     """Erro/borda: sem dev server no ar, localhost continua bloqueado."""
     from unittest.mock import AsyncMock
 
-    from backend.tools import policy_compiler
     from backend.sandbox.egress_policy import EgressPolicy
+    from backend.tools import policy_compiler
     from backend.workbenches.browser.tools import browser as browser_mod
 
     monkeypatch.setattr(

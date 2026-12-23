@@ -82,7 +82,10 @@ class TestValidateExtraction:
         assert any("invalid file_type" in e for e in errors)
 
     def test_valid_node_all_file_types(self) -> None:
-        from backend.memory.context_graph.validate import VALID_FILE_TYPES, validate_extraction
+        from backend.memory.context_graph.validate import (
+            VALID_FILE_TYPES,
+            validate_extraction,
+        )
 
         for ft in VALID_FILE_TYPES:
             errors = validate_extraction(

@@ -11,7 +11,15 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 
 from backend.sandbox import policy as policy_module
-from backend.sandbox.policy import AUTO_ENABLED_POLICY, DISABLED_POLICY, LOCKED_DOWN_POLICY, detect_wsl2, parse_policy, warm_wsl2_cache, wsl2_diagnostic
+from backend.sandbox.policy import (
+    AUTO_ENABLED_POLICY,
+    DISABLED_POLICY,
+    LOCKED_DOWN_POLICY,
+    detect_wsl2,
+    parse_policy,
+    warm_wsl2_cache,
+    wsl2_diagnostic,
+)
 
 
 @pytest.mark.usefixtures("sem_bwrap_automatico")

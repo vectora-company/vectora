@@ -89,7 +89,8 @@ async def test_ensure_infra_falls_back_to_sqlite_when_postgres_fails(
             new=AsyncMock(side_effect=RuntimeError("connection refused")),
         ),
         patch(
-            "backend.providers.backends.build_store", new=AsyncMock(return_value=fake_store)
+            "backend.providers.backends.build_store",
+            new=AsyncMock(return_value=fake_store),
         ),
     ):
         await agent_factory._ensure_infra()
@@ -112,7 +113,8 @@ async def test_ensure_infra_uses_sqlite_in_lite_mode(tmp_path: Path) -> None:
     with (
         patch("backend.settings.settings", fake_settings),
         patch(
-            "backend.providers.backends.build_store", new=AsyncMock(return_value=fake_store)
+            "backend.providers.backends.build_store",
+            new=AsyncMock(return_value=fake_store),
         ),
     ):
         await agent_factory._ensure_infra()

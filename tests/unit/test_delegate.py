@@ -12,7 +12,11 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from backend.scheduling.delegate import DelegateError, create_task_worktree, remove_task_worktree
+from backend.scheduling.delegate import (
+    DelegateError,
+    create_task_worktree,
+    remove_task_worktree,
+)
 
 
 def _fake_workspace(cwd: str = "/tmp/ws1") -> MagicMock:
@@ -225,7 +229,10 @@ async def test_criacao_concorrente_de_dois_worktrees_para_tasks_diferentes_nao_c
     with (
         patch("backend.files.workspace.workspace.workspace_registry") as mock_registry,
         patch("git.Repo") as mock_repo_cls,
-        patch("backend.workbenches.git.tools.git._git_worktree_impl", side_effect=_fake_worktree_impl),
+        patch(
+            "backend.workbenches.git.tools.git._git_worktree_impl",
+            side_effect=_fake_worktree_impl,
+        ),
     ):
         mock_registry.get.return_value = _fake_workspace()
         mock_repo_cls.return_value = MagicMock()

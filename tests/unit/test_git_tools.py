@@ -12,8 +12,20 @@ from pathlib import Path
 import git
 import pytest
 
-from backend.workbenches.git.tools.git import _git_checkout_impl, _git_cherry_pick_impl, _git_commit_impl, _git_compare_impl, _git_fetch_impl, _git_merge_impl, _git_reorder_impl, _git_resolve_conflict_impl, _git_revert_impl, _git_squash_impl, _run_pre_commit_hooks
 from backend.core.types.contracts import JsonObject
+from backend.workbenches.git.tools.git import (
+    _git_checkout_impl,
+    _git_cherry_pick_impl,
+    _git_commit_impl,
+    _git_compare_impl,
+    _git_fetch_impl,
+    _git_merge_impl,
+    _git_reorder_impl,
+    _git_resolve_conflict_impl,
+    _git_revert_impl,
+    _git_squash_impl,
+    _run_pre_commit_hooks,
+)
 from tests.json_values import as_list, as_object
 
 
@@ -401,8 +413,8 @@ async def test_agent_git_writes_use_repository_lock(
     import time
     from types import SimpleNamespace
 
-    from backend.workbenches.git.tools import git as git_tools
     from backend.tools.context import ToolContext
+    from backend.workbenches.git.tools import git as git_tools
 
     repo = git.Repo.init(tmp_path / "locked")
     repo.config_writer().set_value("user", "name", "Test User").release()

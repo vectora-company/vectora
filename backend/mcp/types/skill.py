@@ -16,8 +16,8 @@ from typing import ClassVar, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from backend.mcp.extensions.extension_trust import TrustRecord
 from backend.core.types.contracts import JsonValue
+from backend.mcp.extensions.extension_trust import TrustRecord
 
 
 class Skill(BaseModel):

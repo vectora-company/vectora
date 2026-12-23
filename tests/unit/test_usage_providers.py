@@ -19,8 +19,8 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from backend.providers.openrouter import OpenRouterClient
 from backend.integrations.tavily.tools import TavilyClient
+from backend.providers.openrouter import OpenRouterClient
 
 
 @pytest.fixture(autouse=True)
@@ -92,7 +92,8 @@ class TestAgregador:
             return {"data": {"limit": 100, "limit_remaining": 87.5}}
 
         with patch(
-            "backend.providers.openrouter.client.OpenRouterClient.get_json", new=_get_json
+            "backend.providers.openrouter.client.OpenRouterClient.get_json",
+            new=_get_json,
         ):
             saida = await collect_provider_usage()
 
@@ -145,7 +146,8 @@ class TestAgregador:
                 new=AsyncMock(side_effect=RuntimeError("tavily fora")),
             ),
             patch(
-                "backend.providers.openrouter.client.OpenRouterClient.get_json", new=_get_json
+                "backend.providers.openrouter.client.OpenRouterClient.get_json",
+                new=_get_json,
             ),
         ):
             saida = await collect_provider_usage()
@@ -176,7 +178,9 @@ class TestCache:
             chamadas += 1
             return {"key": {"usage": 1, "limit": 10}}
 
-        with patch("backend.integrations.tavily.tools.client.TavilyClient.usage", new=_usage):
+        with patch(
+            "backend.integrations.tavily.tools.client.TavilyClient.usage", new=_usage
+        ):
             await mod.collect_provider_usage()
             await mod.collect_provider_usage()
 
@@ -201,7 +205,9 @@ class TestCache:
             chamadas += 1
             raise RuntimeError("instável")
 
-        with patch("backend.integrations.tavily.tools.client.TavilyClient.usage", new=_usage):
+        with patch(
+            "backend.integrations.tavily.tools.client.TavilyClient.usage", new=_usage
+        ):
             await mod.collect_provider_usage()
             await mod.collect_provider_usage()
 

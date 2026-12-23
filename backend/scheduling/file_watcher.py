@@ -107,7 +107,10 @@ class FileWatcher:
         try:
             from watchdog.events import FileSystemEventHandler
 
-            from backend.files.workspace.fs_watch import create_observer, is_ignored_path
+            from backend.files.workspace.fs_watch import (
+                create_observer,
+                is_ignored_path,
+            )
 
             queue = self._queue
             root = self._path

@@ -6,14 +6,22 @@ import json
 from collections.abc import AsyncIterator
 from typing import TYPE_CHECKING
 
+from backend.conversations.types.message import (
+    ContentBlock,
+    MessageRole,
+    ToolCall,
+    ToolCallChunk,
+    UsageSnapshot,
+    VMessage,
+    VMessageChunk,
+)
 from backend.core.evaluation.cassette import Cassette, CassetteInteraction
-from backend.providers.base import ChatClient
 from backend.core.types import JsonObject
-from backend.conversations.types.message import ContentBlock, MessageRole, ToolCall, ToolCallChunk, UsageSnapshot, VMessage, VMessageChunk
+from backend.providers.base import ChatClient
 
 if TYPE_CHECKING:
-    from backend.tools.registry import ToolSpec
     from backend.core.types.contracts import JsonObject
+    from backend.tools.registry import ToolSpec
 
 
 class ReplayChatClient(ChatClient):

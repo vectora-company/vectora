@@ -82,25 +82,29 @@ from uuid import uuid4
 
 from backend.chat.loop.conversation_loop import LoopConfig, run_conversation
 from backend.chat.streaming.stream_events import MessageChunk, SubagentOutput
+from backend.sandbox.egress_policy import EgressPolicy
 from backend.storage.persistence.native.agent_run import AgentRunStatus
 from backend.tools import tool_policy
-from backend.sandbox.egress_policy import EgressPolicy
-from backend.tools.policy_compiler import DESTRUCTIVE_TOOLS, PolicySnapshot, compile_policy_snapshot
+from backend.tools.policy_compiler import (
+    DESTRUCTIVE_TOOLS,
+    PolicySnapshot,
+    compile_policy_snapshot,
+)
 from backend.tools.registry import ToolRegistry
 
 logger = logging.getLogger(__name__)
-from backend.core.types.ids import CapabilityToken, CorrelationId
 from backend.conversations.types.message import MessageRole, text_message
+from backend.core.types.ids import CapabilityToken, CorrelationId
 
 if TYPE_CHECKING:
     from backend.chat.loop.conversation_loop import LoopResult
     from backend.chat.loop.guardrails import TurnBudget
     from backend.chat.streaming.stream_events import EngineEvent, EventSink
+    from backend.chat.types.engine import ApprovalPredicate
     from backend.providers.base import ChatClient
     from backend.storage.persistence.native.session_store import SessionStore
     from backend.tools.context import ToolContext
     from backend.tools.registry import ToolSpec
-    from backend.chat.types.engine import ApprovalPredicate
 
 
 @dataclass(slots=True)

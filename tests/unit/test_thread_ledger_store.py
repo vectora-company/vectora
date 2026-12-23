@@ -20,10 +20,26 @@ from pathlib import Path
 
 import pytest
 
-from backend.storage.persistence.native.ledger import ThreadLedgerEvent, ensure_thread_backfilled, make_agent_turn_started_key, make_approval_requested_key, make_approval_resolved_key, make_message_created_key, make_run_completed_key, make_run_failed_key, make_tool_finished_key, make_tool_started_key
+from backend.conversations.types.message import (
+    ContentBlock,
+    MessageRole,
+    VMessage,
+    text_message,
+)
+from backend.storage.persistence.native.ledger import (
+    ThreadLedgerEvent,
+    ensure_thread_backfilled,
+    make_agent_turn_started_key,
+    make_approval_requested_key,
+    make_approval_resolved_key,
+    make_message_created_key,
+    make_run_completed_key,
+    make_run_failed_key,
+    make_tool_finished_key,
+    make_tool_started_key,
+)
 from backend.storage.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
-from backend.conversations.types.message import ContentBlock, MessageRole, VMessage, text_message
 
 
 @pytest.fixture

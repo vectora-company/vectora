@@ -7,8 +7,8 @@ from datetime import date
 
 import networkx as nx
 
-from backend.memory.types.context_graph import CorpusDetection
 from backend.core.types.contracts import JsonObject, JsonValue, text_list
+from backend.memory.types.context_graph import CorpusDetection
 
 
 def _safe_community_name(label: str) -> str:

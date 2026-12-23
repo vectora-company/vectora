@@ -5,10 +5,15 @@ from __future__ import annotations
 
 import pytest
 
+from backend.conversations.types.message import (
+    MessageRole,
+    ToolCall,
+    ToolCallChunk,
+    VMessageChunk,
+)
 from backend.core.testing.mocks import FakeChatClient, text_chunk, text_response
-from backend.tools.registry import ToolSpec
 from backend.core.types import VMessage
-from backend.conversations.types.message import MessageRole, ToolCall, ToolCallChunk, VMessageChunk
+from backend.tools.registry import ToolSpec
 
 
 async def _collect(

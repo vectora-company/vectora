@@ -81,8 +81,8 @@ async def curate_workspace_knowledge(workspace_id: str) -> str:
         Mensagem de status da curadoria
     """
     try:
-        from backend.settings import settings
         from backend.files.workspace.workspace import workspace_registry
+        from backend.settings import settings
 
         if not settings.configured_llm_providers():
             return (

@@ -39,10 +39,10 @@ if TYPE_CHECKING:
     import asyncpg
     from lancedb.table import AsyncTable
 
-    from backend.storage.protocols import StoreBackend
-    from backend.storage.vectorstore.base import VectorStoreBackend, VectorStoreHealth
     from backend.models.types.embeddings import EmbeddingModel
+    from backend.storage.protocols import StoreBackend
     from backend.storage.types.storage import StorageHealthEntry
+    from backend.storage.vectorstore.base import VectorStoreBackend, VectorStoreHealth
 
 logger = logging.getLogger(__name__)
 
@@ -212,8 +212,8 @@ def _build_cohere_embeddings(
 ) -> _ConfiguredEmbeddings | None:
     """``VectoraCohereEmbeddings`` (nativo) se a key Cohere estiver configurada."""
     try:
-        from backend.providers.cohere.client import CohereClient
         from backend.models.embedding.cohere.embeddings import VectoraCohereEmbeddings
+        from backend.providers.cohere.client import CohereClient
         from backend.settings import settings as _s
 
         key = _s.get_cohere_api_key()
@@ -232,8 +232,8 @@ def _build_openai_embeddings(
 ) -> _ConfiguredEmbeddings | None:
     """Embeddings via a credencial OpenAI já usada pelo provider de chat."""
     try:
-        from backend.providers.openai.client import OpenAIClient
         from backend.models.embedding.openai.embeddings import VectoraOpenAIEmbeddings
+        from backend.providers.openai.client import OpenAIClient
         from backend.settings import settings as _s
 
         model = model_override or _s.openai_embedding_model
@@ -256,8 +256,8 @@ def _build_google_embeddings(
 ) -> _ConfiguredEmbeddings | None:
     """Embeddings via Gemini, diferenciando consultas e documentos."""
     try:
-        from backend.providers.google.client import GoogleGenAIClient
         from backend.models.embedding.google.embeddings import VectoraGoogleEmbeddings
+        from backend.providers.google.client import GoogleGenAIClient
         from backend.settings import settings as _s
 
         model = model_override or _s.google_embedding_model
@@ -280,8 +280,8 @@ def _build_voyage_embeddings(
 ) -> _ConfiguredEmbeddings | None:
     """``VectoraVoyageEmbeddings`` (nativo) se a key VoyageAI estiver configurada."""
     try:
-        from backend.providers.voyage.client import VoyageClient
         from backend.models.embedding.voyage.embeddings import VectoraVoyageEmbeddings
+        from backend.providers.voyage.client import VoyageClient
         from backend.settings import settings as _s
 
         key = _s.voyage_api_key
@@ -302,8 +302,8 @@ def _build_ollama_embeddings(
     ``ollama_embedding_model`` (ou ``model_override``, vindo de
     ``rag_settings.embed_model`` em runtime) estiver configurado."""
     try:
-        from backend.providers.ollama.client import OllamaClient
         from backend.models.embedding.ollama.embeddings import OllamaEmbeddings
+        from backend.providers.ollama.client import OllamaClient
         from backend.settings import settings as _s
 
         model = model_override or _s.ollama_embedding_model
@@ -329,8 +329,8 @@ def _build_openrouter_embeddings(
     `usage.cost`, que o `OpenAIEmbeddings` com base_url trocado descartava.
     ``model_override`` vem de ``rag_settings.embed_model`` em runtime."""
     try:
-        from backend.providers.openrouter.client import OpenRouterClient
         from backend.models.embedding.openrouter.embeddings import OpenRouterEmbeddings
+        from backend.providers.openrouter.client import OpenRouterClient
         from backend.settings import settings as _s
 
         key = _s.openrouter_api_key
@@ -352,8 +352,8 @@ def _build_llamacpp_embeddings(
 ) -> _ConfiguredEmbeddings | None:
     """Usa o endpoint OpenAI-compatible de embeddings do llama.cpp."""
     try:
-        from backend.providers.openai.client import OpenAIClient
         from backend.models.embedding.openai.embeddings import VectoraOpenAIEmbeddings
+        from backend.providers.openai.client import OpenAIClient
         from backend.settings import settings as _s
 
         model = model_override
@@ -380,8 +380,8 @@ def _build_openai_compatible_embeddings(
     """Adapter de embeddings OpenAI-compatible para routers/runtime locais."""
     if not base_url or not model:
         return None
-    from backend.providers.openai.client import OpenAIClient
     from backend.models.embedding.openai.embeddings import VectoraOpenAIEmbeddings
+    from backend.providers.openai.client import OpenAIClient
 
     client = OpenAIClient(api_key or "local", base_url=base_url.rstrip("/"))
     return _ConfiguredEmbeddings(

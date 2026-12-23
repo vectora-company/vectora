@@ -10,7 +10,10 @@ import pytest
 from fastapi import HTTPException
 from starlette.requests import Request
 
-from backend.files.http.handlers.workspaces import GodotValidationRequest, validate_workspace_godot_project
+from backend.files.http.handlers.workspaces import (
+    GodotValidationRequest,
+    validate_workspace_godot_project,
+)
 
 
 def _request(user_id: str = "user-1") -> Request:

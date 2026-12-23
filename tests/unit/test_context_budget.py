@@ -4,7 +4,12 @@ from __future__ import annotations
 
 import pytest
 
-from backend.chat.context.context_budget import HISTORY_BUDGET_CAP, estimate_tools_tokens, model_context_window, resolve_history_budget
+from backend.chat.context.context_budget import (
+    HISTORY_BUDGET_CAP,
+    estimate_tools_tokens,
+    model_context_window,
+    resolve_history_budget,
+)
 
 
 def test_client_override_wins() -> None:

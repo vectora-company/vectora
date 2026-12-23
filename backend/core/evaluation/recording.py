@@ -11,8 +11,8 @@ from backend.core.evaluation.cassette import Cassette, CassetteInteraction
 from backend.storage.persistence.native.agent_run import AgentRun, redact_sensitive_data
 
 if TYPE_CHECKING:
-    from backend.storage.persistence.native.session_store import SessionStore
     from backend.conversations.types.message import ToolCall, VMessage
+    from backend.storage.persistence.native.session_store import SessionStore
 
 
 async def record_interaction(

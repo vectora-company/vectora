@@ -20,13 +20,22 @@ from typing import TYPE_CHECKING, Final
 
 from pydantic import BaseModel, Field, field_validator
 
-from backend.mcp.extensions.models import HOST_API_VERSION, Contribution, ExtensionRecord, ExtensionRelease, ExtensionState, Grants, _validate_extension_id, effective_contribution_id
+from backend.mcp.extensions.models import (
+    HOST_API_VERSION,
+    Contribution,
+    ExtensionRecord,
+    ExtensionRelease,
+    ExtensionState,
+    Grants,
+    _validate_extension_id,
+    effective_contribution_id,
+)
 from backend.mcp.extensions.store import ExtensionStore
 
 if TYPE_CHECKING:
-    from backend.tools.context import ToolContext
     from backend.core.types.contracts import JsonObject
     from backend.mcp.types.extensions import ExtensionClient, ExtensionHealth
+    from backend.tools.context import ToolContext
 
 logger = logging.getLogger(__name__)
 

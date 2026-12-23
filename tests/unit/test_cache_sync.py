@@ -8,11 +8,11 @@ from typing import cast
 
 import pytest
 
+from backend.mcp.plugins import plugins
 from backend.models.embedding import cache_sync
 from backend.storage.persistence.kv import MemoryKV, get_kv, kv_initialized, reset_kv
 from backend.tools import tool_policy
 from backend.tools.registry import ToolSpec
-from backend.mcp.plugins import plugins
 
 
 @pytest.fixture(autouse=True)

@@ -10,10 +10,22 @@ import pytest
 from fastapi import HTTPException
 from starlette.requests import Request
 
-from backend.files.http.handlers.workspaces import SandboxCredentialWrite, SandboxPolicyBody, put_sandbox_credential, update_workspace_sandbox_policy, workspace_sandbox_policy, workspace_sandbox_status
-from backend.sandbox import policy as policy_module
-from backend.sandbox.policy import SandboxPolicy, parse_policy, trusted_policy_path, write_trusted_policy
 from backend.core.types.contracts import JsonObject
+from backend.files.http.handlers.workspaces import (
+    SandboxCredentialWrite,
+    SandboxPolicyBody,
+    put_sandbox_credential,
+    update_workspace_sandbox_policy,
+    workspace_sandbox_policy,
+    workspace_sandbox_status,
+)
+from backend.sandbox import policy as policy_module
+from backend.sandbox.policy import (
+    SandboxPolicy,
+    parse_policy,
+    trusted_policy_path,
+    write_trusted_policy,
+)
 
 
 @pytest.fixture(autouse=True)

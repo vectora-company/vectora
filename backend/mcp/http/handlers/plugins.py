@@ -16,11 +16,17 @@ import logging
 
 from fastapi import APIRouter, HTTPException, Request
 
-from backend.files.http.handlers.workspaces import require_workspace_access
-from backend.mcp.extensions import extension_trust
-from backend.mcp import mcp_policy
 from backend.core.types.contracts import JsonObject
-from backend.mcp.plugins.plugins import McpServer, add_server, health_check, list_servers, remove_server
+from backend.files.http.handlers.workspaces import require_workspace_access
+from backend.mcp import mcp_policy
+from backend.mcp.extensions import extension_trust
+from backend.mcp.plugins.plugins import (
+    McpServer,
+    add_server,
+    health_check,
+    list_servers,
+    remove_server,
+)
 
 logger = logging.getLogger(__name__)
 

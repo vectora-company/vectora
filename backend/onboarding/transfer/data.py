@@ -11,11 +11,19 @@ from pathlib import Path
 from pydantic import TypeAdapter
 
 from backend.files.assets import Asset, AssetStore, validate_asset_bytes
-from backend.models.media.media_types import EXTENSION_BY_MIME
-from backend.memory.memory_store import get_memory_store
-from backend.settings import settings
-from backend.onboarding.transfer.contracts import ArtifactRecord, ConversationRecord, DataPayload, MemoryRecord, PortableMessage, PortableToolCall, WorkspaceRecord
 from backend.files.workspace.workspace import WorkspaceRegistry
+from backend.memory.memory_store import get_memory_store
+from backend.models.media.media_types import EXTENSION_BY_MIME
+from backend.onboarding.transfer.contracts import (
+    ArtifactRecord,
+    ConversationRecord,
+    DataPayload,
+    MemoryRecord,
+    PortableMessage,
+    PortableToolCall,
+    WorkspaceRecord,
+)
+from backend.settings import settings
 
 
 async def export_data(owner: str) -> DataPayload:
@@ -244,8 +252,15 @@ def apply_data(
                         )
                         parent = None
                         for message in record.messages:
-                            from backend.storage.persistence.native.session_store import _message_to_row
-                            from backend.conversations.types.message import ContentBlock, MessageRole, ToolCall, VMessage
+                            from backend.conversations.types.message import (
+                                ContentBlock,
+                                MessageRole,
+                                ToolCall,
+                                VMessage,
+                            )
+                            from backend.storage.persistence.native.session_store import (
+                                _message_to_row,
+                            )
 
                             native = VMessage(
                                 role=MessageRole(message.role),

@@ -1,22 +1,80 @@
 from __future__ import annotations
 
-from backend.identity.types.agents import MemoryEntry, UIMetrics
-from backend.workbenches.browser.types.browser import BrowserConsoleEntry, BrowserNetworkEntry, BrowserProfileKind, BrowserTab, BrowserTarget, NetworkProfile, NetworkProfileName
 from backend.chat.types.context import VectoraContext, ctx_from_config
-from backend.memory.types.context_graph import GraphConfidence, GraphDocument, GraphEdge, GraphFileType, GraphHyperedge, GraphNode, GraphRelation
-from backend.core.types.contracts import ApprovalMetadata, ChangedFile, JsonObject, JsonValue, ToolOption, UsageSnapshot
-from backend.files.types.documents import ArtifactMetadata, Document
-from backend.workbenches.git.types.git import GitCommitSnapshot, GitContract, GitDiffSnapshot, GitLogSnapshot, GitOperationSnapshot, GitStatusSnapshot
-from backend.conversations.types.message import ContentBlock, MessageRole, ToolCall, ToolCallChunk, VMessage, VMessageChunk, text_message
-from backend.workbenches.plan.types.plan import BlockKind, DecompositionNode, KanbanCard, KanbanStatus
-from backend.providers.types.providers import ProviderDownloadProgress, ProviderKind, ProviderModel
 from backend.chat.types.questions import QuestionStatus, StructuredQuestionRecord
-from backend.settings.types.safe_root import SafeRoot
+from backend.conversations.types.message import (
+    ContentBlock,
+    MessageRole,
+    ToolCall,
+    ToolCallChunk,
+    VMessage,
+    VMessageChunk,
+    text_message,
+)
 from backend.conversations.types.session import SessionMetadata
-from backend.workbenches.terminal.types.shell import ShellState, TerminalCommand, TerminalResult
-from backend.storage.types.storage import HealthResult, QueueTask
-from backend.integrations.types.web import CrawlRequest, FetchedDocument, MapRequest, SearchDiagnostic, SearchResponse, SearchResult
+from backend.core.types.contracts import (
+    ApprovalMetadata,
+    ChangedFile,
+    JsonObject,
+    JsonValue,
+    ToolOption,
+    UsageSnapshot,
+)
+from backend.files.types.documents import ArtifactMetadata, Document
 from backend.files.types.workspace import Workspace
+from backend.identity.types.agents import MemoryEntry, UIMetrics
+from backend.integrations.types.web import (
+    CrawlRequest,
+    FetchedDocument,
+    MapRequest,
+    SearchDiagnostic,
+    SearchResponse,
+    SearchResult,
+)
+from backend.memory.types.context_graph import (
+    GraphConfidence,
+    GraphDocument,
+    GraphEdge,
+    GraphFileType,
+    GraphHyperedge,
+    GraphNode,
+    GraphRelation,
+)
+from backend.providers.types.providers import (
+    ProviderDownloadProgress,
+    ProviderKind,
+    ProviderModel,
+)
+from backend.settings.types.safe_root import SafeRoot
+from backend.storage.types.storage import HealthResult, QueueTask
+from backend.workbenches.browser.types.browser import (
+    BrowserConsoleEntry,
+    BrowserNetworkEntry,
+    BrowserProfileKind,
+    BrowserTab,
+    BrowserTarget,
+    NetworkProfile,
+    NetworkProfileName,
+)
+from backend.workbenches.git.types.git import (
+    GitCommitSnapshot,
+    GitContract,
+    GitDiffSnapshot,
+    GitLogSnapshot,
+    GitOperationSnapshot,
+    GitStatusSnapshot,
+)
+from backend.workbenches.plan.types.plan import (
+    BlockKind,
+    DecompositionNode,
+    KanbanCard,
+    KanbanStatus,
+)
+from backend.workbenches.terminal.types.shell import (
+    ShellState,
+    TerminalCommand,
+    TerminalResult,
+)
 
 __all__ = [
     "ApprovalMetadata",

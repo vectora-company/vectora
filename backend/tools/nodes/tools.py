@@ -13,48 +13,56 @@ a lista canônica consumida pelo agente principal.
 from __future__ import annotations
 
 from backend.integrations.asana.tools import asana as _asana_module
-from backend.tools import background as _background_module
-from backend.workbenches.browser.tools import browser as _browser_module
-from backend.workbenches.browser.tools import browser_devtools as _browser_devtools_module
-from backend.integrations.business_integrations.tools import business_integrations as _business_integrations_module
+from backend.integrations.business_integrations.tools import (
+    business_integrations as _business_integrations_module,
+)
 from backend.integrations.computer_use.tools import computer_use as _computer_use_module
-from backend.memory.tools import context_graph as _context_graph_module
 from backend.integrations.discord.tools import discord as _discord_module
-from backend.mcp.extensions import tools as _extensions_module
 from backend.integrations.figma.tools import figma as _figma_module
-from backend.workbenches.files.tools import fs as _fs_module
 from backend.integrations.gdrive.tools import gdrive as _gdrive_module
 from backend.integrations.gh.tools import gh as _gh_module
-from backend.workbenches.git.tools import git as _git_module
 from backend.integrations.github.tools import github as _github_module
 from backend.integrations.gmail.tools import gmail as _gmail_module
 from backend.integrations.godot.tools import godot as _godot_module
-from backend.integrations.homeassistant.tools import homeassistant as _homeassistant_module
+from backend.integrations.homeassistant.tools import (
+    homeassistant as _homeassistant_module,
+)
 from backend.integrations.jira.tools import jira as _jira_module
-from backend.workbenches.tasks.tools import kanban as _kanban_module
-from backend.workbenches.library.tools import library as _library_module
 from backend.integrations.linear.tools import linear as _linear_module
-from backend.mcp.tools import mcp as _mcp_module
-from backend.tools import media as _media_module
-from backend.tools import media_native as _media_native_module
-from backend.memory.tools import memory as _memory_module
-from backend.tools import native as _native_module
 from backend.integrations.notion.tools import notion as _notion_module
 from backend.integrations.office.tools import office as _office_module
-from backend.workbenches.plan.tools import planning as _planning_module
-from backend.tools import questions as _questions_module
-from backend.memory.tools import rag as _rag_module
-from backend.tools import session_search as _session_search_module
 from backend.integrations.slack.tools import slack as _slack_module
 from backend.integrations.spotify.tools import spotify as _spotify_module
-from backend.models.decision import tools as _systemone_tools_module
-from backend.workbenches.terminal.tools import terminal_sessions as _terminal_sessions_module
-from backend.tools import thinking as _thinking_module
 from backend.integrations.todoist.tools import todoist as _todoist_module
-from backend.tools import web as _web_module
-from backend.workbenches.files.tools import workspace as _workspace_module
 from backend.integrations.youtube.tools import youtube as _youtube_module
+from backend.mcp.extensions import tools as _extensions_module
+from backend.mcp.tools import mcp as _mcp_module
+from backend.memory.tools import context_graph as _context_graph_module
+from backend.memory.tools import memory as _memory_module
+from backend.memory.tools import rag as _rag_module
+from backend.models.decision import tools as _systemone_tools_module
+from backend.tools import background as _background_module
+from backend.tools import media as _media_module
+from backend.tools import media_native as _media_native_module
+from backend.tools import native as _native_module
+from backend.tools import questions as _questions_module
+from backend.tools import session_search as _session_search_module
+from backend.tools import thinking as _thinking_module
+from backend.tools import web as _web_module
 from backend.tools.registry import TOOL_REGISTRY, ToolSpec
+from backend.workbenches.browser.tools import browser as _browser_module
+from backend.workbenches.browser.tools import (
+    browser_devtools as _browser_devtools_module,
+)
+from backend.workbenches.files.tools import fs as _fs_module
+from backend.workbenches.files.tools import workspace as _workspace_module
+from backend.workbenches.git.tools import git as _git_module
+from backend.workbenches.library.tools import library as _library_module
+from backend.workbenches.plan.tools import planning as _planning_module
+from backend.workbenches.tasks.tools import kanban as _kanban_module
+from backend.workbenches.terminal.tools import (
+    terminal_sessions as _terminal_sessions_module,
+)
 
 
 def _bridge(name: str) -> ToolSpec:

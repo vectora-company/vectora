@@ -601,7 +601,13 @@ async def post_cluster(request: Request, workspace_id: str) -> ClusterResponse:
     """Detecta comunidades sem alterar o grafo persistido do workspace."""
     _user_id(request)
     data = _require_graph_json(workspace_id)
-    from backend.memory.context_graph.cluster_service import ClusterBusyError, ClusterTimeoutError, GraphTooLargeError, InvalidGraphDataError, cluster_graph_data
+    from backend.memory.context_graph.cluster_service import (
+        ClusterBusyError,
+        ClusterTimeoutError,
+        GraphTooLargeError,
+        InvalidGraphDataError,
+        cluster_graph_data,
+    )
 
     try:
         result = await cluster_graph_data(data)

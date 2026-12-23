@@ -16,8 +16,8 @@ from datetime import UTC, datetime
 from io import BytesIO
 from pathlib import Path
 
-from backend.settings import settings
 from backend.core.version import __version__
+from backend.settings import settings
 
 logger = logging.getLogger(__name__)
 

@@ -16,10 +16,15 @@ from mcp import StdioServerParameters
 from mcp.client._transport import ReadStream, WriteStream
 from mcp.shared.message import SessionMessage
 
+from backend.mcp.tools.mcp import VectoraMCPClient, stdio_sandbox_available
 from backend.sandbox import jail_exec, mcp_launcher
 from backend.sandbox.egress_proxy import egress_registry
-from backend.sandbox.mcp_launcher import McpSandboxUnavailableError, build_jailed_launch, mcp_policy, scratch_dir
-from backend.mcp.tools.mcp import VectoraMCPClient, stdio_sandbox_available
+from backend.sandbox.mcp_launcher import (
+    McpSandboxUnavailableError,
+    build_jailed_launch,
+    mcp_policy,
+    scratch_dir,
+)
 from tests.unit.test_sandbox_hardening import _bwrap_works
 
 real_bwrap = pytest.mark.skipif(

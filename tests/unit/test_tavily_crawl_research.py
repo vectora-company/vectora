@@ -17,9 +17,12 @@ import httpx
 import pytest
 from httpx import Request, Response
 
-from backend.integrations.tavily.tools.client import TavilyClient, TavilyResponseError
-from backend.integrations.tavily.tools.research import ResearchTimeoutError, run_research
 from backend.core.types.contracts import JsonObject
+from backend.integrations.tavily.tools.client import TavilyClient, TavilyResponseError
+from backend.integrations.tavily.tools.research import (
+    ResearchTimeoutError,
+    run_research,
+)
 from tests.json_values import as_list, as_object
 
 

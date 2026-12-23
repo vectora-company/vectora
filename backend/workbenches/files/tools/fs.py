@@ -28,24 +28,29 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from backend.sandbox.policy import SandboxPolicy, resolve_policy
-from backend.sandbox.workspace_jail import WorkerSpawnError, jail_manager
+from backend.auth.security import (
+    is_safe_regex_pattern,
+    is_safe_shell_command,
+    is_sensitive_path,
+    resolve_within_workspace,
+)
 from backend.files.ignore import is_ignored as _is_ignored
 from backend.files.ignore import iter_files as _iter_files
 from backend.files.ignore import load_ignore_spec as _load_ignore_spec
 from backend.files.ignore import walk_files as _walk_files
-from backend.auth.security import is_safe_regex_pattern, is_safe_shell_command, is_sensitive_path, resolve_within_workspace
-from backend.workbenches.terminal.terminal_stream import emit_terminal_line
+from backend.files.types.documents import VALID_ARTIFACT_TYPES, ArtifactIntegrity
+from backend.sandbox.policy import SandboxPolicy, resolve_policy
+from backend.sandbox.workspace_jail import WorkerSpawnError, jail_manager
 from backend.settings import settings
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolExtras, vtool
-from backend.files.types.documents import VALID_ARTIFACT_TYPES, ArtifactIntegrity
+from backend.workbenches.terminal.terminal_stream import emit_terminal_line
 
 if TYPE_CHECKING:
-    from backend.sandbox.transport import TransportBackend
     from backend.core.types.contracts import JsonObject
-    from backend.tools.types.tools import PendingTerminal, TerminalReadState
     from backend.files.workspace.workspace import Workspace
+    from backend.sandbox.transport import TransportBackend
+    from backend.tools.types.tools import PendingTerminal, TerminalReadState
 
 logger = logging.getLogger(__name__)
 
@@ -456,7 +461,10 @@ async def _run_hooks_and_autocommit(path: Path, root: Path, ws: Workspace) -> st
     arbitrário vindo do repositório).
     """
     try:
-        from backend.files.workspace.workspace_config import hooks_approval_valid, load_workspace_config
+        from backend.files.workspace.workspace_config import (
+            hooks_approval_valid,
+            load_workspace_config,
+        )
 
         cfg = await asyncio.to_thread(load_workspace_config, root)
         if cfg is None or (not cfg.hooks.post_file_write and not cfg.agent.auto_commit):

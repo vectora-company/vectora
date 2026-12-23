@@ -18,8 +18,16 @@ import httpx
 import pytest
 from httpx import URL, Response
 
-from backend.memory.memory_buckets import DEFAULT_MEMORY_BUCKETS_URL, MemoryBucketsError, MemoryBucketsUnavailableError, _memory_buckets_url, download_memory_bucket, list_catalog, publish_memory_bucket
 from backend.core.types.contracts import JsonObject
+from backend.memory.memory_buckets import (
+    DEFAULT_MEMORY_BUCKETS_URL,
+    MemoryBucketsError,
+    MemoryBucketsUnavailableError,
+    _memory_buckets_url,
+    download_memory_bucket,
+    list_catalog,
+    publish_memory_bucket,
+)
 
 
 @pytest.fixture(autouse=True)

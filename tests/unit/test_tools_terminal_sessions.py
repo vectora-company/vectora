@@ -12,9 +12,17 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from backend.workbenches.terminal.pty_registry import pty_registry
 from backend.tools.context import ToolContext
-from backend.workbenches.terminal.tools.terminal_sessions import PtySession, attach_terminal, close_terminal, list_terminals, open_terminal, read_terminal, write_terminal
+from backend.workbenches.terminal.pty_registry import pty_registry
+from backend.workbenches.terminal.tools.terminal_sessions import (
+    PtySession,
+    attach_terminal,
+    close_terminal,
+    list_terminals,
+    open_terminal,
+    read_terminal,
+    write_terminal,
+)
 
 
 def _fake_session(

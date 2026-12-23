@@ -15,8 +15,8 @@ from uuid import uuid4
 from pydantic import BaseModel, Field, model_validator
 
 from backend.core.evaluation.metrics import BenchmarkMetric, RunProvenance
-from backend.storage.persistence.native.agent_run import redact_sensitive_data
 from backend.core.types.contracts import JsonObject
+from backend.storage.persistence.native.agent_run import redact_sensitive_data
 
 RunStatus = Literal["passed", "failed", "blocked", "skipped", "not_run", "cancelled"]
 Profile = Literal["cold", "warm"]

@@ -8,9 +8,9 @@ import sys
 from typing import Protocol
 from uuid import uuid4
 
+from backend.core.types.contracts import JsonObject, JsonValue
 from backend.models.media.media_adapter import invoke_media, media_specs
 from backend.tools.context import ToolContext
-from backend.core.types.contracts import JsonObject, JsonValue
 
 
 class MediaArgs(Protocol):

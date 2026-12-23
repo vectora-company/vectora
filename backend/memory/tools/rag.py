@@ -14,15 +14,17 @@ from typing import (
     Literal,
 )
 
-from backend.models.embedding.queue import get_configured_embedding_queue as get_embedding_queue
 from backend.core.text import text_service
+from backend.core.types.contracts import JsonObject
+from backend.files.types.documents import Document
+from backend.integrations.types.services import RagSettings
+from backend.models.embedding.queue import (
+    get_configured_embedding_queue as get_embedding_queue,
+)
+from backend.models.types.rerank import RerankCandidate
 from backend.settings import settings
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolExtras, vtool
-from backend.core.types.contracts import JsonObject
-from backend.files.types.documents import Document
-from backend.models.types.rerank import RerankCandidate
-from backend.integrations.types.services import RagSettings
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -30,8 +32,8 @@ if TYPE_CHECKING:
     from backend.models.rerank.cohere.rerank import VectoraCohereRerank
     from backend.models.rerank.openrouter.rerank import OpenRouterRerank
     from backend.models.rerank.voyage.rerank import VectoraVoyageRerank
-    from backend.storage.vectorstore.base import VectorStoreBackend
     from backend.models.types.rerank import RagHit
+    from backend.storage.vectorstore.base import VectorStoreBackend
 
     type Reranker = (
         SystemOneRerank | VectoraCohereRerank | VectoraVoyageRerank | OpenRouterRerank
@@ -64,8 +66,8 @@ def _build_cohere_reranker(
 ) -> VectoraCohereRerank | None:
     """``VectoraCohereRerank`` (nativo) se a key Cohere estiver configurada."""
     try:
-        from backend.providers.cohere.client import CohereClient
         from backend.models.rerank.cohere.rerank import VectoraCohereRerank
+        from backend.providers.cohere.client import CohereClient
 
         key = settings.get_cohere_api_key()
         if not key:
@@ -85,8 +87,8 @@ def _build_voyage_reranker(
 ) -> VectoraVoyageRerank | None:
     """``VectoraVoyageRerank`` (nativo) se a key Voyage estiver configurada."""
     try:
-        from backend.providers.voyage.client import VoyageClient
         from backend.models.rerank.voyage.rerank import VectoraVoyageRerank
+        from backend.providers.voyage.client import VoyageClient
 
         key = settings.voyage_api_key
         if not key:
@@ -110,8 +112,8 @@ def _build_openrouter_reranker(
     mesmo caminho das demais capacidades de gateway.
     """
     try:
-        from backend.providers.openrouter.client import OpenRouterClient
         from backend.models.rerank.openrouter.rerank import OpenRouterRerank
+        from backend.providers.openrouter.client import OpenRouterClient
 
         key = settings.openrouter_api_key
         model = model_override or settings.openrouter_rerank_model
@@ -132,8 +134,8 @@ def _build_llamacpp_reranker(
 ) -> OpenRouterRerank | None:
     """Consome o endpoint Jina-compatible /v1/rerank do llama-server."""
     try:
-        from backend.providers.openrouter.client import OpenRouterClient
         from backend.models.rerank.openrouter.rerank import OpenRouterRerank
+        from backend.providers.openrouter.client import OpenRouterClient
 
         base_url = settings.llamacpp_base_url
         model = model_override
@@ -776,7 +778,11 @@ def _extract_text_for_ingest(file_path: Path) -> str:
     propagam) — um PDF corrompido produz zero chunks pro arquivo, não
     derruba o resto do diretório."""
     if not _DOC_EXTRACTORS:
-        from backend.memory.context_graph.detect import docx_to_markdown, extract_pdf_text, xlsx_to_markdown
+        from backend.memory.context_graph.detect import (
+            docx_to_markdown,
+            extract_pdf_text,
+            xlsx_to_markdown,
+        )
 
         _DOC_EXTRACTORS[".pdf"] = extract_pdf_text
         _DOC_EXTRACTORS[".docx"] = docx_to_markdown

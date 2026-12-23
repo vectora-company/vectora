@@ -9,11 +9,11 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from backend.storage.vectorstore.base import VectorHit
-from backend.tools.context import ToolContext
 from backend.core.types import Document
 from backend.core.types.contracts import JsonObject, JsonValue
 from backend.models.types.rerank import RagHit
+from backend.storage.vectorstore.base import VectorHit
+from backend.tools.context import ToolContext
 from tests.json_values import as_str
 
 
@@ -135,8 +135,8 @@ class TestVectorSearch:
     @pytest.mark.asyncio
     async def test_rerank_preserva_id_colecao_e_score_de_retrieval(self) -> None:
         """Verifica o comportamento de rerank preserva id colecao e score de retrieval."""
-        from backend.storage.vectorstore.base import VectorHit
         from backend.memory.tools.rag import vector_search
+        from backend.storage.vectorstore.base import VectorHit
 
         backend = AsyncMock()
         backend.search = AsyncMock(
@@ -167,7 +167,8 @@ class TestVectorSearch:
                     AsyncMock(return_value=backend),
                 ),
                 patch(
-                    "backend.memory.tools.rag._build_reranker", return_value=_ReverseReranker()
+                    "backend.memory.tools.rag._build_reranker",
+                    return_value=_ReverseReranker(),
                 ),
             ):
                 data = json.loads(
@@ -351,8 +352,8 @@ class TestVectorSearchHybrid:
     @pytest.mark.asyncio
     async def test_hybrid_enabled_chama_search_text_e_funde_resultados(self) -> None:
         """Verifica o comportamento de hybrid enabled chama search text e funde resultados."""
-        from backend.storage.vectorstore.base import VectorHit
         from backend.memory.tools.rag import vector_search
+        from backend.storage.vectorstore.base import VectorHit
 
         mock_backend = AsyncMock()
         mock_backend.search = AsyncMock(
@@ -409,8 +410,8 @@ class TestVectorSearchHybrid:
     @pytest.mark.asyncio
     async def test_hybrid_disabled_nao_chama_search_text(self) -> None:
         """Verifica o comportamento de hybrid disabled nao chama search text."""
-        from backend.storage.vectorstore.base import VectorHit
         from backend.memory.tools.rag import vector_search
+        from backend.storage.vectorstore.base import VectorHit
 
         mock_backend = AsyncMock()
         mock_backend.search = AsyncMock(
@@ -699,7 +700,10 @@ class TestIngestDocs:
 
         with patch("backend.memory.tools.rag.settings") as mock_settings:
             mock_settings.enable_file_operations = True
-            with patch("backend.workbenches.files.tools.fs._confine", return_value=(tmp_path, "")):
+            with patch(
+                "backend.workbenches.files.tools.fs._confine",
+                return_value=(tmp_path, ""),
+            ):
                 with patch(
                     "backend.files.ignore.walk_files", return_value=([secret], 0)
                 ):
@@ -740,7 +744,10 @@ class TestIngestDocs:
 
         with patch("backend.memory.tools.rag.settings") as mock_settings:
             mock_settings.enable_file_operations = True
-            with patch("backend.workbenches.files.tools.fs._confine", return_value=(not_dir, "")):
+            with patch(
+                "backend.workbenches.files.tools.fs._confine",
+                return_value=(not_dir, ""),
+            ):
                 result = await ingest_docs(
                     ctx=ToolContext(),
                     directory_path=str(not_dir),
@@ -755,10 +762,11 @@ class TestIngestDocs:
 
         with patch("backend.memory.tools.rag.settings") as mock_settings:
             mock_settings.enable_file_operations = True
-            with patch("backend.workbenches.files.tools.fs._confine", return_value=(tmp_path, "")):
-                with patch(
-                    "backend.files.ignore.load_ignore_spec", return_value=None
-                ):
+            with patch(
+                "backend.workbenches.files.tools.fs._confine",
+                return_value=(tmp_path, ""),
+            ):
+                with patch("backend.files.ignore.load_ignore_spec", return_value=None):
                     result = await ingest_docs(
                         ctx=ToolContext(),
                         directory_path=str(tmp_path),
@@ -778,7 +786,10 @@ class TestIngestDocs:
 
         with patch("backend.memory.tools.rag.settings") as mock_settings:
             mock_settings.enable_file_operations = True
-            with patch("backend.workbenches.files.tools.fs._confine", return_value=(tmp_path, "")):
+            with patch(
+                "backend.workbenches.files.tools.fs._confine",
+                return_value=(tmp_path, ""),
+            ):
                 with patch("backend.files.ignore.is_ignored", return_value=False):
                     with patch(
                         "backend.files.ignore.load_ignore_spec",
@@ -808,10 +819,11 @@ class TestIngestDocs:
 
         with patch("backend.memory.tools.rag.settings") as mock_settings:
             mock_settings.enable_file_operations = True
-            with patch("backend.workbenches.files.tools.fs._confine", return_value=(tmp_path, "")):
-                with patch(
-                    "backend.files.ignore.load_ignore_spec", return_value=None
-                ):
+            with patch(
+                "backend.workbenches.files.tools.fs._confine",
+                return_value=(tmp_path, ""),
+            ):
+                with patch("backend.files.ignore.load_ignore_spec", return_value=None):
                     # All files are ignored → no_files result
                     with patch("backend.files.ignore.is_ignored", return_value=True):
                         result = await ingest_docs(
@@ -845,10 +857,11 @@ class TestIngestDocs:
 
         with patch("backend.memory.tools.rag.settings") as mock_settings:
             mock_settings.enable_file_operations = True
-            with patch("backend.workbenches.files.tools.fs._confine", return_value=(tmp_path, "")):
-                with patch(
-                    "backend.files.ignore.load_ignore_spec", return_value=None
-                ):
+            with patch(
+                "backend.workbenches.files.tools.fs._confine",
+                return_value=(tmp_path, ""),
+            ):
+                with patch("backend.files.ignore.load_ignore_spec", return_value=None):
                     # Não mockamos is_ignored — usa a implementação real
                     with patch(
                         "backend.memory.tools.rag.embedding",
@@ -884,7 +897,10 @@ class TestIngestDocs:
 
         with patch("backend.memory.tools.rag.settings") as mock_settings:
             mock_settings.enable_file_operations = True
-            with patch("backend.workbenches.files.tools.fs._confine", return_value=(tmp_path, "")):
+            with patch(
+                "backend.workbenches.files.tools.fs._confine",
+                return_value=(tmp_path, ""),
+            ):
                 with patch("backend.files.ignore.is_ignored", return_value=False):
                     with patch(
                         "backend.files.ignore.load_ignore_spec",
@@ -919,7 +935,10 @@ class TestIngestDocs:
 
         with patch("backend.memory.tools.rag.settings") as mock_settings:
             mock_settings.enable_file_operations = True
-            with patch("backend.workbenches.files.tools.fs._confine", return_value=(tmp_path, "")):
+            with patch(
+                "backend.workbenches.files.tools.fs._confine",
+                return_value=(tmp_path, ""),
+            ):
                 with patch("backend.files.ignore.is_ignored", return_value=False):
                     with patch(
                         "backend.files.ignore.load_ignore_spec",
@@ -954,7 +973,10 @@ class TestIngestDocs:
         with patch("backend.memory.tools.rag.settings") as mock_settings:
             mock_settings.enable_file_operations = True
             mock_settings.embedding_queue_enabled = True
-            with patch("backend.workbenches.files.tools.fs._confine", return_value=(tmp_path, "")):
+            with patch(
+                "backend.workbenches.files.tools.fs._confine",
+                return_value=(tmp_path, ""),
+            ):
                 with patch("backend.files.ignore.is_ignored", return_value=False):
                     with patch(
                         "backend.files.ignore.load_ignore_spec",
@@ -1007,13 +1029,18 @@ class TestIngestDocs:
 
         with patch("backend.memory.tools.rag.settings") as mock_settings:
             mock_settings.enable_file_operations = True
-            with patch("backend.workbenches.files.tools.fs._confine", return_value=(tmp_path, "")):
+            with patch(
+                "backend.workbenches.files.tools.fs._confine",
+                return_value=(tmp_path, ""),
+            ):
                 with patch("backend.files.ignore.is_ignored", return_value=False):
                     with patch(
                         "backend.files.ignore.load_ignore_spec",
                         return_value=None,
                     ):
-                        with patch("backend.memory.tools.rag.embedding", _fake_embedding):
+                        with patch(
+                            "backend.memory.tools.rag.embedding", _fake_embedding
+                        ):
                             result = await ingest_docs(
                                 ctx=ToolContext(),
                                 directory_path=str(tmp_path),
@@ -1337,8 +1364,8 @@ class TestBuildReranker:
 
     def test_voyage_with_key_returns_voyage_reranker(self) -> None:
         """Verifica o comportamento de voyage with key returns voyage reranker."""
-        from backend.models.rerank.voyage.rerank import VectoraVoyageRerank
         from backend.memory.tools.rag import _build_reranker
+        from backend.models.rerank.voyage.rerank import VectoraVoyageRerank
 
         with (
             patch("backend.memory.tools.rag.settings") as ms,

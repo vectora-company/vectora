@@ -2,8 +2,11 @@ from __future__ import annotations
 
 import pytest
 
-from backend.models.media.media_billing import apply_media_billing_source, resolve_media_billing_source
 from backend.chat.types.context import VectoraContext
+from backend.models.media.media_billing import (
+    apply_media_billing_source,
+    resolve_media_billing_source,
+)
 
 
 @pytest.mark.asyncio

@@ -19,7 +19,9 @@ from backend.host.cli.keys import _step_cohere_key, _step_tavily_key
 class TestStepCohereKey:
     @pytest.mark.asyncio
     async def test_com_key_digitada_retorna_a_key(self) -> None:
-        with patch("backend.host.cli.keys.getpass.getpass", return_value="real-cohere-key"):
+        with patch(
+            "backend.host.cli.keys.getpass.getpass", return_value="real-cohere-key"
+        ):
             result = await _step_cohere_key(Console())
         assert result == "real-cohere-key"
 
@@ -35,7 +37,9 @@ class TestStepCohereKey:
 class TestStepTavilyKey:
     @pytest.mark.asyncio
     async def test_com_key_digitada_retorna_a_key(self) -> None:
-        with patch("backend.host.cli.keys.getpass.getpass", return_value="real-tavily-key"):
+        with patch(
+            "backend.host.cli.keys.getpass.getpass", return_value="real-tavily-key"
+        ):
             result = await _step_tavily_key(Console())
         assert result == "real-tavily-key"
 

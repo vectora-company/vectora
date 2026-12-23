@@ -12,8 +12,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from backend.storage.persistence.kv import NatsKV
 from backend.scheduling.mq import NatsMQ, StreamMessage
+from backend.storage.persistence.kv import NatsKV
 
 
 @pytest.mark.asyncio

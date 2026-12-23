@@ -8,8 +8,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from backend.host.http import native_stream
 from backend.chat.http.turn_files import TurnFileChange, TurnWorkspaceSnapshot
+from backend.host.http import native_stream
 
 _CHANGE = TurnFileChange(path="a.py", status="M", additions=1, deletions=0, hunks=[])
 

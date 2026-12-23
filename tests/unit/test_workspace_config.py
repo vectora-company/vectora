@@ -7,7 +7,12 @@ from pathlib import Path
 import git
 import pytest
 
-from backend.files.workspace.workspace_config import WORKSPACE_LOCAL_DIR, ensure_workspace_files, load_workspace_config, workspace_config_path
+from backend.files.workspace.workspace_config import (
+    WORKSPACE_LOCAL_DIR,
+    ensure_workspace_files,
+    load_workspace_config,
+    workspace_config_path,
+)
 
 
 def test_ensure_workspace_files_creates_toml_and_local_dir(tmp_path: Path) -> None:

@@ -17,7 +17,11 @@ from backend.integrations.gateway.messaging import IncomingMessage
 if TYPE_CHECKING:
     from telegram.ext import Application, ContextTypes
 
-    from backend.integrations.types.connect import TelegramApp, TelegramIncoming, TelegramUpdateWithReply
+    from backend.integrations.types.connect import (
+        TelegramApp,
+        TelegramIncoming,
+        TelegramUpdateWithReply,
+    )
 
 logger = logging.getLogger(__name__)
 

@@ -12,10 +12,9 @@ from concurrent.futures import ThreadPoolExecutor
 from enum import Enum, StrEnum
 from pathlib import Path
 
-from backend.memory.types.context_graph import CorpusDetection
 from backend.core.types.contracts import JsonObject, JsonValue
-
 from backend.memory.context_graph.paths import GRAPH_OUT, GRAPH_OUT_NAME, out_path
+from backend.memory.types.context_graph import CorpusDetection
 
 # Google Workspace não entra no v1 do Context Graph — stubs para manter a API estável.
 GOOGLE_WORKSPACE_EXTENSIONS: frozenset[str] = frozenset()

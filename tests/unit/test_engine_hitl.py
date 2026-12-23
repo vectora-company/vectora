@@ -13,12 +13,23 @@ from typing import Literal
 
 import pytest
 
-from backend.chat.hitl.hitl import REQUIRE_APPROVAL, ApprovalGate, _decision_args_summary, call_requires_separate_approval, should_require_approval
+from backend.chat.hitl.hitl import (
+    REQUIRE_APPROVAL,
+    ApprovalGate,
+    _decision_args_summary,
+    call_requires_separate_approval,
+    should_require_approval,
+)
+from backend.conversations.types.message import (
+    ContentBlock,
+    MessageRole,
+    VMessage,
+    text_message,
+)
+from backend.core.types.contracts import JsonObject
 from backend.storage.persistence.native.session_store import SessionStore
 from backend.storage.sqlite.pool import AsyncConnectionPool
 from backend.tools.context import ToolContext
-from backend.core.types.contracts import JsonObject
-from backend.conversations.types.message import ContentBlock, MessageRole, VMessage, text_message
 
 
 @pytest.fixture
@@ -443,8 +454,8 @@ def test_plan_sandbox_exemption_requires_a_live_isolated_worker(
     from types import SimpleNamespace
     from unittest.mock import MagicMock
 
-    from backend.sandbox.workspace_jail import JailedWorker, jail_manager
     from backend.files.workspace.workspace import workspace_registry
+    from backend.sandbox.workspace_jail import JailedWorker, jail_manager
 
     (tmp_path / "vectora.toml").write_text(
         "[sandbox]\nenabled=true\n", encoding="utf-8"
@@ -480,9 +491,9 @@ def test_terminal_so_dispensa_aprovacao_com_a_rede_do_jail_sob_controle(
     from types import SimpleNamespace
     from unittest.mock import MagicMock
 
+    from backend.files.workspace.workspace import workspace_registry
     from backend.sandbox.policy import SandboxPolicy
     from backend.sandbox.workspace_jail import JailedWorker, jail_manager
-    from backend.files.workspace.workspace import workspace_registry
 
     (tmp_path / "vectora.toml").write_text(
         "[sandbox]\nenabled=true\n", encoding="utf-8"
@@ -510,9 +521,9 @@ def test_worker_startup_does_not_change_policy_snapshot_identity(
     from types import SimpleNamespace
     from unittest.mock import MagicMock
 
+    from backend.files.workspace.workspace import workspace_registry
     from backend.sandbox.workspace_jail import JailedWorker, jail_manager
     from backend.tools.policy_compiler import compile_policy_snapshot
-    from backend.files.workspace.workspace import workspace_registry
 
     (tmp_path / "vectora.toml").write_text(
         "[sandbox]\nenabled=true\n", encoding="utf-8"

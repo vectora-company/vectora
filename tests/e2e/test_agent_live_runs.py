@@ -22,8 +22,8 @@ from pathlib import Path
 import httpx
 import pytest
 
-from backend.settings import settings
 from backend.core.types.contracts import JsonObject
+from backend.settings import settings
 from tests.json_values import as_str
 
 pytestmark = pytest.mark.live

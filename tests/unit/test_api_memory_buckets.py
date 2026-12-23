@@ -13,8 +13,17 @@ import pytest
 from fastapi import HTTPException
 from starlette.requests import Request
 
-from backend.memory.http.handlers.memory_buckets import InstallRequest, PublishRequest, get_catalog, post_install, post_publish
-from backend.memory.memory_buckets import MemoryBucketsError, MemoryBucketsUnavailableError
+from backend.memory.http.handlers.memory_buckets import (
+    InstallRequest,
+    PublishRequest,
+    get_catalog,
+    post_install,
+    post_publish,
+)
+from backend.memory.memory_buckets import (
+    MemoryBucketsError,
+    MemoryBucketsUnavailableError,
+)
 from tests.json_values import as_container
 
 

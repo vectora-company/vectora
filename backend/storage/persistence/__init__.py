@@ -22,8 +22,8 @@ __all__ = [
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
 
-    from backend.storage.persistence.kv import KV
     from backend.core.observability.tracer import VectoraTracer
+    from backend.storage.persistence.kv import KV
 
 
 def __getattr__(name: str) -> Callable[[], Awaitable[KV]] | VectoraTracer:

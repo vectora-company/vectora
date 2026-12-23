@@ -37,17 +37,17 @@ from mcp.client.stdio import stdio_client
 from mcp.client.streamable_http import streamable_http_client
 from mcp.types import Tool as MCPTool
 
+from backend.core.types.contracts import JsonObject, JsonValue
 from backend.settings import settings
 from backend.tools.context import ToolContext
 from backend.tools.registry import ToolExtras, vtool
-from backend.core.types.contracts import JsonObject, JsonValue
 
 if TYPE_CHECKING:
     from mcp.types import CallToolResult
     from mcp.types import ContentBlock as ContentBlockType
 
-    from backend.sandbox.mcp_launcher import JailedLaunch
     from backend.integrations.types.services import SavedToolImage, ToolImage
+    from backend.sandbox.mcp_launcher import JailedLaunch
 
 logger = logging.getLogger(__name__)
 
@@ -299,7 +299,10 @@ async def _transcribe_audio_blocks(result: CallToolResult) -> dict[int, str]:
     motor local fica de fora e o resultado traz só a nota. Nada sai do
     computador: não há envio ao provider.
     """
-    from backend.models.transcription.speech_to_text import SpeechToTextError, transcribe_local
+    from backend.models.transcription.speech_to_text import (
+        SpeechToTextError,
+        transcribe_local,
+    )
 
     transcripts: dict[int, str] = {}
     for index, block in enumerate(getattr(result, "content", []) or []):

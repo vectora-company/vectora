@@ -16,12 +16,17 @@ from typing import (
 
 from pydantic import BaseModel
 
+from backend.core.types.contracts import JsonObject, JsonValue, as_int, text_or_empty
+from backend.mcp import registry_client
 from backend.mcp.http.handlers import mcp_marketplace
 from backend.mcp.http.handlers import skills as skills_handler
-from backend.mcp import registry_client
-from backend.core.types.contracts import JsonObject, JsonValue, as_int, text_or_empty
 from backend.mcp.plugins import plugins
-from backend.mcp.skills.skills import install_skill, list_skills, remove_skill, verify_skill
+from backend.mcp.skills.skills import (
+    install_skill,
+    list_skills,
+    remove_skill,
+    verify_skill,
+)
 
 SCHEMA_VERSION = "1"
 SUCCESS = 0

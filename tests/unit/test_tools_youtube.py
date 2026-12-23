@@ -18,9 +18,14 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from backend.tools.context import ToolContext
-from backend.integrations.youtube.tools.youtube import _extract_video_id, _format_transcript, get_transcript, youtube_frame_at
 from backend.core.types.contracts import JsonObject
+from backend.integrations.youtube.tools.youtube import (
+    _extract_video_id,
+    _format_transcript,
+    get_transcript,
+    youtube_frame_at,
+)
+from backend.tools.context import ToolContext
 
 # ---------------------------------------------------------------------------
 # _extract_video_id — parsing puro
@@ -230,7 +235,8 @@ class TestYoutubeFrameAt:
             "backend.tools.media_native.extract_frame_to", _fake_extract
         )
         monkeypatch.setattr(
-            "backend.files.media.ffmpeg_binary.resolve_ffmpeg", lambda: "/usr/bin/ffmpeg"
+            "backend.files.media.ffmpeg_binary.resolve_ffmpeg",
+            lambda: "/usr/bin/ffmpeg",
         )
 
         persisted = {}
@@ -283,7 +289,8 @@ class TestYoutubeFrameAt:
             "backend.tools.media_native.extract_frame_to", _fake_extract
         )
         monkeypatch.setattr(
-            "backend.files.media.ffmpeg_binary.resolve_ffmpeg", lambda: "/usr/bin/ffmpeg"
+            "backend.files.media.ffmpeg_binary.resolve_ffmpeg",
+            lambda: "/usr/bin/ffmpeg",
         )
         monkeypatch.setattr(
             "backend.tools.media._persist",
@@ -312,7 +319,8 @@ class TestYoutubeFrameAt:
 
         monkeypatch.setattr(mod, "_download_clip_sync", _falha)
         monkeypatch.setattr(
-            "backend.files.media.ffmpeg_binary.resolve_ffmpeg", lambda: "/usr/bin/ffmpeg"
+            "backend.files.media.ffmpeg_binary.resolve_ffmpeg",
+            lambda: "/usr/bin/ffmpeg",
         )
 
         result = json.loads(

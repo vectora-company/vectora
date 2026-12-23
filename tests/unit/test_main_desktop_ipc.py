@@ -19,8 +19,10 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from backend.workbenches.terminal.desktop_terminal_bridge import DesktopTerminalWebSocketGate
 from backend.core.types.contracts import JsonObject
+from backend.workbenches.terminal.desktop_terminal_bridge import (
+    DesktopTerminalWebSocketGate,
+)
 
 # ---------------------------------------------------------------------------
 # ipc_pipe_win — pipe_name e PIPE_ENV_VAR
@@ -476,7 +478,9 @@ def test_janela_desktop_que_nao_abriu_encerra_com_codigo_1() -> None:
             "uvicorn.Server", return_value=MagicMock(serve=AsyncMock(return_value=None))
         ),
         patch("asyncio.run"),
-        patch("backend.host.desktop.electron_sidecar.startup_failed", return_value=True),
+        patch(
+            "backend.host.desktop.electron_sidecar.startup_failed", return_value=True
+        ),
         patch("os._exit") as mock_exit,
     ):
         from backend.main import _run_start

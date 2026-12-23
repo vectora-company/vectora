@@ -16,8 +16,8 @@ from unittest.mock import MagicMock, _patch, patch
 
 import pytest
 
-from backend.providers.fallback_chat_client import load_chat_client
 from backend.core.utils import load_native_llm
+from backend.providers.fallback_chat_client import load_chat_client
 from backend.settings import settings
 from backend.settings.workspace.runtime_settings import runtime_settings
 

@@ -12,7 +12,17 @@ import git
 import pytest
 from fastapi import HTTPException, Response
 
-from backend.files.http.handlers.workspaces import GitignoreAppendRequest, SelectGitRepoRequest, append_gitignore, git_branches, git_repos, git_status, select_git_repo, workspace_git_diff, workspace_git_diff_file
+from backend.files.http.handlers.workspaces import (
+    GitignoreAppendRequest,
+    SelectGitRepoRequest,
+    append_gitignore,
+    git_branches,
+    git_repos,
+    git_status,
+    select_git_repo,
+    workspace_git_diff,
+    workspace_git_diff_file,
+)
 from backend.files.workspace.git_repos import read_git_repo_setting
 from backend.files.workspace.workspace_config import workspace_config_path
 

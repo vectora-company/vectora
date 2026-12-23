@@ -41,8 +41,8 @@ class SearchBackend:
 
 
 async def _search_tavily(query: str, max_results: int = 5) -> list[JsonObject]:
-    from backend.settings import settings
     from backend.integrations.tavily.tools.client import TavilyClient
+    from backend.settings import settings
 
     client = TavilyClient(api_key=settings.tavily_api_key or "")
     try:

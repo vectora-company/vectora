@@ -12,7 +12,12 @@ from pathlib import Path
 import git
 import pytest
 
-from backend.storage.persistence.checkpoint import checkpoint_ref, create_git_checkpoint, list_git_checkpoints, restore_git_checkpoint
+from backend.storage.persistence.checkpoint import (
+    checkpoint_ref,
+    create_git_checkpoint,
+    list_git_checkpoints,
+    restore_git_checkpoint,
+)
 
 # ---------------------------------------------------------------------------
 # Fixtures — repos temporários

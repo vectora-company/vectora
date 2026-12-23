@@ -39,7 +39,10 @@ def _get_browser() -> Browser:
     if _browser is None:
         from playwright.sync_api import sync_playwright
 
-        from backend.workbenches.browser.cdp import electron_cdp_endpoint, electron_cdp_headers
+        from backend.workbenches.browser.cdp import (
+            electron_cdp_endpoint,
+            electron_cdp_headers,
+        )
 
         started_playwright: Playwright | None = None
         try:

@@ -14,8 +14,8 @@ from typing import NoReturn
 
 import pytest
 
-from backend.workbenches.library.tools import library
 from backend.core.types.contracts import JsonObject
+from backend.workbenches.library.tools import library
 
 
 @pytest.mark.asyncio
@@ -32,7 +32,9 @@ async def test_list_mcp_catalog_filtra_e_degrada_sem_lancar(
             ),
         ]
 
-    monkeypatch.setattr("backend.mcp.http.handlers.mcp_marketplace.list_registry", _registry)
+    monkeypatch.setattr(
+        "backend.mcp.http.handlers.mcp_marketplace.list_registry", _registry
+    )
 
     todos = json.loads(await library.list_mcp_catalog())
     assert todos["total"] == 2
@@ -51,7 +53,9 @@ async def test_list_mcp_catalog_filtra_e_degrada_sem_lancar(
     async def _explode() -> NoReturn:
         raise OSError("registry inacessível")
 
-    monkeypatch.setattr("backend.mcp.http.handlers.mcp_marketplace.list_registry", _explode)
+    monkeypatch.setattr(
+        "backend.mcp.http.handlers.mcp_marketplace.list_registry", _explode
+    )
     caido = json.loads(await library.list_mcp_catalog())
     assert caido["items"] == []
     assert "registry inacessível" in caido["error"]
@@ -108,7 +112,9 @@ async def test_catalogo_grande_e_truncado_com_total_real(
             for i in range(200)
         ]
 
-    monkeypatch.setattr("backend.mcp.http.handlers.mcp_marketplace.list_registry", _registry)
+    monkeypatch.setattr(
+        "backend.mcp.http.handlers.mcp_marketplace.list_registry", _registry
+    )
     out = json.loads(await library.list_mcp_catalog())
     assert len(out["items"]) == library._CATALOG_PAGE_SIZE
     assert out["total"] == 200

@@ -16,9 +16,9 @@ from pathlib import Path
 from threading import RLock
 from typing import ClassVar
 
-from backend.settings import settings
 from backend.core.types import SafeRoot
 from backend.files.workspace.paths import default_workspaces_root
+from backend.settings import settings
 
 logger = logging.getLogger(__name__)
 

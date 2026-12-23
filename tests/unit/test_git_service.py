@@ -10,7 +10,13 @@ from typing import NoReturn
 import git
 import pytest
 
-from backend.workbenches.git.git import GitOperationError, GitService, classify_git_error, redact_git_output, status_snapshot
+from backend.workbenches.git.git import (
+    GitOperationError,
+    GitService,
+    classify_git_error,
+    redact_git_output,
+    status_snapshot,
+)
 
 
 @pytest.mark.parametrize(
