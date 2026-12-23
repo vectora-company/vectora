@@ -20,6 +20,7 @@ vectora-protocol = { path = "../protocol/vectora" }
 vectora-transfer = { path = "../protocol/transfer/rust" }
 base64 = "0.22"
 vectora-core = { path = "crates/vectora-core" }
+vectora-memory = { path = "crates/vectora-memory" }
 vectora-mcp = { path = "crates/vectora-mcp" }
 vectora-tools = { path = "crates/vectora-tools" }
 vectora-chat = { path = "crates/vectora-chat" }
